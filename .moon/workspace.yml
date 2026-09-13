@@ -177,7 +177,7 @@ projects:
         factorio-ctl: 'apps/agones/factorio/ctl'
         firecracker-ctl: 'services/firecracker'
         friendslop-server: 'apps/agones/friendslop/server'
-        kbve-mmorpg-server: 'apps/agones/kbve-mmorpg/server'
+        kbve-mmorpg-server: 'apps/arcade/kbve-mmorpg/server'
         herbmail-server: 'apps/agones/herbmail/server'
         irc-gateway: 'apps/irc/api'
         jobboard: 'apps/jobboard'

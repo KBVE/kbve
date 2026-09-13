@@ -18,7 +18,7 @@ tasks:
         options:
             runFromWorkspaceRoot: true
     container-publish:
-        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/kbve-mmorpg-server:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/kbve-mmorpg-server:buildcache,mode=max -f apps/agones/kbve-mmorpg/server/Dockerfile -t kbve/kbve-mmorpg-server:latest .'
+        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/kbve-mmorpg-server:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/kbve-mmorpg-server:buildcache,mode=max -f apps/arcade/kbve-mmorpg/server/Dockerfile -t kbve/kbve-mmorpg-server:latest .'
         options:
             runFromWorkspaceRoot: true
             cache: false

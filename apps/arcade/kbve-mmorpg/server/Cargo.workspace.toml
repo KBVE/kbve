@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "apps/agones/kbve-mmorpg/server",
+    "apps/arcade/kbve-mmorpg/server",
     "crates/mmorpg_net",
     "crates/mmorpg_world",
     "crates/bevy_kbve_net",

@@ -99,7 +99,7 @@ Other players arrive as capsules with a name over them, tinted by whether they
 are a guest — not the full character rig, which is driven by the local animation
 and IK systems and is its own piece of work to point at a replicated transform.
 
-The server is `apps/agones/kbve-mmorpg/server`.
+The server is `apps/arcade/kbve-mmorpg/server`.
 
 ## Browser limits
 
