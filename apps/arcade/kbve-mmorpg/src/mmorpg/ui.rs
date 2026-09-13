@@ -40,7 +40,50 @@ impl Plugin for UiPlugin {
             )
                 .chain(),
         );
+
+        // Only this build knows there is a server to be connected to.
+        #[cfg(feature = "net")]
+        app.add_systems(EguiPrimaryContextPass, draw_link.after(apply_theme));
     }
+}
+
+/// Whether this player is actually in the shared world.
+///
+/// The game is playable either way -- an unreachable server leaves the
+/// single-player world running -- which is exactly why this has to be on
+/// screen. Without it the two outcomes are indistinguishable: a player alone in
+/// a world they believe is shared has no way to tell a quiet server from a
+/// broken connection, and neither has anyone reading a bug report about it.
+#[cfg(feature = "net")]
+fn draw_link(mut contexts: EguiContexts, session: Res<super::net::Session>) -> Result {
+    use super::net::Link;
+
+    let (colour, text) = match &session.link {
+        Link::Asking => (ACTIVE.yellow, "connecting".to_owned()),
+        Link::Joining => (ACTIVE.yellow, "joining".to_owned()),
+        Link::Playing => (
+            ACTIVE.green,
+            match &session.name {
+                Some(name) if session.guest => format!("online as {name} (guest)"),
+                Some(name) => format!("online as {name}"),
+                None => "online".to_owned(),
+            },
+        ),
+        Link::Offline(reason) => (ACTIVE.red, format!("offline — {reason}")),
+    };
+
+    egui::Window::new("link")
+        .title_bar(false)
+        .resizable(false)
+        .anchor(egui::Align2::RIGHT_TOP, [-16.0, 16.0])
+        .show(contexts.ctx_mut()?, |ui| {
+            ui.horizontal(|ui| {
+                let (rect, _) = ui.allocate_exact_size(egui::vec2(8.0, 8.0), egui::Sense::hover());
+                ui.painter().circle_filled(rect.center(), 4.0, colour);
+                ui.label(egui::RichText::new(text).color(ACTIVE.subtext0).size(12.0));
+            });
+        });
+    Ok(())
 }
 
 const HEALTH_COLOUR: egui::Color32 = ACTIVE.red;

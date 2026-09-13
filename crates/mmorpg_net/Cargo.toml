@@ -31,6 +31,21 @@ avian3d = { workspace = true, default-features = false, features = [
 ] }
 serde = { workspace = true, features = ["derive"] }
 
+[dev-dependencies]
+# The protocol is registered against resources the client and server plugin
+# groups insert, and this crate enables neither -- it is linked by both ends and
+# must not drag one end's transport into the other. The tests need both, so they
+# ask for them here.
+lightyear = { workspace = true, features = [
+	"client",
+	"server",
+	"replication",
+	"prediction",
+	"interpolation",
+	"input_native",
+	"netcode",
+] }
+
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--cfg", "docsrs"]

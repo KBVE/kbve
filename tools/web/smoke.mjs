@@ -20,6 +20,15 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const dist = process.argv[2] ?? 'dist';
 const seconds = Number(process.argv[3] ?? 45);
 
+// A multiplayer bundle asks a live server for a connect token as it starts.
+// Pointing a build gate at production would make it fail when the cluster is
+// mid-rollout and pass when it is not, so the harness answers that request
+// instead -- by refusing it, which is the path a player with no network takes
+// and the one the game has to survive.
+//
+// Set to the exact URL the bundle calls. Unset for a single-player game.
+const stubToken = process.env.SMOKE_STUB_TOKEN ?? '';
+
 const note = (m) => console.log(`::notice::${m}`);
 const warn = (m) => console.log(`::warning::${m}`);
 const fail = (m) => console.log(`::error::${m}`);
@@ -82,14 +91,32 @@ try {
 	const page = await browser.newPage();
 
 	const errors = [];
+	let stubRejections = 0;
 	page.on('console', (m) => {
 		if (m.type() !== 'error') return;
 		// Chrome logs a failed request twice: here without the URL, and through
 		// the response handler with it. Keep the one that says which file.
 		if (/Failed to load resource/.test(m.text())) return;
+		// The refusal above is this harness's doing, and the browser reports a
+		// refused fetch to the console as well as to the caller. Dropped only
+		// while a stub is armed, and only for the fetch rejection it causes --
+		// a real asset that fails to load still arrives through the response
+		// handler with its status and URL.
+		if (stubToken && /TypeError: Failed to fetch/.test(m.text())) {
+			stubRejections += 1;
+			return;
+		}
 		errors.push(m.text());
 	});
 	page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+
+	let tokenAsked = 0;
+	if (stubToken) {
+		await page.route(stubToken, (route) => {
+			tokenAsked += 1;
+			return route.abort();
+		});
+	}
 	page.on('response', (r) => {
 		if (r.status() >= 400 && !isMetaProbe(r.url())) errors.push(`HTTP ${r.status()} ${r.url()}`);
 	});
@@ -127,9 +154,23 @@ try {
 		note(`rendering at ${canvas.w}x${canvas.h}`);
 	}
 
+	// Proves the networking is actually in the bundle. `net` is a cargo
+	// feature, and a bundle built without it looks identical from out here --
+	// it renders, it takes a canvas, it reports no errors, and it is a
+	// single-player game shipped as a multiplayer one.
+	if (stubToken && !tokenAsked) {
+		fail(`the bundle never asked ${stubToken} for a token; it was built without networking`);
+		exitCode = 1;
+	} else if (stubToken) {
+		note(
+			`asked for a connect token ${tokenAsked}x and survived being refused ` +
+				`(${stubRejections} rejection(s) logged)`,
+		);
+	}
+
 	if (errors.length) {
 		fail(`${errors.length} console error(s) in ${seconds}s`);
-		for (const e of errors.slice(0, 20)) console.log(`  ${e.split('\n')[0]}`);
+		for (const e of errors.slice(0, 20)) console.log(`  ${e}`);
 		exitCode = 1;
 	} else {
 		note(`no console errors in ${seconds}s`);
