@@ -582,12 +582,11 @@ async fn resolve_world(
     save_path: &str,
 ) -> Result<String, String> {
     let path = format!("{save_path}/Config/WindowsServer/GameUserSettings.ini");
-    let script = format!("cat '{path}'");
-    let ini = kubectl_output(&[
-        "exec", pod, "-n", namespace, "-c", container, "--", "sh", "-c", &script,
-    ])
-    .await
-    .map_err(|e| format!("read GameUserSettings.ini: {e}"))?;
+    let args = exec_script_args(pod, namespace, container, "cat \"$1\"", &[&path]);
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let ini = kubectl_output(&refs)
+        .await
+        .map_err(|e| format!("read GameUserSettings.ini: {e}"))?;
     parse_dedicated_server_name(&ini).ok_or_else(|| "DedicatedServerName not found".to_string())
 }
 
@@ -602,6 +601,7 @@ async fn backup_before_rotate(
     } else {
         opts.world.clone()
     };
+    validate_world(&world)?;
     let ts = epoch_secs();
     let args = backup_tar_args(
         gameserver,
@@ -631,6 +631,68 @@ async fn backup_before_rotate(
     Ok(format!("backup-{world}-{ts}.tar.gz"))
 }
 
+/// Reject a world name that would break out of the shell word or the save
+/// directory it is meant to name.
+///
+/// The name is not ours: with `--world` unset it is read out of the game's own
+/// `GameUserSettings.ini`, which the server writes from admin-editable
+/// settings. Quoting alone is not enough -- a name is also a path component
+/// handed to `tar`, so `..` has to go too.
+fn validate_world(world: &str) -> Result<(), String> {
+    if world.is_empty() {
+        return Err("world name is empty".to_string());
+    }
+    if world == ".." || world.contains('/') || world.contains('\\') {
+        return Err(format!("world name {world:?} contains a path separator"));
+    }
+    if let Some(bad) = world.chars().find(|c| c.is_control()) {
+        return Err(format!("world name contains a control character {bad:?}"));
+    }
+    Ok(())
+}
+
+/// Build `kubectl exec ... -- sh -c <script> sh <args...>`.
+///
+/// The values go in as positional parameters rather than being interpolated
+/// into the script. They used to be pasted into single quotes, which a single
+/// quote in any of them ends: a world of `a'; rm -rf /; '` ran as its own
+/// command inside the game container, and the world name is read from a config
+/// file the server writes. `sh -c` takes the word after the script as `$0`, so
+/// the caller's first value is `$1`.
+fn exec_script_args(
+    pod: &str,
+    namespace: &str,
+    container: &str,
+    script: &str,
+    params: &[&str],
+) -> Vec<String> {
+    let mut args = vec![
+        "exec".to_string(),
+        pod.to_string(),
+        "-n".to_string(),
+        namespace.to_string(),
+        "-c".to_string(),
+        container.to_string(),
+        "--".to_string(),
+        "sh".to_string(),
+        "-c".to_string(),
+        script.to_string(),
+        // $0. sh needs a name here before it starts counting at $1.
+        "sh".to_string(),
+    ];
+    args.extend(params.iter().map(|p| p.to_string()));
+    args
+}
+
+const BACKUP_TAR_SCRIPT: &str = "set -eu; \
+mkdir -p \"$1\"; \
+archive=\"$1/backup-$2-$3.tar.gz\"; \
+tar czf \"$archive\" -C \"$4\" \
+\"SaveGames/0/$2\" \
+'Config/WindowsServer/GameUserSettings.ini' \
+'Config/WindowsServer/PalWorldSettings.ini'; \
+ls -l \"$archive\"";
+
 fn backup_tar_args(
     pod: &str,
     namespace: &str,
@@ -640,28 +702,17 @@ fn backup_tar_args(
     backup_dir: &str,
     ts: &str,
 ) -> Vec<String> {
-    let archive = format!("{backup_dir}/backup-{world}-{ts}.tar.gz");
-    let script = format!(
-        "set -eu; mkdir -p '{backup_dir}'; \
-tar czf '{archive}' -C '{save_path}' \
-'SaveGames/0/{world}' \
-'Config/WindowsServer/GameUserSettings.ini' \
-'Config/WindowsServer/PalWorldSettings.ini'; \
-ls -l '{archive}'"
-    );
-    vec![
-        "exec".to_string(),
-        pod.to_string(),
-        "-n".to_string(),
-        namespace.to_string(),
-        "-c".to_string(),
-        container.to_string(),
-        "--".to_string(),
-        "sh".to_string(),
-        "-c".to_string(),
-        script,
-    ]
+    exec_script_args(
+        pod,
+        namespace,
+        container,
+        BACKUP_TAR_SCRIPT,
+        &[backup_dir, world, ts, save_path],
+    )
 }
+
+const PRUNE_SCRIPT: &str =
+    "ls -1t \"$1\"/backup-*.tar.gz 2>/dev/null | tail -n +\"$2\" | xargs -r rm -f";
 
 fn prune_args(
     pod: &str,
@@ -670,22 +721,14 @@ fn prune_args(
     backup_dir: &str,
     keep: u32,
 ) -> Vec<String> {
-    let start = keep.saturating_add(1);
-    let script = format!(
-        "ls -1t '{backup_dir}'/backup-*.tar.gz 2>/dev/null | tail -n +{start} | xargs -r rm -f"
-    );
-    vec![
-        "exec".to_string(),
-        pod.to_string(),
-        "-n".to_string(),
-        namespace.to_string(),
-        "-c".to_string(),
-        container.to_string(),
-        "--".to_string(),
-        "sh".to_string(),
-        "-c".to_string(),
-        script,
-    ]
+    let start = keep.saturating_add(1).to_string();
+    exec_script_args(
+        pod,
+        namespace,
+        container,
+        PRUNE_SCRIPT,
+        &[backup_dir, &start],
+    )
 }
 
 fn parse_dedicated_server_name(ini: &str) -> Option<String> {
@@ -987,13 +1030,64 @@ mod rotate_tests {
         assert_eq!(&a[2..7], &["-n", "palworld", "-c", "palworld", "--"]);
         assert_eq!(a[7], "sh");
         assert_eq!(a[8], "-c");
-        let script = a.last().unwrap();
-        assert!(script.contains("/palworld/backups/backup-CB8B6E-1737.tar.gz"));
-        assert!(script.contains("-C '/palworld/Pal/Saved'"));
-        assert!(script.contains("'SaveGames/0/CB8B6E'"));
+        let script = &a[9];
+        assert!(script.contains("-C \"$4\""));
+        assert!(script.contains("\"SaveGames/0/$2\""));
         assert!(script.contains("Config/WindowsServer/GameUserSettings.ini"));
         assert!(script.contains("Config/WindowsServer/PalWorldSettings.ini"));
-        assert!(!script.contains("-C '/palworld/Pal/Saved' 'Saved'"));
+
+        // $0 then $1..$4. The values are arguments, never part of the script.
+        assert_eq!(
+            &a[10..],
+            &[
+                "sh",
+                "/palworld/backups",
+                "CB8B6E",
+                "1737",
+                "/palworld/Pal/Saved"
+            ]
+        );
+    }
+
+    /// The world name reaches here from the game's own GameUserSettings.ini.
+    /// Interpolating it into the script let a single quote close the quoting
+    /// and start a new command inside the game container.
+    #[test]
+    fn backup_tar_args_keeps_a_hostile_world_out_of_the_script() {
+        let hostile = "a'; rm -rf /; '";
+        let a = super::backup_tar_args(
+            "palworld",
+            "palworld",
+            "palworld",
+            "/palworld/Pal/Saved",
+            hostile,
+            "/palworld/backups",
+            "1737",
+        );
+        let script = &a[9];
+        assert!(
+            !script.contains("rm -rf"),
+            "world name reached the script body: {script}"
+        );
+        assert!(
+            a.contains(&hostile.to_string()),
+            "world should be an argument"
+        );
+    }
+
+    #[test]
+    fn validate_world_rejects_what_tar_would_escape_with() {
+        assert!(super::validate_world("CB8B6E").is_ok());
+        // A quote is harmless once the value is an argument rather than script
+        // text, so validation does not need to reject it. A path separator is
+        // a different matter: the name is also a directory tar is told to read.
+        assert!(super::validate_world("a'; id; '").is_ok());
+        assert!(super::validate_world("a'; rm -rf /; '").is_err());
+        assert!(super::validate_world("").is_err());
+        assert!(super::validate_world("..").is_err());
+        assert!(super::validate_world("../../etc").is_err());
+        assert!(super::validate_world("a\\b").is_err());
+        assert!(super::validate_world("a\nb").is_err());
     }
 
     #[test]
@@ -1003,10 +1097,11 @@ mod rotate_tests {
             &a[0..7],
             &["exec", "palworld", "-n", "palworld", "-c", "palworld", "--"]
         );
-        let s = a.last().unwrap();
-        assert!(s.contains("ls -1t '/palworld/backups'/backup-*.tar.gz"));
-        assert!(s.contains("tail -n +6"));
-        assert!(s.contains("xargs -r rm -f"));
+        let script = &a[9];
+        assert!(script.contains("ls -1t \"$1\"/backup-*.tar.gz"));
+        assert!(script.contains("tail -n +\"$2\""));
+        assert!(script.contains("xargs -r rm -f"));
+        assert_eq!(&a[10..], &["sh", "/palworld/backups", "6"]);
     }
 
     #[test]
