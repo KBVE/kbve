@@ -49,12 +49,7 @@ fn delete_path(path: &str) -> std::io::Result<()> {
     }
 }
 
-pub fn sweep_orphans(
-    dirs: &[PathBuf],
-    known: &HashSet<String>,
-    ttl_secs: u64,
-    now: u64,
-) -> usize {
+pub fn sweep_orphans(dirs: &[PathBuf], known: &HashSet<String>, ttl_secs: u64, now: u64) -> usize {
     let mut entries = Vec::new();
     for dir in dirs {
         entries.extend(scan_dir(dir));

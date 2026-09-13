@@ -170,7 +170,10 @@ fn run_worker_loop(database: &str) {
         }
 
         if SCHEMA_MISSING_LOGGED.swap(false, Ordering::Relaxed) {
-            log!("kilobase tables found in database '{}' - resuming", database);
+            log!(
+                "kilobase tables found in database '{}' - resuming",
+                database
+            );
         }
 
         if let Err(e) = process_refresh_cycle() {
@@ -405,7 +408,9 @@ pub fn kilobase_job_id(schema_name: &str, view_name: &str) -> Option<i32> {
                  WHERE schema_name = $1 AND view_name = $2 AND is_active = true",
                 None,
                 &[
-                    unsafe { DatumWithOid::new(schema_name.into_datum().unwrap(), pg_sys::TEXTOID) },
+                    unsafe {
+                        DatumWithOid::new(schema_name.into_datum().unwrap(), pg_sys::TEXTOID)
+                    },
                     unsafe { DatumWithOid::new(view_name.into_datum().unwrap(), pg_sys::TEXTOID) },
                 ],
             )
@@ -837,10 +842,7 @@ mod tests {
 
     #[test]
     fn test_resolve_database_name_preserves_internal_characters() {
-        assert_eq!(
-            resolve_database_name(Some(cstring("my-db_01"))),
-            "my-db_01"
-        );
+        assert_eq!(resolve_database_name(Some(cstring("my-db_01"))), "my-db_01");
     }
 
     #[test]

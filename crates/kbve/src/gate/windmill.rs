@@ -55,9 +55,10 @@ impl WindmillBridge {
         {
             let cache = self.cache.lock().await;
             if let Some(entry) = cache.get(email)
-                && entry.exp - 60 > now {
-                    return Ok(entry.token.clone());
-                }
+                && entry.exp - 60 > now
+            {
+                return Ok(entry.token.clone());
+            }
         }
 
         if !self.user_exists(client, email).await? {

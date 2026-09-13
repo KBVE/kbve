@@ -1,5 +1,6 @@
 use lapin::{
-    Channel, Connection, ConnectionProperties, Consumer, ExchangeKind, options::*,
+    Channel, Connection, ConnectionProperties, Consumer, ExchangeKind,
+    options::*,
     types::{AMQPValue, FieldTable},
 };
 use serde::{Deserialize, Serialize};
@@ -323,7 +324,11 @@ async fn consume_spin_up(mut consumer: Consumer, svc: Arc<OWSService>) {
             // annotation. Read `maps` directly (not via `mapinstances`): the first server of a zone
             // is allocated before its `mapinstances` row exists. A DB error falls back to a
             // conservative value (not the 1-min not-found default) so a blip can't self-shutdown a server.
-            let empty_shutdown_minutes = if svc.state().config.reaper.stamp_empty_shutdown_annotation
+            let empty_shutdown_minutes = if svc
+                .state()
+                .config
+                .reaper
+                .stamp_empty_shutdown_annotation
             {
                 let m = match InstanceRepo(&svc.state().db)
                     .get_map_minutes_to_shutdown_after_empty(guid, &msg.map_name)
@@ -346,8 +351,12 @@ async fn consume_spin_up(mut consumer: Consumer, svc: Arc<OWSService>) {
                 0 // annotation stamping off: no DB read, no annotation (see allocate.rs)
             };
 
-            let pipeline =
-                AllocationPipeline::new(guid, &msg.map_name, &svc.state().db, empty_shutdown_minutes);
+            let pipeline = AllocationPipeline::new(
+                guid,
+                &msg.map_name,
+                &svc.state().db,
+                empty_shutdown_minutes,
+            );
 
             match async {
                 let p = pipeline.allocate_via_agones(agones).await?;
@@ -378,7 +387,10 @@ async fn consume_spin_up(mut consumer: Consumer, svc: Arc<OWSService>) {
                     // `ows.serverspinup.dlx` → `rows.spinup.dlq` (declared in `spawn_consumer`, audit
                     // L1) for inspection, instead of silently dropping it.
                     if delivery.redelivered {
-                        warn!(zone = msg.zone_instance_id, "Dead-lettering spin-up after one retry (→ rows.spinup.dlq)");
+                        warn!(
+                            zone = msg.zone_instance_id,
+                            "Dead-lettering spin-up after one retry (→ rows.spinup.dlq)"
+                        );
                         let _ = delivery.reject(BasicRejectOptions { requeue: false }).await;
                         continue;
                     }

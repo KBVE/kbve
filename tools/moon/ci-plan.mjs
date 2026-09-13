@@ -40,7 +40,14 @@ import { godotMatrix } from '../release/godot-matrix.mjs';
 // The static-analysis lane. Everything else -- e2e, container, containerx,
 // publish -- has a workflow of its own with the registry credentials, the
 // docker daemon or the Playwright browsers it needs.
-const CI_TASKS = new Set(['lint', 'test', 'typecheck', 'check']);
+//
+// `format` belongs here and was missing: `cargo fmt --check` and `ruff format
+// --check` need nothing a lint shard does not already have, and without them
+// nothing in CI ever looked at formatting. It had drifted in 46 Rust files and
+// 13 Python ones by the time anyone checked, and a contributor running
+// `cargo fmt` locally made it worse rather than better -- rustfmt.toml set
+// `edition` but not `style_edition`, so the formatter disagreed with the tree.
+const CI_TASKS = new Set(['lint', 'test', 'typecheck', 'check', 'format']);
 
 // The most shards to split the plan across. Fewer are used when there is less
 // to run than this.

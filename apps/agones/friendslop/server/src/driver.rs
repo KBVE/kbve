@@ -156,147 +156,150 @@ pub fn spawn(
         ..PetConfig::default()
     };
 
-    let thread = std::thread::Builder::new()
-        .name("friendslop-sim".into())
-        .spawn(move || {
-            // The terrain contract goes out in Welcome so the client stops having
-            // to agree with the server by convention.
-            let session_config = SessionConfig {
-                terrain_extent: extent,
-                terrain_resolution: resolution.max(2) as u32,
-                water_level,
-                road_width,
-                stone_grid_size,
-                tree_grid_size,
-                stone_seed,
-                tree_seed,
-                harvest_reach,
-                pets,
-                ..SessionConfig::default()
-            };
-            let mut host = HostSession::dedicated(transport.clone(), session_config, sim, seed);
-            if let Some(authority) = authority {
-                host = host.with_authority(authority);
-            }
-            // Spawns stand on the ground rather than at a fixed altitude. The host
-            // has no terrain of its own to sample — with streaming on it never sees
-            // a SetTerrain at all — so the generator is handed over directly.
-            //
-            // The selected ground, not the authored one. Sampling the authored
-            // field under a region world hands every join a height from a
-            // landscape nobody is standing in — buried on its hills, dropped
-            // over its seas.
-            let spawn_gen = Ground::new(ground_source, seed as i32, &HeightParams {
-                seed: seed as i32,
-                ..Default::default()
-            });
-            host = host.with_ground(Arc::new(move |x, z| spawn_gen.height(x, z)));
-
-            // The bridge exists where the river does, which is only on the
-            // authored field. A region world gets no footprint rather than one
-            // measured against a river it does not have.
-            let field_gen = HeightGen::new(&HeightParams {
-                seed: seed as i32,
-                ..Default::default()
-            });
-            if ground_source == GroundSource::Authored {
-                host.set_bridge(Some(
-                    BridgePlan::new(&field_gen, extent, water_level, road_width)
-                        .footprint(&field_gen),
-                ));
-            }
-
-            let mut props = PropField::new(PropConfig {
-                seed,
-                extent,
-                stride,
-                water_level,
-                road_width,
-                stone_grid_size,
-                tree_grid_size,
-                stone_seed,
-                tree_seed,
-            });
-            let mut streamer = if stream {
-                let mut s = TerrainStreamer::new(StreamConfig {
-                    seed,
+    let thread =
+        std::thread::Builder::new()
+            .name("friendslop-sim".into())
+            .spawn(move || {
+                // The terrain contract goes out in Welcome so the client stops having
+                // to agree with the server by convention.
+                let session_config = SessionConfig {
+                    terrain_extent: extent,
+                    terrain_resolution: resolution.max(2) as u32,
+                    water_level,
+                    road_width,
+                    stone_grid_size,
+                    tree_grid_size,
+                    stone_seed,
+                    tree_seed,
+                    harvest_reach,
+                    pets,
+                    ..SessionConfig::default()
+                };
+                let mut host = HostSession::dedicated(transport.clone(), session_config, sim, seed);
+                if let Some(authority) = authority {
+                    host = host.with_authority(authority);
+                }
+                // Spawns stand on the ground rather than at a fixed altitude. The host
+                // has no terrain of its own to sample — with streaming on it never sees
+                // a SetTerrain at all — so the generator is handed over directly.
+                //
+                // The selected ground, not the authored one. Sampling the authored
+                // field under a region world hands every join a height from a
+                // landscape nobody is standing in — buried on its hills, dropped
+                // over its seas.
+                let spawn_gen = Ground::new(
                     ground_source,
-                    water_level: cfg.water_level,
-                    road_width: cfg.road_width,
-                    extent,
-                    resolution,
-                    stride,
-                    keep_radius,
-                    max_inflight: 2,
+                    seed as i32,
+                    &HeightParams {
+                        seed: seed as i32,
+                        ..Default::default()
+                    },
+                );
+                host = host.with_ground(Arc::new(move |x, z| spawn_gen.height(x, z)));
+
+                // The bridge exists where the river does, which is only on the
+                // authored field. A region world gets no footprint rather than one
+                // measured against a river it does not have.
+                let field_gen = HeightGen::new(&HeightParams {
+                    seed: seed as i32,
+                    ..Default::default()
                 });
-                s.prime(host.world_mut());
-                tracing::info!(extent, stride, keep_radius, "terrain streaming enabled");
-                Some(s)
-            } else {
-                // One tile at the origin, exactly as before.
-                if let Some(terrain) = terrain {
-                    host.set_terrain(terrain);
-                }
-                props.sync(&[[0.0, 0.0]], host.world_mut());
-                None
-            };
-            let mut props_revision = u64::MAX;
-
-            let step = Duration::from_secs_f64(sim.timestep());
-            let mut next = Instant::now();
-            let mut scratch = SimSnapshot::default();
-            let mut players: Vec<[f32; 2]> = Vec::new();
-            let mut ticks: u64 = 0;
-
-            while !stop_t.load(Ordering::Relaxed) {
-                transport.pump();
-                for peer in transport.take_disconnects() {
-                    tracing::info!(peer = peer.0, "peer disconnected");
-                    host.remove_player(peer);
+                if ground_source == GroundSource::Authored {
+                    host.set_bridge(Some(
+                        BridgePlan::new(&field_gen, extent, water_level, road_width)
+                            .footprint(&field_gen),
+                    ));
                 }
 
-                if let Some(streamer) = streamer.as_mut()
-                    && ticks.is_multiple_of(STREAM_INTERVAL_TICKS)
-                {
-                    let bodies: Vec<BodyId> = host.roster().iter().map(|p| p.body).collect();
-                    host.world_mut().snapshot_into(&mut scratch);
-                    players.clear();
-                    players.extend(
-                        bodies
-                            .iter()
-                            .filter_map(|b| scratch.body(*b).map(|s| [s.iso.pos[0], s.iso.pos[2]])),
-                    );
-                    streamer.update(&players, host.world_mut());
-                    let regions = streamer.loaded_origins();
-                    props.sync(&regions, host.world_mut());
-                    // The solver stops a body at a wall, but a pet steers by a field,
-                    // and a landmark levels its own ground -- so without this a field
-                    // reads a walled capital as the flattest country for miles.
-                    host.set_landmarks(streamer.footprints(&field_gen));
-                    regions_t.store(host.world_mut().terrain_region_count(), Ordering::Relaxed);
-                }
+                let mut props = PropField::new(PropConfig {
+                    seed,
+                    extent,
+                    stride,
+                    water_level,
+                    road_width,
+                    stone_grid_size,
+                    tree_grid_size,
+                    stone_seed,
+                    tree_seed,
+                });
+                let mut streamer = if stream {
+                    let mut s = TerrainStreamer::new(StreamConfig {
+                        seed,
+                        ground_source,
+                        water_level: cfg.water_level,
+                        road_width: cfg.road_width,
+                        extent,
+                        resolution,
+                        stride,
+                        keep_radius,
+                        max_inflight: 2,
+                    });
+                    s.prime(host.world_mut());
+                    tracing::info!(extent, stride, keep_radius, "terrain streaming enabled");
+                    Some(s)
+                } else {
+                    // One tile at the origin, exactly as before.
+                    if let Some(terrain) = terrain {
+                        host.set_terrain(terrain);
+                    }
+                    props.sync(&[[0.0, 0.0]], host.world_mut());
+                    None
+                };
+                let mut props_revision = u64::MAX;
 
-                if props.revision() != props_revision {
-                    props_revision = props.revision();
-                    host.set_pet_obstacles(props.discs());
-                }
+                let step = Duration::from_secs_f64(sim.timestep());
+                let mut next = Instant::now();
+                let mut scratch = SimSnapshot::default();
+                let mut players: Vec<[f32; 2]> = Vec::new();
+                let mut ticks: u64 = 0;
 
-                host.tick();
-                ticks += 1;
-                tick_t.fetch_add(1, Ordering::Relaxed);
-                if ticks.is_multiple_of(STREAM_INTERVAL_TICKS) {
-                    pets_t.store(host.pet_count(), Ordering::Relaxed);
-                    fields_t.store(host.pet_field_count(), Ordering::Relaxed);
-                }
+                while !stop_t.load(Ordering::Relaxed) {
+                    transport.pump();
+                    for peer in transport.take_disconnects() {
+                        tracing::info!(peer = peer.0, "peer disconnected");
+                        host.remove_player(peer);
+                    }
 
-                next += step;
-                match next.checked_duration_since(Instant::now()) {
-                    Some(wait) => std::thread::sleep(wait),
-                    None => next = Instant::now(),
+                    if let Some(streamer) = streamer.as_mut()
+                        && ticks.is_multiple_of(STREAM_INTERVAL_TICKS)
+                    {
+                        let bodies: Vec<BodyId> = host.roster().iter().map(|p| p.body).collect();
+                        host.world_mut().snapshot_into(&mut scratch);
+                        players.clear();
+                        players.extend(bodies.iter().filter_map(|b| {
+                            scratch.body(*b).map(|s| [s.iso.pos[0], s.iso.pos[2]])
+                        }));
+                        streamer.update(&players, host.world_mut());
+                        let regions = streamer.loaded_origins();
+                        props.sync(&regions, host.world_mut());
+                        // The solver stops a body at a wall, but a pet steers by a field,
+                        // and a landmark levels its own ground -- so without this a field
+                        // reads a walled capital as the flattest country for miles.
+                        host.set_landmarks(streamer.footprints(&field_gen));
+                        regions_t.store(host.world_mut().terrain_region_count(), Ordering::Relaxed);
+                    }
+
+                    if props.revision() != props_revision {
+                        props_revision = props.revision();
+                        host.set_pet_obstacles(props.discs());
+                    }
+
+                    host.tick();
+                    ticks += 1;
+                    tick_t.fetch_add(1, Ordering::Relaxed);
+                    if ticks.is_multiple_of(STREAM_INTERVAL_TICKS) {
+                        pets_t.store(host.pet_count(), Ordering::Relaxed);
+                        fields_t.store(host.pet_field_count(), Ordering::Relaxed);
+                    }
+
+                    next += step;
+                    match next.checked_duration_since(Instant::now()) {
+                        Some(wait) => std::thread::sleep(wait),
+                        None => next = Instant::now(),
+                    }
                 }
-            }
-        })
-        .expect("spawn sim thread");
+            })
+            .expect("spawn sim thread");
 
     Driver {
         stop,

@@ -3,8 +3,8 @@
 //! Uses a single object store with composite keys (`"table\0key"`) to avoid
 //! needing to know all table names at IndexedDB open time.
 
-use std::sync::OnceLock;
 use rexie::{ObjectStore, Rexie, TransactionMode};
+use std::sync::OnceLock;
 use wasm_bindgen::JsValue;
 
 use crate::error::DbError;

@@ -50,7 +50,9 @@ fn ulid_bytes(name: &str) -> Vec<u8> {
 
 fn city(name: &str, mood: u32, status: CityStateStatus) -> CityStateRecord {
     CityStateRecord {
-        id: Some(Ulid { value: ulid_bytes(name) }),
+        id: Some(Ulid {
+            value: ulid_bytes(name),
+        }),
         root_hex: Some(Vec2I { x: 0, y: 0 }),
         status: status as i32,
         mood,
@@ -77,21 +79,14 @@ fn take_snapshot() -> Option<EmpireSnapshot> {
 #[test]
 fn publish_take_round_trip_preserves_payload() {
     let _g = lock();
-    let bytes = build_snapshot(vec![city(
-        "alpha",
-        80,
-        CityStateStatus::Allied,
-    )]);
+    let bytes = build_snapshot(vec![city("alpha", 80, CityStateStatus::Allied)]);
     let ok = unsafe { uniti_empire_publish(bytes.as_ptr(), bytes.len()) };
     assert_eq!(ok, 1);
 
     let echoed = take_snapshot().expect("snapshot should be retrievable");
     assert_eq!(echoed.cities.len(), 1);
     assert_eq!(echoed.cities[0].mood, 80);
-    assert_eq!(
-        echoed.cities[0].status,
-        CityStateStatus::Allied as i32
-    );
+    assert_eq!(echoed.cities[0].status, CityStateStatus::Allied as i32);
 }
 
 #[test]
@@ -135,10 +130,7 @@ fn tick_skips_sticky_end_states() {
 
     let snap = take_snapshot().unwrap();
     assert_eq!(snap.cities[0].mood, 60);
-    assert_eq!(
-        snap.cities[0].status,
-        CityStateStatus::Vassal as i32
-    );
+    assert_eq!(snap.cities[0].status, CityStateStatus::Vassal as i32);
     assert_eq!(snap.cities[1].mood, 90);
     assert_eq!(snap.cities[2].mood, 5);
 }
@@ -146,11 +138,7 @@ fn tick_skips_sticky_end_states() {
 #[test]
 fn tick_increments_generation() {
     let _g = lock();
-    let bytes = build_snapshot(vec![city(
-        "g",
-        50,
-        CityStateStatus::Neutral,
-    )]);
+    let bytes = build_snapshot(vec![city("g", 50, CityStateStatus::Neutral)]);
     unsafe { uniti_empire_publish(bytes.as_ptr(), bytes.len()) };
 
     let before = take_snapshot().unwrap().generation;
@@ -162,11 +150,7 @@ fn tick_increments_generation() {
 #[test]
 fn async_ticker_drifts_mood_in_background() {
     let _g = lock();
-    let bytes = build_snapshot(vec![city(
-        "bg",
-        90,
-        CityStateStatus::Allied,
-    )]);
+    let bytes = build_snapshot(vec![city("bg", 90, CityStateStatus::Allied)]);
     unsafe { uniti_empire_publish(bytes.as_ptr(), bytes.len()) };
 
     let started = unsafe { uniti_empire_async_start() };
@@ -188,11 +172,7 @@ fn async_ticker_drifts_mood_in_background() {
 #[test]
 fn async_ticker_idempotent_start() {
     let _g = lock();
-    let bytes = build_snapshot(vec![city(
-        "idem",
-        50,
-        CityStateStatus::Neutral,
-    )]);
+    let bytes = build_snapshot(vec![city("idem", 50, CityStateStatus::Neutral)]);
     unsafe { uniti_empire_publish(bytes.as_ptr(), bytes.len()) };
 
     assert_eq!(unsafe { uniti_empire_async_start() }, 1);

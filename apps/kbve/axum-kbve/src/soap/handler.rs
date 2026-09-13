@@ -445,7 +445,10 @@ mod tests {
         })
         .unwrap();
         assert_eq!(ok["scope"], "node");
-        assert!(ok["error"].is_null(), "error must serialize, not be skipped");
+        assert!(
+            ok["error"].is_null(),
+            "error must serialize, not be skipped"
+        );
         assert_eq!(ok["latency_ms"], 7);
 
         let failed = serde_json::to_value(SoapExecResponse {

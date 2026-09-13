@@ -254,13 +254,15 @@ mod tests {
         // their Debug output is what a failing log line will carry.
         assert!(format!("{:?}", HoldOutcome::Placed { amount: 42 }).contains("42"));
         assert!(format!("{:?}", HoldError::MissingAccount).contains("MissingAccount"));
-        assert!(format!(
-            "{:?}",
-            HoldError::Insufficient {
-                balance_short_of: 7
-            }
-        )
-        .contains('7'));
+        assert!(
+            format!(
+                "{:?}",
+                HoldError::Insufficient {
+                    balance_short_of: 7
+                }
+            )
+            .contains('7')
+        );
         assert!(format!("{:?}", HoldError::Other("boom".into())).contains("boom"));
     }
 
