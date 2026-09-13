@@ -7,11 +7,11 @@
 
 use std::sync::LazyLock;
 
-use bevy_kbve_dialogue::{DialogueDb, DialogueGraph};
 use bevy_items::{
     EquipSlot as ProtoEquipSlot, GearSpecialType, ItemDb, Rarity, StatusEffectKind, UseEffectType,
     inventory_adapter::ProtoItemKind,
 };
+use bevy_kbve_dialogue::{DialogueDb, DialogueGraph};
 use bevy_mapdb::{MapDb, WorldObjectType};
 use bevy_npc::NpcDb;
 use bevy_quests::QuestDb;
@@ -2412,8 +2412,12 @@ mod dialogue_tests {
         let farewell = get_dialogue_node(graph, "farewell").expect("a farewell node");
         assert_eq!(bevy_kbve_dialogue::next_node(farewell), None);
         assert!(
-            bevy_kbve_dialogue::choices(graph, farewell, &bevy_kbve_dialogue::DialogueContext::default())
-                .is_empty(),
+            bevy_kbve_dialogue::choices(
+                graph,
+                farewell,
+                &bevy_kbve_dialogue::DialogueContext::default()
+            )
+            .is_empty(),
             "nothing to reply to means the conversation is over"
         );
     }

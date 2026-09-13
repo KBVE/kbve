@@ -221,13 +221,10 @@ pub unsafe extern "C" fn uniti_empire_async_stop() {
 /// Per-city mood drift + status recompute. Sticky end-states bail
 /// early so diplomacy decisions don't auto-revert.
 fn drift_city(city: &mut CityStateRecord) {
-    let status = CityStateStatus::try_from(city.status)
-        .unwrap_or(CityStateStatus::Neutral);
+    let status = CityStateStatus::try_from(city.status).unwrap_or(CityStateStatus::Neutral);
     if matches!(
         status,
-        CityStateStatus::Vassal
-            | CityStateStatus::Annexed
-            | CityStateStatus::Razed
+        CityStateStatus::Vassal | CityStateStatus::Annexed | CityStateStatus::Razed
     ) {
         return;
     }

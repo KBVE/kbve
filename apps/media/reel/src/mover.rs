@@ -31,7 +31,8 @@ pub fn move_completed(src: &Path, library_dir: &Path) -> anyhow::Result<Moved> {
         anyhow::bail!("source is empty: {}", src.display());
     }
     std::fs::create_dir_all(library_dir)?;
-    let file_name = src.file_name()
+    let file_name = src
+        .file_name()
         .ok_or_else(|| anyhow::anyhow!("source has no file name"))?;
     let dest = library_dir.join(file_name);
     std::fs::rename(src, &dest)?;

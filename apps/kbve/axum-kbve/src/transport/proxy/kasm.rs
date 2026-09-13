@@ -2,7 +2,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use axum::{
-    body::{Body},
+    body::Body,
     extract::{FromRequestParts, Path, Request},
     http::{HeaderMap, StatusCode, header},
     response::{IntoResponse, Response},
@@ -747,7 +747,6 @@ async fn relay_nav_response(workspace: &str, resp: reqwest::Response) -> Respons
     )
         .into_response()
 }
-
 
 #[cfg(test)]
 mod tests {

@@ -125,10 +125,13 @@ def resize(colour: np.ndarray, alpha: np.ndarray, size: tuple[int, int]):
     # twentieth covered can come back reading as wholly covered and holding a
     # colour brighter than anything in the scan -- white flecks around the leaf,
     # and streaks wherever the flood then carried them outward.
-    scaled = np.asarray(
-        Image.fromarray((premultiplied * 255.0).astype(np.uint8)).resize(size, Image.BOX),
-        dtype=np.float32,
-    ) / 255.0
+    scaled = (
+        np.asarray(
+            Image.fromarray((premultiplied * 255.0).astype(np.uint8)).resize(size, Image.BOX),
+            dtype=np.float32,
+        )
+        / 255.0
+    )
 
     out_alpha = scaled[..., 3:4]
 
@@ -166,7 +169,7 @@ def unpaper(colour: np.ndarray, alpha: np.ndarray) -> np.ndarray:
         count = cover[:-2, 1:-1] + cover[2:, 1:-1] + cover[1:-1, :-2] + cover[1:-1, 2:]
 
         grown = (count > 0.0) & ~known
-        filled[grown] = (total[grown] / count[grown][..., None])
+        filled[grown] = total[grown] / count[grown][..., None]
         known |= grown
 
     return filled

@@ -37,7 +37,12 @@ DIRECTIONS = 16
 LAYERS = ("Body", "Shadow")
 
 REQUIRED_INFO_KEYS = {
-    "name", "version", "factorio_version", "title", "author", "description",
+    "name",
+    "version",
+    "factorio_version",
+    "title",
+    "author",
+    "description",
 }
 
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
@@ -86,20 +91,16 @@ def check_info() -> dict:
         raise TestFail(f"info.json missing keys: {sorted(missing)}")
 
     if not VERSION_RE.match(info["version"]):
-        raise TestFail(
-            f"info.json version '{info['version']}' must match X.Y.Z")
+        raise TestFail(f"info.json version '{info['version']}' must match X.Y.Z")
 
     if not FACTORIO_VERSION_RE.match(info["factorio_version"]):
-        raise TestFail(
-            f"info.json factorio_version '{info['factorio_version']}' must match X.Y")
+        raise TestFail(f"info.json factorio_version '{info['factorio_version']}' must match X.Y")
 
     name = info["name"]
     if not re.match(r"^[a-z0-9][a-z0-9_-]*$", name):
-        raise TestFail(
-            f"info.json name '{name}' invalid for Factorio mod (lowercase, dashes only)")
+        raise TestFail(f"info.json name '{name}' invalid for Factorio mod (lowercase, dashes only)")
 
-    print(
-        f"  info.json OK  (name={name} version={info['version']} fv={info['factorio_version']})")
+    print(f"  info.json OK  (name={name} version={info['version']} fv={info['factorio_version']})")
     return info
 
 
@@ -125,8 +126,7 @@ def check_sheet(anim: str, layer: str, frame_count: int) -> bool:
     want = (frame_count * FRAME, DIRECTIONS * FRAME)
     if size != want:
         raise TestFail(
-            f"{path.name}: size {size}, expected {want} "
-            f"(={frame_count} frames × {FRAME}, ={DIRECTIONS} dirs × {FRAME})"
+            f"{path.name}: size {size}, expected {want} (={frame_count} frames × {FRAME}, ={DIRECTIONS} dirs × {FRAME})"
         )
     return True
 
@@ -140,11 +140,9 @@ def check_all_sheets(frames: dict[str, int]) -> None:
             if check_sheet(anim, layer, count):
                 present += 1
     if present == 0:
-        print(
-            f"  graphics    SKIP  (no sheets baked yet — run :bake to populate {GRAPHICS.relative_to(ROOT)})")
+        print(f"  graphics    SKIP  (no sheets baked yet — run :bake to populate {GRAPHICS.relative_to(ROOT)})")
     else:
-        print(
-            f"  graphics OK ({present}/{total} sheets, {len(frames)} anims × {len(LAYERS)} layers)")
+        print(f"  graphics OK ({present}/{total} sheets, {len(frames)} anims × {len(LAYERS)} layers)")
 
 
 EXTRA_PNGS = (
@@ -173,8 +171,7 @@ def check_extras() -> None:
             raise TestFail(f"{rel}: cannot open ({e})")
         if rel in MIPMAP_STRIP_PNGS and size != MIPMAP_EXPECTED_SIZE:
             raise TestFail(
-                f"{rel}: expected mipmap strip {MIPMAP_EXPECTED_SIZE}, got {size} — "
-                "re-run tools/make_icon.py"
+                f"{rel}: expected mipmap strip {MIPMAP_EXPECTED_SIZE}, got {size} — re-run tools/make_icon.py"
             )
         found += 1
     print(f"  extras      ({found}/{len(EXTRA_PNGS)} present)")
@@ -206,8 +203,7 @@ def check_locale() -> None:
     for key in LOCALE_REQUIRED_KEYS:
         if f"{key}=" not in text:
             raise TestFail(f"locale missing key {key}")
-    print(
-        f"  locale OK   ({len(LOCALE_REQUIRED_KEYS)} required keys present)")
+    print(f"  locale OK   ({len(LOCALE_REQUIRED_KEYS)} required keys present)")
 
 
 def check_settings() -> None:
@@ -235,12 +231,10 @@ def check_wired_anims(frames: dict[str, int]) -> None:
     src = PROTO_PATH.read_text()
     wired = set(find_rotated_calls(src))
     if not wired:
-        raise TestFail(
-            "no rotated(...) calls found in orc.lua — nothing is wired")
+        raise TestFail("no rotated(...) calls found in orc.lua — nothing is wired")
     unknown = wired - frames.keys()
     if unknown:
-        raise TestFail(
-            f"orc.lua wires anim(s) not declared in FRAMES: {sorted(unknown)}")
+        raise TestFail(f"orc.lua wires anim(s) not declared in FRAMES: {sorted(unknown)}")
     print(f"  wiring OK   ({sorted(wired)} active in proto)")
 
 

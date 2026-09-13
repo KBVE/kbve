@@ -140,11 +140,18 @@ impl QPatrol {
         self.sense.neighbours.clear();
         self.sense
             .neighbours
-            .extend(crowd.as_slice().as_chunks::<5>().0.iter().map(|c| Neighbour {
-                position: [c[0], c[1]],
-                velocity: [c[2], c[3]],
-                radius: c[4],
-            }));
+            .extend(
+                crowd
+                    .as_slice()
+                    .as_chunks::<5>()
+                    .0
+                    .iter()
+                    .map(|c| Neighbour {
+                        position: [c[0], c[1]],
+                        velocity: [c[2], c[3]],
+                        radius: c[4],
+                    }),
+            );
     }
 
     /// This body's own radius, so what counts as a collision is measured rather

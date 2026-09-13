@@ -2,9 +2,9 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use axum::{
-    body::{Body},
+    body::Body,
     extract::{Path, Request},
-    http::{StatusCode},
+    http::StatusCode,
     response::{IntoResponse, Response},
 };
 use reqwest::Client;
@@ -177,4 +177,3 @@ async fn guacamole_ws_bridge(
 
     Ok(())
 }
-

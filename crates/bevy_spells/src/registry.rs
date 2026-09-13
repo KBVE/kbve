@@ -117,4 +117,3 @@ impl SpellDb {
         self.by_id.iter().map(|(&id, s)| (id, s))
     }
 }
-

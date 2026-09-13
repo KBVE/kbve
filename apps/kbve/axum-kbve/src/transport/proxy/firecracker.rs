@@ -1,8 +1,9 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use crate::auth::jwt_cache::TokenInfo;
 use axum::{
-    body::{Body},
+    body::Body,
     extract::{Path, Request},
     http::{HeaderMap, HeaderValue, StatusCode},
     response::{IntoResponse, Response},
@@ -10,7 +11,6 @@ use axum::{
 use reqwest::Client;
 use serde_json::json;
 use tracing::warn;
-use crate::auth::jwt_cache::TokenInfo;
 
 use super::core::*;
 
@@ -97,7 +97,6 @@ pub async fn firecracker_openapi_handler(req: Request<Body>) -> Response {
             .into_response(),
     }
 }
-
 
 static FIRECRACKER_NET: OnceLock<ServiceProxy> = OnceLock::new();
 
@@ -424,4 +423,3 @@ pub async fn firecracker_fc_public_handler(
             .into_response(),
     }
 }
-

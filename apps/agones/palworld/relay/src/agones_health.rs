@@ -64,7 +64,9 @@ pub async fn run(cfg: Config) -> Result<()> {
                     sent_ready = true;
                     debug!(url = %ready_url, "Agones /ready posted from relay");
                 }
-                Err(e) => warn!(url = %ready_url, error = %e, "Agones /ready POST failed; will retry"),
+                Err(e) => {
+                    warn!(url = %ready_url, error = %e, "Agones /ready POST failed; will retry")
+                }
             }
         }
     }

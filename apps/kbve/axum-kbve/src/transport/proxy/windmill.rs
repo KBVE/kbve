@@ -1,16 +1,16 @@
 use std::sync::OnceLock;
 use std::time::Duration;
 
+use crate::auth::jwt_cache::staff_perm;
 use axum::{
-    body::{Body},
+    body::Body,
     extract::{Path, Request},
-    http::{StatusCode},
+    http::StatusCode,
     response::{IntoResponse, Response},
 };
 use reqwest::Client;
 use serde_json::json;
 use tracing::warn;
-use crate::auth::jwt_cache::staff_perm;
 
 use super::core::*;
 
@@ -135,4 +135,3 @@ pub async fn windmill_proxy_handler(path: Option<Path<String>>, req: Request<Bod
             .into_response(),
     }
 }
-

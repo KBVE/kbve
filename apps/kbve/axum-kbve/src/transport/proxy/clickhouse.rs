@@ -1,7 +1,7 @@
 use std::sync::OnceLock;
 
 use axum::{
-    body::{Bytes},
+    body::Bytes,
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
