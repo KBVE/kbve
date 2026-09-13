@@ -6,6 +6,7 @@
 //! client predicts the same step locally so the character turns on the frame the
 //! key goes down, and lightyear rolls it back when the two disagree.
 
+use std::collections::{HashMap, HashSet};
 use std::net::SocketAddr;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -18,6 +19,8 @@ use lightyear::prelude::*;
 use mmorpg_net::{
     Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, PlayerId, PlayerInput, PlayerName, TICK_HZ,
 };
+
+use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights};
 
 use crate::token::unpack_identity;
 
@@ -81,14 +84,16 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr) -> App {
     });
     app.add_plugins(MmorpgProtocolPlugin);
 
+    app.init_resource::<Ground>();
     app.insert_resource(NetcodeKey(private_key));
     app.insert_resource(GameAddr(game_addr));
 
-    app.add_systems(Startup, (start_listening, spawn_ground));
+    app.add_systems(Startup, start_listening);
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
     app.add_systems(FixedUpdate, drive_players);
+    app.add_systems(Update, stream_ground);
 
     app
 }
@@ -126,24 +131,67 @@ fn start_listening(mut commands: Commands, key: Res<NetcodeKey>, addr: Res<GameA
     );
 }
 
-/// A floor, so a character that spawns at head height lands instead of falling
-/// forever. The real terrain is the client's heightfield; matching it server-side
-/// is the next piece of work, and until then everyone stands on the same plane.
-fn spawn_ground(mut commands: Commands) {
-    commands.spawn((
-        RigidBody::Static,
-        Collider::cuboid(512.0, 1.0, 512.0),
-        Position(Vec3::new(0.0, -0.5, 0.0)),
-    ));
+/// Chebyshev radius in chunks of the ground kept collidable around a player.
+///
+/// Smaller than the client's view ring on purpose: the server only needs the
+/// ground a body can reach before the next tick, not the ground a player can
+/// see.
+const GROUND_CHUNKS: i32 = 2;
+
+/// The chunk colliders currently spawned, by coordinate.
+#[derive(Resource, Default)]
+struct Ground(HashMap<IVec2, Entity>);
+
+/// Keeps a collider under every player and nowhere else.
+///
+/// The server used to stand everyone on one flat slab while the client walked
+/// a heightfield, so every slope was a disagreement the prediction had to lose.
+/// Both sides now build from `mmorpg_world::chunk_heights`, so the ground the
+/// server simulates is the ground the player sees.
+fn stream_ground(
+    mut commands: Commands,
+    mut ground: ResMut<Ground>,
+    players: Query<&Position, With<PlayerId>>,
+) {
+    let mut wanted: HashSet<IVec2> = HashSet::new();
+    for position in &players {
+        let center = chunk_at(position.0);
+        for dx in -GROUND_CHUNKS..=GROUND_CHUNKS {
+            for dz in -GROUND_CHUNKS..=GROUND_CHUNKS {
+                wanted.insert(center + IVec2::new(dx, dz));
+            }
+        }
+    }
+
+    ground.0.retain(|coord, entity| {
+        let keep = wanted.contains(coord);
+        if !keep {
+            commands.entity(*entity).despawn();
+        }
+        keep
+    });
+
+    for coord in wanted {
+        if ground.0.contains_key(&coord) {
+            continue;
+        }
+        let center = mmorpg_world::chunk_center(coord);
+        let entity = commands
+            .spawn((
+                RigidBody::Static,
+                Collider::heightfield(chunk_heights(coord), Vec3::new(CHUNK_SIZE, 1.0, CHUNK_SIZE)),
+                Position(Vec3::new(center.x, 0.0, center.y)),
+            ))
+            .id();
+        ground.0.insert(coord, entity);
+    }
 }
 
 /// lightyear wants a `ReplicationSender` on the connection entity before the
 /// connection completes; adding it when the link appears is the documented
 /// order.
 fn on_link(trigger: On<Add, LinkOf>, mut commands: Commands) {
-    commands
-        .entity(trigger.entity)
-        .insert(ReplicationSender);
+    commands.entity(trigger.entity).insert(ReplicationSender);
 }
 
 /// A client finished the netcode handshake: give it a character.

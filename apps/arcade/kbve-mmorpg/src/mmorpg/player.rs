@@ -12,7 +12,7 @@ use bevy_skills::SkillProfile;
 
 use super::character::{MoveIntent, spawn_character};
 use super::combat::{CameraLock, Faction, make_combatant};
-use super::world::height_at;
+use mmorpg_world::height_at;
 
 /// How many idle characters to place beside the player.
 ///

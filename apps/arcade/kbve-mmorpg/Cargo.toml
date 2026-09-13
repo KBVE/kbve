@@ -58,6 +58,7 @@ bevy = { workspace = true, features = [
 	"tonemapping_luts",
 	"zstd_rust",
 ] }
+mmorpg_world = { path = "../../../crates/mmorpg_world" }
 kinetree = { path = "../../../crates/kinetree" }
 # `net` only -- see the feature above.
 mmorpg_net = { path = "../../../crates/mmorpg_net", optional = true }
