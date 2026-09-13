@@ -288,6 +288,16 @@ fn start_abilities(
     mut commands: Commands,
 ) {
     for request in requests.read() {
+        // The dead do not act. Only the target was checked before this, which
+        // was enough while the only caster was a living player: a corpse whose
+        // last keypress was still queued went on swinging, and so did anything
+        // whose brain had not noticed it was dead. Silent rather than a
+        // denial, because a denial is retried and there is nothing here to
+        // wait for.
+        if actors.dead.get(request.caster).is_ok() {
+            continue;
+        }
+
         let Ok(bar) = actors.bars.get(request.caster) else {
             continue;
         };

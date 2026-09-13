@@ -15,7 +15,7 @@ use bevy_inventory::{Inventory, ItemKind};
 use bevy_skills::SkillProfile;
 use combat::{AbilityBar, ActiveEffects, Casting, Combatant, Dead};
 
-use super::combat::{Faction, Target};
+use super::combat::{Faction, Reviving, Target};
 use super::inventory::{Loot, SLOTS};
 use super::player::Player;
 use super::skills::combat_levels;
@@ -34,6 +34,7 @@ impl Plugin for UiPlugin {
             (
                 apply_theme,
                 draw_frames,
+                draw_defeat,
                 draw_inventory,
                 draw_skills,
                 draw_action_bar,
@@ -244,6 +245,42 @@ fn draw_frames(
 ///
 /// Slots rather than a flat list, because a stack that split across two of them
 /// is the state a player needs to see; a summed total would hide it.
+/// Says so when you are dead, and for how much longer.
+///
+/// Without this the respawn reads as a teleport: the screen carries on, the
+/// camera keeps following a body that has stopped answering the keyboard, and
+/// six seconds later you are standing somewhere else. The count is the part
+/// that makes it a rule rather than a glitch -- it tells the player the world
+/// is going to fix this, and when.
+fn draw_defeat(mut contexts: EguiContexts, player: Query<&Reviving, With<Player>>) -> Result {
+    let Ok(reviving) = player.single() else {
+        return Ok(());
+    };
+
+    egui::Area::new(egui::Id::new("defeat"))
+        .anchor(egui::Align2::CENTER_CENTER, [0.0, -40.0])
+        .show(contexts.ctx_mut()?, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.label(
+                    egui::RichText::new("You died")
+                        .size(34.0)
+                        .strong()
+                        .color(HEALTH_COLOUR),
+                );
+                ui.label(
+                    egui::RichText::new(format!(
+                        "back on your feet in {:.0}",
+                        reviving.0.max(0.0).ceil()
+                    ))
+                    .size(16.0)
+                    .color(ACTIVE.lavender),
+                );
+            });
+        });
+
+    Ok(())
+}
+
 fn draw_skills(mut contexts: EguiContexts, profile: Query<&SkillProfile, With<Player>>) -> Result {
     let Ok(profile) = profile.single() else {
         return Ok(());

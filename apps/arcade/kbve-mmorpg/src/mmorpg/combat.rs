@@ -530,8 +530,11 @@ fn report_landings(mut landings: MessageReader<AbilityLanded>, health: Query<&Co
 pub struct Respawns(pub Vec3);
 
 /// A corpse counting down to getting up. Seconds remaining.
+///
+/// Public because the interface reads it: a player who drops and reappears six
+/// seconds later with nothing said has been teleported, not killed.
 #[derive(Component)]
-struct Reviving(f32);
+pub struct Reviving(pub f32);
 
 /// Starts the count for anything that died and has somewhere to come back to.
 fn begin_revival(

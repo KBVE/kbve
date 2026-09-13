@@ -6,6 +6,7 @@
 //! steers, and the one system that reads a key.
 
 use bevy::prelude::*;
+use combat::Dead;
 
 use super::camera::{CameraTarget, OrbitCamera};
 use bevy_skills::SkillProfile;
@@ -218,7 +219,7 @@ fn read_input(
     time: Res<Time>,
     auto: Res<Autowalk>,
     camera: Single<&OrbitCamera>,
-    mut controlled: Query<&mut MoveIntent, With<Player>>,
+    mut controlled: Query<&mut MoveIntent, (With<Player>, Without<Dead>)>,
 ) {
     if auto.enabled {
         let leg = if auto.turn_rate < -1.5 && auto.turn_rate > -2.5 {
