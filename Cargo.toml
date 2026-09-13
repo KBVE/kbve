@@ -11,7 +11,7 @@ members = [
 	'apps/discordsh/api',
 	'apps/discordsh/bot',
 	'apps/kbve/axum-kbve',
-	'apps/kbve/kbve-gate',
+	'services/api/gate',
 	'apps/chuckrpg/api',
 	'apps/rentearth/axum-rentearth',
 	'apps/rareicon/api',

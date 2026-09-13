@@ -151,6 +151,12 @@ projects:
         # `pip install kbve` all stay kbve.
         kbve-py: 'packages/python/kbve'
 
+        # services/api: APIs that belong to no one product and are called by
+        # several. The gate is the first; the axum services under apps/ stay
+        # where they are until each is shown to be shared rather than a
+        # product's own backend.
+        kbve-gate: 'services/api/gate'
+
         # Rust services still under apps/; the libraries moved to crates/.
         agones-shim: 'apps/agones/shim'
         mail: 'services/mail'
@@ -175,7 +181,6 @@ projects:
         herbmail-server: 'apps/agones/herbmail/server'
         irc-gateway: 'apps/irc/api'
         jobboard: 'apps/jobboard'
-        kbve-gate: 'apps/kbve/kbve-gate'
         kbve-kubectl: 'services/kubectl'
         kilobase: 'apps/kbve/kilobase'
         reel: 'apps/media/reel'

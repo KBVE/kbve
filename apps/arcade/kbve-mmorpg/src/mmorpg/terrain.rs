@@ -2,9 +2,10 @@
 
 use avian3d::prelude::*;
 use bevy::asset::RenderAssetUsages;
-use bevy::platform::collections::HashMap;
+use bevy::platform::collections::{HashMap, HashSet};
 use bevy::prelude::*;
 use bevy::render::mesh::{Indices, PrimitiveTopology};
+use crossbeam_channel::{Receiver, Sender, unbounded};
 
 use super::terrain_material::{
     BloodParams, TerrainExtension, TerrainMaterial, TerrainParams, blank_layers, layer_array,
@@ -21,8 +22,17 @@ pub const VIEW_CHUNKS: i32 = 6;
 /// Chebyshev radius in chunks that gets a collider.
 pub const COLLIDER_CHUNKS: i32 = 2;
 
-/// Chunks built per frame outside the initial seed.
-pub const CHUNK_BUDGET: usize = 2;
+/// Chunks being built at once, outside the initial seed.
+///
+/// This is a count of outstanding jobs rather than a per-frame budget, because
+/// the work no longer happens on the frame that asks for it. What it bounds is
+/// how much can arrive at once: every finished chunk still costs the main
+/// thread a mesh registration and an entity spawn, and a hundred landing
+/// together would trade a build stall for an install one.
+///
+/// Eight fills the 169-chunk view in roughly twenty frames without the arrival
+/// rate ever being what limits it.
+pub const CHUNK_JOBS: usize = 8;
 
 /// How far skirt vertices hang below the chunk edge, hiding LOD cracks.
 const SKIRT_DROP: f32 = 8.0;
@@ -38,7 +48,11 @@ impl Plugin for TerrainPlugin {
             .add_plugins(MaterialPlugin::<WaterMaterial>::default())
             .init_resource::<ChunkMap>()
             .add_systems(Startup, seed_terrain)
-            .add_systems(Update, (assemble_ground_layers, stream_chunks));
+            .init_resource::<ChunkForge>()
+            .add_systems(
+                Update,
+                (assemble_ground_layers, install_built_chunks, stream_chunks).chain(),
+            );
     }
 }
 
@@ -67,6 +81,31 @@ struct GroundStrips {
 #[derive(Resource, Default)]
 struct ChunkMap {
     live: HashMap<IVec2, Entity>,
+}
+
+/// The workers building chunks, and what they have been asked for.
+///
+/// A channel rather than a set of task handles: a finished chunk has to be
+/// picked up by whichever system runs next, and polling a handle per chunk per
+/// frame is more bookkeeping than reading one queue.
+#[derive(Resource)]
+struct ChunkForge {
+    finished: Sender<BuiltChunk>,
+    arrived: Receiver<BuiltChunk>,
+    /// Asked for but not yet arrived, so the same chunk is not queued twice
+    /// while the view sits on it.
+    building: HashSet<IVec2>,
+}
+
+impl Default for ChunkForge {
+    fn default() -> Self {
+        let (finished, arrived) = unbounded();
+        Self {
+            finished,
+            arrived,
+            building: HashSet::new(),
+        }
+    }
 }
 
 /// LOD for a chunk `ring` steps away from the center, halving resolution per step.
@@ -258,31 +297,57 @@ fn chunk_collider(coord: IVec2) -> Collider {
     )
 }
 
-fn spawn_chunk(
+/// One chunk's geometry, built away from the main thread.
+///
+/// Everything in here is a pure function of `(coord, lod)`, which is what lets
+/// it move at all: the worker never reads the world and the main thread never
+/// waits on it.
+struct BuiltChunk {
+    coord: IVec2,
+    lod: u32,
+    mesh: Mesh,
+    water: Option<Mesh>,
+    collider: Option<Collider>,
+}
+
+/// Builds one chunk. Safe to call from any thread.
+fn build_chunk(coord: IVec2, lod: u32, ring: i32) -> BuiltChunk {
+    BuiltChunk {
+        coord,
+        lod,
+        mesh: chunk_mesh(coord, lod),
+        water: (ring <= WATER_CHUNKS)
+            .then(|| water_mesh(coord, lod))
+            .flatten(),
+        collider: (ring <= COLLIDER_CHUNKS).then(|| chunk_collider(coord)),
+    }
+}
+
+/// Puts a built chunk into the world.
+///
+/// The irreducible half: registering a mesh and spawning an entity both touch
+/// `World`, so they stay here however the geometry was produced.
+fn install_chunk(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     assets: &TerrainAssets,
-    coord: IVec2,
-    lod: u32,
-    ring: i32,
+    built: BuiltChunk,
 ) -> Entity {
-    let center = chunk_center(coord);
+    let center = chunk_center(built.coord);
     let mut chunk = commands.spawn((
-        TerrainChunk { lod },
-        Mesh3d(meshes.add(chunk_mesh(coord, lod))),
+        TerrainChunk { lod: built.lod },
+        Mesh3d(meshes.add(built.mesh)),
         MeshMaterial3d(assets.material.clone()),
         Transform::from_xyz(center.x, 0.0, center.y),
     ));
 
-    if ring <= COLLIDER_CHUNKS {
-        chunk.insert((RigidBody::Static, chunk_collider(coord), Friction::new(1.0)));
+    if let Some(collider) = built.collider {
+        chunk.insert((RigidBody::Static, collider, Friction::new(1.0)));
     }
 
     let chunk = chunk.id();
 
-    if ring <= WATER_CHUNKS
-        && let Some(surface) = water_mesh(coord, lod)
-    {
+    if let Some(surface) = built.water {
         commands.spawn((
             ChildOf(chunk),
             Mesh3d(meshes.add(surface)),
@@ -330,14 +395,8 @@ fn seed_terrain(
         for col in -COLLIDER_CHUNKS..=COLLIDER_CHUNKS {
             let coord = IVec2::new(col, row);
             let ring = ring_of(coord, IVec2::ZERO);
-            let entity = spawn_chunk(
-                &mut commands,
-                &mut meshes,
-                &assets,
-                coord,
-                lod_for_ring(ring),
-                ring,
-            );
+            let built = build_chunk(coord, lod_for_ring(ring), ring);
+            let entity = install_chunk(&mut commands, &mut meshes, &assets, built);
             map.live.insert(coord, entity);
         }
     }
@@ -382,11 +441,16 @@ fn assemble_ground_layers(
     strips.ready = true;
 }
 
+/// Asks a worker for every chunk the view wants and does not have.
+///
+/// Nothing is despawned for being stale here. The old chunk stays on screen
+/// until its replacement has actually been built, so a detail change is a swap
+/// rather than a hole -- which is the thing an inline builder could not offer,
+/// because it had the replacement in hand the moment it decided to make one.
 fn stream_chunks(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
     mut map: ResMut<ChunkMap>,
-    assets: Res<TerrainAssets>,
+    mut forge: ResMut<ChunkForge>,
     chunks: Query<&TerrainChunk>,
     camera: Query<&GlobalTransform, With<Camera3d>>,
 ) {
@@ -403,10 +467,18 @@ fn stream_chunks(
         false
     });
 
+    let free = CHUNK_JOBS.saturating_sub(forge.building.len());
+    if free == 0 {
+        return;
+    }
+
     let mut wanted = Vec::new();
     for row in -VIEW_CHUNKS..=VIEW_CHUNKS {
         for col in -VIEW_CHUNKS..=VIEW_CHUNKS {
             let coord = center + IVec2::new(col, row);
+            if forge.building.contains(&coord) {
+                continue;
+            }
             let ring = ring_of(coord, center);
             let lod = lod_for_ring(ring);
             let stale = match map.live.get(&coord) {
@@ -421,18 +493,126 @@ fn stream_chunks(
 
     wanted.sort_unstable_by_key(|(ring, ..)| *ring);
 
-    for (ring, coord, lod) in wanted.into_iter().take(CHUNK_BUDGET) {
-        if let Some(previous) = map.live.remove(&coord) {
-            commands.entity(previous).despawn();
-        }
-        let entity = spawn_chunk(&mut commands, &mut meshes, &assets, coord, lod, ring);
-        map.live.insert(coord, entity);
+    for (ring, coord, lod) in wanted.into_iter().take(free) {
+        forge.building.insert(coord);
+        let finished = forge.finished.clone();
+        // Dropped rather than held: the handle only exists to cancel or await,
+        // and the channel is how the answer comes back. Dropping it detaches
+        // the task, which keeps running.
+        drop(bevy_tasker::spawn(async move {
+            // A closed channel means the game is shutting down, which is not
+            // worth a log line on the way out.
+            let _ = finished.send(build_chunk(coord, lod, ring));
+        }));
     }
 }
 
+/// Installs whatever the workers finished, and retires what it replaces.
+fn install_built_chunks(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut map: ResMut<ChunkMap>,
+    mut forge: ResMut<ChunkForge>,
+    assets: Res<TerrainAssets>,
+    camera: Query<&GlobalTransform, With<Camera3d>>,
+) {
+    let Ok(view) = camera.single() else {
+        return;
+    };
+    let center = chunk_at(view.translation());
+
+    // `try_iter` rather than a loop over `recv`: this must never block the
+    // frame, and an empty channel is the ordinary case.
+    let arrivals: Vec<BuiltChunk> = forge.arrived.try_iter().collect();
+    for built in arrivals {
+        forge.building.remove(&built.coord);
+
+        // The view moved while this was building and no longer wants it. The
+        // work is thrown away rather than installed and immediately despawned.
+        if ring_of(built.coord, center) > VIEW_CHUNKS {
+            continue;
+        }
+
+        let coord = built.coord;
+        let entity = install_chunk(&mut commands, &mut meshes, &assets, built);
+        // Retired only now that its replacement exists, so a detail change
+        // never leaves a gap in the ground.
+        if let Some(previous) = map.live.insert(coord, entity) {
+            commands.entity(previous).despawn();
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The memo behind `height_at` is thread-local, so a chunk built on a
+    /// worker warms a different cache than one built here. If that ever
+    /// changed the answer, the ground a player walks on would depend on which
+    /// thread happened to build it -- and the collider and the mesh are built
+    /// on different ones.
+    #[test]
+    fn a_chunk_is_the_same_whichever_thread_builds_it() {
+        let coord = IVec2::new(3, -2);
+        let here = chunk_mesh(coord, 0);
+        let there = std::thread::spawn(move || chunk_mesh(coord, 0))
+            .join()
+            .expect("builder thread panicked");
+
+        assert_eq!(positions(&here), positions(&there));
+        assert_eq!(
+            here.attribute(Mesh::ATTRIBUTE_NORMAL)
+                .and_then(|values| values.as_float3())
+                .map(<[[f32; 3]]>::to_vec),
+            there
+                .attribute(Mesh::ATTRIBUTE_NORMAL)
+                .and_then(|values| values.as_float3())
+                .map(<[[f32; 3]]>::to_vec),
+        );
+    }
+
+    /// A worker that warmed its cache on one part of the world must not carry
+    /// it into another. Building the neighbours first is what an actual
+    /// streaming worker does.
+    #[test]
+    fn a_warm_worker_builds_the_same_chunk_as_a_cold_one() {
+        let coord = IVec2::new(-5, 7);
+        let cold = std::thread::spawn(move || chunk_mesh(coord, 0))
+            .join()
+            .expect("builder thread panicked");
+        let warm = std::thread::spawn(move || {
+            for neighbour in [IVec2::new(40, 40), IVec2::new(-9, 1), IVec2::new(0, 0)] {
+                let _ = chunk_mesh(neighbour, 0);
+            }
+            chunk_mesh(coord, 0)
+        })
+        .join()
+        .expect("builder thread panicked");
+
+        assert_eq!(positions(&cold), positions(&warm));
+    }
+
+    /// Only the near rings carry a collider and a water surface, and
+    /// `build_chunk` is now the only thing that decides it.
+    #[test]
+    fn only_the_near_rings_get_a_collider_and_water() {
+        assert!(build_chunk(IVec2::ZERO, 0, 0).collider.is_some());
+        assert!(
+            build_chunk(IVec2::ZERO, 0, COLLIDER_CHUNKS)
+                .collider
+                .is_some()
+        );
+        assert!(
+            build_chunk(IVec2::ZERO, 0, COLLIDER_CHUNKS + 1)
+                .collider
+                .is_none()
+        );
+        assert!(
+            build_chunk(IVec2::ZERO, 2, WATER_CHUNKS + 1)
+                .water
+                .is_none()
+        );
+    }
 
     fn positions(mesh: &Mesh) -> Vec<[f32; 3]> {
         match mesh.attribute(Mesh::ATTRIBUTE_POSITION).unwrap() {

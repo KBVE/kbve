@@ -51,11 +51,29 @@ on:
             - '!apps/mc/**/*.mdx'
             - '.github/workflows/ci-mc.yml'
 
+# One lane per ref, and nothing runs twice for one commit.
+#
+# There was no concurrency here at all, so every push and every pull request
+# synchronise opened a run that nothing superseded. And the triggers overlap
+# exactly -- the same four paths on push to dev and main and on a pull request
+# to dev and main -- so the dev->main release pull request, whose head is the
+# tip of dev, re-ran everything the push to dev had already run for that same
+# sha. Eleven of the last twenty runs were that duplicate.
+#
+# Check runs belong to the sha rather than to the run that produced them, so
+# the release pull request shows the push's results either way; the jobs below
+# are gated on not being it. ci.yml and ci-codeql.yml were gated the same way
+# for the same reason.
+concurrency:
+    group: ci-mc-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions: {}
 
 jobs:
     plan:
         name: Plan
+        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
@@ -177,6 +195,7 @@ jobs:
 
     client-smoke:
         name: Headless Client Smoke (Loom runClient)
+        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 25
         env:
@@ -236,6 +255,7 @@ jobs:
 
     server-ping-smoke:
         name: Server Ping Smoke (fabric + mc-monitor)
+        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 25
         env:
@@ -323,7 +343,7 @@ jobs:
 
     dependency-review:
         name: Dependency Review (PR delta)
-        if: ${{ github.event_name == 'pull_request' }}
+        if: ${{ github.event_name == 'pull_request' && github.head_ref != 'dev' }}
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:

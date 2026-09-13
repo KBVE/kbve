@@ -284,7 +284,6 @@ jobs:
                       crates
                       apps/kbve/kilobase
                       apps/kbve/axum-kbve
-                      apps/kbve/kbve-gate
                       apps/arcade/isometric/src-tauri
                       apps/kbve/desktop-kbve/src-tauri
                       apps/herbmail/api
@@ -298,6 +297,7 @@ jobs:
                       apps/cryptothrone/api
                       apps/rows
                       apps/jobboard
+                      services/api/gate
                       services/metrics
                       services/firecracker
                       services/kubectl

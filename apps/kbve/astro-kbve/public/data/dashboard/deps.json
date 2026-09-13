@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-09-12T05:40:06Z",
+  "generated_at": "2026-09-13T06:32:34Z",
   "node": {
-    "count": 72,
-    "major": 28,
+    "count": 78,
+    "major": 34,
     "items": [
       {
         "name": "@astrojs/markdown-remark",
@@ -24,7 +24,7 @@
         "name": "@babel/core",
         "current": "7.29.7",
         "wanted": "7.29.7",
-        "latest": "8.0.1",
+        "latest": "8.0.5",
         "type": "devDependencies",
         "major": true
       },
@@ -40,7 +40,7 @@
         "name": "@babel/runtime",
         "current": "7.27.6",
         "wanted": "7.27.6",
-        "latest": "8.0.0",
+        "latest": "8.0.5",
         "type": "devDependencies",
         "major": true
       },
@@ -120,7 +120,7 @@
         "name": "@tanstack/react-router",
         "current": "1.170.32",
         "wanted": "1.170.32",
-        "latest": "1.170.34",
+        "latest": "1.170.35",
         "type": "dependencies",
         "major": false
       },
@@ -224,7 +224,7 @@
         "name": "autoprefixer",
         "current": "10.5.4",
         "wanted": "10.5.4",
-        "latest": "10.5.5",
+        "latest": "10.5.6",
         "type": "devDependencies",
         "major": false
       },
@@ -253,6 +253,14 @@
         "major": false
       },
       {
+        "name": "dexie",
+        "current": "4.4.5",
+        "wanted": "4.4.5",
+        "latest": "4.4.6",
+        "type": "dependencies",
+        "major": false
+      },
+      {
         "name": "dompurify",
         "current": "3.4.14",
         "wanted": "3.4.14",
@@ -277,6 +285,14 @@
         "major": false
       },
       {
+        "name": "expo-auth-session",
+        "current": "57.0.11",
+        "wanted": "57.0.11",
+        "latest": "58.0.0",
+        "type": "dependencies",
+        "major": true
+      },
+      {
         "name": "expo-build-properties",
         "current": "57.0.8",
         "wanted": "57.0.8",
@@ -285,20 +301,36 @@
         "major": false
       },
       {
+        "name": "expo-dev-client",
+        "current": "57.0.18",
+        "wanted": "57.0.18",
+        "latest": "58.0.0",
+        "type": "dependencies",
+        "major": true
+      },
+      {
         "name": "expo-linking",
         "current": "57.0.4",
         "wanted": "57.0.4",
-        "latest": "57.0.9",
+        "latest": "58.0.0",
         "type": "dependencies",
-        "major": false
+        "major": true
       },
       {
         "name": "expo-modules-core",
         "current": "57.0.16",
         "wanted": "57.0.16",
-        "latest": "57.0.17",
+        "latest": "58.0.0",
         "type": "dependencies",
-        "major": false
+        "major": true
+      },
+      {
+        "name": "expo-web-browser",
+        "current": "57.0.2",
+        "wanted": "57.0.2",
+        "latest": "58.0.0",
+        "type": "dependencies",
+        "major": true
       },
       {
         "name": "happy-dom",
@@ -328,7 +360,7 @@
         "name": "lint-staged",
         "current": "16.4.0",
         "wanted": "16.4.0",
-        "latest": "17.5.0",
+        "latest": "17.5.1",
         "type": "devDependencies",
         "major": true
       },
@@ -336,7 +368,7 @@
         "name": "lucide",
         "current": "0.575.0",
         "wanted": "0.575.0",
-        "latest": "1.43.0",
+        "latest": "1.44.0",
         "type": "dependencies",
         "major": true
       },
@@ -344,7 +376,7 @@
         "name": "lucide-react",
         "current": "0.575.0",
         "wanted": "0.575.0",
-        "latest": "1.43.0",
+        "latest": "1.44.0",
         "type": "dependencies",
         "major": true
       },
@@ -365,10 +397,18 @@
         "major": false
       },
       {
+        "name": "mermaid",
+        "current": "11.17.2",
+        "wanted": "11.17.2",
+        "latest": "12.0.0",
+        "type": "devDependencies",
+        "major": true
+      },
+      {
         "name": "monocart-reporter",
         "current": "2.12.6",
         "wanted": "2.12.6",
-        "latest": "2.13.0",
+        "latest": "2.13.1",
         "type": "devDependencies",
         "major": false
       },
@@ -464,7 +504,7 @@
         "name": "react-native-webgpu",
         "current": "0.8.1",
         "wanted": "0.8.1",
-        "latest": "0.9.0",
+        "latest": "0.10.0",
         "type": "dependencies",
         "major": false
       },
@@ -549,6 +589,14 @@
         "major": false
       },
       {
+        "name": "vite",
+        "current": "8.2.2",
+        "wanted": "8.2.2",
+        "latest": "8.3.0",
+        "type": "devDependencies",
+        "major": false
+      },
+      {
         "name": "vite-plugin-dts",
         "current": "4.5.4",
         "wanted": "4.5.4",
@@ -576,20 +624,20 @@
         "name": "zod",
         "current": "4.5.4",
         "wanted": "4.5.4",
-        "latest": "4.6.1",
+        "latest": "4.6.2",
         "type": "dependencies",
         "major": false
       }
     ]
   },
   "rust": {
-    "count": 311,
+    "count": 313,
     "major": 1,
     "items": [
       {
         "name": "actix-codec",
         "current": "0.5.2",
-        "latest": "0.5.3",
+        "latest": "0.5.4",
         "major": false
       },
       {
@@ -1373,6 +1421,12 @@
         "major": false
       },
       {
+        "name": "codepage",
+        "current": "0.1.2",
+        "latest": "0.1.3",
+        "major": false
+      },
+      {
         "name": "combine",
         "current": "4.6.7",
         "latest": "4.6.8",
@@ -1423,7 +1477,7 @@
       {
         "name": "crc32fast",
         "current": "1.5.0",
-        "latest": "1.5.1",
+        "latest": "1.5.2",
         "major": false
       },
       {
@@ -1555,7 +1609,7 @@
       {
         "name": "fancy-regex",
         "current": "0.18.0",
-        "latest": "0.19.1",
+        "latest": "0.19.2",
         "major": false
       },
       {
@@ -1819,13 +1873,19 @@
       {
         "name": "jiff",
         "current": "0.2.34",
-        "latest": "0.2.35",
+        "latest": "0.2.37",
+        "major": false
+      },
+      {
+        "name": "jiff-core",
+        "current": "0.1.0",
+        "latest": "0.1.1",
         "major": false
       },
       {
         "name": "jiff-static",
         "current": "0.2.34",
-        "latest": "0.2.35",
+        "latest": "0.2.37",
         "major": false
       },
       {
@@ -2454,6 +2514,6 @@
       }
     ]
   },
-  "total": 383,
-  "major_total": 29
+  "total": 391,
+  "major_total": 35
 }

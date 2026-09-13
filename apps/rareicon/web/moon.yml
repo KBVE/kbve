@@ -6,10 +6,6 @@ stack: 'frontend'
 tags: ['astro']
 
 tasks:
-    # Same missing /favicon.svg as irc-web, on every page of the site.
-    check-links:
-        args: ['--baseline', 'apps/rareicon/web/link-baseline.txt']
-
     proto:
         command: 'buf generate packages/data/proto --template apps/rareicon/web/buf.gen.yaml'
         toolchains: ['node']
