@@ -22,7 +22,15 @@ pub const VIEW_CHUNKS: i32 = 6;
 pub const COLLIDER_CHUNKS: i32 = 2;
 
 /// Chunks built per frame outside the initial seed.
-pub const CHUNK_BUDGET: usize = 2;
+///
+/// Two was the budget when one chunk cost 37ms to build -- which is to say the
+/// budget was not protecting a frame, it was spreading a stall over many. A
+/// chunk is now 0.91ms at the highest detail and 0.09ms at the lowest, and the
+/// streamed ones are mostly the lowest, so six of them is well under a
+/// millisecond in the ordinary case. Filling the view takes half a second
+/// instead of a second and a half. `mmorpg::measure` is where those numbers
+/// come from; re-run it before changing this.
+pub const CHUNK_BUDGET: usize = 6;
 
 /// How far skirt vertices hang below the chunk edge, hiding LOD cracks.
 const SKIRT_DROP: f32 = 8.0;
