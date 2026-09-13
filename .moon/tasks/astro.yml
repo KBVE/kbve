@@ -73,3 +73,30 @@ tasks:
         toolchains: ['node']
         deps: ['~:sync']
         inputs: ['@group(sources)', '@group(configs)']
+
+    # An href written as a string literal is never resolved by the build, so a
+    # link to a page that does not exist ships green. The chuckrpg footer
+    # carried two of them -- /guides/getting-started/ and /game/ -- on every
+    # page of the site for months (#17256).
+    #
+    # A path served by something other than the static output (chuckrpg's
+    # /downloads is rendered by axum) is declared by the site itself:
+    #
+    #     tasks:
+    #         check-links:
+    #             args: ['--allow', '/downloads']
+    check-links:
+        command: 'node tools/web/check-links.mjs'
+        # The dist path is an arg rather than part of the command so a project
+        # that writes somewhere else can replace it -- astro-e2e lives in
+        # packages/ and builds to dist/packages/, the same mismatch its own
+        # moon.yml already handles for `build`.
+        args: ['dist/apps/$project']
+        toolchains: ['node']
+        deps: ['~:build']
+        inputs:
+            - '/dist/apps/$project/**/*.html'
+            - '/tools/web/check-links.mjs'
+        options:
+            runFromWorkspaceRoot: true
+

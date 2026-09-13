@@ -24,6 +24,15 @@ tasks:
             mergeOutputs: 'replace'
         outputs: ['/dist/packages/npm/astro-e2e']
 
+    # mergeArgs, for the reason build needs mergeOutputs: the inherited
+    # dist/apps/astro-e2e is a directory nothing writes. `replace` drops every
+    # inherited arg, and moon counts the script path as one, so it is repeated
+    # here.
+    check-links:
+        args: ['tools/web/check-links.mjs', 'dist/packages/npm/astro-e2e']
+        options:
+            mergeArgs: 'replace'
+
     dev:
         args: ['--port', '4302']
 

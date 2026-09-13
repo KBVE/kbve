@@ -40,7 +40,7 @@ import { godotMatrix } from '../release/godot-matrix.mjs';
 // The static-analysis lane. Everything else -- e2e, container, containerx,
 // publish -- has a workflow of its own with the registry credentials, the
 // docker daemon or the Playwright browsers it needs.
-const CI_TASKS = new Set(['lint', 'test', 'typecheck', 'check']);
+const CI_TASKS = new Set(['lint', 'test', 'typecheck', 'check', 'check-links']);
 
 // The most shards to split the plan across. Fewer are used when there is less
 // to run than this.
