@@ -245,6 +245,16 @@ pub struct WardrobePlugin;
 
 impl Plugin for WardrobePlugin {
     fn build(&self, app: &mut App) {
+        // `MMORPG_WARDROBE=0` leaves characters in their bodies. Not a play
+        // option -- a dressed character wears a head-only body, so without the
+        // pieces it is a floating head. It exists to measure what the pieces
+        // cost: each one is a skinned mesh of its own, and bevy writes a full
+        // set of joint matrices per skin rather than per skeleton, so dressing
+        // a character multiplies the skinning work by however many pieces it
+        // has on.
+        if std::env::var("MMORPG_WARDROBE").as_deref() == Ok("0") {
+            return;
+        }
         app.add_systems(Update, (equip, remember_joints, rebind).chain());
     }
 }
