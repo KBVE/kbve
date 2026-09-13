@@ -168,11 +168,29 @@ jobs:
                     exit 0
                   }
 
+                  # gh does not retry a 5xx, and one `gh: Server Error (HTTP
+                  # 502)` on this call took the whole workflow down with it
+                  # (#17350) -- an API blip decided whether the repository got
+                  # analysed. Three tries with a widening pause, and if the API
+                  # still will not answer, run everything: a diff this job
+                  # cannot read is a diff it cannot narrow, which is the same
+                  # conclusion the file caps reach.
+                  fetch() {
+                    for attempt in 1 2 3; do
+                      if gh api "$@" > files.txt; then
+                        return 0
+                      fi
+                      echo "::warning::gh api failed (attempt $attempt of 3)"
+                      sleep $(( attempt * 5 ))
+                    done
+                    return 1
+                  }
+
                   # The schedule is the backstop the narrowing below leans on,
                   # and a manual run is someone asking for the whole thing.
                   case "$EVENT" in
                     pull_request)
-                      gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename' > files.txt
+                      fetch "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename' || all
                       cap=3000
                       ;;
                     push)
@@ -181,7 +199,7 @@ jobs:
                       case "$BEFORE" in
                         ''|0000000000000000000000000000000000000000) all ;;
                       esac
-                      gh api "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[]?.filename' > files.txt
+                      fetch "repos/$REPO/compare/$BEFORE...$SHA" --jq '.files[]?.filename' || all
                       cap=300
                       ;;
                     *) all ;;
@@ -258,10 +276,16 @@ jobs:
             actions: read
             contents: read
 
+        # `|| '[]'` because a skipped job's outputs are the empty string, not
+        # absent, and `fromJSON('')` is an expression error rather than a
+        # falsy value -- it fails the whole run before a job exists to skip,
+        # which is why those runs report "This run likely failed because of a
+        # workflow file issue" with zero jobs and no log to read (#17350).
+        # `languages` is skipped on the dev->main release pull request.
         strategy:
             fail-fast: false
             matrix:
-                include: ${{ fromJSON(needs.languages.outputs.matrix) }}
+                include: ${{ fromJSON(needs.languages.outputs.matrix || '[]') }}
 
         steps:
             - name: Checkout

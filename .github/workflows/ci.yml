@@ -173,12 +173,20 @@ jobs:
         runs-on: ubuntu-latest
         needs: [toolchains]
         # A plan with nothing in it used to start three runners to say so.
-        if: ${{ needs.toolchains.outputs.shards != '[]' }}
+        #
+        # The empty string is tested for as well as '[]': `toolchains` is
+        # skipped on the dev->main release pull request, and a skipped job's
+        # outputs are empty rather than absent, so `!= '[]'` alone is true
+        # there and lets the job through to a matrix it cannot build.
+        if: ${{ needs.toolchains.outputs.shards != '' && needs.toolchains.outputs.shards != '[]' }}
         timeout-minutes: 120
         strategy:
             fail-fast: false
             matrix:
-                include: ${{ fromJSON(needs.toolchains.outputs.shards) }}
+                # `|| '[]'` for the same reason: `fromJSON('')` is an
+                # expression error, not a falsy value, and it fails the run
+                # before there is a job to skip.
+                include: ${{ fromJSON(needs.toolchains.outputs.shards || '[]') }}
         env:
             NEEDS_RUST: ${{ matrix.rust }}
             NEEDS_PYTHON: ${{ matrix.python }}
@@ -367,7 +375,7 @@ jobs:
     godot:
         name: Godot
         needs: [toolchains]
-        if: ${{ needs.toolchains.outputs.godot != '[]' }}
+        if: ${{ needs.toolchains.outputs.godot != '' && needs.toolchains.outputs.godot != '[]' }}
         permissions:
             contents: read
             actions: read
