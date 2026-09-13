@@ -195,6 +195,10 @@ CREATE TRIGGER messages_assign_thread
     FOR EACH ROW
     EXECUTE FUNCTION mail.assign_thread();
 
+CREATE INDEX IF NOT EXISTS messages_user_message_id_idx
+    ON mail.messages (user_id, message_id)
+ WHERE message_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS messages_thread_idx
     ON mail.messages (user_id, thread_id, received_at ASC);
 
