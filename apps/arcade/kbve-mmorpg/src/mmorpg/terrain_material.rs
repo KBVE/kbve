@@ -27,6 +27,62 @@ pub const LAYER_COUNT: u32 = 4;
 /// The ground material: a [`StandardMaterial`] with the splat blend layered on top.
 pub type TerrainMaterial = ExtendedMaterial<StandardMaterial, TerrainExtension>;
 
+/// A correctly shaped stand-in for the two ground arrays.
+///
+/// The material is built in `seed_terrain`, before the strips it wants have
+/// finished loading, and both bindings it declares are `2d_array`.
+/// `Handle::default()` resolves to bevy's built-in 1x1 white image, which is a
+/// plain 2D texture -- so until the real arrays arrive, every frame that draws
+/// ground fails wgpu validation with "dimension e2D doesn't match the expected
+/// dimension e2DArray", and bevy 0.19 treats a validation error as fatal and
+/// quits the app.
+///
+/// Whether that window is ever reached is a race between the PNG decode and the
+/// first terrain draw. A developer machine with a warm cache wins it every
+/// time, which is why this has never been seen; a cold CDN, a slow connection
+/// or a software renderer loses it, and the game exits partway through loading
+/// with nothing in the log that names the ground.
+///
+/// One layer of flat colour, at the layer count the shader indexes, so the
+/// binding is valid from the first frame and the swap in `adopt_ground_strips`
+/// is an upgrade rather than a repair.
+pub fn blank_layers(srgb: bool) -> Image {
+    // Mid grey reads as unlit ground for the frame or two it is visible;
+    // a flat +Z normal leaves the lighting alone.
+    let texel: [u8; 4] = if srgb {
+        [128, 128, 128, 255]
+    } else {
+        [128, 128, 255, 255]
+    };
+
+    Image {
+        data: Some(texel.repeat(LAYER_COUNT as usize)),
+        data_order: TextureDataOrder::LayerMajor,
+        texture_descriptor: TextureDescriptor {
+            label: Some("terrain_layers_blank"),
+            size: Extent3d {
+                width: 1,
+                height: 1,
+                depth_or_array_layers: LAYER_COUNT,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: TextureDimension::D2,
+            format: if srgb {
+                TextureFormat::Rgba8UnormSrgb
+            } else {
+                TextureFormat::Rgba8Unorm
+            },
+            usage: TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST,
+            view_formats: &[],
+        },
+        sampler: ImageSampler::Default,
+        texture_view_descriptor: None,
+        asset_usage: RenderAssetUsages::RENDER_WORLD,
+        copy_on_resize: false,
+    }
+}
+
 /// Uniform half of [`TerrainExtension`], mirrored by `TerrainParams` in the shader.
 #[derive(Clone, Copy, Debug, Reflect, ShaderType)]
 pub struct TerrainParams {
