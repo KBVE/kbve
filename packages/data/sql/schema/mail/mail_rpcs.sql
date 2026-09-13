@@ -199,7 +199,7 @@ LANGUAGE sql
 IMMUTABLE
 SET search_path = ''
 AS $$
-    SELECT btrim(h.value ->> 1)
+    SELECT btrim(regexp_replace(h.value ->> 1, '\s+', ' ', 'g'))
       FROM jsonb_array_elements(
                CASE WHEN jsonb_typeof(p_headers) = 'array'
                     THEN p_headers ELSE '[]'::jsonb END)
