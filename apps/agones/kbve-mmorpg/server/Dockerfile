@@ -10,7 +10,8 @@
 # The COPY list below is the crate's path-dependency closure and has to stay
 # equal to it: a missing crate fails in `cargo chef prepare` with a manifest
 # error rather than anywhere near the line that introduced it.
-#   kbve-mmorpg-server -> mmorpg_net, bevy_kbve_net -> bevy_npc -> bevy_tasker,
+#   kbve-mmorpg-server -> mmorpg_net, mmorpg_world,
+#                         bevy_kbve_net -> bevy_npc -> bevy_tasker,
 #                         jedi -> kbve-proto
 # ============================================================================
 
@@ -22,6 +23,7 @@ COPY Cargo.lock ./
 
 COPY apps/agones/kbve-mmorpg/server/Cargo.toml apps/agones/kbve-mmorpg/server/Cargo.toml
 COPY crates/mmorpg_net/Cargo.toml crates/mmorpg_net/Cargo.toml
+COPY crates/mmorpg_world/Cargo.toml crates/mmorpg_world/Cargo.toml
 COPY crates/bevy_kbve_net/Cargo.toml crates/bevy_kbve_net/Cargo.toml
 COPY crates/bevy_npc/Cargo.toml crates/bevy_npc/Cargo.toml
 COPY crates/bevy_tasker/Cargo.toml crates/bevy_tasker/Cargo.toml
@@ -32,6 +34,8 @@ RUN mkdir -p apps/agones/kbve-mmorpg/server/src && \
     echo "fn main() {}" > apps/agones/kbve-mmorpg/server/src/main.rs && \
     mkdir -p crates/mmorpg_net/src && \
     echo "" > crates/mmorpg_net/src/lib.rs && \
+    mkdir -p crates/mmorpg_world/src && \
+    echo "" > crates/mmorpg_world/src/lib.rs && \
     mkdir -p crates/bevy_kbve_net/src && \
     echo "" > crates/bevy_kbve_net/src/lib.rs && \
     mkdir -p crates/bevy_npc/src && \
@@ -85,6 +89,7 @@ COPY apps/agones/kbve-mmorpg/server/Cargo.workspace.toml Cargo.toml
 COPY Cargo.lock ./
 
 COPY crates/mmorpg_net crates/mmorpg_net
+COPY crates/mmorpg_world crates/mmorpg_world
 COPY crates/bevy_kbve_net crates/bevy_kbve_net
 COPY crates/bevy_npc crates/bevy_npc
 COPY crates/bevy_tasker crates/bevy_tasker

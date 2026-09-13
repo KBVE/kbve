@@ -15,7 +15,6 @@ pub mod npc;
 pub mod player;
 pub mod pose;
 pub mod rig;
-pub mod river;
 pub mod skills;
 pub mod style;
 pub mod target_ring;

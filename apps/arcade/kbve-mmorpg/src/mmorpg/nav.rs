@@ -14,8 +14,8 @@
 use bevy::prelude::*;
 use bevy_pathfinder::grid::{BlockGrid, CellNav, SurfaceKind};
 
-use super::river::river_at;
-use super::world::height_at;
+use mmorpg_world::height_at;
+use mmorpg_world::river::river_at;
 
 /// Metres per navigation cell.
 pub const CELL_SIZE: f32 = 1.0;

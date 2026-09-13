@@ -1,0 +1,12 @@
+# The ground both halves of the mmorpg stand on.
+#
+# Pure functions of a world seed, with no bevy systems and no renderer, so the
+# dedicated server can build the same colliders the client walks on without
+# linking a game.
+layer: 'library'
+stack: 'frontend'
+toolchains:
+    default: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'

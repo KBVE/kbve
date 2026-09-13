@@ -14,6 +14,7 @@ path = "src/main.rs"
 
 [dependencies]
 mmorpg_net = { path = "../../../../crates/mmorpg_net" }
+mmorpg_world = { path = "../../../../crates/mmorpg_world" }
 # Netcode token helpers only -- the protocol in that crate is isometric's.
 bevy_kbve_net = { path = "../../../../crates/bevy_kbve_net" }
 bevy = { workspace = true, default-features = false, features = ["std", "bevy_state"] }

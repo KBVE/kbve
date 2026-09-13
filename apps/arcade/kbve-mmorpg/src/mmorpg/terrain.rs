@@ -6,18 +6,13 @@ use bevy::platform::collections::HashMap;
 use bevy::prelude::*;
 use bevy::render::mesh::{Indices, PrimitiveTopology};
 
-use super::river::{bank_wetness, river_at};
 use super::terrain_material::{
     BloodParams, TerrainExtension, TerrainMaterial, TerrainParams, layer_array, load_ground_strips,
 };
 use super::water_material::{WaterMaterial, water_material};
-use super::world::{height_at, normal_at};
-
-/// Side length of one chunk in meters.
-pub const CHUNK_SIZE: f32 = 64.0;
-
-/// Quads per chunk side at LOD 0.
-pub const CHUNK_QUADS: u32 = 32;
+use mmorpg_world::river::{bank_wetness, river_at};
+pub use mmorpg_world::{CHUNK_QUADS, CHUNK_SIZE, chunk_at, chunk_center};
+use mmorpg_world::{height_at, normal_at};
 
 /// Chebyshev radius in chunks of the visible ring.
 pub const VIEW_CHUNKS: i32 = 6;
@@ -71,18 +66,6 @@ struct GroundStrips {
 #[derive(Resource, Default)]
 struct ChunkMap {
     live: HashMap<IVec2, Entity>,
-}
-
-/// World-space center of a chunk.
-pub fn chunk_center(coord: IVec2) -> Vec2 {
-    coord.as_vec2() * CHUNK_SIZE
-}
-
-/// Chunk containing a world-space position.
-pub fn chunk_at(position: Vec3) -> IVec2 {
-    (Vec2::new(position.x, position.z) / CHUNK_SIZE)
-        .round()
-        .as_ivec2()
 }
 
 /// LOD for a chunk `ring` steps away from the center, halving resolution per step.
@@ -268,24 +251,10 @@ pub fn water_mesh(coord: IVec2, lod: u32) -> Option<Mesh> {
 
 /// Heightfield collider for one chunk, always at full resolution so LOD cannot move the ground.
 fn chunk_collider(coord: IVec2) -> Collider {
-    let quads = CHUNK_QUADS;
-    let step = CHUNK_SIZE / quads as f32;
-    let half = CHUNK_SIZE * 0.5;
-    let center = chunk_center(coord);
-
-    let heights = (0..=quads)
-        .map(|row| {
-            (0..=quads)
-                .map(|col| {
-                    let world_x = center.x + (-half + row as f32 * step);
-                    let world_z = center.y + (-half + col as f32 * step);
-                    height_at(world_x, world_z)
-                })
-                .collect()
-        })
-        .collect();
-
-    Collider::heightfield(heights, Vec3::new(CHUNK_SIZE, 1.0, CHUNK_SIZE))
+    Collider::heightfield(
+        mmorpg_world::chunk_heights(coord),
+        Vec3::new(CHUNK_SIZE, 1.0, CHUNK_SIZE),
+    )
 }
 
 fn spawn_chunk(

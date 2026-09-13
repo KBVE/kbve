@@ -13,7 +13,7 @@ use super::action::Frozen;
 use super::character::{Cadence, Character, Flight, Grounded, Heading, LowerBody};
 use super::pose::{PosePlayback, PoseSystems};
 use super::rig::{GaitBlend, GaitSet, Rig, at};
-use super::world::{height_at, normal_at};
+use mmorpg_world::{height_at, normal_at};
 
 /// How far above and below the current ankle the ground is looked for. Past
 /// this the leg is over a cliff and the clip is left alone.

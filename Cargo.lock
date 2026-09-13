@@ -10729,6 +10729,7 @@ dependencies = [
  "kinetree",
  "lightyear",
  "mmorpg_net",
+ "mmorpg_world",
  "ron",
  "serde",
  "serde_json",
@@ -10749,6 +10750,7 @@ dependencies = [
  "lightyear",
  "lightyear_avian3d",
  "mmorpg_net",
+ "mmorpg_world",
  "rand 0.10.2",
  "serde",
  "serde_json",
@@ -12799,6 +12801,13 @@ dependencies = [
  "bevy",
  "lightyear",
  "serde",
+]
+
+[[package]]
+name = "mmorpg_world"
+version = "0.1.0"
+dependencies = [
+ "bevy",
 ]
 
 [[package]]
