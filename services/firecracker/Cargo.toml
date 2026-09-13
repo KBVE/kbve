@@ -37,6 +37,10 @@ serial_test = { workspace = true }
 # `start_paused` for the reaper and idle-sweeper tests, which otherwise have to
 # wait out a real 60-second tick. Dev-only, so the release image is unaffected.
 tokio = { workspace = true, features = ["test-util"] }
+# Builds an unconnected WalletClient for the billing tests. `WalletClient::new`
+# takes a concrete bb8 pool, so standing one up that fails on first use is the
+# only way to reach the wallet error arms without a live Postgres.
+diesel-async = { version = "0.9", features = ["postgres", "bb8"] }
 
 [features]
 default = []

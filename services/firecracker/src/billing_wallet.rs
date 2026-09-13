@@ -209,6 +209,32 @@ pub async fn mark_destroyed(
 mod tests {
     use super::*;
     use axum::http::HeaderValue;
+    use std::time::Duration;
+
+    /// A `WalletClient` whose pool points at a port nothing listens on.
+    ///
+    /// `WalletClient::new` takes a concrete `bb8` pool, so there is no seam to
+    /// substitute a fake at. `build_unchecked` skips the connection that
+    /// `build` would make up front, which leaves a client that constructs
+    /// fine and fails on first use -- the same shape as a wallet database
+    /// that has gone away while firecracker-ctl is running.
+    fn unreachable_wallet() -> Arc<WalletClient> {
+        use diesel_async::AsyncPgConnection;
+        use diesel_async::pooled_connection::AsyncDieselConnectionManager;
+        use diesel_async::pooled_connection::bb8::Pool;
+
+        let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(
+            "postgres://nobody@127.0.0.1:1/nothing",
+        );
+        let pool = Pool::builder()
+            .connection_timeout(Duration::from_millis(50))
+            .build_unchecked(manager);
+        Arc::new(WalletClient::new(pool, None))
+    }
+
+    fn outage_ctx() -> BillingContext {
+        BillingContext::new(unreachable_wallet(), true)
+    }
 
     /// Billing is off in every deployment that has no wallet configured, which
     /// is the default. Each entry point has to be a no-op there rather than an
@@ -302,5 +328,149 @@ mod tests {
         let a = settle_idempotency_key("fc-demo-1");
         let b = settle_idempotency_key("fc-demo-2");
         assert_ne!(a, b);
+    }
+
+    /// Teardown runs settle, then mark_destroyed, on a path that has already
+    /// killed the VMM. If a wallet outage turned either into an error the
+    /// caller had to handle, a database blip would strand the concurrency
+    /// permit and leave the record parked in Running. Both absorb the failure
+    /// and say so in the log instead.
+    #[tokio::test]
+    async fn a_wallet_outage_does_not_wedge_teardown() {
+        let ctx = outage_ctx();
+
+        assert!(
+            settle(Some(&ctx), "fc-1", 1_000).await.is_none(),
+            "settle must report no result rather than propagate"
+        );
+
+        // Returns (), so reaching the next line is the assertion.
+        mark_destroyed(
+            Some(&ctx),
+            true,
+            "fc-1",
+            FirecrackerDestroyReason::Admin,
+            None,
+        )
+        .await;
+    }
+
+    /// The journal is an audit surface, not a gate. A wallet it cannot reach
+    /// must not stop a deploy that is otherwise valid.
+    #[tokio::test]
+    async fn a_wallet_outage_does_not_block_recording_a_deployment() {
+        let ctx = outage_ctx();
+        record_deployment(
+            Some(&ctx),
+            Some(Uuid::new_v4()),
+            "fc-1",
+            "alpine-python",
+            "/bin/sh",
+            8080,
+            FirecrackerDeploymentVisibility::Staff,
+            2,
+            512,
+            600,
+            serde_json::json!({}),
+        )
+        .await;
+    }
+
+    /// A hold is the one billing call that *is* a gate: it runs before the VM
+    /// exists, and an unreachable wallet has to fail the create rather than
+    /// wave it through unbilled. `Other` rather than `Insufficient`, so the
+    /// caller answers 5xx and not "you are out of credits".
+    #[tokio::test]
+    async fn an_unreachable_wallet_fails_the_hold_rather_than_granting_it() {
+        let ctx = outage_ctx();
+        let err = place_hold(Some(&ctx), Some(Uuid::new_v4()), "fc-1", 2, 512, 600, 0)
+            .await
+            .expect_err("an unreachable wallet must not produce a hold");
+        assert!(
+            matches!(err, HoldError::Other(_)),
+            "expected Other, got {err:?}"
+        );
+    }
+
+    /// Billing on with no account header is rejected before the wallet is
+    /// touched, so this holds whether or not the database is reachable.
+    #[tokio::test]
+    async fn a_hold_without_an_account_is_rejected_before_the_wallet_is_called() {
+        let ctx = outage_ctx();
+        let err = place_hold(Some(&ctx), None, "fc-1", 2, 512, 600, 0)
+            .await
+            .expect_err("no account means no hold");
+        assert!(matches!(err, HoldError::MissingAccount), "got {err:?}");
+    }
+
+    /// `enabled: false` is the configured-but-off deployment: a wallet client
+    /// exists, and every metering call still has to skip it. The wallet here
+    /// is unreachable, so anything that did dial it would fail rather than
+    /// pass quietly.
+    #[tokio::test]
+    async fn a_disabled_context_never_dials_the_wallet() {
+        let ctx = BillingContext::new(unreachable_wallet(), false);
+
+        assert!(matches!(
+            place_hold(Some(&ctx), Some(Uuid::new_v4()), "fc-1", 2, 512, 600, 0).await,
+            Ok(HoldOutcome::Skipped)
+        ));
+        assert!(settle(Some(&ctx), "fc-1", 1_000).await.is_none());
+    }
+
+    /// record_deployment and mark_destroyed are deliberately *not* gated on
+    /// `enabled` -- the journal records every deployment that has an account,
+    /// even where meter holds are off. They are gated on having an account.
+    #[tokio::test]
+    async fn the_journal_ignores_enabled_but_still_requires_an_account() {
+        let ctx = BillingContext::new(unreachable_wallet(), false);
+
+        // No account: returns before touching the unreachable wallet.
+        record_deployment(
+            Some(&ctx),
+            None,
+            "fc-1",
+            "alpine-python",
+            "/bin/sh",
+            8080,
+            FirecrackerDeploymentVisibility::Staff,
+            2,
+            512,
+            600,
+            serde_json::json!({}),
+        )
+        .await;
+        mark_destroyed(
+            Some(&ctx),
+            false,
+            "fc-1",
+            FirecrackerDestroyReason::Admin,
+            None,
+        )
+        .await;
+
+        // With an account it does dial, and absorbs the failure.
+        record_deployment(
+            Some(&ctx),
+            Some(Uuid::new_v4()),
+            "fc-1",
+            "alpine-python",
+            "/bin/sh",
+            8080,
+            FirecrackerDeploymentVisibility::Staff,
+            2,
+            512,
+            600,
+            serde_json::json!({}),
+        )
+        .await;
+        mark_destroyed(
+            Some(&ctx),
+            true,
+            "fc-1",
+            FirecrackerDestroyReason::Admin,
+            None,
+        )
+        .await;
     }
 }
