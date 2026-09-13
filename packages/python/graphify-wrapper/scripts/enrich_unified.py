@@ -10,8 +10,14 @@ unified graph:
               project→project dependency edges collapsed to dir→dir edges under
               a new ``depends`` relation.
   * Docs    — a reference URL per node (``ref``): the doc that documents that
-              code area (e.g. ``packages/rust`` → ``/application/rust``). Docs
-              are references hanging off code nodes, not nodes themselves.
+              code area. The mapping is read from
+              ``packages/data/graph/monorepo/docs.json``, the committed
+              directory→slug index built from the project graph, so this agrees
+              with what ``tools/commit/doclinks.mjs`` puts in a pull request
+              body instead of deriving its own answer. Matching doc slugs by
+              leaf name, which is what this did before, sent both ``apps/kbve``
+              and ``crates/kbve`` to a music page. Docs are references hanging
+              off code nodes, not nodes themselves.
 
 Pure functions do the fusion so they unit-test without the graphify binary or a
 live build; ``main`` only handles IO. Idempotent: re-running on an already
@@ -68,7 +74,30 @@ def doc_ref_for(candidates: Iterable[str], slug_index: dict[str, str]) -> str | 
     return None
 
 
-def enrich(overview: dict, project_graph: dict, doc_slugs: Iterable[str]) -> dict:
+def doc_ref_for_dir(label: str, dirs: dict[str, str]) -> str | None:
+    """The doc slug documenting a directory: itself, else its nearest parent.
+
+    ``dirs`` is the committed index: every key is a project root moon reports,
+    so a hit is a project that is actually documented rather than a name that
+    happens to collide with some page. A directory no entry covers gets no
+    ``ref`` — a node the explorer cannot link is better than one that links to
+    the wrong page.
+    """
+    best: str | None = None
+    for root in dirs:
+        if label != root and not label.startswith(root + "/"):
+            continue
+        if best is None or len(root) > len(best):
+            best = root
+    return f"/{dirs[best]}/" if best else None
+
+
+def enrich(
+    overview: dict,
+    project_graph: dict,
+    doc_slugs: Iterable[str],
+    doc_dirs: dict[str, str] | None = None,
+) -> dict:
     """Return ``overview`` enriched with NX identity/edges and doc refs.
 
     Mutates and returns the passed overview for convenience; callers that need
@@ -121,12 +150,16 @@ def enrich(overview: dict, project_graph: dict, doc_slugs: Iterable[str]) -> dic
     for (si, ti), weight in sorted(depends.items()):
         dir_edges.append([si, ti, weight, depends_rel])
 
-    # Doc references: dir leaf + any NX project names on the node.
+    # Doc references. The committed index answers this when it is available;
+    # the leaf-name match is the fallback for a tree without one.
     for d in dirs:
-        candidates = [_leaf(d["label"])]
-        for p in (d.get("nx") or {}).get("projects", []):
-            candidates.append(p["name"])
-        ref = doc_ref_for(candidates, slug_index)
+        if doc_dirs:
+            ref = doc_ref_for_dir(d["label"], doc_dirs)
+        else:
+            candidates = [_leaf(d["label"])]
+            for p in (d.get("nx") or {}).get("projects", []):
+                candidates.append(p["name"])
+            ref = doc_ref_for(candidates, slug_index)
         if ref:
             d["ref"] = ref
         elif "ref" in d:
@@ -169,6 +202,10 @@ def main() -> None:
         dest="docs_roots",
         help="docs root to index for slugs; repeat for each root",
     )
+    ap.add_argument(
+        "--docs-index",
+        help="packages/data/graph/monorepo/docs.json; preferred over --docs-root matching",
+    )
     ap.add_argument("--out", help="output path (default: overwrite overview)")
     args = ap.parse_args()
 
@@ -177,8 +214,15 @@ def main() -> None:
     with open(args.project_graph) as fh:
         project_graph = json.load(fh)
     doc_slugs = [slug for root in args.docs_roots for slug in _walk_slugs(root)]
+    doc_dirs = None
+    if args.docs_index:
+        try:
+            with open(args.docs_index) as fh:
+                doc_dirs = json.load(fh).get("dirs") or None
+        except OSError as exc:
+            print("::warning::docs index unreadable (%s) — falling back to slug matching" % exc)
 
-    enrich(overview, project_graph, doc_slugs)
+    enrich(overview, project_graph, doc_slugs, doc_dirs)
 
     out = args.out or args.overview
     with open(out, "w") as fh:
