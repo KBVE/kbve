@@ -7,7 +7,8 @@ use bevy::prelude::*;
 use bevy::render::mesh::{Indices, PrimitiveTopology};
 
 use super::terrain_material::{
-    BloodParams, TerrainExtension, TerrainMaterial, TerrainParams, layer_array, load_ground_strips,
+    BloodParams, TerrainExtension, TerrainMaterial, TerrainParams, blank_layers, layer_array,
+    load_ground_strips,
 };
 use super::water_material::{WaterMaterial, water_material};
 use mmorpg_world::river::{bank_wetness, river_at};
@@ -297,11 +298,17 @@ fn seed_terrain(
     mut commands: Commands,
     mut meshes: ResMut<Assets<Mesh>>,
     asset_server: Res<AssetServer>,
+    mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
     mut waters: ResMut<Assets<WaterMaterial>>,
     mut map: ResMut<ChunkMap>,
 ) {
     let (albedo, normal) = load_ground_strips(&asset_server);
+    // Shaped like the arrays they stand in for -- see `blank_layers`. The
+    // default image handle is 2D, and binding it to a `2d_array` slot exits the
+    // game on any machine slow enough to draw ground before the strips land.
+    let blank_albedo = images.add(blank_layers(true));
+    let blank_normal = images.add(blank_layers(false));
     let assets = TerrainAssets {
         material: materials.add(TerrainMaterial {
             base: StandardMaterial {
@@ -310,8 +317,8 @@ fn seed_terrain(
             },
             extension: TerrainExtension {
                 params: TerrainParams::default(),
-                layers: Handle::default(),
-                normals: Handle::default(),
+                layers: blank_albedo,
+                normals: blank_normal,
                 blood_params: BloodParams::default(),
                 blood: Handle::default(),
             },
