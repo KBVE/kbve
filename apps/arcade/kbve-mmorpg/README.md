@@ -95,9 +95,17 @@ the session and nothing is persisted, which is what lets a stranger open the itc
 page and walk around. A player who *does* bring an expired token is refused
 rather than quietly demoted, so a broken session says so.
 
-Other players arrive as capsules with a name over them, tinted by whether they
-are a guest — not the full character rig, which is driven by the local animation
-and IK systems and is its own piece of work to point at a replicated transform.
+Other players arrive as the same character everyone else is: the rig, the gait
+ladder, the baked pose playback and the foot solver, driven by the replicated
+velocity instead of by a keyboard. Nothing in the animation stack asks who is
+steering, so a replicated player only has to be marked a `Puppet` -- which tells
+the mover to leave its velocity alone -- and dressed. Outfits come from the
+player id, since the wardrobe is not on the wire yet; two strangers look like
+two people rather than one person twice.
+
+What the server owns is the position: remote bodies are kinematic, so they
+integrate the replicated velocity between snapshots and are never pushed around
+by the local simulation.
 
 The server is `apps/arcade/kbve-mmorpg/server`.
 
