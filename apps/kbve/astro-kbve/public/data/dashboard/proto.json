@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-09-12T05:37:31.600Z",
+  "generated_at": "2026-09-13T06:32:52.235Z",
   "summary": {
     "total_protos": 47,
     "registered": 0,
     "orphaned": 46,
     "utility_only": 1,
-    "total_messages": 837,
+    "total_messages": 845,
     "total_enums": 173
   },
   "protos": [
@@ -1163,10 +1163,18 @@
         "ErrorEvent",
         "ErrorBatch",
         "ErrorGroup",
-        "ErrorGroupList"
+        "ErrorGroupList",
+        "PerfEvent",
+        "PerfBatch",
+        "ProductEvent",
+        "ProductBatch",
+        "PerfSummary",
+        "PerfSummaryList",
+        "EventCount",
+        "EventCountList"
       ],
       "enums": [],
-      "message_count": 4,
+      "message_count": 12,
       "enum_count": 0,
       "codegen": {
         "registered": false,
@@ -1852,7 +1860,7 @@
     "packages/data/proto/spell/spelldb.proto",
     "packages/data/proto/wallet/wallet.proto"
   ],
-  "checked_at": "2026-09-12T05:37:20Z",
+  "checked_at": "2026-09-13T06:32:41Z",
   "drift_detected": false,
   "drift_files": []
 }
