@@ -7,6 +7,7 @@ import copy
 from enrich_unified import (
     _slug_index,
     doc_ref_for,
+    doc_ref_for_dir,
     enrich,
     longest_prefix_dir,
 )
@@ -104,3 +105,34 @@ def test_enrich_is_idempotent():
     assert twice["dirEdges"] == once["dirEdges"]
     assert twice["meta"]["relations"] == once["meta"]["relations"]
     assert twice["meta"]["nxEdges"] == once["meta"]["nxEdges"]
+
+
+DOC_DIRS = {
+    "apps/agones": "project/agones",
+    "apps/agones/factorio": "project/agones-factorio",
+    "crates/jedi": "project/jedi-crate",
+}
+
+
+def test_doc_ref_for_dir_prefers_the_deepest_documented_root():
+    assert doc_ref_for_dir("apps/agones/factorio", DOC_DIRS) == "/project/agones-factorio/"
+    assert doc_ref_for_dir("apps/agones/factorio/relay", DOC_DIRS) == "/project/agones-factorio/"
+    assert doc_ref_for_dir("apps/agones", DOC_DIRS) == "/project/agones/"
+
+
+def test_doc_ref_for_dir_is_a_path_prefix_not_a_string_prefix():
+    assert doc_ref_for_dir("apps/agones-other", DOC_DIRS) is None
+
+
+def test_doc_ref_for_dir_returns_nothing_rather_than_a_wrong_page():
+    assert doc_ref_for_dir("apps/kbve", DOC_DIRS) is None
+    assert doc_ref_for_dir("packages/data", DOC_DIRS) is None
+
+
+def test_enrich_uses_the_index_over_leaf_name_matching():
+    ov = {"dirs": [{"label": "apps/kbve"}, {"label": "crates/jedi"}], "dirEdges": [], "meta": {}}
+    # The leaf `kbve` matches a music page; the index knows it documents nothing.
+    enrich(ov, {"graph": {"nodes": {}, "dependencies": {}}}, ["music/kbve"], DOC_DIRS)
+    assert "ref" not in ov["dirs"][0]
+    assert ov["dirs"][1]["ref"] == "/project/jedi-crate/"
+    assert ov["meta"]["docRefs"] == 1

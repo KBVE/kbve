@@ -1,0 +1,21 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The native half of the Fabric mod: a cdylib the java side loads over JNI.
+#
+# It was invisible to the graph. apps/mc is a project, so a change under it
+# marks `mc` affected and runs the gradle and docker lanes -- nothing there
+# compiles rust. The only two places this crate is built are apps/mc/Dockerfile
+# and the external publish workflow, and both are reached by a path filter on
+# apps/mc/**. Its shared `bevy_*` path-deps live outside that filter, so a
+# change to one of them could not mark this crate affected and nothing compiled
+# it until a release did. Registering it is what lets moon read Cargo.toml and
+# work those edges out.
+layer: 'library'
+language: 'rust'
+stack: 'backend'
+tags: ['bevy']
+toolchains:
+    default: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'

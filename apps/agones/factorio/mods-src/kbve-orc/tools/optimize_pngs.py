@@ -92,11 +92,9 @@ def optimize_one(png: Path, dry_run: bool) -> Result:
             str(png),
             str(tmp_path),
         ]
-        proc = subprocess.run(cmd, capture_output=True,
-                              text=True, timeout=1800)
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
         if proc.returncode != 0:
-            err = proc.stderr.strip().splitlines(
-            )[-1] if proc.stderr else "zopflipng failed"
+            err = proc.stderr.strip().splitlines()[-1] if proc.stderr else "zopflipng failed"
             return Result(png, before, before, 0, failed=err)
 
         after = tmp_path.stat().st_size
@@ -126,10 +124,8 @@ def main() -> int:
         default=DEFAULT_TARGET,
         help="dir to walk (default: graphics/)",
     )
-    ap.add_argument("--jobs", type=int, default=max(1,
-                    (os.cpu_count() or 2) - 1), help="parallel workers")
-    ap.add_argument("--dry-run", action="store_true",
-                    help="report savings but don't replace files")
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1), help="parallel workers")
+    ap.add_argument("--dry-run", action="store_true", help="report savings but don't replace files")
     args = ap.parse_args()
 
     if ZOPFLIPNG is None:
@@ -169,16 +165,14 @@ def main() -> int:
                 total_skipped += 1
             elif r.saved:
                 pct = (r.saved / r.before) * 100
-                print(
-                    f"  {r.before // 1024:>5d}K → {r.after // 1024:>5d}K  (-{pct:4.1f}%)  {rel}")
+                print(f"  {r.before // 1024:>5d}K → {r.after // 1024:>5d}K  (-{pct:4.1f}%)  {rel}")
             else:
                 print(f"  {r.before // 1024:>5d}K           (no gain)   {rel}")
 
     saved = total_before - total_after
     pct = (saved / total_before * 100) if total_before else 0
     print()
-    print(
-        f"summary: {total_before // 1024}K → {total_after // 1024}K  (-{pct:.1f}%, saved {saved // 1024}K)")
+    print(f"summary: {total_before // 1024}K → {total_after // 1024}K  (-{pct:.1f}%, saved {saved // 1024}K)")
     print(f"         skipped {total_skipped}, failed {total_failed}")
     return 0 if total_failed == 0 else 1
 

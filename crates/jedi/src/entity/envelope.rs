@@ -341,7 +341,7 @@ pub fn from_hybrid(env: JediEnvelope) -> JediMessage {
 
 /// Core Functions
 /// The helpers for this type.
-/// 
+///
 /// It is generated into `kbve-proto` now rather than into this crate, so
 /// the orphan rule turns what were inherent methods into a trait. Call
 /// sites keep their shape as long as the trait is in scope.
@@ -349,12 +349,17 @@ pub trait JediEnvelopeExt {
     fn with_metadata(self, meta: Bytes) -> Self;
     fn metadata_or_empty(&self) -> Bytes;
     fn error(source: &str, message: &str) -> Self;
-    fn error_with_meta( source: &str, message: &str, metadata: Bytes, format: PayloadFormat, ) -> Self;
+    fn error_with_meta(source: &str, message: &str, metadata: Bytes, format: PayloadFormat)
+    -> Self;
     fn to_ws_message(&self) -> Result<Message, JediError>;
     fn from_ws_message(msg: &Message) -> Result<Self, JediError>
     where
         Self: Sized;
-    fn extract_key_if_watched( &self, watch_manager: &WatchManager, conn_id: &ConnId, ) -> Result<Option<Arc<str>>, JediError>;
+    fn extract_key_if_watched(
+        &self,
+        watch_manager: &WatchManager,
+        conn_id: &ConnId,
+    ) -> Result<Option<Arc<str>>, JediError>;
 }
 
 impl JediEnvelopeExt for JediEnvelope {

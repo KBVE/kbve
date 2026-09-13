@@ -55,7 +55,6 @@ MAPS = {
 }
 
 
-
 def create_material(path):
     if EAL.does_asset_exist(path):
         EAL.delete_asset(path)
@@ -75,5 +74,3 @@ def sampler(mat, textures, name, y, suffix, uvs, parameter=None):
     node.set_editor_property("sampler_type", sampler_type)
     MEL.connect_material_expressions(uvs, "", node, "UVs")
     return node
-
-

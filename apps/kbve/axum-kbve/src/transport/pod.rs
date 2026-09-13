@@ -128,12 +128,18 @@ pub(crate) async fn submit_pod(headers: HeaderMap, Path(order_id): Path<i64>) ->
         Ok(r) if r.status().is_success() => r.json::<serde_json::Value>().await.ok(),
         Ok(r) => {
             tracing::error!("pod submit failed: {}", r.status());
-            return (StatusCode::BAD_GATEWAY, Json(json!({"error": "pod submit failed"})))
+            return (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({"error": "pod submit failed"})),
+            )
                 .into_response();
         }
         Err(e) => {
             tracing::error!("pod submit request error: {}", e);
-            return (StatusCode::BAD_GATEWAY, Json(json!({"error": "pod request error"})))
+            return (
+                StatusCode::BAD_GATEWAY,
+                Json(json!({"error": "pod request error"})),
+            )
                 .into_response();
         }
     };
@@ -203,13 +209,20 @@ pub(crate) async fn webhook(headers: HeaderMap, body: Bytes) -> Response {
             .fold(0u8, |acc, (a, b)| acc | (a ^ b))
             != 0
     {
-        return (StatusCode::UNAUTHORIZED, Json(json!({"error": "bad secret"}))).into_response();
+        return (
+            StatusCode::UNAUTHORIZED,
+            Json(json!({"error": "bad secret"})),
+        )
+            .into_response();
     }
 
     let event: serde_json::Value = match serde_json::from_slice(&body) {
         Ok(v) => v,
         Err(_) => {
-            return (StatusCode::BAD_REQUEST, Json(json!({"error": "bad payload"})))
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "bad payload"})),
+            )
                 .into_response();
         }
     };

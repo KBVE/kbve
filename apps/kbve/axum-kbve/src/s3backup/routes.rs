@@ -1,10 +1,10 @@
 use crate::db::forum::get_forum_service;
 use crate::transport::https::auth_user_id;
-use jedi::cloud::s3::{list_all, list_page, make_client, summarize, S3Config};
 use axum::{
-    extract::Query, http::HeaderMap, http::StatusCode, response::IntoResponse,
-    response::Response, routing::get, Json, Router,
+    Json, Router, extract::Query, http::HeaderMap, http::StatusCode, response::IntoResponse,
+    response::Response, routing::get,
 };
+use jedi::cloud::s3::{S3Config, list_all, list_page, make_client, summarize};
 use serde::Deserialize;
 use serde_json::json;
 

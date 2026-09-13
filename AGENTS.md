@@ -260,9 +260,15 @@ correct as the tree moves; a path does not.
 
 `moon run commit:doclinks` resolves the pages for a specific change — the
 project page for the directory, the `application/<topic>` page for the
-language — and is what a pull request body should carry. `tools/commit/doclinks.mjs`
-holds the path rules; a topic needs a page under `docs/application/` before the
-rule for it will emit anything.
+language — and is what a pull request body should carry.
+
+It reads one committed file, `packages/data/graph/monorepo/docs.json`: a
+directory→slug index built from the project graph, so a lookup is a prefix match
+rather than a walk of seven thousand docs, and the answer is the same one the
+graph's own `ref` fields use. Regenerate it with `moon run commit:doclinks-index`
+after adding a project or a page that documents one; `commit:lint-doclinks`
+fails when it is stale. A topic needs a page under `docs/application/` before the
+rule for it emits anything.
 
 ---
 

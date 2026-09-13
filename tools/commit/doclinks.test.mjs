@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { projectCandidates, renderMarkdown, resolveLinks, techCandidates } from './doclinks.mjs';
+import {
+	buildIndex,
+	lookupDir,
+	projectCandidates,
+	renderMarkdown,
+	resolveLinks,
+	techCandidates,
+} from './doclinks.mjs';
 
 const SLUGS = new Set([
 	'application/rust',
@@ -11,56 +18,118 @@ const SLUGS = new Set([
 	'project/herbmail',
 	'project/api',
 	'project/agones-factorio',
+	'project/agones-factorio-relay',
 	'project/jedi-crate',
 	'project/kbve-crate',
 	'project/kbveitemdb',
 ]);
 
-test('a compound app project beats the product directory', () => {
-	const links = resolveLinks(['apps/agones/factorio/relay/src/lib.rs'], SLUGS);
-	assert.equal(links[0].slug, 'project/agones-factorio');
+const PROJECTS = [
+	{ id: 'herbmail', root: 'apps/herbmail', language: 'typescript' },
+	{ id: 'herbmail-api', root: 'apps/herbmail/api', language: 'rust' },
+	{ id: 'agones-factorio', root: 'apps/agones/factorio', language: 'rust' },
+	{
+		id: 'agones-factorio-relay',
+		root: 'apps/agones/factorio/relay',
+		language: 'rust',
+	},
+	{ id: 'jedi', root: 'crates/jedi', language: 'rust' },
+	{ id: 'kbve', root: 'crates/kbve', language: 'rust' },
+	{ id: 'astro-kbve', root: 'apps/kbve/astro-kbve', language: 'typescript' },
+	{ id: 'KBVEItemDB', root: 'packages/unreal/KBVEItemDB', language: 'cpp' },
+];
+
+const INDEX = buildIndex(PROJECTS, SLUGS);
+
+test('the index maps a project root only when a page documents it', () => {
+	assert.equal(INDEX.dirs['apps/herbmail'], 'project/herbmail');
+	assert.equal(INDEX.dirs['apps/herbmail/api'], undefined);
+	assert.equal(INDEX.dirs['apps/kbve/astro-kbve'], undefined);
 });
 
-test('the product directory beats a colliding sub-directory name', () => {
-	const links = resolveLinks(['apps/herbmail/api/src/main.rs'], SLUGS);
-	assert.deepEqual(
-		links.map((l) => l.slug),
-		['project/herbmail', 'application/rust'],
+test('a crate page is offered to crates and withheld from everything else', () => {
+	assert.equal(INDEX.dirs['crates/jedi'], 'project/jedi-crate');
+	assert.ok(
+		projectCandidates('jedi', { language: 'rust' }).includes(
+			'project/jedi-crate',
+		),
+	);
+	assert.ok(
+		!projectCandidates('astro-kbve', { language: 'typescript' }).includes(
+			'project/astro-kbve-crate',
+		),
 	);
 });
 
-test('a crate suffix is offered only where a crate lives', () => {
-	assert.ok(projectCandidates('crates/jedi/src/lib.rs').includes('project/jedi-crate'));
-	assert.ok(projectCandidates('packages/rust/jedi/src/auth.rs').includes('project/jedi-crate'));
-	assert.ok(!projectCandidates('apps/kbve/astro-kbve/src/pages/index.astro').includes('project/kbve-crate'));
+test('an undocumented project falls through to its nearest documented parent', () => {
+	assert.equal(
+		lookupDir('apps/herbmail/api/src/main.rs', INDEX.dirs),
+		'project/herbmail',
+	);
 });
 
-test('an app that shares a crate name links to nothing rather than to the crate', () => {
-	const links = resolveLinks(['apps/kbve/astro-kbve/src/pages/index.astro'], SLUGS);
-	assert.deepEqual(links, []);
+test('the deepest documented root wins over its parent', () => {
+	assert.equal(
+		lookupDir('apps/agones/factorio/relay/src/lib.rs', INDEX.dirs),
+		'project/agones-factorio-relay',
+	);
+	assert.equal(
+		lookupDir('apps/agones/factorio/mods/x.lua', INDEX.dirs),
+		'project/agones-factorio',
+	);
+});
+
+test('a path under no documented root resolves to nothing', () => {
+	assert.equal(
+		lookupDir('apps/kbve/astro-kbve/src/pages/index.astro', INDEX.dirs),
+		null,
+	);
+	assert.deepEqual(
+		resolveLinks(['apps/kbve/astro-kbve/src/pages/index.astro'], INDEX),
+		[],
+	);
+});
+
+test('a root is a path prefix, not a string prefix', () => {
+	assert.equal(
+		lookupDir('apps/herbmail-other/src/main.rs', INDEX.dirs),
+		null,
+	);
 });
 
 test('project names match case-insensitively', () => {
-	const links = resolveLinks(['packages/unreal/KBVEItemDB/Source/x.cpp'], SLUGS);
-	assert.equal(links[0].slug, 'project/kbveitemdb');
+	assert.equal(
+		INDEX.dirs['packages/unreal/KBVEItemDB'],
+		'project/kbveitemdb',
+	);
 });
 
-test('an undocumented slug is dropped, never linked', () => {
-	assert.deepEqual(resolveLinks(['crates/nosuchthing/src/lib.rs'], new Set()), []);
-	assert.deepEqual(resolveLinks(['apps/herbmail/api/src/main.rs'], new Set(['application/rust'])), [
-		{ slug: 'application/rust', title: 'Rust', url: 'https://kbve.com/application/rust/' },
+test('topics come from the file, and only when the index documents them', () => {
+	assert.deepEqual(techCandidates('x/y.rs', INDEX.topics), [
+		'application/rust',
 	]);
-});
-
-test('topics come from the file, not the directory', () => {
-	assert.deepEqual(techCandidates('x/y.rs'), ['application/rust']);
-	assert.deepEqual(techCandidates('kube/app/deploy.yaml'), ['application/kubernetes']);
-	assert.deepEqual(techCandidates('docs/journal/01-01.mdx'), []);
+	assert.deepEqual(techCandidates('kube/app/deploy.yaml', INDEX.topics), [
+		'application/kubernetes',
+	]);
+	assert.deepEqual(
+		techCandidates('docs/journal/01-01.mdx', INDEX.topics),
+		[],
+	);
+	assert.deepEqual(techCandidates('x/y.rs', {}), []);
 });
 
 test('duplicate topics across many files collapse', () => {
-	const links = resolveLinks(['crates/a/src/lib.rs', 'crates/b/src/main.rs'], new Set(['application/rust']));
-	assert.deepEqual(links, [{ slug: 'application/rust', title: 'Rust', url: 'https://kbve.com/application/rust/' }]);
+	const links = resolveLinks(
+		['crates/a/src/lib.rs', 'crates/b/src/main.rs'],
+		INDEX,
+	);
+	assert.deepEqual(links, [
+		{
+			slug: 'application/rust',
+			title: 'Rust',
+			url: 'https://kbve.com/application/rust/',
+		},
+	]);
 });
 
 test('nothing documented renders nothing at all', () => {
@@ -68,11 +137,16 @@ test('nothing documented renders nothing at all', () => {
 });
 
 test('the rendered block is a markdown list under one heading', () => {
-	const markdown = renderMarkdown(resolveLinks(['crates/jedi/src/lib.rs'], SLUGS));
+	const markdown = renderMarkdown(
+		resolveLinks(['crates/jedi/src/lib.rs'], INDEX),
+	);
 	assert.equal(
 		markdown,
-		['## Docs', '', '- [jedi-crate](https://kbve.com/project/jedi-crate/)', '- [Rust](https://kbve.com/application/rust/)'].join(
-			'\n',
-		),
+		[
+			'## Docs',
+			'',
+			'- [jedi-crate](https://kbve.com/project/jedi-crate/)',
+			'- [Rust](https://kbve.com/application/rust/)',
+		].join('\n'),
 	);
 });

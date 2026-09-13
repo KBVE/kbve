@@ -116,7 +116,11 @@ pub fn apply_blackjack(
                 }
                 let table = table_stream(&table_ref);
                 let session = reg.sessions.entry(table_ref.clone()).or_insert_with(|| {
-                    TableSession::create(def, blackjack::Rng::seed(seed.0, table, tick as u64), tick)
+                    TableSession::create(
+                        def,
+                        blackjack::Rng::seed(seed.0, table, tick as u64),
+                        tick,
+                    )
                 });
                 if let Some(i) = session.first_free() {
                     session.seats[i] = Some(Seat::new(slot, username));

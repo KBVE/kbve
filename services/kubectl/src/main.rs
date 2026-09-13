@@ -497,7 +497,9 @@ async fn rotate_once(
                 match backup_before_rotate(namespace, gameserver, container, backup).await {
                     Ok(name) => tracing::info!("pre-rotate backup created: {name}"),
                     Err(e) => {
-                        tracing::error!("pre-rotate backup FAILED, aborting rotation this pass: {e}");
+                        tracing::error!(
+                            "pre-rotate backup FAILED, aborting rotation this pass: {e}"
+                        );
                         return Ok(());
                     }
                 }
@@ -552,7 +554,9 @@ fn rotate_decision(desired: &str, running: &str, state: &str) -> RotateDecision 
         "Unhealthy" => RotateDecision::Delete("drift-unhealthy-stuck"),
         // Transient boot states (Scheduled/Starting/RequestReady/...): a pod is
         // actively coming up; defer so an in-progress boot is not interrupted.
-        _ => RotateDecision::Skip(format!("drift but state={state} — deferring until boot settles")),
+        _ => RotateDecision::Skip(format!(
+            "drift but state={state} — deferring until boot settles"
+        )),
     }
 }
 
@@ -600,14 +604,26 @@ async fn backup_before_rotate(
     };
     let ts = epoch_secs();
     let args = backup_tar_args(
-        gameserver, namespace, container, &opts.save_path, &world, &opts.backup_dir, &ts,
+        gameserver,
+        namespace,
+        container,
+        &opts.save_path,
+        &world,
+        &opts.backup_dir,
+        &ts,
     );
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let out = kubectl_output_with_timeout(&refs, Duration::from_secs(120))
         .await
         .map_err(|e| format!("backup exec failed: {e}"))?;
     tracing::info!("backup ok: {out}");
-    let pa = prune_args(gameserver, namespace, container, &opts.backup_dir, opts.keep);
+    let pa = prune_args(
+        gameserver,
+        namespace,
+        container,
+        &opts.backup_dir,
+        opts.keep,
+    );
     let prefs: Vec<&str> = pa.iter().map(String::as_str).collect();
     if let Err(e) = kubectl_output(&prefs).await {
         tracing::warn!("backup prune failed (non-fatal): {e}");
@@ -719,7 +735,8 @@ async fn cmd_rotate_gameserver(
     let mut ticker = tokio::time::interval(Duration::from_secs(interval.max(1)));
     loop {
         ticker.tick().await;
-        if let Err(e) = rotate_once(namespace, gameserver, container, delete_timeout, backup).await {
+        if let Err(e) = rotate_once(namespace, gameserver, container, delete_timeout, backup).await
+        {
             tracing::error!("rotate pass failed: {e}");
         }
     }
@@ -738,7 +755,11 @@ async fn gs_state(namespace: &str, gameserver: &str) -> String {
     .unwrap_or_default()
 }
 
-async fn wait_for_ready(namespace: &str, gameserver: &str, ready_timeout: u64) -> Result<(), String> {
+async fn wait_for_ready(
+    namespace: &str,
+    gameserver: &str,
+    ready_timeout: u64,
+) -> Result<(), String> {
     let deadline = tokio::time::Instant::now() + Duration::from_secs(ready_timeout);
     let mut ticker = tokio::time::interval(Duration::from_secs(10));
     loop {
@@ -898,7 +919,7 @@ async fn main() -> ExitCode {
 
 #[cfg(test)]
 mod rotate_tests {
-    use super::{rotate_decision, RotateDecision};
+    use super::{RotateDecision, rotate_decision};
 
     fn del(d: &str, r: &str, s: &str) -> bool {
         matches!(rotate_decision(d, r, s), RotateDecision::Delete(_))
@@ -953,8 +974,13 @@ mod rotate_tests {
     #[test]
     fn backup_tar_args_scopes_to_world_and_config() {
         let a = super::backup_tar_args(
-            "palworld", "palworld", "palworld",
-            "/palworld/Pal/Saved", "CB8B6E", "/palworld/backups", "1737",
+            "palworld",
+            "palworld",
+            "palworld",
+            "/palworld/Pal/Saved",
+            "CB8B6E",
+            "/palworld/backups",
+            "1737",
         );
         assert_eq!(a[0], "exec");
         assert_eq!(a[1], "palworld");
@@ -973,7 +999,10 @@ mod rotate_tests {
     #[test]
     fn prune_args_keeps_n_newest() {
         let a = super::prune_args("palworld", "palworld", "palworld", "/palworld/backups", 5);
-        assert_eq!(&a[0..7], &["exec", "palworld", "-n", "palworld", "-c", "palworld", "--"]);
+        assert_eq!(
+            &a[0..7],
+            &["exec", "palworld", "-n", "palworld", "-c", "palworld", "--"]
+        );
         let s = a.last().unwrap();
         assert!(s.contains("ls -1t '/palworld/backups'/backup-*.tar.gz"));
         assert!(s.contains("tail -n +6"));
@@ -983,19 +1012,31 @@ mod rotate_tests {
     #[test]
     fn parse_world_plain_line() {
         let ini = "[/Script/Pal.PalGameLocalSettings]\nDedicatedServerName=CB8B6E\n";
-        assert_eq!(super::parse_dedicated_server_name(ini).as_deref(), Some("CB8B6E"));
+        assert_eq!(
+            super::parse_dedicated_server_name(ini).as_deref(),
+            Some("CB8B6E")
+        );
     }
 
     #[test]
     fn parse_world_option_settings_block() {
         let ini = "OptionSettings=(Difficulty=None,DedicatedServerName=\"CB8B6E\",PublicPort=8211)";
-        assert_eq!(super::parse_dedicated_server_name(ini).as_deref(), Some("CB8B6E"));
+        assert_eq!(
+            super::parse_dedicated_server_name(ini).as_deref(),
+            Some("CB8B6E")
+        );
     }
 
     #[test]
     fn parse_world_none_when_absent() {
-        assert_eq!(super::parse_dedicated_server_name("[Settings]\nFoo=bar\n"), None);
-        assert_eq!(super::parse_dedicated_server_name("DedicatedServerName=\n"), None);
+        assert_eq!(
+            super::parse_dedicated_server_name("[Settings]\nFoo=bar\n"),
+            None
+        );
+        assert_eq!(
+            super::parse_dedicated_server_name("DedicatedServerName=\n"),
+            None
+        );
     }
 
     #[test]

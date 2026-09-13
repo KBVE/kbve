@@ -53,7 +53,10 @@ impl Breaker {
                         consecutive_failures: failures,
                     });
                 }
-                info!(breaker = self.label, "Circuit breaker half-open — allowing retry");
+                info!(
+                    breaker = self.label,
+                    "Circuit breaker half-open — allowing retry"
+                );
                 *opened = None;
                 self.consecutive_failures.store(0, Ordering::Relaxed);
             }

@@ -30,7 +30,7 @@ pub struct GitHubIssue {
 }
 
 /// The helpers for this type.
-/// 
+///
 /// It is generated into `kbve-proto` now rather than into this crate, so
 /// the orphan rule turns what were inherent methods into a trait. Call
 /// sites keep their shape as long as the trait is in scope.

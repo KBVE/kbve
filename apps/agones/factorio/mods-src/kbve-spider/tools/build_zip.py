@@ -20,11 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
-EXCLUDE_DIRS = {"tools", "tests", "dist", ".venv",
-                "__pycache__", ".git", ".nx", "node_modules"}
+EXCLUDE_DIRS = {"tools", "tests", "dist", ".venv", "__pycache__", ".git", ".nx", "node_modules"}
 EXCLUDE_SUFFIXES = {".py", ".pyc", ".opt"}
-EXCLUDE_NAMES = {".DS_Store", "project.json", ".gitignore",
-                 "pyproject.toml", "uv.lock", ".python-version"}
+EXCLUDE_NAMES = {".DS_Store", "project.json", ".gitignore", "pyproject.toml", "uv.lock", ".python-version"}
 
 
 def included(path: Path) -> bool:
@@ -69,8 +67,7 @@ def main() -> int:
             count += 1
 
     size_mb = zip_path.stat().st_size / (1024 * 1024)
-    print(
-        f"packaged {count} files → {zip_path.relative_to(ROOT)} ({size_mb:.1f} MB)")
+    print(f"packaged {count} files → {zip_path.relative_to(ROOT)} ({size_mb:.1f} MB)")
     return 0
 
 

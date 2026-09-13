@@ -340,7 +340,7 @@ impl RedisEnvelope {
 }
 
 /// The helpers for this type.
-/// 
+///
 /// It is generated into `kbve-proto` now rather than into this crate, so
 /// the orphan rule turns what were inherent methods into a trait. Call
 /// sites keep their shape as long as the trait is in scope.
@@ -348,7 +348,10 @@ pub trait RedisKeyUpdateExt {
     fn is_deleted(&self) -> bool;
     fn value(&self) -> Option<&str>;
     fn into_log_fields(self) -> (String, String);
-    fn from_raw_change<K, V>(key: K, value: Option<V>) -> Self where K: AsRef<str>, V: AsRef<str>,;
+    fn from_raw_change<K, V>(key: K, value: Option<V>) -> Self
+    where
+        K: AsRef<str>,
+        V: AsRef<str>;
 }
 
 impl RedisKeyUpdateExt for RedisKeyUpdate {
@@ -384,7 +387,7 @@ impl RedisKeyUpdateExt for RedisKeyUpdate {
 }
 
 /// The helpers for this type.
-/// 
+///
 /// It is generated into `kbve-proto` now rather than into this crate, so
 /// the orphan rule turns what were inherent methods into a trait. Call
 /// sites keep their shape as long as the trait is in scope.

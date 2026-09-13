@@ -29,7 +29,7 @@ pub fn sector_colliders(d: &SectorTiles, world: &WorldConfig, mask: &TileMask) -
                     .translation(Vector::new(
                         (d.origin_col + c) as f32 * tile + hx,
                         hy,
-                        (d.origin_row + r) as f32 * tile + hx
+                        (d.origin_row + r) as f32 * tile + hx,
                     ))
                     .build(),
             );
@@ -53,7 +53,7 @@ pub fn sector_colliders(d: &SectorTiles, world: &WorldConfig, mask: &TileMask) -
                     .translation(Vector::new(
                         ((d.origin_col + c) as f32 + len / 2.0) * tile,
                         -world.floor_half,
-                        (d.origin_row + r) as f32 * tile + tile / 2.0
+                        (d.origin_row + r) as f32 * tile + tile / 2.0,
                     ))
                     .build(),
             );
@@ -203,7 +203,7 @@ impl PhysicsWorld {
         let wanted = Vector::new(
             desired_x * dt,
             -self.config.character.gravity * dt,
-            desired_z * dt
+            desired_z * dt,
         );
         let shape = self.colliders[ch.collider].shared_shape().clone();
 
@@ -235,11 +235,7 @@ impl PhysicsWorld {
     /// Foot position of a character.
     pub fn foot_position(&self, ch: &CharacterHandle) -> Vector {
         let t = self.bodies[ch.body].translation();
-        Vector::new(
-            t.x,
-            t.y - self.config.character.centre_offset(),
-            t.z
-        )
+        Vector::new(t.x, t.y - self.config.character.centre_offset(), t.z)
     }
 
     pub fn teleport_character(&mut self, ch: &CharacterHandle, foot: Vector) {
@@ -274,8 +270,8 @@ impl PhysicsWorld {
 mod tests {
     use super::*;
     use crate::motor::{FixedStep, approach};
-    use crate::presets::herbmail_tiles::{FLOOR, PIT, WALL};
     use crate::presets::herbmail;
+    use crate::presets::herbmail_tiles::{FLOOR, PIT, WALL};
 
     const N: i32 = 8;
 

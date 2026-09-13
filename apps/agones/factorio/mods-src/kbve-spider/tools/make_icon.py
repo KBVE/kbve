@@ -45,8 +45,7 @@ def write_mipmap_strip(tile: Image.Image, out_path: Path) -> None:
         canvas.paste(level, (x, 0))
         x += size
     canvas.save(out_path, optimize=True)
-    print(
-        f"wrote {out_path.relative_to(ROOT)}  ({canvas.size[0]}x{canvas.size[1]}, {MIPMAP_LEVELS} mipmaps)")
+    print(f"wrote {out_path.relative_to(ROOT)}  ({canvas.size[0]}x{canvas.size[1]}, {MIPMAP_LEVELS} mipmaps)")
 
 
 def main() -> int:
