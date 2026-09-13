@@ -310,18 +310,8 @@ jobs:
             # touched no rust (#17139). The cost when nothing needs rust is the
             # rustup call itself: a second, against the two minutes of disk
             # clearing and cache restore that stay gated.
-            #
-            # The target list is read from .moon/toolchains.yml rather than
-            # repeated here, for the same reason setup-moon reads its version from
-            # .prototools: a copy would drift from what moon actually provisions.
             - name: Preinstall the rust toolchain
-              run: |
-                  rustup show active-toolchain || rustup toolchain install
-                  TARGETS="$(node tools/moon/rust-targets.mjs)"
-                  if [ -n "$TARGETS" ]; then
-                    echo "rustup target add $TARGETS"
-                    rustup target add $TARGETS
-                  fi
+              uses: ./.github/actions/setup-rust
 
             - name: Setup moon
               uses: ./.github/actions/setup-moon

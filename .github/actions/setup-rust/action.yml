@@ -1,0 +1,52 @@
+name: 'KBVE - Setup rust'
+description: 'Provisions the rust toolchain and targets moon expects, installing rustup first when the runner has none'
+branding:
+    color: 'orange'
+    icon: 'settings'
+
+runs:
+    using: 'composite'
+    steps:
+        # moon's own setup asks proto for the toolchain named in .prototools and
+        # then expects cargo under ~/.rustup; on a runner where nothing has
+        # installed that toolchain yet it reports `installing rust` and the task
+        # still dies with proto::locate::missing_executable. Running rustup
+        # first leaves moon's call a no-op.
+        #
+        # The GitHub-hosted images ship rustup, so for years this was a bare
+        # `rustup show`. arc-runner-set does not: its image is actions-runner
+        # plus node, playwright and the apt packages the repo links against, and
+        # nothing in it is rust. A project that asks for that runner -- which is
+        # every project too heavy for two cores, kbve-mmorpg-server among them
+        # -- reached this step and exited 127 on `rustup: command not found`,
+        # taking its release with it.
+        - name: Install rustup when the runner has none
+          shell: bash
+          run: |
+              set -euo pipefail
+              if command -v rustup >/dev/null; then
+                exit 0
+              fi
+              # --default-toolchain none: which channel to install is decided by
+              # rust-toolchain.toml on the next line, and naming one here would
+              # be a second claim that drifts from it.
+              curl --proto '=https' --tlsv1.2 --retry 10 --retry-connrefused \
+                  --location --silent --show-error --fail https://sh.rustup.rs \
+                  | sh -s -- --default-toolchain none -y --no-modify-path
+              echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+        # The version comes from rust-toolchain.toml, and the target list from
+        # .moon/toolchains.yml, for the same reason setup-moon reads its version
+        # from .prototools: a copy here would drift from what moon provisions.
+        - name: Toolchain and targets
+          shell: bash
+          run: |
+              set -euo pipefail
+              export PATH="$HOME/.cargo/bin:$PATH"
+              rustup show active-toolchain || rustup toolchain install
+              TARGETS="$(node tools/moon/rust-targets.mjs)"
+              if [ -n "$TARGETS" ]; then
+                echo "rustup target add $TARGETS"
+                # shellcheck disable=SC2086
+                rustup target add $TARGETS
+              fi

@@ -289,14 +289,7 @@ jobs:
 
             - name: Preinstall the rust toolchain
               if: steps.toolchain.outputs.rust == 'true'
-              run: |
-                  rustup show active-toolchain || rustup toolchain install
-                  TARGETS="$(node tools/moon/rust-targets.mjs)"
-                  if [ -n "$TARGETS" ]; then
-                    echo "rustup target add $TARGETS"
-                    # shellcheck disable=SC2086
-                    rustup target add $TARGETS
-                  fi
+              uses: ./.github/actions/setup-rust
 
             - name: Provision the moon toolchains
               run: moon setup
