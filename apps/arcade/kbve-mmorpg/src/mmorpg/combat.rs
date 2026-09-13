@@ -46,6 +46,10 @@ impl Plugin for GameCombatPlugin {
                         .after(cycle_target)
                         .before(super::character::CharacterSystems),
                     (report_denials, queue_denied, report_landings, on_death).after(CombatSystems),
+                    (begin_revival, finish_revival)
+                        .chain()
+                        .after(CombatSystems)
+                        .after(on_death),
                 ),
             )
             .add_systems(PostUpdate, face_target.before(super::camera::CameraSystems));
@@ -54,6 +58,14 @@ impl Plugin for GameCombatPlugin {
 
 /// How many practice targets to place.
 const DUMMIES: usize = 3;
+
+/// How long a corpse lies there before it gets back up.
+///
+/// Long enough to read as a defeat rather than a stumble, short enough that
+/// the answer to dying is to try again rather than to reload the page. The
+/// dummies are on the same clock as the player: a clearing that empties out on
+/// the first pull stops being a place to practise.
+const RESPAWN_SECONDS: f32 = 6.0;
 
 /// How far Tab will look for something to fight, in metres.
 const SELECT_RANGE: f32 = 30.0;
@@ -207,6 +219,7 @@ fn spawn_training_dummies(mut commands: Commands) {
         commands.entity(dummy).insert((
             Post(position),
             Route::default(),
+            Respawns(position),
             Wardrobe(wardrobe::nth(index)),
         ));
         make_combatant(&mut commands, dummy, Faction::Hostile, 220, dummy_stats());
@@ -508,6 +521,69 @@ fn report_landings(mut landings: MessageReader<AbilityLanded>, health: Query<&Co
     }
 }
 
+/// Where something comes back, once it has been dead long enough.
+///
+/// Carried by the thing that revives rather than looked up per faction,
+/// because the player and a dummy differ only in the position -- the player
+/// returns to the spawn point and a dummy to its post.
+#[derive(Component, Clone, Copy)]
+pub struct Respawns(pub Vec3);
+
+/// A corpse counting down to getting up. Seconds remaining.
+#[derive(Component)]
+struct Reviving(f32);
+
+/// Starts the count for anything that died and has somewhere to come back to.
+fn begin_revival(
+    mut deaths: MessageReader<Died>,
+    respawns: Query<&Respawns>,
+    mut commands: Commands,
+) {
+    for death in deaths.read() {
+        if respawns.contains(death.entity) {
+            commands
+                .entity(death.entity)
+                .insert(Reviving(RESPAWN_SECONDS));
+        }
+    }
+}
+
+/// Puts a corpse back on its feet where it belongs.
+///
+/// Effects are cleared along with the damage. A poison that outlived its victim
+/// and carried on ticking would kill them again on the frame they stood up,
+/// which reads as a respawn that did not work rather than as a poison.
+fn finish_revival(
+    time: Res<Time>,
+    mut corpses: Query<(
+        Entity,
+        &Respawns,
+        &mut Reviving,
+        &mut Combatant,
+        &mut ActiveEffects,
+        &mut Transform,
+    )>,
+    mut commands: Commands,
+) {
+    for (entity, respawns, mut reviving, mut combatant, mut effects, mut transform) in &mut corpses
+    {
+        reviving.0 -= time.delta_secs();
+        if reviving.0 > 0.0 {
+            continue;
+        }
+
+        let full = combatant.health.max();
+        combatant.health.revive(full);
+        effects.0.clear();
+        transform.translation = respawns.0;
+
+        commands
+            .entity(entity)
+            .remove::<Dead>()
+            .remove::<Reviving>();
+    }
+}
+
 /// Stops a corpse from walking.
 ///
 /// The entity stays: something has to be there to loot, resurrect, or play a
@@ -523,5 +599,159 @@ fn on_death(
             velocity.x = 0.0;
             velocity.z = 0.0;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::time::Duration;
+
+    /// A world holding one corpse that expects to come back at `home`.
+    fn buried(home: Vec3, died_at: Vec3) -> (App, Entity) {
+        // No `MinimalPlugins`: its `TimePlugin` rewrites `Time` from the real
+        // clock at the start of every frame, which throws away whatever
+        // `advance` just put there. Owning the resource is what lets six
+        // seconds pass in a test that takes none.
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_message::<Died>()
+            .add_systems(Update, (begin_revival, finish_revival).chain());
+
+        let mut combatant = Combatant::new(200, 100, Stats::default());
+        combatant.health.damage(200);
+
+        let corpse = app
+            .world_mut()
+            .spawn((
+                Transform::from_translation(died_at),
+                combatant,
+                ActiveEffects::default(),
+                Respawns(home),
+                Dead,
+            ))
+            .id();
+
+        app.world_mut().write_message(Died {
+            entity: corpse,
+            killer: None,
+        });
+
+        (app, corpse)
+    }
+
+    fn advance(app: &mut App, seconds: f32) {
+        app.world_mut()
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f32(seconds));
+        app.update();
+    }
+
+    #[test]
+    fn a_corpse_stays_down_until_its_time_is_up() {
+        let (mut app, corpse) = buried(Vec3::ZERO, Vec3::new(5.0, 0.0, 0.0));
+        app.update();
+        advance(&mut app, RESPAWN_SECONDS * 0.5);
+
+        assert!(
+            app.world().entity(corpse).contains::<Dead>(),
+            "a corpse got up halfway through the count"
+        );
+    }
+
+    #[test]
+    fn a_corpse_comes_back_whole_and_at_home() {
+        let home = Vec3::new(1.0, 2.0, 3.0);
+        let (mut app, corpse) = buried(home, Vec3::new(20.0, 0.0, -7.0));
+        app.update();
+        advance(&mut app, RESPAWN_SECONDS + 0.1);
+
+        let entity = app.world().entity(corpse);
+        assert!(
+            !entity.contains::<Dead>(),
+            "the count ran out and the corpse stayed dead"
+        );
+
+        let combatant = entity
+            .get::<Combatant>()
+            .expect("the corpse lost its health");
+        assert_eq!(
+            combatant.health.current(),
+            combatant.health.max(),
+            "it came back wounded"
+        );
+        assert_eq!(
+            entity
+                .get::<Transform>()
+                .expect("the corpse lost its transform")
+                .translation,
+            home,
+            "it came back where it fell rather than where it belongs"
+        );
+    }
+
+    /// A poison that outlived its victim would tick them straight back down.
+    #[test]
+    fn what_killed_it_does_not_follow_it_back() {
+        let (mut app, corpse) = buried(Vec3::ZERO, Vec3::ZERO);
+        app.world_mut()
+            .entity_mut(corpse)
+            .get_mut::<ActiveEffects>()
+            .expect("the corpse lost its effects")
+            .0
+            .push(combat::Effect::new(EffectKind::Poison, 3, Millis(9000)));
+
+        app.update();
+        advance(&mut app, RESPAWN_SECONDS + 0.1);
+
+        assert!(
+            app.world()
+                .entity(corpse)
+                .get::<ActiveEffects>()
+                .expect("the corpse lost its effects")
+                .0
+                .is_empty(),
+            "the poison that killed it was still on it when it stood up"
+        );
+    }
+
+    /// Nothing else has anywhere to come back to, and must not be revived by a
+    /// system that assumed it did.
+    #[test]
+    fn something_with_no_respawn_stays_dead() {
+        // No `MinimalPlugins`: its `TimePlugin` rewrites `Time` from the real
+        // clock at the start of every frame, which throws away whatever
+        // `advance` just put there. Owning the resource is what lets six
+        // seconds pass in a test that takes none.
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_message::<Died>()
+            .add_systems(Update, (begin_revival, finish_revival).chain());
+
+        let mut combatant = Combatant::new(200, 100, Stats::default());
+        combatant.health.damage(200);
+
+        let corpse = app
+            .world_mut()
+            .spawn((
+                Transform::default(),
+                combatant,
+                ActiveEffects::default(),
+                Dead,
+            ))
+            .id();
+
+        app.world_mut().write_message(Died {
+            entity: corpse,
+            killer: None,
+        });
+
+        app.update();
+        advance(&mut app, RESPAWN_SECONDS + 1.0);
+
+        assert!(
+            app.world().entity(corpse).contains::<Dead>(),
+            "something with no respawn point was revived anyway"
+        );
     }
 }
