@@ -183,12 +183,14 @@ LANGUAGE sql
 IMMUTABLE
 SET search_path = ''
 AS $$
-    SELECT btrim(h ->> 1)
+    SELECT btrim(h.value ->> 1)
       FROM jsonb_array_elements(
                CASE WHEN jsonb_typeof(p_headers) = 'array'
-                    THEN p_headers ELSE '[]'::jsonb END) AS h
-     WHERE jsonb_typeof(h) = 'array'
-       AND lower(h ->> 0) = lower(p_name)
+                    THEN p_headers ELSE '[]'::jsonb END)
+           WITH ORDINALITY AS h(value, ord)
+     WHERE jsonb_typeof(h.value) = 'array'
+       AND lower(h.value ->> 0) = lower(p_name)
+     ORDER BY h.ord
      LIMIT 1;
 $$;
 
