@@ -56,7 +56,7 @@ jobs:
                   # id and source together: the source is what the callee needs
                   # for source_path, and moon is the only thing that knows it.
                   PROJECTS=$(moon query projects --tasks e2e \
-                    | jq -r '.projects[] | "\(.id)\t\(.source)"' \
+                    | jq -r '.projects[] | "\(.id)\t\(.source)\t\((.config.tags // []) | join(","))"' \
                     | grep -v '^q	' \
                     | grep -v '^bevy_' \
                     | grep -v '^kilobase	' \
@@ -77,19 +77,37 @@ jobs:
                   # Heavy Docker-based tests go to arc-runner-set;
                   # lighter Playwright/vitest tests stay on ubuntu-latest.
                   ENTRIES="[]"
-                  while IFS=$'\t' read -r project source; do
+                  while IFS=$'\t' read -r project source tags; do
                     [ -z "$project" ] && continue
 
-                    RUNNER="ubuntu-latest"
-                    PLAYWRIGHT="true"
+                    # Whether a suite drives a browser is a property of the
+                    # suite, and the project graph already states it: a
+                    # playwright suite carries the `playwright` tag, a vitest
+                    # one carries `vitest`. Reading the tag beats a list of
+                    # project names here, which is the deleted dispatch
+                    # manifest's pattern written in shell -- it goes stale
+                    # silently, and the only symptom is minutes burned.
+                    #
+                    # 21 of the 59 discovered suites are vitest-tagged and
+                    # none of them import @playwright/test, yet every suite bar
+                    # four was having browsers installed for it every Monday.
+                    #
+                    # An untagged project keeps `auto`, which is the callee
+                    # detecting from source_path -- the same answer it gives
+                    # today, rather than a guess made here.
+                    case ",$tags," in
+                      *,playwright,*) PLAYWRIGHT="true" ;;
+                      *,vitest,*)     PLAYWRIGHT="false" ;;
+                      *)              PLAYWRIGHT="auto" ;;
+                    esac
 
+                    # Runner is a separate question: weight, not browsers.
+                    # These build a Rust image from source, which a hosted
+                    # runner does slowly enough to matter.
+                    RUNNER="ubuntu-latest"
                     case "$project" in
-                      axum-kbve-e2e|metrics-e2e)
+                      axum-kbve-e2e|metrics-e2e|mail-e2e)
                         RUNNER="arc-runner-set"
-                        PLAYWRIGHT="false"
-                        ;;
-                      devops-e2e|edge)
-                        PLAYWRIGHT="false"
                         ;;
                     esac
 
@@ -98,7 +116,7 @@ jobs:
                       --arg source "$source" \
                       --arg runner "$RUNNER" \
                       --arg pw "$PLAYWRIGHT" \
-                      '. + [{"name": $name, "source": $source, "runner": $runner, "playwright": ($pw == "true")}]')
+                      '. + [{"name": $name, "source": $source, "runner": $runner, "playwright": $pw}]')
                   done <<< "$PROJECTS"
 
                   MATRIX=$(echo "$ENTRIES" | jq -c '{include: .}')
