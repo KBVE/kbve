@@ -26,6 +26,18 @@ COPY packages/npm/rn-astro/ packages/npm/rn-astro/
 COPY packages/data/codegen/generated/ packages/data/codegen/generated/
 
 COPY apps/chuckrpg/web/ apps/chuckrpg/web/
+# The site footer stamps the build it came from. version.toml is the fallback
+# for a local `moon run axum-chuckrpg:container`, which has no build-arg; the
+# image build gets the resolved release version below, since version.toml lags
+# a publish by one commit.
+COPY apps/chuckrpg/version.toml apps/chuckrpg/version.toml
+
+# Value-less on purpose: the publish workflow forwards the version it is about
+# to tag the image with, and a local build leaves it empty and falls back.
+ARG PUBLIC_BUILD_VERSION=
+ARG PUBLIC_BUILD_COMMIT=
+ENV PUBLIC_BUILD_VERSION=$PUBLIC_BUILD_VERSION
+ENV PUBLIC_BUILD_COMMIT=$PUBLIC_BUILD_COMMIT
 
 WORKDIR /app/apps/chuckrpg/web
 RUN --mount=type=cache,target=/tmp/astro-cache,id=astro-chuckrpg-cache,sharing=locked \
