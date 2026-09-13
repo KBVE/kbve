@@ -12,6 +12,11 @@
 //!    a goal look up their next move in O(1) instead of running per-agent A*.
 //! 3. **`FlowGate`** — narrow passage / chokepoint detector. Identifies
 //!    cells where the corridor width drops below a threshold.
+//! 4. **`astar`** — per-agent search over the same grid, for the case a
+//!    flow field cannot serve: every agent walking to a destination of
+//!    its own, where one field per agent is one BFS per agent. Both
+//!    routers step by `BlockGrid::can_step`, so they agree on what a
+//!    legal move is.
 //!
 //! ## Sparse abstract tile graphs (`tile-graph` feature)
 //!

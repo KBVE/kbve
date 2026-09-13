@@ -96,8 +96,22 @@ impl GameClient {
                     }
                 };
 
-            // Insert shared components
-            entity_mut.insert((netcode, ReplicationReceiver));
+            // Insert shared components.
+            //
+            // `Client` is not decoration: `lightyear_sync` hangs the
+            // `RemoteTimeline` off it, and without a remote timeline the
+            // connection never synchronises -- every `Ping` the server sends
+            // arrives as "Unhandled messages", and every system gated on a
+            // synced timeline silently does nothing. Replication still flows,
+            // which is what made it look like a working connection, but inputs
+            // are buffered and sent only while synced, so no client input ever
+            // left the machine.
+            //
+            // `PingManager` is what answers the pings that synchronise it. The
+            // server gets one for free on every `ClientOf`; lightyear has no
+            // equivalent hook on the client side and says so in its own source
+            // -- it "hopes" the app adds one to whatever carries the transport.
+            entity_mut.insert((netcode, ReplicationReceiver, Client, PingManager::default()));
 
             // Insert transport-specific IO component — one match arm per
             // transport, each inserts exactly one IO component.

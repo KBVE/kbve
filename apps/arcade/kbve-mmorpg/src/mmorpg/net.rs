@@ -23,10 +23,16 @@ use std::sync::{Arc, Mutex};
 
 use bevy::prelude::*;
 use bevy_kbve_net::client::{ClientTransport, GameClient};
-use lightyear::input::native::prelude::ActionState;
+use lightyear::input::input_buffer::InputBuffer;
+use lightyear::input::native::prelude::{ActionState, InputMarker};
 use lightyear::prelude::client::ClientPlugins;
+use lightyear::prelude::client::input::InputSystems;
 use lightyear::prelude::{Connected, Controlled, Disconnected};
-use mmorpg_net::{Guest, MoveIntent, PlayerInput, PlayerName, TICK_HZ};
+use mmorpg_net::{Guest, MoveIntent, PlayerId, PlayerInput, PlayerName, TICK_HZ};
+
+use super::character::{Grounded, MoveIntent as CharMoveIntent, puppet_character};
+use super::player::Player;
+use super::wardrobe::{self, Wardrobe};
 
 /// Where to ask for a token.
 ///
@@ -55,10 +61,6 @@ const RETRY_CEILING_SECS: f64 = 60.0;
 /// A player this client has not drawn yet and does not control.
 type JustArrived = (Added<PlayerName>, Without<Controlled>);
 
-/// How far apart a remote player's capsule stands from the ground plane.
-const REMOTE_CAPSULE_HALF_HEIGHT: f32 = 0.55;
-const REMOTE_CAPSULE_RADIUS: f32 = 0.35;
-
 pub struct NetPlugin;
 
 impl Plugin for NetPlugin {
@@ -83,9 +85,16 @@ impl Plugin for NetPlugin {
             (
                 connect_when_token_arrives,
                 retry_when_due,
-                give_remote_players_a_body,
-                send_input,
+                take_control,
+                give_remote_players_a_rig,
             ),
+        );
+        // Where lightyear reads it: an input written anywhere else is written
+        // after the buffer for this tick has already been sent, which is a
+        // client whose keys never leave the machine.
+        app.add_systems(
+            FixedPreUpdate,
+            send_input.in_set(InputSystems::WriteClientInputs),
         );
     }
 }
@@ -332,75 +341,98 @@ fn retry_when_due(mut commands: Commands, mut session: ResMut<Session>, time: Re
     request_token(&session);
 }
 
-/// Give every replicated player something visible.
+/// Claim the character the server says is ours.
 ///
-/// A capsule, not the full character rig: the rig is driven by the local
-/// animation and IK systems, and pointing those at a replicated transform is its
-/// own piece of work. A capsule with a name over it is enough to see that two
-/// people are in the same world, which is what a playtest is asking.
-///
-/// `Without<Controlled>` leaves your own character alone. The server spawns one
-/// entity per player and replicates all of them back, this one included, so
-/// without the filter every player would walk around inside a capsule of
-/// themselves.
-fn give_remote_players_a_body(
-    mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    arrivals: Query<(Entity, &PlayerName, &Guest), JustArrived>,
-) {
-    for (entity, name, guest) in &arrivals {
-        // Guests are tinted so a playtest can tell at a glance who is signed in.
-        let colour = if guest.0 {
-            Color::srgb(0.55, 0.62, 0.78)
-        } else {
-            Color::srgb(0.86, 0.72, 0.36)
-        };
+/// lightyear sends the input buffer from entities carrying an
+/// [`ActionState`] and an [`InputMarker`], and neither is replicated -- the
+/// server spawns its own `ActionState` to read into, and the client is expected
+/// to put one on the entity it controls. Nothing did, so the client had no
+/// action state at all, `send_input` returned on its first line every tick, and
+/// the server saw `Idle` from every player for the whole of a session: everyone
+/// stood on their spawn point, which is exactly how multiplayer has looked.
+fn take_control(mut commands: Commands, mine: Query<Entity, (Added<Controlled>, With<PlayerId>)>) {
+    for entity in &mine {
         commands.entity(entity).insert((
-            Mesh3d(meshes.add(Capsule3d::new(
-                REMOTE_CAPSULE_RADIUS,
-                REMOTE_CAPSULE_HALF_HEIGHT * 2.0,
-            ))),
-            MeshMaterial3d(materials.add(StandardMaterial {
-                base_color: colour,
-                perceptual_roughness: 0.9,
-                ..default()
-            })),
-            Visibility::default(),
+            ActionState::<PlayerInput>::default(),
+            InputMarker::<PlayerInput>::default(),
+            InputBuffer::<ActionState<PlayerInput>, PlayerInput>::default(),
         ));
-        info!("[mmorpg/net] {} joined", name.0);
     }
 }
 
-/// Ship the keys being held, once per tick.
+/// Give every replicated player the same body the local player has.
 ///
-/// The camera's yaw travels with them: the server resolves `forward` into world
-/// space and has no other way to know which way the player is looking.
+/// Not a capsule any more. Everything that animates a character -- the gait
+/// ladder, the baked pose playback, the foot solver -- reads velocity, ground
+/// contact and intent off the entity and never asks who is steering, so a
+/// replicated player only has to be marked a [`Puppet`](super::character::Puppet)
+/// and the whole stack follows. `puppet_character` is the entire difference
+/// between a local body and this one.
+///
+/// Outfits are picked from the player id rather than replicated: the wardrobe
+/// is not on the wire yet, and a table lookup at least makes two strangers look
+/// like two people instead of one person twice. It is stable for a session, so
+/// a player does not change clothes when a packet arrives late.
+///
+/// `Without<Controlled>` leaves your own character alone. The server spawns one
+/// entity per player and replicates all of them back, this one included, so
+/// without the filter every player would walk around inside a copy of
+/// themselves.
+fn give_remote_players_a_rig(
+    mut commands: Commands,
+    arrivals: Query<(Entity, &PlayerName, &PlayerId, &Guest), JustArrived>,
+) {
+    for (entity, name, id, guest) in &arrivals {
+        puppet_character(&mut commands, entity);
+        commands
+            .entity(entity)
+            .insert(Wardrobe(wardrobe::nth(id.0 as usize)));
+        info!(
+            "[mmorpg/net] {} joined{}",
+            name.0,
+            if guest.0 { " (guest)" } else { "" }
+        );
+    }
+}
+
+/// Ship what the local player is trying to do, once per tick.
+///
+/// Taken from the character's own [`MoveIntent`](super::character::MoveIntent)
+/// rather than from the keyboard, because the keyboard is not the only thing
+/// that writes it: `MMORPG_AUTOWALK` drives the local character without one,
+/// and reading keys here meant an autowalking client stood perfectly still on
+/// every other screen -- which is also why two clients could not be pointed at
+/// a server and watched without two people to hold the keys.
+///
+/// The wish is world-space and the wire carries keys, so it goes back as a
+/// forward press along the yaw that means it. That is exact -- `to_world_dir`
+/// resolves a lone `forward` to `(sin yaw, 0, -cos yaw)` -- and it keeps the
+/// server's half of the protocol unchanged.
 fn send_input(
-    keys: Res<ButtonInput<KeyCode>>,
-    camera: Query<&Transform, With<Camera3d>>,
+    player: Query<(&CharMoveIntent, &Grounded), With<Player>>,
     mut action: Query<&mut ActionState<PlayerInput>>,
 ) {
     let Ok(mut action) = action.single_mut() else {
         return;
     };
-    let yaw = camera
-        .single()
-        .map(|t| t.rotation.to_euler(EulerRot::YXZ).0)
-        .unwrap_or(0.0);
-
-    let intent = MoveIntent {
-        forward: keys.pressed(KeyCode::KeyW),
-        back: keys.pressed(KeyCode::KeyS),
-        left: keys.pressed(KeyCode::KeyA),
-        right: keys.pressed(KeyCode::KeyD),
-        jump: keys.pressed(KeyCode::Space),
-        sprint: keys.pressed(KeyCode::ShiftLeft) || keys.pressed(KeyCode::ShiftRight),
-        yaw,
+    let Ok((intent, grounded)) = player.single() else {
+        return;
     };
 
-    action.0 = if intent.forward || intent.back || intent.left || intent.right || intent.jump {
-        PlayerInput::Move(intent)
+    let wish = Vec3::new(intent.wish.x, 0.0, intent.wish.z);
+    let moving = wish.length_squared() > f32::EPSILON;
+    let jump = intent.jump && grounded.0;
+
+    action.0 = if moving || jump {
+        PlayerInput::Move(MoveIntent {
+            forward: moving,
+            back: false,
+            left: false,
+            right: false,
+            jump,
+            sprint: intent.run,
+            yaw: wish.x.atan2(-wish.z),
+        })
     } else {
         // Idle rather than a zeroed Move: the server stops a character on Idle,
         // and sending Move(zero) every frame a player stands still would make

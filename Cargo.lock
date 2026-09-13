@@ -3681,7 +3681,7 @@ dependencies = [
 
 [[package]]
 name = "bevy_pathfinder"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "bevy",
  "serde",
@@ -7746,6 +7746,7 @@ version = "0.1.42"
 dependencies = [
  "axum 0.8.9",
  "dashmap 6.2.1",
+ "diesel-async",
  "http-body-util",
  "kbve",
  "libc",

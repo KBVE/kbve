@@ -11,7 +11,7 @@ use super::camera::{CameraTarget, OrbitCamera};
 use bevy_skills::SkillProfile;
 
 use super::character::{MoveIntent, spawn_character};
-use super::combat::{CameraLock, Faction, make_combatant};
+use super::combat::{CameraLock, Faction, Respawns, make_combatant};
 use super::wardrobe::{self, Wardrobe};
 use mmorpg_world::height_at;
 
@@ -53,9 +53,11 @@ fn spawn_cast(mut commands: Commands) {
             Some((x.trim().parse().ok()?, z.trim().parse().ok()?))
         })
         .unwrap_or((0.0, 0.0));
-    let player = spawn_character(&mut commands, drop(sx, sz));
+    let spawn = drop(sx, sz);
+    let player = spawn_character(&mut commands, spawn);
     commands.entity(player).insert((
         Player,
+        Respawns(spawn),
         Wardrobe(wardrobe::by_name("ranger").expect("the ranger outfit")),
         CameraTarget,
         CameraLock::default(),

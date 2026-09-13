@@ -186,6 +186,26 @@ strip = true
 codegen-units = 1
 panic = 'abort'
 
+# What the browser bundle is built with, and the only reason it is not
+# `release` is memory.
+#
+# Fat LTO hands the whole program to one LLVM process. For a native binary
+# that is affordable; for this wasm module -- bevy, lightyear and a std
+# rebuilt by -Z build-std -- it peaks at 17.5GB, measured. A GitHub-hosted
+# ubuntu-latest runner has 16GB, so the release lane did not fail, it was
+# killed: two runs died mid-`Compiling kbve-mmorpg` with no cargo error, one
+# reported as a runner shutdown and one as a cancellation. Nothing about -j
+# helps, because that peak is one process rather than several.
+#
+# Thin LTO optimises modules separately and peaks at 6.1GB. It is kept at one
+# codegen unit, which costs three quarters of a minute and buys the size back:
+# 17.9MB gzipped against fat LTO's 18.1MB, the raw module being 10% larger and
+# compressing better. `strip` and `panic = 'abort'` come from release.
+[profile.web]
+inherits = 'release'
+lto = 'thin'
+codegen-units = 1
+
 # egui, with one upstream regression reverted.
 #
 # emilk/egui#8354 began storing a `web_sys::File` inside `DroppedFile` and, that

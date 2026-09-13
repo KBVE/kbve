@@ -31,8 +31,11 @@ use crate::token::unpack_identity;
 const WALK_SPEED: f32 = 4.2;
 const SPRINT_SPEED: f32 = 7.4;
 
-/// Where a character stands before it has moved anywhere.
-const SPAWN_HEIGHT: f32 = 2.0;
+/// The capsule's radius and the length between its caps, and how far its centre
+/// therefore sits above whatever it is standing on.
+const CAPSULE_RADIUS: f32 = 0.35;
+const CAPSULE_LENGTH: f32 = 1.1;
+const STAND_HEIGHT: f32 = CAPSULE_LENGTH / 2.0 + CAPSULE_RADIUS;
 
 /// Players are spread on spawn so two joining at once do not start inside one
 /// another and get pushed apart by the solver.
@@ -94,7 +97,7 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
-    app.add_systems(FixedUpdate, drive_players);
+    app.add_systems(FixedUpdate, (drive_players, stand_on_ground).chain());
     app.add_systems(Update, stream_ground);
 
     app
@@ -189,6 +192,24 @@ fn stream_ground(
     }
 }
 
+/// Put every character back on the terrain it is standing over.
+///
+/// A kinematic body is not moved by gravity and is not pushed out of a
+/// collider, which is the whole point of one -- so nothing was ever deciding a
+/// character's height and every player floated at spawn height for the length
+/// of the session. The heightfield under them is the same `mmorpg_world`
+/// function the client walks on, so sampling it directly is both cheaper than
+/// a cast and exactly what the client will agree with.
+///
+/// No jump, because the protocol has one and the sim does not act on it yet: a
+/// character follows the ground until vertical motion is something the server
+/// owns.
+fn stand_on_ground(mut players: Query<&mut Position, With<PlayerId>>) {
+    for mut position in &mut players {
+        position.0.y = mmorpg_world::height_at(position.0.x, position.0.z) + STAND_HEIGHT;
+    }
+}
+
 /// lightyear wants a `ReplicationSender` on the connection entity before the
 /// connection completes; adding it when the link appears is the documented
 /// order.
@@ -223,7 +244,8 @@ fn on_connected(
     // forty metres from the first.
     let angle = f32::from(index as u16) * 0.7;
     let radius = 3.0 + (index % 5) as f32;
-    let spawn = Vec3::new(angle.cos() * radius, SPAWN_HEIGHT, angle.sin() * radius);
+    let (x, z) = (angle.cos() * radius, angle.sin() * radius);
+    let spawn = Vec3::new(x, mmorpg_world::height_at(x, z) + STAND_HEIGHT, z);
 
     let player = commands
         .spawn((
@@ -232,7 +254,7 @@ fn on_connected(
             Guest(who.guest),
             OwnedBy(client),
             RigidBody::Kinematic,
-            Collider::capsule(0.35, 1.1),
+            Collider::capsule(CAPSULE_RADIUS, CAPSULE_LENGTH),
             Position(spawn),
             Rotation::default(),
             LinearVelocity::default(),
@@ -289,9 +311,8 @@ fn on_disconnected(
 /// Turn held keys into velocity, once per tick, for every character.
 ///
 /// Kinematic bodies rather than dynamic: this is a character controller, and a
-/// player should not be shoved off a ledge because someone ran into them. The
-/// vertical component is left alone so gravity and the ground collider still
-/// decide height.
+/// player should not be shoved off a ledge because someone ran into them.
+/// Height is [`stand_on_ground`]'s, not this one's.
 fn drive_players(mut players: Query<(&ActionState<PlayerInput>, &mut LinearVelocity)>) {
     for (action, mut velocity) in &mut players {
         let PlayerInput::Move(intent) = action.0 else {
