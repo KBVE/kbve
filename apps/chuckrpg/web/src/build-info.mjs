@@ -3,6 +3,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 function readVersion(appDir) {
+	// Stamped by the image build with the version the image is tagged with.
+	// version.toml is the last *published* marker, so it lags by a publish.
+	if (process.env.PUBLIC_BUILD_VERSION) return process.env.PUBLIC_BUILD_VERSION;
+
 	try {
 		const source = readFileSync(
 			fileURLToPath(new URL('../version.toml', appDir)),
