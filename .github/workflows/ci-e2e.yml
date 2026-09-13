@@ -73,23 +73,31 @@ jobs:
                   echo "Discovered e2e projects:"
                   echo "$PROJECTS"
 
-                  # Build matrix entries with runner + playwright assignments.
-                  # Heavy Docker-based tests go to arc-runner-set;
-                  # lighter Playwright/vitest tests stay on ubuntu-latest.
+                  # Build matrix entries with a runner assignment. Heavy
+                  # Docker-based tests go to arc-runner-set; the rest stay on
+                  # ubuntu-latest.
+                  #
+                  # Playwright is deliberately NOT decided here. It used to be:
+                  # every project defaulted to PLAYWRIGHT="true" and a
+                  # hand-written case listed the four that did not need it. So
+                  # every vitest-and-docker suite added since -- firecracker-
+                  # ctl-e2e, kubectl-e2e, aria2-proxy-e2e, none of which import
+                  # playwright at all -- downloaded a browser it never opened,
+                  # and would go on doing so until someone remembered this list.
+                  # setup-playwright already answers the question properly, by
+                  # looking for a playwright config under source_path, and
+                  # utils-docker-test-app.yml already defaults its
+                  # install_playwright input to 'auto'. Passing a boolean from
+                  # here only overrode that.
                   ENTRIES="[]"
                   while IFS=$'\t' read -r project source; do
                     [ -z "$project" ] && continue
 
                     RUNNER="ubuntu-latest"
-                    PLAYWRIGHT="true"
 
                     case "$project" in
                       axum-kbve-e2e|metrics-e2e)
                         RUNNER="arc-runner-set"
-                        PLAYWRIGHT="false"
-                        ;;
-                      devops-e2e|edge)
-                        PLAYWRIGHT="false"
                         ;;
                     esac
 
@@ -97,8 +105,7 @@ jobs:
                       --arg name "$project" \
                       --arg source "$source" \
                       --arg runner "$RUNNER" \
-                      --arg pw "$PLAYWRIGHT" \
-                      '. + [{"name": $name, "source": $source, "runner": $runner, "playwright": ($pw == "true")}]')
+                      '. + [{"name": $name, "source": $source, "runner": $runner}]')
                   done <<< "$PROJECTS"
 
                   MATRIX=$(echo "$ENTRIES" | jq -c '{include: .}')
@@ -127,7 +134,8 @@ jobs:
         with:
             project: ${{ matrix.name }}
             runner: ${{ matrix.runner }}
-            install_playwright: ${{ matrix.playwright }}
+            # install_playwright is left at its 'auto' default; source_path
+            # below is what setup-playwright scans to decide.
             # Drives the callee's "Detect Forgejo LFS assets" step. Without it
             # SCOPE is empty, the detect reports uses_lfs=false, and a project
             # whose art is on a Forgejo remote builds ~130-byte pointer stubs --
