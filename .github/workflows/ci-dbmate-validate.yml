@@ -29,6 +29,20 @@ on:
             - '.github/workflows/ci-dbmate-validate.yml'
     workflow_dispatch:
 
+# There was none, so every push and every pull request synchronise opened a run
+# that nothing superseded. This one stands a kilobase container up and replays
+# every migration through it, which is minutes of a runner each time.
+#
+# Cancellation on a pull request only. A push here is a commit on main that has
+# already landed, and its migrations are worth confirming even if another push
+# follows; a pull request superseded by its own next commit is not.
+#
+# The group is spelled out rather than taken from `github.workflow`, which is
+# the calling workflow's name when a run arrives through workflow_call.
+concurrency:
+    group: ci-dbmate-validate-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
     kilobase-rollout:
         name: Apply all migrations on kilobase prod-replica
