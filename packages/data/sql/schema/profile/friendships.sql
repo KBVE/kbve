@@ -33,7 +33,13 @@ CREATE TABLE IF NOT EXISTS profile.friendships (
 
     -- A request must come from one of the two parties.
     CONSTRAINT friendships_requester_chk
-        CHECK (requested_by IN (low_user_id, high_user_id))
+        CHECK (requested_by IN (low_user_id, high_user_id)),
+
+    -- An accepted row without a response time, or a pending row with one,
+    -- means some path set state without going through accept.
+    CONSTRAINT friendships_responded_chk
+        CHECK ((state = 'pending'  AND responded_at IS NULL)
+            OR (state = 'accepted' AND responded_at IS NOT NULL))
 );
 
 -- The PK serves lookups by low_user_id; the reverse direction needs its own.
@@ -71,6 +77,13 @@ ALTER TABLE profile.blocks      ENABLE ROW LEVEL SECURITY;
 -- duplication this design avoids. Clients are held out by grants instead --
 -- they have SELECT and nothing else, so the pair ordering, the block rules
 -- and the rate limit cannot be bypassed by writing the table directly.
+-- authenticated held no USAGE on this schema, so the proxy surface and the
+-- policies below were both unreachable -- granted here rather than assumed.
+-- Safe to open: no function in profile carries a PUBLIC execute grant and
+-- profile.username grants authenticated nothing, so this exposes only the two
+-- tables created above, both of which are under RLS.
+GRANT USAGE ON SCHEMA profile TO authenticated;
+
 REVOKE ALL ON TABLE profile.friendships FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON TABLE profile.blocks      FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE profile.friendships TO authenticated;
@@ -80,17 +93,44 @@ GRANT SELECT ON TABLE profile.blocks      TO authenticated;
 -- not a second line behind one. Reads only: every write goes through a
 -- proxy_ function so the ordering, the rate limit and the block rules cannot
 -- be bypassed by writing the table directly.
+-- A policy's own subqueries are subject to RLS too, so reading profile.blocks
+-- inline here would be filtered by blocks_owner_read -- which exposes only
+-- rows the caller wrote. "Did someone block me" is exactly the question that
+-- policy hides, so the inline check silently matched nothing and was dead
+-- code. A definer predicate is the only way to ask it without also handing
+-- the caller the ability to enumerate who blocked them.
+CREATE OR REPLACE FUNCTION profile.is_blocked_by(
+    p_blocked_id uuid,
+    p_blocker_id uuid
+)
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT EXISTS (
+        SELECT 1
+          FROM profile.blocks AS bl
+         WHERE bl.blocker_id = p_blocker_id
+           AND bl.blocked_id = p_blocked_id
+    );
+$$;
+
+ALTER FUNCTION profile.is_blocked_by(uuid, uuid) OWNER TO postgres;
+REVOKE ALL ON FUNCTION profile.is_blocked_by(uuid, uuid) FROM PUBLIC, anon;
+-- authenticated never calls this directly; it is executed as part of the
+-- policy, which runs as the querying role.
+GRANT EXECUTE ON FUNCTION profile.is_blocked_by(uuid, uuid) TO authenticated, service_role;
+
 CREATE POLICY friendships_participant_read ON profile.friendships
     FOR SELECT TO authenticated
     USING (
         (SELECT auth.uid()) IN (low_user_id, high_user_id)
-        AND NOT EXISTS (
-            SELECT 1 FROM profile.blocks AS b
-             WHERE b.blocked_id = (SELECT auth.uid())
-               AND b.blocker_id = CASE
-                   WHEN low_user_id = (SELECT auth.uid()) THEN high_user_id
-                   ELSE low_user_id END
-        )
+        AND NOT profile.is_blocked_by(
+            (SELECT auth.uid()),
+            CASE WHEN low_user_id = (SELECT auth.uid())
+                 THEN high_user_id ELSE low_user_id END)
     );
 
 -- You can see who you blocked. You can never see who blocked you: that would

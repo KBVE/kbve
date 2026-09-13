@@ -194,6 +194,161 @@ BEGIN
     PERFORM profile.service_unblock(cal, amy);
 END $$;
 
+-- The schema is now reachable by authenticated, so a function added later
+-- with a default ACL would be callable by every signed-in user.
+DO $$
+DECLARE
+    n integer;
+    bad text;
+BEGIN
+    IF NOT has_schema_privilege('authenticated', 'profile', 'USAGE') THEN
+        RAISE EXCEPTION 'fail: authenticated cannot reach profile, proxy surface is dead';
+    END IF;
+    IF has_schema_privilege('anon', 'profile', 'USAGE') THEN
+        RAISE EXCEPTION 'fail: anon can reach profile';
+    END IF;
+
+    SELECT count(*), string_agg(p.proname, ', ') INTO n, bad
+      FROM pg_proc p JOIN pg_namespace ns ON ns.oid = p.pronamespace
+     WHERE ns.nspname = 'profile'
+       AND (p.proacl IS NULL
+            OR EXISTS (SELECT 1 FROM unnest(p.proacl) a WHERE a::text LIKE '=%'));
+    IF n <> 0 THEN
+        RAISE EXCEPTION 'fail: % profile function(s) executable by PUBLIC: %', n, bad;
+    END IF;
+END $$;
+
+-- The pair lock is only correct if both parties compute the same key.
+DO $$
+DECLARE
+    amy constant uuid := 'c0000000-0000-4000-8000-000000000001';
+    ben constant uuid := 'c0000000-0000-4000-8000-000000000002';
+BEGIN
+    IF profile.pair_lock_key(amy, ben) <> profile.pair_lock_key(ben, amy) THEN
+        RAISE EXCEPTION 'fail: pair lock key is not symmetric, crossed requests would collide';
+    END IF;
+END $$;
+
+-- Malformed backend calls must be visible, not silently successful.
+DO $$
+DECLARE
+    amy constant uuid := 'c0000000-0000-4000-8000-000000000001';
+    ben constant uuid := 'c0000000-0000-4000-8000-000000000002';
+    r   jsonb;
+BEGIN
+    r := profile.service_friend_remove(amy, NULL);
+    IF (r ->> 'ok')::boolean THEN
+        RAISE EXCEPTION 'fail: remove with a null peer reported success';
+    END IF;
+    r := profile.service_unblock(NULL, ben);
+    IF (r ->> 'ok')::boolean THEN
+        RAISE EXCEPTION 'fail: unblock with a null user reported success';
+    END IF;
+    -- NULL falls through IF in plpgsql and would read as a decline.
+    PERFORM profile.service_friend_request(amy, ben);
+    r := profile.service_friend_respond(ben, amy, NULL);
+    IF (r ->> 'ok')::boolean THEN
+        RAISE EXCEPTION 'fail: null accept was treated as an answer';
+    END IF;
+    PERFORM profile.service_friend_remove(amy, ben);
+END $$;
+
+-- An accepted row with no responded_at means some path set state directly.
+DO $$
+DECLARE
+    amy constant uuid := 'c0000000-0000-4000-8000-000000000001';
+    ben constant uuid := 'c0000000-0000-4000-8000-000000000002';
+BEGIN
+    BEGIN
+        INSERT INTO profile.friendships (low_user_id, high_user_id, state, requested_by)
+        VALUES (least(amy, ben), greatest(amy, ben), 'accepted', amy);
+        RAISE EXCEPTION 'fail: accepted row without responded_at accepted';
+    EXCEPTION WHEN check_violation THEN NULL;
+    END;
+END $$;
+
+-- A policy's own subqueries are subject to RLS, so reading profile.blocks
+-- inline inside the friendships policy could only ever see rows the caller
+-- wrote -- never "someone blocked me", which is the question being asked.
+-- This proves both halves: the caller cannot see the incoming block, and the
+-- friendship is still hidden from them anyway.
+DO $$
+DECLARE
+    ben constant uuid := 'c0000000-0000-4000-8000-000000000002';
+    cal constant uuid := 'c0000000-0000-4000-8000-000000000003';
+    n   integer;
+BEGIN
+    DELETE FROM profile.friendships
+     WHERE low_user_id = least(ben, cal) AND high_user_id = greatest(ben, cal);
+    DELETE FROM profile.blocks WHERE blocker_id = ben AND blocked_id = cal;
+
+    -- A friendship and a block coexisting: the state a race, a historical
+    -- row, or a manual repair can leave behind.
+    INSERT INTO profile.friendships (low_user_id, high_user_id, state, requested_by, responded_at)
+    VALUES (least(ben, cal), greatest(ben, cal), 'accepted', ben, now());
+    INSERT INTO profile.blocks (blocker_id, blocked_id) VALUES (ben, cal);
+
+    SET LOCAL ROLE authenticated;
+    PERFORM set_config('request.jwt.claims',
+        json_build_object('sub', cal::text)::text, true);
+
+    SELECT count(*) INTO n FROM profile.blocks WHERE blocked_id = cal;
+    IF n <> 0 THEN
+        RAISE EXCEPTION 'fail: blocked party can see who blocked them';
+    END IF;
+
+    SELECT count(*) INTO n FROM profile.friendships;
+    IF n <> 0 THEN
+        RAISE EXCEPTION 'fail: blocked party still sees the friendship (% rows)', n;
+    END IF;
+
+    RESET ROLE;
+    PERFORM set_config('request.jwt.claims', NULL, true);
+
+    DELETE FROM profile.blocks WHERE blocker_id = ben AND blocked_id = cal;
+    DELETE FROM profile.friendships
+     WHERE low_user_id = least(ben, cal) AND high_user_id = greatest(ben, cal);
+END $$;
+
+-- The pending cap bounds outgoing requests only, so the list itself is capped.
+DO $$
+DECLARE
+    amy constant uuid := 'c0000000-0000-4000-8000-000000000001';
+    peer uuid;
+    r    jsonb;
+    cur  timestamptz;
+    cid  uuid;
+BEGIN
+    FOR i IN 1..5 LOOP
+        peer := ('c0000000-0000-4000-8000-0000000001' || lpad(i::text, 2, '0'))::uuid;
+        INSERT INTO auth.users (id) VALUES (peer) ON CONFLICT (id) DO NOTHING;
+        INSERT INTO profile.friendships (low_user_id, high_user_id, state, requested_by, created_at)
+        VALUES (least(amy, peer), greatest(amy, peer), 'pending', amy,
+                now() - (i * interval '1 minute'));
+    END LOOP;
+
+    r := profile.service_friend_list(amy, 2);
+    IF jsonb_array_length(r) <> 2 THEN
+        RAISE EXCEPTION 'fail: limit ignored, got % rows', jsonb_array_length(r);
+    END IF;
+
+    cur := (r -> 1 ->> 'created_at')::timestamptz;
+    cid := (r -> 1 ->> 'user_id')::uuid;
+    r := profile.service_friend_list(amy, 2, cur, cid);
+    IF jsonb_array_length(r) <> 2 THEN
+        RAISE EXCEPTION 'fail: cursor page gave % rows', jsonb_array_length(r);
+    END IF;
+    IF (r -> 0 ->> 'created_at')::timestamptz >= cur THEN
+        RAISE EXCEPTION 'fail: cursor page repeated a row already returned';
+    END IF;
+
+    -- The cap holds even when the caller asks for more.
+    r := profile.service_friend_list(amy, 100000);
+    IF jsonb_array_length(r) > 100 THEN
+        RAISE EXCEPTION 'fail: limit cap exceeded, got %', jsonb_array_length(r);
+    END IF;
+END $$;
+
 -- ASSERT_AFTER_DOWN
 
 DO $$
