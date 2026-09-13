@@ -22,6 +22,7 @@ use mmorpg_net::{
 
 use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights};
 
+use crate::limits::PlayerCount;
 use crate::token::unpack_identity;
 
 /// Ground speed. Mirrors the client's walk speed so prediction and the
@@ -58,7 +59,7 @@ struct ServerEntity(#[allow(dead_code)] Entity);
 #[derive(Component, Clone, Copy)]
 struct OwnedBy(Entity);
 
-pub fn build(private_key: [u8; 32], game_addr: SocketAddr) -> App {
+pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount) -> App {
     let mut app = App::new();
 
     let tick = std::time::Duration::from_secs_f64(1.0 / f64::from(TICK_HZ));
@@ -85,6 +86,7 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr) -> App {
     app.add_plugins(MmorpgProtocolPlugin);
 
     app.init_resource::<Ground>();
+    app.insert_resource(players);
     app.insert_resource(NetcodeKey(private_key));
     app.insert_resource(GameAddr(game_addr));
 
@@ -203,6 +205,7 @@ fn on_connected(
     mut commands: Commands,
     server: Option<Res<ServerEntity>>,
     tokens: Query<&TokenUserData>,
+    players: Res<PlayerCount>,
 ) {
     let client = trigger.entity;
     if server.is_none() {
@@ -248,9 +251,11 @@ fn on_connected(
         ))
         .id();
 
+    players.joined();
     info!(
         name = %who.name,
         guest = who.guest,
+        playing = players.get(),
         "[mmorpg-server/sim] {player:?} joined"
     );
 }
@@ -262,11 +267,20 @@ fn on_connected(
 fn on_disconnected(
     trigger: On<Add, Disconnected>,
     mut commands: Commands,
-    players: Query<(Entity, &OwnedBy, &PlayerName)>,
+    characters: Query<(Entity, &OwnedBy, &PlayerName)>,
+    players: Res<PlayerCount>,
 ) {
-    for (entity, owner, name) in &players {
+    for (entity, owner, name) in &characters {
         if owner.0 == trigger.entity {
-            info!(name = %name.0, "[mmorpg-server/sim] {entity:?} left");
+            // Counted down only for a connection that had a character, so a
+            // client that dropped mid-handshake -- which never incremented --
+            // cannot decrement a slot it never took.
+            players.left();
+            info!(
+                name = %name.0,
+                playing = players.get(),
+                "[mmorpg-server/sim] {entity:?} left"
+            );
             commands.entity(entity).despawn();
         }
     }

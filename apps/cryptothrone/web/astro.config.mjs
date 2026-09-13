@@ -32,6 +32,37 @@ export default defineConfig({
 	integrations: [
 		starlight({
 			title: 'CryptoThrone',
+			favicon: '/favicon.svg',
+			head: [
+				{
+					tag: 'meta',
+					attrs: { property: 'og:image', content: 'https://cryptothrone.com/og.png' },
+				},
+				{
+					tag: 'meta',
+					attrs: { property: 'og:image:width', content: '1200' },
+				},
+				{
+					tag: 'meta',
+					attrs: { property: 'og:image:height', content: '630' },
+				},
+				{
+					tag: 'meta',
+					attrs: { name: 'twitter:image', content: 'https://cryptothrone.com/og.png' },
+				},
+				{
+					tag: 'link',
+					attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+				},
+				{
+					tag: 'link',
+					attrs: { rel: 'manifest', href: '/site.webmanifest' },
+				},
+				{
+					tag: 'meta',
+					attrs: { name: 'theme-color', content: '#121212' },
+				},
+			],
 			customCss: ['./src/styles/global.css'],
 			components: {
 				Header: './src/components/starlight/Header.astro',

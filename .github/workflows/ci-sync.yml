@@ -16,6 +16,22 @@ on:
                 required: true
                 description: 'GitHub PAT with admin permissions'
 
+# There was none, and this runs on every push to main -- which takes commits at
+# about the rate dev does, because the release pull request auto-merges
+# continuously. Six jobs each time, several of them sweeping branches and
+# issues that the run before them already swept.
+#
+# Cancellation off: sync_dev_with_main updates a ref, and a run that has started
+# should finish rather than be killed part way. Bounding the pending queue to
+# one is the point -- the newest pending run is the one with the newest main to
+# sync from, and it is the one that survives.
+#
+# The group is spelled out rather than taken from `github.workflow`, which is
+# the calling workflow's name when a run arrives through workflow_call.
+concurrency:
+    group: ci-sync-${{ github.ref }}
+    cancel-in-progress: false
+
 jobs:
     sync_dev_with_main:
         name: 'Sync Dev with Main (Safe)'

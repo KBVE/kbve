@@ -9,10 +9,10 @@
 # [STAGE A] - Cargo Chef Planner
 FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13-builder AS planner
 
-COPY apps/kbve/kbve-gate/Cargo.workspace.toml Cargo.toml
+COPY services/api/gate/Cargo.workspace.toml Cargo.toml
 COPY Cargo.lock ./
 
-COPY apps/kbve/kbve-gate/Cargo.toml apps/kbve/kbve-gate/Cargo.toml
+COPY services/api/gate/Cargo.toml services/api/gate/Cargo.toml
 COPY crates/jedi/Cargo.toml crates/jedi/Cargo.toml
 COPY crates/kbve-proto/Cargo.toml crates/kbve-proto/Cargo.toml
 COPY crates/kbve/Cargo.toml crates/kbve/Cargo.toml
@@ -22,7 +22,7 @@ COPY crates/holy-derive/Cargo.toml crates/holy-derive/Cargo.toml
 
 COPY packages/data/proto packages/data/proto
 
-RUN mkdir -p apps/kbve/kbve-gate/src && echo "fn main() {}" > apps/kbve/kbve-gate/src/main.rs && \
+RUN mkdir -p services/api/gate/src && echo "fn main() {}" > services/api/gate/src/main.rs && \
     mkdir -p crates/jedi/src && echo "" > crates/jedi/src/lib.rs && \
     mkdir -p crates/holy-derive/src && echo "" > crates/holy-derive/src/lib.rs && \
     mkdir -p crates/kbve-proto/src && echo "" > crates/kbve-proto/src/lib.rs && \
@@ -38,7 +38,7 @@ ENV CARGO_INCREMENTAL=0
 
 COPY --from=planner /app/recipe.json recipe.json
 COPY --from=planner /app/Cargo.toml /app/Cargo.lock ./
-COPY --from=planner /app/apps apps
+COPY --from=planner /app/services services
 COPY --from=planner /app/packages packages
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
@@ -56,9 +56,9 @@ COPY --from=builder-deps /usr/local/cargo /usr/local/cargo
 COPY --from=planner /app/Cargo.toml ./
 COPY Cargo.lock ./
 
-COPY apps/kbve/kbve-gate/Cargo.toml apps/kbve/kbve-gate/Cargo.toml
-RUN mkdir -p apps/kbve/kbve-gate/src && \
-    echo "fn main() {}" > apps/kbve/kbve-gate/src/main.rs
+COPY services/api/gate/Cargo.toml services/api/gate/Cargo.toml
+RUN mkdir -p services/api/gate/src && \
+    echo "fn main() {}" > services/api/gate/src/main.rs
 
 COPY packages/data/proto packages/data/proto
 
@@ -87,7 +87,7 @@ COPY crates/kbve crates/kbve
 COPY crates/bevy_supa crates/bevy_supa
 COPY crates/holy crates/holy
 
-COPY apps/kbve/kbve-gate apps/kbve/kbve-gate
+COPY services/api/gate services/api/gate
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \

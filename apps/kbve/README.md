@@ -14,9 +14,6 @@ services:
     - dir: axum-kbve-e2e/
       tech: Vitest + Docker
       role: Integration tests against the running axum-kbve container.
-    - dir: kbve-gate/
-      tech: Rust
-      role: Auth proxy sidecar — fronts n8n, grafana, studio with Supabase JWT validation.
     - dir: isometric/
       tech: Bevy, Tauri, WASM
       role: Isometric game client — native (Tauri) and WASM targets.
@@ -57,7 +54,7 @@ flowchart LR
     Mobile --> Axum
 
     Astro --> CDN[(CDN)]
-    Axum --> Gate[kbve-gate<br/>auth proxy]
+    Axum --> Gate[gate<br/>services/api]
     Axum --> PG[(PostgreSQL /<br/>kilobase)]
     Axum --> Supa[(Supabase)]
     Axum --> Redis[(Valkey)]

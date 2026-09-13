@@ -8,7 +8,6 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 const GUEST_POLL_INTERVAL: Duration = Duration::from_secs(2);
-const GUEST_POLL_TIMEOUT: Duration = Duration::from_secs(300);
 
 const TOOLS: &[(&str, &[&str])] = &[
     ("kubectl", &["kubectl", "version", "--client", "--short"]),
@@ -138,12 +137,48 @@ struct GuestExecStatusResponse {
 #[derive(Deserialize)]
 struct GuestExecStatusReturn {
     exited: bool,
+    /// Present when the process exited on its own. qemu-ga sends this OR
+    /// `signal`, never both.
     #[serde(default)]
     exitcode: Option<i64>,
+    /// Present when the process was killed. Was not deserialized at all, so a
+    /// guest command that took a SIGKILL or SIGSEGV arrived with `exitcode:
+    /// None`, which `unwrap_or(0)` then read as success.
+    #[serde(default)]
+    signal: Option<i64>,
     #[serde(default, rename = "out-data")]
     out_data: Option<String>,
     #[serde(default, rename = "err-data")]
     err_data: Option<String>,
+}
+
+/// What a finished guest process is reported as.
+#[derive(Debug, PartialEq, Eq)]
+enum GuestOutcome {
+    Exited(i64),
+    Signalled(i64),
+    /// `exited: true` with neither field. Not a state qemu-ga documents, so it
+    /// is treated as a failure rather than assumed to be a clean exit --
+    /// assuming the latter is what hid killed processes.
+    Unknown,
+}
+
+fn guest_outcome(exitcode: Option<i64>, signal: Option<i64>) -> GuestOutcome {
+    match (exitcode, signal) {
+        (Some(c), _) => GuestOutcome::Exited(c),
+        (None, Some(s)) => GuestOutcome::Signalled(s),
+        (None, None) => GuestOutcome::Unknown,
+    }
+}
+
+/// A process killed by signal N conventionally reports as 128+N.
+fn guest_exit_status(outcome: &GuestOutcome) -> u8 {
+    match outcome {
+        GuestOutcome::Exited(0) => 0,
+        GuestOutcome::Exited(c) => (*c).clamp(1, 255) as u8,
+        GuestOutcome::Signalled(s) => s.saturating_add(128).clamp(1, 255) as u8,
+        GuestOutcome::Unknown => 1,
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -370,9 +405,13 @@ async fn cmd_guest_exec(
 
     tracing::info!("guest process started (pid={pid}), polling for completion...");
 
-    // Phase 4: poll guest-exec-status until exited or timeout
-    let poll_timeout = Duration::from_secs(timeout_secs).min(GUEST_POLL_TIMEOUT);
-    let deadline = tokio::time::Instant::now() + poll_timeout;
+    // Phase 4: poll guest-exec-status until exited or timeout.
+    //
+    // `--timeout` is the deadline. It used to be capped at a GUEST_POLL_TIMEOUT
+    // of 300s, silently: asking for 900 waited 300 and then reported "did not
+    // exit within 900s". 300 is still the default, but it comes from the flag
+    // rather than from a second constant that overrode it.
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(timeout_secs);
     let status_payload = json!({
         "execute": "guest-exec-status",
         "arguments": { "pid": pid }
@@ -409,7 +448,7 @@ async fn cmd_guest_exec(
 
         let stdout = decode_b64(&status.out_data);
         let stderr = decode_b64(&status.err_data);
-        let exit_code = status.exitcode.unwrap_or(0);
+        let outcome = guest_outcome(status.exitcode, status.signal);
 
         if !stdout.is_empty() {
             print!("{stdout}");
@@ -418,13 +457,26 @@ async fn cmd_guest_exec(
             eprint!("{stderr}");
         }
 
-        if exit_code == 0 {
-            tracing::info!("guest process {pid} exited successfully");
-            return ExitCode::SUCCESS;
-        } else {
-            tracing::error!("guest process {pid} exited with code {exit_code}");
-            return ExitCode::from(exit_code.clamp(1, 255) as u8);
-        }
+        return match outcome {
+            GuestOutcome::Exited(0) => {
+                tracing::info!("guest process {pid} exited successfully");
+                ExitCode::SUCCESS
+            }
+            GuestOutcome::Exited(code) => {
+                tracing::error!("guest process {pid} exited with code {code}");
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+            GuestOutcome::Signalled(sig) => {
+                tracing::error!("guest process {pid} was killed by signal {sig}");
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+            GuestOutcome::Unknown => {
+                tracing::error!(
+                    "guest process {pid} reported exited with neither exitcode nor signal"
+                );
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+        };
     }
 }
 
@@ -582,12 +634,11 @@ async fn resolve_world(
     save_path: &str,
 ) -> Result<String, String> {
     let path = format!("{save_path}/Config/WindowsServer/GameUserSettings.ini");
-    let script = format!("cat '{path}'");
-    let ini = kubectl_output(&[
-        "exec", pod, "-n", namespace, "-c", container, "--", "sh", "-c", &script,
-    ])
-    .await
-    .map_err(|e| format!("read GameUserSettings.ini: {e}"))?;
+    let args = exec_script_args(pod, namespace, container, "cat \"$1\"", &[&path]);
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let ini = kubectl_output(&refs)
+        .await
+        .map_err(|e| format!("read GameUserSettings.ini: {e}"))?;
     parse_dedicated_server_name(&ini).ok_or_else(|| "DedicatedServerName not found".to_string())
 }
 
@@ -602,6 +653,7 @@ async fn backup_before_rotate(
     } else {
         opts.world.clone()
     };
+    validate_world(&world)?;
     let ts = epoch_secs();
     let args = backup_tar_args(
         gameserver,
@@ -631,6 +683,68 @@ async fn backup_before_rotate(
     Ok(format!("backup-{world}-{ts}.tar.gz"))
 }
 
+/// Reject a world name that would break out of the shell word or the save
+/// directory it is meant to name.
+///
+/// The name is not ours: with `--world` unset it is read out of the game's own
+/// `GameUserSettings.ini`, which the server writes from admin-editable
+/// settings. Quoting alone is not enough -- a name is also a path component
+/// handed to `tar`, so `..` has to go too.
+fn validate_world(world: &str) -> Result<(), String> {
+    if world.is_empty() {
+        return Err("world name is empty".to_string());
+    }
+    if world == ".." || world.contains('/') || world.contains('\\') {
+        return Err(format!("world name {world:?} contains a path separator"));
+    }
+    if let Some(bad) = world.chars().find(|c| c.is_control()) {
+        return Err(format!("world name contains a control character {bad:?}"));
+    }
+    Ok(())
+}
+
+/// Build `kubectl exec ... -- sh -c <script> sh <args...>`.
+///
+/// The values go in as positional parameters rather than being interpolated
+/// into the script. They used to be pasted into single quotes, which a single
+/// quote in any of them ends: a world of `a'; rm -rf /; '` ran as its own
+/// command inside the game container, and the world name is read from a config
+/// file the server writes. `sh -c` takes the word after the script as `$0`, so
+/// the caller's first value is `$1`.
+fn exec_script_args(
+    pod: &str,
+    namespace: &str,
+    container: &str,
+    script: &str,
+    params: &[&str],
+) -> Vec<String> {
+    let mut args = vec![
+        "exec".to_string(),
+        pod.to_string(),
+        "-n".to_string(),
+        namespace.to_string(),
+        "-c".to_string(),
+        container.to_string(),
+        "--".to_string(),
+        "sh".to_string(),
+        "-c".to_string(),
+        script.to_string(),
+        // $0. sh needs a name here before it starts counting at $1.
+        "sh".to_string(),
+    ];
+    args.extend(params.iter().map(|p| p.to_string()));
+    args
+}
+
+const BACKUP_TAR_SCRIPT: &str = "set -eu; \
+mkdir -p \"$1\"; \
+archive=\"$1/backup-$2-$3.tar.gz\"; \
+tar czf \"$archive\" -C \"$4\" \
+\"SaveGames/0/$2\" \
+'Config/WindowsServer/GameUserSettings.ini' \
+'Config/WindowsServer/PalWorldSettings.ini'; \
+ls -l \"$archive\"";
+
 fn backup_tar_args(
     pod: &str,
     namespace: &str,
@@ -640,28 +754,17 @@ fn backup_tar_args(
     backup_dir: &str,
     ts: &str,
 ) -> Vec<String> {
-    let archive = format!("{backup_dir}/backup-{world}-{ts}.tar.gz");
-    let script = format!(
-        "set -eu; mkdir -p '{backup_dir}'; \
-tar czf '{archive}' -C '{save_path}' \
-'SaveGames/0/{world}' \
-'Config/WindowsServer/GameUserSettings.ini' \
-'Config/WindowsServer/PalWorldSettings.ini'; \
-ls -l '{archive}'"
-    );
-    vec![
-        "exec".to_string(),
-        pod.to_string(),
-        "-n".to_string(),
-        namespace.to_string(),
-        "-c".to_string(),
-        container.to_string(),
-        "--".to_string(),
-        "sh".to_string(),
-        "-c".to_string(),
-        script,
-    ]
+    exec_script_args(
+        pod,
+        namespace,
+        container,
+        BACKUP_TAR_SCRIPT,
+        &[backup_dir, world, ts, save_path],
+    )
 }
+
+const PRUNE_SCRIPT: &str =
+    "ls -1t \"$1\"/backup-*.tar.gz 2>/dev/null | tail -n +\"$2\" | xargs -r rm -f";
 
 fn prune_args(
     pod: &str,
@@ -670,22 +773,14 @@ fn prune_args(
     backup_dir: &str,
     keep: u32,
 ) -> Vec<String> {
-    let start = keep.saturating_add(1);
-    let script = format!(
-        "ls -1t '{backup_dir}'/backup-*.tar.gz 2>/dev/null | tail -n +{start} | xargs -r rm -f"
-    );
-    vec![
-        "exec".to_string(),
-        pod.to_string(),
-        "-n".to_string(),
-        namespace.to_string(),
-        "-c".to_string(),
-        container.to_string(),
-        "--".to_string(),
-        "sh".to_string(),
-        "-c".to_string(),
-        script,
-    ]
+    let start = keep.saturating_add(1).to_string();
+    exec_script_args(
+        pod,
+        namespace,
+        container,
+        PRUNE_SCRIPT,
+        &[backup_dir, &start],
+    )
 }
 
 fn parse_dedicated_server_name(ini: &str) -> Option<String> {
@@ -971,6 +1066,63 @@ mod rotate_tests {
         assert!(!del("0.0.6", "0.0.6", "Allocated"));
     }
 
+    /// qemu-ga reports `exitcode` OR `signal`, never both. `signal` was not
+    /// deserialized, so a killed process arrived as `exitcode: None` and
+    /// `unwrap_or(0)` read it as a clean exit -- a guest command that was
+    /// OOM-killed or segfaulted reported SUCCESS to the job that ran it.
+    #[test]
+    fn a_signalled_guest_process_is_not_a_success() {
+        use super::{GuestOutcome, guest_exit_status, guest_outcome};
+
+        assert_eq!(guest_outcome(Some(0), None), GuestOutcome::Exited(0));
+        assert_eq!(guest_exit_status(&GuestOutcome::Exited(0)), 0);
+
+        assert_eq!(guest_outcome(Some(3), None), GuestOutcome::Exited(3));
+        assert_eq!(guest_exit_status(&GuestOutcome::Exited(3)), 3);
+
+        // SIGKILL. 128+9, the convention a shell reports.
+        assert_eq!(guest_outcome(None, Some(9)), GuestOutcome::Signalled(9));
+        assert_eq!(guest_exit_status(&GuestOutcome::Signalled(9)), 137);
+        // SIGSEGV.
+        assert_eq!(guest_exit_status(&GuestOutcome::Signalled(11)), 139);
+
+        // Neither field: not a documented state, so fail rather than assume 0.
+        assert_eq!(guest_outcome(None, None), GuestOutcome::Unknown);
+        assert_eq!(guest_exit_status(&GuestOutcome::Unknown), 1);
+    }
+
+    /// Every non-zero outcome has to stay inside a u8 and never land on 0,
+    /// which would turn a failure back into a success at the process boundary.
+    #[test]
+    fn guest_exit_status_never_reports_zero_for_a_failure() {
+        use super::{GuestOutcome, guest_exit_status};
+        for c in [1i64, 255, 256, 1000, -1, i64::MIN, i64::MAX] {
+            assert_ne!(guest_exit_status(&GuestOutcome::Exited(c)), 0, "exit {c}");
+        }
+        for sig in [1i64, 64, 127, 200, i64::MAX] {
+            assert_ne!(
+                guest_exit_status(&GuestOutcome::Signalled(sig)),
+                0,
+                "signal {sig}"
+            );
+        }
+    }
+
+    #[test]
+    fn guest_exec_status_parses_signal_and_exitcode() {
+        let killed: super::GuestExecStatusResponse =
+            serde_json::from_str(r#"{"return":{"exited":true,"signal":9}}"#).unwrap();
+        assert_eq!(killed.ret.exitcode, None);
+        assert_eq!(killed.ret.signal, Some(9));
+
+        let clean: super::GuestExecStatusResponse =
+            serde_json::from_str(r#"{"return":{"exited":true,"exitcode":0,"out-data":"aGk="}}"#)
+                .unwrap();
+        assert_eq!(clean.ret.exitcode, Some(0));
+        assert_eq!(clean.ret.signal, None);
+        assert_eq!(super::decode_b64(&clean.ret.out_data), "hi");
+    }
+
     #[test]
     fn backup_tar_args_scopes_to_world_and_config() {
         let a = super::backup_tar_args(
@@ -987,13 +1139,64 @@ mod rotate_tests {
         assert_eq!(&a[2..7], &["-n", "palworld", "-c", "palworld", "--"]);
         assert_eq!(a[7], "sh");
         assert_eq!(a[8], "-c");
-        let script = a.last().unwrap();
-        assert!(script.contains("/palworld/backups/backup-CB8B6E-1737.tar.gz"));
-        assert!(script.contains("-C '/palworld/Pal/Saved'"));
-        assert!(script.contains("'SaveGames/0/CB8B6E'"));
+        let script = &a[9];
+        assert!(script.contains("-C \"$4\""));
+        assert!(script.contains("\"SaveGames/0/$2\""));
         assert!(script.contains("Config/WindowsServer/GameUserSettings.ini"));
         assert!(script.contains("Config/WindowsServer/PalWorldSettings.ini"));
-        assert!(!script.contains("-C '/palworld/Pal/Saved' 'Saved'"));
+
+        // $0 then $1..$4. The values are arguments, never part of the script.
+        assert_eq!(
+            &a[10..],
+            &[
+                "sh",
+                "/palworld/backups",
+                "CB8B6E",
+                "1737",
+                "/palworld/Pal/Saved"
+            ]
+        );
+    }
+
+    /// The world name reaches here from the game's own GameUserSettings.ini.
+    /// Interpolating it into the script let a single quote close the quoting
+    /// and start a new command inside the game container.
+    #[test]
+    fn backup_tar_args_keeps_a_hostile_world_out_of_the_script() {
+        let hostile = "a'; rm -rf /; '";
+        let a = super::backup_tar_args(
+            "palworld",
+            "palworld",
+            "palworld",
+            "/palworld/Pal/Saved",
+            hostile,
+            "/palworld/backups",
+            "1737",
+        );
+        let script = &a[9];
+        assert!(
+            !script.contains("rm -rf"),
+            "world name reached the script body: {script}"
+        );
+        assert!(
+            a.contains(&hostile.to_string()),
+            "world should be an argument"
+        );
+    }
+
+    #[test]
+    fn validate_world_rejects_what_tar_would_escape_with() {
+        assert!(super::validate_world("CB8B6E").is_ok());
+        // A quote is harmless once the value is an argument rather than script
+        // text, so validation does not need to reject it. A path separator is
+        // a different matter: the name is also a directory tar is told to read.
+        assert!(super::validate_world("a'; id; '").is_ok());
+        assert!(super::validate_world("a'; rm -rf /; '").is_err());
+        assert!(super::validate_world("").is_err());
+        assert!(super::validate_world("..").is_err());
+        assert!(super::validate_world("../../etc").is_err());
+        assert!(super::validate_world("a\\b").is_err());
+        assert!(super::validate_world("a\nb").is_err());
     }
 
     #[test]
@@ -1003,10 +1206,11 @@ mod rotate_tests {
             &a[0..7],
             &["exec", "palworld", "-n", "palworld", "-c", "palworld", "--"]
         );
-        let s = a.last().unwrap();
-        assert!(s.contains("ls -1t '/palworld/backups'/backup-*.tar.gz"));
-        assert!(s.contains("tail -n +6"));
-        assert!(s.contains("xargs -r rm -f"));
+        let script = &a[9];
+        assert!(script.contains("ls -1t \"$1\"/backup-*.tar.gz"));
+        assert!(script.contains("tail -n +\"$2\""));
+        assert!(script.contains("xargs -r rm -f"));
+        assert_eq!(&a[10..], &["sh", "/palworld/backups", "6"]);
     }
 
     #[test]

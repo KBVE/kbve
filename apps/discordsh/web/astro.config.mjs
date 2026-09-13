@@ -13,6 +13,18 @@ export default defineConfig({
       locales: { en: { label: 'English' } },
       favicon: '/favicon.svg',
       head: [
+        {
+          tag: 'link',
+          attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'manifest', href: '/site.webmanifest' },
+        },
+        {
+          tag: 'meta',
+          attrs: { name: 'theme-color', content: '#0a0a0f' },
+        },
         { tag: 'meta', attrs: { property: 'og:image', content: 'https://discord.sh/og/default.png' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: 'https://discord.sh/og/default.png' } },

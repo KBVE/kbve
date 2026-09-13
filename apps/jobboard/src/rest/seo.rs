@@ -95,3 +95,64 @@ async fn og_svg(Path((kind, name)): Path<(String, String)>) -> Response {
     )
         .into_response()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::to_bytes;
+
+    async fn og_body(kind: &str, name: &str) -> String {
+        let response = og_svg(Path((kind.to_string(), name.to_string()))).await;
+        let bytes = to_bytes(response.into_body(), 64 * 1024).await.unwrap();
+        String::from_utf8(bytes.to_vec()).unwrap()
+    }
+
+    /// The ampersand has to go first, or the escapes this function just wrote
+    /// get escaped again and the document says `&amp;lt;`.
+    #[test]
+    fn xml_escape_covers_the_five_entities_without_double_escaping() {
+        assert_eq!(
+            xml_escape(r#"a & b < c > d " e ' f"#),
+            "a &amp; b &lt; c &gt; d &quot; e &apos; f"
+        );
+        assert_eq!(xml_escape("&amp;"), "&amp;amp;");
+        assert_eq!(xml_escape("nothing to do"), "nothing to do");
+    }
+
+    /// The slug is a URL segment, so it is whatever the caller typed. The card
+    /// is served as image/svg+xml, which browsers render: an unescaped slug
+    /// would be markup inside the document.
+    #[tokio::test]
+    async fn the_og_card_escapes_the_slug_it_is_handed() {
+        let svg = og_body("gig", "</text><script>alert(1)</script>").await;
+
+        assert!(!svg.contains("<script>"));
+        assert!(svg.contains("&lt;/text&gt;&lt;script&gt;"));
+    }
+
+    #[tokio::test]
+    async fn the_og_card_drops_the_svg_suffix_and_labels_the_section() {
+        assert!(
+            og_body("gig", "rust-backend.svg")
+                .await
+                .contains(">rust-backend<")
+        );
+        assert!(og_body("gig", "x").await.contains(">Gig<"));
+        assert!(og_body("talent", "x").await.contains(">Talent<"));
+        assert!(og_body("anything-else", "x").await.contains(">Jobs<"));
+    }
+
+    #[tokio::test]
+    async fn the_og_card_is_served_as_a_cacheable_svg() {
+        let response = og_svg(Path(("gig".to_string(), "x".to_string()))).await;
+
+        assert_eq!(
+            response.headers().get(header::CONTENT_TYPE).unwrap(),
+            "image/svg+xml; charset=utf-8"
+        );
+        assert_eq!(
+            response.headers().get(header::CACHE_CONTROL).unwrap(),
+            "public, max-age=3600"
+        );
+    }
+}

@@ -28,6 +28,11 @@ env:
     # Where a release of this game ships. A `kbve-mmorpg@<semver>` tag resolves to
     # the `web-game` lane through the tag above, builds the bundle and pushes
     # it to itch with butler.
+    # Fails the build if the bytes fetched before the first frame -- index.html,
+    # the wasm-bindgen glue and the wasm -- exceed this compressed. Measured at
+    # 13.4MB against the live itch deploy, so the headroom is deliberate and the
+    # number is a ratchet, not a target: raise it on purpose or not at all.
+    WEB_STARTUP_BUDGET_MB: '18'
     ITCH_USER: 'kbve'
     ITCH_GAME: 'mmorpg'
     # html5 is the channel itch serves in the browser.
@@ -124,7 +129,19 @@ tasks:
             # bevy resolves an asset path against the page, so the tree has to
             # sit beside index.html rather than be fetched from the repo.
             cp -R assets dist/assets
-            du -sh dist
+            # ...but only the part of it the game can reach. UAL2.glb is the
+            # second half of the Quaternius animation library, 134 clips that
+            # nothing references: the rig names UAL1 and the runtime loads only
+            # what the rig names. It stays in the repo because it is part of the
+            # pack and the next gait bake may want it; it has no business in an
+            # upload. Costs no player bandwidth either way -- bevy fetches on
+            # demand -- but it is 20MB through butler on every release.
+            rm -f dist/assets/characters/quaternius_ubc/animations/UAL2.glb
+            # `du` measures the wrong thing: itch serves through Cloudflare with
+            # gzip, and bevy fetches assets lazily, so the tree on disk is about
+            # five times what a session actually pulls. Report both, and the
+            # startup path separately, because that is the one every player pays.
+            node ../../../tools/web/report-size.mjs dist $WEB_STARTUP_BUDGET_MB
         inputs:
             - '@group(sources)'
             - '@group(manifests)'
