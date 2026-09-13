@@ -52,13 +52,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Written by the sim thread, read by the HTTP one.
     let players = limits::PlayerCount::default();
 
-    let private_key = bevy_kbve_net::net_config::load_private_key();
+    // Fatal in the cluster, silent on a laptop -- see `load_private_key_checked`.
+    // A warning was not enough: nobody reads a game server's log until players
+    // are already complaining, and by then every token it ever signed was
+    // forgeable.
+    let private_key = match bevy_kbve_net::net_config::load_private_key_checked() {
+        Ok(key) => key,
+        Err(reason) => {
+            tracing::error!("[mmorpg-server] refusing to start: {reason}");
+            return Err(reason.into());
+        }
+    };
     if private_key == bevy_kbve_net::net_config::DEV_PRIVATE_KEY {
-        // Not fatal: this is exactly the local case. In the cluster the Fleet
-        // supplies GAME_PRIVATE_KEY, and a warning in the log is how a missing
-        // secret is noticed before players are.
         tracing::warn!(
-            "[mmorpg-server] GAME_PRIVATE_KEY is unset — using the all-zero development key"
+            "[mmorpg-server] GAME_PRIVATE_KEY is unset — using the all-zero development key. \
+             Tokens signed with it are forgeable; this is allowed here only because no Agones \
+             sidecar was found."
         );
     }
 
