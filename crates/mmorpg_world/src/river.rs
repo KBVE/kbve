@@ -81,9 +81,47 @@ impl RiverSample {
     }
 }
 
+/// A per-thread direct-mapped memo over the lattice.
+///
+/// Every function it wraps is pure in the cell, so a hit and a miss return the
+/// same value and nothing downstream can tell which it got -- which is what
+/// keeps the server's ground identical to the client's.
+///
+/// Direct-mapped rather than a map: a caller works over one chunk at a time and
+/// touches a handful of cells, so collisions are rare and a hit is a modulo and
+/// a compare instead of a hash lookup.
+struct Memo<T: Copy>(RefCell<Vec<Option<(IVec2, T)>>>);
+
+impl<T: Copy> Memo<T> {
+    fn new() -> Self {
+        Self(RefCell::new(vec![None; NODE_CACHE_SLOTS]))
+    }
+
+    fn get(&self, cell: IVec2, compute: impl FnOnce(IVec2) -> T) -> T {
+        let slot = slot_of(cell);
+        if let Some((cached_cell, cached)) = self.0.borrow()[slot]
+            && cached_cell == cell
+        {
+            return cached;
+        }
+        // Computed outside the borrow: `drainage` reaches back into `downstream`,
+        // which memoizes through this same type, and holding the borrow across
+        // that would panic rather than miss.
+        let computed = compute(cell);
+        self.0.borrow_mut()[slot] = Some((cell, computed));
+        computed
+    }
+}
+
 thread_local! {
-    static NODE_CACHE: RefCell<Vec<Option<(IVec2, Node)>>> =
-        RefCell::new(vec![None; NODE_CACHE_SLOTS]);
+    static NODE_CACHE: Memo<Node> = Memo::new();
+    /// Memoized because `drainage` asks for the same cell's downstream up to
+    /// nine times and `river_at` asks for nine cells' drainage.
+    static DOWNSTREAM_CACHE: Memo<Option<IVec2>> = Memo::new();
+    /// The one that mattered. `drainage` walks 72 neighbours, each of which
+    /// walks nine nodes, so an uncached `river_at` was doing about 5,800 node
+    /// lookups to answer a question about nine cells.
+    static DRAINAGE_CACHE: Memo<u32> = Memo::new();
 }
 
 /// Lattice cell containing a world position.
@@ -105,18 +143,7 @@ fn slot_of(cell: IVec2) -> usize {
 ///
 /// The memo is transparent: [`node_uncached`] is pure, so a hit and a miss return the same value.
 fn node(cell: IVec2) -> Node {
-    let slot = slot_of(cell);
-    NODE_CACHE.with(|cache| {
-        let mut cache = cache.borrow_mut();
-        if let Some((cached_cell, cached)) = cache[slot]
-            && cached_cell == cell
-        {
-            return cached;
-        }
-        let computed = node_uncached(cell);
-        cache[slot] = Some((cell, computed));
-        computed
-    })
+    NODE_CACHE.with(|cache| cache.get(cell, node_uncached))
 }
 
 fn node_uncached(cell: IVec2) -> Node {
@@ -145,6 +172,10 @@ const NEIGHBOURS: [IVec2; 8] = [
 
 /// Cell this one drains into, or `None` where it is a sink and water collects.
 pub fn downstream(cell: IVec2) -> Option<IVec2> {
+    DOWNSTREAM_CACHE.with(|cache| cache.get(cell, downstream_uncached))
+}
+
+fn downstream_uncached(cell: IVec2) -> Option<IVec2> {
     let here = node(cell);
     let mut best: Option<(IVec2, f32)> = None;
     for offset in NEIGHBOURS {
@@ -162,6 +193,10 @@ pub fn downstream(cell: IVec2) -> Option<IVec2> {
 
 /// Cells draining into this one, counted two steps upstream so trunks outgrow their tributaries.
 pub fn drainage(cell: IVec2) -> u32 {
+    DRAINAGE_CACHE.with(|cache| cache.get(cell, drainage_uncached))
+}
+
+fn drainage_uncached(cell: IVec2) -> u32 {
     let mut total = 1;
     for offset in NEIGHBOURS {
         let feeder = cell + offset;
@@ -259,6 +294,53 @@ pub fn bank_wetness(x: f32, z: f32, ground: f32) -> f32 {
 
 #[cfg(test)]
 mod tests {
+
+    /// The memo has to be invisible, because the server and the client reach a
+    /// cell in different orders and would disagree the moment it was not.
+    ///
+    /// Worth pinning rather than assuming: the table is direct-mapped, so two
+    /// cells share a slot every 512 and an eviction that returned the evicted
+    /// value instead of recomputing would be silent here and a desync in play.
+    #[test]
+    fn the_memo_answers_what_the_bare_function_would() {
+        for z in -40..40 {
+            for x in -40..40 {
+                let cell = IVec2::new(x, z);
+                assert_eq!(
+                    downstream(cell),
+                    downstream_uncached(cell),
+                    "downstream disagreed at {cell}"
+                );
+                assert_eq!(
+                    drainage(cell),
+                    drainage_uncached(cell),
+                    "drainage disagreed at {cell}"
+                );
+            }
+        }
+    }
+
+    /// Cells far enough apart to collide in the table, read back to back.
+    #[test]
+    fn a_collision_evicts_rather_than_answers_wrong() {
+        let mut seen = std::collections::HashMap::new();
+        let mut collided = 0;
+        for n in 0..4000 {
+            let cell = IVec2::new(n % 97, n / 97 * 31);
+            let slot = slot_of(cell);
+            if let Some(other) = seen.insert(slot, cell)
+                && other != cell
+            {
+                collided += 1;
+                assert_eq!(drainage(other), drainage_uncached(other));
+                assert_eq!(drainage(cell), drainage_uncached(cell));
+            }
+        }
+        assert!(
+            collided > 64,
+            "only {collided} collisions; the table was not stressed"
+        );
+    }
     use super::*;
     use crate::{height_at, natural_height};
 
