@@ -17,11 +17,13 @@ apps/herbmail/web: robots-missing
 apps/herbmail/web: twitter-image
 apps/irc/web: apple-touch-icon
 apps/irc/web: favicon-target-missing
-apps/irc/web: manifest-missing
+apps/irc/web: manifest-icon-missing
+apps/irc/web: manifest-not-linked
 apps/irc/web: og-image
 apps/irc/web: twitter-image
 apps/kbve/astro-kbve: apple-touch-icon
-apps/kbve/astro-kbve: manifest-missing
+apps/kbve/astro-kbve: manifest-icon-missing
+apps/kbve/astro-kbve: manifest-not-linked
 apps/memes/astro-memes: apple-touch-icon
 apps/memes/astro-memes: manifest-missing
 apps/memes/astro-memes: og-image
