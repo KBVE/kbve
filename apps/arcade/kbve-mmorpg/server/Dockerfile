@@ -18,10 +18,10 @@
 FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13-builder AS planner
 ENV CARGO_INCREMENTAL=0
 
-COPY apps/agones/kbve-mmorpg/server/Cargo.workspace.toml Cargo.toml
+COPY apps/arcade/kbve-mmorpg/server/Cargo.workspace.toml Cargo.toml
 COPY Cargo.lock ./
 
-COPY apps/agones/kbve-mmorpg/server/Cargo.toml apps/agones/kbve-mmorpg/server/Cargo.toml
+COPY apps/arcade/kbve-mmorpg/server/Cargo.toml apps/arcade/kbve-mmorpg/server/Cargo.toml
 COPY crates/mmorpg_net/Cargo.toml crates/mmorpg_net/Cargo.toml
 COPY crates/mmorpg_world/Cargo.toml crates/mmorpg_world/Cargo.toml
 COPY crates/bevy_kbve_net/Cargo.toml crates/bevy_kbve_net/Cargo.toml
@@ -30,8 +30,8 @@ COPY crates/bevy_tasker/Cargo.toml crates/bevy_tasker/Cargo.toml
 COPY crates/jedi/Cargo.toml crates/jedi/Cargo.toml
 COPY crates/kbve-proto/Cargo.toml crates/kbve-proto/Cargo.toml
 
-RUN mkdir -p apps/agones/kbve-mmorpg/server/src && \
-    echo "fn main() {}" > apps/agones/kbve-mmorpg/server/src/main.rs && \
+RUN mkdir -p apps/arcade/kbve-mmorpg/server/src && \
+    echo "fn main() {}" > apps/arcade/kbve-mmorpg/server/src/main.rs && \
     mkdir -p crates/mmorpg_net/src && \
     echo "" > crates/mmorpg_net/src/lib.rs && \
     mkdir -p crates/mmorpg_world/src && \
@@ -85,7 +85,7 @@ ENV RUSTFLAGS="-C link-arg=-fuse-ld=mold"
 COPY --from=builder-deps /app/target target
 COPY --from=builder-deps /usr/local/cargo /usr/local/cargo
 
-COPY apps/agones/kbve-mmorpg/server/Cargo.workspace.toml Cargo.toml
+COPY apps/arcade/kbve-mmorpg/server/Cargo.workspace.toml Cargo.toml
 COPY Cargo.lock ./
 
 COPY crates/mmorpg_net crates/mmorpg_net
@@ -96,7 +96,7 @@ COPY crates/bevy_tasker crates/bevy_tasker
 COPY crates/jedi crates/jedi
 COPY crates/kbve-proto crates/kbve-proto
 COPY packages/proto packages/proto
-COPY apps/agones/kbve-mmorpg/server apps/agones/kbve-mmorpg/server
+COPY apps/arcade/kbve-mmorpg/server apps/arcade/kbve-mmorpg/server
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
