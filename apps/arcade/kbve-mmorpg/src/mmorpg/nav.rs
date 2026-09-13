@@ -401,6 +401,47 @@ mod tests {
         assert!(walked > 64, "only {walked} cells had a route to follow");
     }
 
+    /// The real scenario, with the world's own geometry: the ring of twelve
+    /// pillars at radius 42, and a route that has to cross it.
+    ///
+    /// Worth spelling out rather than trusting the generic obstacle test,
+    /// because this is the arrangement that was actually broken in play and the
+    /// one a change to the ring would break again.
+    #[test]
+    fn a_route_across_the_pillar_ring_goes_between_them() {
+        use bevy_pathfinder::astar::astar;
+
+        let mut grid = build_grid(-48, -48, 96, 96);
+        let mut centres = Vec::new();
+        for index in 0..12 {
+            let angle = index as f32 / 12.0 * core::f32::consts::TAU;
+            let centre = Vec3::new(angle.cos() * 42.0, 0.0, angle.sin() * 42.0);
+            block_out(&mut grid, centre, Quat::IDENTITY, Vec2::splat(2.0));
+            centres.push(centre);
+        }
+
+        // From the middle of the ring to beyond it, straight through where a
+        // pillar stands.
+        let start = world_to_cell(Vec3::ZERO);
+        let goal = world_to_cell(centres[0] * 1.12);
+        if !grid.is_walkable(goal.0, goal.1) || !grid.is_walkable(start.0, start.1) {
+            return;
+        }
+
+        let route = astar(&grid, start, goal).expect("the ring has twelve gaps in it");
+        for cell in &route {
+            assert!(
+                grid.is_walkable(cell.0, cell.1),
+                "the route entered a pillar at {cell:?}"
+            );
+        }
+        assert!(
+            route.len() > 40,
+            "a route from the centre past the ring is longer than {} cells",
+            route.len()
+        );
+    }
+
     #[test]
     fn deep_water_is_not_walkable() {
         let mut found = None;
