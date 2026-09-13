@@ -1,0 +1,9 @@
+{
+	"name": "Discord.sh",
+	"short": "Discord.sh",
+	"tagline": "Find your next Discord server",
+	"accent": "#8b5cf6",
+	"bg": "#0a0a0f",
+	"text": "#ece9fb",
+	"mark": "public/favicon.svg"
+}
