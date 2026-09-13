@@ -11,11 +11,6 @@ env:
 # The art lives behind the cryptothrone LFS remote; the 'lfs' tag is what
 # fetches it and hangs it off build.
 tasks:
-    # Starlight's default favicon link points at /favicon.svg, which this site
-    # does not ship -- see guards:lint-sites. Baselined until it does.
-    check-links:
-        args: ['--baseline', 'apps/cryptothrone/web/link-baseline.txt']
-
     # Two standalone Vite bundles served from public/. Not build deps: the Nx
     # targets were not either, and both are rebuilt on their own cadence.
     build-embed:

@@ -8,7 +8,3 @@ stack: 'frontend'
 tags: ['astro']
 
 tasks:
-    # Starlight's default favicon link points at /favicon.svg, which this site
-    # does not ship -- see guards:lint-sites. Baselined until it does.
-    check-links:
-        args: ['--baseline', 'apps/herbmail/web/link-baseline.txt']
