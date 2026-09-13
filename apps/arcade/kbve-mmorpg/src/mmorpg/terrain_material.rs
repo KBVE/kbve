@@ -68,7 +68,10 @@ impl Default for TerrainParams {
             macro_strength: 0.55,
             wet_darkening: 0.52,
             wet_roughness: 0.22,
-            normal_strength: 1.2,
+            // Art direction, not a property of the ground: painted layers carry
+            // their lighting in the albedo and want almost none of this, while
+            // photoscanned ones are mostly relief and want all of it.
+            normal_strength: super::style::active().normal_strength,
             variant_scale: 0.43,
             variant_frequency: 0.012,
         }
