@@ -8,7 +8,6 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(30);
 const GUEST_POLL_INTERVAL: Duration = Duration::from_secs(2);
-const GUEST_POLL_TIMEOUT: Duration = Duration::from_secs(300);
 
 const TOOLS: &[(&str, &[&str])] = &[
     ("kubectl", &["kubectl", "version", "--client", "--short"]),
@@ -138,12 +137,48 @@ struct GuestExecStatusResponse {
 #[derive(Deserialize)]
 struct GuestExecStatusReturn {
     exited: bool,
+    /// Present when the process exited on its own. qemu-ga sends this OR
+    /// `signal`, never both.
     #[serde(default)]
     exitcode: Option<i64>,
+    /// Present when the process was killed. Was not deserialized at all, so a
+    /// guest command that took a SIGKILL or SIGSEGV arrived with `exitcode:
+    /// None`, which `unwrap_or(0)` then read as success.
+    #[serde(default)]
+    signal: Option<i64>,
     #[serde(default, rename = "out-data")]
     out_data: Option<String>,
     #[serde(default, rename = "err-data")]
     err_data: Option<String>,
+}
+
+/// What a finished guest process is reported as.
+#[derive(Debug, PartialEq, Eq)]
+enum GuestOutcome {
+    Exited(i64),
+    Signalled(i64),
+    /// `exited: true` with neither field. Not a state qemu-ga documents, so it
+    /// is treated as a failure rather than assumed to be a clean exit --
+    /// assuming the latter is what hid killed processes.
+    Unknown,
+}
+
+fn guest_outcome(exitcode: Option<i64>, signal: Option<i64>) -> GuestOutcome {
+    match (exitcode, signal) {
+        (Some(c), _) => GuestOutcome::Exited(c),
+        (None, Some(s)) => GuestOutcome::Signalled(s),
+        (None, None) => GuestOutcome::Unknown,
+    }
+}
+
+/// A process killed by signal N conventionally reports as 128+N.
+fn guest_exit_status(outcome: &GuestOutcome) -> u8 {
+    match outcome {
+        GuestOutcome::Exited(0) => 0,
+        GuestOutcome::Exited(c) => (*c).clamp(1, 255) as u8,
+        GuestOutcome::Signalled(s) => s.saturating_add(128).clamp(1, 255) as u8,
+        GuestOutcome::Unknown => 1,
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -370,9 +405,13 @@ async fn cmd_guest_exec(
 
     tracing::info!("guest process started (pid={pid}), polling for completion...");
 
-    // Phase 4: poll guest-exec-status until exited or timeout
-    let poll_timeout = Duration::from_secs(timeout_secs).min(GUEST_POLL_TIMEOUT);
-    let deadline = tokio::time::Instant::now() + poll_timeout;
+    // Phase 4: poll guest-exec-status until exited or timeout.
+    //
+    // `--timeout` is the deadline. It used to be capped at a GUEST_POLL_TIMEOUT
+    // of 300s, silently: asking for 900 waited 300 and then reported "did not
+    // exit within 900s". 300 is still the default, but it comes from the flag
+    // rather than from a second constant that overrode it.
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(timeout_secs);
     let status_payload = json!({
         "execute": "guest-exec-status",
         "arguments": { "pid": pid }
@@ -409,7 +448,7 @@ async fn cmd_guest_exec(
 
         let stdout = decode_b64(&status.out_data);
         let stderr = decode_b64(&status.err_data);
-        let exit_code = status.exitcode.unwrap_or(0);
+        let outcome = guest_outcome(status.exitcode, status.signal);
 
         if !stdout.is_empty() {
             print!("{stdout}");
@@ -418,13 +457,26 @@ async fn cmd_guest_exec(
             eprint!("{stderr}");
         }
 
-        if exit_code == 0 {
-            tracing::info!("guest process {pid} exited successfully");
-            return ExitCode::SUCCESS;
-        } else {
-            tracing::error!("guest process {pid} exited with code {exit_code}");
-            return ExitCode::from(exit_code.clamp(1, 255) as u8);
-        }
+        return match outcome {
+            GuestOutcome::Exited(0) => {
+                tracing::info!("guest process {pid} exited successfully");
+                ExitCode::SUCCESS
+            }
+            GuestOutcome::Exited(code) => {
+                tracing::error!("guest process {pid} exited with code {code}");
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+            GuestOutcome::Signalled(sig) => {
+                tracing::error!("guest process {pid} was killed by signal {sig}");
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+            GuestOutcome::Unknown => {
+                tracing::error!(
+                    "guest process {pid} reported exited with neither exitcode nor signal"
+                );
+                ExitCode::from(guest_exit_status(&outcome))
+            }
+        };
     }
 }
 
@@ -969,6 +1021,63 @@ mod rotate_tests {
     #[test]
     fn matching_images_skip() {
         assert!(!del("0.0.6", "0.0.6", "Allocated"));
+    }
+
+    /// qemu-ga reports `exitcode` OR `signal`, never both. `signal` was not
+    /// deserialized, so a killed process arrived as `exitcode: None` and
+    /// `unwrap_or(0)` read it as a clean exit -- a guest command that was
+    /// OOM-killed or segfaulted reported SUCCESS to the job that ran it.
+    #[test]
+    fn a_signalled_guest_process_is_not_a_success() {
+        use super::{GuestOutcome, guest_exit_status, guest_outcome};
+
+        assert_eq!(guest_outcome(Some(0), None), GuestOutcome::Exited(0));
+        assert_eq!(guest_exit_status(&GuestOutcome::Exited(0)), 0);
+
+        assert_eq!(guest_outcome(Some(3), None), GuestOutcome::Exited(3));
+        assert_eq!(guest_exit_status(&GuestOutcome::Exited(3)), 3);
+
+        // SIGKILL. 128+9, the convention a shell reports.
+        assert_eq!(guest_outcome(None, Some(9)), GuestOutcome::Signalled(9));
+        assert_eq!(guest_exit_status(&GuestOutcome::Signalled(9)), 137);
+        // SIGSEGV.
+        assert_eq!(guest_exit_status(&GuestOutcome::Signalled(11)), 139);
+
+        // Neither field: not a documented state, so fail rather than assume 0.
+        assert_eq!(guest_outcome(None, None), GuestOutcome::Unknown);
+        assert_eq!(guest_exit_status(&GuestOutcome::Unknown), 1);
+    }
+
+    /// Every non-zero outcome has to stay inside a u8 and never land on 0,
+    /// which would turn a failure back into a success at the process boundary.
+    #[test]
+    fn guest_exit_status_never_reports_zero_for_a_failure() {
+        use super::{GuestOutcome, guest_exit_status};
+        for c in [1i64, 255, 256, 1000, -1, i64::MIN, i64::MAX] {
+            assert_ne!(guest_exit_status(&GuestOutcome::Exited(c)), 0, "exit {c}");
+        }
+        for sig in [1i64, 64, 127, 200, i64::MAX] {
+            assert_ne!(
+                guest_exit_status(&GuestOutcome::Signalled(sig)),
+                0,
+                "signal {sig}"
+            );
+        }
+    }
+
+    #[test]
+    fn guest_exec_status_parses_signal_and_exitcode() {
+        let killed: super::GuestExecStatusResponse =
+            serde_json::from_str(r#"{"return":{"exited":true,"signal":9}}"#).unwrap();
+        assert_eq!(killed.ret.exitcode, None);
+        assert_eq!(killed.ret.signal, Some(9));
+
+        let clean: super::GuestExecStatusResponse =
+            serde_json::from_str(r#"{"return":{"exited":true,"exitcode":0,"out-data":"aGk="}}"#)
+                .unwrap();
+        assert_eq!(clean.ret.exitcode, Some(0));
+        assert_eq!(clean.ret.signal, None);
+        assert_eq!(super::decode_b64(&clean.ret.out_data), "hi");
     }
 
     #[test]
