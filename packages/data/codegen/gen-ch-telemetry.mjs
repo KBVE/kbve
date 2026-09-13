@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
  * telemetry schema fan-out — packages/data/ch/schemas/telemetry.sql is the only
- * place the telemetry DDL is written by hand. Two other artifacts have to say
- * the same thing, and both used to be maintained by hand alongside it:
+ * place the telemetry DDL is written by hand, and
  *
  *   apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml  what prod applies
- *   services/metrics/e2e/init/01-telemetry.sql              what e2e applies
  *
- * They drifted, silently and immediately: the perf and product lenses landed in
- * the canonical file and the prod job, and the e2e schema stayed on errors
- * alone -- so the harness would have gone green while never touching two thirds
- * of the pipeline.
+ * is generated from it.
+ *
+ * There used to be a second output: a single-node variant for the e2e harness,
+ * in which each ReplicatedMergeTree + Distributed pair collapsed into one plain
+ * MergeTree. Generating both from one source kept them consistent in wording
+ * and not in meaning -- the e2e schema never executed ENGINE = Distributed, so
+ * the privilege that statement needs went untested and took the production app
+ * down for 23 days. The harness now runs a real two-shard cluster and applies
+ * the script below, so there is one artifact and nothing to collapse.
  *
  * Usage:
  *   node packages/data/codegen/gen-ch-telemetry.mjs           # write
@@ -24,7 +27,6 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const SOURCE = 'packages/data/ch/schemas/telemetry.sql';
 const SETUP_JOB = 'apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml';
-const E2E_INIT = 'services/metrics/e2e/init/01-telemetry.sql';
 
 const read = (p) => readFileSync(resolve(repoRoot, p), 'utf8');
 
@@ -225,58 +227,6 @@ echo "Constraints on 'telemetry.${t.name}' applied."
 }
 
 // ---------------------------------------------------------------------------
-// e2e: the same schema on a one-node ClickHouse
-// ---------------------------------------------------------------------------
-
-/**
- * A single node has no cluster and no replicas, so every `X_raw` +
- * `X_distributed` pair collapses into one plain MergeTree carrying the
- * distributed name -- which is the name the service is configured with, and so
- * the name the harness has to provide. Constraints are inlined rather than
- * ALTERed because the table is always created fresh here; keeping them means
- * e2e actually exercises the tripwires that sit above the app's own clamps.
- */
-function e2eInit(schema) {
-	const out = [
-		`-- AUTO-GENERATED from ${SOURCE} by packages/data/codegen/gen-ch-telemetry.mjs`,
-		'-- DO NOT EDIT -- regenerate with:',
-		'--   node packages/data/codegen/gen-ch-telemetry.mjs',
-		'--',
-		'-- Single-node telemetry schema for the metrics e2e harness. Production is',
-		"-- ReplicatedMergeTree + Distributed ON CLUSTER 'cluster'; a one-node CH has",
-		'-- neither, so each raw/distributed pair collapses to one plain MergeTree',
-		'-- under the distributed name the service queries.',
-		'',
-	];
-
-	for (const stmt of schema.db) {
-		out.push(`${stmt.replace(/ ON CLUSTER 'cluster'/i, '')};`, '');
-	}
-
-	const bySource = new Map(schema.distributed.map((d) => [d.source, d.name]));
-	for (const t of schema.raw) {
-		const name = bySource.get(t.name) ?? t.name;
-		const cols = [...t.columns, ...t.constraints.map((c) => `CONSTRAINT ${c}`)];
-		out.push(
-			`CREATE TABLE IF NOT EXISTS telemetry.${name}`,
-			'(',
-			cols.map((c) => `    ${c}`).join(',\n'),
-			')',
-			'ENGINE = MergeTree',
-			...t.clauses.slice(0, -1),
-			`${t.clauses[t.clauses.length - 1]};`,
-			'',
-		);
-	}
-
-	for (const v of schema.views) {
-		out.push(`${v.stmt.replace(/ ON CLUSTER 'cluster'/i, '')};`, '');
-	}
-
-	return `${out.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd()}\n`;
-}
-
-// ---------------------------------------------------------------------------
 
 /** Rewrite only the ConfigMap document's setup.sh, leaving the Job document alone. */
 function renderSetupJob(current, script) {
@@ -292,10 +242,7 @@ function renderSetupJob(current, script) {
 }
 
 const schema = parse(read(SOURCE));
-const targets = [
-	[E2E_INIT, e2eInit(schema)],
-	[SETUP_JOB, renderSetupJob(read(SETUP_JOB), setupScript(schema))],
-];
+const targets = [[SETUP_JOB, renderSetupJob(read(SETUP_JOB), setupScript(schema))]];
 
 const check = process.argv.includes('--check');
 let stale = 0;

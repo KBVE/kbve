@@ -191,11 +191,11 @@ Runs in the `kbve` namespace behind the Cilium Gateway at `metrics.kbve.com`,
 reusing the existing `clickhouse-credentials` ExternalSecret.
 
 The DDL is hand-written in exactly one place, `packages/data/ch/schemas/telemetry.sql`.
-Both the ArgoCD PreSync job that applies it in production and the single-node schema
-the e2e harness applies are **generated** from that file by
-`node packages/data/codegen/gen-ch-telemetry.mjs`, with `--check` gating CI. Editing
-the source without regenerating leaves the cluster on the old schema and the harness
-testing it — which is how the three copies drifted the first time.
+The ArgoCD hook job that applies it in production is **generated** from that file by
+`node packages/data/codegen/gen-ch-telemetry.mjs`, with `--check` gating CI. The e2e
+harness runs a real two-shard cluster and applies that same generated script, so there
+is one artifact rather than a production one and a single-node stand-in — an
+arrangement that kept the two consistent in wording and not in meaning.
 
 Serving more domains is a gateway concern, not a deployment one: additional
 hostnames (`metrics.rareicon.com`, …) go on the existing HTTPRoute and reach the same
@@ -204,8 +204,11 @@ and the CORS allowlist.
 
 Recovery covers the **schema, not the data**. There are no ClickHouse backups and
 every table carries a 30-day TTL, so a wipe loses the telemetry in it permanently.
-The e2e suite drills the schema half: it drops the database, asserts readiness goes
-degraded, rebuilds from the generated artifact and asserts ingest resumes.
+The e2e suite drills the schema half against a real cluster: it drops the database
+across both shards, asserts readiness goes degraded, re-runs the production setup job
+and asserts ingest resumes. It also pins the privilege that job needs — revoking
+`REMOTE` from the ingest user must make the script fail, because that is the grant
+whose absence wedged this app for 23 days.
 
 </BentoProse>
 

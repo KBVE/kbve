@@ -13,6 +13,8 @@ INGEST_PERF="http://localhost:5500/api/v1/ingest/perf"
 INGEST_EVENTS="http://localhost:5500/api/v1/ingest/events"
 TOKEN="e2e-secret-token"
 JWT_SECRET="e2e-jwt-secret-that-is-long-enough"
+CH_ADMIN_PASSWORD="e2e-admin-password"
+INGEST_PASSWORD="e2e-ch-password"
 PASS=0
 
 fail() {
@@ -27,8 +29,20 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# Admin, not the ingest user: assertions need to read system tables and seed
+# rows, and giving the ingest user those rights would hide exactly the class of
+# privilege gap this harness exists to catch.
 ch() {
-    docker compose exec -T clickhouse clickhouse-client -q "$1"
+    docker compose exec -T clickhouse-01 clickhouse-client \
+        --user admin --password "$CH_ADMIN_PASSWORD" -q "$1"
+}
+
+# The production scripts, run the way the cluster runs them.
+run_setup() {
+    docker compose run --rm -T setup /bin/sh /scripts/setup.sh
+}
+run_grants() {
+    docker compose run --rm -T setup /bin/sh /scripts/grants.sh
 }
 
 b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
@@ -48,8 +62,38 @@ read_api() {
     curl -s -H "authorization: Bearer $(mint_jwt)" "http://localhost:5500$1"
 }
 
-echo "==> Building + starting stack"
-docker compose up -d --build
+echo "==> Starting the ClickHouse cluster"
+docker compose up -d clickhouse-01 clickhouse-02
+
+echo "==> Waiting for both shards to join the cluster"
+shards=""
+for _ in $(seq 1 60); do
+    n=$(ch "SELECT count() FROM system.clusters WHERE cluster='cluster'" 2>/dev/null || true)
+    if [ "$n" = "2" ]; then
+        shards=1
+        break
+    fi
+    sleep 2
+done
+[ -n "$shards" ] || fail "the 'cluster' remote_servers entry never came up with two shards"
+
+./extract-scripts.sh
+
+# Production's ingest user is a SQL user in local_directory storage holding only
+# what the grants job hands it. The XML-defined users the ClickHouse image
+# creates from environment variables hold every privilege implicitly -- which is
+# why running the harness as one of those made a missing REMOTE grant invisible.
+echo "==> Creating the ingest user with production's privilege model"
+ch "CREATE USER IF NOT EXISTS kbve_ingest ON CLUSTER 'cluster' IDENTIFIED BY '$INGEST_PASSWORD'" >/dev/null
+
+echo "==> Applying grants (apps/kube/clickhouse/manifests/ch-ingest-grants-job.yaml)"
+run_grants || fail "the production grants script failed"
+
+echo "==> Applying the schema (apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml)"
+run_setup || fail "the production setup script failed"
+
+echo "==> Building + starting metrics"
+docker compose up -d --build metrics
 
 echo "==> Waiting for metrics readiness"
 ready=""
@@ -156,10 +200,10 @@ evcount=$(ch "SELECT events FROM telemetry.event_counts WHERE project='e2e' AND 
 [ "$evcount" = "1" ] || fail "event_counts wrong (got '$evcount')"
 
 echo "==> Case 6: every table and view the schema source defines exists"
-# The DDL is generated from packages/data/ch/schemas/telemetry.sql into both the
-# production setup job and init/01-telemetry.sql. Asserting the object list here
-# is what makes the generated init a real check on the source rather than a copy
-# that happens to be applied.
+# The DDL is generated from packages/data/ch/schemas/telemetry.sql into the
+# production setup job, and that job is what ran above. Asserting the object
+# list here is what makes the generated script a real check on the source
+# rather than a file that happens to parse.
 for obj in errors_distributed perf_distributed events_distributed \
     error_groups perf_summary event_counts; do
     found=$(ch "SELECT count() FROM system.tables WHERE database='telemetry' AND name='$obj'")
@@ -172,7 +216,7 @@ echo "==> Case 7: recovery drill -- the schema is wiped and rebuilt from source"
 # have failed before -- readiness used to latch on its first success, so a
 # service whose database vanished went on reporting ready while discarding every
 # row it accepted.
-ch "DROP DATABASE telemetry SYNC" >/dev/null
+ch "DROP DATABASE telemetry ON CLUSTER 'cluster' SYNC" >/dev/null
 
 degraded=""
 for _ in $(seq 1 30); do
@@ -185,9 +229,10 @@ for _ in $(seq 1 30); do
 done
 [ -n "$degraded" ] || fail "readiness stayed green after the database was dropped"
 
-# Rebuild from the generated artifact, exactly as a restored cluster would.
-docker compose exec -T clickhouse clickhouse-client --multiquery \
-    < init/01-telemetry.sql || fail "could not reapply the schema from init/01-telemetry.sql"
+# Rebuild by running the production setup job, which is what an operator would
+# actually have: the Argo hook re-runs on the next sync. Reapplying a
+# single-node SQL file proved only that the file parsed.
+run_setup || fail "the production setup script could not rebuild the schema"
 
 recovered=""
 for _ in $(seq 1 30); do
@@ -276,6 +321,47 @@ echo "==> Case 14: the window is clamped rather than trusted"
 huge=$(read_api "/api/v1/product?project=e2e&since_hours=999999")
 echo "$huge" | grep -q '"product":' || fail "an over-long window should clamp, not fail: $huge"
 
+echo "==> Case 15: the applied schema has production's shape, not a single-node stand-in"
+# Names alone are not enough. The old harness created plain MergeTree tables
+# called *_distributed, so every assertion about "the distributed table" passed
+# while ENGINE = Distributed was never executed at all.
+for t in errors perf events; do
+    engine=$(ch "SELECT engine FROM system.tables WHERE database='telemetry' AND name='${t}_raw'")
+    [ "$engine" = "ReplicatedMergeTree" ] || fail "telemetry.${t}_raw is $engine, expected ReplicatedMergeTree"
+    engine=$(ch "SELECT engine FROM system.tables WHERE database='telemetry' AND name='${t}_distributed'")
+    [ "$engine" = "Distributed" ] || fail "telemetry.${t}_distributed is $engine, expected Distributed"
+done
+
+# And the fan-out is real: rows written through the Distributed table have to be
+# reachable from a shard that did not store them.
+ch "INSERT INTO telemetry.errors_distributed (project, fingerprint, message)
+    VALUES ('shard','a','one'), ('shard','b','two'), ('shard','c','three'),
+           ('shard','d','four'), ('shard','e','five')" >/dev/null
+sleep 2
+total=$(ch "SELECT count() FROM telemetry.errors_distributed WHERE project='shard'")
+local_rows=$(ch "SELECT count() FROM telemetry.errors_raw WHERE project='shard'")
+[ "$total" = "5" ] || fail "the Distributed table should see all 5 rows, saw $total"
+[ "$local_rows" -lt "$total" ] || fail "all $total rows landed on one shard -- the sharding key is not distributing"
+
+echo "==> Case 16: the ingest user's privileges are what let the schema apply"
+# The regression this pins: CREATE TABLE ... ENGINE = Distributed needs the
+# global REMOTE grant, which GRANT ALL ON telemetry.* does not contain. Without
+# it the setup job fails on its fourth statement, which is what wedged the
+# metrics app for 23 days. ClickHouse reports it as a missing TABLE ENGINE
+# grant, so the assertion is on the failure itself and not on its wording.
+ch "REVOKE REMOTE ON *.* FROM kbve_ingest ON CLUSTER 'cluster'" >/dev/null
+ch "DROP TABLE telemetry.errors_distributed ON CLUSTER 'cluster' SYNC" >/dev/null
+
+if run_setup >/dev/null 2>&1; then
+    fail "the setup script created a Distributed table without the REMOTE grant -- this test no longer pins anything"
+fi
+echo "    setup correctly failed without REMOTE"
+
+ch "GRANT REMOTE ON *.* TO kbve_ingest ON CLUSTER 'cluster'" >/dev/null
+run_setup >/dev/null || fail "the setup script still fails once REMOTE is restored"
+engine=$(ch "SELECT engine FROM system.tables WHERE database='telemetry' AND name='errors_distributed'")
+[ "$engine" = "Distributed" ] || fail "errors_distributed did not come back after REMOTE was restored"
+
 PASS=1
-echo "==> PASS: three lenses, schema recovery, the read API, and windowed rollups"
+echo "==> PASS: three lenses, cluster-shaped schema, ingest-user RBAC, recovery, reads and windows"
 [ "$PASS" = "1" ]
