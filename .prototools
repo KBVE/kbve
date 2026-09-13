@@ -1,6 +1,6 @@
 node = "24.20.0"
 pnpm = "11.15.0"
-moon = "2.5.3"
+moon = "2.5.4"
 
 # Matches the deno bundled inside supabase/edge-runtime (see
 # services/functions/deno/Dockerfile). The edge worker executes on the
