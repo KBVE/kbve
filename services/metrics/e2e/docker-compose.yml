@@ -1,44 +1,71 @@
-# Metrics ingest e2e: real ClickHouse + the metrics binary built from source.
-# Run via ./run.sh (orchestrates readiness + assertions + teardown).
+# Metrics ingest e2e: a real two-shard ClickHouse cluster, the production
+# schema and grant scripts, and the metrics binary built from source.
+# Run via ./run.sh (orchestrates bootstrap + assertions + teardown).
+x-clickhouse: &clickhouse
+    image: clickhouse/clickhouse-server:25.8
+    environment:
+        # An admin user, not the ingest user. Production keeps these separate --
+        # grants are applied by clickhouse-admin-credentials and the schema is
+        # created by kbve_ingest -- and collapsing them here is what let a
+        # missing ingest-user privilege pass e2e and fail in the cluster.
+        CLICKHOUSE_USER: 'admin'
+        CLICKHOUSE_PASSWORD: 'e2e-admin-password'
+        CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
+    ulimits:
+        nofile:
+            soft: 262144
+            hard: 262144
+    healthcheck:
+        test: ['CMD', 'wget', '--spider', '-q', 'http://localhost:8123/ping']
+        interval: 2s
+        timeout: 3s
+        retries: 45
+
 services:
-    clickhouse:
-        image: clickhouse/clickhouse-server:25.8
+    clickhouse-01:
+        <<: *clickhouse
+        volumes:
+            - ./ch-config/common.xml:/etc/clickhouse-server/config.d/common.xml:ro
+            - ./ch-config/node-01.xml:/etc/clickhouse-server/config.d/node.xml:ro
+
+    clickhouse-02:
+        <<: *clickhouse
+        volumes:
+            - ./ch-config/common.xml:/etc/clickhouse-server/config.d/common.xml:ro
+            - ./ch-config/node-02.xml:/etc/clickhouse-server/config.d/node.xml:ro
+        depends_on:
+            clickhouse-01:
+                condition: service_healthy
+
+    # Runs the production scripts verbatim -- the same curl image the cluster
+    # uses, the same environment variable names, the same bytes, extracted from
+    # the ConfigMaps by run.sh into .generated/. Invoked with `compose run`, so
+    # it is never part of `up`.
+    setup:
+        image: curlimages/curl:8.12.1
+        profiles: ['tools']
+        volumes:
+            - ./.generated:/scripts:ro
         environment:
-            # ClickHouse only lets `default` connect without a password from
-            # localhost, so the harness has to use a credentialed user the way
-            # production does (kbve_ingest) -- otherwise every query from the
-            # metrics container comes back 401 and readiness reports the server
-            # unreachable rather than unauthorized.
+            CLICKHOUSE_ENDPOINT: 'http://clickhouse-01:8123'
             CLICKHOUSE_USER: 'kbve_ingest'
             CLICKHOUSE_PASSWORD: 'e2e-ch-password'
-            CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: '1'
-        ulimits:
-            nofile:
-                soft: 262144
-                hard: 262144
-        volumes:
-            - ./init:/docker-entrypoint-initdb.d:ro
-        healthcheck:
-            test:
-                ['CMD', 'wget', '--spider', '-q', 'http://localhost:8123/ping']
-            interval: 2s
-            timeout: 3s
-            retries: 30
-        ports:
-            - '8123' # ephemeral host port; queried inside the compose network
+            CH_ADMIN_URL: 'http://clickhouse-01:8123'
+            CH_ADMIN_USERNAME: 'admin'
+            CH_ADMIN_PASSWORD: 'e2e-admin-password'
 
     metrics:
         build:
             context: ../../..
             dockerfile: services/metrics/Dockerfile
         depends_on:
-            clickhouse:
+            clickhouse-01:
                 condition: service_healthy
         environment:
             HTTP_HOST: '0.0.0.0'
             HTTP_PORT: '5500'
             RUST_LOG: 'met=info,tower_http=warn'
-            CLICKHOUSE_ENDPOINT: 'http://clickhouse:8123'
+            CLICKHOUSE_ENDPOINT: 'http://clickhouse-01:8123'
             CLICKHOUSE_DATABASE: 'telemetry'
             CLICKHOUSE_USERNAME: 'kbve_ingest'
             CLICKHOUSE_PASSWORD: 'e2e-ch-password'
