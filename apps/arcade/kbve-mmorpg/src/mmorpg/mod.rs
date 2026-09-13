@@ -17,6 +17,7 @@ pub mod pose;
 pub mod rig;
 pub mod river;
 pub mod skills;
+pub mod style;
 pub mod target_ring;
 pub mod terrain;
 pub mod terrain_material;
@@ -46,7 +47,7 @@ impl Plugin for MmorpgPlugin {
             target_ring::TargetRingPlugin,
             ui::UiPlugin,
         ))
-        .add_plugins(blood::BloodPlugin)
+        .add_plugins((blood::BloodPlugin, style::StylePlugin))
         .add_systems(Startup, slow_motion);
 
         // Multiplayer, when this build has it. Added after the game plugins so
