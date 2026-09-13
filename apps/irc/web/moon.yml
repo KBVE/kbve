@@ -6,6 +6,11 @@ stack: 'frontend'
 tags: ['astro']
 
 tasks:
+    # Starlight's default favicon link points at /favicon.svg, which this site
+    # does not ship -- see guards:lint-sites. Baselined until it does.
+    check-links:
+        args: ['--baseline', 'apps/irc/web/link-baseline.txt']
+
     # The embeddable widget is a second Vite build whose output is served out of
     # public/, so it has to land before Astro copies that directory.
     build-embed:

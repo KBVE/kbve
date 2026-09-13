@@ -1,0 +1,31 @@
+# Astro sites missing assets their markup points at, as of the day
+# the guard landed. A burn-down list: fix a site, then regenerate
+# with `moon run guards:sync-site-health`.
+apps/cryptothrone/web: apple-touch-icon
+apps/cryptothrone/web: favicon-target-missing
+apps/cryptothrone/web: manifest-missing
+apps/cryptothrone/web: og-image
+apps/cryptothrone/web: robots-missing
+apps/cryptothrone/web: twitter-image
+apps/discordsh/web: apple-touch-icon
+apps/discordsh/web: manifest-missing
+apps/herbmail/web: apple-touch-icon
+apps/herbmail/web: favicon-target-missing
+apps/herbmail/web: manifest-missing
+apps/herbmail/web: og-image
+apps/herbmail/web: robots-missing
+apps/herbmail/web: twitter-image
+apps/irc/web: apple-touch-icon
+apps/irc/web: favicon-target-missing
+apps/irc/web: manifest-missing
+apps/irc/web: og-image
+apps/irc/web: twitter-image
+apps/kbve/astro-kbve: apple-touch-icon
+apps/kbve/astro-kbve: manifest-missing
+apps/memes/astro-memes: apple-touch-icon
+apps/memes/astro-memes: manifest-missing
+apps/memes/astro-memes: og-image
+apps/memes/astro-memes: twitter-image
+apps/rareicon/web: apple-touch-icon
+apps/rareicon/web: favicon-target-missing
+apps/rareicon/web: manifest-missing

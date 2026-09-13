@@ -4,3 +4,11 @@ layer: 'application'
 language: 'typescript'
 stack: 'frontend'
 tags: ['astro']
+
+tasks:
+    # /downloads and /downloads/<platform> are axum routes, not pages in the
+    # Astro output -- the site is served by axum-chuckrpg with the build as its
+    # fallback, so these resolve in production but not in dist/.
+    check-links:
+        args: ['--allow', '/downloads']
+

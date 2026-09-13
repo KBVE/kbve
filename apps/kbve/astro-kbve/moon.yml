@@ -5,6 +5,12 @@ language: 'typescript'
 tags: ['astro', 'playwright', 'vitest']
 
 tasks:
+    # kbve.com landed with 1080 dead internal links, /analysis/ and /changelog
+    # among them -- both in site-wide nav, so both on every one of 7607 pages.
+    # The baseline is the burn-down list; new ones still fail.
+    check-links:
+        args: ['--baseline', 'apps/kbve/astro-kbve/link-baseline.txt']
+
     proto:
         # buf ships as a node dependency, not a system binary, so this only
         # resolves when the node toolchain puts node_modules/.bin on PATH.
