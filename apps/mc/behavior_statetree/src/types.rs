@@ -288,3 +288,142 @@ pub struct PlayerSnapshot {
     pub players: Vec<PlayerInfo>,
     pub tick: u64,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The JSON Java sent before `entity_kind`, `owner_entity` and
+    /// `flow_hint` existed. Every serde default on `NpcObservation` is there
+    /// to keep this parsing, so this is the shape worth pinning.
+    const LEGACY_OBSERVATION: &str = r#"{
+        "entity_id": 42,
+        "epoch": 7,
+        "position": [1.5, 64.0, -2.5],
+        "health": 12.0,
+        "nearby_entities": [],
+        "nearby_blocks": [],
+        "current_goal": null,
+        "tick": 900
+    }"#;
+
+    #[test]
+    fn a_legacy_observation_still_parses_as_a_skeleton() {
+        let obs: NpcObservation = serde_json::from_str(LEGACY_OBSERVATION).unwrap();
+
+        assert_eq!(obs.entity_id, 42);
+        assert_eq!(obs.epoch, 7);
+        assert_eq!(obs.entity_kind, "skeleton");
+        assert_eq!(obs.owner_entity, None);
+        assert_eq!(obs.flow_hint.approach_target, None);
+        assert_eq!(obs.flow_hint.gates_in_range, 0);
+    }
+
+    #[test]
+    fn an_observation_carrying_the_newer_fields_keeps_them() {
+        let json = r#"{
+            "entity_id": 9,
+            "epoch": 1,
+            "position": [0.0, 64.0, 0.0],
+            "health": 20.0,
+            "nearby_entities": [],
+            "nearby_blocks": [],
+            "current_goal": 3,
+            "tick": 10,
+            "entity_kind": "dog",
+            "owner_entity": 555
+        }"#;
+
+        let obs: NpcObservation = serde_json::from_str(json).unwrap();
+
+        assert_eq!(obs.entity_kind, "dog");
+        assert_eq!(obs.owner_entity, Some(555));
+        assert_eq!(obs.current_goal, Some(3));
+    }
+
+    /// `MoveTo` grew a speed multiplier after Java was already sending it.
+    /// Without the default, every pre-speed command would fail to parse.
+    #[test]
+    fn a_move_without_a_speed_walks() {
+        let cmd: NpcCommand =
+            serde_json::from_str(r#"{"MoveTo":{"target":[1.0,64.0,2.0]}}"#).unwrap();
+
+        match cmd {
+            NpcCommand::MoveTo { target, speed } => {
+                assert_eq!(target, [1.0, 64.0, 2.0]);
+                assert_eq!(speed, 1.0);
+            }
+            other => panic!("expected MoveTo, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn commands_survive_a_round_trip() {
+        let commands = vec![
+            NpcCommand::MoveTo {
+                target: [3.0, 64.0, 4.0],
+                speed: 1.4,
+            },
+            NpcCommand::Attack { target_entity: 11 },
+            NpcCommand::PlaceBlock {
+                block_pos: [1, 2, 3],
+                block_type: "scaffolding".to_string(),
+                cleanup_ticks: 200,
+            },
+            NpcCommand::PoopPoison {
+                target_entity: 12,
+                duration_ticks: 100,
+                amplifier: 1,
+            },
+            NpcCommand::SpawnSkeletonArcher {
+                near_player: 13,
+                radius: 8,
+            },
+        ];
+
+        let json = serde_json::to_string(&commands).unwrap();
+        let back: Vec<NpcCommand> = serde_json::from_str(&json).unwrap();
+
+        assert_eq!(
+            format!("{commands:?}"),
+            format!("{back:?}"),
+            "command wire format is not round-tripping"
+        );
+    }
+
+    /// Java reads intents off one channel and tells per-NPC and world-level
+    /// ones apart by `entity_id == 0`, so the envelope has to survive intact.
+    #[test]
+    fn an_intent_round_trips_with_its_epoch() {
+        let intent = NpcIntent {
+            entity_id: 0,
+            epoch: 4,
+            commands: vec![NpcCommand::SpawnPetDog {
+                near_player: 77,
+                radius: 5,
+            }],
+        };
+
+        let back: NpcIntent =
+            serde_json::from_str(&serde_json::to_string(&intent).unwrap()).unwrap();
+
+        assert_eq!(back.entity_id, 0);
+        assert_eq!(back.epoch, 4);
+        assert_eq!(back.commands.len(), 1);
+    }
+
+    /// The trait impls are what let `bevy_behavior`'s generic leaves read an
+    /// MC observation. Max health is the Minecraft constant, not a field.
+    #[test]
+    fn the_observation_traits_read_the_mc_fields() {
+        use bevy_behavior::{Aware, Healthed, Positioned, Ticked};
+
+        let obs: NpcObservation = serde_json::from_str(LEGACY_OBSERVATION).unwrap();
+
+        assert_eq!(obs.position(), [1.5, 64.0, -2.5]);
+        assert_eq!(obs.current_health(), 12.0);
+        assert_eq!(obs.max_health(), 20.0);
+        assert_eq!(obs.tick(), 900);
+        assert!(obs.nearby_entities().is_empty());
+    }
+}
