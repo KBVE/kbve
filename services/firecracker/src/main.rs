@@ -3281,6 +3281,79 @@ async fn read_child_stderr(pipe: Option<tokio::process::ChildStderr>) -> String 
 // Reaper — evicts completed/failed/destroyed/timed-out VM records after TTL
 // ---------------------------------------------------------------------------
 
+/// Read a boolean `FC_*` setting.
+///
+/// Every one of these guards something a deployment cannot see from the
+/// outside -- `FC_USE_JAILER` in particular decides whether a VM gets a
+/// chroot at all. Parsing used to be `v == "true" || v == "1"`, so
+/// `FC_USE_JAILER=True` read as `false` and the service came up without the
+/// isolation boundary the operator asked for, logging only that jailer was
+/// "DISABLED" as if that had been the request. Anything unrecognised is now
+/// a warning rather than a silent `false`.
+fn parse_env_bool(name: &str, raw: &str, default: bool) -> bool {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "true" | "1" | "yes" | "on" => true,
+        "false" | "0" | "no" | "off" => false,
+        "" => {
+            tracing::warn!("{name} is set but empty; using the default {default}");
+            default
+        }
+        other => {
+            tracing::warn!("{name}={other:?} is not a boolean; using the default {default}");
+            default
+        }
+    }
+}
+
+fn env_bool(name: &str, default: bool) -> bool {
+    match std::env::var(name) {
+        Ok(raw) => parse_env_bool(name, &raw, default),
+        Err(_) => default,
+    }
+}
+
+/// Read a numeric `FC_*` setting, warning when the value cannot be parsed.
+///
+/// The previous `.ok().and_then(|v| v.parse().ok()).unwrap_or(default)` chain
+/// turned a typo into the default with nothing written to the log, so a pod
+/// running on a limit nobody chose looked identical to one running on the
+/// limit they set.
+fn parse_env_num<T>(name: &str, raw: &str, default: T) -> T
+where
+    T: std::str::FromStr + std::fmt::Display,
+{
+    match raw.trim().parse::<T>() {
+        Ok(v) => v,
+        Err(_) => {
+            tracing::warn!("{name}={raw:?} is not a number; using the default {default}");
+            default
+        }
+    }
+}
+
+fn env_num<T>(name: &str, default: T) -> T
+where
+    T: std::str::FromStr + std::fmt::Display,
+{
+    match std::env::var(name) {
+        Ok(raw) => parse_env_num(name, &raw, default),
+        Err(_) => default,
+    }
+}
+
+/// `FC_MAX_CONCURRENT_VMS=0` builds a semaphore with no permits, so every
+/// create returns 429 forever -- indistinguishable, to a caller, from a node
+/// that is merely busy. No deployment wants that; draining is what replica
+/// counts are for.
+fn clamp_vm_slots(name: &str, requested: usize) -> usize {
+    if requested == 0 {
+        tracing::warn!("{name}=0 would refuse every VM; using 1 instead");
+        1
+    } else {
+        requested
+    }
+}
+
 async fn reaper_task(vms: Arc<DashMap<String, VmRecord>>, ttl: Duration) {
     let mut interval = tokio::time::interval(Duration::from_secs(60));
     loop {
@@ -3370,10 +3443,7 @@ async fn main() {
         .with(tracing_subscriber::fmt::layer())
         .init();
 
-    let port: u16 = std::env::var("FC_PORT")
-        .ok()
-        .and_then(|p| p.parse().ok())
-        .unwrap_or(9001);
+    let port: u16 = env_num("FC_PORT", 9001);
 
     let rootfs_dir = std::env::var("FC_ROOTFS_DIR")
         .unwrap_or_else(|_| "/var/lib/firecracker/rootfs".to_string());
@@ -3381,31 +3451,20 @@ async fn main() {
     let scratch_dir = std::env::var("FC_SCRATCH_DIR")
         .unwrap_or_else(|_| "/var/lib/firecracker/scratch".to_string());
 
-    let max_concurrent_vms: usize = std::env::var("FC_MAX_CONCURRENT_VMS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(10);
+    let max_concurrent_vms: usize = clamp_vm_slots(
+        "FC_MAX_CONCURRENT_VMS",
+        env_num("FC_MAX_CONCURRENT_VMS", 10),
+    );
 
-    let vm_ttl_secs: u64 = std::env::var("FC_VM_TTL_SECS")
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(600);
+    let vm_ttl_secs: u64 = env_num("FC_VM_TTL_SECS", 600);
 
     // Jailer is opt-in: set FC_USE_JAILER=true to enable per-VM chroot isolation.
     // Requires: SYS_ADMIN + SYS_CHROOT + MKNOD capabilities, cgroup v2, /dev/kvm.
-    let use_jailer = std::env::var("FC_USE_JAILER")
-        .map(|v| v == "true" || v == "1")
-        .unwrap_or(false);
+    let use_jailer = env_bool("FC_USE_JAILER", false);
 
     let jailer = if use_jailer {
-        let uid: u32 = std::env::var("FC_JAILER_UID")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(10001);
-        let gid: u32 = std::env::var("FC_JAILER_GID")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(10001);
+        let uid: u32 = env_num("FC_JAILER_UID", 10001);
+        let gid: u32 = env_num("FC_JAILER_GID", 10001);
 
         match init_jailer(&scratch_dir, &rootfs_dir, uid, gid).await {
             Ok(cfg) => {
@@ -3435,9 +3494,7 @@ async fn main() {
     // deployment would fail (no tunnel interface, no NET_ADMIN cap inside
     // the jail netns) and would be actively harmful since those pods should
     // never carry VM inbound HTTP.
-    let persistent_enabled = std::env::var("FC_PERSISTENT_ENDPOINTS_ENABLED")
-        .map(|v| v == "true" || v == "1")
-        .unwrap_or(false);
+    let persistent_enabled = env_bool("FC_PERSISTENT_ENDPOINTS_ENABLED", false);
     let persistent = if persistent_enabled {
         let cidr =
             std::env::var("FC_PERSISTENT_SUBNET").unwrap_or_else(|_| "172.18.0.0/16".to_string());
@@ -3495,9 +3552,7 @@ async fn main() {
         None
     };
 
-    let billing_enabled = std::env::var("FC_BILLING_ENABLED")
-        .map(|v| v == "true" || v == "1")
-        .unwrap_or(false);
+    let billing_enabled = env_bool("FC_BILLING_ENABLED", false);
     let billing = match kbve::wallet::WalletClient::from_env().await {
         Ok(client) => {
             tracing::info!(
@@ -6221,5 +6276,91 @@ mod tests {
         let v = body_json(resp).await;
         assert_eq!(v["count"], 1);
         assert_eq!(v["endpoints"][0]["name"], "demo");
+    }
+
+    /// `FC_USE_JAILER=True` used to read as `false`, so the service came up
+    /// without a chroot while the operator believed they had asked for one.
+    /// Casing and the common spellings of yes/no are all accepted now.
+    #[test]
+    fn env_bool_accepts_the_usual_spellings_in_any_case() {
+        for raw in ["true", "TRUE", "True", "1", "yes", "YES", "on", " on "] {
+            assert!(
+                parse_env_bool("FC_USE_JAILER", raw, false),
+                "{raw:?} should read as true"
+            );
+        }
+        for raw in ["false", "FALSE", "False", "0", "no", "NO", "off", " off "] {
+            assert!(
+                !parse_env_bool("FC_USE_JAILER", raw, true),
+                "{raw:?} should read as false"
+            );
+        }
+    }
+
+    /// An unreadable value must not silently mean "off" for a security
+    /// boundary. It falls back to the default in both directions, which is
+    /// what the warning describes.
+    #[test]
+    fn env_bool_falls_back_to_the_default_when_it_cannot_parse() {
+        for raw in ["maybe", "tru", "2", "-1", "oui"] {
+            assert!(parse_env_bool("FC_USE_JAILER", raw, true), "{raw:?}");
+            assert!(!parse_env_bool("FC_USE_JAILER", raw, false), "{raw:?}");
+        }
+    }
+
+    /// A missing secret or an unset `value:` in a manifest reaches the process
+    /// as an empty string rather than as an absent variable, so empty has to
+    /// mean "unset", not "false".
+    #[test]
+    fn env_bool_treats_an_empty_value_as_unset() {
+        assert!(parse_env_bool("FC_USE_JAILER", "", true));
+        assert!(!parse_env_bool("FC_USE_JAILER", "", false));
+        assert!(parse_env_bool("FC_USE_JAILER", "   ", true));
+    }
+
+    #[test]
+    fn env_num_parses_and_otherwise_keeps_the_default() {
+        assert_eq!(parse_env_num("FC_PORT", "8080", 9001u16), 8080);
+        assert_eq!(parse_env_num("FC_PORT", " 8080 ", 9001u16), 8080);
+        // Out of range for the target type, not just non-numeric.
+        assert_eq!(parse_env_num("FC_PORT", "70000", 9001u16), 9001);
+        assert_eq!(parse_env_num("FC_PORT", "1O", 9001u16), 9001);
+        assert_eq!(parse_env_num("FC_PORT", "", 9001u16), 9001);
+        assert_eq!(parse_env_num("FC_VM_TTL_SECS", "60", 600u64), 60);
+        assert_eq!(parse_env_num("FC_MAX_CONCURRENT_VMS", "5", 10usize), 5);
+    }
+
+    /// Zero permits makes every create return 429 for the life of the pod,
+    /// which reads to a caller exactly like sustained capacity pressure.
+    #[test]
+    fn vm_slots_never_settle_on_zero() {
+        assert_eq!(clamp_vm_slots("FC_MAX_CONCURRENT_VMS", 0), 1);
+        assert_eq!(clamp_vm_slots("FC_MAX_CONCURRENT_VMS", 1), 1);
+        assert_eq!(clamp_vm_slots("FC_MAX_CONCURRENT_VMS", 10), 10);
+    }
+
+    /// The env wrappers are what `main` actually calls; the pure parsers above
+    /// do not prove the unset branch.
+    #[test]
+    #[serial_test::serial]
+    fn env_readers_use_the_default_when_the_variable_is_absent() {
+        unsafe {
+            std::env::remove_var("FC_TEST_BOOL");
+            std::env::remove_var("FC_TEST_NUM");
+        }
+        assert!(env_bool("FC_TEST_BOOL", true));
+        assert!(!env_bool("FC_TEST_BOOL", false));
+        assert_eq!(env_num("FC_TEST_NUM", 7u16), 7);
+
+        unsafe {
+            std::env::set_var("FC_TEST_BOOL", "ON");
+            std::env::set_var("FC_TEST_NUM", "42");
+        }
+        assert!(env_bool("FC_TEST_BOOL", false));
+        assert_eq!(env_num("FC_TEST_NUM", 7u16), 42);
+        unsafe {
+            std::env::remove_var("FC_TEST_BOOL");
+            std::env::remove_var("FC_TEST_NUM");
+        }
     }
 }
