@@ -167,3 +167,74 @@ fn a_cooldown_measured_in_game_time_expires_after_that_much_game_time() {
     tick(&mut app, Millis(16));
     assert!(health(&app) < after_first, "the cooldown expired");
 }
+
+/// The mirror of `an_ability_does_not_land_on_something_already_dead`: the
+/// target was checked and the caster was not, so a corpse went on swinging.
+///
+/// Reachable two ways once NPCs use abilities of their own — a queued press
+/// that outlives the player who made it, and a brain that decided to attack on
+/// the frame its owner died.
+#[test]
+fn a_corpse_does_not_go_on_swinging() {
+    let mut app = app();
+    let attacker = spawn(&mut app, 10, Ability::attack(500, 10_000));
+    let victim = spawn(&mut app, 100, Ability::attack(1, 100));
+
+    app.world_mut().entity_mut(attacker).insert(Dead);
+
+    app.world_mut().write_message(UseAbility {
+        caster: attacker,
+        slot: 0,
+        target: Some(victim),
+    });
+    tick(&mut app, Millis(16));
+
+    assert_eq!(
+        app.world()
+            .get::<Combatant>(victim)
+            .unwrap()
+            .health
+            .current(),
+        100,
+        "a dead attacker still landed a hit"
+    );
+    assert!(
+        deaths(&mut app).is_empty(),
+        "a dead attacker killed something"
+    );
+}
+
+/// The gate is on being dead, not on having been dead: whatever revives a
+/// character has only to remove the marker.
+#[test]
+fn something_revived_can_swing_again() {
+    let mut app = app();
+    let attacker = spawn(&mut app, 10, Ability::attack(30, 10_000));
+    let victim = spawn(&mut app, 100, Ability::attack(1, 100));
+
+    app.world_mut().entity_mut(attacker).insert(Dead);
+    app.world_mut().write_message(UseAbility {
+        caster: attacker,
+        slot: 0,
+        target: Some(victim),
+    });
+    tick(&mut app, Millis(16));
+
+    app.world_mut().entity_mut(attacker).remove::<Dead>();
+    app.world_mut().write_message(UseAbility {
+        caster: attacker,
+        slot: 0,
+        target: Some(victim),
+    });
+    tick(&mut app, Millis(16));
+
+    assert!(
+        app.world()
+            .get::<Combatant>(victim)
+            .unwrap()
+            .health
+            .current()
+            < 100,
+        "a revived attacker was still treated as a corpse"
+    );
+}
