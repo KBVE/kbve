@@ -126,6 +126,7 @@ pub fn router(allowed: Vec<String>) -> Router {
         .route("/health", get(health))
         .merge(super::hooks::router())
         .merge(super::mail::router())
+        .merge(super::friends::router())
         .layer(middleware)
 }
 

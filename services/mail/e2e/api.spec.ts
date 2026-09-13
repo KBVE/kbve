@@ -38,6 +38,20 @@ describe('mail routes', () => {
 		},
 	);
 
+	it('friends listing is mounted and rejects an anonymous read', async () => {
+		const res = await fetch(url('/mail/friends'));
+		expect(res.status).toBe(401);
+	});
+
+	it('rejects a friend action without a bearer', async () => {
+		const res = await fetch(url('/mail/friends'), {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify({ username: 'nobody', action: 'request' }),
+		});
+		expect(res.status).toBe(401);
+	});
+
 	it('rejects a send without a bearer', async () => {
 		const res = await fetch(url('/mail/send'), {
 			method: 'POST',
