@@ -1,4 +1,5 @@
 const SECTION_PREFIXES = [
+	'dashboard',
 	'legal',
 	'guides',
 	'stock',

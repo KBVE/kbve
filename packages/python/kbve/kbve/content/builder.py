@@ -38,6 +38,17 @@ def public_dir_for(content_root: Path) -> Path:
     return Path(content_root).parent.parent.parent / "public" / "data" / "dashboard"
 
 
+def dashboard_root(content_root: Path) -> Path:
+    """Where the generated dashboard pages live: ``docs/dashboard``.
+
+    The sections moved to the repository root one at a time and the dashboard
+    went with them, so the pages these routes write are no longer inside the
+    Astro app. One function owns the path rather than each route rebuilding it,
+    which is the shape the journal route settled into for the same reason.
+    """
+    return repo_root_for(content_root) / "docs" / "dashboard"
+
+
 def repo_root_for(content_root: Path) -> Path:
     """Walk up from ``content_root`` to the monorepo root (holds ``.moon``)."""
     p = Path(content_root).resolve()
@@ -96,7 +107,7 @@ def emit_page(
     site copies into ``public`` at build time.
     """
     content_root = Path(ctx.content_root)
-    mdx_out = content_root / "dashboard" / page
+    mdx_out = dashboard_root(content_root) / page
     json_out = Path(json_path) if json_path else Path(ctx.public_dir) / ("%s.json" % route)
     targets = [(mdx_out, mdx_text), *((p, json_text) for p in extra_json), (json_out, json_text)]
 

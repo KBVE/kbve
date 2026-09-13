@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.router import get
 
 
@@ -61,7 +61,7 @@ def test_report_build_writes_mdx_and_json(tmp_path):
     assert result.skipped is False
     assert result.route == "report"
 
-    mdx = ctx.content_root / "dashboard" / "report.mdx"
+    mdx = dashboard_root(ctx.content_root) / "report.mdx"
     js = ctx.public_dir / "report.json"
     assert mdx.exists()
     assert js.exists()
@@ -113,7 +113,7 @@ def test_report_build_coverage_none_when_empty(tmp_path):
 
     payload = json.loads((ctx.public_dir / "report.json").read_text())
     assert payload["coverage"] is None
-    text = (ctx.content_root / "dashboard" / "report.mdx").read_text()
+    text = (dashboard_root(ctx.content_root) / "report.mdx").read_text()
     assert "### Coverage" not in text
 
 
