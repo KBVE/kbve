@@ -23,6 +23,14 @@ tasks:
             cache: false
             runFromWorkspaceRoot: true
 
+    # Re-records the drifted-object baseline once a drift is genuinely
+    # resolved -- a migration was added, or the mirror entry was dropped.
+    sync-sql-mirror:
+        command: 'python3 tools/guards/check-sql-mirror-drift.py --write'
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+
     # Regenerates the baseline after an intentional coverage change, the same
     # way `sync` does for the cargo stubs.
     sync-lfs-baseline:
@@ -38,6 +46,7 @@ tasks:
             && ./tools/guards/kong-config-hash.sh --check
             && python3 tools/guards/validate-vector-config.py
             && python3 tools/guards/check-fork-drift.py
+            && python3 tools/guards/check-sql-mirror-drift.py
         inputs:
             - '/Cargo.toml'
             - '/apps/**/Cargo.workspace.toml'
@@ -46,6 +55,10 @@ tasks:
             - '/tools/guards/kong-config-hash.sh'
             - '/tools/guards/validate-vector-config.py'
             - '/tools/guards/check-fork-drift.py'
+            - '/tools/guards/check-sql-mirror-drift.py'
+            - '/tools/guards/sql-mirror-drift-baseline.txt'
+            - '/packages/data/sql/schema/**/*.sql'
+            - '/packages/data/sql/dbmate/migrations/*.sql'
             - '/services/mail/src/transport/mail.rs'
             - '/apps/herbmail/api/src/transport/mail.rs'
             - '/apps/kube/kong/manifests/kong-config.yaml'
