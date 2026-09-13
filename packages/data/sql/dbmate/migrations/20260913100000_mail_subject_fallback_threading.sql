@@ -106,6 +106,12 @@ BEGIN
               FROM mail.messages AS prior
              WHERE prior.user_id = NEW.user_id
                AND prior.thread_id IS NOT NULL
+               -- Restates the partial index's predicate. Without it the
+               -- planner cannot prove the index applies and falls back to
+               -- messages_user_received_id_idx, leaving the new index as pure
+               -- write cost on every insert.
+               AND prior.subject IS NOT NULL
+               AND btrim(prior.subject) <> ''
                AND mail.peer_addr(prior.direction, prior.from_addr, prior.to_addr) = v_peer
                AND mail.normalized_subject(prior.subject) = v_subj
                AND prior.received_at >= coalesce(NEW.received_at, now()) - interval '30 days'
@@ -121,13 +127,29 @@ $$;
 
 REVOKE ALL ON FUNCTION mail.assign_thread() FROM PUBLIC, anon, authenticated;
 
-SET LOCAL statement_timeout = '120s';
-
--- Repair what is already split. Sessions break on a gap longer than thirty
--- days, then every thread represented in a session collapses onto the
--- earliest of them -- whole threads move together, so nothing already grouped
--- by headers is torn apart.
-WITH base AS (
+-- Repair what is already split.
+--
+-- A thread can hold messages that fall into two different subject groups --
+-- a header-linked conversation whose subject changed, or one involving two
+-- correspondents. A single pass then produces two rows mapping that thread to
+-- two different roots, and UPDATE ... FROM picks one arbitrarily: the same
+-- plan-dependent grouping this line of work already fixed once. A single pass
+-- is also not transitive, so A merging into B while B merges into C leaves
+-- A's rows at B and B's at C, splitting what should be one thread.
+--
+-- So the merge is computed as connected components. Each session contributes
+-- a star from its threads to the session's earliest thread; the recursion
+-- closes those into components; every component keeps the thread whose first
+-- message is oldest. One row per thread, so the mapping is total and
+-- deterministic, and merging is transitive by construction.
+CREATE OR REPLACE FUNCTION mail.repair_subject_threads()
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+SET statement_timeout = '120s'
+AS $repair$
+WITH RECURSIVE base AS (
     SELECT m.id, m.user_id, m.thread_id, m.received_at,
            mail.peer_addr(m.direction, m.from_addr, m.to_addr) AS peer,
            mail.normalized_subject(m.subject) AS subj
@@ -144,33 +166,69 @@ gapped AS (
                 THEN 1 ELSE 0 END AS boundary
       FROM base AS b
 ),
-sessions AS (
+sess AS (
     SELECT g.*,
            sum(g.boundary) OVER (PARTITION BY g.user_id, g.peer, g.subj
                                  ORDER BY g.received_at
                                  ROWS UNBOUNDED PRECEDING) AS session_no
       FROM gapped AS g
 ),
-canonical AS (
-    SELECT s.user_id, s.peer, s.subj, s.session_no,
-           (array_agg(s.thread_id ORDER BY s.received_at ASC, s.id ASC))[1] AS root_thread
-      FROM sessions AS s
-     GROUP BY s.user_id, s.peer, s.subj, s.session_no
-    HAVING count(DISTINCT s.thread_id) > 1
+starred AS (
+    SELECT s.user_id, s.thread_id,
+           first_value(s.thread_id) OVER (
+               PARTITION BY s.user_id, s.peer, s.subj, s.session_no
+               ORDER BY s.received_at, s.id) AS session_root
+      FROM sess AS s
 ),
-moves AS (
-    SELECT DISTINCT s.user_id, s.thread_id AS old_thread, c.root_thread
-      FROM sessions AS s
-      JOIN canonical AS c
-        ON c.user_id = s.user_id AND c.peer = s.peer
-       AND c.subj = s.subj AND c.session_no = s.session_no
-     WHERE s.thread_id <> c.root_thread
+edges AS (
+    SELECT DISTINCT user_id, thread_id AS a, session_root AS b
+      FROM starred WHERE thread_id <> session_root
+    UNION
+    SELECT DISTINCT user_id, session_root AS a, thread_id AS b
+      FROM starred WHERE thread_id <> session_root
+),
+walk AS (
+    SELECT e.user_id, e.a AS node, e.a AS seen FROM edges AS e
+
+    UNION
+
+    SELECT w.user_id, e.b, w.seen
+      FROM walk AS w
+      JOIN edges AS e ON e.user_id = w.user_id AND e.a = w.node
+),
+component AS (
+    -- uuid has comparison operators but no min aggregate.
+    SELECT user_id, node, (array_agg(seen ORDER BY seen))[1] AS comp
+      FROM walk GROUP BY user_id, node
+),
+thread_start AS (
+    SELECT user_id, thread_id, min(received_at) AS started
+      FROM mail.messages WHERE thread_id IS NOT NULL GROUP BY user_id, thread_id
+),
+keeper AS (
+    SELECT c.user_id, c.comp,
+           (array_agg(c.node ORDER BY t.started ASC, c.node ASC))[1] AS keep
+      FROM component AS c
+      JOIN thread_start AS t ON t.user_id = c.user_id AND t.thread_id = c.node
+     GROUP BY c.user_id, c.comp
+),
+remap AS (
+    SELECT c.user_id, c.node AS old_thread, k.keep
+      FROM component AS c
+      JOIN keeper AS k ON k.user_id = c.user_id AND k.comp = c.comp
+     WHERE c.node <> k.keep
 )
 UPDATE mail.messages AS m
-   SET thread_id = moves.root_thread
-  FROM moves
- WHERE m.user_id = moves.user_id
-   AND m.thread_id = moves.old_thread;
+   SET thread_id = remap.keep
+  FROM remap
+ WHERE m.user_id = remap.user_id
+   AND m.thread_id = remap.old_thread;
+$repair$;
+
+ALTER FUNCTION mail.repair_subject_threads() OWNER TO postgres;
+REVOKE ALL ON FUNCTION mail.repair_subject_threads() FROM PUBLIC, anon, authenticated;
+
+SELECT mail.repair_subject_threads();
 
 -- migrate:down
 
@@ -218,5 +276,6 @@ $$;
 
 REVOKE ALL ON FUNCTION mail.assign_thread() FROM PUBLIC, anon, authenticated;
 
+DROP FUNCTION IF EXISTS mail.repair_subject_threads();
 DROP FUNCTION IF EXISTS mail.peer_addr(text, text, text);
 DROP FUNCTION IF EXISTS mail.normalized_subject(text);

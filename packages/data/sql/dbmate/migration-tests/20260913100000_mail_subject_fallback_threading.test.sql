@@ -14,6 +14,14 @@ ON CONFLICT (user_id) DO UPDATE SET username = EXCLUDED.username;
 DELETE FROM mail.messages
  WHERE user_id = 'b0000000-0000-4000-8000-000000000061';
 
+-- Second mailbox, used by the ambiguity and transitivity checks.
+INSERT INTO auth.users (id) VALUES ('b0000000-0000-4000-8000-0000000000a1')
+ON CONFLICT (id) DO NOTHING;
+INSERT INTO profile.username (user_id, username)
+VALUES ('b0000000-0000-4000-8000-0000000000a1', 'audit-zed')
+ON CONFLICT (user_id) DO UPDATE SET username = EXCLUDED.username;
+DELETE FROM mail.messages WHERE user_id = 'b0000000-0000-4000-8000-0000000000a1';
+
 -- The exact production shape: an inbound opener, two replies sent before
 -- message_id existed so they carry no in_reply_to, and an inbound reply
 -- citing a parent that was never delivered here.
@@ -137,6 +145,57 @@ BEGIN
     IF n <> 6 THEN
         RAISE EXCEPTION 'fail: inbox shows % threads, expected 6', n;
     END IF;
+END $$;
+
+-- Two shapes the first version of the repair got wrong. Both need thread_id
+-- set by UPDATE, because the BEFORE INSERT trigger would otherwise group the
+-- rows itself and there would be nothing left to repair.
+DO $$
+DECLARE
+    zed constant uuid := 'b0000000-0000-4000-8000-0000000000a1';
+    n   integer;
+    t1  uuid;
+    t2  uuid;
+BEGIN
+    DELETE FROM mail.messages WHERE user_id = zed;
+
+    INSERT INTO mail.messages (id,user_id,via,direction,from_addr,to_addr,subject,body,message_id,received_at) VALUES
+     ('aa000000-0000-4000-8000-00000000000c',zed,'smtp','in','x@a.com','zed@herbmail.com','Alpha','C','<xc@a.com>',now()-interval '10 hours'),
+     ('aa000000-0000-4000-8000-00000000000d',zed,'smtp','in','y@b.com','zed@herbmail.com','Beta','D','<yd@b.com>',now()-interval '9 hours'),
+     ('aa000000-0000-4000-8000-000000000001',zed,'smtp','in','x@a.com','zed@herbmail.com','Alpha','A','<x1@a.com>',now()-interval '8 hours'),
+     ('aa000000-0000-4000-8000-000000000002',zed,'smtp','in','y@b.com','zed@herbmail.com','Beta','B','<y1@b.com>',now()-interval '7 hours');
+
+    -- A and B share one thread but sit in different subject groups, so each
+    -- group elects a different root and both claim that thread. The first
+    -- version produced two mappings for it and let the planner choose.
+    UPDATE mail.messages SET thread_id = id
+     WHERE id IN ('aa000000-0000-4000-8000-00000000000c','aa000000-0000-4000-8000-00000000000d');
+    UPDATE mail.messages SET thread_id = 'aa000000-0000-4000-8000-000000000001'
+     WHERE id IN ('aa000000-0000-4000-8000-000000000001','aa000000-0000-4000-8000-000000000002');
+
+    PERFORM mail.repair_subject_threads();
+
+    -- Transitive: C-A and D-B are linked through the shared thread, so all
+    -- four belong to one component.
+    SELECT count(DISTINCT thread_id) INTO n FROM mail.messages WHERE user_id = zed;
+    IF n <> 1 THEN
+        RAISE EXCEPTION 'fail: ambiguous merge left % threads, expected 1', n;
+    END IF;
+
+    -- The component keeps the thread whose first message is oldest.
+    SELECT DISTINCT thread_id INTO t1 FROM mail.messages WHERE user_id = zed;
+    IF t1 <> 'aa000000-0000-4000-8000-00000000000c' THEN
+        RAISE EXCEPTION 'fail: component kept %, expected the oldest thread', t1;
+    END IF;
+
+    -- Running it again changes nothing.
+    PERFORM mail.repair_subject_threads();
+    SELECT DISTINCT thread_id INTO t2 FROM mail.messages WHERE user_id = zed;
+    IF t2 <> t1 THEN
+        RAISE EXCEPTION 'fail: repair is not idempotent, % then %', t1, t2;
+    END IF;
+
+    DELETE FROM mail.messages WHERE user_id = zed;
 END $$;
 
 -- ASSERT_AFTER_DOWN
