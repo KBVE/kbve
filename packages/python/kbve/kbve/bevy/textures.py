@@ -1,37 +1,34 @@
-"""Convert PBR source sets to the KTX2 textures a bevy game loads.
+"""Convert PBR source sets to the block-compressed textures a bevy game loads.
 
-A PNG is decoded to raw RGBA8 before it reaches the GPU, so a 2048-square map
-costs 16MB of video memory whatever it cost on disk. A KTX2 carrying Basis data
-is transcoded at load into whichever block format the adapter actually offers
-and *stays* compressed there, which is a quarter of that for BC7 and an eighth
-for BC1. The download is smaller as well, but the video memory is the reason.
+A PNG is decoded to raw RGBA8 before it reaches the GPU, so a 1024-square map
+costs 4MB of video memory whatever it cost on disk. A BC7 texture is uploaded
+as blocks and *stays* compressed there, at one byte per texel -- a quarter of
+the PNG -- and the download is smaller too, though video memory is the reason.
 
-Basis rather than a BC7 or ASTC file per platform, because the browser is the
-target that cannot be predicted: WebGPU exposes compressed formats as optional
-features, so which ones exist is not known until the adapter answers. Bevy's
-KTX2 loader already transcodes against `supported_compressed_formats`; shipping
-one file lets that decide.
+**BC7 in a DDS, not Basis in a KTX2, and the reason is the browser.** Basis is
+the better idea: one file transcoded at load into whatever block format the
+adapter turns out to offer, which is exactly the problem WebGPU poses. It is
+also unbuildable for wasm. bevy's `basis-universal` feature pulls
+basis-universal-sys, whose build script compiles all seventeen files of the
+Basis *encoder* -- no feature gate, no target gate -- alongside the transcoder
+bevy actually uses. The encoder is ordinary hosted C++, it includes <stdlib.h>,
+and wasm32-unknown-unknown has no libc:
 
-**Everything is UASTC, including base colour, and that is not the obvious
-choice.** ETC1S is five times smaller and is the usual answer for albedo, but
-bevy cannot load it: ETC1S in a KTX2 is wrapped in BasisLZ supercompression,
-and `bevy_image`'s KTX2 reader handles only ZLIB and Zstandard before falling
-through to `Unsupported supercompression scheme: BasisLZ`. The
-`basis-universal` feature supplies the UASTC *transcoder*; it does not add
-BasisLZ decoding, so no combination of features makes an ETC1S file load.
+    basisu.h:53:10: fatal error: 'stdlib.h' file not found
 
-Verified against the running game rather than inferred: an ETC1S base colour
-fails to load while the UASTC normal and roughness beside it are fine. Re-check
-that before switching, because ETC1S would be the better answer the day bevy
-supports it.
+So the web build could not compile, and gating Basis to native left the browser
+loading nothing and drawing characters untextured. BC7 needs no C++ at all:
+bevy's `dds` feature is pure Rust and maps the format straight through.
 
-The split ETC1S would have given is still worth knowing. It is a colour codec
--- a shared endpoint palette with chroma reconstructed from it -- which suits
-albedo and destroys a normal map, whose channels are a direction rather than a
-colour. So albedo is the only map that could ever have used it.
+The cost of giving up runtime transcoding is smaller than it looks. Measured on
+a 1024-square base colour: UASTC in a KTX2 is 1.2MB, BC7 in a DDS is 1.33MB --
+about 11% -- and zstd recovers only ~17% of that, which Cloudflare's gzip
+already gets on the wire. The real cost is coverage: BC is desktop, so a mobile
+browser needs an ASTC build beside this one. That is a second output of the
+same pipeline, not a different pipeline.
 
 Requires `basisu` and `magick` on PATH. Both are native binaries, so neither
-can be a dependency of this package; the committed KTX2 is the artifact and a
+can be a dependency of this package; the committed DDS is the artifact and a
 fresh clone needs neither, the same arrangement :mod:`kbve.unreal.textures`
 has with ImageMagick.
 
@@ -50,8 +47,11 @@ from pathlib import Path
 #
 # `srgb` decides whether the values are a colour that should be read through
 # the transfer function or a measurement that must not be; getting it wrong on
-# a normal map bends every lighting calculation that samples it. `uastc` is the
-# codec split described in the module note.
+# a normal map bends every lighting calculation that samples it.
+#
+# Every map is BC7. It is the only block format that holds a normal without
+# visible banding, and splitting by kind would buy a little size for a second
+# format to get wrong.
 #
 # Several naming conventions rather than one: Quaternius writes `T_<set>_ORM`,
 # PolyHaven writes `<set>_nor_gl_1k`, and a pack that names its maps some third
@@ -60,9 +60,6 @@ KINDS = {
     "basecolor": {
         "names": ("BaseColor", "basecolor", "Albedo", "albedo", "color", "diff"),
         "srgb": True,
-        # UASTC despite being the one map ETC1S would suit, because bevy cannot
-        # load ETC1S at all. See the module note.
-        "uastc": True,
     },
     "normal": {
         # OpenGL convention first: bevy samples green-up, and a pack shipping
@@ -70,21 +67,23 @@ KINDS = {
         # guessed.
         "names": ("Normal_gl", "normal_gl", "nor_gl", "Normal", "normal"),
         "srgb": False,
-        "uastc": True,
     },
     "orm": {
         "names": ("ORM", "orm", "OcclusionRoughnessMetallic"),
         "srgb": False,
-        "uastc": True,
     },
     "roughness": {
         "names": ("Roughness", "roughness", "rough"),
         "srgb": False,
-        "uastc": True,
     },
 }
 
 EXTENSIONS = ("png", "jpg", "jpeg", "tga", "exr")
+
+# What a converted map is written as. Quoted once: the importer builds the same
+# name to point a glTF at it, and the two drifting apart is a texture that
+# converts cleanly and is never loaded.
+EXTENSION = ".dds"
 
 
 def tool(name: str) -> bool:
@@ -125,7 +124,7 @@ def find_map(source: Path, kind: str, variant: int = 1, stem: str | None = None)
 
 
 def encode(source: Path, out: Path, kind: str, size: int, flip: bool) -> bool:
-    """Downscale one map and encode it to KTX2."""
+    """Downscale one map and encode it to a BC7 DDS."""
     spec = KINDS[kind]
     scaled = out.with_suffix(".scaled.png")
 
@@ -137,13 +136,21 @@ def encode(source: Path, out: Path, kind: str, size: int, flip: bool) -> bool:
         print(f"error: magick failed on {source.name}", file=sys.stderr)
         return False
 
-    argv = ["basisu", "-ktx2", "-mipmap", "-file", str(scaled), "-output_file", str(out)]
-    if spec["uastc"]:
-        argv.append("-uastc")
-    if not spec["srgb"]:
-        # Tells the encoder the values are not a colour, so it neither applies
-        # nor assumes a transfer function on them.
-        argv.append("-linear")
+    argv = [
+        "basisu",
+        "-dds",
+        "-dds_format",
+        "BC7",
+        "-mipmap",
+        "-file",
+        str(scaled),
+        "-output_file",
+        str(out),
+    ]
+    # Chooses between the sRGB and UNORM variants of the same block format,
+    # which is what tells the sampler whether to undo a transfer function that
+    # was never applied.
+    argv.append("-srgb" if spec["srgb"] else "-linear")
     if flip:
         argv.append("-y_flip")
 
@@ -177,14 +184,14 @@ def convert(
         if not found:
             print(f"  {kind:<10} -- not found, skipped")
             continue
-        target = out / f"{prefix}_{kind}.ktx2"
+        target = out / f"{prefix}_{kind}{EXTENSION}"
         if not encode(found, target, kind, size, flip):
             return -1
-        codec = "UASTC" if KINDS[kind]["uastc"] else "ETC1S"
+        codec = "BC7 sRGB" if KINDS[kind]["srgb"] else "BC7"
 
         before = found.stat().st_size
         after = target.stat().st_size
-        print(f"  {kind:<10} {found.name} -> {target.name}  {codec:<5} {before / 1e6:6.1f}MB -> {after / 1e6:5.2f}MB")
+        print(f"  {kind:<10} {found.name} -> {target.name}  {codec:<8} {before / 1e6:6.1f}MB -> {after / 1e6:5.2f}MB")
         written += 1
 
     return written
@@ -193,7 +200,7 @@ def convert(
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         prog="kbve-bevy-textures",
-        description="Convert a PBR source set to KTX2 for a bevy game.",
+        description="Convert a PBR source set to BC7 for a bevy game.",
     )
     ap.add_argument("source", type=Path, help="directory holding the source maps")
     ap.add_argument("--out", type=Path, required=True)

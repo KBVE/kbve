@@ -1,6 +1,6 @@
 """Tests for kbve.bevy.textures map discovery."""
 
-from kbve.bevy.textures import KINDS, find_map
+from kbve.bevy.textures import EXTENSION, KINDS, find_map
 
 
 def write(directory, *names):
@@ -70,11 +70,24 @@ def test_only_base_colour_is_srgb():
     assert not any(KINDS[k]["srgb"] for k in KINDS if k != "basecolor")
 
 
-def test_every_map_is_uastc_because_bevy_cannot_load_etc1s():
-    """ETC1S is smaller and would suit albedo, and bevy rejects it.
+def test_every_map_carries_a_transfer_decision():
+    """A map with no `srgb` entry is one whose encoder flag gets guessed, and a
+    normal map read through the transfer function bends every light that
+    samples it."""
+    assert all("srgb" in KINDS[k] for k in KINDS)
 
-    ETC1S in a KTX2 arrives under BasisLZ supercompression, and bevy_image's
-    reader handles only ZLIB and Zstandard. Confirmed in the running game: an
-    ETC1S base colour failed to load while the UASTC maps beside it were fine.
+
+def test_the_written_extension_is_what_the_importer_looks_for():
+    """The converter names the file; the importer points a glTF at a name it
+    builds itself. They agree only because they share this constant, and a
+    texture that converts cleanly and is never loaded is what disagreeing looks
+    like.
+
+    `PREVIOUS_EXTENSIONS` is how a model already pointing at an older format
+    gets moved on, so the current one must never appear in it -- that would
+    map a name to itself and quietly do nothing.
     """
-    assert all(KINDS[k]["uastc"] for k in KINDS)
+    from kbve.bevy.characters import PREVIOUS_EXTENSIONS
+
+    assert EXTENSION == ".dds"
+    assert EXTENSION not in PREVIOUS_EXTENSIONS
