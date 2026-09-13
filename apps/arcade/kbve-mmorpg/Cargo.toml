@@ -14,7 +14,32 @@ publish = false
 # wasm build is `--no-default-features --features webgpu`, so none of it is
 # compiled rather than compiled and left inert.
 default = ["native"]
-native = ["bevy/multi_threaded", "bevy/x11", "bevy/wayland", "avian3d/parallel"]
+# Character textures are KTX2 carrying Basis UASTC, transcoded at load into
+# whichever block format the adapter offers and left compressed in video memory
+# -- a PNG is decoded to raw RGBA8 and is not. Built by `kbve-bevy-characters`.
+#
+# Native only, which is not where it belongs. bevy's `basis-universal` feature
+# pulls basis-universal-sys, and that crate's build script compiles all
+# seventeen files of the Basis *encoder* unconditionally -- no feature gate, no
+# target gate -- alongside the transcoder bevy actually uses. The encoder is
+# ordinary hosted C++: it includes <stdlib.h>, and there is no libc for
+# wasm32-unknown-unknown, so the web build dies in `cargo build` with
+#
+#     basisu.h:53:10: fatal error: 'stdlib.h' file not found
+#
+# The browser therefore renders these characters untextured until the textures
+# are transcoded to a WebGPU-native block format at build time (BC7 covers
+# desktop) and loaded through `ktx2` + `zstd` with no C++ involved. That is the
+# real fix and it is a pipeline change; this keeps the web build buildable in
+# the meantime, which it currently is not.
+native = [
+	"bevy/multi_threaded",
+	"bevy/x11",
+	"bevy/wayland",
+	"bevy/ktx2",
+	"bevy/basis-universal",
+	"avian3d/parallel",
+]
 webgpu = ["bevy/webgpu"]
 
 # Multiplayer. Off by default: the single-player build is what a developer runs
@@ -55,13 +80,6 @@ bevy = { workspace = true, features = [
 	"bevy_winit",
 	"default_font",
 	"png",
-	# Character textures are KTX2 carrying Basis UASTC, transcoded at load into
-	# whichever block format the adapter offers and left compressed in video
-	# memory -- a PNG is decoded to raw RGBA8 and is not. Basis rather than a
-	# file per platform because the browser's format set is not known until the
-	# adapter answers. Built by `kbve-bevy-characters`.
-	"ktx2",
-	"basis-universal",
 	"tonemapping_luts",
 	"zstd_rust",
 ] }
