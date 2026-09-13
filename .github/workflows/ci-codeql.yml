@@ -274,18 +274,31 @@ jobs:
                   build-mode: ${{ matrix.build-mode }}
                   config-file: ./.github/codeql/codeql-config.yml
 
-            # The rust extractor dies part way through indexing with
-            # "Unable to fetch file text for `vfs::FileId`: FileId(38506)", a
-            # panic inside vendored rust-analyzer that names no path. At the
-            # default `progress` verbosity the last thing the log says is the
-            # manifest list, so there is nothing to exclude and nothing to
-            # report upstream. `progress++` logs each file as it is indexed,
-            # which turns the id into a path -- the same way the three crates
-            # already in codeql-config.yml were found.
+            # `progress++` used to be set here for rust. It logs every file as
+            # it is indexed, which is how the four paths in codeql-config.yml
+            # were found: the vfs panic names a `vfs::FileId` and no path, so
+            # at the default verbosity there is nothing to exclude and nothing
+            # to report upstream.
+            #
+            # It then became the failure. The action accumulates the
+            # extractor's stdout into one JavaScript string --
+            # `stdout += data.toString("utf8")` in entry-points.js -- and a
+            # 2.6 million line log runs that past V8's maximum string length:
+            #
+            #   RangeError: Invalid string length
+            #       at Object.stdout (.../codeql-action/v4/lib/entry-points.js:146371:24)
+            #
+            # which kills the node process, fails the job at around half an
+            # hour, and leaves no annotation, so the failure tracker could only
+            # report an exit code (#17265). Runs 34728107373 and 34737429515
+            # both died that way on main; the analyses that passed before them
+            # were under the limit only because the dependency tree was
+            # smaller.
+            #
+            # Put it back temporarily when the vfs panic next needs a path out
+            # of it, and take it off again once there is one.
             - name: Perform CodeQL Analysis
               uses: github/codeql-action/analyze@v4
-              env:
-                  CODEQL_EXTRACTOR_RUST_OPTION_LOGGING_VERBOSITY: ${{ matrix.language == 'rust' && 'progress++' || '' }}
               with:
                   category: '/language:${{ matrix.language }}'
 
