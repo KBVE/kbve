@@ -179,3 +179,151 @@ impl FromRequestParts<Arc<AppState>> for AuthUser {
         authenticate(app, token).await
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderValue;
+    use jsonwebtoken::{EncodingKey, Header, encode};
+    use serde::Serialize;
+
+    #[derive(Serialize)]
+    struct TestClaims {
+        sub: String,
+        exp: i64,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        kbve_username: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        role: Option<String>,
+    }
+
+    fn claims(exp: i64) -> TestClaims {
+        TestClaims {
+            sub: "8f14e45f-ceea-467a-9f1a-1f0dbd2b1f6e".to_string(),
+            exp,
+            kbve_username: Some("h0lybyte".to_string()),
+            role: Some("authenticated".to_string()),
+        }
+    }
+
+    fn sign(claims: &TestClaims, secret: &[u8]) -> String {
+        encode(
+            &Header::default(),
+            claims,
+            &EncodingKey::from_secret(secret),
+        )
+        .unwrap()
+    }
+
+    fn headers(value: &str) -> HeaderMap {
+        let mut h = HeaderMap::new();
+        h.insert(AUTHORIZATION, HeaderValue::from_str(value).unwrap());
+        h
+    }
+
+    #[test]
+    fn bearer_token_accepts_either_case_of_the_scheme() {
+        assert_eq!(
+            bearer_token(&headers("Bearer abc.def.ghi")),
+            Some("abc.def.ghi")
+        );
+        assert_eq!(
+            bearer_token(&headers("bearer abc.def.ghi")),
+            Some("abc.def.ghi")
+        );
+    }
+
+    #[test]
+    fn bearer_token_trims_the_token() {
+        assert_eq!(
+            bearer_token(&headers("Bearer   abc.def.ghi  ")),
+            Some("abc.def.ghi")
+        );
+    }
+
+    /// A header that is present but carries nothing usable has to read as
+    /// absent, or the caller sends an empty token to Supabase and waits for a
+    /// round trip to learn what it could have known here.
+    #[test]
+    fn bearer_token_rejects_what_it_cannot_use() {
+        assert_eq!(bearer_token(&HeaderMap::new()), None);
+        assert_eq!(bearer_token(&headers("Bearer")), None);
+        assert_eq!(bearer_token(&headers("Bearer    ")), None);
+        assert_eq!(bearer_token(&headers("Basic dXNlcjpwYXNz")), None);
+        assert_eq!(bearer_token(&headers("Token abc")), None);
+    }
+
+    #[test]
+    fn decode_claims_reads_the_payload_without_a_key() {
+        let token = sign(&claims(4102444800), b"a-secret-this-test-does-not-share");
+
+        let decoded = decode_claims(&token).unwrap();
+
+        assert_eq!(decoded.sub, "8f14e45f-ceea-467a-9f1a-1f0dbd2b1f6e");
+        assert_eq!(decoded.kbve_username, "h0lybyte");
+        assert_eq!(decoded.role, "authenticated");
+        assert_eq!(decoded.exp, 4102444800);
+    }
+
+    /// Supabase omits `kbve_username` until the profile hook has run, and the
+    /// role is absent on some tokens. Neither is a reason to reject a bearer.
+    #[test]
+    fn a_token_without_the_optional_claims_still_decodes() {
+        let mut c = claims(4102444800);
+        c.kbve_username = None;
+        c.role = None;
+        let token = sign(&c, b"secret");
+
+        let decoded = decode_claims(&token).unwrap();
+
+        assert_eq!(decoded.kbve_username, "");
+        assert_eq!(decoded.role, "");
+    }
+
+    #[test]
+    fn decode_claims_rejects_a_token_that_is_not_one() {
+        assert!(decode_claims("not-a-jwt").is_err());
+        assert!(decode_claims("").is_err());
+    }
+
+    #[test]
+    fn verify_local_accepts_a_token_signed_with_the_shared_secret() {
+        let secret = b"shared-supabase-secret";
+        let token = sign(&claims(4102444800), secret);
+
+        assert!(verify_local(&token, secret).is_ok());
+    }
+
+    #[test]
+    fn verify_local_rejects_another_signer() {
+        let token = sign(&claims(4102444800), b"someone-elses-secret");
+
+        let err = verify_local(&token, b"shared-supabase-secret").unwrap_err();
+
+        assert!(matches!(err, ApiError::Unauthorized(_)));
+    }
+
+    /// An expired token is rejected by the signature check too, so a stale
+    /// bearer cannot ride a valid signature past this gate.
+    #[test]
+    fn verify_local_rejects_an_expired_token() {
+        let secret = b"shared-supabase-secret";
+        let token = sign(&claims(1_000_000), secret);
+
+        let err = verify_local(&token, secret).unwrap_err();
+
+        assert!(matches!(err, ApiError::Unauthorized(_)));
+    }
+
+    /// No secret is a deployment mistake, not a rejected user: answering 401
+    /// would send everyone to the login screen to fix a missing env var.
+    #[test]
+    fn verify_local_without_a_secret_is_an_internal_error() {
+        let token = sign(&claims(4102444800), b"secret");
+
+        let err = verify_local(&token, b"").unwrap_err();
+
+        assert!(matches!(err, ApiError::Internal(_)));
+        assert_eq!(err.status(), axum::http::StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}

@@ -417,3 +417,35 @@ async fn delete_portfolio_item(
     }
     Ok(Json(serde_json::json!({ "success": true })))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    /// `links` is a jsonb column, so the row can hold whatever an older write
+    /// put there -- null included. The SPA iterates it, so anything that is not
+    /// an array leaves the client mapping over a non-array.
+    #[test]
+    fn links_array_passes_arrays_through_and_replaces_everything_else() {
+        let links = json!([{"label": "site", "url": "https://kbve.com"}]);
+        assert_eq!(links_array(links.clone()), links);
+        assert_eq!(links_array(json!([])), json!([]));
+
+        for not_an_array in [
+            json!(null),
+            json!({}),
+            json!({"label": "site"}),
+            json!("https://kbve.com"),
+            json!(7),
+            json!(false),
+        ] {
+            assert_eq!(links_array(not_an_array), json!([]));
+        }
+    }
+
+    #[test]
+    fn a_rate_with_no_currency_is_quoted_in_usd() {
+        assert_eq!(default_currency(), "USD");
+    }
+}

@@ -147,3 +147,109 @@ pub fn pg_err(e: tokio_postgres::Error) -> ApiError {
         _ => ApiError::Internal("database error".into()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::to_bytes;
+
+    async fn body_of(err: ApiError) -> serde_json::Value {
+        let response = err.into_response();
+        let bytes = to_bytes(response.into_body(), 64 * 1024).await.unwrap();
+        serde_json::from_slice(&bytes).unwrap()
+    }
+
+    #[test]
+    fn every_variant_has_a_status_and_a_code() {
+        let cases = [
+            (
+                ApiError::NotFound("x".into()),
+                StatusCode::NOT_FOUND,
+                "NOT_FOUND",
+            ),
+            (
+                ApiError::Unauthorized("x".into()),
+                StatusCode::UNAUTHORIZED,
+                "UNAUTHORIZED",
+            ),
+            (
+                ApiError::Forbidden("x".into()),
+                StatusCode::FORBIDDEN,
+                "FORBIDDEN",
+            ),
+            (
+                ApiError::BadRequest("x".into()),
+                StatusCode::BAD_REQUEST,
+                "BAD_REQUEST",
+            ),
+            (
+                ApiError::Conflict("x".into()),
+                StatusCode::CONFLICT,
+                "CONFLICT",
+            ),
+            (
+                ApiError::Unprocessable("x".into()),
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "UNPROCESSABLE",
+            ),
+            (
+                ApiError::Internal("x".into()),
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "INTERNAL_ERROR",
+            ),
+        ];
+
+        for (err, status, code) in cases {
+            assert_eq!(err.status(), status, "status for {code}");
+            assert_eq!(err.code(), code);
+        }
+    }
+
+    /// The response the SPA parses: `success: false`, a stable machine code,
+    /// and the message under the camelCase key.
+    #[tokio::test]
+    async fn the_error_body_carries_success_code_and_message() {
+        let body = body_of(ApiError::BadRequest("title is required".into())).await;
+
+        assert_eq!(body["success"], serde_json::json!(false));
+        assert_eq!(body["code"], "BAD_REQUEST");
+        assert_eq!(body["errorMessage"], "bad request: title is required");
+        assert!(body.get("error_message").is_none());
+    }
+
+    /// A database error is logged in full server-side and told to the client as
+    /// three words. SQLSTATEs, constraint names and the offending values -- which
+    /// are user data -- must never reach the response.
+    #[tokio::test]
+    async fn a_database_error_is_not_described_to_the_client() {
+        let leaky = jedi::entity::error::JediError::Database(
+            "duplicate key value violates unique constraint \
+             \"talent_profiles_user_id_key\" DETAIL: Key (email)=(someone@example.com) exists"
+                .into(),
+        );
+        let err = ApiError::Database(leaky);
+
+        assert_eq!(err.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(err.code(), "DATABASE_ERROR");
+
+        let body = body_of(err).await;
+        assert_eq!(body["errorMessage"], "database error");
+        let rendered = body.to_string();
+        assert!(!rendered.contains("talent_profiles_user_id_key"));
+        assert!(!rendered.contains("example.com"));
+    }
+
+    /// Every other variant does show its message: those are written for the
+    /// caller, and the SPA renders them.
+    #[tokio::test]
+    async fn the_other_variants_say_what_went_wrong() {
+        let body = body_of(ApiError::Conflict("you already applied".into())).await;
+
+        assert!(
+            body["errorMessage"]
+                .as_str()
+                .unwrap()
+                .contains("you already applied")
+        );
+    }
+}

@@ -580,7 +580,7 @@
         "name": "aria2-proxy",
         "type": "library",
         "data": {
-          "root": "apps/vm/aria2-proxy",
+          "root": "services/aria2",
           "name": "aria2-proxy",
           "layer": "library",
           "stack": "unknown",
@@ -594,7 +594,7 @@
         "name": "aria2-proxy-e2e",
         "type": "application",
         "data": {
-          "root": "apps/vm/aria2-proxy-e2e",
+          "root": "services/aria2/e2e",
           "name": "aria2-proxy-e2e",
           "layer": "application",
           "stack": "unknown",
@@ -1035,18 +1035,6 @@
           ]
         }
       },
-      "bevy_dialogue": {
-        "name": "bevy_dialogue",
-        "type": "library",
-        "data": {
-          "root": "crates/bevy_dialogue",
-          "name": "bevy_dialogue",
-          "layer": "library",
-          "stack": "frontend",
-          "language": "rust",
-          "tags": []
-        }
-      },
       "bevy_dungeon": {
         "name": "bevy_dungeon",
         "type": "library",
@@ -1079,6 +1067,20 @@
         "data": {
           "root": "crates/bevy_items",
           "name": "bevy_items",
+          "layer": "library",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": [
+            "crates"
+          ]
+        }
+      },
+      "bevy_kbve_dialogue": {
+        "name": "bevy_kbve_dialogue",
+        "type": "library",
+        "data": {
+          "root": "crates/bevy_kbve_dialogue",
+          "name": "bevy_kbve_dialogue",
           "layer": "library",
           "stack": "frontend",
           "language": "rust",
@@ -1743,7 +1745,7 @@
         "name": "factorio-ctl",
         "type": "application",
         "data": {
-          "root": "apps/vm/factorio-ctl",
+          "root": "apps/agones/factorio/ctl",
           "name": "factorio-ctl",
           "layer": "application",
           "stack": "unknown",
@@ -1772,7 +1774,7 @@
         "name": "firecracker-ctl",
         "type": "application",
         "data": {
-          "root": "apps/vm/firecracker-ctl",
+          "root": "services/firecracker",
           "name": "firecracker-ctl",
           "layer": "application",
           "stack": "unknown",
@@ -1787,7 +1789,7 @@
         "name": "firecracker-ctl-e2e",
         "type": "application",
         "data": {
-          "root": "apps/vm/firecracker-ctl-e2e",
+          "root": "services/firecracker/e2e",
           "name": "firecracker-ctl-e2e",
           "layer": "application",
           "stack": "unknown",
@@ -2054,7 +2056,7 @@
         "name": "iot-edge-worker",
         "type": "application",
         "data": {
-          "root": "apps/vm/iot/edge-worker",
+          "root": "services/iot",
           "name": "iot-edge-worker",
           "layer": "application",
           "stack": "unknown",
@@ -2224,8 +2226,39 @@
         "name": "kbve-kubectl",
         "type": "application",
         "data": {
-          "root": "apps/vm/kubectl",
+          "root": "services/kubectl",
           "name": "kbve-kubectl",
+          "layer": "application",
+          "stack": "unknown",
+          "language": "rust",
+          "tags": [
+            "rust",
+            "docker"
+          ]
+        }
+      },
+      "kbve-mmorpg": {
+        "name": "kbve-mmorpg",
+        "type": "application",
+        "data": {
+          "root": "apps/arcade/kbve-mmorpg",
+          "name": "kbve-mmorpg",
+          "layer": "application",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": [
+            "bevy",
+            "game",
+            "web-game"
+          ]
+        }
+      },
+      "kbve-mmorpg-server": {
+        "name": "kbve-mmorpg-server",
+        "type": "application",
+        "data": {
+          "root": "apps/agones/kbve-mmorpg/server",
+          "name": "kbve-mmorpg-server",
           "layer": "application",
           "stack": "unknown",
           "language": "rust",
@@ -2259,7 +2292,9 @@
           "layer": "library",
           "stack": "systems",
           "language": "rust",
-          "tags": []
+          "tags": [
+            "crates"
+          ]
         }
       },
       "kbve-py": {
@@ -2395,7 +2430,7 @@
         "name": "kubectl-e2e",
         "type": "application",
         "data": {
-          "root": "apps/vm/kubectl-e2e",
+          "root": "services/kubectl/e2e",
           "name": "kubectl-e2e",
           "layer": "application",
           "stack": "unknown",
@@ -2449,6 +2484,35 @@
           "tags": []
         }
       },
+      "mail": {
+        "name": "mail",
+        "type": "application",
+        "data": {
+          "root": "services/mail",
+          "name": "mail",
+          "layer": "application",
+          "stack": "unknown",
+          "language": "rust",
+          "tags": [
+            "rust",
+            "docker"
+          ]
+        }
+      },
+      "mail-e2e": {
+        "name": "mail-e2e",
+        "type": "application",
+        "data": {
+          "root": "services/mail/e2e",
+          "name": "mail-e2e",
+          "layer": "application",
+          "stack": "unknown",
+          "language": "typescript",
+          "tags": [
+            "vitest"
+          ]
+        }
+      },
       "mc": {
         "name": "mc",
         "type": "application",
@@ -2461,6 +2525,32 @@
           "tags": [
             "docker",
             "vitest"
+          ]
+        }
+      },
+      "mc-auth": {
+        "name": "mc-auth",
+        "type": "library",
+        "data": {
+          "root": "apps/mc/mc_auth",
+          "name": "mc-auth",
+          "layer": "library",
+          "stack": "backend",
+          "language": "rust",
+          "tags": []
+        }
+      },
+      "mc-behavior-statetree": {
+        "name": "mc-behavior-statetree",
+        "type": "library",
+        "data": {
+          "root": "apps/mc/behavior_statetree",
+          "name": "mc-behavior-statetree",
+          "layer": "library",
+          "stack": "backend",
+          "language": "rust",
+          "tags": [
+            "bevy"
           ]
         }
       },
@@ -2524,7 +2614,7 @@
         "name": "met",
         "type": "application",
         "data": {
-          "root": "apps/metrics",
+          "root": "services/metrics",
           "name": "met",
           "layer": "application",
           "stack": "unknown",
@@ -2539,7 +2629,7 @@
         "name": "metrics-e2e",
         "type": "application",
         "data": {
-          "root": "apps/metrics/e2e",
+          "root": "services/metrics/e2e",
           "name": "metrics-e2e",
           "layer": "application",
           "stack": "unknown",
@@ -2549,18 +2639,42 @@
       },
       "mmorpg": {
         "name": "mmorpg",
-        "type": "application",
+        "type": "library",
         "data": {
-          "root": "apps/arcade/mmorpg",
+          "root": "crates/mmorpg",
           "name": "mmorpg",
-          "layer": "application",
+          "layer": "library",
           "stack": "frontend",
           "language": "rust",
           "tags": [
-            "bevy",
-            "game",
-            "web-game"
+            "crates"
           ]
+        }
+      },
+      "mmorpg_net": {
+        "name": "mmorpg_net",
+        "type": "library",
+        "data": {
+          "root": "crates/mmorpg_net",
+          "name": "mmorpg_net",
+          "layer": "library",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": [
+            "crates"
+          ]
+        }
+      },
+      "mmorpg_world": {
+        "name": "mmorpg_world",
+        "type": "library",
+        "data": {
+          "root": "crates/mmorpg_world",
+          "name": "mmorpg_world",
+          "layer": "library",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": []
         }
       },
       "observ": {
@@ -2573,6 +2687,7 @@
           "stack": "unknown",
           "language": "typescript",
           "tags": [
+            "vitest",
             "eslint"
           ]
         }
@@ -2604,6 +2719,18 @@
             "rust",
             "crates"
           ]
+        }
+      },
+      "rareicon": {
+        "name": "rareicon",
+        "type": "application",
+        "data": {
+          "root": "apps/rareicon",
+          "name": "rareicon",
+          "layer": "application",
+          "stack": "unknown",
+          "language": "typescript",
+          "tags": []
         }
       },
       "reel": {
@@ -3434,19 +3561,7 @@
           "type": "static"
         }
       ],
-      "bevy_dialogue": [
-        {
-          "source": "bevy_dialogue",
-          "target": "kbve-proto",
-          "type": "static"
-        }
-      ],
       "bevy_dungeon": [
-        {
-          "source": "bevy_dungeon",
-          "target": "bevy_dialogue",
-          "type": "static"
-        },
         {
           "source": "bevy_dungeon",
           "target": "bevy_inventory",
@@ -3484,6 +3599,11 @@
         },
         {
           "source": "bevy_dungeon",
+          "target": "bevy_kbve_dialogue",
+          "type": "static"
+        },
+        {
+          "source": "bevy_dungeon",
           "target": "bevy_skills",
           "type": "static"
         },
@@ -3502,6 +3622,13 @@
         },
         {
           "source": "bevy_items",
+          "target": "kbve-proto",
+          "type": "static"
+        }
+      ],
+      "bevy_kbve_dialogue": [
+        {
+          "source": "bevy_kbve_dialogue",
           "target": "kbve-proto",
           "type": "static"
         }
@@ -4145,6 +4272,85 @@
           "type": "static"
         }
       ],
+      "kbve-mmorpg": [
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_inventory",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "kinetree",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_behavior",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_pathfinder",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "mmorpg_world",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_kbve_net",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "combat",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "protobuf",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_skills",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "mmorpg_net",
+          "type": "static"
+        }
+      ],
+      "kbve-mmorpg-server": [
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "bevy_kbve_net",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "protobuf",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "jedi",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "mmorpg_net",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "mmorpg_world",
+          "type": "static"
+        }
+      ],
       "kbve-orc": [],
       "kbve-proto": [
         {
@@ -4196,10 +4402,58 @@
       ],
       "laser-e2e": [],
       "lfs-tools": [],
+      "mail": [
+        {
+          "source": "mail",
+          "target": "jedi",
+          "type": "static"
+        },
+        {
+          "source": "mail",
+          "target": "protobuf",
+          "type": "static"
+        }
+      ],
+      "mail-e2e": [
+        {
+          "source": "mail-e2e",
+          "target": "mail",
+          "type": "static"
+        }
+      ],
       "mc": [
         {
           "source": "mc",
           "target": "protobuf",
+          "type": "static"
+        }
+      ],
+      "mc-auth": [
+        {
+          "source": "mc-auth",
+          "target": "bevy_supa",
+          "type": "static"
+        }
+      ],
+      "mc-behavior-statetree": [
+        {
+          "source": "mc-behavior-statetree",
+          "target": "bevy_chat",
+          "type": "static"
+        },
+        {
+          "source": "mc-behavior-statetree",
+          "target": "bevy_behavior",
+          "type": "static"
+        },
+        {
+          "source": "mc-behavior-statetree",
+          "target": "bevy_pathfinder",
+          "type": "static"
+        },
+        {
+          "source": "mc-behavior-statetree",
+          "target": "bevy_npc",
           "type": "static"
         }
       ],
@@ -4257,12 +4511,17 @@
       "mmorpg": [
         {
           "source": "mmorpg",
+          "target": "bevy_player",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
           "target": "bevy_inventory",
           "type": "static"
         },
         {
           "source": "mmorpg",
-          "target": "combat",
+          "target": "bevy_statemachine",
           "type": "static"
         },
         {
@@ -4272,17 +4531,42 @@
         },
         {
           "source": "mmorpg",
-          "target": "protobuf",
+          "target": "bevy_npc",
           "type": "static"
         },
         {
           "source": "mmorpg",
-          "target": "kinetree",
+          "target": "bevy_cam",
           "type": "static"
         },
         {
           "source": "mmorpg",
-          "target": "bevy_pathfinder",
+          "target": "bevy_battle",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
+          "target": "bevy_chat",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
+          "target": "bevy_items",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
+          "target": "bevy_quests",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
+          "target": "bevy_kbve_dialogue",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg",
+          "target": "mmorpg_net",
           "type": "static"
         },
         {
@@ -4291,9 +4575,23 @@
           "type": "static"
         }
       ],
+      "mmorpg_net": [],
+      "mmorpg_world": [],
       "observ": [],
       "protobuf": [],
       "q": [],
+      "rareicon": [
+        {
+          "source": "rareicon",
+          "target": "axum-rareicon-e2e",
+          "type": "static"
+        },
+        {
+          "source": "rareicon",
+          "target": "axum-rareicon",
+          "type": "static"
+        }
+      ],
       "reel": [
         {
           "source": "reel",

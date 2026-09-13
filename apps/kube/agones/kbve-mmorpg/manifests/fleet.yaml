@@ -95,6 +95,14 @@ spec:
                                     secretKeyRef:
                                         name: kbve-mmorpg-netcode
                                         key: private-key
+                              # One pod holds the whole world and nothing in
+                              # front of it sheds load, so the ceilings are
+                              # this process's own. The cap is what a 30 Hz
+                              # single-threaded sim inside a 2-core limit is
+                              # expected to carry; raise it with evidence, not
+                              # with optimism.
+                              - name: MMORPG_MAX_PLAYERS
+                                value: '64'
                               - name: RUST_LOG
                                 value: 'info,kbve_mmorpg_server=debug'
                           ports:

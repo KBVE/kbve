@@ -1,6 +1,26 @@
 name: CI - Actionlint
 
+# Push as well as pull request, which is what lets the release pull request be
+# skipped below.
+#
+# This used to be a pull request lane only, so a workflow change that reached
+# dev without one was never linted -- thirteen of the last two hundred commits
+# touching .github carried no pull request reference. The dev->main release
+# pull request was the accidental backstop for that, and it paid for it by
+# re-linting the whole accumulated .github diff on every merge into dev.
+#
+# With a push trigger the sha is linted when it lands, and the release pull
+# request -- whose head is the tip of dev, a commit that was pushed -- shows
+# that result, because check runs belong to the sha rather than to the run that
+# produced them. ci.yml and ci-codeql.yml are gated the same way.
 on:
+    push:
+        branches:
+            - dev
+            - main
+        paths:
+            - '.github/workflows/**'
+            - '.github/actions/**'
     pull_request:
         branches:
             - dev
@@ -8,18 +28,23 @@ on:
         paths:
             - '.github/workflows/**'
             - '.github/actions/**'
-            - '.github/workflows/ci-actionlint.yml'
     workflow_dispatch:
 
+# `github.workflow` is fine here: nothing calls this workflow.
+#
+# Cancellation on a pull request only. A push is a commit that already landed
+# and is worth linting even if another follows; a pull request superseded by
+# its own next commit is not.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
 jobs:
     actionlint:
         name: actionlint + shellcheck
+        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
@@ -48,6 +73,7 @@ jobs:
 
     zizmor:
         name: zizmor (informational)
+        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -97,7 +123,13 @@ jobs:
     # conditions had to stay each other's exact complement by hand.
     track:
         name: Track Failures
-        if: ${{ always() && (contains(needs.*.result, 'failure') || !contains(needs.*.result, 'cancelled')) }}
+        # Pushes only, which is the rule ci.yml states and #17231 applied to
+        # ci-security: on a pull request the failure is the author's, it is
+        # already visible on the pull request, and tracking it would open an
+        # issue for every red branch. Before this workflow had a push trigger
+        # there was no event here that rule allowed, which is why the tracker
+        # could not be pointed at one.
+        if: ${{ always() && github.event_name == 'push' && (contains(needs.*.result, 'failure') || !contains(needs.*.result, 'cancelled')) }}
         needs: [actionlint]
         permissions:
             actions: read

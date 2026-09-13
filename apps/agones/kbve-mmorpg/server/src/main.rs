@@ -11,6 +11,7 @@
 
 mod agones;
 mod auth;
+mod limits;
 mod sim;
 mod token;
 
@@ -20,12 +21,7 @@ use std::sync::Arc;
 use tokio::net::TcpListener;
 use tracing_subscriber::EnvFilter;
 
-fn env_or<T: std::str::FromStr>(key: &str, fallback: T) -> T {
-    std::env::var(key)
-        .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(fallback)
-}
+use limits::env_or;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     tracing_subscriber::fmt()
@@ -46,6 +42,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // states it.
     let public_ws_url =
         std::env::var("MMORPG_PUBLIC_WS_URL").unwrap_or_else(|_| format!("ws://{game_addr}"));
+
+    // One process holds the whole world, so the ceilings are this process's.
+    let max_players = env_or("MMORPG_MAX_PLAYERS", limits::DEFAULT_MAX_PLAYERS);
+    let mint_limit = Arc::new(limits::RateLimit::new(
+        env_or("MMORPG_MINT_PER_SEC", limits::DEFAULT_MINT_PER_SEC),
+        env_or("MMORPG_MINT_BURST", limits::DEFAULT_MINT_BURST),
+    ));
+    // Written by the sim thread, read by the HTTP one.
+    let players = limits::PlayerCount::default();
 
     // Fatal in the cluster, silent on a laptop -- see `load_private_key_checked`.
     // A warning was not enough: nobody reads a game server's log until players
@@ -79,6 +84,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         agones::run_health_loop().await;
     });
 
+    let http_players = players.clone();
     let http = runtime.spawn(async move {
         let accounts = auth::Accounts::from_env().await.map(Arc::new);
         if accounts.is_none() {
@@ -93,6 +99,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             private_key,
             game_addr,
             public_ws_url,
+            players: http_players,
+            max_players,
+            mint_limit,
         };
 
         match TcpListener::bind(http_addr).await {
@@ -111,7 +120,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     // Blocks until the process is asked to stop.
-    sim::build(private_key, game_addr).run();
+    sim::build(private_key, game_addr, players).run();
 
     http.abort();
     runtime.block_on(agones::shutdown());
