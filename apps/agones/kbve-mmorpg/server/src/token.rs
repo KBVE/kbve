@@ -25,6 +25,7 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::set_header::SetResponseHeaderLayer;
 
 use crate::auth::{Accounts, Identity, resolve};
+use crate::limits::{PlayerCount, RateLimit};
 
 /// How long a minted token stays usable. Long enough to load a 50 MB wasm
 /// bundle on a slow connection, short enough that one copied out of a log is
@@ -48,6 +49,11 @@ const CROSS_ORIGIN_RESOURCE_POLICY: HeaderName =
 pub struct HttpState {
     pub accounts: Option<Arc<Accounts>>,
     pub private_key: [u8; 32],
+    /// How many players the sim is holding, and the most it will hold.
+    pub players: PlayerCount,
+    pub max_players: usize,
+    /// Shared, so the limit is the pod's and not one handler's.
+    pub mint_limit: Arc<RateLimit>,
     /// The address the token says to connect to. Inside the cluster this is the
     /// pod's own game port; netcode checks it against where the packet lands.
     pub game_addr: SocketAddr,
@@ -152,6 +158,34 @@ async fn issue(
     headers: HeaderMap,
     body: Option<Json<TokenRequest>>,
 ) -> Result<Json<TokenResponse>, (StatusCode, Json<ErrorResponse>)> {
+    // Cheapest refusal first: a request that will not be served should not pay
+    // for a JWKS fetch or a signature.
+    if !state.mint_limit.allow() {
+        return Err((
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(ErrorResponse {
+                error: "too many players are joining at once — try again in a moment".to_owned(),
+            }),
+        ));
+    }
+
+    // Approximate on purpose, and it cannot be otherwise: a token is minted
+    // here and spent on the game port some seconds later, so a burst can admit
+    // a few past the line. The rate limit above is what bounds how many tokens
+    // can be in flight at once, which is what keeps that overshoot small.
+    let playing = state.players.get();
+    if playing >= state.max_players {
+        return Err((
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ErrorResponse {
+                error: format!(
+                    "the world is full ({playing}/{}) — try again shortly",
+                    state.max_players
+                ),
+            }),
+        ));
+    }
+
     let from_header = headers
         .get(axum::http::header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
@@ -257,12 +291,77 @@ mod tests {
     use tower::ServiceExt;
 
     fn test_router() -> axum::Router {
+        state_router(PlayerCount::default(), crate::limits::DEFAULT_MAX_PLAYERS)
+    }
+
+    fn state_router(players: PlayerCount, max_players: usize) -> axum::Router {
         router(HttpState {
             accounts: None,
             private_key: [0u8; 32],
             game_addr: "127.0.0.1:7100".parse().unwrap(),
             public_ws_url: "ws://127.0.0.1:7100".to_owned(),
+            players,
+            max_players,
+            mint_limit: Arc::new(RateLimit::new(
+                crate::limits::DEFAULT_MINT_PER_SEC,
+                crate::limits::DEFAULT_MINT_BURST,
+            )),
         })
+    }
+
+    async fn ask(router: axum::Router) -> StatusCode {
+        router
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri("/token")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from("{}"))
+                    .unwrap(),
+            )
+            .await
+            .unwrap()
+            .status()
+    }
+
+    /// A full world turns players away with an answer they can act on, rather
+    /// than admitting them into a sim that then runs badly for everyone.
+    #[tokio::test]
+    async fn a_full_world_refuses_politely() {
+        let players = PlayerCount::default();
+        for _ in 0..4 {
+            players.joined();
+        }
+        assert_eq!(
+            ask(state_router(players.clone(), 4)).await,
+            StatusCode::SERVICE_UNAVAILABLE
+        );
+
+        players.left();
+        assert_eq!(ask(state_router(players, 4)).await, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn a_world_with_room_admits() {
+        assert_eq!(ask(test_router()).await, StatusCode::OK);
+    }
+
+    /// The health check must answer while the world is full: it is how the
+    /// cluster decides whether this pod is alive, and a full server is alive.
+    #[tokio::test]
+    async fn a_full_world_is_still_healthy() {
+        let players = PlayerCount::default();
+        players.joined();
+        let response = state_router(players, 1)
+            .oneshot(
+                Request::builder()
+                    .uri("/healthz")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert!(response.status().is_success());
     }
 
     /// The browser build is always cross-origin and always sends JSON, so it
