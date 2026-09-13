@@ -38,7 +38,7 @@ avian3d = { workspace = true, default-features = false, features = [
 ] }
 axum = { workspace = true, features = ["json", "http1", "tokio"] }
 tokio = { workspace = true, features = ["default", "rt-multi-thread", "macros", "signal", "sync", "time", "net"] }
-tower-http = { workspace = true, features = ["cors"] }
+tower-http = { workspace = true, features = ["cors", "set-header"] }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["default", "env-filter", "fmt"] }
 agones = { workspace = true }
@@ -50,3 +50,7 @@ rand = { workspace = true }
 
 [dev-dependencies]
 jsonwebtoken = { workspace = true, features = ["default", "rust_crypto"] }
+# Drives the router in-process, so the preflight test exercises the same layers
+# the served router has rather than a second copy of them.
+tower = { workspace = true, features = ["util"] }
+http-body-util = { workspace = true }

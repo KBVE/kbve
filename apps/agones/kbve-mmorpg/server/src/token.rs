@@ -17,10 +17,12 @@ use std::sync::Arc;
 
 use axum::Json;
 use axum::extract::State;
-use axum::http::{HeaderMap, StatusCode};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::routing::{get, post};
 use lightyear::netcode::{ConnectToken, USER_DATA_BYTES};
 use serde::{Deserialize, Serialize};
+use tower_http::cors::{AllowOrigin, CorsLayer};
+use tower_http::set_header::SetResponseHeaderLayer;
 
 use crate::auth::{Accounts, Identity, resolve};
 
@@ -36,6 +38,11 @@ const CLIENT_TIMEOUT_SECS: i32 = 15;
 /// field: `user_data` holds one string, and this keeps it one string.
 const GUEST_PREFIX: &str = "guest:";
 const ACCOUNT_PREFIX: &str = "user:";
+
+/// Not in `http`'s header constants, and spelling it at each use site is how a
+/// typo becomes a header nothing reads.
+const CROSS_ORIGIN_RESOURCE_POLICY: HeaderName =
+    HeaderName::from_static("cross-origin-resource-policy");
 
 #[derive(Clone)]
 pub struct HttpState {
@@ -77,7 +84,62 @@ pub fn router(state: HttpState) -> axum::Router {
     axum::Router::new()
         .route("/healthz", get(|| async { "ok" }))
         .route("/token", post(issue))
+        .layer(cors())
+        .layer(SetResponseHeaderLayer::overriding(
+            CROSS_ORIGIN_RESOURCE_POLICY,
+            HeaderValue::from_static("cross-origin"),
+        ))
         .with_state(state)
+}
+
+/// Who may ask for a token from a browser.
+///
+/// The browser build is served from somewhere else entirely -- itch serves it
+/// from its own CDN host, and the local harness from a loopback port -- so every
+/// token request is cross-origin, and the `Content-Type: application/json` on it
+/// makes it a preflighted one. Without this layer the preflight `OPTIONS` meets
+/// a router that only knows `POST` and the browser never sends the request at
+/// all: the client reports "could not reach the server", falls back to
+/// single-player, and the game looks like it simply has no multiplayer.
+///
+/// Open by default rather than an allowlist. This endpoint carries no cookie
+/// and reads no ambient credential -- an account presents its Supabase token
+/// explicitly, in the body or a header -- so a page that forges a request from a
+/// player's browser gets a guest token it could equally have asked for itself.
+/// The allowlist it would replace is a list of CDN hostnames that itch is free
+/// to change, and the failure when it does is this exact silent one.
+/// `MMORPG_ALLOWED_ORIGINS` narrows it to a comma-separated list where that is
+/// wanted.
+fn cors() -> CorsLayer {
+    let layer = CorsLayer::new()
+        .allow_methods([Method::POST, Method::GET, Method::OPTIONS])
+        .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION]);
+
+    let configured = std::env::var("MMORPG_ALLOWED_ORIGINS").unwrap_or_default();
+    let origins: Vec<HeaderValue> = configured
+        .split(',')
+        .map(str::trim)
+        .filter(|o| !o.is_empty())
+        .filter_map(|o| match HeaderValue::from_str(o) {
+            Ok(value) => Some(value),
+            Err(_) => {
+                tracing::warn!(origin = o, "[mmorpg-server/token] unusable allowed origin");
+                None
+            }
+        })
+        .collect();
+
+    if origins.is_empty() {
+        // Credentials are never allowed alongside it, which is what makes `*`
+        // safe here rather than merely convenient.
+        layer.allow_origin(AllowOrigin::any())
+    } else {
+        tracing::info!(
+            count = origins.len(),
+            "[mmorpg-server/token] origins restricted"
+        );
+        layer.allow_origin(AllowOrigin::list(origins))
+    }
 }
 
 /// Mint a token for whoever is asking.
@@ -190,6 +252,80 @@ pub fn unpack_identity(user_data: &[u8; USER_DATA_BYTES]) -> Identity {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::body::Body;
+    use axum::http::Request;
+    use tower::ServiceExt;
+
+    fn test_router() -> axum::Router {
+        router(HttpState {
+            accounts: None,
+            private_key: [0u8; 32],
+            game_addr: "127.0.0.1:7100".parse().unwrap(),
+            public_ws_url: "ws://127.0.0.1:7100".to_owned(),
+        })
+    }
+
+    /// The browser build is always cross-origin and always sends JSON, so it
+    /// always preflights. A router that answers the `POST` but not the
+    /// `OPTIONS` before it is a router the browser never reaches -- and the
+    /// client treats that as "no server" and plays on alone, so nothing about
+    /// the failure looks like a failure.
+    #[tokio::test]
+    async fn a_browser_preflight_is_answered() {
+        let response = test_router()
+            .oneshot(
+                Request::builder()
+                    .method(Method::OPTIONS)
+                    .uri("/token")
+                    .header(header::ORIGIN, "https://html-classic.itch.zone")
+                    .header(header::ACCESS_CONTROL_REQUEST_METHOD, "POST")
+                    .header(header::ACCESS_CONTROL_REQUEST_HEADERS, "content-type")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert!(
+            response.status().is_success(),
+            "preflight answered {}",
+            response.status()
+        );
+        assert_eq!(
+            response
+                .headers()
+                .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+                .and_then(|v| v.to_str().ok()),
+            Some("*"),
+        );
+    }
+
+    /// COEP: require-corp is on the page the bundle ships as, because
+    /// SharedArrayBuffer needs it. A cross-origin response that passes a CORS
+    /// check satisfies it, and this header says so a second time for the
+    /// browsers that check it first.
+    #[tokio::test]
+    async fn the_health_check_is_readable_from_an_isolated_page() {
+        let response = test_router()
+            .oneshot(
+                Request::builder()
+                    .uri("/healthz")
+                    .header(header::ORIGIN, "https://html-classic.itch.zone")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert!(response.status().is_success());
+        assert_eq!(
+            response
+                .headers()
+                .get(CROSS_ORIGIN_RESOURCE_POLICY)
+                .and_then(|v| v.to_str().ok()),
+            Some("cross-origin"),
+        );
+    }
 
     #[test]
     fn an_account_survives_the_round_trip() {
