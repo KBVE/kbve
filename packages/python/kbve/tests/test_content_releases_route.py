@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.releases import aggregate
 from kbve.content.router import get
 
@@ -73,7 +73,7 @@ def test_releases_build_writes(tmp_path):
     assert data["total"] == 1
     assert data["summary"]["current"] == 1
 
-    mdx = (ctx.content_root / "dashboard" / "releases.mdx").read_text()
+    mdx = (dashboard_root(ctx.content_root) / "releases.mdx").read_text()
     assert "template: splash" in mdx and "CardGrid" not in mdx
     assert mdx.count("<BentoProse") == mdx.count("</BentoProse>")
     assert "| unr |" in mdx

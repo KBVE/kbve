@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = [
-    "apps/kbve/kbve-gate",
+    "services/api/gate",
     "crates/holy",
     "crates/jedi",
     "crates/kbve-proto",

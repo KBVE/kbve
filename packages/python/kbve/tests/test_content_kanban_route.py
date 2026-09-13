@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.kanban_board import bucket
 from kbve.content.router import get
 
@@ -80,7 +80,7 @@ def test_kanban_build_writes_all_three(tmp_path):
 
     json_src = tmp_path / "apps/kbve/astro-kbve/src/data/kanban.json"
     json_pub = ctx.public_dir / "kanban.json"
-    mdx = ctx.content_root / "dashboard" / "kanban-data.mdx"
+    mdx = dashboard_root(ctx.content_root) / "kanban-data.mdx"
     assert json_src.exists() and json_pub.exists() and mdx.exists()
     # both JSON copies byte-identical
     assert json_src.read_text() == json_pub.read_text()
@@ -109,7 +109,7 @@ def test_kanban_build_writes_all_three(tmp_path):
 def test_kanban_mdx_is_bento(tmp_path):
     ctx = _ctx(tmp_path, _seam([_item("Todo", 1, "X")]))
     get("kanban").build(ctx)
-    mdx = (ctx.content_root / "dashboard" / "kanban-data.mdx").read_text()
+    mdx = (dashboard_root(ctx.content_root) / "kanban-data.mdx").read_text()
     assert "template: splash" in mdx
     assert "import BentoShell" in mdx
     assert "CardGrid" not in mdx

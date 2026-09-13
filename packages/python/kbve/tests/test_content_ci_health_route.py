@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.ci_health import aggregate, since_date
 from kbve.content.router import get
 
@@ -85,7 +85,7 @@ def test_ci_health_build_writes_json_and_mdx(tmp_path):
     assert len(result.changed) == 2
 
     json_out = ctx.public_dir / "ci-health.json"
-    mdx = ctx.content_root / "dashboard" / "ci-health.mdx"
+    mdx = dashboard_root(ctx.content_root) / "ci-health.mdx"
     assert json_out.exists() and mdx.exists()
 
     data = json.loads(json_out.read_text())

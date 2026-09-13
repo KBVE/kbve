@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.router import get
 
 
@@ -96,7 +96,7 @@ def test_security_build_writes_mdx_and_json(tmp_path):
     assert result.skipped is False
     assert result.route == "security"
 
-    mdx = ctx.content_root / "dashboard" / "security.mdx"
+    mdx = dashboard_root(ctx.content_root) / "security.mdx"
     js = ctx.public_dir / "security.json"
     assert mdx.exists()
     assert js.exists()
@@ -118,5 +118,5 @@ def test_security_build_accepts_security_raw_key(tmp_path):
     ctx = _ctx(tmp_path)
     ctx.inputs = {"security_raw": _raw_fixture()}
     result = get("security").build(ctx)
-    assert (ctx.content_root / "dashboard" / "security.mdx").exists()
+    assert (dashboard_root(ctx.content_root) / "security.mdx").exists()
     assert result.skipped is False

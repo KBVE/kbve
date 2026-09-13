@@ -178,6 +178,31 @@ jobs:
                     && protoc --version \
                     || echo "::warning::protoc install failed; Rust e2e projects that need it will fail with a clear prost-build error"
 
+            # Unconditional, and it has to come before `moon setup` below.
+            #
+            # proto's rust plugin does not install a toolchain: it locates
+            # ~/.rustup/toolchains/<channel>/bin/cargo and adds components and
+            # targets to it. `moon setup` provisions every toolchain
+            # .moon/toolchains.yml declares -- rust among them, because crate
+            # projects set toolchains.default: rust -- whatever this job was
+            # asked to run. So a job with no rust in it reached `moon setup`
+            # with no toolchain to locate and died:
+            #
+            #   installing rust 1.98.0
+            #   Error: proto::locate::missing_executable
+            #     x Unable to find an executable for Rust, expected file
+            #     | ~/.rustup/toolchains/1.98.0-x86_64-unknown-linux-gnu/bin/cargo
+            #     | does not exist.
+            #
+            # That is every job in the lane. ci.yml pairs `moon setup` with this
+            # step for exactly this reason (#16998, #17139); `moon setup` was
+            # added here without it, and the e2e lane has been failing on it
+            # since -- 58 of 59 failures in run 34742726636 were this line.
+            #
+            # It costs about a second when the toolchain is already there.
+            - name: Preinstall the rust toolchain
+              uses: ./.github/actions/setup-rust
+
             - name: Setup moon
               uses: ./.github/actions/setup-moon
 

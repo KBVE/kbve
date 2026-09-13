@@ -20,6 +20,7 @@ export default defineConfig({
 		worker(),
 		starlight({
 			title: 'RareIcon',
+			favicon: '/favicon.svg',
 			defaultLocale: 'root',
 			locales: {
 				root: { label: 'English', lang: 'en' },
@@ -50,6 +51,18 @@ export default defineConfig({
 				Head: './src/components/starlight/Head.astro',
 			},
 			head: [
+				{
+					tag: 'link',
+					attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png', sizes: '180x180' },
+				},
+				{
+					tag: 'link',
+					attrs: { rel: 'manifest', href: '/site.webmanifest' },
+				},
+				{
+					tag: 'meta',
+					attrs: { name: 'theme-color', content: '#0f1419' },
+				},
 				{
 					tag: 'meta',
 					attrs: {

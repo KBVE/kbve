@@ -6,9 +6,17 @@ on:
             - dev
             - main
 
+# This workflow only ever runs on a pull request, so cancellation is
+# unconditional: the dependency review of the commit before the newest one is
+# describing a diff nobody is proposing any more. With it off, a pull request
+# pushed five times queued five reviews and none of them superseded another.
+#
+# A push lane would want the opposite, and every other workflow here spells that
+# out -- a commit that already landed is worth answering for even if another
+# follows. There is no push lane here to spell it out for.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: false
+    cancel-in-progress: true
 
 permissions: {}
 

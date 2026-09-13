@@ -8,6 +8,8 @@ pub mod combat;
 pub mod foot_ik;
 pub mod gaze;
 pub mod inventory;
+#[cfg(test)]
+mod measure;
 pub mod nav;
 #[cfg(feature = "net")]
 pub mod net;
