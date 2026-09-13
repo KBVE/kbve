@@ -8,3 +8,9 @@ tags: ['astro']
 # The Nx target ran `astro build --root apps/discordsh/web` from the
 # workspace root; moon runs tasks in the project directory, so --root is what
 # the inherited task already does implicitly.
+
+tasks:
+    # /dashboard and /bot are linked from the nav but have no page in the
+    # build. Baselined as a burn-down list; a new dead link still fails.
+    check-links:
+        args: ['--baseline', 'apps/discordsh/web/link-baseline.txt']

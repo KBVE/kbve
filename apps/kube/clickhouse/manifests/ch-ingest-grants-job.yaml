@@ -45,6 +45,15 @@ data:
         grant "GRANT ALL ON firecracker.* TO kbve_ingest ON CLUSTER 'cluster'"
         grant "GRANT ALL ON logflare.* TO kbve_ingest ON CLUSTER 'cluster'"
 
+        # TABLE ENGINE is a global privilege, so GRANT ALL ON <db>.* never
+        # includes it. Without this, CREATE TABLE ... ENGINE = Distributed is
+        # refused with Code 497 even when the table already exists -- the check
+        # runs before IF NOT EXISTS short-circuits (ExceptionBeforeStart), so
+        # the telemetry setup job is not idempotent for this user. XML-defined
+        # users (default, admin) hold it implicitly; kbve_ingest is a
+        # local_directory user and holds only what this job grants.
+        grant "GRANT TABLE ENGINE ON Distributed TO kbve_ingest ON CLUSTER 'cluster'"
+
         echo ""
         echo "Ingest-user grants applied."
 ---

@@ -1,0 +1,7 @@
+# Dead internal links as of the day the check was added. A burn-down
+# list, not an exemption: fix one and regenerate with --write.
+/bot/
+/dashboard
+/dashboard/
+/discord
+/docs

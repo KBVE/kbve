@@ -115,7 +115,7 @@ tasks:
                 -C link-arg=--export=__tls_base" \
                 rustup run nightly cargo build --release --target wasm32-unknown-unknown \
                     -Z build-std=std,panic_abort \
-                    --no-default-features --features webgpu
+                    --no-default-features --features webgpu,net
             rm -rf dist
             mkdir -p dist
             wasm-bindgen ../../../dist/target/wasm32-unknown-unknown/release/kbve-mmorpg.wasm \
@@ -145,6 +145,12 @@ tasks:
         toolchain: 'system'
         deps: ['~:build-web']
         script: 'node ../../../tools/web/smoke.mjs dist 45'
+        env:
+            # The bundle now asks a live server for a connect token on startup.
+            # A build gate must not depend on that server being up, and must not
+            # pass or fail differently because it was, so the harness answers
+            # the request itself.
+            SMOKE_STUB_TOKEN: 'https://mmorpg.kbve.com/token'
         options:
             cache: false
 

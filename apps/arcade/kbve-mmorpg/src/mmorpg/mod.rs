@@ -22,6 +22,7 @@ pub mod terrain;
 pub mod terrain_material;
 pub mod theme;
 pub mod ui;
+pub mod wardrobe;
 pub mod water_material;
 pub mod world;
 
@@ -46,7 +47,11 @@ impl Plugin for MmorpgPlugin {
             target_ring::TargetRingPlugin,
             ui::UiPlugin,
         ))
-        .add_plugins((blood::BloodPlugin, style::StylePlugin))
+        .add_plugins((
+            blood::BloodPlugin,
+            style::StylePlugin,
+            wardrobe::WardrobePlugin,
+        ))
         .add_systems(Startup, slow_motion);
 
         // Multiplayer, when this build has it. Added after the game plugins so

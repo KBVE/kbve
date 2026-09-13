@@ -16,6 +16,13 @@ tasks:
             cache: false
             runFromWorkspaceRoot: true
 
+    # Regenerates the site baseline after a site's gap is actually closed.
+    sync-site-health:
+        command: 'python3 tools/guards/check-site-health.py --write'
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+
     # Regenerates the baseline after an intentional coverage change, the same
     # way `sync` does for the cargo stubs.
     sync-lfs-baseline:
@@ -25,17 +32,21 @@ tasks:
             runFromWorkspaceRoot: true
 
     lint:
-        deps: ['~:lint-paths', '~:lint-lfs']
+        deps: ['~:lint-paths', '~:lint-lfs', '~:lint-sites']
         script: >-
             python3 tools/guards/sync-cargo-workspace-stubs.py --check
             && ./tools/guards/kong-config-hash.sh --check
             && python3 tools/guards/validate-vector-config.py
+            && python3 tools/guards/check-fork-drift.py
         inputs:
             - '/Cargo.toml'
             - '/apps/**/Cargo.workspace.toml'
             - '/tools/guards/sync-cargo-workspace-stubs.py'
             - '/tools/guards/kong-config-hash.sh'
             - '/tools/guards/validate-vector-config.py'
+            - '/tools/guards/check-fork-drift.py'
+            - '/services/mail/src/transport/mail.rs'
+            - '/apps/herbmail/api/src/transport/mail.rs'
             - '/apps/kube/kong/manifests/kong-config.yaml'
             - '/apps/kube/kong/manifests/kong-deployment.yaml'
             - '/apps/kube/vector/manifests/vector-config.yaml'
@@ -64,4 +75,20 @@ tasks:
             bash tools/guards/check-lfs-coverage.test.sh
         options:
             cache: false
+            runFromWorkspaceRoot: true
+
+    # A site's <head> names files the site has to ship, and nothing ties the
+    # two together: Starlight's default favicon is /favicon.svg, so three
+    # domains have been serving a <head> pointing at a 404. Reads the configs
+    # and public/ directories of everything tagged `astro`, so a site added
+    # later is covered by declaring the tag rather than by editing this list.
+    lint-sites:
+        command: 'python3 tools/guards/check-site-health.py'
+        inputs:
+            - '/apps/**/astro.config.mjs'
+            - '/apps/**/public/**'
+            - '/apps/**/moon.yml'
+            - '/tools/guards/check-site-health.py'
+            - '/tools/guards/site-health-baseline.txt'
+        options:
             runFromWorkspaceRoot: true

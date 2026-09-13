@@ -265,6 +265,8 @@
 		"mapdb",
 		"markets",
 		"mc",
+		"mc-auth",
+		"mc-behavior-statetree",
 		"mc-lobby",
 		"mc-velocity",
 		"media",

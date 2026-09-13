@@ -303,6 +303,12 @@ jobs:
                   # build-arg (arpg-web) so the bundle's baked version matches the tag
                   # instead of the lagging committed version.toml. Other images ignore it.
                   PUBLIC_ARPG_VERSION: ${{ steps.version_check.outputs.local_version }}
+                  # The same thing under a name a second image can use --
+                  # axum-chuckrpg bakes the astro site, whose footer shows the
+                  # build it came from. Images that declare neither arg ignore
+                  # both.
+                  PUBLIC_BUILD_VERSION: ${{ steps.version_check.outputs.local_version }}
+                  PUBLIC_BUILD_COMMIT: ${{ github.sha }}
               run: |
                   moon run ${{ inputs.project }}:${{ inputs.target }}-publish
 

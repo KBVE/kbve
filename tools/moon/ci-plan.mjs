@@ -47,7 +47,19 @@ import { godotMatrix } from '../release/godot-matrix.mjs';
 // 13 Python ones by the time anyone checked, and a contributor running
 // `cargo fmt` locally made it worse rather than better -- rustfmt.toml set
 // `edition` but not `style_edition`, so the formatter disagreed with the tree.
-const CI_TASKS = new Set(['lint', 'test', 'typecheck', 'check', 'format']);
+//
+// `check-links` builds the astro site it checks, which no other lane does.
+// That is the cost of resolving an href against real output: nothing else
+// sees a link written as a string literal, which is how the chuckrpg footer
+// shipped two dead ones on every page.
+const CI_TASKS = new Set([
+    'lint',
+    'test',
+    'typecheck',
+    'check',
+    'format',
+    'check-links',
+]);
 
 // The most shards to split the plan across. Fewer are used when there is less
 // to run than this.
