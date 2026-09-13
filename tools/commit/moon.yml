@@ -14,6 +14,16 @@ tasks:
             - '*.mjs'
             - 'scopes.lock.json'
 
+    # Live documentation links for a pull request body, resolved from the
+    # changed paths:
+    #   moon run commit:doclinks
+    #   moon run commit:doclinks -- --base main
+    doclinks:
+        command: 'node doclinks.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
     # Regenerates scopes.lock.json from the project graph. Run after adding or
     # renaming a project.
     sync:
