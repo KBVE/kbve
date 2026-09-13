@@ -12,6 +12,7 @@ use bevy_skills::SkillProfile;
 
 use super::character::{MoveIntent, spawn_character};
 use super::combat::{CameraLock, Faction, make_combatant};
+use super::wardrobe::{self, Wardrobe};
 use mmorpg_world::height_at;
 
 /// How many idle characters to place beside the player.
@@ -55,6 +56,7 @@ fn spawn_cast(mut commands: Commands) {
     let player = spawn_character(&mut commands, drop(sx, sz));
     commands.entity(player).insert((
         Player,
+        Wardrobe(wardrobe::by_name("ranger").expect("the ranger outfit")),
         CameraTarget,
         CameraLock::default(),
         SkillProfile::default(),
@@ -76,7 +78,12 @@ fn spawn_cast(mut commands: Commands) {
         let angle = (index % RING) as f32 / RING as f32 * core::f32::consts::TAU;
         let radius = 4.0 + 6.0 * ring as f32;
         let (x, z) = (sx + angle.cos() * radius, sz + angle.sin() * radius);
-        spawn_character(&mut commands, drop(x, z));
+        let companion = spawn_character(&mut commands, drop(x, z));
+        // Counted rather than random: a crowd that is different every launch
+        // cannot be compared against the last screenshot.
+        commands
+            .entity(companion)
+            .insert(Wardrobe(wardrobe::nth(index)));
     }
 }
 
