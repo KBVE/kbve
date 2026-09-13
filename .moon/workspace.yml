@@ -204,6 +204,12 @@ projects:
         mc: 'apps/mc'
         mc-lobby: 'apps/mc/lobby'
         mc-velocity: 'apps/mc/velocity'
+        # The two rust crates apps/mc/Dockerfile builds. Named rather than
+        # covered by `mc`: that project is java and typescript, so nothing it
+        # runs compiles them, and their bevy_* path-deps are outside the
+        # apps/mc/** path filter that is the only thing that reaches them.
+        mc-behavior-statetree: 'apps/mc/behavior_statetree'
+        mc-auth: 'apps/mc/mc_auth'
 
         # Other apps
         chuckrpg-server: 'apps/chuckrpg/gameserver'
