@@ -26,7 +26,7 @@ use combat::{CombatSystems, Combatant, Dead};
 
 use super::character::{CharacterSystems, MoveIntent};
 use super::combat::Faction;
-use super::nav::{build_grid, cell_to_world, world_to_cell};
+use super::nav::{NavBlocker, block_out, build_grid, cell_to_world, world_to_cell};
 use super::player::Player;
 
 /// Half-width in cells of the navigation grid around the origin.
@@ -274,7 +274,10 @@ impl Plugin for NpcPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Pursuit>()
             .init_resource::<DummyBrain>()
-            .add_systems(Startup, build_nav_grid)
+            // PostStartup, not Startup: the grid has to be stamped with the
+            // landmarks, and those are spawned by the world's own Startup
+            // system whose commands have not been applied yet.
+            .add_systems(PostStartup, build_nav_grid)
             .add_systems(
                 Update,
                 (route_to_player, steer_dummies)
@@ -285,9 +288,18 @@ impl Plugin for NpcPlugin {
     }
 }
 
-fn build_nav_grid(mut commands: Commands) {
+fn build_nav_grid(mut commands: Commands, blockers: Query<(&Transform, &NavBlocker)>) {
     let span = (GRID_RADIUS * 2) as u32;
-    commands.insert_resource(NavGrid(build_grid(-GRID_RADIUS, -GRID_RADIUS, span, span)));
+    let mut grid = build_grid(-GRID_RADIUS, -GRID_RADIUS, span, span);
+    for (transform, blocker) in &blockers {
+        block_out(
+            &mut grid,
+            transform.translation,
+            transform.rotation,
+            blocker.half_extents,
+        );
+    }
+    commands.insert_resource(NavGrid(grid));
 }
 
 /// Recomputes the shared field when the player changes cell.

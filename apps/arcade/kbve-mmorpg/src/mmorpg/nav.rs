@@ -30,6 +30,74 @@ const MAX_WALK_RISE: f32 = 0.95;
 /// so a shoreline is not a wall.
 const WADE_DEPTH: f32 = 0.6;
 
+/// How far an obstacle's footprint is widened before it is stamped in.
+///
+/// A route is a sequence of cell centres, and a character is not a point: it
+/// has a radius, and a cell whose centre clears a corner by a hair is one the
+/// body still catches on. Half a cell is enough to keep the corner clear
+/// without closing a real gap, since nothing in the world is narrower than the
+/// two metres that would take.
+const OBSTACLE_CLEARANCE: f32 = 0.5;
+
+/// A solid thing standing on the ground, which a route has to go around.
+///
+/// The grid is derived from the height field, so it knows about slopes and
+/// water and nothing whatever about what has been placed on top of them. A
+/// pillar is solid to physics the moment it has a collider, and stays invisible
+/// to the flow field until it is stamped in here -- so the field routes
+/// straight through it, and a dummy chasing the player grinds against the stone
+/// for as long as the player stands on the far side.
+///
+/// Carried as a component rather than read off the colliders, because the
+/// terrain chunks are static bodies too and blocking those would block the
+/// whole world.
+#[derive(Component, Clone, Copy)]
+pub struct NavBlocker {
+    /// Half the footprint on X and Z, in metres, before rotation.
+    pub half_extents: Vec2,
+}
+
+/// Marks every cell an obstacle covers as unwalkable.
+///
+/// The footprint is taken as the axis-aligned bounds of the rotated rectangle,
+/// which over-blocks a diagonal obstacle by its corners. That is the safe
+/// direction to be wrong in: a route that goes slightly wide costs a step, and
+/// one that clips a corner costs the character its path.
+pub fn block_out(grid: &mut BlockGrid, position: Vec3, rotation: Quat, half_extents: Vec2) {
+    let corners = [
+        Vec2::new(half_extents.x, half_extents.y),
+        Vec2::new(-half_extents.x, half_extents.y),
+        Vec2::new(half_extents.x, -half_extents.y),
+        Vec2::new(-half_extents.x, -half_extents.y),
+    ];
+
+    let mut min = Vec2::splat(f32::MAX);
+    let mut max = Vec2::splat(f32::MIN);
+    for corner in corners {
+        let turned = rotation * Vec3::new(corner.x, 0.0, corner.y);
+        let world = Vec2::new(position.x + turned.x, position.z + turned.z);
+        min = min.min(world);
+        max = max.max(world);
+    }
+    min -= Vec2::splat(OBSTACLE_CLEARANCE);
+    max += Vec2::splat(OBSTACLE_CLEARANCE);
+
+    let (low_x, low_z) = world_to_cell(Vec3::new(min.x, 0.0, min.y));
+    let (high_x, high_z) = world_to_cell(Vec3::new(max.x, 0.0, max.y));
+
+    for z in low_z..=high_z {
+        for x in low_x..=high_x {
+            if !grid.in_bounds(x, z) {
+                continue;
+            }
+            let mut cell = grid.get(x, z);
+            cell.surface = SurfaceKind::Blocked;
+            cell.cost = SurfaceKind::Blocked.base_cost();
+            grid.set(x, z, cell);
+        }
+    }
+}
+
 /// Cell coordinates containing a world position.
 pub fn world_to_cell(position: Vec3) -> (i32, i32) {
     (
@@ -239,6 +307,97 @@ mod tests {
             walked += 1;
         }
 
+        assert!(walked > 64, "only {walked} cells had a route to follow");
+    }
+
+    /// A pillar is solid to physics the moment it has a collider and invisible
+    /// to the flow field until it is stamped into the grid. Before this, the
+    /// field routed every dummy straight through the ring of them.
+    #[test]
+    fn an_obstacle_closes_the_cells_it_stands_on() {
+        let mut grid = build_grid(-8, -8, 16, 16);
+        let open = grid.iter().filter(|(_, _, c)| c.walkable()).count();
+
+        block_out(&mut grid, Vec3::ZERO, Quat::IDENTITY, Vec2::splat(2.0));
+
+        assert!(!grid.is_walkable(0, 0), "the cell under it is still open");
+        assert!(
+            grid.iter().filter(|(_, _, c)| c.walkable()).count() < open,
+            "blocking an obstacle opened no cells"
+        );
+        assert!(
+            grid.is_walkable(7, 7),
+            "a 4m pillar at the origin closed a cell 7m away"
+        );
+    }
+
+    /// The footprint follows the obstacle rather than its bounding square, so a
+    /// rotated one blocks where it actually stands.
+    #[test]
+    fn a_turned_obstacle_blocks_where_it_turned_to() {
+        let long = Vec2::new(6.0, 1.0);
+        let mut flat = build_grid(-12, -12, 24, 24);
+        let mut turned = build_grid(-12, -12, 24, 24);
+
+        block_out(&mut flat, Vec3::ZERO, Quat::IDENTITY, long);
+        block_out(
+            &mut turned,
+            Vec3::ZERO,
+            Quat::from_rotation_y(core::f32::consts::FRAC_PI_2),
+            long,
+        );
+
+        assert!(!flat.is_walkable(5, 0), "the long axis is not blocked");
+        assert!(
+            !turned.is_walkable(0, 5),
+            "rotating it did not move the block"
+        );
+        assert!(
+            flat.is_walkable(0, 5) || turned.is_walkable(5, 0),
+            "the two orientations blocked the same cells"
+        );
+    }
+
+    /// The whole point: a route that reaches the player must not pass through
+    /// a landmark on the way.
+    #[test]
+    fn a_route_never_steps_through_an_obstacle() {
+        let mut grid = build_grid(-20, -20, 40, 40);
+        block_out(
+            &mut grid,
+            Vec3::new(0.0, 0.0, 0.0),
+            Quat::IDENTITY,
+            Vec2::splat(2.0),
+        );
+
+        let goal = (15, 15);
+        if !grid.is_walkable(goal.0, goal.1) {
+            return;
+        }
+        let field = FlowField::compute(&grid, &[goal]);
+
+        let mut walked = 0;
+        for (x, z, cell) in grid.iter() {
+            if !cell.walkable() || field.distance(x, z).is_none() {
+                continue;
+            }
+            let (mut cx, mut cz) = (x, z);
+            for _ in 0..4096 {
+                if field.at_goal(cx, cz) {
+                    break;
+                }
+                let Some((dx, dz)) = field.direction(cx, cz) else {
+                    break;
+                };
+                cx += dx;
+                cz += dz;
+                assert!(
+                    grid.is_walkable(cx, cz),
+                    "the route from ({x}, {z}) walked into the obstacle at ({cx}, {cz})"
+                );
+            }
+            walked += 1;
+        }
         assert!(walked > 64, "only {walked} cells had a route to follow");
     }
 
