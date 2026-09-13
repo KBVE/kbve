@@ -1,4 +1,5 @@
 use avian3d::prelude::*;
+use bevy::asset::{AssetMetaCheck, AssetPlugin};
 use bevy::prelude::*;
 
 mod mmorpg;
@@ -8,16 +9,35 @@ use mmorpg::MmorpgPlugin;
 
 fn main() {
     App::new()
-        .add_plugins(DefaultPlugins.set(WindowPlugin {
-            primary_window: Some(Window {
-                title: "MMORPG".into(),
-                canvas: Some("#mmorpg".into()),
-                fit_canvas_to_parent: true,
-                prevent_default_event_handling: false,
-                ..default()
-            }),
-            ..default()
-        }))
+        .add_plugins(
+            DefaultPlugins
+                // Every asset load otherwise begins with a request for a `.meta`
+                // sidecar carrying loader settings for that file. This game has
+                // none -- there is not one `.meta` in the tree -- so each of those
+                // is a round trip that 404s before the real load starts.
+                //
+                // Harmless, and it does not look harmless: a browser console full
+                // of red 404s is where a real error goes to hide, and it is what
+                // players report instead of the thing that actually broke.
+                //
+                // `Never` means a `.meta` added later is ignored rather than
+                // honoured. If one is ever needed, this becomes
+                // `AssetMetaCheck::Paths` naming it, not `Always`.
+                .set(AssetPlugin {
+                    meta_check: AssetMetaCheck::Never,
+                    ..default()
+                })
+                .set(WindowPlugin {
+                    primary_window: Some(Window {
+                        title: "MMORPG".into(),
+                        canvas: Some("#mmorpg".into()),
+                        fit_canvas_to_parent: true,
+                        prevent_default_event_handling: false,
+                        ..default()
+                    }),
+                    ..default()
+                }),
+        )
         // Physics steps at a fixed rate while rendering does not, so without
         // easing a body teleports between ticks. It is visible as a shaking
         // camera, and because the character model is a child of the body, as
