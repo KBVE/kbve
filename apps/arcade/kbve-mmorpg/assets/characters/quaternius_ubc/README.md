@@ -37,8 +37,23 @@ the skin. 30 of the 65 joints are fingers — a crowd LOD should stop at `hand_*
 - `animations/` — `UAL1.glb` (120 clips) and `UAL2.glb` (134 clips), both
   keyed against the same 65-joint skeleton.
 
-## Not copied
+## Textures
 
-`textures/` is 202MB of 4K PNGs — one ORM map alone is 15MB. It needs a KTX2
-conversion pass before it is usable in either lane, and nothing about the
-skeleton or the IK needs it.
+`textures/` is KTX2, converted from the pack's 4K PNGs by
+`kbve-bevy-characters` against `textures.json`, which is the one record of what
+each set is called and which glTF URI it replaces. Armour is 1024 and bodies
+and hair are 512, because a dressed character shows skin only at the head.
+
+Every map is UASTC. ETC1S is smaller and bevy cannot read it: its KTX2 loader
+handles ZLIB and Zstandard supercompression, and ETC1S arrives as BasisLZ.
+
+Eye maps stay PNG. They are 36KB and 15KB, which is below the size where block
+compression buys anything, and the iris is small enough on screen that ETC1S
+banding would show.
+
+## Wearing it
+
+`mmorpg::wardrobe` dresses a character out of the modular pieces. Nothing is
+merged in Blender: every file here lists the same 65 joints in the same order,
+so a piece's skin is handed the body's joint entities at spawn and the piece's
+own skeleton is dropped.

@@ -94,13 +94,13 @@ const GAIT_HYSTERESIS: f32 = 0.25;
 
 /// Where the model's origin sits relative to the capsule's centre. The glTF is
 /// authored with its origin at the soles; the capsule is centred on the body.
-const MODEL_DROP: f32 = -(CHARACTER_HEIGHT * 0.5 + CHARACTER_RADIUS);
+pub(super) const MODEL_DROP: f32 = -(CHARACTER_HEIGHT * 0.5 + CHARACTER_RADIUS);
 
 /// The rig is authored facing +Z -- its toes point that way from the ankle --
 /// while bevy treats -Z as forward. Half a turn on the model reconciles the
 /// two, so the character transform can stay in bevy's convention and the camera
 /// does not need a special case.
-const MODEL_FACING: f32 = core::f32::consts::PI;
+pub(super) const MODEL_FACING: f32 = core::f32::consts::PI;
 
 /// How long a gait change takes to cross-fade.
 const BLEND: Duration = Duration::from_millis(180);
@@ -746,6 +746,7 @@ fn dress(
     mut rig: ResMut<Rig>,
     profiles: Res<Assets<RigProfile>>,
     bare: Query<Entity, (With<Character>, Without<Dressed>)>,
+    worn: Query<&super::wardrobe::Wardrobe>,
 ) {
     let Some(profile) = profiles.get(&rig.profile) else {
         return;
@@ -759,12 +760,17 @@ fn dress(
         rig.poses = Some(assets.load(path.clone()));
     }
     for character in &bare {
+        let wardrobe = worn.get(character).ok();
+        // A dressed character wears the head-only body its outfit names; an
+        // undressed one wears the rig profile's, which is a whole body.
+        let body = wardrobe.map_or_else(
+            || profile.model.clone(),
+            |wardrobe| super::wardrobe::path(wardrobe.0.body),
+        );
         commands
             .spawn((
                 CharacterModel,
-                WorldAssetRoot(
-                    assets.load(GltfAssetLabel::Scene(0).from_asset(profile.model.clone())),
-                ),
+                WorldAssetRoot(assets.load(GltfAssetLabel::Scene(0).from_asset(body))),
                 Transform::from_xyz(0.0, MODEL_DROP, 0.0)
                     .with_rotation(Quat::from_rotation_y(MODEL_FACING)),
                 ChildOf(character),

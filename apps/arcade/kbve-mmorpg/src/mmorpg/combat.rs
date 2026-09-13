@@ -18,6 +18,7 @@ use super::camera::OrbitCamera;
 use super::character::{Character, Heading, MoveIntent, spawn_character};
 use super::npc::Post;
 use super::player::Player;
+use super::wardrobe::{self, Wardrobe};
 use mmorpg_world::height_at;
 
 pub struct GameCombatPlugin;
@@ -202,7 +203,9 @@ fn spawn_training_dummies(mut commands: Commands) {
         let position = Vec3::new(x, height_at(x, z) + 4.0, z);
 
         let dummy = spawn_character(&mut commands, position);
-        commands.entity(dummy).insert(Post(position));
+        commands
+            .entity(dummy)
+            .insert((Post(position), Wardrobe(wardrobe::nth(index))));
         make_combatant(&mut commands, dummy, Faction::Hostile, 220, dummy_stats());
     }
 }
