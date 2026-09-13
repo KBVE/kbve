@@ -10,7 +10,8 @@
 # The COPY list below is the crate's path-dependency closure and has to stay
 # equal to it: a missing crate fails in `cargo chef prepare` with a manifest
 # error rather than anywhere near the line that introduced it.
-#   kbve-mmorpg-server -> mmorpg_net, bevy_kbve_net, jedi -> kbve-proto
+#   kbve-mmorpg-server -> mmorpg_net, bevy_kbve_net -> bevy_npc -> bevy_tasker,
+#                         jedi -> kbve-proto
 # ============================================================================
 
 FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13-builder AS planner
@@ -22,6 +23,8 @@ COPY Cargo.lock ./
 COPY apps/agones/kbve-mmorpg/server/Cargo.toml apps/agones/kbve-mmorpg/server/Cargo.toml
 COPY crates/mmorpg_net/Cargo.toml crates/mmorpg_net/Cargo.toml
 COPY crates/bevy_kbve_net/Cargo.toml crates/bevy_kbve_net/Cargo.toml
+COPY crates/bevy_npc/Cargo.toml crates/bevy_npc/Cargo.toml
+COPY crates/bevy_tasker/Cargo.toml crates/bevy_tasker/Cargo.toml
 COPY crates/jedi/Cargo.toml crates/jedi/Cargo.toml
 COPY crates/kbve-proto/Cargo.toml crates/kbve-proto/Cargo.toml
 
@@ -31,6 +34,10 @@ RUN mkdir -p apps/agones/kbve-mmorpg/server/src && \
     echo "" > crates/mmorpg_net/src/lib.rs && \
     mkdir -p crates/bevy_kbve_net/src && \
     echo "" > crates/bevy_kbve_net/src/lib.rs && \
+    mkdir -p crates/bevy_npc/src && \
+    echo "" > crates/bevy_npc/src/lib.rs && \
+    mkdir -p crates/bevy_tasker/src && \
+    echo "" > crates/bevy_tasker/src/lib.rs && \
     mkdir -p crates/jedi/src && \
     echo "" > crates/jedi/src/lib.rs && \
     echo "fn main() {}" > crates/jedi/build.rs && \
@@ -79,6 +86,8 @@ COPY Cargo.lock ./
 
 COPY crates/mmorpg_net crates/mmorpg_net
 COPY crates/bevy_kbve_net crates/bevy_kbve_net
+COPY crates/bevy_npc crates/bevy_npc
+COPY crates/bevy_tasker crates/bevy_tasker
 COPY crates/jedi crates/jedi
 COPY crates/kbve-proto crates/kbve-proto
 COPY packages/proto packages/proto
