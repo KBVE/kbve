@@ -16,6 +16,7 @@ pub mod net;
 pub mod npc;
 pub mod player;
 pub mod pose;
+pub mod profile;
 pub mod rig;
 pub mod skills;
 pub mod style;
@@ -53,6 +54,7 @@ impl Plugin for MmorpgPlugin {
             blood::BloodPlugin,
             style::StylePlugin,
             wardrobe::WardrobePlugin,
+            profile::ProfilePlugin,
         ))
         .add_systems(Startup, slow_motion);
 
