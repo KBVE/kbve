@@ -14,30 +14,10 @@ publish = false
 # wasm build is `--no-default-features --features webgpu`, so none of it is
 # compiled rather than compiled and left inert.
 default = ["native"]
-# Character textures are KTX2 carrying Basis UASTC, transcoded at load into
-# whichever block format the adapter offers and left compressed in video memory
-# -- a PNG is decoded to raw RGBA8 and is not. Built by `kbve-bevy-characters`.
-#
-# Native only, which is not where it belongs. bevy's `basis-universal` feature
-# pulls basis-universal-sys, and that crate's build script compiles all
-# seventeen files of the Basis *encoder* unconditionally -- no feature gate, no
-# target gate -- alongside the transcoder bevy actually uses. The encoder is
-# ordinary hosted C++: it includes <stdlib.h>, and there is no libc for
-# wasm32-unknown-unknown, so the web build dies in `cargo build` with
-#
-#     basisu.h:53:10: fatal error: 'stdlib.h' file not found
-#
-# The browser therefore renders these characters untextured until the textures
-# are transcoded to a WebGPU-native block format at build time (BC7 covers
-# desktop) and loaded through `ktx2` + `zstd` with no C++ involved. That is the
-# real fix and it is a pipeline change; this keeps the web build buildable in
-# the meantime, which it currently is not.
 native = [
 	"bevy/multi_threaded",
 	"bevy/x11",
 	"bevy/wayland",
-	"bevy/ktx2",
-	"bevy/basis-universal",
 	"avian3d/parallel",
 ]
 webgpu = ["bevy/webgpu"]
@@ -80,6 +60,21 @@ bevy = { workspace = true, features = [
 	"bevy_winit",
 	"default_font",
 	"png",
+	# Character textures are BC7 in a DDS, uploaded as blocks and left
+	# compressed in video memory -- a PNG is decoded to raw RGBA8 and is not.
+	# Built by `kbve-bevy-characters`.
+	#
+	# Not Basis in a KTX2, which is the better idea and does not build for the
+	# browser: bevy's `basis-universal` feature pulls basis-universal-sys, whose
+	# build script compiles all seventeen files of the Basis *encoder* --
+	# no feature gate, no target gate -- alongside the transcoder bevy uses. The
+	# encoder is hosted C++, it includes <stdlib.h>, and wasm32-unknown-unknown
+	# has no libc. Gating it to native left the web build compiling and the
+	# browser drawing characters untextured, which is worse than either.
+	#
+	# `dds` is pure Rust and maps BC7 straight through, so this is one feature
+	# on both targets and no C++ anywhere.
+	"dds",
 	"tonemapping_luts",
 	"zstd_rust",
 ] }

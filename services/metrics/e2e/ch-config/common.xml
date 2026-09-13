@@ -1,0 +1,40 @@
+<clickhouse>
+    <!-- Production is ReplicatedMergeTree + Distributed ON CLUSTER 'cluster'.
+         A one-node ClickHouse has neither, which is why this harness used to
+         apply a collapsed single-node schema and could not exercise the DDL
+         that actually runs in the cluster. Two shards and a keeper make the
+         canonical schema apply unmodified. -->
+    <remote_servers replace="true">
+        <cluster>
+            <!-- Distributed queries run as the initiating user rather than a
+                 credential baked into this file, so the RBAC the grants job
+                 hands out is what gates a cross-shard read. -->
+            <secret>e2e-cluster-secret</secret>
+            <shard>
+                <internal_replication>true</internal_replication>
+                <replica>
+                    <host>clickhouse-01</host>
+                    <port>9000</port>
+                </replica>
+            </shard>
+            <shard>
+                <internal_replication>true</internal_replication>
+                <replica>
+                    <host>clickhouse-02</host>
+                    <port>9000</port>
+                </replica>
+            </shard>
+        </cluster>
+    </remote_servers>
+
+    <zookeeper replace="true">
+        <node>
+            <host>clickhouse-01</host>
+            <port>9181</port>
+        </node>
+    </zookeeper>
+
+    <distributed_ddl>
+        <path>/clickhouse/task_queue/ddl</path>
+    </distributed_ddl>
+</clickhouse>

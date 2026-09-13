@@ -26,6 +26,7 @@
 //! The crate is pure Rust by default. Enable the `bevy` feature for
 //! `Resource` derives. Enable `tile-graph` for the sparse-graph API.
 
+pub mod astar;
 pub mod flow_field;
 pub mod flow_gate;
 pub mod graph;

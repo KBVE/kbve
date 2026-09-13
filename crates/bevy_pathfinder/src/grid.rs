@@ -95,6 +95,18 @@ pub struct BlockGrid {
 /// Maximum step height a mob can walk up between adjacent cells.
 pub const MAX_STEP_HEIGHT: i32 = 1;
 
+/// The eight directions a step may take, shared so the routers agree.
+pub static OFFSETS: [(i32, i32); 8] = [
+    (-1, -1),
+    (0, -1),
+    (1, -1),
+    (-1, 0),
+    (1, 0),
+    (-1, 1),
+    (0, 1),
+    (1, 1),
+];
+
 impl BlockGrid {
     /// Create an empty grid (all cells [`SurfaceKind::Blocked`]) covering
     /// the given region.
@@ -203,37 +215,59 @@ impl BlockGrid {
         self.get(x, z).cost
     }
 
-    /// Return walkable 8-connected neighbors of `(x, z)` whose height
-    /// delta is within [`MAX_STEP_HEIGHT`].
+    /// Whether one step from `from` to `to` is legal.
+    ///
+    /// The single rule every router here obeys, because a flow field and an A*
+    /// search that disagree about what a step is will disagree about where the
+    /// wall is.
+    ///
+    /// A diagonal additionally requires both cells it passes between to be
+    /// walkable. Without that a route squeezes through the corner where two
+    /// blocked cells touch -- a gap of exactly zero width, which the grid says
+    /// is fine because it only ever asked about the two cells on the diagonal
+    /// itself. It went unnoticed while the only obstacles were hillsides, where
+    /// a blocked cell has blocked neighbours and the corner never comes up
+    /// alone; a pillar is four blocked cells with open ground all around, which
+    /// is precisely the shape that has corners.
+    pub fn can_step(&self, from: (i32, i32), to: (i32, i32)) -> bool {
+        let (fx, fz) = from;
+        let (tx, tz) = to;
+        if !self.in_bounds(fx, fz) || !self.in_bounds(tx, tz) {
+            return false;
+        }
+
+        let here = self.get(fx, fz);
+        let there = self.get(tx, tz);
+        if !here.walkable() || !there.walkable() {
+            return false;
+        }
+        if (there.height - here.height).abs() > MAX_STEP_HEIGHT {
+            return false;
+        }
+
+        let (dx, dz) = (tx - fx, tz - fz);
+        if dx != 0 && dz != 0 {
+            return self.is_walkable(fx + dx, fz) && self.is_walkable(fx, fz + dz);
+        }
+        true
+    }
+
+    /// Return walkable 8-connected neighbors of `(x, z)`, by [`Self::can_step`].
     ///
     /// # Returns
     ///
     /// An empty `Vec` if the center cell is itself non-walkable; up to
     /// 8 `(x, z)` pairs otherwise.
     pub fn walkable_neighbors(&self, x: i32, z: i32) -> Vec<(i32, i32)> {
-        let center = self.get(x, z);
-        if !center.walkable() {
+        if !self.get(x, z).walkable() {
             return Vec::new();
         }
 
-        static OFFSETS: [(i32, i32); 8] = [
-            (-1, -1),
-            (0, -1),
-            (1, -1),
-            (-1, 0),
-            (1, 0),
-            (-1, 1),
-            (0, 1),
-            (1, 1),
-        ];
-
         let mut result = Vec::with_capacity(8);
         for &(dx, dz) in &OFFSETS {
-            let nx = x + dx;
-            let nz = z + dz;
-            let n = self.get(nx, nz);
-            if n.walkable() && (n.height - center.height).abs() <= MAX_STEP_HEIGHT {
-                result.push((nx, nz));
+            let step = (x + dx, z + dz);
+            if self.can_step((x, z), step) {
+                result.push(step);
             }
         }
         result

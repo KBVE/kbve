@@ -20,13 +20,14 @@ use bevy_behavior::{
     Aware, BehaviorContext, BehaviorNode, EntitySnapshot, Healthed, NodeStatus, Positioned,
     Selector, Sequence, TickCooldown, Ticked,
 };
+use bevy_pathfinder::astar::{astar, smooth};
 use bevy_pathfinder::flow_field::FlowField;
 use bevy_pathfinder::grid::BlockGrid;
 use combat::{CombatSystems, Combatant, Dead};
 
 use super::character::{CharacterSystems, MoveIntent};
 use super::combat::Faction;
-use super::nav::{build_grid, cell_to_world, world_to_cell};
+use super::nav::{NavBlocker, block_out, build_grid, cell_to_world, world_to_cell};
 use super::player::Player;
 
 /// Half-width in cells of the navigation grid around the origin.
@@ -83,12 +84,69 @@ const SEPARATION_WEIGHT: f32 = 0.6;
 const DIRECT_STEER_RANGE: f32 = 3.0;
 
 /// Where a dummy stands when nothing is happening.
+///
+/// Requires [`Route`]: anything with a post has somewhere of its own to walk
+/// back to, and an NPC missing the route component silently drops out of the
+/// steering query rather than failing in a way anyone would notice.
 #[derive(Component)]
+#[require(Route)]
 pub struct Post(pub Vec3);
 
 /// The walkable grid, built once from the terrain.
 #[derive(Resource)]
 pub struct NavGrid(pub BlockGrid);
+
+/// How close an NPC gets to a waypoint before taking the next one.
+///
+/// Under a cell, so arrival is decided before the body is standing on the
+/// centre: steering at a point already underfoot gives a direction that spins.
+const WAYPOINT_REACH: f32 = 0.6;
+
+/// Routes recomputed per frame, across every NPC.
+///
+/// A search is cheap and a stampede of them is not, and they arrive together by
+/// construction -- a crowd told to go home is told at the same instant. Spread
+/// over frames the delay is invisible; the NPC keeps walking its old route, or
+/// walks straight for a frame, and neither reads as a pause.
+const ROUTES_PER_FRAME: usize = 4;
+
+/// Where an NPC is walking, when the destination is its own.
+///
+/// The flow field cannot answer this. It is one sweep of the grid toward one
+/// goal, shared by everyone heading there, which is exactly right for a crowd
+/// closing on the player and no use at all to a dummy walking back to its post
+/// -- that has a destination nobody else shares, and a field per destination is
+/// a grid sweep per NPC.
+///
+/// So a search per NPC for those, and the field for the shared chase. The
+/// choice is about how many agents want the same goal, not about which
+/// algorithm is better.
+#[derive(Component, Default)]
+pub struct Route {
+    /// Cell the route was built toward, so it can be noticed going stale.
+    goal: Option<(i32, i32)>,
+    legs: Vec<Vec3>,
+    next: usize,
+}
+
+impl Route {
+    /// The waypoint to steer at, dropping any already reached.
+    fn steer_from(&mut self, here: Vec3) -> Option<Vec3> {
+        while let Some(leg) = self.legs.get(self.next) {
+            if planar(*leg - here).length() > WAYPOINT_REACH {
+                return Some(*leg);
+            }
+            self.next += 1;
+        }
+        None
+    }
+
+    fn clear(&mut self) {
+        self.goal = None;
+        self.legs.clear();
+        self.next = 0;
+    }
+}
 
 /// The current route to the player, recomputed when they change cell.
 #[derive(Resource, Default)]
@@ -274,7 +332,10 @@ impl Plugin for NpcPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Pursuit>()
             .init_resource::<DummyBrain>()
-            .add_systems(Startup, build_nav_grid)
+            // PostStartup, not Startup: the grid has to be stamped with the
+            // landmarks, and those are spawned by the world's own Startup
+            // system whose commands have not been applied yet.
+            .add_systems(PostStartup, build_nav_grid)
             .add_systems(
                 Update,
                 (route_to_player, steer_dummies)
@@ -285,9 +346,18 @@ impl Plugin for NpcPlugin {
     }
 }
 
-fn build_nav_grid(mut commands: Commands) {
+fn build_nav_grid(mut commands: Commands, blockers: Query<(&Transform, &NavBlocker)>) {
     let span = (GRID_RADIUS * 2) as u32;
-    commands.insert_resource(NavGrid(build_grid(-GRID_RADIUS, -GRID_RADIUS, span, span)));
+    let mut grid = build_grid(-GRID_RADIUS, -GRID_RADIUS, span, span);
+    for (transform, blocker) in &blockers {
+        block_out(
+            &mut grid,
+            transform.translation,
+            transform.rotation,
+            blocker.half_extents,
+        );
+    }
+    commands.insert_resource(NavGrid(grid));
 }
 
 /// Recomputes the shared field when the player changes cell.
@@ -332,6 +402,7 @@ type Dummy = (
     &'static Post,
     &'static Combatant,
     &'static mut MoveIntent,
+    &'static mut Route,
 );
 
 /// Only the live player is an intruder.
@@ -343,6 +414,7 @@ type LiveDummy = (With<Faction>, Without<Player>, Without<Dead>);
 fn steer_dummies(
     mut brain: ResMut<DummyBrain>,
     pursuit: Res<Pursuit>,
+    grid: Option<Res<NavGrid>>,
     time: Res<Time>,
     player: Query<(Entity, &Transform), LivePlayer>,
     mut dummies: Query<Dummy, LiveDummy>,
@@ -371,7 +443,8 @@ fn steer_dummies(
         .map(|(entity, transform, ..)| (entity, transform.translation))
         .collect();
 
-    for (me, transform, post, combatant, mut intent) in &mut dummies {
+    let mut routed = 0;
+    for (me, transform, post, combatant, mut intent, mut route) in &mut dummies {
         let view = DummyView {
             position: transform.translation,
             home: post.0,
@@ -391,6 +464,7 @@ fn steer_dummies(
         let separation = separation(me, transform.translation, &crowd);
 
         let Some((target, standoff)) = goal else {
+            route.clear();
             // Still pushed apart while holding: a crowd that arrives at its
             // posts overlapping has no reason to sort itself out otherwise.
             intent.wish = separation;
@@ -411,13 +485,22 @@ fn steer_dummies(
             continue;
         }
 
-        // The field routes around terrain, which only matters at a distance;
-        // its last step is the player's own cell, so following it to the end is
-        // what walks a dummy into them.
+        // Close in there is nothing to route around, and the field's last step
+        // is the player's own cell, so following it to the end is what walks a
+        // dummy into them.
         let step = if gap <= DIRECT_STEER_RANGE {
+            route.clear();
             target
+        } else if let Some(step) = routed_step(&pursuit, here, target) {
+            // The shared chase. One sweep of the grid already answers this for
+            // everyone heading at the player, so no NPC pays for its own.
+            route.clear();
+            step
         } else {
-            routed_step(&pursuit, here, target).unwrap_or(target)
+            // A destination of this NPC's own -- its post, most of the time.
+            // The field knows nothing about it, and before this the dummy
+            // steered straight at it and walked through whatever stood between.
+            follow_route(grid.as_deref(), &mut route, here, target, &mut routed).unwrap_or(target)
         };
 
         let toward = planar(step - here).normalize_or_zero();
@@ -473,6 +556,53 @@ fn separation(me: Entity, here: Vec3, crowd: &[(Entity, Vec3)]) -> Vec3 {
 ///
 /// The field only leads to the player, so a dummy walking home is steered
 /// directly; a route computed for somewhere else would send it the wrong way.
+/// The next waypoint on this NPC's own route, searching for one if needed.
+///
+/// Returns `None` when there is no grid yet, no route exists, or the budget for
+/// this frame is spent -- and the caller then steers straight at the
+/// destination, which is what it did for every NPC before there was a search at
+/// all. A frame of that is not visible; it is the thirty seconds of grinding
+/// against a pillar that was.
+fn follow_route(
+    grid: Option<&NavGrid>,
+    route: &mut Route,
+    here: Vec3,
+    target: Vec3,
+    routed: &mut usize,
+) -> Option<Vec3> {
+    let grid = grid?;
+    let goal = world_to_cell(target);
+
+    // Stale when the destination has moved cells, or when the legs have all
+    // been walked and the NPC is still not there -- which means it was pushed
+    // off its route rather than that it arrived.
+    let stale = route.goal != Some(goal) || route.next >= route.legs.len();
+    if stale {
+        if *routed >= ROUTES_PER_FRAME {
+            return route
+                .legs
+                .get(route.next.min(route.legs.len().saturating_sub(1)))
+                .copied();
+        }
+        *routed += 1;
+        route.clear();
+        route.goal = Some(goal);
+
+        let start = world_to_cell(here);
+        if let Some(path) = astar(&grid.0, start, goal) {
+            route.legs = smooth(&grid.0, &path)
+                .into_iter()
+                // The first cell is the one the NPC is standing in, and
+                // steering at your own feet gives a direction that spins.
+                .skip(1)
+                .map(|(x, z)| cell_to_world(x, z))
+                .collect();
+        }
+    }
+
+    route.steer_from(here)
+}
+
 fn routed_step(pursuit: &Pursuit, from: Vec3, target: Vec3) -> Option<Vec3> {
     let field = pursuit.field.as_ref()?;
     let goal = pursuit.goal?;

@@ -1,11 +1,25 @@
 use avian3d::prelude::*;
 use bevy::asset::{AssetMetaCheck, AssetPlugin};
 use bevy::prelude::*;
+use bevy::window::PresentMode;
 
 mod mmorpg;
 
 use kinetree::KinetreePlugin;
 use mmorpg::MmorpgPlugin;
+
+/// How frames are handed to the display.
+///
+/// `MMORPG_VSYNC=0` uncaps it. Not a quality setting -- it is the only way to
+/// see how much of a frame the game is actually using. With vsync on, a frame
+/// that costs 4ms and one that costs 15ms both report 16.6ms, so the profiler
+/// can say the budget was blown but never how much room is left before it is.
+fn present_mode() -> PresentMode {
+    match std::env::var("MMORPG_VSYNC").as_deref() {
+        Ok("0") => PresentMode::AutoNoVsync,
+        _ => PresentMode::AutoVsync,
+    }
+}
 
 fn main() {
     App::new()
@@ -33,6 +47,7 @@ fn main() {
                         canvas: Some("#mmorpg".into()),
                         fit_canvas_to_parent: true,
                         prevent_default_event_handling: false,
+                        present_mode: present_mode(),
                         ..default()
                     }),
                     ..default()

@@ -142,13 +142,11 @@ impl FlowField {
                 let nx = cx + dx;
                 let nz = cz + dz;
 
-                if !grid.in_bounds(nx, nz) || !grid.is_walkable(nx, nz) {
-                    continue;
-                }
-
-                let center_h = grid.get(cx, cz).height;
-                let neigh_h = grid.get(nx, nz).height;
-                if (neigh_h - center_h).abs() > crate::grid::MAX_STEP_HEIGHT {
+                // One rule, shared with the A* search. A field and a search
+                // that disagree about what a step is disagree about where the
+                // wall is, and an agent handed one then the other walks into
+                // the difference.
+                if !grid.can_step((cx, cz), (nx, nz)) {
                     continue;
                 }
 
