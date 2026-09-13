@@ -54,6 +54,16 @@ data:
         # local_directory user and holds only what this job grants.
         grant "GRANT TABLE ENGINE ON Distributed TO kbve_ingest ON CLUSTER 'cluster'"
 
+        # REMOTE is what CREATE TABLE ... ENGINE = Distributed actually requires.
+        # The server reports the failure as a missing TABLE ENGINE grant even
+        # once that grant is held -- ClickHouse#64552 / #86913, the error names
+        # the engine rather than the source privilege -- so the grant above is
+        # necessary-looking but not sufficient, and on its own leaves the
+        # telemetry setup job failing with an identical Code 497. Every
+        # Distributed table in this cluster was created by admin or default,
+        # the only users holding REMOTE.
+        grant "GRANT REMOTE ON *.* TO kbve_ingest ON CLUSTER 'cluster'"
+
         echo ""
         echo "Ingest-user grants applied."
 ---
