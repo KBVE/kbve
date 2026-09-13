@@ -79,9 +79,15 @@ RUN apt-get update && \
     apt-get install -y --no-install-recommends curl ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-ARG FC_VERSION=1.16.2
+ARG FC_VERSION=1.17.0
+# Pinned here rather than fetched from the release's own .sha256.txt: a
+# checksum served by the same host as the tarball proves only that the two
+# agree. Published at
+# https://github.com/firecracker-microvm/firecracker/releases/download/v1.17.0/firecracker-v1.17.0-x86_64.tgz.sha256.txt
+ARG FC_SHA256=06094a1108ae9e82aa4c23a775aa92758f53f1175d422270d9d6162cb9ade558
 RUN curl -fSL "https://github.com/firecracker-microvm/firecracker/releases/download/v${FC_VERSION}/firecracker-v${FC_VERSION}-x86_64.tgz" \
     -o /tmp/fc.tgz && \
+    echo "${FC_SHA256}  /tmp/fc.tgz" | sha256sum -c - && \
     tar -xzf /tmp/fc.tgz -C /tmp && \
     mv "/tmp/release-v${FC_VERSION}-x86_64/firecracker-v${FC_VERSION}-x86_64" /usr/local/bin/firecracker && \
     mv "/tmp/release-v${FC_VERSION}-x86_64/jailer-v${FC_VERSION}-x86_64" /usr/local/bin/jailer && \
