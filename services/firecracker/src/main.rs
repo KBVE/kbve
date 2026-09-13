@@ -172,6 +172,58 @@ struct PersistentState {
     proxy_client: reqwest::Client,
 }
 
+/// Holds a pool address until it is either handed to an owner or dropped.
+///
+/// `IpAllocation` cannot release itself -- it is a slot in a pool the value
+/// does not own -- so every path used to end in an explicit
+/// `pool.release(..)`. That is only reached if the path runs to completion,
+/// and each of these paths awaits first: TAP teardown shells out to `ip`, the
+/// deploy path waits on a spawning VM. An await is a cancellation point, so an
+/// aborted idle sweeper or a caller that hangs up mid-request dropped the
+/// future between the endpoint leaving the registry and the address going
+/// back, stranding the slot for the life of the pod. Dropping the guard
+/// releases, which happens on the cancelled path too.
+struct AddressGuard {
+    persistent: Arc<PersistentState>,
+    /// `None` only after `into_inner`, which consumes the guard.
+    allocation: Option<persistent::IpAllocation>,
+}
+
+impl AddressGuard {
+    fn new(persistent: Arc<PersistentState>, allocation: persistent::IpAllocation) -> Self {
+        Self {
+            persistent,
+            allocation: Some(allocation),
+        }
+    }
+
+    /// Hand the address to a lasting owner -- the registered endpoint -- so
+    /// that dropping the guard no longer releases it.
+    fn into_inner(mut self) -> persistent::IpAllocation {
+        self.allocation
+            .take()
+            .expect("an AddressGuard holds its allocation until it is consumed")
+    }
+}
+
+impl std::ops::Deref for AddressGuard {
+    type Target = persistent::IpAllocation;
+
+    fn deref(&self) -> &Self::Target {
+        self.allocation
+            .as_ref()
+            .expect("an AddressGuard holds its allocation until it is consumed")
+    }
+}
+
+impl Drop for AddressGuard {
+    fn drop(&mut self) {
+        if let Some(allocation) = self.allocation.take() {
+            self.persistent.pool.release(&allocation);
+        }
+    }
+}
+
 /// Lifecycle status of a persistent endpoint.
 ///
 /// Only `Pending` is reachable in Phase 2c. The remaining variants are
@@ -1145,7 +1197,7 @@ async fn fc_deploy(
     }
 
     let allocation = match persistent.pool.allocate() {
-        Ok(a) => a,
+        Ok(a) => AddressGuard::new(persistent.clone(), a),
         Err(e) => {
             tracing::warn!("fc_deploy: pool allocation failed: {e}");
             void_hold(state.billing.as_deref(), &req.name, billing_account_id).await;
@@ -1164,7 +1216,6 @@ async fn fc_deploy(
         Ok(t) => t,
         Err(e) => {
             tracing::error!("fc_deploy: TAP creation failed: {e}");
-            persistent.pool.release(&allocation);
             void_hold(state.billing.as_deref(), &req.name, billing_account_id).await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -1184,7 +1235,6 @@ async fn fc_deploy(
         // Extremely unlikely: a concurrent request registered the same name
         // between our first check and the TAP creation. Clean up.
         let _ = persistent.tap_manager.destroy_tap(&tap).await;
-        persistent.pool.release(&allocation);
         void_hold(state.billing.as_deref(), &req.name, billing_account_id).await;
         return (
             StatusCode::CONFLICT,
@@ -1212,7 +1262,6 @@ async fn fc_deploy(
         Err(e) => {
             tracing::error!("fc_deploy: VM spawn failed for {}: {e}", req.name);
             let _ = persistent.tap_manager.destroy_tap(&tap).await;
-            persistent.pool.release(&allocation);
             void_hold(state.billing.as_deref(), &req.name, billing_account_id).await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
@@ -1270,7 +1319,7 @@ async fn fc_deploy(
         health_path: req.health_path.clone(),
         vcpu_count: req.vcpu_count,
         mem_size_mib: req.mem_size_mib,
-        allocation,
+        allocation: allocation.into_inner(),
         tap,
         pid,
         status: EndpointStatus::Starting,
@@ -1705,6 +1754,10 @@ async fn fc_destroy(
 
     accumulate_meter(&endpoint, now_micros());
 
+    // The address goes back even if the caller hangs up across one of the
+    // awaits below and this handler is dropped part-way through.
+    let _address = AddressGuard::new(persistent.clone(), endpoint.allocation.clone());
+
     // SIGTERM the VMM process so the guest can shut down. We use `kill(2)`
     // via libc since we handed the Child off to the background watcher —
     // only the PID is left.
@@ -1722,7 +1775,6 @@ async fn fc_destroy(
             endpoint.tap.name
         );
     }
-    persistent.pool.release(&endpoint.allocation);
 
     let settle = if endpoint.billing_account_id.is_some() {
         let accumulated = endpoint.metrics.accumulated_credits.load(Ordering::Relaxed);
@@ -1802,6 +1854,9 @@ async fn idle_sweeper_task(
             let Some((_, endpoint)) = persistent.endpoints.remove(&name) else {
                 continue;
             };
+            // The sweeper is a spawned task and gets aborted on shutdown; the
+            // guard hands the address back even if that lands mid-teardown.
+            let _address = AddressGuard::new(persistent.clone(), endpoint.allocation.clone());
             if let Some(pid) = endpoint.pid {
                 unsafe { libc::kill(pid as i32, libc::SIGTERM) };
                 tokio::time::sleep(Duration::from_millis(500)).await;
@@ -1812,7 +1867,6 @@ async fn idle_sweeper_task(
                     endpoint.tap.name
                 );
             }
-            persistent.pool.release(&endpoint.allocation);
             let settle = if endpoint.billing_account_id.is_some() {
                 let accumulated = endpoint.metrics.accumulated_credits.load(Ordering::Relaxed);
                 billing_wallet::settle(billing.as_deref(), &endpoint.name, accumulated).await
@@ -2316,20 +2370,21 @@ struct NetworkLease {
 impl NetworkLease {
     /// Hand the TAP device and the pool address back.
     ///
-    /// Neither `TapDevice` nor `IpAllocation` implements Drop, and neither
-    /// could usefully: the tap is a host netdev that has to be torn down with
-    /// an await, and the address is a slot in a pool the value does not own. So
-    /// dropping a lease frees nothing, and every path that takes one has to
-    /// reach this.
+    /// `TapDevice` does not implement Drop and cannot usefully: the tap is a
+    /// host netdev that has to be torn down with an await. So dropping a lease
+    /// leaves the tap behind, and every path that takes one has to reach this.
+    /// The address is the half that does survive a cancelled teardown, via
+    /// [`AddressGuard`].
     async fn release(self, vm_id: &str) {
-        if let Err(e) = self.persistent.tap_manager.destroy_tap(&self.tap).await {
-            tracing::warn!(
-                "VM {} TAP teardown failed for {}: {e}",
-                vm_id,
-                self.tap.name
-            );
+        let Self {
+            persistent,
+            tap,
+            allocation,
+        } = self;
+        let _address = AddressGuard::new(persistent.clone(), allocation);
+        if let Err(e) = persistent.tap_manager.destroy_tap(&tap).await {
+            tracing::warn!("VM {} TAP teardown failed for {}: {e}", vm_id, tap.name);
         }
-        self.persistent.pool.release(&self.allocation);
     }
 }
 
@@ -2410,15 +2465,14 @@ async fn run_vm_lifecycle(
     let want_network = req.network.unwrap_or(false);
     let network_lease = if want_network {
         match persistent.as_ref() {
-            Some(ps) => match ps.pool.allocate() {
+            Some(ps) => match ps.pool.allocate().map(|a| AddressGuard::new(ps.clone(), a)) {
                 Ok(allocation) => match ps.tap_manager.create_tap(&allocation).await {
                     Ok(tap) => Some(NetworkLease {
                         persistent: ps.clone(),
                         tap,
-                        allocation,
+                        allocation: allocation.into_inner(),
                     }),
                     Err(e) => {
-                        ps.pool.release(&allocation);
                         tracing::error!("VM {} TAP creation failed: {e}", vm_id);
                         fail_and_void_hold(
                             &vms,
@@ -5890,6 +5944,78 @@ mod tests {
             persistent.pool.in_use(),
             0,
             "the reclaimed endpoint's address was not released"
+        );
+    }
+
+    /// Dropping is the whole point of the guard: every teardown path reaches
+    /// its release only by running to completion, and all of them await first.
+    #[tokio::test]
+    async fn address_guard_releases_on_drop_but_not_once_handed_on() {
+        let persistent =
+            make_persistent_state(make_endpoint("x", 1, EndpointVisibility::Staff, http_cfg()));
+        let before = persistent.pool.in_use();
+
+        let guard = AddressGuard::new(persistent.clone(), persistent.pool.allocate().unwrap());
+        assert_eq!(persistent.pool.in_use(), before + 1);
+        // Deref, the way the deploy path reads the allocation it is holding.
+        assert_eq!(guard.prefix_len, 30);
+        drop(guard);
+        assert_eq!(
+            persistent.pool.in_use(),
+            before,
+            "the guard did not release"
+        );
+
+        let guard = AddressGuard::new(persistent.clone(), persistent.pool.allocate().unwrap());
+        let allocation = guard.into_inner();
+        assert_eq!(
+            persistent.pool.in_use(),
+            before + 1,
+            "into_inner released an address it had already handed to an owner"
+        );
+        persistent.pool.release(&allocation);
+        assert_eq!(persistent.pool.in_use(), before);
+    }
+
+    /// The sweeper's teardown awaits a real `ip link del` child, so a paused
+    /// clock auto-advances past it and `handle.abort()` can land between the
+    /// endpoint leaving the registry and the address going back. On a runner
+    /// with `ip` on PATH that window is wide enough to hit, which is what made
+    /// the test above flake. The address has to come back on the aborted path
+    /// too -- a stranded /30 is never handed out again for the life of the pod.
+    #[tokio::test]
+    async fn an_aborted_sweeper_still_releases_the_address() {
+        let mut idle = make_endpoint("idle", 1, EndpointVisibility::Staff, http_cfg());
+        idle.idle_ttl_secs = 1;
+        idle.metrics
+            .last_request_micros
+            .store(now_micros() - 30 * 1_000_000, Ordering::Relaxed);
+        let persistent = make_persistent_state(idle);
+        // Swap in an allocation from the state's own pool so the release is
+        // observable through `in_use`.
+        let allocation = persistent.pool.allocate().unwrap();
+        persistent.endpoints.get_mut("idle").unwrap().allocation = allocation;
+        assert_eq!(persistent.pool.in_use(), 1);
+
+        let handle = tokio::spawn(idle_sweeper_task(
+            persistent.clone(),
+            Duration::from_millis(1),
+            None,
+        ));
+        // Long enough for the sweep to remove the endpoint, short enough that
+        // the abort lands while the TAP teardown is still shelling out.
+        tokio::time::sleep(Duration::from_millis(20)).await;
+        handle.abort();
+        let _ = handle.await;
+
+        assert!(
+            !persistent.endpoints.contains_key("idle"),
+            "idle endpoint survived its TTL"
+        );
+        assert_eq!(
+            persistent.pool.in_use(),
+            0,
+            "an abort mid-teardown stranded the address"
         );
     }
 
