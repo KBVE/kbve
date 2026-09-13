@@ -13,9 +13,9 @@ key: kbve_gate
 pipeline: docker
 app_name: kbve-gate
 version: "0.1.9"
-source_path: apps/kbve/kbve-gate
-version_toml: apps/kbve/kbve-gate/version.toml
-version_target: apps/kbve/kbve-gate/Cargo.toml
+source_path: services/api/gate
+version_toml: services/api/gate/version.toml
+version_target: services/api/gate/Cargo.toml
 runner: ubuntu-latest
 image: kbve/kbve-gate
 deployment_yamls:
@@ -60,7 +60,7 @@ bento:
         fronting n8n, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio.
     ctas:
         - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/kbve/kbve-gate
+          href: https://github.com/KBVE/kbve/tree/main/services/api/gate
           primary: true
           external: true
         - label: Auth

@@ -41,6 +41,7 @@ tasks:
         inputs:
             - '/Cargo.toml'
             - '/apps/**/Cargo.workspace.toml'
+            - '/services/**/Cargo.workspace.toml'
             - '/tools/guards/sync-cargo-workspace-stubs.py'
             - '/tools/guards/kong-config-hash.sh'
             - '/tools/guards/validate-vector-config.py'
