@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "apps/agones/kbve-mmorpg/server",
     "crates/mmorpg_net",
+    "crates/mmorpg_world",
     "crates/bevy_kbve_net",
     "crates/bevy_npc",
     "crates/bevy_tasker",

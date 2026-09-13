@@ -62,6 +62,7 @@ echo "🔗 [4/4] fusing NX project deps + doc references (unified graph)…"
 # to its documentation.
 uv run --no-project python "$SCRIPT_DIR/enrich_unified.py" "$TMP/overview.json" \
 	--project-graph "$OUT/projects.json" \
+	--docs-index "$OUT/docs.json" \
 	--docs-root "$ROOT/docs" \
 	--docs-root "$ROOT/apps/kbve/astro-kbve/src/content/docs"
 

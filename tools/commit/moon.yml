@@ -14,6 +14,40 @@ tasks:
             - '*.mjs'
             - 'scopes.lock.json'
 
+    # Live documentation links for a pull request body, resolved from the
+    # changed paths:
+    #   moon run commit:doclinks
+    #   moon run commit:doclinks -- --base main
+    doclinks:
+        command: 'node doclinks.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    # Rebuilds packages/data/graph/monorepo/docs.json — the committed directory
+    # -> doc-slug index every consumer reads. Run after adding a project or a
+    # page that documents one.
+    doclinks-index:
+        command: 'node doclinks.mjs --emit-index'
+        toolchains: ['node']
+        inputs:
+            - 'doclinks.mjs'
+            - '/docs/**/*.mdx'
+            - '/packages/data/graph/monorepo/projects.json'
+        outputs:
+            - '/packages/data/graph/monorepo/docs.json'
+
+    # The index is generated, so a stale one is a link pointing at the wrong
+    # project. Same reasoning as the scopes lock: CI notices, not a reader.
+    lint-doclinks:
+        command: 'node doclinks.mjs --check-index'
+        toolchains: ['node']
+        inputs:
+            - 'doclinks.mjs'
+            - '/docs/**/*.mdx'
+            - '/packages/data/graph/monorepo/projects.json'
+            - '/packages/data/graph/monorepo/docs.json'
+
     # Regenerates scopes.lock.json from the project graph. Run after adding or
     # renaming a project.
     sync:

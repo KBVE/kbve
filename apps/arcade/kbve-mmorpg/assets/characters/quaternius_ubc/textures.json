@@ -1,0 +1,126 @@
+{
+	"$comment": "Drives kbve-bevy-characters. Sources are relative to --source; every other path is relative to this file. `replaces` is the glTF URI basename each converted map takes over from, which is what lets the models be repointed without reading them first.",
+	"textures": "textures",
+	"models": "models",
+	"sets": [
+		{
+			"stem": "T_Knight",
+			"source": "Modular Character Outfits - Fantasy[Source]/Textures/Knight",
+			"size": 1024,
+			"kinds": ["basecolor", "normal", "orm"],
+			"replaces": {
+				"T_Knight_BaseColor.png": "basecolor",
+				"T_Knight_Normal.png": "normal",
+				"T_Knight_ORM.png": "orm"
+			}
+		},
+		{
+			"stem": "T_Noble",
+			"source": "Modular Character Outfits - Fantasy[Source]/Textures/Noble",
+			"size": 1024,
+			"kinds": ["basecolor", "normal", "orm"],
+			"replaces": {
+				"T_Noble_BaseColor.png": "basecolor",
+				"T_Noble_Normal.png": "normal",
+				"T_Noble_ORM.png": "orm"
+			}
+		},
+		{
+			"stem": "T_Peasant",
+			"source": "Modular Character Outfits - Fantasy[Source]/Textures/Peasant",
+			"size": 1024,
+			"kinds": ["basecolor", "normal", "orm"],
+			"replaces": {
+				"T_Peasant_BaseColor.png": "basecolor",
+				"T_Peasant_Normal.png": "normal",
+				"T_Peasant_ORM.png": "orm"
+			}
+		},
+		{
+			"stem": "T_Ranger",
+			"source": "Modular Character Outfits - Fantasy[Source]/Textures/Ranger",
+			"size": 1024,
+			"kinds": ["basecolor", "normal", "orm"],
+			"replaces": {
+				"T_Ranger_BaseColor.png": "basecolor",
+				"T_Ranger_Normal.png": "normal",
+				"T_Ranger_ORM.png": "orm"
+			}
+		},
+		{
+			"stem": "T_Wizard",
+			"source": "Modular Character Outfits - Fantasy[Source]/Textures/Wizard",
+			"size": 1024,
+			"kinds": ["basecolor", "normal", "orm"],
+			"replaces": {
+				"T_Wizard_BaseColor.png": "basecolor",
+				"T_Wizard_Normal.png": "normal",
+				"T_Wizard_ORM.png": "orm"
+			}
+		},
+		{
+			"stem": "T_Regular_Male",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal", "roughness"],
+			"replaces": {
+				"T_Regular_Male_Dark_BaseColor.png": "basecolor",
+				"T_Regular_Male_Normal.png": "normal",
+				"T_Regular_Male_Roughness.png": "roughness"
+			}
+		},
+		{
+			"stem": "T_Regular_Female",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal", "roughness"],
+			"replaces": {
+				"T_Regular_Female_Dark_BaseColor.png": "basecolor",
+				"T_Regular_Female_Normal.png": "normal",
+				"T_Regular_Female_Roughness.png": "roughness"
+			}
+		},
+		{
+			"stem": "T_Teen_Male",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal", "roughness"],
+			"replaces": {
+				"T_Teen_Male_Dark_BaseColor.png": "basecolor",
+				"T_Teen_Male_Normal.png": "normal",
+				"T_Teen_Male_Roughness.png": "roughness"
+			}
+		},
+		{
+			"stem": "T_Teen_Female",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal", "roughness"],
+			"replaces": {
+				"T_Teen_Female_Dark_BaseColor.png": "basecolor",
+				"T_Teen_Female_Normal.png": "normal",
+				"T_Teen_Female_Roughness.png": "roughness"
+			}
+		},
+		{
+			"stem": "T_Hair_1",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal"],
+			"replaces": {
+				"T_Hair_1_BaseColor.png": "basecolor",
+				"T_Hair_1_Normal.png": "normal"
+			}
+		},
+		{
+			"stem": "T_Hair_2",
+			"source": "Universal Base Characters[Source]-2/Base Characters/Textures",
+			"size": 512,
+			"kinds": ["basecolor", "normal"],
+			"replaces": {
+				"T_Hair_2_BaseColor.png": "basecolor",
+				"T_Hair_2_Normal.png": "normal"
+			}
+		}
+	]
+}

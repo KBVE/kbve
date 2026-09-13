@@ -3,10 +3,10 @@
 //! Routing is local: a cell picks its downstream from its own eight neighbours, so two chunks can
 //! never disagree and nothing has to be generated in order.
 
-use bevy::prelude::*;
+use bevy::math::{IVec2, Vec2};
 use core::cell::RefCell;
 
-use super::world::{WORLD_SEED, hash, macro_height};
+use crate::{WORLD_SEED, hash, macro_height};
 
 /// Spacing in meters of the flow lattice.
 ///
@@ -260,7 +260,7 @@ pub fn bank_wetness(x: f32, z: f32, ground: f32) -> f32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::mmorpg::world::{height_at, natural_height};
+    use crate::{height_at, natural_height};
 
     fn cells() -> impl Iterator<Item = IVec2> {
         (-14..14).flat_map(|x| (-14..14).map(move |y| IVec2::new(x, y)))

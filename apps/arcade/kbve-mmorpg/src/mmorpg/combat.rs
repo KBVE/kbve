@@ -18,7 +18,7 @@ use super::camera::OrbitCamera;
 use super::character::{Character, Heading, MoveIntent, spawn_character};
 use super::npc::Post;
 use super::player::Player;
-use super::world::height_at;
+use mmorpg_world::height_at;
 
 pub struct GameCombatPlugin;
 

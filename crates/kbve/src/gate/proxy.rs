@@ -315,16 +315,16 @@ fn deny(
             return loop_break_page(msg);
         }
         if let Some(target) = &state.cfg.login_redirect
-            && is_navigation(headers) {
-                if !is_bounceable(ext_url) {
-                    warn_unbounceable(ext_url);
-                }
-                let enc: String =
-                    url::form_urlencoded::byte_serialize(ext_url.as_bytes()).collect();
-                let sep = if target.contains('?') { '&' } else { '?' };
-                let location = format!("{target}{sep}redirect_to={enc}");
-                return redirect(&location, None);
+            && is_navigation(headers)
+        {
+            if !is_bounceable(ext_url) {
+                warn_unbounceable(ext_url);
             }
+            let enc: String = url::form_urlencoded::byte_serialize(ext_url.as_bytes()).collect();
+            let sep = if target.contains('?') { '&' } else { '?' };
+            let location = format!("{target}{sep}redirect_to={enc}");
+            return redirect(&location, None);
+        }
     }
     if status == StatusCode::FORBIDDEN && is_navigation(headers) {
         return forbidden_page();
@@ -505,9 +505,10 @@ async fn gate_handler(State(state): State<Arc<GateState>>, req: Request<Body>) -
     // cookie and redirect to a clean URL. Skipped for WebSocket upgrades, which
     // carry the token in the cookie the browser already holds.
     if !is_websocket_upgrade(&headers)
-        && let Some(token) = query.as_deref().and_then(access_token_in_query) {
-            return cookie_land(&state, req.uri(), &token, exp);
-        }
+        && let Some(token) = query.as_deref().and_then(access_token_in_query)
+    {
+        return cookie_land(&state, req.uri(), &token, exp);
+    }
 
     // Windmill bridge: swap the gate identity for a per-user upstream token so
     // Windmill sees the request as that user (its CE build has no custom SSO).
@@ -584,9 +585,10 @@ fn sanitize_cookies(headers: &mut HeaderMap) {
     headers.remove(header::COOKIE);
     if let Some(kept) = kept
         && !kept.is_empty()
-            && let Ok(v) = HeaderValue::from_str(&kept) {
-                headers.insert(header::COOKIE, v);
-            }
+        && let Ok(v) = HeaderValue::from_str(&kept)
+    {
+        headers.insert(header::COOKIE, v);
+    }
 }
 
 fn upstream_uri(upstream: &str, prefix: &str, uri: &Uri) -> String {
@@ -617,17 +619,20 @@ fn inject_upstream_auth(
     bearer_override: Option<&str>,
 ) {
     if let Some(basic) = &state.cfg.upstream_basic
-        && let Ok(v) = HeaderValue::from_str(basic) {
-            headers.insert(header::AUTHORIZATION, v);
-        }
+        && let Ok(v) = HeaderValue::from_str(basic)
+    {
+        headers.insert(header::AUTHORIZATION, v);
+    }
     if let Some(bearer) = &state.cfg.upstream_bearer
-        && let Ok(v) = HeaderValue::from_str(&format!("Bearer {bearer}")) {
-            headers.insert(header::AUTHORIZATION, v);
-        }
+        && let Ok(v) = HeaderValue::from_str(&format!("Bearer {bearer}"))
+    {
+        headers.insert(header::AUTHORIZATION, v);
+    }
     if let Some(bearer) = bearer_override
-        && let Ok(v) = HeaderValue::from_str(&format!("Bearer {bearer}")) {
-            headers.insert(header::AUTHORIZATION, v);
-        }
+        && let Ok(v) = HeaderValue::from_str(&format!("Bearer {bearer}"))
+    {
+        headers.insert(header::AUTHORIZATION, v);
+    }
     if let Some(name) = &state.cfg.forward_user_header {
         let value = state.cfg.forward_user_value.as_deref().unwrap_or(user);
         if let (Ok(hn), Ok(hv)) = (
@@ -709,9 +714,10 @@ async fn forward_http(
         .and_then(|v| v.to_str().ok())
         .and_then(|loc| rewrite_location(loc, &state.cfg.upstream_prefix));
     if let Some(loc) = rewritten
-        && let Ok(v) = HeaderValue::from_str(&loc) {
-            out_headers.insert(header::LOCATION, v);
-        }
+        && let Ok(v) = HeaderValue::from_str(&loc)
+    {
+        out_headers.insert(header::LOCATION, v);
+    }
 
     let body = Body::from_stream(resp.bytes_stream());
     let mut builder = Response::builder().status(status);

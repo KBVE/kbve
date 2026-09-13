@@ -1,4 +1,3 @@
-
 use axum::{
     body::{Body, Bytes},
     extract::{Path, Request},
@@ -37,7 +36,11 @@ pub(super) struct ServiceProxy {
 impl ServiceProxy {
     /// Authenticate the incoming request (JWT + DASHBOARD_VIEW) then forward
     /// to the upstream service.
-    pub(super) async fn handle(&self, path: Option<Path<String>>, mut req: Request<Body>) -> Response {
+    pub(super) async fn handle(
+        &self,
+        path: Option<Path<String>>,
+        mut req: Request<Body>,
+    ) -> Response {
         // `&Request<Body>` is not `Send` (Body is !Sync) — clone headers/query
         // before crossing the .await boundary.
         let req_headers = req.headers().clone();
@@ -337,7 +340,10 @@ impl ServiceProxy {
 
 /// Extract Bearer token from Authorization header, `?access_token=` query,
 /// or `kasm_session` / `dashboard_session` cookie.
-pub(super) fn extract_auth_token<'a>(headers: &'a HeaderMap, query: Option<&'a str>) -> Option<&'a str> {
+pub(super) fn extract_auth_token<'a>(
+    headers: &'a HeaderMap,
+    query: Option<&'a str>,
+) -> Option<&'a str> {
     if let Some(h) = headers.get(header::AUTHORIZATION) {
         if let Ok(s) = h.to_str() {
             if let Some(t) = extract_bearer_token(s) {

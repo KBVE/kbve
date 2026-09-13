@@ -28,16 +28,20 @@ from pathlib import Path
 from PIL import Image
 
 FRAME = 256
-DIRECTIONS = [0, 22, 45, 67, 90, 112, 135, 157,
-              180, 202, 225, 247, 270, 292, 315, 337]
+DIRECTIONS = [0, 22, 45, 67, 90, 112, 135, 157, 180, 202, 225, 247, 270, 292, 315, 337]
 LAYERS = ("Body", "Shadow")
 ANIMS = (
     "Idle_Armed",
     "Walk_Armed",
     "Run_Armed",
-    "Attack_01", "Attack_02", "Attack_03",
-    "Death_Armed", "Death_Unarmed",
-    "Hit_Armed", "Hit_Block", "Hit_Unarmed",
+    "Attack_01",
+    "Attack_02",
+    "Attack_03",
+    "Death_Armed",
+    "Death_Unarmed",
+    "Hit_Armed",
+    "Hit_Block",
+    "Hit_Unarmed",
     "Roar",
 )
 
@@ -66,8 +70,7 @@ def bake_animation(src_dir: Path, anim: str, layer: str, out_dir: Path, shift: i
         if frame_count is None:
             frame_count = len(frames)
         elif len(frames) != frame_count:
-            raise ValueError(
-                f"{path}: {len(frames)} frames, expected {frame_count}")
+            raise ValueError(f"{path}: {len(frames)} frames, expected {frame_count}")
         rows.append(frames)
 
     if shift:
@@ -87,12 +90,14 @@ def bake_animation(src_dir: Path, anim: str, layer: str, out_dir: Path, shift: i
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--src", required=True, type=Path,
-                    help="orc_assets root (contains Idle_Armed/, Walk_Armed/, ...)")
-    ap.add_argument("--out", required=True, type=Path,
-                    help="output dir for baked sheets")
-    ap.add_argument("--direction-shift", type=int, default=0,
-                    help="rotate rows N positions clockwise (each step = 22.5°). Use if in-game heading is off.")
+    ap.add_argument("--src", required=True, type=Path, help="orc_assets root (contains Idle_Armed/, Walk_Armed/, ...)")
+    ap.add_argument("--out", required=True, type=Path, help="output dir for baked sheets")
+    ap.add_argument(
+        "--direction-shift",
+        type=int,
+        default=0,
+        help="rotate rows N positions clockwise (each step = 22.5°). Use if in-game heading is off.",
+    )
     ap.add_argument("--only", nargs="*", help="bake only these animations")
     args = ap.parse_args()
 
@@ -104,8 +109,7 @@ def main() -> int:
     print(f"src={src}  out={out}  shift={args.direction_shift}")
     for anim in targets:
         for layer in LAYERS:
-            info = bake_animation(src, anim, layer,
-                                  out, args.direction_shift)
+            info = bake_animation(src, anim, layer, out, args.direction_shift)
             print(
                 f"  {info['anim']:14s} {info['layer']:6s}  "
                 f"frames={info['frames']:2d}  size={info['size']}  → {info['path'].name}"

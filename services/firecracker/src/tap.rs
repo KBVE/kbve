@@ -721,7 +721,9 @@ mod tests {
         let args = build_tap_create("fctap-7", 10001);
         assert_eq!(
             args,
-            vec!["tuntap", "add", "dev", "fctap-7", "mode", "tap", "user", "10001"]
+            vec![
+                "tuntap", "add", "dev", "fctap-7", "mode", "tap", "user", "10001"
+            ]
         );
     }
 

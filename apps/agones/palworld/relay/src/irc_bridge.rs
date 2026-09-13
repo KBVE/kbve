@@ -299,7 +299,10 @@ mod tests {
     fn control_only_chat_is_dropped() {
         let mut lp = None;
         assert_eq!(
-            format_for_irc(&ev(GameEventKind::Chat, Some("Al"), "\x02\x03\x0f"), &mut lp),
+            format_for_irc(
+                &ev(GameEventKind::Chat, Some("Al"), "\x02\x03\x0f"),
+                &mut lp
+            ),
             None
         );
     }

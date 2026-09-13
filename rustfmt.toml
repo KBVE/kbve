@@ -1,1 +1,9 @@
 edition = "2024"
+# `edition` is the parsing edition; it does NOT select the formatting style.
+# Without this, rustfmt formats to the 2015/2018/2021 style -- most visibly it
+# sorts `use utoipa::{Modify, OpenApi, openapi::security::…}` the other way
+# round -- and disagrees with how the tree is actually written. `cargo fmt
+# --all -- --check` reported 295 diffs against a correctly-formatted tree, and
+# anyone who ran `cargo fmt` on a file dragged it into the wrong style while
+# believing they had fixed it (#17257 did exactly that to two files here).
+style_edition = "2024"

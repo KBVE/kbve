@@ -87,13 +87,9 @@ def parse(path: Path) -> list[Event]:
         if not match:
             continue
 
-        when = datetime.strptime(match["stamp"], "%Y.%m.%d-%H.%M.%S") + timedelta(
-            milliseconds=int(match["ms"])
-        )
+        when = datetime.strptime(match["stamp"], "%Y.%m.%d-%H.%M.%S") + timedelta(milliseconds=int(match["ms"]))
         frame = unwrap(frame, int(match["frame"]))
-        events.append(
-            Event(when, frame, match["category"], match["severity"], match["message"], raw)
-        )
+        events.append(Event(when, frame, match["category"], match["severity"], match["message"], raw))
 
     return events
 

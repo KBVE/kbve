@@ -3,7 +3,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use axum::{
-    body::{Body},
+    body::Body,
     extract::{Path, Request},
     http::{HeaderName, HeaderValue, StatusCode},
     response::{IntoResponse, Response},

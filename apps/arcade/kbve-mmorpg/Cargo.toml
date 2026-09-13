@@ -55,9 +55,17 @@ bevy = { workspace = true, features = [
 	"bevy_winit",
 	"default_font",
 	"png",
+	# Character textures are KTX2 carrying Basis UASTC, transcoded at load into
+	# whichever block format the adapter offers and left compressed in video
+	# memory -- a PNG is decoded to raw RGBA8 and is not. Basis rather than a
+	# file per platform because the browser's format set is not known until the
+	# adapter answers. Built by `kbve-bevy-characters`.
+	"ktx2",
+	"basis-universal",
 	"tonemapping_luts",
 	"zstd_rust",
 ] }
+mmorpg_world = { path = "../../../crates/mmorpg_world" }
 kinetree = { path = "../../../crates/kinetree" }
 # `net` only -- see the feature above.
 mmorpg_net = { path = "../../../crates/mmorpg_net", optional = true }

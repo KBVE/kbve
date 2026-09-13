@@ -1,20 +1,20 @@
 #![allow(dead_code, clippy::too_many_arguments, clippy::assertions_on_constants)]
 
 use axum::{
+    Json, Router,
     body::Body,
     extract::{Path, Request, State},
-    http::{header, HeaderMap, HeaderValue, StatusCode},
+    http::{HeaderMap, HeaderValue, StatusCode, header},
     response::{IntoResponse, Response},
     routing::{delete, get, post},
-    Json, Router,
 };
 use dashmap::DashMap;
 use serde::{Deserialize, Serialize};
 use std::{
     net::SocketAddr,
     sync::{
-        atomic::{AtomicI64, AtomicU64, Ordering},
         Arc, OnceLock,
+        atomic::{AtomicI64, AtomicU64, Ordering},
     },
     time::{Duration, Instant},
 };
@@ -4174,10 +4174,12 @@ mod tests {
         let v: serde_json::Value =
             serde_json::from_str(&serde_json::to_string(&body.0).unwrap()).unwrap();
         assert!(v["error"].as_str().unwrap().contains("not enabled"));
-        assert!(v["hint"]
-            .as_str()
-            .unwrap()
-            .contains("FC_PERSISTENT_ENDPOINTS_ENABLED"));
+        assert!(
+            v["hint"]
+                .as_str()
+                .unwrap()
+                .contains("FC_PERSISTENT_ENDPOINTS_ENABLED")
+        );
     }
 
     // -- Handler integration tests -----------------------------------------

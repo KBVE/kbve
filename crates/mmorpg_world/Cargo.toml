@@ -1,0 +1,20 @@
+[package]
+name = "mmorpg_world"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Deterministic terrain for the KBVE mmorpg — the height field and river network both the client and the dedicated server sample."
+homepage = "https://kbve.com/"
+repository.workspace = true
+keywords = ["gamedev", "terrain", "procedural", "noise", "bevy"]
+categories = ["game-development"]
+readme = "README.md"
+
+[dependencies]
+# bevy rather than glam directly: the workspace pins glam 0.32 while bevy 0.19
+# resolves 0.33, and a Vec2 from the wrong one is a different type that will
+# not cross the boundary into the client's bevy code. Nothing here renders --
+# `std` is the whole of it.
+bevy = { workspace = true, default-features = false, features = ["std"] }

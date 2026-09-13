@@ -434,10 +434,22 @@ mod tests {
     fn a_window_is_clamped_to_the_retention_period() {
         // Above the 30-day TTL the extra hours read nothing while implying they
         // read more, so the number is pinned to what the data can support.
-        assert!(window_predicate(Some(9999)).unwrap().contains("INTERVAL 720 HOUR"));
+        assert!(
+            window_predicate(Some(9999))
+                .unwrap()
+                .contains("INTERVAL 720 HOUR")
+        );
         // Zero would be a window containing nothing; one hour is the floor.
-        assert!(window_predicate(Some(0)).unwrap().contains("INTERVAL 1 HOUR"));
-        assert!(window_predicate(Some(24)).unwrap().contains("INTERVAL 24 HOUR"));
+        assert!(
+            window_predicate(Some(0))
+                .unwrap()
+                .contains("INTERVAL 1 HOUR")
+        );
+        assert!(
+            window_predicate(Some(24))
+                .unwrap()
+                .contains("INTERVAL 24 HOUR")
+        );
     }
 
     #[test]
@@ -451,7 +463,11 @@ mod tests {
     fn windowed_reads_aggregate_from_the_base_table() {
         // The views aggregate over everything, so a window cannot be expressed
         // against them -- it has to go to the table the view reads.
-        let sql = perf_window_sql("perf_distributed", "timestamp >= now() - INTERVAL 24 HOUR", 10);
+        let sql = perf_window_sql(
+            "perf_distributed",
+            "timestamp >= now() - INTERVAL 24 HOUR",
+            10,
+        );
         assert!(sql.contains("FROM perf_distributed"));
         assert!(sql.contains("GROUP BY project, metric"));
         assert!(sql.contains("INTERVAL 24 HOUR"));

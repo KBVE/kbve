@@ -244,7 +244,6 @@ pub enum NpcCommand {
         near_player: u64,
         radius: i32,
     },
-
 }
 
 /// Result of async AI planning. Only applied if epoch matches current NPC epoch.
