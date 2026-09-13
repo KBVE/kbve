@@ -23,10 +23,10 @@ use bevy_behavior::{
 use bevy_pathfinder::astar::{astar, smooth};
 use bevy_pathfinder::flow_field::FlowField;
 use bevy_pathfinder::grid::BlockGrid;
-use combat::{CombatSystems, Combatant, Dead};
+use combat::{AbilityBar, CombatSystems, Combatant, Dead, UseAbility};
 
 use super::character::{CharacterSystems, MoveIntent};
-use super::combat::Faction;
+use super::combat::{Faction, Target};
 use super::nav::{NavBlocker, block_out, build_grid, cell_to_world, world_to_cell};
 use super::player::Player;
 
@@ -82,6 +82,14 @@ const SEPARATION_WEIGHT: f32 = 0.6;
 /// The flow field's last step is the player's own cell, so following it to the
 /// end walks into them. Close in there is nothing to route around anyway.
 const DIRECT_STEER_RANGE: f32 = 3.0;
+
+/// How close a dummy has to be before it swings.
+///
+/// The auto-attack reaches 150cm and [`STANDOFF`] stops a dummy at 1.15m, so
+/// one that has arrived is already inside this. The margin covers the frames
+/// either side of arriving, where waiting for the exact standoff would drop a
+/// swing the dummy was in reach for.
+const STRIKE_RANGE: f32 = 1.5;
 
 /// Where a dummy stands when nothing is happening.
 ///
@@ -168,6 +176,16 @@ pub enum NpcAction {
     Engage(Vec3),
     /// Stand still.
     Hold,
+    /// Swing at the entity with this id.
+    ///
+    /// The id rather than the entity, because a behaviour tree sees the world
+    /// through [`EntitySnapshot`] and an id is what a snapshot carries. The
+    /// steering system turns it back into an `Entity`.
+    ///
+    /// Emitted alongside an [`NpcAction::Engage`] rather than instead of it: a
+    /// dummy that stopped walking in order to swing would be shaken off by a
+    /// player who simply kept moving.
+    Strike(u64),
 }
 
 /// Everything a dummy can see, as the tree sees it.
@@ -214,19 +232,22 @@ impl Ticked for DummyView {
 
 impl DummyView {
     /// The nearest hostile inside `range`, if there is one.
-    fn intruder(&self, range: f32) -> Option<Vec3> {
+    fn intruder(&self, range: f32) -> Option<(u64, Vec3)> {
         self.nearby
             .iter()
             .filter(|entity| entity.is_hostile)
             .map(|entity| {
-                Vec3::new(
-                    entity.position[0] as f32,
-                    entity.position[1] as f32,
-                    entity.position[2] as f32,
+                (
+                    entity.entity_id,
+                    Vec3::new(
+                        entity.position[0] as f32,
+                        entity.position[1] as f32,
+                        entity.position[2] as f32,
+                    ),
                 )
             })
-            .filter(|position| position.distance(self.position) <= range)
-            .min_by(|a, b| {
+            .filter(|(_, position)| position.distance(self.position) <= range)
+            .min_by(|(_, a), (_, b)| {
                 a.distance_squared(self.position)
                     .total_cmp(&b.distance_squared(self.position))
             })
@@ -250,10 +271,16 @@ impl BehaviorNode<DummyView, NpcAction> for GuardPost {
             return (NodeStatus::Failure, vec![]);
         }
 
-        match view.intruder(AGGRO_RANGE) {
-            Some(target) => (NodeStatus::Running, vec![NpcAction::Engage(target)]),
-            None => (NodeStatus::Failure, vec![]),
+        let Some((id, target)) = view.intruder(AGGRO_RANGE) else {
+            return (NodeStatus::Failure, vec![]);
+        };
+
+        let mut actions = vec![NpcAction::Engage(target)];
+        if target.distance(view.position) <= STRIKE_RANGE {
+            actions.push(NpcAction::Strike(id));
         }
+
+        (NodeStatus::Running, actions)
     }
 }
 
@@ -401,8 +428,10 @@ type Dummy = (
     &'static Transform,
     &'static Post,
     &'static Combatant,
+    Option<&'static AbilityBar>,
     &'static mut MoveIntent,
     &'static mut Route,
+    Option<&'static mut Target>,
 );
 
 /// Only the live player is an intruder.
@@ -418,6 +447,7 @@ fn steer_dummies(
     time: Res<Time>,
     player: Query<(Entity, &Transform), LivePlayer>,
     mut dummies: Query<Dummy, LiveDummy>,
+    mut requests: MessageWriter<UseAbility>,
 ) {
     let tick = time.elapsed_secs_f64() as u64;
     let seen: Vec<EntitySnapshot> = player
@@ -444,7 +474,7 @@ fn steer_dummies(
         .collect();
 
     let mut routed = 0;
-    for (me, transform, post, combatant, mut intent, mut route) in &mut dummies {
+    for (me, transform, post, combatant, bar, mut intent, mut route, target) in &mut dummies {
         let view = DummyView {
             position: transform.translation,
             home: post.0,
@@ -458,8 +488,45 @@ fn steer_dummies(
         let goal = actions.iter().find_map(|action| match action {
             NpcAction::Approach(target) => Some((*target, 0.0)),
             NpcAction::Engage(target) => Some((*target, STANDOFF)),
-            NpcAction::Hold => None,
+            NpcAction::Hold | NpcAction::Strike(_) => None,
         });
+
+        let victim = actions.iter().find_map(|action| match action {
+            NpcAction::Strike(id) => Entity::try_from_bits(*id),
+            _ => None,
+        });
+
+        // Selected whether or not the swing goes out, because the selection is
+        // what the health bar over the dummy's head reads, and it should say
+        // who the dummy is fighting rather than who it last hit.
+        if let Some(mut target) = target {
+            target.0 = victim;
+        }
+
+        // Asked for only when the bar would allow it. Firing regardless works
+        // -- the ability system refuses what is on cooldown -- but every
+        // refusal is queued and retried by `queue_denied`, so a dummy standing
+        // in reach would rebuild that queue every frame for a swing it cannot
+        // throw.
+        //
+        // The bar is optional because steering is not combat's: an NPC that
+        // walks a route and never fights is a perfectly good NPC, and making
+        // the query demand a bar would drop it from the steering entirely
+        // rather than fail anywhere visible.
+        if let Some(victim) = victim
+            && let Some(bar) = bar
+            && bar.global_cooldown.is_ready()
+            && bar
+                .slots
+                .first()
+                .is_some_and(|slot| slot.cooldown.is_ready())
+        {
+            requests.write(UseAbility {
+                caster: me,
+                slot: 0,
+                target: Some(victim),
+            });
+        }
 
         let separation = separation(me, transform.translation, &crowd);
 
@@ -660,6 +727,52 @@ mod tests {
     }
 
     #[test]
+    fn a_dummy_swings_once_the_intruder_is_in_reach() {
+        let home = Vec3::ZERO;
+        let intruder = Vec3::new(STRIKE_RANGE * 0.5, 0.0, 0.0);
+        let actions = decide(&view(home, home, Some(intruder)));
+
+        assert!(
+            actions.contains(&NpcAction::Strike(1)),
+            "a dummy stood in arm's reach and never swung: {actions:?}"
+        );
+        assert!(
+            actions.contains(&NpcAction::Engage(intruder)),
+            "a dummy that swung stopped chasing, so walking away would shake it: {actions:?}"
+        );
+    }
+
+    #[test]
+    fn a_dummy_closing_the_gap_does_not_swing_yet() {
+        let home = Vec3::ZERO;
+        let intruder = Vec3::new(STRIKE_RANGE + 1.0, 0.0, 0.0);
+        let actions = decide(&view(home, home, Some(intruder)));
+
+        assert_eq!(
+            actions,
+            vec![NpcAction::Engage(intruder)],
+            "a dummy swung at someone it could not reach"
+        );
+    }
+
+    /// The leash is checked before the intruder, so a dummy dragged past it
+    /// goes home rather than fighting on -- the swing must not have given it a
+    /// way around that.
+    #[test]
+    fn a_dummy_past_its_leash_does_not_swing() {
+        let home = Vec3::ZERO;
+        let position = Vec3::new(LEASH_RANGE + 1.0, 0.0, 0.0);
+        let intruder = position + Vec3::new(STRIKE_RANGE * 0.5, 0.0, 0.0);
+        let actions = decide(&view(position, home, Some(intruder)));
+
+        assert_eq!(
+            actions,
+            vec![NpcAction::Approach(home)],
+            "a dummy past its leash swung instead of going home"
+        );
+    }
+
+    #[test]
     fn a_dummy_ignores_someone_out_of_range() {
         let home = Vec3::ZERO;
         let far = Vec3::new(AGGRO_RANGE + 5.0, 0.0, 0.0);
@@ -705,6 +818,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins).init_resource::<Pursuit>();
         app.init_resource::<DummyBrain>();
+        app.add_message::<UseAbility>();
         app.add_systems(Update, steer_dummies);
 
         app.world_mut()
@@ -738,6 +852,81 @@ mod tests {
         );
     }
 
+    /// Steers one armed dummy against a player at `player`, and reports what
+    /// it asked to do.
+    fn swings_at(dummy_at: Vec3, player: Vec3) -> (Vec<UseAbility>, Option<Entity>) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Pursuit>()
+            .init_resource::<DummyBrain>()
+            .add_message::<UseAbility>()
+            .add_systems(Update, steer_dummies);
+
+        app.world_mut()
+            .spawn((Player, Transform::from_translation(player)));
+
+        let dummy = app
+            .world_mut()
+            .spawn((
+                Transform::from_translation(dummy_at),
+                Post(dummy_at),
+                Faction::Hostile,
+                Combatant::new(220, 100, combat::Stats::default()),
+                AbilityBar::new([combat::Ability::attack(12, 150)]),
+                Target::default(),
+                MoveIntent::default(),
+            ))
+            .id();
+
+        app.update();
+
+        let messages = app.world().resource::<Messages<UseAbility>>();
+        let mut cursor = messages.get_cursor();
+        let asked: Vec<UseAbility> = cursor.read(messages).copied().collect();
+        let selected = app
+            .world()
+            .entity(dummy)
+            .get::<Target>()
+            .expect("the dummy lost its target component")
+            .0;
+
+        (asked, selected)
+    }
+
+    #[test]
+    fn a_dummy_in_reach_asks_to_use_its_ability() {
+        let (asked, selected) = swings_at(Vec3::ZERO, Vec3::new(STRIKE_RANGE * 0.5, 0.0, 0.0));
+
+        assert_eq!(
+            asked.len(),
+            1,
+            "a dummy in reach asked for {} abilities, not one",
+            asked.len()
+        );
+        assert_eq!(
+            asked[0].slot, 0,
+            "the dummy swung something other than its auto-attack"
+        );
+        assert!(
+            selected.is_some() && asked[0].target == selected,
+            "the dummy swung at someone other than the one it selected"
+        );
+    }
+
+    #[test]
+    fn a_dummy_out_of_reach_asks_for_nothing() {
+        let (asked, selected) = swings_at(Vec3::ZERO, Vec3::new(STRIKE_RANGE + 2.0, 0.0, 0.0));
+
+        assert!(
+            asked.is_empty(),
+            "a dummy out of reach still asked to swing: {asked:?}"
+        );
+        assert_eq!(
+            selected, None,
+            "a dummy out of reach selected a target it could not hit"
+        );
+    }
+
     /// A world with one player at the origin and dummies at the given spots.
     ///
     /// Posts sit on each dummy's own position so `ReturnToPost` never fires;
@@ -747,6 +936,7 @@ mod tests {
         app.add_plugins(MinimalPlugins)
             .init_resource::<Pursuit>()
             .init_resource::<DummyBrain>()
+            .add_message::<UseAbility>()
             .add_systems(Update, steer_dummies);
 
         app.world_mut()
