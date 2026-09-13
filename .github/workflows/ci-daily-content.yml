@@ -261,6 +261,7 @@ jobs:
                   ALLOWED='
                   apps/kbve/astro-kbve/src/content/docs/
                   docs/journal/
+                  docs/dashboard/
                   apps/kbve/astro-kbve/public/data/dashboard/
                   packages/data/graph/monorepo/
                   apps/kbve/astro-kbve/src/data/

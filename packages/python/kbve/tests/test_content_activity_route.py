@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from kbve.content.activity import aggregate, since_day, since_iso
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.router import get
 
 
@@ -81,7 +81,7 @@ def test_activity_build_writes(tmp_path):
     assert data["generated_at"] == "2026-07-19T12:00:00Z"
     assert data["commits"]["total"] == 1
 
-    mdx = (ctx.content_root / "dashboard" / "activity.mdx").read_text()
+    mdx = (dashboard_root(ctx.content_root) / "activity.mdx").read_text()
     assert "template: splash" in mdx and "CardGrid" not in mdx
     assert mdx.count("<BentoProse") == mdx.count("</BentoProse>")
     assert "```mermaid" not in mdx

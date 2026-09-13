@@ -76,17 +76,25 @@ spec:
                               - name: SUPABASE_URL
                                 value: 'https://supabase.kbve.com'
                               # Signs the ConnectTokens the HTTP door mints and
-                              # the game port checks. Both halves live in this
-                              # process, so a missing secret is not a mismatch —
-                              # it is the all-zero development key, which anyone
-                              # who reads the source can forge. The server logs a
-                              # warning when it falls back to it.
+                              # the game port checks. The player's identity rides
+                              # inside the token, in signed user_data, so that a
+                              # client cannot rename itself — which holds only
+                              # while the signature cannot be forged.
+                              #
+                              # Not optional. It was, and the fallback is the
+                              # all-zero development key printed in
+                              # bevy_kbve_net's source: a server running on it
+                              # accepts a token anyone can mint, naming any
+                              # account. The server now refuses to start on that
+                              # key whenever an Agones sidecar is present, and
+                              # dropping `optional` makes the pod fail here
+                              # instead — on a missing secret, which says what
+                              # to do about it.
                               - name: GAME_PRIVATE_KEY
                                 valueFrom:
                                     secretKeyRef:
                                         name: kbve-mmorpg-netcode
                                         key: private-key
-                                        optional: true
                               # One pod holds the whole world and nothing in
                               # front of it sheds load, so the ceilings are
                               # this process's own. The cap is what a 30 Hz

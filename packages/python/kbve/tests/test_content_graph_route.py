@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from kbve.content.builder import BuildContext, repo_root_for
+from kbve.content.builder import BuildContext, dashboard_root, repo_root_for
 from kbve.content.router import get
 
 
@@ -63,7 +63,7 @@ def test_graph_build_writes_mdx_and_copies_json(tmp_path):
     assert result.skipped is False
     assert result.route == "graph"
 
-    mdx = ctx.content_root / "dashboard" / "graph.mdx"
+    mdx = dashboard_root(ctx.content_root) / "graph.mdx"
     js = _projects_json(ctx)
     assert mdx.exists()
     assert js.exists()
@@ -83,7 +83,7 @@ def test_graph_build_accepts_path_input(tmp_path):
     graph_file.write_text(json.dumps(_graph_fixture()))
     ctx = _ctx(tmp_path, {"graph_json": str(graph_file)})
     get("graph").build(ctx)
-    assert (ctx.content_root / "dashboard" / "graph.mdx").exists()
+    assert (dashboard_root(ctx.content_root) / "graph.mdx").exists()
     assert _projects_json(ctx).exists()
 
 
@@ -91,7 +91,7 @@ def test_graph_build_skips_on_bad_schema(tmp_path):
     ctx = _ctx(tmp_path, {"graph_json": {"bogus": 1}})
     result = get("graph").build(ctx)
     assert result.skipped is True
-    assert not (ctx.content_root / "dashboard" / "graph.mdx").exists()
+    assert not (dashboard_root(ctx.content_root) / "graph.mdx").exists()
 
 
 def test_graph_build_skips_on_empty_nodes(tmp_path):
