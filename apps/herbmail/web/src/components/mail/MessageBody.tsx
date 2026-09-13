@@ -44,14 +44,22 @@ function srcdocFor(html: string, showImages: boolean): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src ${img}; media-src 'none'; font-src 'none'; connect-src 'none'; script-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'">
 <base target="_blank">
 <style>
-  html,body{margin:0;padding:0;background:transparent;color:#d8dee9;
+  /* HTML mail is authored for a light background and ships its own inline
+     colours -- Gmail sets white panels on its quote blocks. Rendering it on a
+     dark surface leaves the sender's dark-on-white text over our light-on-dark
+     defaults, which is unreadable. So the frame is a sheet of paper. */
+  html{background:#fff}
+  body{margin:0;padding:12px;background:#fff;color:#1a1a1a;
     font:14px/1.6 ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
     overflow-wrap:anywhere;word-break:break-word}
-  a{color:#7ed957}
+  a{color:#0b5ed7}
   img{max-width:100%;height:auto}
   table{max-width:100%;border-collapse:collapse}
-  blockquote{margin:0 0 0 .75rem;padding-left:.75rem;border-left:2px solid #3b4252;color:#9aa5b1}
+  blockquote{margin:0 0 0 .75rem;padding-left:.75rem;border-left:2px solid #d0d7de;color:#57606a}
   pre{white-space:pre-wrap;overflow-x:auto}
+  /* Senders who specify only a colour inherit our white; senders who specify
+     only a background inherit our dark text. Both stay legible. */
+  [bgcolor]{color:#1a1a1a}
 </style>
 </head><body>${html}</body></html>`;
 }
