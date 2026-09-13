@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from kbve.content.builder import BuildContext
+from kbve.content.builder import BuildContext, dashboard_root
 from kbve.content.deps_fresh import aggregate
 from kbve.content.router import get
 
@@ -55,7 +55,7 @@ def test_deps_build_writes(tmp_path):
     data = json.loads((ctx.public_dir / "deps.json").read_text())
     assert data["total"] == 1 and data["major_total"] == 1
 
-    mdx = (ctx.content_root / "dashboard" / "deps.mdx").read_text()
+    mdx = (dashboard_root(ctx.content_root) / "deps.mdx").read_text()
     assert "template: splash" in mdx
     assert "CardGrid" not in mdx
     assert mdx.count("<BentoProse") == mdx.count("</BentoProse>")

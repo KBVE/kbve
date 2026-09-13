@@ -8,11 +8,11 @@ backend depends on.
 The WoW dashboard is not one integration, it is three with very different
 readiness. Do not describe the page as "live" — one lane of three is.
 
-| Lane | Source | State |
-| --- | --- | --- |
-| Fleet metrics | Prometheus, already scraping | **Live now.** No human step. |
-| Account provisioning | `acore_auth` over MySQL from the edge function | Wired; waits on the ExternalSecret syncing. |
-| GM commands | AzerothCore SOAP on the worldserver | Wired; waits on a GM account that does not exist. |
+| Lane                 | Source                                         | State                                             |
+| -------------------- | ---------------------------------------------- | ------------------------------------------------- |
+| Fleet metrics        | Prometheus, already scraping                   | **Live now.** No human step.                      |
+| Account provisioning | `acore_auth` over MySQL from the edge function | Wired; waits on the ExternalSecret syncing.       |
+| GM commands          | AzerothCore SOAP on the worldserver            | Wired; waits on a GM account that does not exist. |
 
 ### Metrics — live immediately
 
@@ -28,7 +28,7 @@ That is the only lane with no human step in front of it.
 
 ### Frontend
 
-- `apps/kbve/astro-kbve/src/content/docs/dashboard/gameops/wow/index.mdx`
+- `docs/dashboard/gameops/wow/index.mdx`
 - `apps/kbve/astro-kbve/src/components/dashboard/AstroWowDashboard.astro`
 - `apps/kbve/astro-kbve/src/components/rnweb/ReactWowDashRN.tsx`
 - `apps/kbve/astro-kbve/src/components/dashboard/ReactGameOpsPanel.tsx` — new `wow` tile
@@ -117,71 +117,85 @@ syncs from `tocloud9-mysql`, which already exists.
 1. **Sync ArgoCD for `agones-tocloud9`.** This applies the RBAC and the SOAP
    Service. The RBAC is at sync-wave `-1` so it lands before anything reads it.
    Verify:
-   ```
-   kubectl -n tocloud9 get role tocloud9-mysql-reader-for-functions
-   kubectl -n tocloud9 get svc tocloud9-worldserver-soap
-   ```
+
+    ```
+    kubectl -n tocloud9 get role tocloud9-mysql-reader-for-functions
+    kubectl -n tocloud9 get svc tocloud9-worldserver-soap
+    ```
 
 2. **Sync the functions app and confirm the ExternalSecret resolved.** A failed
    sync is silent from the pod's side, because the edge function treats an empty
    credential as "not configured" and disables the lane:
-   ```
-   kubectl -n kilobase get externalsecret tc9-mysql-credentials
-   kubectl -n kilobase get secret tc9-mysql-credentials -o jsonpath='{.data.username}' | base64 -d
-   ```
-   `SecretSyncedError` here almost always means the tocloud9 RBAC from step 1
-   has not landed yet.
+
+    ```
+    kubectl -n kilobase get externalsecret tc9-mysql-credentials
+    kubectl -n kilobase get secret tc9-mysql-credentials -o jsonpath='{.data.username}' | base64 -d
+    ```
+
+    `SecretSyncedError` here almost always means the tocloud9 RBAC from step 1
+    has not landed yet.
 
 3. **Restart the functions deployment** so it picks up the new env:
-   ```
-   kubectl -n kilobase rollout restart deployment/functions
-   ```
-   After this the account provisioning lane is live.
+
+    ```
+    kubectl -n kilobase rollout restart deployment/functions
+    ```
+
+    After this the account provisioning lane is live.
 
 4. **Roll the worldserver fleet** to pick up the SOAP env. This is not free —
    a cold worldserver takes well over ten minutes to bind its sockets, and the
    fleet rolls one pod at a time:
-   ```
-   kubectl -n tocloud9 get fleet tocloud9-worldserver
-   kubectl -n tocloud9 get gameservers
-   ```
-   Confirm the port is actually open before blaming anything downstream:
-   ```
-   kubectl -n tocloud9 exec <gameserver-pod> -c worldserver -- \
-       sh -c 'cat /proc/net/tcp | grep 1EC6'
-   ```
+
+    ```
+    kubectl -n tocloud9 get fleet tocloud9-worldserver
+    kubectl -n tocloud9 get gameservers
+    ```
+
+    Confirm the port is actually open before blaming anything downstream:
+
+    ```
+    kubectl -n tocloud9 exec <gameserver-pod> -c worldserver -- \
+        sh -c 'cat /proc/net/tcp | grep 1EC6'
+    ```
 
 5. **Create the SOAP GM account.** It does not exist. SOAP has no service
    accounts — the credential is an ordinary `acore_auth` account with GM level
    3, and every command runs as that account. Create it against MySQL or from a
    worldserver console:
-   ```
-   .account create KBVE_SOAP <password>
-   .account set gmlevel KBVE_SOAP 3 -1
-   ```
-   Level 3 is what the security-sensitive commands need; `-1` scopes it to all
-   realms. A lower level authenticates fine and then refuses individual
-   commands, which reads as a broken integration rather than a permissions
-   problem. Use a dedicated account, not a GM's personal login.
+
+    ```
+    .account create KBVE_SOAP <password>
+    .account set gmlevel KBVE_SOAP 3 -1
+    ```
+
+    Level 3 is what the security-sensitive commands need; `-1` scopes it to all
+    realms. A lower level authenticates fine and then refuses individual
+    commands, which reads as a broken integration rather than a permissions
+    problem. Use a dedicated account, not a GM's personal login.
 
 6. **Seal that credential:**
-   ```
-   ./apps/kube/kbve/seal-wow-soap.sh
-   ```
-   It prompts for the username and password (never arguments, so nothing lands
-   in shell history) and writes
-   `apps/kube/kbve/manifest/wow-soap-sealedsecret.yaml`. Equivalent by hand:
-   ```
-   kubectl create secret generic wow-soap-credentials -n kbve \
-       --from-literal=username='KBVE_SOAP' \
-       --from-literal=password='<password>' \
-       --dry-run=client -o yaml \
-   | kubeseal --controller-name=sealed-secrets-controller \
-       --controller-namespace=kube-system --format=yaml \
-   > apps/kube/kbve/manifest/wow-soap-sealedsecret.yaml
-   ```
-   Secret name `wow-soap-credentials`, namespace `kbve`, keys `username` and
-   `password` — the deployment references exactly those.
+
+    ```
+    ./apps/kube/kbve/seal-wow-soap.sh
+    ```
+
+    It prompts for the username and password (never arguments, so nothing lands
+    in shell history) and writes
+    `apps/kube/kbve/manifest/wow-soap-sealedsecret.yaml`. Equivalent by hand:
+
+    ```
+    kubectl create secret generic wow-soap-credentials -n kbve \
+        --from-literal=username='KBVE_SOAP' \
+        --from-literal=password='<password>' \
+        --dry-run=client -o yaml \
+    | kubeseal --controller-name=sealed-secrets-controller \
+        --controller-namespace=kube-system --format=yaml \
+    > apps/kube/kbve/manifest/wow-soap-sealedsecret.yaml
+    ```
+
+    Secret name `wow-soap-credentials`, namespace `kbve`, keys `username` and
+    `password` — the deployment references exactly those.
 
 7. **Add it to `apps/kube/kbve/manifest/kustomization.yaml`,** commit, sync, and
    restart axum-kbve. It is deliberately not listed yet: a resource entry for a
