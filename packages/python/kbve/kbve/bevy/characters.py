@@ -16,8 +16,9 @@ without a texture to go with it is visible in the same diff.
 
     kbve-bevy-characters <manifest.json> --source ~/Desktop/Quat
 
-Idempotent: converting again overwrites, and a glTF already pointing at a
-``.ktx2`` is left alone.
+Idempotent: converting again overwrites, and a glTF already pointing at the
+current format is left alone. A glTF pointing at a format this tool wrote
+*previously* is moved on -- see ``PREVIOUS_EXTENSIONS``.
 """
 
 from __future__ import annotations
@@ -29,10 +30,21 @@ import struct
 import sys
 from pathlib import Path
 
-from kbve.bevy.textures import convert, tool
+from kbve.bevy.textures import EXTENSION, convert, tool
+
+# Formats this tool has written before now, so models carrying one can be moved
+# on. Append here rather than replacing: a tree may hold any of them.
+PREVIOUS_EXTENSIONS = (".ktx2",)
 
 # glTF chunk types, from the binary container spec.
 CHUNK_JSON = 0x4E4F534A
+
+# What each format is declared as in the glTF. bevy resolves an external URI by
+# its path rather than this, so it is for every other tool that reads the file.
+MIME_TYPES = {
+    ".dds": "image/vnd-ms.dds",
+    ".ktx2": "image/ktx2",
+}
 
 
 def read_gltf_json(path: Path) -> tuple[dict, list[tuple[int, bytes]]]:
@@ -94,7 +106,7 @@ def repoint(models: Path, textures: Path, mapping: dict[str, str]) -> int:
             if not replacement:
                 continue
             image["uri"] = os.path.relpath(textures / replacement, model.parent)
-            image["mimeType"] = "image/ktx2"
+            image["mimeType"] = MIME_TYPES[Path(replacement).suffix]
             touched = True
         if touched:
             write_gltf_json(model, document, chunks)
@@ -151,9 +163,18 @@ def main(argv: list[str] | None = None) -> int:
     # Built from the manifest rather than from what is on disk, so a texture
     # left over from an earlier run cannot quietly become the thing a model
     # points at.
+    #
+    # Both the pack's original name and whatever this tool wrote last time, so
+    # a format change can be applied to models that were already repointed. A
+    # mapping keyed only on the original `.png` matches nothing on a second
+    # pass, reports every model unchanged, and leaves the glTF pointing at
+    # files that are no longer there.
     for entry in spec["sets"]:
         for old, kind in entry["replaces"].items():
-            mapping[old] = f"{entry['stem']}_{kind}.ktx2"
+            target = f"{entry['stem']}_{kind}{EXTENSION}"
+            mapping[old] = target
+            for previous in PREVIOUS_EXTENSIONS:
+                mapping[f"{entry['stem']}_{kind}{previous}"] = target
 
     if not args.convert_only:
         print("[characters] repointing models")

@@ -39,17 +39,23 @@ the skin. 30 of the 65 joints are fingers — a crowd LOD should stop at `hand_*
 
 ## Textures
 
-`textures/` is KTX2, converted from the pack's 4K PNGs by
+`textures/` is BC7 in a DDS, converted from the pack's 4K PNGs by
 `kbve-bevy-characters` against `textures.json`, which is the one record of what
 each set is called and which glTF URI it replaces. Armour is 1024 and bodies
 and hair are 512, because a dressed character shows skin only at the head.
 
-Every map is UASTC. ETC1S is smaller and bevy cannot read it: its KTX2 loader
-handles ZLIB and Zstandard supercompression, and ETC1S arrives as BasisLZ.
+BC7 rather than Basis in a KTX2, and the reason is the browser rather than
+quality. Basis is the better idea -- one file transcoded at load into whatever
+block format the adapter turns out to offer -- and it cannot be built for wasm:
+bevy's `basis-universal` feature pulls a crate whose build script compiles the
+Basis _encoder_, which is hosted C++, and wasm32-unknown-unknown has no libc.
+BC7 through bevy's `dds` feature is pure Rust and needs no transcode.
 
-Eye maps stay PNG. They are 36KB and 15KB, which is below the size where block
-compression buys anything, and the iris is small enough on screen that ETC1S
-banding would show.
+The trade is coverage, not size: BC is desktop. A mobile browser wants an ASTC
+build beside this one, which is another output of the same pipeline.
+
+Eye maps stay PNG. They are 36KB and 15KB, small enough that block compression
+buys nothing.
 
 ## Wearing it
 
