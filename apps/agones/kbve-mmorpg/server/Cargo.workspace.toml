@@ -4,6 +4,8 @@ members = [
     "apps/agones/kbve-mmorpg/server",
     "crates/mmorpg_net",
     "crates/bevy_kbve_net",
+    "crates/bevy_npc",
+    "crates/bevy_tasker",
     "crates/jedi",
     "crates/kbve-proto",
 ]
