@@ -99,3 +99,39 @@ def test_graph_build_skips_on_empty_nodes(tmp_path):
     result = get("graph").build(ctx)
     assert result.skipped is True
     assert not _projects_json(ctx).exists()
+
+
+def _index_marker(ctx) -> Path:
+    return repo_root_for(ctx.content_root) / "index-was-refreshed"
+
+
+def test_graph_build_refreshes_the_doc_index(tmp_path):
+    ctx = _ctx(tmp_path, {"graph_json": _graph_fixture()})
+    marker = _index_marker(ctx)
+    ctx.inputs["index_cmd"] = ["bash", "-c", 'printf "" > "%s"' % marker]
+
+    result = get("graph").build(ctx)
+
+    assert marker.exists()
+    assert any(c.endswith("packages/data/graph/monorepo/docs.json") for c in result.changed)
+
+
+def test_graph_build_survives_a_failing_index_refresh(tmp_path):
+    ctx = _ctx(tmp_path, {"graph_json": _graph_fixture(), "index_cmd": ["false"]})
+
+    result = get("graph").build(ctx)
+
+    assert result.skipped is False
+    assert _projects_json(ctx).exists()
+    assert not any("docs.json" in c for c in result.changed)
+
+
+def test_graph_skip_leaves_the_index_alone(tmp_path):
+    ctx = _ctx(tmp_path, {"graph_json": {"bogus": 1}})
+    marker = _index_marker(ctx)
+    ctx.inputs["index_cmd"] = ["bash", "-c", 'printf "" > "%s"' % marker]
+
+    result = get("graph").build(ctx)
+
+    assert result.skipped is True
+    assert not marker.exists()

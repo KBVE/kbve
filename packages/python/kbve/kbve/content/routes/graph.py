@@ -3,7 +3,9 @@
 Acquires the project graph from moon, parses it via :func:`parse_graph`, and
 renders the Starlight MDX. The raw graph JSON is written to
 ``packages/data/graph/monorepo/projects.json``, the committed home of every
-graph artifact, which ``astro-kbve:sync-graph`` copies to
+graph artifact, and ``docs.json`` beside it is rebuilt from the same roots so a
+project that moved does not leave the doc index pointing at where it used to be.
+``astro-kbve:sync-graph`` copies the graph to
 ``public/data/dashboard/graph.json`` for the ``/graph/`` hub and the home
 dashboard to fetch.
 
@@ -26,6 +28,39 @@ from ..render import render_graph_mdx
 from ..router import route
 
 _GRAPH_TIMEOUT = 300
+_INDEX_TIMEOUT = 120
+
+# The doc index is derived from the project roots this route writes, so the two
+# have to move together. Regenerating it here is what keeps
+# `commit:lint-doclinks` from failing on the next pull request with a staleness
+# nobody introduced by hand.
+_INDEX_CMD = ["node", "tools/commit/doclinks.mjs", "--emit-index"]
+_INDEX_PATH = "packages/data/graph/monorepo/docs.json"
+
+
+def _refresh_doc_index(ctx: BuildContext, repo_root: Path) -> list[str]:
+    """Rebuild the directory→doc-slug index from the graph just written.
+
+    A failure here warns rather than failing the route: a stale index is a link
+    resolving to the wrong project, which CI reports on the next pull request,
+    while abandoning the build loses the graph update itself. Returns what
+    changed, which is what the workflow stages.
+    """
+    cmd = ctx.inputs.get("index_cmd") or _INDEX_CMD
+    if ctx.dry_run:
+        return []
+    try:
+        subprocess.run(
+            cmd,
+            cwd=str(repo_root),
+            check=True,
+            capture_output=True,
+            timeout=_INDEX_TIMEOUT,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as exc:
+        _warn("doc index refresh failed (%s) — %s may be stale" % (exc, _INDEX_PATH))
+        return []
+    return [_INDEX_PATH]
 
 
 class GraphAcquireError(Exception):
@@ -129,7 +164,7 @@ class GraphRoute:
 
         repo_root = repo_root_for(ctx.content_root)
 
-        return emit_page(
+        result = emit_page(
             ctx,
             "graph",
             page="graph.mdx",
@@ -137,3 +172,5 @@ class GraphRoute:
             json_text=json.dumps(raw, indent=2),
             json_path=repo_root / "packages" / "data" / "graph" / "monorepo" / "projects.json",
         )
+        result.changed.extend(_refresh_doc_index(ctx, repo_root))
+        return result
