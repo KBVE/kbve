@@ -12,11 +12,23 @@ features, so which ones exist is not known until the adapter answers. Bevy's
 KTX2 loader already transcodes against `supported_compressed_formats`; shipping
 one file lets that decide.
 
-**Which codec per map is not a quality preference.** ETC1S is a colour codec --
-it stores a shared endpoint palette and reconstructs chroma from it, which is
-fine for albedo and destroys a normal map, whose channels are a direction
-vector rather than a colour. Normals and packed ORM maps therefore take UASTC,
-at roughly five times the file size, and base colour takes ETC1S.
+**Everything is UASTC, including base colour, and that is not the obvious
+choice.** ETC1S is five times smaller and is the usual answer for albedo, but
+bevy cannot load it: ETC1S in a KTX2 is wrapped in BasisLZ supercompression,
+and `bevy_image`'s KTX2 reader handles only ZLIB and Zstandard before falling
+through to `Unsupported supercompression scheme: BasisLZ`. The
+`basis-universal` feature supplies the UASTC *transcoder*; it does not add
+BasisLZ decoding, so no combination of features makes an ETC1S file load.
+
+Verified against the running game rather than inferred: an ETC1S base colour
+fails to load while the UASTC normal and roughness beside it are fine. Re-check
+that before switching, because ETC1S would be the better answer the day bevy
+supports it.
+
+The split ETC1S would have given is still worth knowing. It is a colour codec
+-- a shared endpoint palette with chroma reconstructed from it -- which suits
+albedo and destroys a normal map, whose channels are a direction rather than a
+colour. So albedo is the only map that could ever have used it.
 
 Requires `basisu` and `magick` on PATH. Both are native binaries, so neither
 can be a dependency of this package; the committed KTX2 is the artifact and a
@@ -48,7 +60,9 @@ KINDS = {
     "basecolor": {
         "names": ("BaseColor", "basecolor", "Albedo", "albedo", "color", "diff"),
         "srgb": True,
-        "uastc": False,
+        # UASTC despite being the one map ETC1S would suit, because bevy cannot
+        # load ETC1S at all. See the module note.
+        "uastc": True,
     },
     "normal": {
         # OpenGL convention first: bevy samples green-up, and a pack shipping
@@ -81,8 +95,14 @@ def tool(name: str) -> bool:
     return False
 
 
-def find_map(source: Path, kind: str, variant: int = 1) -> Path | None:
+def find_map(source: Path, kind: str, variant: int = 1, stem: str | None = None) -> Path | None:
     """The file in `source` holding `kind`, or None.
+
+    `stem` scopes the search to one set. A directory holding several -- the
+    character textures keep `T_Knight_*`, `T_Hair_1_*` and `T_Regular_Male_*`
+    side by side -- otherwise answers with whichever set happens to own the
+    shortest name for each map, and returns a base colour, a normal and a
+    roughness belonging to three different things.
 
     Matched on the suffix rather than the whole name so a set can be found
     without being told what it calls itself, which is what lets a directory be
@@ -97,6 +117,8 @@ def find_map(source: Path, kind: str, variant: int = 1) -> Path | None:
     for name in KINDS[kind]["names"]:
         for extension in EXTENSIONS:
             hits = sorted(source.glob(f"*{name}*.{extension}"), key=lambda p: (len(p.name), p.name))
+            if stem:
+                hits = [h for h in hits if h.name.lower().startswith(stem.lower())]
             if hits:
                 return hits[variant - 1] if variant <= len(hits) else None
     return None
@@ -133,7 +155,16 @@ def encode(source: Path, out: Path, kind: str, size: int, flip: bool) -> bool:
     return True
 
 
-def convert(source: Path, out: Path, prefix: str, size: int, flip: bool, kinds: list[str], variant: int) -> int:
+def convert(
+    source: Path,
+    out: Path,
+    prefix: str,
+    size: int,
+    flip: bool,
+    kinds: list[str],
+    variant: int,
+    stem: str | None,
+) -> int:
     """Convert every requested map found in `source`."""
     out.mkdir(parents=True, exist_ok=True)
     written = 0
@@ -142,7 +173,7 @@ def convert(source: Path, out: Path, prefix: str, size: int, flip: bool, kinds: 
         # Only base colour has colourways; a pack ships one normal and one ORM
         # that every recolour shares, so asking for the third of those is
         # asking for a file that does not exist.
-        found = find_map(source, kind, variant if kind == "basecolor" else 1)
+        found = find_map(source, kind, variant if kind == "basecolor" else 1, stem)
         if not found:
             print(f"  {kind:<10} -- not found, skipped")
             continue
@@ -150,6 +181,7 @@ def convert(source: Path, out: Path, prefix: str, size: int, flip: bool, kinds: 
         if not encode(found, target, kind, size, flip):
             return -1
         codec = "UASTC" if KINDS[kind]["uastc"] else "ETC1S"
+
         before = found.stat().st_size
         after = target.stat().st_size
         print(f"  {kind:<10} {found.name} -> {target.name}  {codec:<5} {before / 1e6:6.1f}MB -> {after / 1e6:5.2f}MB")
@@ -178,6 +210,11 @@ def main(argv: list[str] | None = None) -> int:
     # down, which means the source was authored the other way up.
     ap.add_argument("--flip", action="store_true", help="flip vertically while encoding")
     ap.add_argument(
+        "--stem",
+        default=None,
+        help="only consider files whose name starts with this, for a directory holding several sets",
+    )
+    ap.add_argument(
         "--variant",
         type=int,
         default=1,
@@ -192,7 +229,16 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print(f"[bevy-textures] {args.source} -> {args.out} at {args.size}px")
-    written = convert(args.source, args.out, args.prefix, args.size, args.flip, args.kinds, args.variant)
+    written = convert(
+        args.source,
+        args.out,
+        args.prefix,
+        args.size,
+        args.flip,
+        args.kinds,
+        args.variant,
+        args.stem,
+    )
     if written < 0:
         return 1
     if written == 0:

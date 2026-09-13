@@ -70,8 +70,11 @@ def test_only_base_colour_is_srgb():
     assert not any(KINDS[k]["srgb"] for k in KINDS if k != "basecolor")
 
 
-def test_base_colour_is_the_only_etc1s_map():
-    """ETC1S reconstructs chroma from a shared palette, which is fine for a
-    colour and destroys a direction vector."""
-    assert KINDS["basecolor"]["uastc"] is False
-    assert all(KINDS[k]["uastc"] for k in KINDS if k != "basecolor")
+def test_every_map_is_uastc_because_bevy_cannot_load_etc1s():
+    """ETC1S is smaller and would suit albedo, and bevy rejects it.
+
+    ETC1S in a KTX2 arrives under BasisLZ supercompression, and bevy_image's
+    reader handles only ZLIB and Zstandard. Confirmed in the running game: an
+    ETC1S base colour failed to load while the UASTC maps beside it were fine.
+    """
+    assert all(KINDS[k]["uastc"] for k in KINDS)
