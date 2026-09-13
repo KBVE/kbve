@@ -13,11 +13,20 @@ tasks:
         script: 'cd web && npm run build'
         outputs: ['web/dist']
 
-    # The inherited rust lint and test compile src/rest/spa.rs, whose RustEmbed
-    # derive names `web/dist` as its folder. The derive resolves that at compile
-    # time, so on a clean checkout -- CI, or a fresh worktree -- both fail with a
-    # missing folder rather than anything about the code being linted. Neither
-    # task is declared here otherwise; these entries exist only to add the dep.
+    # The inherited rust build, lint and test all compile src/rest/spa.rs, whose
+    # RustEmbed derive names `web/dist` as its folder. The derive resolves that
+    # at compile time, so on a clean checkout -- CI, or a fresh worktree -- they
+    # fail with a missing folder rather than anything about the code being
+    # linted. None of the three is declared here otherwise; these entries exist
+    # only to add the dep.
+    #
+    # `build` was left out when lint and test got this in #16732. `moon ci` runs
+    # the lint and test lane rather than `:build`, so nothing in CI noticed --
+    # but `moon run jobboard:build` fails on a fresh worktree, and would fail in
+    # CI the day a project depends on this one and pulls it in through `^:build`.
+    build:
+        deps: ['~:web-build']
+
     lint:
         deps: ['~:web-build']
 
