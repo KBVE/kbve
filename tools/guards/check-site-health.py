@@ -36,7 +36,8 @@ GAP_HELP = {
     "twitter-image": "no twitter:image with an absolute URL",
     "favicon-target-missing": "its <head> points at a favicon that is not in public/",
     "apple-touch-icon": "no apple-touch-icon.png -- a phone bookmark is blank",
-    "manifest-missing": "no site.webmanifest",
+    "manifest-missing": "no web manifest",
+    "manifest-not-linked": "a manifest no page links to",
     "manifest-invalid-json": "a site.webmanifest that does not parse",
     "manifest-icon-missing": "a manifest naming an icon that is not in public/",
     "robots-missing": "no robots.txt",
@@ -90,8 +91,46 @@ def declared_favicon(config: str) -> str:
     return match.group(1) if match else DEFAULT_FAVICON
 
 
-def manifest_gaps(site: Path) -> list[str]:
-    manifest = site / "public" / "site.webmanifest"
+def linked_manifest(config: str) -> str | None:
+    """The href of the config's `rel: 'manifest'` link, if it declares one."""
+    for match in re.finditer(r"rel:\s*'manifest'", config):
+        # Forward first: attrs are written rel-then-href here, and a backward
+        # window picks up the href of whichever link precedes this one -- the
+        # apple-touch-icon PNG, in the config this was first written against.
+        ahead = re.search(r"href:\s*'([^']+)'", config[match.end() : match.end() + 200])
+        if ahead:
+            return ahead.group(1)
+        behind = re.findall(
+            r"href:\s*'([^']+)'", config[max(0, match.start() - 200) : match.start()]
+        )
+        if behind:
+            return behind[-1]
+    return None
+
+
+def manifest_gaps(site: Path, config: str) -> list[str]:
+    """A manifest is only reachable if something links to it.
+
+    astro-kbve is why this checks both halves: it ships a public/manifest.json
+    naming two icons that are not in the tree, and no page links to it, so the
+    file has never been read by anything.
+    """
+    public = site / "public"
+    linked = linked_manifest(config)
+
+    if linked:
+        manifest = public / linked.lstrip("/")
+    else:
+        # Either spelling is fine; not being linked at all is not.
+        found = [
+            candidate
+            for candidate in (public / "site.webmanifest", public / "manifest.json")
+            if candidate.is_file()
+        ]
+        if not found:
+            return ["manifest-missing"]
+        manifest = found[0]
+
     if not manifest.is_file():
         return ["manifest-missing"]
 
@@ -100,11 +139,15 @@ def manifest_gaps(site: Path) -> list[str]:
     except json.JSONDecodeError:
         return ["manifest-invalid-json"]
 
+    found = [] if linked else ["manifest-not-linked"]
+
     for icon in data.get("icons", []):
         src = str(icon.get("src", "")).lstrip("/")
-        if src and not (site / "public" / src).is_file():
-            return ["manifest-icon-missing"]
-    return []
+        if src and not (public / src).is_file():
+            found.append("manifest-icon-missing")
+            break
+
+    return found
 
 
 def gaps(site: Path) -> list[str]:
@@ -124,7 +167,7 @@ def gaps(site: Path) -> list[str]:
     if not (public / "apple-touch-icon.png").is_file():
         found.append("apple-touch-icon")
 
-    found.extend(manifest_gaps(site))
+    found.extend(manifest_gaps(site, config))
 
     robots = public / "robots.txt"
     if not robots.is_file():

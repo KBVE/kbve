@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Mirror the root Cargo.toml workspace tables into every
-apps/**/Cargo.workspace.toml Docker stub manifest.
+Cargo.workspace.toml Docker stub manifest under apps/ and services/.
 
 Docker builds copy the stub as /app/Cargo.toml, so any workspace-inherited
 value fails unless the stub carries the same table. That is true of
@@ -81,9 +81,15 @@ def main() -> int:
     check = "--check" in sys.argv
     root = (ROOT / "Cargo.toml").read_text()
     sections = [extract_section(root, name) for name in SECTIONS]
-    stubs = sorted((ROOT / "apps").rglob("Cargo.workspace.toml"))
+    # services/ as well as apps/: a stub is wherever a Dockerfile copies one as
+    # /app/Cargo.toml, and services/api/gate is the first outside apps/.
+    stubs = sorted(
+        stub
+        for parent in ("apps", "services")
+        for stub in (ROOT / parent).rglob("Cargo.workspace.toml")
+    )
     if not stubs:
-        raise SystemExit("no Cargo.workspace.toml stubs found under apps/")
+        raise SystemExit("no Cargo.workspace.toml stubs found under apps/ or services/")
 
     drifted = []
     for stub in stubs:

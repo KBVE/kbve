@@ -66,6 +66,13 @@ bevy = { workspace = true, features = [
 	"zstd_rust",
 ] }
 mmorpg_world = { path = "../../../crates/mmorpg_world" }
+# Terrain chunks are built on a worker rather than in the streaming system.
+# bevy's own AsyncComputeTaskPool is not an option: bevy 0.19 gates
+# `multi_threaded` off on wasm, so the browser would silently fall back to
+# doing the work inline. This dispatches to web workers over the shared memory
+# the `build-web` lane already links with.
+bevy_tasker = { path = "../../../crates/bevy_tasker" }
+crossbeam-channel = { workspace = true }
 kinetree = { path = "../../../crates/kinetree" }
 # `net` only -- see the feature above.
 mmorpg_net = { path = "../../../crates/mmorpg_net", optional = true }
