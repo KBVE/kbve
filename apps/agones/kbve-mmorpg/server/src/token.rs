@@ -48,11 +48,24 @@ const CROSS_ORIGIN_RESOURCE_POLICY: HeaderName =
 pub struct HttpState {
     pub accounts: Option<Arc<Accounts>>,
     pub private_key: [u8; 32],
-    /// The address the token says to connect to. Inside the cluster this is the
-    /// pod's own game port; netcode checks it against where the packet lands.
+    /// The address written into the token, which must be the address the game
+    /// socket *binds* -- not the address a player reaches it by.
+    ///
+    /// netcode checks the two against each other on every connection request:
+    /// `server_addr_matches(local_addr, token_addr)` compares the port first
+    /// and refuses outright when they differ. Both sides are fed from the one
+    /// `MMORPG_GAME_ADDR` read in `main`, which is what keeps them equal.
+    ///
+    /// Putting the public host here is the obvious-looking change and it breaks
+    /// every join: `mmorpg.kbve.com:443` against a listener on `0.0.0.0:7960`
+    /// fails the port comparison, the server logs "server ignored connection
+    /// request" at info level, and the client waits until it times out. There
+    /// are tests below; please read them before changing this field.
     pub game_addr: SocketAddr,
     /// What a browser should open. Behind the gateway that is a public `wss://`
-    /// URL, which is not derivable from the address the server binds to.
+    /// URL, which is not derivable from the address the server binds to, and is
+    /// not interchangeable with [`HttpState::game_addr`]: the browser dials
+    /// this one, netcode validates that one.
     pub public_ws_url: String,
 }
 
@@ -249,6 +262,19 @@ pub fn unpack_identity(user_data: &[u8; USER_DATA_BYTES]) -> Identity {
     Identity::guest()
 }
 
+/// netcode's own rule for whether a connection request belongs to this server,
+/// reproduced from `lightyear_netcode::server::server_addr_matches` so the
+/// tests assert against the real comparison rather than a description of it.
+#[cfg(test)]
+fn server_addr_matches(local_addr: SocketAddr, token_addr: SocketAddr) -> bool {
+    if local_addr.port() != token_addr.port() || local_addr.is_ipv4() != token_addr.is_ipv4() {
+        return false;
+    }
+    local_addr.ip() == token_addr.ip()
+        || (local_addr.ip().is_unspecified() && token_addr.ip().is_loopback())
+        || (local_addr.ip().is_loopback() && token_addr.ip().is_unspecified())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -325,6 +351,57 @@ mod tests {
                 .and_then(|v| v.to_str().ok()),
             Some("cross-origin"),
         );
+    }
+
+    /// The address in the token and the address the socket binds are one value,
+    /// and netcode requires that they agree. `main` reads MMORPG_GAME_ADDR once
+    /// and hands it to both halves; this pins the property that makes doing so
+    /// correct rather than coincidental.
+    #[test]
+    fn the_token_names_the_address_the_socket_binds() {
+        let bound: SocketAddr = "0.0.0.0:7960".parse().unwrap();
+        assert!(
+            server_addr_matches(bound, bound),
+            "netcode must accept a request for the address it listens on"
+        );
+    }
+
+    /// The change someone will eventually try, and the reason it must not be
+    /// made.
+    ///
+    /// The public URL is a different fact doing a different job: the browser
+    /// dials wss://mmorpg.kbve.com/ws, the gateway terminates TLS and forwards
+    /// to the pod, and netcode never sees that hostname. Writing it into the
+    /// token replaces a working check with a silent refusal -- no error to the
+    /// player, no warning above info level, just a join that never completes.
+    #[test]
+    fn the_public_gateway_address_would_be_refused() {
+        let bound: SocketAddr = "0.0.0.0:7960".parse().unwrap();
+        let public_gateway: SocketAddr = "10.0.0.74:443".parse().unwrap();
+        assert!(
+            !server_addr_matches(bound, public_gateway),
+            "a token naming the public address is ignored by the server, and the player \
+             sees a connection that never finishes"
+        );
+    }
+
+    /// Even keeping the port, only one substitution is allowed: unspecified
+    /// against loopback, which is how a local server and a local client find
+    /// each other.
+    #[test]
+    fn a_local_client_still_matches_a_wildcard_listener() {
+        let bound: SocketAddr = "0.0.0.0:7960".parse().unwrap();
+        let loopback: SocketAddr = "127.0.0.1:7960".parse().unwrap();
+        assert!(server_addr_matches(bound, loopback));
+        assert!(server_addr_matches(loopback, bound));
+    }
+
+    /// The same port on a different interface is not the same server.
+    #[test]
+    fn another_host_on_the_same_port_is_not_this_server() {
+        let bound: SocketAddr = "10.0.0.5:7960".parse().unwrap();
+        let elsewhere: SocketAddr = "10.0.0.6:7960".parse().unwrap();
+        assert!(!server_addr_matches(bound, elsewhere));
     }
 
     #[test]
