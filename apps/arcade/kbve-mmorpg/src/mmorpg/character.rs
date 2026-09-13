@@ -143,6 +143,15 @@ fn mask_group(name: &str, parent: u32) -> u32 {
 #[derive(Component)]
 pub struct Character;
 
+/// A character whose body is moved by something other than [`apply_movement`].
+///
+/// The rig, the gait ladder and the foot solver all read velocity, ground
+/// contact and intent, and none of them care where those came from -- so a
+/// replicated player can wear the whole animation stack as long as nothing
+/// local also writes its velocity. This marker is that exclusion.
+#[derive(Component)]
+pub struct Puppet;
+
 /// What a character is trying to do this frame, in world space.
 ///
 /// The seam between "who decides" and "what happens". It is also the shape a
@@ -293,6 +302,7 @@ impl Plugin for CharacterPlugin {
             Update,
             (
                 apply_movement,
+                drive_puppets,
                 pick_gait,
                 pick_bearing,
                 face_travel_direction,
@@ -739,6 +749,76 @@ pub fn spawn_character(commands: &mut Commands, position: Vec3) -> Entity {
         ))
         .id()
 }
+
+/// Dresses an existing entity as a character whose body someone else moves.
+///
+/// The same components [`spawn_character`] gives a local body, minus everything
+/// that would make this one simulate: no rigid body, no collider, no jump. What
+/// stays is the ground probe, because the gait ladder needs to know whether the
+/// body is in the air and a replicated velocity does not say.
+///
+/// [`dress`] picks the entity up from here exactly as it picks up a local one,
+/// so the whole rig -- skeleton, gait clips, pose playback, foot solver -- comes
+/// with it for free. The caller's job is only to keep writing the velocity.
+/// Compiled with the network, which is the only thing that owns a body it did
+/// not spawn. [`Puppet`] itself is unconditional: the exclusion it names is a
+/// property of the mover, not of the feature.
+#[cfg(feature = "net")]
+pub fn puppet_character(commands: &mut Commands, entity: Entity) {
+    commands.entity(entity).insert((
+        Character,
+        Puppet,
+        // A kinematic body, which is what makes the thing move at all: avian
+        // syncs `Position` into `Transform` for bodies it knows about and for
+        // nothing else, so a replicated position on a bare entity leaves the
+        // rendered body at the world origin -- which is where every remote
+        // player has silently stood since the capsule. Kinematic and not
+        // dynamic because gravity, contacts and the solver all belong to the
+        // server; integrating the replicated velocity between snapshots is the
+        // whole of what is wanted here, and that is exactly what it does.
+        RigidBody::Kinematic,
+        MoveIntent::default(),
+        Grounded(false),
+        Gait::Idle,
+        Bearing::default(),
+        Heading::default(),
+        super::action::Arms::default(),
+        Visibility::default(),
+        ShapeCaster::new(
+            Collider::sphere(CHARACTER_RADIUS * 0.9),
+            Vec3::ZERO,
+            Quat::IDENTITY,
+            Dir3::NEG_Y,
+        )
+        .with_max_distance(CHARACTER_HEIGHT * 0.5 + GROUND_PROBE),
+    ));
+}
+
+/// Reads a puppet's velocity back into the intent the animation stack expects.
+///
+/// [`apply_movement`] writes velocity *from* intent; this is the same seam
+/// walked the other way. Every clip choice downstream -- which gait, which
+/// start, whether a stop plays -- keys off the wish and the ground contact, so
+/// a puppet with a velocity and nothing else stands still while it slides.
+///
+/// The run flag is recovered from the speed rather than replicated: the sprint
+/// key is a modifier on a speed the server already sends, so the speed is the
+/// message and the key is not.
+fn drive_puppets(
+    mut puppets: Query<(&LinearVelocity, &ShapeHits, &mut MoveIntent, &mut Grounded), Puppeted>,
+) {
+    for (velocity, hits, mut intent, mut grounded) in &mut puppets {
+        grounded.0 = !hits.is_empty();
+        let planar = Vec3::new(velocity.x, 0.0, velocity.z);
+        intent.wish = planar.normalize_or_zero();
+        intent.run = planar.length() > (WALK_SPEED + RUN_SPEED) * 0.5;
+        intent.jump = false;
+        intent.blocked = false;
+    }
+}
+
+/// A puppet the pose player still drives; a corpse is owned by its death clip.
+type Puppeted = (With<Puppet>, Without<super::action::Frozen>);
 
 fn dress(
     mut commands: Commands,
@@ -1194,7 +1274,11 @@ pub fn find_bone(
 
 /// Every character the mover drives, with the ground contact and cadence that decide whether it drives at all.
 /// A frozen body has stopped driving itself; the death clip owns it from then on.
-type Driven = (With<Character>, Without<super::action::Frozen>);
+type Driven = (
+    With<Character>,
+    Without<super::action::Frozen>,
+    Without<Puppet>,
+);
 
 type MovingCharacters<'w, 's> = Query<
     'w,

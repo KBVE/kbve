@@ -10,7 +10,10 @@ Three things share the process:
 
 - **the sim** — owns the main thread, because bevy's `ScheduleRunnerPlugin`
   blocks. 30 Hz fixed tick, kinematic character bodies, server-authoritative
-  movement.
+  movement. A kinematic body is not moved by gravity and is not pushed out of a
+  collider, so height is not the solver's to decide: characters are placed on
+  `mmorpg_world::height_at`, the same heightfield the client walks. There is no
+  jump yet — the protocol carries one, the sim does not act on it.
 - **the HTTP door** (`/healthz`, `POST /token`) — on a tokio runtime with two
   worker threads, so a slow request cannot stall a tick.
 - **Agones** — `Ready()` once, then a health ping every two seconds. Absent
@@ -40,9 +43,9 @@ still good against the pod that comes after it.
 ## Running it locally
 
 ```bash
-cargo run -p mmorpg-server
+cargo run -p kbve-mmorpg-server
 # then point a client at it
-MMORPG_SERVER=http://127.0.0.1:7961/token moon run mmorpg:run
+MMORPG_SERVER=http://127.0.0.1:7101/token moon run kbve-mmorpg:run
 ```
 
 `GAME_PRIVATE_KEY` unset means the all-zero development key, which anyone
@@ -51,8 +54,8 @@ cluster the Fleet supplies it from the `mmorpg-netcode` secret.
 
 | variable | default | what it does |
 | --- | --- | --- |
-| `MMORPG_GAME_ADDR` | `0.0.0.0:7960` | the WebSocket the game speaks |
-| `MMORPG_HTTP_ADDR` | `0.0.0.0:7961` | `/healthz` and `/token` |
+| `MMORPG_GAME_ADDR` | `0.0.0.0:7100` | the WebSocket the game speaks |
+| `MMORPG_HTTP_ADDR` | `0.0.0.0:7101` | `/healthz` and `/token` |
 | `MMORPG_PUBLIC_WS_URL` | derived from the bind address | what the token tells a browser to open |
 | `SUPABASE_URL` | unset | unset means guests only — it does not fail open |
 | `GAME_PRIVATE_KEY` | the all-zero dev key | signs and checks `ConnectToken`s |

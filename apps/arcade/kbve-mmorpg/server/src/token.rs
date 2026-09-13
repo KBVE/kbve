@@ -16,6 +16,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 
 use axum::Json;
+use axum::body::Bytes;
 use axum::extract::State;
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, header};
 use axum::routing::{get, post};
@@ -166,10 +167,19 @@ fn cors() -> CorsLayer {
 /// The JWT may arrive in the body or as a bearer header: a browser fetch finds
 /// the body easier and a curl finds the header easier, and neither needs to be
 /// wrong.
+///
+/// The body is read as bytes rather than through `Json`, because a guest has
+/// nothing to send and the client sends exactly that: an empty body typed
+/// `application/json`. `Option<Json<_>>` is `None` only when the content type
+/// is absent, so a typed empty body was a 400 and every guest -- which is every
+/// player today -- was refused a token and left in a single-player world. An
+/// empty body is the request with nothing in it; a non-empty one that will not
+/// parse is still an error, because that is a client saying something it got
+/// wrong rather than a client saying nothing.
 async fn issue(
     State(state): State<HttpState>,
     headers: HeaderMap,
-    body: Option<Json<TokenRequest>>,
+    body: Bytes,
 ) -> Result<Json<TokenResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Cheapest refusal first: a request that will not be served should not pay
     // for a JWKS fetch or a signature.
@@ -204,7 +214,26 @@ async fn issue(
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
         .map(str::to_owned);
-    let presented = from_header.or_else(|| body.and_then(|Json(b)| b.jwt));
+    let presented = match from_header {
+        Some(jwt) => Some(jwt),
+        None => {
+            let body = body.trim_ascii();
+            if body.is_empty() {
+                None
+            } else {
+                serde_json::from_slice::<TokenRequest>(body)
+                    .map_err(|e| {
+                        (
+                            StatusCode::BAD_REQUEST,
+                            Json(ErrorResponse {
+                                error: format!("unreadable token request: {e}"),
+                            }),
+                        )
+                    })?
+                    .jwt
+            }
+        }
+    };
 
     let who = resolve(state.accounts.as_deref(), presented.as_deref()).map_err(|reason| {
         (
@@ -370,6 +399,41 @@ mod tests {
     #[tokio::test]
     async fn a_world_with_room_admits() {
         assert_eq!(ask(test_router()).await, StatusCode::OK);
+    }
+
+    async fn ask_with(router: axum::Router, body: &'static str) -> StatusCode {
+        router
+            .oneshot(
+                Request::builder()
+                    .method(Method::POST)
+                    .uri("/token")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap()
+            .status()
+    }
+
+    /// What the client actually sends: `application/json` and no body at all,
+    /// because a guest has no credential to put in one. The tests used to post
+    /// `{}` and so agreed with nothing that exists -- the shipped client was
+    /// refused every token it ever asked for.
+    #[tokio::test]
+    async fn an_empty_body_is_a_guest() {
+        assert_eq!(ask_with(test_router(), "").await, StatusCode::OK);
+    }
+
+    /// Saying something unreadable is not the same as saying nothing, and is
+    /// still refused: silently treating it as a guest would hide a client
+    /// sending a malformed credential.
+    #[tokio::test]
+    async fn an_unreadable_body_is_refused() {
+        assert_eq!(
+            ask_with(test_router(), "{\"jwt\":").await,
+            StatusCode::BAD_REQUEST
+        );
     }
 
     /// The health check must answer while the world is full: it is how the
