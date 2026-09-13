@@ -308,6 +308,29 @@ $$;
 -- PROXY SURFACE: auth.uid() only, entered by $username
 -- ===========================================
 
+-- Username resolution used by the proxy surface. profile.get_id_by_username
+-- is in this mirror and in production but in no migration, so a database
+-- built from migrations alone does not have it; this resolves against the
+-- username table's own CHECKs rather than depending on something that is
+-- not really there.
+CREATE OR REPLACE FUNCTION profile.user_id_for_username(p_username text)
+RETURNS uuid
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT u.user_id
+      FROM profile.username AS u
+     WHERE u.username = lower(btrim(coalesce(p_username, '')))
+     LIMIT 1;
+$$;
+
+ALTER FUNCTION profile.user_id_for_username(text) OWNER TO postgres;
+REVOKE ALL ON FUNCTION profile.user_id_for_username(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION profile.user_id_for_username(text) TO authenticated, service_role;
+
+
 CREATE OR REPLACE FUNCTION profile.proxy_friend_request(p_username text)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -321,7 +344,7 @@ BEGIN
     IF v_me IS NULL THEN
         RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '28000';
     END IF;
-    v_target := profile.get_id_by_username(p_username);
+    v_target := profile.user_id_for_username(p_username);
     IF v_target IS NULL THEN
         RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
     END IF;
@@ -345,7 +368,7 @@ BEGIN
     IF v_me IS NULL THEN
         RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '28000';
     END IF;
-    v_peer := profile.get_id_by_username(p_username);
+    v_peer := profile.user_id_for_username(p_username);
     IF v_peer IS NULL THEN
         RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
     END IF;
@@ -366,7 +389,7 @@ BEGIN
     IF v_me IS NULL THEN
         RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '28000';
     END IF;
-    v_peer := profile.get_id_by_username(p_username);
+    v_peer := profile.user_id_for_username(p_username);
     IF v_peer IS NULL THEN
         RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
     END IF;
@@ -387,7 +410,7 @@ BEGIN
     IF v_me IS NULL THEN
         RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '28000';
     END IF;
-    v_target := profile.get_id_by_username(p_username);
+    v_target := profile.user_id_for_username(p_username);
     IF v_target IS NULL THEN
         RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
     END IF;
@@ -408,7 +431,7 @@ BEGIN
     IF v_me IS NULL THEN
         RAISE EXCEPTION 'Not authenticated' USING ERRCODE = '28000';
     END IF;
-    v_target := profile.get_id_by_username(p_username);
+    v_target := profile.user_id_for_username(p_username);
     IF v_target IS NULL THEN
         RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
     END IF;

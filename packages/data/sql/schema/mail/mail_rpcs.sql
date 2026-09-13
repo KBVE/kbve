@@ -59,6 +59,7 @@ DECLARE
     v_subject  text;
     v_reply    text;
     v_sent_24h integer;
+    v_peer     uuid;
     v_id       uuid;
 BEGIN
     IF p_user_id IS NULL THEN
@@ -96,6 +97,7 @@ BEGIN
 
     PERFORM pg_advisory_xact_lock(hashtextextended('mail.outbound:' || p_user_id::text, 0));
 
+    -- Someone who wrote to you first consented by writing.
     IF NOT EXISTS (
         SELECT 1
           FROM mail.messages AS m
@@ -103,7 +105,21 @@ BEGIN
            AND m.direction = 'in'
            AND lower(m.from_addr) = v_to
     ) THEN
-        RETURN jsonb_build_object('ok', false, 'reason', 'not_a_reply');
+        -- Otherwise the only way to open a conversation is a friendship the
+        -- recipient accepted. Local addresses only: a cold mail to an
+        -- external address is the deliverability risk this gate exists for,
+        -- and no consent held here covers a stranger's mailbox. Compared
+        -- whole, never split on '@' -- 'x@herbmail.com@evil.example' splits
+        -- to a local-looking domain.
+        IF v_to ~ '^[a-z0-9_-]{3,63}@herbmail\.com$' THEN
+            SELECT u.user_id INTO v_peer
+              FROM profile.username AS u
+             WHERE u.username || '@herbmail.com' = v_to;
+        END IF;
+
+        IF v_peer IS NULL OR NOT profile.may_contact(p_user_id, v_peer) THEN
+            RETURN jsonb_build_object('ok', false, 'reason', 'not_a_reply');
+        END IF;
     END IF;
 
     SELECT count(*) INTO v_sent_24h
@@ -700,3 +716,66 @@ $$;
 
 REVOKE ALL ON FUNCTION public.herbmail_thread_list(uuid, integer, timestamptz, uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.herbmail_thread_list(uuid, integer, timestamptz, uuid, text) TO service_role;
+
+-- herbmail-api verifies the JWT itself and holds a trusted user id, so it
+-- calls the service_ surface rather than proxy_, which resolves auth.uid()
+-- and would be null under the service key. These wrappers exist so that is
+-- one round trip instead of resolving the username separately, and so the
+-- API's RPC surface stays uniformly public.herbmail_*.
+
+CREATE OR REPLACE FUNCTION public.herbmail_friend_list(
+    p_user_id   uuid,
+    p_limit     integer     DEFAULT 50,
+    p_before    timestamptz DEFAULT NULL,
+    p_before_id uuid        DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+    SELECT profile.service_friend_list(p_user_id, p_limit, p_before, p_before_id);
+$$;
+
+CREATE OR REPLACE FUNCTION public.herbmail_friend_act(
+    p_user_id  uuid,
+    p_username text,
+    p_action   text,
+    p_accept   boolean DEFAULT NULL
+)
+RETURNS jsonb
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+    v_peer uuid;
+BEGIN
+    IF p_user_id IS NULL THEN
+        RETURN jsonb_build_object('ok', false, 'reason', 'bad_request');
+    END IF;
+    v_peer := profile.get_id_by_username(p_username);
+    IF v_peer IS NULL THEN
+        RETURN jsonb_build_object('ok', false, 'reason', 'no_such_user');
+    END IF;
+
+    RETURN CASE p_action
+        WHEN 'request' THEN profile.service_friend_request(p_user_id, v_peer)
+        WHEN 'respond' THEN profile.service_friend_respond(p_user_id, v_peer, p_accept)
+        WHEN 'remove'  THEN profile.service_friend_remove(p_user_id, v_peer)
+        WHEN 'block'   THEN profile.service_block(p_user_id, v_peer)
+        WHEN 'unblock' THEN profile.service_unblock(p_user_id, v_peer)
+        ELSE jsonb_build_object('ok', false, 'reason', 'bad_action')
+    END;
+END;
+$$;
+
+ALTER FUNCTION public.herbmail_friend_list(uuid, integer, timestamptz, uuid) OWNER TO postgres;
+ALTER FUNCTION public.herbmail_friend_act(uuid, text, text, boolean)         OWNER TO postgres;
+
+REVOKE ALL ON FUNCTION public.herbmail_friend_list(uuid, integer, timestamptz, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.herbmail_friend_act(uuid, text, text, boolean)         FROM PUBLIC, anon, authenticated;
+
+GRANT EXECUTE ON FUNCTION public.herbmail_friend_list(uuid, integer, timestamptz, uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.herbmail_friend_act(uuid, text, text, boolean)         TO service_role;
