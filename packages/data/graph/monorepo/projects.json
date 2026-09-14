@@ -2211,7 +2211,7 @@
         "name": "kbve-gate",
         "type": "application",
         "data": {
-          "root": "apps/kbve/kbve-gate",
+          "root": "services/api/gate",
           "name": "kbve-gate",
           "layer": "application",
           "stack": "unknown",
@@ -2257,7 +2257,7 @@
         "name": "kbve-mmorpg-server",
         "type": "application",
         "data": {
-          "root": "apps/agones/kbve-mmorpg/server",
+          "root": "apps/arcade/kbve-mmorpg/server",
           "name": "kbve-mmorpg-server",
           "layer": "application",
           "stack": "unknown",
@@ -4311,6 +4311,11 @@
         {
           "source": "kbve-mmorpg",
           "target": "protobuf",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "bevy_tasker",
           "type": "static"
         },
         {
