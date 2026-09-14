@@ -23,6 +23,7 @@ export const protoRegistry = [
 		name: 'common',
 		protoFile: 'kbve/common.proto',
 		package: 'kbve.common',
+		canonicalPackages: ['kbve.common.v1'],
 	},
 	{
 		// No frozen counterpart: dialogue is authored against kbve.dialogue.v1
@@ -85,6 +86,7 @@ export const protoRegistry = [
 		name: 'clickhouse',
 		protoFile: 'jedi/clickhouse.proto',
 		package: 'clickhouse',
+		canonicalPackages: ['kbve.clickhouse.v1'],
 	},
 	{
 		name: 'argocd',
@@ -161,11 +163,21 @@ export const protoRegistry = [
 		name: 'forum',
 		protoFile: 'kbve/forum.proto',
 		package: 'kbve.forum',
+		canonicalPackages: [
+			'kbve.forum.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
 	},
 	{
 		name: 'meme',
 		protoFile: 'meme/meme.proto',
 		package: 'meme',
+		canonicalPackages: [
+			'kbve.meme.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
 	},
 	{
 		name: 'schema',
@@ -176,6 +188,7 @@ export const protoRegistry = [
 		name: 'redis',
 		protoFile: 'jedi/redis.proto',
 		package: 'redis',
+		canonicalPackages: ['kbve.redis.v1'],
 	},
 	{
 		name: 'kbveproto',
@@ -186,11 +199,13 @@ export const protoRegistry = [
 		name: 'twitch',
 		protoFile: 'jedi/twitch.proto',
 		package: 'twitch',
+		canonicalPackages: ['kbve.twitch.v1'],
 	},
 	{
 		name: 'staff',
 		protoFile: 'kbve/staff.proto',
 		package: 'kbve.staff',
+		canonicalPackages: ['kbve.staff.v1'],
 	},
 	{
 		name: 'profile',
@@ -198,19 +213,32 @@ export const protoRegistry = [
 		package: 'kbve.profile',
 	},
 	{
+		// The frozen tree split git across three packages -- `github`, `git`
+		// and `forgejo` -- so it needed three entries. kbve.git.v1 is one
+		// package across three files, and the zod generator filters by package
+		// rather than by file, so three entries would emit three copies of the
+		// same schema. github-schema.ts, git_common-schema.ts and
+		// forgejo-schema.ts are one file now.
+		//
+		// The descriptors stay: `github` keeps the protoFile so the frozen
+		// tree is still compiled and still checked for staleness.
 		name: 'github',
 		protoFile: 'git/github.proto',
 		package: 'github',
+		outputPath: 'generated/git-schema.ts',
+		canonicalPackages: ['kbve.git.v1'],
 	},
 	{
 		name: 'git_common',
 		protoFile: 'git/git_common.proto',
 		package: 'git',
+		descriptorOnly: true,
 	},
 	{
 		name: 'forgejo',
 		protoFile: 'git/forgejo.proto',
 		package: 'forgejo',
+		descriptorOnly: true,
 	},
 	{
 		name: 'snapshot',
@@ -221,11 +249,13 @@ export const protoRegistry = [
 		name: 'groq',
 		protoFile: 'jedi/groq.proto',
 		package: 'groq',
+		canonicalPackages: ['kbve.groq.v1'],
 	},
 	{
 		name: 'jedi',
 		protoFile: 'jedi/jedi.proto',
 		package: 'jedi',
+		canonicalPackages: ['kbve.jedi.v1'],
 	},
 	{
 		name: 'pool',
@@ -241,6 +271,11 @@ export const protoRegistry = [
 		name: 'icons',
 		protoFile: 'icon/icons.proto',
 		package: 'icon',
+		canonicalPackages: [
+			'kbve.icon.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
 	},
 	{
 		name: 'mc_lot',
@@ -256,6 +291,7 @@ export const protoRegistry = [
 		name: 'chat',
 		protoFile: 'kbve/chat.proto',
 		package: 'kbve.chat',
+		canonicalPackages: ['kbve.chat.v1'],
 		vendorTo: [{ path: '../../npm/chat/src/generated/chat-schema.ts' }],
 	},
 	{
