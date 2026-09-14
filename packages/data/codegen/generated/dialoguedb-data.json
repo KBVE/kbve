@@ -1,0 +1,1703 @@
+{
+  "graphs": [
+    {
+      "description": "Conversation graph for Cleric.",
+      "ref": "cleric",
+      "id": "01M2GQ1SW51N8QDMPG91YWH89Y",
+      "name": "Cleric",
+      "defaultSpeakerRef": "01KSAVZ000ZGTDJX1D66K2ZJZ5",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Sit, if you are hurt. Stand if you are not, and let me look at you anyway."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Nothing new on you. Good."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Well?"
+          ],
+          "choices": [
+            {
+              "id": "ask_here",
+              "label": "What keeps you at a river crossing?",
+              "nextNodeId": "here",
+              "order": 0
+            },
+            {
+              "id": "tell_bitterroot",
+              "label": "The forager showed me bitterroot.",
+              "condition": {
+                "requiredFlags": [
+                  "wren_taught_bitterroot"
+                ],
+                "blockedFlags": [
+                  "cleric_taught_the_dressing"
+                ]
+              },
+              "nextNodeId": "bitterroot",
+              "order": 1
+            },
+            {
+              "id": "ask_bitterroot_again",
+              "label": "About the bitterroot.",
+              "condition": {
+                "requiredFlags": [
+                  "cleric_taught_the_dressing"
+                ]
+              },
+              "nextNodeId": "bitterroot_again",
+              "order": 2
+            },
+            {
+              "id": "ask_water",
+              "label": "Is the water safe?",
+              "nextNodeId": "water",
+              "order": 3
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "id": "here",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "People go into that river faster than they come back out of it. Somebody ought to be standing on the bank when they do."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bitterroot",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "She would. It is good for what she uses it for and useless for what people think it is for. Boil it, do not chew it — chewed, it closes a throat as well as it closes a cut."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "cleric_taught_the_dressing"
+            }
+          ]
+        },
+        {
+          "id": "bitterroot_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Boiled. Not chewed. I will keep saying it until nobody needs telling."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "water",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Safer than the bridge, whatever the keeper is charging for it today."
+          ],
+          "condition": {
+            "blockedFlags": [
+              "marlow_toll_paid"
+            ]
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "water_paid",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You have paid for the dry way over, so it hardly matters. Drink upstream of the shallows regardless."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Go carefully. I would rather be bored."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Dockhand.",
+      "ref": "dockhand",
+      "id": "01M2GQ1SW557ABYMDH6EDZMWJP",
+      "name": "Dockhand",
+      "defaultSpeakerRef": "01KSAVZ0001N3QVJK39ZBTWB12",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Mind the edge. Everyone says they're minding the edge right up until they aren't."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still dry, I see. Good."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "You want something or you want to stand there?"
+          ],
+          "choices": [
+            {
+              "id": "ask_river",
+              "label": "What's the river like?",
+              "nextNodeId": "river",
+              "order": 0
+            },
+            {
+              "id": "ask_work",
+              "label": "What do you shift?",
+              "nextNodeId": "work",
+              "order": 1
+            },
+            {
+              "id": "leave",
+              "label": "Stand there, mostly.",
+              "nextNodeId": "bye",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "id": "river",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Moves. That's the whole of it. Where it ran last year there's grass, and where there was grass I've lost a boot."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "work",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Whatever comes off the piers and up the road. Ask again when my back's better."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bye",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Suit yourself. Mind the edge."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Gate Warden.",
+      "ref": "gate-warden",
+      "id": "01M2GQ1SW6HQSD0XP562K2CMB2",
+      "name": "Gate Warden",
+      "defaultSpeakerRef": "01KSAVZ0000000000000WARDEN",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Road's long and the gate's open. Wipe your feet or don't, I'm not the one sweeping."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Back through, then."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Something you wanted, or just the shade?"
+          ],
+          "choices": [
+            {
+              "id": "ask_city",
+              "label": "What is this place?",
+              "nextNodeId": "city",
+              "order": 0
+            },
+            {
+              "id": "ask_road",
+              "label": "Where does the road go?",
+              "nextNodeId": "road",
+              "order": 1
+            },
+            {
+              "id": "leave",
+              "label": "Nothing. Carry on.",
+              "nextNodeId": "bye",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "id": "city",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Walls, a keep, and everyone inside them convinced the walls are for somebody else's benefit."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "road",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Down to the water, same as every road here. Follow it far enough and you'll smell the quay before you see it."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bye",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Mm."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Harbourmaster.",
+      "ref": "harbourmaster",
+      "id": "01M2GQ1SW6PAR6FHSCR8P02Q9H",
+      "name": "Harbourmaster",
+      "defaultSpeakerRef": "01KSAVZ0000000000000HARBRM",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "If you're here about the channel, it hasn't moved. If you're here about anything else, come in."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "It still hasn't moved."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Go on, then."
+          ],
+          "choices": [
+            {
+              "id": "ask_channel",
+              "label": "The channel has moved.",
+              "nextNodeId": "channel",
+              "order": 0
+            },
+            {
+              "id": "ask_capital",
+              "label": "Where does the cargo go?",
+              "nextNodeId": "capital",
+              "order": 1
+            },
+            {
+              "id": "leave",
+              "label": "Nothing at all.",
+              "nextNodeId": "bye",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "id": "channel",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The channel is where the map says it is. The water is somewhere else. Those are two separate problems and only one of them is mine."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "capital",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Up the road to the walls, and back down as something dearer. That's trade. I take a slice of both directions."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bye",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Then we agree the channel hasn't moved."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Keep Steward.",
+      "ref": "keep-steward",
+      "id": "01M2GQ1SW6QD96AFHM5F3RC5S3",
+      "name": "Keep Steward",
+      "defaultSpeakerRef": "01KSAVZ0000000000000STEWRD",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The keep is not open. I say that first because it saves us both the walk."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still not open."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Was there something else?"
+          ],
+          "choices": [
+            {
+              "id": "ask_keep",
+              "label": "What's inside?",
+              "nextNodeId": "keep",
+              "order": 0
+            },
+            {
+              "id": "ask_who",
+              "label": "Who runs this place?",
+              "nextNodeId": "who",
+              "order": 1
+            },
+            {
+              "id": "leave",
+              "label": "No. Thank you.",
+              "nextNodeId": "bye",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Grain, records, and a great deal of dust that has outlasted three stewards. I intend to be the fourth."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "who",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Officially, the seat. In practice, whoever is holding the ledger. Currently me."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bye",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Mind the flagstones."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Knight.",
+      "ref": "knight",
+      "id": "01M2GQ1SW6T07QDSCGGGYWR49F",
+      "name": "Knight",
+      "defaultSpeakerRef": "01KSAVJ4TXAMCXS00X0F0H2W1E",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Stand where I can see your hands and we will get on well enough."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You again. Hands."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Say it, then."
+          ],
+          "choices": [
+            {
+              "id": "ask_posted",
+              "label": "Who posted you here?",
+              "nextNodeId": "posted",
+              "order": 0
+            },
+            {
+              "id": "tell_book",
+              "label": "The warden keeps a book of who crosses.",
+              "condition": {
+                "requiredFlags": [
+                  "sable_showed_the_book"
+                ],
+                "blockedFlags": [
+                  "knight_named_the_orders"
+                ]
+              },
+              "nextNodeId": "book",
+              "order": 1
+            },
+            {
+              "id": "ask_book_again",
+              "label": "About that book.",
+              "condition": {
+                "requiredFlags": [
+                  "knight_named_the_orders"
+                ]
+              },
+              "nextNodeId": "book_again",
+              "order": 2
+            },
+            {
+              "id": "tell_ridge",
+              "label": "A trader says things stand along the ridge road at night.",
+              "condition": {
+                "requiredFlags": [
+                  "merchant_named_the_ridge_road"
+                ]
+              },
+              "nextNodeId": "ridge",
+              "order": 3
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "id": "posted",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The order came down the road and I came down after it. That is as much as I was told and more than I was asked."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "book",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "It comes to me. I read the names, I send it on, and it goes somewhere I have never been. She knows that. She would rather not say it, and I would rather she did not."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "knight_named_the_orders"
+            }
+          ]
+        },
+        {
+          "id": "book_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Names go up. Nothing comes back down. That has been the arrangement for two winters."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "ridge",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "They stand there in the daylight as well. He only notices at night because at night he is alone with them."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Cross in daylight."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Mage.",
+      "ref": "mage",
+      "id": "01M2GQ1SW6K0WM9CM23R1P6VK5",
+      "name": "Mage",
+      "defaultSpeakerRef": "01KSAVAEF2667PTP0HAG228QA5",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Not there — I have been counting the water for an hour and your feet are a variable."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Mind the marks in the mud."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Ask quickly. The light is moving."
+          ],
+          "choices": [
+            {
+              "id": "ask_measuring",
+              "label": "What are you measuring?",
+              "nextNodeId": "measuring",
+              "order": 0
+            },
+            {
+              "id": "tell_boy",
+              "label": "The boy on the bank thinks they are waiting for something.",
+              "condition": {
+                "requiredFlags": [
+                  "tam_guessed_the_mechs"
+                ],
+                "blockedFlags": [
+                  "mage_weighed_the_guess"
+                ]
+              },
+              "nextNodeId": "boy",
+              "order": 1
+            },
+            {
+              "id": "ask_boy_again",
+              "label": "About the boy's guess.",
+              "condition": {
+                "requiredFlags": [
+                  "mage_weighed_the_guess"
+                ]
+              },
+              "nextNodeId": "boy_again",
+              "order": 2
+            },
+            {
+              "id": "ask_asked",
+              "label": "Have you tried asking them?",
+              "nextNodeId": "asked",
+              "order": 3
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "id": "measuring",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Where they stand. Not what they are — I gave that up. Where. They pick the same three feet of river every day and I would like to know what is under it."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "boy",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The boy is not wrong, and I have spent four years being cleverer than him about it. Waiting is the only word that fits a thing which stands still on purpose."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "mage_weighed_the_guess"
+            }
+          ]
+        },
+        {
+          "id": "boy_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Tell him I said so, if you like. Tell him I said it slowly."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "asked",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Every day for a season. They never refuse. Refusing would be an answer."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Go on. You are standing in my light."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Market Trader.",
+      "ref": "market-trader",
+      "id": "01M2GQ1SW6Y50B30RN6WY6PZSS",
+      "name": "Market Trader",
+      "defaultSpeakerRef": "01KSAVZ0000000000000TRADER",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Fresh face! Good. The regulars have stopped pretending to be surprised by my prices."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Back again. I knew you had the look."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Well? Everything here came a long way to meet you."
+          ],
+          "choices": [
+            {
+              "id": "ask_wares",
+              "label": "What have you got?",
+              "nextNodeId": "wares",
+              "order": 0
+            },
+            {
+              "id": "ask_where",
+              "label": "Where does it come from?",
+              "nextNodeId": "where",
+              "order": 1
+            },
+            {
+              "id": "leave",
+              "label": "Just passing.",
+              "nextNodeId": "bye",
+              "order": 2
+            }
+          ]
+        },
+        {
+          "id": "wares",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Less than I'd like and more than I can shift. Come back when the boats have been."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "where",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Up the road from the harbour, every last crate. Ask the harbourmaster and she'll tell you it walks itself."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bye",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Passing's how it starts."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Marlow.",
+      "ref": "marlow",
+      "id": "01M2GQ1SW7XQXHNF6G0Z7KJ7MP",
+      "name": "Marlow",
+      "defaultSpeakerRef": "01KSAVZ0006AWP30FJEBNGEBKV",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Careful on the bank — it gives way where the reeds are thickest. Marlow. I keep the crossing."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_pestered",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still here, {{player}}. So is the bridge."
+          ],
+          "condition": {
+            "expression": "pestered>=2"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_known",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Welcome back, {{player}}. The crossing hasn't moved."
+          ],
+          "condition": {
+            "expression": "respect>=2"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Back again, {{player}}. The crossing hasn't moved."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Ask, then. The river isn't going anywhere either."
+          ],
+          "choices": [
+            {
+              "id": "ask_bridge",
+              "label": "Who built this bridge?",
+              "nextNodeId": "bridge",
+              "order": 0
+            },
+            {
+              "id": "ask_river",
+              "label": "What lives in the river?",
+              "nextNodeId": "river",
+              "order": 1
+            },
+            {
+              "id": "ask_toll",
+              "label": "You want a toll, don't you.",
+              "condition": {
+                "blockedFlags": [
+                  "marlow_toll_paid"
+                ]
+              },
+              "nextNodeId": "toll",
+              "order": 2
+            },
+            {
+              "id": "ask_mechs",
+              "label": "What are those walking machines?",
+              "condition": {
+                "requiredFlags": [
+                  "marlow_toll_paid"
+                ]
+              },
+              "nextNodeId": "mechs",
+              "order": 3
+            },
+            {
+              "id": "take_the_crossing",
+              "label": "Is there anything the crossing needs?",
+              "condition": {
+                "expression": "quest.friendslop-third-plank<=1"
+              },
+              "nextNodeId": "crossing_work",
+              "order": 4
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 5
+            }
+          ]
+        },
+        {
+          "id": "bridge",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Nobody living. It was here before the road was, and the road came before us."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "river",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Fish, mostly. Something bigger in the deep bend, though I've only seen the wake."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "marlow_knows_river"
+            }
+          ]
+        },
+        {
+          "id": "crossing_work",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "It needs what it always needs. Somebody to pay it something, and somebody to mind the third plank."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_START_QUEST",
+              "slug": "friendslop-third-plank"
+            }
+          ]
+        },
+        {
+          "id": "toll",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "A toll. Not for me — for the bridge. It keeps standing as long as someone still pays it something."
+          ],
+          "choices": [
+            {
+              "id": "pay",
+              "label": "Pay the toll.",
+              "effects": [
+                {
+                  "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+                  "flag": "marlow_toll_paid"
+                }
+              ],
+              "nextNodeId": "toll_paid",
+              "order": 0
+            },
+            {
+              "id": "refuse",
+              "label": "I'll wade instead.",
+              "nextNodeId": "toll_refused",
+              "order": 1
+            }
+          ]
+        },
+        {
+          "id": "toll_paid",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Kind of you. Cross whenever you like, and mind the third plank."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "toll_refused",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Suit yourself. The water's colder than it looks."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "mechs",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The tall ones? They come down from the ridge and stand in the shallows. Never cross. Never explain."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Go on, then. The bank's yours as much as mine."
+          ],
+          "condition": {
+            "blockedFlags": [
+              "marlow_toll_paid"
+            ]
+          }
+        },
+        {
+          "id": "farewell_paid",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Safe crossing. Third plank."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Merchant.",
+      "ref": "merchant",
+      "id": "01M2GQ1SW72R9D1SMFKW96DBN7",
+      "name": "Merchant",
+      "defaultSpeakerRef": "01KSAVZ000000000000000MRCH",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Cart on this side, buyer on that side, and a man in between who wants a coin for the privilege."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still here. Still on the wrong side."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Something you need, or are you only passing?"
+          ],
+          "choices": [
+            {
+              "id": "ask_cart",
+              "label": "Why not take the cart over?",
+              "nextNodeId": "cart",
+              "order": 0
+            },
+            {
+              "id": "tell_toll",
+              "label": "I paid Marlow's toll.",
+              "condition": {
+                "requiredFlags": [
+                  "marlow_toll_paid"
+                ],
+                "blockedFlags": [
+                  "merchant_heard_the_toll"
+                ]
+              },
+              "nextNodeId": "toll",
+              "order": 1
+            },
+            {
+              "id": "ask_toll_again",
+              "label": "You'll pay it eventually.",
+              "condition": {
+                "requiredFlags": [
+                  "merchant_heard_the_toll"
+                ]
+              },
+              "nextNodeId": "toll_again",
+              "order": 2
+            },
+            {
+              "id": "ask_road",
+              "label": "Where did you come in from?",
+              "nextNodeId": "road",
+              "order": 3
+            },
+            {
+              "id": "ask_wares",
+              "label": "What are you carrying?",
+              "nextNodeId": "wares",
+              "order": 4
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 5
+            }
+          ]
+        },
+        {
+          "id": "cart",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The third plank. He tells everyone to mind it. I have to do more than mind it — I have to put a loaded axle over it."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "toll",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Then you are a better customer than I am a merchant. He charges a man his own weight and the cart its own besides."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "merchant_heard_the_toll"
+            }
+          ]
+        },
+        {
+          "id": "toll_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Eventually. When the ford runs low, or when he stops looking."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "road",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Down the ridge road, and I would not go back up it after dark. There are things standing along it that were not standing there in the morning."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "merchant_named_the_ridge_road"
+            }
+          ]
+        },
+        {
+          "id": "wares",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Salt, wire, lamp oil, needles. Nothing anybody wants until the day they want it very badly."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "If you are crossing, tell him the cart is still waiting."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Sable.",
+      "ref": "sable",
+      "id": "01M2GQ1SW7Y5RNR9B6G04SZTHM",
+      "name": "Sable",
+      "defaultSpeakerRef": "01KSAVZ00076VXW2VBZJE70XZ4",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Name goes in the book whether you give it or not. Easier if you give it."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You're in the book already."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Well."
+          ],
+          "choices": [
+            {
+              "id": "ask_book",
+              "label": "What's the book for?",
+              "nextNodeId": "book",
+              "order": 0
+            },
+            {
+              "id": "ask_road",
+              "label": "Where does the road go?",
+              "nextNodeId": "road",
+              "order": 1
+            },
+            {
+              "id": "tell_bend",
+              "label": "There's an old fish in the deep bend.",
+              "condition": {
+                "requiredFlags": [
+                  "wren_named_the_bend"
+                ],
+                "blockedFlags": [
+                  "sable_wrote_the_fish"
+                ]
+              },
+              "nextNodeId": "bend",
+              "order": 2
+            },
+            {
+              "id": "ask_toll",
+              "label": "Marlow takes a toll for the bridge.",
+              "condition": {
+                "requiredFlags": [
+                  "marlow_toll_paid"
+                ]
+              },
+              "nextNodeId": "toll",
+              "order": 3
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "id": "book",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Who crosses, and when, and which way. I don't decide what it's for. I only keep it accurate."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "sable_showed_the_book"
+            }
+          ]
+        },
+        {
+          "id": "road",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Up the ridge, and then further than I have been. The mechs come down it and go back up it, so it goes somewhere."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bend",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The forager told you that. She's the only one who says it out loud."
+          ],
+          "nextNodeId": "bend_written",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "sable_wrote_the_fish"
+            }
+          ]
+        },
+        {
+          "id": "bend_written",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "It goes in the book. Most things do."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "toll",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "He's kept that bridge standing on small coins for longer than the road has been worth walking. Say what you like about the toll."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Mind the ridge after dark."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Tam.",
+      "ref": "tam",
+      "id": "01M2GQ1SW8JPJ4SQXTJ2MW3XCD",
+      "name": "Tam",
+      "defaultSpeakerRef": "01KSAVZ0000000000000000TAM",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Four today. There's usually four. One of them stands further out than the others and I don't know why."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still four."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "You can sit, if you want. They take a while."
+          ],
+          "choices": [
+            {
+              "id": "ask_counting",
+              "label": "What are you counting?",
+              "nextNodeId": "counting",
+              "order": 0
+            },
+            {
+              "id": "tell_mechs",
+              "label": "Marlow told me about them.",
+              "condition": {
+                "requiredFlags": [
+                  "marlow_toll_paid"
+                ],
+                "blockedFlags": [
+                  "tam_heard_about_mechs"
+                ]
+              },
+              "nextNodeId": "told",
+              "order": 1
+            },
+            {
+              "id": "ask_mechs_again",
+              "label": "What do you think they are?",
+              "condition": {
+                "requiredFlags": [
+                  "tam_heard_about_mechs"
+                ]
+              },
+              "nextNodeId": "guess",
+              "order": 2
+            },
+            {
+              "id": "ask_bridge",
+              "label": "Why not watch from the bridge?",
+              "nextNodeId": "bridge",
+              "order": 3
+            },
+            {
+              "id": "take_the_guess",
+              "label": "Do you want somebody who would know to hear that?",
+              "condition": {
+                "requiredFlags": [
+                  "tam_heard_about_mechs"
+                ],
+                "expression": "quest.friendslop-mech-watch<=1"
+              },
+              "nextNodeId": "take_it_then",
+              "order": 4
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 5
+            }
+          ]
+        },
+        {
+          "id": "counting",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The tall ones. They come down at the same hour and stand in the shallows and then they go back up. I've never seen one cross."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "told",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "He says they never explain. That's not the same as not knowing, is it. He watches them as long as I do, he just does it standing up."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "tam_heard_about_mechs"
+            }
+          ]
+        },
+        {
+          "id": "guess",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "I think they're waiting for something to come back down the river. That's why they stand in it and not next to it."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "tam_guessed_the_mechs"
+            }
+          ]
+        },
+        {
+          "id": "take_it_then",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The one with the books. They'll tell me I'm wrong, but they'll say why, and nobody down here ever says why."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_START_QUEST",
+              "slug": "friendslop-mech-watch"
+            }
+          ]
+        },
+        {
+          "id": "bridge",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Marlow charges. And you can't see the shallows from up there anyway, only the tops of them."
+          ],
+          "condition": {
+            "blockedFlags": [
+              "marlow_toll_paid"
+            ]
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "bridge_paid",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You've paid him, so you can. I'd still rather be down here — you can't see the shallows from up there, only the tops of them."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "If you see one move, come and tell me. I'll be here."
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Conversation graph for Wren.",
+      "ref": "wren",
+      "id": "01M2GQ1SW8J9ZB0NC1YSCKT3AJ",
+      "name": "Wren",
+      "defaultSpeakerRef": "01KSAVZ000000000000000WREN",
+      "entries": [
+        {
+          "nodeId": "greet",
+          "priority": 0
+        }
+      ],
+      "nodes": [
+        {
+          "id": "greet",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Mind where you put your feet — half of what's underfoot here is worth more than the bridge."
+          ],
+          "condition": {
+            "expression": "!seen:greet"
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "greet_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You again. Careful, the reeds are wet through."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "menu",
+          "kind": "DIALOGUE_NODE_KIND_CHOICE",
+          "texts": [
+            "Well? The light goes early down here."
+          ],
+          "choices": [
+            {
+              "id": "ask_doing",
+              "label": "What are you looking for?",
+              "nextNodeId": "doing",
+              "order": 0
+            },
+            {
+              "id": "ask_bend",
+              "label": "Marlow said something big is in the deep bend.",
+              "condition": {
+                "requiredFlags": [
+                  "marlow_knows_river"
+                ],
+                "blockedFlags": [
+                  "wren_named_the_bend"
+                ]
+              },
+              "nextNodeId": "bend",
+              "order": 1
+            },
+            {
+              "id": "ask_bend_again",
+              "label": "That thing in the bend, again.",
+              "condition": {
+                "requiredFlags": [
+                  "wren_named_the_bend"
+                ]
+              },
+              "nextNodeId": "bend_again",
+              "order": 2
+            },
+            {
+              "id": "ask_marlow",
+              "label": "You know the bridge keeper?",
+              "nextNodeId": "marlow",
+              "order": 3
+            },
+            {
+              "id": "carry_word",
+              "label": "Should somebody else know about the bitterroot?",
+              "condition": {
+                "requiredFlags": [
+                  "wren_taught_bitterroot"
+                ],
+                "expression": "quest.friendslop-bitterroot<=1"
+              },
+              "nextNodeId": "carry_word_yes",
+              "order": 4
+            },
+            {
+              "id": "leave",
+              "label": "(Walk away.)",
+              "nextNodeId": "farewell",
+              "order": 5
+            }
+          ]
+        },
+        {
+          "id": "doing",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Bitterroot, mostly. It only takes where the water has been and gone, so it grows in a line and tells you where the river used to sit."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "wren_taught_bitterroot"
+            }
+          ]
+        },
+        {
+          "id": "carry_word_yes",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "The one who keeps the dressing. Tell them where it grows, not what it looks like — everyone gets that part wrong."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_START_QUEST",
+              "slug": "friendslop-bitterroot"
+            }
+          ]
+        },
+        {
+          "id": "bend",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "He would. He watches it from the deck and never goes down to it. It's a fish, and it's old, and it has been there longer than he has kept the crossing."
+          ],
+          "nextNodeId": "menu",
+          "onEnter": [
+            {
+              "kind": "DIALOGUE_EFFECT_KIND_SET_FLAG",
+              "flag": "wren_named_the_bend"
+            }
+          ]
+        },
+        {
+          "id": "bend_again",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Still a fish. Still old. Go and look, if you like — it doesn't mind being looked at."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "marlow",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "Everyone knows Marlow. He asks a toll for a bridge nobody built and puts every coin of it back into the planks."
+          ],
+          "condition": {
+            "blockedFlags": [
+              "marlow_toll_paid"
+            ]
+          },
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "marlow_paid",
+          "kind": "DIALOGUE_NODE_KIND_LINE",
+          "texts": [
+            "You paid him, then. He'll have told you about the third plank — he tells everyone, and he's right."
+          ],
+          "nextNodeId": "menu"
+        },
+        {
+          "id": "farewell",
+          "kind": "DIALOGUE_NODE_KIND_END",
+          "texts": [
+            "Go on. Leave me the bitterroot."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+---
+title: "Keep Steward — Dialogue"
+sidebar:
+  label: "Keep Steward"
+  hidden: true
+description: "Conversation graph for Keep Steward."
+ref: "keep-steward"
+id: "01M2GQ1SW6QD96AFHM5F3RC5S3"
+name: "Keep Steward"
+default_speaker_ref: "01KSAVZ0000000000000STEWRD"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "The keep is not open. I say that first because it saves us both the walk."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Still not open."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Was there something else?"
+  choices:
+    - id: "ask_keep"
+      label: "What's inside?"
+      next_node_id: "keep"
+      order: 0
+    - id: "ask_who"
+      label: "Who runs this place?"
+      next_node_id: "who"
+      order: 1
+    - id: "leave"
+      label: "No. Thank you."
+      next_node_id: "bye"
+      order: 2
+- id: "keep"
+  kind: "line"
+  texts:
+    - "Grain, records, and a great deal of dust that has outlasted three stewards. I intend to be the fourth."
+  next_node_id: "menu"
+- id: "who"
+  kind: "line"
+  texts:
+    - "Officially, the seat. In practice, whoever is holding the ledger. Currently me."
+  next_node_id: "menu"
+- id: "bye"
+  kind: "end"
+  texts:
+    - "Mind the flagstones."
+---
+
+Keep Steward's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

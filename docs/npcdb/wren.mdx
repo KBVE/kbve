@@ -41,67 +41,8 @@ routine:
           offset_x: 0.0
           offset_z: 0.0
     walk_speed: 1.15
-dialogue_tree:
-    entry_node_id: 'greet'
-    nodes:
-        - id: 'greet'
-          text: "Mind where you put your feet — half of what's underfoot here is worth more than the bridge."
-          condition: '!seen:greet'
-          next_node_id: 'menu'
-        - id: 'greet_again'
-          text: 'You again. Careful, the reeds are wet through.'
-          next_node_id: 'menu'
-        - id: 'menu'
-          text: 'Well? The light goes early down here.'
-          options:
-              - id: 'ask_doing'
-                label: 'What are you looking for?'
-                next_node_id: 'doing'
-              - id: 'ask_bend'
-                label: 'Marlow said something big is in the deep bend.'
-                next_node_id: 'bend'
-                required_flags:
-                    - 'marlow_knows_river'
-                    - '!wren_named_the_bend'
-              - id: 'ask_bend_again'
-                label: 'That thing in the bend, again.'
-                next_node_id: 'bend_again'
-                required_flags:
-                    - 'wren_named_the_bend'
-              - id: 'ask_marlow'
-                label: 'You know the bridge keeper?'
-                next_node_id: 'marlow'
-              - id: 'carry_word'
-                label: 'Should somebody else know about the bitterroot?'
-                next_node_id: 'carry_word_yes'
-                condition: 'wren_taught_bitterroot, quest.friendslop-bitterroot<=1'
-              - id: 'leave'
-                label: '(Walk away.)'
-                next_node_id: 'farewell'
-        - id: 'doing'
-          text: 'Bitterroot, mostly. It only takes where the water has been and gone, so it grows in a line and tells you where the river used to sit.'
-          trigger_on_enter: 'set_flag:wren_taught_bitterroot'
-          next_node_id: 'menu'
-        - id: 'carry_word_yes'
-          text: "The one who keeps the dressing. Tell them where it grows, not what it looks like — everyone gets that part wrong."
-          trigger_on_enter: 'quest_start:friendslop-bitterroot'
-          next_node_id: 'menu'
-        - id: 'bend'
-          text: "He would. He watches it from the deck and never goes down to it. It's a fish, and it's old, and it has been there longer than he has kept the crossing."
-          trigger_on_enter: 'set_flag:wren_named_the_bend'
-          next_node_id: 'menu'
-        - id: 'bend_again'
-          text: "Still a fish. Still old. Go and look, if you like — it doesn't mind being looked at."
-          next_node_id: 'menu'
-        - id: 'marlow'
-          text: 'Everyone knows Marlow. He asks a toll for a bridge nobody built and puts every coin of it back into the planks.'
-          condition: '!marlow_toll_paid'
-          next_node_id: 'menu'
-        - id: 'marlow_paid'
-          text: "You paid him, then. He'll have told you about the third plank — he tells everyone, and he's right."
-          next_node_id: 'menu'
-        - id: 'farewell'
-          text: 'Go on. Leave me the bitterroot.'
+dialogue_graph_refs:
+    - 'wren'
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';

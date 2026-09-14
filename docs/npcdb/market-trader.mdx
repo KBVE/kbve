@@ -37,36 +37,8 @@ routine:
           offset_x: -3.0
           offset_z: 1.5
     walk_speed: 1.1
-dialogue_tree:
-    entry_node_id: 'greet'
-    nodes:
-        - id: 'greet'
-          text: "Fresh face! Good. The regulars have stopped pretending to be surprised by my prices."
-          condition: '!seen:greet'
-          next_node_id: 'menu'
-        - id: 'greet_again'
-          text: "Back again. I knew you had the look."
-          next_node_id: 'menu'
-        - id: 'menu'
-          text: "Well? Everything here came a long way to meet you."
-          options:
-              - id: 'ask_wares'
-                label: "What have you got?"
-                next_node_id: 'wares'
-              - id: 'ask_where'
-                label: "Where does it come from?"
-                next_node_id: 'where'
-              - id: 'leave'
-                label: "Just passing."
-                next_node_id: 'bye'
-        - id: 'wares'
-          text: "Less than I'd like and more than I can shift. Come back when the boats have been."
-          next_node_id: 'menu'
-        - id: 'where'
-          text: "Up the road from the harbour, every last crate. Ask the harbourmaster and she'll tell you it walks itself."
-          next_node_id: 'menu'
-        - id: 'bye'
-          text: "Passing's how it starts."
+dialogue_graph_refs:
+    - 'market-trader'
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';

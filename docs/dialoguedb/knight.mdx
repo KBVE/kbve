@@ -1,0 +1,92 @@
+---
+title: "Knight — Dialogue"
+sidebar:
+  label: "Knight"
+  hidden: true
+description: "Conversation graph for Knight."
+ref: "knight"
+id: "01M2GQ1SW6T07QDSCGGGYWR49F"
+name: "Knight"
+default_speaker_ref: "01KSAVJ4TXAMCXS00X0F0H2W1E"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Stand where I can see your hands and we will get on well enough."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "You again. Hands."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Say it, then."
+  choices:
+    - id: "ask_posted"
+      label: "Who posted you here?"
+      next_node_id: "posted"
+      order: 0
+    - id: "tell_book"
+      label: "The warden keeps a book of who crosses."
+      condition:
+        required_flags:
+          - "sable_showed_the_book"
+        blocked_flags:
+          - "knight_named_the_orders"
+      next_node_id: "book"
+      order: 1
+    - id: "ask_book_again"
+      label: "About that book."
+      condition:
+        required_flags:
+          - "knight_named_the_orders"
+      next_node_id: "book_again"
+      order: 2
+    - id: "tell_ridge"
+      label: "A trader says things stand along the ridge road at night."
+      condition:
+        required_flags:
+          - "merchant_named_the_ridge_road"
+      next_node_id: "ridge"
+      order: 3
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "posted"
+  kind: "line"
+  texts:
+    - "The order came down the road and I came down after it. That is as much as I was told and more than I was asked."
+  next_node_id: "menu"
+- id: "book"
+  kind: "line"
+  texts:
+    - "It comes to me. I read the names, I send it on, and it goes somewhere I have never been. She knows that. She would rather not say it, and I would rather she did not."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "knight_named_the_orders"
+- id: "book_again"
+  kind: "line"
+  texts:
+    - "Names go up. Nothing comes back down. That has been the arrangement for two winters."
+  next_node_id: "menu"
+- id: "ridge"
+  kind: "line"
+  texts:
+    - "They stand there in the daylight as well. He only notices at night because at night he is alone with them."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Cross in daylight."
+---
+
+Knight's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

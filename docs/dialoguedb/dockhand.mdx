@@ -1,0 +1,60 @@
+---
+title: "Dockhand — Dialogue"
+sidebar:
+  label: "Dockhand"
+  hidden: true
+description: "Conversation graph for Dockhand."
+ref: "dockhand"
+id: "01M2GQ1SW557ABYMDH6EDZMWJP"
+name: "Dockhand"
+default_speaker_ref: "01KSAVZ0001N3QVJK39ZBTWB12"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Mind the edge. Everyone says they're minding the edge right up until they aren't."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Still dry, I see. Good."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "You want something or you want to stand there?"
+  choices:
+    - id: "ask_river"
+      label: "What's the river like?"
+      next_node_id: "river"
+      order: 0
+    - id: "ask_work"
+      label: "What do you shift?"
+      next_node_id: "work"
+      order: 1
+    - id: "leave"
+      label: "Stand there, mostly."
+      next_node_id: "bye"
+      order: 2
+- id: "river"
+  kind: "line"
+  texts:
+    - "Moves. That's the whole of it. Where it ran last year there's grass, and where there was grass I've lost a boot."
+  next_node_id: "menu"
+- id: "work"
+  kind: "line"
+  texts:
+    - "Whatever comes off the piers and up the road. Ask again when my back's better."
+  next_node_id: "menu"
+- id: "bye"
+  kind: "end"
+  texts:
+    - "Suit yourself. Mind the edge."
+---
+
+Dockhand's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
