@@ -1,31 +1,58 @@
 {
 	"include": [
-		"kbve.vm.VmSpec",
-		"kbve.vm.VmInfo",
-		"kbve.vm.VmResult",
-		"kbve.vm.VmUsageEvent",
-		"kbve.vm.VmRateCard",
-		"kbve.vm.VmCharge",
-		"kbve.vm.VmCostBreakdown",
-		"kbve.vm.VmCostQuote"
+		"kbve.type.v1.Uuid",
+		"kbve.vm.v1.VmSpec",
+		"kbve.vm.v1.VmInfo",
+		"kbve.vm.v1.VmResult",
+		"kbve.vm.v1.VmUsageEvent",
+		"kbve.vm.v1.VmRateCard",
+		"kbve.vm.v1.VmChargeAmount",
+		"kbve.vm.v1.VmCharge",
+		"kbve.vm.v1.VmCostBreakdown",
+		"kbve.vm.v1.VmCostQuote",
+		"kbve.vm.v1.PersistentEndpoint",
+		"kbve.vm.v1.FleetStatus",
+		"kbve.vm.v1.SchedulerHint",
+		"kbve.vm.v1.Quota",
+		"kbve.vm.v1.VmWorkflowStep",
+		"kbve.vm.v1.VmWorkflowDefinition",
+		"kbve.vm.v1.VmWorkflowRun"
 	],
 
-	"preamble": ["import { UUIDSchema } from './common-schema.js';"],
-
 	"enums": {
-		"kbve.vm.VmStatus": {
+		"kbve.vm.v1.VmStatus": {
 			"mode": "const_array",
 			"stripPrefix": "VM_STATUS_",
 			"caseTransform": "lowercase"
 		},
-		"kbve.vm.VmExitReason": {
+		"kbve.vm.v1.VmExitReason": {
 			"mode": "const_array",
 			"stripPrefix": "VM_EXIT_REASON_",
 			"caseTransform": "lowercase"
 		},
-		"kbve.vm.ChargeOutcome": {
+		"kbve.vm.v1.ChargeOutcome": {
 			"mode": "const_array",
 			"stripPrefix": "CHARGE_OUTCOME_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.DeploymentTier": {
+			"mode": "const_array",
+			"stripPrefix": "DEPLOYMENT_TIER_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.EndpointStatus": {
+			"mode": "const_array",
+			"stripPrefix": "ENDPOINT_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.VmWorkflowStatus": {
+			"mode": "const_array",
+			"stripPrefix": "VM_WORKFLOW_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.wallet.v1.CurrencyKind": {
+			"mode": "const_array",
+			"stripPrefix": "CURRENCY_KIND_",
 			"caseTransform": "lowercase"
 		}
 	},
@@ -33,38 +60,62 @@
 	"constArrays": [
 		{
 			"name": "VmStatuses",
-			"sourceEnum": "kbve.vm.VmStatus",
+			"sourceEnum": "kbve.vm.v1.VmStatus",
 			"typeName": "VmStatusValue",
 			"zodSchemaName": "VmStatusSchema"
 		},
 		{
 			"name": "VmExitReasons",
-			"sourceEnum": "kbve.vm.VmExitReason",
+			"sourceEnum": "kbve.vm.v1.VmExitReason",
 			"typeName": "VmExitReasonValue",
 			"zodSchemaName": "VmExitReasonSchema"
 		},
 		{
 			"name": "ChargeOutcomes",
-			"sourceEnum": "kbve.vm.ChargeOutcome",
+			"sourceEnum": "kbve.vm.v1.ChargeOutcome",
 			"typeName": "ChargeOutcomeValue",
 			"zodSchemaName": "ChargeOutcomeSchema"
+		},
+		{
+			"name": "DeploymentTiers",
+			"sourceEnum": "kbve.vm.v1.DeploymentTier",
+			"typeName": "DeploymentTierValue",
+			"zodSchemaName": "DeploymentTierSchema"
+		},
+		{
+			"name": "EndpointStatuses",
+			"sourceEnum": "kbve.vm.v1.EndpointStatus",
+			"typeName": "EndpointStatusValue",
+			"zodSchemaName": "EndpointStatusSchema"
+		},
+		{
+			"name": "VmWorkflowStatuses",
+			"sourceEnum": "kbve.vm.v1.VmWorkflowStatus",
+			"typeName": "VmWorkflowStatusValue",
+			"zodSchemaName": "VmWorkflowStatusSchema"
 		}
 	],
 
 	"refinements": {
-		"kbve.vm.VmSpec.rootfs": ".min(1).max(64).regex(/^[a-z][a-z0-9-]*$/, 'rootfs must be lowercase kebab')",
-		"kbve.vm.VmSpec.entrypoint": ".min(1).max(256)",
-		"kbve.vm.VmSpec.vcpu_count": ".min(1).max(8)",
-		"kbve.vm.VmSpec.mem_size_mib": ".min(64).max(8192)",
-		"kbve.vm.VmSpec.timeout_ms": ".min(1000).max(600000)",
-		"kbve.vm.VmRateCard.sku": ".min(1).max(64)"
+		"kbve.vm.v1.VmSpec.rootfs": ".min(1).max(64).regex(/^[a-z][a-z0-9-]*$/, 'rootfs must be lowercase kebab')",
+		"kbve.vm.v1.VmSpec.entrypoint": ".min(1).max(256)",
+		"kbve.vm.v1.VmSpec.vcpu_count": ".min(1).max(8)",
+		"kbve.vm.v1.VmSpec.mem_size_mib": ".min(64).max(8192)",
+		"kbve.vm.v1.VmSpec.timeout_ms": ".min(1000).max(600000)",
+		"kbve.vm.v1.VmRateCard.sku": ".min(1).max(64)",
+		"kbve.vm.v1.PersistentEndpoint.name": ".min(1).max(64).regex(/^[a-z][a-z0-9-]*$/, 'endpoint name must be lowercase kebab')",
+		"kbve.vm.v1.PersistentEndpoint.http_port": ".min(1).max(65535)",
+		"kbve.vm.v1.VmWorkflowDefinition.name": ".min(1).max(64)",
+		"kbve.vm.v1.VmWorkflowStep.id": ".min(1).max(64).regex(/^[a-z][a-z0-9_-]*$/)"
 	},
 
 	"fieldOverrides": {
-		"kbve.vm.VmSpec.boot_args": "z.string().max(512).optional()",
-		"kbve.vm.VmSpec.packages": "z.array(z.string().min(1).max(64)).max(50).optional()",
-		"kbve.vm.VmSpec.env": "z.record(z.string().max(64), z.string().max(65536)).optional()",
-		"kbve.vm.VmResult.stdout": "z.string().max(1048576).optional()",
-		"kbve.vm.VmResult.stderr": "z.string().max(1048576).optional()"
+		"kbve.vm.v1.VmSpec.boot_args": "z.string().max(512).optional()",
+		"kbve.vm.v1.VmSpec.packages": "z.array(z.string().min(1).max(64)).max(50).optional()",
+		"kbve.vm.v1.VmSpec.env": "z.record(z.string().max(64), z.string().max(65536)).optional()",
+		"kbve.vm.v1.VmResult.stdout": "z.string().max(1048576).optional()",
+		"kbve.vm.v1.VmResult.stderr": "z.string().max(1048576).optional()",
+		"kbve.vm.v1.VmWorkflowStep.depends_on": "z.array(z.string().min(1).max(64)).max(50).optional()",
+		"kbve.vm.v1.VmWorkflowStep.input_blob_ref": "z.string().max(256).optional()"
 	}
 }

@@ -140,14 +140,21 @@ export const protoRegistry = [
 		package: 'kbve.ci',
 	},
 	{
+		// kbve.vm and kbve.firecracker are one package in v1: the frozen split
+		// put the shapes in one and the verbs over them in the other, and the
+		// verbs are one transport's wrappers rather than domain. Those stay
+		// with the app, so firecracker is descriptorOnly here the way
+		// git_common and forgejo are.
 		name: 'vm',
 		protoFile: 'kbve/vm.proto',
 		package: 'kbve.vm',
+		canonicalPackages: ['kbve.vm.v1', 'kbve.wallet.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'firecracker',
 		protoFile: 'kbve/firecracker.proto',
 		package: 'kbve.firecracker',
+		descriptorOnly: true,
 	},
 	{
 		name: 'rcon',

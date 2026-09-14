@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/type/v1/id.proto";
+import "kbve/vm/v1/vm.proto";
+
+// The fleet a micro-VM runs in: long-lived endpoints, capacity and quota.
+//
+// These were `kbve.firecracker` messages, next to that package's request and
+// response wrappers. The wrappers stay with the app -- they are one transport's
+// shape, and the module defines no service over them -- while the entities they
+// carried are the domain and live here.
+
+// Which pool a workload is placed in.
+enum DeploymentTier {
+  DEPLOYMENT_TIER_UNSPECIFIED = 0;
+  // No network. The default.
+  DEPLOYMENT_TIER_SANDBOX = 1;
+  // Tap device and an address from the pool.
+  DEPLOYMENT_TIER_NET = 2;
+}
+
+enum EndpointStatus {
+  ENDPOINT_STATUS_UNSPECIFIED = 0;
+  ENDPOINT_STATUS_PENDING = 1;
+  ENDPOINT_STATUS_HEALTHY = 2;
+  ENDPOINT_STATUS_DEGRADED = 3;
+  ENDPOINT_STATUS_STOPPED = 4;
+}
+
+// A VM kept alive to serve HTTP, rather than run once and exit.
+message PersistentEndpoint {
+  string name = 1;
+  VmSpec spec = 2;
+  uint32 http_port = 3;
+  string tap_ip = 4;
+  string vm_id = 5;
+  EndpointStatus status = 6;
+  google.protobuf.Timestamp created_at = 7;
+  string health_path = 8;
+}
+
+// Capacity for one tier, as the scheduler currently sees it.
+message FleetStatus {
+  DeploymentTier tier = 1;
+  uint32 active_vms = 2;
+  uint32 max_concurrent_vms = 3;
+  uint32 ip_pool_used = 4;
+  uint32 ip_pool_capacity = 5;
+  uint32 endpoints_count = 6;
+}
+
+// Placement preference. Advisory: the scheduler may ignore it.
+message SchedulerHint {
+  DeploymentTier tier = 1;
+  repeated string preferred_nodes = 2;
+}
+
+// What one account may spend and run in a day.
+//
+// The credit fields were uint64 and the wallet's are int64, so a budget could
+// name a number no ledger entry could carry. They are int64 here, and the
+// same width as kbve.wallet.v1.LedgerEntry.delta.
+message Quota {
+  kbve.type.v1.Uuid account_id = 1;
+  uint32 max_concurrent_vms = 2;
+  int64 daily_credits_budget = 3;
+  int64 daily_credits_spent = 4;
+  uint32 daily_runs_limit = 5;
+  uint32 daily_runs_count = 6;
+  google.protobuf.Timestamp resets_at = 7;
+}

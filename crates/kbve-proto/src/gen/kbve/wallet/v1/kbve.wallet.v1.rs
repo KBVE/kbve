@@ -243,6 +243,8 @@ pub enum SourceKind {
     MarketFee = 8,
     Transfer = 9,
     Referral = 10,
+    /// Metered compute: a micro-VM run, billed from kbve.vm.v1.VmUsageEvent.
+    Compute = 11,
 }
 impl SourceKind {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -262,6 +264,7 @@ impl SourceKind {
             Self::MarketFee => "SOURCE_KIND_MARKET_FEE",
             Self::Transfer => "SOURCE_KIND_TRANSFER",
             Self::Referral => "SOURCE_KIND_REFERRAL",
+            Self::Compute => "SOURCE_KIND_COMPUTE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -278,6 +281,7 @@ impl SourceKind {
             "SOURCE_KIND_MARKET_FEE" => Some(Self::MarketFee),
             "SOURCE_KIND_TRANSFER" => Some(Self::Transfer),
             "SOURCE_KIND_REFERRAL" => Some(Self::Referral),
+            "SOURCE_KIND_COMPUTE" => Some(Self::Compute),
             _ => None,
         }
     }
