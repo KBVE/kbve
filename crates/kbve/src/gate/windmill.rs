@@ -99,7 +99,7 @@ impl WindmillBridge {
     async fn create_user(&self, client: &Client, email: &str) -> Result<(), String> {
         // Random throwaway password: the account only ever logs in through the
         // gate's impersonation tokens.
-        let password = format!("{}{}", ulid::Ulid::new(), ulid::Ulid::new());
+        let password = format!("{}{}", ulid::Ulid::generate(), ulid::Ulid::generate());
         let url = format!("{}/api/users/create", self.base);
         let resp = client
             .post(&url)

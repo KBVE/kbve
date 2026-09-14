@@ -20,7 +20,7 @@ impl Default for CreatureId {
 impl CreatureId {
     /// Generate a new ULID (server-side only).
     pub fn new() -> Self {
-        Self(Ulid::new())
+        Self(Ulid::generate())
     }
 
     /// Reconstruct from wire u128.
