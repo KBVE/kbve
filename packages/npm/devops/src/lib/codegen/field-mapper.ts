@@ -48,6 +48,14 @@ function isNullable(fieldFqn: string, config: ProtoZodConfig): boolean {
 
 /** Well-known Google protobuf types → inline Zod expressions */
 const WELL_KNOWN_TYPES: Record<string, string> = {
+	// A Ulid/Uuid is 16 raw bytes on the wire and its 26- or 36-character text
+	// form everywhere else. These schemas describe JSON -- MDX frontmatter, the
+	// `*.json` data artifacts -- where the text form is what is actually
+	// written, so they map to a string rather than to the `{ value }` wrapper
+	// the message generates. `proto-encode.mjs` owns the text-to-bytes step on
+	// the way to `.binpb`.
+	'kbve.type.v1.Ulid': 'z.string()',
+	'kbve.type.v1.Uuid': 'z.string()',
 	'google.protobuf.Timestamp': 'z.string().datetime()',
 	'google.protobuf.Duration': 'z.string()',
 	'google.protobuf.Struct': 'z.record(z.string(), z.unknown())',
