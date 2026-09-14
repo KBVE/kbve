@@ -13,6 +13,7 @@
 #![deny(missing_docs)]
 
 pub mod brain;
+pub mod nav;
 pub mod steering;
 pub mod tuning;
 

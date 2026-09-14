@@ -89,11 +89,17 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
     app.insert_resource(GameAddr(game_addr));
 
     app.init_resource::<crate::npc::Brain>();
+    app.init_resource::<crate::npc::Pursuit>();
 
     app.add_systems(
         Startup,
         (start_listening, spawn_landmarks, crate::npc::spawn_dummies),
     );
+    // PostStartup, because the grid is stamped with the landmarks and the
+    // commands that spawn them have not been applied during `Startup`. It is
+    // built from `mmorpg_world::landmarks` rather than from those entities, but
+    // keeping the order honest costs nothing and survives the day it is not.
+    app.add_systems(PostStartup, crate::npc::build_nav_grid);
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
@@ -101,6 +107,9 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
         FixedUpdate,
         (
             drive_players,
+            // The shared field is swept before anything reads it, so a dummy
+            // steers by this tick's answer rather than last tick's.
+            crate::npc::route_to_player,
             crate::npc::steer_dummies,
             stand_on_ground,
             keep_players_apart,
