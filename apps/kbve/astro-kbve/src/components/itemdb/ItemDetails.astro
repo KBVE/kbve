@@ -19,9 +19,11 @@ interface Card {
 const cards: Card[] = [];
 
 for (const recipe of item.recipes ?? []) {
+	// item.CraftingIngredient became the shared common.v1.ItemAmount, which
+	// spells the same two fields `item_name` and `quantity`.
 	const rows: Card['rows'] = (recipe.ingredients ?? []).map((ing) => ({
-		label: ing.name ?? titleCase(ing.item_ref),
-		value: `×${ing.amount}`,
+		label: ing.item_name ?? titleCase(ing.item_ref),
+		value: `×${ing.quantity}`,
 		href: `/itemdb/${ing.item_ref}/`,
 	}));
 	if (recipe.skill)

@@ -84,19 +84,6 @@ const ASTRO_ONLY_FIELDS = new Set([
 	'sidebar',
 ]);
 
-// Authoring names the v1 schema spells differently, keyed `<parent>.<field>`.
-//
-// v1 folded the old FlavorPool and DialogueLine into one message, and the
-// survivor kept DialogueLine's `trigger` over FlavorPool's `action`. The MDX
-// still authors `action` -- 81 entries of it -- so the rename happens here
-// rather than as a content migration, which would also have to wait on the
-// npcdb Zod schema moving to packages/proto before the pages would validate.
-//
-// Keyed by parent so a rename can never reach a same-named field elsewhere.
-const FIELD_RENAMES = {
-	'flavorText.action': 'trigger',
-};
-
 // Keys the game-side JSON keeps but kbve/npc/v1 has no field for. Dropped on
 // the way to the wire and nowhere else, so consumers of `npcdb.json` still see
 // them.
@@ -145,9 +132,7 @@ function transform(node, parentFieldCamel) {
 		for (const [rawKey, rawValue] of Object.entries(node)) {
 			const camelKey = snakeToCamel(rawKey);
 			if (ASTRO_ONLY_FIELDS.has(camelKey)) continue;
-			const outKey =
-				FIELD_RENAMES[`${parentFieldCamel}.${camelKey}`] ?? camelKey;
-			out[outKey] = transform(rawValue, outKey);
+			out[camelKey] = transform(rawValue, camelKey);
 		}
 		return out;
 	}

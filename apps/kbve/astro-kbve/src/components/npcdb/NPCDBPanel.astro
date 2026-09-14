@@ -217,12 +217,12 @@ function formatAction(action: string): string {
 							<div class="mt-2 space-y-3">
 								{npc.flavor_text.map(
 									(ft: {
-										action: string;
+										trigger: string;
 										messages?: string[];
 									}) => (
 										<div>
 											<span class="text-xs font-medium uppercase text-purple-400">
-												{formatAction(ft.action)}
+												{formatAction(ft.trigger)}
 											</span>
 											<ul class="mt-1 space-y-1 ml-3">
 												{(ft.messages ?? []).map(
