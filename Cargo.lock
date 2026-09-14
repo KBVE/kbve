@@ -10774,6 +10774,7 @@ dependencies = [
  "bevy",
  "bevy_behavior",
  "bevy_kbve_net",
+ "bevy_pathfinder",
  "combat",
  "http-body-util",
  "jedi",
@@ -12834,6 +12835,7 @@ dependencies = [
  "bevy",
  "bevy_behavior",
  "bevy_pathfinder",
+ "mmorpg_world",
 ]
 
 [[package]]

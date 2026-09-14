@@ -23,6 +23,9 @@ mmorpg_ai = { path = "../../../../crates/mmorpg_ai" }
 combat = { path = "../../../../crates/combat", features = ["bevy"] }
 mmorpg_rules = { path = "../../../../crates/mmorpg_rules" }
 bevy_behavior = { path = "../../../../crates/bevy_behavior" }
+# The grid and the flow field the routing runs on. Without its bevy feature:
+# the types are plain, and the ECS glue around them is this crate's.
+bevy_pathfinder = { path = "../../../../crates/bevy_pathfinder" }
 mmorpg_world = { path = "../../../../crates/mmorpg_world" }
 # Netcode token helpers only -- the protocol in that crate is isometric's.
 bevy_kbve_net = { path = "../../../../crates/bevy_kbve_net" }

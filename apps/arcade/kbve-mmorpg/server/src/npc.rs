@@ -14,9 +14,14 @@
 use avian3d::prelude::*;
 use bevy::prelude::*;
 use bevy_behavior::EntitySnapshot;
+use bevy_pathfinder::flow_field::FlowField;
+use bevy_pathfinder::grid::BlockGrid;
 use combat::UseAbility;
 use lightyear::prelude::*;
-use mmorpg_ai::tuning::{AGGRO_RANGE, SEPARATION_WEIGHT, STANDOFF, STANDOFF_BAND};
+use mmorpg_ai::nav::{block_out, build_grid, field_step, world_to_cell};
+use mmorpg_ai::tuning::{
+    AGGRO_RANGE, DIRECT_STEER_RANGE, GRID_RADIUS, SEPARATION_WEIGHT, STANDOFF, STANDOFF_BAND,
+};
 use mmorpg_ai::{DummyView, NpcAction, planar, separation};
 use mmorpg_net::{Health, NpcId, Outfit, PlayerId};
 use mmorpg_rules::{AUTO_ATTACK, DUMMY_HEALTH};
@@ -47,6 +52,83 @@ pub struct Post(pub Vec3);
 #[derive(Resource, Default, Deref, DerefMut)]
 pub struct Brain(mmorpg_ai::DummyBrain);
 
+/// Where one dummy is walking, when the destination is its own.
+///
+/// The routing is `mmorpg_ai::nav`, the same code the client predicts with.
+#[derive(Component, Default, Deref, DerefMut)]
+pub struct Route(pub mmorpg_ai::nav::Route);
+
+/// The walkable grid, with the landmarks stamped into it.
+///
+/// Built once. The terrain is a pure function of position and the pillars never
+/// move, so the grid the server routes on is the grid the client built from the
+/// same two facts.
+#[derive(Resource)]
+pub struct NavGrid(pub BlockGrid);
+
+/// The shared route to the player, recomputed when they change cell.
+///
+/// One sweep of the grid answers "which way from here" for every dummy heading
+/// at the same player, so a crowd costs what one of them would. Rebuilt only on
+/// a cell change: the field is the same field until the goal moves, and
+/// recomputing per tick would be that sweep paid for thirty times a second.
+#[derive(Resource, Default)]
+pub struct Pursuit {
+    goal: Option<(i32, i32)>,
+    field: Option<FlowField>,
+}
+
+/// Builds the walkable grid, with the pillars blocked out.
+///
+/// The blockers are read from `mmorpg_world::landmarks` rather than from the
+/// spawned colliders, because the ground chunks are static bodies too and
+/// blocking those would block the world. The client stamps the same pillars
+/// from a marker component on the same list.
+pub fn build_nav_grid(mut commands: Commands) {
+    let span = (GRID_RADIUS * 2) as u32;
+    let mut grid = build_grid(-GRID_RADIUS, -GRID_RADIUS, span, span);
+    let half = Vec2::new(mmorpg_world::PILLAR.x, mmorpg_world::PILLAR.z) * 0.5;
+    for at in mmorpg_world::landmarks() {
+        block_out(&mut grid, at, Quat::IDENTITY, half);
+    }
+    commands.insert_resource(NavGrid(grid));
+}
+
+/// Recomputes the shared field when the player changes cell.
+pub fn route_to_player(
+    grid: Option<Res<NavGrid>>,
+    players: Query<&Position, With<PlayerId>>,
+    mut pursuit: ResMut<Pursuit>,
+) {
+    let Some(grid) = grid else {
+        return;
+    };
+
+    // The nearest player would be the better goal with a crowd in the world,
+    // but one field is one goal: the first is what the client's single player
+    // is, and a field per player is the sweep this exists to avoid. Whoever is
+    // not the goal is routed for individually, which is what `Route` is.
+    let Some(at) = players.iter().next() else {
+        pursuit.goal = None;
+        pursuit.field = None;
+        return;
+    };
+
+    let goal = world_to_cell(at.0);
+    if pursuit.goal == Some(goal) {
+        return;
+    }
+
+    if !grid.0.in_bounds(goal.0, goal.1) || !grid.0.is_walkable(goal.0, goal.1) {
+        pursuit.goal = None;
+        pursuit.field = None;
+        return;
+    }
+
+    pursuit.goal = Some(goal);
+    pursuit.field = Some(FlowField::compute(&grid.0, &[goal]));
+}
+
 /// Stations the ring of dummies.
 ///
 /// The posts are computed the way the client computed them, so a build with an
@@ -71,6 +153,7 @@ pub fn spawn_dummies(mut commands: Commands) {
                 Position(post),
                 Rotation::default(),
                 LinearVelocity::default(),
+                Route::default(),
                 Replicate::to_clients(NetworkTarget::All),
             ))
             .id();
@@ -86,6 +169,7 @@ type Dummy = (
     &'static Post,
     &'static Health,
     &'static mut LinearVelocity,
+    &'static mut Route,
 );
 
 /// Decides where every dummy is walking, once per tick.
@@ -94,19 +178,24 @@ type Dummy = (
 /// `stand_on_ground`'s, exactly as they are for a player, and a system that
 /// moved a body here as well would apply the same tick twice.
 ///
-/// No routing around the pillars yet -- the client steers a nav grid and this
-/// steers straight at its goal, so a dummy chasing a player past a landmark
-/// takes the long way round on one screen and the short way on the server. It
-/// is the next thing this file needs; a dummy that walks into a pillar is
-/// readable, a dummy nobody else can see was not.
+/// Routed the way the client routes: the shared flow field for the chase, a
+/// search of its own for the walk home, and a straight line only when the
+/// target is close enough that there is nothing in between. All three are
+/// `mmorpg_ai::nav`, so a dummy takes the same way round a pillar on the server
+/// as the client drew it taking.
 pub fn steer_dummies(
     mut brain: ResMut<Brain>,
     time: Res<Time<Fixed>>,
+    pursuit: Res<Pursuit>,
+    grid: Option<Res<NavGrid>>,
     players: Query<(Entity, &Position), With<PlayerId>>,
     mut dummies: Query<Dummy, With<NpcId>>,
     mut requests: MessageWriter<UseAbility>,
 ) {
     let dt = time.delta_secs();
+    // Spent across the whole ring, not per dummy: a crowd that all went stale
+    // on the same tick would otherwise pay for a full search each.
+    let mut searched = 0;
     let tick = time.elapsed_secs_f64() as u64;
 
     let seen: Vec<EntitySnapshot> = players
@@ -127,10 +216,11 @@ pub fn steer_dummies(
         .map(|(entity, at, ..)| (entity.to_bits(), at.0))
         .collect();
 
-    for (me, at, post, health, mut velocity) in &mut dummies {
+    for (me, at, post, health, mut velocity, mut route) in &mut dummies {
         if health.is_dead() {
             velocity.0.x = 0.0;
             velocity.0.z = 0.0;
+            route.clear();
             continue;
         }
 
@@ -170,15 +260,46 @@ pub fn steer_dummies(
         // Still pushed apart while holding: a ring that arrives at its posts
         // overlapping has nothing else to sort it out.
         let wish = match goal {
-            None => apart,
+            None => {
+                route.clear();
+                apart
+            }
             Some((target, standoff)) => {
                 let gap = planar(target - at.0).length();
                 // Inside the band, close enough is close enough -- otherwise a
                 // dummy steps in and out across the boundary every tick.
                 if standoff > 0.0 && gap <= standoff + STANDOFF_BAND {
+                    route.clear();
                     apart
                 } else {
-                    let toward = planar(target - at.0).normalize_or_zero();
+                    // Close in there is nothing to route around, and the
+                    // field's last step is the player's own cell, so following
+                    // it to the end is what walks a dummy into them.
+                    let step = if gap <= DIRECT_STEER_RANGE {
+                        route.clear();
+                        target
+                    } else if let Some(step) = pursuit
+                        .field
+                        .as_ref()
+                        .zip(pursuit.goal)
+                        .and_then(|(field, goal)| field_step(field, goal, at.0, target))
+                    {
+                        // The shared chase. One sweep already answers this for
+                        // everyone heading at the player, so no dummy pays for
+                        // its own.
+                        route.clear();
+                        step
+                    } else {
+                        // A destination of this dummy's own -- its post, most
+                        // of the time. The field knows nothing about it, and
+                        // without this the dummy walked at it through whatever
+                        // stood between.
+                        grid.as_deref()
+                            .and_then(|grid| route.follow(&grid.0, at.0, target, &mut searched))
+                            .unwrap_or(target)
+                    };
+
+                    let toward = planar(step - at.0).normalize_or_zero();
                     (toward + apart * SEPARATION_WEIGHT).normalize_or_zero()
                 }
             }
@@ -215,6 +336,7 @@ mod tests {
         ));
         world.insert_resource(time);
         world.init_resource::<Brain>();
+        world.init_resource::<Pursuit>();
         // The steering asks for a swing through this, so the queue has to exist
         // even when the test is only reading where a dummy walked.
         world.init_resource::<Messages<UseAbility>>();
@@ -229,6 +351,7 @@ mod tests {
                 Post(post),
                 Position(dummy_at),
                 LinearVelocity::default(),
+                Route::default(),
             ))
             .id();
 
@@ -282,6 +405,70 @@ mod tests {
             velocity,
             Vec3::ZERO,
             "a corpse walked at the player who killed it"
+        );
+    }
+
+    /// A dummy with a pillar between it and the player walks around the stone
+    /// rather than into it.
+    ///
+    /// The whole point of the routing being here: before it, the server steered
+    /// straight at the player and pushed a body into a collider it could not
+    /// pass, while the client -- which has routed for months -- drew it walking
+    /// neatly round. Two worlds, one of them wrong.
+    #[test]
+    fn a_dummy_walks_around_the_pillar_between_it_and_the_player() {
+        let pillar = mmorpg_world::landmarks().next().expect("a landmark");
+        // Out along the ring's own radius, so the pillar sits squarely between
+        // the two of them.
+        let outward = Vec3::new(pillar.x, 0.0, pillar.z).normalize();
+        let ground = |at: Vec3| Vec3::new(at.x, mmorpg_world::height_at(at.x, at.z), at.z);
+        let player = ground(Vec3::new(pillar.x, 0.0, pillar.z) + outward * 4.0);
+        let dummy_at = ground(Vec3::new(pillar.x, 0.0, pillar.z) - outward * 4.0);
+
+        let mut world = World::new();
+        let mut time = Time::<Fixed>::default();
+        time.advance_by(core::time::Duration::from_secs_f64(
+            1.0 / f64::from(TICK_HZ),
+        ));
+        world.insert_resource(time);
+        world.init_resource::<Brain>();
+        world.init_resource::<Pursuit>();
+        world.init_resource::<Messages<UseAbility>>();
+
+        world.spawn((PlayerId(0), Position(player)));
+        let dummy = world
+            .spawn((
+                NpcId(0),
+                Health::full(DUMMY_HEALTH as u16),
+                // Posted where it stands, so the only reason to move is the
+                // intruder rather than a walk home.
+                Post(dummy_at),
+                Position(dummy_at),
+                LinearVelocity::default(),
+                Route::default(),
+            ))
+            .id();
+
+        let mut startup = Schedule::default();
+        startup.add_systems(build_nav_grid);
+        startup.run(&mut world);
+
+        let mut schedule = Schedule::default();
+        schedule.add_systems((route_to_player, steer_dummies).chain());
+        schedule.run(&mut world);
+
+        let velocity = world.get::<LinearVelocity>(dummy).expect("velocity").0;
+        let steered = Vec3::new(velocity.x, 0.0, velocity.z).normalize_or_zero();
+        let straight = planar(player - dummy_at).normalize_or_zero();
+
+        assert!(
+            steered.length() > 0.1,
+            "the dummy did not move at all: {velocity:?}"
+        );
+        assert!(
+            steered.dot(straight) < 0.9,
+            "the dummy steered straight at the player through the pillar \
+             (steered {steered:?}, straight line {straight:?})"
         );
     }
 

@@ -130,6 +130,13 @@ body starts with are `mmorpg_rules`, and the resolution is the `combat` crate,
 so a hit is worth the same at both ends rather than the client drawing damage
 numbers the server never agreed to.
 
+Both halves route by one grid, too. The walkable cells are derived from the same
+height field and the same river, the pillars are stamped out of them from the
+same list of landmarks, and the search over the result is `mmorpg_ai::nav` —
+so a dummy chasing you past a landmark goes the way round that everyone else
+watches it go. Before that the server steered straight and pushed bodies into
+stone the client had already drawn them walking around.
+
 Both halves walk by the same rule. Ground speed, acceleration, the turn arc, the
 wall slide, the jump and the gravity that ends it are `mmorpg_world::movement`,
 and the landmark pillars are `mmorpg_world::landmarks`, so the server stops where

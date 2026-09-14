@@ -22,4 +22,7 @@ bevy = { workspace = true, default-features = false, features = ["std"] }
 # Both without their `bevy` feature: the tree types and the grid are plain
 # Rust, and this crate has no ECS to integrate them with.
 bevy_behavior = { path = "../bevy_behavior" }
+# The height field and the river the walkable grid is derived from. Pure
+# functions, the same ones both ends walk on.
+mmorpg_world = { path = "../mmorpg_world" }
 bevy_pathfinder = { path = "../bevy_pathfinder" }
