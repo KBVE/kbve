@@ -110,6 +110,46 @@ const ASTRO_ONLY = new Set([
 	'drafted',
 ]);
 
+// Keys the game-side JSON keeps but the item schema has no field for, dropped
+// on the way to the wire and nowhere else.
+//
+// `encodeRegistry` rejects an unknown key rather than encoding nothing for it,
+// which is what makes the next renamed field fail the build instead of quietly
+// reaching consumers as a default. That check can only run against an object
+// this set has already cleared.
+//
+// It is deliberately not folded into ASTRO_ONLY. These are real authoring data
+// that readers of `itemdb.json` depend on -- herbmail's paperdoll resolves
+// armor coverage out of `model.slot_keys` -- so they are proto-unknown, not
+// Astro-only, and stripping them earlier would take them from the JSON too.
+const NOT_IN_PROTO = new Set([
+	// Starlight page configuration.
+	'template',
+	'sidebar',
+	'tableOfContents',
+	'editUrl',
+	'lastUpdated',
+	'next',
+	'prev',
+	'ogTitle',
+	'ogDescription',
+	'ogImage',
+	'jsonld',
+	// Authoring-side 3D model binding ({ pack, set, nodes, slot_keys }).
+	// Distinct from the schema's `model_ref`, which is a single string.
+	'model',
+]);
+
+/** Drop the top-level keys the item schema cannot accept. */
+function stripNonProtoFields(entry) {
+	const out = {};
+	for (const [k, v] of Object.entries(entry)) {
+		if (NOT_IN_PROTO.has(k)) continue;
+		out[k] = v;
+	}
+	return out;
+}
+
 // Proto enum prefixes — applied during proto-canonical JSON emission so
 // Google.Protobuf.JsonParser (and equivalents in other languages) accept
 // the enum values as fully-qualified strings.
@@ -183,7 +223,10 @@ function stripAstroFields(raw) {
 		game[k] = v;
 	}
 	if (typeof raw.img === 'string' && raw.img.trim().length > 0) {
-		game.has_img = true;
+		// `img_present`, not `has_img`: the schema renamed this to keep C# from
+		// generating a property that collides with `optional string img`'s own
+		// presence accessor. Emitting the old name encoded nothing at all.
+		game.img_present = true;
 	}
 	return game;
 }
@@ -302,7 +345,9 @@ function main() {
 	const unityJson = JSON.stringify(unityBundle, null, 2) + '\n';
 
 	// 2. Proto-canonical bundle (camelCase + enum prefixes) for cross-lang.
-	const protoItems = unityEntries.map((entry) => protoTransform(entry));
+	const protoItems = unityEntries.map((entry) =>
+		protoTransform(stripNonProtoFields(entry)),
+	);
 	const protoBundle = { items: protoItems };
 
 	// 3. Encode to proto binary using the descriptor reflection.

@@ -69,7 +69,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -145,7 +145,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -184,11 +184,11 @@
           "ingredients": [
             {
               "item_ref": "lavender",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "chanterelle",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -221,15 +221,15 @@
           "ingredients": [
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "cacti-needle",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "stone",
-              "amount": 1
+              "quantity": 1
             }
           ]
         },
@@ -241,11 +241,11 @@
           "ingredients": [
             {
               "item_ref": "bone",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             }
           ]
         },
@@ -257,7 +257,7 @@
           "ingredients": [
             {
               "item_ref": "timber",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -319,7 +319,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -385,11 +385,11 @@
           "ingredients": [
             {
               "item_ref": "wildflower",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -449,7 +449,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -569,7 +569,7 @@
         "shelf_life_seconds": 86400,
         "spoils_into_ref": "rotten-meat"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -609,11 +609,11 @@
           "ingredients": [
             {
               "item_ref": "copper-ore",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "fly-agaric",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -659,7 +659,7 @@
       "stacking": {
         "pack_max": 30
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -716,7 +716,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -772,7 +772,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -833,7 +833,7 @@
         "shelf_life_seconds": 1209600,
         "spoils_into_ref": "rotten-food"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -924,7 +924,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -964,16 +964,16 @@
           "ingredients": [
             {
               "item_ref": "log",
-              "amount": 3
+              "quantity": 3
             },
             {
               "item_ref": "stone",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -995,7 +995,7 @@
       "buy_price": 180,
       "emoji": "🕯️",
       "action": "consume",
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1070,7 +1070,7 @@
           "source_name": "Surplus stall"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1136,11 +1136,11 @@
           "ingredients": [
             {
               "item_ref": "iron-ore",
-              "amount": 4
+              "quantity": 4
             },
             {
               "item_ref": "copper-ore",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -1216,7 +1216,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1329,7 +1329,7 @@
           "drop_rate": 0.1
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1367,7 +1367,7 @@
       "stackable": true,
       "max_stack": 50,
       "buy_price": 1,
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1610,7 +1610,7 @@
           "drop_rate": 0.04
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1753,7 +1753,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1950,7 +1950,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -1990,7 +1990,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2055,15 +2055,15 @@
           "ingredients": [
             {
               "item_ref": "crystal-ore",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "rose",
-              "amount": 3
+              "quantity": 3
             },
             {
               "item_ref": "chanterelle",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -2226,7 +2226,7 @@
           "source_name": "Workbench"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2269,11 +2269,11 @@
           "ingredients": [
             {
               "item_ref": "copper-ore",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "sunflower",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -2386,7 +2386,7 @@
       "stacking": {
         "pack_max": 50
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2434,11 +2434,11 @@
           "ingredients": [
             {
               "item_ref": "salmon",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "butter",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -2448,7 +2448,7 @@
         "shelf_life_seconds": 43200,
         "spoils_into_ref": "rotten-food"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2512,7 +2512,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2559,16 +2559,16 @@
           "ingredients": [
             {
               "item_ref": "allium",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "butter",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2606,7 +2606,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2737,7 +2737,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2775,7 +2775,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2820,7 +2820,7 @@
         "shelf_life_seconds": 43200,
         "spoils_into_ref": "rotten-food"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2903,7 +2903,7 @@
           "drop_rate": 0.03
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -2961,7 +2961,7 @@
           "source_name": "Surplus stall"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3020,7 +3020,7 @@
           "source_name": "Hardpoint outfitter"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3083,7 +3083,7 @@
           "drop_rate": 0.05
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3148,7 +3148,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3185,7 +3185,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3261,7 +3261,7 @@
           "source_name": "Salvaged polymer"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3319,7 +3319,7 @@
           "source_name": "Salvaged polymer"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3387,7 +3387,7 @@
           "min_quantity": 1
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3425,7 +3425,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3471,7 +3471,7 @@
           "source_name": "Style booth"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3528,11 +3528,11 @@
           "ingredients": [
             {
               "item_ref": "iron-ore",
-              "amount": 3
+              "quantity": 3
             },
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -3621,11 +3621,11 @@
           "ingredients": [
             {
               "item_ref": "allium",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "iron-ore",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -3687,7 +3687,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3726,7 +3726,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3783,7 +3783,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3823,7 +3823,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3862,7 +3862,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -3926,11 +3926,11 @@
           "ingredients": [
             {
               "item_ref": "bone",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "log",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -4018,15 +4018,15 @@
           "ingredients": [
             {
               "item_ref": "lobster",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "butter",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "allium",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -4036,7 +4036,7 @@
         "shelf_life_seconds": 86400,
         "spoils_into_ref": "rotten-food"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4078,7 +4078,7 @@
         "shelf_life_seconds": 43200,
         "spoils_into_ref": "rotten-meat"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4146,7 +4146,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4208,7 +4208,7 @@
           "drop_rate": 0.08
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4246,7 +4246,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4401,7 +4401,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4515,7 +4515,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4595,7 +4595,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4674,7 +4674,7 @@
           "drop_rate": 0.06
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4756,7 +4756,7 @@
           "source_name": "Workbench"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -4797,7 +4797,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5033,7 +5033,7 @@
           "min_quantity": 1
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5073,7 +5073,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5115,7 +5115,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5187,7 +5187,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5227,11 +5227,11 @@
           "ingredients": [
             {
               "item_ref": "wildflower",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "porcini",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -5296,7 +5296,7 @@
           "source_name": "Surplus stall"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5408,7 +5408,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5447,7 +5447,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5485,7 +5485,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5523,7 +5523,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5582,7 +5582,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -5642,11 +5642,11 @@
           "ingredients": [
             {
               "item_ref": "fly-agaric",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "sunflower",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -5852,11 +5852,11 @@
           "ingredients": [
             {
               "item_ref": "porcini",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "wildflower",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -6012,7 +6012,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6070,7 +6070,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6224,7 +6224,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6324,11 +6324,11 @@
           "ingredients": [
             {
               "item_ref": "copper-ore",
-              "amount": 3
+              "quantity": 3
             },
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -6374,7 +6374,7 @@
         "shelf_life_seconds": 86400,
         "spoils_into_ref": "rotten-meat"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6569,7 +6569,7 @@
           "source_name": "Workbench"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6608,11 +6608,11 @@
           "ingredients": [
             {
               "item_ref": "fly-agaric",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "copper-ore",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -6655,7 +6655,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6704,16 +6704,16 @@
           "ingredients": [
             {
               "item_ref": "salmon",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "allium",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6784,7 +6784,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6830,7 +6830,7 @@
       "buy_price": 5000,
       "emoji": "🚀",
       "action": "consume",
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -6870,7 +6870,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7047,7 +7047,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7087,7 +7087,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7125,7 +7125,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7185,7 +7185,7 @@
           "drop_rate": 0.05
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7252,7 +7252,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7297,7 +7297,7 @@
         "shelf_life_seconds": 172800,
         "spoils_into_ref": "rotten-food"
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7353,7 +7353,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7395,11 +7395,11 @@
           "ingredients": [
             {
               "item_ref": "iron-ore",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "log",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -7492,7 +7492,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7602,7 +7602,7 @@
           "source_name": "Surplus stall"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7640,7 +7640,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7678,7 +7678,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7767,7 +7767,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7829,7 +7829,7 @@
           "source_name": "Forge"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7891,7 +7891,7 @@
           "drop_rate": 0.08
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -7949,7 +7949,7 @@
           "source_name": "Forge"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8011,7 +8011,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8069,7 +8069,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8127,7 +8127,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8200,7 +8200,7 @@
         "width": 2,
         "height": 2
       },
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8258,7 +8258,7 @@
           "source_name": "Forge"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8316,7 +8316,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8374,7 +8374,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8430,7 +8430,7 @@
           "source_name": "Garrison quartermaster"
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8493,7 +8493,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8533,11 +8533,11 @@
           "ingredients": [
             {
               "item_ref": "rose",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "porcini",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -8581,7 +8581,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8619,7 +8619,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8692,11 +8692,11 @@
           "ingredients": [
             {
               "item_ref": "crystal-ore",
-              "amount": 1
+              "quantity": 1
             },
             {
               "item_ref": "lavender",
-              "amount": 2
+              "quantity": 2
             }
           ]
         }
@@ -8742,11 +8742,11 @@
           "ingredients": [
             {
               "item_ref": "stone",
-              "amount": 2
+              "quantity": 2
             },
             {
               "item_ref": "copper-ore",
-              "amount": 1
+              "quantity": 1
             }
           ]
         }
@@ -8899,7 +8899,7 @@
           "drop_rate": 0.2
         }
       ],
-      "has_img": true
+      "img_present": true
     },
     {
       "template": "splash",
@@ -8942,7 +8942,7 @@
           }
         }
       ],
-      "has_img": true
+      "img_present": true
     }
   ]
 }
