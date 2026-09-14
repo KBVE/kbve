@@ -39,6 +39,7 @@ export const protoRegistry = [
 		name: 'spelldb',
 		protoFile: 'spell/spelldb.proto',
 		package: 'spell',
+		canonicalPackages: ['kbve.spell.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'professiondb',
