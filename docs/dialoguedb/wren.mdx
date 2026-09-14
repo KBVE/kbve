@@ -1,0 +1,116 @@
+---
+title: "Wren — Dialogue"
+sidebar:
+  label: "Wren"
+  hidden: true
+description: "Conversation graph for Wren."
+ref: "wren"
+id: "01M2GQ1SW8J9ZB0NC1YSCKT3AJ"
+name: "Wren"
+default_speaker_ref: "01KSAVZ000000000000000WREN"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Mind where you put your feet — half of what's underfoot here is worth more than the bridge."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "You again. Careful, the reeds are wet through."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well? The light goes early down here."
+  choices:
+    - id: "ask_doing"
+      label: "What are you looking for?"
+      next_node_id: "doing"
+      order: 0
+    - id: "ask_bend"
+      label: "Marlow said something big is in the deep bend."
+      condition:
+        required_flags:
+          - "marlow_knows_river"
+        blocked_flags:
+          - "wren_named_the_bend"
+      next_node_id: "bend"
+      order: 1
+    - id: "ask_bend_again"
+      label: "That thing in the bend, again."
+      condition:
+        required_flags:
+          - "wren_named_the_bend"
+      next_node_id: "bend_again"
+      order: 2
+    - id: "ask_marlow"
+      label: "You know the bridge keeper?"
+      next_node_id: "marlow"
+      order: 3
+    - id: "carry_word"
+      label: "Should somebody else know about the bitterroot?"
+      condition:
+        required_flags:
+          - "wren_taught_bitterroot"
+        expression: "quest.friendslop-bitterroot<=1"
+      next_node_id: "carry_word_yes"
+      order: 4
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 5
+- id: "doing"
+  kind: "line"
+  texts:
+    - "Bitterroot, mostly. It only takes where the water has been and gone, so it grows in a line and tells you where the river used to sit."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "wren_taught_bitterroot"
+- id: "carry_word_yes"
+  kind: "line"
+  texts:
+    - "The one who keeps the dressing. Tell them where it grows, not what it looks like — everyone gets that part wrong."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "start_quest"
+      slug: "friendslop-bitterroot"
+- id: "bend"
+  kind: "line"
+  texts:
+    - "He would. He watches it from the deck and never goes down to it. It's a fish, and it's old, and it has been there longer than he has kept the crossing."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "wren_named_the_bend"
+- id: "bend_again"
+  kind: "line"
+  texts:
+    - "Still a fish. Still old. Go and look, if you like — it doesn't mind being looked at."
+  next_node_id: "menu"
+- id: "marlow"
+  kind: "line"
+  texts:
+    - "Everyone knows Marlow. He asks a toll for a bridge nobody built and puts every coin of it back into the planks."
+  condition:
+    blocked_flags:
+      - "marlow_toll_paid"
+  next_node_id: "menu"
+- id: "marlow_paid"
+  kind: "line"
+  texts:
+    - "You paid him, then. He'll have told you about the third plank — he tells everyone, and he's right."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Go on. Leave me the bitterroot."
+---
+
+Wren's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

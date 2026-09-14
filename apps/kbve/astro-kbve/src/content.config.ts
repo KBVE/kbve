@@ -14,6 +14,7 @@ import {
 	IMapObjectSchema,
 	INpcSchema,
 	ISpellSchema,
+	IDialogueSchema,
 	IProfessionEntrySchema,
 	ITileSchema,
 	OSRSExtendedSchema,
@@ -103,6 +104,16 @@ const npcdb = defineCollection({
 		base: '../../../docs/npcdb',
 	}),
 	schema: INpcSchema,
+});
+
+// Conversations are authored apart from the NPCs that hold them, so several
+// NPCs can share one and a quest can drop the player into the middle of one.
+const dialoguedb = defineCollection({
+	loader: glob({
+		pattern: '**/*.mdx',
+		base: '../../../docs/dialoguedb',
+	}),
+	schema: IDialogueSchema,
 });
 
 const spelldb = defineCollection({
@@ -230,6 +241,7 @@ export const collections = {
 	itemdb,
 	questdb,
 	npcdb,
+	dialoguedb,
 	spelldb,
 	professiondb,
 	application,

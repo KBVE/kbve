@@ -1,0 +1,128 @@
+---
+title: "Cleric — Dialogue"
+sidebar:
+  label: "Cleric"
+  hidden: true
+description: "Conversation graph for Cleric."
+ref: "cleric"
+id: "01M2GQ1SW51N8QDMPG91YWH89Y"
+name: "Cleric"
+default_speaker_ref: "01KSAVZ000ZGTDJX1D66K2ZJZ5"
+i18n:
+  es:
+    nodes:
+      greet:
+        texts: "Siéntate, si estás herido. Y si no lo estás, quédate de pie y deja que te mire igual."
+      greet_again:
+        texts: Nada nuevo en ti. Bien.
+      menu:
+        texts: "¿Y bien?"
+        choices:
+          ask_here:
+            label: "¿Qué te retiene en un vado?"
+          tell_bitterroot:
+            label: La forrajera me mostró la raíz amarga.
+          ask_bitterroot_again:
+            label: Sobre la raíz amarga.
+  ja:
+    nodes:
+      greet:
+        texts: "怪我をしているなら座りなさい。していないなら立ったままで結構、それでも診せてもらう。"
+      greet_again:
+        texts: 変わりはないな。結構。
+      menu:
+        texts: それで？
+        choices:
+          ask_here:
+            label: なぜ渡し場に留まっている？
+          tell_bitterroot:
+            label: 採集者に苦根を見せてもらった。
+          ask_bitterroot_again:
+            label: 苦根のことだが。
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Sit, if you are hurt. Stand if you are not, and let me look at you anyway."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Nothing new on you. Good."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well?"
+  choices:
+    - id: "ask_here"
+      label: "What keeps you at a river crossing?"
+      next_node_id: "here"
+      order: 0
+    - id: "tell_bitterroot"
+      label: "The forager showed me bitterroot."
+      condition:
+        required_flags:
+          - "wren_taught_bitterroot"
+        blocked_flags:
+          - "cleric_taught_the_dressing"
+      next_node_id: "bitterroot"
+      order: 1
+    - id: "ask_bitterroot_again"
+      label: "About the bitterroot."
+      condition:
+        required_flags:
+          - "cleric_taught_the_dressing"
+      next_node_id: "bitterroot_again"
+      order: 2
+    - id: "ask_water"
+      label: "Is the water safe?"
+      next_node_id: "water"
+      order: 3
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "here"
+  kind: "line"
+  texts:
+    - "People go into that river faster than they come back out of it. Somebody ought to be standing on the bank when they do."
+  next_node_id: "menu"
+- id: "bitterroot"
+  kind: "line"
+  texts:
+    - "She would. It is good for what she uses it for and useless for what people think it is for. Boil it, do not chew it — chewed, it closes a throat as well as it closes a cut."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "cleric_taught_the_dressing"
+- id: "bitterroot_again"
+  kind: "line"
+  texts:
+    - "Boiled. Not chewed. I will keep saying it until nobody needs telling."
+  next_node_id: "menu"
+- id: "water"
+  kind: "line"
+  texts:
+    - "Safer than the bridge, whatever the keeper is charging for it today."
+  condition:
+    blocked_flags:
+      - "marlow_toll_paid"
+  next_node_id: "menu"
+- id: "water_paid"
+  kind: "line"
+  texts:
+    - "You have paid for the dry way over, so it hardly matters. Drink upstream of the shallows regardless."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Go carefully. I would rather be bored."
+---
+
+Cleric's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

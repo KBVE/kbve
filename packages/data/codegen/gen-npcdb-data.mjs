@@ -97,14 +97,15 @@ const ASTRO_ONLY_FIELDS = new Set([
 // `encodeRegistry` rejects an unknown key rather than silently encoding
 // nothing, which is what makes the next renamed field fail the build instead of
 // reaching consumers as a default -- so this set has to stay accurate.
-// `dialogue` and `dialogue_tree` are RESERVED in kbve/npc/v1 (fields 24 and
-// 50). v1 replaces them with `dialogue_graph_refs`, pointing at a
-// kbve.dialogue.v1.DialogueGraph authored outside the NPC -- and no such graph
-// exists yet, so there is nothing to point at. Converting the 8 inline
-// `dialogue` blocks and 13 `dialogue_tree` blocks into graphs is its own lane
-// with its own content decisions; parking them here keeps them in npcdb.json,
-// where every current consumer reads them, instead of guessing a mapping.
-const NOT_IN_PROTO = new Set(['role', 'dialogue', 'dialogueTree']);
+// Keys the game-side JSON keeps but kbve/npc/v1 has no field for. Dropped on
+// the way to the wire and nowhere else, so consumers of `npcdb.json` still see
+// them.
+//
+// `role` is the only one left: neither the frozen npcdb.proto nor kbve/npc/v1
+// has ever had a field for it, so inventing a mapping onto `title` would be a
+// schema decision made by a codegen script. `dialogue` became flavor_text and
+// `dialogue_tree` became a dialoguedb graph addressed by dialogue_graph_refs.
+const NOT_IN_PROTO = new Set(['role']);
 
 /** Deep copy with every NOT_IN_PROTO key removed, for the wire encode only. */
 function stripNotInProto(node) {

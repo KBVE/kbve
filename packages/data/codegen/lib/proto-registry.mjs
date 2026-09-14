@@ -25,6 +25,18 @@ export const protoRegistry = [
 		package: 'kbve.common',
 	},
 	{
+		// No frozen counterpart: dialogue is authored against kbve.dialogue.v1
+		// from the start rather than migrated into it, so there is no
+		// `protoFile` in packages/data/proto to compile and no descriptor for
+		// check-descriptors.mjs to hash.
+		name: 'dialoguedb',
+		canonicalPackages: [
+			'kbve.dialogue.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
+	},
+	{
 		name: 'npcdb',
 		protoFile: 'npc/npcdb.proto',
 		package: 'npc',

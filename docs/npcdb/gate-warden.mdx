@@ -36,36 +36,8 @@ routine:
           offset_x: -2.0
           offset_z: 0.0
     walk_speed: 0.9
-dialogue_tree:
-    entry_node_id: 'greet'
-    nodes:
-        - id: 'greet'
-          text: "Road's long and the gate's open. Wipe your feet or don't, I'm not the one sweeping."
-          condition: '!seen:greet'
-          next_node_id: 'menu'
-        - id: 'greet_again'
-          text: "Back through, then."
-          next_node_id: 'menu'
-        - id: 'menu'
-          text: "Something you wanted, or just the shade?"
-          options:
-              - id: 'ask_city'
-                label: "What is this place?"
-                next_node_id: 'city'
-              - id: 'ask_road'
-                label: "Where does the road go?"
-                next_node_id: 'road'
-              - id: 'leave'
-                label: "Nothing. Carry on."
-                next_node_id: 'bye'
-        - id: 'city'
-          text: "Walls, a keep, and everyone inside them convinced the walls are for somebody else's benefit."
-          next_node_id: 'menu'
-        - id: 'road'
-          text: "Down to the water, same as every road here. Follow it far enough and you'll smell the quay before you see it."
-          next_node_id: 'menu'
-        - id: 'bye'
-          text: "Mm."
+dialogue_graph_refs:
+    - 'gate-warden'
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';

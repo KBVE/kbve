@@ -1,0 +1,89 @@
+---
+title: "Mage — Dialogue"
+sidebar:
+  label: "Mage"
+  hidden: true
+description: "Conversation graph for Mage."
+ref: "mage"
+id: "01M2GQ1SW6K0WM9CM23R1P6VK5"
+name: "Mage"
+default_speaker_ref: "01KSAVAEF2667PTP0HAG228QA5"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Not there — I have been counting the water for an hour and your feet are a variable."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Mind the marks in the mud."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Ask quickly. The light is moving."
+  choices:
+    - id: "ask_measuring"
+      label: "What are you measuring?"
+      next_node_id: "measuring"
+      order: 0
+    - id: "tell_boy"
+      label: "The boy on the bank thinks they are waiting for something."
+      condition:
+        required_flags:
+          - "tam_guessed_the_mechs"
+        blocked_flags:
+          - "mage_weighed_the_guess"
+      next_node_id: "boy"
+      order: 1
+    - id: "ask_boy_again"
+      label: "About the boy's guess."
+      condition:
+        required_flags:
+          - "mage_weighed_the_guess"
+      next_node_id: "boy_again"
+      order: 2
+    - id: "ask_asked"
+      label: "Have you tried asking them?"
+      next_node_id: "asked"
+      order: 3
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "measuring"
+  kind: "line"
+  texts:
+    - "Where they stand. Not what they are — I gave that up. Where. They pick the same three feet of river every day and I would like to know what is under it."
+  next_node_id: "menu"
+- id: "boy"
+  kind: "line"
+  texts:
+    - "The boy is not wrong, and I have spent four years being cleverer than him about it. Waiting is the only word that fits a thing which stands still on purpose."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "mage_weighed_the_guess"
+- id: "boy_again"
+  kind: "line"
+  texts:
+    - "Tell him I said so, if you like. Tell him I said it slowly."
+  next_node_id: "menu"
+- id: "asked"
+  kind: "line"
+  texts:
+    - "Every day for a season. They never refuse. Refusing would be an answer."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Go on. You are standing in my light."
+---
+
+Mage's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

@@ -1,0 +1,9 @@
+
+ja
+dialoguedb�
+cleric.nodes.greet.texts~怪我をしているなら座りなさい。していないなら立ったままで結構、それでも診せてもらう。C
+cleric.nodes.greet_again.texts!変わりはないな。結構。P
+4cleric.nodes.menu.choices.ask_bitterroot_again.label苦根のことだが。S
+(cleric.nodes.menu.choices.ask_here.label'なぜ渡し場に留まっている？`
+/cleric.nodes.menu.choices.tell_bitterroot.label-採集者に苦根を見せてもらった。'
+cleric.nodes.menu.textsそれで？

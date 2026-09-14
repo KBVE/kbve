@@ -33,36 +33,8 @@ routine:
           offset_x: 0.0
           offset_z: 0.0
     walk_speed: 0.85
-dialogue_tree:
-    entry_node_id: 'greet'
-    nodes:
-        - id: 'greet'
-          text: "The keep is not open. I say that first because it saves us both the walk."
-          condition: '!seen:greet'
-          next_node_id: 'menu'
-        - id: 'greet_again'
-          text: "Still not open."
-          next_node_id: 'menu'
-        - id: 'menu'
-          text: "Was there something else?"
-          options:
-              - id: 'ask_keep'
-                label: "What's inside?"
-                next_node_id: 'keep'
-              - id: 'ask_who'
-                label: "Who runs this place?"
-                next_node_id: 'who'
-              - id: 'leave'
-                label: "No. Thank you."
-                next_node_id: 'bye'
-        - id: 'keep'
-          text: "Grain, records, and a great deal of dust that has outlasted three stewards. I intend to be the fourth."
-          next_node_id: 'menu'
-        - id: 'who'
-          text: "Officially, the seat. In practice, whoever is holding the ledger. Currently me."
-          next_node_id: 'menu'
-        - id: 'bye'
-          text: "Mind the flagstones."
+dialogue_graph_refs:
+    - 'keep-steward'
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';

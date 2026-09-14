@@ -1,0 +1,60 @@
+---
+title: "Market Trader — Dialogue"
+sidebar:
+  label: "Market Trader"
+  hidden: true
+description: "Conversation graph for Market Trader."
+ref: "market-trader"
+id: "01M2GQ1SW6Y50B30RN6WY6PZSS"
+name: "Market Trader"
+default_speaker_ref: "01KSAVZ0000000000000TRADER"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Fresh face! Good. The regulars have stopped pretending to be surprised by my prices."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Back again. I knew you had the look."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well? Everything here came a long way to meet you."
+  choices:
+    - id: "ask_wares"
+      label: "What have you got?"
+      next_node_id: "wares"
+      order: 0
+    - id: "ask_where"
+      label: "Where does it come from?"
+      next_node_id: "where"
+      order: 1
+    - id: "leave"
+      label: "Just passing."
+      next_node_id: "bye"
+      order: 2
+- id: "wares"
+  kind: "line"
+  texts:
+    - "Less than I'd like and more than I can shift. Come back when the boats have been."
+  next_node_id: "menu"
+- id: "where"
+  kind: "line"
+  texts:
+    - "Up the road from the harbour, every last crate. Ask the harbourmaster and she'll tell you it walks itself."
+  next_node_id: "menu"
+- id: "bye"
+  kind: "end"
+  texts:
+    - "Passing's how it starts."
+---
+
+Market Trader's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

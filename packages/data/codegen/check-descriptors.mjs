@@ -45,6 +45,10 @@ const missing = [];
 const untracked = [];
 
 for (const proto of protoRegistry) {
+	// A domain with no frozen counterpart has no descriptor here to go stale:
+	// its Zod schema is generated straight from the packages/proto descriptor,
+	// which lib/proto-descriptor.mjs rebuilds whenever a .proto is newer.
+	if (!proto.protoFile) continue;
 	if (!existsSync(resolve(descriptorsDir, `${proto.name}.binpb`))) {
 		missing.push(proto.name);
 		continue;
@@ -66,7 +70,7 @@ const problems = [
 
 if (problems.length === 0) {
 	console.log(
-		`✓ ${protoRegistry.length} descriptors match their .proto sources`,
+		`✓ ${protoRegistry.filter((p) => p.protoFile).length} descriptors match their .proto sources`,
 	);
 	process.exit(0);
 }
