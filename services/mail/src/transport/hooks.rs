@@ -59,6 +59,12 @@ pub fn router() -> Router {
                     axum::http::StatusCode::REQUEST_TIMEOUT,
                     Duration::from_secs(30),
                 ))
+                // `Json` enforces axum's own 2 MiB `DefaultBodyLimit` before the
+                // layer below is ever consulted, so the 32 MiB this route asks
+                // for only takes effect once that is out of the way. Disabling
+                // it does not uncap anything: `RequestBodyLimitLayer` is then
+                // the single limit, and it is the explicit one.
+                .layer(axum::extract::DefaultBodyLimit::disable())
                 .layer(tower_http::limit::RequestBodyLimitLayer::new(
                     32 * 1024 * 1024,
                 )),
