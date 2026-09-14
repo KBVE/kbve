@@ -17,8 +17,8 @@ use lightyear::netcode::prelude::server::TokenUserData;
 use lightyear::prelude::server::*;
 use lightyear::prelude::*;
 use mmorpg_net::{
-    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, Outfit, PlayerId, PlayerInput, PlayerName,
-    TICK_HZ,
+    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, NpcId, Outfit, PlayerId, PlayerInput,
+    PlayerName, TICK_HZ,
 };
 
 use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights, movement};
@@ -28,9 +28,9 @@ use crate::token::unpack_identity;
 
 /// The capsule's radius and the length between its caps, and how far its centre
 /// therefore sits above whatever it is standing on.
-const CAPSULE_RADIUS: f32 = 0.35;
-const CAPSULE_LENGTH: f32 = 1.1;
-const STAND_HEIGHT: f32 = CAPSULE_LENGTH / 2.0 + CAPSULE_RADIUS;
+pub const CAPSULE_RADIUS: f32 = 0.35;
+pub const CAPSULE_LENGTH: f32 = 1.1;
+pub const STAND_HEIGHT: f32 = CAPSULE_LENGTH / 2.0 + CAPSULE_RADIUS;
 
 /// Players are spread on spawn so two joining at once do not start inside one
 /// another and get pushed apart by the solver.
@@ -88,15 +88,45 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
     app.insert_resource(NetcodeKey(private_key));
     app.insert_resource(GameAddr(game_addr));
 
-    app.add_systems(Startup, (start_listening, spawn_landmarks));
+    app.init_resource::<crate::npc::Brain>();
+
+    app.add_systems(
+        Startup,
+        (start_listening, spawn_landmarks, crate::npc::spawn_dummies),
+    );
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
     app.add_systems(
         FixedUpdate,
-        (drive_players, stand_on_ground, keep_players_apart).chain(),
+        (
+            drive_players,
+            crate::npc::steer_dummies,
+            stand_on_ground,
+            keep_players_apart,
+        )
+            .chain(),
     );
-    app.add_systems(Update, stream_ground);
+    // The same plugin the client runs, over bodies this process owns. Its
+    // systems sit in `Update`, which this server runs at the tick rate the
+    // schedule runner was built with, so a cooldown counts down here at the
+    // rate it counts down there.
+    app.add_plugins(combat::CombatPlugin);
+    app.add_systems(
+        Update,
+        (
+            stream_ground,
+            // Before the resolution: a swing asked for this tick is answered
+            // this tick, rather than sitting in the queue until the next one.
+            crate::combat::swing_from_input.before(combat::CombatSystems),
+            (
+                crate::combat::publish_health,
+                crate::combat::revive_the_dead,
+                crate::combat::note_deaths,
+            )
+                .after(combat::CombatSystems),
+        ),
+    );
 
     app
 }
@@ -256,6 +286,17 @@ fn stream_ground(
     }
 }
 
+/// What `stand_on_ground` moves vertically.
+type Standing = (
+    &'static mut Position,
+    &'static mut LinearVelocity,
+    Option<&'static ActionState<PlayerInput>>,
+);
+
+/// Anything the world stands on the ground: a player, or one of the server's
+/// own bodies.
+type IsABody = Or<(With<PlayerId>, With<NpcId>)>;
+
 /// Everything vertical: standing on the ground, leaving it, and coming back.
 ///
 /// A kinematic body is not moved by gravity and is not pushed out of a
@@ -272,22 +313,17 @@ fn stream_ground(
 ///
 /// Ground wins ties: a body at or under the terrain is put on it and stopped.
 /// That is also what catches a player who walked off something, since nothing
-/// here tracks whether they were in the air on purpose.
-fn stand_on_ground(
-    time: Res<Time<Fixed>>,
-    mut players: Query<
-        (
-            &mut Position,
-            &mut LinearVelocity,
-            &ActionState<PlayerInput>,
-        ),
-        With<PlayerId>,
-    >,
-) {
+/// here tracks whether they were in the air on purpose. An NPC falls and lands
+/// by the same rule; only the jump is a player's.
+fn stand_on_ground(time: Res<Time<Fixed>>, mut bodies: Query<Standing, IsABody>) {
     let dt = time.delta_secs();
-    for (mut position, mut velocity, action) in &mut players {
+    for (mut position, mut velocity, action) in &mut bodies {
         let ground = mmorpg_world::height_at(position.0.x, position.0.z) + STAND_HEIGHT;
-        let wants_up = matches!(action.0, PlayerInput::Move(intent) if intent.jump);
+        // An NPC has no keys to hold. It still falls, still lands, and still
+        // stands on the same heightfield -- the jump is the only half of this
+        // rule that belongs to a player.
+        let wants_up =
+            matches!(action.map(|a| a.0), Some(PlayerInput::Move(intent)) if intent.jump);
 
         if position.0.y <= ground {
             position.0.y = ground;
@@ -369,6 +405,11 @@ fn on_connected(
             },
         ))
         .id();
+
+    // Armed after the spawn rather than in it: the bar and the stat block are
+    // `mmorpg_rules`' to state, and the spawn should not have to know what a
+    // `Combatant` is in order to place a body.
+    crate::combat::arm_player(&mut commands, player, spawn);
 
     players.joined();
     info!(

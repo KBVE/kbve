@@ -14,6 +14,15 @@ path = "src/main.rs"
 
 [dependencies]
 mmorpg_net = { path = "../../../../crates/mmorpg_net" }
+# The NPC brain, run here so every client is told what a dummy did rather
+# than deciding it privately.
+mmorpg_ai = { path = "../../../../crates/mmorpg_ai" }
+# The resolution maths, and this game's numbers for it. With the bevy feature:
+# the server hangs the same components on its bodies that the client hangs on
+# its own, and runs the same systems over them.
+combat = { path = "../../../../crates/combat", features = ["bevy"] }
+mmorpg_rules = { path = "../../../../crates/mmorpg_rules" }
+bevy_behavior = { path = "../../../../crates/bevy_behavior" }
 mmorpg_world = { path = "../../../../crates/mmorpg_world" }
 # Netcode token helpers only -- the protocol in that crate is isometric's.
 bevy_kbve_net = { path = "../../../../crates/bevy_kbve_net" }
