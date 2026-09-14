@@ -18,7 +18,7 @@ export const OSRSHeadTagSchema = z.object({
 		'noscript',
 		'template',
 	]),
-	attrs: z.record(z.union([z.string(), z.boolean()])).optional(),
+	attrs: z.record(z.string(), z.union([z.string(), z.boolean()])).optional(),
 	content: z.string().optional(),
 });
 
@@ -41,6 +41,42 @@ export const OSRSCombatStyles = [
 export type OSRSCombatStyle = (typeof OSRSCombatStyles)[number];
 
 export const OSRSCombatStyleSchema = z.enum(OSRSCombatStyles);
+
+export const OSRSUsedInSchema = z.object({
+	product: z.string(),
+	product_id: z.number().optional(),
+	slug: z.string().optional(),
+	skill: z.string().optional(),
+	level: z.number().min(0).max(99).nullable().optional(),
+	xp: z.number().nullable().optional(),
+	quantity: z.union([z.number(), z.string()]).optional(),
+	members_only: z.boolean().optional(),
+	notes: z.string().optional(),
+});
+
+export type OSRSUsedIn = z.infer<typeof OSRSUsedInSchema>;
+
+export const OSRSItemHistoryEntrySchema = z.object({
+	date: z.string(),
+	update: z.string().optional(),
+	description: z.string(),
+});
+
+export type OSRSItemHistoryEntry = z.infer<typeof OSRSItemHistoryEntrySchema>;
+
+export const OSRSCreationSkills = [
+	'herblore',
+	'crafting',
+	'smithing',
+	'fletching',
+	'cooking',
+	'construction',
+	'runecraft',
+	'magic',
+	'firemaking',
+] as const;
+
+export type OSRSCreationSkill = (typeof OSRSCreationSkills)[number];
 
 export const OSRSEquipmentSlots = [
 	'head',
@@ -265,6 +301,7 @@ export const OSRSShopSourceSchema = z.object({
 	stock: z.union([z.number(), z.string()]).optional(),
 	currency: z.string().optional(),
 	members_only: z.boolean().optional(),
+	requirements: z.string().optional(),
 });
 
 export type OSRSShopSource = z.infer<typeof OSRSShopSourceSchema>;
@@ -289,7 +326,7 @@ export type OSRSSkillingSource = z.infer<typeof OSRSSkillingSourceSchema>;
 export const OSRSMaterialSchema = z.object({
 	item_id: z.number().optional(),
 	item_name: z.string(),
-	quantity: z.number().default(1),
+	quantity: z.union([z.number(), z.string()]).default(1),
 	consumed: z.boolean().default(true),
 });
 
@@ -312,6 +349,12 @@ export const OSRSRecipeSchema = z
 		quest_required: z.string().nullable().optional(),
 		members_only: z.boolean().nullable().optional(),
 		output_quantity: z.number().nullable().optional(),
+		product: z.string().nullable().optional(),
+		product_id: z.number().nullable().optional(),
+		product_quantity: z
+			.union([z.number(), z.string()])
+			.nullable()
+			.optional(),
 	})
 	.passthrough();
 
@@ -402,7 +445,7 @@ export const OSRSRelatedItemSchema = z.object({
 			'downgrade',
 			'component',
 			'product',
-			'set_piece',
+			'set-piece',
 			'alternative',
 		])
 		.optional(),
@@ -497,10 +540,11 @@ export type OSRSAbout = z.infer<typeof OSRSAboutSchema>;
 
 // OSRSMarketStep
 export const OSRSMarketStepSchema = z.object({
-	order: z.number(),
+	order: z.number().min(1),
 	action: z.string(),
-	item_id: z.number().optional(),
-	item_name: z.string().optional(),
+	item_id: z.number().nullable().optional(),
+	item_name: z.string().nullable().optional(),
+	item_slug: z.string().nullable().optional(),
 });
 
 export type OSRSMarketStep = z.infer<typeof OSRSMarketStepSchema>;
@@ -516,12 +560,12 @@ export const OSRSMarketStrategySchema = z.object({
 export type OSRSMarketStrategy = z.infer<typeof OSRSMarketStrategySchema>;
 
 // OSRSMaterial
-export const OSRSMaterialSchema = z.object({
+export const OSRSItemMaterialSchema = z.object({
 	type: z.string(),
 	tier: z.string().optional(),
 });
 
-export type OSRSMaterial = z.infer<typeof OSRSMaterialSchema>;
+export type OSRSItemMaterial = z.infer<typeof OSRSItemMaterialSchema>;
 
 // OSRSPrayer
 export const OSRSPrayerSchema = z.object({
@@ -529,13 +573,19 @@ export const OSRSPrayerSchema = z.object({
 	xp_gilded_altar: z.number().optional(),
 	xp_chaos_altar: z.number().optional(),
 	xp_ectofuntus: z.number().optional(),
+	xp_gilded: z.number().optional(),
+	xp_chaos: z.number().optional(),
 });
 
 export type OSRSPrayer = z.infer<typeof OSRSPrayerSchema>;
 
 // OSRSGathering
 export const OSRSGatheringSchema = z.object({
-	skill: z.string(),
+	skill: z
+		.string()
+		.transform((s) => s.toLowerCase())
+		.nullable()
+		.optional(),
 	level: z.number(),
 	xp: z.number().optional(),
 	locations: z.array(z.string()).optional(),
@@ -560,7 +610,9 @@ export type OSRSTeleportDestination = z.infer<
 
 // OSRSTeleport
 export const OSRSTeleportSchema = z.object({
-	destinations: z.array(OSRSTeleportDestinationSchema).optional(),
+	destinations: z
+		.array(z.union([z.string(), OSRSTeleportDestinationSchema]))
+		.optional(),
 	charges: z.number().optional(),
 	recharge_method: z.string().optional(),
 	recharge_cost: z.number().optional(),
@@ -695,7 +747,7 @@ export type OSRSFaqEntry = z.infer<typeof OSRSFaqEntrySchema>;
 export const OSRSFamilyRefSchema = z.object({
 	family_slug: z.string(),
 	role: z.string(),
-	dose: z.number().optional(),
+	dose: z.number().nullable().optional(),
 });
 
 export type OSRSFamilyRef = z.infer<typeof OSRSFamilyRefSchema>;
@@ -707,10 +759,10 @@ export const OSRSFamilyMemberSchema = z.object({
 	name: z.string(),
 	icon: z.string().optional(),
 	role: z.string(),
-	dose: z.number().optional(),
-	value: z.number().optional(),
-	lowalch: z.number().optional(),
-	highalch: z.number().optional(),
+	dose: z.number().nullable().optional(),
+	value: z.number().nullable().optional(),
+	lowalch: z.number().nullable().optional(),
+	highalch: z.number().nullable().optional(),
 });
 
 export type OSRSFamilyMember = z.infer<typeof OSRSFamilyMemberSchema>;
@@ -720,8 +772,8 @@ export const OSRSFamilySchema = z.object({
 	slug: z.string(),
 	name: z.string(),
 	type: z.string(),
-	canonical_id: z.number().optional(),
-	members: z.array(OSRSFamilyMemberSchema).optional(),
+	canonical_id: z.number().nullable().optional(),
+	members: z.array(OSRSFamilyMemberSchema),
 });
 
 export type OSRSFamily = z.infer<typeof OSRSFamilySchema>;
@@ -741,10 +793,7 @@ export const OSRSExtendedSchema = z.object({
 	equipment: OSRSEquipmentSchema.optional(),
 	special_attack: OSRSSpecialAttackSchema.optional(),
 	set_bonus: OSRSSetBonusSchema.optional(),
-	drop_table: z
-		.lazy(() => OSRSDropTableSchema)
-		.nullable()
-		.optional(),
+	drop_table: z.lazy(() => OSRSDropTableSchema).optional(),
 	shops: z.array(OSRSShopSourceSchema).optional(),
 	skilling_sources: z.array(OSRSSkillingSourceSchema).optional(),
 	recipes: z.array(OSRSRecipeSchema).optional(),
@@ -756,10 +805,10 @@ export const OSRSExtendedSchema = z.object({
 	properties: OSRSItemPropertiesSchema.optional(),
 	meta: OSRSMetaSchema.optional(),
 	price: OSRSPriceSchema.optional(),
-	about: OSRSAboutSchema.optional(),
+	about: z.union([z.string(), OSRSAboutSchema]).optional(),
 	market_strategy: OSRSMarketStrategySchema.optional(),
 	trading_tips: z.array(z.string()).optional(),
-	material: OSRSMaterialSchema.optional(),
+	material: OSRSItemMaterialSchema.optional(),
 	prayer: OSRSPrayerSchema.optional(),
 	gathering: OSRSGatheringSchema.optional(),
 	teleport: OSRSTeleportSchema.optional(),
@@ -774,10 +823,15 @@ export const OSRSExtendedSchema = z.object({
 	mdx_updated: z.string().optional(),
 	faq: z.array(OSRSFaqEntrySchema).optional(),
 	trivia: z.array(z.string()).optional(),
-	url: z.string().optional(),
-	canonical: z.string().optional(),
+	url: z.string().url().optional(),
+	canonical: z.string().url().optional(),
 	family_ref: OSRSFamilyRefSchema.optional(),
 	family: OSRSFamilySchema.optional(),
+	woodcutting: OSRSGatheringSchema.optional(),
+	mining: OSRSGatheringSchema.optional(),
+	fishing: OSRSGatheringSchema.optional(),
+	used_in: z.array(OSRSUsedInSchema).optional(),
+	history: z.array(OSRSItemHistoryEntrySchema).optional(),
 });
 
 export type OSRSExtended = z.infer<typeof OSRSExtendedSchema>;
@@ -888,6 +942,145 @@ export function hasRelatedItems(item: OSRSExtended): boolean {
 	return (item.related_items?.length ?? 0) > 0;
 }
 
+export function hasUsedIn(
+	item: OSRSExtended,
+): item is OSRSExtended & { used_in: OSRSUsedIn[] } {
+	return (item.used_in?.length ?? 0) > 0;
+}
+
+export function hasHistory(
+	item: OSRSExtended,
+): item is OSRSExtended & { history: OSRSItemHistoryEntry[] } {
+	return (item.history?.length ?? 0) > 0;
+}
+
+export function hasFaq(
+	item: OSRSExtended,
+): item is OSRSExtended & { faq: OSRSFaqEntry[] } {
+	return (item.faq?.length ?? 0) > 0;
+}
+
+export function hasLore(
+	item: OSRSExtended,
+): item is OSRSExtended & { trivia: string[] } {
+	return (item.trivia?.length ?? 0) > 0;
+}
+
+export function hasFamily(
+	item: OSRSExtended,
+): item is OSRSExtended & { family: OSRSFamily } {
+	return (item.family?.members?.length ?? 0) > 0;
+}
+
+export function hasItemTrivia(item: OSRSExtended): boolean {
+	const p = item.properties;
+	if (!p) return false;
+	return (
+		p.release_date !== undefined ||
+		p.update !== undefined ||
+		p.weight !== undefined ||
+		p.tradeable !== undefined ||
+		p.tradeable_ge !== undefined ||
+		p.stackable !== undefined ||
+		p.noteable !== undefined ||
+		p.equipable !== undefined ||
+		p.edible !== undefined ||
+		p.quest_item !== undefined ||
+		p.quest !== undefined ||
+		(p.options?.length ?? 0) > 0 ||
+		p.bankable !== undefined ||
+		p.alchable !== undefined ||
+		p.destroy !== undefined
+	);
+}
+
+export function hasAbout(
+	item: OSRSExtended,
+): item is OSRSExtended & { about: string | OSRSAbout } {
+	if (item.about === undefined) return false;
+	if (typeof item.about === 'string') return item.about.length > 0;
+	return item.about.text.length > 0;
+}
+
+export function hasMarketStrategy(
+	item: OSRSExtended,
+): item is OSRSExtended & { market_strategy: OSRSMarketStrategy } {
+	return item.market_strategy !== undefined;
+}
+
+export function hasTradingTips(
+	item: OSRSExtended,
+): item is OSRSExtended & { trading_tips: string[] } {
+	return (item.trading_tips?.length ?? 0) > 0;
+}
+
+export function hasMaterial(
+	item: OSRSExtended,
+): item is OSRSExtended & { material: OSRSItemMaterial } {
+	return item.material !== undefined;
+}
+
+export function hasPrayer(
+	item: OSRSExtended,
+): item is OSRSExtended & { prayer: OSRSPrayer } {
+	return item.prayer !== undefined;
+}
+
+export function hasGathering(item: OSRSExtended): boolean {
+	return (
+		item.gathering !== undefined ||
+		item.woodcutting !== undefined ||
+		item.mining !== undefined ||
+		item.fishing !== undefined
+	);
+}
+
+export function hasTeleport(
+	item: OSRSExtended,
+): item is OSRSExtended & { teleport: OSRSTeleport } {
+	return item.teleport !== undefined;
+}
+
+export function hasQuestData(
+	item: OSRSExtended,
+): item is OSRSExtended & { quest_data: OSRSQuestData } {
+	return item.quest_data !== undefined;
+}
+
+export function hasFarming(
+	item: OSRSExtended,
+): item is OSRSExtended & { farming: OSRSFarming } {
+	return item.farming !== undefined;
+}
+
+export function hasCharges(
+	item: OSRSExtended,
+): item is OSRSExtended & { charges: OSRSCharges } {
+	return item.charges !== undefined;
+}
+
+export function hasSlayer(
+	item: OSRSExtended,
+): item is OSRSExtended & { slayer: OSRSSlayer } {
+	return item.slayer !== undefined;
+}
+
+export function hasConstruction(
+	item: OSRSExtended,
+): item is OSRSExtended & { construction: OSRSConstruction } {
+	return item.construction !== undefined;
+}
+
+export function hasPassiveEffects(item: OSRSExtended): boolean {
+	return (item.passive_effects?.length ?? 0) > 0;
+}
+
+export function hasAmmunition(
+	item: OSRSExtended,
+): item is OSRSExtended & { ammunition: OSRSAmmunition } {
+	return item.ammunition !== undefined;
+}
+
 export function generateMetaDescription(item: OSRSExtended): string {
 	const parts: string[] = [item.name];
 
@@ -909,4 +1102,34 @@ export function generateMetaDescription(item: OSRSExtended): string {
 	return description.length > 160
 		? description.substring(0, 157) + '...'
 		: description;
+}
+
+export function getAboutText(item: OSRSExtended): string | undefined {
+	if (!item.about) return undefined;
+	return typeof item.about === 'string' ? item.about : item.about.text;
+}
+
+export function getPrayerXP(prayer: OSRSPrayer): {
+	xp_bury?: number;
+	xp_gilded_altar?: number;
+	xp_chaos_altar?: number;
+	xp_ectofuntus?: number;
+} {
+	return {
+		xp_bury: prayer.xp_bury,
+		xp_gilded_altar: prayer.xp_gilded_altar ?? prayer.xp_gilded,
+		xp_chaos_altar: prayer.xp_chaos_altar ?? prayer.xp_chaos,
+		xp_ectofuntus: prayer.xp_ectofuntus,
+	};
+}
+
+export function getGathering(
+	item: OSRSExtended,
+): (OSRSGathering & { skill: string }) | undefined {
+	if (item.gathering)
+		return { ...item.gathering, skill: item.gathering.skill ?? 'unknown' };
+	if (item.woodcutting) return { ...item.woodcutting, skill: 'woodcutting' };
+	if (item.mining) return { ...item.mining, skill: 'mining' };
+	if (item.fishing) return { ...item.fishing, skill: 'fishing' };
+	return undefined;
 }
