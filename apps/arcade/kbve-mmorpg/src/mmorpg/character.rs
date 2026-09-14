@@ -22,30 +22,20 @@ use super::rig::{GaitBlend, GaitClips, LimbSpec, Rig, RigProfile};
 
 pub const CHARACTER_RADIUS: f32 = 0.32;
 pub const CHARACTER_HEIGHT: f32 = 1.16;
-/// Walking is what a character does with no modifier held, and it has to land
-/// inside the walk band or the gait ladder answers with a jog -- which is
-/// exactly what it used to do, so the game had no walk in it at all.
-const WALK_SPEED: f32 = 2.2;
-const RUN_SPEED: f32 = 5.5;
+/// Ground speed, acceleration and the turn arc come from `mmorpg_world`: the
+/// dedicated server walks replicated bodies by the same rule, and a speed only
+/// one half believes in is a player whose body arrives somewhere they never
+/// stood -- and, since the gait ladder reads the replicated speed, a stroller
+/// animated as a jogger.
+use mmorpg_world::movement::{
+    RUN_SPEED, WALK_SPEED, WALL_GLANCE, WALL_REACH, is_wall, slide, steer,
+};
+
 const JUMP_SPEED: f32 = 5.5;
-
-/// How far past its own radius a body looks for a wall along its wish, how upright a hit may be and still count as one, and how much of the wish must survive sliding along it for the push to count as movement.
-const WALL_REACH: f32 = 0.2;
-const WALL_LEAN: f32 = 0.5;
-const WALL_GLANCE: f32 = 0.35;
-
-/// Ground acceleration in metres per second squared, for speeding up and turning; easing off to a slower gait uses [`GROUND_DECEL`], letting go brakes instantly.
-const GROUND_ACCEL: f32 = 14.0;
-const GROUND_DECEL: f32 = 9.0;
-
-/// How fast ground travel may swing its heading, radians per second.
-const TURN_RATE: f32 = 4.0;
 
 /// How fast the model may turn to face its travel, radians per second; a little ahead of the travel arc so it leads the turn.
 const FACE_RATE: f32 = 6.0;
 
-/// Heading changes sharper than this are a reversal, and reverse outright rather than arcing.
-const REVERSAL_ARC: f32 = 2.1;
 const GROUND_PROBE: f32 = 0.25;
 
 /// How much speed is left when retreating.
@@ -1313,13 +1303,13 @@ fn apply_movement(time: Res<Time>, spatial: SpatialQuery, mut characters: Moving
                     &SpatialQueryFilter::default().with_excluded_entities([entity]),
                 )
                 .map(|hit| hit.normal1)
-                .filter(|normal| normal.y.abs() < WALL_LEAN)
+                .filter(|normal| is_wall(*normal))
                 .map(|normal| Vec3::new(normal.x, 0.0, normal.z).normalize_or_zero())
                 .filter(|normal| normal.length_squared() > 0.5)
         });
         let slide = |v: Vec3| match wall {
-            Some(normal) if v.dot(normal) < 0.0 => v - normal * v.dot(normal),
-            _ => v,
+            Some(normal) => slide(v, normal),
+            None => v,
         };
         intent.blocked = wall.is_some() && slide(intent.wish).length() < WALL_GLANCE;
         if let Some(cadence) = cadence.as_deref_mut()
@@ -1381,37 +1371,6 @@ fn apply_movement(time: Res<Time>, spatial: SpatialQuery, mut characters: Moving
     }
 }
 
-/// Moves ground velocity toward `wish`: speed climbs at [`GROUND_ACCEL`] and settles at [`GROUND_DECEL`], a release brakes instantly, and heading swings round at [`TURN_RATE`] so a turn is an arc the feet can walk rather than a sideways jump. A near reversal skips the arc and reverses outright.
-fn steer(planar: Vec3, wish: Vec3, dt: f32) -> Vec3 {
-    let speed = planar.length();
-    let want = wish.length();
-    let target = if want <= f32::EPSILON {
-        0.0
-    } else if want <= speed {
-        (speed - GROUND_DECEL * dt).max(want)
-    } else {
-        (speed + GROUND_ACCEL * dt).min(want)
-    };
-    if target <= f32::EPSILON {
-        return Vec3::ZERO;
-    }
-    let from = if speed > f32::EPSILON {
-        planar / speed
-    } else {
-        wish / want
-    };
-    let to = wish / want;
-    let angle = from.dot(to).clamp(-1.0, 1.0).acos();
-    if angle <= f32::EPSILON || angle > REVERSAL_ARC {
-        return to * target;
-    }
-    let step = (TURN_RATE * dt).min(angle);
-    let axis = from.cross(to).normalize_or(Vec3::Y);
-    Quat::from_axis_angle(axis, step) * from * target
-}
-
-/// Picks a gait from ground speed, keeping the one already running until the
-/// speed clears its boundary by [`GAIT_HYSTERESIS`].
 fn gait_for(speed: f32, current: Gait) -> Gait {
     const LADDER: [Gait; 4] = [Gait::Idle, Gait::Walk, Gait::Jog, Gait::Sprint];
     const EDGES: [f32; 3] = [IDLE_MAX, WALK_MAX, JOG_MAX];

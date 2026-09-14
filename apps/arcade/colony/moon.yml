@@ -14,6 +14,23 @@ owners:
 
 # build/test/lint/format/run are inherited from the rust toolchain tasks.
 tasks:
+    # rustfmt walks the module tree before it applies cfg, so `cargo fmt`
+    # opens src/private/mod.rs even though `mod private` is behind the
+    # `tuning` feature and off by default. .gitattributes runs src/private/**
+    # through git-crypt, so on a runner without the key that file begins
+    # \0GITCRYPT\0 and rustfmt stops at `unknown start of token`. The same
+    # shape of failure, for the same reason, is why codeql-config.yml drops
+    # this whole crate from the rust extractor.
+    #
+    # So the check runs where the source is readable and says why when it is
+    # not, rather than failing a lane that cannot decrypt anything. Nothing is
+    # lost that CI could have checked: it has never been able to read this
+    # file.
+    format:
+        script: >-
+            if head -c 9 src/private/mod.rs 2>/dev/null | grep -q GITCRYPT; then
+            echo "colony: src/private is git-crypt encrypted here, skipping rustfmt";
+            else cargo fmt --check; fi
     # The browser backend, native. Bevy resolves the graphics backend at
     # compile time, so this is a separate binary rather than a runtime switch.
     run-webgpu:

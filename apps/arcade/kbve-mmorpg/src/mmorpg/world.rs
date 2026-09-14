@@ -5,7 +5,7 @@ use bevy::prelude::*;
 
 use super::nav::NavBlocker;
 use super::terrain::TerrainPlugin;
-use mmorpg_world::height_at;
+use mmorpg_world::PILLAR;
 
 pub struct WorldPlugin;
 
@@ -32,11 +32,6 @@ fn spawn_landmarks(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    // One size, quoted once: the mesh, the collider and the footprint the nav
-    // grid blocks out all have to agree, and three separate literals is how
-    // they stop agreeing.
-    const PILLAR: Vec3 = Vec3::new(4.0, 18.0, 4.0);
-
     let pillar = meshes.add(Cuboid::new(PILLAR.x, PILLAR.y, PILLAR.z));
     let stone = materials.add(StandardMaterial {
         base_color: Color::srgb(0.58, 0.55, 0.52),
@@ -44,14 +39,11 @@ fn spawn_landmarks(
         ..default()
     });
 
-    for index in 0..12 {
-        let angle = index as f32 / 12.0 * std::f32::consts::TAU;
-        let x = angle.cos() * 42.0;
-        let z = angle.sin() * 42.0;
+    for at in mmorpg_world::landmarks() {
         commands.spawn((
             Mesh3d(pillar.clone()),
             MeshMaterial3d(stone.clone()),
-            Transform::from_xyz(x, height_at(x, z) + 9.0, z),
+            Transform::from_translation(at),
             RigidBody::Static,
             Collider::cuboid(PILLAR.x, PILLAR.y, PILLAR.z),
             NavBlocker {

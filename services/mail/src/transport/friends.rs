@@ -78,10 +78,13 @@ fn act_status(reason: &str) -> StatusCode {
 fn is_rfc3339(value: &str) -> bool {
     let bytes = value.as_bytes();
     bytes.len() >= 20
-        && bytes[..10]
-            .iter()
-            .enumerate()
-            .all(|(i, b)| if matches!(i, 4 | 7) { *b == b'-' } else { b.is_ascii_digit() })
+        && bytes[..10].iter().enumerate().all(|(i, b)| {
+            if matches!(i, 4 | 7) {
+                *b == b'-'
+            } else {
+                b.is_ascii_digit()
+            }
+        })
         && matches!(bytes[10], b'T' | b't' | b' ')
 }
 
@@ -262,10 +265,16 @@ mod tests {
         assert_eq!(act_status("self"), StatusCode::FORBIDDEN);
         assert_eq!(act_status("not_yours_to_answer"), StatusCode::FORBIDDEN);
         assert_eq!(act_status("no_pending_request"), StatusCode::CONFLICT);
-        assert_eq!(act_status("too_many_pending"), StatusCode::TOO_MANY_REQUESTS);
+        assert_eq!(
+            act_status("too_many_pending"),
+            StatusCode::TOO_MANY_REQUESTS
+        );
         assert_eq!(act_status("bad_action"), StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(act_status("bad_request"), StatusCode::UNPROCESSABLE_ENTITY);
-        assert_eq!(act_status("something_new"), StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            act_status("something_new"),
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
     }
 
     #[test]
