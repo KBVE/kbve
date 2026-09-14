@@ -6,10 +6,14 @@
 //! and what keeps that ground identical to the one the player sees.
 //!
 //! A second copy of this maths would be a desync waiting to happen, so there
-//! is one copy and both halves depend on it.
+//! is one copy and both halves depend on it. [`movement`] is here for the same
+//! reason and about the other half of a step: the ground rule that turns a
+//! wish into a velocity, which the client runs from a keyboard and the server
+//! runs from a packet.
 
 use bevy::math::{IVec2, Vec2, Vec3};
 
+pub mod movement;
 pub mod river;
 
 use river::river_at;
@@ -106,6 +110,32 @@ pub fn hash(x: i32, z: i32, seed: u32) -> f32 {
     h = h.wrapping_mul(0xc2b2_ae35);
     h ^= h >> 16;
     (h as f32) / (u32::MAX as f32)
+}
+
+/// Full size of a landmark pillar, in meters.
+///
+/// Quoted once because three things have to agree about it: the mesh the client
+/// draws, the collider both halves stand on, and the footprint the nav grid
+/// blocks out.
+pub const PILLAR: Vec3 = Vec3::new(4.0, 18.0, 4.0);
+
+/// How many pillars there are and how far out they stand.
+const PILLAR_COUNT: u32 = 12;
+const PILLAR_RING: f32 = 42.0;
+
+/// Where every landmark pillar stands, centre-of-cuboid, ground included.
+///
+/// Here rather than in the client for the same reason [`chunk_heights`] is: the
+/// server only knew about the ground, so a player who walked into a pillar
+/// stopped on their own screen and kept walking on everyone else's. Scenery a
+/// player can be stopped by is world, not decoration.
+pub fn landmarks() -> impl Iterator<Item = Vec3> {
+    (0..PILLAR_COUNT).map(|index| {
+        let angle = index as f32 / PILLAR_COUNT as f32 * core::f32::consts::TAU;
+        let x = angle.cos() * PILLAR_RING;
+        let z = angle.sin() * PILLAR_RING;
+        Vec3::new(x, height_at(x, z) + PILLAR.y * 0.5, z)
+    })
 }
 
 /// Side length of one chunk in meters.

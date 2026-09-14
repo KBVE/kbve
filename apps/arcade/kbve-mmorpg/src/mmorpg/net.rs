@@ -30,6 +30,8 @@ use lightyear::prelude::client::input::InputSystems;
 use lightyear::prelude::{Connected, Controlled, Disconnected};
 use mmorpg_net::{Guest, MoveIntent, PlayerId, PlayerInput, PlayerName, TICK_HZ};
 
+use avian3d::prelude::Position;
+
 use super::character::{Grounded, MoveIntent as CharMoveIntent, puppet_character};
 use super::player::Player;
 use super::wardrobe::{self, Wardrobe};
@@ -86,6 +88,7 @@ impl Plugin for NetPlugin {
                 connect_when_token_arrives,
                 retry_when_due,
                 take_control,
+                take_control_of_the_body,
                 give_remote_players_a_rig,
             ),
         );
@@ -356,8 +359,67 @@ fn take_control(mut commands: Commands, mine: Query<Entity, (Added<Controlled>, 
             ActionState::<PlayerInput>::default(),
             InputMarker::<PlayerInput>::default(),
             InputBuffer::<ActionState<PlayerInput>, PlayerInput>::default(),
+            // A body avian owns, for the same reason a remote player needs one:
+            // a replicated `Position` on an entity with no rigid body is not
+            // synced, it is *overwritten* from a `Transform` nobody maintains.
+            // The server's copy of you flipped between where the server had put
+            // it and the world origin, every other frame.
+            avian3d::prelude::RigidBody::Kinematic,
         ));
     }
+}
+
+/// How far the body you steer may be from the server's copy of it before it is
+/// put back on top of it.
+///
+/// Generous, because the two are not meant to be identical and cannot be: the
+/// server is behind whatever you last pressed, and the body you steer is partly
+/// walked by mocap root motion during a turn clip, which the server has no
+/// notion of. A client circling continuously measures about 3.8 m of it, and it
+/// is steady -- it does not grow.
+/// What it is not allowed to be is a different place -- you spawn at the origin
+/// and the server spawns you on a ring, and without this the two never met at
+/// all: everyone else watched a copy of you walking a parallel world.
+const BODY_SNAP: f32 = 8.0;
+
+/// Keep the body you steer and the body everyone else sees in the same place.
+///
+/// A snap, not a pull. A pull would fight the player for the whole time it was
+/// closing a gap, and the ordinary gap -- a fraction of a second of travel --
+/// is one nobody can see on someone else's screen anyway. What is worth fixing
+/// is the case where the two are somewhere else entirely, which is the join
+/// itself and anything that has since gone wrong.
+///
+/// Height comes along with it: both halves sample the same terrain, so the
+/// server's answer is the ground here too.
+/// The body a player steers, which is the one that gets moved.
+type LocalBody<'w, 's> = Query<
+    'w,
+    's,
+    (&'static mut Position, &'static mut Transform),
+    (With<Player>, Without<Controlled>),
+>;
+
+fn take_control_of_the_body(
+    ghost: Query<&Position, (With<Controlled>, With<PlayerId>)>,
+    mut local: LocalBody,
+) {
+    let (Ok(ghost), Ok((mut at, mut transform))) = (ghost.single(), local.single_mut()) else {
+        return;
+    };
+    if ghost.0.distance(at.0) <= BODY_SNAP {
+        return;
+    }
+    info!(
+        "[mmorpg/net] putting your body back where the server has it ({:.0} m out)",
+        ghost.0.distance(at.0)
+    );
+    // Both, and this is not belt and braces: avian syncs `Transform` back onto
+    // `Position` for a body whose transform was written, so a `Position` moved
+    // on its own is undone on the next sync and the snap repeats every frame
+    // forever -- which is exactly what it did.
+    at.0 = ghost.0;
+    transform.translation = ghost.0;
 }
 
 /// Give every replicated player the same body the local player has.
