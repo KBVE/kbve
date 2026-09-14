@@ -99,20 +99,24 @@ Other players arrive as the same character everyone else is: the rig, the gait
 ladder, the baked pose playback and the foot solver, driven by the replicated
 velocity instead of by a keyboard. Nothing in the animation stack asks who is
 steering, so a replicated player only has to be marked a `Puppet` -- which tells
-the mover to leave its velocity alone -- and dressed. Outfits come from the
-player id, since the wardrobe is not on the wire yet; two strangers look like
-two people rather than one person twice.
+the mover to leave its velocity alone -- and dressed. The outfit comes off the
+wire, so every viewer dresses a player the same way and so does that player: you
+are dressed before you are connected, because the world is playable without a
+server, and your body is built again in the server's answer when it arrives.
 
 What the server owns is the position: remote bodies are kinematic, so they
 integrate the replicated velocity between snapshots and are never pushed around
-by the local simulation. Each is named over its head, in the muted colour for a
+by the local simulation. Players do not block each other -- you can walk through
+someone, as you can in most games of this shape -- but the server does ease two
+bodies apart when they overlap, so a crowd is a crowd rather than one body with
+several names over it. Each is named over its head, in the muted colour for a
 guest and the bright one for a player who signed in -- which is where the
 capsule's tint went.
 
-Both halves walk by the same rule. Ground speed, acceleration, the turn arc and
-the wall slide are `mmorpg_world::movement`, and the landmark pillars are
-`mmorpg_world::landmarks`, so the server stops where you stop and turns where
-you turn. The body you steer is still local and still ahead of the server's copy
+Both halves walk by the same rule. Ground speed, acceleration, the turn arc, the
+wall slide, the jump and the gravity that ends it are `mmorpg_world::movement`,
+and the landmark pillars are `mmorpg_world::landmarks`, so the server stops where
+you stop, turns where you turn, and leaves the ground when you do. The body you steer is still local and still ahead of the server's copy
 of it -- a client circling continuously measures about 3.8 m of gap, steady, and
 mocap root motion during a turn clip is part of it -- and it is put back on top
 of the server's copy if the two are ever more than 8 m apart, which is what the

@@ -28,13 +28,13 @@ use lightyear::input::native::prelude::{ActionState, InputMarker};
 use lightyear::prelude::client::ClientPlugins;
 use lightyear::prelude::client::input::InputSystems;
 use lightyear::prelude::{Connected, Controlled, Disconnected};
-use mmorpg_net::{Guest, MoveIntent, PlayerId, PlayerInput, PlayerName, TICK_HZ};
+use mmorpg_net::{Guest, MoveIntent, Outfit, PlayerId, PlayerInput, PlayerName, TICK_HZ};
 
 use avian3d::prelude::Position;
 
 use super::character::{Grounded, MoveIntent as CharMoveIntent, puppet_character};
 use super::player::Player;
-use super::wardrobe::{self, Wardrobe};
+use super::wardrobe::{self, Rewear, Wardrobe};
 
 /// Where to ask for a token.
 ///
@@ -79,6 +79,7 @@ impl Plugin for NetPlugin {
         });
         app.add_plugins(mmorpg_net::MmorpgProtocolPlugin);
         app.init_resource::<Session>();
+        app.init_resource::<Leap>();
         app.add_systems(Startup, open_session);
         app.add_observer(note_connected);
         app.add_observer(note_disconnected);
@@ -89,6 +90,8 @@ impl Plugin for NetPlugin {
                 retry_when_due,
                 take_control,
                 take_control_of_the_body,
+                note_jumps,
+                wear_what_the_server_says,
                 give_remote_players_a_rig,
             ),
         );
@@ -431,10 +434,8 @@ fn take_control_of_the_body(
 /// and the whole stack follows. `puppet_character` is the entire difference
 /// between a local body and this one.
 ///
-/// Outfits are picked from the player id rather than replicated: the wardrobe
-/// is not on the wire yet, and a table lookup at least makes two strangers look
-/// like two people instead of one person twice. It is stable for a session, so
-/// a player does not change clothes when a packet arrives late.
+/// The outfit comes off the wire, so every viewer dresses a player the same
+/// way and -- with [`wear_what_the_server_says`] -- so does that player.
 ///
 /// `Without<Controlled>` leaves your own character alone. The server spawns one
 /// entity per player and replicates all of them back, this one included, so
@@ -442,18 +443,82 @@ fn take_control_of_the_body(
 /// themselves.
 fn give_remote_players_a_rig(
     mut commands: Commands,
-    arrivals: Query<(Entity, &PlayerName, &PlayerId, &Guest), JustArrived>,
+    arrivals: Query<(Entity, &PlayerName, &PlayerId, &Guest, Option<&Outfit>), JustArrived>,
 ) {
-    for (entity, name, id, guest) in &arrivals {
+    for (entity, name, id, guest, outfit) in &arrivals {
         puppet_character(&mut commands, entity);
+        // The server's answer if it has arrived, and the old guess if it has
+        // not -- the two are replicated together, so the fallback is for a
+        // server that predates the outfit rather than for a slow packet.
+        let worn = outfit.map_or(id.0 as usize, |outfit| outfit.0 as usize);
         commands
             .entity(entity)
-            .insert(Wardrobe(wardrobe::nth(id.0 as usize)));
+            .insert(Wardrobe(wardrobe::nth(worn)));
         info!(
             "[mmorpg/net] {} joined{}",
             name.0,
             if guest.0 { " (guest)" } else { "" }
         );
+    }
+}
+
+/// The body you steer, and what it has on -- skipped while it is already being
+/// dressed again.
+type DressedBody<'w, 's> = Query<
+    'w,
+    's,
+    (Entity, &'static Wardrobe),
+    (With<Player>, Without<Controlled>, Without<Rewear>),
+>;
+
+/// Put your own body in the outfit the server gave it.
+///
+/// You are dressed before you are connected, because the world is playable
+/// without a server and a character cannot wait for one. So the outfit the
+/// server picks arrives after your body is already wearing something else, and
+/// the body has to be built again to change it -- which is what [`Rewear`] is
+/// for. It happens once, on the join.
+///
+/// The comparison is by name rather than by pointer: the table is static, so
+/// two lookups of the same outfit are the same reference today, and a name is
+/// what still means the same thing if that ever stops being true.
+fn wear_what_the_server_says(
+    mut commands: Commands,
+    mine: Query<&Outfit, (With<Controlled>, With<PlayerId>)>,
+    body: DressedBody,
+) {
+    let (Ok(outfit), Ok((body, worn))) = (mine.single(), body.single()) else {
+        return;
+    };
+    let wanted = wardrobe::nth(outfit.0 as usize);
+    if worn.0.name != wanted.name {
+        info!("[mmorpg/net] the server has you in {}", wanted.name);
+        commands.entity(body).insert(Rewear(wanted));
+    }
+}
+
+/// A jump the wire has not carried yet.
+///
+/// `MoveIntent::jump` is an edge -- one frame of `just_pressed`, or one frame of
+/// an autowalk's timer coming round -- written in `Update` at whatever rate the
+/// screen refreshes. The input is sampled in `FixedPreUpdate` at 30 Hz, so most
+/// of those frames are never looked at and the press falls between two samples:
+/// the server saw a jump roughly never, and other players watched you walk
+/// along the ground while you were in the air.
+///
+/// Latched rather than sampled, and cleared only when it has been sent.
+#[derive(Resource, Default)]
+struct Leap(bool);
+
+/// Catch the press on the frame it happens.
+fn note_jumps(mut leap: ResMut<Leap>, player: Query<(&CharMoveIntent, &Grounded), With<Player>>) {
+    let Ok((intent, grounded)) = player.single() else {
+        return;
+    };
+    // Only from the ground: a jump held down in mid-air is not a second jump
+    // here either, and latching it would fire one on landing.
+    if intent.jump && grounded.0 {
+        leap.0 = true;
     }
 }
 
@@ -471,6 +536,7 @@ fn give_remote_players_a_rig(
 /// resolves a lone `forward` to `(sin yaw, 0, -cos yaw)` -- and it keeps the
 /// server's half of the protocol unchanged.
 fn send_input(
+    mut leap: ResMut<Leap>,
     player: Query<(&CharMoveIntent, &Grounded), With<Player>>,
     mut action: Query<&mut ActionState<PlayerInput>>,
 ) {
@@ -483,7 +549,7 @@ fn send_input(
 
     let wish = Vec3::new(intent.wish.x, 0.0, intent.wish.z);
     let moving = wish.length_squared() > f32::EPSILON;
-    let jump = intent.jump && grounded.0;
+    let jump = core::mem::take(&mut leap.0) || (intent.jump && grounded.0);
 
     action.0 = if moving || jump {
         PlayerInput::Move(MoveIntent {

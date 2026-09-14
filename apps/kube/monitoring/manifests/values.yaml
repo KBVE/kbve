@@ -72,6 +72,21 @@ prometheus-node-exporter:
                 - ALL
         readOnlyRootFilesystem: true
 
+alertmanager:
+    alertmanagerSpec:
+        # Prometheus Operator defaults this to OnNamespace, which silently
+        # appends `namespace="monitoring"` to every route in an
+        # AlertmanagerConfig -- the tenancy guard that stops one namespace's
+        # config from capturing another's alerts. There is exactly one
+        # AlertmanagerConfig in this cluster (monitoring/vector-sink) and it is
+        # the only path to a receiver, so that guard bought nothing and cost
+        # everything: alerts from every other namespace fell through to the
+        # default `null` receiver and were discarded. That is every
+        # PrometheusRule in this repo outside monitoring -- argocd app health,
+        # metrics ingest, all four kilobase rules, firecracker, vector, rows.
+        alertmanagerConfigMatcherStrategy:
+            type: 'None'
+
 prometheusOperator:
     admissionWebhooks:
         enabled: false

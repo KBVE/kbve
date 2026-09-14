@@ -32,7 +32,12 @@ use bevy::gltf::GltfAssetLabel;
 use bevy::mesh::skinning::SkinnedMesh;
 use bevy::prelude::*;
 
-use super::character::{Character, CharacterModel, Dressed, MODEL_DROP, MODEL_FACING};
+use super::character::{
+    Cadence, Character, CharacterAnimator, CharacterModel, Dressed, LowerBody, MODEL_DROP,
+    MODEL_FACING,
+};
+use super::foot_ik::FootGoal;
+use super::pose::Inertia;
 
 /// Where the pack's models sit, so the tables below can name a piece rather
 /// than spell a path eleven times.
@@ -256,6 +261,63 @@ impl Plugin for WardrobePlugin {
             return;
         }
         app.add_systems(Update, (equip, remember_joints, rebind).chain());
+        // Before `dress`, which runs in `Update`: stripping a character and
+        // re-dressing it in the same frame would have the new body spawned
+        // against the old one's leftovers.
+        app.add_systems(PreUpdate, rewear);
+    }
+}
+
+/// Ask for a character to be dressed again, in something else.
+///
+/// Put this on a character and it is stripped back to a bare body on the next
+/// frame, then dressed from scratch by the ordinary path. Everything a rig
+/// hangs on a character is rebuilt by that path -- the skeleton wiring reads
+/// the new model and writes a new [`LowerBody`], [`Cadence`] and legs -- so the
+/// job here is only to take away what was there, and to take away *all* of it.
+#[derive(Component)]
+pub struct Rewear(pub &'static Outfit);
+
+/// A child of a character that belongs to the outfit it is wearing.
+type Worn = Or<(With<CharacterModel>, With<Piece>)>;
+
+/// Strip a character back to nothing so it can be dressed again.
+///
+/// The three things attached to a dressed character are its body model and its
+/// pieces, which are children, and its IK limbs, which are not: those are
+/// free-floating entities naming bones inside the model. Leave them and they
+/// point at bones that no longer exist the moment the model is despawned.
+fn rewear(
+    mut commands: Commands,
+    asked: Query<(Entity, &Rewear)>,
+    children: Query<&Children>,
+    worn: Query<(), Worn>,
+    limbs: Query<(Entity, &FootGoal)>,
+) {
+    for (character, wear) in &asked {
+        for child in children.get(character).into_iter().flatten() {
+            if worn.get(*child).is_ok() {
+                commands.entity(*child).despawn();
+            }
+        }
+        for (limb, goal) in &limbs {
+            if goal.character == character {
+                commands.entity(limb).despawn();
+            }
+        }
+        commands
+            .entity(character)
+            .insert(Wardrobe(wear.0))
+            .remove::<(
+                Rewear,
+                Dressed,
+                Equipped,
+                BodyJoints,
+                LowerBody,
+                Cadence,
+                Inertia,
+                CharacterAnimator,
+            )>();
     }
 }
 

@@ -70,7 +70,7 @@ fn main() {
             PhysicsPlugins::default()
                 .set(PhysicsInterpolationPlugin::interpolate_translation_all()),
         )
-        .insert_resource(Gravity(Vec3::NEG_Y * 24.0))
+        .insert_resource(Gravity(Vec3::NEG_Y * mmorpg_world::movement::GRAVITY))
         // The neutral sky. `style` overrides it; with the art direction turned
         // off this is what the renderer falls back to, rather than bevy's grey.
         .insert_resource(ClearColor(Color::srgb(0.52, 0.68, 0.85)))
