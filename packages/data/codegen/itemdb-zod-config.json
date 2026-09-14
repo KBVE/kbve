@@ -1,39 +1,55 @@
 {
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
 	"enums": {
-		"item.ItemTypeFlag": {
+		"kbve.item.v1.ItemTypeFlag": {
 			"mode": "const_array",
-			"stripPrefix": "ITEM_TYPE_",
+			"stripPrefix": "ITEM_TYPE_FLAG_",
 			"caseTransform": "lowercase"
 		},
-		"item.ItemRarity": {
+		"kbve.common.v1.Rarity": {
 			"mode": "const_array",
-			"stripPrefix": "ITEM_RARITY_",
+			"stripPrefix": "RARITY_",
 			"caseTransform": "lowercase",
-			"skipUnspecified": false
+			"skipUnspecified": true
 		},
-		"item.EquipSlot": {
+		"kbve.common.v1.EquipSlot": {
 			"mode": "const_array",
 			"stripPrefix": "EQUIP_SLOT_",
 			"caseTransform": "lowercase"
 		},
-		"item.Element": {
+		"kbve.common.v1.Element": {
 			"mode": "const_array",
 			"stripPrefix": "ELEMENT_",
 			"caseTransform": "lowercase"
 		},
-		"item.UseEffectType": {
+		"kbve.item.v1.UseEffectType": {
 			"mode": "const_array",
-			"stripPrefix": "USE_EFFECT_",
+			"stripPrefix": "USE_EFFECT_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"item.GearSpecialType": {
+		"kbve.item.v1.GearSpecialType": {
 			"mode": "const_array",
-			"stripPrefix": "GEAR_SPECIAL_",
+			"stripPrefix": "GEAR_SPECIAL_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"item.StatusEffectKind": {
+		"kbve.item.v1.StatusEffectKind": {
 			"mode": "const_array",
-			"stripPrefix": "STATUS_EFFECT_",
+			"stripPrefix": "STATUS_EFFECT_KIND_",
 			"caseTransform": "lowercase"
 		}
 	},
@@ -41,69 +57,77 @@
 	"constArrays": [
 		{
 			"name": "ItemTypeFlags",
-			"sourceEnum": "item.ItemTypeFlag",
+			"sourceEnum": "kbve.item.v1.ItemTypeFlag",
 			"typeName": "ItemTypeFlagValue",
 			"zodSchemaName": "ItemTypeFlagSchema"
 		},
 		{
 			"name": "ItemRarities",
-			"sourceEnum": "item.ItemRarity",
+			"sourceEnum": "kbve.common.v1.Rarity",
 			"typeName": "ItemRarityValue",
 			"zodSchemaName": "ItemRaritySchema"
 		},
 		{
 			"name": "EquipSlots",
-			"sourceEnum": "item.EquipSlot",
+			"sourceEnum": "kbve.common.v1.EquipSlot",
 			"typeName": "EquipSlotValue",
 			"zodSchemaName": "EquipSlotSchema"
 		},
 		{
 			"name": "Elements",
-			"sourceEnum": "item.Element",
+			"sourceEnum": "kbve.common.v1.Element",
 			"typeName": "ElementValue",
 			"zodSchemaName": "ElementSchema"
 		},
 		{
 			"name": "UseEffectTypes",
-			"sourceEnum": "item.UseEffectType",
+			"sourceEnum": "kbve.item.v1.UseEffectType",
 			"typeName": "UseEffectTypeValue",
 			"zodSchemaName": "UseEffectTypeSchema"
 		},
 		{
 			"name": "GearSpecialTypes",
-			"sourceEnum": "item.GearSpecialType",
+			"sourceEnum": "kbve.item.v1.GearSpecialType",
 			"typeName": "GearSpecialTypeValue",
 			"zodSchemaName": "GearSpecialTypeSchema"
 		},
 		{
 			"name": "StatusEffectKinds",
-			"sourceEnum": "item.StatusEffectKind",
+			"sourceEnum": "kbve.item.v1.StatusEffectKind",
 			"typeName": "StatusEffectKindValue",
 			"zodSchemaName": "StatusEffectKindSchema"
 		}
 	],
 
-	"passthrough": ["item.ItemBonuses", "item.FoodInfo", "item.DeployableInfo"],
-
-	"nullable": [
-		"item.ItemBonuses.*",
-		"item.EquipmentInfo.durability",
-		"item.EquipmentInfo.max_durability",
-		"item.FoodInfo.*"
+	"passthrough": [
+		"kbve.item.v1.ItemBonuses",
+		"kbve.item.v1.FoodInfo",
+		"kbve.item.v1.DeployableInfo"
 	],
 
+	"nullable": [
+		"kbve.item.v1.ItemBonuses.*",
+		"kbve.item.v1.EquipmentInfo.durability",
+		"kbve.item.v1.EquipmentInfo.max_durability",
+		"kbve.item.v1.FoodInfo.*"
+	],
+
+	"fieldOverrides": {
+		"kbve.item.v1.Item.id": "z.string()"
+	},
+
 	"refinements": {
-		"item.Item.pixel_density": ".min(8).max(512)",
-		"item.Item.max_stack": ".min(1)",
-		"item.Item.weight": ".min(0)",
-		"item.Item.buy_price": ".min(0)",
-		"item.Item.sell_price": ".min(0)",
-		"item.Item.cooldown": ".min(0)",
-		"item.Item.level_requirement": ".min(0)",
-		"item.ItemAffinity.magnitude": ".min(0).max(1)",
-		"item.LootSource.drop_rate": ".min(0).max(1)",
-		"item.SetBonus.pieces_required": ".min(1).max(10)",
-		"item.CraftingRecipe.skill_level": ".min(0).max(99)",
-		"item.CraftingIngredient.amount": ".min(1)"
+		"kbve.item.v1.Item.pixel_density": ".min(8).max(512)",
+		"kbve.item.v1.Item.max_stack": ".min(1)",
+		"kbve.item.v1.Item.weight": ".min(0)",
+		"kbve.item.v1.Item.buy_price": ".min(0)",
+		"kbve.item.v1.Item.sell_price": ".min(0)",
+		"kbve.item.v1.Item.cooldown": ".min(0)",
+		"kbve.item.v1.Item.level_requirement": ".min(0)",
+		"kbve.item.v1.ItemAffinity.magnitude": ".min(0).max(1)",
+		"kbve.item.v1.LootSource.drop_rate": ".min(0).max(1)",
+		"kbve.item.v1.SetBonus.pieces_required": ".min(1).max(10)",
+		"kbve.item.v1.CraftingRecipe.skill_level": ".min(0).max(99)",
+		"kbve.item.v1.CraftingIngredient.amount": ".min(1)"
 	}
 }

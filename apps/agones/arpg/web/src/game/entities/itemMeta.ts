@@ -47,7 +47,7 @@ function buildItemMeta(): Map<string, ItemMeta> {
 			img: it.img,
 			rarity: it.rarity,
 			consumable: it.consumable,
-			hasImg: it.has_img === true,
+			hasImg: it.img_present === true,
 		});
 	}
 	return map;

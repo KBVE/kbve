@@ -125,5 +125,5 @@ export function loadMessage(descriptorPath, typeName) {
 export function encodeRegistry(descriptorPath, typeName, json) {
 	const message = loadMessage(descriptorPath, typeName);
 	const converted = convertUlids(message, json);
-	return toBinary(message, fromJson(message, converted, { ignoreUnknownFields: true }));
+	return toBinary(message, fromJson(message, converted, { ignoreUnknownFields: false }));
 }

@@ -18,7 +18,7 @@ const ITEMDB_URL = (ref: string) => `https://kbve.com/itemdb/${ref}`;
 
 /**
  * In-game item codex: a grid of every item that has real atlas art (the itemdb
- * `has_img` items — placeholder "?" slots are hidden), rendered from the bundled
+ * `img_present` items — placeholder "?" slots are hidden), rendered from the bundled
  * itemdb + sprite atlas. Each tile links out to the item's canonical kbve.com
  * itemdb page. Sibling to the creature bestiary; read-only reference.
  */
