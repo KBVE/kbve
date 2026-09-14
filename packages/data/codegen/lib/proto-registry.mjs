@@ -9,6 +9,15 @@
 
 // Registry: each entry maps a proto to its codegen config and output.
 // Optional `outputPath` overrides the default `generated/<name>-schema.ts`.
+//
+// `canonicalPackages` marks a domain whose Zod schema has moved to
+// `packages/proto`. The legacy `protoFile` stays: `gen-*-uecpp.mjs` still reads
+// `descriptors/<name>.binpb`, so the descriptor is still compiled and still
+// checked for staleness. Only the Zod half moves, and it reads the
+// `packages/proto` descriptor over the packages listed here instead. Without
+// this, `gen-all.mjs` regenerates the schema from the frozen tree and silently
+// reverts the migration -- `gen-itemdb-zod.mjs` had already moved and a plain
+// `gen-all.mjs` run put it back.
 export const protoRegistry = [
 	{
 		name: 'common',
@@ -24,11 +33,13 @@ export const protoRegistry = [
 		name: 'itemdb',
 		protoFile: 'item/itemdb.proto',
 		package: 'item',
+		canonicalPackages: ['kbve.item.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'spelldb',
 		protoFile: 'spell/spelldb.proto',
 		package: 'spell',
+		canonicalPackages: ['kbve.spell.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'professiondb',

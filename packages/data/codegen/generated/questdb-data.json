@@ -11,15 +11,21 @@
       "hidden": false,
       "repeatable": false,
       "recommendedLevel": 1,
-      "objectives": [
+      "steps": [
         {
-          "id": "obj-recover-cooker",
-          "description": "Recover the Auto Cooker 9000",
-          "type": "OBJECTIVE_TYPE_COLLECT",
-          "targetRefs": [
-            "01JWN7TN1P44J963328VP0YNFF"
-          ],
-          "requiredAmount": 1
+          "id": "step-recover-cooker",
+          "title": "Recover the Auto Cooker 9000",
+          "objectives": [
+            {
+              "id": "obj-recover-cooker",
+              "description": "Recover the Auto Cooker 9000",
+              "type": "OBJECTIVE_TYPE_COLLECT",
+              "targetRefs": [
+                "01JWN7TN1P44J963328VP0YNFF"
+              ],
+              "requiredAmount": 1
+            }
+          ]
         }
       ],
       "rewards": {

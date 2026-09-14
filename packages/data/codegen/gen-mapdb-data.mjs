@@ -75,6 +75,11 @@ const ASTRO_ONLY_FIELDS = new Set([
 	'wrapMode',
 	'animation',
 	'title', // duplicates `name`
+	// Starlight page furniture. Every mapdb entry carries both, and encoding
+	// stopped at the first `template` it saw, so no mapdb artifact has been
+	// regenerated since the v1 schema landed.
+	'template',
+	'sidebar',
 ]);
 
 function snakeToCamel(key) {

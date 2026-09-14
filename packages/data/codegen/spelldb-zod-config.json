@@ -1,53 +1,71 @@
 {
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.Extension",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
 	"enums": {
-		"spell.SpellSchool": {
+		"kbve.common.v1.Element": {
 			"mode": "const_array",
-			"stripPrefix": "SPELL_SCHOOL_",
+			"stripPrefix": "ELEMENT_",
 			"caseTransform": "lowercase",
-			"skipUnspecified": false
+			"skipUnspecified": true
 		},
-		"spell.SpellTarget": {
+		"kbve.spell.v1.SpellTarget": {
 			"mode": "const_array",
 			"stripPrefix": "SPELL_TARGET_",
 			"caseTransform": "lowercase",
-			"skipUnspecified": false
+			"skipUnspecified": true
 		},
-		"spell.SpellEffect": {
+		"kbve.spell.v1.SpellEffect": {
 			"mode": "const_array",
 			"stripPrefix": "SPELL_EFFECT_",
 			"caseTransform": "lowercase",
-			"skipUnspecified": false
+			"skipUnspecified": true
 		},
-		"spell.SpellRarity": {
+		"kbve.common.v1.Rarity": {
 			"mode": "const_array",
-			"stripPrefix": "SPELL_RARITY_",
+			"stripPrefix": "RARITY_",
 			"caseTransform": "lowercase",
-			"skipUnspecified": false
+			"skipUnspecified": true
 		}
 	},
 
 	"constArrays": [
 		{
 			"name": "SpellSchools",
-			"sourceEnum": "spell.SpellSchool",
+			"sourceEnum": "kbve.common.v1.Element",
 			"typeName": "SpellSchoolValue",
 			"zodSchemaName": "SpellSchoolSchema"
 		},
 		{
 			"name": "SpellTargets",
-			"sourceEnum": "spell.SpellTarget",
+			"sourceEnum": "kbve.spell.v1.SpellTarget",
 			"typeName": "SpellTargetValue",
 			"zodSchemaName": "SpellTargetSchema"
 		},
 		{
 			"name": "SpellEffects",
-			"sourceEnum": "spell.SpellEffect",
+			"sourceEnum": "kbve.spell.v1.SpellEffect",
 			"typeName": "SpellEffectValue",
 			"zodSchemaName": "SpellEffectSchema"
 		},
 		{
 			"name": "SpellRarities",
-			"sourceEnum": "spell.SpellRarity",
+			"sourceEnum": "kbve.common.v1.Rarity",
 			"typeName": "SpellRarityValue",
 			"zodSchemaName": "SpellRaritySchema"
 		}
@@ -57,7 +75,11 @@
 
 	"nullable": [],
 
+	"fieldOverrides": {
+		"kbve.spell.v1.Spell.id": "z.string()"
+	},
+
 	"refinements": {
-		"spell.Spell.level_req": ".min(0).max(999)"
+		"kbve.spell.v1.Spell.level_req": ".min(0).max(999)"
 	}
 }

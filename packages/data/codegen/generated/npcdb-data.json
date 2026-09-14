@@ -1,11 +1,6 @@
 {
   "npcs": [
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Aetherfang",
-        "hidden": true
-      },
       "description": "Teal over black, edged in a glow that brightens when it is about to do something, which is the only warning you get.\n",
       "lore": "The glow is measurable and follows no law anyone has written down. Two of them in a room will synchronise within the hour.\n",
       "ref": "aetherfang",
@@ -168,14 +163,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Aetherfang lunges at {target} for {dmg} damage!",
             "Aetherfang presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Aetherfang breaks off and is gone into the treeline."
           ]
@@ -183,11 +178,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Archer",
-        "hidden": true
-      },
       "description": "Player ranged humanoid. Hooded leather, back quiver. Lower HP than Soldier; trades durability for reach. Used by Barracks recruitment + initial spawn cluster.\n",
       "ref": "archer",
       "id": "01KSAVZ000000000000000ARCH",
@@ -223,14 +213,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The archer looses an arrow at {target}! {dmg} damage!",
             "Bowstring snaps — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The archer crumples, quiver spilling broken shafts."
           ]
@@ -252,11 +242,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Aurelight",
-        "hidden": true
-      },
       "description": "White and gold, haloed in soft light, with wings that hold still in wind.\n",
       "lore": "Rings faintly when it moves, from no source anyone has located. Temples that keep one insist it is not a miracle and are not believed.\n",
       "ref": "aurelight",
@@ -419,14 +404,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Aurelight lunges at {target} for {dmg} damage!",
             "Aurelight presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Aurelight breaks off and is gone into the treeline."
           ]
@@ -434,11 +419,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Bandit Scout",
-        "hidden": true
-      },
       "description": "Hostile recon unit dispatched by Bandit Camps every 90s. Wanders far from the camp, marks discovered Player buildings into KnownPlayerHexesSingleton so HuntJob can divert raid waves to outposts beyond the camp's local TargetingRadius. No weapon — flees combat.\n",
       "ref": "bandit-scout",
       "id": "01KSAVTYT9RBX566KHNYHGEREA",
@@ -470,13 +450,13 @@
       },
       "flavorText": [
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The bandit scout sprints back toward camp the moment things turn south!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The bandit scout drops mid-stride, intel never delivered."
           ]
@@ -510,11 +490,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Bandit",
-        "hidden": true
-      },
       "description": "Hostile humanoid raider. Tougher and slower than the Goblin, prefers smashing buildings over chasing units. Spawns from Bandit Camps; drops Coin so the Looter job has reason to follow raids around.\n",
       "ref": "bandit",
       "id": "01KSAV7YC1CT201N51YJ15V1PK",
@@ -546,14 +521,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The bandit smashes {target} with a heavy club! {dmg} damage!",
             "A jeering laugh — and {target} takes {dmg} damage from the blow!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The bandit drops their club and crumples, coin spilling from their belt."
           ]
@@ -583,11 +558,6 @@
       "dialogueTreeId": 11
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Evee The BarKeep",
-        "hidden": true
-      },
       "description": "Cloud City tavern keeper. Pours drinks, trades goods, and knows every rumor that drifts through the floating district. The first friendly face most travelers meet.\n",
       "ref": "barkeep",
       "id": "01KSAVZ000000000000000BARK",
@@ -659,11 +629,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Blazeruff",
-        "hidden": true
-      },
       "description": "Stands upright more often than not, with a white ruff and forelimbs wrapped in banded heat.\n",
       "lore": "The posture is the tell — it fights standing, which no other form does, and it is the only one that has ever been taught to hold a weapon.\n",
       "ref": "blazeruff",
@@ -827,14 +792,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Blazeruff lunges at {target} for {dmg} damage!",
             "Blazeruff presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Blazeruff breaks off and is gone into the treeline."
           ]
@@ -842,11 +807,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Bone Archer",
-        "hidden": true
-      },
       "description": "A skeletal figure that draws a creaking bow with trembling, bony fingers.\n",
       "ref": "bone-archer",
       "id": "01KKR5QWTA6KARZ9EQB9Y476S4",
@@ -871,7 +831,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Bone Archer fires with shaking hands — the arrow finds {target} anyway! {dmg} damage!",
             "A bony finger releases the bowstring with a snap. {target} takes an arrow! {dmg} damage!",
@@ -879,27 +839,27 @@
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Bone Archer drops its bow and scrambles away, jawbone chattering in panic!",
             "It fumbles an arrow, looks at you, and bolts — bones rattling with every step!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Bone Archer's bow clatters to the ground. Its skeleton follows, finally free from the fear.",
             "With a last trembling shot that goes wide, the archer crumbles into a pile of relieved bones."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The Bone Archer's hands shake even worse now. Its next shot might go anywhere.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The archer is barely holding together. It nocks an arrow with one remaining arm.*"
           ]
@@ -963,11 +923,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Cavalry",
-        "hidden": true
-      },
       "description": "Player mounted melee — fast charger, mid HP, club loadout. Recruited from Stables (Barracks T1 variant 1) for 10 Coin + 4 Timber + 2 Carrot. Damage scales with MovementModifier.SpeedMul via the cavalry charge bonus, capped at 2.0× under stacked Stables auras.\n",
       "ref": "cavalry",
       "id": "01KSAVJQSG83RSRAN9W8B27VTT",
@@ -999,14 +954,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The cavalry charges {target} at full gallop! {dmg} damage!",
             "Hooves thunder — {target} is bowled over for {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "Horse and rider fall together in a final, defiant rear."
           ]
@@ -1040,11 +995,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Cave Spider",
-        "hidden": true
-      },
       "description": "A pale spider that lurks in dungeon shadows, striking first with venomous fangs.\n",
       "ref": "cave-spider",
       "id": "01KKR5QWTARVPDS4ENXBK4MBD2",
@@ -1070,7 +1020,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Cave Spider drops from above and sinks its fangs into {target}! {dmg} damage!",
             "Pale legs wrap around {target}'s arm as mandibles find flesh! {dmg} damage!",
@@ -1078,33 +1028,33 @@
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "Venom drips from the Cave Spider's fangs as it bites deep! {target} feels {effect} spreading!",
             "The spider's bite burns cold. {effect} courses through {target}'s veins!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Cave Spider retreats into its web, watching with eight unblinking eyes. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Cave Spider curls inward, legs folding like a closing fist. Still at last.",
             "It lets out a thin hiss and collapses, venom pooling beneath its body."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Ichor leaks from a crack in the spider's carapace. It backs away, hissing.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Cave Spider drags itself on its remaining legs, trailing a line of silk behind it.*"
           ]
@@ -1154,11 +1104,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Chicken",
-        "hidden": true
-      },
       "description": "Passive farm fowl. Tiny HP pool, no needs, ambient grass-biome wildlife. Drops nothing meaningful — atmospheric.\n",
       "ref": "chicken",
       "id": "01KSAVKEYE51RE3HX4T4G1BNRV",
@@ -1188,13 +1133,13 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The chicken pecks at {target}'s ankle! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The chicken keels over with a final, indignant cluck."
           ]
@@ -1216,11 +1161,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Cleric",
-        "hidden": true
-      },
       "description": "Player support humanoid. Pale robe, gold trim, holy symbol. Heals nearby allies; reserved for higher-tier Barracks / temple recruitment once healing AI lands.\n",
       "ref": "cleric",
       "id": "01KSAVZ000ZGTDJX1D66K2ZJZ5",
@@ -1259,13 +1199,13 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The cleric strikes with a glowing mace — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The cleric falls, holy symbol fading to grey."
           ]
@@ -1382,11 +1322,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Corrupted Warden",
-        "hidden": true
-      },
       "description": "Once a noble guardian, now twisted by dark energy into a relentless engine of destruction.\n",
       "ref": "corrupted-warden",
       "id": "01KKR5QWTB3TXCY87HZXFHYFYG",
@@ -1412,7 +1347,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "\"NONE SHALL PASS!\" The Corrupted Warden brings its halberd down on {target}! {dmg} damage!",
             "Shadow tendrils erupt from the warden's armor and lash {target}! {dmg} damage!",
@@ -1420,41 +1355,41 @@
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Corrupted Warden slams its halberd into the ground. Dark energy spirals up its body. \"I WILL PROTECT THIS PLACE!\"",
             "The warden's eyes blaze with corrupted light. The dungeon itself seems to empower it."
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The warden raises a barrier of pure shadow. \"THIS IS MY DOMAIN!\" (+{armor} armor)",
             "Dark armor plates materialize over the warden's already formidable defenses. (+{armor} armor)"
           ]
         },
         {
-          "action": "aoe",
+          "trigger": "aoe",
           "messages": [
             "The Corrupted Warden releases a shockwave of dark energy! \"ALL OF YOU WILL FALL!\" {dmg} damage to all!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The corruption drains away. For one lucid moment, the warden looks at its hands. \"What... what have I become?\" It falls.",
             "\"I was supposed to... protect...\" The warden's voice fades as the shadow leaves its body. It collapses, finally at peace."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The corruption flares where the warden is struck. Its attacks grow wilder, less controlled.*",
             "*\"YOU DARE?!\" The warden's voice echoes with both rage and pain.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The corruption is consuming the warden faster than it can fight. Beneath the shadow, something human pleads for release.*"
           ]
@@ -1529,11 +1464,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Cow",
-        "hidden": true
-      },
       "description": "Largest passive livestock. Slowest move speed, biggest HP pool of the farm trio. Drops Meat in bulk when killed; herd into Farms for steady food production.\n",
       "ref": "cow",
       "id": "01KSAV880T75RMTKD004K83GDQ",
@@ -1563,7 +1493,7 @@
       },
       "flavorText": [
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The cow lows softly and lies down for the last time."
           ]
@@ -1585,11 +1515,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Crumbling Statue",
-        "hidden": true
-      },
       "description": "An ancient stone figure that stirs to life when intruders approach, defending its post with weathered resolve.\n",
       "ref": "crumbling-statue",
       "id": "01KKR5QWTADGEX9BC9H29E0YB9",
@@ -1615,21 +1540,21 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The statue swings a weathered stone fist at {target}. {dmg} damage.",
             "Grinding forward on cracked legs, the statue brings its arm down on {target}. {dmg} damage."
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Crumbling Statue crosses its stone arms and braces. Dust falls, but it holds. (+{armor} armor)",
             "Ancient runes flicker briefly across its surface as it fortifies. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The statue freezes mid-swing. A long crack splits it from crown to base, and it crumbles.",
             "Its eyes go dark. The Crumbling Statue returns to what it always was — rubble.",
@@ -1637,13 +1562,13 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Chunks of stone fall from the statue's shoulder. It doesn't seem to notice.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The statue is more rubble than guardian now. Only its duty holds it together.*"
           ]
@@ -1695,11 +1620,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Crystal Bat",
-        "hidden": true
-      },
       "description": "A small bat with crystalline wings that catch the light, darting through dark caverns.\n",
       "ref": "crystal-bat",
       "id": "01KKR5QWTAMADFK3GY8Q47GQ6N",
@@ -1747,7 +1667,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Crystal Bat dive-bombs {target}, raking with gemstone talons! {dmg} damage!",
             "A high-pitched screech precedes a blur of crystalline wings slashing {target}! {dmg} damage!",
@@ -1755,27 +1675,27 @@
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Crystal Bat shrieks and spirals upward into the darkness!",
             "With a panicked flutter of gem-studded wings, the bat vanishes into a crack in the ceiling."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Crystal Bat spirals down and shatters on impact like a thrown ornament.",
             "Its wings fold and it drops, crystalline feathers scattering like confetti."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*A crack runs along one of the bat's wings. Its flight becomes erratic.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Crystal Bat can barely stay aloft, dragging one shattered wing.*"
           ]
@@ -1827,11 +1747,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Crystal Golem",
-        "hidden": true
-      },
       "description": "A towering construct of living crystal that charges through obstacles, its body refracting light into blinding rainbows.\n",
       "ref": "crystal-golem",
       "id": "01KKR5QWTBC89E1XJHM3CZ5SRK",
@@ -1857,41 +1772,41 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Crystal Golem swings a prismatic arm at {target}. The impact sends rainbows scattering. {dmg} damage.",
             "Light concentrates into a beam from the golem's core, scorching {target}. {dmg} damage."
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Crystal Golem plants its feet. Every facet of its body begins to glow brighter and brighter...",
             "A low hum builds as the golem draws energy from the earth itself. The air crackles with static."
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Crystal Golem's surface shifts, angling its facets to deflect incoming blows. (+{armor} armor)",
             "It stands immovable. Striking it feels like punching a diamond. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Crystal Golem's core dims. Fracture lines race across its body, and it topples — a falling cathedral of light.",
             "It reaches out as if to steady itself, then shatters. Crystal shards ring like bells as they scatter."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*A facet cracks. Prismatic light leaks from the wound like blood.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The golem's core pulses erratically. Its body is more crack than crystal now.*"
           ]
@@ -1960,11 +1875,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Cursed Knight",
-        "hidden": true
-      },
       "description": "A heavily armored undead warrior consumed by rage, cursed to fight for eternity.\n",
       "ref": "cursed-knight",
       "id": "01KKR5QWTBV72R8B4V4JBNG308",
@@ -1990,7 +1900,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Cursed Knight swings its blackened greatsword with unbridled fury! {dmg} damage to {target}!",
             "\"KNEEL!\" the knight bellows, bringing its blade down on {target}! {dmg} damage!",
@@ -1998,35 +1908,35 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Cursed Knight slams its tower shield into the ground. \"You cannot break me!\" (+{armor} armor)",
             "Shadow coils around the knight's armor, reinforcing it. (+{armor} armor)"
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Cursed Knight raises its sword overhead, dark flames licking along the blade! Something terrible is coming!",
             "\"YOUR END APPROACHES!\" The knight's eyes blaze with cursed fire as power builds!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Cursed Knight drops to one knee. \"Free... at last...\" The curse unravels and the armor falls empty.",
             "Dark energy erupts from the knight's visor as it collapses, the curse finally spent."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The knight's rage intensifies. Cracks in its armor leak shadow like blood.*",
             "*\"Is that... all?\" The Cursed Knight's voice drips with contempt and pain.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The curse flickers. For a moment you see the face of the knight it used to be — terrified.*"
           ]
@@ -2090,11 +2000,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Direhowl",
-        "hidden": true
-      },
       "description": "Dark and rangy under a grey mane, scarred about the muzzle, with red at the joints.\n",
       "lore": "Hunts in the pattern of a pack while alone, which is unsettling to watch and effective enough that nobody argues with the results.\n",
       "ref": "direhowl",
@@ -2256,14 +2161,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Direhowl lunges at {target} for {dmg} damage!",
             "Direhowl presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Direhowl breaks off and is gone into the treeline."
           ]
@@ -2271,11 +2176,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Dockhand",
-        "hidden": true
-      },
       "description": "Works a harbour quay. Has carried everything the river brings and formed opinions\nabout most of it.\n",
       "ref": "dockhand",
       "id": "01KSAVZ0001N3QVJK39ZBTWB12",
@@ -2370,11 +2270,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Duskwing",
-        "hidden": true
-      },
       "description": "Violet and black with a wingspan out of proportion to its body, and a habit of being slightly further away than expected.\n",
       "lore": "Active at the edges of the day only. The wings are functional but it prefers not to use them where it can be seen doing so.\n",
       "ref": "duskwing",
@@ -2537,14 +2432,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Duskwing lunges at {target} for {dmg} damage!",
             "Duskwing presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Duskwing breaks off and is gone into the treeline."
           ]
@@ -2552,11 +2447,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Dust Mite",
-        "hidden": true
-      },
       "description": "A near-invisible arthropod that strikes with surprising ferocity for its minuscule size.\n",
       "ref": "dust-mite",
       "id": "01KKR5QWTA8JDZGRMHM21CR2J1",
@@ -2581,7 +2471,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "You barely see it — the Dust Mite darts in and bites {target}! {dmg} damage!",
             "A tiny blur zips across {target}'s face, leaving a stinging cut! {dmg} damage!",
@@ -2590,27 +2480,27 @@
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Dust Mite vanishes into a crack so small you didn't know it existed.",
             "One moment it's there, the next — just dust."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "You squish it. There's a tiny, unsatisfying crunch.",
             "The Dust Mite curls up and stops moving. You almost feel bad."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The mite's movements become frantic, buzzing in tight circles.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Dust Mite limps on three legs, dragging itself forward with desperate clicks.*"
           ]
@@ -2659,11 +2549,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Ember Wisp",
-        "hidden": true
-      },
       "description": "A floating orb of pale fire that drifts through corridors, leaving trails of burning air.\n",
       "ref": "ember-wisp",
       "id": "01KKR5QWTBPWP2WD71838AMPZB",
@@ -2689,41 +2574,41 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Ember Wisp darts at {target} and scorches exposed skin! {dmg} damage!",
             "A tendril of pale flame lashes out from the wisp and singes {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "The Ember Wisp flares in panic, showering {target} with burning embers! {effect} takes hold!",
             "Desperate heat radiates from the wisp. {target} can feel {effect} seeping in!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Ember Wisp flickers rapidly and zips away like a frightened firefly!",
             "It dims almost to nothing and drifts away, too scared to maintain its own flame."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Ember Wisp gutters once, twice, and goes out. A tiny curl of smoke is all that remains.",
             "The light fades. The wisp dies the way all fires do — quietly, when there's nothing left to burn."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The wisp's flame shifts to a sickly blue. It bobs erratically, looking for an escape.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Ember Wisp is barely a spark now, flickering between being and not-being.*"
           ]
@@ -2785,11 +2670,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Emberstripe",
-        "hidden": true
-      },
       "description": "Red and banded with a crest that stands when it is interested in you, which is rarely good news.\n",
       "lore": "Runs hot enough that rain steams off it. Kept as a hearth animal in some valleys, on the strict understanding that it chooses the hearth.\n",
       "ref": "emberstripe",
@@ -2953,14 +2833,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Emberstripe lunges at {target} for {dmg} damage!",
             "Emberstripe presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Emberstripe breaks off and is gone into the treeline."
           ]
@@ -2968,11 +2848,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Fire Imp",
-        "hidden": true
-      },
       "description": "A small demonic creature wreathed in flame, cackling as it hurls fireballs at anything that moves.\n",
       "ref": "fire-imp",
       "id": "01KKR5QWTBNKBVAN8J4168AFRW",
@@ -2998,7 +2873,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Fire Imp hurls a sputtering fireball at {target}! It cackles as it connects! {dmg} damage!",
             "\"Hee hee hee!\" The imp snaps its fingers and {target} catches fire! {dmg} damage!",
@@ -3006,34 +2881,34 @@
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "The Fire Imp panics and sneezes fire everywhere! {target} is caught in the {effect}!",
             "Frantic flames spiral out of the imp's hands! {target} suffers {effect}!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Fire Imp shrieks \"NOPE NOPE NOPE!\" and rockets away on a jet of flame!",
             "The imp squeaks in terror and dives headfirst into a torch sconce, vanishing!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Fire Imp's flame gutters out. It lets out one tiny \"oh\" and turns to ash.",
             "With a final pop and a puff of sulfurous smoke, the imp is gone."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The imp's flame dims to a nervous flicker. It keeps glancing at the exits.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Fire Imp is barely a candle flame now, whimpering and clutching its own tail.*"
           ]
@@ -3094,11 +2969,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Fishing Boat",
-        "hidden": true
-      },
       "description": "Craftsman-built water-locked vessel. Slow, mid HP, harpoon-tipped ranged attack against Whales + Beasts. Spawned by Docks; lives in river / ocean tiles only.\n",
       "ref": "fishing-boat",
       "id": "01KSAVJR1ASDVMRD9B29PHBXWV",
@@ -3128,14 +2998,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The fishing boat's harpoon plunges into {target}! {dmg} damage!",
             "A whaling line whips through the water — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The fishing boat splinters apart and slips beneath the waves."
           ]
@@ -3157,11 +3027,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Frostfang",
-        "hidden": true
-      },
       "description": "Dark blue over black, low to the ground, moving with the deliberateness of something that has never had to hurry.\n",
       "lore": "Silent on snow. Trackers say the first sign of one is that the other animals have already left.\n",
       "ref": "frostfang",
@@ -3323,14 +3188,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Frostfang lunges at {target} for {dmg} damage!",
             "Frostfang presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Frostfang breaks off and is gone into the treeline."
           ]
@@ -3338,11 +3203,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Fungal Brute",
-        "hidden": true
-      },
       "description": "A massive fungal creature that lumbers forward with devastating force, its body thick with toxic spores.\n",
       "ref": "fungal-brute",
       "id": "01KKR5QWTB7S5FY2HNXJN5Y4NY",
@@ -3368,7 +3228,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Fungal Brute swings a massive arm like a tree trunk into {target}! {dmg} damage!",
             "Spore clouds burst from the brute's fist as it hammers {target} into the ground! {dmg} damage!",
@@ -3376,33 +3236,33 @@
           ]
         },
         {
-          "action": "heavy_attack",
+          "trigger": "heavy_attack",
           "messages": [
             "The Fungal Brute roars — a wet, echoing bellow — and bodyslams {target}! {dmg} damage!",
             "Mushrooms burst from the walls as the brute channels its full mass into {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Fungal Brute's skin hardens into bark-like armor. Spores cloud the air. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Fungal Brute topples like a felled tree, releasing a final cloud of spores as it decomposes.",
             "It groans — a sound like creaking wood — and collapses. Mushrooms begin sprouting from the corpse immediately."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Chunks of fungal matter slough off the brute. New growth is already filling the gaps.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The brute is rotting faster than it can regenerate. Its movements are sluggish and desperate.*"
           ]
@@ -3463,11 +3323,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Galley",
-        "hidden": true
-      },
       "description": "Player warship — Shipyard-built (Dock T1+). Water-locked, ranged arrow loadout, decent HP. Sister combat boat to the FishingBoat economy hull; kept on cadence by ShipyardGalleyProductionSystem.\n",
       "ref": "galley",
       "id": "01KSAV4D81ZJNBH8W8MS410ZX4",
@@ -3497,14 +3352,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The galley looses an arrow volley at {target}! {dmg} damage!",
             "Twin bow archers strike {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The galley founders, oars dragging into the depths."
           ]
@@ -3526,11 +3381,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Gate Warden",
-        "hidden": true
-      },
       "description": "Stands the gateway of a walled capital. Has watched the road long enough to know\nwho is on it before they arrive, and says so whether or not you asked.\n",
       "ref": "gate-warden",
       "id": "01KSAVZ0000000000000WARDEN",
@@ -3625,11 +3475,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Glacierfang",
-        "hidden": true
-      },
       "description": "Broad and slab-sided in blue and red, built like something that expects to be hit and has opinions about it.\n",
       "lore": "Sheds a rime of frost as it walks that persists for hours. Northern caravans pay well for one purely because the water barrels stop going bad.\n",
       "ref": "glacierfang",
@@ -3792,14 +3637,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Glacierfang lunges at {target} for {dmg} damage!",
             "Glacierfang presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Glacierfang breaks off and is gone into the treeline."
           ]
@@ -3807,11 +3652,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Glass Assassin",
-        "hidden": true
-      },
       "description": "A humanoid figure made of living glass that strikes with lethal precision, its transparent body nearly invisible.\n",
       "ref": "glass-assassin",
       "id": "01KKR5QWTBH0QF9K030QMZFQWC",
@@ -3836,7 +3676,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "You see the blade a heartbeat too late — the Glass Assassin is already withdrawing it from {target}! {dmg} damage!",
             "A shimmer in the air is the only warning before {target} is slashed! {dmg} damage!",
@@ -3845,33 +3685,33 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Glass Assassin goes completely still. It becomes nearly invisible against the stone walls. (+{armor} armor)"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Glass Assassin refracts the light around itself and simply... disappears.",
             "One moment it's there. Then just empty air and a faint tinkling sound."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Glass Assassin shatters into a thousand razor fragments. Each one catches the light one final time.",
             "A web of cracks spreads across its body. It looks down at itself, then breaks apart in silence."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*A fracture line appears across the assassin's torso. Its movements remain precise.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Glass Assassin is riddled with cracks. Light bleeds through it from every angle.*"
           ]
@@ -3941,11 +3781,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Glass Golem",
-        "hidden": true
-      },
       "description": "An enormous golem of fused glass that towers over all challengers, its body a maze of razor-sharp edges.\n",
       "ref": "glass-golem",
       "id": "01KKR5QWTBJ3ZFEHR24YGT6VYX",
@@ -3971,7 +3806,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Glass Golem drives a massive crystalline fist into {target}. The impact echoes through the chamber. {dmg} damage.",
             "Razor edges along the golem's arm open a deep gash in {target} as it sweeps past. {dmg} damage.",
@@ -3979,42 +3814,42 @@
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Glass Golem's body begins to resonate. A deep hum fills the chamber as every facet ignites with light.",
             "It lowers its head and the room goes dark — all light is being drawn into the golem's core."
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The golem rearranges its glass plates into an interlocking shield wall. Light bounces everywhere. (+{armor} armor)",
             "It becomes a fortress. Your reflection stares back at you from a hundred mirrored surfaces. (+{armor} armor)"
           ]
         },
         {
-          "action": "aoe",
+          "trigger": "aoe",
           "messages": [
             "The Glass Golem detonates its outer shell! Razor shards fly in every direction! {dmg} damage to all!",
             "A blinding flash erupts from the golem's core. When you can see again, everything hurts. {dmg} damage to all."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The golem's core fractures with a sound like a cathedral bell. It collapses in slow motion, a cascade of glittering ruin.",
             "Silence. Then the Glass Golem simply falls apart — not with fury, but with the quiet acceptance of stone returning to sand."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Deep fractures web across the golem's torso. Light bleeds from every crack.*",
             "*A massive glass plate falls from the golem's shoulder and shatters on the ground. It does not look down.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The golem is more hole than wall now. Its core pulses weakly, visible through the ruin of its body.*"
           ]
@@ -4089,11 +3924,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Glass Slime",
-        "hidden": true
-      },
       "description": "A translucent blob of living glass that oozes through dungeon corridors, absorbing anything it touches.\n",
       "ref": "glass-slime",
       "id": "01KKR5QWT9998CCD18XN2B3726",
@@ -4142,7 +3972,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Glass Slime squelches forward and engulfs {target}'s arm! {dmg} damage!",
             "A razor-thin pseudopod lashes out from the slime's body! {dmg} damage to {target}!",
@@ -4151,14 +3981,14 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Glass Slime compresses into a dense, glittering sphere. (+{armor} armor)",
             "Light refracts wildly as the slime hardens its outer membrane. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Glass Slime shudders and bursts into a thousand glittering fragments.",
             "With a wet pop, the slime collapses into a puddle of liquid crystal.",
@@ -4166,14 +3996,14 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Cracks spider-web across the slime's translucent body. It pulses angrily.*",
             "*The slime's color shifts from clear to a murky, agitated crimson.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Glass Slime is barely holding its shape, fragments sloughing off with each movement.*"
           ]
@@ -4225,11 +4055,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Goblin General",
-        "hidden": true
-      },
       "description": "Hostile warlord goblin. Chestplate, spiked crown, warpaint. Tougher than a regular Goblin, anchors larger raid waves and elite hostile garrisons.\n",
       "ref": "goblin-general",
       "id": "01KSAVZ0006TZYPH7FMPC5VC8D",
@@ -4268,14 +4093,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The goblin general roars — {target} takes {dmg} crushing damage!",
             "Spiked crown gleaming, the warlord cleaves into {target} for {dmg}!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The goblin general topples, warpaint streaked with blood."
           ]
@@ -4297,11 +4122,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Goblin",
-        "hidden": true
-      },
       "description": "Wiry humanoid raider — fast, frail, swings a club. The default Hostile-faction footsoldier of the Rareicon empire-builder; also recruitable as a Player goblin worker via Lost Goblin Band events.\n",
       "ref": "goblin",
       "id": "01KSAVBCDKGE0N89F6ZPH846Z8",
@@ -4344,14 +4164,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The goblin lunges at {target} with a rusty club! {dmg} damage!",
             "A wild swing connects with {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The goblin crumples with a final snarl."
           ]
@@ -4369,11 +4189,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Green Toad",
-        "hidden": true
-      },
       "description": "A small amphibian that sits idle in the grass, croaks occasionally, and hops to nearby spots during the day.\n",
       "ref": "green-toad",
       "id": "01KKWBVKEN10357T9ZZ4BNJCG9",
@@ -4425,11 +4240,6 @@
       "credits": "KBVE Isometric ambient creature system.\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Grimclaw",
-        "hidden": true
-      },
       "description": "Black with red claws and a red mark across the chest that does not scar over.\n",
       "lore": "The mark appears during the change and is identical on every recorded specimen, which is the single most-studied and least-explained fact about the line.\n",
       "ref": "grimclaw",
@@ -4591,14 +4401,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Grimclaw lunges at {target} for {dmg} damage!",
             "Grimclaw presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Grimclaw breaks off and is gone into the treeline."
           ]
@@ -4606,11 +4416,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Harbourmaster",
-        "hidden": true
-      },
       "description": "Runs a harbour and the ledger that says what came off it. Knows the channel has\nmoved and has decided the paperwork will not acknowledge that.\n",
       "ref": "harbourmaster",
       "id": "01KSAVZ0000000000000HARBRM",
@@ -4706,11 +4511,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Keep Steward",
-        "hidden": true
-      },
       "description": "Keeps the door of the keep and the ledger behind it. Considers the walls a filing\nproblem that got out of hand.\n",
       "ref": "keep-steward",
       "id": "01KSAVZ0000000000000STEWRD",
@@ -4800,11 +4600,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "King",
-        "hidden": true
-      },
       "description": "Player avatar. Crowned warrior — high HP, ranged crossbow loadout, drives the empire-builder loop. Rarely seen on the front line by mid-game; lose him and the run ends.\n",
       "ref": "king",
       "id": "01KSAV57D0DKQNWXJ8AC01V8PQ",
@@ -4842,14 +4637,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The King looses a crossbow bolt! {target} reels for {dmg} damage!",
             "A snapped quarrel arcs through the air. {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The King falls. The crown rolls free across the field — the run ends here."
           ]
@@ -4887,11 +4682,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Knight",
-        "hidden": true
-      },
       "description": "Heavy-armoured Player melee. Slow, hard-hitting, soaks damage for the army line.\n",
       "ref": "knight",
       "id": "01KSAVJ4TXAMCXS00X0F0H2W1E",
@@ -4927,14 +4717,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The knight crashes into {target} with a steel-shod blow! {dmg} damage!",
             "Plate clanks as the knight cleaves {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The knight falls heavily, plate ringing against the stone."
           ]
@@ -5059,11 +4849,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Kress",
-        "hidden": true
-      },
       "description": "Sci-fi fleet dispatcher. Runs the colony's autonomous vehicle grid from a console hub — registration, dispatch, retreat orders. Calm voice, fast hands.\n",
       "ref": "kress",
       "id": "01KSAVZ00000000000000KRESS",
@@ -5142,11 +4927,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Lizardfish",
-        "hidden": true
-      },
       "description": "A slender river fish that drifts in loose schools through shallow current, catchable with a line from the bank.\n",
       "ref": "lizard-fish",
       "id": "01KZWMGYHVMYGZBXJ4RAWY6R4F",
@@ -5190,11 +4970,6 @@
       "credits": "KBVE friendslop river fauna.\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Lumipaw",
-        "hidden": true
-      },
       "description": "Pale lilac and gold, small for an evolved form, and faintly warm to the touch even in cold weather.\n",
       "lore": "The gentlest of the line by a wide margin. It is also the only one recorded as refusing to fight outright, which trainers discover at the worst possible moment.\n",
       "ref": "lumipaw",
@@ -5357,14 +5132,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Lumipaw lunges at {target} for {dmg} damage!",
             "Lumipaw presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Lumipaw breaks off and is gone into the treeline."
           ]
@@ -5372,11 +5147,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Mage",
-        "hidden": true
-      },
       "description": "Cloth-armoured spellcaster. Light HP, big mana pool, flings ranged spells from the back line.\n",
       "ref": "mage",
       "id": "01KSAVAEF2667PTP0HAG228QA5",
@@ -5414,14 +5184,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The mage hurls a glowing bolt at {target}! {dmg} damage!",
             "Arcane sigils flare — {target} reels for {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The mage's robes burn out as the spellfire flickers and dies."
           ]
@@ -5527,11 +5297,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Market Trader",
-        "hidden": true
-      },
       "description": "Works the market hall inside the walls. Buys what comes up the road from the quay\nand sells it back to the people who watched it arrive.\n",
       "ref": "market-trader",
       "id": "01KSAVZ0000000000000TRADER",
@@ -5627,11 +5392,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Marlow",
-        "hidden": true
-      },
       "description": "Keeper of the river crossing in Friendslop. Asks a toll for the bridge rather than for himself, watches the mechs come down to the shallows, and knows which plank to mind.\n",
       "ref": "marlow",
       "id": "01KSAVZ0006AWP30FJEBNGEBKV",
@@ -5809,11 +5569,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Meadow Firefly",
-        "hidden": true
-      },
       "description": "A tiny luminescent spirit that drifts through grasslands at night, pulsing with a soft green glow.\n",
       "ref": "meadow-firefly",
       "id": "01KKWBVKEK4SR70NMKE1SST5H4",
@@ -5865,11 +5620,6 @@
       "credits": "KBVE Isometric ambient creature system.\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Mechamutt",
-        "hidden": true
-      },
       "description": "A scrappy salvage-built robot dog with a wagging antenna tail and a bark that crackles with static.\n",
       "ref": "mechamutt",
       "id": "01KME8R5PG7Z9QB3T6VX2H4N01",
@@ -6026,32 +5776,32 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Mechamutt lunges with a joyful electric yip — {target} takes {dmg} damage!",
             "Servos whir as Mechamutt slams into {target} for {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Mechamutt's antenna droops, and it skitters off on clattering paws!"
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Sparks leak from Mechamutt's seams, but its tail keeps wagging.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*Mechamutt's optics flicker red. One more hit and the lights go out.*"
           ]
         },
         {
-          "action": "caught",
+          "trigger": "caught",
           "messages": [
             "Mechamutt powers down with a contented chirp — caught!"
           ]
@@ -6092,11 +5842,6 @@
       "credits": "By Screen Smith\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Merchant",
-        "hidden": true
-      },
       "description": "Civilian humanoid trader. Flat cap, coin pouch. No combat role; used as the visual base for Innkeepers (one per Inn, swapped per tier). Future Caravan/Bazaar AI will reuse this body.\n",
       "ref": "merchant",
       "id": "01KSAVZ000000000000000MRCH",
@@ -6132,13 +5877,13 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The merchant swings a coin-laden purse at {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "Coins clatter across the cobbles as the merchant falls."
           ]
@@ -6282,11 +6027,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Mira",
-        "hidden": true
-      },
       "description": "Sci-fi logistics officer. Runs the hauler ring — what loads where, when, and in what order. Has a soft spot for clean spreadsheets and full cargo holds.\n",
       "ref": "mira",
       "id": "01KSAVZ000J7BSMJWSNPMWC499",
@@ -6337,11 +6077,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Elder Monk",
-        "hidden": true
-      },
       "description": "A serene keeper of the old ways. Meditates near the plaza shrine and offers travelers patience, wisdom, and the occasional cryptic hint about the road to the throne.\n",
       "ref": "monk",
       "id": "01KSAVZ000DHCM36SRN93GEA1N",
@@ -6405,11 +6140,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Mossantler",
-        "hidden": true
-      },
       "description": "Green and heavily overgrown, with a rack of living foliage that flowers in season.\n",
       "lore": "Old ones become difficult to distinguish from the thicket they are standing in, which is thought to be the point. Deeply territorial about ground it has personally grown.\n",
       "ref": "mossantler",
@@ -6574,14 +6304,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Mossantler lunges at {target} for {dmg} damage!",
             "Mossantler presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Mossantler breaks off and is gone into the treeline."
           ]
@@ -6589,11 +6319,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Mushroom Sprite",
-        "hidden": true
-      },
       "description": "A tiny fungal creature that bounces erratically, releasing clouds of irritating spores.\n",
       "ref": "mushroom-sprite",
       "id": "01KKR5QWTAJEKFBFF31JNDW8Q9",
@@ -6619,7 +6344,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Mushroom Sprite bounces off a wall and headbutts {target}! {dmg} damage!",
             "A puff of toxic spores erupts as the sprite slams into {target}! {dmg} damage!",
@@ -6627,27 +6352,27 @@
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "The Mushroom Sprite releases a thick cloud of glowing spores! {target} chokes on {effect}!",
             "Tiny mushrooms sprout where the sprite touches {target}. {effect} takes hold!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Mushroom Sprite pops like a cork, releasing one final cloud of harmless spores.",
             "It deflates with a sad little wheeze and crumbles into compost."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The sprite's cap is dented. Spore dust leaks from the cracks.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Mushroom Sprite wobbles drunkenly, its cap nearly split in half.*"
           ]
@@ -6699,11 +6424,6 @@
       "id": "01KSR8C4R81VPD7J5CH6VEGTJP",
       "ref": "nd-enemy-runner",
       "drafted": false,
-      "template": "splash",
-      "sidebar": {
-        "label": "Runner",
-        "hidden": true
-      },
       "name": "Runner",
       "description": "Fast, fragile basic enemy for Nexus Defense. Walks the lane from the spawn point toward the player's Nexus and dies in a couple of tower volleys. Drops a flat gold bounty on death.\n",
       "typeFlags": 1,
@@ -6729,11 +6449,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Phantom Knight",
-        "hidden": true
-      },
       "description": "The ghost of a fallen knight that charges through the battlefield, armor clanking with otherworldly echoes.\n",
       "ref": "phantom-knight",
       "id": "01KKR5QWTB1TRDD9W2D6MFNME5",
@@ -6759,7 +6474,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Phantom Knight charges through a pillar and swings at {target}! {dmg} damage!",
             "\"FOR THE FALLEN!\" The knight's spectral blade cleaves through {target}! {dmg} damage!",
@@ -6767,20 +6482,20 @@
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Phantom Knight raises its banner high. The air crackles with ghostly war drums!",
             "\"STEEL YOURSELVES!\" The knight's form blazes with spectral fire as it prepares to charge!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Phantom Knight plants a ghostly shield. The emblem on it glows with forgotten honor. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Phantom Knight salutes — a reflex from a life long ended — and fades like morning mist.",
             "Its spectral armor clatters to the ground, piece by piece, until nothing remains.",
@@ -6788,13 +6503,13 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The knight's spectral form wavers. Through the gaps you glimpse the battlefield where it died.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*\"I will NOT retreat again!\" The Phantom Knight's voice cracks with ancient grief.*"
           ]
@@ -6863,11 +6578,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Pirate Ship",
-        "hidden": true
-      },
       "description": "Hostile coastal raider. PirateCove-spawned via PirateCoveRaidSystem; water-locked, arrow attack, slightly weaker than the player Galley but spawned in waves. The ocean sister to the Bandit raid line.\n",
       "ref": "pirate-ship",
       "id": "01KSAVQR3VN6ZE4AVMV0V4Z6BV",
@@ -6897,14 +6607,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The pirate ship looses a ragged volley! {target} takes {dmg} damage!",
             "A jeering crew fires from the deck — {target} reels for {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The pirate ship lists badly, then slips beneath the waves with its haul."
           ]
@@ -6926,11 +6636,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Prismawing",
-        "hidden": true
-      },
       "description": "Magenta and crystalline, with broad scaled wings that throw coloured light across the ground.\n",
       "lore": "The most fragile form and the most valuable, for reasons that have more to do with collectors than with combat.\n",
       "ref": "prismawing",
@@ -7093,14 +6798,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Prismawing lunges at {target} for {dmg} damage!",
             "Prismawing presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Prismawing breaks off and is gone into the treeline."
           ]
@@ -7108,11 +6813,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Reno",
-        "hidden": true
-      },
       "description": "Sci-fi combat lieutenant. Coordinates the colony's response force when biters breach the wall. Loud, blunt, and effective. Treats every alarm like the last one.\n",
       "ref": "reno",
       "id": "01KSAVZ0000FCSJVH6ZWDA6SC8",
@@ -7163,11 +6863,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Rogue",
-        "hidden": true
-      },
       "description": "Player melee skirmisher. Dual-dagger, dark cloak, face scarf. Fast and high-attack but glassy — picks off stragglers, dies fast in line combat.\n",
       "ref": "rogue",
       "id": "01KSAVZ000DFPMNCY4E6AC4P5F",
@@ -7203,14 +6898,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The rogue slips behind {target} — twin daggers flash! {dmg} damage!",
             "{target} catches a blade between the ribs — {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The rogue staggers, cloak settling over the still form."
           ]
@@ -7232,11 +6927,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Sable",
-        "hidden": true
-      },
       "description": "Keeps the road on the ridge side of the Friendslop crossing and writes down who uses it. Will not say what she is recording for, and notices what you have already been told.\n",
       "ref": "sable",
       "id": "01KSAVZ00076VXW2VBZJE70XZ4",
@@ -7340,11 +7030,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Scout",
-        "hidden": true
-      },
       "description": "Player recon unit. Fast, light, no weapon — vision radius 3 (vs default 1) feeds FogBakeSystem so the player explores fog of war faster. Recruited from Barracks for 5 Coin + 2 Timber.\n",
       "ref": "scout",
       "id": "01KSAVJ63XB5GY5MNA969VNW61",
@@ -7376,13 +7061,13 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The scout darts in with a quick jab! {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The scout falls quietly, mapping notes scattering on the wind."
           ]
@@ -7416,11 +7101,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Shade Stalker",
-        "hidden": true
-      },
       "description": "A dark figure that moves between shadows, striking before its prey even knows it is there.\n",
       "ref": "shade-stalker",
       "id": "01KKR5QWTBAF71Q1NJTD7RZKEW",
@@ -7446,7 +7126,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Shade Stalker materializes behind {target} and drives a spectral blade home! {dmg} damage!",
             "\"You never saw me.\" A cold slash opens across {target}'s back. {dmg} damage.",
@@ -7454,33 +7134,33 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Shade Stalker dissolves into the shadows, watching and waiting. (+{armor} armor)"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Shade Stalker melts into the darkness. You hear a whisper: \"Next time.\"",
             "It was there. Now it isn't. Only the chill remains."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Shade Stalker's form unravels like smoke. Its last words: \"The hunt... ends...\"",
             "Shadow pours from its wounds like ink. The Stalker fades, finally at rest."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The Stalker's form flickers. For the first time, it looks uncertain.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Shade Stalker can barely hold its shape. It phases in and out, desperate.*"
           ]
@@ -7544,11 +7224,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Shadow Wraith",
-        "hidden": true
-      },
       "description": "A ghostly figure that phases through walls, delivering devastating blows from the darkness.\n",
       "ref": "shadow-wraith",
       "id": "01KKR5QWTBF2XX7BG384X7V5V1",
@@ -7574,7 +7249,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Shadow Wraith's claws pass through {target}'s guard like it isn't there! {dmg} damage!",
             "Darkness coalesces into a fist and slams into {target}! {dmg} damage!",
@@ -7582,33 +7257,33 @@
           ]
         },
         {
-          "action": "heavy_attack",
+          "trigger": "heavy_attack",
           "messages": [
             "The Shadow Wraith screams — a sound that scrapes the inside of your skull — and tears into {target}! {dmg} damage!",
             "The wraith's entire form surges forward, engulfing {target} in freezing darkness! {dmg} damage!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The wraith's form thins to near-transparency. Attacks pass through harmlessly. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Shadow Wraith unravels like a torn curtain, its malice dissipating into cold air.",
             "It reaches toward {target} one last time, then dissolves. The room grows warmer."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The wraith flickers. Its hunger is now tinged with something like desperation.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Shadow Wraith is barely a stain on the air. Its hatred is the only thing holding it together.*"
           ]
@@ -7678,11 +7353,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Sheep",
-        "hidden": true
-      },
       "description": "Passive grazing livestock. Slow, harmless. Drops Wool / Meat when killed; herds farm Migration events spawn flocks.\n",
       "ref": "sheep",
       "id": "01KSAVAAWG80N798A1T6G6E9MD",
@@ -7712,7 +7382,7 @@
       },
       "flavorText": [
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The sheep crumples mid-bleat."
           ]
@@ -7734,11 +7404,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Shibe",
-        "hidden": true
-      },
       "description": "A small tan-and-cream dog with a curled tail and an expression of total, unearned confidence. Common on every road and in most doorways.\n",
       "lore": "The most-caught pet in the world and the least predictable one to raise. A shibe is a shibe until the day it is given a shard, a core, a plume or a cap — and then it is one of eighteen things, permanently, with no way back and no second choice. Handlers argue endlessly about which form is best and quietly agree that the argument is the appeal. Nobody has managed to make one evolve twice.\n",
       "ref": "shibe",
@@ -7921,14 +7586,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Shibe throws itself at {target} for {dmg} damage!",
             "Shibe nips {target} for {dmg} damage and looks pleased about it!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Shibe decides this was never its problem and trots off."
           ]
@@ -7936,11 +7601,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Sidekick",
-        "hidden": true
-      },
       "description": "The base human character used across herbmail-game — both the player avatar and the template every humanoid NPC is built from. A SIDEKICK modular skin body wearing removable knight armor over its underwear layer.\n",
       "ref": "sidekick",
       "id": "01KSAVZ000000000000000SDKK",
@@ -7975,11 +7635,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Sila",
-        "hidden": true
-      },
       "description": "Sci-fi vault keeper. Catalogs and seals personal lockers in the colony bank. Polite but cold; she has counted every gram of metal that crosses the threshold.\n",
       "ref": "sila",
       "id": "01KSAVZ000MP3Q8G4FE57Z3XA7",
@@ -8030,11 +7685,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Skeleton Guard",
-        "hidden": true
-      },
       "description": "A reanimated skeleton clad in rusted armor, standing eternal watch over dusty corridors.\n",
       "ref": "skeleton-guard",
       "id": "01KKR5QWTAEV48Y4WK51JWBXTX",
@@ -8059,7 +7709,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Skeleton Guard thrusts its rusted sword at {target} with mechanical precision. {dmg} damage.",
             "Bones rattle as the guard delivers a disciplined strike to {target}. {dmg} damage.",
@@ -8067,14 +7717,14 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Skeleton Guard plants its shield and holds the line. (+{armor} armor)",
             "It raises a dented shield without urgency. This is just another watch. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Skeleton Guard's jawbone drops. The rest follows, clattering to the floor in a heap of old bones.",
             "Its eye sockets dim. The guard collapses, armor and all, finally relieved of duty.",
@@ -8082,13 +7732,13 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*A rib cracks loose and falls to the ground. The guard doesn't flinch.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Skeleton Guard is missing half its ribcage. It fights on regardless.*"
           ]
@@ -8168,11 +7818,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Skeleton",
-        "hidden": true
-      },
       "description": "undead unit. Migrated from NPCDB compiled table.",
       "ref": "skeleton",
       "id": "01KSAV00000000000000000024",
@@ -8205,11 +7850,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Soldier",
-        "hidden": true
-      },
       "description": "Standard Player infantry. Balanced stats, the workhorse of every Barracks roster.\n",
       "ref": "soldier",
       "id": "01KSAVJJEH5P7XCW5ZRTA6YR4N",
@@ -8245,14 +7885,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The soldier strikes with disciplined precision! {dmg} damage to {target}!",
             "A trained swing finds its mark on {target}. {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The soldier falls in formation, banner still gripped tight."
           ]
@@ -8290,11 +7930,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Solmane",
-        "hidden": true
-      },
       "description": "Orange and cream, thickly maned, the largest of the line by mass and untroubled by it.\n",
       "lore": "Sleeps in full sun for most of the day and covers ground at a frightening pace when it decides to. Regarded as the noble form, mostly by people who have not fed one.\n",
       "ref": "solmane",
@@ -8459,14 +8094,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Solmane lunges at {target} for {dmg} damage!",
             "Solmane presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Solmane breaks off and is gone into the treeline."
           ]
@@ -8474,11 +8109,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Sporecap",
-        "hidden": true
-      },
       "description": "Pale grey under a broad red-and-white cap that is continuous with its skull.\n",
       "lore": "The cap is load-bearing and the animal is unbothered by this. Releases spores when alarmed, which is why handlers work upwind of one on principle.\n",
       "ref": "sporecap",
@@ -8643,14 +8273,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Sporecap lunges at {target} for {dmg} damage!",
             "Sporecap presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Sporecap breaks off and is gone into the treeline."
           ]
@@ -8658,11 +8288,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Stone Sentinel",
-        "hidden": true
-      },
       "description": "A massive stone construct that defends its territory with unwavering determination and crushing force.\n",
       "ref": "stone-sentinel",
       "id": "01KKR5QWTB0Y8E1VSW19X56NVW",
@@ -8688,7 +8313,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Stone Sentinel brings down a granite fist on {target}. The floor cracks. {dmg} damage.",
             "It swings with the inevitability of a landslide. {target} takes {dmg} damage.",
@@ -8696,33 +8321,33 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Stone Sentinel crosses its massive arms. You might as well attack a mountain. (+{armor} armor)",
             "Ancient glyphs pulse across its surface. The stone hardens further. (+{armor} armor)"
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Stone Sentinel plants both feet. The ground trembles. It is gathering everything it has."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The sentinel's glyph-eyes dim. It lowers itself to one knee and goes still — a monument to duty.",
             "Cracks race across its body. The Stone Sentinel crumbles, and the vault it guarded lies open at last."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*Stone chips fall from the sentinel's torso. It does not acknowledge the damage.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The sentinel is held together by willpower and ancient mortar. One more blow might end it.*"
           ]
@@ -8792,11 +8417,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Stormcoat",
-        "hidden": true
-      },
       "description": "Blue and gold with translucent cyan wings that buzz rather than beat, and a permanent smell of scorched air.\n",
       "lore": "Nests on high ground during dry storms for reasons nobody has established. The wings are too small to fly on and it uses them anyway.\n",
       "ref": "stormcoat",
@@ -8961,14 +8581,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Stormcoat lunges at {target} for {dmg} damage!",
             "Stormcoat presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Stormcoat breaks off and is gone into the treeline."
           ]
@@ -8976,11 +8596,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Tam",
-        "hidden": true
-      },
       "description": "A boy who sits on the bank counting the mechs that come down from the ridge. Wants to know what they are, and will trade what he has watched for what you have been told.\n",
       "ref": "tam",
       "id": "01KSAVZ0000000000000000TAM",
@@ -9119,11 +8734,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Tann",
-        "hidden": true
-      },
       "description": "Sci-fi field engineer. Roams the perimeter with a torch in one hand and a multitool in the other, patching wall plates and rotating burned-out turrets.\n",
       "ref": "tann",
       "id": "01KSAVZ000000000000000TANN",
@@ -9174,11 +8784,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "The Shattered King",
-        "hidden": true
-      },
       "description": "An ancient ruler whose fractured body radiates immense power, speaking in riddles of ages past.\n",
       "ref": "the-shattered-king",
       "id": "01KKR5QWTCHDFP2XHQEZMR3J4F",
@@ -9204,7 +8809,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "\"You remind me of my generals. They also thought they could win.\" The King strikes {target}. {dmg} damage.",
             "A fragment of crown orbits into {target} like a guided missile. {dmg} damage.",
@@ -9213,48 +8818,48 @@
           ]
         },
         {
-          "action": "heavy_attack",
+          "trigger": "heavy_attack",
           "messages": [
             "\"I RULED CONTINENTS!\" The chamber shakes as the King unleashes his full fury on {target}! {dmg} damage!",
             "Crown fragments orbit faster, faster — then converge on {target} all at once! {dmg} damage!"
           ]
         },
         {
-          "action": "aoe",
+          "trigger": "aoe",
           "messages": [
             "\"ALL EMPIRES FALL!\" The Shattered King releases a wave of ancient power! {dmg} damage to all!",
             "The King raises what remains of his crown. The room fills with blinding, terrible light. {dmg} damage to all!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "Crown fragments orbit the King like a shield. \"Time is on my side. It always has been.\" (+{armor} armor)"
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The King closes his eyes. \"Do you hear them? My subjects. They still cry out for their king.\" Power builds...",
             "The fragments of his crown begin to reassemble. The air grows heavy with the weight of ages."
           ]
         },
         {
-          "action": "heal",
+          "trigger": "heal",
           "messages": [
             "\"I have died a thousand deaths. One more heals nothing.\" The King draws life from the ruins. +{amount} HP.",
             "The dungeon walls pulse. The King's wounds close. \"This place remembers its master.\""
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "\"Carry this burden.\" The King speaks a word of royal decree. {target} is bound by {effect}.",
             "The weight of a dead empire settles on {target}'s shoulders. {effect} takes hold."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The crown fragments clatter to the ground. The King smiles. \"At last... a worthy successor. Rule well.\" He crumbles to dust.",
             "\"My empire... my people... forgive me.\" The Shattered King's form dissolves. The dungeon falls silent for the first time in centuries.",
@@ -9262,14 +8867,14 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*\"Interesting. Pain. I had forgotten what that felt like.\" The King regards his wound with curiosity.*",
             "*Crown fragments orbit more erratically. The King's composure shows its first crack.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*\"I have ruled... I have fallen... I have endured...\" The King's voice is barely a whisper now.*",
             "*The crown fragments fall to the ground one by one. The King watches them go with ancient, tired eyes.*"
@@ -9346,11 +8951,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Venomfang Lurker",
-        "hidden": true
-      },
       "description": "A serpentine creature that coils in darkness, delivering multiple doses of deadly venom before its prey can react.\n",
       "ref": "venomfang-lurker",
       "id": "01KKR5QWTBD4Y94FSMS25SR13H",
@@ -9376,14 +8976,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Venomfang Lurker strikes from the shadows — two punctures in {target}'s leg! {dmg} damage!",
             "Coiled muscles unwind as the lurker launches itself at {target}'s throat! {dmg} damage!"
           ]
         },
         {
-          "action": "debuff",
+          "trigger": "debuff",
           "messages": [
             "The lurker sinks its fangs deep and holds. Venom pumps into {target}! {effect} takes hold!",
             "Green ichor drips from the Venomfang's jaws as {target} feels {effect} burning through their veins!",
@@ -9391,26 +8991,26 @@
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Venomfang Lurker coils tightly, scales gleaming with toxic sheen. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Venomfang Lurker thrashes once and goes still. Venom pools beneath its body.",
             "It hisses its last breath and uncoils, fangs bared even in death."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The lurker recoils, hissing through damaged scales. Its strikes become more desperate.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The Venomfang drags itself forward on pure instinct, leaving a trail of venom behind it.*"
           ]
@@ -9478,11 +9078,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Verdanwing",
-        "hidden": true
-      },
       "description": "Lean and lime-bright, with black flight feathers it keeps folded until it needs to be somewhere else immediately.\n",
       "lore": "Feeds on nothing anyone can identify and outruns horses over short distances. Farmers consider one in a hedgerow a good omen and one in a granary a catastrophe.\n",
       "ref": "verdanwing",
@@ -9647,14 +9242,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Verdanwing lunges at {target} for {dmg} damage!",
             "Verdanwing presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Verdanwing breaks off and is gone into the treeline."
           ]
@@ -9662,11 +9257,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Vex",
-        "hidden": true
-      },
       "description": "Sci-fi exchange keeper. Operates the trading window of a colony hub: takes coin, hands over crates, watches the queue. Stoic with a sharp tongue when the till runs short.\n",
       "ref": "vex",
       "id": "01KSAVZ000000000000000VEXX",
@@ -9726,11 +9316,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Void Walker",
-        "hidden": true
-      },
       "description": "A being that exists between planes, striking from impossible angles with reality-bending attacks.\n",
       "ref": "void-walker",
       "id": "01KKR5QWTBFFJ36ZASQAVP8WN0",
@@ -9756,7 +9341,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Void Walker's arm stretches impossibly and strikes {target} from ten feet away! {dmg} damage!",
             "Reality folds. {target} is suddenly standing where the Walker's fist is. {dmg} damage.",
@@ -9764,33 +9349,33 @@
           ]
         },
         {
-          "action": "heavy_attack",
+          "trigger": "heavy_attack",
           "messages": [
             "The Void Walker tears open a rift and pulls {target} halfway through! {dmg} damage!",
             "Space inverts around {target}. Everything hurts at once. {dmg} damage."
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Void Walker shifts partially out of phase. Attacks slide through empty space. (+{armor} armor)"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Void Walker collapses inward like a punctured balloon, reality snapping shut behind it.",
             "It reaches for a crack in the air, but there are none left. It dissipates with a soft pop."
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The Walker's movements become erratic. The space around it warps unpredictably.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*Reality is reasserting itself. The Void Walker is losing its grip on this plane.*"
           ]
@@ -9860,11 +9445,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Voidmaw",
-        "hidden": true
-      },
       "description": "A low, heavy-shouldered hound with a violet crystal grown through its spine and eyes that do not reflect torchlight.\n",
       "lore": "The crystal is not an implant. Handlers who have watched the change describe it as the shibe's own bone deciding to keep growing after the rest of it stopped.\n",
       "ref": "voidmaw",
@@ -10027,14 +9607,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "Voidmaw lunges at {target} for {dmg} damage!",
             "Voidmaw presses the attack — {target} takes {dmg} damage!"
           ]
         },
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "Voidmaw breaks off and is gone into the treeline."
           ]
@@ -10042,11 +9622,6 @@
       ]
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Whale",
-        "hidden": true
-      },
       "description": "Oceanic / river leviathan. Massive HP pool — a lone Fishing Boat can't solo it quickly. Drops Whale Oil + bulk Meat via EnemyLootDropSystem.\n",
       "ref": "whale",
       "id": "01KSAVP2EPHGT01VZ7WYGN0PV6",
@@ -10076,13 +9651,13 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The whale's tail crashes into {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The whale rolls onto its back and drifts, oil bleeding into the tide."
           ]
@@ -10104,11 +9679,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Wolf",
-        "hidden": true
-      },
       "description": "Forest-biome predator. Fast melee bite, packs spawn in Wolf Pack events near Farms. Beast faction — bites Player + Wildlife indiscriminately. Drops Wolf Pelt + Wolf Fang.\n",
       "ref": "wolf",
       "id": "01KSAVCWA0E408E163EMXV0M45",
@@ -10138,14 +9708,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The wolf lunges and tears into {target}! {dmg} damage!",
             "Fangs sink deep — {target} bleeds for {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The wolf yelps once, then falls silent."
           ]
@@ -10167,11 +9737,6 @@
       "dialogueTreeId": 0
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Woodland Butterfly",
-        "hidden": true
-      },
       "description": "A colorful butterfly that flutters through sunlit meadows, entering from the edges and wandering lazily on the breeze.\n",
       "ref": "woodland-butterfly",
       "id": "01KKWBVKEMG5SA4RHTXPQMEC63",
@@ -10223,11 +9788,6 @@
       "credits": "KBVE Isometric ambient creature system.\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Wraith Executioner",
-        "hidden": true
-      },
       "description": "A spectral headsman draped in tattered judicial robes, carrying an impossibly large phantom axe that cleaves through armor and soul alike.\n",
       "ref": "wraith-executioner",
       "id": "01KMWEP3FYXD54R527KQ6CM2N5",
@@ -10253,7 +9813,7 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The Wraith Executioner raises its phantom axe and brings it down on {target} with the weight of a thousand sentences! {dmg} damage!",
             "A spectral blade arcs through {target}'s guard — the Executioner does not miss. {dmg} damage.",
@@ -10261,27 +9821,27 @@
           ]
         },
         {
-          "action": "heavy_attack",
+          "trigger": "heavy_attack",
           "messages": [
             "The Executioner grips its axe with both hands — the blade ignites with black fire and cleaves through {target}! {dmg} damage!",
             "\"BY DECREE OF THE HOLLOW COURT!\" The phantom axe splits the air and crashes into {target}! {dmg} damage!"
           ]
         },
         {
-          "action": "defend",
+          "trigger": "defend",
           "messages": [
             "The Executioner plants its axe and stands motionless. Its tattered robes harden into spectral plate. (+{armor} armor)"
           ]
         },
         {
-          "action": "charge",
+          "trigger": "charge",
           "messages": [
             "The Wraith Executioner raises one skeletal hand. The names of the condemned scroll across the air in burning glyphs.",
             "A spectral chopping block materializes. The Executioner runs one finger along the edge of its axe."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The phantom axe clatters to the ground and dissolves. The Executioner looks at its empty hands and whispers, \"...pardoned.\" Then it is gone.",
             "The tattered robes collapse in a heap. A long list of names burns away to ash where the Wraith stood.",
@@ -10289,13 +9849,13 @@
           ]
         },
         {
-          "action": "wounded",
+          "trigger": "wounded",
           "messages": [
             "*The Executioner's robes tear further, revealing the hollow void beneath. It shows no pain — only cold resolve.*"
           ]
         },
         {
-          "action": "near_death",
+          "trigger": "near_death",
           "messages": [
             "*The phantom axe flickers in and out of existence. The Executioner's form wavers like a candle about to die.*",
             "*\"One... final... verdict...\" The Wraith Executioner's voice is barely audible, but the malice is undiminished.*"
@@ -10306,11 +9866,6 @@
       "credits": "Asset reference: [Undead Executioner by DarkPixel Kronovi](https://darkpixel-kronovi.itch.io/undead-executioner).\nFuture integration: UV-ready shader for apps/kbve/isometric.\n"
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Wren",
-        "hidden": true
-      },
       "description": "Forager working the far bank of the Friendslop crossing. Reads the river by what grows beside it, and will say what is in the deep bend if you have already heard Marlow wonder about it.\n",
       "ref": "wren",
       "id": "01KSAVZ000000000000000WREN",
@@ -10458,11 +10013,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Air Wyvern",
-        "hidden": true
-      },
       "description": "A lithe sky-wyvern with translucent wings that hum with rushing wind, drifting in lazy spirals over the open grass. It roams the surface but never aggresses.\n",
       "ref": "wyvern_air",
       "id": "01KVZH165F3RA3QXDXZT5G2D3K",
@@ -10492,14 +10042,14 @@
       },
       "flavorText": [
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Air Wyvern banks hard on a gust and climbs out of reach in a single beat of its wings.",
             "It catches a thermal and spirals up into the open sky, indifferent to those below."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Air Wyvern folds its wings and falls, the wind around it going suddenly still."
           ]
@@ -10512,11 +10062,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Fire Wyvern",
-        "hidden": true
-      },
       "description": "A wyvern wreathed in heat-shimmer, embers curling from its wingtips as it wheels over the grass. It roams the surface but never aggresses.\n",
       "ref": "wyvern_fire",
       "id": "01KVZH165H90EGYDVTE5H2BAR9",
@@ -10546,14 +10091,14 @@
       },
       "flavorText": [
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Fire Wyvern flares its wings, scattering sparks, and beats away on a wash of hot air.",
             "It climbs in a spiral of rising heat, leaving only a faint smell of smoke behind."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Fire Wyvern's embers gutter out as it falls, the air around it cooling fast."
           ]
@@ -10566,11 +10111,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Water Wyvern",
-        "hidden": true
-      },
       "description": "A sleek wyvern whose scales shimmer like rain on glass, trailing a fine mist as it glides over the grass. It roams the surface but never aggresses.\n",
       "ref": "wyvern_water",
       "id": "01KVZH165HXHX87DESWFBHGF8Y",
@@ -10600,14 +10140,14 @@
       },
       "flavorText": [
         {
-          "action": "flee",
+          "trigger": "flee",
           "messages": [
             "The Water Wyvern slips sideways through a curtain of its own mist and is gone.",
             "It dives low, skims the dew, and rises away on cool damp air, paying no mind to those below."
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The Water Wyvern falls, its misty trail thinning to nothing before it lands."
           ]
@@ -10620,11 +10160,6 @@
       }
     },
     {
-      "template": "splash",
-      "sidebar": {
-        "label": "Zombie",
-        "hidden": true
-      },
       "description": "Slow, undead horde unit. Spawns at night via ZombieNightSpawnSystem and around demolished shrines. Bite/claw melee, prefers to chase Player units, doesn't fatigue.\n",
       "ref": "zombie",
       "id": "01KSAVP0BZN4KBB5Y1P62RVVWS",
@@ -10654,14 +10189,14 @@
       },
       "flavorText": [
         {
-          "action": "attack",
+          "trigger": "attack",
           "messages": [
             "The zombie sinks rotted teeth into {target}! {dmg} damage!",
             "Cold, dead hands rake across {target} — {dmg} damage!"
           ]
         },
         {
-          "action": "death",
+          "trigger": "death",
           "messages": [
             "The zombie collapses and stops twitching for good."
           ]
