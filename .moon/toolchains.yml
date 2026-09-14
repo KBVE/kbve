@@ -10,7 +10,7 @@ $schema: 'https://moonrepo.dev/schemas/toolchains.json'
 # plugin would pin for the whole workspace.
 
 node:
-    version: '24.20.0'
+    version: '24.21.0'
 
 pnpm:
     version: '11.15.0'
