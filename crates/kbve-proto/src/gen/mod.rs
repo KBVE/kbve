@@ -175,6 +175,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.twitch.v1)
         }
     }
+    pub mod vm {
+        // @@protoc_insertion_point(attribute:kbve.vm.v1)
+        pub mod v1 {
+            include!("kbve/vm/v1/kbve.vm.v1.rs");
+            // @@protoc_insertion_point(kbve.vm.v1)
+        }
+    }
     pub mod wallet {
         // @@protoc_insertion_point(attribute:kbve.wallet.v1)
         pub mod v1 {

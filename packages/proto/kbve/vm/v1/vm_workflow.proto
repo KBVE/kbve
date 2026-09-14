@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/type/v1/id.proto";
+import "kbve/vm/v1/vm.proto";
+
+// Multi-step runs, where each step is a micro-VM.
+//
+// Named VmWorkflow throughout. The frozen schema called these WorkflowStep,
+// AgentWorkflowDefinition and WorkflowRun, and `kbve/workflow.proto` -- the
+// dashboard canvas -- calls its own things Backend, NodeStatus and
+// WorkflowRegistry. The two are not the same workflow: one is a DAG of VMs,
+// the other is a canvas of nodes that may target a VM among other backends.
+// Whether they should share a status enum is a real question and not this
+// migration's, because `kbve.workflow` has not moved yet.
+
+enum VmWorkflowStatus {
+  VM_WORKFLOW_STATUS_UNSPECIFIED = 0;
+  VM_WORKFLOW_STATUS_QUEUED = 1;
+  VM_WORKFLOW_STATUS_RUNNING = 2;
+  VM_WORKFLOW_STATUS_SUCCEEDED = 3;
+  VM_WORKFLOW_STATUS_FAILED = 4;
+  VM_WORKFLOW_STATUS_CANCELLED = 5;
+}
+
+// One node of the DAG.
+message VmWorkflowStep {
+  string id = 1;
+  VmSpec spec = 2;
+  // Ids of steps that must finish first.
+  repeated string depends_on = 3;
+  string input_blob_ref = 4;
+}
+
+// 3 was `max_duration`, a google.protobuf.Duration. Duration is banned in this
+// module: prost-types implements Eq for Timestamp and not for Duration, so one
+// field of it removes the derive from every message that transitively holds it.
+message VmWorkflowDefinition {
+  string name = 1;
+  repeated VmWorkflowStep steps = 2;
+  reserved 3;
+  reserved "max_duration";
+  uint64 max_duration_seconds = 4;
+}
+
+// One execution of a definition.
+message VmWorkflowRun {
+  kbve.type.v1.Uuid id = 1;
+  string definition_name = 2;
+  VmWorkflowStatus status = 3;
+  // Keyed by VmWorkflowStep.id.
+  map<string, VmResult> step_results = 4;
+  google.protobuf.Timestamp started_at = 5;
+  google.protobuf.Timestamp ended_at = 6;
+}
