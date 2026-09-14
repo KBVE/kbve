@@ -1,47 +1,43 @@
 {
 	"enums": {
-		"clickhouse.SeverityLevel": {
+		"kbve.clickhouse.v1.SeverityLevel": {
 			"mode": "const_array",
-			"stripPrefix": "SEVERITY_",
+			"stripPrefix": "SEVERITY_LEVEL_",
 			"caseTransform": "lowercase",
 			"skipUnspecified": true
 		}
 	},
-
 	"constArrays": [
 		{
 			"name": "SeverityLevels",
-			"sourceEnum": "clickhouse.SeverityLevel",
+			"sourceEnum": "kbve.clickhouse.v1.SeverityLevel",
 			"typeName": "SeverityLevelValue",
 			"zodSchemaName": "SeverityLevelSchema"
 		}
 	],
-
 	"passthrough": [
-		"clickhouse.KeyValue",
-		"clickhouse.TimeRange",
-		"clickhouse.Pagination",
-		"clickhouse.LogEntry",
-		"clickhouse.LogStatsBucket"
+		"kbve.clickhouse.v1.KeyValue",
+		"kbve.clickhouse.v1.TimeRange",
+		"kbve.clickhouse.v1.Pagination",
+		"kbve.clickhouse.v1.LogEntry",
+		"kbve.clickhouse.v1.LogStatsBucket"
 	],
-
 	"nullable": [
-		"clickhouse.LogQueryRequest.pod_namespace",
-		"clickhouse.LogQueryRequest.service",
-		"clickhouse.LogQueryRequest.level",
-		"clickhouse.LogQueryRequest.search",
-		"clickhouse.LogQueryRequest.time_range",
-		"clickhouse.LogQueryRequest.pagination",
-		"clickhouse.LogStatsRequest.time_range",
-		"clickhouse.TailRequest.pod_namespace",
-		"clickhouse.TailRequest.service",
-		"clickhouse.TailRequest.level",
-		"clickhouse.TailRequest.search"
+		"kbve.clickhouse.v1.QueryLogsRequest.pod_namespace",
+		"kbve.clickhouse.v1.QueryLogsRequest.service",
+		"kbve.clickhouse.v1.QueryLogsRequest.level",
+		"kbve.clickhouse.v1.QueryLogsRequest.search",
+		"kbve.clickhouse.v1.QueryLogsRequest.time_range",
+		"kbve.clickhouse.v1.QueryLogsRequest.pagination",
+		"kbve.clickhouse.v1.QueryLogStatsRequest.time_range",
+		"kbve.clickhouse.v1.TailLogsRequest.pod_namespace",
+		"kbve.clickhouse.v1.TailLogsRequest.service",
+		"kbve.clickhouse.v1.TailLogsRequest.level",
+		"kbve.clickhouse.v1.TailLogsRequest.search"
 	],
-
 	"refinements": {
-		"clickhouse.Pagination.limit": ".min(1).max(500)",
-		"clickhouse.Pagination.offset": ".min(0)",
-		"clickhouse.TailRequest.poll_interval_ms": ".min(100).max(30000)"
+		"kbve.clickhouse.v1.Pagination.limit": ".min(1).max(500)",
+		"kbve.clickhouse.v1.Pagination.offset": ".min(0)",
+		"kbve.clickhouse.v1.TailLogsRequest.poll_interval_ms": ".min(100).max(30000)"
 	}
 }

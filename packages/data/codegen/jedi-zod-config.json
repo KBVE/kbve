@@ -1,29 +1,28 @@
 {
 	"enums": {
-		"jedi.PayloadFormat": {
+		"kbve.jedi.v1.PayloadFormat": {
 			"mode": "const_array",
-			"stripPrefix": "PAYLOAD_",
+			"stripPrefix": "PAYLOAD_FORMAT_",
 			"caseTransform": "lowercase",
 			"skipUnspecified": false
 		},
-		"jedi.MessageKind": {
+		"kbve.jedi.v1.MessageKind": {
 			"mode": "const_array",
-			"stripPrefix": "",
+			"stripPrefix": "MESSAGE_KIND_",
 			"caseTransform": "lowercase",
 			"skipUnspecified": false
 		}
 	},
-
 	"constArrays": [
 		{
 			"name": "PayloadFormats",
-			"sourceEnum": "jedi.PayloadFormat",
+			"sourceEnum": "kbve.jedi.v1.PayloadFormat",
 			"typeName": "PayloadFormatValue",
 			"zodSchemaName": "PayloadFormatSchema"
 		},
 		{
 			"name": "MessageKinds",
-			"sourceEnum": "jedi.MessageKind",
+			"sourceEnum": "kbve.jedi.v1.MessageKind",
 			"typeName": "MessageKindValue",
 			"zodSchemaName": "MessageKindSchema"
 		}

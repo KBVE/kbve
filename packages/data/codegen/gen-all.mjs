@@ -125,6 +125,13 @@ for (const proto of selected) {
 // Step 2: Generate Zod schemas from each descriptor
 console.log('\nStep 2: Generating Zod schemas...');
 for (const proto of selected) {
+	// A frozen proto whose canonical package another entry already emits. The
+	// descriptor is still compiled above, so staleness is still checked; only
+	// the Zod half would be a duplicate.
+	if (proto.descriptorOnly) {
+		console.log(`  - ${proto.name} (descriptor only)`);
+		continue;
+	}
 	const configPath = resolve(__dirname, `${proto.name}-zod-config.json`);
 	const descriptorPath = resolve(descriptorsDir, `${proto.name}.binpb`);
 	const outputPath = proto.outputPath
@@ -143,7 +150,7 @@ for (const proto of selected) {
 		protoPackage: canonical ? proto.canonicalPackages : proto.package,
 	});
 	await formatGenerated(outputPath);
-	console.log(`  ✓ ${proto.name}-schema.ts`);
+	console.log(`  ✓ ${relative(generatedDir, outputPath)}`);
 
 	for (const dest of proto.vendorTo ?? []) {
 		const destPath = resolve(__dirname, dest.path);
