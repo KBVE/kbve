@@ -106,7 +106,10 @@ server, and your body is built again in the server's answer when it arrives.
 
 What the server owns is the position: remote bodies are kinematic, so they
 integrate the replicated velocity between snapshots and are never pushed around
-by the local simulation. Each is named over its head, in the muted colour for a
+by the local simulation. Players do not block each other -- you can walk through
+someone, as you can in most games of this shape -- but the server does ease two
+bodies apart when they overlap, so a crowd is a crowd rather than one body with
+several names over it. Each is named over its head, in the muted colour for a
 guest and the bright one for a player who signed in -- which is where the
 capsule's tint went.
 

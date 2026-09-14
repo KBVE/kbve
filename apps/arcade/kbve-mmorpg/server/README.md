@@ -14,7 +14,9 @@ Three things share the process:
   collider, so height and walls are not the solver's to decide: characters are
   placed on `mmorpg_world::height_at`, the same heightfield the client walks,
   slide along walls from their own shape cast, and jump by
-  `mmorpg_world::movement`'s speed and gravity applied by hand.
+  `mmorpg_world::movement`'s speed and gravity applied by hand. Players do not
+  collide -- two kinematic bodies never do -- but overlapping ones are eased
+  apart, which is the readable half of collision without the arbitration.
 - **the HTTP door** (`/healthz`, `POST /token`) — on a tokio runtime with two
   worker threads, so a slow request cannot stall a tick.
 - **Agones** — `Ready()` once, then a health ping every two seconds. Absent
