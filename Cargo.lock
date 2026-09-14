@@ -10755,6 +10755,7 @@ dependencies = [
  "ehttp",
  "kinetree",
  "lightyear",
+ "mmorpg_ai",
  "mmorpg_net",
  "mmorpg_world",
  "ron",
@@ -12820,6 +12821,15 @@ dependencies = [
  "bevy_skills",
  "bevy_statemachine",
  "mmorpg_net",
+]
+
+[[package]]
+name = "mmorpg_ai"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bevy_behavior",
+ "bevy_pathfinder",
 ]
 
 [[package]]

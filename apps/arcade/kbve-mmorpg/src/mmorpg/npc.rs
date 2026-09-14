@@ -16,10 +16,7 @@
 //! computation serves all of them.
 
 use bevy::prelude::*;
-use bevy_behavior::{
-    Aware, BehaviorContext, BehaviorNode, EntitySnapshot, Healthed, NodeStatus, Positioned,
-    Selector, Sequence, TickCooldown, Ticked,
-};
+use bevy_behavior::EntitySnapshot;
 use bevy_pathfinder::astar::{astar, smooth};
 use bevy_pathfinder::flow_field::FlowField;
 use bevy_pathfinder::grid::BlockGrid;
@@ -30,66 +27,11 @@ use super::combat::{Faction, Target};
 use super::nav::{NavBlocker, block_out, build_grid, cell_to_world, world_to_cell};
 use super::player::Player;
 
-/// Half-width in cells of the navigation grid around the origin.
-///
-/// The posts sit 9 m out and the leash is 22 m, so 48 covers everywhere a
-/// dummy can legally be with room for the player to stand beyond it. Doubling
-/// it quadruples the startup cost for ground no dummy can reach.
-const GRID_RADIUS: i32 = 48;
-
-/// How close the player must come before a dummy reacts.
-const AGGRO_RANGE: f32 = 14.0;
-
-/// How far a dummy will stray from its post before giving up.
-const LEASH_RANGE: f32 = 22.0;
-
-/// Close enough to the post to count as home.
-const HOME_TOLERANCE: f32 = 1.2;
-
-/// How far from an intruder a dummy stops closing.
-///
-/// The auto-attack reaches 150cm and two capsules touching are 64cm apart, so
-/// anywhere in between is a dummy that can hit the player without standing
-/// inside them. Sitting nearer the far end leaves room for the player to move
-/// without immediately being shoved.
-const STANDOFF: f32 = 1.15;
-
-/// How far past [`STANDOFF`] a dummy tolerates before closing again.
-///
-/// Without a band the dummy re-decides every frame at exactly the standoff
-/// distance and shuffles on the spot: physics nudges it a millimetre out, it
-/// steps in, the step carries it a millimetre past, it steps out. The band is
-/// wide enough that ordinary jostling stays inside it.
-const STANDOFF_BAND: f32 = 0.35;
-
-/// How close two dummies get before they push apart.
-///
-/// A flow field answers one question -- which way to the player -- and answers
-/// it identically for everyone standing in the same cell, so a crowd converges
-/// on one point and grinds there. Separation is what turns that into a ring.
-/// Slightly wider than two touching capsules so they spread before they collide
-/// rather than after.
-const SEPARATION_RANGE: f32 = 0.9;
-
-/// How hard separation pulls compared with heading for the target.
-///
-/// Below one, so a dummy being crowded still makes progress toward the player
-/// instead of being pushed in circles by its neighbours.
-const SEPARATION_WEIGHT: f32 = 0.6;
-
-/// Distance within which a dummy steers at the player directly.
-///
-/// The flow field's last step is the player's own cell, so following it to the
-/// end walks into them. Close in there is nothing to route around anyway.
-const DIRECT_STEER_RANGE: f32 = 3.0;
-
-/// How close a dummy has to be before it swings.
-///
-/// The auto-attack reaches 150cm and [`STANDOFF`] stops a dummy at 1.15m, so
-/// one that has arrived is already inside this. The margin covers the frames
-/// either side of arriving, where waiting for the exact standoff would drop a
-/// swing the dummy was in reach for.
-const STRIKE_RANGE: f32 = 1.5;
+use mmorpg_ai::tuning::{
+    AGGRO_RANGE, DIRECT_STEER_RANGE, GRID_RADIUS, ROUTES_PER_FRAME, SEPARATION_WEIGHT, STANDOFF,
+    STANDOFF_BAND, WAYPOINT_REACH,
+};
+use mmorpg_ai::{DummyView, NpcAction, planar, separation};
 
 /// Where a dummy stands when nothing is happening.
 ///
@@ -103,20 +45,6 @@ pub struct Post(pub Vec3);
 /// The walkable grid, built once from the terrain.
 #[derive(Resource)]
 pub struct NavGrid(pub BlockGrid);
-
-/// How close an NPC gets to a waypoint before taking the next one.
-///
-/// Under a cell, so arrival is decided before the body is standing on the
-/// centre: steering at a point already underfoot gives a direction that spins.
-const WAYPOINT_REACH: f32 = 0.6;
-
-/// Routes recomputed per frame, across every NPC.
-///
-/// A search is cheap and a stampede of them is not, and they arrive together by
-/// construction -- a crowd told to go home is told at the same instant. Spread
-/// over frames the delay is invisible; the NPC keeps walking its old route, or
-/// walks straight for a frame, and neither reads as a pause.
-const ROUTES_PER_FRAME: usize = 4;
 
 /// Where an NPC is walking, when the destination is its own.
 ///
@@ -163,195 +91,12 @@ pub struct Pursuit {
     field: Option<FlowField>,
 }
 
-/// What a dummy decided to do this frame.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum NpcAction {
-    /// Walk to a world position, and stand on it.
-    Approach(Vec3),
-    /// Close with a hostile at that position, stopping at [`STANDOFF`].
-    ///
-    /// Separate from [`NpcAction::Approach`] because the destination is not the
-    /// position given: a dummy told to engage wants to end up at arm's length
-    /// from it, and one told to approach its post wants to end up on the post.
-    Engage(Vec3),
-    /// Stand still.
-    Hold,
-    /// Swing at the entity with this id.
-    ///
-    /// The id rather than the entity, because a behaviour tree sees the world
-    /// through [`EntitySnapshot`] and an id is what a snapshot carries. The
-    /// steering system turns it back into an `Entity`.
-    ///
-    /// Emitted alongside an [`NpcAction::Engage`] rather than instead of it: a
-    /// dummy that stopped walking in order to swing would be shaken off by a
-    /// player who simply kept moving.
-    Strike(u64),
-}
-
-/// Everything a dummy can see, as the tree sees it.
-pub struct DummyView {
-    position: Vec3,
-    home: Vec3,
-    health: f32,
-    max_health: f32,
-    nearby: Vec<EntitySnapshot>,
-    tick: u64,
-}
-
-impl Positioned for DummyView {
-    fn position(&self) -> [f64; 3] {
-        [
-            self.position.x as f64,
-            self.position.y as f64,
-            self.position.z as f64,
-        ]
-    }
-}
-
-impl Healthed for DummyView {
-    fn current_health(&self) -> f32 {
-        self.health
-    }
-
-    fn max_health(&self) -> f32 {
-        self.max_health
-    }
-}
-
-impl Aware for DummyView {
-    fn nearby_entities(&self) -> &[EntitySnapshot] {
-        &self.nearby
-    }
-}
-
-impl Ticked for DummyView {
-    fn tick(&self) -> u64 {
-        self.tick
-    }
-}
-
-impl DummyView {
-    /// The nearest hostile inside `range`, if there is one.
-    fn intruder(&self, range: f32) -> Option<(u64, Vec3)> {
-        self.nearby
-            .iter()
-            .filter(|entity| entity.is_hostile)
-            .map(|entity| {
-                (
-                    entity.entity_id,
-                    Vec3::new(
-                        entity.position[0] as f32,
-                        entity.position[1] as f32,
-                        entity.position[2] as f32,
-                    ),
-                )
-            })
-            .filter(|(_, position)| position.distance(self.position) <= range)
-            .min_by(|(_, a), (_, b)| {
-                a.distance_squared(self.position)
-                    .total_cmp(&b.distance_squared(self.position))
-            })
-    }
-
-    fn distance_from_post(&self) -> f32 {
-        self.position.distance(self.home)
-    }
-}
-
-/// Chase the nearest intruder, so long as the post is still within reach.
-struct GuardPost;
-
-impl BehaviorNode<DummyView, NpcAction> for GuardPost {
-    fn evaluate(
-        &self,
-        view: &DummyView,
-        _ctx: &mut BehaviorContext<'_>,
-    ) -> (NodeStatus, Vec<NpcAction>) {
-        if view.distance_from_post() >= LEASH_RANGE {
-            return (NodeStatus::Failure, vec![]);
-        }
-
-        let Some((id, target)) = view.intruder(AGGRO_RANGE) else {
-            return (NodeStatus::Failure, vec![]);
-        };
-
-        let mut actions = vec![NpcAction::Engage(target)];
-        if target.distance(view.position) <= STRIKE_RANGE {
-            actions.push(NpcAction::Strike(id));
-        }
-
-        (NodeStatus::Running, actions)
-    }
-}
-
-/// Walk back to the post, and report success only once standing on it.
-struct ReturnToPost;
-
-impl BehaviorNode<DummyView, NpcAction> for ReturnToPost {
-    fn evaluate(
-        &self,
-        view: &DummyView,
-        _ctx: &mut BehaviorContext<'_>,
-    ) -> (NodeStatus, Vec<NpcAction>) {
-        if view.distance_from_post() <= HOME_TOLERANCE {
-            return (NodeStatus::Failure, vec![]);
-        }
-
-        (NodeStatus::Running, vec![NpcAction::Approach(view.home)])
-    }
-}
-
-/// Stand still. The last child of the selector, so it runs when nothing else
-/// wanted to.
-struct Idle;
-
-impl BehaviorNode<DummyView, NpcAction> for Idle {
-    fn evaluate(
-        &self,
-        _view: &DummyView,
-        _ctx: &mut BehaviorContext<'_>,
-    ) -> (NodeStatus, Vec<NpcAction>) {
-        (NodeStatus::Success, vec![NpcAction::Hold])
-    }
-}
-
-/// The shared tree. Priority order, highest first.
-#[derive(Resource)]
-pub struct DummyBrain {
-    tree: Box<dyn BehaviorNode<DummyView, NpcAction>>,
-    cooldown: TickCooldown,
-    global: TickCooldown,
-}
-
-impl Default for DummyBrain {
-    fn default() -> Self {
-        Self {
-            tree: Box::new(Selector {
-                children: vec![
-                    Box::new(Sequence {
-                        children: vec![Box::new(GuardPost)],
-                    }),
-                    Box::new(ReturnToPost),
-                    Box::new(Idle),
-                ],
-            }),
-            cooldown: TickCooldown::new(0),
-            global: TickCooldown::new(0),
-        }
-    }
-}
-
-impl DummyBrain {
-    /// Runs the tree for one dummy.
-    pub fn decide(&mut self, view: &DummyView) -> Vec<NpcAction> {
-        let mut ctx = BehaviorContext {
-            current_tick: view.tick,
-            per_npc: &mut self.cooldown,
-            global: &mut self.global,
-        };
-        self.tree.evaluate(view, &mut ctx).1
-    }
-}
+/// The shared tree, as a resource.
+///
+/// A newtype because the tree lives in `mmorpg_ai` and knows nothing about the
+/// ECS -- the dedicated server holds the same tree without one.
+#[derive(Resource, Default, Deref, DerefMut)]
+pub struct DummyBrain(mmorpg_ai::DummyBrain);
 
 pub struct NpcPlugin;
 
@@ -468,21 +213,21 @@ fn steer_dummies(
     // Positions first, so separation can see the whole crowd before any of it
     // has been steered. Reading them inside the steering loop would mix this
     // frame's answers with last frame's.
-    let crowd: Vec<(Entity, Vec3)> = dummies
+    let crowd: Vec<(u64, Vec3)> = dummies
         .iter()
-        .map(|(entity, transform, ..)| (entity, transform.translation))
+        .map(|(entity, transform, ..)| (entity.to_bits(), transform.translation))
         .collect();
 
     let mut routed = 0;
     for (me, transform, post, combatant, bar, mut intent, mut route, target) in &mut dummies {
-        let view = DummyView {
-            position: transform.translation,
-            home: post.0,
-            health: combatant.health.current() as f32,
-            max_health: combatant.health.max() as f32,
-            nearby: seen.clone(),
+        let view = DummyView::new(
+            transform.translation,
+            post.0,
+            combatant.health.current() as f32,
+            combatant.health.max() as f32,
+            seen.clone(),
             tick,
-        };
+        );
 
         let actions = brain.decide(&view);
         let goal = actions.iter().find_map(|action| match action {
@@ -528,7 +273,7 @@ fn steer_dummies(
             });
         }
 
-        let separation = separation(me, transform.translation, &crowd);
+        let separation = separation(me.to_bits(), transform.translation, &crowd);
 
         let Some((target, standoff)) = goal else {
             route.clear();
@@ -575,47 +320,6 @@ fn steer_dummies(
         intent.run = view.intruder(AGGRO_RANGE).is_some();
         intent.jump = false;
     }
-}
-
-/// Flattens a vector onto the ground plane.
-///
-/// Everything steering here is planar: a dummy walks around a slope, never up
-/// the face of it, and leaving Y in would have it lean into hills.
-fn planar(v: Vec3) -> Vec3 {
-    Vec3::new(v.x, 0.0, v.z)
-}
-
-/// A unit push away from every dummy standing too close, or zero.
-///
-/// Weighted by how deep the overlap is, so a dummy barely inside the range
-/// drifts and one standing on top of another leaves sharply. Two dummies at
-/// exactly the same point cannot agree on a direction from their positions
-/// alone, so their entity ids break the tie -- otherwise a perfectly stacked
-/// pair stays stacked.
-fn separation(me: Entity, here: Vec3, crowd: &[(Entity, Vec3)]) -> Vec3 {
-    let mut push = Vec3::ZERO;
-
-    for (other, position) in crowd {
-        if *other == me {
-            continue;
-        }
-
-        let offset = planar(here - *position);
-        let distance = offset.length();
-        if distance >= SEPARATION_RANGE {
-            continue;
-        }
-
-        push += if distance > 1e-4 {
-            offset / distance * (1.0 - distance / SEPARATION_RANGE)
-        } else if me.to_bits() > other.to_bits() {
-            Vec3::X
-        } else {
-            -Vec3::X
-        };
-    }
-
-    push.normalize_or_zero()
 }
 
 /// The next position along the route, or `None` when the field cannot help and
@@ -685,133 +389,7 @@ fn routed_step(pursuit: &Pursuit, from: Vec3, target: Vec3) -> Option<Vec3> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn view(position: Vec3, home: Vec3, intruder: Option<Vec3>) -> DummyView {
-        DummyView {
-            position,
-            home,
-            health: 220.0,
-            max_health: 220.0,
-            nearby: intruder
-                .map(|p| EntitySnapshot {
-                    entity_id: 1,
-                    entity_type: "player".to_string(),
-                    position: [p.x as f64, p.y as f64, p.z as f64],
-                    health: 1.0,
-                    is_hostile: true,
-                })
-                .into_iter()
-                .collect(),
-            tick: 0,
-        }
-    }
-
-    fn decide(view: &DummyView) -> Vec<NpcAction> {
-        DummyBrain::default().decide(view)
-    }
-
-    #[test]
-    fn a_dummy_alone_at_its_post_stands_still() {
-        let home = Vec3::ZERO;
-        assert_eq!(decide(&view(home, home, None)), vec![NpcAction::Hold]);
-    }
-
-    #[test]
-    fn a_dummy_chases_someone_who_comes_close() {
-        let home = Vec3::ZERO;
-        let intruder = Vec3::new(5.0, 0.0, 0.0);
-        assert_eq!(
-            decide(&view(home, home, Some(intruder))),
-            vec![NpcAction::Engage(intruder)]
-        );
-    }
-
-    #[test]
-    fn a_dummy_swings_once_the_intruder_is_in_reach() {
-        let home = Vec3::ZERO;
-        let intruder = Vec3::new(STRIKE_RANGE * 0.5, 0.0, 0.0);
-        let actions = decide(&view(home, home, Some(intruder)));
-
-        assert!(
-            actions.contains(&NpcAction::Strike(1)),
-            "a dummy stood in arm's reach and never swung: {actions:?}"
-        );
-        assert!(
-            actions.contains(&NpcAction::Engage(intruder)),
-            "a dummy that swung stopped chasing, so walking away would shake it: {actions:?}"
-        );
-    }
-
-    #[test]
-    fn a_dummy_closing_the_gap_does_not_swing_yet() {
-        let home = Vec3::ZERO;
-        let intruder = Vec3::new(STRIKE_RANGE + 1.0, 0.0, 0.0);
-        let actions = decide(&view(home, home, Some(intruder)));
-
-        assert_eq!(
-            actions,
-            vec![NpcAction::Engage(intruder)],
-            "a dummy swung at someone it could not reach"
-        );
-    }
-
-    /// The leash is checked before the intruder, so a dummy dragged past it
-    /// goes home rather than fighting on -- the swing must not have given it a
-    /// way around that.
-    #[test]
-    fn a_dummy_past_its_leash_does_not_swing() {
-        let home = Vec3::ZERO;
-        let position = Vec3::new(LEASH_RANGE + 1.0, 0.0, 0.0);
-        let intruder = position + Vec3::new(STRIKE_RANGE * 0.5, 0.0, 0.0);
-        let actions = decide(&view(position, home, Some(intruder)));
-
-        assert_eq!(
-            actions,
-            vec![NpcAction::Approach(home)],
-            "a dummy past its leash swung instead of going home"
-        );
-    }
-
-    #[test]
-    fn a_dummy_ignores_someone_out_of_range() {
-        let home = Vec3::ZERO;
-        let far = Vec3::new(AGGRO_RANGE + 5.0, 0.0, 0.0);
-        assert_eq!(decide(&view(home, home, Some(far))), vec![NpcAction::Hold]);
-    }
-
-    #[test]
-    fn the_leash_beats_the_chase() {
-        let home = Vec3::ZERO;
-        let position = Vec3::new(LEASH_RANGE + 1.0, 0.0, 0.0);
-        let intruder = position + Vec3::new(2.0, 0.0, 0.0);
-
-        assert_eq!(
-            decide(&view(position, home, Some(intruder))),
-            vec![NpcAction::Approach(home)],
-            "a dummy past its leash chased instead of going home"
-        );
-    }
-
-    #[test]
-    fn a_dummy_off_its_post_walks_back() {
-        let home = Vec3::ZERO;
-        let position = Vec3::new(6.0, 0.0, 0.0);
-        assert_eq!(
-            decide(&view(position, home, None)),
-            vec![NpcAction::Approach(home)]
-        );
-    }
-
-    #[test]
-    fn close_enough_to_the_post_counts_as_home() {
-        let home = Vec3::ZERO;
-        let position = Vec3::new(HOME_TOLERANCE * 0.5, 0.0, 0.0);
-        assert_eq!(
-            decide(&view(position, home, None)),
-            vec![NpcAction::Hold],
-            "a dummy already home kept shuffling toward its post"
-        );
-    }
+    use mmorpg_ai::tuning::STRIKE_RANGE;
 
     #[test]
     fn a_corpse_is_not_steered() {
@@ -1030,25 +608,6 @@ mod tests {
         assert_eq!(
             wishes[0], -wishes[1],
             "stacked dummies pushed the same way: {wishes:?}"
-        );
-    }
-
-    #[test]
-    fn the_nearest_intruder_is_the_one_chased() {
-        let home = Vec3::ZERO;
-        let mut v = view(home, home, Some(Vec3::new(9.0, 0.0, 0.0)));
-        v.nearby.push(EntitySnapshot {
-            entity_id: 2,
-            entity_type: "player".to_string(),
-            position: [3.0, 0.0, 0.0],
-            health: 1.0,
-            is_hostile: true,
-        });
-
-        assert_eq!(
-            decide(&v),
-            vec![NpcAction::Engage(Vec3::new(3.0, 0.0, 0.0))],
-            "the dummy walked past the nearer intruder"
         );
     }
 }

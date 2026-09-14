@@ -1,0 +1,12 @@
+# What the mmorpg's NPCs decide, for both halves of the game.
+#
+# A behaviour tree and the steering maths around it, with no bevy systems and
+# no renderer, so the dedicated server reaches the same decision the client
+# predicted rather than a second implementation of the same rule.
+layer: 'library'
+stack: 'frontend'
+toolchains:
+    default: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'

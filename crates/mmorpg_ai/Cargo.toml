@@ -1,0 +1,25 @@
+[package]
+name = "mmorpg_ai"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "NPC decision-making for the KBVE mmorpg — the behaviour tree, its observation type and the steering maths both the client and the dedicated server run."
+homepage = "https://kbve.com/"
+repository.workspace = true
+keywords = ["gamedev", "ai", "behavior-tree", "npc", "bevy"]
+categories = ["game-development"]
+readme = "README.md"
+
+[dependencies]
+# bevy rather than glam directly, for the reason mmorpg_world gives: the
+# workspace pins glam 0.32 and bevy 0.19 resolves 0.33, so a Vec3 from the
+# wrong one will not cross the boundary into either end's bevy code. Nothing
+# here renders, and nothing here touches the ECS -- `std` is the whole of it.
+bevy = { workspace = true, default-features = false, features = ["std"] }
+
+# Both without their `bevy` feature: the tree types and the grid are plain
+# Rust, and this crate has no ECS to integrate them with.
+bevy_behavior = { path = "../bevy_behavior" }
+bevy_pathfinder = { path = "../bevy_pathfinder" }
