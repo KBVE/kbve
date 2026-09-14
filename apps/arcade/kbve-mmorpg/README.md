@@ -109,10 +109,10 @@ by the local simulation. Each is named over its head, in the muted colour for a
 guest and the bright one for a player who signed in -- which is where the
 capsule's tint went.
 
-Both halves walk by the same rule. Ground speed, acceleration, the turn arc and
-the wall slide are `mmorpg_world::movement`, and the landmark pillars are
-`mmorpg_world::landmarks`, so the server stops where you stop and turns where
-you turn. The body you steer is still local and still ahead of the server's copy
+Both halves walk by the same rule. Ground speed, acceleration, the turn arc, the
+wall slide, the jump and the gravity that ends it are `mmorpg_world::movement`,
+and the landmark pillars are `mmorpg_world::landmarks`, so the server stops where
+you stop, turns where you turn, and leaves the ground when you do. The body you steer is still local and still ahead of the server's copy
 of it -- a client circling continuously measures about 3.8 m of gap, steady, and
 mocap root motion during a turn clip is part of it -- and it is put back on top
 of the server's copy if the two are ever more than 8 m apart, which is what the

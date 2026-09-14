@@ -22,6 +22,16 @@ pub const RUN_SPEED: f32 = 5.5;
 pub const GROUND_ACCEL: f32 = 14.0;
 pub const GROUND_DECEL: f32 = 9.0;
 
+/// Upward speed a jump leaves the ground with, and the gravity that brings it
+/// back down.
+///
+/// Shared for the same reason the ground speeds are: the client jumps by giving
+/// avian this much velocity and letting the world's gravity have it back, and
+/// the server -- whose bodies are kinematic, and so are moved by nothing but
+/// their own velocity -- has to arrive at the same arc by hand.
+pub const JUMP_SPEED: f32 = 5.5;
+pub const GRAVITY: f32 = 24.0;
+
 /// How fast ground travel may swing its heading, radians per second.
 pub const TURN_RATE: f32 = 4.0;
 

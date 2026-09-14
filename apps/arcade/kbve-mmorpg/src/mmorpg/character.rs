@@ -28,10 +28,8 @@ pub const CHARACTER_HEIGHT: f32 = 1.16;
 /// stood -- and, since the gait ladder reads the replicated speed, a stroller
 /// animated as a jogger.
 use mmorpg_world::movement::{
-    RUN_SPEED, WALK_SPEED, WALL_GLANCE, WALL_REACH, is_wall, slide, steer,
+    JUMP_SPEED, RUN_SPEED, WALK_SPEED, WALL_GLANCE, WALL_REACH, is_wall, slide, steer,
 };
-
-const JUMP_SPEED: f32 = 5.5;
 
 /// How fast the model may turn to face its travel, radians per second; a little ahead of the travel arc so it leads the turn.
 const FACE_RATE: f32 = 6.0;

@@ -211,21 +211,48 @@ fn stream_ground(
     }
 }
 
-/// Put every character back on the terrain it is standing over.
+/// Everything vertical: standing on the ground, leaving it, and coming back.
 ///
 /// A kinematic body is not moved by gravity and is not pushed out of a
-/// collider, which is the whole point of one -- so nothing was ever deciding a
-/// character's height and every player floated at spawn height for the length
-/// of the session. The heightfield under them is the same `mmorpg_world`
-/// function the client walks on, so sampling it directly is both cheaper than
-/// a cast and exactly what the client will agree with.
+/// collider, which is the whole point of one -- so height is entirely this
+/// system's to decide, and until it existed every player floated at spawn
+/// height for the length of the session. The heightfield under them is the same
+/// `mmorpg_world` function the client walks on, so sampling it directly is both
+/// cheaper than a cast and exactly what the client will agree with.
 ///
-/// No jump, because the protocol has one and the sim does not act on it yet: a
-/// character follows the ground until vertical motion is something the server
-/// owns.
-fn stand_on_ground(mut players: Query<&mut Position, With<PlayerId>>) {
-    for mut position in &mut players {
-        position.0.y = mmorpg_world::height_at(position.0.x, position.0.z) + STAND_HEIGHT;
+/// The jump is the protocol's own, finally acted on. Avian integrates a
+/// kinematic body's velocity, so the arc is made by setting the upward speed
+/// once and subtracting [`movement::GRAVITY`] per tick after -- never by moving
+/// the body here as well, which would apply the same fall twice.
+///
+/// Ground wins ties: a body at or under the terrain is put on it and stopped.
+/// That is also what catches a player who walked off something, since nothing
+/// here tracks whether they were in the air on purpose.
+fn stand_on_ground(
+    time: Res<Time<Fixed>>,
+    mut players: Query<
+        (
+            &mut Position,
+            &mut LinearVelocity,
+            &ActionState<PlayerInput>,
+        ),
+        With<PlayerId>,
+    >,
+) {
+    let dt = time.delta_secs();
+    for (mut position, mut velocity, action) in &mut players {
+        let ground = mmorpg_world::height_at(position.0.x, position.0.z) + STAND_HEIGHT;
+        let wants_up = matches!(action.0, PlayerInput::Move(intent) if intent.jump);
+
+        if position.0.y <= ground {
+            position.0.y = ground;
+            velocity.0.y = 0.0;
+            if wants_up {
+                velocity.0.y = movement::JUMP_SPEED;
+            }
+        } else {
+            velocity.0.y -= movement::GRAVITY * dt;
+        }
     }
 }
 
@@ -338,7 +365,7 @@ fn on_disconnected(
 ///
 /// Kinematic bodies rather than dynamic: this is a character controller, and a
 /// player should not be shoved off a ledge because someone ran into them.
-/// Height is [`stand_on_ground`]'s, not this one's.
+/// Height, jump included, is [`stand_on_ground`]'s and not this one's.
 fn drive_players(
     time: Res<Time<Fixed>>,
     spatial: SpatialQuery,
