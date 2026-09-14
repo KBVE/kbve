@@ -1,8 +1,16 @@
 # `osrs.proto` migration dossier
 
 Captured 2026-08-28 from `kbve/kbve` @ `packages/data/proto/kbve/osrs.proto`.
-**Nothing is migrated yet.** This file records what exists, what depends on it, and
-what must change before it lands as `kbve/osrs/v1/`.
+
+**Status: the schema has landed as `kbve/osrs/v1/`; no consumer has moved.** The
+defects in section 3 are fixed on the way in, except the two that were open
+questions rather than defects (3.13 and open question 2), which are recorded in
+the proto as comments on the messages they concern. Section 1's consumers all
+still read the frozen tree and are migrated one at a time, which is the point of
+having reshaped the schema first.
+
+The rest of this file is the dossier as captured, and is the record of what the
+frozen shape was.
 
 Source is 825 lines: `package kbve.osrs`, 6 enums, 43 domain messages,
 8 request/response messages, 1 service (`OSRSData`, 4 RPCs).
@@ -212,8 +220,11 @@ and the game model are the same message.
 
 ## 5. Open questions
 
-1. **Service migration.** The module currently has no `service` definitions.
-   Decide whether `OSRSData` comes along or stays with the app.
+1. **Service migration.** RESOLVED: it stays with the app. The module has no
+   `service` definitions and `kbve/osrs/v1/` adds none, so `UpsertItem`,
+   `GetItem`, `SearchItems` and `SavePrices` and their request/response messages
+   did not migrate. That also disposes of 3.2: `SavePricesRequest`'s parallel
+   arrays are the app's to fix, and the module never inherits them.
 2. **`OSRSRecipe` vs `item.CraftingRecipe` vs `profession.ProfessionAction`.**
    Three spellings of "skill + level + xp + materials → output". Still unresolved.
 3. **MDX compatibility.** 4064 pages encode the current field names. Either the

@@ -11,38 +11,8 @@ description: >
 i18n:
   es:
     name: Clériga
-    dialogue_tree:
-      nodes:
-        greet:
-          text: "Siéntate, si estás herido. Y si no lo estás, quédate de pie y deja que te mire igual."
-        greet_again:
-          text: Nada nuevo en ti. Bien.
-        menu:
-          text: "¿Y bien?"
-          options:
-            ask_here:
-              label: "¿Qué te retiene en un vado?"
-            tell_bitterroot:
-              label: La forrajera me mostró la raíz amarga.
-            ask_bitterroot_again:
-              label: Sobre la raíz amarga.
   ja:
     name: 聖職者
-    dialogue_tree:
-      nodes:
-        greet:
-          text: "怪我をしているなら座りなさい。していないなら立ったままで結構、それでも診せてもらう。"
-        greet_again:
-          text: 変わりはないな。結構。
-        menu:
-          text: それで？
-          options:
-            ask_here:
-              label: なぜ渡し場に留まっている？
-            tell_bitterroot:
-              label: 採集者に苦根を見せてもらった。
-            ask_bitterroot_again:
-              label: 苦根のことだが。
 ref: cleric
 id: "01KSAVZ000ZGTDJX1D66K2ZJZ5"
 name: Cleric
@@ -77,10 +47,10 @@ behavior:
   movement_type: patrol
   first_strike: false
 flavor_text:
-  - action: attack
+  - trigger: attack
     messages:
       - 'The cleric strikes with a glowing mace — {target} takes {dmg} damage!'
-  - action: death
+  - trigger: death
     messages:
       - 'The cleric falls, holy symbol fading to grey.'
 abilities:
@@ -100,58 +70,8 @@ tags:
   - friendslop
   - bridge
   - talker
-dialogue_tree:
-  entry_node_id: greet
-  nodes:
-    - id: greet
-      text: "Sit, if you are hurt. Stand if you are not, and let me look at you anyway."
-      condition: '!seen:greet'
-      next_node_id: menu
-    - id: greet_again
-      text: Nothing new on you. Good.
-      next_node_id: menu
-    - id: menu
-      text: Well?
-      options:
-        - id: ask_here
-          label: What keeps you at a river crossing?
-          next_node_id: here
-        - id: tell_bitterroot
-          label: The forager showed me bitterroot.
-          next_node_id: bitterroot
-          required_flags:
-            - wren_taught_bitterroot
-            - '!cleric_taught_the_dressing'
-        - id: ask_bitterroot_again
-          label: About the bitterroot.
-          next_node_id: bitterroot_again
-          required_flags:
-            - cleric_taught_the_dressing
-        - id: ask_water
-          label: Is the water safe?
-          next_node_id: water
-        - id: leave
-          label: (Walk away.)
-          next_node_id: farewell
-    - id: here
-      text: "People go into that river faster than they come back out of it. Somebody ought to be standing on the bank when they do."
-      next_node_id: menu
-    - id: bitterroot
-      text: "She would. It is good for what she uses it for and useless for what people think it is for. Boil it, do not chew it — chewed, it closes a throat as well as it closes a cut."
-      trigger_on_enter: 'set_flag:cleric_taught_the_dressing'
-      next_node_id: menu
-    - id: bitterroot_again
-      text: "Boiled. Not chewed. I will keep saying it until nobody needs telling."
-      next_node_id: menu
-    - id: water
-      text: "Safer than the bridge, whatever the keeper is charging for it today."
-      condition: '!marlow_toll_paid'
-      next_node_id: menu
-    - id: water_paid
-      text: "You have paid for the dry way over, so it hardly matters. Drink upstream of the shallows regardless."
-      next_node_id: menu
-    - id: farewell
-      text: Go carefully. I would rather be bored.
+dialogue_graph_refs:
+    - 'cleric'
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';

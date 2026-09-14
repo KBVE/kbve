@@ -88,6 +88,7 @@ const DATABASES = [
 		dirs: [generatedDir, unityStreamingAssets, godotAssets('questdb')],
 	},
 	{ db: 'spelldb', dirs: [generatedDir] },
+	{ db: 'dialoguedb', dirs: [generatedDir] },
 	{
 		db: 'professiondb',
 		dirs: [generatedDir, unityStreamingAssets],

@@ -33,6 +33,7 @@ const contentRoot = resolve(repoRoot, 'docs');
 const CATALOGS = [
 	'mapdb',
 	'npcdb',
+	'dialoguedb',
 	'itemdb',
 	'questdb',
 	'professiondb',

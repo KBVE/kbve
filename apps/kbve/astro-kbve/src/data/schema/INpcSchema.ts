@@ -22,15 +22,19 @@ import {
 	LootTableSchema,
 	EquipmentLoadoutSchema,
 	FlavorPoolSchema,
-	DialogueLineSchema,
-	DialogueTreeSchema,
 	SpawnRuleSchema,
 	PhaseRuleSchema,
 	DifficultyOverrideSchema,
 	PartyScalingSchema,
 	SpatialPropertiesSchema,
 	InteractionFlagsSchema,
-	NpcExtensionSchema,
+	// kbve/npc/v1 carries the shared kbve.common.v1.Extension rather than an
+	// NPC-local copy, so the generated name is ExtensionSchema.
+	ExtensionSchema,
+	SpriteAtlasSchema,
+	PetInfoSchema,
+	CreatureConfigSchema,
+	DailyRoutineSchema,
 } from '@kbve/proto/npcdb-schema';
 
 // Re-export generated types for downstream consumers
@@ -50,15 +54,17 @@ export {
 	LootTableSchema,
 	EquipmentLoadoutSchema,
 	FlavorPoolSchema,
-	DialogueLineSchema,
-	DialogueTreeSchema,
 	SpawnRuleSchema,
 	PhaseRuleSchema,
 	DifficultyOverrideSchema,
 	PartyScalingSchema,
 	SpatialPropertiesSchema,
 	InteractionFlagsSchema,
-	NpcExtensionSchema,
+	ExtensionSchema,
+	SpriteAtlasSchema,
+	PetInfoSchema,
+	CreatureConfigSchema,
+	DailyRoutineSchema,
 };
 export type {
 	Npc,
@@ -77,15 +83,17 @@ export type {
 	LootTable,
 	EquipmentLoadout,
 	FlavorPool,
-	DialogueLine,
-	DialogueTree,
 	SpawnRule,
 	PhaseRule,
 	DifficultyOverride,
 	PartyScaling,
 	SpatialProperties,
 	InteractionFlags,
-	NpcExtension,
+	Extension,
+	SpriteAtlas,
+	PetInfo,
+	CreatureConfig,
+	DailyRoutine,
 } from '@kbve/proto/npcdb-schema';
 
 // ---------------------------------------------------------------------------

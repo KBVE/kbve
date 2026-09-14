@@ -1,0 +1,60 @@
+---
+title: "Gate Warden — Dialogue"
+sidebar:
+  label: "Gate Warden"
+  hidden: true
+description: "Conversation graph for Gate Warden."
+ref: "gate-warden"
+id: "01M2GQ1SW6HQSD0XP562K2CMB2"
+name: "Gate Warden"
+default_speaker_ref: "01KSAVZ0000000000000WARDEN"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Road's long and the gate's open. Wipe your feet or don't, I'm not the one sweeping."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Back through, then."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Something you wanted, or just the shade?"
+  choices:
+    - id: "ask_city"
+      label: "What is this place?"
+      next_node_id: "city"
+      order: 0
+    - id: "ask_road"
+      label: "Where does the road go?"
+      next_node_id: "road"
+      order: 1
+    - id: "leave"
+      label: "Nothing. Carry on."
+      next_node_id: "bye"
+      order: 2
+- id: "city"
+  kind: "line"
+  texts:
+    - "Walls, a keep, and everyone inside them convinced the walls are for somebody else's benefit."
+  next_node_id: "menu"
+- id: "road"
+  kind: "line"
+  texts:
+    - "Down to the water, same as every road here. Follow it far enough and you'll smell the quay before you see it."
+  next_node_id: "menu"
+- id: "bye"
+  kind: "end"
+  texts:
+    - "Mm."
+---
+
+Gate Warden's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

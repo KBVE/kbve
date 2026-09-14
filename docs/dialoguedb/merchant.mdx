@@ -1,0 +1,101 @@
+---
+title: "Merchant — Dialogue"
+sidebar:
+  label: "Merchant"
+  hidden: true
+description: "Conversation graph for Merchant."
+ref: "merchant"
+id: "01M2GQ1SW72R9D1SMFKW96DBN7"
+name: "Merchant"
+default_speaker_ref: "01KSAVZ000000000000000MRCH"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Cart on this side, buyer on that side, and a man in between who wants a coin for the privilege."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Still here. Still on the wrong side."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Something you need, or are you only passing?"
+  choices:
+    - id: "ask_cart"
+      label: "Why not take the cart over?"
+      next_node_id: "cart"
+      order: 0
+    - id: "tell_toll"
+      label: "I paid Marlow's toll."
+      condition:
+        required_flags:
+          - "marlow_toll_paid"
+        blocked_flags:
+          - "merchant_heard_the_toll"
+      next_node_id: "toll"
+      order: 1
+    - id: "ask_toll_again"
+      label: "You'll pay it eventually."
+      condition:
+        required_flags:
+          - "merchant_heard_the_toll"
+      next_node_id: "toll_again"
+      order: 2
+    - id: "ask_road"
+      label: "Where did you come in from?"
+      next_node_id: "road"
+      order: 3
+    - id: "ask_wares"
+      label: "What are you carrying?"
+      next_node_id: "wares"
+      order: 4
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 5
+- id: "cart"
+  kind: "line"
+  texts:
+    - "The third plank. He tells everyone to mind it. I have to do more than mind it — I have to put a loaded axle over it."
+  next_node_id: "menu"
+- id: "toll"
+  kind: "line"
+  texts:
+    - "Then you are a better customer than I am a merchant. He charges a man his own weight and the cart its own besides."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "merchant_heard_the_toll"
+- id: "toll_again"
+  kind: "line"
+  texts:
+    - "Eventually. When the ford runs low, or when he stops looking."
+  next_node_id: "menu"
+- id: "road"
+  kind: "line"
+  texts:
+    - "Down the ridge road, and I would not go back up it after dark. There are things standing along it that were not standing there in the morning."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "merchant_named_the_ridge_road"
+- id: "wares"
+  kind: "line"
+  texts:
+    - "Salt, wire, lamp oil, needles. Nothing anybody wants until the day they want it very badly."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "If you are crossing, tell him the cart is still waiting."
+---
+
+Merchant's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

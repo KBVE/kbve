@@ -1,0 +1,116 @@
+---
+title: "Tam — Dialogue"
+sidebar:
+  label: "Tam"
+  hidden: true
+description: "Conversation graph for Tam."
+ref: "tam"
+id: "01M2GQ1SW8JPJ4SQXTJ2MW3XCD"
+name: "Tam"
+default_speaker_ref: "01KSAVZ0000000000000000TAM"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Four today. There's usually four. One of them stands further out than the others and I don't know why."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "Still four."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "You can sit, if you want. They take a while."
+  choices:
+    - id: "ask_counting"
+      label: "What are you counting?"
+      next_node_id: "counting"
+      order: 0
+    - id: "tell_mechs"
+      label: "Marlow told me about them."
+      condition:
+        required_flags:
+          - "marlow_toll_paid"
+        blocked_flags:
+          - "tam_heard_about_mechs"
+      next_node_id: "told"
+      order: 1
+    - id: "ask_mechs_again"
+      label: "What do you think they are?"
+      condition:
+        required_flags:
+          - "tam_heard_about_mechs"
+      next_node_id: "guess"
+      order: 2
+    - id: "ask_bridge"
+      label: "Why not watch from the bridge?"
+      next_node_id: "bridge"
+      order: 3
+    - id: "take_the_guess"
+      label: "Do you want somebody who would know to hear that?"
+      condition:
+        required_flags:
+          - "tam_heard_about_mechs"
+        expression: "quest.friendslop-mech-watch<=1"
+      next_node_id: "take_it_then"
+      order: 4
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 5
+- id: "counting"
+  kind: "line"
+  texts:
+    - "The tall ones. They come down at the same hour and stand in the shallows and then they go back up. I've never seen one cross."
+  next_node_id: "menu"
+- id: "told"
+  kind: "line"
+  texts:
+    - "He says they never explain. That's not the same as not knowing, is it. He watches them as long as I do, he just does it standing up."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "tam_heard_about_mechs"
+- id: "guess"
+  kind: "line"
+  texts:
+    - "I think they're waiting for something to come back down the river. That's why they stand in it and not next to it."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "tam_guessed_the_mechs"
+- id: "take_it_then"
+  kind: "line"
+  texts:
+    - "The one with the books. They'll tell me I'm wrong, but they'll say why, and nobody down here ever says why."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "start_quest"
+      slug: "friendslop-mech-watch"
+- id: "bridge"
+  kind: "line"
+  texts:
+    - "Marlow charges. And you can't see the shallows from up there anyway, only the tops of them."
+  condition:
+    blocked_flags:
+      - "marlow_toll_paid"
+  next_node_id: "menu"
+- id: "bridge_paid"
+  kind: "line"
+  texts:
+    - "You've paid him, so you can. I'd still rather be down here — you can't see the shallows from up there, only the tops of them."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "If you see one move, come and tell me. I'll be here."
+---
+
+Tam's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

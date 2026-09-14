@@ -112,6 +112,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.npc.v1)
         }
     }
+    pub mod osrs {
+        // @@protoc_insertion_point(attribute:kbve.osrs.v1)
+        pub mod v1 {
+            include!("kbve/osrs/v1/kbve.osrs.v1.rs");
+            // @@protoc_insertion_point(kbve.osrs.v1)
+        }
+    }
     pub mod portfolio {
         // @@protoc_insertion_point(attribute:kbve.portfolio.v1)
         pub mod v1 {

@@ -1,0 +1,60 @@
+---
+title: "Harbourmaster — Dialogue"
+sidebar:
+  label: "Harbourmaster"
+  hidden: true
+description: "Conversation graph for Harbourmaster."
+ref: "harbourmaster"
+id: "01M2GQ1SW6PAR6FHSCR8P02Q9H"
+name: "Harbourmaster"
+default_speaker_ref: "01KSAVZ0000000000000HARBRM"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "If you're here about the channel, it hasn't moved. If you're here about anything else, come in."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "It still hasn't moved."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Go on, then."
+  choices:
+    - id: "ask_channel"
+      label: "The channel has moved."
+      next_node_id: "channel"
+      order: 0
+    - id: "ask_capital"
+      label: "Where does the cargo go?"
+      next_node_id: "capital"
+      order: 1
+    - id: "leave"
+      label: "Nothing at all."
+      next_node_id: "bye"
+      order: 2
+- id: "channel"
+  kind: "line"
+  texts:
+    - "The channel is where the map says it is. The water is somewhere else. Those are two separate problems and only one of them is mine."
+  next_node_id: "menu"
+- id: "capital"
+  kind: "line"
+  texts:
+    - "Up the road to the walls, and back down as something dearer. That's trade. I take a slice of both directions."
+  next_node_id: "menu"
+- id: "bye"
+  kind: "end"
+  texts:
+    - "Then we agree the channel hasn't moved."
+---
+
+Harbourmaster's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.

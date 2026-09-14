@@ -34,67 +34,8 @@ routine:
         - hour: 20.0
           offset_x: 0.0
           offset_z: 0.0
-dialogue_tree:
-    entry_node_id: 'greet'
-    nodes:
-        - id: 'greet'
-          text: "Four today. There's usually four. One of them stands further out than the others and I don't know why."
-          condition: '!seen:greet'
-          next_node_id: 'menu'
-        - id: 'greet_again'
-          text: 'Still four.'
-          next_node_id: 'menu'
-        - id: 'menu'
-          text: 'You can sit, if you want. They take a while.'
-          options:
-              - id: 'ask_counting'
-                label: 'What are you counting?'
-                next_node_id: 'counting'
-              - id: 'tell_mechs'
-                label: 'Marlow told me about them.'
-                next_node_id: 'told'
-                required_flags:
-                    - 'marlow_toll_paid'
-                    - '!tam_heard_about_mechs'
-              - id: 'ask_mechs_again'
-                label: 'What do you think they are?'
-                next_node_id: 'guess'
-                required_flags:
-                    - 'tam_heard_about_mechs'
-              - id: 'ask_bridge'
-                label: 'Why not watch from the bridge?'
-                next_node_id: 'bridge'
-              - id: 'take_the_guess'
-                label: 'Do you want somebody who would know to hear that?'
-                next_node_id: 'take_it_then'
-                condition: 'tam_heard_about_mechs, quest.friendslop-mech-watch<=1'
-              - id: 'leave'
-                label: '(Walk away.)'
-                next_node_id: 'farewell'
-        - id: 'counting'
-          text: "The tall ones. They come down at the same hour and stand in the shallows and then they go back up. I've never seen one cross."
-          next_node_id: 'menu'
-        - id: 'told'
-          text: "He says they never explain. That's not the same as not knowing, is it. He watches them as long as I do, he just does it standing up."
-          trigger_on_enter: 'set_flag:tam_heard_about_mechs'
-          next_node_id: 'menu'
-        - id: 'guess'
-          text: "I think they're waiting for something to come back down the river. That's why they stand in it and not next to it."
-          trigger_on_enter: 'set_flag:tam_guessed_the_mechs'
-          next_node_id: 'menu'
-        - id: 'take_it_then'
-          text: "The one with the books. They'll tell me I'm wrong, but they'll say why, and nobody down here ever says why."
-          trigger_on_enter: 'quest_start:friendslop-mech-watch'
-          next_node_id: 'menu'
-        - id: 'bridge'
-          text: "Marlow charges. And you can't see the shallows from up there anyway, only the tops of them."
-          condition: '!marlow_toll_paid'
-          next_node_id: 'menu'
-        - id: 'bridge_paid'
-          text: "You've paid him, so you can. I'd still rather be down here — you can't see the shallows from up there, only the tops of them."
-          next_node_id: 'menu'
-        - id: 'farewell'
-          text: "If you see one move, come and tell me. I'll be here."
+dialogue_graph_refs:
+    - 'tam'
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';

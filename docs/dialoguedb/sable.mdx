@@ -1,0 +1,97 @@
+---
+title: "Sable — Dialogue"
+sidebar:
+  label: "Sable"
+  hidden: true
+description: "Conversation graph for Sable."
+ref: "sable"
+id: "01M2GQ1SW7Y5RNR9B6G04SZTHM"
+name: "Sable"
+default_speaker_ref: "01KSAVZ00076VXW2VBZJE70XZ4"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "line"
+  texts:
+    - "Name goes in the book whether you give it or not. Easier if you give it."
+  condition:
+    expression: "!seen:greet"
+  next_node_id: "menu"
+- id: "greet_again"
+  kind: "line"
+  texts:
+    - "You're in the book already."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well."
+  choices:
+    - id: "ask_book"
+      label: "What's the book for?"
+      next_node_id: "book"
+      order: 0
+    - id: "ask_road"
+      label: "Where does the road go?"
+      next_node_id: "road"
+      order: 1
+    - id: "tell_bend"
+      label: "There's an old fish in the deep bend."
+      condition:
+        required_flags:
+          - "wren_named_the_bend"
+        blocked_flags:
+          - "sable_wrote_the_fish"
+      next_node_id: "bend"
+      order: 2
+    - id: "ask_toll"
+      label: "Marlow takes a toll for the bridge."
+      condition:
+        required_flags:
+          - "marlow_toll_paid"
+      next_node_id: "toll"
+      order: 3
+    - id: "leave"
+      label: "(Walk away.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "book"
+  kind: "line"
+  texts:
+    - "Who crosses, and when, and which way. I don't decide what it's for. I only keep it accurate."
+  next_node_id: "menu"
+  on_enter:
+    - kind: "set_flag"
+      flag: "sable_showed_the_book"
+- id: "road"
+  kind: "line"
+  texts:
+    - "Up the ridge, and then further than I have been. The mechs come down it and go back up it, so it goes somewhere."
+  next_node_id: "menu"
+- id: "bend"
+  kind: "line"
+  texts:
+    - "The forager told you that. She's the only one who says it out loud."
+  next_node_id: "bend_written"
+  on_enter:
+    - kind: "set_flag"
+      flag: "sable_wrote_the_fish"
+- id: "bend_written"
+  kind: "line"
+  texts:
+    - "It goes in the book. Most things do."
+  next_node_id: "menu"
+- id: "toll"
+  kind: "line"
+  texts:
+    - "He's kept that bridge standing on small coins for longer than the road has been worth walking. Say what you like about the toll."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the ridge after dark."
+---
+
+Sable's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
