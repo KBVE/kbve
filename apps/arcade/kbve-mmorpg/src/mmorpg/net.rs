@@ -79,6 +79,7 @@ impl Plugin for NetPlugin {
         });
         app.add_plugins(mmorpg_net::MmorpgProtocolPlugin);
         app.init_resource::<Session>();
+        app.init_resource::<Leap>();
         app.add_systems(Startup, open_session);
         app.add_observer(note_connected);
         app.add_observer(note_disconnected);
@@ -89,6 +90,7 @@ impl Plugin for NetPlugin {
                 retry_when_due,
                 take_control,
                 take_control_of_the_body,
+                note_jumps,
                 give_remote_players_a_rig,
             ),
         );
@@ -457,6 +459,31 @@ fn give_remote_players_a_rig(
     }
 }
 
+/// A jump the wire has not carried yet.
+///
+/// `MoveIntent::jump` is an edge -- one frame of `just_pressed`, or one frame of
+/// an autowalk's timer coming round -- written in `Update` at whatever rate the
+/// screen refreshes. The input is sampled in `FixedPreUpdate` at 30 Hz, so most
+/// of those frames are never looked at and the press falls between two samples:
+/// the server saw a jump roughly never, and other players watched you walk
+/// along the ground while you were in the air.
+///
+/// Latched rather than sampled, and cleared only when it has been sent.
+#[derive(Resource, Default)]
+struct Leap(bool);
+
+/// Catch the press on the frame it happens.
+fn note_jumps(mut leap: ResMut<Leap>, player: Query<(&CharMoveIntent, &Grounded), With<Player>>) {
+    let Ok((intent, grounded)) = player.single() else {
+        return;
+    };
+    // Only from the ground: a jump held down in mid-air is not a second jump
+    // here either, and latching it would fire one on landing.
+    if intent.jump && grounded.0 {
+        leap.0 = true;
+    }
+}
+
 /// Ship what the local player is trying to do, once per tick.
 ///
 /// Taken from the character's own [`MoveIntent`](super::character::MoveIntent)
@@ -471,6 +498,7 @@ fn give_remote_players_a_rig(
 /// resolves a lone `forward` to `(sin yaw, 0, -cos yaw)` -- and it keeps the
 /// server's half of the protocol unchanged.
 fn send_input(
+    mut leap: ResMut<Leap>,
     player: Query<(&CharMoveIntent, &Grounded), With<Player>>,
     mut action: Query<&mut ActionState<PlayerInput>>,
 ) {
@@ -483,7 +511,7 @@ fn send_input(
 
     let wish = Vec3::new(intent.wish.x, 0.0, intent.wish.z);
     let moving = wish.length_squared() > f32::EPSILON;
-    let jump = intent.jump && grounded.0;
+    let jump = core::mem::take(&mut leap.0) || (intent.jump && grounded.0);
 
     action.0 = if moving || jump {
         PlayerInput::Move(MoveIntent {

@@ -144,10 +144,6 @@ fn draw_nameplates(
         egui::Order::Background,
         egui::Id::new("nameplates"),
     ));
-    // `world_to_viewport` answers in physical pixels and egui lays out in
-    // points; on a retina display that is a factor of two, and a name drawn
-    // without it sits off the bottom-right of the screen.
-    let per_point = ctx.pixels_per_point();
     let eye = view.translation();
 
     for (at, name, guest) in &others {
@@ -165,8 +161,13 @@ fn draw_nameplates(
         } else {
             ACTIVE.lavender
         };
+        // `world_to_viewport` measures from `logical_viewport_rect`, which is
+        // the same logical-pixel space egui lays out in, so the point goes
+        // straight across. Scaling it by the window's pixel ratio -- which
+        // looked right on a 1x display and put every name at half its offset on
+        // a retina one -- is the bug this comment exists to prevent.
         painter.text(
-            egui::pos2(screen.x / per_point, screen.y / per_point),
+            egui::pos2(screen.x, screen.y),
             egui::Align2::CENTER_BOTTOM,
             &name.0,
             egui::FontId::proportional(13.0),
