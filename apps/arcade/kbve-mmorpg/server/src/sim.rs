@@ -17,7 +17,8 @@ use lightyear::netcode::prelude::server::TokenUserData;
 use lightyear::prelude::server::*;
 use lightyear::prelude::*;
 use mmorpg_net::{
-    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, PlayerId, PlayerInput, PlayerName, TICK_HZ,
+    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, Outfit, PlayerId, PlayerInput, PlayerName,
+    TICK_HZ,
 };
 
 use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights, movement};
@@ -298,6 +299,12 @@ fn on_connected(
             PlayerId(index as u64),
             PlayerName(who.name.clone()),
             Guest(who.guest),
+            // Counted, for now, which is enough to tell two strangers apart.
+            // It is on the wire rather than worked out client-side so that
+            // every viewer -- the player themselves included -- is told the
+            // same one, and so that an account's saved outfit has somewhere to
+            // arrive later without touching the protocol again.
+            Outfit(index as u8),
             OwnedBy(client),
             RigidBody::Kinematic,
             Collider::capsule(CAPSULE_RADIUS, CAPSULE_LENGTH),

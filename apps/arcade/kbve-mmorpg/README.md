@@ -99,9 +99,10 @@ Other players arrive as the same character everyone else is: the rig, the gait
 ladder, the baked pose playback and the foot solver, driven by the replicated
 velocity instead of by a keyboard. Nothing in the animation stack asks who is
 steering, so a replicated player only has to be marked a `Puppet` -- which tells
-the mover to leave its velocity alone -- and dressed. Outfits come from the
-player id, since the wardrobe is not on the wire yet; two strangers look like
-two people rather than one person twice.
+the mover to leave its velocity alone -- and dressed. The outfit comes off the
+wire, so every viewer dresses a player the same way and so does that player: you
+are dressed before you are connected, because the world is playable without a
+server, and your body is built again in the server's answer when it arrives.
 
 What the server owns is the position: remote bodies are kinematic, so they
 integrate the replicated velocity between snapshots and are never pushed around
