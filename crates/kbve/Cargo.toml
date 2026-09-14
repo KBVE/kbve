@@ -70,7 +70,7 @@ time = "0.3.47"
 lru = { workspace = true, optional = true }
 metrics = { workspace = true, optional = true }
 r2d2 = { version = "0.8.9", optional = true }
-resvg = { version = "0.47.0", optional = true }
+resvg = { version = "0.48.1", optional = true }
 tokio-tungstenite = { workspace = true, features = ["default", "rustls-tls-webpki-roots"], optional = true }
 uuid = { workspace = true, optional = true, features = ["v4", "serde"] }
 
