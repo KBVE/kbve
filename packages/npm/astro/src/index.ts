@@ -70,7 +70,13 @@ export {
 	getAccessToken,
 	useSession,
 } from './auth';
-export type { OAuthProvider, SessionView } from './auth';
+export { LoginButtons, ALL_PROVIDERS } from './auth';
+export type {
+	OAuthProvider,
+	SessionView,
+	LoginButtonsProps,
+	LoginButtonClasses,
+} from './auth';
 
 export { DiscordIcon, GitHubIcon, TwitchIcon } from './icons';
 
