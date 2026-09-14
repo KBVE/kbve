@@ -21,7 +21,7 @@ use axum::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use super::supa::{Reject, authenticate, error, rpc, supabase};
+use super::supa::{Reject, authenticate, bearer, error, rpc, rpc_as_user, supabase};
 
 /// What `herbmail_friend_act` dispatches on. Checked here so a typo answers
 /// 422 without a round trip, and so the set is visible in the service rather
@@ -116,8 +116,11 @@ fn parse_cursor(q: &FriendQuery) -> Result<Option<(String, uuid::Uuid)>, Reject>
 }
 
 async fn list(headers: HeaderMap, Query(q): Query<FriendQuery>) -> Response {
-    let user = match authenticate(&headers).await {
-        Ok(u) => u,
+    if let Err(r) = authenticate(&headers).await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let db = match supabase() {
@@ -129,15 +132,15 @@ async fn list(headers: HeaderMap, Query(q): Query<FriendQuery>) -> Response {
         Ok(c) => c,
         Err(r) => return r.into_response(),
     };
-    let rows = match rpc(
+    let rows = match rpc_as_user(
         &db,
         "herbmail_friend_list",
         json!({
-            "p_user_id": user.user_id,
             "p_limit": limit,
             "p_before": cursor.as_ref().map(|c| c.0.clone()),
             "p_before_id": cursor.as_ref().map(|c| c.1),
         }),
+        &token,
     )
     .await
     {

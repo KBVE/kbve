@@ -109,14 +109,20 @@ fn error(status: StatusCode, reason: &str) -> Reject {
     Reject(status, reason.to_string())
 }
 
-async fn authenticate(headers: &HeaderMap) -> Result<std::sync::Arc<TokenInfo>, Reject> {
-    let token = headers
+fn bearer(headers: &HeaderMap) -> Result<String, Reject> {
+    headers
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
         .map(str::trim)
         .filter(|t| !t.is_empty())
-        .ok_or_else(|| error(StatusCode::UNAUTHORIZED, "missing bearer token"))?;
+        .map(str::to_string)
+        .ok_or_else(|| error(StatusCode::UNAUTHORIZED, "missing bearer token"))
+}
+
+async fn authenticate(headers: &HeaderMap) -> Result<std::sync::Arc<TokenInfo>, Reject> {
+    let token = bearer(headers)?;
+    let token = token.as_str();
     let cache = get_jwt_cache().ok_or_else(|| {
         warn!("jwt cache not initialized");
         error(
@@ -137,6 +143,7 @@ async fn authenticate(headers: &HeaderMap) -> Result<std::sync::Arc<TokenInfo>, 
 struct Supabase {
     url: String,
     service_key: String,
+    anon_key: String,
 }
 
 fn supabase() -> Result<Supabase, Reject> {
@@ -148,7 +155,15 @@ fn supabase() -> Result<Supabase, Reject> {
         warn!("SUPABASE_SERVICE_ROLE_KEY not configured");
         error(StatusCode::SERVICE_UNAVAILABLE, "mail store unavailable")
     })?;
-    Ok(Supabase { url, service_key })
+    let anon_key = std::env::var("SUPABASE_ANON_KEY").map_err(|_| {
+        warn!("SUPABASE_ANON_KEY not configured");
+        error(StatusCode::SERVICE_UNAVAILABLE, "mail store unavailable")
+    })?;
+    Ok(Supabase {
+        url,
+        service_key,
+        anon_key,
+    })
 }
 
 async fn rpc(db: &Supabase, name: &str, payload: Value) -> Result<Value, Reject> {
@@ -167,6 +182,50 @@ async fn rpc(db: &Supabase, name: &str, payload: Value) -> Result<Value, Reject>
             return Err(error(StatusCode::BAD_GATEWAY, "mail store error"));
         }
     };
+    response.json().await.map_err(|e| {
+        warn!(rpc = name, error = %e, "supabase rpc returned invalid json");
+        error(StatusCode::BAD_GATEWAY, "mail store error")
+    })
+}
+
+/// Reads go to PostgREST as the user, never as the service key.
+///
+/// The read functions take no owner parameter: they derive the mailbox from
+/// `auth.uid()`, which is the `sub` of the token PostgREST verified. So there
+/// is no id for this service to derive wrongly, and the service key -- held by
+/// every other workload in the cluster -- cannot call them at all, because it
+/// carries no `sub` to be anyone.
+async fn rpc_as_user(
+    db: &Supabase,
+    name: &str,
+    payload: Value,
+    token: &str,
+) -> Result<Value, Reject> {
+    let response = http_client()
+        .post(format!("{}/rest/v1/rpc/{name}", db.url))
+        .header("apikey", &db.anon_key)
+        .bearer_auth(token)
+        .json(&payload)
+        .send()
+        .await
+        .map_err(|e| {
+            warn!(rpc = name, error = %e, "supabase rpc failed");
+            error(StatusCode::BAD_GATEWAY, "mail store error")
+        })?;
+
+    // A token this service accepted can still be refused downstream -- expiry
+    // between the two checks, or a grant that does not cover the caller. That
+    // is the user's 401, not a bad gateway.
+    let status = response.status();
+    if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
+        warn!(rpc = name, %status, "supabase rejected the caller's token");
+        return Err(error(StatusCode::UNAUTHORIZED, "authentication failed"));
+    }
+    if !status.is_success() {
+        warn!(rpc = name, %status, "supabase rpc returned an error status");
+        return Err(error(StatusCode::BAD_GATEWAY, "mail store error"));
+    }
+
     response.json().await.map_err(|e| {
         warn!(rpc = name, error = %e, "supabase rpc returned invalid json");
         error(StatusCode::BAD_GATEWAY, "mail store error")
@@ -409,8 +468,13 @@ fn parse_direction(q: &InboxQuery) -> Result<Option<&str>, Reject> {
 }
 
 async fn inbox(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
-    let user = match authenticate(&headers).await {
-        Ok(u) => u,
+    // Verified here as well as by PostgREST: two independent checks of the same
+    // token, and a malformed one is refused before it costs a round trip.
+    if let Err(r) = authenticate(&headers).await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let db = match supabase() {
@@ -426,16 +490,16 @@ async fn inbox(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
         Ok(d) => d,
         Err(r) => return r.into_response(),
     };
-    let rows = match rpc(
+    let rows = match rpc_as_user(
         &db,
         "herbmail_inbox_list",
         json!({
-            "p_user_id": user.user_id,
             "p_limit": limit,
             "p_before": cursor.as_ref().map(|c| c.0.clone()),
             "p_before_id": cursor.as_ref().map(|c| c.1),
             "p_direction": direction,
         }),
+        &token,
     )
     .await
     {
@@ -459,8 +523,11 @@ fn snippet(direction: &str, raw: &str, prologue: Option<&str>) -> String {
 }
 
 async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
-    let user = match authenticate(&headers).await {
-        Ok(u) => u,
+    if let Err(r) = authenticate(&headers).await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let db = match supabase() {
@@ -476,16 +543,16 @@ async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
         Ok(d) => d,
         Err(r) => return r.into_response(),
     };
-    let rows = match rpc(
+    let rows = match rpc_as_user(
         &db,
         "herbmail_thread_list",
         json!({
-            "p_user_id": user.user_id,
             "p_limit": limit,
             "p_before": cursor.as_ref().map(|c| c.0.clone()),
             "p_before_id": cursor.as_ref().map(|c| c.1),
             "p_direction": direction,
         }),
+        &token,
     )
     .await
     {
@@ -519,8 +586,11 @@ async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
 }
 
 async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
-    let user = match authenticate(&headers).await {
-        Ok(u) => u,
+    if let Err(r) = authenticate(&headers).await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let Some(id) = parse_uuid(&id) else {
@@ -530,10 +600,11 @@ async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
         Ok(db) => db,
         Err(r) => return r.into_response(),
     };
-    let row = match rpc(
+    let row = match rpc_as_user(
         &db,
         "herbmail_thread_get",
-        json!({ "p_user_id": user.user_id, "p_thread_id": id }),
+        json!({ "p_thread_id": id }),
+        &token,
     )
     .await
     {
@@ -579,8 +650,11 @@ async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
 }
 
 async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
-    let user = match authenticate(&headers).await {
-        Ok(u) => u,
+    if let Err(r) = authenticate(&headers).await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let Some(id) = parse_uuid(&id) else {
@@ -590,13 +664,7 @@ async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
         Ok(db) => db,
         Err(r) => return r.into_response(),
     };
-    let row = match rpc(
-        &db,
-        "herbmail_message_get",
-        json!({ "p_user_id": user.user_id, "p_id": id }),
-    )
-    .await
-    {
+    let row = match rpc_as_user(&db, "herbmail_message_get", json!({ "p_id": id }), &token).await {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
@@ -628,21 +696,21 @@ async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
 }
 
 async fn me(headers: HeaderMap) -> Response {
+    // Still needed here beyond the 401: the response echoes the caller's id and
+    // falls back to the username this service resolved.
     let user = match authenticate(&headers).await {
         Ok(u) => u,
+        Err(r) => return r.into_response(),
+    };
+    let token = match bearer(&headers) {
+        Ok(t) => t,
         Err(r) => return r.into_response(),
     };
     let db = match supabase() {
         Ok(db) => db,
         Err(r) => return r.into_response(),
     };
-    let stats = match rpc(
-        &db,
-        "herbmail_mailbox_stats",
-        json!({ "p_user_id": user.user_id }),
-    )
-    .await
-    {
+    let stats = match rpc_as_user(&db, "herbmail_mailbox_stats", json!({}), &token).await {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
