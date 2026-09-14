@@ -13,3 +13,9 @@ export {
 	getAccessToken,
 } from './registry';
 export { useSession, type SessionView } from './useSession';
+export {
+	LoginButtons,
+	ALL_PROVIDERS,
+	type LoginButtonsProps,
+	type LoginButtonClasses,
+} from './LoginButtons';
