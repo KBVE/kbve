@@ -10,9 +10,11 @@ use avian3d::prelude::LinearVelocity;
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use combat::{
-    Ability, AbilityBar, AbilityDenied, AbilityLanded, ActiveEffects, CombatPlugin, CombatSystems,
-    Combatant, Dead, Denial, Died, EffectKind, Millis, Outcome, Payload, Stats, UseAbility,
+    AbilityBar, AbilityDenied, AbilityLanded, ActiveEffects, CombatPlugin, CombatSystems,
+    Combatant, Dead, Denial, Died, Outcome, Stats, UseAbility,
 };
+pub use mmorpg_rules::player_stats;
+use mmorpg_rules::{RESOURCE, dummy_stats, starting_abilities};
 
 use super::camera::OrbitCamera;
 use super::character::{Character, Heading, MoveIntent, spawn_character};
@@ -27,6 +29,8 @@ pub struct GameCombatPlugin;
 impl Plugin for GameCombatPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(CombatPlugin)
+            .init_resource::<ServerResolves>()
+            .init_resource::<PendingStrike>()
             .add_systems(Startup, spawn_training_dummies)
             .add_systems(
                 Update,
@@ -123,69 +127,6 @@ pub struct Queued {
 #[derive(Component, Default, Debug)]
 pub struct CameraLock(pub bool);
 
-/// The starting bar.
-///
-/// Deliberately four different shapes of ability rather than four damage
-/// numbers: an instant, a cast, a cooldown, and one that applies an effect
-/// instead of dealing damage. Each exercises a different path through the
-/// crate, so a regression in any of them shows up by playing rather than only
-/// in a test.
-fn starting_abilities() -> [Ability; 4] {
-    [
-        // 1 -- the auto-attack. Instant, free, and within arm's length.
-        //
-        // 150cm, not the 300 it was: two capsules touching are 64cm apart and
-        // the arm reaches 55cm past the shoulder, measured out of the clips. A
-        // punch thrown from three metres cannot connect with anything, and no
-        // amount of IK correction fixes a target outside the arm's reach.
-        Ability {
-            cooldown: Millis(600),
-            ..Ability::attack(12, 150)
-        },
-        // 2 -- a heavier strike on a real cooldown.
-        Ability {
-            cost: 10,
-            cooldown: Millis(4000),
-            ..Ability::attack(34, 150)
-        },
-        // 3 -- a ranged bolt that has to be stood still for.
-        Ability {
-            cost: 20,
-            cast_time: Millis(1200),
-            cooldown: Millis(1500),
-            ..Ability::attack(45, 2500)
-        },
-        // 4 -- a poison, which deals nothing on impact and everything after.
-        Ability {
-            cost: 15,
-            cooldown: Millis(8000),
-            payload: Payload::Apply {
-                kind: EffectKind::Poison,
-                stacks: 3,
-                duration: Millis(9000),
-            },
-            ..Ability::attack(0, 2000)
-        },
-    ]
-}
-
-pub fn player_stats() -> Stats {
-    Stats {
-        power: 6,
-        accuracy: 950,
-        crit_chance: 150,
-        ..Stats::default()
-    }
-}
-
-fn dummy_stats() -> Stats {
-    Stats {
-        armor: 3,
-        evasion: 50,
-        ..Stats::default()
-    }
-}
-
 /// Adds the combat components to a character that already exists.
 ///
 /// Separate from `spawn_character` on purpose: not everything that walks around
@@ -198,7 +139,7 @@ pub fn make_combatant(
     stats: Stats,
 ) {
     commands.entity(entity).insert((
-        Combatant::new(health, 100, stats),
+        Combatant::new(health, RESOURCE, stats),
         ActiveEffects::default(),
         AbilityBar::new(starting_abilities()),
         Target::default(),
@@ -206,7 +147,15 @@ pub fn make_combatant(
     ));
 }
 
-fn spawn_training_dummies(mut commands: Commands) {
+/// A dummy this client spawned for itself.
+///
+/// Marked so that joining a server can retire them: the same three bodies
+/// arrive replicated, and a world with both has every dummy standing in its own
+/// copy.
+#[derive(Component, Clone, Copy)]
+pub struct LocalDummy;
+
+pub fn spawn_training_dummies(mut commands: Commands) {
     if std::env::var("MMORPG_NPCS").as_deref() == Ok("0") {
         return;
     }
@@ -217,12 +166,19 @@ fn spawn_training_dummies(mut commands: Commands) {
 
         let dummy = spawn_character(&mut commands, position);
         commands.entity(dummy).insert((
+            LocalDummy,
             Post(position),
             Route::default(),
             Respawns(position),
             Wardrobe(wardrobe::nth(index)),
         ));
-        make_combatant(&mut commands, dummy, Faction::Hostile, 220, dummy_stats());
+        make_combatant(
+            &mut commands,
+            dummy,
+            Faction::Hostile,
+            mmorpg_rules::DUMMY_HEALTH,
+            dummy_stats(),
+        );
     }
 }
 
@@ -345,9 +301,29 @@ fn aim_at_target(
 
 /// Turns number keys into ability requests. The only place a keycode meets
 /// combat.
+/// Who resolves a swing the player asks for.
+///
+/// False while the game is single-player, and true from the moment the session
+/// is replicating: the dedicated server owns the fight, and a client that also
+/// resolved it would be drawing damage numbers nobody else's world agrees with.
+/// The `net` module sets this; without that feature nothing ever does, and the
+/// game resolves its own fights exactly as it did before a server existed.
+#[derive(Resource, Default, Debug)]
+pub struct ServerResolves(pub bool);
+
+/// A press waiting to be put on the wire.
+///
+/// One slot, replaced rather than queued, for the reason `read_ability_keys`
+/// replaces a `Queued`: the last thing pressed is what the player wants. It is
+/// cleared by whoever sends it, so a press cannot be sent twice.
+#[derive(Resource, Default, Debug)]
+pub struct PendingStrike(pub Option<(usize, Option<Entity>)>);
+
 fn read_ability_keys(
     keys: Res<ButtonInput<KeyCode>>,
     players: Query<(Entity, &Target), With<Player>>,
+    remote: Res<ServerResolves>,
+    mut pending: ResMut<PendingStrike>,
     mut requests: MessageWriter<UseAbility>,
     mut commands: Commands,
 ) {
@@ -364,11 +340,19 @@ fn read_ability_keys(
                 // Replaces whatever was queued: the last thing pressed is what
                 // the player wants, not the first.
                 commands.entity(player).remove::<Queued>();
-                requests.write(UseAbility {
-                    caster: player,
-                    slot,
-                    target: target.0,
-                });
+                if remote.0 {
+                    // Handed to the wire instead. Nothing is resolved here and
+                    // nothing is queued here either -- the server refuses what
+                    // is on cooldown, and a refusal it never told us about is
+                    // not one to retry.
+                    pending.0 = Some((slot, target.0));
+                } else {
+                    requests.write(UseAbility {
+                        caster: player,
+                        slot,
+                        target: target.0,
+                    });
+                }
             }
         }
     }
@@ -608,6 +592,7 @@ fn on_death(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use combat::{EffectKind, Millis};
     use core::time::Duration;
 
     /// A world holding one corpse that expects to come back at `home`.

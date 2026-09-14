@@ -1,0 +1,18 @@
+[package]
+name = "mmorpg_rules"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "The numbers the KBVE mmorpg fights by — the ability bar, the stat blocks and the health every body starts with, shared by the client and the dedicated server."
+homepage = "https://kbve.com/"
+repository.workspace = true
+keywords = ["gamedev", "combat", "balance", "mmorpg"]
+categories = ["game-development"]
+readme = "README.md"
+
+[dependencies]
+# Without the `bevy` feature: an ability and a stat block are plain data, and
+# this crate has no ECS to hang them on. The two ends add the components.
+combat = { path = "../combat" }

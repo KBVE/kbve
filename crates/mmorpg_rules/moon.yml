@@ -1,0 +1,12 @@
+# The numbers the mmorpg fights by, for both halves of the game.
+#
+# The ability bar, the stat blocks and the starting health, with no ECS and no
+# resolution of its own, so the dedicated server settles a swing against the
+# same table the client drew its damage number from.
+layer: 'library'
+stack: 'frontend'
+toolchains:
+    default: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
