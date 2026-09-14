@@ -243,12 +243,12 @@ pub async fn global_map_init(pool: Arc<Pool>) -> Result<DashMap<String, String>,
 //			?[ULIDS]
 
 pub fn generate_ulid_as_bytes() -> Vec<u8> {
-    let ulid = Ulid::new();
+    let ulid = Ulid::generate();
     ulid.to_bytes().to_vec()
 }
 
 pub fn generate_ulid_as_string() -> String {
-    let ulid = Ulid::new();
+    let ulid = Ulid::generate();
     ulid.to_string()
 }
 

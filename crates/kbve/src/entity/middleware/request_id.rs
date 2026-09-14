@@ -18,7 +18,7 @@ pub struct RequestId(pub String);
 /// - Inserts a `RequestId` into request extensions for downstream handlers
 /// - Adds `x-request-id` header to the response
 pub async fn request_id_middleware(mut req: Request, next: Next) -> Response {
-    let id = Ulid::new().to_string();
+    let id = Ulid::generate().to_string();
 
     req.extensions_mut().insert(RequestId(id.clone()));
 
