@@ -113,6 +113,23 @@ several names over it. Each is named over its head, in the muted colour for a
 guest and the bright one for a player who signed in -- which is where the
 capsule's tint went.
 
+The training dummies are the server's too, and so is what happens when you swing
+at one. Connected, the three you spawned for yourself are retired and the
+server's arrive replicated: everyone sees the same bodies at the same health,
+one player can finish what another started, and a dummy that dies is down for
+everybody and comes back at its post six seconds later. What your client sends
+is the ask -- a slot on the bar and the id of the body you had selected -- and
+the range, the cooldown, the cost and the roll are all settled server-side, with
+the health that comes back being the only answer. Offline, none of this changes:
+with no session the game resolves its own fights against its own dummies exactly
+as it did before a server existed, which is what keeps the itch build playable
+when the pod is rolling.
+
+Both halves fight by one table. The bar, the stat blocks and the health every
+body starts with are `mmorpg_rules`, and the resolution is the `combat` crate,
+so a hit is worth the same at both ends rather than the client drawing damage
+numbers the server never agreed to.
+
 Both halves walk by the same rule. Ground speed, acceleration, the turn arc, the
 wall slide, the jump and the gravity that ends it are `mmorpg_world::movement`,
 and the landmark pillars are `mmorpg_world::landmarks`, so the server stops where

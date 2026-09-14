@@ -11,7 +11,9 @@
 
 mod agones;
 mod auth;
+mod combat;
 mod limits;
+mod npc;
 mod sim;
 mod token;
 

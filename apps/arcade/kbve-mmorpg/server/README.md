@@ -17,6 +17,14 @@ Three things share the process:
   `mmorpg_world::movement`'s speed and gravity applied by hand. Players do not
   collide -- two kinematic bodies never do -- but overlapping ones are eased
   apart, which is the readable half of collision without the arbitration.
+- **the NPCs and the fight** — the training dummies are spawned, steered and
+  resolved here, not on each client. The brain is `mmorpg_ai`, the numbers are
+  `mmorpg_rules` and the resolution is the `combat` crate, all three of which
+  the client runs too, so a swing is worth the same at both ends. A client sends
+  the *ask* — a slot on the bar and the id of a body to aim it at — and range,
+  cooldown, cost and the roll are settled here. What goes back is `Health`,
+  which was already on the wire; nobody is told how the number was reached. A
+  body that dies stays down for six seconds and comes back whole at its post.
 - **the HTTP door** (`/healthz`, `POST /token`) — on a tokio runtime with two
   worker threads, so a slow request cannot stall a tick.
 - **Agones** — `Ready()` once, then a health ping every two seconds. Absent

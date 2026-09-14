@@ -124,6 +124,37 @@ pub struct MoveIntent {
     pub sprint: bool,
     /// Camera yaw in radians, the direction `forward` means this tick.
     pub yaw: f32,
+    /// An ability the player asked to use this tick, if any.
+    ///
+    /// Asked for, not performed. Whether it lands is the server's: the range,
+    /// the cooldown, the cost and the roll are all resolved there, and a client
+    /// that sends a swing every tick simply collects refusals.
+    pub strike: Option<Strike>,
+}
+
+/// A swing a client asked for, and who it was aimed at.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub struct Strike {
+    /// Which slot on the bar, counted the way the shared table counts it.
+    pub slot: u8,
+    /// Who it is aimed at, or `None` for a swing at nothing.
+    pub target: Option<TargetId>,
+}
+
+/// Who an ability is aimed at, named the way the wire names bodies.
+///
+/// Ids rather than entities. A client's `Entity` for a body is whatever its own
+/// replication allocated and means nothing to the server, so a target sent as
+/// one is a target aimed at a stranger. These are the ids both ends already
+/// agree on.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub enum TargetId {
+    /// One of the server's own bodies.
+    Npc(u64),
+    /// Another player. Nothing resolves these yet -- there is no PvP -- but a
+    /// target that cannot be named is a protocol change later rather than a
+    /// field that is already there.
+    Player(u64),
 }
 
 impl MoveIntent {
