@@ -22,7 +22,9 @@ export type {
 	ProfessionRegistry,
 	ProfessionAction,
 	ProfessionUnlock,
-	ResourceAmount,
+	// profession.ResourceAmount collapsed into the shared
+	// kbve.common.v1.ItemAmount.
+	ItemAmount,
 	ExperienceCurve,
 	ProfessionCategoryValue,
 	CurveKindValue,

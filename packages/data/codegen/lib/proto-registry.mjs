@@ -46,16 +46,28 @@ export const protoRegistry = [
 		name: 'professiondb',
 		protoFile: 'profession/professiondb.proto',
 		package: 'profession',
+		canonicalPackages: [
+			'kbve.profession.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
 	},
 	{
 		name: 'questdb',
 		protoFile: 'quest/questdb.proto',
 		package: 'quest',
+		canonicalPackages: [
+			'kbve.quest.v1',
+			'kbve.dialogue.v1',
+			'kbve.common.v1',
+			'kbve.type.v1',
+		],
 	},
 	{
 		name: 'mapdb',
 		protoFile: 'map/mapdb.proto',
 		package: 'map',
+		canonicalPackages: ['kbve.map.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'clickhouse',

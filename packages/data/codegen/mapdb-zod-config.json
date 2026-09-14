@@ -1,103 +1,120 @@
 {
+	"exclude": [
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F"
+	],
+
 	"enums": {
-		"map.Biome": {
+		"kbve.map.v1.Biome": {
 			"mode": "const_array",
 			"stripPrefix": "BIOME_",
 			"caseTransform": "lowercase"
 		},
-		"map.ZoneType": {
+		"kbve.map.v1.ZoneType": {
 			"mode": "const_array",
 			"stripPrefix": "ZONE_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.RoomType": {
+		"kbve.map.v1.RoomType": {
 			"mode": "const_array",
 			"stripPrefix": "ROOM_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.Direction": {
+		"kbve.map.v1.Direction": {
 			"mode": "const_array",
 			"stripPrefix": "DIRECTION_",
 			"caseTransform": "lowercase"
 		},
-		"map.RoomModifier": {
+		"kbve.map.v1.RoomModifier": {
 			"mode": "const_array",
 			"stripPrefix": "ROOM_MODIFIER_",
 			"caseTransform": "lowercase"
 		},
-		"map.WorldObjectType": {
+		"kbve.map.v1.WorldObjectType": {
 			"mode": "const_array",
-			"stripPrefix": "WORLD_OBJECT_",
+			"stripPrefix": "WORLD_OBJECT_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.PoiType": {
+		"kbve.map.v1.PoiType": {
 			"mode": "const_array",
-			"stripPrefix": "POI_",
+			"stripPrefix": "POI_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.TerrainBand": {
+		"kbve.map.v1.TerrainBand": {
 			"mode": "const_array",
 			"stripPrefix": "TERRAIN_BAND_",
 			"caseTransform": "lowercase"
 		},
-		"map.SpawnCategory": {
+		"kbve.map.v1.SpawnCategory": {
 			"mode": "const_array",
 			"stripPrefix": "SPAWN_CATEGORY_",
 			"caseTransform": "lowercase"
 		},
-		"map.ResourceType": {
+		"kbve.map.v1.ResourceType": {
 			"mode": "const_array",
-			"stripPrefix": "RESOURCE_",
+			"stripPrefix": "RESOURCE_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.ContainerType": {
+		"kbve.map.v1.ContainerType": {
 			"mode": "const_array",
-			"stripPrefix": "CONTAINER_",
+			"stripPrefix": "CONTAINER_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.CraftingStationType": {
+		"kbve.map.v1.CraftingStationType": {
 			"mode": "const_array",
-			"stripPrefix": "CRAFTING_STATION_",
+			"stripPrefix": "CRAFTING_STATION_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.GenerationMode": {
+		"kbve.map.v1.GenerationMode": {
 			"mode": "const_array",
-			"stripPrefix": "GENERATION_",
+			"stripPrefix": "GENERATION_MODE_",
 			"caseTransform": "lowercase"
 		},
-		"map.PersistenceMode": {
+		"kbve.map.v1.PersistenceMode": {
 			"mode": "const_array",
-			"stripPrefix": "PERSISTENCE_",
+			"stripPrefix": "PERSISTENCE_MODE_",
 			"caseTransform": "lowercase"
 		},
-		"map.StreamingHint": {
+		"kbve.map.v1.StreamingHint": {
 			"mode": "const_array",
-			"stripPrefix": "STREAMING_",
+			"stripPrefix": "STREAMING_HINT_",
 			"caseTransform": "lowercase"
 		},
-		"map.ReplicationHint": {
+		"kbve.map.v1.ReplicationHint": {
 			"mode": "const_array",
-			"stripPrefix": "REPLICATION_",
+			"stripPrefix": "REPLICATION_HINT_",
 			"caseTransform": "lowercase"
 		},
-		"map.HexTravelLink.TravelType": {
+		"kbve.map.v1.HexTravelLink.TravelType": {
 			"mode": "const_array",
-			"stripPrefix": "TRAVEL_",
+			"stripPrefix": "TRAVEL_TYPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.FootprintShape": {
+		"kbve.map.v1.FootprintShape": {
 			"mode": "const_array",
 			"stripPrefix": "FOOTPRINT_SHAPE_",
 			"caseTransform": "lowercase"
 		},
-		"map.CostSource": {
+		"kbve.map.v1.CostSource": {
 			"mode": "const_array",
 			"stripPrefix": "COST_SOURCE_",
 			"caseTransform": "lowercase"
 		},
-		"map.ServiceKind": {
+		"kbve.map.v1.ServiceKind": {
 			"mode": "const_array",
 			"stripPrefix": "SERVICE_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.InteractionKind": {
+			"mode": "const_array",
+			"stripPrefix": "INTERACTION_KIND_",
 			"caseTransform": "lowercase"
 		}
 	},
@@ -105,166 +122,180 @@
 	"constArrays": [
 		{
 			"name": "Biomes",
-			"sourceEnum": "map.Biome",
+			"sourceEnum": "kbve.map.v1.Biome",
 			"typeName": "BiomeValue",
 			"zodSchemaName": "BiomeSchema"
 		},
 		{
 			"name": "ZoneTypes",
-			"sourceEnum": "map.ZoneType",
+			"sourceEnum": "kbve.map.v1.ZoneType",
 			"typeName": "ZoneTypeValue",
 			"zodSchemaName": "ZoneTypeSchema"
 		},
 		{
 			"name": "RoomTypes",
-			"sourceEnum": "map.RoomType",
+			"sourceEnum": "kbve.map.v1.RoomType",
 			"typeName": "RoomTypeValue",
 			"zodSchemaName": "RoomTypeSchema"
 		},
 		{
 			"name": "Directions",
-			"sourceEnum": "map.Direction",
+			"sourceEnum": "kbve.map.v1.Direction",
 			"typeName": "DirectionValue",
 			"zodSchemaName": "DirectionSchema"
 		},
 		{
 			"name": "RoomModifiers",
-			"sourceEnum": "map.RoomModifier",
+			"sourceEnum": "kbve.map.v1.RoomModifier",
 			"typeName": "RoomModifierValue",
 			"zodSchemaName": "RoomModifierSchema"
 		},
 		{
 			"name": "WorldObjectTypes",
-			"sourceEnum": "map.WorldObjectType",
+			"sourceEnum": "kbve.map.v1.WorldObjectType",
 			"typeName": "WorldObjectTypeValue",
 			"zodSchemaName": "WorldObjectTypeSchema"
 		},
 		{
 			"name": "PoiTypes",
-			"sourceEnum": "map.PoiType",
+			"sourceEnum": "kbve.map.v1.PoiType",
 			"typeName": "PoiTypeValue",
 			"zodSchemaName": "PoiTypeSchema"
 		},
 		{
 			"name": "TerrainBands",
-			"sourceEnum": "map.TerrainBand",
+			"sourceEnum": "kbve.map.v1.TerrainBand",
 			"typeName": "TerrainBandValue",
 			"zodSchemaName": "TerrainBandSchema"
 		},
 		{
 			"name": "SpawnCategories",
-			"sourceEnum": "map.SpawnCategory",
+			"sourceEnum": "kbve.map.v1.SpawnCategory",
 			"typeName": "SpawnCategoryValue",
 			"zodSchemaName": "SpawnCategorySchema"
 		},
 		{
 			"name": "ResourceTypes",
-			"sourceEnum": "map.ResourceType",
+			"sourceEnum": "kbve.map.v1.ResourceType",
 			"typeName": "ResourceTypeValue",
 			"zodSchemaName": "ResourceTypeSchema"
 		},
 		{
 			"name": "ContainerTypes",
-			"sourceEnum": "map.ContainerType",
+			"sourceEnum": "kbve.map.v1.ContainerType",
 			"typeName": "ContainerTypeValue",
 			"zodSchemaName": "ContainerTypeSchema"
 		},
 		{
 			"name": "CraftingStationTypes",
-			"sourceEnum": "map.CraftingStationType",
+			"sourceEnum": "kbve.map.v1.CraftingStationType",
 			"typeName": "CraftingStationTypeValue",
 			"zodSchemaName": "CraftingStationTypeSchema"
 		},
 		{
 			"name": "GenerationModes",
-			"sourceEnum": "map.GenerationMode",
+			"sourceEnum": "kbve.map.v1.GenerationMode",
 			"typeName": "GenerationModeValue",
 			"zodSchemaName": "GenerationModeSchema"
 		},
 		{
 			"name": "PersistenceModes",
-			"sourceEnum": "map.PersistenceMode",
+			"sourceEnum": "kbve.map.v1.PersistenceMode",
 			"typeName": "PersistenceModeValue",
 			"zodSchemaName": "PersistenceModeSchema"
 		},
 		{
 			"name": "StreamingHints",
-			"sourceEnum": "map.StreamingHint",
+			"sourceEnum": "kbve.map.v1.StreamingHint",
 			"typeName": "StreamingHintValue",
 			"zodSchemaName": "StreamingHintSchema"
 		},
 		{
 			"name": "ReplicationHints",
-			"sourceEnum": "map.ReplicationHint",
+			"sourceEnum": "kbve.map.v1.ReplicationHint",
 			"typeName": "ReplicationHintValue",
 			"zodSchemaName": "ReplicationHintSchema"
 		},
 		{
 			"name": "TravelTypes",
-			"sourceEnum": "map.HexTravelLink.TravelType",
+			"sourceEnum": "kbve.map.v1.HexTravelLink.TravelType",
 			"typeName": "TravelTypeValue",
 			"zodSchemaName": "TravelTypeSchema"
 		},
 		{
 			"name": "FootprintShapes",
-			"sourceEnum": "map.FootprintShape",
+			"sourceEnum": "kbve.map.v1.FootprintShape",
 			"typeName": "FootprintShapeValue",
 			"zodSchemaName": "FootprintShapeSchema"
 		},
 		{
 			"name": "CostSources",
-			"sourceEnum": "map.CostSource",
+			"sourceEnum": "kbve.map.v1.CostSource",
 			"typeName": "CostSourceValue",
 			"zodSchemaName": "CostSourceSchema"
 		},
 		{
 			"name": "ServiceKinds",
-			"sourceEnum": "map.ServiceKind",
+			"sourceEnum": "kbve.map.v1.ServiceKind",
 			"typeName": "ServiceKindValue",
 			"zodSchemaName": "ServiceKindSchema"
+		},
+		{
+			"name": "InteractionKinds",
+			"sourceEnum": "kbve.map.v1.InteractionKind",
+			"typeName": "InteractionKindValue",
+			"zodSchemaName": "InteractionKindSchema"
 		}
 	],
 
-	"passthrough": ["map.TerrainConfig", "map.WaterConfig", "map.Color"],
-
-	"nullable": [
-		"map.TerrainConfig.*",
-		"map.WaterConfig.*",
-		"map.Zone.level_min",
-		"map.Zone.level_max",
-		"map.ZoneConnection.level_requirement",
-		"map.SpawnPoint.level_min",
-		"map.SpawnPoint.level_max"
+	"passthrough": [
+		"kbve.map.v1.TerrainConfig",
+		"kbve.map.v1.WaterConfig",
+		"kbve.common.v1.Color"
 	],
 
+	"nullable": [
+		"kbve.map.v1.TerrainConfig.*",
+		"kbve.map.v1.WaterConfig.*",
+		"kbve.map.v1.Zone.level_min",
+		"kbve.map.v1.Zone.level_max",
+		"kbve.map.v1.ZoneConnection.level_requirement",
+		"kbve.map.v1.SpawnPoint.level_min",
+		"kbve.map.v1.SpawnPoint.level_max"
+	],
+
+	"fieldOverrides": {
+		"kbve.map.v1.WorldObjectDef.id": "z.string()"
+	},
+
 	"refinements": {
-		"map.Color.r": ".min(0).max(1)",
-		"map.Color.g": ".min(0).max(1)",
-		"map.Color.b": ".min(0).max(1)",
-		"map.Color.a": ".min(0).max(1)",
-		"map.TerrainBandDef.min_height": ".min(0)",
-		"map.TerrainBandDef.body_darkness": ".min(0).max(1)",
-		"map.RoomSpawnWeight.weight": ".min(0)",
-		"map.TileHazard.trigger_chance": ".min(0).max(1)",
-		"map.SpawnPoint.spawn_weight": ".min(0)",
-		"map.PointOfInterest.radius": ".min(0)",
-		"map.WorldObjectDef.spawn_weight": ".min(0).max(1)",
-		"map.WorldObjectDef.harvest_yield": ".min(0)",
-		"map.WorldObjectDef.max_amount": ".min(0)",
-		"map.WorldObjectDef.initial_amount": ".min(0)",
-		"map.WorldObjectDef.max_health": ".min(0)",
-		"map.WorldObjectDef.footprint_width": ".min(1)",
-		"map.WorldObjectDef.footprint_height": ".min(1)",
-		"map.WorldObjectDef.construction_time_secs": ".min(0)",
-		"map.BuildCost.amount": ".min(1)",
-		"map.SeedPolicy.content_version": ".min(0)",
-		"map.HexWorldMap.hex_size": ".min(0)",
-		"map.EnvironmentConfig.sun_pitch": ".min(-90).max(90)",
-		"map.EnvironmentConfig.sun_yaw": ".min(0).max(360)",
-		"map.EnvironmentConfig.sun_intensity": ".min(0)",
-		"map.EnvironmentConfig.sky_intensity": ".min(0)",
-		"map.EnvironmentConfig.fog_density": ".min(0)",
-		"map.EnvironmentConfig.fog_height_falloff": ".min(0)",
-		"map.EnvironmentConfig.fog_start_distance": ".min(0)"
+		"kbve.common.v1.Color.r": ".min(0).max(1)",
+		"kbve.common.v1.Color.g": ".min(0).max(1)",
+		"kbve.common.v1.Color.b": ".min(0).max(1)",
+		"kbve.common.v1.Color.a": ".min(0).max(1)",
+		"kbve.map.v1.TerrainBandDef.min_height": ".min(0)",
+		"kbve.map.v1.TerrainBandDef.body_darkness": ".min(0).max(1)",
+		"kbve.map.v1.RoomSpawnWeight.weight": ".min(0)",
+		"kbve.map.v1.TileHazard.trigger_chance": ".min(0).max(1)",
+		"kbve.map.v1.SpawnPoint.spawn_weight": ".min(0)",
+		"kbve.map.v1.PointOfInterest.radius": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.spawn_weight": ".min(0).max(1)",
+		"kbve.map.v1.WorldObjectDef.harvest_yield": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.max_amount": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.initial_amount": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.max_health": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.footprint_width": ".min(1)",
+		"kbve.map.v1.WorldObjectDef.footprint_height": ".min(1)",
+		"kbve.map.v1.WorldObjectDef.construction_time_secs": ".min(0)",
+		"kbve.map.v1.BuildCost.amount": ".min(1)",
+		"kbve.map.v1.SeedPolicy.content_version": ".min(0)",
+		"kbve.map.v1.HexWorldMap.hex_size": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.sun_pitch": ".min(-90).max(90)",
+		"kbve.map.v1.EnvironmentConfig.sun_yaw": ".min(0).max(360)",
+		"kbve.map.v1.EnvironmentConfig.sun_intensity": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.sky_intensity": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_density": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_height_falloff": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_start_distance": ".min(0)"
 	}
 }
