@@ -1,194 +1,218 @@
 {
-  "generated_at": "2026-09-13T06:14:29Z",
+  "generated_at": "2026-09-14T05:59:55Z",
   "window": {
     "days": 7,
-    "since": "2026-09-06"
+    "since": "2026-09-07"
   },
   "totals": {
     "runs": 1000,
-    "success": 511,
-    "failure": 113,
-    "cancelled": 258,
-    "skipped": 80,
-    "other": 38,
-    "flaky": 0,
-    "success_rate": 81.9,
-    "avg_duration_s": 3383
+    "success": 552,
+    "failure": 119,
+    "cancelled": 207,
+    "skipped": 95,
+    "other": 27,
+    "flaky": 1,
+    "success_rate": 82.3,
+    "avg_duration_s": 1053
   },
   "totals_24h": {
-    "runs": 1000,
-    "success": 511,
-    "failure": 113,
-    "success_rate": 81.9
+    "runs": 644,
+    "success": 371,
+    "failure": 76,
+    "success_rate": 83.0
   },
   "workflows": [
     {
       "name": "CI",
-      "runs": 295,
-      "success": 107,
-      "failure": 50,
-      "cancelled": 79,
-      "skipped": 40,
-      "other": 19,
+      "runs": 305,
+      "success": 98,
+      "failure": 52,
+      "cancelled": 94,
+      "skipped": 45,
+      "other": 16,
       "flaky": 0,
-      "success_rate": 68.2,
-      "avg_duration_s": 5190
+      "success_rate": 65.3,
+      "avg_duration_s": 1836
     },
     {
       "name": "CI - CodeQL",
-      "runs": 295,
-      "success": 178,
-      "failure": 28,
-      "cancelled": 42,
-      "skipped": 40,
-      "other": 7,
+      "runs": 305,
+      "success": 179,
+      "failure": 31,
+      "cancelled": 46,
+      "skipped": 45,
+      "other": 4,
       "flaky": 0,
-      "success_rate": 86.4,
-      "avg_duration_s": 4494
+      "success_rate": 85.2,
+      "avg_duration_s": 694
     },
     {
       "name": "CI - Dev",
-      "runs": 175,
-      "success": 64,
-      "failure": 15,
-      "cancelled": 94,
+      "runs": 176,
+      "success": 104,
+      "failure": 21,
+      "cancelled": 49,
       "skipped": 0,
       "other": 2,
       "flaky": 0,
-      "success_rate": 81.0,
-      "avg_duration_s": 848
+      "success_rate": 83.2,
+      "avg_duration_s": 468
     },
     {
       "name": "CI - Actionlint",
-      "runs": 71,
-      "success": 27,
-      "failure": 6,
-      "cancelled": 37,
-      "skipped": 0,
+      "runs": 53,
+      "success": 31,
+      "failure": 5,
+      "cancelled": 11,
+      "skipped": 5,
       "other": 1,
       "flaky": 0,
-      "success_rate": 81.8,
-      "avg_duration_s": 1056
+      "success_rate": 86.1,
+      "avg_duration_s": 822
     },
     {
       "name": "CI - dbmate validate",
-      "runs": 49,
-      "success": 46,
+      "runs": 39,
+      "success": 29,
       "failure": 2,
-      "cancelled": 0,
+      "cancelled": 7,
       "skipped": 0,
       "other": 1,
       "flaky": 0,
-      "success_rate": 95.8,
-      "avg_duration_s": 2116
-    },
-    {
-      "name": "CI - Godot Tests",
-      "runs": 36,
-      "success": 22,
-      "failure": 8,
-      "cancelled": 6,
-      "skipped": 0,
-      "other": 0,
-      "flaky": 0,
-      "success_rate": 73.3,
-      "avg_duration_s": 986
+      "success_rate": 93.5,
+      "avg_duration_s": 414
     },
     {
       "name": "CI - Forgejo Mirror",
-      "runs": 23,
-      "success": 23,
+      "runs": 35,
+      "success": 35,
       "failure": 0,
       "cancelled": 0,
       "skipped": 0,
       "other": 0,
       "flaky": 0,
       "success_rate": 100.0,
-      "avg_duration_s": 1689
+      "avg_duration_s": 410
     },
     {
       "name": "CI - Sync Branches",
-      "runs": 15,
-      "success": 14,
+      "runs": 19,
+      "success": 19,
       "failure": 0,
       "cancelled": 0,
       "skipped": 0,
-      "other": 1,
+      "other": 0,
       "flaky": 0,
       "success_rate": 100.0,
-      "avg_duration_s": 2537
+      "avg_duration_s": 605
     },
     {
       "name": "CI - MC",
-      "runs": 10,
+      "runs": 18,
+      "success": 17,
+      "failure": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 94.4,
+      "avg_duration_s": 2875
+    },
+    {
+      "name": "Release",
+      "runs": 16,
+      "success": 12,
+      "failure": 4,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 1,
+      "success_rate": 75.0,
+      "avg_duration_s": 1830
+    },
+    {
+      "name": "Deploy",
+      "runs": 9,
+      "success": 9,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 100.0,
+      "avg_duration_s": 292
+    },
+    {
+      "name": "Release Intent",
+      "runs": 8,
+      "success": 8,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 100.0,
+      "avg_duration_s": 652
+    },
+    {
+      "name": "CI - dbmate deploy",
+      "runs": 4,
       "success": 4,
       "failure": 0,
       "cancelled": 0,
       "skipped": 0,
-      "other": 6,
-      "flaky": 0,
-      "success_rate": 100.0,
-      "avg_duration_s": 593
-    },
-    {
-      "name": "Release",
-      "runs": 8,
-      "success": 6,
-      "failure": 2,
-      "cancelled": 0,
-      "skipped": 0,
-      "other": 0,
-      "flaky": 0,
-      "success_rate": 75.0,
-      "avg_duration_s": 6613
-    },
-    {
-      "name": "Deploy",
-      "runs": 7,
-      "success": 7,
-      "failure": 0,
-      "cancelled": 0,
-      "skipped": 0,
       "other": 0,
       "flaky": 0,
       "success_rate": 100.0,
-      "avg_duration_s": 967
+      "avg_duration_s": 1617
     },
     {
-      "name": "Release Intent",
-      "runs": 7,
-      "success": 7,
-      "failure": 0,
-      "cancelled": 0,
-      "skipped": 0,
-      "other": 0,
-      "flaky": 0,
-      "success_rate": 100.0,
-      "avg_duration_s": 1042
-    },
-    {
-      "name": "CI - Atomic Branches",
+      "name": "CI - Unreal Plugins (verify)",
       "runs": 2,
+      "success": 1,
+      "failure": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 50.0,
+      "avg_duration_s": 1797
+    },
+    {
+      "name": "Daily Content",
+      "runs": 2,
+      "success": 1,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 1,
+      "flaky": 0,
+      "success_rate": 100.0,
+      "avg_duration_s": 2883
+    },
+    {
+      "name": "CI - E2E / dev",
+      "runs": 1,
       "success": 0,
-      "failure": 2,
+      "failure": 1,
       "cancelled": 0,
       "skipped": 0,
       "other": 0,
       "flaky": 0,
       "success_rate": 0.0,
-      "avg_duration_s": 4610
+      "avg_duration_s": 7458
     },
     {
-      "name": "CI - dbmate deploy",
-      "runs": 2,
-      "success": 2,
+      "name": "CI - Registry Cleanup (GHCR)",
+      "runs": 1,
+      "success": 1,
       "failure": 0,
       "cancelled": 0,
       "skipped": 0,
       "other": 0,
       "flaky": 0,
       "success_rate": 100.0,
-      "avg_duration_s": 1076
+      "avg_duration_s": 56
     },
     {
       "name": "CI Tracker Reaper",
@@ -200,19 +224,7 @@
       "other": 0,
       "flaky": 0,
       "success_rate": 100.0,
-      "avg_duration_s": 278
-    },
-    {
-      "name": "Daily Content",
-      "runs": 1,
-      "success": 0,
-      "failure": 0,
-      "cancelled": 0,
-      "skipped": 0,
-      "other": 1,
-      "flaky": 0,
-      "success_rate": 0.0,
-      "avg_duration_s": 770
+      "avg_duration_s": 56
     },
     {
       "name": "Graph Update: uv in /packages/python/fudster, /packages/python/kbve #1573064131",
@@ -227,18 +239,6 @@
       "avg_duration_s": 908
     },
     {
-      "name": "Graph Update: uv in /packages/python/graphify-wrapper #1572842787",
-      "runs": 1,
-      "success": 1,
-      "failure": 0,
-      "cancelled": 0,
-      "skipped": 0,
-      "other": 0,
-      "flaky": 0,
-      "success_rate": 100.0,
-      "avg_duration_s": 492
-    },
-    {
       "name": "Graph Update: uv in /packages/python/kbve #1572999302",
       "runs": 1,
       "success": 1,
@@ -249,113 +249,161 @@
       "flaky": 0,
       "success_rate": 100.0,
       "avg_duration_s": 56
+    },
+    {
+      "name": "cargo in /. - Update #1574664148",
+      "runs": 1,
+      "success": 0,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 1,
+      "flaky": 0,
+      "success_rate": 0.0,
+      "avg_duration_s": 5
+    },
+    {
+      "name": "github_actions in /. - Update #1574664141",
+      "runs": 1,
+      "success": 1,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 100.0,
+      "avg_duration_s": 208
+    },
+    {
+      "name": "npm_and_yarn in /. - Update #1574664154",
+      "runs": 1,
+      "success": 0,
+      "failure": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 1,
+      "flaky": 0,
+      "success_rate": 0.0,
+      "avg_duration_s": 6
+    },
+    {
+      "name": "pip in /. - Update #1574664153",
+      "runs": 1,
+      "success": 0,
+      "failure": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "other": 0,
+      "flaky": 0,
+      "success_rate": 0.0,
+      "avg_duration_s": 76
     }
   ],
   "recent_failures": [
     {
-      "name": "CI - Dev",
+      "name": "pip in /. - Update #1574664153",
       "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34740537090",
-      "finished_at": "2026-09-13T05:36:51Z"
-    },
-    {
-      "name": "CI - Dev",
-      "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34739647294",
-      "finished_at": "2026-09-13T05:32:32Z"
-    },
-    {
-      "name": "CI",
-      "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34739647288",
-      "finished_at": "2026-09-13T05:32:32Z"
-    },
-    {
-      "name": "CI - CodeQL",
-      "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34739647305",
-      "finished_at": "2026-09-13T05:32:32Z"
-    },
-    {
-      "name": "Release",
-      "branch": "kbve-mmorpg-server@0.0.1",
-      "event": "push",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34739147478",
-      "finished_at": "2026-09-13T05:02:29Z"
+      "event": "dynamic",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34811268810",
+      "finished_at": "2026-09-14T05:54:46Z"
     },
     {
       "name": "CI - Dev",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34738761076",
-      "finished_at": "2026-09-13T04:57:52Z"
-    },
-    {
-      "name": "CI - CodeQL",
-      "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34738761074",
-      "finished_at": "2026-09-13T04:57:51Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34806439765",
+      "finished_at": "2026-09-14T04:37:33Z"
     },
     {
       "name": "CI",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34738760924",
-      "finished_at": "2026-09-13T04:57:51Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34806439725",
+      "finished_at": "2026-09-14T04:37:33Z"
     },
     {
       "name": "CI - CodeQL",
-      "branch": "main",
-      "event": "push",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34737429515",
-      "finished_at": "2026-09-13T04:50:37Z"
-    },
-    {
-      "name": "CI - CodeQL",
-      "branch": "perf/ci-collapse-dev-push-queue",
+      "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34735608955",
-      "finished_at": "2026-09-13T04:32:59Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34806439745",
+      "finished_at": "2026-09-14T04:37:33Z"
+    },
+    {
+      "name": "CI - CodeQL",
+      "branch": "atom-post-publish-herbmail-api-v0.1.10",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34806413133",
+      "finished_at": "2026-09-14T04:32:11Z"
+    },
+    {
+      "name": "CI",
+      "branch": "atom-post-publish-herbmail-api-v0.1.10",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34806413118",
+      "finished_at": "2026-09-14T04:32:11Z"
     },
     {
       "name": "CI",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34737672055",
-      "finished_at": "2026-09-13T04:24:30Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34804958270",
+      "finished_at": "2026-09-14T04:09:12Z"
     },
     {
       "name": "CI - Dev",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34737672050",
-      "finished_at": "2026-09-13T04:24:30Z"
-    },
-    {
-      "name": "CI - Actionlint",
-      "branch": "dev",
-      "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34737672048",
-      "finished_at": "2026-09-13T04:24:30Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34804958215",
+      "finished_at": "2026-09-14T04:09:12Z"
     },
     {
       "name": "CI - CodeQL",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34737672088",
-      "finished_at": "2026-09-13T04:24:30Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34804958218",
+      "finished_at": "2026-09-14T04:09:12Z"
+    },
+    {
+      "name": "CI",
+      "branch": "fix/ci-format-gaps",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34801398334",
+      "finished_at": "2026-09-14T03:14:49Z"
+    },
+    {
+      "name": "CI",
+      "branch": "worktree-node-2421",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34791601361",
+      "finished_at": "2026-09-14T02:08:28Z"
+    },
+    {
+      "name": "CI",
+      "branch": "worktree-mmorpg-death-notice",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34786012432",
+      "finished_at": "2026-09-14T00:11:16Z"
     },
     {
       "name": "CI",
       "branch": "dev",
       "event": "pull_request",
-      "url": "https://github.com/KBVE/kbve/actions/runs/34735889615",
-      "finished_at": "2026-09-13T04:14:41Z"
+      "url": "https://github.com/KBVE/kbve/actions/runs/34790907628",
+      "finished_at": "2026-09-13T23:57:07Z"
+    },
+    {
+      "name": "CI - CodeQL",
+      "branch": "dev",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34790907639",
+      "finished_at": "2026-09-13T23:57:07Z"
+    },
+    {
+      "name": "CI - Dev",
+      "branch": "dev",
+      "event": "pull_request",
+      "url": "https://github.com/KBVE/kbve/actions/runs/34790907626",
+      "finished_at": "2026-09-13T23:57:07Z"
     }
   ]
 }
