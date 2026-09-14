@@ -2,7 +2,6 @@
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 import NPCDBPanel from './NPCDBPanel.astro';
-import NPCDBDialogue from './NPCDBDialogue.astro';
 import { INpcSchema } from '@/data/schema';
 
 const { data } = Astro.props;
@@ -77,6 +76,5 @@ const hero = {
 	<BentoProse eyebrow="Profile" heading="Overview">
 		<slot />
 		<NPCDBPanel data={data} />
-		<NPCDBDialogue data={data} />
 	</BentoProse>
 </BentoDoc>

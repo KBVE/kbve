@@ -97,14 +97,16 @@ const ASTRO_ONLY_FIELDS = new Set([
 // `encodeRegistry` rejects an unknown key rather than silently encoding
 // nothing, which is what makes the next renamed field fail the build instead of
 // reaching consumers as a default -- so this set has to stay accurate.
-// `dialogue` and `dialogue_tree` are RESERVED in kbve/npc/v1 (fields 24 and
-// 50). v1 replaces them with `dialogue_graph_refs`, pointing at a
-// kbve.dialogue.v1.DialogueGraph authored outside the NPC -- and no such graph
-// exists yet, so there is nothing to point at. Converting the 8 inline
-// `dialogue` blocks and 13 `dialogue_tree` blocks into graphs is its own lane
-// with its own content decisions; parking them here keeps them in npcdb.json,
-// where every current consumer reads them, instead of guessing a mapping.
-const NOT_IN_PROTO = new Set(['role', 'dialogue', 'dialogueTree']);
+// `dialogue_tree` is RESERVED in kbve/npc/v1 (field 50). v1 replaces it with
+// `dialogue_graph_refs`, pointing at a kbve.dialogue.v1.DialogueGraph authored
+// outside the NPC. The 13 remaining trees are converted in their own lane; the
+// key is parked here until then so it stays in npcdb.json, where the current
+// consumers read it.
+//
+// `dialogue` is gone from this set: those 8 blocks were trigger-keyed line
+// pools, which is what FlavorPool is, and they now author `flavor_text`
+// directly.
+const NOT_IN_PROTO = new Set(['role', 'dialogueTree']);
 
 /** Deep copy with every NOT_IN_PROTO key removed, for the wire encode only. */
 function stripNotInProto(node) {

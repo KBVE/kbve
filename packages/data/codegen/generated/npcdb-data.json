@@ -608,17 +608,17 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Welcome to the tavern, traveler! What can I get you today?",
             "Pull up a stool — the cloud winds are cold tonight."
           ]
         },
         {
           "trigger": "trade",
-          "lines": [
+          "messages": [
             "I've got potions, fresh fish, and the occasional rare item.",
             "Check back often — my stock changes with the tides."
           ]
@@ -4877,10 +4877,10 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Fleet ready. Where are we sending them?",
             "Every chassis on the board, captain. Your call.",
             "Wheels lubed, fuel topped, drivers alert."
@@ -4888,35 +4888,35 @@
         },
         {
           "trigger": "mining",
-          "lines": [
+          "messages": [
             "Miners en route. They will fan out on arrival.",
             "Drill bits warm. Ore is borrowed time anyway."
           ]
         },
         {
           "trigger": "defense",
-          "lines": [
+          "messages": [
             "Defenders deployed. They hold or they fall back.",
             "Turrets up. Biters will think twice."
           ]
         },
         {
           "trigger": "combat",
-          "lines": [
+          "messages": [
             "Strike package away. Make it count.",
             "No survivors at the target. Acknowledged."
           ]
         },
         {
           "trigger": "sync",
-          "lines": [
+          "messages": [
             "New chassis registered with the grid.",
             "Headcount updated. The roster is clean."
           ]
         },
         {
           "trigger": "unregistered",
-          "lines": [
+          "messages": [
             "Some vehicles are still off-grid. Run a sync.",
             "I count more cars than transponders. Sync them."
           ]
@@ -6055,10 +6055,10 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Convoys rolling, manifests clean. How can I help?",
             "Routes are short today — fewer biters on the south road.",
             "Pickup, dropoff, repeat. Easy job. Mostly."
@@ -6066,7 +6066,7 @@
         },
         {
           "trigger": "deposit",
-          "lines": [
+          "messages": [
             "Manifest closed. Numbers match.",
             "Trunk empty. Next run on the board."
           ]
@@ -6126,10 +6126,10 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Peace, traveler. The path to the throne is long.",
             "Patience and wisdom will serve you well."
           ]
@@ -6841,10 +6841,10 @@
         "movementType": "MOVEMENT_TYPE_PATROL",
         "firstStrike": true
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Reno. What is dying today?",
             "Lieutenant on station. Awaiting orders.",
             "Walls hold or we move outward. Your call."
@@ -6852,7 +6852,7 @@
         },
         {
           "trigger": "rally",
-          "lines": [
+          "messages": [
             "On me. Tight wedge. Move.",
             "Hold the line — fall back on my mark, not before."
           ]
@@ -7663,10 +7663,10 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Your vault is sealed and surveyed.",
             "I keep what dies with you — and what does not.",
             "Eight by eight, give or take. Pack tight."
@@ -7674,7 +7674,7 @@
         },
         {
           "trigger": "deposit",
-          "lines": [
+          "messages": [
             "Tucked away. Safer with me than with you.",
             "Counted twice. Logged twice."
           ]
@@ -8762,10 +8762,10 @@
         "movementType": "MOVEMENT_TYPE_PATROL",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Tann here. Wall holding?",
             "Plates are bowed but the rivets hold.",
             "Stand clear of the welder."
@@ -8773,7 +8773,7 @@
         },
         {
           "trigger": "repair",
-          "lines": [
+          "messages": [
             "Patched. It will last the night.",
             "Worse on the inside than on the spec sheet."
           ]
@@ -9285,10 +9285,10 @@
         "movementType": "MOVEMENT_TYPE_STATIONARY",
         "firstStrike": false
       },
-      "dialogue": [
+      "flavorText": [
         {
           "trigger": "greeting",
-          "lines": [
+          "messages": [
             "Welcome to the Exchange, engineer. Spend wisely.",
             "Coin moves the factory. What will you trade for?",
             "Need stock? My shelves are deep.",
@@ -9297,7 +9297,7 @@
         },
         {
           "trigger": "buy",
-          "lines": [
+          "messages": [
             "A solid pick — back to the line with you.",
             "Pleasure doing business.",
             "Stamped, sealed, yours."
@@ -9305,7 +9305,7 @@
         },
         {
           "trigger": "empty_pocket",
-          "lines": [
+          "messages": [
             "Come back when the pockets jingle.",
             "No coin, no deal. Mine more."
           ]

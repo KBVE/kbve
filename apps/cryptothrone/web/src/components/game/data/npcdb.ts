@@ -23,10 +23,17 @@ export function isHostileRef(ref: string): boolean {
 	return getNpc(ref)?.faction?.faction_id === 'hostile';
 }
 
-/** First greeting line authored on the npcdb entry, if any. */
+/**
+ * First greeting line authored on the npcdb entry, if any.
+ *
+ * Reads `flavor_text`: a trigger-keyed pool of interchangeable lines is what
+ * FlavorPool is, so the separate `dialogue` list folded into it. `greeting` is
+ * the trigger those entries were authored with; `greet` is the spelling
+ * kbve/npc/v1 documents, so both are accepted.
+ */
 export function getGreetingLine(ref: string): string | undefined {
-	const greeting = getNpc(ref)?.dialogue?.find(
-		(d) => d.trigger === 'greeting',
+	const greeting = getNpc(ref)?.flavor_text?.find(
+		(d) => d.trigger === 'greeting' || d.trigger === 'greet',
 	);
-	return greeting?.lines?.[0];
+	return greeting?.messages?.[0];
 }
