@@ -22,7 +22,7 @@ use crate::data::NpcDef;
 /// A freshly-minted pet instance id (ULID, mint timestamp embedded), preserved
 /// across every move (trade hands the same entity over, so the id never changes).
 pub fn mint_pet_id() -> String {
-    ulid::Ulid::new().to_string()
+    ulid::Ulid::generate().to_string()
 }
 
 /// Marker: this entity is a caught pet instance.

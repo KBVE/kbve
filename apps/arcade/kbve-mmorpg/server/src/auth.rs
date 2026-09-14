@@ -39,7 +39,7 @@ impl Identity {
     /// Nothing about a guest is stored -- close the tab and the name is gone --
     /// which is the whole point of letting randoms in to try the build.
     pub fn guest() -> Self {
-        let id = ulid::Ulid::new().to_string();
+        let id = ulid::Ulid::generate().to_string();
         let tail = &id[id.len() - 6..];
         Self {
             name: format!("guest-{}", tail.to_lowercase()),

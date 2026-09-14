@@ -614,7 +614,7 @@ pub struct SpellCooldowns(pub HashMap<(u16, String), u32>);
 /// grant); preserved across every move (drop → ground → pickup, equip, trade, corpse
 /// loot); a fungible-stack split mints a fresh id for the detached portion.
 pub fn mint_item_id() -> String {
-    ulid::Ulid::new().to_string()
+    ulid::Ulid::generate().to_string()
 }
 
 /// One inventory stack: a stable instance `id`, the item `item_ref`, and how many of it.

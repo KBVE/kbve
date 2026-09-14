@@ -62,11 +62,11 @@ impl Deref for ConnectionId {
 }
 
 pub fn new_ulid_string() -> String {
-    Ulid::new().to_string()
+    Ulid::generate().to_string()
 }
 
 pub fn new_ulid_cow() -> Cow<'static, str> {
-    Cow::Owned(Ulid::new().to_string())
+    Cow::Owned(Ulid::generate().to_string())
 }
 
 pub fn parse_ulid(s: &str) -> Option<Ulid> {
@@ -94,7 +94,7 @@ pub fn ulid_to_cow_bytes(ulid: &Ulid) -> Cow<'_, [u8]> {
 }
 
 pub fn tagged_ulid(prefix: &str) -> String {
-    format!("{}_{}", prefix, Ulid::new())
+    format!("{}_{}", prefix, Ulid::generate())
 }
 
 impl Default for ConnectionId {
@@ -105,7 +105,7 @@ impl Default for ConnectionId {
 
 impl ConnectionId {
     pub fn new() -> Self {
-        Self(Ulid::new())
+        Self(Ulid::generate())
     }
 
     #[allow(clippy::should_implement_trait)]
