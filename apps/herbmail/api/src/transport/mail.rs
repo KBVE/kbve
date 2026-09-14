@@ -9,6 +9,8 @@ use axum::{
 };
 use jedi::jwt_cache::{JwtCacheError, TokenInfo, get_jwt_cache};
 use mail_builder::MessageBuilder;
+use std::borrow::Cow;
+
 use mail_parser::{MessageParser, MimeHeaders};
 use mail_send::{SmtpClientBuilder, smtp::message::Message};
 use serde::Deserialize;
@@ -245,11 +247,20 @@ fn policy_status(reason: &str) -> StatusCode {
 /// rows hold the plain text the user typed. Either way the client gets
 /// `text` (and `html` when the sender only supplied HTML), never the
 /// undecoded MIME.
-fn render_body(direction: &str, raw: &str) -> Value {
+fn render_body(direction: &str, raw: &str, prologue: Option<&str>) -> Value {
     if direction != "in" {
         return json!({ "text": truncate(raw), "html": Value::Null, "attachments": [] });
     }
-    let Some(parsed) = MessageParser::default().parse(raw.as_bytes()) else {
+    // The stored body starts at the first part delimiter: the Content-Type
+    // declaring the boundary is in the headers column, not in the body. Handed
+    // the body alone the parser cannot see a multipart at all and returns the
+    // whole thing as text, which is how part boundaries and raw markup ended up
+    // rendered as the message.
+    let reassembled = match prologue {
+        Some(p) if !p.trim().is_empty() => Cow::Owned(format!("{p}\r\n\r\n{raw}")),
+        _ => Cow::Borrowed(raw),
+    };
+    let Some(parsed) = MessageParser::default().parse(reassembled.as_bytes()) else {
         return json!({ "text": truncate(raw), "html": Value::Null, "attachments": [] });
     };
     let text = parsed.body_text(0).map(|t| truncate(&t));
@@ -437,8 +448,8 @@ async fn inbox(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
 
 /// Inbound bodies are raw MIME, so a thread preview has to be decoded before it
 /// is truncated; taking the first bytes of the stored body shows headers.
-fn snippet(direction: &str, raw: &str) -> String {
-    let rendered = render_body(direction, raw);
+fn snippet(direction: &str, raw: &str, prologue: Option<&str>) -> String {
+    let rendered = render_body(direction, raw, prologue);
     let text = rendered
         .get("text")
         .and_then(Value::as_str)
@@ -495,7 +506,12 @@ async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
             let raw = t.get("last_body").and_then(Value::as_str).unwrap_or("");
             let mut out = t.clone();
             out.remove("last_body");
-            out.insert("last_snippet".into(), json!(snippet(direction, raw)));
+            let prologue = t.get("last_mime_prologue").and_then(Value::as_str);
+            out.insert(
+                "last_snippet".into(),
+                json!(snippet(direction, raw, prologue)),
+            );
+            out.remove("last_mime_prologue");
             Value::Object(out)
         })
         .collect();
@@ -536,13 +552,15 @@ async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
         .map(|m| {
             let direction = m.get("direction").and_then(Value::as_str).unwrap_or("in");
             let raw = m.get("body").and_then(Value::as_str).unwrap_or("");
-            let body = render_body(direction, raw);
+            let prologue = m.get("mime_prologue").and_then(Value::as_str);
+            let body = render_body(direction, raw, prologue);
             let failed = m
                 .get("error")
                 .and_then(Value::as_str)
                 .is_some_and(|e| !e.is_empty());
             let mut out = m.clone();
             out.remove("headers");
+            out.remove("mime_prologue");
             out.insert(
                 "error".into(),
                 if failed {
@@ -587,10 +605,12 @@ async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
     };
     let direction = row.get("direction").and_then(Value::as_str).unwrap_or("in");
     let raw = row.get("body").and_then(Value::as_str).unwrap_or("");
-    let rendered = render_body(direction, raw);
+    let prologue = row.get("mime_prologue").and_then(Value::as_str);
+    let rendered = render_body(direction, raw, prologue);
     let mut out = row.clone();
     out.remove("body");
     out.remove("headers");
+    out.remove("mime_prologue");
     let failed = row
         .get("error")
         .and_then(Value::as_str)
@@ -746,6 +766,45 @@ mod tests {
         assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
     }
 
+    /// The shape stalwart_ingest actually stores: the body begins at the
+    /// first part delimiter and the Content-Type declaring the boundary is
+    /// only in the headers. Parsed without it, every Gmail message rendered
+    /// as raw MIME.
+    #[test]
+    fn multipart_body_needs_its_prologue_to_parse() {
+        let body = "--BOUND123\r\nContent-Type: text/plain; charset=\"UTF-8\"\r\n\r\nhow ya doing?\r\n\
+--BOUND123\r\nContent-Type: text/html; charset=\"UTF-8\"\r\n\r\n<div dir=\"ltr\">how ya doing?</div>\r\n\
+--BOUND123--\r\n";
+        let prologue = "Content-Type: multipart/alternative; boundary=\"BOUND123\"";
+
+        let without = render_body("in", body, None);
+        let text = without.get("text").and_then(Value::as_str).unwrap_or("");
+        assert!(
+            text.contains("BOUND123") || text.contains("Content-Type"),
+            "expected the undecoded failure mode, got {text:?}"
+        );
+
+        let with = render_body("in", body, Some(prologue));
+        let text = with.get("text").and_then(Value::as_str).unwrap_or("");
+        assert_eq!(text.trim(), "how ya doing?", "text part not decoded");
+        let html = with.get("html").and_then(Value::as_str).unwrap_or("");
+        assert!(html.contains("<div"), "html part not decoded: {html:?}");
+        assert!(
+            !text.contains("BOUND123") && !html.contains("BOUND123"),
+            "part delimiters leaked into the rendered body"
+        );
+    }
+
+    /// A blank prologue must not corrupt a body that parses on its own.
+    #[test]
+    fn empty_prologue_is_ignored() {
+        let plain = "just text";
+        assert_eq!(
+            render_body("in", plain, Some("   ")),
+            render_body("in", plain, None)
+        );
+    }
+
     #[test]
     fn thread_snippets_decode_mime_before_truncating() {
         let mime = concat!(
@@ -754,7 +813,7 @@ mod tests {
             "\r\n",
             "aGVsbG8gdGhlcmU=",
         );
-        let out = snippet("in", mime);
+        let out = snippet("in", mime, None);
         assert_eq!(out, "hello there");
         assert!(!out.contains("Content-Type"));
         assert!(!out.contains("aGVsbG8"));
@@ -763,7 +822,7 @@ mod tests {
     #[test]
     fn thread_snippets_are_capped_and_flattened() {
         let body = format!("line one\n\nline two{}", "x".repeat(500));
-        let out = snippet("out", &body);
+        let out = snippet("out", &body, None);
         assert_eq!(out.chars().count(), 200);
         assert!(out.starts_with("line one line two"));
         assert!(!out.contains('\n'));
@@ -886,7 +945,7 @@ mod tests {
             "<div>Why do I need to reply?</div>\r\n",
             "--xyz--\r\n",
         );
-        let body = render_body("in", raw);
+        let body = render_body("in", raw, None);
         assert_eq!(
             body["text"].as_str().unwrap().trim(),
             "Why do I need to reply?"
@@ -903,7 +962,7 @@ mod tests {
             "\r\n",
             "<p>Hello &amp; welcome</p><p>Bye</p>\r\n",
         );
-        let body = render_body("in", raw);
+        let body = render_body("in", raw, None);
         let text = body["text"].as_str().unwrap();
         assert!(text.contains("Hello & welcome"));
         assert!(text.contains("Bye"));
@@ -911,7 +970,7 @@ mod tests {
 
     #[test]
     fn outbound_rows_are_plain_text_already() {
-        let body = render_body("out", "typed by the user");
+        let body = render_body("out", "typed by the user", None);
         assert_eq!(body["text"], "typed by the user");
         assert!(body["html"].is_null());
     }

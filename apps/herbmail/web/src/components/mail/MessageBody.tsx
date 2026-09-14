@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import DOMPurify from 'dompurify';
-import { ImageOff } from 'lucide-react';
+import { FileText, ImageOff, MoreHorizontal } from 'lucide-react';
 
 interface Props {
 	text: string | null;
@@ -64,9 +64,39 @@ function srcdocFor(html: string, showImages: boolean): string {
 </head><body>${html}</body></html>`;
 }
 
+
+/// Where the sender's own words stop and the quoted chain begins. Gmail and
+/// friends prefix the quote with an attribution line and then '>' markers, so
+/// the first of those that is followed only by quote-ish lines is the seam.
+function splitQuoted(text: string): { body: string; quoted: string } {
+	const lines = text.split('\n');
+	const attribution = /^\s*(on .+wrote:|-{2,}\s*original message|from:\s)/i;
+
+	for (let i = 0; i < lines.length; i += 1) {
+		const isMarker = lines[i].startsWith('>') || attribution.test(lines[i]);
+		if (!isMarker) continue;
+		const rest = lines.slice(i);
+		const meaningful = rest.filter((l) => l.trim() !== '');
+		const quoteish = meaningful.filter(
+			(l) => l.startsWith('>') || attribution.test(l),
+		);
+		// Require the tail to be mostly quote, so a stray '>' mid-message does
+		// not swallow everything the sender actually wrote.
+		if (meaningful.length > 0 && quoteish.length / meaningful.length >= 0.6) {
+			return {
+				body: lines.slice(0, i).join('\n').trimEnd(),
+				quoted: rest.join('\n').trim(),
+			};
+		}
+	}
+	return { body: text, quoted: '' };
+}
+
 export function MessageBody({ text, html, truncated }: Props) {
 	const frameRef = useRef<HTMLIFrameElement | null>(null);
 	const [showImages, setShowImages] = useState(false);
+	const [showQuote, setShowQuote] = useState(false);
+	const [rich, setRich] = useState(false);
 	const [height, setHeight] = useState(160);
 
 	const sanitized = useMemo(() => (html ? clean(html) : null), [html]);
@@ -79,16 +109,19 @@ export function MessageBody({ text, html, truncated }: Props) {
 		[sanitized, showImages],
 	);
 
-	// Scripts cannot run inside (sandbox withholds allow-scripts and the CSP
-	// forbids them), so the frame cannot report its own height. allow-same-origin
-	// lets the parent measure it instead, which is only safe *because* scripts
-	// are withheld -- granting both is what makes a sandbox meaningless.
-	//
-	// Measuring once is not enough: images arrive after load, and revealing them
-	// reflows the document. A single measurement renders a tall message as a
-	// sliver, so the parent observes the body instead of sampling it.
+	const plain = text && text.trim() ? text : null;
+	// The decoded text reads in the app's own theme, so that is the default.
+	// The sheet of paper is a deliberate second view rather than the only one:
+	// mail HTML carries its own light-background colours and cannot simply be
+	// dropped onto a dark surface.
+	const showFrame = srcdoc !== null && (rich || plain === null);
+	const parts = useMemo(
+		() => (plain ? splitQuoted(plain) : { body: '', quoted: '' }),
+		[plain],
+	);
+
 	useEffect(() => {
-		if (!srcdoc) return;
+		if (!srcdoc || !showFrame) return;
 		const frame = frameRef.current;
 		if (!frame) return;
 
@@ -117,51 +150,81 @@ export function MessageBody({ text, html, truncated }: Props) {
 			frame.removeEventListener('load', attach);
 			observer?.disconnect();
 		};
-	}, [srcdoc]);
+	}, [srcdoc, showFrame]);
 
-	if (srcdoc) {
-		return (
-			<div className="hm-body-wrap">
-				{blocked && (
-					<div className="hm-images-blocked">
-						<ImageOff size={14} aria-hidden="true" />
-						<span>Images in this message were not loaded.</span>
-						<button
-							type="button"
-							className="hm-btn hm-btn-ghost hm-btn-tiny"
-							onClick={() => setShowImages(true)}>
-							Show images
-						</button>
-					</div>
-				)}
-				<iframe
-					ref={frameRef}
-					className="hm-body-frame"
-					title="Message content"
-					sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-					referrerPolicy="no-referrer"
-					srcDoc={srcdoc}
-					style={{ height: `${height}px` }}
-				/>
-				{truncated && (
-					<p className="hm-muted hm-truncated">Message truncated.</p>
-				)}
-			</div>
-		);
+	if (!plain && !srcdoc) {
+		return <p className="hm-muted">Empty message.</p>;
 	}
 
-	if (text && text.trim()) {
-		return (
-			<div className="hm-body-wrap">
-				<pre className="hm-body hm-body-text">{text}</pre>
-				{truncated && (
-					<p className="hm-muted hm-truncated">Message truncated.</p>
-				)}
-			</div>
-		);
-	}
+	return (
+		<div className="hm-body-wrap">
+			{!showFrame && plain && (
+				<>
+					<pre className="hm-body hm-body-text">{parts.body}</pre>
+					{parts.quoted && (
+						<>
+							<button
+								type="button"
+								className="hm-quote-toggle"
+								aria-expanded={showQuote}
+								onClick={() => setShowQuote((v) => !v)}
+							>
+								<MoreHorizontal size={14} aria-hidden="true" />
+								<span>
+									{showQuote ? 'Hide quoted text' : 'Show quoted text'}
+								</span>
+							</button>
+							{showQuote && (
+								<pre className="hm-body hm-body-text hm-body-quoted">
+									{parts.quoted}
+								</pre>
+							)}
+						</>
+					)}
+				</>
+			)}
 
-	return <p className="hm-muted">Empty message.</p>;
+			{showFrame && (
+				<>
+					{blocked && (
+						<div className="hm-images-blocked">
+							<ImageOff size={14} aria-hidden="true" />
+							<span>Images in this message were not loaded.</span>
+							<button
+								type="button"
+								className="hm-btn hm-btn-ghost hm-btn-tiny"
+								onClick={() => setShowImages(true)}
+							>
+								Show images
+							</button>
+						</div>
+					)}
+					<iframe
+						ref={frameRef}
+						className="hm-body-frame"
+						title="Message content"
+						sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+						referrerPolicy="no-referrer"
+						srcDoc={srcdoc ?? ''}
+						style={{ height: `${height}px` }}
+					/>
+				</>
+			)}
+
+			{srcdoc && plain && (
+				<button
+					type="button"
+					className="hm-quote-toggle"
+					onClick={() => setRich((v) => !v)}
+				>
+					<FileText size={14} aria-hidden="true" />
+					<span>{rich ? 'Plain text' : 'Formatted view'}</span>
+				</button>
+			)}
+
+			{truncated && <p className="hm-muted hm-truncated">Message truncated.</p>}
+		</div>
+	);
 }
 
 export default MessageBody;

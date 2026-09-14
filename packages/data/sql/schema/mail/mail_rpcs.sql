@@ -414,7 +414,7 @@ AS $$
                'subject',      m.subject,
                'body',         left(m.body, 1048576),
                'body_truncated', (length(coalesce(m.body, '')) > 1048576),
-               'headers',      m.headers,
+               'mime_prologue', mail.mime_prologue(m.headers),
                'message_id',   m.message_id,
                'in_reply_to',  m.in_reply_to,
                'received_at',  m.received_at,
@@ -592,6 +592,7 @@ AS $$
                    'subject',        t.subject,
                    'body',           left(t.body, 1048576),
                    'body_truncated', (length(coalesce(t.body, '')) > 1048576),
+                   'mime_prologue',  mail.mime_prologue(t.headers),
                    'message_id',     t.message_id,
                    'in_reply_to',    t.in_reply_to,
                    'received_at',    t.received_at,
@@ -655,6 +656,7 @@ AS $$
                'last_direction', t.last_direction,
                'last_status',    t.last_status,
                'last_body',      left(t.last_body, 8192),
+               'last_mime_prologue', mail.mime_prologue(t.last_headers),
                'has_failure',    t.has_failure
            ) ORDER BY t.last_activity DESC, t.thread_id DESC), '[]'::jsonb)
       FROM (
@@ -666,6 +668,7 @@ AS $$
                  last_msg.direction AS last_direction,
                  last_msg.status    AS last_status,
                  last_msg.body      AS last_body,
+                 last_msg.last_headers,
                  g.participants
             FROM (
                 SELECT m.thread_id,
@@ -699,7 +702,8 @@ AS $$
                  GROUP BY m.user_id, m.thread_id
             ) AS g
             JOIN LATERAL (
-                SELECT lm.subject, lm.direction, lm.status, lm.body
+                SELECT lm.subject, lm.direction, lm.status, lm.body,
+                       lm.headers AS last_headers
                   FROM mail.messages AS lm
                  WHERE lm.user_id = g.user_id
                    AND lm.thread_id = g.thread_id
