@@ -9,7 +9,6 @@ const PROTO_MODULES: &[&str] = &[
     "kbve.snapshot",
     "kbve.pool",
     "kbve.schema",
-    "kbve.osrs",
     "kbve.rcon",
 ];
 
@@ -63,7 +62,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         proto_dir.join("snapshot.proto"),
         proto_dir.join("pool.proto"),
         proto_dir.join("schema.proto"),
-        proto_dir.join("osrs.proto"),
         proto_dir.join("rcon.proto"),
     ];
 
