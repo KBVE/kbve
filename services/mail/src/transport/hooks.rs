@@ -116,6 +116,21 @@ fn no_such_user(recipients: &[&str]) -> String {
     }
 }
 
+/// Constant-time comparison so the hook secret cannot be probed by timing.
+/// `==` on `&str` short-circuits at the first differing byte, which leaks the
+/// length of the matching prefix one request at a time.
+fn ct_eq(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
 fn bearer_authorized(headers: &HeaderMap) -> Option<bool> {
     let secret = std::env::var("STALWART_HOOK_SECRET").ok()?;
     if secret.is_empty() {
@@ -126,7 +141,7 @@ fn bearer_authorized(headers: &HeaderMap) -> Option<bool> {
         headers
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
-            .map(|v| v == expected)
+            .map(|v| ct_eq(v, &expected))
             .unwrap_or(false),
     )
 }
@@ -230,6 +245,37 @@ mod tests {
             }
         })
         .to_string()
+    }
+
+    #[test]
+    fn ct_eq_matches_and_rejects() {
+        assert!(ct_eq("Bearer hunter2", "Bearer hunter2"));
+        assert!(!ct_eq("Bearer hunter2", "Bearer hunter3"));
+        // A shared prefix must not read as a match; that is the whole point.
+        assert!(!ct_eq("Bearer hunter", "Bearer hunter2"));
+        assert!(!ct_eq("", "Bearer hunter2"));
+        assert!(ct_eq("", ""));
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn bearer_authorized_distinguishes_unset_from_wrong() {
+        unsafe { std::env::remove_var("STALWART_HOOK_SECRET") };
+        let mut headers = HeaderMap::new();
+        // Unset -> None, which the middleware turns into 503 rather than 401:
+        // a misconfigured service must not read as a failed credential.
+        assert_eq!(bearer_authorized(&headers), None);
+
+        unsafe { std::env::set_var("STALWART_HOOK_SECRET", "hunter2") };
+        assert_eq!(bearer_authorized(&headers), Some(false));
+
+        headers.insert(header::AUTHORIZATION, "Bearer wrong".parse().unwrap());
+        assert_eq!(bearer_authorized(&headers), Some(false));
+
+        headers.insert(header::AUTHORIZATION, "Bearer hunter2".parse().unwrap());
+        assert_eq!(bearer_authorized(&headers), Some(true));
+
+        unsafe { std::env::remove_var("STALWART_HOOK_SECRET") };
     }
 
     #[test]
