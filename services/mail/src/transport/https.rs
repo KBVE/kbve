@@ -66,6 +66,28 @@ fn cors_layer(allowed: Vec<String>) -> CorsLayer {
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
 }
 
+/// An empty allowlist means `AllowOrigin::any()`, so a missing or misspelled
+/// `MAIL_ALLOWED_ORIGINS` silently turns every browser on the internet into a
+/// permitted origin against an API that holds the service key. That used to be
+/// a startup warning, which nothing reads. Refuse to boot instead, and make the
+/// permissive mode something a deployment has to ask for by name.
+fn resolve_origins() -> Result<Vec<String>> {
+    let allowed = allowed_origins();
+    if !allowed.is_empty() {
+        return Ok(allowed);
+    }
+    if std::env::var("MAIL_ALLOW_ANY_ORIGIN").as_deref() == Ok("true") {
+        tracing::warn!(
+            "MAIL_ALLOW_ANY_ORIGIN=true — CORS allows any origin; never set in production"
+        );
+        return Ok(allowed);
+    }
+    anyhow::bail!(
+        "MAIL_ALLOWED_ORIGINS is empty; set the origin allowlist, or \
+         MAIL_ALLOW_ANY_ORIGIN=true to allow any origin (local development only)"
+    )
+}
+
 pub async fn serve() -> Result<()> {
     let host = std::env::var("HTTP_HOST").unwrap_or_else(|_| "0.0.0.0".into());
     let port: u16 = std::env::var("HTTP_PORT")
@@ -74,10 +96,14 @@ pub async fn serve() -> Result<()> {
         .unwrap_or(5600);
     let addr: SocketAddr = format!("{host}:{port}").parse()?;
 
+    // Before the listener binds: a boot that fails is a CrashLoopBackOff a
+    // human sees, where a warning is a line nobody greps for.
+    let origins = resolve_origins()?;
+
     let listener = TcpListener::bind(addr).await?;
     info!("HTTP listening on http://{addr}");
 
-    axum::serve(listener, router(allowed_origins()))
+    axum::serve(listener, router(origins))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 
@@ -180,6 +206,31 @@ mod tests {
         let allowed = vec!["https://kbve.com".to_string()];
         assert!(origin_allowed(&allowed, "https://kbve.com"));
         assert!(!origin_allowed(&allowed, "https://evil.kbve.com"));
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn an_empty_origin_allowlist_refuses_to_boot_unless_asked_for() {
+        unsafe {
+            std::env::remove_var("MAIL_ALLOWED_ORIGINS");
+            std::env::remove_var("MAIL_ALLOW_ANY_ORIGIN");
+        }
+        assert!(resolve_origins().is_err());
+
+        unsafe { std::env::set_var("MAIL_ALLOW_ANY_ORIGIN", "true") };
+        assert_eq!(resolve_origins().unwrap(), Vec::<String>::new());
+
+        // Only the exact string opts in; a typo must not open the door.
+        unsafe { std::env::set_var("MAIL_ALLOW_ANY_ORIGIN", "1") };
+        assert!(resolve_origins().is_err());
+
+        unsafe {
+            std::env::remove_var("MAIL_ALLOW_ANY_ORIGIN");
+            std::env::set_var("MAIL_ALLOWED_ORIGINS", "https://kbve.com");
+        }
+        assert_eq!(resolve_origins().unwrap(), vec!["https://kbve.com"]);
+
+        unsafe { std::env::remove_var("MAIL_ALLOWED_ORIGINS") };
     }
 
     #[test]
