@@ -227,7 +227,7 @@
 		"recharts": "^3.10.1",
 		"reflect-metadata": "^0.2.2",
 		"rollup-plugin-copy": "^3.5.0",
-		"shiki": "^1.22.0",
+		"shiki": "^4.4.3",
 		"styled-components": "6.5.3",
 		"tailwind-merge": "^3.6.0",
 		"three": "^0.185.1",
