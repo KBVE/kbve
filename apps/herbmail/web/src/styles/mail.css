@@ -534,12 +534,45 @@
 	gap: 0.5rem;
 }
 
+/* The formatted view is a sheet of paper, and it should look like a
+   deliberate one rather than a white rectangle punched through the page:
+   inset, rounded, and bordered like every other surface here. */
 .hm-body-frame {
 	width: 100%;
-	border: 0;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.5rem;
 	display: block;
+	background: #fff;
+	color-scheme: light;
+}
+
+.hm-quote-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	align-self: flex-start;
+	padding: 0.2rem 0.55rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 999px;
 	background: transparent;
-	color-scheme: dark;
+	color: var(--sl-color-gray-3);
+	font-size: 0.72rem;
+	cursor: pointer;
+}
+
+.hm-quote-toggle:hover,
+.hm-quote-toggle:focus-visible {
+	color: var(--sl-color-white);
+	border-color: var(--sl-color-gray-4);
+}
+
+/* Quoted text is context, not the message. */
+.hm-body-quoted {
+	margin: 0;
+	padding-left: 0.75rem;
+	border-left: 2px solid var(--sl-color-gray-5);
+	color: var(--sl-color-gray-3);
+	font-size: 0.82rem;
 }
 
 .hm-images-blocked {
