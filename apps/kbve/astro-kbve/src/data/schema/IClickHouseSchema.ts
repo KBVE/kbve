@@ -8,16 +8,16 @@
 import {
 	LogEntrySchema,
 	LogStatsBucketSchema,
-	LogQueryRequestSchema,
-	LogQueryResponseSchema,
-	LogStatsResponseSchema,
+	QueryLogsRequestSchema,
+	QueryLogsResponseSchema,
+	QueryLogStatsResponseSchema,
 	SeverityLevelSchema,
 	SeverityLevels,
 	type LogEntry,
 	type LogStatsBucket,
-	type LogQueryRequest,
-	type LogQueryResponse,
-	type LogStatsResponse,
+	type QueryLogsRequest,
+	type QueryLogsResponse,
+	type QueryLogStatsResponse,
 	type SeverityLevelValue,
 } from '@kbve/proto/clickhouse-schema';
 
@@ -25,9 +25,9 @@ import {
 export {
 	LogEntrySchema,
 	LogStatsBucketSchema,
-	LogQueryRequestSchema,
-	LogQueryResponseSchema,
-	LogStatsResponseSchema,
+	QueryLogsRequestSchema,
+	QueryLogsResponseSchema,
+	QueryLogStatsResponseSchema,
 	SeverityLevelSchema,
 	SeverityLevels,
 };
@@ -36,9 +36,9 @@ export {
 export type {
 	LogEntry,
 	LogStatsBucket,
-	LogQueryRequest,
-	LogQueryResponse,
-	LogStatsResponse,
+	QueryLogsRequest,
+	QueryLogsResponse,
+	QueryLogStatsResponse,
 	SeverityLevelValue,
 };
 
@@ -72,7 +72,7 @@ export interface QueryData {
 	count: number;
 }
 
-/** Stats query response (alias for LogStatsResponse with rows alias) */
+/** Stats query response (alias for QueryLogStatsResponse with rows alias) */
 export interface StatsData {
 	rows: StatRow[];
 	count: number;

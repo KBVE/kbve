@@ -1,8 +1,8 @@
 /**
  * Canonical Forgejo wire types for the dashboard.
  *
- * Single source of truth: packages/data/proto/git/forgejo.proto →
- * codegen/generated/forgejo-schema.ts. This barrel re-exports the generated
+ * Single source of truth: packages/proto/kbve/git/v1/git_forgejo.proto →
+ * codegen/generated/git-schema.ts. This barrel re-exports the generated
  * types so the dashboard stops hand-maintaining its own copies. A few message
  * fields that Forgejo always returns are narrowed from optional to required
  * here, so existing call sites keep working without optional chaining.
@@ -22,7 +22,7 @@ import type {
 	ForgejoReleaseAsset,
 	ForgejoIssue as GenForgejoIssue,
 	ForgejoTeam as GenForgejoTeam,
-} from '@kbve/proto/forgejo-schema';
+} from '@kbve/proto/git-schema';
 
 export type {
 	ForgejoOwner,
@@ -53,7 +53,7 @@ export type {
 	ForgejoPullMeta,
 	ForgejoPermissions,
 	ForgejoRegistrationToken,
-} from '@kbve/proto/forgejo-schema';
+} from '@kbve/proto/git-schema';
 
 // Forgejo always returns these nested objects for the records the dashboard
 // loads; narrow them to required to match the previous hand-written interfaces.

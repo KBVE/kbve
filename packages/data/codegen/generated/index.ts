@@ -14,7 +14,7 @@ export * from './common-schema.js';
 export * from './discordsh-schema.js';
 export * from './firecracker-schema.js';
 export * from './forum-schema.js';
-export * from './github-schema.js';
+export * from './git-schema.js';
 export * from './groq-schema.js';
 export * from './icons-schema.js';
 export * from './itemdb-schema.js';

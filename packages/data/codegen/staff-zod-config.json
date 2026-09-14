@@ -1,17 +1,16 @@
 {
 	"enums": {
-		"kbve.staff.StaffPermission": {
+		"kbve.staff.v1.StaffPermission": {
 			"mode": "const_array",
-			"stripPrefix": "STAFF_PERM_",
+			"stripPrefix": "STAFF_PERMISSION_",
 			"caseTransform": "lowercase",
 			"skipUnspecified": false
 		}
 	},
-
 	"constArrays": [
 		{
 			"name": "StaffPermissions",
-			"sourceEnum": "kbve.staff.StaffPermission",
+			"sourceEnum": "kbve.staff.v1.StaffPermission",
 			"typeName": "StaffPermissionValue",
 			"zodSchemaName": "StaffPermissionSchema"
 		}
