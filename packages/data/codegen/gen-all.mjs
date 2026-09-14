@@ -61,6 +61,7 @@ async function formatGenerated(filePath) {
 
 import { protoRegistry as protos } from './lib/proto-registry.mjs';
 import { hashProtoClosure } from './lib/proto-closure.mjs';
+import { kbveProtoDescriptor } from './lib/proto-descriptor.mjs';
 
 // Optional filter: pass a proto name as CLI arg to regenerate only that one
 const filterName = process.argv[2];
@@ -120,11 +121,16 @@ for (const proto of selected) {
 		? resolve(__dirname, proto.outputPath)
 		: resolve(generatedDir, `${proto.name}-schema.ts`);
 
+	// A migrated domain describes its wire shape in packages/proto, and that is
+	// also what encodes the data artifacts. Reading the frozen descriptor here
+	// would emit a schema for a shape nothing on disk is written in.
+	const canonical = proto.canonicalPackages !== undefined;
+
 	await generateAndWriteZod({
-		descriptorPath,
+		descriptorPath: canonical ? kbveProtoDescriptor() : descriptorPath,
 		configPath,
 		outputPath,
-		protoPackage: proto.package,
+		protoPackage: canonical ? proto.canonicalPackages : proto.package,
 	});
 	await formatGenerated(outputPath);
 	console.log(`  ✓ ${proto.name}-schema.ts`);

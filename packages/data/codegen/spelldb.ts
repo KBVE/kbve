@@ -3,7 +3,7 @@
  * spell pool.
  *
  * The codegen (gen-spelldb-data.mjs) emits `spelldb-data.json` in proto-canonical
- * form: camelCase keys + prefixed enum values (SPELL_SCHOOL_*, SPELL_TARGET_*).
+ * form: camelCase keys + prefixed enum values (ELEMENT_*, SPELL_TARGET_*).
  * The unified type (`Spell`, from the proto-generated `spelldb-schema.ts`)
  * describes the authoring shape: snake_case keys + bare enum values. This loader
  * inverts the exact transform the generator applies, so every consumer reads ONE
@@ -23,10 +23,10 @@ export type {
 
 // Mirror of ENUM_PREFIX in gen-spelldb-data.mjs (keyed by camelCase field name).
 const ENUM_PREFIX: Record<string, string> = {
-	school: 'SPELL_SCHOOL_',
+	school: 'ELEMENT_',
 	target: 'SPELL_TARGET_',
 	effect: 'SPELL_EFFECT_',
-	rarity: 'SPELL_RARITY_',
+	rarity: 'RARITY_',
 };
 
 function camelToSnake(key: string): string {
