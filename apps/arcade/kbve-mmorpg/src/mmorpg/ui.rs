@@ -44,7 +44,10 @@ impl Plugin for UiPlugin {
 
         // Only this build knows there is a server to be connected to.
         #[cfg(feature = "net")]
-        app.add_systems(EguiPrimaryContextPass, draw_link.after(apply_theme));
+        app.add_systems(
+            EguiPrimaryContextPass,
+            (draw_link, draw_nameplates).after(apply_theme),
+        );
     }
 }
 
@@ -84,6 +87,92 @@ fn draw_link(mut contexts: EguiContexts, session: Res<super::net::Session>) -> R
                 ui.label(egui::RichText::new(text).color(ACTIVE.subtext0).size(12.0));
             });
         });
+    Ok(())
+}
+
+/// How far above a character's origin its name floats, and how far away a name
+/// stops being drawn at all.
+///
+/// The origin is the middle of the capsule, so this clears the head rather than
+/// the feet. The cull is there because a name is legible long after the body
+/// under it has become four pixels, and forty of them stacked on the horizon is
+/// not a crowd, it is a wall of text.
+#[cfg(feature = "net")]
+const NAMEPLATE_RISE: f32 = 1.35;
+#[cfg(feature = "net")]
+const NAMEPLATE_RANGE: f32 = 60.0;
+
+/// Name every other player in the world, above their head.
+///
+/// Painted rather than laid out: these follow bodies that move every frame, and
+/// an egui window per player would be a window whose position is the only thing
+/// it ever has to say. The layer is `Background` so the HUD's own windows are
+/// drawn over the top of a name rather than under it.
+///
+/// Guests are named in the muted colour and signed-in players in the bright
+/// one. That distinction used to be the capsule's tint, and it goes here now
+/// that a remote player is wearing a body instead: which of the two people in
+/// front of you owns their name is worth seeing at a glance, and the alternative
+/// -- tinting the rig -- would mean cloning a material per player to say it.
+///
+/// No depth test: egui paints over the scene, so a name is visible through the
+/// hill its owner is standing behind. The range cull is what keeps that from
+/// being a map-wide x-ray.
+///
+/// Puppets only, which is every replicated player except you. Your own
+/// replicated entity carries a name too, and it does not stand where you do --
+/// it is the server's copy of you, and the body you steer is local -- so naming
+/// it would hang your name over a spot you are walking away from.
+#[cfg(feature = "net")]
+fn draw_nameplates(
+    mut contexts: EguiContexts,
+    cameras: Query<(&Camera, &GlobalTransform), With<Camera3d>>,
+    others: Query<
+        (
+            &GlobalTransform,
+            &mmorpg_net::PlayerName,
+            &mmorpg_net::Guest,
+        ),
+        With<super::character::Puppet>,
+    >,
+) -> Result {
+    let Ok((camera, view)) = cameras.single() else {
+        return Ok(());
+    };
+    let ctx = contexts.ctx_mut()?;
+    let painter = ctx.layer_painter(egui::LayerId::new(
+        egui::Order::Background,
+        egui::Id::new("nameplates"),
+    ));
+    // `world_to_viewport` answers in physical pixels and egui lays out in
+    // points; on a retina display that is a factor of two, and a name drawn
+    // without it sits off the bottom-right of the screen.
+    let per_point = ctx.pixels_per_point();
+    let eye = view.translation();
+
+    for (at, name, guest) in &others {
+        let head = at.translation() + Vec3::Y * NAMEPLATE_RISE;
+        if eye.distance(head) > NAMEPLATE_RANGE {
+            continue;
+        }
+        // An `Err` here is a point behind the camera, which is the common case
+        // for everyone standing behind you.
+        let Ok(screen) = camera.world_to_viewport(view, head) else {
+            continue;
+        };
+        let colour = if guest.0 {
+            ACTIVE.subtext0
+        } else {
+            ACTIVE.lavender
+        };
+        painter.text(
+            egui::pos2(screen.x / per_point, screen.y / per_point),
+            egui::Align2::CENTER_BOTTOM,
+            &name.0,
+            egui::FontId::proportional(13.0),
+            colour,
+        );
+    }
     Ok(())
 }
 

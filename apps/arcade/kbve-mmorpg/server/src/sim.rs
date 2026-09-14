@@ -20,16 +20,10 @@ use mmorpg_net::{
     Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, PlayerId, PlayerInput, PlayerName, TICK_HZ,
 };
 
-use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights};
+use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights, movement};
 
 use crate::limits::PlayerCount;
 use crate::token::unpack_identity;
-
-/// Ground speed. Mirrors the client's walk speed so prediction and the
-/// authoritative step agree; a mismatch shows up as a character that rubber-bands
-/// while running in a straight line.
-const WALK_SPEED: f32 = 4.2;
-const SPRINT_SPEED: f32 = 7.4;
 
 /// The capsule's radius and the length between its caps, and how far its centre
 /// therefore sits above whatever it is standing on.
@@ -93,7 +87,7 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
     app.insert_resource(NetcodeKey(private_key));
     app.insert_resource(GameAddr(game_addr));
 
-    app.add_systems(Startup, start_listening);
+    app.add_systems(Startup, (start_listening, spawn_landmarks));
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
@@ -146,6 +140,31 @@ const GROUND_CHUNKS: i32 = 2;
 /// The chunk colliders currently spawned, by coordinate.
 #[derive(Resource, Default)]
 struct Ground(HashMap<IVec2, Entity>);
+
+/// Stand the landmark pillars up, once.
+///
+/// The client had them and the server did not, so a player who walked into one
+/// stopped on their own screen and kept going on everyone else's -- the exact
+/// drift that makes a replicated body arrive somewhere its owner never stood.
+/// Both halves read the same table out of `mmorpg_world`, so there is nothing
+/// to keep in step by hand.
+///
+/// Unlike the ground these are never streamed: twelve static cuboids cost
+/// nothing to keep, and the alternative is a player walking through a pillar
+/// during the frame it was being spawned back in.
+fn spawn_landmarks(mut commands: Commands) {
+    for at in mmorpg_world::landmarks() {
+        commands.spawn((
+            RigidBody::Static,
+            Collider::cuboid(
+                mmorpg_world::PILLAR.x,
+                mmorpg_world::PILLAR.y,
+                mmorpg_world::PILLAR.z,
+            ),
+            Position(at),
+        ));
+    }
+}
 
 /// Keeps a collider under every player and nowhere else.
 ///
@@ -310,23 +329,84 @@ fn on_disconnected(
 
 /// Turn held keys into velocity, once per tick, for every character.
 ///
+/// Speed and the rule that reaches it both come from `mmorpg_world`, so there is
+/// nothing here to drift from the client. This server used to walk at 4.2 and
+/// sprint at 7.4 while the client walked at 2.2 and ran at 5.5, and since the
+/// client picks a remote player's animation from the replicated speed, every
+/// stroller was animated as a jogger and every sprinter outran the fastest clip
+/// there is.
+///
 /// Kinematic bodies rather than dynamic: this is a character controller, and a
 /// player should not be shoved off a ledge because someone ran into them.
 /// Height is [`stand_on_ground`]'s, not this one's.
-fn drive_players(mut players: Query<(&ActionState<PlayerInput>, &mut LinearVelocity)>) {
-    for (action, mut velocity) in &mut players {
-        let PlayerInput::Move(intent) = action.0 else {
-            velocity.0.x = 0.0;
-            velocity.0.z = 0.0;
-            continue;
+fn drive_players(
+    time: Res<Time<Fixed>>,
+    spatial: SpatialQuery,
+    mut players: Query<(
+        Entity,
+        &Position,
+        &ActionState<PlayerInput>,
+        &mut LinearVelocity,
+    )>,
+) {
+    let dt = time.delta_secs();
+    let nose = Collider::sphere(CAPSULE_RADIUS * 0.9);
+    for (entity, at, action, mut velocity) in &mut players {
+        let wish = match action.0 {
+            PlayerInput::Move(intent) => {
+                let speed = if intent.sprint {
+                    movement::RUN_SPEED
+                } else {
+                    movement::WALK_SPEED
+                };
+                intent.to_world_dir() * speed
+            }
+            PlayerInput::Idle => Vec3::ZERO,
         };
-        let dir = intent.to_world_dir();
-        let speed = if intent.sprint {
-            SPRINT_SPEED
-        } else {
-            WALK_SPEED
+        // Walls, the same way the client finds them. A kinematic body is moved
+        // by its velocity and by nothing else -- static colliders do not push
+        // one out, which is the whole reason a character controller wants to be
+        // kinematic -- so a pillar that stops a player on their own screen did
+        // nothing at all here, and the server walked their body clean through
+        // it and out the far side of the map.
+        let wall = Dir3::new(wish)
+            .ok()
+            .and_then(|dir| {
+                spatial.cast_shape(
+                    &nose,
+                    at.0,
+                    Quat::IDENTITY,
+                    dir,
+                    &ShapeCastConfig::from_max_distance(movement::WALL_REACH),
+                    &SpatialQueryFilter::default().with_excluded_entities([entity]),
+                )
+            })
+            .map(|hit| hit.normal1)
+            .filter(|normal| movement::is_wall(*normal))
+            .map(|normal| Vec3::new(normal.x, 0.0, normal.z).normalize_or_zero())
+            .filter(|normal| normal.length_squared() > 0.5);
+        let wish = match wall {
+            Some(normal) => {
+                let along = movement::slide(wish, normal);
+                // A wish that barely survives the slide is a player pressed
+                // into a wall, not one walking along it.
+                if along.length() < movement::WALL_GLANCE {
+                    Vec3::ZERO
+                } else {
+                    along
+                }
+            }
+            None => wish,
         };
-        velocity.0.x = dir.x * speed;
-        velocity.0.z = dir.z * speed;
+
+        // Through the shared rule rather than straight to the wish: the client
+        // accelerates and swings its heading round over several ticks, and a
+        // server that snapped to full speed in the new direction cut every
+        // corner its player walked around -- drift that grows with every turn
+        // and puts a body where nobody steered it.
+        let planar = Vec3::new(velocity.0.x, 0.0, velocity.0.z);
+        let next = movement::steer(planar, wish, dt);
+        velocity.0.x = next.x;
+        velocity.0.z = next.z;
     }
 }
