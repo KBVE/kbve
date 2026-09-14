@@ -39,7 +39,18 @@ function formatTrigger(trigger: string): string {
 	);
 }
 
-const dialogue = npc.dialogue ?? [];
+// `dialogue` is reserved in kbve/npc/v1 -- it is superseded by
+// dialogue_graph_refs, and no graph has been authored yet -- so it reaches this
+// component only through INpcSchema's .passthrough(), untyped. The frontmatter
+// still carries it and this page is still the only thing that renders it, so
+// the shape is asserted here until the dialogue-graph migration lands.
+type DialogueEntry = {
+	trigger: string;
+	lines?: string[];
+	condition?: string;
+};
+
+const dialogue = (npc.dialogue ?? []) as DialogueEntry[];
 const hasDialogue = dialogue.length > 0;
 ---
 

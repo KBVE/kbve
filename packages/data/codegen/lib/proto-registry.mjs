@@ -28,6 +28,7 @@ export const protoRegistry = [
 		name: 'npcdb',
 		protoFile: 'npc/npcdb.proto',
 		package: 'npc',
+		canonicalPackages: ['kbve.npc.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'itemdb',
