@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Bumped whenever a type below changes shape. netcode refuses a client whose
 /// id differs, which turns a wire mismatch into a clean rejection at connect
 /// rather than a deserialize panic three messages in.
-pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F01;
+pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F02;
 
 /// The server's simulation rate. The client ticks at the same rate; lightyear
 /// interpolates the remainder for a browser running at whatever the compositor
@@ -45,6 +45,18 @@ pub struct PlayerName(pub String);
 /// Whether this character is a guest, so the client can badge it.
 #[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
 pub struct Guest(pub bool);
+
+/// Which outfit this character is wearing, as an index into the client's
+/// wardrobe.
+///
+/// A number rather than a name because the server has no wardrobe and wants
+/// none: the table is art, it lives with the art, and the client's lookup wraps,
+/// so any value the server picks is an outfit. What the server owns is that
+/// everyone is told the *same* number -- before this, each client guessed an
+/// outfit from the player id, which agreed between viewers by luck of the
+/// arithmetic and disagreed with the body its own owner was wearing.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub struct Outfit(pub u8);
 
 /// One tick of intent from a client.
 ///
@@ -161,6 +173,7 @@ impl Plugin for MmorpgProtocolPlugin {
         app.component::<PlayerId>().replicate();
         app.component::<PlayerName>().replicate();
         app.component::<Guest>().replicate();
+        app.component::<Outfit>().replicate();
 
         // Movement. Predicted, so the local player turns on the frame the key
         // is pressed instead of a round trip later; avian owns these types and

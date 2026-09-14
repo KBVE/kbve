@@ -17,7 +17,8 @@ use lightyear::netcode::prelude::server::TokenUserData;
 use lightyear::prelude::server::*;
 use lightyear::prelude::*;
 use mmorpg_net::{
-    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, PlayerId, PlayerInput, PlayerName, TICK_HZ,
+    Guest, MMORPG_PROTOCOL_ID, MmorpgProtocolPlugin, Outfit, PlayerId, PlayerInput, PlayerName,
+    TICK_HZ,
 };
 
 use mmorpg_world::{CHUNK_SIZE, chunk_at, chunk_heights, movement};
@@ -91,7 +92,10 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
     app.add_observer(on_link);
     app.add_observer(on_connected);
     app.add_observer(on_disconnected);
-    app.add_systems(FixedUpdate, (drive_players, stand_on_ground).chain());
+    app.add_systems(
+        FixedUpdate,
+        (drive_players, stand_on_ground, keep_players_apart).chain(),
+    );
     app.add_systems(Update, stream_ground);
 
     app
@@ -140,6 +144,47 @@ const GROUND_CHUNKS: i32 = 2;
 /// The chunk colliders currently spawned, by coordinate.
 #[derive(Resource, Default)]
 struct Ground(HashMap<IVec2, Entity>);
+
+/// How close two players may stand before the world eases them apart, and how
+/// fast it does it.
+///
+/// Two capsule radii, so they touch rather than overlap. The push is gentle on
+/// purpose: this is not collision, it is the world declining to let two bodies
+/// occupy one spot, which is what makes a fight readable when several people
+/// are swinging at the same thing.
+const PERSONAL_SPACE: f32 = CAPSULE_RADIUS * 2.0;
+const SEPARATION_SPEED: f32 = 1.5;
+
+/// Ease overlapping players apart.
+///
+/// Not a collider, and deliberately not: two kinematic bodies do not collide in
+/// avian at all -- that is what kinematic means -- and giving players hard
+/// collision would mean a body that can be shoved, blocked and wedged by
+/// someone else, which is a thing the server would then have to arbitrate.
+/// Nudging them is the part that is worth having.
+///
+/// It runs on the server alone. A client that did this by itself would push its
+/// own body somewhere the server does not have it, which is the same disagreement
+/// every other part of this file exists to avoid; here it happens once, where
+/// everyone can see the result.
+fn keep_players_apart(time: Res<Time<Fixed>>, mut players: Query<&mut Position, With<PlayerId>>) {
+    let dt = time.delta_secs();
+    let mut pairs = players.iter_combinations_mut();
+    while let Some([mut a, mut b]) = pairs.fetch_next() {
+        let apart = Vec3::new(b.0.x - a.0.x, 0.0, b.0.z - a.0.z);
+        let gap = apart.length();
+        if gap >= PERSONAL_SPACE {
+            continue;
+        }
+        // Standing in exactly the same spot has no direction to leave by, and
+        // two players who spawned on top of each other would otherwise stay
+        // there forever. Any direction will do, as long as it is not zero.
+        let away = Dir3::new(apart).unwrap_or(Dir3::X);
+        let step = (SEPARATION_SPEED * dt).min((PERSONAL_SPACE - gap) * 0.5);
+        a.0 -= away * step;
+        b.0 += away * step;
+    }
+}
 
 /// Stand the landmark pillars up, once.
 ///
@@ -298,6 +343,12 @@ fn on_connected(
             PlayerId(index as u64),
             PlayerName(who.name.clone()),
             Guest(who.guest),
+            // Counted, for now, which is enough to tell two strangers apart.
+            // It is on the wire rather than worked out client-side so that
+            // every viewer -- the player themselves included -- is told the
+            // same one, and so that an account's saved outfit has somewhere to
+            // arrive later without touching the protocol again.
+            Outfit(index as u8),
             OwnedBy(client),
             RigidBody::Kinematic,
             Collider::capsule(CAPSULE_RADIUS, CAPSULE_LENGTH),
@@ -435,5 +486,86 @@ fn drive_players(
         let next = movement::steer(planar, wish, dt);
         velocity.0.x = next.x;
         velocity.0.z = next.z;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Runs the separation rule for a second of ticks over the given start
+    /// positions, and answers with how far apart the two ended up.
+    fn settle(a: Vec3, b: Vec3) -> f32 {
+        let mut world = World::new();
+        let mut time = Time::<Fixed>::default();
+        time.advance_by(core::time::Duration::from_secs_f64(
+            1.0 / f64::from(TICK_HZ),
+        ));
+        world.insert_resource(time);
+        world.spawn((PlayerId(0), Position(a)));
+        world.spawn((PlayerId(1), Position(b)));
+
+        let mut schedule = Schedule::default();
+        schedule.add_systems(keep_players_apart);
+        for _ in 0..TICK_HZ {
+            schedule.run(&mut world);
+        }
+
+        let mut found = world.query::<&Position>();
+        let all: Vec<Vec3> = found.iter(&world).map(|at| at.0).collect();
+        Vec3::new(all[0].x, 0.0, all[0].z).distance(Vec3::new(all[1].x, 0.0, all[1].z))
+    }
+
+    /// Two players pressed together end up standing beside each other rather
+    /// than inside each other.
+    #[test]
+    fn overlapping_players_are_eased_apart() {
+        let gap = settle(Vec3::ZERO, Vec3::new(0.1, 0.0, 0.0));
+        assert!(
+            (gap - PERSONAL_SPACE).abs() < 0.01,
+            "ended {gap} apart, wanted {PERSONAL_SPACE}"
+        );
+    }
+
+    /// Two players standing in exactly the same spot have no direction to
+    /// leave by, and must not stay there.
+    #[test]
+    fn players_in_the_same_spot_still_separate() {
+        let gap = settle(Vec3::ZERO, Vec3::ZERO);
+        assert!(gap > 0.5, "ended {gap} apart, still on top of each other");
+    }
+
+    /// Players who are already clear of each other are left alone.
+    #[test]
+    fn players_with_room_are_not_pushed() {
+        let apart = Vec3::new(5.0, 0.0, 0.0);
+        let gap = settle(Vec3::ZERO, apart);
+        assert!((gap - apart.x).abs() < f32::EPSILON, "moved to {gap} apart");
+    }
+
+    /// The push is an ease, not a teleport: a second is long enough to settle
+    /// a small overlap and not long enough to hide one that is not settling.
+    #[test]
+    fn separation_is_gradual() {
+        let mut world = World::new();
+        let mut time = Time::<Fixed>::default();
+        time.advance_by(core::time::Duration::from_secs_f64(
+            1.0 / f64::from(TICK_HZ),
+        ));
+        world.insert_resource(time);
+        world.spawn((PlayerId(0), Position(Vec3::ZERO)));
+        world.spawn((PlayerId(1), Position(Vec3::new(0.05, 0.0, 0.0))));
+
+        let mut schedule = Schedule::default();
+        schedule.add_systems(keep_players_apart);
+        schedule.run(&mut world);
+
+        let mut found = world.query::<&Position>();
+        let all: Vec<Vec3> = found.iter(&world).map(|at| at.0).collect();
+        let moved = all[0].distance(Vec3::ZERO);
+        assert!(
+            moved <= SEPARATION_SPEED / f32::from(TICK_HZ) + f32::EPSILON,
+            "one tick moved a body {moved} m"
+        );
     }
 }
