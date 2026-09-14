@@ -10756,6 +10756,7 @@ dependencies = [
  "lightyear",
  "mmorpg_ai",
  "mmorpg_net",
+ "mmorpg_rules",
  "mmorpg_world",
  "ron",
  "serde",
@@ -10771,13 +10772,18 @@ dependencies = [
  "avian3d",
  "axum 0.8.9",
  "bevy",
+ "bevy_behavior",
  "bevy_kbve_net",
+ "bevy_pathfinder",
+ "combat",
  "http-body-util",
  "jedi",
  "jsonwebtoken",
  "lightyear",
  "lightyear_avian3d",
+ "mmorpg_ai",
  "mmorpg_net",
+ "mmorpg_rules",
  "mmorpg_world",
  "rand 0.10.2",
  "serde",
@@ -12829,6 +12835,7 @@ dependencies = [
  "bevy",
  "bevy_behavior",
  "bevy_pathfinder",
+ "mmorpg_world",
 ]
 
 [[package]]
@@ -12839,6 +12846,13 @@ dependencies = [
  "bevy",
  "lightyear",
  "serde",
+]
+
+[[package]]
+name = "mmorpg_rules"
+version = "0.1.0"
+dependencies = [
+ "combat",
 ]
 
 [[package]]

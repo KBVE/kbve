@@ -58,7 +58,11 @@ pub fn router() -> Router {
                 .layer(tower_http::timeout::TimeoutLayer::with_status_code(
                     StatusCode::REQUEST_TIMEOUT,
                     Duration::from_secs(15),
-                )),
+                ))
+                // These routes take `{username, accept}`. They had no limit of
+                // their own and inherited the global one, which is now sized for
+                // inbound mail with attachments -- 32 MiB of it.
+                .layer(tower_http::limit::RequestBodyLimitLayer::new(16 * 1024)),
         )
 }
 

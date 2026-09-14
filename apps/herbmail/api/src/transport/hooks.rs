@@ -101,6 +101,21 @@ fn reject(status: u16, message: &str) -> Json<Value> {
     }))
 }
 
+/// Constant-time comparison so the hook secret cannot be probed by timing.
+/// `==` on `&str` short-circuits at the first differing byte, which leaks the
+/// length of the matching prefix one request at a time.
+fn ct_eq(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
 fn bearer_authorized(headers: &HeaderMap) -> Option<bool> {
     let secret = std::env::var("STALWART_HOOK_SECRET").ok()?;
     if secret.is_empty() {
@@ -111,7 +126,7 @@ fn bearer_authorized(headers: &HeaderMap) -> Option<bool> {
         headers
             .get(header::AUTHORIZATION)
             .and_then(|v| v.to_str().ok())
-            .map(|v| v == expected)
+            .map(|v| ct_eq(v, &expected))
             .unwrap_or(false),
     )
 }

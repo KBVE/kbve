@@ -23,16 +23,22 @@ use std::sync::{Arc, Mutex};
 
 use bevy::prelude::*;
 use bevy_kbve_net::client::{ClientTransport, GameClient};
+use combat::{ActiveEffects, Combatant, Dead};
 use lightyear::input::input_buffer::InputBuffer;
 use lightyear::input::native::prelude::{ActionState, InputMarker};
 use lightyear::prelude::client::ClientPlugins;
 use lightyear::prelude::client::input::InputSystems;
 use lightyear::prelude::{Connected, Controlled, Disconnected};
-use mmorpg_net::{Guest, MoveIntent, Outfit, PlayerId, PlayerInput, PlayerName, TICK_HZ};
+use mmorpg_net::{
+    Guest, Health, MoveIntent, NpcId, Outfit, PlayerId, PlayerInput, PlayerName, Strike, TICK_HZ,
+    TargetId,
+};
+use mmorpg_rules::{RESOURCE, dummy_stats};
 
 use avian3d::prelude::Position;
 
 use super::character::{Grounded, MoveIntent as CharMoveIntent, puppet_character};
+use super::combat::{Faction, LocalDummy, PendingStrike, ServerResolves, Target};
 use super::player::Player;
 use super::wardrobe::{self, Rewear, Wardrobe};
 
@@ -93,6 +99,10 @@ impl Plugin for NetPlugin {
                 note_jumps,
                 wear_what_the_server_says,
                 give_remote_players_a_rig,
+                give_replicated_npcs_a_body,
+                retire_local_dummies,
+                mirror_replicated_health,
+                hand_the_fight_to_the_server,
             ),
         );
         // Where lightyear reads it: an input written anywhere else is written
@@ -462,6 +472,127 @@ fn give_remote_players_a_rig(
     }
 }
 
+/// Hand the fight over, and take it back.
+///
+/// Tied to the link rather than set once on connect: a session that drops goes
+/// back to resolving its own swings, because the alternative is a player whose
+/// abilities silently stop working while the world still looks playable.
+fn hand_the_fight_to_the_server(session: Res<Session>, mut remote: ResMut<ServerResolves>) {
+    let playing = session.link == Link::Playing;
+    if remote.0 != playing {
+        remote.0 = playing;
+        info!(
+            "[mmorpg/net] combat is now resolved {}",
+            if playing { "by the server" } else { "locally" }
+        );
+    }
+}
+
+/// An NPC this client has not drawn yet.
+type NpcArrived = (Added<NpcId>, Without<Controlled>);
+
+/// Give every replicated NPC the body a local dummy used to have.
+///
+/// The same treatment a remote player gets, and for the same reason: nothing in
+/// the animation stack asks who is steering, so a body marked a `Puppet` and
+/// dressed is a body that walks. What it does *not* get is an `AbilityBar` --
+/// this client does not resolve what a dummy does, it watches it.
+///
+/// A `Combatant` it does get, seeded from the replicated health, because that
+/// is what the nameplate, the target ring and Tab all read. It is a view of the
+/// server's number rather than a second opinion about it: only
+/// [`mirror_replicated_health`] ever writes to it.
+fn give_replicated_npcs_a_body(
+    mut commands: Commands,
+    arrivals: Query<(Entity, &NpcId, &Health, Option<&Outfit>), NpcArrived>,
+) {
+    for (entity, id, health, outfit) in &arrivals {
+        puppet_character(&mut commands, entity);
+        let worn = outfit.map_or(id.0 as usize, |outfit| outfit.0 as usize);
+        commands.entity(entity).insert((
+            Wardrobe(wardrobe::nth(worn)),
+            Combatant::new(i32::from(health.max), RESOURCE, dummy_stats()),
+            ActiveEffects::default(),
+            Target::default(),
+            Faction::Hostile,
+        ));
+        info!("[mmorpg/net] a dummy arrived from the server");
+    }
+}
+
+/// Retire the dummies this client spawned for itself.
+///
+/// The server sends the same three, so a client that keeps its own has every
+/// dummy twice -- one that fights back and one that cannot be hurt, standing in
+/// the same place. Done when the first replicated NPC arrives rather than on
+/// connect, so a session that connects to a server with no NPCs in it is not
+/// left with an empty clearing.
+fn retire_local_dummies(
+    mut commands: Commands,
+    arrived: Query<(), NpcArrived>,
+    local: Query<Entity, With<LocalDummy>>,
+) {
+    if arrived.is_empty() {
+        return;
+    }
+    for dummy in &local {
+        commands.entity(dummy).despawn();
+    }
+}
+
+/// Put the server's number on the body this client draws.
+///
+/// Two of them, because the player's own body is not the entity the server
+/// replicates: the ghost carries the health and the local body carries the
+/// `Combatant` the HUD reads, so the player's own bar comes across as well as
+/// everyone else's.
+///
+/// One-way. Nothing here ever writes back to [`Health`] -- that is the server's
+/// component, and a client that edited it would be disagreeing with the only
+/// copy that counts.
+fn mirror_replicated_health(
+    mut commands: Commands,
+    wire: Query<(Entity, &Health, Option<&Controlled>), Changed<Health>>,
+    mine: Query<Entity, (With<Player>, Without<Controlled>)>,
+    mut bodies: Query<&mut Combatant>,
+) {
+    for (entity, health, controlled) in &wire {
+        // Your own health arrives on the ghost and is drawn on the body.
+        let body = if controlled.is_some() {
+            let Ok(body) = mine.single() else {
+                continue;
+            };
+            body
+        } else {
+            entity
+        };
+
+        let Ok(mut combatant) = bodies.get_mut(body) else {
+            continue;
+        };
+
+        let wanted = i32::from(health.current);
+        let current = combatant.health.current();
+        if wanted == current {
+            continue;
+        }
+
+        if wanted > current {
+            if combatant.health.is_dead() {
+                combatant.health.revive(wanted);
+                commands.entity(body).remove::<Dead>();
+            } else {
+                combatant.health.heal(wanted - current);
+            }
+        } else {
+            combatant.health.damage(current - wanted);
+            if combatant.health.is_dead() {
+                commands.entity(body).insert(Dead);
+            }
+        }
+    }
+}
+
 /// The body you steer, and what it has on -- skipped while it is already being
 /// dressed again.
 type DressedBody<'w, 's> = Query<
@@ -537,7 +668,9 @@ fn note_jumps(mut leap: ResMut<Leap>, player: Query<(&CharMoveIntent, &Grounded)
 /// server's half of the protocol unchanged.
 fn send_input(
     mut leap: ResMut<Leap>,
+    mut pending: ResMut<PendingStrike>,
     player: Query<(&CharMoveIntent, &Grounded), With<Player>>,
+    named: Query<(Option<&NpcId>, Option<&PlayerId>)>,
     mut action: Query<&mut ActionState<PlayerInput>>,
 ) {
     let Ok(mut action) = action.single_mut() else {
@@ -551,7 +684,27 @@ fn send_input(
     let moving = wish.length_squared() > f32::EPSILON;
     let jump = core::mem::take(&mut leap.0) || (intent.jump && grounded.0);
 
-    action.0 = if moving || jump {
+    // Taken rather than read: a press goes out on exactly one tick. Left in
+    // place it would be sent again every tick until the next press, which is a
+    // player swinging forever at whatever they last clicked.
+    let strike = core::mem::take(&mut pending.0).map(|(slot, target)| {
+        // The target is translated out of this client's entities and into the
+        // ids the wire names bodies by, because the server has never heard of
+        // an `Entity` allocated here. A selection it cannot name is sent as a
+        // swing at nothing rather than dropped, so the cooldown and the
+        // animation still happen.
+        let target = target.and_then(|target| match named.get(target) {
+            Ok((Some(npc), _)) => Some(TargetId::Npc(npc.0)),
+            Ok((_, Some(player))) => Some(TargetId::Player(player.0)),
+            _ => None,
+        });
+        Strike {
+            slot: slot as u8,
+            target,
+        }
+    });
+
+    action.0 = if moving || jump || strike.is_some() {
         PlayerInput::Move(MoveIntent {
             forward: moving,
             back: false,
@@ -560,6 +713,7 @@ fn send_input(
             jump,
             sprint: intent.run,
             yaw: wish.x.atan2(-wish.z),
+            strike,
         })
     } else {
         // Idle rather than a zeroed Move: the server stops a character on Idle,

@@ -12,8 +12,16 @@ use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::set_header::SetResponseHeaderLayer;
 use tracing::info;
 
-const MAX_BODY: usize = 1024 * 1024;
-const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+/// Ceilings, not budgets. These wrap every merged router, so whatever they say
+/// is what actually applies -- a route's own, larger limit is unreachable
+/// underneath them. They are therefore set to the widest any route needs, and
+/// each router narrows from there: `mail` to 128 KiB, `friends` to 16 KiB,
+/// `hooks` to the 32 MiB inbound mail with attachments requires.
+///
+/// Held at 1 MiB / 10s, the hook rejected any message over 1 MiB and `/mail/send`
+/// could time out at 10s while its own SMTP relay was still inside a 15s connect.
+const MAX_BODY_CEILING: usize = 32 * 1024 * 1024;
+const REQUEST_TIMEOUT_CEILING: Duration = Duration::from_secs(30);
 
 /// Comma-separated origin allowlist; entries may be exact or `scheme://*.suffix`.
 pub fn allowed_origins() -> Vec<String> {
@@ -58,6 +66,28 @@ fn cors_layer(allowed: Vec<String>) -> CorsLayer {
         .allow_headers([header::CONTENT_TYPE, header::AUTHORIZATION])
 }
 
+/// An empty allowlist means `AllowOrigin::any()`, so a missing or misspelled
+/// `MAIL_ALLOWED_ORIGINS` silently turns every browser on the internet into a
+/// permitted origin against an API that holds the service key. That used to be
+/// a startup warning, which nothing reads. Refuse to boot instead, and make the
+/// permissive mode something a deployment has to ask for by name.
+fn resolve_origins() -> Result<Vec<String>> {
+    let allowed = allowed_origins();
+    if !allowed.is_empty() {
+        return Ok(allowed);
+    }
+    if std::env::var("MAIL_ALLOW_ANY_ORIGIN").as_deref() == Ok("true") {
+        tracing::warn!(
+            "MAIL_ALLOW_ANY_ORIGIN=true — CORS allows any origin; never set in production"
+        );
+        return Ok(allowed);
+    }
+    anyhow::bail!(
+        "MAIL_ALLOWED_ORIGINS is empty; set the origin allowlist, or \
+         MAIL_ALLOW_ANY_ORIGIN=true to allow any origin (local development only)"
+    )
+}
+
 pub async fn serve() -> Result<()> {
     let host = std::env::var("HTTP_HOST").unwrap_or_else(|_| "0.0.0.0".into());
     let port: u16 = std::env::var("HTTP_PORT")
@@ -66,10 +96,14 @@ pub async fn serve() -> Result<()> {
         .unwrap_or(5600);
     let addr: SocketAddr = format!("{host}:{port}").parse()?;
 
+    // Before the listener binds: a boot that fails is a CrashLoopBackOff a
+    // human sees, where a warning is a line nobody greps for.
+    let origins = resolve_origins()?;
+
     let listener = TcpListener::bind(addr).await?;
     info!("HTTP listening on http://{addr}");
 
-    axum::serve(listener, router(allowed_origins()))
+    axum::serve(listener, router(origins))
         .with_graceful_shutdown(shutdown_signal())
         .await?;
 
@@ -118,9 +152,11 @@ pub fn router(allowed: Vec<String>) -> Router {
                 }
             },
         ))
-        .timeout(REQUEST_TIMEOUT)
+        .timeout(REQUEST_TIMEOUT_CEILING)
         .load_shed()
-        .layer(tower_http::limit::RequestBodyLimitLayer::new(MAX_BODY));
+        .layer(tower_http::limit::RequestBodyLimitLayer::new(
+            MAX_BODY_CEILING,
+        ));
 
     Router::new()
         .route("/health", get(health))
@@ -170,6 +206,31 @@ mod tests {
         let allowed = vec!["https://kbve.com".to_string()];
         assert!(origin_allowed(&allowed, "https://kbve.com"));
         assert!(!origin_allowed(&allowed, "https://evil.kbve.com"));
+    }
+
+    #[test]
+    #[serial_test::serial]
+    fn an_empty_origin_allowlist_refuses_to_boot_unless_asked_for() {
+        unsafe {
+            std::env::remove_var("MAIL_ALLOWED_ORIGINS");
+            std::env::remove_var("MAIL_ALLOW_ANY_ORIGIN");
+        }
+        assert!(resolve_origins().is_err());
+
+        unsafe { std::env::set_var("MAIL_ALLOW_ANY_ORIGIN", "true") };
+        assert_eq!(resolve_origins().unwrap(), Vec::<String>::new());
+
+        // Only the exact string opts in; a typo must not open the door.
+        unsafe { std::env::set_var("MAIL_ALLOW_ANY_ORIGIN", "1") };
+        assert!(resolve_origins().is_err());
+
+        unsafe {
+            std::env::remove_var("MAIL_ALLOW_ANY_ORIGIN");
+            std::env::set_var("MAIL_ALLOWED_ORIGINS", "https://kbve.com");
+        }
+        assert_eq!(resolve_origins().unwrap(), vec!["https://kbve.com"]);
+
+        unsafe { std::env::remove_var("MAIL_ALLOWED_ORIGINS") };
     }
 
     #[test]
@@ -253,5 +314,59 @@ mod tests {
             .unwrap();
 
         assert_eq!(response.status(), StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    /// The hook route asks for 32 MiB because inbound mail carries attachments.
+    /// The global limit wraps it and so decides first: a message larger than the
+    /// global cap never reaches the route that was sized for it.
+    ///
+    /// The body has to actually be read for either limit to engage, so this
+    /// authenticates and uses a non-`data` stage -- the handler then runs the
+    /// `Json` extractor over the whole body and returns `accept` without
+    /// touching Supabase.
+    #[tokio::test]
+    #[serial_test::serial]
+    async fn the_stalwart_hook_accepts_a_body_larger_than_the_global_limit() {
+        unsafe { std::env::set_var("STALWART_HOOK_SECRET", "test-secret") };
+
+        let oversized = "x".repeat(2 * 1024 * 1024);
+        let response = router(vec![])
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/hooks/stalwart")
+                    .header("content-type", "application/json")
+                    .header("authorization", "Bearer test-secret")
+                    .body(Body::from(format!(
+                        "{{\"context\":{{\"stage\":\"connect\"}},\"pad\":\"{oversized}\"}}"
+                    )))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        unsafe { std::env::remove_var("STALWART_HOOK_SECRET") };
+
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+
+    /// The friends routes take `{username, accept}` and nothing else. They have
+    /// no limit of their own, so this pins the ceiling they inherit.
+    #[tokio::test]
+    async fn the_friends_route_rejects_an_oversized_body() {
+        let oversized = "x".repeat(1024 * 1024);
+        let response = router(vec![])
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri("/mail/friends")
+                    .header("content-type", "application/json")
+                    .body(Body::from(format!("{{\"username\":\"{oversized}\"}}")))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::PAYLOAD_TOO_LARGE);
     }
 }

@@ -107,6 +107,9 @@ serde = { workspace = true, features = ["derive"] }
 ron = { workspace = true }
 thiserror = { workspace = true }
 combat = { path = "../../../crates/combat", features = ["bevy"] }
+# The numbers this game fights by, shared with the dedicated server so a swing
+# is worth the same at both ends.
+mmorpg_rules = { path = "../../../crates/mmorpg_rules" }
 bevy_inventory = { path = "../../../crates/bevy_inventory", default-features = false, features = [
 	"bevy",
 ] }

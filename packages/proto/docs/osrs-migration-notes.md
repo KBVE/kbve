@@ -229,3 +229,37 @@ and the game model are the same message.
    Three spellings of "skill + level + xp + materials → output". Still unresolved.
 3. **MDX compatibility.** 4064 pages encode the current field names. Either the
    ingest scripts map old→new, or the rename lands as a content migration.
+
+---
+
+## 6. The corpus is not written against one shape
+
+Surveyed 2026-09-14 by walking every key path in all 4064 pages. The premise of
+open question 3 -- that the pages encode *the* current field names -- does not
+hold. They encode several, and the v1 flip is blocked on that rather than on any
+rename.
+
+1019 distinct key paths appear under `osrs:`. A recipe's experience is written
+as `xp` (1807), `experience` (110), `cooking_xp`, `crafting_xp`, `magic_xp`,
+`smithing_xp` and `fletching_xp`. Its level is `level` (1960),
+`level_required`, `cooking_level`, `crafting_level`, `smithing_level`,
+`fletching_level`, `magic_level` and `prayer_requirement`. Its output is
+`output`, `output_item`, `output_name`, `output_id`, `output_item_id`,
+`product` (643), `product_name`, `product_id`, `result`, `produces`,
+`products[]` and a nested `output.item_name`. Its inputs are `materials[]`
+(3937) and `inputs[]`. `requirements` is a string, an array of strings, or an
+object, in three different sets of pages.
+
+Shops write a price as `price`, `cost`, `base_price`, `buy_price`, `sell_price`,
+`buys_for`, `sells_for`, `buys_at`, `sells_at` and `discount_price`. Food writes
+its heal as `heals`, `heal`, `heal_amount`, `healing`, `bite_heal`,
+`heal_per_bite` and `heals_per_bite`.
+
+None of this surfaced because `z.object()` strips unknown keys instead of
+rejecting them, so every spelling but the one the schema names is silently
+discarded at validation and the page renders without it.
+
+That makes the v1 flip a corpus normalisation, not a rename: `DropQuantity`,
+`DropRate`, `SkillRequirement` and the enum-typed `facility`/`relationship`
+fields all need a *value* migration, and a value migration cannot start until
+each concept has one spelling to migrate from. Normalise first, then flip.
