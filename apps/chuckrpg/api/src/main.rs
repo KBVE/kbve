@@ -8,6 +8,7 @@ use axum::{
 };
 use jedi::entity::error::JediError;
 use jedi::entity::itch::{ClientVersion, ItchClient, ItchPlatform};
+use jedi::transport::{cache_headers, security_headers};
 use serde_json::{Value, json};
 use std::net::SocketAddr;
 use std::path::PathBuf;
@@ -196,11 +197,19 @@ async fn main() {
         }
     };
 
+    // fallback_service first: a layer wraps the routes registered before it,
+    // so layering ahead of the fallback left every static page -- which is
+    // nearly the whole site -- without any of these headers.
     let app = app
+        .fallback_service(static_svc)
+        // Both from jedi so every static-site service sets the same thing:
+        // this one set no security headers at all, and cached nothing, while
+        // axum-rareicon and herbmail-api set all three.
+        .layer(axum::middleware::from_fn(cache_headers))
+        .layer(axum::middleware::from_fn(security_headers))
         .layer(CompressionLayer::new())
         .layer(CorsLayer::permissive())
-        .layer(TraceLayer::new_for_http())
-        .fallback_service(static_svc);
+        .layer(TraceLayer::new_for_http());
 
     let host = std::env::var("HTTP_HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
     let port: u16 = std::env::var("HTTP_PORT")

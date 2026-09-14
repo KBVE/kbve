@@ -10,6 +10,7 @@ pub mod observ;
 pub mod proto;
 pub mod rcon;
 pub mod state;
+pub mod transport;
 pub mod wrapper;
 
 pub use auth::{jwks, jwt_cache};
