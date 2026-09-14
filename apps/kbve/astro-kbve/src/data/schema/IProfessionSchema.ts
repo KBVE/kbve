@@ -11,7 +11,10 @@ export type {
 	Profession,
 	ProfessionAction,
 	ProfessionUnlock,
-	ResourceAmount,
+	// profession.ResourceAmount collapsed into the shared
+	// kbve.common.v1.ItemAmount, the same message item.CraftingIngredient
+	// became.
+	ItemAmount,
 	ExperienceCurve,
 	ProfessionCategoryValue,
 	CurveKindValue,
