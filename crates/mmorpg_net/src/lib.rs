@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Bumped whenever a type below changes shape. netcode refuses a client whose
 /// id differs, which turns a wire mismatch into a clean rejection at connect
 /// rather than a deserialize panic three messages in.
-pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F02;
+pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F03;
 
 /// The server's simulation rate. The client ticks at the same rate; lightyear
 /// interpolates the remainder for a browser running at whatever the compositor
@@ -57,6 +57,49 @@ pub struct Guest(pub bool);
 /// arithmetic and disagreed with the body its own owner was wearing.
 #[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
 pub struct Outfit(pub u8);
+
+/// A body the server drives, rather than a player.
+///
+/// Carries an id for the same reason [`PlayerId`] does: the client needs a
+/// stable name for something whose local `Entity` is whatever the replication
+/// happened to allocate. Its presence is also what tells the two kinds of body
+/// apart on arrival -- an NPC is given a rig and a nameplate like anyone else,
+/// and nothing else about it is the client's to decide.
+///
+/// No kind or species field yet. There is one sort of NPC, and a number whose
+/// only legal value is zero teaches the client nothing; [`Outfit`] already
+/// carries what it looks like.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub struct NpcId(pub u64);
+
+/// What is left of something, and what it started with.
+///
+/// Replicated rather than derived, because the client cannot compute it: the
+/// damage it would need to add up is the server's to resolve, and two viewers
+/// adding up their own copies is exactly the disagreement this replaces.
+///
+/// `current` at zero means dead. A separate marker would be a second fact that
+/// can contradict the first, and the two arriving in different packets is a
+/// frame where a corpse has hit points or a living body has none.
+#[derive(Component, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Reflect)]
+pub struct Health {
+    /// Remaining hit points. Zero is dead.
+    pub current: u16,
+    /// What `current` is measured against, for the bar over the head.
+    pub max: u16,
+}
+
+impl Health {
+    /// A body at full health.
+    pub fn full(max: u16) -> Self {
+        Self { current: max, max }
+    }
+
+    /// Whether this body has run out.
+    pub fn is_dead(&self) -> bool {
+        self.current == 0
+    }
+}
 
 /// One tick of intent from a client.
 ///
@@ -175,11 +218,69 @@ impl Plugin for MmorpgProtocolPlugin {
         app.component::<Guest>().replicate();
         app.component::<Outfit>().replicate();
 
+        // The server's own bodies. Replicated but not predicted: no client
+        // sends input for one, so there is nothing to predict from and nothing
+        // a rollback could correct -- the client is a viewer of these, and
+        // smoothing them is interpolation's job rather than prediction's.
+        app.component::<NpcId>().replicate();
+
+        // Health belongs to players too, once damage is the server's. It is
+        // registered once, here, so that adding the player half later is a
+        // change to who carries the component rather than to the wire.
+        app.component::<Health>().replicate();
+
         // Movement. Predicted, so the local player turns on the frame the key
         // is pressed instead of a round trip later; avian owns these types and
         // `lightyear_avian3d` does the transform sync on both ends.
         app.component::<Position>().replicate().predict();
         app.component::<Rotation>().replicate().predict();
         app.component::<LinearVelocity>().replicate().predict();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_body_is_at_full_health() {
+        let health = Health::full(220);
+
+        assert_eq!(health.current, health.max);
+        assert!(
+            !health.is_dead(),
+            "a body spawned at full health read as dead"
+        );
+    }
+
+    #[test]
+    fn a_body_at_zero_is_dead() {
+        let mut health = Health::full(220);
+        health.current = 0;
+
+        assert!(health.is_dead());
+    }
+
+    /// Death is `current == 0` and nothing else, so a body on its last point is
+    /// still standing. Off-by-one here is a corpse that keeps fighting or a
+    /// fighter that drops early, and neither is visible until it is.
+    #[test]
+    fn one_point_left_is_still_alive() {
+        let mut health = Health::full(220);
+        health.current = 1;
+
+        assert!(!health.is_dead(), "a body with a point left read as dead");
+    }
+
+    /// The id is what netcode checks at connect. A client built against a
+    /// different wire shape is refused there rather than deserializing a
+    /// mismatched packet three messages in, so this constant has to move
+    /// whenever a replicated type does.
+    #[test]
+    fn the_protocol_id_matches_the_shape_this_crate_replicates() {
+        assert_eq!(
+            MMORPG_PROTOCOL_ID, 0x4B42_5645_4D4D_4F03,
+            "a replicated type changed shape without the protocol id moving"
+        );
     }
 }
