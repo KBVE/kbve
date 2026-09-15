@@ -7,6 +7,32 @@
 
 import { z } from 'zod';
 
+export const EventDeliveryStates = [
+	'pending',
+	'claimed',
+	'delivered',
+	'dead_letter',
+] as const;
+
+export type EventDeliveryStateValue = (typeof EventDeliveryStates)[number];
+
+export const EventDeliveryStateCodes = {
+	EVENT_DELIVERY_STATE_PENDING: 0,
+	EVENT_DELIVERY_STATE_CLAIMED: 1,
+	EVENT_DELIVERY_STATE_DELIVERED: 2,
+	EVENT_DELIVERY_STATE_DEAD_LETTER: 3,
+} as const;
+
+export type EventDeliveryStateCode =
+	(typeof EventDeliveryStateCodes)[keyof typeof EventDeliveryStateCodes];
+
+export const EventDeliveryStateCodeSchema = z.union([
+	z.literal(0),
+	z.literal(1),
+	z.literal(2),
+	z.literal(3),
+]);
+
 // GitCommitAuthor
 export const GitCommitAuthorSchema = z.object({
 	name: z.string(),
@@ -24,6 +50,51 @@ export const GitActorSchema = z.object({
 });
 
 export type GitActor = z.infer<typeof GitActorSchema>;
+
+// PendingIssueEvent
+export const PendingIssueEventSchema = z.object({
+	id: z.number(),
+	owner: z.string(),
+	repo: z.string(),
+	number: z.number(),
+	event_type: z.string(),
+	actor: z.string().optional(),
+	delivery_state: EventDeliveryStateCodeSchema,
+	delivery_attempts: z.number(),
+	created_at: z.string(),
+	claimed_at: z.string().optional(),
+});
+
+export type PendingIssueEvent = z.infer<typeof PendingIssueEventSchema>;
+
+// FailedIssueEvent
+export const FailedIssueEventSchema = z.object({
+	id: z.number(),
+	owner: z.string(),
+	repo: z.string(),
+	number: z.number(),
+	event_type: z.string(),
+	actor: z.string().optional(),
+	delivery_attempts: z.number(),
+	last_error: z.string().optional(),
+	created_at: z.string(),
+	updated_at: z.string(),
+});
+
+export type FailedIssueEvent = z.infer<typeof FailedIssueEventSchema>;
+
+// EventQueueStats
+export const EventQueueStatsSchema = z.object({
+	last_delivered_at: z.string().optional(),
+	last_recorded_at: z.string().optional(),
+	pending_count: z.number(),
+	in_flight_count: z.number(),
+	delivered_count: z.number(),
+	failed_count: z.number(),
+	oldest_pending_at: z.string().optional(),
+});
+
+export type EventQueueStats = z.infer<typeof EventQueueStatsSchema>;
 
 // ForgejoStorage
 export const ForgejoStorageSchema = z.object({
@@ -450,6 +521,43 @@ export const ForgejoCollaboratorSchema = z.object({
 });
 
 export type ForgejoCollaborator = z.infer<typeof ForgejoCollaboratorSchema>;
+
+// GitHubPatValidation
+export const GitHubPatValidationSchema = z.object({
+	login: z.string(),
+	scopes: z.array(z.string()).optional(),
+	token_type: z.string(),
+});
+
+export type GitHubPatValidation = z.infer<typeof GitHubPatValidationSchema>;
+
+// GitHubHookDelivery
+export const GitHubHookDeliverySchema = z.object({
+	id: z.number(),
+	guid: z.string(),
+	delivered_at: z.string(),
+	redelivery: z.boolean(),
+	duration: z.number(),
+	status: z.string(),
+	status_code: z.number(),
+	event: z.string(),
+	action: z.string().optional(),
+});
+
+export type GitHubHookDelivery = z.infer<typeof GitHubHookDeliverySchema>;
+
+// GitHubHook
+export const GitHubHookSchema = z.object({
+	id: z.number(),
+	name: z.string(),
+	active: z.boolean(),
+	events: z.array(z.string()).optional(),
+	url: z.string().optional(),
+	is_kbve: z.boolean(),
+	updated_at: z.string(),
+});
+
+export type GitHubHook = z.infer<typeof GitHubHookSchema>;
 
 // GitHubRateLimit
 export const GitHubRateLimitSchema = z.object({

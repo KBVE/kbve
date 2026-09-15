@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package kbve.git.v1;
+
+// The upstream GitHub event queue.
+//
+// Backed by `gh.issue_event` (`packages/data/sql/schema/gh/gh_core.sql`): one
+// row per issue or pull event GitHub sent, waiting to be reflected into a
+// Discord thread. Lease-based, so a worker that stalls past its lease loses
+// the row to the next claimant rather than double-delivering it.
+//
+// These three lived in `kbve.discordsh` because a Discord bot is what drains
+// the queue. The table is in the `gh` schema, the rows are GitHub events, and
+// the bot is one consumer of them.
+
+// Where a queued event is in delivery. Mirrors
+// `gh.issue_event.delivery_state`, whose CHECK is `IN (0, 1, 2, 3)`.
+//
+// The numbers are the column's own, which means zero is PENDING rather than an
+// unspecified sentinel -- and PENDING is also the column's `DEFAULT`, so an
+// unset field decodes to a row nobody has claimed yet.
+enum EventDeliveryState {
+  // Claimable.
+  EVENT_DELIVERY_STATE_PENDING = 0;
+  // In flight. The lease expires at `claimed_at` plus the lease seconds.
+  EVENT_DELIVERY_STATE_CLAIMED = 1;
+  // Terminal success.
+  EVENT_DELIVERY_STATE_DELIVERED = 2;
+  // Terminal failure: retries exhausted.
+  EVENT_DELIVERY_STATE_DEAD_LETTER = 3;
+}
+
+// A snapshot of the queue, for the bot's status surface.
+message EventQueueStats {
+  // RFC 3339. Absent when nothing has been delivered or recorded yet.
+  optional string last_delivered_at = 1;
+  optional string last_recorded_at = 2;
+  int64 pending_count = 3;
+  int64 in_flight_count = 4;
+  int64 delivered_count = 5;
+  int64 failed_count = 6;
+  // The head of the queue, and so how far behind delivery is.
+  optional string oldest_pending_at = 7;
+}
+
+// A dead-lettered event: claimed, failed, and out of attempts.
+message FailedIssueEvent {
+  int64 id = 1;
+  string owner = 2;
+  string repo = 3;
+  int64 number = 4;
+  // Matches `^[A-Za-z0-9_.:-]{1,80}$`.
+  string event_type = 5;
+  // The GitHub login that caused the event. Absent for events with no actor.
+  optional string actor = 6;
+  int32 delivery_attempts = 7;
+  // Why the last attempt failed.
+  optional string last_error = 8;
+  // RFC 3339.
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+// An event still in the queue: pending, or claimed and in flight.
+message PendingIssueEvent {
+  int64 id = 1;
+  string owner = 2;
+  string repo = 3;
+  int64 number = 4;
+  string event_type = 5;
+  optional string actor = 6;
+  // 7 was an int32 whose four values lived in a column comment.
+  reserved 7;
+  EventDeliveryState delivery_state = 11;
+  int32 delivery_attempts = 8;
+  // RFC 3339.
+  string created_at = 9;
+  // Set exactly when the state is CLAIMED, which the SQL enforces both ways.
+  optional string claimed_at = 10;
+}
