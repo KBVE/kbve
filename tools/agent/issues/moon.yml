@@ -18,6 +18,12 @@ tasks:
         options:
             cache: false
 
+    publish:
+        command: 'node scripts/publish-issues.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
     lint:
         command: 'node scripts/check-package.mjs'
         toolchains: ['node']

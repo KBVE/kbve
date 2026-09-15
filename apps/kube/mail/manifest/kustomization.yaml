@@ -11,3 +11,8 @@ resources:
     - mail-externalsecret.yaml
     - mail-deployment.yaml
     - mail-networkpolicy.yaml
+    # The same token herbmail holds, resealed for this namespace because a
+    # SealedSecret only decrypts in the namespace it was sealed for. Without
+    # it /hooks/stalwart answers 503 and inbound mail has nowhere to land
+    # once the route moves.
+    - sealed-stalwart-hook-secret.yaml

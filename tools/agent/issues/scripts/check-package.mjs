@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const required = [
   '.claude-plugin/plugin.json', '.codex-plugin/plugin.json', 'hooks/hooks.json',
-  'hooks/run-hook.cmd', 'hooks/session-start', 'schemas/issue-plan.schema.json',
+  'hooks/run-hook.cmd', 'hooks/session-start', 'schemas/issue-plan.schema.json', 'scripts/publish-issues.mjs',
   'skills/using-agent-issues/SKILL.md',
 ];
 for (const file of required) accessSync(resolve(root, file));

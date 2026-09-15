@@ -11,7 +11,7 @@ use super::camera::CameraSystems;
 use super::character::{CHARACTER_HEIGHT, CHARACTER_RADIUS};
 use super::combat::Target;
 use super::player::Player;
-use super::theme::ACTIVE;
+use super::theme::{ACTIVE, to_bevy};
 
 pub struct TargetRingPlugin;
 
@@ -45,16 +45,6 @@ const GROUND_CLEARANCE: f32 = 0.02;
 const PULSE_RATE: f32 = 3.0;
 const PULSE_DEPTH: f32 = 0.04;
 
-/// Bridges an egui colour into bevy's.
-///
-/// egui works in sRGB bytes and bevy in floats, and getting that conversion
-/// wrong is how the ring ends up a different red from the health bar that is
-/// supposed to match it.
-fn from_theme(colour: bevy_egui::egui::Color32) -> Color {
-    let [r, g, b, _] = colour.to_array();
-    Color::srgb_u8(r, g, b)
-}
-
 #[derive(Component)]
 struct TargetRing;
 
@@ -70,12 +60,12 @@ fn spawn_ring(
     let material = materials.add(StandardMaterial {
         // The same red the target's health bar uses, so the marker in the world
         // and the frame on the screen are visibly the same idea.
-        base_color: from_theme(ACTIVE.red).with_alpha(0.85),
+        base_color: to_bevy(ACTIVE.red).with_alpha(0.85),
         // Unlit and emissive: a selection marker has to stay readable in shadow
         // and at night, and the moment it takes lighting it stops being
         // reliable interface and becomes scenery.
         unlit: true,
-        emissive: from_theme(ACTIVE.red).to_linear() * 1.4,
+        emissive: to_bevy(ACTIVE.red).to_linear() * 1.4,
         alpha_mode: AlphaMode::Blend,
         double_sided: true,
         cull_mode: None,

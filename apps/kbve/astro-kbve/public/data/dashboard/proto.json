@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-09-15T08:53:37.007Z",
+  "generated_at": "2026-09-15T09:17:02.418Z",
   "summary": {
-    "total_protos": 45,
+    "total_protos": 39,
     "registered": 0,
-    "orphaned": 45,
+    "orphaned": 39,
     "utility_only": 0,
-    "total_messages": 818,
-    "total_enums": 163
+    "total_messages": 746,
+    "total_enums": 159
   },
   "protos": [
     {
@@ -244,153 +244,6 @@
       ],
       "message_count": 8,
       "enum_count": 2,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/jedi/clickhouse.proto",
-      "package": "clickhouse",
-      "messages": [
-        "KeyValue",
-        "TimeRange",
-        "Pagination",
-        "LogEntry",
-        "LogQueryRequest",
-        "LogQueryResponse",
-        "LogStatsRequest",
-        "LogStatsBucket",
-        "LogStatsResponse",
-        "RawQueryRequest",
-        "RawQueryResponse",
-        "InsertRequest",
-        "InsertResponse",
-        "DdlRequest",
-        "DdlResponse",
-        "TailRequest"
-      ],
-      "enums": [
-        "SeverityLevel"
-      ],
-      "message_count": 16,
-      "enum_count": 1,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/jedi/groq.proto",
-      "package": "groq",
-      "messages": [
-        "GroqMessage",
-        "GroqRequestBody",
-        "GroqMessageContent",
-        "GroqChoice",
-        "GroqUsage",
-        "GroqResponse"
-      ],
-      "enums": [],
-      "message_count": 6,
-      "enum_count": 0,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/jedi/jedi.proto",
-      "package": "jedi",
-      "messages": [
-        "JediEnvelope",
-        "FlagEnvelope",
-        "FlexEnvelope",
-        "RawEnvelope",
-        "JediMessage"
-      ],
-      "enums": [
-        "PayloadFormat",
-        "MessageKind"
-      ],
-      "message_count": 5,
-      "enum_count": 2,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/jedi/redis.proto",
-      "package": "redis",
-      "messages": [
-        "RedisCommand",
-        "SetCommand",
-        "GetCommand",
-        "DelCommand",
-        "RedisResponse",
-        "RedisEvent",
-        "RedisEventObject",
-        "WatchCommand",
-        "UnwatchCommand",
-        "RedisKeyUpdate",
-        "RedisWsMessage",
-        "Ping",
-        "Pong",
-        "ErrorMessage",
-        "RedisStream",
-        "XAddPayload",
-        "XReadPayload",
-        "StreamReadRequest",
-        "XReadResponse",
-        "StreamMessages",
-        "StreamEntry",
-        "Field"
-      ],
-      "enums": [],
-      "message_count": 22,
-      "enum_count": 0,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/jedi/twitch.proto",
-      "package": "twitch",
-      "messages": [
-        "TwitchEventObject",
-        "TwitchChatMessage",
-        "TwitchJoinEvent",
-        "TwitchPartEvent",
-        "TwitchNoticeEvent",
-        "TwitchModerationEvent",
-        "TwitchSubEvent",
-        "TwitchRaidEvent",
-        "TwitchCheerEvent",
-        "TwitchRedemptionEvent",
-        "TwitchPing",
-        "TwitchPong",
-        "TwitchSender"
-      ],
-      "enums": [],
-      "message_count": 13,
-      "enum_count": 0,
       "codegen": {
         "registered": false,
         "name": null,
@@ -1051,34 +904,6 @@
       "enums": [],
       "message_count": 7,
       "enum_count": 0,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/kbve/staff.proto",
-      "package": "kbve.staff",
-      "messages": [
-        "StaffMember",
-        "StaffAuditEntry",
-        "CheckPermissionRequest",
-        "CheckPermissionResponse",
-        "CheckStaffRequest",
-        "CheckStaffResponse",
-        "GrantPermissionsRequest",
-        "RevokePermissionsRequest",
-        "RemoveStaffMemberRequest",
-        "ListStaffResponse"
-      ],
-      "enums": [
-        "StaffPermission"
-      ],
-      "message_count": 10,
-      "enum_count": 1,
       "codegen": {
         "registered": false,
         "name": null,
@@ -1751,11 +1576,6 @@
     "packages/data/proto/icon/icons.proto",
     "packages/data/proto/item/itemdb.proto",
     "packages/data/proto/jedi/argocd.proto",
-    "packages/data/proto/jedi/clickhouse.proto",
-    "packages/data/proto/jedi/groq.proto",
-    "packages/data/proto/jedi/jedi.proto",
-    "packages/data/proto/jedi/redis.proto",
-    "packages/data/proto/jedi/twitch.proto",
     "packages/data/proto/jobboard/jobboard.proto",
     "packages/data/proto/kbve/agents.proto",
     "packages/data/proto/kbve/chat.proto",
@@ -1775,7 +1595,6 @@
     "packages/data/proto/kbve/profile.proto",
     "packages/data/proto/kbve/rcon.proto",
     "packages/data/proto/kbve/snapshot.proto",
-    "packages/data/proto/kbve/staff.proto",
     "packages/data/proto/kbve/telemetry.proto",
     "packages/data/proto/kbve/vm.proto",
     "packages/data/proto/kbve/workflow.proto",
