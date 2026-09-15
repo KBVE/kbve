@@ -1,5 +1,6 @@
 use crate::proto::chat::{ChatEnvelope, ChatKind, Platform};
 use serde::{Deserialize, Serialize};
+use std::borrow::Cow;
 
 /// The kind of message being sent or received.
 ///
@@ -86,15 +87,19 @@ impl From<ChatKind> for MessageKind {
 /// Derive the on-wire `[KIND]` token from a message kind. The token is the
 /// proto enum name with the `CHAT_KIND_` prefix stripped and a leading
 /// `EVENT_` rewritten to `EVENT:` — the same rule the TS codec applies.
-fn wire_tag(kind: &MessageKind) -> String {
+///
+/// Plain kinds borrow the `&'static str` out of the generated proto table;
+/// only the `EVENT:` rewrite and [`MessageKind::Custom`] have to build a
+/// string, so the common chat path stays allocation-free.
+fn wire_tag(kind: &MessageKind) -> Cow<'static, str> {
     if let MessageKind::Custom(name) = kind {
-        return format!("EVENT:{name}");
+        return Cow::Owned(format!("EVENT:{name}"));
     }
     let name = ChatKind::from(kind).as_str_name();
     let body = name.strip_prefix("CHAT_KIND_").unwrap_or(name);
     match body.strip_prefix("EVENT_") {
-        Some(rest) => format!("EVENT:{rest}"),
-        None => body.to_owned(),
+        Some(rest) => Cow::Owned(format!("EVENT:{rest}")),
+        None => Cow::Borrowed(body),
     }
 }
 
@@ -117,12 +122,19 @@ fn platform_to_proto(platform: &str) -> Platform {
         .unwrap_or(Platform::Unspecified)
 }
 
-fn platform_from_proto(platform: Platform) -> String {
-    platform
-        .as_str_name()
-        .strip_prefix("PLATFORM_")
-        .unwrap_or("unknown")
-        .to_lowercase()
+/// The proto names are a closed set, so the lowercase spelling of each is
+/// known at compile time — no per-message `to_lowercase` allocation.
+fn platform_from_proto(platform: Platform) -> &'static str {
+    match platform {
+        Platform::Unspecified => "unspecified",
+        Platform::Irc => "irc",
+        Platform::Discord => "discord",
+        Platform::Minecraft => "minecraft",
+        Platform::Factorio => "factorio",
+        Platform::NexusDefense => "nexus_defense",
+        Platform::Isometric => "isometric",
+        Platform::System => "system",
+    }
 }
 
 fn json_to_prost_value(value: &serde_json::Value) -> prost_types::Value {
@@ -324,7 +336,8 @@ impl From<ChatEnvelope> for ChatMessage {
             sender: env.sender,
             platform: platform_from_proto(
                 Platform::try_from(env.platform).unwrap_or(Platform::Unspecified),
-            ),
+            )
+            .to_owned(),
             channel: env.channel,
             content: env.content,
             payload,

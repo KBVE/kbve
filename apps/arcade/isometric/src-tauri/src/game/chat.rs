@@ -247,6 +247,11 @@ fn spawn_chat_connection(
                     return;
                 }
 
+                // `subscriber` is bound before connect and the broadcast
+                // channel lives on the client, so it keeps delivering across
+                // reconnects without being re-acquired.
+                let _supervisor = client.spawn_supervisor();
+
                 let client_send = client.clone();
                 tokio::spawn(async move {
                     loop {

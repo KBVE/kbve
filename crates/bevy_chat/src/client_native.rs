@@ -9,6 +9,10 @@ use crate::message::ChatMessage;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 
+/// Gateways and upstream Ergo reset silent WebSocket links after roughly
+/// 60-120 seconds, so keepalive `PING`s go out well inside that floor.
+const WS_KEEPALIVE_INTERVAL: Duration = Duration::from_secs(45);
+
 /// Async IRC client that connects to a server, joins channels, and
 /// sends/receives structured game messages.
 ///
@@ -48,6 +52,9 @@ impl ChatClient {
     /// stream cannot tell a quiet channel from a dead socket. This counts
     /// every inbound line — `PING`, `PONG`, joins, numerics — and so answers
     /// "is the link alive", not "is anyone talking".
+    ///
+    /// Measured on [`std::time::Instant`] rather than the tokio clock, since
+    /// [`ChatClient::new`] is called outside a runtime by the FFI entry point.
     pub fn idle_for(&self) -> Duration {
         self.last_line
             .lock()
@@ -59,6 +66,16 @@ impl ChatClient {
         if let Ok(mut seen) = last_line.lock() {
             *seen = Instant::now();
         }
+    }
+
+    /// Drop the writer once a read loop exits.
+    ///
+    /// The read half ending means the socket is gone, but the write half is a
+    /// separate value that stays `Some` on its own. Without this,
+    /// [`ChatClient::is_connected`] keeps reporting `true` for a dead link and
+    /// [`ChatClient::send_raw`] keeps accepting lines that go nowhere.
+    async fn clear_writer(writer: &Arc<Mutex<Option<Writer>>>) {
+        *writer.lock().await = None;
     }
 
     /// Create a client from environment variables and connect.
@@ -144,18 +161,22 @@ impl ChatClient {
                 }
             }
             tracing::warn!("IRC read loop ended (tcp)");
+            Self::clear_writer(&writer_clone).await;
         });
 
         Ok(())
     }
 
+    /// Connect over the WebSocket gateway.
+    ///
+    /// `IrcConfig::host` may be a full `ws://`/`wss://` URL or a bare
+    /// hostname; a bare hostname defaults to `wss://` so production
+    /// `chat.kbve.com` works untouched, and `tls = false` forces plain
+    /// `ws://` for local development.
     async fn connect_ws(&mut self) -> Result<(), String> {
         use futures_util::{SinkExt, StreamExt};
         use tokio_tungstenite::tungstenite::Message as WsMessage;
 
-        // `host` may already be a full ws:// or wss:// URL, or a bare
-        // hostname. Default to wss:// so production chat.kbve.com works
-        // out of the box; `tls = false` forces plain ws:// for local dev.
         let url = if self.config.host.starts_with("ws://") || self.config.host.starts_with("wss://")
         {
             self.config.host.clone()
@@ -180,9 +201,6 @@ impl ChatClient {
 
         let (out_tx, mut out_rx) = mpsc::unbounded_channel::<String>();
 
-        // Outbound pump — every send_raw call hands a CRLF-terminated line
-        // to the channel; this task forwards it as a single WebSocket text
-        // frame so the IRC gateway sees one complete command per frame.
         tokio::spawn(async move {
             while let Some(line) = out_rx.recv().await {
                 if sink.send(WsMessage::Text(line.into())).await.is_err() {
@@ -224,12 +242,10 @@ impl ChatClient {
             self.config.channels.len()
         );
 
-        // Periodic IRC PING so idle WS connections don't get reset by the
-        // gateway or upstream Ergo after ~60-120s of silence.
         let writer_keepalive = self.writer.clone();
         tokio::spawn(async move {
-            let mut interval = tokio::time::interval(std::time::Duration::from_secs(45));
-            interval.tick().await; // skip the immediate first tick
+            let mut interval = tokio::time::interval(WS_KEEPALIVE_INTERVAL);
+            interval.tick().await;
             loop {
                 interval.tick().await;
                 let Some(Writer::Ws(ref out)) = *writer_keepalive.lock().await else {
@@ -264,9 +280,6 @@ impl ChatClient {
                         break;
                     }
                 };
-                // chat.kbve.com sends each IRC line as a standalone WS frame
-                // without CRLF; raw-TCP gateways batch multiple lines per
-                // frame. Handle both shapes.
                 let trimmed = payload
                     .trim_end_matches('\n')
                     .trim_end_matches('\r')
@@ -296,6 +309,7 @@ impl ChatClient {
                 }
             }
             tracing::warn!("IRC read loop ended (websocket)");
+            Self::clear_writer(&writer_clone).await;
         });
 
         Ok(())
@@ -308,24 +322,72 @@ impl ChatClient {
     }
 
     /// Send a raw IRC line (with automatic CRLF).
+    ///
+    /// The WebSocket transport hands the line to an unbounded channel and
+    /// releases the writer lock before returning, so concurrent senders are
+    /// never serialized behind socket-write latency. The TCP transport owns
+    /// the socket directly and must hold the lock across the write to keep
+    /// interleaved lines from corrupting the stream.
     pub async fn send_raw(&self, line: &str) -> Result<(), String> {
-        let mut w = self.writer.lock().await;
-        let writer = w.as_mut().ok_or_else(|| "IRC not connected".to_owned())?;
         let framed = format!("{}\r\n", line);
-        match writer {
-            Writer::Tcp(stream) => stream
+
+        let mut guard = self.writer.lock().await;
+        match guard.as_mut() {
+            None => Err("IRC not connected".to_owned()),
+            Some(Writer::Ws(tx)) => {
+                let tx = tx.clone();
+                drop(guard);
+                tx.send(framed)
+                    .map_err(|e| format!("IRC-WS send failed: {}", e))
+            }
+            Some(Writer::Tcp(stream)) => stream
                 .write_all(framed.as_bytes())
                 .await
                 .map_err(|e| format!("IRC send failed: {}", e)),
-            Writer::Ws(tx) => tx
-                .send(framed)
-                .map_err(|e| format!("IRC-WS send failed: {}", e)),
         }
     }
 
     /// Whether the client has an active writer (connected).
+    ///
+    /// Goes back to `false` on its own once a read loop exits, so a caller
+    /// polling this learns about a dropped socket without sending a probe.
     pub async fn is_connected(&self) -> bool {
         self.writer.lock().await.is_some()
+    }
+
+    /// Reconnect in the background for as long as the client is alive.
+    ///
+    /// The read loops exit on a dropped socket and leave the client deaf;
+    /// this supervises that, re-running [`ChatClient::connect`] — which
+    /// re-registers and re-joins every configured channel — whenever
+    /// [`ChatClient::is_connected`] goes `false`.
+    ///
+    /// Opt-in: nothing calls it implicitly, so a caller that wants a single
+    /// connection attempt keeps the existing behavior. A
+    /// `reconnect_delay_secs` of 0 disables reconnection entirely and this
+    /// returns without spawning, matching the field's documented meaning.
+    ///
+    /// Subscribers survive across reconnects — the broadcast channel lives on
+    /// the client, not the socket — so a receiver from
+    /// [`ChatClient::subscribe`] keeps working without being re-acquired.
+    pub fn spawn_supervisor(&self) -> Option<tokio::task::JoinHandle<()>> {
+        let delay = match self.config.reconnect_delay_secs {
+            0 => return None,
+            secs => Duration::from_secs(secs),
+        };
+        let mut client = self.clone();
+        Some(tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(delay).await;
+                if client.is_connected().await {
+                    continue;
+                }
+                match client.connect().await {
+                    Ok(()) => tracing::info!("IRC reconnected"),
+                    Err(e) => tracing::warn!("IRC reconnect failed: {e}"),
+                }
+            }
+        }))
     }
 
     /// Disconnect from the IRC server.
@@ -364,6 +426,7 @@ fn parse_privmsg(line: &str, own_nick: &str) -> Option<ChatMessage> {
 mod tests {
     use super::*;
     use crate::message::MessageKind;
+    use tokio::io::AsyncReadExt;
     use tokio::net::TcpListener;
 
     /// A quiet channel is not a dead link. Subscribers only ever see
@@ -410,6 +473,118 @@ mod tests {
             "a PING must not surface as a chat message"
         );
         let _ = server.await;
+    }
+
+    /// A dropped socket must not leave the client reporting a live link.
+    /// The read half ending is the only signal we get; if the write half is
+    /// left in place, callers keep queueing lines into a dead connection.
+    #[tokio::test]
+    async fn dropped_socket_clears_connected_state() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let addr = listener.local_addr().expect("addr");
+
+        tokio::spawn(async move {
+            let (sock, _) = listener.accept().await.expect("accept");
+            drop(sock);
+        });
+
+        let mut client = ChatClient::new(IrcConfig {
+            host: "127.0.0.1".to_owned(),
+            port: addr.port(),
+            transport: IrcTransport::Tcp,
+            ..IrcConfig::default()
+        });
+        client.connect().await.expect("connect");
+
+        for _ in 0..50 {
+            if !client.is_connected().await {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(20)).await;
+        }
+
+        assert!(
+            !client.is_connected().await,
+            "is_connected must go false once the read loop ends"
+        );
+        assert!(
+            client
+                .send_raw("PRIVMSG #general :anyone there")
+                .await
+                .is_err(),
+            "sending on a dead link must fail rather than vanish"
+        );
+    }
+
+    /// The whole point of the supervisor: a dropped socket must heal without
+    /// the caller noticing, and a receiver taken before the first connect must
+    /// keep delivering afterwards. The broadcast channel lives on the client
+    /// rather than the socket, so it survives the reconnect.
+    #[tokio::test]
+    async fn supervisor_reconnects_and_keeps_subscribers() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let addr = listener.local_addr().expect("addr");
+
+        let server = tokio::spawn(async move {
+            let (first, _) = listener.accept().await.expect("first accept");
+            drop(first);
+
+            let (mut second, _) = listener.accept().await.expect("second accept");
+            let mut discard = vec![0u8; 512];
+            let _ = second.read(&mut discard).await;
+            second
+                .write_all(b":ergo!u@h PRIVMSG #general :[CHAT] bob@discord: after reconnect\r\n")
+                .await
+                .expect("write");
+            second
+        });
+
+        let mut client = ChatClient::new(IrcConfig {
+            host: "127.0.0.1".to_owned(),
+            port: addr.port(),
+            nick: "probe".to_owned(),
+            channels: vec!["#general".to_owned()],
+            reconnect_delay_secs: 1,
+            transport: IrcTransport::Tcp,
+            ..IrcConfig::default()
+        });
+
+        let mut rx = client.subscribe();
+        client.connect().await.expect("initial connect");
+        let supervisor = client.spawn_supervisor().expect("supervisor spawns");
+
+        let msg = tokio::time::timeout(Duration::from_secs(15), rx.recv())
+            .await
+            .expect("supervisor should reconnect and deliver")
+            .expect("broadcast stays open across reconnects");
+
+        assert_eq!(msg.sender, "bob");
+        assert_eq!(msg.content, "after reconnect");
+        assert!(
+            client.is_connected().await,
+            "client is live again after the supervisor reconnected"
+        );
+
+        supervisor.abort();
+        let _ = server.await;
+    }
+
+    /// `reconnect_delay_secs: 0` is documented as "no reconnect", so the
+    /// supervisor must decline to spawn rather than spin at zero delay.
+    #[tokio::test]
+    async fn supervisor_declines_when_reconnect_is_disabled() {
+        let client = ChatClient::new(IrcConfig {
+            reconnect_delay_secs: 0,
+            ..IrcConfig::default()
+        });
+        assert!(client.spawn_supervisor().is_none());
+
+        let client = ChatClient::new(IrcConfig {
+            reconnect_delay_secs: 5,
+            ..IrcConfig::default()
+        });
+        let handle = client.spawn_supervisor().expect("supervisor spawns");
+        handle.abort();
     }
 
     #[test]
