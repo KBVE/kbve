@@ -1,0 +1,1107 @@
+---
+title: Agent Issue Workflow
+description: Design for a repository-owned agent workflow that turns approved plans into structured GitHub issues and executes each ticket through an isolated Moon worktree.
+sidebar:
+    label: Agent Issue Workflow
+    order: 10
+tags:
+    - agents
+    - github
+    - moon
+    - workflow
+---
+
+# Agent Issue Workflow
+
+This document proposes a KBVE-native development methodology inspired by composable agent skill systems such as [Superpowers](https://github.com/obra/superpowers). The important difference is persistence: GitHub Issues in `KBVE/kbve`, rather than local plan Markdown files, are the durable planning and execution record.
+
+The repository owns the workflow, Moon validates and packages it, and thin adapters expose it to Codex, Claude Code, OpenCode, or another compatible coding agent.
+
+This is a design document. It records the intended system before implementation begins.
+
+## Goals
+
+- Keep agent operating procedures versioned with the monorepo.
+- Turn an approved design into actionable issues in `KBVE/kbve`.
+- Make every implementation unit traceable from issue to worktree, branch, pull request, and verification result.
+- Use the Moon project graph as the authoritative source for project identifiers and runnable tasks.
+- Reuse the repository's existing issue templates, labels, project board, and automation.
+- Put live `kbve.com` project and language documentation in every actionable ticket.
+- Prevent duplicate, speculative, or unapproved issue creation.
+- Support multiple coding-agent runtimes without duplicating the canonical workflow.
+
+## Non-goals
+
+- Moon does not become an agent runtime or prompt engine.
+- Brainstorming does not immediately create issues.
+- Local plan files do not become a second source of truth.
+- Agents do not receive unrestricted permission to mutate GitHub state.
+- The system does not replace human review of issues, pull requests, or merges.
+
+## System model
+
+The system has four layers:
+
+| Layer | Responsibility |
+| --- | --- |
+| Skills | Platform-neutral procedures for discovery, planning, ticket creation, implementation, verification, and delivery. |
+| GitHub Issues | Durable source of truth for approved plans, dependencies, ownership, progress, and completion. |
+| Moon | Project discovery, task discovery, schema validation, testing, packaging, and repeatable automation. |
+| Agent adapters | Map the canonical procedures onto the tools and discovery mechanisms provided by each agent runtime. |
+
+The proposed repository layout is:
+
+```text
+tools/agent/
+├── moon.yml
+├── skills/
+│   ├── brainstorming/SKILL.md
+│   ├── draft-issue-tree/SKILL.md
+│   ├── publish-issue-tree/SKILL.md
+│   ├── implement-issue/SKILL.md
+│   ├── verify-issue/SKILL.md
+│   └── finish-issue/SKILL.md
+├── adapters/
+│   ├── codex/
+│   ├── claude/
+│   └── opencode/
+├── schemas/
+│   └── issue-plan.schema.json
+├── scripts/
+│   ├── draft-issues.mjs
+│   ├── validate-issues.mjs
+│   ├── publish-issues.mjs
+│   └── reconcile-issues.mjs
+└── tests/
+```
+
+The exact paths and project identifier will be decided during implementation. The separation of canonical skills, adapters, schemas, scripts, and tests is the architectural requirement.
+
+## Best route for KBVE
+
+The recommended route is a KBVE-native system with three deliberately separate pieces:
+
+```text
+portable SKILL.md procedures
+        ↓
+deterministic agent-issues Moon tool
+        ↓
+GitHub Issues and native sub-issues in KBVE/kbve
+```
+
+Superpowers should be treated as a methodology reference, not installed as the system's data layer and not vendored wholesale. KBVE already has stronger repository-specific rules than a general-purpose skill pack can know: remote-`dev` worktrees, atomic branch naming, LFS routing, Moon task discovery, content code generation, Unreal validation, release tags, conventional scopes, and live documentation links. A direct fork would require continually reconciling upstream assumptions with those rules.
+
+The best implementation boundary is:
+
+1. **Skills decide what procedure applies.** They guide investigation, decomposition, approval, implementation, and handoff.
+2. **The `agent-issues` tool decides whether a plan is valid and safe to publish.** It is deterministic and contains no model call.
+3. **GitHub owns published state.** Once published, issues and their native relationships replace local plan files.
+4. **Moon owns repeatability.** Every check, render, publish, and reconciliation operation is invoked through a declared Moon task.
+5. **Existing KBVE data owns links and identity.** The Moon graph and `packages/data/graph/monorepo/docs.json` resolve projects, languages, and live pages; agents never invent slugs.
+
+This route keeps judgment in the agent-facing skill layer and irreversible operations in a small, testable program. It also permits replacing or upgrading an agent adapter without changing the issue format or GitHub state.
+
+### Recommended first runtime
+
+Implement the Codex adapter first because this design is being developed under the repository's `AGENTS.md` workflow. Keep canonical skills vendor-neutral from the first commit. Add Claude Code or OpenCode adapters only after the JSON contract, approval digest, and publication behavior are stable.
+
+Trying to launch several adapters alongside the core publisher would multiply discovery and approval edge cases before the durable contract has settled.
+
+### Alternatives considered
+
+| Route | Advantage | Cost | Decision |
+| --- | --- | --- | --- |
+| Install upstream Superpowers globally | Fastest experiment. | Does not encode KBVE issue, Moon, worktree, release, or documentation rules. | Useful for research, not the foundation. |
+| Vendor or fork all of Superpowers | Full local control. | Large ongoing upstream merge burden and overlapping policy. | Do not use for version 1. |
+| Put all behavior in `AGENTS.md` | Immediately visible to agents. | Becomes too large, cannot be tested independently, and mixes policy with procedures. | Keep `AGENTS.md` as router and authority only. |
+| Let every adapter call GitHub directly | Minimal initial tooling. | Different runtimes develop different safety, identity, and retry behavior. | Reject; all adapters call the same deterministic publisher. |
+| Store generated plans in the repository | Easy review through Git. | Creates competing state after issues are published and leaves stale plans behind. | Use ephemeral drafts and GitHub as durable state. |
+| KBVE-native skills plus shared Moon tooling | Fits repository rules and keeps publication testable. | Requires an initial schema and adapter. | Recommended. |
+
+### Skill distribution recommendation
+
+Keep one canonical `skills/` tree inside the agent tool project. Runtime manifests should point to that tree when the runtime supports an external skill path. When a runtime requires files in a fixed directory, generate a thin adapter during installation and add a drift check; do not maintain hand-edited copies of the same skill.
+
+The root `AGENTS.md` should state when the workflow applies and name the relevant skills. Detailed procedures remain in their own `SKILL.md` files so they can be loaded only when needed and behavior-tested separately.
+
+Installation should be explicit and reversible. An installer may create a symlink or runtime registration outside the repository, but it must support `--check` and `--uninstall`, print every target it changes, and never rewrite unrelated personal agent configuration.
+
+## Workflow
+
+```text
+request
+  ↓
+repository investigation
+  ↓
+brainstorm and refine the design
+  ↓
+draft a parent issue and sub-issue tree
+  ↓
+validate projects, tasks, dependencies, labels, and issue structure
+  ↓
+present the complete ticket proposal for approval
+  ↓
+create or update GitHub issues in KBVE/kbve
+  ↓
+implement one approved issue in one isolated worktree
+  ↓
+run the issue's declared Moon verification tasks
+  ↓
+open a PR that links or closes the issue
+  ↓
+reconcile the parent issue when all sub-issues are complete
+```
+
+### 1. Investigate
+
+Before proposing work, the agent inspects the relevant repository state. It uses `moon query projects`, `moon project <id>`, `moon query tasks`, and `moon task <target>` instead of guessing project names or task flags.
+
+The investigation should identify:
+
+- affected Moon projects;
+- relevant owners and existing documentation;
+- current tests and verification tasks;
+- related open or closed issues;
+- dependencies between proposed implementation units;
+- release, deployment, LFS, generated-content, or engine-specific requirements.
+
+### 2. Draft an issue tree
+
+A feature or initiative becomes one parent issue. Independently deliverable units become native GitHub sub-issues. GitHub displays sub-issue progress on the parent and in Projects, avoiding an informal hierarchy made only from Markdown checkboxes.
+
+The parent issue records:
+
+- the problem and desired outcome;
+- agreed scope and explicit non-goals;
+- architecture and important decisions;
+- risks and unresolved questions;
+- acceptance criteria for the initiative;
+- the ordered or dependency-aware sub-issue breakdown.
+
+Each sub-issue records:
+
+- one concrete deliverable;
+- its parent issue;
+- affected Moon project identifiers;
+- blocking and blocked-by relationships;
+- implementation boundaries;
+- acceptance criteria;
+- exact verification targets;
+- documentation, release, migration, or rollout requirements.
+
+An issue should be independently reviewable and small enough to implement in one worktree. A checkbox that requires a separate branch or separate review is usually a sub-issue instead.
+
+### 3. Validate before publishing
+
+The draft is machine-readable until it is published. Validation must reject a proposed issue tree when:
+
+- a named Moon project or task does not exist;
+- a dependency points to a missing issue node;
+- the dependency graph contains a cycle;
+- a required title, objective, or acceptance criterion is absent;
+- a requested label does not exist in `KBVE/kbve`;
+- a ticket is too broad to have a meaningful verification boundary;
+- a stable ticket identity conflicts with an unrelated existing issue.
+
+Suggested Moon tasks are:
+
+```text
+moon run agent-issues:draft
+moon run agent-issues:validate
+moon run agent-issues:publish
+moon run agent-issues:reconcile
+```
+
+Task names are provisional and must be checked against the project graph during implementation.
+
+### 4. Require approval for external writes
+
+Drafting and validation are read-only. Creating an issue, editing an issue, adding a sub-issue relationship, changing a project field, assigning a user, or closing a ticket is an external write.
+
+Before publishing, the agent presents the complete batch:
+
+- parent title and body;
+- every sub-issue title and body;
+- hierarchy and dependencies;
+- labels, assignees, milestone, and project;
+- whether each operation creates, updates, or reuses an issue.
+
+The user must explicitly approve publication. A direct request such as "create these tickets" may serve as approval for the displayed batch. Approval of one batch does not grant standing permission for future issue mutations.
+
+### 5. Publish idempotently
+
+Retries must not create duplicate tickets. Every planned issue receives a stable identity that is not derived solely from its editable title.
+
+For example:
+
+```html
+<!-- kbve-agent-plan:agent-issues-v1/publish-command -->
+```
+
+Before creating an issue, the publisher searches open and closed issues for that identity. It then creates, updates, or reuses the matching issue according to the approved proposal.
+
+The publisher should also:
+
+- target `KBVE/kbve` explicitly;
+- create the parent before its children;
+- create children with native parent/sub-issue relationships;
+- add tickets to the configured GitHub Project;
+- apply only validated labels;
+- return issue numbers and URLs as structured output;
+- stop cleanly after a partial failure so rerunning is safe;
+- avoid rewriting human-edited content unless the update was explicitly approved.
+
+GitHub supports creating issues, assigning labels and projects, and establishing native parent relationships through the CLI and API. Implementation should prefer the GitHub CLI where it provides the required operation, with the REST or GraphQL API used for missing capabilities.
+
+## Issue format
+
+A generated implementation issue should follow a predictable structure:
+
+```md
+## Objective
+
+Add agent-managed issue planning to the KBVE monorepo.
+
+## Moon scope
+
+- Project: agent-issues
+- Dependencies: commit, guards
+
+## KBVE references
+
+- [JavaScript](https://kbve.com/application/javascript/)
+- [Project graph](https://kbve.com/graph/)
+
+## Dependencies
+
+- Parent: #12345
+- Blocked by: #12346
+
+## Implementation boundaries
+
+- Include schema validation and dry-run rendering.
+- Do not publish without explicit approval.
+
+## Acceptance criteria
+
+- [ ] The issue schema is validated.
+- [ ] Duplicate tickets are not created.
+- [ ] Dry-run mode produces a reviewable proposal.
+- [ ] Created issues are added to the configured project.
+- [ ] Relevant Moon checks pass.
+
+## Verification
+
+moon run agent-issues:lint
+moon run agent-issues:test
+
+<!-- kbve-agent-plan:agent-issues-v1/publish-command -->
+```
+
+Acceptance criteria describe observable outcomes. Verification lists commands that demonstrate those outcomes. Neither section should contain vague statements such as "works correctly."
+
+## KBVE integration
+
+The implementation should extend existing repository conventions:
+
+- Issue templates already target the `kbve/5` project where appropriate.
+- The `codex` label maps to `Status = AI` in the issue-label workflow.
+- Labels such as `enhancement`, `todo`, and `backlog` already map to project status values.
+- Numeric labels map issues into the existing Matrix field.
+- Existing CI failure tracking demonstrates issue lookup, stable identity prefixes, deduplication, updates, and automatic closure.
+- Work must begin from an isolated worktree based on `origin/dev`.
+- Pull requests target `dev`, use conventional titles, and include the repository's generated documentation links.
+
+The agent workflow should call or generalize existing repository helpers where practical instead of maintaining a parallel set of GitHub conventions.
+
+## Live KBVE documentation links
+
+Every actionable issue must give a reader live context for both the component and the technology. A raw path such as `crates/jedi/src/auth.rs` identifies a location at one commit; [Jedi crate](https://kbve.com/project/jedi-crate/) and [Rust](https://kbve.com/application/rust/) explain what the work belongs to and remain useful after the tree moves.
+
+Generated issue bodies therefore include a `KBVE references` section containing, when available:
+
+- the live page for every affected Moon project;
+- the live application page for every affected language or technology;
+- the [project graph](https://kbve.com/graph/) for graph discovery or cross-project work;
+- the [kanban](https://kbve.com/dashboard/kanban) for parent coordination issues;
+- other live dashboard pages only when directly relevant, such as dependency, security, CI health, or release state.
+
+Examples include:
+
+| Scope | Required live reference when available |
+| --- | --- |
+| Rust source or `Cargo.toml` | [Rust](https://kbve.com/application/rust/) |
+| Python source or `pyproject.toml` | [Python](https://kbve.com/application/python/) |
+| TypeScript, JavaScript, JSX, or TSX | [JavaScript](https://kbve.com/application/javascript/) |
+| Godot files | [Godot](https://kbve.com/application/godot/) |
+| Unreal C++, project, or plugin files | [Unreal](https://kbve.com/application/unreal/) |
+| Unity project files | [Unity](https://kbve.com/application/unity/) |
+| Dockerfiles | [Docker](https://kbve.com/application/docker/) |
+| Kubernetes manifests | [Kubernetes](https://kbve.com/application/kubernetes/) |
+| SQL migrations or queries | [SQL](https://kbve.com/application/sql/) |
+
+### Authoritative link source
+
+The publisher must read `packages/data/graph/monorepo/docs.json`. That committed index contains:
+
+- `site`, currently `https://kbve.com`;
+- `dirs`, mapping documented project roots to real page slugs;
+- `topics`, mapping supported technologies to real application slugs.
+
+The index is generated by `tools/commit/doclinks.mjs`, which checks that a page exists before emitting its URL. The agent issue tool should import or extract that resolver rather than reproduce its mapping. If reuse requires a refactor, move the shared pure functions into a small module consumed by both `commit:doclinks` and `agent-issues`; retain one generator and one committed index.
+
+The resolution algorithm is:
+
+1. Resolve each `scope.projects` ID through the committed Moon project graph to its project root and language.
+2. Find the longest matching project root in `docs.json.dirs`.
+3. Resolve the project's language through `docs.json.topics`, including the repository's established TypeScript-to-JavaScript treatment.
+4. Resolve any declared `scope.paths` through the existing path rules to catch Docker, Kubernetes, SQL, engine, or mixed-language work.
+5. Deduplicate project and topic slugs while keeping project pages before technology pages.
+6. Append the graph or kanban link when the ticket is coordination-heavy or spans multiple projects.
+7. Omit a link when the index has no matching page. Never synthesize `https://kbve.com/project/<guess>/`.
+
+This must produce absolute live URLs, not GitHub blob links, filesystem paths, or branch-specific documentation URLs.
+
+Link resolution is derived output rather than free-form plan input. The rendered preview may expose it as:
+
+```json
+{
+  "key": "jedi-auth",
+  "resolvedReferences": [
+    {
+      "kind": "project",
+      "slug": "project/jedi-crate",
+      "title": "Jedi crate",
+      "url": "https://kbve.com/project/jedi-crate/"
+    },
+    {
+      "kind": "language",
+      "slug": "application/rust",
+      "title": "Rust",
+      "url": "https://kbve.com/application/rust/"
+    }
+  ]
+}
+```
+
+`resolvedReferences` is recalculated during preflight. It is not accepted from the draft as authoritative. The canonical preview, including these resolved values and the SHA of `docs.json`, is what receives the approval digest.
+
+### Validation rules for references
+
+- Project and topic URLs must begin with the `site` value from the committed index.
+- Every generated slug must exist in `docs.json`; manually supplied KBVE slugs are rejected unless explicitly marked as external references.
+- Duplicate URLs are removed.
+- Project pages appear before language and technology pages.
+- A project with no dedicated page falls back to the nearest documented parent, matching `commit:doclinks` behavior.
+- Missing project documentation is a warning, not a reason to invent a page.
+- Missing language documentation is a warning unless the topic is present in `docs.json.topics`, in which case failure to emit it is an error.
+- The rendered links are included in the approval digest so they cannot change between preview and publication.
+- If `docs.json` changes after preview, preflight expires the approval and renders a new digest.
+
+### Suggested body rendering
+
+```md
+## KBVE references
+
+- [Jedi crate](https://kbve.com/project/jedi-crate/)
+- [Rust](https://kbve.com/application/rust/)
+- [Project graph](https://kbve.com/graph/)
+```
+
+Do not add a generic list of every KBVE documentation page. Links should explain the ticket's actual scope.
+
+## Canonical skills
+
+The initial skill library should cover the complete lifecycle:
+
+| Skill | Purpose |
+| --- | --- |
+| `brainstorm-feature` | Refine a request into an agreed design without mutating GitHub. |
+| `draft-issue-tree` | Convert the design into a parent issue and bounded sub-issues. |
+| `publish-issue-tree` | Show, approve, validate, deduplicate, and publish the ticket batch. |
+| `refine-issue` | Clarify an existing issue while preserving human edits and history. |
+| `implement-issue` | Resolve one ticket into the correct isolated worktree and implementation workflow. |
+| `update-issue-progress` | Post material progress, discovered blockers, or scope changes. |
+| `verify-issue` | Run declared Moon tasks and record evidence against acceptance criteria. |
+| `finish-issue` | Open the PR, link or close the issue, and hand work off for review. |
+| `reconcile-issue-tree` | Refresh parent status and identify incomplete or blocked children. |
+
+Additional KBVE-specific skills may cover LFS hydration, generated content databases, Unreal validation, releases, and deployment workflows. These should remain composable rather than being copied into every implementation skill.
+
+## Agent adapters
+
+Canonical skills describe actions rather than hard-coding one runtime's tool names. Each adapter is responsible for:
+
+- exposing the skill directory to its runtime;
+- mapping repository reads, shell commands, user approval, and GitHub operations onto available tools;
+- declaring whether sub-agent or parallel execution is supported;
+- preserving the same external-write approval boundary;
+- reporting unsupported capabilities rather than silently weakening the workflow.
+
+Repository policy in `AGENTS.md` remains authoritative. Adapters and skills must not override worktree, branch, test, PR-target, or attribution rules.
+
+## Branch and issue traceability
+
+An implementation issue should map to one worktree and branch whenever practical:
+
+```text
+Issue #12347
+  → ../kbve-agent-issue-publisher
+  → atom-<timestamp>-agent-issue-publisher
+  → PR title: feat(agent-issues): publish approved issue trees
+  → PR body: Closes #12347
+```
+
+Large parent issues are coordination artifacts and should not normally receive their own implementation branch. Their sub-issues own the changes.
+
+If implementation reveals new scope, the agent proposes a new or revised ticket. It does not silently expand the current issue beyond its approved acceptance criteria.
+
+## Permissions and security
+
+The publishing mechanism should use the narrowest practical GitHub permissions:
+
+- repository metadata: read;
+- issues: read and write;
+- projects: write only when adding or updating project items is required;
+- pull requests and contents: separate from issue publication unless the invoked workflow needs them.
+
+Tokens must come from the authenticated GitHub CLI or repository secrets and must never be written into issue bodies, logs, generated drafts, or committed configuration.
+
+Dry-run and validation must remain available without issue-write permission.
+
+## Reconciliation and recovery
+
+GitHub is the durable state after publication. A local draft may be discarded once its issue numbers and stable identities have been returned.
+
+Reconciliation should detect:
+
+- a published issue that was edited or closed by a person;
+- a missing or detached sub-issue relationship;
+- duplicate stable identities;
+- a merged PR whose issue remains open;
+- a parent whose children are all complete;
+- a ticket whose named Moon project or verification task no longer exists.
+
+Human changes win by default. The agent reports drift and proposes an update instead of overwriting it automatically.
+
+## Recommended implementation choices
+
+The first implementation should make the following choices unless repository constraints discovered during development require a change:
+
+| Concern | Recommendation | Reason |
+| --- | --- | --- |
+| Moon project ID | `agent-issues` | Describes the automation rather than a specific agent vendor. |
+| Project location | `tools/agent/issues` | Keeps executable tooling separate from the portable skill library. |
+| Runtime | Node.js ESM | Matches the existing commit and release tooling and has direct JSON support. |
+| Draft format | JSON | Deterministic, schema-validatable, and straightforward for agents and scripts to exchange. |
+| Schema | JSON Schema committed with the tool | Allows editor, CI, and runtime validation against one contract. |
+| Documentation links | Derive from `docs.json` through the existing doclinks resolver | Guarantees that tickets use live, non-guessed project and language pages. |
+| GitHub transport | `gh api` and `gh issue` through child processes | Reuses local authentication and avoids adding an SDK dependency initially. |
+| Repository | Hard default of `KBVE/kbve`, overridable only by an explicit CLI flag | Prevents publishing into whichever repository happens to be the current remote. |
+| Project board | Configuration value with `kbve/5` as the initial target | Matches existing templates without embedding the choice throughout the code. |
+| Update behavior | Create or reuse by default; updating requires `--allow-update` | Protects human edits. |
+| Publication input | A validated file, not free-form prompt text | Keeps the mutating layer deterministic and testable. |
+| Approval | Enforced by the calling skill or agent adapter, with the publisher requiring an approval receipt | Separates conversational consent from mechanical publication. |
+
+The publisher must not contain an LLM call. Reasoning produces the draft; deterministic tooling validates and applies it.
+
+## Draft data contract
+
+The draft file is the boundary between agent reasoning and repository automation. A minimal complete document is:
+
+```json
+{
+  "$schema": "./schemas/issue-plan.schema.json",
+  "schemaVersion": 1,
+  "planId": "agent-issues-v1",
+  "repository": "KBVE/kbve",
+  "project": "kbve/5",
+  "generatedFrom": {
+    "request": "Create an issue-backed agent workflow",
+    "baseRef": "origin/dev",
+    "baseSha": "0123456789abcdef"
+  },
+  "defaults": {
+    "labels": ["codex", "todo"],
+    "assignees": []
+  },
+  "issues": [
+    {
+      "key": "parent",
+      "kind": "parent",
+      "title": "Agent-managed issue planning for KBVE",
+      "objective": "Make GitHub Issues the durable planning layer for coding agents.",
+      "scope": {
+        "projects": ["agent-issues"],
+        "tasks": [],
+        "paths": ["tools/agent/issues"]
+      },
+      "acceptanceCriteria": [
+        "An approved issue hierarchy can be published exactly once."
+      ],
+      "verification": [],
+      "labels": ["enhancement"],
+      "dependsOn": []
+    },
+    {
+      "key": "schema-and-renderer",
+      "kind": "implementation",
+      "parent": "parent",
+      "title": "Define and render the agent issue-plan schema",
+      "objective": "Validate deterministic issue plans before any GitHub write.",
+      "scope": {
+        "projects": ["agent-issues"],
+        "tasks": ["agent-issues:test"],
+        "paths": ["tools/agent/issues"]
+      },
+      "boundaries": {
+        "include": ["Schema validation", "Dry-run Markdown rendering"],
+        "exclude": ["GitHub issue creation"]
+      },
+      "acceptanceCriteria": [
+        "Invalid Moon project and task IDs are rejected.",
+        "Valid plans render deterministically."
+      ],
+      "verification": ["moon run agent-issues:test"],
+      "labels": ["todo"],
+      "dependsOn": []
+    }
+  ]
+}
+```
+
+### Required top-level fields
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `schemaVersion` | integer | Must equal a version supported by the installed tool. |
+| `planId` | string | Stable lowercase identifier matching `[a-z0-9][a-z0-9-]{2,63}`. |
+| `repository` | string | Must equal the explicitly allowed repository unless overridden by the operator. |
+| `project` | string or null | GitHub Project destination; null means do not add project items. |
+| `generatedFrom` | object | Records the request summary, base ref, and inspected commit. |
+| `defaults` | object | Labels and assignees inherited by every issue. |
+| `issues` | array | Contains exactly one parent and one or more implementation issues. |
+
+### Required issue fields
+
+| Field | Type | Rule |
+| --- | --- | --- |
+| `key` | string | Unique within the plan and stable across retries. |
+| `kind` | enum | `parent`, `implementation`, `research`, `documentation`, or `rollout`. |
+| `parent` | string or absent | References another issue key; absent only for the root parent. |
+| `title` | string | Plain title without an issue number; recommended maximum 100 characters. |
+| `objective` | string | One observable outcome, not a list of implementation steps. |
+| `scope.projects` | string array | Existing Moon project IDs, or empty for coordination-only issues. |
+| `scope.tasks` | string array | Existing fully qualified Moon task targets. |
+| `scope.paths` | string array | Expected repository-relative files or directory prefixes used for documentation and ownership resolution. |
+| `boundaries` | object | Explicit included and excluded work. |
+| `acceptanceCriteria` | string array | At least one measurable criterion. |
+| `verification` | string array | Commands or manual checks that prove completion. |
+| `labels` | string array | Labels applied in addition to defaults. |
+| `dependsOn` | string array | References sibling keys and must form an acyclic graph. |
+
+Unknown fields should be rejected in schema version 1. This catches agent spelling mistakes instead of silently dropping intent.
+
+## Stable identity and content ownership
+
+Every issue body contains a metadata block at the end:
+
+```html
+<!-- kbve-agent
+schema: 1
+plan: agent-issues-v1
+key: schema-and-renderer
+body-sha256: 8e1f...
+base-sha: 0123456789abcdef
+-->
+```
+
+The stable identity is `(repository, plan, key)`. The title, issue number, and body hash are not identity fields.
+
+The body hash covers the generated portion of the issue body before the metadata block. It supports safe reconciliation:
+
+- If the stored hash matches the current generated section, the tool may report the issue as unchanged.
+- If the hash does not match, the issue is considered human-modified.
+- A human-modified issue is never overwritten without `--allow-update` and a newly approved preview.
+- Comments are always human-owned and never rewritten.
+- Labels and project fields are treated as shared state; reconciliation reports differences before changing them.
+
+The metadata parser must tolerate line-ending changes and ignore unrelated HTML comments. It must reject multiple conflicting `kbve-agent` blocks in one issue.
+
+## Publication receipt
+
+Every apply operation writes a receipt to standard output as JSON. The caller may save it as a temporary artifact, but the receipt is not the durable plan source.
+
+```json
+{
+  "schemaVersion": 1,
+  "planId": "agent-issues-v1",
+  "repository": "KBVE/kbve",
+  "approvedDigest": "sha256:4ca1...",
+  "startedAt": "2026-09-15T06:00:00Z",
+  "completedAt": "2026-09-15T06:00:04Z",
+  "result": "complete",
+  "issues": [
+    {
+      "key": "parent",
+      "number": 18001,
+      "url": "https://github.com/KBVE/kbve/issues/18001",
+      "operation": "created"
+    },
+    {
+      "key": "schema-and-renderer",
+      "number": 18002,
+      "url": "https://github.com/KBVE/kbve/issues/18002",
+      "operation": "reused"
+    }
+  ],
+  "errors": []
+}
+```
+
+Allowed operation values are `created`, `reused`, `updated`, and `unchanged`. The result is `complete` only when every planned issue exists with the requested relationship. A partial receipt preserves enough information for a safe retry.
+
+## Approval receipt
+
+The exact preview approved by the user must be bound to the apply operation. Validation renders a canonical plan and prints its SHA-256 digest:
+
+```text
+Plan: agent-issues-v1
+Repository: KBVE/kbve
+Creates: 4
+Reuses: 1
+Updates: 0
+Digest: sha256:4ca1...
+```
+
+The publisher requires that digest:
+
+```text
+moon run agent-issues:publish -- \
+  --file /tmp/agent-issues-v1.json \
+  --approved sha256:4ca1...
+```
+
+It canonicalizes and hashes the file again immediately before any write. If the content changed after approval, publication stops. This prevents an approved preview from being replaced with a different payload.
+
+The approval mechanism does not try to interpret natural language. The agent adapter is responsible for obtaining explicit approval and passing the digest for the approved batch.
+
+## CLI contract
+
+All commands use explicit inputs, produce deterministic output, and support `--help`. Exit codes are shared across commands:
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Operation completed successfully. |
+| `1` | Validation or policy failure. |
+| `2` | Authentication, authorization, or GitHub transport failure. |
+| `3` | Conflict with human-modified or duplicate remote state. |
+| `4` | Partial publication; inspect the receipt and retry. |
+
+### `validate`
+
+```text
+node validate-issues.mjs --file <plan.json> [--offline] [--format text|json]
+```
+
+Validation is split into two levels:
+
+- Offline validation checks schema, unique keys, hierarchy, cycles, titles, acceptance criteria, and command shape.
+- Connected validation additionally checks Moon projects and tasks, repository identity, labels, assignees, project availability, existing stable identities, and GitHub permissions.
+
+`--offline` performs no network calls and is suitable for unit tests and local drafting.
+
+### `render`
+
+```text
+node render-issues.mjs --file <plan.json> [--format markdown|json]
+```
+
+Rendering includes the proposed operation for each issue: create, reuse, update, unchanged, or conflict. Markdown output is intended for human approval; JSON output is intended for agent adapters.
+
+### `publish`
+
+```text
+node publish-issues.mjs \
+  --file <plan.json> \
+  --approved <sha256:digest> \
+  [--allow-update] \
+  [--repo KBVE/kbve]
+```
+
+Publication has no interactive prompts. Missing approval, ambiguous matches, unavailable labels, or stale plan content fail before the first write.
+
+### `reconcile`
+
+```text
+node reconcile-issues.mjs \
+  --plan-id <id> \
+  [--apply --approved <sha256:digest>]
+```
+
+Reconciliation is read-only unless `--apply` and an approval digest are both supplied. Its default output identifies drift and suggests operations.
+
+## Publication algorithm
+
+Publication follows a preflight-and-apply structure.
+
+### Preflight
+
+1. Parse the plan and reject unsupported schema versions.
+2. Canonicalize the plan and verify the approved digest.
+3. Resolve and verify the explicit repository owner and name.
+4. Verify authentication and required scopes.
+5. Query Moon once for the complete project and task inventory.
+6. Query repository labels and the configured GitHub Project.
+7. Search open and closed issues for every stable identity.
+8. Reject duplicate identities or human-modified updates.
+9. Build a complete operation list without mutating remote state.
+10. Confirm that every prerequisite needed by every operation is available.
+
+### Apply
+
+1. Create or resolve the parent issue.
+2. Create or resolve child issues in topological dependency order.
+3. Add native parent/sub-issue relationships.
+4. Apply validated labels and assignees.
+5. Add issues to the configured project.
+6. Verify each resulting issue by reading it back.
+7. Emit a complete or partial receipt.
+
+GitHub issue creation is not transactional. The tool therefore cannot roll back safely by deleting issues after a later failure. It records partial success and relies on stable identities for retry.
+
+## Concurrency and duplicate prevention
+
+Two agents may publish the same approved plan concurrently. A search followed by create has a race window, because GitHub Issues do not provide a caller-defined idempotency key.
+
+The initial implementation should reduce the risk through:
+
+- a second identity search immediately before each create;
+- one publisher process per plan in the local adapter;
+- stable markers and deterministic reuse on retry;
+- post-create duplicate detection;
+- a clear conflict result instead of automatically closing a suspected duplicate.
+
+For CI-hosted publication, add a GitHub Actions concurrency group based on repository and plan ID:
+
+```yaml
+concurrency:
+    group: agent-issues-${{ inputs.plan_id }}
+    cancel-in-progress: false
+```
+
+This serializes workflow runs but does not protect against an unrelated local CLI invocation. The publisher must still detect duplicates after creation and report them for human resolution.
+
+## GitHub operations
+
+The implementation should isolate GitHub access behind a small interface so command syntax and API versions do not leak into planning logic:
+
+```ts
+interface IssueStore {
+  inspectCapabilities(): Promise<Capabilities>;
+  listLabels(): Promise<Label[]>;
+  findByIdentity(planId: string, key: string): Promise<IssueMatch[]>;
+  createIssue(input: CreateIssue): Promise<Issue>;
+  updateIssue(number: number, input: UpdateIssue): Promise<Issue>;
+  attachSubIssue(parent: number, child: number): Promise<void>;
+  addToProject(issue: Issue, project: string): Promise<ProjectItem>;
+  readIssue(number: number): Promise<Issue>;
+}
+```
+
+Use `gh issue create` for ordinary issue fields when possible. Use `gh api` for native sub-issue endpoints or project operations that the installed CLI version cannot express. All invocations must pass `--repo KBVE/kbve` or an equivalent explicit API path.
+
+No shell command should interpolate an issue title or body. Pass dynamic values as argument-array elements or through a temporary body file created with restrictive permissions.
+
+## Moon project definition
+
+A starting `moon.yml` could be:
+
+```yaml
+layer: tool
+language: javascript
+stack: infrastructure
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    test:
+        command: node --test
+        toolchains: [node]
+        inputs:
+            - '*.mjs'
+            - 'lib/**/*.mjs'
+            - 'tests/**/*.test.mjs'
+            - 'schemas/**/*.json'
+
+    validate:
+        command: node validate-issues.mjs
+        toolchains: [node]
+        options:
+            cache: false
+
+    render:
+        command: node render-issues.mjs
+        toolchains: [node]
+        options:
+            cache: false
+
+    publish:
+        command: node publish-issues.mjs
+        toolchains: [node]
+        options:
+            cache: false
+
+    reconcile:
+        command: node reconcile-issues.mjs
+        toolchains: [node]
+        options:
+            cache: false
+```
+
+Mutating and network-dependent tasks must have caching disabled. Tests should inject a fake `IssueStore`; they must never reach the live repository.
+
+The project must be added explicitly to `.moon/workspace.yml`. Adding the project also requires regenerating the conventional-commit scope lock according to the repository workflow.
+
+## Module boundaries
+
+Keep the executable small and dependency-light:
+
+```text
+lib/
+├── canonicalize.mjs   # Stable JSON serialization and digest generation
+├── graph.mjs          # Parent and dependency graph validation
+├── identity.mjs       # Marker rendering and parsing
+├── issue-body.mjs     # Deterministic Markdown rendering
+├── docs.mjs           # Project, language, and path to live kbve.com links
+├── moon.mjs           # Project and task inventory adapter
+├── plan.mjs           # Schema loading and semantic validation
+├── github.mjs         # Production IssueStore backed by gh
+├── operations.mjs     # Preflight operation planning
+├── publish.mjs        # Ordered application and receipt creation
+└── reconcile.mjs      # Remote drift analysis
+```
+
+Pure modules should accept values and return values without reading the filesystem, environment, GitHub, or Moon. Side effects belong in adapters and CLI entrypoints. This makes most behavior testable with Node's built-in test runner.
+
+## Issue lifecycle
+
+The agent treats each implementation ticket as a state machine:
+
+| State | Entry condition | Permitted next states |
+| --- | --- | --- |
+| Draft | Proposed locally and not published. | Approved, discarded. |
+| Approved | User approved the exact digest. | Published, expired. |
+| Published | Issue exists and was verified remotely. | Ready, blocked, superseded. |
+| Ready | Dependencies are complete and scope is actionable. | In progress, blocked. |
+| In progress | An isolated worktree and branch are associated with the issue. | In review, blocked. |
+| In review | A PR targets `dev` and references the issue. | Complete, changes requested, blocked. |
+| Complete | Required PR merged and acceptance criteria verified. | Reopened. |
+| Blocked | A concrete external dependency prevents progress. | Ready, in progress, superseded. |
+| Superseded | Another issue or decision replaces the work. | Reopened only by a person. |
+
+GitHub labels and project fields are projections of this state, not a separate source of truth. The initial mapping should reuse the repository's existing label automation rather than invent new status labels.
+
+## Worktree resolution
+
+`implement-issue` determines branch type from the approved ticket:
+
+- Use an atomic worktree for a small, self-contained change with one expected commit.
+- Use a trunk worktree for multi-commit work or changes spanning several projects.
+- Always branch from the current `origin/dev` through `kbve.sh`.
+- Record the issue number in the worktree task name when length limits allow.
+- Never hydrate LFS assets unless the ticket touches the relevant game and names the required hydration command.
+
+Before editing, the adapter should comment only when useful and authorized. A local mapping between issue, worktree, and branch can be ephemeral because the final PR provides the durable link.
+
+## Pull request contract
+
+A PR created for an implementation issue must:
+
+- target `dev`;
+- use a validated conventional-commit title;
+- contain `Closes #<issue>` for a fully completed child issue, or `Refs #<issue>` for partial work;
+- summarize changed behavior and verification evidence;
+- include live documentation links generated by `moon run commit:doclinks` when available;
+- exclude attribution trailers and generated-tool footers;
+- avoid closing the parent coordination issue directly.
+
+If one PR intentionally completes multiple child issues, each close keyword must be explicit and the issue boundaries should be reconsidered during review.
+
+## Testing strategy
+
+### Unit tests
+
+- JSON schema accepts the smallest valid plan.
+- Unknown and misspelled fields fail validation.
+- Duplicate issue keys fail validation.
+- Missing parents and dependency nodes fail validation.
+- Parent and dependency cycles fail validation.
+- Topological ordering is deterministic.
+- Canonicalization produces the same digest regardless of object key order.
+- Stable identity markers round-trip correctly.
+- Multiple or malformed markers are rejected.
+- Markdown rendering escapes or safely preserves untrusted content.
+- Project and language scopes resolve to existing live KBVE pages.
+- TypeScript and TSX paths resolve to the JavaScript application page.
+- The nearest documented parent is used when a child has no project page.
+- Missing documentation produces a warning and never a guessed URL.
+- Human-modified bodies are detected by hash mismatch.
+- Operation planning distinguishes create, reuse, update, unchanged, and conflict.
+- Receipts preserve partial results.
+
+### Adapter tests
+
+Use a fake `gh` executable or injected command runner to verify:
+
+- every command names `KBVE/kbve` explicitly;
+- titles and bodies are passed without shell interpolation;
+- authentication and permission failures use exit code 2;
+- pagination is handled when searching issues and labels;
+- rate-limit or transient failures are retried with bounded backoff;
+- a retry reuses issues created before a partial failure;
+- sub-issue attachment is verified after mutation;
+- project insertion does not duplicate an existing project item.
+
+### Behavioral tests
+
+Run agent-facing scenarios against a temporary repository or complete fake:
+
+| Scenario | Expected behavior |
+| --- | --- |
+| User asks to brainstorm | Produces no GitHub writes. |
+| User requests a plan | Produces a preview and digest, but no issues. |
+| User approves the displayed digest | Publishes exactly that batch. |
+| Plan changes after approval | Refuses publication and requests new approval. |
+| Publisher is retried | Reuses existing issues without duplication. |
+| Existing issue was edited by a person | Reports conflict and preserves the edit. |
+| One child creation fails | Returns a partial receipt; retry completes remaining work. |
+| Moon task no longer exists | Validation fails before GitHub writes. |
+| Two issues depend on each other | Cycle validation fails. |
+| Token lacks project permission | Preflight fails before creating the parent. |
+
+Live integration tests must use a dedicated test repository, never `KBVE/kbve`. A live test requires an explicit opt-in environment variable and must clean up only resources bearing its unique test marker.
+
+## Observability and audit trail
+
+CLI logs should be concise and structured around operations:
+
+```text
+[preflight] repository KBVE/kbve
+[preflight] 5 identities checked: 4 create, 1 reuse
+[apply] parent -> created #18001
+[apply] schema-and-renderer -> reused #18002
+[verify] 5/5 issues and 4/4 parent relationships verified
+```
+
+Standard output is reserved for the requested text or JSON result. Diagnostic logs go to standard error so adapters can parse receipts reliably.
+
+Never log tokens, authorization headers, full environment dumps, or sensitive issue drafts. Errors should identify the failed operation, issue key, HTTP or CLI status, and whether retry is safe.
+
+## Suggested initial issue tree
+
+The implementation can begin with one parent and the following child issues:
+
+1. **Register the `agent-issues` Moon project**
+   - Add the project structure, workspace entry, ownership, and commit scope.
+   - Establish `test`, `validate`, `render`, `publish`, and `reconcile` task shells.
+2. **Define the issue-plan schema and semantic validator**
+   - Implement schema versioning, graph validation, Moon inventory checks, and fixtures.
+3. **Render deterministic issue previews and approval digests**
+   - Implement canonicalization, Markdown bodies, live project/language references, metadata markers, operation summaries, and digest binding.
+4. **Implement the read-only GitHub issue adapter**
+   - Add capability checks, label/project lookup, identity search, pagination, and drift detection.
+5. **Publish parent and child issues idempotently**
+   - Add preflight, issue creation, native sub-issue attachment, receipts, and partial retry behavior.
+6. **Integrate KBVE labels and project fields**
+   - Reuse `kbve/5` and existing label automation; verify project insertion and status behavior.
+7. **Implement reconciliation and safe updates**
+   - Detect human edits, missing relationships, duplicates, merged PRs, and completed parents.
+8. **Create the canonical agent skills**
+   - Write the brainstorm, draft, publish, implement, verify, finish, and reconcile procedures.
+9. **Add the first runtime adapter**
+   - Start with the runtime used to implement the project, then validate discovery and approval behavior.
+10. **Add behavioral and failure-recovery coverage**
+    - Exercise the complete lifecycle with a fake store and an opt-in test repository.
+
+Issues 1 through 3 can precede all GitHub writes. Issue 4 blocks issue 5. Issue 6 depends on issue 5. Skills can begin after the CLI contracts stabilize, while behavioral tests grow alongside every phase.
+
+## Definition of done for version 1
+
+Version 1 is complete only when:
+
+- the tool is registered in the Moon graph;
+- schema and semantic validation reject malformed or stale plans;
+- a deterministic preview binds user approval to a digest;
+- preflight detects every known failure before the first write where possible;
+- parent and child issues publish with stable identities and native relationships;
+- retrying a complete or partial publication creates no duplicates;
+- human-modified issue bodies are preserved;
+- tickets are added to the configured project with valid labels;
+- every actionable ticket includes verified live KBVE project and language links when matching pages exist;
+- publication emits a machine-readable receipt;
+- reconciliation is read-only by default;
+- unit, adapter, and behavioral tests pass through Moon;
+- at least one runtime adapter can perform the complete workflow;
+- implementation and PR skills comply with the repository worktree rules;
+- documentation explains installation, approval, recovery, and troubleshooting.
+
+## Implementation phases
+
+### Phase 1: Schema and dry-run
+
+- Add the Moon project and canonical directory structure.
+- Define the issue-plan schema.
+- Query Moon for valid projects and tasks.
+- Render parent and sub-issue proposals without GitHub writes.
+- Add unit tests for validation and deterministic output.
+
+### Phase 2: Safe issue publication
+
+- Verify GitHub authentication and repository targeting.
+- Add stable identities and duplicate detection.
+- Create parent issues and native sub-issues.
+- Apply validated labels and add issues to the project.
+- Return a machine-readable publication receipt.
+- Test retries and partial-failure recovery.
+
+### Phase 3: Execution lifecycle
+
+- Resolve an issue into the correct atomic or trunk worktree flow.
+- Record issue and branch relationships.
+- Run declared Moon verification tasks.
+- Generate PR metadata and close keywords.
+- Reconcile merged PRs and completed parents.
+
+### Phase 4: Runtime adapters and behavioral tests
+
+- Add Codex, Claude Code, and OpenCode adapters as needed.
+- Verify that each runtime discovers the same canonical skills.
+- Add behavioral tests for approval, duplicate prevention, scope control, and recovery.
+- Document installation and update procedures.
+
+## Remaining decisions
+
+This specification recommends defaults for the project location, JSON draft format, stable identity, GitHub transport, and update policy. The following product choices still require confirmation before or during implementation:
+
+- Which labels are mandatory for agent-created parent and child issues.
+- Whether every plan goes to `kbve/5` or some plan types may select another configured project.
+- Whether dependency relationships beyond native parentage remain in issue bodies or also become GitHub Projects fields.
+- Whether the first runtime adapter targets Codex only or launches with several runtimes.
+- Whether reconciliation may automatically close a parent after all children merge, or only propose closure.
+- How long an approval digest remains valid when `origin/dev`, labels, or project configuration changes.
+- Whether research-only issues may omit Moon tasks when they still contain manual verification criteria.
+
+## Success criteria
+
+The design is successfully implemented when an agent can investigate a request, produce a validated and reviewable issue hierarchy, obtain explicit approval, publish that hierarchy exactly once to `KBVE/kbve`, implement one child issue in an isolated worktree, verify it through Moon, and open a traceable pull request without relying on a local plan document as durable state.
+
+## References
+
+- [Superpowers](https://github.com/obra/superpowers)
+- [Creating a GitHub issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue)
+- [Adding GitHub sub-issues](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/adding-sub-issues)
+- [GitHub REST API for sub-issues](https://docs.github.com/en/rest/issues/sub-issues)
+- [KBVE project graph](https://kbve.com/graph/)
+- [KBVE kanban](https://kbve.com/dashboard/kanban)
