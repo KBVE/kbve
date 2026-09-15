@@ -1,176 +1,176 @@
 {
-  "generated_at": "2026-09-14T06:00:04Z",
+  "generated_at": "2026-09-15T06:01:00Z",
   "window": {
     "days": 7,
-    "since": "2026-09-07T06:00:04Z"
+    "since": "2026-09-08T06:01:00Z"
   },
   "commits": {
-    "total": 446,
+    "total": 471,
     "authors": 2,
     "leaderboard": [
       {
         "author": "h0lybyte",
-        "commits": 374
+        "commits": 400
       },
       {
         "author": "github-actions[bot]",
-        "commits": 72
+        "commits": 71
       }
     ],
     "recent": [
       {
-        "sha": "d799509",
+        "sha": "de5bb79",
         "author": "h0lybyte",
-        "message": "Merge pull request #17393 from KBVE/dev",
-        "url": "https://github.com/KBVE/kbve/commit/d79950964778be5655a916a89bd5a556b9f8f30f",
-        "date": "2026-09-14T04:37:32Z"
+        "message": "Merge pull request #17473 from KBVE/dev",
+        "url": "https://github.com/KBVE/kbve/commit/de5bb79175aceee4a2e57cfa95133e0eb1d2a719",
+        "date": "2026-09-15T03:30:42Z"
       },
       {
-        "sha": "92ffcf6",
+        "sha": "96d0007",
         "author": "h0lybyte",
-        "message": "feat(kbve-mmorpg): seal the netcode signing key (#17394)",
-        "url": "https://github.com/KBVE/kbve/commit/92ffcf6eb043039c714cc7ee1d2988b8538b9e98",
-        "date": "2026-09-14T04:33:15Z"
+        "message": "feat(kbve-mmorpg): serve the browser client from mmorpg.kbve.com (#17471)",
+        "url": "https://github.com/KBVE/kbve/commit/96d0007899d96117cd9ad075cdca90f7559869bb",
+        "date": "2026-09-15T03:05:48Z"
       },
       {
-        "sha": "48f0706",
+        "sha": "3a8ea2d",
+        "author": "h0lybyte",
+        "message": "feat(kbve-mmorpg): swing on the key rather than on the packet (#17472)",
+        "url": "https://github.com/KBVE/kbve/commit/3a8ea2de8410046fa90d949cbb44731d391fd747",
+        "date": "2026-09-15T03:05:40Z"
+      },
+      {
+        "sha": "0ab4ae0",
+        "author": "h0lybyte",
+        "message": "Merge pull request #17468 from KBVE/dev",
+        "url": "https://github.com/KBVE/kbve/commit/0ab4ae01e1d45804d36ba0b070dfdc2cc24a5b96",
+        "date": "2026-09-15T02:28:49Z"
+      },
+      {
+        "sha": "9559f59",
+        "author": "h0lybyte",
+        "message": "fix(root): point the mail invariant test at the contract that exists (#17469)",
+        "url": "https://github.com/KBVE/kbve/commit/9559f59eaa35672e522559287c4d9229c2f4a73c",
+        "date": "2026-09-15T02:28:36Z"
+      },
+      {
+        "sha": "59ee94a",
         "author": "github-actions[bot]",
-        "message": "chore(herbmail-api): post-publish sync to v0.1.10 (#17392)",
-        "url": "https://github.com/KBVE/kbve/commit/48f070630fa843b77d2ea84cb995d5ca828ce6f2",
-        "date": "2026-09-14T04:32:09Z"
+        "message": "chore(kbve-mmorpg-server): post-publish sync to v0.0.2 (#17470)",
+        "url": "https://github.com/KBVE/kbve/commit/59ee94ad05b411adf515ac9bccd4bd63b130c5a4",
+        "date": "2026-09-15T01:57:57Z"
       },
       {
-        "sha": "f4148e9",
+        "sha": "55a74d0",
         "author": "h0lybyte",
-        "message": "Merge pull request #17391 from KBVE/dev",
-        "url": "https://github.com/KBVE/kbve/commit/f4148e968be37a6fcff8629fff6ae9ed355a85c6",
-        "date": "2026-09-14T04:09:11Z"
+        "message": "feat(proto): land the minecraft registries as kbve/mc/v1 (#17467)",
+        "url": "https://github.com/KBVE/kbve/commit/55a74d06ba8bb06faac4f938024af5e4066ff556",
+        "date": "2026-09-15T01:30:40Z"
       },
       {
-        "sha": "25fb25a",
+        "sha": "c9cf3b8",
         "author": "h0lybyte",
-        "message": "feat(kbve-mmorpg): name the other players and walk them by the same rule you do (#17390)",
-        "url": "https://github.com/KBVE/kbve/commit/25fb25a2ba071df7b793602dea96d0e9c18e3bf7",
-        "date": "2026-09-14T04:08:57Z"
+        "message": "fix(data): restore the grant the mail definer functions run on (#17466)",
+        "url": "https://github.com/KBVE/kbve/commit/c9cf3b84dd161344d8a107b26336b8d2bd9a85e6",
+        "date": "2026-09-15T01:30:24Z"
       },
       {
-        "sha": "6767731",
+        "sha": "157f33f",
         "author": "h0lybyte",
-        "message": "fix(root): fix the two format checks a whole-graph plan exposes (#17389)",
-        "url": "https://github.com/KBVE/kbve/commit/67677311815524049270676bf888f79bacc03e9b",
-        "date": "2026-09-14T04:08:39Z"
+        "message": "feat(mail): rate limit sends per sender before they reach postgres (#17465)",
+        "url": "https://github.com/KBVE/kbve/commit/157f33f663509e4bf5ef981e7573051c1e017a09",
+        "date": "2026-09-15T01:30:00Z"
       },
       {
-        "sha": "5f14850",
+        "sha": "5c200dd",
         "author": "h0lybyte",
-        "message": "style(mail): format the friends transport (#17388)",
-        "url": "https://github.com/KBVE/kbve/commit/5f14850c0cb87d8eb699ff8f010151b5f811338c",
-        "date": "2026-09-14T04:08:26Z"
+        "message": "Merge pull request #17463 from KBVE/dev",
+        "url": "https://github.com/KBVE/kbve/commit/5c200ddd1354a9a85ee6d4ec7a6c3799a3c1289f",
+        "date": "2026-09-15T01:15:31Z"
       },
       {
-        "sha": "dd26304",
+        "sha": "dd991b6",
         "author": "h0lybyte",
-        "message": "chore(root): move the node pin to 24.21.0 (#17387)",
-        "url": "https://github.com/KBVE/kbve/commit/dd2630479dcc642c070c4b1b8abc3d061ebd43b0",
-        "date": "2026-09-14T04:08:11Z"
+        "message": "fix(bevy_chat): reconnect dropped IRC links instead of going deaf (#17464)",
+        "url": "https://github.com/KBVE/kbve/commit/dd991b6fbf36d1dbbc1c42bf65400b5df1e82ef7",
+        "date": "2026-09-15T01:15:00Z"
       },
       {
-        "sha": "92afec0",
+        "sha": "d480d63",
         "author": "h0lybyte",
-        "message": "Merge pull request #17385 from KBVE/dev",
-        "url": "https://github.com/KBVE/kbve/commit/92afec0b19b7d51128b4d070a14be8e47fce4510",
-        "date": "2026-09-13T23:57:06Z"
-      },
-      {
-        "sha": "5bf7bcf",
-        "author": "h0lybyte",
-        "message": "chore(root): move the monorepo to moon 2.5.4 (#17383)",
-        "url": "https://github.com/KBVE/kbve/commit/5bf7bcfe2d5243688db7d51797ddc8cec8ddc52e",
-        "date": "2026-09-13T23:51:22Z"
-      },
-      {
-        "sha": "0c7d14c",
-        "author": "h0lybyte",
-        "message": "Merge pull request #17382 from KBVE/dev",
-        "url": "https://github.com/KBVE/kbve/commit/0c7d14c211e72f44c8a533451705d2b19e9f2bae",
-        "date": "2026-09-13T23:47:56Z"
-      },
-      {
-        "sha": "887c6ed",
-        "author": "h0lybyte",
-        "message": "fix(root): stop an api blip and a skipped gate job failing whole ci runs (#17381)",
-        "url": "https://github.com/KBVE/kbve/commit/887c6ed884f54098c26ebcf9881147d4e9d835a8",
-        "date": "2026-09-13T23:41:43Z"
+        "message": "fix(kbve-mmorpg-server): copy the crates the image actually needs to build (#17462)",
+        "url": "https://github.com/KBVE/kbve/commit/d480d635919088275e71988f73515c7d69c7b30b",
+        "date": "2026-09-15T00:39:31Z"
       }
     ]
   },
   "pull_requests": {
-    "merged": 401,
+    "merged": 440,
     "recent": [
       {
-        "number": 17410,
+        "number": 17484,
+        "title": "chore(content): daily proto scaffold",
+        "user": "github-actions[bot]",
+        "url": "https://github.com/KBVE/kbve/pull/17484"
+      },
+      {
+        "number": 17483,
         "title": "chore(content): daily journal scaffold",
         "user": "github-actions[bot]",
-        "url": "https://github.com/KBVE/kbve/pull/17410"
+        "url": "https://github.com/KBVE/kbve/pull/17483"
       },
       {
-        "number": 17409,
-        "title": "chore(content): daily graph scaffold",
+        "number": 17480,
+        "title": "feat(data): fail outbound rows the sender never finished",
+        "user": "h0lybyte",
+        "url": "https://github.com/KBVE/kbve/pull/17480"
+      },
+      {
+        "number": 17477,
+        "title": "fix(bevy_chat): reconnect the browser chat socket after it closes",
+        "user": "h0lybyte",
+        "url": "https://github.com/KBVE/kbve/pull/17477"
+      },
+      {
+        "number": 17478,
+        "title": "fix(kbve-mmorpg): add the web image context the release builds from",
+        "user": "h0lybyte",
+        "url": "https://github.com/KBVE/kbve/pull/17478"
+      },
+      {
+        "number": 17475,
+        "title": "fix(kbve-mmorpg): push to itch before the web image, not after",
+        "user": "h0lybyte",
+        "url": "https://github.com/KBVE/kbve/pull/17475"
+      },
+      {
+        "number": 17473,
+        "title": "Release: 2 features \u2192 Main",
         "user": "github-actions[bot]",
-        "url": "https://github.com/KBVE/kbve/pull/17409"
+        "url": "https://github.com/KBVE/kbve/pull/17473"
       },
       {
-        "number": 17399,
-        "title": "fix(kube): deliver alerts from every namespace, not just monitoring",
+        "number": 17471,
+        "title": "feat(kbve-mmorpg): serve the browser client from mmorpg.kbve.com",
         "user": "h0lybyte",
-        "url": "https://github.com/KBVE/kbve/pull/17399"
+        "url": "https://github.com/KBVE/kbve/pull/17471"
       },
       {
-        "number": 17396,
-        "title": "feat(kbve-mmorpg): let the other players jump, and name them where they are",
+        "number": 17472,
+        "title": "feat(kbve-mmorpg): swing on the key rather than on the packet",
         "user": "h0lybyte",
-        "url": "https://github.com/KBVE/kbve/pull/17396"
+        "url": "https://github.com/KBVE/kbve/pull/17472"
       },
       {
-        "number": 17395,
-        "title": "fix(herbmail-api): decode inbound mail instead of showing its MIME",
-        "user": "h0lybyte",
-        "url": "https://github.com/KBVE/kbve/pull/17395"
-      },
-      {
-        "number": 17393,
-        "title": "Release: 1 feature, 1 chore \u2192 Main",
+        "number": 17468,
+        "title": "Release: 2 features, 1 fix, 1 chore \u2192 Main",
         "user": "github-actions[bot]",
-        "url": "https://github.com/KBVE/kbve/pull/17393"
-      },
-      {
-        "number": 17394,
-        "title": "feat(kbve-mmorpg): seal the netcode signing key",
-        "user": "h0lybyte",
-        "url": "https://github.com/KBVE/kbve/pull/17394"
-      },
-      {
-        "number": 17392,
-        "title": "Atomic: herbmail-api v0.1.10 post-publish sync",
-        "user": "github-actions[bot]",
-        "url": "https://github.com/KBVE/kbve/pull/17392"
-      },
-      {
-        "number": 17391,
-        "title": "Release: 1 feature, 1 fix, 1 chore \u2192 Main",
-        "user": "github-actions[bot]",
-        "url": "https://github.com/KBVE/kbve/pull/17391"
-      },
-      {
-        "number": 17390,
-        "title": "feat(kbve-mmorpg): name the other players and walk them by the same rule you do",
-        "user": "h0lybyte",
-        "url": "https://github.com/KBVE/kbve/pull/17390"
+        "url": "https://github.com/KBVE/kbve/pull/17468"
       }
     ]
   },
   "issues": {
-    "opened": 422,
-    "closed": 413
+    "opened": 454,
+    "closed": 451
   }
 }
