@@ -190,9 +190,13 @@ fn spawn_chat_connection(
 
     let config = chat_config(nick, jwt);
     let client = ChatClient::new(config);
+    // A failed first attempt must not be terminal: the page may load before
+    // the network is up. The client reconnects on its own after a socket
+    // closes, so only this synchronous construct-time failure needs a retry,
+    // and the poll loop below is wired up either way.
     if let Err(e) = client.connect() {
-        warn!("[chat] connect failed: {e}");
-        return;
+        warn!("[chat] connect failed, will retry: {e}");
+        client.retry_connect();
     }
 
     let client_for_poll = client.clone();
