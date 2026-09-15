@@ -14,6 +14,7 @@
 
 use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Instant;
 
 use axum::Json;
 use axum::body::Bytes;
@@ -69,6 +70,10 @@ pub struct HttpState {
     /// request" at info level, and the client waits until it times out. There
     /// are tests below; please read them before changing this field.
     pub game_addr: SocketAddr,
+    /// When this process began serving, so `/healthz` can report how long it
+    /// has been up. A restart is the first thing to rule out when players
+    /// report being dropped, and it is otherwise invisible from outside.
+    pub started: Instant,
     /// What a browser should open. Behind the gateway that is a public `wss://`
     /// URL, which is not derivable from the address the server binds to, and is
     /// not interchangeable with [`HttpState::game_addr`]: the browser dials
@@ -95,6 +100,43 @@ pub struct TokenResponse {
     pub guest: bool,
 }
 
+/// What `/healthz` answers with.
+///
+/// Public and unauthenticated, so it carries what a player or an operator can
+/// act on and nothing else: no bind address, no pod identity, no counts that
+/// describe an individual. Every field here is either already public or
+/// already implied by being able to connect at all.
+#[derive(Serialize)]
+pub struct HealthResponse {
+    /// Always `ok` while the process is answering. A full world is healthy, and
+    /// so is an empty one; the detail below is what distinguishes them.
+    pub status: &'static str,
+    /// The server build, so a deploy can be confirmed from outside the cluster.
+    pub version: &'static str,
+    /// The wire contract, as hex.
+    ///
+    /// A string rather than a number because it does not survive JSON's number
+    /// type: it exceeds 2^53, so a browser reading this would round it and
+    /// compare two ids that differ as equal -- which is precisely the
+    /// comparison this field exists to make possible.
+    pub protocol_id: String,
+    /// The simulation rate both halves must agree on.
+    pub tick_hz: u16,
+    /// Seconds since this process started serving.
+    pub uptime_seconds: u64,
+    /// Players connected right now.
+    pub players: usize,
+    /// The most this server will admit.
+    pub max_players: usize,
+    /// Whether accounts can sign in, or whether this server is guest-only.
+    /// False means the account half is unconfigured, which otherwise reads to a
+    /// player as their login being broken.
+    pub accounts: bool,
+    /// The socket a client should open, which is the same value `/token`
+    /// hands back.
+    pub server_url: String,
+}
+
 #[derive(Serialize)]
 pub struct ErrorResponse {
     pub error: String,
@@ -102,7 +144,7 @@ pub struct ErrorResponse {
 
 pub fn router(state: HttpState) -> axum::Router {
     axum::Router::new()
-        .route("/healthz", get(|| async { "ok" }))
+        .route("/healthz", get(health))
         .route("/token", post(issue))
         .layer(cors())
         .layer(SetResponseHeaderLayer::overriding(
@@ -110,6 +152,27 @@ pub fn router(state: HttpState) -> axum::Router {
             HeaderValue::from_static("cross-origin"),
         ))
         .with_state(state)
+}
+
+/// Liveness, readiness, and the answer to "what is actually running there".
+///
+/// Both kubelet probes hit this path every few seconds, so it does no work
+/// beyond an atomic load and a subtraction: no allocation per field beyond the
+/// response itself, no lock, nothing that can block. It answers 200 whenever
+/// the process is serving -- a full world is alive, and reporting otherwise
+/// would have the cluster replace a server that is doing its job.
+async fn health(State(state): State<HttpState>) -> Json<HealthResponse> {
+    Json(HealthResponse {
+        status: "ok",
+        version: env!("CARGO_PKG_VERSION"),
+        protocol_id: format!("{:#018x}", mmorpg_net::MMORPG_PROTOCOL_ID),
+        tick_hz: mmorpg_net::TICK_HZ,
+        uptime_seconds: state.started.elapsed().as_secs(),
+        players: state.players.get(),
+        max_players: state.max_players,
+        accounts: state.accounts.is_some(),
+        server_url: state.public_ws_url.clone(),
+    })
 }
 
 /// Who may ask for a token from a browser.
@@ -354,7 +417,8 @@ mod tests {
             accounts: None,
             private_key: [0u8; 32],
             game_addr: "127.0.0.1:7100".parse().unwrap(),
-            public_ws_url: "ws://127.0.0.1:7100".to_owned(),
+            public_ws_url: "wss://mmorpg.test/ws".to_owned(),
+            started: Instant::now(),
             players,
             max_players,
             mint_limit: Arc::new(RateLimit::new(
@@ -452,6 +516,99 @@ mod tests {
             .await
             .unwrap();
         assert!(response.status().is_success());
+    }
+
+    /// The detail exists to be read, so it is pinned: a player comparing their
+    /// client against a server reads these fields, and a field that quietly
+    /// changed name is a comparison that silently stops happening.
+    #[tokio::test]
+    async fn the_health_check_reports_what_is_running() {
+        let players = PlayerCount::default();
+        players.joined();
+        players.joined();
+        let response = state_router(players, 64)
+            .oneshot(
+                Request::builder()
+                    .uri("/healthz")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert!(response.status().is_success());
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        assert_eq!(json["status"], "ok");
+        assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(json["players"], 2);
+        assert_eq!(json["max_players"], 64);
+        assert_eq!(json["tick_hz"], mmorpg_net::TICK_HZ);
+        assert_eq!(json["accounts"], false);
+        assert_eq!(json["server_url"], "wss://mmorpg.test/ws");
+        assert!(json["uptime_seconds"].is_u64());
+    }
+
+    /// The protocol id is the one field a client compares against its own, and
+    /// it is larger than 2^53. Serialized as a JSON number it would arrive at a
+    /// browser rounded -- making two ids that differ compare equal, which is
+    /// the exact failure this field exists to expose.
+    #[tokio::test]
+    async fn the_protocol_id_survives_a_javascript_reader() {
+        let response = test_router()
+            .oneshot(
+                Request::builder()
+                    .uri("/healthz")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        let reported = json["protocol_id"]
+            .as_str()
+            .expect("a string, not a number");
+        assert_eq!(
+            u64::from_str_radix(reported.trim_start_matches("0x"), 16).unwrap(),
+            mmorpg_net::MMORPG_PROTOCOL_ID,
+        );
+        assert!(mmorpg_net::MMORPG_PROTOCOL_ID > (1u64 << 53));
+    }
+
+    /// The bind address admits a connection and the signing key authorises one,
+    /// so neither belongs on a door anyone may knock on.
+    #[tokio::test]
+    async fn the_health_check_keeps_the_private_details_private() {
+        let response = test_router()
+            .oneshot(
+                Request::builder()
+                    .uri("/healthz")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let text = String::from_utf8(body.to_vec()).unwrap();
+
+        assert!(!text.contains("7100"), "the bind address leaked: {text}");
+        assert!(
+            !text.contains("game_addr"),
+            "the bind address leaked: {text}"
+        );
+        assert!(
+            !text.to_lowercase().contains("key"),
+            "a key field leaked: {text}"
+        );
     }
 
     /// The browser build is always cross-origin and always sends JSON, so it
