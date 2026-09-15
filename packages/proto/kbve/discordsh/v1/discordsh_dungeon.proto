@@ -1,0 +1,238 @@
+syntax = "proto3";
+
+package kbve.discordsh.v1;
+
+import "google/protobuf/struct.proto";
+import "kbve/common/v1/result.proto";
+
+// The dungeon: the persistent player profile behind the Discord bot's game,
+// the run history, and the leaderboards over both.
+//
+// Backed by `discordsh.dungeon_profiles` and `discordsh.dungeon_runs`
+// (`packages/data/sql/schema/discordsh/discordsh_dungeon_profiles.sql`). The
+// SQL cites the enums here by name in its column comments, so the numbering is
+// load-bearing.
+//
+// This shares nothing with the server directory but a bot, so it is its own
+// file and its own service.
+
+// How a run ended. Mirrors `discordsh.dungeon_runs.outcome`, constrained to
+// 1..4 -- an unspecified outcome is not a run that happened.
+enum DungeonOutcome {
+  DUNGEON_OUTCOME_UNSPECIFIED = 0;
+  DUNGEON_OUTCOME_VICTORY = 1;
+  DUNGEON_OUTCOME_DEFEATED = 2;
+  DUNGEON_OUTCOME_ESCAPED = 3;
+  DUNGEON_OUTCOME_EXPIRED = 4;
+}
+
+// What the player last played as. Mirrors
+// `discordsh.dungeon_profiles.class_id`, constrained to 1..3, and the Rust
+// `ClassType`.
+enum DungeonClass {
+  DUNGEON_CLASS_UNSPECIFIED = 0;
+  DUNGEON_CLASS_WARRIOR = 1;
+  DUNGEON_CLASS_ROGUE = 2;
+  DUNGEON_CLASS_CLERIC = 3;
+}
+
+// Which lifetime counter a leaderboard ranks by.
+enum LeaderboardCategory {
+  LEADERBOARD_CATEGORY_UNSPECIFIED = 0;
+  LEADERBOARD_CATEGORY_XP = 1;
+  LEADERBOARD_CATEGORY_KILLS = 2;
+  LEADERBOARD_CATEGORY_BOSSES = 3;
+  LEADERBOARD_CATEGORY_ROOMS = 4;
+  LEADERBOARD_CATEGORY_GOLD = 5;
+}
+
+// Which client currently holds a profile.
+//
+// The column is TEXT with a two-value CHECK. It is the lock that stops the
+// same player having the Discord dungeon and the isometric game open at once,
+// and nothing outside the SQL stated what its values are.
+enum PlayMode {
+  PLAY_MODE_UNSPECIFIED = 0;
+  PLAY_MODE_DISCORD = 1;
+  PLAY_MODE_ISOMETRIC = 2;
+}
+
+// One inventory slot.
+//
+// Persisted inside the `inventory` JSONB array, whose shape
+// `discordsh.is_valid_inventory` enforces. The field names are that CHECK's
+// keys: `kbve.common.v1.ItemAmount` is the same idea with `item_ref` and
+// `quantity`, and adopting it would be a migration of a live column for a
+// rename.
+message DungeonInventorySlot {
+  string item_id = 1;
+  int32 qty = 2;
+}
+
+// Who holds a profile, and since when.
+//
+// Split out of Profile because it is a lease rather than player state: the
+// claim and release RPCs write only this, and a claim older than thirty
+// minutes is stale and overridable by the next claimant.
+message ModeLock {
+  PlayMode mode = 1;
+  // Opaque, owned by the claiming client. Release verifies the caller still
+  // holds the lock before dropping it.
+  string session_id = 2;
+  // RFC 3339.
+  string started_at = 3;
+}
+
+// A player's persistent state. One row per Discord user.
+message Profile {
+  // Discord snowflake.
+  int64 discord_id = 1;
+  // Display name as of the last save. One to a hundred characters.
+  string discord_name = 2;
+
+  // 3 was `class`, which the column, the Rust struct and the SQL comment all
+  // spell `class_id`. The proto was the only place it was called anything
+  // else.
+  reserved 3;
+  reserved "class";
+  DungeonClass class_id = 21;
+
+  // One or more.
+  int32 level = 4;
+  int32 xp = 5;
+  int32 xp_to_next = 6;
+
+  int32 gold = 7;
+
+  // Monotonic. The leaderboards rank on these.
+  int32 lifetime_kills = 8;
+  int32 lifetime_gold_earned = 9;
+  int32 lifetime_rooms_cleared = 10;
+  int32 lifetime_bosses_defeated = 11;
+  int32 lifetime_deaths = 12;
+  int32 lifetime_victories = 13;
+  int32 lifetime_escapes = 14;
+
+  // Gear ids, one to a hundred characters. Absent means the slot is empty.
+  optional string weapon = 15;
+  optional string armor_gear = 16;
+
+  repeated DungeonInventorySlot inventory = 17;
+  // Quest ref slugs.
+  repeated string completed_quests = 18;
+
+  // RFC 3339.
+  optional string created_at = 19;
+  optional string updated_at = 20;
+
+  // Everything below is authored on the live table and was absent from the
+  // frozen schema, which is why the bot carries its own struct rather than a
+  // generated one.
+
+  // A serialized `bevy_skills::SkillProfile`, shared with the isometric game.
+  // Opaque here on purpose: a message would claim a shape the isometric side
+  // has not settled, and the column is JSONB precisely because it moves.
+  google.protobuf.Struct skills = 22;
+
+  // Faction reputation by slug, as `{"crystal-order": 25, "shadow-court": -10}`.
+  // Standing is signed: a faction can dislike you.
+  map<string, int32> faction_standing = 23;
+
+  // `auth.users` UUID. Set once a Discord player links an account, which is
+  // what lets the isometric game load this profile from a JWT.
+  optional string auth_user_id = 24;
+
+  // Absent when no client holds the profile.
+  optional ModeLock mode_lock = 25;
+}
+
+// One completed run. Append-only: the table blocks UPDATE and DELETE.
+message Run {
+  int64 id = 1;
+  int64 discord_id = 2;
+  DungeonOutcome outcome = 3;
+  int32 rooms_cleared = 4;
+  int32 kills = 5;
+  int32 gold_earned = 6;
+  int32 gold_lost = 7;
+  int32 bosses_defeated = 8;
+  int32 xp_earned = 9;
+  int32 level_at_end = 10;
+  // Wall time of the session. Absent when the session was not timed.
+  optional int32 duration_secs = 11;
+  // RFC 3339.
+  optional string ended_at = 12;
+}
+
+// One row of a leaderboard.
+message LeaderboardEntry {
+  int64 rank = 1;
+  int64 discord_id = 2;
+  string discord_name = 3;
+  int32 level = 4;
+  // The value of whichever counter the request ranked by.
+  int64 value = 5;
+}
+
+message LoadProfileRequest {
+  int64 discord_id = 1;
+}
+
+message LoadProfileResponse {
+  bool found = 1;
+  optional Profile profile = 2;
+}
+
+// Persist a profile and log the run that produced it. One call, because a run
+// that is recorded without the profile it advanced leaves the two disagreeing.
+message SaveProfileRequest {
+  Profile profile = 1;
+  Run run = 2;
+}
+
+message SaveProfileResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+// `limit` is 1..50 and defaults to 10.
+message GetLeaderboardRequest {
+  LeaderboardCategory category = 1;
+  int32 limit = 2;
+}
+
+message GetLeaderboardResponse {
+  repeated LeaderboardEntry entries = 1;
+}
+
+// Take the lock for a client. Succeeds when the profile is unheld, when the
+// caller already holds it, or when the existing claim is stale.
+message ClaimModeRequest {
+  int64 discord_id = 1;
+  PlayMode mode = 2;
+  string session_id = 3;
+}
+
+message ClaimModeResponse {
+  kbve.common.v1.Result result = 1;
+  // Who holds it now, whether or not that is the caller.
+  optional ModeLock lock = 2;
+}
+
+// Drop the lock. A caller that no longer holds it changes nothing.
+message ReleaseModeRequest {
+  int64 discord_id = 1;
+  string session_id = 2;
+}
+
+message ReleaseModeResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+// The dungeon persistence surface.
+service DungeonService {
+  rpc LoadProfile(LoadProfileRequest) returns (LoadProfileResponse);
+  rpc SaveProfile(SaveProfileRequest) returns (SaveProfileResponse);
+  rpc GetLeaderboard(GetLeaderboardRequest) returns (GetLeaderboardResponse);
+  rpc ClaimMode(ClaimModeRequest) returns (ClaimModeResponse);
+  rpc ReleaseMode(ReleaseModeRequest) returns (ReleaseModeResponse);
+}

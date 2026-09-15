@@ -847,4 +847,656 @@ impl CraftingStation {
         }
     }
 }
+/// An entry in the build catalogue, from `public.proxy_list_schematics`.
+///
+/// `resource_path` and `enabled` are columns on `mc.schematic` that this view
+/// withholds: the file path reaches only the worker, on ClaimedBuild.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Schematic {
+    /// Matches `^\[A-Za-z0-9:_/-\]{3,128}$`.
+    #[prost(string, tag="1")]
+    pub schematic_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(enumeration="SchematicCategory", tag="10")]
+    pub category: i32,
+    /// One to ten.
+    #[prost(int32, tag="4")]
+    pub tier: i32,
+    /// Build footprint in blocks. `dims_y` is capped at 384, the world height.
+    #[prost(int32, tag="5")]
+    pub dims_x: i32,
+    #[prost(int32, tag="6")]
+    pub dims_y: i32,
+    #[prost(int32, tag="7")]
+    pub dims_z: i32,
+    /// Charged as two legs against the wallet, each with its own idempotency
+    /// slot. Both are non-negative, and a free schematic sets both to zero.
+    #[prost(int64, tag="8")]
+    pub price_credits: i64,
+    #[prost(int64, tag="9")]
+    pub price_khash: i64,
+}
+/// An unowned parcel, from `public.proxy_list_vacant_lots`.
+///
+/// The four lot views below repeat the bounds fields rather than nesting them
+/// in a shared message. They are four projections of one table onto one flat
+/// JSON shape, and nesting would change that shape for every caller.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct VacantLot {
+    /// Matches `^\[A-Za-z0-9:_-\]{3,96}$`.
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    /// Chunk bounds are inclusive on both ends; the SQL stores them as a
+    /// half-open int4range and subtracts one from the upper bound on the way out.
+    #[prost(int32, tag="2")]
+    pub chunk_x_min: i32,
+    #[prost(int32, tag="3")]
+    pub chunk_x_max: i32,
+    #[prost(int32, tag="4")]
+    pub chunk_z_min: i32,
+    #[prost(int32, tag="5")]
+    pub chunk_z_max: i32,
+    /// Block bounds are the chunk bounds times sixteen, also inclusive.
+    #[prost(int32, tag="6")]
+    pub block_x_min: i32,
+    #[prost(int32, tag="7")]
+    pub block_x_max: i32,
+    #[prost(int32, tag="8")]
+    pub block_z_min: i32,
+    #[prost(int32, tag="9")]
+    pub block_z_max: i32,
+    /// Chunk count, at most 262144.
+    #[prost(int32, tag="10")]
+    pub chunk_area: i32,
+    /// Build height. Between -64 and 319.
+    #[prost(int32, tag="11")]
+    pub anchor_y: i32,
+    #[prost(int64, tag="12")]
+    pub price_credits: i64,
+    #[prost(int64, tag="13")]
+    pub price_khash: i64,
+}
+/// A parcel the caller owns, from `public.proxy_list_my_active_lots` and
+/// `public.proxy_list_my_transitional_lots`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OwnedLot {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub chunk_x_min: i32,
+    #[prost(int32, tag="3")]
+    pub chunk_x_max: i32,
+    #[prost(int32, tag="4")]
+    pub chunk_z_min: i32,
+    #[prost(int32, tag="5")]
+    pub chunk_z_max: i32,
+    #[prost(int32, tag="6")]
+    pub block_x_min: i32,
+    #[prost(int32, tag="7")]
+    pub block_x_max: i32,
+    #[prost(int32, tag="8")]
+    pub block_z_min: i32,
+    #[prost(int32, tag="9")]
+    pub block_z_max: i32,
+    #[prost(int32, tag="10")]
+    pub chunk_area: i32,
+    #[prost(int32, tag="11")]
+    pub anchor_y: i32,
+    /// Never VACANT: an owned lot has an owner, which the SQL enforces.
+    #[prost(enumeration="LotState", tag="12")]
+    pub state: i32,
+    /// Set once state reaches BUILT; null while OWNED.
+    #[prost(string, tag="13")]
+    pub current_schematic_id: ::prost::alloc::string::String,
+    #[prost(int64, tag="14")]
+    pub price_credits: i64,
+    #[prost(int64, tag="15")]
+    pub price_khash: i64,
+}
+/// A parcel visible in a map viewport, from
+/// `public.proxy_list_lots_in_viewport`.
+///
+/// Owner identity is reduced to two booleans so the view cannot leak another
+/// user's id. There is deliberately no `chunk_area` and no price: this is the
+/// bulk read, up to a thousand rows a pan.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ViewportLot {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub chunk_x_min: i32,
+    #[prost(int32, tag="3")]
+    pub chunk_x_max: i32,
+    #[prost(int32, tag="4")]
+    pub chunk_z_min: i32,
+    #[prost(int32, tag="5")]
+    pub chunk_z_max: i32,
+    #[prost(int32, tag="6")]
+    pub block_x_min: i32,
+    #[prost(int32, tag="7")]
+    pub block_x_max: i32,
+    #[prost(int32, tag="8")]
+    pub block_z_min: i32,
+    #[prost(int32, tag="9")]
+    pub block_z_max: i32,
+    #[prost(int32, tag="10")]
+    pub anchor_y: i32,
+    #[prost(bool, tag="11")]
+    pub is_owned: bool,
+    #[prost(bool, tag="12")]
+    pub is_owned_by_me: bool,
+    #[prost(enumeration="LotState", tag="13")]
+    pub state: i32,
+    #[prost(string, tag="14")]
+    pub current_schematic_id: ::prost::alloc::string::String,
+}
+/// A parcel as staff and the worker see it, from
+/// `public.proxy_service_get_lot`. Carries the owner's id and the timestamps.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceLot {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    /// Namespaced dimension id, matching `^\[a-z0-9_.-\]+:\[a-z0-9_/.-\]+$`.
+    #[prost(string, tag="2")]
+    pub world: ::prost::alloc::string::String,
+    #[prost(int32, tag="3")]
+    pub chunk_x_min: i32,
+    #[prost(int32, tag="4")]
+    pub chunk_x_max: i32,
+    #[prost(int32, tag="5")]
+    pub chunk_z_min: i32,
+    #[prost(int32, tag="6")]
+    pub chunk_z_max: i32,
+    #[prost(int32, tag="7")]
+    pub block_x_min: i32,
+    #[prost(int32, tag="8")]
+    pub block_x_max: i32,
+    #[prost(int32, tag="9")]
+    pub block_z_min: i32,
+    #[prost(int32, tag="10")]
+    pub block_z_max: i32,
+    #[prost(int32, tag="11")]
+    pub chunk_area: i32,
+    #[prost(int32, tag="12")]
+    pub anchor_y: i32,
+    /// Null exactly when the lot is VACANT.
+    #[prost(string, tag="13")]
+    pub owner_user_id: ::prost::alloc::string::String,
+    #[prost(string, tag="14")]
+    pub current_schematic_id: ::prost::alloc::string::String,
+    #[prost(enumeration="LotState", tag="15")]
+    pub state: i32,
+    #[prost(int64, tag="16")]
+    pub price_credits: i64,
+    #[prost(int64, tag="17")]
+    pub price_khash: i64,
+    /// RFC 3339. This transport carries timestamps as text.
+    #[prost(string, tag="18")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="19")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// A job a worker has taken, from `public.proxy_service_claim_pending_builds`.
+///
+/// Denormalised so the worker can place blocks without a follow-up read: the
+/// lot's bounds and the schematic's file travel with the job.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ClaimedBuild {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub actor_user_id: ::prost::alloc::string::String,
+    #[prost(enumeration="BuildActionKind", tag="4")]
+    pub action_kind: i32,
+    /// Null on a demolish.
+    #[prost(string, tag="5")]
+    pub schematic_id: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="6")]
+    pub queued_at: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub world: ::prost::alloc::string::String,
+    #[prost(int32, tag="8")]
+    pub chunk_x_min: i32,
+    #[prost(int32, tag="9")]
+    pub chunk_x_max: i32,
+    #[prost(int32, tag="10")]
+    pub chunk_z_min: i32,
+    #[prost(int32, tag="11")]
+    pub chunk_z_max: i32,
+    #[prost(int32, tag="12")]
+    pub block_x_min: i32,
+    #[prost(int32, tag="13")]
+    pub block_x_max: i32,
+    #[prost(int32, tag="14")]
+    pub block_z_min: i32,
+    #[prost(int32, tag="15")]
+    pub block_z_max: i32,
+    #[prost(int32, tag="16")]
+    pub anchor_y: i32,
+    /// The schematic's nbt or schem file under `schematics/`. Namespaced and
+    /// checked against path traversal by the SQL side. Null on a demolish, as
+    /// are the three dimensions below.
+    #[prost(string, tag="17")]
+    pub resource_path: ::prost::alloc::string::String,
+    #[prost(int32, tag="18")]
+    pub dims_x: i32,
+    #[prost(int32, tag="19")]
+    pub dims_y: i32,
+    #[prost(int32, tag="20")]
+    pub dims_z: i32,
+}
+/// A job that exhausted its attempts, from
+/// `public.proxy_service_list_failed_builds`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FailedBuild {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub actor_user_id: ::prost::alloc::string::String,
+    #[prost(enumeration="BuildActionKind", tag="4")]
+    pub action_kind: i32,
+    #[prost(string, tag="5")]
+    pub schematic_id: ::prost::alloc::string::String,
+    #[prost(string, tag="6")]
+    pub apply_error: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="7")]
+    pub failed_at: ::prost::alloc::string::String,
+    #[prost(int32, tag="8")]
+    pub attempt_count: i32,
+}
+/// A parcel taken back from a user, from
+/// `public.proxy_service_release_user_lots`.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReleasedLot {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(enumeration="LotState", tag="2")]
+    pub prior_state: i32,
+}
+/// A parcel unstuck from a transitional state, from
+/// `public.proxy_service_repair_orphan_transitional`.
+///
+/// The `latest_*` fields describe the most recent `mc.lot_build_log` row for
+/// the lot, for triage. All four are null when the lot has no build history.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RepairedLot {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(enumeration="LotState", tag="2")]
+    pub prior_state: i32,
+    #[prost(enumeration="LotState", tag="3")]
+    pub new_state: i32,
+    #[prost(string, tag="4")]
+    pub latest_build_id: ::prost::alloc::string::String,
+    #[prost(enumeration="BuildApplyState", tag="5")]
+    pub latest_apply_state: i32,
+    /// RFC 3339.
+    #[prost(string, tag="6")]
+    pub latest_failed_at: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub latest_apply_error: ::prost::alloc::string::String,
+}
+/// What a stale-queue sweep did.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RequeueStaleSummary {
+    #[prost(int32, tag="1")]
+    pub requeued_count: i32,
+    /// Jobs that hit the attempt ceiling and were failed rather than requeued.
+    #[prost(int32, tag="2")]
+    pub exhausted_count: i32,
+}
+/// Keyset cursor over the chunk-ordered lot lists.
+///
+/// The three fields are supplied together or not at all -- the SQL raises
+/// 22023 on a partial cursor. They were three loose optional parameters on the
+/// transport and three loose optional fields in the browser client, which is
+/// how a partial cursor becomes reachable in the first place.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LotCursor {
+    #[prost(int32, tag="1")]
+    pub after_chunk_x: i32,
+    #[prost(int32, tag="2")]
+    pub after_chunk_z: i32,
+    #[prost(string, tag="3")]
+    pub after_lot_id: ::prost::alloc::string::String,
+}
+/// Query for the vacant and owned lot lists.
+///
+/// `world` defaults to `minecraft:overworld` and `limit` to 256 when omitted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListLotsRequest {
+    #[prost(string, tag="1")]
+    pub world: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+    #[prost(message, optional, tag="3")]
+    pub cursor: ::core::option::Option<LotCursor>,
+}
+/// Query for the build catalogue. An unset category returns every schematic.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSchematicsRequest {
+    #[prost(enumeration="SchematicCategory", tag="1")]
+    pub category: i32,
+}
+/// Query for the map view. Bounds are inclusive chunk coordinates.
+///
+/// `world` defaults to `minecraft:overworld` and `limit` to 1000.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListViewportRequest {
+    #[prost(string, tag="1")]
+    pub world: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub min_chunk_x: i32,
+    #[prost(int32, tag="3")]
+    pub max_chunk_x: i32,
+    #[prost(int32, tag="4")]
+    pub min_chunk_z: i32,
+    #[prost(int32, tag="5")]
+    pub max_chunk_z: i32,
+    /// Unset returns every state rather than filtering.
+    #[prost(enumeration="LotState", optional, tag="6")]
+    pub state: ::core::option::Option<i32>,
+    #[prost(int32, tag="7")]
+    pub limit: i32,
+}
+/// Buy a vacant lot.
+///
+/// `idempotency_key` is a UUID the caller mints per attempt. The SQL derives
+/// one wallet idempotency slot per currency leg from it, so a retry with the
+/// same key charges once.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PurchaseLotRequest {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// Queue a build on an owned lot. At most one job per lot is outstanding.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QueueBuildRequest {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub schematic_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// Queue a demolish on a built lot.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct QueueDemolishRequest {
+    #[prost(string, tag="1")]
+    pub lot_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub idempotency_key: ::prost::alloc::string::String,
+}
+/// A worker asking for jobs. `limit` defaults to 32 when omitted.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceClaimRequest {
+    #[prost(string, tag="1")]
+    pub worker_id: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+}
+/// A worker reporting a job placed.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceMarkAppliedRequest {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub worker_id: ::prost::alloc::string::String,
+}
+/// A worker reporting a job failed. The error is stored for triage and the job
+/// is requeued until its attempts run out.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceMarkFailedRequest {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub worker_id: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub error: ::prost::alloc::string::String,
+}
+/// Sweep jobs claimed but never reported.
+///
+/// `older_than_seconds` defaults to 300 and `limit` to 128.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceRequeueStaleRequest {
+    #[prost(int32, tag="1")]
+    pub older_than_seconds: i32,
+    #[prost(int32, tag="2")]
+    pub limit: i32,
+}
+/// Push one failed job back onto the queue.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StaffRetryRequest {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+    /// Clear the attempt counter as well, for a job that failed on a cause since
+    /// fixed rather than on its own contents.
+    #[prost(bool, tag="2")]
+    pub reset_attempts: bool,
+}
+/// Take every lot back from one user.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StaffReleaseUserRequest {
+    #[prost(string, tag="1")]
+    pub user_id: ::prost::alloc::string::String,
+    /// Release lots mid-build too, rather than refusing while work is queued.
+    #[prost(bool, tag="2")]
+    pub force: bool,
+}
+/// Unstick lots left in a transitional state.
+///
+/// `dry_run` defaults to true: the sweep reports what it would change unless
+/// the caller asks for the write.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StaffRepairRequest {
+    #[prost(bool, tag="1")]
+    pub dry_run: bool,
+}
+/// Query for the failed-job listing. `limit` defaults to 100.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct StaffListFailedRequest {
+    #[prost(int32, tag="1")]
+    pub limit: i32,
+    /// RFC 3339. Supplied with `after_build_id` or not at all.
+    #[prost(string, tag="2")]
+    pub after_failed_at: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub after_build_id: ::prost::alloc::string::String,
+}
+/// The ownership ledger row a purchase wrote.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PurchaseLotResponse {
+    #[prost(string, tag="1")]
+    pub purchase_id: ::prost::alloc::string::String,
+}
+/// The queue row a build or demolish wrote.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BuildIdResponse {
+    #[prost(string, tag="1")]
+    pub build_id: ::prost::alloc::string::String,
+}
+/// Acknowledgement for the staff and service writes that return nothing else.
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OkResponse {
+    #[prost(bool, tag="1")]
+    pub ok: bool,
+}
+// The lot surface: digital real estate on the survival backend.
+//
+// Unlike the registries in this package, which describe MDX content, these
+// messages describe a live JSON transport. The producer is the axum handler
+// set at `/api/v1/mc/lots/*`, which reads the `public.proxy_*` RPCs over the
+// `mc` Postgres schema (`packages/data/sql/schema/mc/mc_lot.sql`). Field
+// names, types and nullability here match what that transport emits, so
+// identifiers stay textual rather than becoming kbve.type.v1.Uuid: they are
+// JSON strings on this wire.
+//
+// Three auth tiers, mirrored in the message names below:
+//    * unprefixed      -- the caller acting on their own lots.
+//    * `Staff*`        -- staff JWT; ops triage.
+//    * `Service*`      -- service-role JWT; the MC worker and queue janitors.
+
+/// Lifecycle state of a parcel. Mirrors the `mc.lot_state` SMALLINT domain.
+///
+/// The numbers are the domain's own values, so an unset field decodes to
+/// VACANT, which is the column's own `DEFAULT 0`. The frozen proto offset
+/// these by one to buy an UNSPECIFIED zero, which made every number on this
+/// enum disagree with every number on the wire.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum LotState {
+    Vacant = 0,
+    Owned = 1,
+    Built = 2,
+    UnderBuild = 3,
+    Demolishing = 4,
+}
+impl LotState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Vacant => "LOT_STATE_VACANT",
+            Self::Owned => "LOT_STATE_OWNED",
+            Self::Built => "LOT_STATE_BUILT",
+            Self::UnderBuild => "LOT_STATE_UNDER_BUILD",
+            Self::Demolishing => "LOT_STATE_DEMOLISHING",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "LOT_STATE_VACANT" => Some(Self::Vacant),
+            "LOT_STATE_OWNED" => Some(Self::Owned),
+            "LOT_STATE_BUILT" => Some(Self::Built),
+            "LOT_STATE_UNDER_BUILD" => Some(Self::UnderBuild),
+            "LOT_STATE_DEMOLISHING" => Some(Self::Demolishing),
+            _ => None,
+        }
+    }
+}
+/// Queue state of an `mc.lot_build_log` row. Mirrors `mc.build_apply_state`.
+///
+/// Numbered as the domain numbers it; zero is QUEUED, which is the column's
+/// own default and what an unset field should mean.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BuildApplyState {
+    Queued = 0,
+    Applied = 1,
+    Failed = 2,
+    Claimed = 3,
+    Cancelled = 4,
+}
+impl BuildApplyState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Queued => "BUILD_APPLY_STATE_QUEUED",
+            Self::Applied => "BUILD_APPLY_STATE_APPLIED",
+            Self::Failed => "BUILD_APPLY_STATE_FAILED",
+            Self::Claimed => "BUILD_APPLY_STATE_CLAIMED",
+            Self::Cancelled => "BUILD_APPLY_STATE_CANCELLED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BUILD_APPLY_STATE_QUEUED" => Some(Self::Queued),
+            "BUILD_APPLY_STATE_APPLIED" => Some(Self::Applied),
+            "BUILD_APPLY_STATE_FAILED" => Some(Self::Failed),
+            "BUILD_APPLY_STATE_CLAIMED" => Some(Self::Claimed),
+            "BUILD_APPLY_STATE_CANCELLED" => Some(Self::Cancelled),
+            _ => None,
+        }
+    }
+}
+/// What a queued job does. Mirrors `mc.build_action_kind`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum BuildActionKind {
+    Build = 0,
+    Demolish = 1,
+}
+impl BuildActionKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Build => "BUILD_ACTION_KIND_BUILD",
+            Self::Demolish => "BUILD_ACTION_KIND_DEMOLISH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "BUILD_ACTION_KIND_BUILD" => Some(Self::Build),
+            "BUILD_ACTION_KIND_DEMOLISH" => Some(Self::Demolish),
+            _ => None,
+        }
+    }
+}
+/// What a schematic builds. The SQL side enforces this set as a CHECK
+/// constraint on `mc.schematic.category`; nothing between the database and the
+/// browser restated it, so the catalogue filter accepted any string.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum SchematicCategory {
+    Unspecified = 0,
+    House = 1,
+    Castle = 2,
+    Tower = 3,
+    Farm = 4,
+    Shop = 5,
+    Utility = 6,
+    Monument = 7,
+}
+impl SchematicCategory {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SCHEMATIC_CATEGORY_UNSPECIFIED",
+            Self::House => "SCHEMATIC_CATEGORY_HOUSE",
+            Self::Castle => "SCHEMATIC_CATEGORY_CASTLE",
+            Self::Tower => "SCHEMATIC_CATEGORY_TOWER",
+            Self::Farm => "SCHEMATIC_CATEGORY_FARM",
+            Self::Shop => "SCHEMATIC_CATEGORY_SHOP",
+            Self::Utility => "SCHEMATIC_CATEGORY_UTILITY",
+            Self::Monument => "SCHEMATIC_CATEGORY_MONUMENT",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SCHEMATIC_CATEGORY_UNSPECIFIED" => Some(Self::Unspecified),
+            "SCHEMATIC_CATEGORY_HOUSE" => Some(Self::House),
+            "SCHEMATIC_CATEGORY_CASTLE" => Some(Self::Castle),
+            "SCHEMATIC_CATEGORY_TOWER" => Some(Self::Tower),
+            "SCHEMATIC_CATEGORY_FARM" => Some(Self::Farm),
+            "SCHEMATIC_CATEGORY_SHOP" => Some(Self::Shop),
+            "SCHEMATIC_CATEGORY_UTILITY" => Some(Self::Utility),
+            "SCHEMATIC_CATEGORY_MONUMENT" => Some(Self::Monument),
+            _ => None,
+        }
+    }
+}
 // @@protoc_insertion_point(module)

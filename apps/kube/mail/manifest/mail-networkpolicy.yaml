@@ -1,0 +1,78 @@
+# Who may reach the mail pod at all.
+#
+# mail carries SUPABASE_SERVICE_ROLE_KEY and serves /hooks/stalwart, whose only
+# guard is a shared bearer. Without a policy, every pod in the cluster can open
+# a connection to mail-service.mail.svc.cluster.local:5600 and try that secret,
+# or sit on the endpoint looking for a way in. Nothing outside this list has any
+# business talking to it.
+#
+# A CiliumNetworkPolicy with an endpointSelector makes ingress DEFAULT DENY for
+# the endpoints it selects, so this list has to be complete or mail goes dark.
+# What is on it and why:
+#
+#   stalwart  - the MTA hook. The whole point.
+#   kbve      - the Gateway namespace. mail has no HTTPRoute today, so nothing
+#               arrives this way yet; it is here so the cutover that flips
+#               herbmail.com's backendRef to mail-service does not have to
+#               remember a network policy to land. Matched by NAMESPACE rather
+#               than by the gateway's pod labels deliberately: the Cilium
+#               gateway's generated labels are an implementation detail, and a
+#               stale label here fails closed on the day of the cutover.
+#   host      - kubelet, for the readiness and liveness probes. Probes come from
+#               the node, not from a pod, and omitting this is the classic way
+#               to make a policy look fine and then CrashLoop on rollout.
+#
+# L3/L4 only, deliberately. Cilium can filter on HTTP path, which would let the
+# gateway reach /mail/* while only stalwart reaches /hooks/stalwart -- but that
+# routes the pod's traffic through Envoy, and getting it wrong drops mail
+# silently. The hook secret is what separates the two paths; this policy is
+# about who can reach the port.
+#
+# VERIFY BEFORE RELYING ON IT (this was written without cluster access):
+#   kubectl -n mail get cnp mail-ingress-allowlist
+#   kubectl -n mail exec deploy/mail-deployment -- true   # pod still healthy
+#   kubectl -n stalwart exec deploy/stalwart -- \
+#     curl -sS -o /dev/null -w '%{http_code}\n' \
+#     http://mail-service.mail.svc.cluster.local:5600/health   # expect 200
+#   kubectl -n default run probe --rm -it --image=curlimages/curl --restart=Never -- \
+#     curl -sS --max-time 5 http://mail-service.mail.svc.cluster.local:5600/health
+#     # expect a timeout, not a 200
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: mail-ingress-allowlist
+    namespace: mail
+    labels:
+        app.kubernetes.io/name: mail
+        app.kubernetes.io/component: network-policy
+        app.kubernetes.io/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: mail
+    ingress:
+        # The Stalwart MTA, which calls /hooks/stalwart.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: stalwart
+                    app: stalwart
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # The Gateway namespace, for when herbmail.com's backendRef moves here.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # kubelet health probes, which originate on the node.
+        - fromEntities:
+              - host
+              - remote-node
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP

@@ -4,8 +4,9 @@
  * This data is validated at import time by the Zod schemas generated from
  * kbve/ci_registry.proto. Adding a new tracked item = adding an entry here.
  *
- * The generated schema is produced at packages/data/codegen/generated/ci_registry-schema.ts
- * and copied into this directory as ci_registry-schema.ts.
+ * ci_registry-schema.ts in this directory is vendored by
+ * packages/data/codegen/gen-all.mjs. It was copied by hand until then, and
+ * spent months two messages and two fields behind the proto.
  */
 
 import {

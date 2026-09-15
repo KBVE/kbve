@@ -28,9 +28,22 @@ lint:
   # ServerCommand is what ROWS pushes back; neither is a request or a response,
   # and HealthStreamRequest would name a heartbeat after the stream that
   # happens to carry it.
+  #
+  # The remaining enums mirror a Postgres SMALLINT domain whose zero is a real
+  # value rather than an unspecified sentinel, and whose numbers are what the
+  # transport puts on the wire: mc lot_state 0 is vacant, build_apply_state 0
+  # is queued, build_action_kind 0 is build, and gh.issue_event.delivery_state
+  # 0 is pending. Each of those zeros is also the column's own DEFAULT, so an
+  # unset field decodes to what the database would have stored.
+  #
+  # The frozen mc proto shows what the alternative costs. It bought an
+  # UNSPECIFIED zero by offsetting every value by one, which left every number
+  # on the enum one away from every number on the wire.
   ignore_only:
     ENUM_ZERO_VALUE_SUFFIX:
       - kbve/empire/v1/empire.proto
+      - kbve/git/v1/git_event_queue.proto
+      - kbve/mc/v1/mc_lot.proto
     RPC_REQUEST_STANDARD_NAME:
       - kbve/redis/v1/redis.proto
       - kbve/rows/v1/rows_service.proto
