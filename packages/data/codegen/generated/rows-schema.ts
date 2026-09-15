@@ -550,7 +550,7 @@ export const CharInventoryItemSchema = z.object({
 	customer_id: z.string().optional(),
 	char_inventory_id: z.number(),
 	char_inventory_item_id: z.number(),
-	item_id: z.number(),
+	item_key: z.number(),
 	in_slot_number: z.number(),
 	quantity: z.number(),
 	number_of_uses_left: z.number(),
@@ -579,51 +579,12 @@ export const CharHasItemSchema = z.object({
 	customer_id: z.string().optional(),
 	character_id: z.number(),
 	char_has_item_id: z.number(),
-	item_id: z.number(),
+	item_key: z.number(),
 	quantity: z.number(),
 	equipped: z.boolean(),
 });
 
 export type CharHasItem = z.infer<typeof CharHasItemSchema>;
-
-// Item
-export const ItemSchema = z.object({
-	customer_id: z.string().optional(),
-	item_id: z.number(),
-	item_type_id: z.number(),
-	name: z.string().min(1).max(100),
-	weight: z.number(),
-	can_stack: z.boolean(),
-	stack_size: z.number().min(1),
-	is_usable: z.boolean(),
-	is_consumed_on_use: z.boolean(),
-	custom_data: z.string().optional(),
-	default_number_of_uses: z.number(),
-	value: z.number(),
-	premium_currency_price: z.number(),
-	free_currency_price: z.number(),
-	tier: z.number(),
-	quality: z.number(),
-	can_be_dropped: z.boolean(),
-	can_be_destroyed: z.boolean(),
-	mesh: z.string().optional(),
-	icon_texture: z.string().optional(),
-	code: z.string().optional(),
-	description: z.string().optional(),
-});
-
-export type Item = z.infer<typeof ItemSchema>;
-
-// ItemType
-export const ItemTypeSchema = z.object({
-	item_type_id: z.number(),
-	name: z.string(),
-	customer_id: z.string().optional(),
-	description: z.string().optional(),
-	user_item_type: z.number().optional(),
-});
-
-export type ItemType = z.infer<typeof ItemTypeSchema>;
 
 // ServerCommand
 export const ServerCommandSchema = z.object({
