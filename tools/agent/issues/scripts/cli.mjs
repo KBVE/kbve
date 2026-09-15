@@ -3,7 +3,7 @@ import { isAbsolute, resolve } from 'node:path';
 
 export function parseArgs(argv) {
   const args = {};
-  const booleanFlags = new Set(['allow-update', 'partial', 'acceptance-reviewed']);
+  const booleanFlags = new Set(['allow-update', 'partial', 'acceptance-reviewed', 'check', 'install', 'uninstall']);
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === '--help' || value === '-h') args.help = true;

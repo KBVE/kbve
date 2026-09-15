@@ -42,6 +42,18 @@ tasks:
         options:
             cache: false
 
+    package-plugins:
+        command: 'node scripts/package-plugins.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    manage-codex-plugin:
+        command: 'node scripts/manage-codex-plugin.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
     lint:
         command: 'node scripts/check-package.mjs'
         toolchains: ['node']
