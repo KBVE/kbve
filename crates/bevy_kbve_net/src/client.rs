@@ -188,17 +188,37 @@ impl GameClient {
                     }
                 }
                 ClientTransport::WebSocket { url } => {
-                    use lightyear::websocket::prelude::client::*;
-
                     info!("[GameClient] WebSocket → {url}");
 
                     #[cfg(not(target_arch = "wasm32"))]
-                    let ws_config = lightyear::websocket::prelude::client::ClientConfig::builder()
-                        .with_no_cert_validation();
-                    #[cfg(target_arch = "wasm32")]
-                    let ws_config = lightyear::websocket::prelude::client::ClientConfig::default();
+                    {
+                        use lightyear::websocket::prelude::client::*;
 
-                    entity_mut.insert(WebSocketClientIo::from_url(ws_config, url));
+                        let ws_config = ClientConfig::builder().with_no_cert_validation();
+                        entity_mut.insert(WebSocketClientIo::from_url(ws_config, url));
+                    }
+
+                    // Not aeronet's WebSocket io, which does not work in a
+                    // browser: its send loop is spawned with `spawn_local` and
+                    // never polled by bevy's schedule, so packets queue in the
+                    // transport and not one byte reaches the socket. The
+                    // failure is quiet and looks like a network fault -- the
+                    // browser opens the connection, netcode's request times
+                    // out, the client retries and eventually gives up offline.
+                    //
+                    // `wasm_ws` drives `web_sys::WebSocket` from the schedule
+                    // instead, so the send is an ordinary system rather than a
+                    // task waiting for an executor that never runs it.
+                    #[cfg(target_arch = "wasm32")]
+                    match crate::wasm_ws::open_wasm_ws(&url) {
+                        Ok(socket) => {
+                            entity_mut.insert((Link::default(), socket, Linking));
+                        }
+                        Err(e) => {
+                            error!("[GameClient] WebSocket open failed: {e:?}");
+                            return;
+                        }
+                    }
                 }
             }
 
@@ -354,5 +374,35 @@ pub fn cleanup_pending_despawn(mut commands: Commands, query: Query<Entity, With
     for entity in &query {
         commands.entity(entity).despawn();
         info!("[net] deferred despawn of client entity {entity:?}");
+    }
+}
+
+/// Registers what [`GameClient`] needs in order to actually move bytes.
+///
+/// The component's `on_add` hook can insert a transport, but it cannot add
+/// systems, and on wasm the transport is only half a transport without them:
+/// `wasm_ws` is a socket plus three systems that drive it, and a socket with no
+/// systems opens the connection and then sits there. That failure is invisible
+/// -- no panic, no error, just a handshake that times out -- so the systems are
+/// registered here rather than left for each game to remember.
+///
+/// Native needs nothing from this plugin, and adding it there is free.
+pub struct GameClientPlugin;
+
+impl Plugin for GameClientPlugin {
+    fn build(&self, _app: &mut App) {
+        #[cfg(target_arch = "wasm32")]
+        {
+            use crate::wasm_ws;
+
+            // In lightyear's own link sets, so receiving lands before the
+            // protocol reads it and sending after the protocol has written.
+            _app.add_systems(
+                PreUpdate,
+                wasm_ws::wasm_ws_recv.in_set(LinkSystems::Receive),
+            );
+            _app.add_systems(PostUpdate, wasm_ws::wasm_ws_send.in_set(LinkSystems::Send));
+            _app.add_systems(Update, wasm_ws::wasm_ws_lifecycle);
+        }
     }
 }
