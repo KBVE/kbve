@@ -162,6 +162,11 @@ export const protoRegistry = [
 		name: 'ci_registry',
 		protoFile: 'kbve/ci_registry.proto',
 		package: 'kbve.ci',
+		// The ten Bento* messages were page presentation sitting in the CI
+		// registry, and the frozen file said so. They are kbve.bento.v1 now;
+		// CiProject.bento still points at them, so the frontmatter is
+		// unchanged and this schema still exports both halves.
+		canonicalPackages: ['kbve.ci.v1', 'kbve.bento.v1'],
 		vendorTo: [
 			{ path: '../../npm/devops/src/lib/ci/ci_registry-schema.ts' },
 		],
