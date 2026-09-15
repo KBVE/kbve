@@ -39,6 +39,14 @@ fn is_heartbeat_ping(text: &str) -> bool {
 }
 
 pub async fn ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoResponse {
+    if !crate::transport::https::is_ws_origin_allowed(req.headers()) {
+        warn!(
+            origin = ?req.headers().get(axum::http::header::ORIGIN),
+            "rejecting WS upgrade: origin not allowed"
+        );
+        return StatusCode::FORBIDDEN.into_response();
+    }
+
     let token = match jwt::extract_token(&req) {
         Some(t) => t,
         None => return StatusCode::UNAUTHORIZED.into_response(),

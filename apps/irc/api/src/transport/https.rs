@@ -3,6 +3,7 @@ use std::{net::SocketAddr, time::Duration};
 
 use axum::{
     Json, Router,
+    extract::Request,
     http::{HeaderName, HeaderValue, Method, header, request::Parts as RequestParts},
     response::IntoResponse,
     routing::get,
@@ -103,7 +104,7 @@ pub fn init_start_time() {
     START_TIME.get_or_init(std::time::Instant::now);
 }
 
-fn is_origin_allowed(origin: &HeaderValue, _parts: &RequestParts) -> bool {
+pub(crate) fn is_origin_allowed(origin: &HeaderValue, _parts: &RequestParts) -> bool {
     let raw = match origin.to_str() {
         Ok(s) => s,
         Err(_) => return false,
@@ -132,6 +133,31 @@ fn is_origin_allowed(origin: &HeaderValue, _parts: &RequestParts) -> bool {
         }
     }
     false
+}
+
+/// Origin gate for WebSocket upgrades.
+///
+/// CorsLayer does not cover these: CORS is a response-header contract the
+/// browser enforces on XHR/fetch, and it exempts WebSocket entirely -- a page
+/// on any origin can open a socket here and the layer never sees it. The check
+/// has to happen in the handler.
+///
+/// A request with no Origin is allowed. Non-browser clients (IRC bots, the
+/// game clients on /minechat and /gamechat) do not send one, and rejecting
+/// those would break them; they still have to present a valid JWT. Origin is
+/// browser-set and unforgeable from script, so its presence is what makes it
+/// worth checking at all.
+pub(crate) fn is_ws_origin_allowed(headers: &header::HeaderMap) -> bool {
+    let Some(origin) = headers.get(header::ORIGIN) else {
+        return true;
+    };
+    let parts = Request::builder()
+        .uri("/ws")
+        .body(())
+        .expect("static request builds")
+        .into_parts()
+        .0;
+    is_origin_allowed(origin, &parts)
 }
 
 fn build_cors_layer() -> CorsLayer {
@@ -324,5 +350,36 @@ mod tests {
         unsafe {
             std::env::remove_var("CORS_EXTRA_ORIGINS");
         }
+    }
+
+    fn headers_with_origin(raw: &str) -> header::HeaderMap {
+        let mut h = header::HeaderMap::new();
+        h.insert(header::ORIGIN, HeaderValue::from_str(raw).unwrap());
+        h
+    }
+
+    #[test]
+    fn ws_allows_kbve_origins() {
+        for raw in [
+            "https://kbve.com",
+            "https://chat.kbve.com",
+            "http://localhost:4321",
+        ] {
+            assert!(is_ws_origin_allowed(&headers_with_origin(raw)), "{raw}");
+        }
+    }
+
+    #[test]
+    fn ws_rejects_foreign_origin() {
+        for raw in ["https://evil.example.com", "https://kbve.com.attacker.net"] {
+            assert!(!is_ws_origin_allowed(&headers_with_origin(raw)), "{raw}");
+        }
+    }
+
+    #[test]
+    fn ws_allows_missing_origin_for_non_browser_clients() {
+        // IRC bots and the /minechat, /gamechat game clients send no Origin.
+        // They still have to present a valid JWT.
+        assert!(is_ws_origin_allowed(&header::HeaderMap::new()));
     }
 }
