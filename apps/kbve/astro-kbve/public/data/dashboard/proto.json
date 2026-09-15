@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-09-14T06:00:16.263Z",
+  "generated_at": "2026-09-15T06:00:29.206Z",
   "summary": {
     "total_protos": 47,
     "registered": 0,
@@ -1860,7 +1860,7 @@
     "packages/data/proto/spell/spelldb.proto",
     "packages/data/proto/wallet/wallet.proto"
   ],
-  "checked_at": "2026-09-14T06:00:07Z",
+  "checked_at": "2026-09-15T06:00:17Z",
   "drift_detected": false,
   "drift_files": []
 }
