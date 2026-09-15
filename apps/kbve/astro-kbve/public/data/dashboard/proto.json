@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-09-15T06:00:29.206Z",
+  "generated_at": "2026-09-15T08:53:37.007Z",
   "summary": {
-    "total_protos": 47,
+    "total_protos": 45,
     "registered": 0,
-    "orphaned": 46,
-    "utility_only": 1,
-    "total_messages": 845,
-    "total_enums": 173
+    "orphaned": 45,
+    "utility_only": 0,
+    "total_messages": 818,
+    "total_enums": 163
   },
   "protos": [
     {
@@ -622,32 +622,6 @@
       }
     },
     {
-      "proto": "packages/data/proto/kbve/enums.proto",
-      "package": "kbve.enums",
-      "messages": [],
-      "enums": [
-        "ItemCategoryFlag",
-        "BonusKey",
-        "QuestObjectiveType",
-        "QuestCategory",
-        "ResourceType",
-        "StructureType",
-        "MapObjectType",
-        "SpriteMeshType",
-        "PivotAlignment",
-        "TextureWrapMode"
-      ],
-      "message_count": 0,
-      "enum_count": 10,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
       "proto": "packages/data/proto/kbve/firecracker.proto",
       "package": "kbve.firecracker",
       "messages": [
@@ -1054,49 +1028,6 @@
       ],
       "message_count": 4,
       "enum_count": 1,
-      "codegen": {
-        "registered": false,
-        "name": null,
-        "zod_config": null,
-        "zod_output": null,
-        "binpb": null
-      }
-    },
-    {
-      "proto": "packages/data/proto/kbve/schema.proto",
-      "package": "kbve.schema",
-      "messages": [
-        "ScriptBinding",
-        "ScriptVar",
-        "Bonuses",
-        "CraftingIngredient",
-        "CraftingIngredientRef",
-        "CraftingTool",
-        "CraftingToolRef",
-        "Crafting",
-        "Deployable",
-        "Object",
-        "QuestObjective",
-        "QuestRewardItem",
-        "AchievementMeta",
-        "QuestReward",
-        "Quest",
-        "SpriteAnimationFrame",
-        "AnimationFrameRange",
-        "AnimationClip",
-        "AnimationData",
-        "BuildCost",
-        "MapObjectBase",
-        "MapResource",
-        "MapStructure",
-        "MapObject",
-        "ObjectRegistry",
-        "QuestRegistry",
-        "MapObjectRegistry"
-      ],
-      "enums": [],
-      "message_count": 27,
-      "enum_count": 0,
       "codegen": {
         "registered": false,
         "name": null,
@@ -1843,7 +1774,6 @@
     "packages/data/proto/kbve/pool.proto",
     "packages/data/proto/kbve/profile.proto",
     "packages/data/proto/kbve/rcon.proto",
-    "packages/data/proto/kbve/schema.proto",
     "packages/data/proto/kbve/snapshot.proto",
     "packages/data/proto/kbve/staff.proto",
     "packages/data/proto/kbve/telemetry.proto",
@@ -1859,8 +1789,5 @@
     "packages/data/proto/rows/rows.proto",
     "packages/data/proto/spell/spelldb.proto",
     "packages/data/proto/wallet/wallet.proto"
-  ],
-  "checked_at": "2026-09-15T06:00:17Z",
-  "drift_detected": false,
-  "drift_files": []
+  ]
 }

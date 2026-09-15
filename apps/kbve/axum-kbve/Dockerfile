@@ -125,8 +125,6 @@ COPY crates/bevy_pathfinder/Cargo.toml crates/bevy_pathfinder/Cargo.toml
 COPY crates/bevy_dialogue/Cargo.toml crates/bevy_dialogue/Cargo.toml
 COPY crates/holy-derive/Cargo.toml crates/holy-derive/Cargo.toml
 
-COPY packages/data/proto packages/data/proto
-
 RUN mkdir -p apps/kbve/axum-kbve/src && echo "fn main() {}" > apps/kbve/axum-kbve/src/main.rs && \
     mkdir -p crates/jedi/src && echo "" > crates/jedi/src/lib.rs && \
     mkdir -p crates/bevy_dialogue/src && echo "" > crates/bevy_dialogue/src/lib.rs && \
@@ -195,8 +193,6 @@ COPY apps/kbve/axum-kbve/Cargo.toml apps/kbve/axum-kbve/Cargo.toml
 RUN mkdir -p apps/kbve/axum-kbve/src && \
     echo "fn main() {}" > apps/kbve/axum-kbve/src/main.rs
 
-COPY packages/data/proto packages/data/proto
-
 COPY crates/jedi crates/jedi
 COPY crates/kbve-proto crates/kbve-proto
 COPY crates/bevy_dialogue crates/bevy_dialogue
@@ -246,7 +242,6 @@ RUN dpkg -s make >/dev/null 2>&1 || \
 COPY --from=astro-precompressor /static /app/apps/kbve/axum-kbve/templates/dist
 
 # Foundation crate source (cargo needs source to verify fingerprints)
-COPY packages/data/proto packages/data/proto
 COPY packages/data/rcon packages/data/rcon
 COPY packages/data/soap packages/data/soap
 COPY crates/jedi crates/jedi

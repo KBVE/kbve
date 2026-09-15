@@ -8,7 +8,6 @@ mod db;
 pub mod gameserver;
 mod mcp;
 mod openapi;
-mod proto;
 mod rcon;
 mod s3backup;
 mod soap;
