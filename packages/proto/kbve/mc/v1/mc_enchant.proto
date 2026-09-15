@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+import "kbve/common/v1/rarity.proto";
+
+// The vanilla enchantment registry. One MDX page is one Enchant.
+
+// What an enchantment can be applied to. Targets overlap: Mending applies to
+// everything damageable.
+enum EnchantTarget {
+  ENCHANT_TARGET_UNSPECIFIED = 0;
+  ENCHANT_TARGET_ARMOR = 1;
+  ENCHANT_TARGET_ARMOR_HEAD = 2;
+  ENCHANT_TARGET_ARMOR_CHEST = 3;
+  ENCHANT_TARGET_ARMOR_LEGS = 4;
+  ENCHANT_TARGET_ARMOR_FEET = 5;
+  ENCHANT_TARGET_WEAPON = 6;
+  ENCHANT_TARGET_DIGGER = 7;
+  ENCHANT_TARGET_FISHING_ROD = 8;
+  ENCHANT_TARGET_TRIDENT = 9;
+  ENCHANT_TARGET_CROSSBOW = 10;
+  ENCHANT_TARGET_BOW = 11;
+  ENCHANT_TARGET_WEARABLE = 12;
+  ENCHANT_TARGET_BREAKABLE = 13;
+  ENCHANT_TARGET_VANISHABLE = 14;
+  ENCHANT_TARGET_MACE = 15;
+}
+
+// The minimum and maximum enchantment table cost for a level, as `a + b*level`.
+message EnchantCostRange {
+  int32 a_min = 1;
+  int32 b_min = 2;
+  int32 a_max = 3;
+  int32 b_max = 4;
+}
+
+message Enchant {
+  int32 id = 1;
+  string ref = 2;
+  string slug = 3;
+  string display_name = 4;
+
+  // 5 was MCEnchantRarity, a second four-value rarity ladder alongside
+  // MCRarity in the same package. kbve.common.v1.Rarity names both in the
+  // list it replaces; an enchant simply never emits above VERY_RARE.
+  reserved 5;
+  kbve.common.v1.Rarity rarity = 20;
+
+  // Typically one to five. Some treasure enchants stay at one.
+  int32 max_level = 6;
+  // Selection weight at the table; higher is likelier.
+  int32 weight = 7;
+
+  // Loot, trading or fishing only -- never the table.
+  bool treasure = 8;
+  // Cannot be removed by a grindstone, and survives death.
+  bool curse = 9;
+  bool tradeable = 10;
+  // Offered at the enchantment table. False implies treasure-only.
+  bool discoverable = 11;
+  bool available_in_creative = 12;
+
+  repeated EnchantTarget targets = 13;
+  // Refs that cannot coexist on one item, as Sharpness and Smite cannot.
+  repeated string incompatible_with = 14;
+
+  // Per stored level; vanilla is one to ten.
+  int32 anvil_cost = 15;
+  EnchantCostRange cost = 16;
+
+  repeated string tags = 17;
+  string description = 18;
+  string data_version = 19;
+}
+
+// Every enchantment, as shipped to clients.
+message EnchantRegistry {
+  repeated Enchant enchants = 1;
+}

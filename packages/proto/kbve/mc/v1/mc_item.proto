@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+import "kbve/common/v1/rarity.proto";
+import "kbve/mc/v1/mc.proto";
+
+// The vanilla item registry. One MDX page is one Item.
+
+// The high-level UI bucket. Not the vanilla creative tab; tuned for filtering.
+enum ItemCategory {
+  ITEM_CATEGORY_UNSPECIFIED = 0;
+  ITEM_CATEGORY_TOOL = 1;
+  ITEM_CATEGORY_WEAPON = 2;
+  ITEM_CATEGORY_ARMOR = 3;
+  ITEM_CATEGORY_FOOD = 4;
+  ITEM_CATEGORY_BLOCK = 5;
+  ITEM_CATEGORY_MATERIAL = 6;
+  ITEM_CATEGORY_REDSTONE = 7;
+  ITEM_CATEGORY_TRANSPORT = 8;
+  ITEM_CATEGORY_DECORATION = 9;
+  ITEM_CATEGORY_BREWING = 10;
+  ITEM_CATEGORY_SPAWN_EGG = 11;
+  ITEM_CATEGORY_MUSIC = 12;
+  ITEM_CATEGORY_BANNER = 13;
+  ITEM_CATEGORY_MAP = 14;
+  ITEM_CATEGORY_MISC = 99;
+}
+
+// Where a wearable item goes.
+enum EquipSlot {
+  EQUIP_SLOT_UNSPECIFIED = 0;
+  EQUIP_SLOT_HEAD = 1;
+  EQUIP_SLOT_CHEST = 2;
+  EQUIP_SLOT_LEGS = 3;
+  EQUIP_SLOT_FEET = 4;
+  EQUIP_SLOT_OFFHAND = 5;
+}
+
+// How a recipe is performed.
+enum RecipeKind {
+  RECIPE_KIND_UNSPECIFIED = 0;
+  RECIPE_KIND_SHAPED = 1;
+  RECIPE_KIND_SHAPELESS = 2;
+  RECIPE_KIND_SMELTING = 3;
+  RECIPE_KIND_BLASTING = 4;
+  RECIPE_KIND_SMOKING = 5;
+  RECIPE_KIND_CAMPFIRE_COOKING = 6;
+  RECIPE_KIND_STONECUTTING = 7;
+  RECIPE_KIND_SMITHING = 8;
+  RECIPE_KIND_BREWING = 9;
+  RECIPE_KIND_TRADE = 10;
+}
+
+// Where a recipe is performed.
+enum CraftingStation {
+  CRAFTING_STATION_UNSPECIFIED = 0;
+  CRAFTING_STATION_NONE = 1;
+  CRAFTING_STATION_CRAFTING_TABLE = 2;
+  CRAFTING_STATION_FURNACE = 3;
+  CRAFTING_STATION_BLAST_FURNACE = 4;
+  CRAFTING_STATION_SMOKER = 5;
+  CRAFTING_STATION_CAMPFIRE = 6;
+  CRAFTING_STATION_STONECUTTER = 7;
+  CRAFTING_STATION_SMITHING_TABLE = 8;
+  CRAFTING_STATION_BREWING_STAND = 9;
+  CRAFTING_STATION_VILLAGER = 10;
+}
+
+// Slot and protection, for wearable items.
+message Equipment {
+  // 1 was a string whose legal values were a comment.
+  reserved 1;
+  EquipSlot slot = 5;
+  int32 armor_points = 2;
+  int32 toughness = 3;
+  int32 knockback_resistance = 4;
+}
+
+// Damage profile. Both are floats because vanilla tools deal fractional base
+// damage -- a shovel is +1.5 and a hoe is +1.0.
+message Damage {
+  float attack_damage = 1;
+  float attack_speed = 2;
+}
+
+// Set for consumables.
+message Food {
+  int32 nutrition = 1;
+  float saturation = 2;
+  // 3 was `eatable`, a string that was "always", "when_hungry" or empty. No
+  // page ever set it.
+  reserved 3;
+  reserved "eatable";
+  // Whether the item can be eaten at full hunger, as golden apples can.
+  optional bool always_edible = 4;
+}
+
+// Set for tools that dig.
+message MiningProfile {
+  // 1 was `tool_type`, a string listing Tool's values in a comment.
+  reserved 1;
+  Tool tool_type = 3;
+  // 2 was an int32 in the same 1..6 band ToolTier already numbered.
+  reserved 2;
+  ToolTier tier = 4;
+}
+
+// The enchantments an item natively accepts.
+//
+// A message around one list, which is how the MDX authors it -- `enchants.allowed`.
+message EnchantCompat {
+  repeated string allowed = 1;
+}
+
+// One ingredient of a recipe.
+//
+// Exactly one of `ref` and `tag_ref` is set: a specific item, or a vanilla item
+// tag such as "planks". `row` and `col` are zero-indexed within the grid and
+// mean nothing outside a shaped recipe.
+message RecipeIngredient {
+  string ref = 1;
+  string tag_ref = 2;
+  int32 qty = 3;
+  int32 row = 4;
+  int32 col = 5;
+}
+
+// How an item is made.
+//
+// Recipes are inline on the item rather than in a registry of their own, so a
+// page renders without a join.
+message Recipe {
+  // 1 and 2 were strings whose legal values were listed in a comment.
+  reserved 1, 2;
+  RecipeKind kind = 11;
+  CraftingStation station = 12;
+
+  // Produced quantity, e.g. 4 for sticks from planks.
+  int32 yields = 3;
+  repeated RecipeIngredient ingredients = 4;
+
+  // Shaped recipes only.
+  int32 width = 5;
+  int32 height = 6;
+
+  // Cooking recipes: twenty ticks is one second.
+  int32 cook_time_ticks = 7;
+  // Awarded on completion, for cooking and smithing.
+  float experience = 8;
+
+  // Smithing recipes, for the 1.20 rework.
+  string smithing_template_ref = 9;
+  // Brewing recipes, e.g. "awkward_potion".
+  string brewing_base_ref = 10;
+}
+
+message Item {
+  int32 id = 1;
+  string ref = 2;
+  string slug = 3;
+  string display_name = 4;
+
+  ItemCategory category = 5;
+  // 6 was MCRarity, one of six per-domain rarity ladders that were the same
+  // concept with different numbering. kbve.common.v1.Rarity names this one in
+  // the list it replaces.
+  reserved 6;
+  kbve.common.v1.Rarity rarity = 23;
+
+  int32 stack_size = 7;
+  // Zero when the item takes no damage.
+  int32 max_durability = 8;
+
+  optional Equipment equipment = 9;
+  optional Damage damage = 10;
+  optional Food food = 11;
+  optional MiningProfile mining = 12;
+
+  // Enchantment refs this item natively accepts.
+  EnchantCompat enchants = 13;
+
+  ToolTier tier = 14;
+
+  repeated string tags = 15;
+  repeated Recipe recipes = 16;
+  // Mobs, entities and blocks that drop this, by ref.
+  repeated string drop_sources = 17;
+
+  About about = 18;
+  string data_version = 19;
+  // Relative path to a bundled texture. Empty falls back to mcasset.cloud.
+  string icon = 20;
+
+  // Authored on every page and absent from the frozen schema, so a regenerated
+  // artifact silently dropped the editorial revision it was written against.
+  int32 content_rev = 21;
+  repeated Faq faq = 22;
+}
+
+// Every item, as shipped to clients.
+message ItemRegistry {
+  repeated Item items = 1;
+}
