@@ -1,0 +1,28 @@
+{
+	"name": "kbve-agent-issues",
+	"version": "0.1.0",
+	"description": "Plan and execute KBVE work through validated GitHub issue trees.",
+	"author": {
+		"name": "KBVE",
+		"url": "https://github.com/KBVE"
+	},
+	"homepage": "https://kbve.com/graph/",
+	"repository": "https://github.com/KBVE/kbve",
+	"license": "AGPL-3.0",
+	"keywords": ["github-issues", "moon", "kbve", "workflow"],
+	"skills": "./skills/",
+	"interface": {
+		"displayName": "KBVE Agent Issues",
+		"shortDescription": "Issue-backed planning and implementation for KBVE",
+		"longDescription": "Draft validated issue trees, obtain approval before writes, and implement tickets through KBVE's Moon and worktree conventions.",
+		"developerName": "KBVE",
+		"category": "Developer Tools",
+		"capabilities": ["Interactive", "Write"],
+		"websiteURL": "https://kbve.com/graph/",
+		"defaultPrompt": [
+			"Draft an issue-backed plan for this KBVE change.",
+			"Implement this approved KBVE issue.",
+			"Verify and finish the current KBVE issue."
+		]
+	}
+}

@@ -1,0 +1,56 @@
+{
+	"$schema": "../../schemas/issue-plan.schema.json",
+	"schemaVersion": 1,
+	"planId": "agent-issues-phase-one",
+	"repository": "KBVE/kbve",
+	"project": "kbve/5",
+	"generatedFrom": {
+		"request": "Implement deterministic agent issue planning",
+		"baseRef": "origin/dev",
+		"baseSha": "0260726d1929d305a0fc8d3f5e928104d565320e"
+	},
+	"defaults": { "labels": ["codex", "todo"], "assignees": [] },
+	"issues": [
+		{
+			"key": "parent",
+			"kind": "parent",
+			"title": "Agent-managed issue planning for KBVE",
+			"objective": "Make GitHub Issues the durable planning layer for coding agents.",
+			"scope": {
+				"projects": ["agent-issues"],
+				"tasks": [],
+				"paths": ["tools/agent/issues"]
+			},
+			"boundaries": {
+				"include": ["Validated planning"],
+				"exclude": ["Unapproved GitHub writes"]
+			},
+			"acceptanceCriteria": [
+				"A deterministic issue preview is available."
+			],
+			"verification": ["moon run agent-issues:check"],
+			"labels": ["enhancement"],
+			"dependsOn": []
+		},
+		{
+			"key": "schema-renderer",
+			"kind": "implementation",
+			"parent": "parent",
+			"title": "Validate and render issue plans",
+			"objective": "Reject invalid plans and render stable approval digests.",
+			"scope": {
+				"projects": ["agent-issues"],
+				"tasks": ["agent-issues:test"],
+				"paths": ["tools/agent/issues/lib/render.mjs"]
+			},
+			"boundaries": {
+				"include": ["Offline validation", "Preview rendering"],
+				"exclude": ["GitHub issue creation"]
+			},
+			"acceptanceCriteria": ["Equivalent plans produce the same digest."],
+			"verification": ["moon run agent-issues:test"],
+			"labels": ["todo"],
+			"dependsOn": []
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"description": "Load the KBVE issue workflow at relevant Claude session boundaries.",
+	"hooks": {
+		"SessionStart": [
+			{
+				"matcher": "startup|clear|compact",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "${CLAUDE_PLUGIN_ROOT}/hooks/run-hook.cmd session-start",
+						"timeout": 5
+					}
+				]
+			}
+		]
+	}
+}

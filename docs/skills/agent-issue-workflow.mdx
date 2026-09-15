@@ -410,22 +410,24 @@ At minimum, CI validates static manifests, hooks, schemas, renderers, and fake-s
 
 Both plugin manifests, package metadata, and marketplace entries must expose one version. A Moon validation task fails when versions differ. Version changes are deliberate release changes; a local cachebuster used during development must not rewrite the canonical release version.
 
-### What is still required before either runtime works
+### Implementation status
 
-The `.gitkeep` scaffold is intentionally non-functional. Version 1 requires these real files before claiming support:
+Phase 1 is implemented at `tools/agent/issues`. Both runtimes can discover the
+same canonical skill library, Claude receives the router through a tested
+`SessionStart` hook, and Moon can validate and render deterministic read-only
+issue previews with approval digests and verified KBVE links.
 
-- `.claude-plugin/plugin.json`;
-- `.codex-plugin/plugin.json`;
-- `hooks/hooks.json`, `hooks/run-hook.cmd`, and `hooks/session-start`;
-- `skills/using-agent-issues/SKILL.md` and both runtime tool references;
-- all task-specific `SKILL.md` files named in the workflow;
+Version 1 still requires the mutating and end-to-end portions below:
+
 - validated Codex install, update, and uninstall scripts;
-- Claude local-plugin launch instructions;
-- Moon project registration and validation tasks;
 - shared clean-session acceptance fixtures;
 - passing Claude and Codex end-to-end transcripts.
+- deterministic GitHub preflight, publication, receipt, and reconciliation tooling;
+- native sub-issue and GitHub Project integration with partial-retry tests.
 
-Folders alone provide no activation. The project documentation and PR must continue to call the layout a scaffold until this checklist is complete.
+Phase 1 deliberately exposes no publisher. Validation and previewing cannot
+write to GitHub; the package must not be described as version 1 complete until
+the remaining checklist passes.
 
 ## Workflow
 
