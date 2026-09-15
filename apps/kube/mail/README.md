@@ -23,6 +23,8 @@ The Application is commented out in `apps/kube/kustomization.yaml` because no `g
 2. Uncomment `- mail/application.yaml` in `apps/kube/kustomization.yaml`.
 3. Run `./seal-stalwart-hook-secret.sh` and add the output to `manifest/kustomization.yaml`. SealedSecrets are scoped per namespace + name, so herbmail's existing blob **cannot** be reused here — it will not decrypt in the `mail` namespace. Until a secret exists, `/hooks/stalwart` answers 503 and the rest of the service runs fine.
 
+   The token has to be the *same* value herbmail holds: Stalwart presents one bearer to whatever the hook URL resolves to, so a different secret here means inbound mail starts answering 401 the moment the route moves. The script defaults to reading the live `herbmail/stalwart-hook-secret` for exactly that reason; pass `STALWART_HOOK_SECRET` only when deliberately rotating, and rotate Stalwart's side in the same change.
+
 ## Cross-namespace RBAC
 
 `mail-external-secrets` is a subject on the `kilobase-secrets-reader-for-discord` RoleBinding in `apps/kube/kilobase/manifests/cross-namespace-rbac.yaml`. Without that entry the ExternalSecret cannot read `supabase-jwt` and `supabase-shared` is never rendered, which shows up as every `/mail` route returning 401.
