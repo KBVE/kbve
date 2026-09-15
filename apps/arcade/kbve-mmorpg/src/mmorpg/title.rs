@@ -58,6 +58,16 @@ impl Boot {
     }
 }
 
+/// Run condition for anything that takes input from the player.
+///
+/// The curtain is drawn over the world but it does not swallow the tap that
+/// dismisses it, so without this the same press enters the game, raises a
+/// thumb stick under the title and walks the character off before the player
+/// has seen it. Both input schemes are held off until the curtain is gone.
+pub fn playing(boot: Res<Boot>) -> bool {
+    boot.playing()
+}
+
 /// Counts what has arrived.
 ///
 /// The rig is a chain rather than one asset -- the profile names the library,
@@ -199,6 +209,25 @@ mod tests {
 
         boot.entered = true;
         assert!(boot.playing());
+    }
+
+    /// The tap that dismisses the curtain is a real press that the curtain does
+    /// not swallow, so the input schemes have to be held off until it is gone
+    /// or that same press raises a stick and walks the character.
+    #[test]
+    fn input_is_held_off_until_the_player_has_gone_in() {
+        let mut app = App::new();
+        app.init_resource::<Boot>();
+
+        let mut gate = IntoSystem::into_system(playing);
+        gate.initialize(app.world_mut());
+
+        let open = gate.run((), app.world_mut()).expect("the gate did not run");
+        assert!(!open, "input was live under the curtain");
+
+        app.world_mut().resource_mut::<Boot>().entered = true;
+        let open = gate.run((), app.world_mut()).expect("the gate did not run");
+        assert!(open, "input never came back");
     }
 
     fn app() -> App {
