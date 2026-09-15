@@ -11,16 +11,6 @@ tasks:
     check-links:
         args: ['--baseline', 'apps/kbve/astro-kbve/link-baseline.txt']
 
-    proto:
-        # buf ships as a node dependency, not a system binary, so this only
-        # resolves when the node toolchain puts node_modules/.bin on PATH.
-        # Without it CI failed with `buf: command not found`.
-        command: 'buf generate packages/data/proto --template apps/kbve/astro-kbve/buf.gen.yaml'
-        toolchains: ['node']
-        inputs: ['/packages/data/proto/kbve/*.proto', 'buf.gen.yaml']
-        outputs: ['src/generated/proto']
-        options:
-            runFromWorkspaceRoot: true
     dev:
         script: 'rm -rf .astro node_modules/.vite node_modules/.astro ../../../node_modules/.vite && astro sync && UV_THREADPOOL_SIZE=4 NODE_OPTIONS="--max-old-space-size=8192" astro dev'
         deps: ['~:sync-graph']
@@ -44,19 +34,19 @@ tasks:
     build:
         script: 'UV_THREADPOOL_SIZE=4 NODE_OPTIONS="--max-old-space-size=8192" astro build'
         inputs: ['**/*', '/docs/**/*', '/packages/data/graph/monorepo/**/*']
-        deps: ['~:proto', '~:sync-graph']
+        deps: ['~:sync-graph']
         outputs: ['/dist/apps/astro-kbve']
     build-osrs:
         script: 'node scripts/generate-osrs-items.mjs && astro sync && UV_THREADPOOL_SIZE=4 NODE_OPTIONS="--max-old-space-size=8192" astro build'
         inputs: ['**/*', '/docs/**/*', '/packages/data/graph/monorepo/**/*']
-        deps: ['~:proto', '~:sync-graph']
+        deps: ['~:sync-graph']
     preview:
         script: 'astro preview'
         deps: ['~:build']
     check:
         script: 'astro check'
         inputs: ['**/*', '/docs/**/*', '/packages/data/graph/monorepo/**/*']
-        deps: ['~:proto', '~:sync-graph']
+        deps: ['~:sync-graph']
     test:
         script: 'vitest run --config vitest.config.ts'
     test-unit:
@@ -72,14 +62,17 @@ tasks:
         deps: ['~:build']
         options:
             cache: false
+    # A `proto` task used to generate ts-proto interfaces from the frozen tree
+    # into src/generated/proto, and build, build-osrs and check all waited on
+    # it. The only file that imported any of it was src/schemas/index.ts, a
+    # barrel nothing imported in turn -- and one that needed seven
+    # @ts-expect-error lines to compile, because ts-proto emits the same helper
+    # symbols in every file. This app reads schemas through @kbve/proto, which
+    # tsconfig points at the Zod codegen.
     proto-lint:
         command: 'buf lint packages/data/proto'
         toolchains: ['node']
         inputs: ['/packages/data/proto/kbve/*.proto']
-        options:
-            runFromWorkspaceRoot: true
-    proto-clean:
-        script: 'rm -rf apps/kbve/astro-kbve/src/generated/proto && mkdir -p apps/kbve/astro-kbve/src/generated/proto'
         options:
             runFromWorkspaceRoot: true
     gen-mermaid:

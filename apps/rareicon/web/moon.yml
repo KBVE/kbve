@@ -6,14 +6,12 @@ stack: 'frontend'
 tags: ['astro']
 
 tasks:
-    proto:
-        command: 'buf generate packages/data/proto --template apps/rareicon/web/buf.gen.yaml'
-        toolchains: ['node']
-        inputs: ['/packages/data/proto/**/*.proto', 'buf.gen.yaml']
-        outputs: ['src/generated/proto']
-        options:
-            runFromWorkspaceRoot: true
-
+    # A `proto` task used to generate ts-proto interfaces from the frozen tree
+    # into src/generated/proto, and both build and check waited on it. Nothing
+    # imported a line of it -- this app reads schemas through @kbve/proto,
+    # which tsconfig points at the Zod codegen. It produced five megabytes an
+    # invocation for types no file named, on the critical path of every build.
+    # proto-clean went with it; there is nothing left to clean.
     proto-lint:
         command: 'buf lint packages/data/proto'
         toolchains: ['node']
@@ -22,7 +20,6 @@ tasks:
             runFromWorkspaceRoot: true
 
     build:
-        deps: ['~:proto']
         # The icon set pushes this one past the shared 4096 default.
         env:
             NODE_OPTIONS: '--max-old-space-size=8192'
@@ -30,12 +27,3 @@ tasks:
     dev:
         env:
             NODE_OPTIONS: '--max-old-space-size=8192'
-
-    check:
-        deps: ['~:proto']
-
-    proto-clean:
-        script: 'rm -rf apps/rareicon/web/src/generated/proto && mkdir -p apps/rareicon/web/src/generated/proto'
-        options:
-            runFromWorkspaceRoot: true
-            cache: false
