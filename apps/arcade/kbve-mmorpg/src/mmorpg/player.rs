@@ -214,7 +214,7 @@ impl Autowalk {
     }
 }
 
-fn read_input(
+pub fn read_input(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
     auto: Res<Autowalk>,
