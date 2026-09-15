@@ -56,7 +56,7 @@ spec:
                             type: RuntimeDefault
                     containers:
                         - name: kbve-mmorpg-server
-                          image: ghcr.io/kbve/kbve-mmorpg-server:0.0.2
+                          image: ghcr.io/kbve/kbve-mmorpg-server:0.0.3
                           imagePullPolicy: IfNotPresent
                           env:
                               - name: MMORPG_GAME_ADDR
