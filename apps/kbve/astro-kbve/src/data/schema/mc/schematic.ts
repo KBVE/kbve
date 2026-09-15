@@ -1,14 +1,7 @@
 import { z } from 'astro/zod';
+import { MCSchematicCategories } from '@kbve/proto/mc_lot-schema';
 
-export const MCSchematicCategorySchema = z.enum([
-	'house',
-	'castle',
-	'tower',
-	'farm',
-	'shop',
-	'utility',
-	'monument',
-]);
+export const MCSchematicCategorySchema = z.enum(MCSchematicCategories);
 export type MCSchematicCategory = z.infer<typeof MCSchematicCategorySchema>;
 
 export const MCSchematicFrontmatterSchema = z.object({
