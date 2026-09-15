@@ -66,6 +66,18 @@ pub struct OrbitCamera {
     focus: Option<Vec3>,
 }
 
+impl OrbitCamera {
+    /// Turns the camera, keeping the pitch inside what the orbit allows.
+    ///
+    /// Here rather than at each call site so the mouse and a thumb cannot end
+    /// up clamping to two different ranges; a stick that could push the pitch
+    /// past vertical would flip the whole view over.
+    pub fn steer(&mut self, yaw: f32, pitch: f32) {
+        self.yaw += yaw;
+        self.pitch = (self.pitch + pitch).clamp(MIN_PITCH, MAX_PITCH);
+    }
+}
+
 impl Default for OrbitCamera {
     fn default() -> Self {
         let mut camera = Self {
@@ -125,8 +137,10 @@ fn follow_target(
     let (orbit, transform) = &mut *camera;
 
     if buttons.pressed(MouseButton::Right) || buttons.pressed(MouseButton::Left) {
-        orbit.yaw -= motion.delta.x * LOOK_SENSITIVITY;
-        orbit.pitch = (orbit.pitch - motion.delta.y * LOOK_SENSITIVITY).clamp(MIN_PITCH, MAX_PITCH);
+        orbit.steer(
+            -motion.delta.x * LOOK_SENSITIVITY,
+            -motion.delta.y * LOOK_SENSITIVITY,
+        );
     }
     if scroll.delta.y != 0.0 {
         orbit.distance = (orbit.distance - scroll.delta.y).clamp(MIN_DISTANCE, MAX_DISTANCE);
@@ -153,4 +167,32 @@ fn follow_target(
 
     transform.translation = focus + rotation * Vec3::Z * orbit.distance;
     transform.look_at(focus, Vec3::Y);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A thumb can hold a stick at the edge for as long as it likes, so the
+    /// clamp is what stands between the player and a view that tips past
+    /// vertical and turns the world upside down.
+    #[test]
+    fn steering_cannot_push_the_pitch_past_the_orbit() {
+        let mut camera = OrbitCamera::default();
+        camera.steer(0.0, 100.0);
+        assert!((camera.pitch - MAX_PITCH).abs() < f32::EPSILON);
+
+        camera.steer(0.0, -100.0);
+        assert!((camera.pitch - MIN_PITCH).abs() < f32::EPSILON);
+    }
+
+    /// Yaw wraps rather than clamps -- there is no top or bottom to turning
+    /// left -- so it must accumulate untouched.
+    #[test]
+    fn steering_leaves_the_yaw_alone() {
+        let mut camera = OrbitCamera::default();
+        let before = camera.yaw;
+        camera.steer(2.0, 0.0);
+        assert!((camera.yaw - (before + 2.0)).abs() < f32::EPSILON);
+    }
 }

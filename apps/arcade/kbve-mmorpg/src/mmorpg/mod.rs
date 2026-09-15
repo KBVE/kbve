@@ -28,6 +28,7 @@ pub mod target_ring;
 pub mod terrain;
 pub mod terrain_material;
 pub mod theme;
+pub mod touch_sticks;
 pub mod ui;
 pub mod wardrobe;
 pub mod water_material;
@@ -56,6 +57,7 @@ impl Plugin for MmorpgPlugin {
         ))
         .add_plugins((
             click_move::ClickMovePlugin,
+            touch_sticks::TouchSticksPlugin,
             blood::BloodPlugin,
             style::StylePlugin,
             wardrobe::WardrobePlugin,

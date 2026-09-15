@@ -4,8 +4,8 @@ metadata:
     name: vector-config
     namespace: vector
     annotations:
-        kbve.sh/last-updated: '2026-08-06T00:00:00Z'
-        kbve.sh/config-version: v13-otel-traces
+        kbve.sh/last-updated: '2026-09-15T00:00:00Z'
+        kbve.sh/config-version: v14-drop-ingress-nginx
     labels:
         kbve.com/category: observability
         kbve.com/stack: core
@@ -162,7 +162,6 @@ data:
               meta: '.appname == "postgres-meta" || .appname == "supabase-meta"'
               studio: '.appname == "studio" || .appname == "supabase-studio"'
               firecracker: '.appname == "firecracker-ctl"'
-              ingress: '.pod_namespace == "ingress-nginx"'
               certmanager: '.pod_namespace == "cert-manager"'
               externalsecrets: '.pod_namespace == "external-secrets-system"'
               cnpg: '.pod_namespace == "cnpg-system"'
@@ -306,18 +305,6 @@ data:
               .metadata.service = "studio"
               .metadata.host = .project
 
-          ingress_logs:
-            type: remap
-            inputs:
-              - router.ingress
-            source: |-
-              .metadata.service = "ingress-nginx"
-              parsed, err = parse_json(.event_message)
-              if err == null {
-                  if exists(parsed.msg) { .event_message = string(parsed.msg) ?? .event_message }
-                  if exists(parsed.level) { .severity = string(parsed.level) ?? "" }
-                  .metadata = merge!(.metadata, parsed)
-              }
           certmanager_logs:
             type: remap
             inputs:
@@ -368,7 +355,6 @@ data:
               - analytics_logs
               - meta_logs
               - studio_logs
-              - ingress_logs
               - certmanager_logs
               - externalsecrets_logs
               - cnpg_logs

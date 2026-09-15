@@ -70,6 +70,22 @@ gatewayAPI:
     enableAlpn: true
     enableAppProtocol: true
 
+# Envoy L7 proxy metrics. Envoy terminates every Gateway API route, so its
+# per-cluster counters are the only upstream-timeout and latency signal the
+# cluster has — Hubble is off (above) and Envoy's HTTP access logs go to the
+# agent's access-log socket, never to stdout, so Vector cannot see them.
+# Scraped by kube-prometheus-stack; `release: monitoring` is required for the
+# operator to adopt the ServiceMonitor.
+envoy:
+    prometheus:
+        enabled: true
+        port: '9964'
+        serviceMonitor:
+            enabled: true
+            interval: 30s
+            labels:
+                release: monitoring
+
 # L2 announcements
 # Includes ^br.* for bridge interface support
 l2announcements:
