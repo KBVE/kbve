@@ -1,4 +1,9 @@
 import { atom, computed } from 'nanostores';
+import {
+	getChatApiBase,
+	whenChatHost,
+	getUsernameSetupUrl,
+} from './registry';
 
 export type AuthState = 'loading' | 'auth' | 'anon' | 'no-username';
 
@@ -27,10 +32,6 @@ export const PROVIDERS: { id: OAuthProvider; label: string }[] = [
 	{ id: 'twitch', label: 'Twitch' },
 ];
 
-export const USERNAME_SETUP_URL = 'https://kbve.com/askama/profile';
-
-export const KBVE_API_BASE = 'https://kbve.com';
-
 export function decodeJwtUsername(token: string): string | null {
 	const parts = token.split('.');
 	if (parts.length < 2) return null;
@@ -56,14 +57,14 @@ export async function bootAuth(): Promise<void> {
 
 	booting = (async () => {
 		try {
-			const { bootChat } = await import('../../lib/boot');
+			const host = await whenChatHost();
 
 			// Phase 1: SharedWorker + Supabase gateway init.
-			// bootChat parallel-awaits droid() + initSupa() and only
+			// The host boot parallel-awaits droid() + initSupa() and only
 			// resolves when window.kbve.ws is attached and the supa
 			// gateway is registered. Setting $swReady AFTER this gives
 			// consumers a hard signal that the WS bridge is callable.
-			await bootChat();
+			await host.boot();
 			$swReady.set(true);
 
 			const applyToken = (next: string) => {
@@ -76,8 +77,7 @@ export async function bootAuth(): Promise<void> {
 			// Phase 2: IDB-backed session read. If this resolves at all
 			// (session or null), IDB is proven reachable — flip $idbReady
 			// so AuthOverlay sign-in actions can fire safely.
-			const { authBridge } = await import('../../lib/supa');
-			const session = await authBridge.getSession();
+			const session = await host.authBridge.getSession();
 			$idbReady.set(true);
 			if (session?.access_token) {
 				const meta = session.user?.user_metadata ?? {};
@@ -92,7 +92,7 @@ export async function bootAuth(): Promise<void> {
 				return;
 			}
 
-			const { getSharedToken } = await import('@kbve/astro');
+			const { getSharedToken } = await import('../../auth/cross-domain');
 			const sharedToken = getSharedToken();
 			if (sharedToken) {
 				applyToken(sharedToken);
@@ -117,10 +117,10 @@ export async function bootAuth(): Promise<void> {
 
 export async function refreshAuth(): Promise<AuthState> {
 	try {
-		const { authBridge } = await import('../../lib/supa');
-		const session = await authBridge.refreshSession();
+		const host = await whenChatHost();
+		const session = await host.authBridge.refreshSession();
 		if (!session?.access_token) {
-			const { getSharedToken } = await import('@kbve/astro');
+			const { getSharedToken } = await import('../../auth/cross-domain');
 			const sharedToken = getSharedToken();
 			if (sharedToken) {
 				$authToken.set(sharedToken);
@@ -155,7 +155,7 @@ export async function setUsername(
 ): Promise<{ ok: true } | { ok: false; error: string }> {
 	const trimmed = username.trim().toLowerCase();
 	try {
-		const res = await fetch(`${KBVE_API_BASE}/api/v1/profile/username`, {
+		const res = await fetch(`${getChatApiBase()}/api/v1/profile/username`, {
 			method: 'POST',
 			headers: {
 				'Content-Type': 'application/json',

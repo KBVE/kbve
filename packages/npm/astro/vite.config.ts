@@ -143,6 +143,7 @@ export default defineConfig({
 				'astro',
 				/^astro\//,
 				'@kbve/droid',
+				'@kbve/chat',
 				'd3-force',
 				'nanostores',
 				'@nanostores/react',

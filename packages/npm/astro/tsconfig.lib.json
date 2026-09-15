@@ -6,10 +6,15 @@
 		"composite": true,
 		"types": ["node"],
 		"paths": {
-			"@kbve/droid": ["dist/packages/npm/droid"]
+			"@kbve/droid": ["dist/packages/npm/droid"],
+			"@kbve/chat": ["packages/npm/chat/src/index.ts"]
 		}
 	},
-	"include": ["src/**/*.ts", "src/**/*.tsx"],
+	"include": [
+		"src/**/*.ts",
+		"src/**/*.tsx",
+		"../chat/src/**/*.ts"
+	],
 	"exclude": [
 		"vite.config.ts",
 		"vite.config.mts",
@@ -23,6 +28,8 @@
 		"src/**/*.spec.js",
 		"src/**/*.test.jsx",
 		"src/**/*.spec.jsx",
+		"../chat/src/**/*.test.ts",
+		"../chat/src/**/*.spec.ts",
 		"src/**/*.astro"
 	]
 }
