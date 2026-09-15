@@ -84,7 +84,7 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		app_name: 'irc-gateway',
 		test_framework: 'rust',
 		description: 'IRC gateway service',
-		source_path: 'apps/irc',
+		source_path: 'services/chat',
 		author: 'h0lybyte',
 		license: 'KBVE',
 		status: 'active',
