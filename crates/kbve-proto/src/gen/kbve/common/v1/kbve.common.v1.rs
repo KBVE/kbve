@@ -79,6 +79,22 @@ pub struct Vec3F {
     #[prost(float, tag="3")]
     pub z: f32,
 }
+/// 3D vector with double precision components.
+///
+/// Vec3F is the default and is what a client renders with. This is for world
+/// space on a map large enough that float32 stops resolving single units --
+/// an open world server keeps its authoritative coordinates here.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct Vec3D {
+    #[prost(double, tag="1")]
+    pub x: f64,
+    #[prost(double, tag="2")]
+    pub y: f64,
+    #[prost(double, tag="3")]
+    pub z: f64,
+}
 /// Rotation expressed as a quaternion.
 #[derive(serde::Serialize)]
 #[derive(serde::Deserialize)]

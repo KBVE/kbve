@@ -162,9 +162,12 @@ export const protoRegistry = [
 		package: 'kbve.rcon',
 	},
 	{
+		// ROWS replaces OWS, so the entity model migrated into kbve.rows.v1
+		// rather than getting a package of its own. The descriptor stays.
 		name: 'ows',
 		protoFile: 'ows/ows.proto',
 		package: 'ows',
+		descriptorOnly: true,
 	},
 	{
 		name: 'forum',
@@ -270,9 +273,13 @@ export const protoRegistry = [
 		package: 'kbve.pool',
 	},
 	{
+		// The frozen `rows` package imported `ows` for every entity its RPCs
+		// return, and the zod generator filters by package -- so rows-schema.ts
+		// has always referenced an undefined CharacterSchema. One package now.
 		name: 'rows',
 		protoFile: 'rows/rows.proto',
 		package: 'rows',
+		canonicalPackages: ['kbve.rows.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'icons',
