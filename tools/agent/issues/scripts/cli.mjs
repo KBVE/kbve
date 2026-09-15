@@ -3,11 +3,16 @@ import { isAbsolute, resolve } from 'node:path';
 
 export function parseArgs(argv) {
   const args = {};
+  const booleanFlags = new Set(['allow-update']);
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index];
     if (value === '--help' || value === '-h') args.help = true;
     else if (value.startsWith('--')) {
       const name = value.slice(2);
+      if (booleanFlags.has(name)) {
+        args[name] = true;
+        continue;
+      }
       if (!argv[index + 1] || argv[index + 1].startsWith('--')) throw new Error(`${value} requires a value`);
       args[name] = argv[++index];
     } else throw new Error(`unexpected argument: ${value}`);
@@ -35,5 +40,5 @@ export function resolveInput(file, repoRoot) {
 
 export function fail(error) {
   process.stderr.write(`agent-issues: ${error.message}\n`);
-  process.exitCode = 1;
+  process.exitCode = error.exitCode ?? 1;
 }

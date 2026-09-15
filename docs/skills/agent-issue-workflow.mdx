@@ -417,17 +417,19 @@ same canonical skill library, Claude receives the router through a tested
 `SessionStart` hook, and Moon can validate and render deterministic read-only
 issue previews with approval digests and verified KBVE links.
 
-Version 1 still requires the mutating and end-to-end portions below:
+Version 1 still requires the lifecycle and end-to-end portions below:
 
 - validated Codex install, update, and uninstall scripts;
 - shared clean-session acceptance fixtures;
-- passing Claude and Codex end-to-end transcripts.
-- deterministic GitHub preflight, publication, receipt, and reconciliation tooling;
-- native sub-issue and GitHub Project integration with partial-retry tests.
+- passing Claude and Codex end-to-end transcripts;
+- reconciliation and safe-update tooling;
+- execution lifecycle integration from issue through verified pull request.
 
-Phase 1 deliberately exposes no publisher. Validation and previewing cannot
-write to GitHub; the package must not be described as version 1 complete until
-the remaining checklist passes.
+Phase 2 adds an approval-bound publisher with GitHub capability preflight,
+stable-identity conflict detection, parent-first creation, native sub-issues,
+project insertion, partial receipts, and retry reuse. Validation and previewing
+remain incapable of GitHub writes. The package must not be described as version
+1 complete until the remaining checklist passes.
 
 ## Workflow
 
