@@ -3,7 +3,7 @@
 # Stalwart presents when calling the mail service MTA hook endpoint.
 #
 # Pipeline that:
-#   1. Prompts for (or reads from env) the hook secret
+#   1. Copies the live herbmail token (or reads one from env)
 #   2. Wraps it in a Kubernetes Secret (kubectl --dry-run)
 #   3. Encrypts it via kubeseal (cluster public key)
 #   4. Writes ONLY the SealedSecret YAML to the repo
@@ -15,11 +15,16 @@
 # answers 503 until the secret exists). The SAME value must be set as
 # the Bearer token in Stalwart admin: MTA Hooks -> httpAuth -> Bearer.
 #
+# Stalwart presents one bearer to whatever the hook URL resolves to, so
+# sealing a fresh value here would make inbound mail answer 401 the moment
+# the route moves off herbmail. The default is therefore to copy the token
+# herbmail already holds rather than ask for it again -- supply
+# STALWART_HOOK_SECRET only to rotate, and rotate Stalwart in the same change.
+#
 # Usage:
 #   ./seal-stalwart-hook-secret.sh
-#   # or generate a random secret automatically:
-#   STALWART_HOOK_SECRET=$(openssl rand -base64 32 | tr -d '/+=' | head -c 40) \
-#     ./seal-stalwart-hook-secret.sh
+#   # or seal a value you supply instead of the live one:
+#   STALWART_HOOK_SECRET='<token>' ./seal-stalwart-hook-secret.sh
 #
 # After sealing:
 #   1. Add sealed-stalwart-hook-secret.yaml to manifest/kustomization.yaml
@@ -31,6 +36,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUTPUT_FILE="${SCRIPT_DIR}/manifest/sealed-stalwart-hook-secret.yaml"
 TARGET_NS="mail"
+SOURCE_NS="herbmail"
 
 for cmd in kubectl kubeseal; do
     if ! command -v "$cmd" &>/dev/null; then
@@ -50,9 +56,16 @@ if ! kubectl get deployment sealed-secrets-controller -n kube-system &>/dev/null
 fi
 
 if [[ -z "${STALWART_HOOK_SECRET:-}" ]]; then
-    echo -n "Enter Stalwart hook secret (or set STALWART_HOOK_SECRET env): "
-    read -rs STALWART_HOOK_SECRET
-    echo
+    if ! kubectl get secret stalwart-hook-secret -n "${SOURCE_NS}" &>/dev/null; then
+        echo "Error: no stalwart-hook-secret in ${SOURCE_NS} to copy from." >&2
+        echo "       Set STALWART_HOOK_SECRET to the token Stalwart presents." >&2
+        exit 1
+    fi
+    echo "Copying the live hook token from ${SOURCE_NS}/stalwart-hook-secret..."
+    STALWART_HOOK_SECRET="$(
+        kubectl get secret stalwart-hook-secret -n "${SOURCE_NS}" \
+            -o jsonpath='{.data.secret}' | base64 -d
+    )"
 fi
 
 if [[ -z "${STALWART_HOOK_SECRET}" ]]; then
@@ -80,4 +93,5 @@ echo ""
 echo "Next steps:"
 echo "  1. Add sealed-stalwart-hook-secret.yaml to manifest/kustomization.yaml"
 echo "  2. git add + commit + push — ArgoCD syncs it"
-echo "  3. Paste the same value as the Bearer token in Stalwart admin (MTA Hooks)"
+echo "  3. Nothing to change in Stalwart unless you passed STALWART_HOOK_SECRET;"
+echo "     the copied token is the one it already presents."
