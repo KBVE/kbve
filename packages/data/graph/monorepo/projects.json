@@ -2651,6 +2651,18 @@
           ]
         }
       },
+      "mmorpg_ai": {
+        "name": "mmorpg_ai",
+        "type": "library",
+        "data": {
+          "root": "crates/mmorpg_ai",
+          "name": "mmorpg_ai",
+          "layer": "library",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": []
+        }
+      },
       "mmorpg_net": {
         "name": "mmorpg_net",
         "type": "library",
@@ -2663,6 +2675,18 @@
           "tags": [
             "crates"
           ]
+        }
+      },
+      "mmorpg_rules": {
+        "name": "mmorpg_rules",
+        "type": "library",
+        "data": {
+          "root": "crates/mmorpg_rules",
+          "name": "mmorpg_rules",
+          "layer": "library",
+          "stack": "frontend",
+          "language": "rust",
+          "tags": []
         }
       },
       "mmorpg_world": {
@@ -4290,17 +4314,27 @@
         },
         {
           "source": "kbve-mmorpg",
+          "target": "mmorpg_rules",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
           "target": "bevy_pathfinder",
           "type": "static"
         },
         {
           "source": "kbve-mmorpg",
-          "target": "mmorpg_world",
+          "target": "bevy_kbve_net",
           "type": "static"
         },
         {
           "source": "kbve-mmorpg",
-          "target": "bevy_kbve_net",
+          "target": "mmorpg_ai",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg",
+          "target": "mmorpg_world",
           "type": "static"
         },
         {
@@ -4332,12 +4366,12 @@
       "kbve-mmorpg-server": [
         {
           "source": "kbve-mmorpg-server",
-          "target": "bevy_kbve_net",
+          "target": "mmorpg_rules",
           "type": "static"
         },
         {
           "source": "kbve-mmorpg-server",
-          "target": "protobuf",
+          "target": "bevy_behavior",
           "type": "static"
         },
         {
@@ -4347,12 +4381,37 @@
         },
         {
           "source": "kbve-mmorpg-server",
-          "target": "mmorpg_net",
+          "target": "bevy_pathfinder",
           "type": "static"
         },
         {
           "source": "kbve-mmorpg-server",
           "target": "mmorpg_world",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "mmorpg_ai",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "bevy_kbve_net",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "combat",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "protobuf",
+          "type": "static"
+        },
+        {
+          "source": "kbve-mmorpg-server",
+          "target": "mmorpg_net",
           "type": "static"
         }
       ],
@@ -4580,7 +4639,31 @@
           "type": "static"
         }
       ],
+      "mmorpg_ai": [
+        {
+          "source": "mmorpg_ai",
+          "target": "bevy_behavior",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg_ai",
+          "target": "bevy_pathfinder",
+          "type": "static"
+        },
+        {
+          "source": "mmorpg_ai",
+          "target": "mmorpg_world",
+          "type": "static"
+        }
+      ],
       "mmorpg_net": [],
+      "mmorpg_rules": [
+        {
+          "source": "mmorpg_rules",
+          "target": "combat",
+          "type": "static"
+        }
+      ],
       "mmorpg_world": [],
       "observ": [],
       "protobuf": [],
