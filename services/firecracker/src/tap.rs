@@ -821,10 +821,10 @@ mod tests {
         assert!(!ret_check.contains(&"-A".to_string()));
     }
 
+    /// Unset env falls back to the deployment defaults.
     #[test]
+    #[serial_test::serial]
     fn config_from_env_uses_defaults_when_unset() {
-        // Only run in a controlled env — clear the relevant vars first.
-        // SAFETY: tests run single-threaded only for env-var isolation.
         unsafe {
             std::env::remove_var("FC_JAILER_UID");
             std::env::remove_var("FC_TUNNEL_IFACE");
