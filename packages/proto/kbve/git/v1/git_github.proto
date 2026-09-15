@@ -180,3 +180,55 @@ message GitHubRateLimit {
   uint32 limit = 2;
   uint64 reset = 3;
 }
+
+// -- Webhooks ---------------------------------------------------------
+
+// A repository webhook, as the GitHub API returns it.
+//
+// This and the delivery below lived in `kbve.discordsh`, which had no other
+// GitHub shapes and no reason to hold the only ones in the workspace -- the
+// Forgejo half of this package already had ForgejoHook.
+message GitHubHook {
+  uint64 id = 1;
+  string name = 2;
+  bool active = 3;
+  // The event names the hook subscribes to, e.g. "issues", "pull_request".
+  repeated string events = 4;
+  // Absent on a hook with no configured URL.
+  optional string url = 5;
+  // Whether the URL points at KBVE's own receiver rather than a third party.
+  bool is_kbve = 6;
+  // RFC 3339.
+  string updated_at = 7;
+}
+
+// One delivery attempt of a webhook.
+message GitHubHookDelivery {
+  uint64 id = 1;
+  // GitHub's delivery GUID. A redelivery shares it with the original.
+  string guid = 2;
+  // RFC 3339.
+  string delivered_at = 3;
+  bool redelivery = 4;
+  // Milliseconds.
+  int64 duration = 5;
+  // GitHub's own summary, e.g. "OK".
+  string status = 6;
+  int32 status_code = 7;
+  string event = 8;
+  // The event's sub-action, e.g. "opened". Absent for events without one.
+  optional string action = 9;
+}
+
+// -- Tokens -----------------------------------------------------------
+
+// What a personal access token turned out to be, from the token check.
+//
+// Carries no token: this is the answer, and the secret stays in the vault.
+message GitHubPatValidation {
+  // The login the token authenticates as.
+  string login = 1;
+  repeated string scopes = 2;
+  // "classic" or "fine-grained".
+  string token_type = 3;
+}

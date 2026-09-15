@@ -35,6 +35,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.dialogue.v1)
         }
     }
+    pub mod discordsh {
+        // @@protoc_insertion_point(attribute:kbve.discordsh.v1)
+        pub mod v1 {
+            include!("kbve/discordsh/v1/kbve.discordsh.v1.rs");
+            // @@protoc_insertion_point(kbve.discordsh.v1)
+        }
+    }
     pub mod empire {
         // @@protoc_insertion_point(attribute:kbve.empire.v1)
         pub mod v1 {

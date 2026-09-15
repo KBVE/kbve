@@ -5,7 +5,7 @@ import {
   requireUserToken,
   verifyCaptcha,
 } from "./_shared.ts";
-import { SubmitServerRequestSchema } from "./validate.ts";
+import { SubmitServerRequestSchema } from "./submit-schema.ts";
 import { safeRpcError } from "../_shared/validators.ts";
 import {
   claimIdempotencyKey,
@@ -31,7 +31,7 @@ const handlers: Record<string, Handler> = {
       return jsonResponse({ success: false, error: "duplicate request" }, 409);
     }
 
-    // --- Zod validation (mirrors client-side SubmitServerRequestSchema) ---
+    // --- Zod validation: the same generated schema the browser form uses ---
     const parsed = SubmitServerRequestSchema.omit({
       member_count: true,
     }).safeParse(body);

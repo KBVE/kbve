@@ -120,14 +120,33 @@ export const protoRegistry = [
 		],
 	},
 	{
+		// Two entries over one package, which is the shape that let the same
+		// six messages generate twice and drift apart. They emit disjoint
+		// sets now: this one the directory, the other the agent surface.
+		//
+		// The deno vendor replaces a hand-written mirror of
+		// SubmitServerRequestSchema in the edge function -- the browser and
+		// the server were validating a public submission against two copies
+		// of one schema, kept in step by a comment.
 		name: 'discordsh',
 		protoFile: 'kbve/discordsh.proto',
 		package: 'kbve.discordsh',
+		canonicalPackages: ['kbve.discordsh.v1'],
+		vendorTo: [
+			{
+				path: '../../../services/functions/deno/functions/discordsh/submit-schema.ts',
+				denoZod: true,
+			},
+		],
 	},
 	{
 		name: 'discordsh_agents',
 		protoFile: 'kbve/discordsh.proto',
 		package: 'kbve.discordsh',
+		// The GitHub API shapes and the gh.issue_event queue moved to
+		// kbve.git.v1, where they describe what they are. Droid reads both
+		// halves, so this entry spans both packages.
+		canonicalPackages: ['kbve.discordsh.v1', 'kbve.git.v1'],
 		vendorTo: [
 			{
 				path: '../../npm/droid/src/lib/agents/generated/discordsh-agents-schema.ts',

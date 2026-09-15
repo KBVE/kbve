@@ -100,6 +100,141 @@ impl GitVisibility {
         }
     }
 }
+/// A snapshot of the queue, for the bot's status surface.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct EventQueueStats {
+    /// RFC 3339. Absent when nothing has been delivered or recorded yet.
+    #[prost(string, optional, tag="1")]
+    pub last_delivered_at: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag="2")]
+    pub last_recorded_at: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, tag="3")]
+    pub pending_count: i64,
+    #[prost(int64, tag="4")]
+    pub in_flight_count: i64,
+    #[prost(int64, tag="5")]
+    pub delivered_count: i64,
+    #[prost(int64, tag="6")]
+    pub failed_count: i64,
+    /// The head of the queue, and so how far behind delivery is.
+    #[prost(string, optional, tag="7")]
+    pub oldest_pending_at: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// A dead-lettered event: claimed, failed, and out of attempts.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct FailedIssueEvent {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub number: i64,
+    /// Matches `^\[A-Za-z0-9_.:-\]{1,80}$`.
+    #[prost(string, tag="5")]
+    pub event_type: ::prost::alloc::string::String,
+    /// The GitHub login that caused the event. Absent for events with no actor.
+    #[prost(string, optional, tag="6")]
+    pub actor: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int32, tag="7")]
+    pub delivery_attempts: i32,
+    /// Why the last attempt failed.
+    #[prost(string, optional, tag="8")]
+    pub last_error: ::core::option::Option<::prost::alloc::string::String>,
+    /// RFC 3339.
+    #[prost(string, tag="9")]
+    pub created_at: ::prost::alloc::string::String,
+    #[prost(string, tag="10")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// An event still in the queue: pending, or claimed and in flight.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PendingIssueEvent {
+    #[prost(int64, tag="1")]
+    pub id: i64,
+    #[prost(string, tag="2")]
+    pub owner: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub repo: ::prost::alloc::string::String,
+    #[prost(int64, tag="4")]
+    pub number: i64,
+    #[prost(string, tag="5")]
+    pub event_type: ::prost::alloc::string::String,
+    #[prost(string, optional, tag="6")]
+    pub actor: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(enumeration="EventDeliveryState", tag="11")]
+    pub delivery_state: i32,
+    #[prost(int32, tag="8")]
+    pub delivery_attempts: i32,
+    /// RFC 3339.
+    #[prost(string, tag="9")]
+    pub created_at: ::prost::alloc::string::String,
+    /// Set exactly when the state is CLAIMED, which the SQL enforces both ways.
+    #[prost(string, optional, tag="10")]
+    pub claimed_at: ::core::option::Option<::prost::alloc::string::String>,
+}
+// The upstream GitHub event queue.
+//
+// Backed by `gh.issue_event` (`packages/data/sql/schema/gh/gh_core.sql`): one
+// row per issue or pull event GitHub sent, waiting to be reflected into a
+// Discord thread. Lease-based, so a worker that stalls past its lease loses
+// the row to the next claimant rather than double-delivering it.
+//
+// These three lived in `kbve.discordsh` because a Discord bot is what drains
+// the queue. The table is in the `gh` schema, the rows are GitHub events, and
+// the bot is one consumer of them.
+
+/// Where a queued event is in delivery. Mirrors
+/// `gh.issue_event.delivery_state`, whose CHECK is `IN (0, 1, 2, 3)`.
+///
+/// The numbers are the column's own, which means zero is PENDING rather than an
+/// unspecified sentinel -- and PENDING is also the column's `DEFAULT`, so an
+/// unset field decodes to a row nobody has claimed yet.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EventDeliveryState {
+    /// Claimable.
+    Pending = 0,
+    /// In flight. The lease expires at `claimed_at` plus the lease seconds.
+    Claimed = 1,
+    /// Terminal success.
+    Delivered = 2,
+    /// Terminal failure: retries exhausted.
+    DeadLetter = 3,
+}
+impl EventDeliveryState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Pending => "EVENT_DELIVERY_STATE_PENDING",
+            Self::Claimed => "EVENT_DELIVERY_STATE_CLAIMED",
+            Self::Delivered => "EVENT_DELIVERY_STATE_DELIVERED",
+            Self::DeadLetter => "EVENT_DELIVERY_STATE_DEAD_LETTER",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EVENT_DELIVERY_STATE_PENDING" => Some(Self::Pending),
+            "EVENT_DELIVERY_STATE_CLAIMED" => Some(Self::Claimed),
+            "EVENT_DELIVERY_STATE_DELIVERED" => Some(Self::Delivered),
+            "EVENT_DELIVERY_STATE_DEAD_LETTER" => Some(Self::DeadLetter),
+            _ => None,
+        }
+    }
+}
 // =============================================================================
 // Forgejo (Gitea-compatible) REST API v1 types.
 //
@@ -1048,5 +1183,82 @@ pub struct GitHubRateLimit {
     pub limit: u32,
     #[prost(uint64, tag="3")]
     pub reset: u64,
+}
+// -- Webhooks ---------------------------------------------------------
+
+/// A repository webhook, as the GitHub API returns it.
+///
+/// This and the delivery below lived in `kbve.discordsh`, which had no other
+/// GitHub shapes and no reason to hold the only ones in the workspace -- the
+/// Forgejo half of this package already had ForgejoHook.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GitHubHook {
+    #[prost(uint64, tag="1")]
+    pub id: u64,
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub active: bool,
+    /// The event names the hook subscribes to, e.g. "issues", "pull_request".
+    #[prost(string, repeated, tag="4")]
+    pub events: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Absent on a hook with no configured URL.
+    #[prost(string, optional, tag="5")]
+    pub url: ::core::option::Option<::prost::alloc::string::String>,
+    /// Whether the URL points at KBVE's own receiver rather than a third party.
+    #[prost(bool, tag="6")]
+    pub is_kbve: bool,
+    /// RFC 3339.
+    #[prost(string, tag="7")]
+    pub updated_at: ::prost::alloc::string::String,
+}
+/// One delivery attempt of a webhook.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GitHubHookDelivery {
+    #[prost(uint64, tag="1")]
+    pub id: u64,
+    /// GitHub's delivery GUID. A redelivery shares it with the original.
+    #[prost(string, tag="2")]
+    pub guid: ::prost::alloc::string::String,
+    /// RFC 3339.
+    #[prost(string, tag="3")]
+    pub delivered_at: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub redelivery: bool,
+    /// Milliseconds.
+    #[prost(int64, tag="5")]
+    pub duration: i64,
+    /// GitHub's own summary, e.g. "OK".
+    #[prost(string, tag="6")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(int32, tag="7")]
+    pub status_code: i32,
+    #[prost(string, tag="8")]
+    pub event: ::prost::alloc::string::String,
+    /// The event's sub-action, e.g. "opened". Absent for events without one.
+    #[prost(string, optional, tag="9")]
+    pub action: ::core::option::Option<::prost::alloc::string::String>,
+}
+// -- Tokens -----------------------------------------------------------
+
+/// What a personal access token turned out to be, from the token check.
+///
+/// Carries no token: this is the answer, and the secret stays in the vault.
+#[derive(serde::Serialize)]
+#[derive(serde::Deserialize)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GitHubPatValidation {
+    /// The login the token authenticates as.
+    #[prost(string, tag="1")]
+    pub login: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub scopes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// "classic" or "fine-grained".
+    #[prost(string, tag="3")]
+    pub token_type: ::prost::alloc::string::String,
 }
 // @@protoc_insertion_point(module)
