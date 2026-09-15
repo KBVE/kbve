@@ -56,6 +56,9 @@ pub struct ChatHandle {
     /// Background task that forwards broadcast messages into `pending`.
     /// Kept alive for the handle's lifetime; dropped on disconnect.
     _pump: tokio::task::JoinHandle<()>,
+    /// Background task that reconnects the client after a dropped socket.
+    /// `None` when the config disables reconnection.
+    supervisor: Option<tokio::task::JoinHandle<()>>,
 }
 
 /// Read a null-terminated UTF-8 C string into a Rust `&str`.
@@ -182,11 +185,17 @@ pub unsafe extern "C" fn kbve_chat_connect(
         }
     });
 
+    let supervisor = {
+        let _guard = rt.enter();
+        client.spawn_supervisor()
+    };
+
     let handle = Box::new(ChatHandle {
         rt,
         client,
         pending,
         _pump: pump,
+        supervisor,
     });
 
     unsafe { *out_handle = Box::into_raw(handle) };
@@ -403,7 +412,13 @@ pub unsafe extern "C" fn kbve_chat_disconnect(handle: *mut ChatHandle) {
         client,
         pending: _,
         _pump,
+        supervisor,
     } = *boxed;
+    // Stop the supervisor first, or it races to reconnect the link being
+    // torn down and leaves a live socket behind after the handle is gone.
+    if let Some(supervisor) = supervisor {
+        supervisor.abort();
+    }
     // Gracefully close the IRC connection before tearing down the runtime.
     rt.block_on(client.disconnect());
     // Dropping the runtime aborts the pump task.

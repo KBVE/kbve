@@ -150,11 +150,32 @@ reasoning already recorded there for Redis's `RedisCommand`.
 
 ## 4. Open questions
 
-1. **`rows.v1.Item` and `kbve.item.v1.Item`.** These are per-tenant rows with
-   integer ids that a customer edits at runtime; that is an authored catalogue
-   keyed by ULID. Whether a ROWS item should be a reference into the catalogue
-   means deciding whether a tenant may invent items the catalogue has never
-   seen, which is a product question.
+1. **`rows.v1.Item` and `kbve.item.v1.Item`. RESOLVED: the catalogue wins.**
+   `rows.v1.Item` and `rows.v1.ItemType` are deleted, and the inventories carry
+   `item_key`, which is `kbve.item.v1.Item.key` -- the int32 that message
+   already documents as "authored per item and stable across builds, primary
+   lookup key for engines".
+
+   The identity objection dissolved on a second look: `kbve.item.v1.Item`
+   carries both a `Ulid id` and that `key`, so the integer ROWS wants was
+   already there. Every field the ROWS message had -- name, weight, stacking,
+   prices, tier, mesh, icon, description -- the catalogue has, usually with
+   more behind it.
+
+   The tenancy objection was real but moot. `ows.Items` is keyed
+   `(CustomerGUID, ItemID)`, so a customer could in principle author an item
+   the catalogue had never seen. Nobody had decided they should, because
+   nothing implemented it: `apps/rows` has no item repository, no item service
+   and no item model, and the seed creates an empty bag and no items. Deleting
+   the second definition costs nothing and stops the two drifting before
+   either has a consumer.
+
+   This is a breaking change to a package that landed the same day, against a
+   module that is not published -- `@kbve/protobuf` is `private`, there is no
+   `buf push` in CI, and `kbve.rows.v1` has no consumers.
+
+   Not resolved here: the `ows.Items` and `ows.ItemTypes` Postgres tables still
+   exist and are now unreferenced. Dropping them is a dbmate migration.
 2. **`custom_data` and `*_custom_json`.** Seven free-text JSON fields. They
    stay text, for the reason `kbve.wallet.v1.CouponTemplate.reward_payload_json`
    does: the service parses exactly those bytes.
