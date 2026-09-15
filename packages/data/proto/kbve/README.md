@@ -6,14 +6,11 @@ Cross-cutting protobuf definitions used by multiple KBVE services. Anything that
 
 | File                | Package          | Purpose                                                                                           |
 | ------------------- | ---------------- | ------------------------------------------------------------------------------------------------- |
-| `ci_registry.proto` | `kbve.ci`        | Source of truth for monorepo projects participating in CI dispatch (docker, npm, crates, python). |
 | `common.proto`      | `kbve.common`    | Shared primitives — ULID type, timestamps, well-known wrappers reused everywhere else.            |
 | `kbve.proto`        | `kbve`           | Generic service helpers — `HealthCheckRequest`/`Response` for load-balancer probes.               |
 | `kbveproto.proto`   | _(unscoped)_     | Legacy `Apikey` message and stragglers awaiting reorganisation.                                   |
 | `pool.proto`        | `kbve.pool`      | `PrefabRegistry` — game-side asset/prefab registry shared between Unity and Bevy.                 |
 | `snapshot.proto`    | `kbve.snapshot`  | `ClientMessage` / `ServerMessage` envelope used by the snapshot/replay infrastructure.            |
-| `discordsh.proto`   | `kbve.discordsh` | Mirrors the `discordsh` Postgres schema — servers, votes, guild vault.                            |
-| `forum.proto`       | `kbve.forum`     | Mirrors the `forum` Postgres schema — spaces, threads, engagement, moderation, ranks.             |
 | `osrs.proto`        | `kbve.osrs`      | Mirrors the `osrs` Postgres schema — items, monsters, drops.                                      |
 | `profile.proto`     | `kbve.profile`   | Public-facing user profile shape (display name, avatar, links).                                   |
 

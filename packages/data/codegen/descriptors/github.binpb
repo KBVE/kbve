@@ -1,136 +1,0 @@
-
-é
-git/github.protogithub""
-
-GitHubUser
-login (	Rlogin"7
-GitHubLabel
-name (	Rname
-color (	Rcolor"m
-GitHubIssueType
-id (Rid
-name (	Rname 
-description (	Rdescription
-color (	Rcolor"Á
-GitHubIssue
-number (Rnumber
-title (	Rtitle
-state (	Rstate&
-user (2.github.GitHubUserRuser+
-labels (2.github.GitHubLabelRlabels
-
-created_at (	R	createdAt
-
-updated_at (	R	updatedAt
-html_url (	RhtmlUrl&
-is_pull_request	 (RisPullRequest0
-	assignees
- (2.github.GitHubUserR	assignees
-body (	Rbody
-comments (Rcomments6
-
-issue_type (2.github.GitHubIssueTypeR	issueType"“
-CreateIssueRequest
-title (	Rtitle
-body (	Rbody
-labels (	Rlabels
-	assignees (	R	assignees
-
-issue_type (	R	issueType"©
-UpdateIssueRequest
-title (	Rtitle
-body (	Rbody
-state (	Rstate
-labels (	Rlabels
-	assignees (	R	assignees
-
-issue_type (	R	issueType"8
-	GitHubRef
-ref_name (	RrefName
-sha (	Rsha"í
-
-GitHubPull
-number (Rnumber
-title (	Rtitle
-state (	Rstate&
-user (2.github.GitHubUserRuser%
-head (2.github.GitHubRefRhead
-
-created_at (	R	createdAt
-
-updated_at (	R	updatedAt
-html_url (	RhtmlUrl
-draft	 (Rdraft+
-labels
- (2.github.GitHubLabelRlabels0
-	assignees (2.github.GitHubUserR	assignees"
-MergePullRequest!
-commit_title (	RcommitTitle%
-commit_message (	RcommitMessage!
-merge_method (	RmergeMethod"W
-GitHubMergeResult
-sha (	Rsha
-merged (Rmerged
-message (	Rmessage"<
-GitHubCommitAuthor
-name (	Rname
-date (	Rdate"b
-GitHubCommitDetail
-message (	Rmessage2
-author (2.github.GitHubCommitAuthorRauthor"o
-GitHubCommit
-sha (	Rsha2
-commit (2.github.GitHubCommitDetailRcommit
-html_url (	RhtmlUrl"Í
-
-GitHubRepo
-name (	Rname
-	full_name (	RfullName 
-description (	Rdescription
-html_url (	RhtmlUrl%
-default_branch (	RdefaultBranch*
-open_issues_count (RopenIssuesCount"H
-GitHubStatusChecks
-strict (Rstrict
-contexts (	Rcontexts"/
-GitHubEnforceAdmins
-enabled (Renabled"®
-GitHubBranchProtectionP
-required_status_checks (2.github.GitHubStatusChecksRrequiredStatusChecksB
-enforce_admins (2.github.GitHubEnforceAdminsRenforceAdmins"´
-GitHubComment
-id (Rid
-body (	Rbody&
-user (2.github.GitHubUserRuser
-
-created_at (	R	createdAt
-
-updated_at (	R	updatedAt
-html_url (	RhtmlUrl"
-GitHubSearchResult
-total_count (R
-totalCount-
-incomplete_results (RincompleteResults)
-items (2.github.GitHubIssueRitems"y
-GitHubWorkflow
-id (Rid
-name (	Rname
-path (	Rpath
-state (	Rstate
-html_url (	RhtmlUrl"p
-GitHubWorkflowsResponse
-total_count (R
-totalCount4
-	workflows (2.github.GitHubWorkflowR	workflows"Ì
-DispatchWorkflowRequest
-workflow_id (	R
-workflowId
-ref (	RrefC
-inputs (2+.github.DispatchWorkflowRequest.InputsEntryRinputs9
-InputsEntry
-key (	Rkey
-value (	Rvalue:8"[
-GitHubRateLimit
-	remaining (R	remaining
-limit (Rlimit
-reset (Rresetbproto3

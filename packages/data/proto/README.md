@@ -9,7 +9,6 @@ Protobuf definition files (`.proto`) — universal source of truth for data stru
 - **`item/`** — Item database proto (`itemdb.proto`) — universal item definitions
 - **`quest/`** — Quest database proto (`questdb.proto`) — quest definitions and rewards
 - **`map/`** — Map database proto (`mapdb.proto`) — world map and tile data
-- **`git/`** — Git platform schemas (GitHub, Forgejo, common git types)
 - **`jedi/`** — Infrastructure protos (Argo CD)
 - **`jobboard/`** — Job board schema (postings, applications, taxonomy)
 - **`meme/`** — Meme schema protos
@@ -17,15 +16,16 @@ Protobuf definition files (`.proto`) — universal source of truth for data stru
 - **`referral/`** — Referral system schema (per-user redirect links + click log + reward policy)
 - **`rows/`** — Rows multiplayer framework schema
 - **`wallet/`** — Wallet schema (ledger + coupons + marketplace + treasury)
-- **`icon/`** — Icon registry proto
 - **`empire/`** — Empire game schema
 - **`google/`** — Google well-known proto imports (struct, timestamp, duration)
 
 ## Key Schemas
 
-### CI Registry (`kbve/ci_registry.proto`)
+### CI Registry — moved
 
-Central source of truth for all monorepo projects, pipelines, and deployments:
+`kbve/ci_registry.proto` is `kbve.ci.v1` under `packages/proto` now, alongside
+`kbve.bento.v1`. So are the platform schemas that used to live in `git/` and the
+icon registry that used to live in `icon/`: `kbve.git.v1` and `kbve.icon.v1`.
 
 - **CiProject** — Project metadata, version tracking, build/test/deploy config
 - **DispatchPipeline** — Pipeline types (docker, npm, crates, unreal, godot, unity, etc.)
