@@ -22,10 +22,11 @@ use bevy::ecs::system::SystemParam;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 
-use super::camera::OrbitCamera;
+use super::camera::{CameraSystems, OrbitCamera};
 use super::character::MoveIntent;
 use super::npc::{NavGrid, Route};
 use super::player::Player;
+use super::theme::{ACTIVE, to_bevy};
 use combat::Dead;
 
 /// How far the cursor may travel between press and release and still be a
@@ -58,7 +59,17 @@ impl Plugin for ClickMovePlugin {
             // an order only fills an intent the keys left empty. Before this
             // ran last, a click and a key in the same frame fought and the
             // winner depended on system order.
-            .add_systems(Update, walk_the_order.after(super::player::read_input));
+            .add_systems(Update, walk_the_order.after(super::player::read_input))
+            .add_systems(Startup, spawn_marker)
+            // With the ring, and for the same reason: a marker placed after the
+            // camera has been positioned is a marker that lags the world it is
+            // supposed to be painted on by one frame.
+            .add_systems(
+                PostUpdate,
+                (place_marker, draw_route)
+                    .before(CameraSystems)
+                    .before(TransformSystems::Propagate),
+            );
     }
 }
 
@@ -95,6 +106,30 @@ pub struct MoveOrder {
     destination: Vec3,
 }
 
+/// Size of the ring dropped on the clicked spot. Wider than the selection ring
+/// under a target, so the two read as different things at a glance rather than
+/// as the same marker in two colours.
+const MARKER_INNER_RADIUS: f32 = 0.34;
+const MARKER_OUTER_RADIUS: f32 = 0.46;
+
+/// How far above the ground the marker and the route line sit.
+///
+/// The terrain is a triangle mesh, so anything exactly at ground height
+/// z-fights with it in bands as the camera moves. The line needs more clearance
+/// than the ring: it crosses whole cells, and a slope between two waypoints
+/// puts its middle under the hill it spans.
+const MARKER_CLEARANCE: f32 = 0.02;
+const ROUTE_CLEARANCE: f32 = 0.12;
+
+/// How fast the marker breathes, and by how much. The same pulse the selection
+/// ring uses, because it is the same idea: a live order rather than a decal.
+const PULSE_RATE: f32 = 3.0;
+const PULSE_DEPTH: f32 = 0.06;
+
+/// The ring on the spot the player clicked.
+#[derive(Component)]
+struct DestinationMarker;
+
 /// A press in progress, and how far it has moved since it started.
 #[derive(Resource, Default)]
 struct Pointer {
@@ -110,6 +145,85 @@ struct Held {
 fn notice_touch(touches: Res<Touches>, mut scheme: ResMut<ClickMove>) {
     if scheme.enabled && touches.iter().next().is_some() {
         scheme.enabled = false;
+    }
+}
+
+fn spawn_marker(
+    mut commands: Commands,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+) {
+    // Authored in XY, so the quarter turn lays it on the ground.
+    let mesh = meshes.add(Annulus::new(MARKER_INNER_RADIUS, MARKER_OUTER_RADIUS));
+    let colour = to_bevy(ACTIVE.green);
+
+    commands.spawn((
+        DestinationMarker,
+        Mesh3d(mesh),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            // Green against the selection ring's red: one is where you are
+            // going, the other is what you are going to hit.
+            base_color: colour.with_alpha(0.85),
+            // Unlit and emissive, like the selection ring. A marker that takes
+            // lighting stops being readable at night, and a destination you
+            // cannot see is worse than no marker at all.
+            unlit: true,
+            emissive: colour.to_linear() * 1.4,
+            alpha_mode: AlphaMode::Blend,
+            double_sided: true,
+            cull_mode: None,
+            ..default()
+        })),
+        Transform::from_rotation(Quat::from_rotation_x(-core::f32::consts::FRAC_PI_2)),
+        Visibility::Hidden,
+    ));
+}
+
+/// Puts the marker on the clicked spot, or hides it when there is no order.
+fn place_marker(
+    time: Res<Time>,
+    order: Query<&MoveOrder, With<Player>>,
+    marker: Single<(&mut Transform, &mut Visibility), With<DestinationMarker>>,
+) {
+    let (mut transform, mut visibility) = marker.into_inner();
+
+    let Ok(order) = order.single() else {
+        *visibility = Visibility::Hidden;
+        return;
+    };
+
+    *visibility = Visibility::Visible;
+    transform.translation = order.destination + Vec3::Y * MARKER_CLEARANCE;
+    transform.scale = Vec3::splat(1.0 + (time.elapsed_secs() * PULSE_RATE).sin() * PULSE_DEPTH);
+}
+
+/// Draws the way the walk is actually going to go.
+///
+/// Gizmos rather than a mesh: the line changes every frame as the player walks
+/// it and as the route is searched again, and rebuilding a mesh per frame to
+/// draw four segments is churn for nothing. They are debug scaffolding
+/// elsewhere in this game; here the cost is one polyline for one player, not
+/// one per character.
+///
+/// It is drawn from the player rather than from the first waypoint, so the line
+/// starts at the feet that are walking it instead of a cell ahead.
+fn draw_route(mut gizmos: Gizmos, player: Query<(&Transform, &MoveOrder, &Route), With<Player>>) {
+    let Ok((transform, order, route)) = player.single() else {
+        return;
+    };
+
+    let lift = |point: Vec3| point + Vec3::Y * ROUTE_CLEARANCE;
+    let colour = to_bevy(ACTIVE.green).with_alpha(0.6);
+
+    // The legs, then the destination itself: the last waypoint is the centre
+    // of the cell the destination falls in, which is not where the player
+    // clicked, and stopping the line there would point a step to one side of
+    // the ring it is supposed to arrive at.
+    let legs = route.0.remaining().iter().copied();
+    let mut from = transform.translation;
+    for leg in legs.chain(std::iter::once(order.destination)) {
+        gizmos.line(lift(from), lift(leg), colour);
+        from = leg;
     }
 }
 
@@ -336,6 +450,54 @@ mod tests {
         app.update();
 
         assert!(app.world().get::<MoveOrder>(player).is_none());
+    }
+
+    /// The marker is the only feedback that a click registered at all, so it
+    /// has to appear on the spot that was clicked and leave when the order
+    /// does.
+    #[test]
+    fn the_marker_marks_the_spot_and_leaves_with_the_order() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_systems(Update, place_marker);
+
+        let marker = app
+            .world_mut()
+            .spawn((DestinationMarker, Transform::default(), Visibility::Hidden))
+            .id();
+
+        // Nothing ordered: the marker stays out of the world.
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(marker).unwrap(),
+            Visibility::Hidden
+        );
+
+        let spot = Vec3::new(4.0, 1.5, -2.0);
+        let player = app
+            .world_mut()
+            .spawn((Player, MoveOrder { destination: spot }))
+            .id();
+        app.update();
+
+        assert_eq!(
+            *app.world().get::<Visibility>(marker).unwrap(),
+            Visibility::Visible
+        );
+        let at = app.world().get::<Transform>(marker).unwrap().translation;
+        assert!(
+            (at.xz() - spot.xz()).length() < 0.001,
+            "the marker landed at {at:?}, not on {spot:?}"
+        );
+        assert!(at.y > spot.y, "the marker is buried in the ground");
+
+        app.world_mut().entity_mut(player).remove::<MoveOrder>();
+        app.update();
+        assert_eq!(
+            *app.world().get::<Visibility>(marker).unwrap(),
+            Visibility::Hidden,
+            "the marker outlived the order"
+        );
     }
 
     /// Height must not count toward arrival: a destination on a slope above or

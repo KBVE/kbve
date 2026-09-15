@@ -134,3 +134,13 @@ impl Flavour {
 /// A single point to change, and the place a settings menu would eventually
 /// write to.
 pub const ACTIVE: Flavour = MOCHA;
+
+/// Bridges a palette colour into bevy's.
+///
+/// egui works in sRGB bytes and bevy in floats, and getting that conversion
+/// wrong is how a marker ends up a different green from the one it is supposed
+/// to match. One copy, so the world and the interface cannot drift apart.
+pub fn to_bevy(colour: egui::Color32) -> bevy::prelude::Color {
+    let [r, g, b, _] = colour.to_array();
+    bevy::prelude::Color::srgb_u8(r, g, b)
+}

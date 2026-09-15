@@ -124,6 +124,15 @@ impl Route {
         None
     }
 
+    /// The legs still to walk, nearest first.
+    ///
+    /// Read-only and borrowed: this exists so a client can draw the way it is
+    /// about to go, and a drawing that could edit the route would be a second
+    /// writer to it.
+    pub fn remaining(&self) -> &[Vec3] {
+        self.legs.get(self.next..).unwrap_or(&[])
+    }
+
     /// Forgets the route, so the next step searches again.
     pub fn clear(&mut self) {
         self.goal = None;
@@ -323,6 +332,29 @@ mod tests {
                 "cell ({x}, {z}) did not survive the trip through world space"
             );
         }
+    }
+
+    /// Drawing the route means drawing the part still to walk. A reader that
+    /// returned the whole list would paint a line back through the legs the
+    /// walker has already left behind.
+    #[test]
+    fn a_route_reports_only_the_legs_still_to_walk() {
+        let mut route = Route {
+            goal: Some((0, 0)),
+            legs: vec![Vec3::X, Vec3::new(2.0, 0.0, 0.0), Vec3::new(3.0, 0.0, 0.0)],
+            next: 0,
+        };
+        assert_eq!(route.remaining().len(), 3);
+
+        // Standing on the first leg retires it.
+        let _ = route.steer_from(Vec3::X);
+        assert_eq!(route.remaining(), &route.legs[1..]);
+
+        route.clear();
+        assert!(
+            route.remaining().is_empty(),
+            "a cleared route still had legs"
+        );
     }
 
     #[test]
