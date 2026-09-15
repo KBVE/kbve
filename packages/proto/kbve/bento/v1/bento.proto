@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package kbve.bento.v1;
+
+// The bento splash presentation model for a documentation page.
+//
+// Consumed by `BentoDoc.astro`, which renders a page as a hero, a stat strip,
+// feature cards, cross-links, a code panel and an FAQ. Presentation only:
+// nothing in CI dispatch reads any of it.
+//
+// It lived in `kbve.ci` because the first pages to use it were project pages,
+// and the CI registry is what describes a project. Ten of the sixteen messages
+// in that package were this, and the file already said so -- "Presentation-
+// only: ignored by CI dispatch tooling". `kbve.ci.v1.CiProject.bento` still
+// points here, so the page frontmatter is unchanged.
+
+// A call-to-action button in the hero.
+message Cta {
+  string label = 1;
+  string href = 2;
+  // Renders as the filled button rather than the outlined one.
+  optional bool primary = 3;
+  // Opens in a new tab and gets the external-link affordance.
+  optional bool external = 4;
+}
+
+// The highlight card beside the hero copy.
+message Aside {
+  // A named key resolved through the component's icon map, or a raw SVG path
+  // beginning with "M". Every icon field below reads the same way.
+  optional string icon = 1;
+  optional string title = 2;
+  // May contain inline HTML.
+  optional string body = 3;
+  // Each may contain inline HTML.
+  repeated string points = 4;
+}
+
+// One tile in the key-fact strip.
+message Stat {
+  string label = 1;
+  string value = 2;
+  string icon = 3;
+  optional string detail = 4;
+}
+
+// One feature card.
+message Feature {
+  string title = 1;
+  // May contain inline HTML.
+  string body = 2;
+  string icon = 3;
+}
+
+// One cross-link card.
+message Related {
+  string href = 1;
+  string title = 2;
+  string copy = 3;
+  string icon = 4;
+  optional bool external = 5;
+}
+
+// The code panel.
+message Usage {
+  // Filename-style label, e.g. "main.rs".
+  optional string label = 1;
+  // Highlight language.
+  string lang = 2;
+  string code = 3;
+}
+
+// One question and answer.
+//
+// Distinct from `kbve.mc.v1.Faq` on purpose: that one is catalogue content on
+// an item or block page, this one is a rendered card in a layout.
+message Faq {
+  string question = 1;
+  string answer = 2;
+}
+
+// Per-page accent retint knobs.
+message Theme {
+  optional string accent = 1;
+  optional string accent2 = 2;
+  optional string btn_fg = 3;
+  optional string live = 4;
+  optional string hero_bg = 5;
+}
+
+// The whole splash.
+message BentoDoc {
+  // Hero eyebrow pill text.
+  optional string badge = 1;
+  // Hero heading lead-in.
+  string title = 2;
+  // The gradient accent word or phrase that follows the title.
+  string accent = 3;
+  // Hero sub-paragraph. Defaults to the page description.
+  optional string lede = 4;
+  repeated Cta ctas = 5;
+  optional Aside aside = 6;
+
+  repeated Stat stats = 7;
+  repeated Feature features = 8;
+  repeated Related related = 9;
+  optional Usage usage = 10;
+  // Defaults to the page's `jsonld.faq`.
+  repeated Faq faqs = 11;
+  optional Theme theme = 12;
+
+  // Section headings. Each falls back to the component's default.
+  optional string features_eyebrow = 13;
+  optional string features_heading = 14;
+  optional string related_eyebrow = 15;
+  optional string related_heading = 16;
+  optional string usage_eyebrow = 17;
+  optional string usage_heading = 18;
+}

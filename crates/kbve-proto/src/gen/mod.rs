@@ -7,11 +7,25 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.asset.v1)
         }
     }
+    pub mod bento {
+        // @@protoc_insertion_point(attribute:kbve.bento.v1)
+        pub mod v1 {
+            include!("kbve/bento/v1/kbve.bento.v1.rs");
+            // @@protoc_insertion_point(kbve.bento.v1)
+        }
+    }
     pub mod chat {
         // @@protoc_insertion_point(attribute:kbve.chat.v1)
         pub mod v1 {
             include!("kbve/chat/v1/kbve.chat.v1.rs");
             // @@protoc_insertion_point(kbve.chat.v1)
+        }
+    }
+    pub mod ci {
+        // @@protoc_insertion_point(attribute:kbve.ci.v1)
+        pub mod v1 {
+            include!("kbve/ci/v1/kbve.ci.v1.rs");
+            // @@protoc_insertion_point(kbve.ci.v1)
         }
     }
     pub mod clickhouse {

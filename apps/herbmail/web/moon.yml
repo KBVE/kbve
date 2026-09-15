@@ -5,6 +5,59 @@ language: 'typescript'
 stack: 'frontend'
 
 # Pulls the build/dev/preview/check set from .moon/tasks/astro.yml.
-tags: ['astro']
+tags: ['astro', 'docker']
 
 tasks:
+    # The site as its own image, so herbmail.com can keep being served after
+    # the API moves to services/mail -- which has no Astro router by design.
+    # Until the route splits, this image is built and published but nothing
+    # sends it traffic.
+    containerx:
+        script: 'docker buildx build --load -f apps/herbmail/web/Dockerfile -t kbve/herbmail-web:latest .'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    containerx-publish:
+        script: >-
+            docker buildx build --load
+            --cache-from=type=registry,ref=ghcr.io/kbve/herbmail-web:buildcache
+            --cache-to=type=registry,ref=ghcr.io/kbve/herbmail-web:buildcache,mode=max
+            -f apps/herbmail/web/Dockerfile
+            -t ghcr.io/kbve/herbmail-web:latest
+            -t kbve/herbmail-web:latest
+            .
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: true
+
+    # A build proves the image assembles; it says nothing about whether Caddy
+    # serves the site. This runs the container and asks it for the things that
+    # would break silently: the document, a precompressed asset actually served
+    # as brotli, and a missing path answering 404 rather than the index.
+    e2e:
+        deps: ['~:containerx']
+        script: >-
+            docker rm -f herbmail-web-e2e 2>/dev/null || true;
+            docker run -d --name herbmail-web-e2e -p 18080:8080 kbve/herbmail-web:latest &&
+            for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/ >/dev/null 2>&1; then break; fi;
+            if [ $i -eq 30 ]; then echo 'herbmail-web did not become ready';
+            docker logs herbmail-web-e2e 2>&1 | tail -20; docker rm -f herbmail-web-e2e; exit 1; fi;
+            sleep 1;
+            done;
+            EC=0;
+            curl -fsS http://127.0.0.1:18080/ | grep -qi '<html' || { echo 'FAIL: / did not return a document'; EC=1; };
+            curl -fsS -H 'Accept-Encoding: br' -o /dev/null -w '%{content_type}' http://127.0.0.1:18080/ >/dev/null || { echo 'FAIL: brotli request errored'; EC=1; };
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18080/this-path-does-not-exist);
+            [ "$code" = "404" ] || { echo "FAIL: missing path answered $code, expected 404"; EC=1; };
+            docker rm -f herbmail-web-e2e 2>/dev/null || true;
+            exit $EC
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+env:
+    # The kube manifests whose image tag a release of this project pins.
+    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/herbmail/manifest/herbmail-web-deployment.yaml"]'

@@ -1,0 +1,449 @@
+syntax = "proto3";
+
+package kbve.ci.v1;
+
+import "kbve/bento/v1/bento.proto";
+
+// The CI dispatch registry: every monorepo project that fans out of
+// `ci-main.yml`, and what each pipeline needs to know about it.
+//
+// Authored as frontmatter on the 129 pages under `docs/project/`. The
+// generated Zod validates those pages and backs the dispatch manifest builder,
+// so a field missing here is a field stripped on its way to a workflow.
+
+// Which pipeline handles a tracked item.
+enum DispatchPipeline {
+  DISPATCH_PIPELINE_UNSPECIFIED = 0;
+  DISPATCH_PIPELINE_DOCKER = 1;
+  DISPATCH_PIPELINE_NPM = 2;
+  DISPATCH_PIPELINE_CRATES = 3;
+  DISPATCH_PIPELINE_PYTHON = 4;
+  // UE plugin / marketplace publish.
+  DISPATCH_PIPELINE_UNREAL = 5;
+  // UE dedicated server, as a Linux container.
+  DISPATCH_PIPELINE_UE5_SERVER = 6;
+  // Unity standalone game, through GameCI or Azure DevOps.
+  DISPATCH_PIPELINE_UNITY = 7;
+  // Godot export, through the godot-ci image.
+  DISPATCH_PIPELINE_GODOT = 8;
+  // UE standalone game, as opposed to the server or a plugin.
+  DISPATCH_PIPELINE_UNREAL_GAME = 9;
+  // Bevy game executable, as opposed to a library crate.
+  DISPATCH_PIPELINE_BEVY_GAME = 10;
+  // Vite web game bundle, to itch.io as html5.
+  DISPATCH_PIPELINE_VITE_GAME = 11;
+}
+
+// Which toolchain the E2E matrix sets up for a project's tests.
+enum TestFramework {
+  TEST_FRAMEWORK_UNSPECIFIED = 0;
+  // Cargo test plus an optional wasm32 target. Covers Bevy.
+  TEST_FRAMEWORK_RUST = 1;
+  // Vitest or Jest, on Node.
+  TEST_FRAMEWORK_TYPESCRIPT = 2;
+  // Astro build plus Playwright.
+  TEST_FRAMEWORK_ASTRO = 3;
+  TEST_FRAMEWORK_CSHARP = 4;
+  TEST_FRAMEWORK_PYTHON = 5;
+  TEST_FRAMEWORK_DENO = 6;
+  // Plain C++ compile checks.
+  TEST_FRAMEWORK_CPP = 7;
+  // Unity Test Runner, EditMode and PlayMode, through GameCI.
+  TEST_FRAMEWORK_UNITY = 8;
+  // `godot --headless --quit-after`, with GUT or plain test scripts.
+  TEST_FRAMEWORK_GODOT = 9;
+  // Unreal Automation Tests, as opposed to raw C++.
+  TEST_FRAMEWORK_UE_AUTOMATION = 10;
+}
+
+// Where a project is in its life. 90 pages are active and 22 beta.
+enum ProjectStatus {
+  PROJECT_STATUS_UNSPECIFIED = 0;
+  PROJECT_STATUS_ACTIVE = 1;
+  PROJECT_STATUS_BETA = 2;
+  PROJECT_STATUS_DEPRECATED = 3;
+  PROJECT_STATUS_ARCHIVED = 4;
+}
+
+// Infrastructure category, emitted as the `kbve.com/stack` label.
+enum KubeStack {
+  KUBE_STACK_UNSPECIFIED = 0;
+  KUBE_STACK_AGONES = 1;
+  KUBE_STACK_INFRASTRUCTURE = 2;
+  KUBE_STACK_APPLICATION = 3;
+  KUBE_STACK_DATA = 4;
+  KUBE_STACK_TOOLING = 5;
+}
+
+// Deployment stage, emitted as `kbve.com/environment`.
+enum KubeEnvironment {
+  KUBE_ENVIRONMENT_UNSPECIFIED = 0;
+  KUBE_ENVIRONMENT_DEV = 1;
+  KUBE_ENVIRONMENT_BETA = 2;
+  KUBE_ENVIRONMENT_PROD = 3;
+}
+
+// Application layer, emitted as `kbve.com/tier`.
+enum KubeTier {
+  KUBE_TIER_UNSPECIFIED = 0;
+  KUBE_TIER_WEB = 1;
+  KUBE_TIER_API = 2;
+  KUBE_TIER_WORKER = 3;
+  KUBE_TIER_DATABASE = 4;
+  KUBE_TIER_CACHE = 5;
+  KUBE_TIER_GATEWAY = 6;
+  KUBE_TIER_SERVER = 7;
+}
+
+// Service priority, emitted as `kbve.com/criticality`.
+enum KubeCriticality {
+  KUBE_CRITICALITY_UNSPECIFIED = 0;
+  KUBE_CRITICALITY_CRITICAL = 1;
+  KUBE_CRITICALITY_HIGH = 2;
+  KUBE_CRITICALITY_MEDIUM = 3;
+  KUBE_CRITICALITY_LOW = 4;
+}
+
+// How finished a publish claims to be.
+//
+// One enum for Modrinth and CurseForge: both documented the same three values
+// in a comment, and the hand-written Zod on the Astro side had already written
+// them out twice as the same `z.enum`.
+enum ReleaseChannel {
+  RELEASE_CHANNEL_UNSPECIFIED = 0;
+  RELEASE_CHANNEL_ALPHA = 1;
+  RELEASE_CHANNEL_BETA = 2;
+  RELEASE_CHANNEL_RELEASE = 3;
+}
+
+// Play Store release track.
+enum GooglePlayTrack {
+  GOOGLE_PLAY_TRACK_UNSPECIFIED = 0;
+  GOOGLE_PLAY_TRACK_INTERNAL = 1;
+  GOOGLE_PLAY_TRACK_ALPHA = 2;
+  GOOGLE_PLAY_TRACK_BETA = 3;
+  GOOGLE_PLAY_TRACK_PRODUCTION = 4;
+}
+
+// How GameCI activates a Unity licence.
+enum UnityLicenseMethod {
+  UNITY_LICENSE_METHOD_UNSPECIFIED = 0;
+  UNITY_LICENSE_METHOD_PERSONAL = 1;
+  UNITY_LICENSE_METHOD_PROFESSIONAL = 2;
+  UNITY_LICENSE_METHOD_SERIAL = 3;
+}
+
+// Unreal build configuration. Spelled as UE spells it, because the value is
+// passed to UBT verbatim.
+enum UnrealBuildConfig {
+  UNREAL_BUILD_CONFIG_UNSPECIFIED = 0;
+  UNREAL_BUILD_CONFIG_DEVELOPMENT = 1;
+  UNREAL_BUILD_CONFIG_SHIPPING = 2;
+  UNREAL_BUILD_CONFIG_TEST = 3;
+  UNREAL_BUILD_CONFIG_DEBUG_GAME = 4;
+  UNREAL_BUILD_CONFIG_DEBUG = 5;
+}
+
+// A UBT toggle, carried as "0" or "1" rather than as a boolean.
+//
+// utils-unreal-build.yml compares these inputs against the literal '1', and
+// the project pages author them as quoted strings to match. Naming the two
+// states is what keeps a `true` from being written where a "1" is read.
+enum UnrealToggle {
+  UNREAL_TOGGLE_UNSPECIFIED = 0;
+  UNREAL_TOGGLE_OFF = 1;
+  UNREAL_TOGGLE_ON = 2;
+}
+
+// A native GDExtension library a Godot project loads at runtime.
+//
+// The exporter hard-fails on any platform entry declared in the .gdextension
+// file whose shared object is missing, so CI cross-builds the crate per
+// platform and stages the result into the addon before exporting.
+message GdExtensionConfig {
+  // Cargo package to build: `cargo build --release -p <package>`.
+  string package = 1;
+  // Addon directory holding the .gdextension file, relative to
+  // `GameEngineConfig.project_path`. CI writes the built libraries to
+  // `<addon_path>/<platform>/`.
+  string addon_path = 2;
+}
+
+// Engine configuration for the five game pipelines.
+//
+// One shared message rather than per-engine fields, so `CiProject` stays flat
+// and engine-specific knowledge lives in the per-engine workflow. Vite-Game
+// reuses `project_path` as the app directory and `build_targets` as
+// `["html5"]`; `version` is unused there, because there is no engine to pin.
+message GameEngineConfig {
+  // Engine version pin: Unity "6000.0.30f1", UE "5.4.4", Godot "4.3-stable",
+  // Bevy the crate version.
+  string version = 1;
+  // Engine project root, relative to the repository root. The directory
+  // holding Assets/ and ProjectSettings/, or the .uproject, or project.godot,
+  // or the game crate's Cargo.toml.
+  string project_path = 2;
+  // Targets, export presets or cargo profiles to fan out into a matrix.
+  repeated string build_targets = 3;
+
+  // 4 was a string whose three values lived in a comment.
+  reserved 4;
+  UnityLicenseMethod license_method = 17;
+  // Godot: the project uses the .NET build rather than GDScript.
+  optional bool dotnet_enabled = 5;
+
+  // Extra arguments forwarded to the engine's test runner.
+  repeated string test_args = 6;
+  // Engine or cargo features to enable per build.
+  repeated string features = 7;
+
+  // Set when the game lives outside this monorepo, e.g. a private Unity
+  // project that ships public artifacts.
+  optional string external_repo_url = 8;
+  // Branch or ref to clone from it. Empty is the repository default.
+  optional string external_repo_ref = 9;
+
+  // UE server target, e.g. chuckServerDev. Drives -target and the PVC
+  // artifact directory. Empty falls back to build.toml.
+  optional string server_target = 10;
+  // 11 and 12 were strings whose five values lived in a comment.
+  reserved 11, 12;
+  UnrealBuildConfig server_config = 18;
+  UnrealBuildConfig client_config = 19;
+
+  // Maps to cook. Empty means -allmaps.
+  repeated string maps = 13;
+  // Server launch game mode for the Agones fleet, e.g.
+  // /Script/Chuck.ChuckGameMode.
+  optional string game_mode = 14;
+  // UE -CustomConfig client cook layer, e.g. Beta. Empty means none.
+  optional string custom_config = 15;
+
+  // Unset means the project has no native library and CI skips the
+  // cross-build entirely.
+  optional GdExtensionConfig gdextension = 16;
+
+  // The three below are authored on project pages and were absent from the
+  // frozen schema, so every schema between the page and the workflow dropped
+  // them. utils-unreal-build.yml declares all three as inputs.
+
+  // Keep UE_LOG output in a Shipping build.
+  UnrealToggle use_logging_in_shipping = 20;
+  // Emit debug symbols alongside the build. When on, SYMBOL_ARCHIVE_PASSWORD
+  // must be set: this repository is public and symbols are never uploaded in
+  // the clear.
+  UnrealToggle debug_symbols = 21;
+  // Assert after cook that the baked custom config is the one that was asked
+  // for. Gates three steps of utils-unreal-build.yml.
+  //
+  // A bool rather than an UnrealToggle because the workflow compares this
+  // input against the literal 'true' while the other two compare against '1'.
+  optional bool verify_baked_config = 22;
+}
+
+// One Steam application.
+//
+// Demos, the main game and DLC each get an entry sharing one CI project. The
+// label disambiguates VDF filenames and log lines, so a dispatch targeting the
+// demo does not collide with the main app.
+message SteamApp {
+  // Steamworks numeric app id, as a string for proto stability.
+  string app_id = 1;
+  // "main", "demo", "dlc-foo".
+  optional string label = 2;
+  // Inline depot override. Depots usually live in the VDF files instead.
+  optional string depot_id = 3;
+  // default, beta or preview. Empty is the default branch.
+  optional string branch = 4;
+  // Branch to flip live after upload. Empty means no auto-promote.
+  optional string promote_to_branch = 5;
+}
+
+// One Factorio mod.
+//
+// A single CI project can publish several: agones-factorio ships both the
+// `kbve` server pack and the `kbve-spider` content mod from one pipeline.
+message FactorioMod {
+  // Portal slug. Must match info.json's `name` and the mods.factorio.com URL.
+  string name = 1;
+  // Repository-relative path to the folder holding info.json.
+  string source_path = 2;
+}
+
+// Kubernetes deployment metadata, which drives label generation for pods,
+// services and Argo Applications, plus graph visualisation and monitoring tag
+// extraction.
+//
+// Every field is optional, and downstream tooling infers what is unset: stack
+// from the pipeline or tags, environment from the manifest path, tier from the
+// pipeline, owner from `CiProject.author`, part_of from `CiProject.key`.
+message KubeMetadata {
+  // 1 through 5 were strings whose value sets lived in comments.
+  reserved 1, 2, 3, 5;
+  KubeStack stack = 8;
+  KubeEnvironment environment = 9;
+  KubeTier tier = 10;
+  KubeCriticality criticality = 11;
+
+  // Team or maintainer, as `kbve.com/owner`. Free-form: it is a GitHub login
+  // or a team name.
+  optional string owner = 4;
+  // Sub-component, as `app.kubernetes.io/component`, e.g. rcon, vnc-auth.
+  optional string component = 6;
+  // Parent application, as `app.kubernetes.io/part-of`. Defaults to the key.
+  optional string part_of = 7;
+}
+
+// Storefronts, mod platforms and package indexes outside GitHub, GHCR and
+// PyPI. Consumed by `utils-external-publish.yml` after a successful build.
+//
+// Every field is optional; unset means skip that target.
+message ExternalPublish {
+  // Modrinth project id for the mod, with a loader such as fabric or forge.
+  optional string modrinth_mod_id = 1;
+  // Modrinth project id for the modpack, with the mrpack loader.
+  optional string modrinth_pack_id = 2;
+  // 3 was a string whose three values lived in a comment.
+  reserved 3;
+  ReleaseChannel modrinth_version_type = 9;
+  // 4 and 5 held a JSON array inside a string -- '["1.21.11"]' -- which is a
+  // repeated field spelled as text. utils-external-publish.yml already parses
+  // either shape: `if type=="string" then fromjson else . end`.
+  reserved 4, 5;
+  repeated string modrinth_game_versions = 63;
+  repeated string modrinth_loaders = 64;
+  // Newest versions to keep; older ones are pruned. Unset means three.
+  optional uint32 modrinth_retain_count = 6;
+  // When set, CI keeps one featured slot per project and replaces its file
+  // every publish, then patches the slot's version_number to the current
+  // semver. The version_id stays stable, so Modrinth Servers and Pyro linkage
+  // never break while the displayed version stays current. Disables
+  // per-publish version creation and the retain-and-prune above.
+  optional string modrinth_rolling_version = 7;
+  // For Modrinth `minecraft_java_server` projects. When set, CI posts a
+  // version per release and patches the v3 server listing to point at the
+  // latest mrpack, preserving the address across publishes. Needs the
+  // MODRINTH_SESSION secret: a PAT cannot edit v3 server listings.
+  optional string modrinth_server_address = 8;
+
+  optional string itch_user = 10;
+  // Preferred over the legacy CiProject.itch_game_id.
+  optional string itch_game = 11;
+  // butler channel, e.g. "html5" or "win64".
+  optional string itch_channel = 12;
+
+  // 20, 21 and 22 retired with the move to the repeated SteamApp shape.
+  reserved 20, 21, 22;
+  repeated SteamApp steam_apps = 23;
+
+  // Bundle identifier, e.g. com.kbve.foo.
+  optional string apple_bundle_id = 30;
+  // Numeric App Store id.
+  optional string apple_app_id = 31;
+  optional string apple_team_id = 32;
+
+  // Package name, e.g. com.kbve.foo.
+  optional string google_play_package = 40;
+  // 41 was a string whose four values lived in a comment.
+  reserved 41;
+  GooglePlayTrack google_play_track = 65;
+
+  optional string curseforge_project_id = 50;
+  // Separate modpack project id, when the pack is its own project.
+  optional string curseforge_pack_id = 51;
+  // 52 was a string listing the same three values as modrinth_version_type.
+  reserved 52;
+  ReleaseChannel curseforge_release_type = 66;
+
+  // 60 and 61 retired with the move to the repeated FactorioMod shape.
+  reserved 60, 61;
+  repeated FactorioMod factorio_mods = 62;
+}
+
+// A tracked item. One entry is one fan-out dispatch from `ci-main.yml`.
+message CiProject {
+  // Alteration output key, e.g. "droid", "ue_kbvezstd".
+  string key = 1;
+  string name = 2;
+  DispatchPipeline pipeline = 3;
+
+  // At least one identifier per pipeline kind.
+  // Docker app name.
+  optional string app_name = 4;
+  // Package or project name for an npm, crates or python publish.
+  optional string package_name = 5;
+  // PyPI distribution name.
+  optional string pypi_name = 6;
+
+  // UE plugin name, matching the .uplugin filename.
+  optional string plugin_name = 7;
+  // Plugin directory, relative to the repository root.
+  optional string plugin_path = 8;
+  // Space-separated dependency plugin paths.
+  optional string dependency_plugins = 9;
+  // Legacy itch.io game id. ExternalPublish.itch_game supersedes it.
+  optional string itch_game_id = 10;
+
+  optional string description = 11;
+  repeated string tags = 12;
+  // Source directory, relative to the repository root.
+  optional string source_path = 13;
+
+  optional string version_toml = 14;
+  // Release version, semver.
+  optional string version = 15;
+  // Version source file -- Cargo.toml, package.json -- when the project sits
+  // outside the default path convention.
+  optional string version_source = 33;
+
+  optional string author = 16;
+  // SPDX identifier, or KBVE for the proprietary licence.
+  optional string license = 17;
+  optional string repository_url = 18;
+  optional string homepage_url = 19;
+  // 20 was a string whose four values lived in a comment.
+  reserved 20;
+  ProjectStatus status = 39;
+
+  // Minimum UE version, e.g. "5.4".
+  optional string min_engine_version = 21;
+  repeated string supported_platforms = 22;
+
+  // CI runner label, e.g. "ubuntu-latest", "arc-runner-set".
+  optional string runner = 23;
+  // Docker image name without the registry, e.g. "kbve/edge".
+  optional string image = 24;
+  // E2E project name, e.g. "edge-e2e".
+  optional string e2e_name = 25;
+  // Kube deployment manifest, relative to the repository root.
+  optional string deployment_yaml = 26;
+  // Multi-pin variant: manifests sharing one image tag, such as arc-runner
+  // Helm values.
+  repeated string deployment_yamls = 36;
+  // Build manifest to sync the version into: Cargo.toml, deno.json.
+  optional string version_target = 27;
+  optional bool has_test = 28;
+  // Build target override. Default is "build".
+  optional string target = 29;
+  // Project name when it differs from the key.
+  optional string nx_project = 30;
+
+  TestFramework test_framework = 31;
+
+  // Monorepo shell project path for the ue5_server pipeline, e.g.
+  // "apps/chuckrpg/unreal".
+  optional string shell_path = 32;
+
+  optional ExternalPublish external_publish = 34;
+  // Required when the pipeline is one of the five game-engine pipelines.
+  optional GameEngineConfig engine = 35;
+  optional KubeMetadata kube = 37;
+
+  // Page presentation. Read only by BentoDoc.astro; CI dispatch ignores it.
+  optional kbve.bento.v1.BentoDoc bento = 38;
+}
+
+// The whole registry, flat.
+message CiRegistry {
+  repeated CiProject projects = 1;
+}
