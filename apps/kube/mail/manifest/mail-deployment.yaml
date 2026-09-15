@@ -18,7 +18,7 @@ spec:
     template:
         metadata:
             annotations:
-                rollout-restart: '2026-09-12T00:00:00Z'
+                rollout-restart: '2026-09-15T08:40:30Z'
             labels:
                 app: mail
                 version: '0.1.0'
