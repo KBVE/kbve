@@ -5926,6 +5926,7 @@ mod tests {
         ));
         tokio::time::sleep(Duration::from_secs(1)).await;
         handle.abort();
+        let _ = handle.await;
 
         assert!(
             !persistent.endpoints.contains_key("idle"),
