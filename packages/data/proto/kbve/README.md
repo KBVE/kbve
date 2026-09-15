@@ -16,7 +16,6 @@ Cross-cutting protobuf definitions used by multiple KBVE services. Anything that
 | `forum.proto`       | `kbve.forum`     | Mirrors the `forum` Postgres schema — spaces, threads, engagement, moderation, ranks.             |
 | `osrs.proto`        | `kbve.osrs`      | Mirrors the `osrs` Postgres schema — items, monsters, drops.                                      |
 | `profile.proto`     | `kbve.profile`   | Public-facing user profile shape (display name, avatar, links).                                   |
-| `staff.proto`       | `kbve.staff`     | Bitwise permission flags for the `staff` Postgres schema.                                         |
 
 ## Notable consumers
 

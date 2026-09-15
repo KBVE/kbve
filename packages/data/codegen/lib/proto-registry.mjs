@@ -18,6 +18,11 @@
 // this, `gen-all.mjs` regenerates the schema from the frozen tree and silently
 // reverts the migration -- `gen-itemdb-zod.mjs` had already moved and a plain
 // `gen-all.mjs` run put it back.
+//
+// An entry with `canonicalPackages` and no `protoFile` has finished: its frozen
+// original is deleted, so there is nothing left to compile a descriptor from
+// and nothing for `check-descriptors.mjs` to hash. The Zod half was already
+// reading `packages/proto`; dropping the file changes no generated output.
 export const protoRegistry = [
 	{
 		name: 'common',
@@ -84,8 +89,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'clickhouse',
-		protoFile: 'jedi/clickhouse.proto',
-		package: 'clickhouse',
 		canonicalPackages: ['kbve.clickhouse.v1'],
 	},
 	{
@@ -223,8 +226,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'redis',
-		protoFile: 'jedi/redis.proto',
-		package: 'redis',
 		canonicalPackages: ['kbve.redis.v1'],
 	},
 	{
@@ -234,14 +235,10 @@ export const protoRegistry = [
 	},
 	{
 		name: 'twitch',
-		protoFile: 'jedi/twitch.proto',
-		package: 'twitch',
 		canonicalPackages: ['kbve.twitch.v1'],
 	},
 	{
 		name: 'staff',
-		protoFile: 'kbve/staff.proto',
-		package: 'kbve.staff',
 		canonicalPackages: ['kbve.staff.v1'],
 	},
 	{
@@ -284,14 +281,10 @@ export const protoRegistry = [
 	},
 	{
 		name: 'groq',
-		protoFile: 'jedi/groq.proto',
-		package: 'groq',
 		canonicalPackages: ['kbve.groq.v1'],
 	},
 	{
 		name: 'jedi',
-		protoFile: 'jedi/jedi.proto',
-		package: 'jedi',
 		canonicalPackages: ['kbve.jedi.v1'],
 	},
 	{

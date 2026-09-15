@@ -26,7 +26,7 @@ RPC payloads (`service_get_meme_by_id`, `service_create_meme`, …) use the matc
 
 ## Generated downstream
 
-- **Zod** — `apps/memes/astro-memes/src/schemas/generated/meme.zod.ts` via `npx tsx packages/data/codegen/gen-clickhouse-zod.mjs` (config: `meme-zod-config.json`).
+- **Zod** — `apps/memes/astro-memes/src/schemas/generated/meme.zod.ts` via `moon run data-proto:generate-zod` (config: `meme-zod-config.json`).
 - **Rust** — `apps/memes/axum-memes/src/proto/meme.rs` via `prost-build`.
 
 ## Conventions

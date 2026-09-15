@@ -4,9 +4,9 @@ This directory contains **compiled protobuf descriptors** (`.binpb` files) gener
 
 ## Files
 
-| File | Source Proto | Used By |
-|------|-------------|---------|
-| `discordsh.binpb` | `kbve/discordsh.proto` | `gen-discordsh-zod.mjs` |
+`manifest.json` is the list: it maps every descriptor here to the `.proto`
+closure it was built from, and `check-descriptors.mjs` verifies the pair. A
+table kept by hand alongside it went stale the first time a proto was added.
 
 ## Notes
 
