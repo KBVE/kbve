@@ -215,6 +215,13 @@ impl AppState {
             match ChatClient::from_env().await {
                 Ok(client) => {
                     tracing::info!("IRC connected");
+                    // The bot outlives any single socket, so supervise the
+                    // link rather than going deaf on the first drop. The
+                    // handle is deliberately dropped: the task must run for
+                    // the whole process, and aborting it is never wanted.
+                    if client.spawn_supervisor().is_some() {
+                        tracing::info!("IRC reconnect supervisor started");
+                    }
                     Some(client)
                 }
                 Err(e) => {
