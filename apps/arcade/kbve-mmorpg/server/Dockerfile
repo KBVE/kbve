@@ -11,6 +11,9 @@
 # equal to it: a missing crate fails in `cargo chef prepare` with a manifest
 # error rather than anywhere near the line that introduced it.
 #   kbve-mmorpg-server -> mmorpg_net, mmorpg_world,
+#                         mmorpg_ai -> bevy_behavior, bevy_pathfinder,
+#                         mmorpg_rules -> combat,
+#                         combat, bevy_pathfinder,
 #                         bevy_kbve_net -> bevy_npc -> bevy_tasker,
 #                         jedi -> kbve-proto
 # ============================================================================
@@ -24,6 +27,11 @@ COPY Cargo.lock ./
 COPY apps/arcade/kbve-mmorpg/server/Cargo.toml apps/arcade/kbve-mmorpg/server/Cargo.toml
 COPY crates/mmorpg_net/Cargo.toml crates/mmorpg_net/Cargo.toml
 COPY crates/mmorpg_world/Cargo.toml crates/mmorpg_world/Cargo.toml
+COPY crates/mmorpg_ai/Cargo.toml crates/mmorpg_ai/Cargo.toml
+COPY crates/mmorpg_rules/Cargo.toml crates/mmorpg_rules/Cargo.toml
+COPY crates/combat/Cargo.toml crates/combat/Cargo.toml
+COPY crates/bevy_behavior/Cargo.toml crates/bevy_behavior/Cargo.toml
+COPY crates/bevy_pathfinder/Cargo.toml crates/bevy_pathfinder/Cargo.toml
 COPY crates/bevy_kbve_net/Cargo.toml crates/bevy_kbve_net/Cargo.toml
 COPY crates/bevy_npc/Cargo.toml crates/bevy_npc/Cargo.toml
 COPY crates/bevy_tasker/Cargo.toml crates/bevy_tasker/Cargo.toml
@@ -36,6 +44,16 @@ RUN mkdir -p apps/arcade/kbve-mmorpg/server/src && \
     echo "" > crates/mmorpg_net/src/lib.rs && \
     mkdir -p crates/mmorpg_world/src && \
     echo "" > crates/mmorpg_world/src/lib.rs && \
+    mkdir -p crates/mmorpg_ai/src && \
+    echo "" > crates/mmorpg_ai/src/lib.rs && \
+    mkdir -p crates/mmorpg_rules/src && \
+    echo "" > crates/mmorpg_rules/src/lib.rs && \
+    mkdir -p crates/combat/src && \
+    echo "" > crates/combat/src/lib.rs && \
+    mkdir -p crates/bevy_behavior/src && \
+    echo "" > crates/bevy_behavior/src/lib.rs && \
+    mkdir -p crates/bevy_pathfinder/src && \
+    echo "" > crates/bevy_pathfinder/src/lib.rs && \
     mkdir -p crates/bevy_kbve_net/src && \
     echo "" > crates/bevy_kbve_net/src/lib.rs && \
     mkdir -p crates/bevy_npc/src && \
@@ -90,6 +108,11 @@ COPY Cargo.lock ./
 
 COPY crates/mmorpg_net crates/mmorpg_net
 COPY crates/mmorpg_world crates/mmorpg_world
+COPY crates/mmorpg_ai crates/mmorpg_ai
+COPY crates/mmorpg_rules crates/mmorpg_rules
+COPY crates/combat crates/combat
+COPY crates/bevy_behavior crates/bevy_behavior
+COPY crates/bevy_pathfinder crates/bevy_pathfinder
 COPY crates/bevy_kbve_net crates/bevy_kbve_net
 COPY crates/bevy_npc crates/bevy_npc
 COPY crates/bevy_tasker crates/bevy_tasker
