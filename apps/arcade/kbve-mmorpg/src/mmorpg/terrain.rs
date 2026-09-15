@@ -47,14 +47,30 @@ impl Plugin for TerrainPlugin {
         app.add_plugins(MaterialPlugin::<TerrainMaterial>::default())
             .add_plugins(MaterialPlugin::<WaterMaterial>::default())
             .init_resource::<ChunkMap>()
+            .init_resource::<GroundReady>()
             .add_systems(Startup, seed_terrain)
             .init_resource::<ChunkForge>()
+            .init_resource::<GroundTextured>()
             .add_systems(
                 Update,
                 (assemble_ground_layers, install_built_chunks, stream_chunks).chain(),
             );
     }
 }
+
+/// Whether the ground has finished its first build.
+///
+/// Latched. Chunks are built for the life of the session as the view moves, so
+/// "nothing outstanding" goes true and false many times a minute; what the boot
+/// screen wants is the *first* time it was true, which is the moment there is
+/// a world under the player rather than a drop into empty space.
+#[derive(Resource, Default)]
+pub struct GroundReady(pub bool);
+
+/// Whether the ground textures have been sliced into the arrays the material
+/// samples. Until then the terrain draws untextured.
+#[derive(Resource, Default)]
+pub struct GroundTextured(pub bool);
 
 /// Marks a live terrain chunk.
 #[derive(Component)]
@@ -414,6 +430,7 @@ fn assemble_ground_layers(
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<TerrainMaterial>>,
     mut strips: ResMut<GroundStrips>,
+    mut textured: ResMut<GroundTextured>,
     assets: Res<TerrainAssets>,
 ) {
     if strips.ready {
@@ -439,6 +456,7 @@ fn assemble_ground_layers(
     material.extension.layers = albedo;
     material.extension.normals = normal;
     strips.ready = true;
+    textured.0 = true;
 }
 
 /// Asks a worker for every chunk the view wants and does not have.
@@ -513,6 +531,7 @@ fn install_built_chunks(
     mut meshes: ResMut<Assets<Mesh>>,
     mut map: ResMut<ChunkMap>,
     mut forge: ResMut<ChunkForge>,
+    mut ready: ResMut<GroundReady>,
     assets: Res<TerrainAssets>,
     camera: Query<&GlobalTransform, With<Camera3d>>,
 ) {
@@ -541,7 +560,15 @@ fn install_built_chunks(
             commands.entity(previous).despawn();
         }
     }
+
+    // Latched once, when nothing is outstanding and something is standing.
+    // `building` empties and refills constantly as the view moves, so this is
+    // only meaningful the first time.
+    if !ready.0 && forge.building.is_empty() && !map.live.is_empty() {
+        ready.0 = true;
+    }
 }
+
 #[cfg(test)]
 mod tests {
     use super::*;
