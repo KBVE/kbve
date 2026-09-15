@@ -1,74 +1,142 @@
 {
 	"include": [
-		"jobboard.ProfileLink",
-		"jobboard.ProfileDraft",
-		"jobboard.MembershipApplicationView",
-		"jobboard.AdminApplicationView",
-		"jobboard.SubmitApplicationInput",
-		"jobboard.DecisionInput"
+		"kbve.jobboard.v1.ProfileLink",
+		"kbve.jobboard.v1.ProfileDraft",
+		"kbve.jobboard.v1.MembershipApplicationView",
+		"kbve.jobboard.v1.AdminApplicationView",
+		"kbve.jobboard.v1.SubmitMembershipRequest",
+		"kbve.jobboard.v1.DecisionInput"
 	],
 
 	"typeNames": {
-		"jobboard.MembershipApplicationView": "MembershipApplication",
-		"jobboard.AdminApplicationView": "AdminApplication"
+		"kbve.jobboard.v1.MembershipApplicationView": "MembershipApplication",
+		"kbve.jobboard.v1.AdminApplicationView": "AdminApplication",
+		"kbve.jobboard.v1.SubmitMembershipRequest": "SubmitApplicationInput"
 	},
 
 	"schemaNames": {
-		"jobboard.MembershipApplicationView": "MembershipApplicationSchema",
-		"jobboard.AdminApplicationView": "AdminApplicationSchema"
+		"kbve.jobboard.v1.MembershipApplicationView": "MembershipApplicationSchema",
+		"kbve.jobboard.v1.AdminApplicationView": "AdminApplicationSchema",
+		"kbve.jobboard.v1.SubmitMembershipRequest": "SubmitApplicationInputSchema"
 	},
 
 	"nullable": [
-		"jobboard.MembershipApplicationView.reviewed_at",
-		"jobboard.AdminApplicationView.email"
+		"kbve.jobboard.v1.MembershipApplicationView.reviewed_at",
+		"kbve.jobboard.v1.AdminApplicationView.email"
+	],
+
+	"enums": {
+		"kbve.jobboard.v1.ProfileLinkKind": {
+			"mode": "const_array",
+			"stripPrefix": "PROFILE_LINK_KIND_",
+			"caseTransform": "lowercase"
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "ProfileLinkKinds",
+			"sourceEnum": "kbve.jobboard.v1.ProfileLinkKind",
+			"typeName": "ProfileLinkKindValue",
+			"zodSchemaName": "ProfileLinkKindSchema"
+		}
 	],
 
 	"fieldOverrides": {
-		"jobboard.ProfileLink.kind": "z.enum(['github', 'linkedin', 'website', 'x', 'itch', 'artstation', 'other'])"
+		"kbve.jobboard.v1.MembershipApplicationView.status": "MembershipStatusSchema",
+		"kbve.jobboard.v1.AdminApplicationView.status": "MembershipStatusSchema"
 	},
 
 	"numericEnums": [
 		{
 			"name": "Capability",
-			"sourceEnum": "jobboard.Capability",
+			"sourceEnum": "kbve.jobboard.v1.Capability",
 			"typeName": "CapabilityValue",
 			"zodSchemaName": "CapabilitySchema"
 		},
 		{
 			"name": "GigStatus",
-			"sourceEnum": "jobboard.GigStatus",
+			"sourceEnum": "kbve.jobboard.v1.GigStatus",
 			"typeName": "GigStatusValue",
 			"zodSchemaName": "GigStatusSchema"
 		},
 		{
 			"name": "ApplicationStatus",
-			"sourceEnum": "jobboard.ApplicationStatus",
+			"sourceEnum": "kbve.jobboard.v1.ApplicationStatus",
 			"typeName": "ApplicationStatusValue",
 			"zodSchemaName": "ApplicationStatusSchema"
 		},
 		{
 			"name": "EngagementStatus",
-			"sourceEnum": "jobboard.EngagementStatus",
+			"sourceEnum": "kbve.jobboard.v1.EngagementStatus",
 			"typeName": "EngagementStatusValue",
 			"zodSchemaName": "EngagementStatusSchema"
 		},
 		{
 			"name": "BudgetType",
-			"sourceEnum": "jobboard.BudgetType",
+			"sourceEnum": "kbve.jobboard.v1.BudgetType",
 			"typeName": "BudgetTypeValue",
 			"zodSchemaName": "BudgetTypeSchema"
 		},
 		{
 			"name": "ReportTarget",
-			"sourceEnum": "jobboard.ReportTarget",
+			"sourceEnum": "kbve.jobboard.v1.ReportTarget",
 			"typeName": "ReportTargetValue",
 			"zodSchemaName": "ReportTargetSchema"
 		},
 		{
 			"name": "ReportStatus",
-			"sourceEnum": "jobboard.ReportStatus",
+			"sourceEnum": "kbve.jobboard.v1.ReportStatus",
 			"typeName": "ReportStatusValue",
 			"zodSchemaName": "ReportStatusSchema"
+		},
+		{
+			"name": "MembershipStatus",
+			"sourceEnum": "kbve.jobboard.v1.MembershipStatus",
+			"typeName": "MembershipStatusValue",
+			"zodSchemaName": "MembershipStatusSchema"
+		},
+		{
+			"name": "VerticalStatus",
+			"sourceEnum": "kbve.jobboard.v1.VerticalStatus",
+			"typeName": "VerticalStatusValue",
+			"zodSchemaName": "VerticalStatusSchema"
+		},
+		{
+			"name": "TaxonomyKind",
+			"sourceEnum": "kbve.jobboard.v1.TaxonomyKind",
+			"typeName": "TaxonomyKindValue",
+			"zodSchemaName": "TaxonomyKindSchema"
+		},
+		{
+			"name": "TaxonomyStatus",
+			"sourceEnum": "kbve.jobboard.v1.TaxonomyStatus",
+			"typeName": "TaxonomyStatusValue",
+			"zodSchemaName": "TaxonomyStatusSchema"
+		},
+		{
+			"name": "Availability",
+			"sourceEnum": "kbve.jobboard.v1.Availability",
+			"typeName": "AvailabilityValue",
+			"zodSchemaName": "AvailabilitySchema"
+		},
+		{
+			"name": "LocationPreference",
+			"sourceEnum": "kbve.jobboard.v1.LocationPreference",
+			"typeName": "LocationPreferenceValue",
+			"zodSchemaName": "LocationPreferenceSchema"
+		},
+		{
+			"name": "NotificationKind",
+			"sourceEnum": "kbve.jobboard.v1.NotificationKind",
+			"typeName": "NotificationKindValue",
+			"zodSchemaName": "NotificationKindSchema"
+		},
+		{
+			"name": "MediaType",
+			"sourceEnum": "kbve.jobboard.v1.MediaType",
+			"typeName": "MediaTypeValue",
+			"zodSchemaName": "MediaTypeSchema"
 		}
 	]
 }

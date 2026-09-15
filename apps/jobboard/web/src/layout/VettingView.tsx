@@ -18,8 +18,8 @@ const GAME_DEV_ID = 1;
 function capLabel(caps: number): string {
 	return (
 		[
-			caps & Capability.CAP_TAKER ? 'Taker' : null,
-			caps & Capability.CAP_POSTER ? 'Poster' : null,
+			caps & Capability.CAPABILITY_TAKER ? 'Taker' : null,
+			caps & Capability.CAPABILITY_POSTER ? 'Poster' : null,
 		]
 			.filter(Boolean)
 			.join(' + ') || '—'

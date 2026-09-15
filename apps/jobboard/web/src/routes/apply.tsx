@@ -35,8 +35,8 @@ import { useAuth } from '../lib/auth';
 import { useFormDraft } from '../lib/useFormDraft';
 
 const GAME_DEV_ID = 1;
-const CAP_TAKER = Capability.CAP_TAKER;
-const CAP_POSTER = Capability.CAP_POSTER;
+const CAP_TAKER = Capability.CAPABILITY_TAKER;
+const CAP_POSTER = Capability.CAPABILITY_POSTER;
 
 const STATUS_LABEL = ['Pending review', 'Approved', 'Rejected'] as const;
 

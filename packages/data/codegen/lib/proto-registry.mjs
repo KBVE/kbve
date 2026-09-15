@@ -336,6 +336,7 @@ export const protoRegistry = [
 		name: 'jobboard',
 		protoFile: 'jobboard/jobboard.proto',
 		package: 'jobboard',
+		canonicalPackages: ['kbve.jobboard.v1'],
 	},
 	{
 		name: 'chat',

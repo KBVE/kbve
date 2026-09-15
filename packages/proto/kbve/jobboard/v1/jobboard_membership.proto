@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package kbve.jobboard.v1;
+
+import "kbve/common/v1/result.proto";
+import "kbve/jobboard/v1/jobboard.proto";
+
+// The membership and vetting surface: what someone submits to join, what they
+// see back, and what an admin decides.
+//
+// Served by `apps/jobboard` over both REST and gRPC from one set of handlers,
+// which is why identifiers here are textual while the record messages in
+// jobboard.proto carry kbve.type.v1.Ulid. These cross a JSON boundary.
+//
+// Identity is never a field: it comes from the `authorization: Bearer <jwt>`
+// request metadata, the same Supabase token REST uses.
+
+// Where someone can be found, off the board.
+message ProfileLink {
+  // 1 was a string listing its seven values in a comment.
+  reserved 1;
+  ProfileLinkKind kind = 3;
+  string url = 2;
+}
+
+// The sites a profile link can point at.
+enum ProfileLinkKind {
+  PROFILE_LINK_KIND_UNSPECIFIED = 0;
+  PROFILE_LINK_KIND_GITHUB = 1;
+  PROFILE_LINK_KIND_LINKEDIN = 2;
+  PROFILE_LINK_KIND_WEBSITE = 3;
+  PROFILE_LINK_KIND_X = 4;
+  PROFILE_LINK_KIND_ITCH = 5;
+  PROFILE_LINK_KIND_ARTSTATION = 6;
+  PROFILE_LINK_KIND_OTHER = 7;
+}
+
+// The profile an applicant writes while applying.
+//
+// Every field is optional because the form is saved as it is filled in. It
+// becomes a TalentProfile once the application is approved.
+message ProfileDraft {
+  optional string headline = 1;
+  optional string bio = 2;
+  optional int32 years_experience = 3;
+  optional string location = 4;
+  repeated ProfileLink links = 5;
+  // Taxonomy ids of kind DISCIPLINE.
+  repeated uint64 discipline_ids = 6;
+}
+
+// An application as its own author sees it.
+message MembershipApplicationView {
+  // ULID, textual.
+  string id = 1;
+  // A Capability bitmask.
+  int32 requested_capabilities = 2;
+  string statement = 3;
+  repeated string portfolio_links = 4;
+  // 5 was an int32 whose three values lived in a comment on this line.
+  reserved 5;
+  MembershipStatus status = 11;
+  string review_notes = 6;
+  string created_at = 7;
+  // Absent while the application is PENDING.
+  optional string reviewed_at = 8;
+  repeated uint64 vertical_ids = 9;
+  ProfileDraft profile_draft = 10;
+}
+
+// The same application as an admin sees it: carries who wrote it.
+message AdminApplicationView {
+  string id = 1;
+  string user_id = 2;
+  // Absent when the account has no email on file.
+  optional string email = 3;
+  int32 requested_capabilities = 4;
+  string statement = 5;
+  repeated string portfolio_links = 6;
+  // 7 was an int32, as above.
+  reserved 7;
+  MembershipStatus status = 11;
+  string created_at = 8;
+  repeated uint64 vertical_ids = 9;
+  ProfileDraft profile_draft = 10;
+}
+
+message SubmitMembershipRequest {
+  // The Capability bitmask being asked for.
+  int32 requested_capabilities = 1;
+  repeated uint64 vertical_ids = 2;
+  string statement = 3;
+  repeated string portfolio_links = 4;
+  ProfileDraft profile_draft = 5;
+}
+
+message SubmitMembershipResponse {
+  MembershipApplicationView application = 1;
+}
+
+// An admin's decision on one application.
+message DecisionInput {
+  bool approve = 1;
+  // The Capability bitmask actually granted, which need not be the one asked
+  // for: an application requesting POSTER and TAKER can be approved for TAKER.
+  int32 grant_capabilities = 2;
+  string notes = 3;
+}
+
+message DecideMembershipRequest {
+  // ULID, textual.
+  string application_id = 1;
+  DecisionInput input = 2;
+}
+
+message DecideMembershipResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+// Identity comes from the request metadata, so this carries nothing.
+message GetMyMembershipRequest {}
+
+message GetMyMembershipResponse {
+  // Absent when the caller has never applied.
+  optional MembershipApplicationView application = 1;
+}
+
+// Membership and vetting.
+//
+// The frozen file also declared a JobBoardRpc service of fourteen RPCs --
+// CreateGig, ApplyToGig, SubmitReview and the rest -- each taking a record
+// message directly and returning a shared Ack. Nothing ever implemented it,
+// and it is the exact shape buf's RPC naming rule exists to prevent: a request
+// that cannot gain a field without changing the record every other caller
+// reads. It is not carried across. Writing it means writing the wrappers.
+service MembershipService {
+  rpc SubmitMembership(SubmitMembershipRequest) returns (SubmitMembershipResponse);
+  rpc DecideMembership(DecideMembershipRequest) returns (DecideMembershipResponse);
+  rpc GetMyMembership(GetMyMembershipRequest) returns (GetMyMembershipResponse);
+}
