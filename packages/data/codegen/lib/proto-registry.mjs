@@ -295,6 +295,10 @@ export const protoRegistry = [
 		name: 'mc_lot',
 		protoFile: 'kbve/mc/mc_lot.proto',
 		package: 'kbve.mc',
+		// kbve.mc.v1 is one package across five files, and this generator
+		// filters by package. Without the config's `include` the lot schema
+		// would also emit every item, block and enchant in the registry.
+		canonicalPackages: ['kbve.mc.v1'],
 	},
 	{
 		name: 'jobboard',

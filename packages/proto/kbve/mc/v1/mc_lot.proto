@@ -1,0 +1,411 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+// The lot surface: digital real estate on the survival backend.
+//
+// Unlike the registries in this package, which describe MDX content, these
+// messages describe a live JSON transport. The producer is the axum handler
+// set at `/api/v1/mc/lots/*`, which reads the `public.proxy_*` RPCs over the
+// `mc` Postgres schema (`packages/data/sql/schema/mc/mc_lot.sql`). Field
+// names, types and nullability here match what that transport emits, so
+// identifiers stay textual rather than becoming kbve.type.v1.Uuid: they are
+// JSON strings on this wire.
+//
+// Three auth tiers, mirrored in the message names below:
+//   * unprefixed      -- the caller acting on their own lots.
+//   * `Staff*`        -- staff JWT; ops triage.
+//   * `Service*`      -- service-role JWT; the MC worker and queue janitors.
+
+// Lifecycle state of a parcel. Mirrors the `mc.lot_state` SMALLINT domain.
+//
+// The numbers are the domain's own values, so an unset field decodes to
+// VACANT, which is the column's own `DEFAULT 0`. The frozen proto offset
+// these by one to buy an UNSPECIFIED zero, which made every number on this
+// enum disagree with every number on the wire.
+enum LotState {
+  LOT_STATE_VACANT = 0;
+  LOT_STATE_OWNED = 1;
+  LOT_STATE_BUILT = 2;
+  LOT_STATE_UNDER_BUILD = 3;
+  LOT_STATE_DEMOLISHING = 4;
+}
+
+// Queue state of an `mc.lot_build_log` row. Mirrors `mc.build_apply_state`.
+//
+// Numbered as the domain numbers it; zero is QUEUED, which is the column's
+// own default and what an unset field should mean.
+enum BuildApplyState {
+  BUILD_APPLY_STATE_QUEUED = 0;
+  BUILD_APPLY_STATE_APPLIED = 1;
+  BUILD_APPLY_STATE_FAILED = 2;
+  BUILD_APPLY_STATE_CLAIMED = 3;
+  BUILD_APPLY_STATE_CANCELLED = 4;
+}
+
+// What a queued job does. Mirrors `mc.build_action_kind`.
+enum BuildActionKind {
+  BUILD_ACTION_KIND_BUILD = 0;
+  BUILD_ACTION_KIND_DEMOLISH = 1;
+}
+
+// What a schematic builds. The SQL side enforces this set as a CHECK
+// constraint on `mc.schematic.category`; nothing between the database and the
+// browser restated it, so the catalogue filter accepted any string.
+enum SchematicCategory {
+  SCHEMATIC_CATEGORY_UNSPECIFIED = 0;
+  SCHEMATIC_CATEGORY_HOUSE = 1;
+  SCHEMATIC_CATEGORY_CASTLE = 2;
+  SCHEMATIC_CATEGORY_TOWER = 3;
+  SCHEMATIC_CATEGORY_FARM = 4;
+  SCHEMATIC_CATEGORY_SHOP = 5;
+  SCHEMATIC_CATEGORY_UTILITY = 6;
+  SCHEMATIC_CATEGORY_MONUMENT = 7;
+}
+
+// An entry in the build catalogue, from `public.proxy_list_schematics`.
+//
+// `resource_path` and `enabled` are columns on `mc.schematic` that this view
+// withholds: the file path reaches only the worker, on ClaimedBuild.
+message Schematic {
+  // Matches `^[A-Za-z0-9:_/-]{3,128}$`.
+  string schematic_id = 1;
+  string name = 2;
+  // 3 was a string whose seven legal values lived in a SQL CHECK constraint.
+  reserved 3;
+  SchematicCategory category = 10;
+  // One to ten.
+  int32 tier = 4;
+
+  // Build footprint in blocks. `dims_y` is capped at 384, the world height.
+  int32 dims_x = 5;
+  int32 dims_y = 6;
+  int32 dims_z = 7;
+
+  // Charged as two legs against the wallet, each with its own idempotency
+  // slot. Both are non-negative, and a free schematic sets both to zero.
+  int64 price_credits = 8;
+  int64 price_khash = 9;
+}
+
+// An unowned parcel, from `public.proxy_list_vacant_lots`.
+//
+// The four lot views below repeat the bounds fields rather than nesting them
+// in a shared message. They are four projections of one table onto one flat
+// JSON shape, and nesting would change that shape for every caller.
+message VacantLot {
+  // Matches `^[A-Za-z0-9:_-]{3,96}$`.
+  string lot_id = 1;
+
+  // Chunk bounds are inclusive on both ends; the SQL stores them as a
+  // half-open int4range and subtracts one from the upper bound on the way out.
+  int32 chunk_x_min = 2;
+  int32 chunk_x_max = 3;
+  int32 chunk_z_min = 4;
+  int32 chunk_z_max = 5;
+  // Block bounds are the chunk bounds times sixteen, also inclusive.
+  int32 block_x_min = 6;
+  int32 block_x_max = 7;
+  int32 block_z_min = 8;
+  int32 block_z_max = 9;
+  // Chunk count, at most 262144.
+  int32 chunk_area = 10;
+  // Build height. Between -64 and 319.
+  int32 anchor_y = 11;
+
+  int64 price_credits = 12;
+  int64 price_khash = 13;
+}
+
+// A parcel the caller owns, from `public.proxy_list_my_active_lots` and
+// `public.proxy_list_my_transitional_lots`.
+message OwnedLot {
+  string lot_id = 1;
+  int32 chunk_x_min = 2;
+  int32 chunk_x_max = 3;
+  int32 chunk_z_min = 4;
+  int32 chunk_z_max = 5;
+  int32 block_x_min = 6;
+  int32 block_x_max = 7;
+  int32 block_z_min = 8;
+  int32 block_z_max = 9;
+  int32 chunk_area = 10;
+  int32 anchor_y = 11;
+
+  // Never VACANT: an owned lot has an owner, which the SQL enforces.
+  LotState state = 12;
+  // Set once state reaches BUILT; null while OWNED.
+  string current_schematic_id = 13;
+
+  int64 price_credits = 14;
+  int64 price_khash = 15;
+}
+
+// A parcel visible in a map viewport, from
+// `public.proxy_list_lots_in_viewport`.
+//
+// Owner identity is reduced to two booleans so the view cannot leak another
+// user's id. There is deliberately no `chunk_area` and no price: this is the
+// bulk read, up to a thousand rows a pan.
+message ViewportLot {
+  string lot_id = 1;
+  int32 chunk_x_min = 2;
+  int32 chunk_x_max = 3;
+  int32 chunk_z_min = 4;
+  int32 chunk_z_max = 5;
+  int32 block_x_min = 6;
+  int32 block_x_max = 7;
+  int32 block_z_min = 8;
+  int32 block_z_max = 9;
+  int32 anchor_y = 10;
+
+  bool is_owned = 11;
+  bool is_owned_by_me = 12;
+  LotState state = 13;
+  string current_schematic_id = 14;
+}
+
+// A parcel as staff and the worker see it, from
+// `public.proxy_service_get_lot`. Carries the owner's id and the timestamps.
+message ServiceLot {
+  string lot_id = 1;
+  // Namespaced dimension id, matching `^[a-z0-9_.-]+:[a-z0-9_/.-]+$`.
+  string world = 2;
+  int32 chunk_x_min = 3;
+  int32 chunk_x_max = 4;
+  int32 chunk_z_min = 5;
+  int32 chunk_z_max = 6;
+  int32 block_x_min = 7;
+  int32 block_x_max = 8;
+  int32 block_z_min = 9;
+  int32 block_z_max = 10;
+  int32 chunk_area = 11;
+  int32 anchor_y = 12;
+
+  // Null exactly when the lot is VACANT.
+  string owner_user_id = 13;
+  string current_schematic_id = 14;
+  LotState state = 15;
+
+  int64 price_credits = 16;
+  int64 price_khash = 17;
+
+  // RFC 3339. This transport carries timestamps as text.
+  string created_at = 18;
+  string updated_at = 19;
+}
+
+// A job a worker has taken, from `public.proxy_service_claim_pending_builds`.
+//
+// Denormalised so the worker can place blocks without a follow-up read: the
+// lot's bounds and the schematic's file travel with the job.
+message ClaimedBuild {
+  string build_id = 1;
+  string lot_id = 2;
+  string actor_user_id = 3;
+  BuildActionKind action_kind = 4;
+  // Null on a demolish.
+  string schematic_id = 5;
+  // RFC 3339.
+  string queued_at = 6;
+
+  string world = 7;
+  int32 chunk_x_min = 8;
+  int32 chunk_x_max = 9;
+  int32 chunk_z_min = 10;
+  int32 chunk_z_max = 11;
+  int32 block_x_min = 12;
+  int32 block_x_max = 13;
+  int32 block_z_min = 14;
+  int32 block_z_max = 15;
+  int32 anchor_y = 16;
+
+  // The schematic's nbt or schem file under `schematics/`. Namespaced and
+  // checked against path traversal by the SQL side. Null on a demolish, as
+  // are the three dimensions below.
+  string resource_path = 17;
+  int32 dims_x = 18;
+  int32 dims_y = 19;
+  int32 dims_z = 20;
+}
+
+// A job that exhausted its attempts, from
+// `public.proxy_service_list_failed_builds`.
+message FailedBuild {
+  string build_id = 1;
+  string lot_id = 2;
+  string actor_user_id = 3;
+  BuildActionKind action_kind = 4;
+  string schematic_id = 5;
+  string apply_error = 6;
+  // RFC 3339.
+  string failed_at = 7;
+  int32 attempt_count = 8;
+}
+
+// A parcel taken back from a user, from
+// `public.proxy_service_release_user_lots`.
+message ReleasedLot {
+  string lot_id = 1;
+  LotState prior_state = 2;
+}
+
+// A parcel unstuck from a transitional state, from
+// `public.proxy_service_repair_orphan_transitional`.
+//
+// The `latest_*` fields describe the most recent `mc.lot_build_log` row for
+// the lot, for triage. All four are null when the lot has no build history.
+message RepairedLot {
+  string lot_id = 1;
+  LotState prior_state = 2;
+  LotState new_state = 3;
+  string latest_build_id = 4;
+  BuildApplyState latest_apply_state = 5;
+  // RFC 3339.
+  string latest_failed_at = 6;
+  string latest_apply_error = 7;
+}
+
+// What a stale-queue sweep did.
+message RequeueStaleSummary {
+  int32 requeued_count = 1;
+  // Jobs that hit the attempt ceiling and were failed rather than requeued.
+  int32 exhausted_count = 2;
+}
+
+// Keyset cursor over the chunk-ordered lot lists.
+//
+// The three fields are supplied together or not at all -- the SQL raises
+// 22023 on a partial cursor. They were three loose optional parameters on the
+// transport and three loose optional fields in the browser client, which is
+// how a partial cursor becomes reachable in the first place.
+message LotCursor {
+  int32 after_chunk_x = 1;
+  int32 after_chunk_z = 2;
+  string after_lot_id = 3;
+}
+
+// Query for the vacant and owned lot lists.
+//
+// `world` defaults to `minecraft:overworld` and `limit` to 256 when omitted.
+message ListLotsRequest {
+  string world = 1;
+  int32 limit = 2;
+  LotCursor cursor = 3;
+}
+
+// Query for the build catalogue. An unset category returns every schematic.
+message ListSchematicsRequest {
+  SchematicCategory category = 1;
+}
+
+// Query for the map view. Bounds are inclusive chunk coordinates.
+//
+// `world` defaults to `minecraft:overworld` and `limit` to 1000.
+message ListViewportRequest {
+  string world = 1;
+  int32 min_chunk_x = 2;
+  int32 max_chunk_x = 3;
+  int32 min_chunk_z = 4;
+  int32 max_chunk_z = 5;
+  // Unset returns every state rather than filtering.
+  optional LotState state = 6;
+  int32 limit = 7;
+}
+
+// Buy a vacant lot.
+//
+// `idempotency_key` is a UUID the caller mints per attempt. The SQL derives
+// one wallet idempotency slot per currency leg from it, so a retry with the
+// same key charges once.
+message PurchaseLotRequest {
+  string lot_id = 1;
+  string idempotency_key = 2;
+}
+
+// Queue a build on an owned lot. At most one job per lot is outstanding.
+message QueueBuildRequest {
+  string lot_id = 1;
+  string schematic_id = 2;
+  string idempotency_key = 3;
+}
+
+// Queue a demolish on a built lot.
+message QueueDemolishRequest {
+  string lot_id = 1;
+  string idempotency_key = 2;
+}
+
+// A worker asking for jobs. `limit` defaults to 32 when omitted.
+message ServiceClaimRequest {
+  string worker_id = 1;
+  int32 limit = 2;
+}
+
+// A worker reporting a job placed.
+message ServiceMarkAppliedRequest {
+  string build_id = 1;
+  string worker_id = 2;
+}
+
+// A worker reporting a job failed. The error is stored for triage and the job
+// is requeued until its attempts run out.
+message ServiceMarkFailedRequest {
+  string build_id = 1;
+  string worker_id = 2;
+  string error = 3;
+}
+
+// Sweep jobs claimed but never reported.
+//
+// `older_than_seconds` defaults to 300 and `limit` to 128.
+message ServiceRequeueStaleRequest {
+  int32 older_than_seconds = 1;
+  int32 limit = 2;
+}
+
+// Push one failed job back onto the queue.
+message StaffRetryRequest {
+  string build_id = 1;
+  // Clear the attempt counter as well, for a job that failed on a cause since
+  // fixed rather than on its own contents.
+  bool reset_attempts = 2;
+}
+
+// Take every lot back from one user.
+message StaffReleaseUserRequest {
+  string user_id = 1;
+  // Release lots mid-build too, rather than refusing while work is queued.
+  bool force = 2;
+}
+
+// Unstick lots left in a transitional state.
+//
+// `dry_run` defaults to true: the sweep reports what it would change unless
+// the caller asks for the write.
+message StaffRepairRequest {
+  bool dry_run = 1;
+}
+
+// Query for the failed-job listing. `limit` defaults to 100.
+message StaffListFailedRequest {
+  int32 limit = 1;
+  // RFC 3339. Supplied with `after_build_id` or not at all.
+  string after_failed_at = 2;
+  string after_build_id = 3;
+}
+
+// The ownership ledger row a purchase wrote.
+message PurchaseLotResponse {
+  string purchase_id = 1;
+}
+
+// The queue row a build or demolish wrote.
+message BuildIdResponse {
+  string build_id = 1;
+}
+
+// Acknowledgement for the staff and service writes that return nothing else.
+message OkResponse {
+  bool ok = 1;
+}
