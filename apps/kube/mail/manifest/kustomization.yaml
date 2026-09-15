@@ -10,3 +10,4 @@ resources:
     - mail-serviceaccount.yaml
     - mail-externalsecret.yaml
     - mail-deployment.yaml
+    - mail-networkpolicy.yaml
