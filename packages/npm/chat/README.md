@@ -2,7 +2,7 @@
 
 Shared codec for the structured envelope that KBVE game-server bots and chat
 clients embed inside IRC `PRIVMSG`/`NOTICE` text. Proto is the single source of
-truth (`packages/data/proto/kbve/chat.proto` → `kbve.chat`); the generated Zod
+truth (`packages/proto/kbve/chat/v1/chat.proto` → `kbve.chat.v1`); the generated Zod
 schema is vendored into the package (`src/generated/chat-schema.ts`, refreshed by
 `gen-all` `vendorTo`), and the Rust producer (`bevy_chat`) speaks the same wire
 form from the same proto.
