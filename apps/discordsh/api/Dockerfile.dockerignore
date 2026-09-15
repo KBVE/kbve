@@ -13,7 +13,7 @@ __pycache__/
 apps/mc/
 apps/gamejam/
 apps/herbmail/
-apps/irc/
+services/chat/
 apps/kbve/
 apps/kube/
 apps/memes/

@@ -7,7 +7,7 @@
 // the same sharp pipeline, so the pipeline lives here and each site keeps
 // only its palette.
 //
-//   node tools/web/brand-assets.mjs apps/irc/web
+//   node tools/web/brand-assets.mjs apps/discordsh/web
 //
 // Reads <site>/brand.json:
 //   { name, short, tagline, accent, bg, text, mark }

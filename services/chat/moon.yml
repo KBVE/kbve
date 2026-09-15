@@ -1,0 +1,71 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'application'
+language: 'rust'
+tags: ['rust', 'docker']
+
+tasks:
+    # No astro-irc:build dep any more -- this service stopped serving a site.
+    # WEB_ORIGIN points the page redirects at a local kbve.com if you are
+    # running one; the default is production, which is fine for API work.
+    dev:
+        script: 'ERGO_WS_URL=ws://localhost:8080 ERGO_IRC_HOST=localhost ERGO_IRC_PORT=6667 cargo run -p irc-gateway'
+        options:
+            runFromWorkspaceRoot: true
+            # A task named dev takes moon's server preset, and that preset sets
+            # runInCI false. The Playwright suites start this server with
+            # `moon run <project>:dev`, which under CI resolves to no task at
+            # all -- "No tasks found. Unable to execute action pipeline."
+            runInCI: true
+
+    # Both e2e tiers, folded in from the apps/irc umbrella project that used to
+    # own them. That umbrella existed to aggregate this service with the astro
+    # site; with the site gone there is one project left, so it is the one CI
+    # dispatches -- docs/project/irc-gateway.mdx `e2e_name` names it.
+    e2e:
+        script: 'moon run irc-gateway:test && moon run irc-e2e:e2e && docker rm -f irc-e2e-test 2>/dev/null || true && moon run irc-gateway:containerx && moon run irc-e2e:e2e-docker; EC=$?; docker rm -f irc-e2e-test 2>/dev/null || true; exit $EC'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # What CI runs. It drops the non-docker `irc-e2e:e2e` leg of the task
+    # above: the docker leg covers the same suite against a real container, and
+    # running both doubles a slow job for one signal.
+    e2e-ci:
+        script: 'moon run irc-gateway:test && docker rm -f irc-e2e-test 2>/dev/null || true && moon run irc-gateway:containerx && moon run irc-e2e:e2e-docker; EC=$?; docker rm -f irc-e2e-test 2>/dev/null || true; exit $EC'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    deploy:
+        script: "docker rm -f irc-gateway-local 2>/dev/null || true && lsof -ti:4321 | xargs kill -9 2>/dev/null || true && moon run irc-gateway:containerx && VERSION=$(grep '^version' services/chat/Cargo.toml | head -1 | sed 's/.*\"\\(.*\\)\"/\\1/') && docker run --rm --name irc-gateway-local -p 4321:4321 -e JWT_SECRET=local-dev-secret kbve/irc-gateway:$VERSION"
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    containerx:
+        # The Dockerfile copies packages/proto, a gitignored tree that only
+        # exists once protobuf:build has run -- the same reason the inherited
+        # container task carries this dep.
+        deps: ['protobuf:build']
+        # The version tag is what the e2e and deploy tasks run; tagging only
+        # :latest left them pulling a tag that a publish alone had produced.
+        script: "v=$(grep '^version' services/chat/Cargo.toml | head -1 | sed 's/.*\"\\(.*\\)\"/\\1/') && docker buildx build --load -f services/chat/Dockerfile -t kbve/irc-gateway:latest -t kbve/irc-gateway:$v ."
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    containerx-publish:
+        deps: ['protobuf:build']
+        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/irc-gateway:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/irc-gateway:buildcache,mode=max -f services/chat/Dockerfile -t ghcr.io/kbve/irc-gateway:latest -t kbve/irc-gateway:latest .'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: true
+
+env:
+    # The kube manifests whose image tag a release of this project pins.
+    # Publishing an image does not change what the cluster runs; ArgoCD deploys
+    # what the manifest says, so the tag has to be written into it. This was the
+    # dispatch manifest's deployment_yaml/deployment_yamls field.
+    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/irc/manifests/irc-gateway-deployment.yaml"]'

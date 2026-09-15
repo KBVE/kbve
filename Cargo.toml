@@ -6,7 +6,7 @@ members = [
 	'apps/kbve/kilobase',
 'apps/herbmail/api',
 	'apps/memes/axum-memes',
-	'apps/irc/api',
+	'services/chat',
 	'apps/agones/shim',
 	'apps/discordsh/api',
 	'apps/discordsh/bot',

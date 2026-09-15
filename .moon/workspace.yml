@@ -102,7 +102,6 @@ projects:
         astro-cryptothrone: 'apps/cryptothrone/web'
         discordsh-web: 'apps/discordsh/web'
         herbmail-web: 'apps/herbmail/web'
-        astro-irc: 'apps/irc/web'
         astro-memes: 'apps/memes/astro-memes'
         astro-rareicon: 'apps/rareicon/web'
 
@@ -111,7 +110,7 @@ projects:
         astro-rareicon-e2e: 'apps/rareicon/web/e2e'
         discordsh-web-e2e: 'apps/discordsh/web/e2e'
         herbmail-api-e2e: 'apps/herbmail/api/e2e'
-        irc-e2e: 'apps/irc/api/e2e'
+        irc-e2e: 'services/chat/e2e'
         memes-e2e: 'apps/memes/memes-e2e'
 
         # A site and its own suite in one project
@@ -182,7 +181,7 @@ projects:
         friendslop-server: 'apps/agones/friendslop/server'
         kbve-mmorpg-server: 'apps/arcade/kbve-mmorpg/server'
         herbmail-server: 'apps/agones/herbmail/server'
-        irc-gateway: 'apps/irc/api'
+        irc-gateway: 'services/chat'
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
         kilobase: 'apps/kbve/kilobase'
@@ -270,7 +269,6 @@ projects:
         cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
-        irc: 'apps/irc'
         memes: 'apps/memes'
         rareicon: 'apps/rareicon'
 

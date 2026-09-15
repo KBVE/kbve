@@ -288,7 +288,7 @@ jobs:
                       apps/kbve/desktop-kbve/src-tauri
                       apps/herbmail/api
                       apps/memes/axum-memes
-                      apps/irc/api
+                      services/chat
                       apps/discordsh/api
                       apps/discordsh/bot
                       apps/chuckrpg/api

@@ -1,0 +1,15 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'automation'
+language: 'typescript'
+tags: ['playwright']
+
+dependsOn: ['irc-gateway']
+
+tasks:
+    e2e-docker:
+        command: 'playwright test --config=$projectSource/playwright.docker.config.ts'
+        toolchains: ['node']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
