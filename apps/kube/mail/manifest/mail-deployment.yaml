@@ -48,6 +48,13 @@ spec:
                       # Unset would mean "allow any origin" — do not drop it.
                       - name: MAIL_ALLOWED_ORIGINS
                         value: 'https://herbmail.com,https://*.herbmail.com,https://kbve.com,https://*.kbve.com'
+                      # Per-sender burst limit on /mail/send, counted in the pod.
+                      # Not the sending policy — mail.outbound_daily_cap is that.
+                      # This only stops a loop making Postgres do the work of
+                      # refusing it. Defaults to 10 if unset; stated here so it
+                      # is tunable without a rebuild.
+                      - name: MAIL_SEND_RATE_PER_MINUTE
+                        value: '10'
                       - name: SUPABASE_URL
                         value: http://kong.kilobase.svc.cluster.local:8000
                       - name: SUPABASE_ANON_KEY
