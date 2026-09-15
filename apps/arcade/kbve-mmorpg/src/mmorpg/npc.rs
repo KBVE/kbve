@@ -25,6 +25,7 @@ use super::character::{CharacterSystems, MoveIntent};
 use super::combat::{Faction, Target};
 use super::nav::{NavBlocker, block_out, build_grid, world_to_cell};
 use super::player::Player;
+use super::title::Sheltered;
 use mmorpg_ai::nav::field_step;
 
 use mmorpg_ai::tuning::{
@@ -148,8 +149,10 @@ type Dummy = (
     Option<&'static mut Target>,
 );
 
-/// Only the live player is an intruder.
-type LivePlayer = (With<Player>, Without<Dead>);
+/// Only the live player is an intruder, and only once they are actually in the
+/// game -- a player still behind the title screen is standing in the world but
+/// is not playing yet, and killing them there is a death they never saw.
+type LivePlayer = (With<Player>, Without<Dead>, Without<Sheltered>);
 
 /// A dummy is anything with a faction that is neither the player nor a corpse.
 type LiveDummy = (With<Faction>, Without<Player>, Without<Dead>);

@@ -18,6 +18,7 @@
 use bevy::prelude::*;
 use bevy_egui::{EguiContexts, EguiPrimaryContextPass, egui};
 
+use super::player::Player;
 use super::rig::Rig;
 use super::terrain::{GroundReady, GroundTextured};
 use super::theme::ACTIVE;
@@ -26,12 +27,35 @@ use super::theme::ACTIVE;
 /// real rather than a bar that moves at a made-up rate.
 const STEPS: f32 = 4.0;
 
+/// The longest the curtain will ever stay up, whatever is outstanding.
+///
+/// A loading screen that can trap the player is worse than one that lifts too
+/// early. Watched live against an unhydrated asset tree, the bar sat at three
+/// quarters and stayed there: the textures had *failed*, not stalled, and
+/// nothing was ever going to finish them. From outside, a slow load and a dead
+/// one look identical -- so after this the door opens regardless and the player
+/// gets whatever the game managed to build.
+const MAX_WAIT_SECS: f32 = 20.0;
+
+/// On the player while the curtain is still up.
+///
+/// The world is deliberately not paused behind the curtain -- that is what
+/// makes it whole when the curtain lifts -- but "the world keeps running" and
+/// "the world may kill you" are not the same permission. Watched live, the
+/// player standing idle at the spawn was set upon by the hostile dummies and
+/// died before ever pressing play: the first frame of the game was a death
+/// notice for a fight the player never saw.
+///
+/// So the simulation goes on and the player is simply not in it yet.
+#[derive(Component)]
+pub struct Sheltered;
+
 pub struct TitlePlugin;
 
 impl Plugin for TitlePlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Boot>()
-            .add_systems(Update, watch_loading)
+            .add_systems(Update, (watch_loading, shelter_until_entry))
             .add_systems(EguiPrimaryContextPass, draw_title);
     }
 }
@@ -41,20 +65,53 @@ impl Plugin for TitlePlugin {
 pub struct Boot {
     /// Ready steps out of [`STEPS`], recomputed each frame.
     done: f32,
+    /// Seconds the curtain has been up, against [`MAX_WAIT_SECS`].
+    waited: f32,
     /// Set when the player asks to go in, and never cleared. The curtain is not
     /// a menu to come back to; there is nothing behind it to come back for.
     entered: bool,
 }
 
 impl Boot {
-    /// Whether the world behind the curtain is whole.
+    /// Whether the player may go in: the world is whole, or waiting any longer
+    /// has stopped being honest.
     pub fn loaded(&self) -> bool {
+        self.done >= STEPS || self.waited >= MAX_WAIT_SECS
+    }
+
+    /// Whether everything actually arrived, as opposed to the wait being given
+    /// up on.
+    pub fn complete(&self) -> bool {
         self.done >= STEPS
     }
 
     /// Whether the game is being played rather than waited for.
     pub fn playing(&self) -> bool {
         self.entered
+    }
+}
+
+/// Keeps the player out of the fight until they have gone in.
+///
+/// Reconciled every frame rather than inserted once at startup: the player is
+/// spawned by another plugin's `Startup` system, and a marker added before
+/// that entity exists is a marker on nothing.
+fn shelter_until_entry(
+    mut commands: Commands,
+    boot: Res<Boot>,
+    players: Query<(Entity, Has<Sheltered>), With<Player>>,
+) {
+    let playing = boot.playing();
+    for (entity, sheltered) in &players {
+        match (playing, sheltered) {
+            (false, false) => {
+                commands.entity(entity).insert(Sheltered);
+            }
+            (true, true) => {
+                commands.entity(entity).remove::<Sheltered>();
+            }
+            _ => {}
+        }
     }
 }
 
@@ -75,6 +132,7 @@ pub fn playing(boot: Res<Boot>) -> bool {
 /// has parsed -- and it is counted as one step because a player has no use for
 /// knowing which link is outstanding.
 fn watch_loading(
+    time: Res<Time>,
     mut boot: ResMut<Boot>,
     rig: Option<Res<Rig>>,
     ground: Res<GroundReady>,
@@ -93,6 +151,10 @@ fn watch_loading(
         .into_iter()
         .filter(|step| *step)
         .count() as f32;
+
+    if !boot.entered {
+        boot.waited += time.delta_secs();
+    }
 }
 
 /// Draws the curtain, or nothing once the player has gone in.
@@ -135,12 +197,22 @@ fn draw_title(mut contexts: EguiContexts, mut boot: ResMut<Boot>) -> Result {
         // looking at the screen, which is not the same moment the assets
         // finished, and on a phone the first touch is also what tells the game
         // there are fingers rather than a mouse.
+        // Said plainly rather than hidden. Something is missing and the player
+        // is about to walk into a world without it, which is worth a line.
+        let (words, colour) = if boot.complete() {
+            ("Tap or click to play", ACTIVE.green)
+        } else {
+            (
+                "Tap or click to play -- some of the world is missing",
+                ACTIVE.peach,
+            )
+        };
         painter.text(
             centre + egui::vec2(0.0, 30.0),
             egui::Align2::CENTER_CENTER,
-            "Tap or click to play",
+            words,
             egui::FontId::proportional(18.0),
-            ACTIVE.green,
+            colour,
         );
 
         // A touch is asked about separately: a tap that lands on no widget is
@@ -201,6 +273,7 @@ mod tests {
     fn being_ready_is_not_the_same_as_having_gone_in() {
         let mut boot = Boot {
             done: STEPS,
+            waited: 0.0,
             entered: false,
         };
 
@@ -228,6 +301,49 @@ mod tests {
         app.world_mut().resource_mut::<Boot>().entered = true;
         let open = gate.run((), app.world_mut()).expect("the gate did not run");
         assert!(open, "input never came back");
+    }
+
+    /// Watched live: with the ground textures unhydrated the bar sat at three
+    /// quarters and stayed there, because the assets had failed rather than
+    /// stalled. A player cannot tell those apart, so the door has to open on
+    /// its own eventually -- a loading screen that traps is worse than one that
+    /// lifts early.
+    #[test]
+    fn a_wait_that_will_never_finish_still_opens_the_door() {
+        let mut boot = Boot {
+            done: STEPS - 1.0,
+            waited: MAX_WAIT_SECS - 0.1,
+            entered: false,
+        };
+        assert!(!boot.loaded(), "opened before the wait was up");
+
+        boot.waited = MAX_WAIT_SECS;
+        assert!(boot.loaded(), "the player was trapped behind a dead load");
+        assert!(
+            !boot.complete(),
+            "giving up on the wait was reported as everything having arrived"
+        );
+    }
+
+    /// The clock only runs while the player is still outside; counting past
+    /// entry would be measuring nothing.
+    #[test]
+    fn the_wait_stops_being_counted_once_the_player_is_in() {
+        let mut app = app();
+        // A clock reading is not asserted on: the first frame's delta is zero
+        // under MinimalPlugins and every later one is whatever the machine
+        // took. What has to hold is that entry freezes it.
+        app.world_mut().resource_mut::<Boot>().waited = 5.0;
+        app.world_mut().resource_mut::<Boot>().entered = true;
+
+        app.update();
+        app.update();
+
+        assert_eq!(
+            app.world().resource::<Boot>().waited,
+            5.0,
+            "the wait kept running after the player was already in"
+        );
     }
 
     fn app() -> App {
