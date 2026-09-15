@@ -84,6 +84,9 @@ impl Plugin for NetPlugin {
             tick_duration: std::time::Duration::from_secs_f64(1.0 / f64::from(TICK_HZ)),
         });
         app.add_plugins(mmorpg_net::MmorpgProtocolPlugin);
+        // What drives the socket in a browser. Without it the wasm build opens
+        // the connection, sends nothing, and reports itself offline.
+        app.add_plugins(bevy_kbve_net::client::GameClientPlugin);
         app.init_resource::<Session>();
         app.init_resource::<Leap>();
         app.add_systems(Startup, open_session);
