@@ -125,6 +125,21 @@ with no session the game resolves its own fights against its own dummies exactly
 as it did before a server existed, which is what keeps the itch build playable
 when the pod is rolling.
 
+The swing starts on the key, not on the packet. An instant ability you press is
+checked against your own bar -- cooldown, global cooldown, cost, range, the same
+`combat` call the server makes -- and if it passes, the arm moves and the
+cooldown starts here, immediately, while the ask goes out on the wire. A press
+your own bar refuses is never sent, so the server is not asked for swings it
+would only refuse.
+
+What is never predicted is the damage. The server rolls from one seeded
+generator that every combatant in the world advances -- every dummy's swing
+moves it on -- so a client cannot know the position in that stream its own roll
+would be drawn at, and a number shown here would be a guess corrected a moment
+later. The health that appears over a body is the server's answer, arriving as
+replication. Casts are left alone entirely: their animation is a channel the
+resolution replaces, and a wind-up begun locally would have nothing to end it.
+
 Both halves fight by one table. The bar, the stat blocks and the health every
 body starts with are `mmorpg_rules`, and the resolution is the `combat` crate,
 so a hit is worth the same at both ends rather than the client drawing damage
