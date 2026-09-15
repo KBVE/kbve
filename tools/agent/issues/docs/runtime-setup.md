@@ -28,4 +28,18 @@ moon run agent-issues:check
 moon run agent-issues:render -- --file tools/agent/issues/tests/fixtures/minimal-plan.json
 ```
 
-Phase 1 is read-only: it validates and renders approval previews but cannot publish issues.
+Validation and rendering are read-only. Publication is a separate explicit task and requires the exact digest from the approved preview:
+
+```sh
+moon run agent-issues:publish -- --file /tmp/plan.json --approved sha256:<digest>
+```
+
+The publisher performs authentication, label, assignee, project, duplicate, and conflict preflight before creating the parent and its native sub-issues.
+
+Publishing to `kbve/5` requires GitHub CLI project authorization. If preflight reports a missing project scope, refresh it before rendering the final approval batch:
+
+```sh
+gh auth refresh -s project
+```
+
+Do not bypass project preflight or remove the configured project merely to make publication proceed.
