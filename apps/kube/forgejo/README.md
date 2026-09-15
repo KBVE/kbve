@@ -92,6 +92,11 @@ disk usage stays flat:
 - **GC**: `[cron.gc_lfs]` (`SCHEDULE = '0 1 * * 0'`, `OLDER_THAN = 168h`),
   configured in `apps/kube/forgejo/application.yaml`. Pinned to Sunday 01:00
   (cron, not `@every 168h`) so it deterministically runs before the trim.
+  The chart takes one `gitea.config` key per app.ini **section**, so this has
+  to be the dotted key `cron.gc_lfs:`. Nesting it under `cron:` renders the
+  literal `gc_lfs=map[ENABLED:true ...]` into `[cron]`, which Forgejo ignores
+  -- the job silently stays off. Verify with
+  `kubectl get secret forgejo-inline-config -n forgejo -o jsonpath='{.data.cron\.gc_lfs}' | base64 -d`.
 - **Trim**: Longhorn `RecurringJob forgejo-filesystem-trim-weekly` (Sun 03:00) in
   `apps/kube/storage/manifests/recurring-jobs.yaml`, with
   `removeSnapshotsDuringFilesystemTrim: true` (values.yaml) so snapshot-chain

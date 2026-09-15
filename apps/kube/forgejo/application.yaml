@@ -43,7 +43,7 @@ spec:
                       accessModes:
                           - ReadWriteOnce
                   podAnnotations:
-                      kbve.com/config-revision: 2026-07-16-log-level-warn
+                      kbve.com/config-revision: 2026-09-15-cron-section-keys
                   gitea:
                       admin:
                           existingSecret: forgejo-admin
@@ -108,17 +108,16 @@ spec:
                               DEFAULT_INTERVAL: 10m
                           quota:
                               ENABLED: true
-                          cron:
-                              git_gc_repos:
-                                  ENABLED: true
-                                  RUN_AT_START: false
-                                  SCHEDULE: '@every 24h'
-                                  TIMEOUT: 120s
-                              gc_lfs:
-                                  ENABLED: true
-                                  RUN_AT_START: false
-                                  SCHEDULE: 0 1 * * 0
-                                  OLDER_THAN: 168h
+                          cron.git_gc_repos:
+                              ENABLED: true
+                              RUN_AT_START: false
+                              SCHEDULE: '@every 24h'
+                              TIMEOUT: 120s
+                          cron.gc_lfs:
+                              ENABLED: true
+                              RUN_AT_START: false
+                              SCHEDULE: '0 1 * * 0'
+                              OLDER_THAN: 168h
                       additionalConfigFromEnvs:
                           - name: FORGEJO__SERVER__LFS_JWT_SECRET
                             valueFrom:
