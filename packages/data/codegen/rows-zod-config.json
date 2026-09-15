@@ -19,7 +19,6 @@
 			"skipUnspecified": true
 		}
 	},
-
 	"constArrays": [
 		{
 			"name": "ServerStatuses",
@@ -40,7 +39,6 @@
 			"zodSchemaName": "MapInstanceStatusSchema"
 		}
 	],
-
 	"refinements": {
 		"kbve.rows.v1.Customer.email": ".email()",
 		"kbve.rows.v1.Customer.name": ".min(1).max(128)",
@@ -56,8 +54,6 @@
 		"kbve.rows.v1.Map.soft_player_cap": ".min(0)",
 		"kbve.rows.v1.Map.hard_player_cap": ".min(0)",
 		"kbve.rows.v1.MapInstance.port": ".min(1).max(65535)",
-		"kbve.rows.v1.Item.name": ".min(1).max(100)",
-		"kbve.rows.v1.Item.stack_size": ".min(1)",
 		"kbve.rows.v1.Ability.name": ".min(1).max(50)",
 		"kbve.rows.v1.RowsChatMessage.message": ".max(2000)",
 		"kbve.rows.v1.AreaOfInterest.radius": ".min(0)",

@@ -4,59 +4,36 @@ package kbve.rows.v1;
 
 import "kbve/type/v1/id.proto";
 
-// Items, and the bags characters and classes keep them in.
+// The bags characters and classes keep items in.
 //
-// These are the server's own item tables, not kbve.item.v1: that describes an
-// authored content catalogue keyed by ULID, and these are per-tenant rows with
-// integer ids that a customer edits at runtime. Whether a ROWS item should be
-// a reference into the content catalogue is a real question and not this
-// migration's -- answering it means deciding whether a tenant may invent items
-// the catalogue has never seen.
-
-message ItemType {
-  int32 item_type_id = 1;
-  string name = 2;
-  kbve.type.v1.Uuid customer_id = 3;
-  optional string description = 4;
-  optional int32 user_item_type = 5;
-}
-
-message Item {
-  kbve.type.v1.Uuid customer_id = 1;
-  int32 item_id = 2;
-  int32 item_type_id = 3;
-  string name = 4;
-  double weight = 5;
-  bool can_stack = 6;
-  int32 stack_size = 7;
-  bool is_usable = 8;
-  bool is_consumed_on_use = 9;
-  optional string custom_data = 10;
-  int32 default_number_of_uses = 11;
-  // 12, 17 and 18 were `item_value` as int32 and two prices as doubles: one
-  // item, three widths, one of them floating point. All int64, as everywhere
-  // else money is counted.
-  reserved 12, 17, 18;
-  reserved "item_value";
-  int64 value = 23;
-  int64 premium_currency_price = 24;
-  int64 free_currency_price = 25;
-  int32 tier = 13;
-  int32 quality = 14;
-  bool can_be_dropped = 15;
-  bool can_be_destroyed = 16;
-  optional string mesh = 19;
-  optional string icon_texture = 20;
-  optional string code = 21;
-  optional string description = 22;
-}
+// The item *definition* is not here. `kbve.item.v1.Item` is the one in this
+// monorepo, and ROWS points at it: `item_key` is that message's `key`, the
+// int32 it already documents as "authored per item and stable across builds,
+// primary lookup key for engines". A game server is an engine.
+//
+// `rows.v1.Item` and `rows.v1.ItemType` were a second definition of the same
+// concept, and every field they had -- name, weight, stacking, prices, tier,
+// mesh, icon, description -- kbve.item.v1.Item already has, usually with more
+// behind it. Keeping both meant a customer could author an item the catalogue
+// had never seen, which is a product decision nobody had made; nothing had
+// made it because nothing implemented them. There is no item repository, no
+// item service and no item model in `apps/rows`, and the seed creates an
+// empty bag and no items.
+//
+// What stays is instance state: who is holding what, in which slot, with how
+// much wear left. That is genuinely the server's and the catalogue has no
+// opinion about it.
 
 // An item a character owns, whether or not it is in a bag.
 message CharHasItem {
   kbve.type.v1.Uuid customer_id = 1;
   int32 character_id = 2;
   int32 char_has_item_id = 3;
-  int32 item_id = 4;
+  // 4 was item_id, a foreign key into a per-tenant rows.v1.Item table.
+  reserved 4;
+  reserved "item_id";
+  // kbve.item.v1.Item.key.
+  int32 item_key = 7;
   int32 quantity = 5;
   bool equipped = 6;
 }
@@ -75,7 +52,10 @@ message CharInventoryItem {
   kbve.type.v1.Uuid customer_id = 1;
   int32 char_inventory_id = 2;
   int32 char_inventory_item_id = 3;
-  int32 item_id = 4;
+  reserved 4;
+  reserved "item_id";
+  // kbve.item.v1.Item.key.
+  int32 item_key = 11;
   int32 in_slot_number = 5;
   int32 quantity = 6;
   int32 number_of_uses_left = 7;

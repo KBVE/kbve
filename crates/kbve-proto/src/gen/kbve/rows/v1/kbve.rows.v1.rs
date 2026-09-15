@@ -559,75 +559,26 @@ pub struct Race {
     #[prost(string, tag="3")]
     pub race_name: ::prost::alloc::string::String,
 }
-// Items, and the bags characters and classes keep them in.
+// The bags characters and classes keep items in.
 //
-// These are the server's own item tables, not kbve.item.v1: that describes an
-// authored content catalogue keyed by ULID, and these are per-tenant rows with
-// integer ids that a customer edits at runtime. Whether a ROWS item should be
-// a reference into the content catalogue is a real question and not this
-// migration's -- answering it means deciding whether a tenant may invent items
-// the catalogue has never seen.
+// The item *definition* is not here. `kbve.item.v1.Item` is the one in this
+// monorepo, and ROWS points at it: `item_key` is that message's `key`, the
+// int32 it already documents as "authored per item and stable across builds,
+// primary lookup key for engines". A game server is an engine.
+//
+// `rows.v1.Item` and `rows.v1.ItemType` were a second definition of the same
+// concept, and every field they had -- name, weight, stacking, prices, tier,
+// mesh, icon, description -- kbve.item.v1.Item already has, usually with more
+// behind it. Keeping both meant a customer could author an item the catalogue
+// had never seen, which is a product decision nobody had made; nothing had
+// made it because nothing implemented them. There is no item repository, no
+// item service and no item model in `apps/rows`, and the seed creates an
+// empty bag and no items.
+//
+// What stays is instance state: who is holding what, in which slot, with how
+// much wear left. That is genuinely the server's and the catalogue has no
+// opinion about it.
 
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
-pub struct ItemType {
-    #[prost(int32, tag="1")]
-    pub item_type_id: i32,
-    #[prost(string, tag="2")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
-    pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="4")]
-    pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="5")]
-    pub user_item_type: ::core::option::Option<i32>,
-}
-#[derive(Clone, PartialEq, ::prost::Message)]
-pub struct Item {
-    #[prost(message, optional, tag="1")]
-    pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
-    pub item_id: i32,
-    #[prost(int32, tag="3")]
-    pub item_type_id: i32,
-    #[prost(string, tag="4")]
-    pub name: ::prost::alloc::string::String,
-    #[prost(double, tag="5")]
-    pub weight: f64,
-    #[prost(bool, tag="6")]
-    pub can_stack: bool,
-    #[prost(int32, tag="7")]
-    pub stack_size: i32,
-    #[prost(bool, tag="8")]
-    pub is_usable: bool,
-    #[prost(bool, tag="9")]
-    pub is_consumed_on_use: bool,
-    #[prost(string, optional, tag="10")]
-    pub custom_data: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="11")]
-    pub default_number_of_uses: i32,
-    #[prost(int64, tag="23")]
-    pub value: i64,
-    #[prost(int64, tag="24")]
-    pub premium_currency_price: i64,
-    #[prost(int64, tag="25")]
-    pub free_currency_price: i64,
-    #[prost(int32, tag="13")]
-    pub tier: i32,
-    #[prost(int32, tag="14")]
-    pub quality: i32,
-    #[prost(bool, tag="15")]
-    pub can_be_dropped: bool,
-    #[prost(bool, tag="16")]
-    pub can_be_destroyed: bool,
-    #[prost(string, optional, tag="19")]
-    pub mesh: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="20")]
-    pub icon_texture: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="21")]
-    pub code: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="22")]
-    pub description: ::core::option::Option<::prost::alloc::string::String>,
-}
 /// An item a character owns, whether or not it is in a bag.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharHasItem {
@@ -637,8 +588,9 @@ pub struct CharHasItem {
     pub character_id: i32,
     #[prost(int32, tag="3")]
     pub char_has_item_id: i32,
-    #[prost(int32, tag="4")]
-    pub item_id: i32,
+    /// kbve.item.v1.Item.key.
+    #[prost(int32, tag="7")]
+    pub item_key: i32,
     #[prost(int32, tag="5")]
     pub quantity: i32,
     #[prost(bool, tag="6")]
@@ -669,8 +621,9 @@ pub struct CharInventoryItem {
     pub char_inventory_id: i32,
     #[prost(int32, tag="3")]
     pub char_inventory_item_id: i32,
-    #[prost(int32, tag="4")]
-    pub item_id: i32,
+    /// kbve.item.v1.Item.key.
+    #[prost(int32, tag="11")]
+    pub item_key: i32,
     #[prost(int32, tag="5")]
     pub in_slot_number: i32,
     #[prost(int32, tag="6")]
