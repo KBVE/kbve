@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 /// Bumped whenever a type below changes shape. netcode refuses a client whose
 /// id differs, which turns a wire mismatch into a clean rejection at connect
 /// rather than a deserialize panic three messages in.
-pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F03;
+pub const MMORPG_PROTOCOL_ID: u64 = 0x4B42_5645_4D4D_4F04;
 
 /// The server's simulation rate. The client ticks at the same rate; lightyear
 /// interpolates the remainder for a browser running at whatever the compositor
@@ -310,7 +310,7 @@ mod tests {
     #[test]
     fn the_protocol_id_matches_the_shape_this_crate_replicates() {
         assert_eq!(
-            MMORPG_PROTOCOL_ID, 0x4B42_5645_4D4D_4F03,
+            MMORPG_PROTOCOL_ID, 0x4B42_5645_4D4D_4F04,
             "a replicated type changed shape without the protocol id moving"
         );
     }
