@@ -417,10 +417,8 @@ same canonical skill library, Claude receives the router through a tested
 `SessionStart` hook, and Moon can validate and render deterministic read-only
 issue previews with approval digests and verified KBVE links.
 
-Version 1 still requires the lifecycle and end-to-end portions below:
+Version 1 still requires the end-to-end and reconciliation portions below:
 
-- validated Codex install, update, and uninstall scripts;
-- shared clean-session acceptance fixtures;
 - passing Claude and Codex end-to-end transcripts;
 - reconciliation and safe-update tooling.
 
@@ -435,6 +433,13 @@ worktree plans, allowlisted Moon verification, and PR metadata previews. Parent,
 closed, and blocked issues are rejected before worktree creation. A generated PR
 targets `dev` and cannot use `Closes` until declared tasks pass and every
 acceptance criterion has been reviewed.
+
+Phase 4 adds reproducible Claude and Codex runtime packages, a marketplace-backed
+Codex check/install/update/uninstall manager with ownership guards, manifest and
+package drift checks, and one shared behavioral corpus for both runtimes. The
+corpus covers approval, duplicate prevention, recovery, scope control, routing,
+and implementation handoff. Authenticated clean-session transcripts remain a
+version 1 release gate.
 
 ## Workflow
 

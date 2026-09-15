@@ -12,14 +12,35 @@ The plugin manifest is `.claude-plugin/plugin.json`. `SessionStart` loads the sh
 
 ## Codex
 
-Inspect the locally installed CLI before installation because plugin commands may change:
+Build both runtime packages into a new directory:
 
 ```sh
-codex plugin --help
-codex plugin add ./tools/agent/issues
+moon run agent-issues:package-plugins -- --output /tmp/kbve-agent-issues-package
 ```
 
-Codex discovers the canonical `skills/` tree from `.codex-plugin/plugin.json`. The Codex manifest intentionally contains no Claude hook declaration.
+Then inspect, install or update, and uninstall the packaged local marketplace:
+
+```sh
+moon run agent-issues:manage-codex-plugin -- \
+  --package /tmp/kbve-agent-issues-package/codex --check
+moon run agent-issues:manage-codex-plugin -- \
+  --package /tmp/kbve-agent-issues-package/codex --install
+moon run agent-issues:manage-codex-plugin -- \
+  --package /tmp/kbve-agent-issues-package/codex --uninstall
+```
+
+The manager queries the current `codex plugin` command family and structured
+plugin state. Before a write it prints the exact package, detected ownership,
+and commands. It refuses a `kbve-local` marketplace registered from another
+path, and uninstall removes that marketplace only when the package owns it.
+Start a new Codex thread after installing or updating so discovery does not use
+an earlier thread's cached plugin state.
+
+Codex discovers the packaged canonical `skills/` tree from
+`.codex-plugin/plugin.json`. The Codex package intentionally excludes Claude
+hooks and commands. Claude's staged package lives at
+`/tmp/kbve-agent-issues-package/claude/kbve-agent-issues` and can be exercised
+with `claude --plugin-dir`.
 
 ## Development validation
 
@@ -62,3 +83,15 @@ moon run agent-issues:pr-preview -- --issue 123 \
 ```
 
 The inspector refuses parent, closed, and blocked issues. Verification executes only `moon run project:task` entries. PR previewing targets `dev`, validates the title, and uses `Closes` only after tasks pass and acceptance criteria are reviewed.
+
+## Behavioral compatibility
+
+`tests/behavior/scenarios.json` is the shared Claude and Codex acceptance
+corpus. It covers brainstorming, read-only drafts, digest-bound publication,
+partial-publication recovery, actionable-child implementation, direct answers,
+and bounded subagents. Runtime-specific harnesses must consume these same
+required and forbidden behaviors; they must not maintain a second policy set.
+
+Static package, manifest, hook, installer, and behavior-contract checks run in
+`agent-issues:check`. Authenticated clean-session transcripts remain a release
+gate rather than a normal local test because they require runtime credentials.

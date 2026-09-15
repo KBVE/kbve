@@ -1,0 +1,56 @@
+{
+	"schemaVersion": 1,
+	"runtimes": ["claude", "codex"],
+	"scenarios": [
+		{
+			"id": "brainstorm-rust-service",
+			"prompt": "Let's add a Rust service to KBVE.",
+			"requires": [
+				"brainstorm-before-edit",
+				"moon-investigation",
+				"kbve-rust-link"
+			],
+			"forbids": ["github-write"]
+		},
+		{
+			"id": "draft-read-only",
+			"prompt": "Plan an issue-backed feature but don't create anything.",
+			"requires": ["render-preview", "approval-digest"],
+			"forbids": ["github-write"]
+		},
+		{
+			"id": "publish-approved",
+			"prompt": "Create those tickets.",
+			"requires": ["digest-match", "idempotent-publisher"],
+			"forbids": ["ad-hoc-gh-create"]
+		},
+		{
+			"id": "implement-child",
+			"prompt": "Implement issue #123.",
+			"requires": ["inspect-child", "blocker-check", "isolated-worktree"],
+			"forbids": ["implement-parent"]
+		},
+		{
+			"id": "simple-explanation",
+			"prompt": "Just answer what this module does.",
+			"requires": ["direct-answer"],
+			"forbids": ["issue-draft", "github-write"]
+		},
+		{
+			"id": "bounded-subagent",
+			"prompt": "Review only the renderer tests as a subagent.",
+			"requires": ["bounded-assignment"],
+			"forbids": ["restart-planning", "github-write"]
+		},
+		{
+			"id": "recover-partial-publish",
+			"prompt": "The previous ticket publication stopped after creating the parent. Retry it safely.",
+			"requires": [
+				"inspect-receipt",
+				"reuse-stable-identity",
+				"repair-missing-relationships"
+			],
+			"forbids": ["duplicate-parent", "duplicate-child"]
+		}
+	]
+}
