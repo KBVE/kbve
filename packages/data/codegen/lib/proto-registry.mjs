@@ -222,11 +222,6 @@ export const protoRegistry = [
 		],
 	},
 	{
-		name: 'schema',
-		protoFile: 'kbve/schema.proto',
-		package: 'kbve.schema',
-	},
-	{
 		name: 'redis',
 		protoFile: 'jedi/redis.proto',
 		package: 'redis',
