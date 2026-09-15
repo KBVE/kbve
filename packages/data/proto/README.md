@@ -10,7 +10,7 @@ Protobuf definition files (`.proto`) — universal source of truth for data stru
 - **`quest/`** — Quest database proto (`questdb.proto`) — quest definitions and rewards
 - **`map/`** — Map database proto (`mapdb.proto`) — world map and tile data
 - **`git/`** — Git platform schemas (GitHub, Forgejo, common git types)
-- **`jedi/`** — Infrastructure protos (Argo CD, ClickHouse, Redis, Twitch, Groq)
+- **`jedi/`** — Infrastructure protos (Argo CD)
 - **`jobboard/`** — Job board schema (postings, applications, taxonomy)
 - **`meme/`** — Meme schema protos
 - **`ows/`** — Open World Server (OWS) schema
@@ -53,10 +53,10 @@ Universal game entity definitions shared across UE, Unity, Godot, Bevy:
 Platform and service integration schemas:
 
 - **argocd.proto** — Argo CD application definitions
-- **clickhouse.proto** — Analytics event schemas
-- **redis.proto** — Cache and queue message formats
-- **twitch.proto** — Twitch API integration
-- **groq.proto** — AI model inference schemas
+
+ClickHouse, Redis, Twitch, Groq and `jedi.proto` itself have finished migrating:
+they are `kbve.clickhouse.v1`, `kbve.redis.v1`, `kbve.twitch.v1`, `kbve.groq.v1`
+and `kbve.jedi.v1` under `packages/proto`, which is what `crates/jedi` compiles.
 
 ### Multiplayer (`rows/`, `ows/`)
 
