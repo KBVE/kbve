@@ -154,6 +154,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.redis.v1)
         }
     }
+    pub mod rows {
+        // @@protoc_insertion_point(attribute:kbve.rows.v1)
+        pub mod v1 {
+            include!("kbve/rows/v1/kbve.rows.v1.rs");
+            // @@protoc_insertion_point(kbve.rows.v1)
+        }
+    }
     pub mod spell {
         // @@protoc_insertion_point(attribute:kbve.spell.v1)
         pub mod v1 {

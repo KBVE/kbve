@@ -199,6 +199,15 @@ export const TransformSchema = z.object({
 
 export type Transform = z.infer<typeof TransformSchema>;
 
+// Vec3D
+export const Vec3DSchema = z.object({
+	x: z.number(),
+	y: z.number(),
+	z: z.number(),
+});
+
+export type Vec3D = z.infer<typeof Vec3DSchema>;
+
 // Vec2F
 export const Vec2FSchema = z.object({
 	x: z.number(),

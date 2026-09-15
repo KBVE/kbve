@@ -25,7 +25,6 @@ export * from './mc_lot-schema.js';
 export * from './meme-schema.js';
 export * from './npcdb-schema.js';
 export * from './osrs-schema.js';
-export * from './ows-schema.js';
 export * from './pool-schema.js';
 export * from './profile-schema.js';
 export * from './professiondb-schema.js';
