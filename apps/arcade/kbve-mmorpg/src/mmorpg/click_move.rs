@@ -54,7 +54,10 @@ impl Plugin for ClickMovePlugin {
         app.init_resource::<Pointer>()
             .init_resource::<ClickMove>()
             .add_systems(Update, notice_touch)
-            .add_systems(Update, take_order.after(notice_touch))
+            .add_systems(
+                Update,
+                take_order.after(notice_touch).run_if(super::title::playing),
+            )
             // After the keys, because a key press is what cancels an order and
             // an order only fills an intent the keys left empty. Before this
             // ran last, a click and a key in the same frame fought and the

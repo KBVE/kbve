@@ -57,7 +57,7 @@ pub struct TouchSticksPlugin;
 impl Plugin for TouchSticksPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Sticks>()
-            .add_systems(Update, track_sticks)
+            .add_systems(Update, track_sticks.run_if(super::title::playing))
             // After the keys, and before the click order is walked, so a thumb
             // takes the order back the same way a key does rather than fighting
             // it for a frame.
