@@ -3,3 +3,4 @@ kind: Kustomization
 
 resources:
     - lb-ipam.yaml
+    - envoy-upstream-alerts.yaml
