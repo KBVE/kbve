@@ -13,13 +13,23 @@
 #   restartPolicy: Never      — no pod-level retry on container exit
 #   parallelism / completions: 1 (default, listed for clarity)
 #
-# The Job command is hardcoded to `dbmate up` — never down. To
+# `${DBMATE_SUBCOMMAND}` selects `up` or `status` — never `down`. To
 # rollback, you write a new migration that reverses the change and
 # ship it via the same flow.
+#
+# It is a variable rather than a hardcoded `up` the caller rewrites
+# because rewriting is what broke: the workflow rendered this template
+# and ran `sed 's/dbmate up/dbmate status/'` to build its read-only
+# preview, but `dbmate` and `up` are separate items of a YAML argv
+# list and that string never appears here. The substitution matched
+# nothing, so the preview ran `dbmate up` and applied migrations to
+# production before the environment approval was ever requested. The
+# companion `s/dbmate-up-/dbmate-status-/` DID match the Job name, so
+# it reported itself as a preview the whole time.
 apiVersion: batch/v1
 kind: Job
 metadata:
-    name: dbmate-up-${DBMATE_VERSION_TAG}
+    name: dbmate-${DBMATE_SUBCOMMAND}-${DBMATE_VERSION_TAG}
     namespace: kilobase
     labels:
         app.kubernetes.io/name: dbmate-runner
@@ -87,7 +97,7 @@ spec:
                       - --no-dump-schema
                       - --migrations-dir
                       - /m/migrations
-                      - up
+                      - ${DBMATE_SUBCOMMAND}
                   env:
                       - name: DATABASE_URL
                         valueFrom:
