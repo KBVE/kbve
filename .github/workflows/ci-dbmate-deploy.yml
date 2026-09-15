@@ -14,8 +14,14 @@
 #   that environment in repo Settings → Environments before this
 #   workflow can succeed.
 #
-# Pre-req: the validate workflow (ci-dbmate-validate.yml) MUST be
-# green on the same SHA. We assert via a status-check guard.
+# Pre-req: the validate workflow (ci-dbmate-validate.yml) should be
+# green on the same SHA. NOTHING HERE ENFORCES THAT. An earlier
+# version of this comment claimed a status-check guard asserted it;
+# no such step has ever existed, and a reader who trusted the claim
+# would dispatch believing a check had run. Re-applying an applied
+# migration is a no-op (advisory lock + UNIQUE on schema_migrations),
+# so the missing guard is not catastrophic -- but it is missing, and
+# saying so is better than implying otherwise.
 # =============================================================================
 name: CI - dbmate deploy
 
@@ -93,16 +99,31 @@ jobs:
 
             - name: Render + run a status Job
               env:
-                  DBMATE_VERSION_TAG: status-${{ needs.guard.outputs.sha }}-${{ github.run_id }}
+                  DBMATE_VERSION_TAG: ${{ needs.guard.outputs.sha }}-${{ github.run_id }}
+                  DBMATE_SUBCOMMAND: status
               run: |
-                  envsubst < apps/kube/kilobase/templates/dbmate-runner-job.yaml \
-                    | sed 's/dbmate up/dbmate status/' \
-                    | sed 's/dbmate-up-/dbmate-status-/' \
-                    | kubectl apply -f -
+                  envsubst < apps/kube/kilobase/templates/dbmate-runner-job.yaml > job.yaml
+
+                  # Read back what is about to be applied. This stage exists to
+                  # preview, and a preview that applies is worse than no preview
+                  # at all -- it spends the change while reporting that it has
+                  # not. Assert on the rendered file rather than trusting the
+                  # substitution, because trusting the substitution is the bug
+                  # this replaces.
+                  if grep -qE '^ +- up$' job.yaml; then
+                    echo "::error::preview Job renders 'dbmate up' -- refusing to apply"
+                    exit 1
+                  fi
+                  grep -qE '^ +- status$' job.yaml || {
+                    echo "::error::preview Job does not render 'dbmate status'"
+                    exit 1
+                  }
+
+                  kubectl apply -f job.yaml
 
             - name: Stream Job logs until completion
               env:
-                  DBMATE_VERSION_TAG: status-${{ needs.guard.outputs.sha }}-${{ github.run_id }}
+                  DBMATE_VERSION_TAG: ${{ needs.guard.outputs.sha }}-${{ github.run_id }}
               run: |
                   kubectl -n kilobase wait --for=condition=complete \
                     --timeout=300s job/dbmate-status-$DBMATE_VERSION_TAG
@@ -132,9 +153,14 @@ jobs:
             - name: Render + run the up Job
               env:
                   DBMATE_VERSION_TAG: ${{ needs.guard.outputs.sha }}-${{ github.run_id }}
+                  DBMATE_SUBCOMMAND: up
               run: |
-                  envsubst < apps/kube/kilobase/templates/dbmate-runner-job.yaml \
-                    | kubectl apply -f -
+                  envsubst < apps/kube/kilobase/templates/dbmate-runner-job.yaml > job.yaml
+                  grep -qE '^ +- up$' job.yaml || {
+                    echo "::error::apply Job does not render 'dbmate up'"
+                    exit 1
+                  }
+                  kubectl apply -f job.yaml
 
             - name: Wait for completion + tail logs
               env:
