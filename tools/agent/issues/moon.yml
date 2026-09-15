@@ -1,0 +1,46 @@
+layer: 'tool'
+language: 'javascript'
+stack: 'infrastructure'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    validate:
+        command: 'node scripts/validate-issues.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    render:
+        command: 'node scripts/render-issues.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    lint:
+        command: 'node scripts/check-package.mjs'
+        toolchains: ['node']
+        inputs:
+            - '**/*.json'
+            - '**/*.md'
+            - '**/*.mjs'
+            - 'hooks/*'
+
+    test:
+        command: 'node --test tests/**/*.test.mjs'
+        toolchains: ['node']
+        inputs:
+            - 'lib/**/*.mjs'
+            - 'scripts/**/*.mjs'
+            - 'schemas/**/*.json'
+            - 'tests/**/*'
+
+    check:
+        command: 'node -e ""'
+        deps:
+            - 'agent-issues:lint'
+            - 'agent-issues:test'
+        toolchains: ['node']
+        inputs:
+            - '**/*'

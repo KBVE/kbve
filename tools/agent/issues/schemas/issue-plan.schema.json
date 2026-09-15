@@ -1,0 +1,118 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://kbve.com/schemas/agent-issue-plan-v1.json",
+	"title": "KBVE agent issue plan",
+	"type": "object",
+	"additionalProperties": false,
+	"required": [
+		"schemaVersion",
+		"planId",
+		"repository",
+		"project",
+		"generatedFrom",
+		"defaults",
+		"issues"
+	],
+	"properties": {
+		"$schema": { "type": "string" },
+		"schemaVersion": { "const": 1 },
+		"planId": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$" },
+		"repository": { "const": "KBVE/kbve" },
+		"project": { "type": ["string", "null"] },
+		"generatedFrom": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["request", "baseRef", "baseSha"],
+			"properties": {
+				"request": { "type": "string", "minLength": 1 },
+				"baseRef": { "type": "string", "minLength": 1 },
+				"baseSha": { "type": "string", "pattern": "^[0-9a-f]{7,64}$" }
+			}
+		},
+		"defaults": { "$ref": "#/$defs/peopleAndLabels" },
+		"issues": {
+			"type": "array",
+			"minItems": 2,
+			"items": { "$ref": "#/$defs/issue" }
+		}
+	},
+	"$defs": {
+		"stringArray": {
+			"type": "array",
+			"items": { "type": "string", "minLength": 1 },
+			"uniqueItems": true
+		},
+		"peopleAndLabels": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["labels", "assignees"],
+			"properties": {
+				"labels": { "$ref": "#/$defs/stringArray" },
+				"assignees": { "$ref": "#/$defs/stringArray" }
+			}
+		},
+		"scope": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["projects", "tasks", "paths"],
+			"properties": {
+				"projects": { "$ref": "#/$defs/stringArray" },
+				"tasks": { "$ref": "#/$defs/stringArray" },
+				"paths": { "$ref": "#/$defs/stringArray" }
+			}
+		},
+		"boundaries": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": ["include", "exclude"],
+			"properties": {
+				"include": { "$ref": "#/$defs/stringArray" },
+				"exclude": { "$ref": "#/$defs/stringArray" }
+			}
+		},
+		"issue": {
+			"type": "object",
+			"additionalProperties": false,
+			"required": [
+				"key",
+				"kind",
+				"title",
+				"objective",
+				"scope",
+				"boundaries",
+				"acceptanceCriteria",
+				"verification",
+				"labels",
+				"dependsOn"
+			],
+			"properties": {
+				"key": {
+					"type": "string",
+					"pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+				},
+				"kind": {
+					"enum": [
+						"parent",
+						"implementation",
+						"research",
+						"documentation",
+						"rollout"
+					]
+				},
+				"parent": { "type": "string" },
+				"title": { "type": "string", "minLength": 1, "maxLength": 100 },
+				"objective": { "type": "string", "minLength": 1 },
+				"scope": { "$ref": "#/$defs/scope" },
+				"boundaries": { "$ref": "#/$defs/boundaries" },
+				"acceptanceCriteria": {
+					"type": "array",
+					"minItems": 1,
+					"items": { "type": "string", "minLength": 1 }
+				},
+				"verification": { "$ref": "#/$defs/stringArray" },
+				"labels": { "$ref": "#/$defs/stringArray" },
+				"dependsOn": { "$ref": "#/$defs/stringArray" }
+			}
+		}
+	}
+}

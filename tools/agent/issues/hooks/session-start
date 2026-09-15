@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const skill = readFileSync(resolve(root, 'skills/using-agent-issues/SKILL.md'), 'utf8');
+const body = skill.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
+
+process.stdout.write(JSON.stringify({
+  hookSpecificOutput: {
+    hookEventName: 'SessionStart',
+    additionalContext: body,
+  },
+}));
