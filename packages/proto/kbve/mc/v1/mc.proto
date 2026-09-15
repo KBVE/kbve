@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+// Minecraft vanilla registries: items, blocks and enchantments.
+//
+// Migrated from `packages/data/proto/kbve/mc/mc_items.proto`,
+// `mc_blocks.proto` and `mc_enchants.proto`, which shared the package
+// `kbve.mc` and disagreed about how to spell their own prefix -- `MCItem` and
+// `MCRarity` next to `McBlock` and `McBlockDrop`, in one package. The prefix
+// is gone rather than picked: `kbve.mc.v1.Item` already says which game it is,
+// the way `kbve.osrs.v1.Item` does.
+//
+// `kbve/mc/mc_lot.proto` has not moved. It is a live claim-and-build surface
+// with its own request and response wrappers rather than a vanilla registry,
+// and it is nothing these three import.
+//
+// Identity is the same three fields on all three records:
+//   id    numeric registry id, NOT stable across vanilla versions
+//   ref   namespaced id without the "minecraft:" prefix, e.g. "diamond_sword"
+//   slug  kebab-case URL slug
+//
+// `ref` is the cross-system contract -- marketplace listings key on it, and a
+// block's `ref` equals its item form's `ref` where one exists.
+
+// What a block is harvested with, and what kind of tool an item is.
+//
+// One enum for both. The frozen schema had McBlockTool for the block side and
+// a `tool_type` string on the item side listing the same values in a comment,
+// so a typo on an item was unvalidated against the blocks it could mine.
+enum Tool {
+  TOOL_UNSPECIFIED = 0;
+  TOOL_HAND = 1;
+  TOOL_PICKAXE = 2;
+  TOOL_AXE = 3;
+  TOOL_SHOVEL = 4;
+  TOOL_HOE = 5;
+  TOOL_SHEARS = 6;
+  TOOL_SWORD = 7;
+}
+
+// The durability and mining band of a tool or piece of armour.
+//
+// 1 through 6 are the mining hierarchy and are the values a block's
+// `required_tool_tier` is compared against; the armour-only tiers have no
+// mining semantics and never appear there.
+enum ToolTier {
+  TOOL_TIER_UNSPECIFIED = 0;
+  TOOL_TIER_WOODEN = 1;
+  TOOL_TIER_STONE = 2;
+  TOOL_TIER_GOLDEN = 3;
+  TOOL_TIER_IRON = 4;
+  TOOL_TIER_DIAMOND = 5;
+  TOOL_TIER_NETHERITE = 6;
+  TOOL_TIER_LEATHER = 7;
+  TOOL_TIER_CHAINMAIL = 8;
+  TOOL_TIER_TURTLE = 9;
+}
+
+// Prose for the page body.
+message About {
+  string description = 1;
+  string lore = 2;
+  // A single aside, where one page needs it.
+  optional string note = 3;
+}
+
+// One question and answer on a page.
+//
+// The frozen schema had none, while 8234 of them are authored across the item
+// and block catalogues. The Zod side had two copies of this shape -- MCFaq in
+// items.ts and McBlockFaq in blocks.ts -- which is what a missing shared
+// message looks like from the other end.
+message Faq {
+  string question = 1;
+  string answer = 2;
+}

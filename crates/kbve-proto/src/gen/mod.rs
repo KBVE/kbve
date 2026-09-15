@@ -98,6 +98,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.market.v1)
         }
     }
+    pub mod mc {
+        // @@protoc_insertion_point(attribute:kbve.mc.v1)
+        pub mod v1 {
+            include!("kbve/mc/v1/kbve.mc.v1.rs");
+            // @@protoc_insertion_point(kbve.mc.v1)
+        }
+    }
     pub mod meme {
         // @@protoc_insertion_point(attribute:kbve.meme.v1)
         pub mod v1 {
