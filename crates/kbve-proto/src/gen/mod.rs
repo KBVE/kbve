@@ -105,6 +105,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.jedi.v1)
         }
     }
+    pub mod jobboard {
+        // @@protoc_insertion_point(attribute:kbve.jobboard.v1)
+        pub mod v1 {
+            include!("kbve/jobboard/v1/kbve.jobboard.v1.rs");
+            // @@protoc_insertion_point(kbve.jobboard.v1)
+        }
+    }
     pub mod map {
         // @@protoc_insertion_point(attribute:kbve.map.v1)
         pub mod v1 {

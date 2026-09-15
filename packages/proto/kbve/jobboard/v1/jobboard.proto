@@ -1,0 +1,427 @@
+syntax = "proto3";
+
+package kbve.jobboard.v1;
+
+import "kbve/type/v1/id.proto";
+
+// The job board: verticals and their taxonomy, the people on both sides, the
+// gigs between them, and what happens after one is accepted.
+//
+// Backed by the `jobboard` Postgres schema
+// (`packages/data/sql/schema/jobboard/jobboard.sql`). That file names the
+// enums below in its own column comments -- "GigStatus: 0=draft, ..." -- so
+// the numbering is load-bearing, and every value set here is one the SQL
+// already wrote down.
+
+// What a member is allowed to do. A bitmask: a member can post and take.
+//
+// Zero is an empty mask rather than an unknown one, which is what the
+// `requested_capabilities` of an application that asks for nothing means.
+enum Capability {
+  CAPABILITY_UNSPECIFIED = 0;
+  CAPABILITY_TAKER = 1;
+  CAPABILITY_POSTER = 2;
+  CAPABILITY_ADMIN = 4;
+}
+
+// Where a gig is in its life. Mirrors `jobboard.gigs.status`.
+//
+// Numbered as a bitmask and used as a single value, which is how the SQL
+// constrains it: `check (status in (0, 1, 2, 4, 8, 16))`. The numbers are in
+// the table and in its partial indexes, so they stay.
+enum GigStatus {
+  GIG_STATUS_DRAFT = 0;
+  GIG_STATUS_PENDING_REVIEW = 1;
+  GIG_STATUS_OPEN = 2;
+  GIG_STATUS_FILLED = 4;
+  GIG_STATUS_CLOSED = 8;
+  GIG_STATUS_EXPIRED = 16;
+}
+
+// Where an application to a gig is. Mirrors `jobboard.applications.status`.
+enum ApplicationStatus {
+  APPLICATION_STATUS_SUBMITTED = 0;
+  APPLICATION_STATUS_SHORTLISTED = 1;
+  APPLICATION_STATUS_ACCEPTED = 2;
+  APPLICATION_STATUS_DECLINED = 3;
+  APPLICATION_STATUS_WITHDRAWN = 4;
+}
+
+// Where an accepted engagement is. Mirrors `jobboard.engagements.status`.
+enum EngagementStatus {
+  ENGAGEMENT_STATUS_ACTIVE = 0;
+  ENGAGEMENT_STATUS_COMPLETED = 1;
+  ENGAGEMENT_STATUS_CANCELLED = 2;
+}
+
+// How a gig is priced. Mirrors `jobboard.gigs.budget_type` and
+// `jobboard.applications.proposed_rate_type`, whose zero is genuinely
+// unspecified.
+enum BudgetType {
+  BUDGET_TYPE_UNSPECIFIED = 0;
+  BUDGET_TYPE_FIXED = 1;
+  BUDGET_TYPE_RANGE = 2;
+  BUDGET_TYPE_HOURLY = 3;
+}
+
+// Whether a vertical is shown, and how prominently. Mirrors
+// `jobboard.verticals.status`, which defaults to ACTIVE.
+enum VerticalStatus {
+  VERTICAL_STATUS_INACTIVE = 0;
+  VERTICAL_STATUS_ACTIVE = 1;
+  VERTICAL_STATUS_FEATURED = 2;
+}
+
+// Which of the three taxonomies a row belongs to. Mirrors
+// `jobboard.taxonomy.kind`, constrained to 1..3 -- there is no zero row, so
+// zero is genuinely unspecified here.
+enum TaxonomyKind {
+  TAXONOMY_KIND_UNSPECIFIED = 0;
+  TAXONOMY_KIND_DISCIPLINE = 1;
+  TAXONOMY_KIND_TOOL = 2;
+  TAXONOMY_KIND_SKILL = 3;
+}
+
+// Whether a taxonomy row is offered. Mirrors `jobboard.taxonomy.status`.
+// Deprecated rows stay for the records that already reference them.
+enum TaxonomyStatus {
+  TAXONOMY_STATUS_INACTIVE = 0;
+  TAXONOMY_STATUS_ACTIVE = 1;
+  TAXONOMY_STATUS_DEPRECATED = 2;
+}
+
+// How much work someone is taking on. Mirrors
+// `jobboard.talent_profiles.availability`.
+enum Availability {
+  AVAILABILITY_OPEN = 0;
+  AVAILABILITY_LIMITED = 1;
+  AVAILABILITY_CLOSED = 2;
+}
+
+// Where a gig is worked. Mirrors `jobboard.gigs.location_pref`.
+enum LocationPreference {
+  LOCATION_PREFERENCE_REMOTE = 0;
+  LOCATION_PREFERENCE_ONSITE = 1;
+  LOCATION_PREFERENCE_HYBRID = 2;
+}
+
+// Where a membership application is. Mirrors
+// `jobboard.member_applications.status`, whose CHECK also enforces that a
+// decided application carries a reviewer and a review time.
+enum MembershipStatus {
+  MEMBERSHIP_STATUS_PENDING = 0;
+  MEMBERSHIP_STATUS_APPROVED = 1;
+  MEMBERSHIP_STATUS_REJECTED = 2;
+}
+
+// What a notification is about. Mirrors `jobboard.notifications.kind`.
+//
+// Numbered as a bitmask and, as the column comment says, carrying a single
+// value.
+enum NotificationKind {
+  NOTIFICATION_KIND_SYSTEM = 0;
+  NOTIFICATION_KIND_APPLICATION = 1;
+  NOTIFICATION_KIND_ACCEPTED = 2;
+  NOTIFICATION_KIND_MESSAGE = 4;
+  NOTIFICATION_KIND_REVIEW = 8;
+  NOTIFICATION_KIND_ADMIN = 16;
+}
+
+// What a report is about. Mirrors `jobboard.reports.target_kind`, constrained
+// to 1..4.
+enum ReportTarget {
+  REPORT_TARGET_UNSPECIFIED = 0;
+  REPORT_TARGET_USER = 1;
+  REPORT_TARGET_GIG = 2;
+  REPORT_TARGET_MESSAGE = 3;
+  REPORT_TARGET_REVIEW = 4;
+}
+
+// Where a report is in moderation. Mirrors `jobboard.reports.status`.
+enum ReportStatus {
+  REPORT_STATUS_OPEN = 0;
+  REPORT_STATUS_REVIEWING = 1;
+  REPORT_STATUS_RESOLVED = 2;
+  REPORT_STATUS_DISMISSED = 3;
+}
+
+// What kind of thing an attachment is.
+//
+// The column is JSONB checked only for being an array, so this set is the
+// schema's own rather than the database's.
+enum MediaType {
+  MEDIA_TYPE_UNSPECIFIED = 0;
+  MEDIA_TYPE_IMAGE = 1;
+  MEDIA_TYPE_VIDEO = 2;
+  MEDIA_TYPE_AUDIO = 3;
+  MEDIA_TYPE_DOCUMENT = 4;
+  MEDIA_TYPE_LINK = 5;
+}
+
+// A file or link hung off a portfolio item or a message.
+message MediaAttachment {
+  string url = 1;
+  // 2 was an int32 with no documented value set anywhere.
+  reserved 2;
+  MediaType media_type = 4;
+  string caption = 3;
+}
+
+// A field of work: the top-level split the whole board hangs off.
+message Vertical {
+  uint64 id = 1;
+  string slug = 2;
+  string label = 3;
+  string description = 4;
+  // 5 was an int32 whose three values lived in a SQL comment.
+  reserved 5;
+  VerticalStatus status = 7;
+  int32 sort_order = 6;
+}
+
+// A discipline, a tool or a skill within one vertical.
+//
+// One table for the three, because they are the same shape and the same
+// lifecycle -- `kind` says which.
+message Taxonomy {
+  uint64 id = 1;
+  uint64 vertical_id = 2;
+  // 3 and 6 were int32s whose value sets lived in SQL comments.
+  reserved 3, 6;
+  TaxonomyKind kind = 7;
+  TaxonomyStatus status = 8;
+  // Stable identifier, unique within (vertical, kind).
+  string name = 4;
+  // What a person sees.
+  string label = 5;
+}
+
+// Someone's request to join, and what they are asking to be allowed to do.
+message MembershipApplication {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid user_id = 2;
+  // A Capability bitmask.
+  int32 requested_capabilities = 3;
+  repeated uint64 vertical_ids = 4;
+  string statement = 5;
+  repeated string portfolio_links = 6;
+  // 7 was an int32 whose three values lived in a SQL comment.
+  reserved 7;
+  MembershipStatus status = 12;
+
+  // Set together with `reviewed_at` exactly when the status is not PENDING,
+  // which the table enforces.
+  kbve.type.v1.Ulid reviewed_by = 8;
+  // RFC 3339.
+  string reviewed_at = 9;
+  string review_notes = 10;
+  string created_at = 11;
+}
+
+// Someone offering work.
+message TalentProfile {
+  kbve.type.v1.Ulid user_id = 1;
+  string headline = 2;
+  int32 years_experience = 3;
+  // 4 was an int32 whose three values lived in a SQL comment.
+  reserved 4;
+  Availability availability = 13;
+
+  // Minor units of `currency`. Both zero means the rate is not published.
+  int64 rate_min = 5;
+  int64 rate_max = 6;
+  // ISO 4217. Not kbve.wallet.v1.CurrencyKind: that counts KBVE's own
+  // balances, and these are what a client pays in.
+  string currency = 7;
+
+  repeated uint64 vertical_ids = 8;
+  // Taxonomy ids, each of the matching kind.
+  repeated uint64 discipline_ids = 9;
+  repeated uint64 tool_ids = 10;
+  repeated uint64 skill_ids = 11;
+
+  string updated_at = 12;
+}
+
+// Someone hiring.
+message ClientProfile {
+  kbve.type.v1.Ulid user_id = 1;
+  string org_name = 2;
+  // Headcount, not a band. The SQL constrains it to non-negative only.
+  int32 company_size = 3;
+  string website = 4;
+  string about = 5;
+  repeated uint64 vertical_ids = 6;
+  string updated_at = 7;
+}
+
+// One piece of past work.
+message PortfolioItem {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid user_id = 2;
+  uint64 vertical_id = 3;
+  string title = 4;
+  string description = 5;
+  // Where the work was done, e.g. a studio or a client name.
+  string source = 6;
+  repeated MediaAttachment media = 7;
+  // Taxonomy ids of any kind.
+  repeated uint64 tag_ids = 8;
+  int32 sort_order = 9;
+  string created_at = 10;
+}
+
+// A posted job.
+message Gig {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid poster_id = 2;
+  uint64 vertical_id = 3;
+
+  string title = 4;
+  string summary = 5;
+  string description = 6;
+
+  repeated uint64 discipline_ids = 7;
+  repeated uint64 tool_ids = 8;
+  repeated uint64 skill_ids = 9;
+
+  BudgetType budget_type = 10;
+  // Minor units of `currency`. Only `budget_min` is meaningful for a FIXED
+  // budget, and neither for an UNSPECIFIED one.
+  int64 budget_min = 11;
+  int64 budget_max = 12;
+  string currency = 13;
+
+  // RFC 3339.
+  string deadline = 14;
+  // 15 and 16 were int32s whose value sets lived in SQL comments.
+  reserved 15, 16;
+  LocationPreference location_pref = 20;
+  GigStatus status = 21;
+
+  // Set exactly when the status is past PENDING_REVIEW, which the table
+  // enforces.
+  string published_at = 17;
+  string updated_at = 18;
+  string created_at = 19;
+}
+
+// Someone's answer to a gig.
+message Application {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid gig_id = 2;
+  kbve.type.v1.Ulid applicant_id = 3;
+  string cover_message = 4;
+  // Minor units, read against `proposed_rate_type`.
+  int64 proposed_rate = 5;
+  BudgetType proposed_rate_type = 6;
+  // Work the applicant is pointing at.
+  repeated kbve.type.v1.Ulid portfolio_item_ids = 7;
+  // 8 was an int32 whose five values lived in a SQL comment.
+  reserved 8;
+  ApplicationStatus status = 10;
+  string created_at = 9;
+}
+
+// An accepted application, from acceptance to completion.
+message Engagement {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid gig_id = 2;
+  kbve.type.v1.Ulid poster_id = 3;
+  kbve.type.v1.Ulid taker_id = 4;
+  // 5 was an int32 whose three values lived in a SQL comment.
+  reserved 5;
+  EngagementStatus status = 8;
+  string started_at = 6;
+  // Set exactly when the status is COMPLETED, and never before
+  // `started_at` -- both enforced by the table.
+  string completed_at = 7;
+}
+
+// What one side said about the other afterwards.
+message Review {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid engagement_id = 2;
+  kbve.type.v1.Ulid reviewer_id = 3;
+  kbve.type.v1.Ulid reviewee_id = 4;
+  // One to five.
+  int32 rating = 5;
+  string body = 6;
+  string created_at = 7;
+}
+
+// The thread attached to a gig.
+message Conversation {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid gig_id = 2;
+  string created_at = 3;
+}
+
+// Someone's membership of a thread.
+//
+// Messages are sent by a participant rather than by a user, so a message
+// keeps its attribution when someone leaves.
+message ConversationParticipant {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid conversation_id = 2;
+  kbve.type.v1.Ulid user_id = 3;
+  string joined_at = 4;
+  // Empty while the participant is still in the thread.
+  string left_at = 5;
+  // Drives the unread count.
+  kbve.type.v1.Ulid last_read_message_id = 6;
+}
+
+message Message {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid conversation_id = 2;
+  kbve.type.v1.Ulid sender_participant_id = 3;
+  string body = 4;
+  repeated MediaAttachment attachments = 5;
+  string created_at = 6;
+}
+
+message Notification {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid user_id = 2;
+  // 3 was an int32 whose six values lived in a SQL comment.
+  reserved 3;
+  NotificationKind kind = 7;
+  // Kind-specific JSON. Opaque here: every kind carries a different shape and
+  // the column is JSONB for that reason.
+  bytes payload = 4;
+  // Empty while unread.
+  string read_at = 5;
+  string created_at = 6;
+}
+
+// A complaint about something on the board.
+message Report {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid reporter_id = 2;
+  ReportTarget target_kind = 3;
+  // Read against `target_kind`: a ULID for a gig, message or review, and a
+  // user id for a user.
+  string target_id = 4;
+  // Free text, one to two thousand characters. Not
+  // kbve.common.v1.ReportReason: that is a fixed set for one-tap reporting,
+  // and this is what the reporter wrote.
+  string reason = 5;
+  ReportStatus status = 6;
+  string created_at = 7;
+}
+
+// A moderation or admin action, kept for the record.
+message AuditLog {
+  kbve.type.v1.Ulid id = 1;
+  kbve.type.v1.Ulid actor_id = 2;
+  // Verb, e.g. "gig.close" or "membership.decide".
+  string action = 3;
+  // Deliberately not ReportTarget: this covers everything an admin can act
+  // on, and the SQL constrains it to non-negative rather than to a set.
+  int32 target_kind = 4;
+  string target_id = 5;
+  // Action-specific JSON.
+  bytes detail = 6;
+  string created_at = 7;
+}
