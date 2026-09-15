@@ -28,8 +28,7 @@ socket2 = { workspace = true }
 num_cpus = { workspace = true }
 dotenvy = { workspace = true }
 
-# Proto + serialization
-prost = { workspace = true }
+# Serialization
 chrono = { workspace = true, features = ["default", "serde"] }
 
 # OpenAPI spec generation. Emits /api/openapi.json which the astro side
@@ -84,7 +83,6 @@ sha2 = { workspace = true }
 tikv-jemallocator = { workspace = true, optional = true }
 
 [build-dependencies]
-prost-build = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

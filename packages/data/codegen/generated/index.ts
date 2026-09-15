@@ -31,7 +31,6 @@ export * from './professiondb-schema.js';
 export * from './questdb-schema.js';
 export * from './redis-schema.js';
 export * from './rows-schema.js';
-export * from './schema-schema.js';
 export * from './snapshot-schema.js';
 export * from './spelldb-schema.js';
 export * from './staff-schema.js';
