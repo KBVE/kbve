@@ -1,0 +1,141 @@
+# Reconcile Stalwart's registry against registry-configmap.yaml.
+#
+# THIS VERSION ONLY READS. It reports drift and exits 0 without writing.
+#
+# That is deliberate and temporary. Stalwart 0.16 has no published stable
+# schema for x:MtaHook in this repo -- the field names are known from the admin
+# UI and from GET /api/schema, not from anything committed -- and a x:<Object>/set
+# built on guessed field names does not fail cleanly. It writes a half-formed
+# object, ReloadSettings accepts it, and the MTA silently stops calling the hook.
+# Inbound mail stops with nothing in the logs to say why.
+#
+# So the first version prints what is actually there. The response it logs is
+# the exact shape an enforcing version has to send back, obtained from the live
+# system rather than assumed, and obtained without anyone copying admin
+# credentials or registry contents onto a laptop to look.
+#
+# Turning this into enforcement is then a small, reviewable diff: swap the
+# get body for a set body carrying the id this run reports, add an x:Action
+# ReloadSettings call, and drop the `exit 0`.
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: stalwart-registry-reconcile
+    namespace: stalwart
+    annotations:
+        argocd.argoproj.io/hook: PostSync
+        argocd.argoproj.io/hook-delete-policy: HookSucceeded
+    labels:
+        app: stalwart
+        kbve.com/category: application
+        kbve.com/stack: mail
+        kbve.com/managed-by: argocd
+spec:
+    ttlSecondsAfterFinished: 300
+    # ArgoCD blocks the sync until a PostSync hook finishes, and backoffLimit
+    # only counts pods that ran and failed -- a pod wedged pulling an image
+    # never fails, so it would retry forever and pin the app to a stale
+    # revision. Bounded in wall-clock for that reason, as cf-cache-purge is.
+    activeDeadlineSeconds: 180
+    backoffLimit: 1
+    template:
+        metadata:
+            labels:
+                app: stalwart-registry-reconcile
+        spec:
+            restartPolicy: Never
+            automountServiceAccountToken: false
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: reconcile
+                  image: curlimages/curl:8.12.1
+                  command:
+                      - /bin/sh
+                      - -c
+                      - |
+                          set -eu
+
+                          JMAP="http://stalwart.stalwart.svc.cluster.local:8080/jmap"
+
+                          echo "Reading the live MTA hook registry objects..."
+
+                          # -u passes the recovery admin. Never add -w with
+                          # %{url_effective} to a call that uses -u: curl prints
+                          # the credentials back in the URL it echoes, straight
+                          # into the pod log.
+                          CODE=$(curl -sS -o /tmp/resp.json -w '%{http_code}' \
+                              -u "$STALWART_RECOVERY_ADMIN" \
+                              -X POST "$JMAP" \
+                              -H 'Content-Type: application/json' \
+                              --data @/registry/get-mta-hook.json)
+
+                          if [ "$CODE" != "200" ]; then
+                              echo "ERROR: JMAP returned HTTP $CODE"
+                              # The body can carry a JMAP problem type, which is
+                              # the only hint when auth or the urn set is wrong.
+                              cat /tmp/resp.json || true
+                              exit 1
+                          fi
+
+                          echo "----- x:MtaHook/get -----"
+                          cat /tmp/resp.json
+                          echo ""
+                          echo "-------------------------"
+
+                          # Substring, not JSON parsing: this image has no jq,
+                          # and adding one to answer a yes/no question would buy
+                          # a dependency to learn less than grep already says.
+                          if grep -q "$DESIRED_URL" /tmp/resp.json; then
+                              echo "IN SYNC: the hook URL matches the declared value."
+                          else
+                              echo "DRIFT: no MTA hook points at the declared URL."
+                              echo "  declared: $DESIRED_URL"
+                              echo "  The response above is the live state."
+                          fi
+
+                          # Always succeeds. A read-only reporter that can fail
+                          # the sync would block every unrelated Stalwart change
+                          # on configuration it is not yet allowed to correct.
+                          exit 0
+                  env:
+                      - name: STALWART_RECOVERY_ADMIN
+                        valueFrom:
+                            secretKeyRef:
+                                name: stalwart-recovery-admin
+                                key: credentials
+                      - name: DESIRED_URL
+                        valueFrom:
+                            configMapKeyRef:
+                                name: stalwart-registry
+                                key: mta-hook-url
+                  volumeMounts:
+                      - name: registry
+                        mountPath: /registry
+                        readOnly: true
+                      - name: tmp
+                        mountPath: /tmp
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          cpu: 200m
+                          memory: 64Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: registry
+                  configMap:
+                      name: stalwart-registry
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 8Mi

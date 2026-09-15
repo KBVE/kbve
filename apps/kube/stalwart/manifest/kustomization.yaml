@@ -12,3 +12,8 @@ resources:
     - externalsecret.yaml
     - sealed-stalwart-recovery-admin.yaml
     - sealed-stalwart-hook-secret.yaml
+    # Stalwart's own settings, which live in its Postgres tables and
+    # therefore in no other manifest here. Read-only for now: the Job
+    # reports drift against the ConfigMap, it does not correct it.
+    - registry-configmap.yaml
+    - registry-reconcile-job.yaml

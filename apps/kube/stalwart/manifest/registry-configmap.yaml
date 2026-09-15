@@ -1,0 +1,46 @@
+# Stalwart's registry, as declared state.
+#
+# Every setting Stalwart has -- domain, MTA hook, directory, listeners, TLS,
+# tracers -- lives in its own Postgres tables, not in a file and not in any
+# Kubernetes object. config.json next to this holds only the DataStore: how to
+# reach Postgres. So a rebuild from this repo produces a Stalwart that boots,
+# connects, and does nothing, because none of its configuration is here.
+#
+# This is where that configuration starts living. The values below are the
+# desired state; registry-reconcile-job.yaml compares the running registry
+# against them on every ArgoCD sync.
+#
+# Each key is a literal JMAP request body rather than a friendlier shape that
+# something has to translate. The reconciler POSTs it verbatim, so what is
+# reviewed here is exactly what goes over the wire -- there is no layer in
+# between to be wrong about.
+#
+# Secrets never appear. Stalwart resolves them itself from
+# {"@type": "EnvironmentVariable", ...}, which is why the hook bearer can be
+# declared in a ConfigMap at all.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: stalwart-registry
+    namespace: stalwart
+    labels:
+        app: stalwart
+        kbve.com/category: application
+        kbve.com/stack: mail
+        kbve.com/managed-by: argocd
+data:
+    # What the reconciler reads back to compare against. Kept separate from the
+    # request bodies so the check does not depend on parsing them.
+    mta-hook-url: http://mail-service.mail.svc.cluster.local:5600/hooks/stalwart
+
+    # Read the current MTA hook objects. The reconciler prints this response
+    # verbatim: it is the only description of the live registry that exists
+    # anywhere outside the database, and the field names in it are what a
+    # future enforcing version has to send back.
+    get-mta-hook.json: |
+        {
+            "using": ["urn:ietf:params:jmap:core", "urn:stalwart:jmap"],
+            "methodCalls": [
+                ["x:MtaHook/get", { "ids": null }, "c0"]
+            ]
+        }
