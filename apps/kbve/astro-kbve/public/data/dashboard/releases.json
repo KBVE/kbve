@@ -1,21 +1,21 @@
 {
-  "generated_at": "2026-09-14T06:01:14Z",
+  "generated_at": "2026-09-15T06:01:01Z",
   "summary": {
-    "tag-pending": 1,
+    "tag-pending": 2,
     "changes-unreleased": 5,
     "manifest-behind": 0,
     "no-version": 0,
     "never-released": 85,
-    "current": 7
+    "current": 6
   },
   "lanes": {
     "docker": {
       "total": 47,
-      "waiting": 5
+      "waiting": 4
     },
     "crates": {
       "total": 33,
-      "waiting": 0
+      "waiting": 2
     },
     "npm": {
       "total": 5,
@@ -58,7 +58,17 @@
       ],
       "manifest": "0.1.11",
       "released": "0.1.10",
-      "commits_since": 1,
+      "commits_since": 5,
+      "state": "tag-pending"
+    },
+    {
+      "project": "kbve-mmorpg",
+      "lanes": [
+        "web-game"
+      ],
+      "manifest": "0.1.3",
+      "released": "0.1.2",
+      "commits_since": 14,
       "state": "tag-pending"
     },
     {
@@ -82,23 +92,13 @@
       "state": "changes-unreleased"
     },
     {
-      "project": "kbve-mmorpg",
+      "project": "kbve-proto",
       "lanes": [
-        "web-game"
+        "crates"
       ],
-      "manifest": "0.1.2",
-      "released": "0.1.2",
-      "commits_since": 3,
-      "state": "changes-unreleased"
-    },
-    {
-      "project": "kbve-mmorpg-server",
-      "lanes": [
-        "docker"
-      ],
-      "manifest": "0.0.1",
-      "released": "0.0.1",
-      "commits_since": 4,
+      "manifest": "0.1.0",
+      "released": "0.1.0",
+      "commits_since": 5,
       "state": "changes-unreleased"
     },
     {
@@ -108,6 +108,16 @@
       ],
       "manifest": "0.2.0",
       "released": "0.2.0",
+      "commits_since": 3,
+      "state": "changes-unreleased"
+    },
+    {
+      "project": "mmorpg_net",
+      "lanes": [
+        "crates"
+      ],
+      "manifest": "0.1.0",
+      "released": "0.1.0",
       "commits_since": 3,
       "state": "changes-unreleased"
     },
@@ -993,27 +1003,17 @@
       "state": "current"
     },
     {
-      "project": "kbve-proto",
+      "project": "kbve-mmorpg-server",
       "lanes": [
-        "crates"
+        "docker"
       ],
-      "manifest": "0.1.0",
-      "released": "0.1.0",
+      "manifest": "0.0.2",
+      "released": "0.0.2",
       "commits_since": 0,
       "state": "current"
     },
     {
       "project": "mmorpg",
-      "lanes": [
-        "crates"
-      ],
-      "manifest": "0.1.0",
-      "released": "0.1.0",
-      "commits_since": 0,
-      "state": "current"
-    },
-    {
-      "project": "mmorpg_net",
       "lanes": [
         "crates"
       ],
@@ -1034,5 +1034,5 @@
     }
   ],
   "total": 98,
-  "waiting": 6
+  "waiting": 7
 }
