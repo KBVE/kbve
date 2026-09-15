@@ -1,0 +1,115 @@
+# herbmail.com, served on its own.
+#
+# The same Astro site herbmail-api bundles today, as a separate Deployment so
+# the API can move to services/mail -- which has no Astro router by design --
+# without herbmail.com going with it.
+#
+# NOTHING ROUTES HERE YET. herbmail-route still sends / to herbmail-service,
+# and moving it is a deliberate later change. Until then this runs alongside
+# and serves the same bytes to nobody, which is the point: it can be stood up,
+# port-forwarded and compared against the live site before any traffic depends
+# on it.
+#
+# No Supabase env and no hook secret: it is a file server. Anything here that
+# needed a credential would mean the split had not actually happened.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: herbmail-web-deployment
+    namespace: herbmail
+    labels:
+        app: herbmail-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: herbmail-web
+    template:
+        metadata:
+            labels:
+                app: herbmail-web
+                version: '0.1.0'
+        spec:
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: herbmail-web
+                  image: ghcr.io/kbve/herbmail-web:0.1.0
+                  imagePullPolicy: Always
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /
+                          port: 8080
+                      initialDelaySeconds: 3
+                      periodSeconds: 10
+                  livenessProbe:
+                      httpGet:
+                          path: /
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  # A file server, sized like one. herbmail-api's request is
+                  # dominated by the axum runtime and the Supabase client, none
+                  # of which is here.
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                  volumeMounts:
+                      # Caddy writes its config cache and logs under these, and
+                      # the root filesystem is read-only.
+                      - name: data
+                        mountPath: /data
+                      - name: config
+                        mountPath: /config
+            volumes:
+                - name: data
+                  emptyDir:
+                      sizeLimit: 16Mi
+                - name: config
+                  emptyDir:
+                      sizeLimit: 16Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: herbmail-web-service
+    namespace: herbmail
+    labels:
+        app: herbmail-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: herbmail-web
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http
