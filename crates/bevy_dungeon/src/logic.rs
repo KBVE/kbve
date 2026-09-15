@@ -4315,13 +4315,15 @@ mod tests {
         assert!(result.unwrap_err().contains("Cleric"));
     }
 
+    /// The Rogue flee bonus survives the trip through `battle_bridge`.
     #[test]
     fn test_rogue_flee_bonus() {
-        // Rogue should have higher flee chance
+        const TRIALS: usize = 500;
+
         let mut flee_successes_warrior = 0;
         let mut flee_successes_rogue = 0;
 
-        for _ in 0..100 {
+        for _ in 0..TRIALS {
             let mut s = test_session();
             s.phase = GamePhase::Combat;
             s.enemies = vec![test_enemy()];
@@ -4334,7 +4336,7 @@ mod tests {
             }
         }
 
-        for _ in 0..100 {
+        for _ in 0..TRIALS {
             let mut s = test_session();
             s.phase = GamePhase::Combat;
             s.enemies = vec![test_enemy()];
@@ -4347,13 +4349,14 @@ mod tests {
             }
         }
 
-        // Rogue should generally succeed more often (60% vs 75%)
-        // With 100 tries, this should be statistically significant
         assert!(
-            flee_successes_rogue >= flee_successes_warrior,
-            "Rogue ({}) should flee at least as often as Warrior ({})",
+            flee_successes_rogue > flee_successes_warrior,
+            "Rogue ({}/{}) should flee more often than Warrior ({}/{}) -- \
+             the class bonus is not reaching flee_system through the bridge",
             flee_successes_rogue,
-            flee_successes_warrior
+            TRIALS,
+            flee_successes_warrior,
+            TRIALS
         );
     }
 
