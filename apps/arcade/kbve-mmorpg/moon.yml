@@ -47,6 +47,14 @@ env:
     # wasm task here also keeps it out of `moon ci`, where every shard would
     # otherwise compile wasm on nightly.
     WEB_GAME_TASK: 'build-web'
+    # The same bundle also ships as an nginx image so the game is playable at
+    # mmorpg.kbve.com, where /token and /ws are same-origin. Built from the dist
+    # the itch build already produced, not a second wasm compile.
+    WEB_IMAGE: 'ghcr.io/kbve/kbve-mmorpg-web'
+    WEB_IMAGE_CONTEXT: 'apps/arcade/kbve-mmorpg/web'
+    # The kube manifest whose image tag a release of this project pins.
+    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/kbve-mmorpg/manifests/web-deployment.yaml"]'
+
     # assets/ is LFS on the arcade Forgejo remote. Without this the release
     # runner builds against 130-byte pointer files: the build succeeds, the
     # upload succeeds, and the player gets a world with no meshes in it.

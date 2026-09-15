@@ -484,6 +484,14 @@ export function publishConfig(node) {
 		// LFS pointers builds fine without this and ships a bundle whose
 		// assets are 130-byte text files.
 		lfs_remote: env.LFS_REMOTE ?? '',
+		// The ghcr repository a browser bundle is also baked into, so a game
+		// can be played on its own domain as well as on itch. Empty for a game
+		// that only ships to itch.
+		web_image: env.WEB_IMAGE ?? '',
+		// Directory holding that image's Dockerfile, relative to the repo root.
+		// It is the build context; the bundle arrives as the `dist` named
+		// context so the image never rebuilds what the lane already built.
+		web_image_context: env.WEB_IMAGE_CONTEXT ?? '',
 	});
 }
 
@@ -562,6 +570,7 @@ export function verify(tag, root = process.cwd(), factorioMods = [], node = null
 		tauriPlatforms: node.config?.env?.TAURI_PLATFORMS ?? '',
 		tauriNotarize: node.config?.env?.TAURI_NOTARIZE === 'true',
 		webGameNeedsRust: node.config?.env?.WEB_GAME_NEEDS_RUST === 'true',
+		webImage: node.config?.env?.WEB_IMAGE ?? '',
 		// The image other Dockerfiles build FROM. Only base images set it, and
 		// it is what lets a release of one repin its consumers instead of
 		// leaving them on a floating tag that changes identity underneath them.
@@ -625,6 +634,7 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
 					`tauri_platforms=${result.tauriPlatforms}`,
 					`tauri_notarize=${result.tauriNotarize}`,
 					`web_game_needs_rust=${result.webGameNeedsRust}`,
+					`web_image=${result.webImage}`,
 					// The queue guard in each build workflow checks this is less
 					// than two hours old. It was the dispatch timestamp; for a
 					// tag it is when the release started.

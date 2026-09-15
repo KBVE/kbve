@@ -62,3 +62,15 @@ spec:
                 name: kbve-mmorpg-game
                 port: 7961
                 weight: 1
+        # Everything else -> the static wasm client. More specific paths above
+        # win, so /ws, /token and /healthz still reach the fleet.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - group: ''
+                kind: Service
+                name: kbve-mmorpg-web
+                port: 5403
+                weight: 1
