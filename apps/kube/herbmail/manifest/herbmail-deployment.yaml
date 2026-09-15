@@ -18,10 +18,10 @@ spec:
     template:
         metadata:
             annotations:
-                rollout-restart: '2026-09-14T04:31:57Z'
+                rollout-restart: '2026-09-15T20:41:31Z'
             labels:
                 app: herbmail
-                version: '0.1.10'
+                version: '0.1.11'
         spec:
             serviceAccountName: herbmail-sa
             automountServiceAccountToken: false
@@ -35,7 +35,7 @@ spec:
                     type: RuntimeDefault
             containers:
                 - name: herbmail
-                  image: ghcr.io/kbve/herbmail:0.1.10
+                  image: ghcr.io/kbve/herbmail:0.1.11
                   imagePullPolicy: Always
                   ports:
                       - containerPort: 4321
