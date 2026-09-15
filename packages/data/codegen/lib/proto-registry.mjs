@@ -135,9 +135,17 @@ export const protoRegistry = [
 		],
 	},
 	{
+		// @kbve/devops parses the whole CI registry with this schema, and its
+		// copy was made by hand -- the header said "copied into this
+		// directory" and carried a Generated: timestamp from before the
+		// emitter dropped them. It had been sitting two messages and two
+		// fields behind since.
 		name: 'ci_registry',
 		protoFile: 'kbve/ci_registry.proto',
 		package: 'kbve.ci',
+		vendorTo: [
+			{ path: '../../npm/devops/src/lib/ci/ci_registry-schema.ts' },
+		],
 	},
 	{
 		// kbve.vm and kbve.firecracker are one package in v1: the frozen split
