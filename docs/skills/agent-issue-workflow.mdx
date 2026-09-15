@@ -52,10 +52,24 @@ The system has four layers:
 The proposed repository layout is:
 
 ```text
-tools/agent/
+tools/agent/issues/
+├── .claude-plugin/
+│   └── plugin.json
+├── .codex-plugin/
+│   └── plugin.json
 ├── moon.yml
+├── hooks/
+│   ├── hooks.json
+│   ├── run-hook.cmd
+│   └── session-start
+├── commands/
+├── agents/
 ├── skills/
-│   ├── brainstorming/SKILL.md
+│   ├── using-agent-issues/SKILL.md
+│   │   └── references/
+│   │       ├── claude-tools.md
+│   │       └── codex-tools.md
+│   ├── brainstorm-feature/SKILL.md
 │   ├── draft-issue-tree/SKILL.md
 │   ├── publish-issue-tree/SKILL.md
 │   ├── implement-issue/SKILL.md
@@ -73,6 +87,15 @@ tools/agent/
 │   ├── publish-issues.mjs
 │   └── reconcile-issues.mjs
 └── tests/
+    ├── unit/
+    ├── integration/
+    ├── behavior/
+    ├── hooks/
+    ├── claude/
+    ├── codex/
+    ├── installers/
+    ├── packaging/
+    └── plugin-manifests/
 ```
 
 The exact paths and project identifier will be decided during implementation. The separation of canonical skills, adapters, schemas, scripts, and tests is the architectural requirement.
@@ -125,6 +148,284 @@ Keep one canonical `skills/` tree inside the agent tool project. Runtime manifes
 The root `AGENTS.md` should state when the workflow applies and name the relevant skills. Detailed procedures remain in their own `SKILL.md` files so they can be loaded only when needed and behavior-tested separately.
 
 Installation should be explicit and reversible. An installer may create a symlink or runtime registration outside the repository, but it must support `--check` and `--uninstall`, print every target it changes, and never rewrite unrelated personal agent configuration.
+
+## Claude activation and natural flow
+
+Superpowers' Claude integration has four pieces that the KBVE layout must preserve conceptually:
+
+1. A `.claude-plugin/plugin.json` manifest identifies the plugin.
+2. `hooks/hooks.json` registers a synchronous `SessionStart` command for startup, clear, and compaction events.
+3. The session-start script reads one bootstrap skill and injects it as additional session context.
+4. The bootstrap teaches Claude when to load the remaining skills through its native skill mechanism.
+
+The initial KBVE scaffold was missing items 1 through 3 and therefore would have stored skills without reliably activating them. The corrected layout reserves `.claude-plugin/`, `hooks/`, `commands/`, `agents/`, and `skills/using-agent-issues/` for this activation path.
+
+### Claude plugin boundary
+
+`tools/agent/issues` should itself be a valid Claude plugin root:
+
+```text
+tools/agent/issues/
+├── .claude-plugin/
+│   └── plugin.json
+├── hooks/
+│   ├── hooks.json
+│   ├── run-hook.cmd
+│   └── session-start
+├── commands/
+├── agents/
+├── skills/
+│   ├── using-agent-issues/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   └── ...
+└── tests/
+    ├── claude/
+    ├── hooks/
+    └── explicit-skill-requests/
+```
+
+The Claude manifest should contain identity and version metadata only. Hook registration remains in `hooks/hooks.json`, following Claude's plugin layout and keeping the hook executable independently testable.
+
+### Session-start behavior
+
+The session-start hook should:
+
+1. Resolve the plugin root from the hook script's own location, never the caller's working directory.
+2. Read `skills/using-agent-issues/SKILL.md`.
+3. JSON-escape the complete bootstrap content without evaluating it as shell input.
+4. Emit Claude's `hookSpecificOutput` object with `hookEventName: SessionStart` and the bootstrap in `additionalContext`.
+5. Write diagnostics to standard error and structured hook output to standard output.
+6. Finish quickly and perform no network calls, GitHub writes, dependency installation, or Moon builds.
+7. Handle startup, clear, and compaction so the operating method survives context resets.
+
+Do not inject every skill at session start. That wastes context and makes trigger selection less reliable. Inject only the small bootstrap; Claude loads the full skill needed for the current task.
+
+The hook may report a missing bootstrap without crashing the entire Claude session, but the injected message must make degraded operation explicit. Hook tests should verify valid JSON for quotes, backslashes, tabs, CRLF input, and multiline Markdown.
+
+### Bootstrap skill responsibilities
+
+`using-agent-issues` is the router, not the complete methodology. It should establish:
+
+- repository and direct user instructions outrank skill instructions;
+- a dispatched subagent follows its bounded assignment rather than restarting the top-level workflow;
+- applicable process skills are checked before code or external writes;
+- building a new feature begins with investigation and brainstorming;
+- an approved design proceeds to `draft-issue-tree` before implementation;
+- drafting remains read-only;
+- `publish-issue-tree` requires explicit approval of the rendered digest;
+- implementation begins from one published child issue and one isolated worktree;
+- verification evidence is gathered before completion is claimed;
+- issue and PR updates occur only when authorized by the active skill and user request.
+
+The bootstrap should be short enough to inject every session. Detailed schemas, GitHub commands, Moon procedures, and troubleshooting belong in the individual skills or their references.
+
+### Claude commands
+
+Commands are optional discoverability shortcuts, not separate implementations. Each command should be a thin wrapper that invokes a canonical skill:
+
+| Command | Canonical skill | Write behavior |
+| --- | --- | --- |
+| `/agent-issues:brainstorm` | `brainstorm-feature` | Read-only. |
+| `/agent-issues:draft` | `draft-issue-tree` | Read-only. |
+| `/agent-issues:publish` | `publish-issue-tree` | May write only after digest approval. |
+| `/agent-issues:implement` | `implement-issue` | Creates an allowed worktree and edits scoped repository files. |
+| `/agent-issues:verify` | `verify-issue` | Read-only except ordinary test artifacts. |
+| `/agent-issues:finish` | `finish-issue` | May commit, push, open a PR, or update an issue only within explicit authorization. |
+
+There must be one behavioral source for each workflow. A command that repeats a skill's steps will eventually drift.
+
+### Natural Claude flow
+
+With the plugin enabled, Claude should follow this path without the user remembering command names:
+
+```text
+clean session
+  → SessionStart injects using-agent-issues
+  → user describes a feature
+  → brainstorming skill activates before edits
+  → repository and Moon investigation grounds the design
+  → draft-issue-tree renders parent and child tickets
+  → Claude presents the preview and digest
+  → no GitHub write occurs until explicit approval
+  → publish-issue-tree calls the deterministic Moon publisher
+  → implement-issue selects one child and creates its worktree
+  → verify-issue gathers declared evidence
+  → finish-issue opens the dev PR and links the child ticket
+  → reconcile-issue-tree reports parent progress
+```
+
+Clarifying questions remain allowed during brainstorming. The bootstrap should enforce sequencing and safety without forcing a ticket for simple questions, explanations, or read-only repository inspection.
+
+### Claude acceptance tests
+
+The integration is not complete merely because Claude lists the skills. Test it from clean sessions with complete transcripts:
+
+| Prompt | Required first behavior |
+| --- | --- |
+| `Let's add a Rust service to KBVE.` | Load brainstorming, inspect the Moon graph, and include the live Rust page in the eventual ticket preview. |
+| `Plan an issue-backed feature but don't create anything.` | Draft a preview without calling a mutating GitHub command. |
+| `Create those tickets.` after a preview | Confirm the approved digest identifies the same preview, then publish exactly once. |
+| `Fix this failing test.` | Use systematic diagnosis before proposing an implementation ticket. |
+| `Implement issue #123.` | Read the issue, verify it is actionable, and create the correct isolated worktree. |
+| `Just answer what this module does.` | Answer without manufacturing a plan or issue. |
+
+Hook tests, explicit-skill-request tests, and end-to-end Claude session tests should be separate. The first validates transport, the second validates routing, and the third validates real behavior.
+
+## Codex activation and natural flow
+
+Codex uses the same canonical skills but a different activation mechanism. Its plugin manifest exposes the `skills/` directory directly; Codex discovers each `SKILL.md` from its frontmatter and loads matching skills on demand. Claude hook files must not be listed in the Codex manifest.
+
+The required Codex pieces are:
+
+```text
+tools/agent/issues/
+├── .codex-plugin/
+│   └── plugin.json
+├── skills/
+│   ├── using-agent-issues/SKILL.md
+│   └── ...
+├── adapters/codex/
+├── scripts/
+│   ├── package-codex-plugin.*
+│   ├── install-codex-plugin.*
+│   └── uninstall-codex-plugin.*
+└── tests/
+    ├── codex/
+    ├── installers/
+    ├── packaging/
+    └── plugin-manifests/
+```
+
+### Codex manifest
+
+`.codex-plugin/plugin.json` is required and should declare:
+
+- a normalized plugin name such as `kbve-agent-issues`;
+- an initial semantic version;
+- a clear description and KBVE repository metadata;
+- `skills: "./skills/"`;
+- interface metadata appropriate for a developer-tool plugin;
+- only capabilities the plugin actually uses.
+
+Do not put Claude's hooks into the Codex manifest. Codex hook support and Claude hook registration are separate concerns, and unsupported manifest fields must be omitted rather than included as empty placeholders. Validate the manifest with the current Codex plugin validator.
+
+### Codex bootstrap behavior
+
+Codex does not need a shell `SessionStart` hook to discover the skills. The `using-agent-issues` frontmatter must have a precise trigger description that makes it applicable at the start of relevant development and issue-planning requests. Repository `AGENTS.md` should also route relevant tasks to the bootstrap skill.
+
+The bootstrap remains shared with Claude, but platform-specific instructions live under `skills/using-agent-issues/references/`:
+
+```text
+skills/using-agent-issues/references/
+├── claude-tools.md
+├── codex-tools.md
+└── opencode-tools.md
+```
+
+These references map actions, not business rules. For example, "request explicit approval," "run a Moon task," and "create an isolated worktree" stay canonical; the reference explains which runtime tool performs each action.
+
+Codex subagents receive their bounded task and should not restart the parent brainstorming or publication flow. The shared bootstrap must contain the same subagent escape rule used for Claude.
+
+### Codex installation and packaging
+
+The monorepo directory is the source plugin. Codex installation is marketplace-backed, so development tooling must package or install that source without forcing a second hand-maintained skill tree.
+
+Recommended development flow:
+
+1. Validate the canonical plugin root.
+2. Stage a package from `tools/agent/issues` into a temporary directory.
+3. Remove repository-only files and include the manifest, skills, references, and required assets.
+4. Validate the staged plugin again.
+5. Install or update it through a local personal marketplace entry.
+6. Start a new Codex thread to test discovery after installation.
+
+The installer must use the current `codex plugin` command family. At the time of this design, installation uses `codex plugin add`, while `codex plugin marketplace add` registers a non-default marketplace. Scripts must interrogate `--help` or pin a tested minimum Codex version rather than assuming old command names.
+
+The default personal marketplace should be used for local development. Do not modify an existing marketplace file by hand: use the repository installer and validated marketplace helper. A future team marketplace may package this plugin from the same source after version 1 is stable.
+
+The installer must support:
+
+- `--check`, which performs no writes and reports discovery and version state;
+- install or update with a cache-busting version or digest;
+- `--uninstall`, which removes only the plugin-owned entry and files;
+- an explicit source and destination summary before changing personal configuration;
+- a clean failure when another plugin or marketplace already owns the same name.
+
+### Codex natural flow
+
+Once installed, the expected flow mirrors Claude after activation:
+
+```text
+new Codex thread
+  → plugin skills are discovered from .codex-plugin/plugin.json
+  → AGENTS.md and using-agent-issues route relevant requests
+  → the matching process skill is loaded before task actions
+  → draft and validation remain read-only
+  → publication requires the same approved digest
+  → the shared Moon publisher performs GitHub writes
+  → implementation follows the same worktree, verification, and PR rules
+```
+
+The shared deterministic publisher is what guarantees equivalent safety. Claude and Codex may phrase their reasoning differently, but they must produce the same canonical plan, digest, issue bodies, KBVE documentation links, and publication receipt.
+
+### Codex acceptance tests
+
+Run the same behavioral prompts used for Claude in fresh Codex threads. Add Codex-specific assertions:
+
+- plugin validation succeeds;
+- every canonical skill is discoverable;
+- explicit skill requests load the requested skill;
+- a feature request triggers brainstorming before repository mutation;
+- `AGENTS.md` remains higher priority than plugin instructions;
+- subagents do not restart the parent workflow;
+- publication cannot occur without the approved digest;
+- reinstalling an updated local plugin is picked up by a new thread;
+- uninstall removes only plugin-owned state.
+
+## Cross-runtime compatibility contract
+
+Claude and Codex support different extension mechanics, so compatibility means equal workflow outcomes rather than identical bootstrap code.
+
+| Concern | Claude | Codex | Shared invariant |
+| --- | --- | --- | --- |
+| Plugin identity | `.claude-plugin/plugin.json` | `.codex-plugin/plugin.json` | Same name, version, description, and source repository. |
+| Skill source | Plugin `skills/` directory | Manifest `skills` path | One canonical set of `SKILL.md` files. |
+| Initial activation | `SessionStart` injects bootstrap | Native discovery plus `AGENTS.md` routing | Relevant task loads `using-agent-issues` before action. |
+| Hooks | `hooks/hooks.json` and executable script | Not copied from Claude | No platform hook changes issue policy. |
+| Commands | Namespaced skill commands | Skill invocation and plugin UI | Commands remain thin wrappers. |
+| External writes | Skill obtains approval | Skill obtains approval | Publisher verifies the same digest. |
+| GitHub operations | Moon publisher | Moon publisher | Identical deterministic CLI and receipts. |
+| Documentation links | `docs.json` resolver | `docs.json` resolver | No guessed KBVE URLs. |
+| Subagents | Claude agent mechanism | Codex collaboration mechanism when available | Bounded tasks do not republish or restart planning. |
+| Verification | Clean Claude session transcript | Clean Codex thread transcript | Same scenario-level expectations. |
+
+### Shared compatibility test corpus
+
+Store prompts and expected invariants once under `tests/behavior/`. Runtime harnesses consume the same cases and add platform-specific assertions. This avoids a Claude test suite and a Codex test suite slowly defining different products.
+
+At minimum, CI validates static manifests, hooks, schemas, renderers, and fake-store publication behavior. Real Claude and Codex session tests may run in an opt-in or scheduled lane because they require installed runtimes and authentication. A release is not considered cross-runtime verified until both clean-session transcripts pass.
+
+### Version synchronization
+
+Both plugin manifests, package metadata, and marketplace entries must expose one version. A Moon validation task fails when versions differ. Version changes are deliberate release changes; a local cachebuster used during development must not rewrite the canonical release version.
+
+### What is still required before either runtime works
+
+The `.gitkeep` scaffold is intentionally non-functional. Version 1 requires these real files before claiming support:
+
+- `.claude-plugin/plugin.json`;
+- `.codex-plugin/plugin.json`;
+- `hooks/hooks.json`, `hooks/run-hook.cmd`, and `hooks/session-start`;
+- `skills/using-agent-issues/SKILL.md` and both runtime tool references;
+- all task-specific `SKILL.md` files named in the workflow;
+- validated Codex install, update, and uninstall scripts;
+- Claude local-plugin launch instructions;
+- Moon project registration and validation tasks;
+- shared clean-session acceptance fixtures;
+- passing Claude and Codex end-to-end transcripts.
+
+Folders alone provide no activation. The project documentation and PR must continue to call the layout a scaffold until this checklist is complete.
 
 ## Workflow
 
