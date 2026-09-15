@@ -327,7 +327,7 @@ type Ordered<'w, 's> = Query<
 >;
 
 /// Steers toward the destination, and gets out of the way of anything else.
-fn walk_the_order(mut commands: Commands, grid: Option<Res<NavGrid>>, mut player: Ordered) {
+pub fn walk_the_order(mut commands: Commands, grid: Option<Res<NavGrid>>, mut player: Ordered) {
     for (entity, transform, mut intent, order, mut route, dead) in &mut player {
         // A key pressed this frame is the player taking over, and a dead player
         // is not walking anywhere. Both drop the order rather than compete with
