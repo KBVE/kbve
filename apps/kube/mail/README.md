@@ -20,6 +20,12 @@ The successor to [`herbmail`](../herbmail/README.md). Same axum API surface (`/m
 The Application is commented out in `apps/kube/kustomization.yaml` because no `ghcr.io/kbve/mail:<version>` image is published yet. Order of operations:
 
 1. Release the crate so the image and tag exist (`services/mail/version.toml`, then the tag pipeline writes the pin into `mail-deployment.yaml` via `KUBE_DEPLOYMENT_YAMLS`).
+
+   **A package's first publish lands private.** GitHub defaults new packages to private, nothing in the release pipeline changes that, and no deployment in this repo carries an `imagePullSecrets` — every other `ghcr.io/kbve/*` image is public, so the cluster pulls anonymously. A private one fails as `ImagePullBackOff` with `failed to fetch anonymous token: 401 Unauthorized`, which reads like a broken image rather than a permissions setting.
+
+   There is no REST endpoint for container package visibility, so this is a one-time manual step per new package: **Package settings → Change visibility → Public**. The pod recovers on its next backoff retry; no redeploy.
+
+   Note that `docker manifest inspect` does **not** catch this. A developer's local Docker is logged into ghcr, so the image resolves for them and fails for the cluster.
 2. Uncomment `- mail/application.yaml` in `apps/kube/kustomization.yaml`.
 3. Run `./seal-stalwart-hook-secret.sh` and add the output to `manifest/kustomization.yaml`. SealedSecrets are scoped per namespace + name, so herbmail's existing blob **cannot** be reused here — it will not decrypt in the `mail` namespace. Until a secret exists, `/hooks/stalwart` answers 503 and the rest of the service runs fine.
 
