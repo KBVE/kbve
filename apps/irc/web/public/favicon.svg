@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-	<rect width="512" height="512" rx="96" fill="#13131c"/>
-	<rect x="16" y="16" width="480" height="480" rx="84" fill="none" stroke="#6366f1" stroke-opacity="0.3" stroke-width="10"/>
-	<text x="256" y="256" text-anchor="middle" dominant-baseline="central" font-family="Georgia, 'Times New Roman', serif" font-size="210" font-weight="700" letter-spacing="4" fill="#6366f1">KC</text>
-</svg>

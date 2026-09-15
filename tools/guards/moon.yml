@@ -40,7 +40,7 @@ tasks:
             runFromWorkspaceRoot: true
 
     lint:
-        deps: ['~:lint-paths', '~:lint-lfs', '~:lint-sites']
+        deps: ['~:lint-paths', '~:lint-lfs', '~:lint-sites', '~:lint-helm']
         script: >-
             python3 tools/guards/sync-cargo-workspace-stubs.py --check
             && ./tools/guards/kong-config-hash.sh --check
@@ -104,5 +104,18 @@ tasks:
             - '/apps/**/moon.yml'
             - '/tools/guards/check-site-health.py'
             - '/tools/guards/site-health-baseline.txt'
+        options:
+            runFromWorkspaceRoot: true
+
+    # A values file is not the deployed config. The forgejo chart takes one
+    # `gitea.config` key per app.ini section, so the LFS GC cron nested under
+    # `cron:` rendered as the literal `gc_lfs=map[ENABLED:true ...]` and was
+    # ignored for months while /data/lfs grew. Renders the chart and reads what
+    # actually comes out, which no diff of the values can tell you.
+    lint-helm:
+        command: 'python3 tools/guards/check-helm-values.py'
+        inputs:
+            - '/apps/kube/**/application.yaml'
+            - '/tools/guards/check-helm-values.py'
         options:
             runFromWorkspaceRoot: true
