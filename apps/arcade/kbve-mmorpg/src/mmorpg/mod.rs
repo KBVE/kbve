@@ -4,6 +4,7 @@ pub mod action;
 pub mod blood;
 pub mod camera;
 pub mod character;
+pub mod click_move;
 pub mod combat;
 pub mod foot_ik;
 pub mod gaze;
@@ -51,6 +52,7 @@ impl Plugin for MmorpgPlugin {
             ui::UiPlugin,
         ))
         .add_plugins((
+            click_move::ClickMovePlugin,
             blood::BloodPlugin,
             style::StylePlugin,
             wardrobe::WardrobePlugin,
