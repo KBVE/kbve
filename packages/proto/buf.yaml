@@ -36,6 +36,11 @@ lint:
   # 0 is pending. Each of those zeros is also the column's own DEFAULT, so an
   # unset field decodes to what the database would have stored.
   #
+  # The job board's enums are the same case at scale: its Postgres columns
+  # are integers with CHECK constraints, and nine of them treat zero as a
+  # real value -- a draft gig, a submitted application, an active
+  # engagement, an open report, a remote gig, a pending membership.
+  #
   # The frozen mc proto shows what the alternative costs. It bought an
   # UNSPECIFIED zero by offsetting every value by one, which left every number
   # on the enum one away from every number on the wire.
@@ -43,6 +48,7 @@ lint:
     ENUM_ZERO_VALUE_SUFFIX:
       - kbve/empire/v1/empire.proto
       - kbve/git/v1/git_event_queue.proto
+      - kbve/jobboard/v1/jobboard.proto
       - kbve/mc/v1/mc_lot.proto
     RPC_REQUEST_STANDARD_NAME:
       - kbve/redis/v1/redis.proto
