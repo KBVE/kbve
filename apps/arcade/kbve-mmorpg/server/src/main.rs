@@ -101,6 +101,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             private_key,
             game_addr,
             public_ws_url,
+            started: std::time::Instant::now(),
             players: http_players,
             max_players,
             mint_limit,

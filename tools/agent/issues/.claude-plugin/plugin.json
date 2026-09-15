@@ -1,0 +1,9 @@
+{
+	"name": "kbve-agent-issues",
+	"version": "0.1.0",
+	"description": "Plan and execute KBVE work through validated GitHub issue trees.",
+	"author": { "name": "KBVE" },
+	"homepage": "https://kbve.com/graph/",
+	"repository": "https://github.com/KBVE/kbve",
+	"license": "AGPL-3.0"
+}

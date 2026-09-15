@@ -14,13 +14,11 @@ tasks:
             ]
         options:
             runFromWorkspaceRoot: true
-    generate-buf:
-        script: 'npx buf generate packages/data/proto --template apps/kbve/astro-kbve/buf.gen.yaml'
-        inputs: ['**/*.proto']
-        outputs: ['/apps/kbve/astro-kbve/src/generated/proto']
-        options:
-            runFromWorkspaceRoot: true
+    # generate-buf was a third copy of the same dead ts-proto generation the
+    # two apps ran -- same template, same output directory, nothing importing
+    # the result. generate is the Zod half now, which is the half that has
+    # consumers.
     generate:
-        deps: ['~:generate-zod', '~:generate-buf']
+        deps: ['~:generate-zod']
         options:
             cache: false
