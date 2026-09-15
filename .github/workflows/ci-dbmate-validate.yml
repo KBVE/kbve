@@ -154,11 +154,20 @@ jobs:
             # we run each companion .test.sql's SEED + ASSERT_AFTER_UP against it
             # (the ASSERT_AFTER_DOWN sections are exercised by test-migration.sh
             # locally; the up/rollback/up steps above already prove down applies).
+            #
+            # These run at HEAD, so a test listed here has to assert the contract
+            # as it currently stands, not as it stood when its migration landed.
+            # When a migration supersedes an earlier one's surface, the entry
+            # moves to the newer test rather than the older one being patched --
+            # the older test still has to describe its own migration, because
+            # test-migration.sh runs it with the schema rolled back to that point.
+            # 20260912200000_mail_inbox_read came off this list for that reason:
+            # 20260914120000 replaced the reads it calls with auth.uid() variants.
             - name: Invariant tests
               working-directory: packages/data/sql/dbmate
               run: |
                   set -euo pipefail
-                  for base in 20260708120000_store_schema_init 20260709170000_store_topup_pod 20260730010000_store_account_read_surface 20260912120000_mail_outbound_hardening 20260912200000_mail_inbox_read; do
+                  for base in 20260708120000_store_schema_init 20260709170000_store_topup_pod 20260730010000_store_account_read_surface 20260912120000_mail_outbound_hardening 20260914120000_mail_reads_auth_uid 20260914130000_mail_definer_owner_grant; do
                     echo "== invariant test: ${base} =="
                     awk '
                       /^-- (SEED|ASSERT_AFTER_UP) *$/ { on=1; next }

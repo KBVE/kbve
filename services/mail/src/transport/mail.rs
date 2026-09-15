@@ -1,4 +1,7 @@
-use std::{sync::OnceLock, time::Duration};
+use std::{
+    sync::OnceLock,
+    time::{Duration, Instant},
+};
 
 use axum::{
     Json, Router,
@@ -94,6 +97,86 @@ fn http_client() -> &'static reqwest::Client {
             .timeout(Duration::from_secs(10))
             .build()
             .expect("reqwest client")
+    })
+}
+
+/// Per-sender fixed window over `/mail/send`.
+///
+/// `mail.outbound_daily_cap` is the policy; this is only about what a burst
+/// costs to refuse. The cap lives in Postgres and is reached through
+/// `herbmail_outbound_prepare`, so every attempt -- including every rejected
+/// one -- is a round trip. A sender who ignores the 429s is then free to make
+/// the database do the work of saying no, indefinitely.
+///
+/// In-memory and therefore per-pod: the mail Deployment runs one replica, and
+/// if it grows the effective limit multiplies by the replica count rather than
+/// failing open. A shared counter in Valkey is the move if that day comes; the
+/// daily cap in Postgres is the thing that has to be exact, not this.
+struct RateLimiter {
+    window: Duration,
+    max: u32,
+    hits: std::sync::Mutex<std::collections::HashMap<String, (Instant, u32)>>,
+}
+
+impl RateLimiter {
+    fn new(window: Duration, max: u32) -> Self {
+        Self {
+            window,
+            max,
+            hits: std::sync::Mutex::new(std::collections::HashMap::new()),
+        }
+    }
+
+    /// `Ok` to proceed, `Err(retry_after)` to refuse.
+    fn check(&self, key: &str, now: Instant) -> Result<(), Duration> {
+        let mut hits = match self.hits.lock() {
+            Ok(h) => h,
+            // A poisoned lock means another request panicked mid-check. Failing
+            // closed would wedge sending for the life of the pod, so take the
+            // map back and carry on: the daily cap still holds the line.
+            Err(poisoned) => poisoned.into_inner(),
+        };
+
+        // Reclaims closed windows so the map tracks active senders rather than
+        // every sender the pod has ever seen. It does not evict open windows --
+        // that would hand back budget to whoever is mid-burst -- so the live
+        // size is bounded by distinct senders within one window, and a key can
+        // only be minted by a JWT this service verified.
+        if hits.len() > 4096 {
+            hits.retain(|_, (started, _)| now.duration_since(*started) < self.window);
+        }
+
+        match hits.get_mut(key) {
+            Some((started, count)) if now.duration_since(*started) < self.window => {
+                if *count >= self.max {
+                    return Err(self.window - now.duration_since(*started));
+                }
+                *count += 1;
+                Ok(())
+            }
+            // No window, or the previous one has closed: start a fresh one.
+            slot => {
+                match slot {
+                    Some(existing) => *existing = (now, 1),
+                    None => {
+                        hits.insert(key.to_string(), (now, 1));
+                    }
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+fn send_limiter() -> &'static RateLimiter {
+    static LIMITER: OnceLock<RateLimiter> = OnceLock::new();
+    LIMITER.get_or_init(|| {
+        let max = std::env::var("MAIL_SEND_RATE_PER_MINUTE")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(10);
+        RateLimiter::new(Duration::from_secs(60), max)
     })
 }
 
@@ -727,6 +810,21 @@ async fn send(headers: HeaderMap, Json(req): Json<SendRequest>) -> Response {
         Ok(u) => u,
         Err(r) => return r.into_response(),
     };
+    // Before `herbmail_outbound_prepare`, which is the only other thing that
+    // says no. That one costs a round trip to Postgres to reach the daily cap,
+    // so without this a loop is a free amplifier: every rejected attempt still
+    // runs the cap query. Refuse the burst here, where it costs a hash lookup.
+    if let Err(retry_after) = send_limiter().check(&user.user_id, Instant::now()) {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            [(
+                header::RETRY_AFTER,
+                retry_after.as_secs().max(1).to_string(),
+            )],
+            Json(json!({ "error": "rate_limited" })),
+        )
+            .into_response();
+    }
     if req.subject.len() > MAX_SUBJECT || req.body.len() > MAX_BODY || req.to.len() > MAX_RECIPIENT
     {
         return error(StatusCode::UNPROCESSABLE_ENTITY, "message too large").into_response();
@@ -816,6 +914,78 @@ mod tests {
     use super::*;
     use axum::body::Body;
     use tower::ServiceExt;
+
+    #[test]
+    fn the_limiter_admits_up_to_the_cap_then_refuses() {
+        let limiter = RateLimiter::new(Duration::from_secs(60), 3);
+        let t0 = Instant::now();
+        for i in 0..3 {
+            assert!(
+                limiter.check("alice", t0).is_ok(),
+                "attempt {i} should be admitted"
+            );
+        }
+        let Err(retry_after) = limiter.check("alice", t0) else {
+            panic!("the fourth attempt should have been refused");
+        };
+        assert!(retry_after <= Duration::from_secs(60));
+    }
+
+    #[test]
+    fn the_limiter_counts_each_sender_separately() {
+        let limiter = RateLimiter::new(Duration::from_secs(60), 1);
+        let t0 = Instant::now();
+        assert!(limiter.check("alice", t0).is_ok());
+        assert!(limiter.check("alice", t0).is_err());
+        // Alice exhausting her window must not spend Bob's.
+        assert!(limiter.check("bob", t0).is_ok());
+    }
+
+    #[test]
+    fn the_window_reopens_once_it_has_closed() {
+        let limiter = RateLimiter::new(Duration::from_secs(60), 1);
+        let t0 = Instant::now();
+        assert!(limiter.check("alice", t0).is_ok());
+        assert!(
+            limiter
+                .check("alice", t0 + Duration::from_secs(59))
+                .is_err()
+        );
+        assert!(limiter.check("alice", t0 + Duration::from_secs(61)).is_ok());
+    }
+
+    /// The window is fixed, not sliding: it restarts from the first admitted
+    /// attempt of the new window, so a caller cannot hold one open forever by
+    /// spending against it continuously.
+    #[test]
+    fn a_reopened_window_starts_a_fresh_budget() {
+        let limiter = RateLimiter::new(Duration::from_secs(60), 2);
+        let t0 = Instant::now();
+        assert!(limiter.check("alice", t0).is_ok());
+        assert!(limiter.check("alice", t0).is_ok());
+        assert!(limiter.check("alice", t0).is_err());
+
+        let later = t0 + Duration::from_secs(61);
+        assert!(limiter.check("alice", later).is_ok());
+        assert!(limiter.check("alice", later).is_ok());
+        assert!(limiter.check("alice", later).is_err());
+    }
+
+    /// Pruning is a memory bound, not a reset: it must not hand back budget to
+    /// a sender whose window is still open.
+    #[test]
+    fn pruning_does_not_forgive_an_open_window() {
+        let limiter = RateLimiter::new(Duration::from_secs(60), 1);
+        let t0 = Instant::now();
+        assert!(limiter.check("alice", t0).is_ok());
+        for i in 0..5000 {
+            let _ = limiter.check(&format!("filler-{i}"), t0);
+        }
+        assert!(
+            limiter.check("alice", t0).is_err(),
+            "alice's window survived the prune"
+        );
+    }
 
     #[tokio::test]
     async fn rejects_without_bearer() {
