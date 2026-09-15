@@ -39,7 +39,7 @@ tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 # WASM (web_sys WebSocket) — used by isometric game in browser
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"
-web-sys = { version = "0.3", features = ["WebSocket", "MessageEvent", "BinaryType", "ErrorEvent", "CloseEvent"] }
+web-sys = { version = "0.3", features = ["WebSocket", "MessageEvent", "BinaryType", "ErrorEvent", "CloseEvent", "Window"] }
 js-sys = "0.3"
 
 [features]

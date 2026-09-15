@@ -41,6 +41,11 @@ pub use config::{IrcConfig, IrcTransport};
 pub use message::{ChatMessage, MessageKind};
 pub use proto::chat::{ChatEnvelope, ChatKind, Platform};
 
+// Used by the WASM transport; compiled on every target so its rules stay
+// covered by `cargo test` on the host, where `web_sys` timers cannot run.
+#[cfg(any(target_arch = "wasm32", test))]
+mod reconnect;
+
 #[cfg(not(target_arch = "wasm32"))]
 mod client_native;
 #[cfg(not(target_arch = "wasm32"))]
