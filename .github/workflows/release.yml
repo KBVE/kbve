@@ -56,6 +56,7 @@ jobs:
             tauri_platforms: ${{ steps.tag.outputs.tauri_platforms }}
             tauri_notarize: ${{ steps.tag.outputs.tauri_notarize }}
             web_game_needs_rust: ${{ steps.tag.outputs.web_game_needs_rust }}
+            web_image: ${{ steps.tag.outputs.web_image }}
             dispatched_at: ${{ steps.tag.outputs.dispatched_at }}
             has_e2e: ${{ steps.tag.outputs.has_e2e }}
             has_test: ${{ steps.tag.outputs.has_test }}
@@ -306,7 +307,7 @@ jobs:
     # deployment pin is asked for here.
     deploy:
         name: Pin the deployment tag
-        needs: [verify, docker]
+        needs: [verify, docker, web-game]
         if: ${{ !cancelled() && !failure() && github.event_name == 'push' && needs.verify.outputs.deployment_yamls != '' }}
         permissions:
             contents: write
@@ -322,7 +323,10 @@ jobs:
             version_toml_path: ${{ needs.verify.outputs.version_toml_path }}
             version_target_path: ${{ needs.verify.outputs.version_target_path }}
             mdx_path: ${{ needs.verify.outputs.mdx_path }}
-            image_name: ghcr.io/${{ needs.verify.outputs.docker_image }}
+            # A web game has no docker lane; its image is built by the
+            # web-game lane instead, so the pin reads whichever one this tag
+            # actually published.
+            image_name: ${{ needs.verify.outputs.docker_image != '' && format('ghcr.io/{0}', needs.verify.outputs.docker_image) || needs.verify.outputs.web_image }}
             deployment_yamls: ${{ needs.verify.outputs.deployment_yamls }}
         secrets:
             # TRIGGER_PAT names the input, not a secret: nothing by that name
@@ -491,6 +495,7 @@ jobs:
         if: ${{ github.event_name == 'push' && contains(fromJSON(needs.verify.outputs.lanes), 'web-game') }}
         permissions:
             contents: read
+            packages: write
         uses: ./.github/workflows/ci-web-game.yml
         with:
             project: ${{ needs.verify.outputs.project }}

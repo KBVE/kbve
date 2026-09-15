@@ -71,6 +71,7 @@ run-name: 'CI - Web Game / ${{ inputs.project }} v${{ inputs.version }}'
 
 permissions:
     contents: read
+    packages: write
 
 concurrency:
     group: web-game-${{ inputs.project }}
@@ -238,6 +239,43 @@ jobs:
                   else
                     echo "::notice::$PROJECT has no smoke task; skipping"
                   fi
+
+            # The same bundle, baked into an nginx image so the game is also
+            # playable on its own domain. Built from the dist the steps above
+            # already produced -- the wasm is not compiled twice -- with that
+            # tree handed in as a named build context so the image's own context
+            # stays the two files it adds.
+            - name: Log in to ghcr
+              if: ${{ fromJSON(inputs.publish).web_image != '' }}
+              uses: docker/login-action@v3
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+
+            - name: Set up Buildx
+              if: ${{ fromJSON(inputs.publish).web_image != '' }}
+              uses: docker/setup-buildx-action@v3
+
+            - name: Build and push the web image
+              if: ${{ fromJSON(inputs.publish).web_image != '' }}
+              env:
+                  IMAGE: ${{ fromJSON(inputs.publish).web_image }}
+                  CONTEXT: ${{ fromJSON(inputs.publish).web_image_context }}
+                  DIST: ${{ steps.dist.outputs.path }}
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  set -euo pipefail
+                  [ -n "$CONTEXT" ] || {
+                    echo "::error::WEB_IMAGE is set but WEB_IMAGE_CONTEXT is not"
+                    exit 1
+                  }
+                  docker buildx build \
+                      --push \
+                      --build-context "dist=$DIST" \
+                      -t "$IMAGE:$VERSION" \
+                      -t "$IMAGE:latest" \
+                      "$CONTEXT"
 
             # Absent on a fork, where the build is still worth running and the
             # push is not possible. Saying so beats failing on a missing secret.

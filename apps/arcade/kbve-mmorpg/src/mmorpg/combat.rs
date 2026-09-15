@@ -7,11 +7,13 @@
 //! target, how a target is chosen, and what the view does about it.
 
 use avian3d::prelude::LinearVelocity;
+use bevy::ecs::system::SystemParam;
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use combat::{
-    AbilityBar, AbilityDenied, AbilityLanded, ActiveEffects, CombatPlugin, CombatSystems,
-    Combatant, Dead, Denial, Died, Outcome, Stats, UseAbility,
+    AbilityBar, AbilityDenied, AbilityLanded, AbilityStarted, ActiveEffects, Aim, Casting,
+    CombatPlugin, CombatSystems, Combatant, Dead, Denial, Died, EffectKind, GLOBAL_COOLDOWN,
+    Millis, Outcome, Readiness, Stats, Timer, UseAbility, usable,
 };
 pub use mmorpg_rules::player_stats;
 use mmorpg_rules::{RESOURCE, dummy_stats, starting_abilities};
@@ -319,11 +321,123 @@ pub struct ServerResolves(pub bool);
 #[derive(Resource, Default, Debug)]
 pub struct PendingStrike(pub Option<(usize, Option<Entity>)>);
 
+/// The local body's own view of whether it may swing.
+///
+/// The same components the `combat` crate reads when it resolves one, because
+/// the point is to reach the answer it would have reached: a press this refuses
+/// is a press the server would refuse too, and one it allows is one the server
+/// is about to allow.
+#[derive(SystemParam)]
+pub struct Swinger<'w, 's> {
+    bars: Query<
+        'w,
+        's,
+        (
+            &'static mut AbilityBar,
+            &'static Combatant,
+            &'static ActiveEffects,
+        ),
+    >,
+    casting: Query<'w, 's, (), With<Casting>>,
+    dead: Query<'w, 's, (), With<Dead>>,
+    at: Query<'w, 's, &'static Transform>,
+}
+
+/// Everything a press needs in order to go out, bundled.
+///
+/// One parameter rather than four, so the two systems that send a press take an
+/// argument list a reader can hold in their head and a fifth thing needed later
+/// reaches both at once.
+#[derive(SystemParam)]
+pub struct SwingRoute<'w, 's> {
+    remote: Res<'w, ServerResolves>,
+    pending: ResMut<'w, PendingStrike>,
+    swinger: Swinger<'w, 's>,
+    started: MessageWriter<'w, AbilityStarted>,
+}
+
+/// Starts a swing locally, and says whether it may be sent at all.
+///
+/// Only instants are begun here. A cast is left entirely to the server: its
+/// animation is a channel that the resolution replaces, and a channel begun
+/// here would have nothing to end it -- the server answers a cast with
+/// replicated health, not with the landing message the release plays off. A
+/// wind-up that never puts the arm down is worse than one that starts late.
+fn predicted(
+    swinger: &mut Swinger,
+    started: &mut MessageWriter<AbilityStarted>,
+    player: Entity,
+    slot: usize,
+    target: Option<Entity>,
+) -> bool {
+    if swinger.dead.get(player).is_ok() {
+        return false;
+    }
+
+    let Ok((bar, combatant, effects)) = swinger.bars.get(player) else {
+        return false;
+    };
+    let Some(slotted) = bar.slots.get(slot).copied() else {
+        return false;
+    };
+    if !slotted.ability.cast_time.is_zero() {
+        // Sent, but not begun here.
+        return true;
+    }
+
+    let live_target = target.filter(|target| swinger.dead.get(*target).is_err());
+    let aim = match live_target {
+        None => Aim::NONE,
+        Some(target) => match (swinger.at.get(player), swinger.at.get(target)) {
+            (Ok(here), Ok(there)) => {
+                let metres = here.translation.distance(there.translation);
+                Aim::at((metres * 100.0).round().max(0.0) as u32)
+            }
+            // Selected but not placed, which the crate is careful to treat as a
+            // target whose range is unknown rather than as no target at all.
+            _ => Aim::unmeasured(),
+        },
+    };
+
+    let state = Readiness {
+        cooldown: slotted.cooldown,
+        global_cooldown: bar.global_cooldown,
+        resource: combatant.resource,
+        health: combatant.health,
+        stunned: effects.has(EffectKind::Stunned),
+        casting: swinger.casting.get(player).is_ok(),
+    };
+
+    if usable(&slotted.ability, &state, aim).is_err() {
+        return false;
+    }
+
+    // Started here as well as there. The two clocks are independent and drift
+    // by the round trip, which is the trade every game of this shape makes: a
+    // bar that only ticks on the server's answer is a bar that stutters.
+    let Ok((mut bar, ..)) = swinger.bars.get_mut(player) else {
+        return false;
+    };
+    if let Some(slotted) = bar.slots.get_mut(slot) {
+        slotted.cooldown = Timer::new(slotted.ability.cooldown);
+    }
+    if slotted.ability.on_global_cooldown {
+        bar.global_cooldown = Timer::new(GLOBAL_COOLDOWN);
+    }
+
+    started.write(AbilityStarted {
+        caster: player,
+        slot,
+        target: live_target,
+        cast_time: Millis::ZERO,
+    });
+    true
+}
+
 fn read_ability_keys(
     keys: Res<ButtonInput<KeyCode>>,
     players: Query<(Entity, &Target), With<Player>>,
-    remote: Res<ServerResolves>,
-    mut pending: ResMut<PendingStrike>,
+    mut route: SwingRoute,
     mut requests: MessageWriter<UseAbility>,
     mut commands: Commands,
 ) {
@@ -340,12 +454,37 @@ fn read_ability_keys(
                 // Replaces whatever was queued: the last thing pressed is what
                 // the player wants, not the first.
                 commands.entity(player).remove::<Queued>();
-                if remote.0 {
-                    // Handed to the wire instead. Nothing is resolved here and
-                    // nothing is queued here either -- the server refuses what
-                    // is on cooldown, and a refusal it never told us about is
-                    // not one to retry.
-                    pending.0 = Some((slot, target.0));
+                if route.remote.0 {
+                    // Handed to the wire, and begun here. What is predicted is
+                    // the swing, never its result: the arm moves and the
+                    // cooldown starts on the frame the key goes down, and what
+                    // the blow was worth arrives as replicated health.
+                    //
+                    // The damage itself cannot be predicted and should not be
+                    // faked. The server rolls from one seeded generator that
+                    // every combatant in the world advances -- every dummy's
+                    // swing moves it -- so a client cannot know the stream
+                    // position its own roll would be drawn at. A number shown
+                    // here would be a guess corrected a moment later, which is
+                    // worse than a number that arrives late.
+                    if predicted(
+                        &mut route.swinger,
+                        &mut route.started,
+                        player,
+                        slot,
+                        target.0,
+                    ) {
+                        route.pending.0 = Some((slot, target.0));
+                    } else {
+                        // Refused locally, so nothing is sent. The same press
+                        // an offline player would have had refused, refused at
+                        // the same moment and for the same reason.
+                        commands.entity(player).insert(Queued {
+                            slot,
+                            target: target.0,
+                            remaining: QUEUE_SECONDS,
+                        });
+                    }
                 } else {
                     requests.write(UseAbility {
                         caster: player,
@@ -359,8 +498,14 @@ fn read_ability_keys(
 }
 
 /// Re-issues a queued press while it is still wanted.
+///
+/// By whichever route the press would have taken when it was made. A queue that
+/// always wrote `UseAbility` would resolve the retry locally while the server
+/// owned the fight -- the client applying damage nobody else's world agrees
+/// with, from a press the server never saw.
 fn flush_queue(
     time: Res<Time>,
+    mut route: SwingRoute,
     mut queued: Query<(Entity, &mut Queued)>,
     mut requests: MessageWriter<UseAbility>,
     mut commands: Commands,
@@ -371,11 +516,22 @@ fn flush_queue(
             commands.entity(entity).remove::<Queued>();
             continue;
         }
-        requests.write(UseAbility {
-            caster: entity,
-            slot: queue.slot,
-            target: queue.target,
-        });
+
+        let (slot, target) = (queue.slot, queue.target);
+        if route.remote.0 {
+            // Landed at last: the retry that finds the cooldown up stops being
+            // a retry, so the queue is dropped rather than left to fire again.
+            if predicted(&mut route.swinger, &mut route.started, entity, slot, target) {
+                route.pending.0 = Some((slot, target));
+                commands.entity(entity).remove::<Queued>();
+            }
+        } else {
+            requests.write(UseAbility {
+                caster: entity,
+                slot,
+                target,
+            });
+        }
     }
 }
 
@@ -594,6 +750,138 @@ mod tests {
     use super::*;
     use combat::{EffectKind, Millis};
     use core::time::Duration;
+
+    /// A world with a player who can swing and a dummy in reach of them.
+    ///
+    /// `remote` is the whole question these tests ask: the same press, with the
+    /// fight owned here or owned by the server.
+    fn ready_to_swing(remote: bool) -> (App, Entity, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins);
+        app.add_plugins(CombatPlugin);
+        app.init_resource::<ButtonInput<KeyCode>>();
+        app.init_resource::<PendingStrike>();
+        app.insert_resource(ServerResolves(remote));
+        app.add_systems(Update, read_ability_keys);
+
+        let player = app
+            .world_mut()
+            .spawn((
+                Player,
+                Target::default(),
+                Combatant::new(300, RESOURCE, player_stats()),
+                ActiveEffects::default(),
+                AbilityBar::new(starting_abilities()),
+                Transform::from_xyz(0.0, 0.0, 0.0),
+            ))
+            .id();
+        let dummy = app
+            .world_mut()
+            .spawn((
+                Faction::Hostile,
+                Combatant::new(220, RESOURCE, dummy_stats()),
+                ActiveEffects::default(),
+                AbilityBar::new(starting_abilities()),
+                // Inside the auto-attack's 150cm.
+                Transform::from_xyz(1.0, 0.0, 0.0),
+            ))
+            .id();
+        app.world_mut()
+            .entity_mut(player)
+            .insert(Target(Some(dummy)));
+
+        (app, player, dummy)
+    }
+
+    /// Presses the auto-attack for one frame.
+    fn press_one(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Digit1);
+        app.update();
+    }
+
+    #[test]
+    fn a_swing_under_the_servers_rule_starts_here_and_lands_there() {
+        let (mut app, player, dummy) = ready_to_swing(true);
+        press_one(&mut app);
+
+        // Begun on the key: the arm moves off this message, and the bar is on
+        // cooldown before any packet has been answered.
+        let started = app
+            .world()
+            .resource::<Messages<AbilityStarted>>()
+            .iter_current_update_messages()
+            .count();
+        assert_eq!(started, 1, "the swing did not start locally");
+
+        let bar = app.world().get::<AbilityBar>(player).expect("bar");
+        assert!(
+            !bar.global_cooldown.is_ready(),
+            "the global cooldown did not start on the press"
+        );
+
+        // Sent, so the server can resolve it.
+        assert_eq!(
+            app.world().resource::<PendingStrike>().0,
+            Some((0, Some(dummy))),
+            "the swing never reached the wire"
+        );
+
+        // And resolved nowhere near here.
+        let asked = app
+            .world()
+            .resource::<Messages<UseAbility>>()
+            .iter_current_update_messages()
+            .count();
+        assert_eq!(
+            asked, 0,
+            "the client asked its own combat to resolve a swing"
+        );
+        let health = app.world().get::<Combatant>(dummy).expect("dummy").health;
+        assert_eq!(
+            health.current(),
+            220,
+            "the client took health off a body the server owns"
+        );
+    }
+
+    #[test]
+    fn a_swing_in_a_single_player_world_is_resolved_here() {
+        let (mut app, player, dummy) = ready_to_swing(false);
+        press_one(&mut app);
+
+        let asked: Vec<UseAbility> = app
+            .world()
+            .resource::<Messages<UseAbility>>()
+            .iter_current_update_messages()
+            .copied()
+            .collect();
+        assert_eq!(asked.len(), 1, "the offline path stopped asking");
+        assert_eq!(asked[0].caster, player);
+        assert_eq!(asked[0].target, Some(dummy));
+        assert_eq!(
+            app.world().resource::<PendingStrike>().0,
+            None,
+            "a single-player swing was put on a wire that does not exist"
+        );
+    }
+
+    #[test]
+    fn a_second_press_inside_the_cooldown_is_not_sent() {
+        let (mut app, _, _) = ready_to_swing(true);
+        press_one(&mut app);
+        app.world_mut().resource_mut::<PendingStrike>().0 = None;
+
+        // Still held, still inside the global cooldown it just started.
+        app.update();
+
+        assert_eq!(
+            app.world().resource::<PendingStrike>().0,
+            None,
+            "a press the local bar refuses was sent to the server anyway"
+        );
+    }
 
     /// A world holding one corpse that expects to come back at `home`.
     fn buried(home: Vec3, died_at: Vec3) -> (App, Entity) {

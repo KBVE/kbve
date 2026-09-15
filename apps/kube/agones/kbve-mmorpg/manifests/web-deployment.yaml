@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-mmorpg-web
+    namespace: kbve-mmorpg
+    labels:
+        app: kbve-mmorpg-web
+        app.kubernetes.io/part-of: kbve-mmorpg
+        kbve.com/category: game-server
+        kbve.com/stack: agones
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: kbve-mmorpg-web
+    template:
+        metadata:
+            labels:
+                app: kbve-mmorpg-web
+                app.kubernetes.io/part-of: kbve-mmorpg
+        spec:
+            containers:
+                - name: kbve-mmorpg-web
+                  image: ghcr.io/kbve/kbve-mmorpg-web:0.1.3
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - name: http
+                        containerPort: 5403
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: 5403
+                      initialDelaySeconds: 3
+                      periodSeconds: 10
+                  livenessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: 5403
+                      initialDelaySeconds: 5
+                      periodSeconds: 20
+                  resources:
+                      requests:
+                          cpu: 25m
+                          memory: 64Mi
+                      limits:
+                          cpu: 500m
+                          memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-mmorpg-web
+    namespace: kbve-mmorpg
+    labels:
+        app: kbve-mmorpg-web
+        app.kubernetes.io/part-of: kbve-mmorpg
+        kbve.com/category: game-server
+        kbve.com/stack: agones
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-mmorpg-web
+    ports:
+        - name: http
+          port: 5403
+          targetPort: 5403
+          protocol: TCP
