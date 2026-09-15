@@ -7,7 +7,7 @@ import {
 	onMessage,
 	type ChatMessage,
 } from '../service';
-import { formatTime, nickColor } from '../../../lib/chat/format';
+import { formatTime, nickColor } from '../lib/format';
 
 function createMessageNode(msg: ChatMessage): HTMLDivElement {
 	const row = document.createElement('div');

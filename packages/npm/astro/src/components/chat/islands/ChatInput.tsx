@@ -10,7 +10,7 @@ import {
 	sendMessage,
 } from '../service';
 import { $avatarUrl } from '../auth';
-import { nickColor, nickInitial } from '../../../lib/chat/format';
+import { nickColor, nickInitial } from '../lib/format';
 
 const encoder = new TextEncoder();
 

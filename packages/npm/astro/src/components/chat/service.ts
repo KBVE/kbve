@@ -11,9 +11,9 @@ import {
 	switchChannel,
 	systemMessage,
 	type ConnectionStatus,
-} from '../../lib/chat/store';
+} from './lib/store';
 
-export * from '../../lib/chat/store';
+export * from './lib/store';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

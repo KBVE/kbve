@@ -4,6 +4,14 @@ layer: 'library'
 language: 'typescript'
 tags: ['vite', 'vitest', 'npm']
 
+fileGroups:
+    # The chat components typecheck against @kbve/chat, a source-shipped
+    # package with no build of its own. tsconfig.lib.json pulls its sources
+    # into this project, so they are inputs to the build like any local file.
+    sources:
+        - 'src/**/*'
+        - '/packages/npm/chat/src/**/*'
+
 tasks:
     # The suite that tests this package. CI dispatches `<package>:e2e` and does
     # not need to know which project holds the tests.

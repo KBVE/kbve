@@ -13,6 +13,10 @@ export default defineConfig({
 	plugins: [react()],
 	resolve: {
 		alias: {
+			'@kbve/astro/components/chat': resolve(
+				__dirname,
+				'../../../packages/npm/astro/src/components/chat/index.ts',
+			),
 			'@kbve/chat': resolve(
 				__dirname,
 				'../../../packages/npm/chat/src/index.ts',

@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-import AstroChatRoom from '../components/chat/AstroChatRoom.astro';
+import '@kbve/astro/components/chat/chat.css';
+import AstroChatRoom from '@kbve/astro/components/chat/AstroChatRoom.astro';
 import NavBar from '../components/navigation/NavBar.astro';
 ---
 
@@ -25,6 +26,9 @@ import NavBar from '../components/navigation/NavBar.astro';
 		<main class="kbve-chat-page__main">
 			<AstroChatRoom wsUrl="wss://chat.kbve.com/ws" />
 		</main>
+		<script>
+			import '../lib/chat-host';
+		</script>
 	</body>
 </html>
 
