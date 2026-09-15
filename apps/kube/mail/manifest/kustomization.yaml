@@ -11,3 +11,4 @@ resources:
     - mail-externalsecret.yaml
     - mail-deployment.yaml
     - mail-networkpolicy.yaml
+    - reference-grant.yaml

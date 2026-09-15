@@ -1,3 +1,17 @@
+# herbmail.com, split between the site and the API.
+#
+# /mail/* is served by mail-service in the mail namespace; everything else
+# still goes to herbmail-service. Gateway API matches by specificity rather
+# than by listed order, so the longer prefix wins regardless of position
+# here -- but they are written longest-first anyway, because a reader
+# should not have to know that rule to read the file correctly.
+#
+# /hooks/stalwart is deliberately absent. Stalwart calls the MTA hook at an
+# in-cluster Service URL from its own registry (x:MtaHook), never through
+# this gateway, so moving inbound mail is a Stalwart settings change and not
+# a routing one. Leaving it unrouted also stops /hooks/stalwart being
+# reachable from the public internet, which it is today only because `/`
+# catches it.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -11,6 +25,14 @@ spec:
         - herbmail.com
         - www.herbmail.com
     rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mail
+          backendRefs:
+              - name: mail-service
+                namespace: mail
+                port: 5600
         - matches:
               - path:
                     type: PathPrefix

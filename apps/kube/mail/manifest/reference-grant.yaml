@@ -1,0 +1,22 @@
+# Let herbmail-route, which lives in the herbmail namespace, name
+# mail-service as a backend. Gateway API refuses cross-namespace
+# backendRefs unless the TARGET namespace grants it, which is the point:
+# the permission is held by the side that would be affected, not claimed
+# by the side that wants it.
+#
+# Scoped to HTTPRoutes from herbmail only. Anything else naming
+# mail-service still gets refused.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+    name: allow-herbmail-route
+    namespace: mail
+spec:
+    from:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          namespace: herbmail
+    to:
+        - group: ''
+          kind: Service
+          name: mail-service
