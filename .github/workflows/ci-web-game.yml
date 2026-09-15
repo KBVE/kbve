@@ -240,11 +240,38 @@ jobs:
                     echo "::notice::$PROJECT has no smoke task; skipping"
                   fi
 
+            # Absent on a fork, where the build is still worth running and the
+            # push is not possible. Saying so beats failing on a missing secret.
+            - name: Check for the itch credential
+              id: itch
+              env:
+                  KEY: ${{ secrets.ITCH_API_KEY }}
+              run: |
+                  if [ -n "$KEY" ]; then
+                    echo "ready=true" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "ready=false" >> "$GITHUB_OUTPUT"
+                    echo "::warning::ITCH_API_KEY is not set; the bundle was built but not published."
+                  fi
+
+            - name: Push to itch
+              if: ${{ steps.itch.outputs.ready == 'true' }}
+              working-directory: ${{ steps.dist.outputs.source }}
+              env:
+                  BUTLER_API_KEY: ${{ secrets.ITCH_API_KEY }}
+                  ITCH_TARGET: ${{ fromJSON(inputs.publish).itch_user }}/${{ fromJSON(inputs.publish).itch_game }}:${{ fromJSON(inputs.publish).itch_channel }}
+                  ITCH_USERVERSION: ${{ inputs.version }}
+              run: bash "$GITHUB_WORKSPACE/tools/itch/push.sh"
+
             # The same bundle, baked into an nginx image so the game is also
             # playable on its own domain. Built from the dist the steps above
             # already produced -- the wasm is not compiled twice -- with that
             # tree handed in as a named build context so the image's own context
             # stays the two files it adds.
+            #
+            # After the itch push, not before: itch is the primary channel and
+            # a registry that is having a bad afternoon must not be what stops
+            # a release from reaching players.
             - name: Log in to ghcr
               if: ${{ fromJSON(inputs.publish).web_image != '' }}
               uses: docker/login-action@v3
@@ -276,26 +303,3 @@ jobs:
                       -t "$IMAGE:$VERSION" \
                       -t "$IMAGE:latest" \
                       "$CONTEXT"
-
-            # Absent on a fork, where the build is still worth running and the
-            # push is not possible. Saying so beats failing on a missing secret.
-            - name: Check for the itch credential
-              id: itch
-              env:
-                  KEY: ${{ secrets.ITCH_API_KEY }}
-              run: |
-                  if [ -n "$KEY" ]; then
-                    echo "ready=true" >> "$GITHUB_OUTPUT"
-                  else
-                    echo "ready=false" >> "$GITHUB_OUTPUT"
-                    echo "::warning::ITCH_API_KEY is not set; the bundle was built but not published."
-                  fi
-
-            - name: Push to itch
-              if: ${{ steps.itch.outputs.ready == 'true' }}
-              working-directory: ${{ steps.dist.outputs.source }}
-              env:
-                  BUTLER_API_KEY: ${{ secrets.ITCH_API_KEY }}
-                  ITCH_TARGET: ${{ fromJSON(inputs.publish).itch_user }}/${{ fromJSON(inputs.publish).itch_game }}:${{ fromJSON(inputs.publish).itch_channel }}
-                  ITCH_USERVERSION: ${{ inputs.version }}
-              run: bash "$GITHUB_WORKSPACE/tools/itch/push.sh"
