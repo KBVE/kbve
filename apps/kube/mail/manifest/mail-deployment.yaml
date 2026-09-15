@@ -77,6 +77,31 @@ spec:
                                 name: stalwart-hook-secret
                                 key: secret
                                 optional: true
+                  # /health is a static 200 -- it proves axum is listening and
+                  # nothing more. That is still the fact worth gating on: with
+                  # one replica and no readiness probe, a rollout adds the new
+                  # pod to mail-service's endpoints the moment the container
+                  # starts, and requests arriving before the listener binds are
+                  # refused rather than queued.
+                  #
+                  # It does NOT check Supabase. A pod that is up but cannot
+                  # reach kilobase still reads as Ready and answers 401s.
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 5600
+                      initialDelaySeconds: 2
+                      periodSeconds: 10
+                      timeoutSeconds: 2
+                      failureThreshold: 3
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: 5600
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                      timeoutSeconds: 3
+                      failureThreshold: 3
                   resources:
                       requests:
                           memory: 256Mi
