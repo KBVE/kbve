@@ -1,8 +1,15 @@
 //! WASM-only WebSocket transport that bypasses aeronet entirely.
 //!
-//! aeronet_websocket 0.19 has a fundamental WASM bug: the `send_loop` spawned
-//! via `spawn_local` never gets polled during bevy's game loop, so packets
-//! queue but never leave the browser.
+//! aeronet_websocket has a fundamental WASM bug: the `send_loop` spawned via
+//! `spawn_local` never gets polled during bevy's game loop, so packets queue
+//! but never leave the browser.
+//!
+//! First hit on 0.19 and still measured on 0.21 -- a browser session against
+//! the live mmorpg server sent zero bytes over three sockets before timing
+//! out, and 108KB over one after switching to this module. lightyear 0.30
+//! does not change that: it requires the same `aeronet_websocket ^0.21`.
+//! So this is not a workaround waiting on a version bump, and a future
+//! upgrade should be checked against a real browser rather than assumed.
 //!
 //! This module provides a synchronous alternative:
 //! - `WasmWsSocket` component holds the `web_sys::WebSocket` handle
