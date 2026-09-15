@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/type/v1/id.proto";
+import "kbve/vm/v1/vm.proto";
+import "kbve/wallet/v1/wallet.proto";
+
+// Metering and pricing for micro-VM runs.
+//
+// The frozen schema carried its own money model: `credits_debited` and
+// `khash_credited` as two uint64 fields, and a bare `ledger_id` pointing into
+// a ledger it did not otherwise reference. Those two fields are
+// `kbve.wallet.v1.CurrencyKind`'s two currencies, and `ledger_id` is
+// `kbve.wallet.v1.LedgerEntry.id`. Both are named as what they are here, so
+// adding a third currency is the wallet's change rather than this file's.
+
+// What happened when a run's cost was applied to an account.
+enum ChargeOutcome {
+  CHARGE_OUTCOME_UNSPECIFIED = 0;
+  CHARGE_OUTCOME_BILLED = 1;
+  CHARGE_OUTCOME_FREE_TIER = 2;
+  CHARGE_OUTCOME_INSUFFICIENT_FUNDS = 3;
+  CHARGE_OUTCOME_WAIVED = 4;
+}
+
+// Emitted once per VM run when the lifecycle ends. Source of truth for billing.
+message VmUsageEvent {
+  string vm_id = 1;
+  kbve.type.v1.Uuid user_id = 2;
+  kbve.type.v1.Uuid account_id = 3;
+  VmSpec spec = 4;
+  uint64 duration_ms = 5;
+  uint64 net_tx_bytes = 6;
+  uint64 net_rx_bytes = 7;
+  int32 exit_code = 8;
+  VmExitReason exit_reason = 9;
+  google.protobuf.Timestamp started_at = 10;
+  google.protobuf.Timestamp ended_at = 11;
+  kbve.type.v1.Uuid idempotency_key = 12;
+  // Billable requests served, for rootfs classes that charge per request
+  // rather than per second. Zero for a batch run.
+  uint64 request_count = 13;
+}
+
+// SKU-keyed pricing. One row per rootfs, or per rootfs class.
+//
+// 8 is `credits_per_1k_requests`, which VmCostBreakdown quoted and no rate
+// card carried: a quote could name a per-request charge that nothing priced.
+message VmRateCard {
+  // Matches VmSpec.rootfs.
+  string sku = 1;
+  uint64 startup_credits = 2;
+  uint64 credits_per_vcpu_second = 3;
+  uint64 credits_per_mib_second = 4;
+  uint64 credits_per_egress_byte = 5;
+  uint64 khash_reward_per_second = 6;
+  bool network_allowed = 7;
+  uint64 credits_per_1k_requests = 8;
+}
+
+// Pure pricing breakdown. No wallet and no auth needed to compute one.
+message VmCostBreakdown {
+  string sku = 1;
+  uint64 upfront = 2;
+  uint64 credits_per_sec = 3;
+  uint64 credits_per_1k_requests = 4;
+  uint64 estimated_duration_secs = 5;
+  uint64 estimated_requests = 6;
+  uint64 estimated_total = 7;
+}
+
+// Pre-flight quote: what a run would cost, and whether the account can pay.
+message VmCostQuote {
+  VmSpec spec = 1;
+  VmCostBreakdown breakdown = 2;
+  uint64 account_balance_credits = 3;
+  bool affordable = 4;
+}
+
+// One currency's movement for a single charge.
+//
+// Replaces the pair of uint64 fields the frozen VmCharge carried, which could
+// only ever express the two currencies that existed when it was written.
+message VmChargeAmount {
+  kbve.wallet.v1.CurrencyKind currency = 1;
+  // Signed the way the ledger signs it: negative debits the account.
+  int64 delta = 2;
+}
+
+// Derived from VmUsageEvent x VmRateCard, and linked to the wallet ledger.
+message VmCharge {
+  kbve.type.v1.Uuid idempotency_key = 1;
+  kbve.type.v1.Uuid account_id = 2;
+  string sku = 3;
+  repeated VmChargeAmount amounts = 4;
+  // kbve.wallet.v1.LedgerEntry.id. Unset when the outcome wrote no entry.
+  optional int64 ledger_entry_id = 5;
+  ChargeOutcome outcome = 6;
+  string vm_id = 7;
+}

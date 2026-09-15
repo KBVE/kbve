@@ -1,0 +1,186 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "kbve/rows/v1/rows.proto";
+import "kbve/type/v1/id.proto";
+
+// Characters, and the class and race tables they draw from.
+
+// A character's vital pools.
+message Vitals {
+  double max_health = 1;
+  double health = 2;
+  double health_regen_rate = 3;
+  double max_mana = 4;
+  double mana = 5;
+  double mana_regen_rate = 6;
+  double max_energy = 7;
+  double energy = 8;
+  double energy_regen_rate = 9;
+  double max_stamina = 10;
+  double stamina = 11;
+  double stamina_regen_rate = 12;
+}
+
+// The six-plus-one attribute block.
+message Attributes {
+  double strength = 1;
+  double dexterity = 2;
+  double constitution = 3;
+  double intellect = 4;
+  double wisdom = 5;
+  double charisma = 6;
+  double agility = 7;
+}
+
+// Derived combat numbers.
+message CombatStats {
+  double base_attack = 1;
+  double base_attack_bonus = 2;
+  double attack_power = 3;
+  double attack_speed = 4;
+  double crit_chance = 5;
+  double crit_multiplier = 6;
+  double defense = 7;
+}
+
+// Trained, non-combat skills.
+message Skills {
+  double perception = 1;
+  double acrobatics = 2;
+  double climb = 3;
+  double stealth = 4;
+  double spirit = 5;
+  double magic = 6;
+}
+
+// What a character is carrying, in each currency.
+//
+// Every one of these was a `double` while the Postgres columns are integers,
+// so `apps/rows` cast each of them at the proto boundary -- `c.gold as f64`.
+// Money in a float is a bug wherever it appears; these are int64, which is
+// also what kbve.wallet.v1 counts in.
+message CharacterWallet {
+  int64 gold = 1;
+  int64 silver = 2;
+  int64 copper = 3;
+  int64 free_currency = 4;
+  int64 premium_currency = 5;
+}
+
+// Staff and test-account flags.
+message CharacterFlags {
+  bool is_admin = 1;
+  bool is_moderator = 2;
+  bool is_internal_network_test_user = 3;
+}
+
+// One playable character.
+//
+// Was 68 flat fields, which is the table and not a shape anyone could pass
+// around: no way to hand a position, a stat block or a purse to a function.
+// The groups are sub-messages; the row is unchanged.
+message Character {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  optional kbve.type.v1.Uuid user_id = 3;
+  string email = 4;
+  string char_name = 5;
+  optional string map_name = 6;
+
+  Pose pose = 7;
+
+  // Progression. `xp` and `score` were doubles over integer columns, the same
+  // way the currencies were.
+  int32 character_level = 8;
+  int64 xp = 9;
+  int64 score = 10;
+  int32 team_number = 11;
+
+  Skills skills = 12;
+  Vitals vitals = 13;
+  Attributes attributes = 14;
+  CombatStats combat = 15;
+  CharacterWallet wallet = 16;
+  CharacterFlags flags = 17;
+
+  // Body. `size` was a double over a smallint column.
+  int32 gender = 18;
+  int32 size = 19;
+  double weight = 20;
+  int32 hit_die = 21;
+  double wounds = 22;
+  double thirst = 23;
+  double hunger = 24;
+  double fame = 25;
+  double alignment = 26;
+
+  // Appearance and class binding.
+  optional string default_pawn_class_path = 27;
+  optional string base_mesh = 28;
+  // 29 was `class_name`, which `apps/rows` filled with a stringified class id
+  // because there was nowhere else to put one. The id is a field now, and the
+  // name is the display name it always claimed to be.
+  optional int32 class_id = 30;
+  optional string class_name = 29;
+}
+
+// Which instance a character is currently on.
+message CharOnMapInstance {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  int32 map_instance_id = 3;
+}
+
+// A per-character extension field.
+message CustomCharacterData {
+  kbve.type.v1.Uuid customer_id = 1;
+  kbve.type.v1.Uuid id = 2;
+  int32 character_id = 3;
+  string field_name = 4;
+  optional string field_value = 5;
+}
+
+// A starting value applied to new characters.
+message DefaultCharacterValues {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 id = 2;
+  string set_name = 3;
+  string character_field = 4;
+  string field_value = 5;
+  optional string start_zone = 6;
+}
+
+// A starting value for a custom field.
+message DefaultCustomCharacterData {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 id = 2;
+  int32 default_character_values_id = 3;
+  string field_name = 4;
+  string field_value = 5;
+}
+
+// A character class.
+//
+// The frozen message ended with "Class uses same stat block as Character --
+// omitted for brevity", so the class template has never had one. The blocks
+// are messages now, which is what makes adding it a field rather than a
+// transcription: 6 through 9 are held for it.
+message Class {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 class_id = 2;
+  string class_name = 3;
+  optional string description = 4;
+  optional string default_pawn_class_path = 5;
+  optional Skills skills = 6;
+  optional Vitals vitals = 7;
+  optional Attributes attributes = 8;
+  optional CombatStats combat = 9;
+}
+
+message Race {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 race_id = 2;
+  string race_name = 3;
+}

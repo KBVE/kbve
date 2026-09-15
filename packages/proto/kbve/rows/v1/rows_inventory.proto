@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "kbve/type/v1/id.proto";
+
+// Items, and the bags characters and classes keep them in.
+//
+// These are the server's own item tables, not kbve.item.v1: that describes an
+// authored content catalogue keyed by ULID, and these are per-tenant rows with
+// integer ids that a customer edits at runtime. Whether a ROWS item should be
+// a reference into the content catalogue is a real question and not this
+// migration's -- answering it means deciding whether a tenant may invent items
+// the catalogue has never seen.
+
+message ItemType {
+  int32 item_type_id = 1;
+  string name = 2;
+  kbve.type.v1.Uuid customer_id = 3;
+  optional string description = 4;
+  optional int32 user_item_type = 5;
+}
+
+message Item {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 item_id = 2;
+  int32 item_type_id = 3;
+  string name = 4;
+  double weight = 5;
+  bool can_stack = 6;
+  int32 stack_size = 7;
+  bool is_usable = 8;
+  bool is_consumed_on_use = 9;
+  optional string custom_data = 10;
+  int32 default_number_of_uses = 11;
+  // 12, 17 and 18 were `item_value` as int32 and two prices as doubles: one
+  // item, three widths, one of them floating point. All int64, as everywhere
+  // else money is counted.
+  reserved 12, 17, 18;
+  reserved "item_value";
+  int64 value = 23;
+  int64 premium_currency_price = 24;
+  int64 free_currency_price = 25;
+  int32 tier = 13;
+  int32 quality = 14;
+  bool can_be_dropped = 15;
+  bool can_be_destroyed = 16;
+  optional string mesh = 19;
+  optional string icon_texture = 20;
+  optional string code = 21;
+  optional string description = 22;
+}
+
+// An item a character owns, whether or not it is in a bag.
+message CharHasItem {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  int32 char_has_item_id = 3;
+  int32 item_id = 4;
+  int32 quantity = 5;
+  bool equipped = 6;
+}
+
+message CharInventory {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  int32 char_inventory_id = 3;
+  string name = 4;
+  int32 size = 5;
+  int32 width = 6;
+  int32 height = 7;
+}
+
+message CharInventoryItem {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 char_inventory_id = 2;
+  int32 char_inventory_item_id = 3;
+  int32 item_id = 4;
+  int32 in_slot_number = 5;
+  int32 quantity = 6;
+  int32 number_of_uses_left = 7;
+  int32 condition = 8;
+  optional kbve.type.v1.Uuid char_inventory_item_guid = 9;
+  optional string custom_data = 10;
+}
+
+// The bag a class starts with.
+message ClassInventory {
+  int32 class_inventory_id = 1;
+  kbve.type.v1.Uuid customer_id = 2;
+  int32 class_id = 3;
+  string name = 4;
+  int32 size = 5;
+  int32 width = 6;
+  int32 height = 7;
+}

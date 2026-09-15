@@ -49,6 +49,8 @@ enum SourceKind {
   SOURCE_KIND_MARKET_FEE = 8;
   SOURCE_KIND_TRANSFER = 9;
   SOURCE_KIND_REFERRAL = 10;
+  // Metered compute: a micro-VM run, billed from kbve.vm.v1.VmUsageEvent.
+  SOURCE_KIND_COMPUTE = 11;
 }
 
 // What redeeming a coupon pays out.

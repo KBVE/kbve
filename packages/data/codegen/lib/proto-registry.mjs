@@ -140,14 +140,21 @@ export const protoRegistry = [
 		package: 'kbve.ci',
 	},
 	{
+		// kbve.vm and kbve.firecracker are one package in v1: the frozen split
+		// put the shapes in one and the verbs over them in the other, and the
+		// verbs are one transport's wrappers rather than domain. Those stay
+		// with the app, so firecracker is descriptorOnly here the way
+		// git_common and forgejo are.
 		name: 'vm',
 		protoFile: 'kbve/vm.proto',
 		package: 'kbve.vm',
+		canonicalPackages: ['kbve.vm.v1', 'kbve.wallet.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'firecracker',
 		protoFile: 'kbve/firecracker.proto',
 		package: 'kbve.firecracker',
+		descriptorOnly: true,
 	},
 	{
 		name: 'rcon',
@@ -155,9 +162,12 @@ export const protoRegistry = [
 		package: 'kbve.rcon',
 	},
 	{
+		// ROWS replaces OWS, so the entity model migrated into kbve.rows.v1
+		// rather than getting a package of its own. The descriptor stays.
 		name: 'ows',
 		protoFile: 'ows/ows.proto',
 		package: 'ows',
+		descriptorOnly: true,
 	},
 	{
 		name: 'forum',
@@ -263,9 +273,13 @@ export const protoRegistry = [
 		package: 'kbve.pool',
 	},
 	{
+		// The frozen `rows` package imported `ows` for every entity its RPCs
+		// return, and the zod generator filters by package -- so rows-schema.ts
+		// has always referenced an undefined CharacterSchema. One package now.
 		name: 'rows',
 		protoFile: 'rows/rows.proto',
 		package: 'rows',
+		canonicalPackages: ['kbve.rows.v1', 'kbve.common.v1', 'kbve.type.v1'],
 	},
 	{
 		name: 'icons',

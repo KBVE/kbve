@@ -79,6 +79,15 @@ export const RegistryMetaSchema = z.object({
 
 export type RegistryMeta = z.infer<typeof RegistryMetaSchema>;
 
+// Vec3D
+export const Vec3DSchema = z.object({
+	x: z.number(),
+	y: z.number(),
+	z: z.number(),
+});
+
+export type Vec3D = z.infer<typeof Vec3DSchema>;
+
 // Spell
 export const SpellSchema = z.object({
 	id: z.string(),

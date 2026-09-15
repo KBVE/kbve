@@ -22,14 +22,22 @@ lint:
   # state: a city-state nobody has spoken to is hostile. Adding a zero value
   # would mean renumbering the rest, and the numbers are in saved games on both
   # sides of the Unity/Rust boundary.
+  #
+  # ROWS's HealthStream is bidirectional and open for the life of a game
+  # server. ServerHeartbeat is what the server sends on a timer and
+  # ServerCommand is what ROWS pushes back; neither is a request or a response,
+  # and HealthStreamRequest would name a heartbeat after the stream that
+  # happens to carry it.
   ignore_only:
     ENUM_ZERO_VALUE_SUFFIX:
       - kbve/empire/v1/empire.proto
     RPC_REQUEST_STANDARD_NAME:
       - kbve/redis/v1/redis.proto
+      - kbve/rows/v1/rows_service.proto
     RPC_RESPONSE_STANDARD_NAME:
       - kbve/redis/v1/redis.proto
       - kbve/clickhouse/v1/clickhouse.proto
+      - kbve/rows/v1/rows_service.proto
 breaking:
   use:
     - FILE

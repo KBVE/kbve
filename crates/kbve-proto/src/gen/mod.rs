@@ -154,6 +154,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.redis.v1)
         }
     }
+    pub mod rows {
+        // @@protoc_insertion_point(attribute:kbve.rows.v1)
+        pub mod v1 {
+            include!("kbve/rows/v1/kbve.rows.v1.rs");
+            // @@protoc_insertion_point(kbve.rows.v1)
+        }
+    }
     pub mod spell {
         // @@protoc_insertion_point(attribute:kbve.spell.v1)
         pub mod v1 {
@@ -173,6 +180,13 @@ pub mod kbve {
         pub mod v1 {
             include!("kbve/twitch/v1/kbve.twitch.v1.rs");
             // @@protoc_insertion_point(kbve.twitch.v1)
+        }
+    }
+    pub mod vm {
+        // @@protoc_insertion_point(attribute:kbve.vm.v1)
+        pub mod v1 {
+            include!("kbve/vm/v1/kbve.vm.v1.rs");
+            // @@protoc_insertion_point(kbve.vm.v1)
         }
     }
     pub mod wallet {
