@@ -44,3 +44,13 @@ test('identity search filters exact marker pairs', async () => {
   const found = await store.findByIdentity('plan-one', 'child');
   assert.deepEqual(found.map((issue) => issue.number), [2]);
 });
+
+test('issue inspection explicitly targets KBVE/kbve', async () => {
+  let called;
+  const store = new GhIssueStore({ project: null, run: (args) => {
+    called = args;
+    return '{"number":123}';
+  } });
+  await store.getIssue(123);
+  assert.deepEqual(called.slice(0, 6), ['issue', 'view', '123', '--repo', 'KBVE/kbve', '--json']);
+});

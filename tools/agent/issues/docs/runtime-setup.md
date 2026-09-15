@@ -43,3 +43,22 @@ gh auth refresh -s project
 ```
 
 Do not bypass project preflight or remove the configured project merely to make publication proceed.
+
+## Execution lifecycle
+
+Phase 3 keeps repository mutations under agent and user control while making the handoff deterministic:
+
+```sh
+moon run agent-issues:inspect-issue -- --issue 123 --kind trunk
+moon run agent-issues:verify-issue -- --issue 123 --output /tmp/issue-123-verification.json
+moon run commit:doclinks
+# Save the emitted ## Docs block as /tmp/issue-123-doclinks.md.
+moon run agent-issues:pr-preview -- --issue 123 \
+  --title "feat(agent-issues): example" \
+  --summary "Implement the approved issue." \
+  --verification /tmp/issue-123-verification.json \
+  --doclinks /tmp/issue-123-doclinks.md \
+  --acceptance-reviewed
+```
+
+The inspector refuses parent, closed, and blocked issues. Verification executes only `moon run project:task` entries. PR previewing targets `dev`, validates the title, and uses `Closes` only after tasks pass and acceptance criteria are reviewed.

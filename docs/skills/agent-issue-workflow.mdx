@@ -422,14 +422,19 @@ Version 1 still requires the lifecycle and end-to-end portions below:
 - validated Codex install, update, and uninstall scripts;
 - shared clean-session acceptance fixtures;
 - passing Claude and Codex end-to-end transcripts;
-- reconciliation and safe-update tooling;
-- execution lifecycle integration from issue through verified pull request.
+- reconciliation and safe-update tooling.
 
 Phase 2 adds an approval-bound publisher with GitHub capability preflight,
 stable-identity conflict detection, parent-first creation, native sub-issues,
 project insertion, partial receipts, and retry reuse. Validation and previewing
 remain incapable of GitHub writes. The package must not be described as version
 1 complete until the remaining checklist passes.
+
+Phase 3 adds deterministic inspection of actionable child issues, guarded
+worktree plans, allowlisted Moon verification, and PR metadata previews. Parent,
+closed, and blocked issues are rejected before worktree creation. A generated PR
+targets `dev` and cannot use `Closes` until declared tasks pass and every
+acceptance criterion has been reviewed.
 
 ## Workflow
 

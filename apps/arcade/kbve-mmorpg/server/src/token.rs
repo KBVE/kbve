@@ -579,7 +579,10 @@ mod tests {
             u64::from_str_radix(reported.trim_start_matches("0x"), 16).unwrap(),
             mmorpg_net::MMORPG_PROTOCOL_ID,
         );
-        assert!(mmorpg_net::MMORPG_PROTOCOL_ID > (1u64 << 53));
+        // A `const` block rather than a runtime assert: the premise is about
+        // the constant itself, so an id small enough to survive a JSON number
+        // should fail to build rather than fail a test run.
+        const { assert!(mmorpg_net::MMORPG_PROTOCOL_ID > (1u64 << 53)) };
     }
 
     /// The bind address admits a connection and the signing key authorises one,

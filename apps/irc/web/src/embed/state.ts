@@ -1,7 +1,7 @@
 import { atom } from 'nanostores';
-import { resetCore } from '../lib/chat/store';
+import { resetCore } from '@kbve/astro/components/chat';
 
-export * from '../lib/chat/store';
+export * from '@kbve/astro/components/chat';
 
 // Embed-only auth/session atoms. The main-app chat tree keeps its avatar in
 // components/chat/auth.ts; the embed surfaces it directly off the store.

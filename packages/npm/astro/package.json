@@ -118,6 +118,12 @@
 		"./components/social/github/Contribute/AstroGithubContribute.astro": "./components/social/github/Contribute/AstroGithubContribute.astro",
 		"./components/social/github/Readme/AstroGithubReadme.astro": "./components/social/github/Readme/AstroGithubReadme.astro",
 		"./components/utility/DeferredSection.astro": "./components/utility/DeferredSection.astro",
+		"./components/chat": {
+			"import": "./components/chat/index.js",
+			"types": "./components/chat/index.d.ts"
+		},
+		"./components/chat/AstroChatRoom.astro": "./components/chat/AstroChatRoom.astro",
+		"./components/chat/chat.css": "./components/chat/chat.css",
 		"./components/social/icons/SocialIcon.astro": "./components/social/icons/SocialIcon.astro",
 		"./components/social/comic/KBVEComicSocials.astro": "./components/social/comic/KBVEComicSocials.astro",
 		"./components/social/comic/DeferredKBVEComicSocials.astro": "./components/social/comic/DeferredKBVEComicSocials.astro",
@@ -135,13 +141,14 @@
 		}
 	},
 	"files": [
-		"*.js",
 		"**/*.d.ts",
+		"*.js",
+		"*.md",
 		"components/**/*.astro",
+		"components/**/*.css",
 		"components/**/*.js",
 		"data/**/*.js",
-		"sitemap/**/*.mjs",
-		"*.md"
+		"sitemap/**/*.mjs"
 	],
 	"peerDependencies": {
 		"react": ">=18.0.0",
@@ -151,7 +158,8 @@
 		"@nanostores/react": ">=0.7.0",
 		"nanostores": ">=0.9.0",
 		"d3-force": ">=3.0.0",
-		"lucide-react": ">=0.400.0"
+		"lucide-react": ">=0.400.0",
+		"@kbve/chat": ">=0.0.1"
 	},
 	"peerDependenciesMeta": {
 		"astro": {
@@ -161,6 +169,9 @@
 			"optional": true
 		},
 		"d3-force": {
+			"optional": true
+		},
+		"@kbve/chat": {
 			"optional": true
 		}
 	},

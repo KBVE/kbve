@@ -36,6 +36,11 @@ export class GhIssueStore {
     this.run = run;
   }
 
+  async getIssue(number) {
+    const fields = ['number', 'url', 'title', 'body', 'state', 'parent', 'blockedBy', 'blocking', 'subIssues', 'projectItems', 'closedByPullRequestsReferences'];
+    return JSON.parse(this.run(['issue', 'view', String(number), '--repo', this.repository, '--json', fields.join(',')]));
+  }
+
   async preflight({ labels = [], assignees = [] } = {}) {
     const auth = JSON.parse(this.run(['auth', 'status', '--active', '--hostname', 'github.com', '--json', 'hosts']));
     const active = auth.hosts?.['github.com']?.find((account) => account.active && account.state === 'success');

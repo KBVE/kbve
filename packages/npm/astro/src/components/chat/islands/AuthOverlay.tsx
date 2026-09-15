@@ -11,6 +11,7 @@ import {
 	setUsername,
 	type OAuthProvider,
 } from '../auth';
+import { whenChatHost } from '../registry';
 
 const USERNAME_REGEX = /^[a-z][a-z0-9_]*$/;
 
@@ -33,8 +34,8 @@ const LoginCard: React.FC = () => {
 			if (!idbReady) return;
 			setLoading(provider);
 			try {
-				const { authBridge } = await import('../../../lib/supa');
-				await authBridge.signInWithOAuth(provider);
+				const host = await whenChatHost();
+				await host.authBridge.signInWithOAuth(provider);
 			} catch {
 				setLoading(null);
 			}

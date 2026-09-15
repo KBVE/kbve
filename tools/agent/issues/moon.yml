@@ -24,6 +24,24 @@ tasks:
         options:
             cache: false
 
+    inspect-issue:
+        command: 'node scripts/inspect-issue.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    verify-issue:
+        command: 'node scripts/verify-issue.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
+    pr-preview:
+        command: 'node scripts/pr-preview.mjs'
+        toolchains: ['node']
+        options:
+            cache: false
+
     lint:
         command: 'node scripts/check-package.mjs'
         toolchains: ['node']
