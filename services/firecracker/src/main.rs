@@ -5822,7 +5822,8 @@ mod tests {
         name: &str,
         want: EndpointStatus,
     ) -> bool {
-        for _ in 0..200 {
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while std::time::Instant::now() < deadline {
             if persistent
                 .endpoints
                 .get(name)
@@ -5830,7 +5831,7 @@ mod tests {
             {
                 return true;
             }
-            tokio::time::sleep(Duration::from_millis(50)).await;
+            tokio::time::sleep(Duration::from_millis(5)).await;
         }
         false
     }
@@ -5924,7 +5925,14 @@ mod tests {
             Duration::from_millis(10),
             None,
         ));
-        tokio::time::sleep(Duration::from_secs(1)).await;
+
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while std::time::Instant::now() < deadline {
+            if !persistent.endpoints.contains_key("idle") && persistent.pool.in_use() == 0 {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
         handle.abort();
         let _ = handle.await;
 
@@ -6003,9 +6011,10 @@ mod tests {
             Duration::from_millis(1),
             None,
         ));
-        // Long enough for the sweep to remove the endpoint, short enough that
-        // the abort lands while the TAP teardown is still shelling out.
-        tokio::time::sleep(Duration::from_millis(20)).await;
+        let deadline = std::time::Instant::now() + Duration::from_secs(10);
+        while persistent.endpoints.contains_key("idle") && std::time::Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
         handle.abort();
         let _ = handle.await;
 

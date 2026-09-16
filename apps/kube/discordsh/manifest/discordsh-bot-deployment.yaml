@@ -165,7 +165,7 @@ spec:
                       periodSeconds: 30
                   readinessProbe:
                       httpGet:
-                          path: /healthz
+                          path: /health
                           port: 4322
                       initialDelaySeconds: 10
                       periodSeconds: 10

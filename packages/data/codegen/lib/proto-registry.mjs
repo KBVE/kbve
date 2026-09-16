@@ -132,8 +132,6 @@ export const protoRegistry = [
 		// the server were validating a public submission against two copies
 		// of one schema, kept in step by a comment.
 		name: 'discordsh',
-		protoFile: 'kbve/discordsh.proto',
-		package: 'kbve.discordsh',
 		canonicalPackages: ['kbve.discordsh.v1'],
 		vendorTo: [
 			{
@@ -144,8 +142,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'discordsh_agents',
-		protoFile: 'kbve/discordsh.proto',
-		package: 'kbve.discordsh',
 		// The GitHub API shapes and the gh.issue_event queue moved to
 		// kbve.git.v1, where they describe what they are. Droid reads both
 		// halves, so this entry spans both packages.
@@ -163,8 +159,6 @@ export const protoRegistry = [
 		// emitter dropped them. It had been sitting two messages and two
 		// fields behind since.
 		name: 'ci_registry',
-		protoFile: 'kbve/ci_registry.proto',
-		package: 'kbve.ci',
 		// The ten Bento* messages were page presentation sitting in the CI
 		// registry, and the frozen file said so. They are kbve.bento.v1 now;
 		// CiProject.bento still points at them, so the frontmatter is
@@ -181,15 +175,7 @@ export const protoRegistry = [
 		// with the app, so firecracker is descriptorOnly here the way
 		// git_common and forgejo are.
 		name: 'vm',
-		protoFile: 'kbve/vm.proto',
-		package: 'kbve.vm',
 		canonicalPackages: ['kbve.vm.v1', 'kbve.wallet.v1', 'kbve.type.v1'],
-	},
-	{
-		name: 'firecracker',
-		protoFile: 'kbve/firecracker.proto',
-		package: 'kbve.firecracker',
-		descriptorOnly: true,
 	},
 	{
 		name: 'rcon',
@@ -205,9 +191,13 @@ export const protoRegistry = [
 		descriptorOnly: true,
 	},
 	{
+		// @kbve/devops re-exports this schema publicly. The copy under
+		// src/lib/forum was vendored by hand in March and never regenerated,
+		// so it was four thread statuses, a comment status, a space status and
+		// the whole vote/reaction surface behind the proto. Vendoring it here
+		// keeps the two in step the way ci_registry's does.
 		name: 'forum',
-		protoFile: 'kbve/forum.proto',
-		package: 'kbve.forum',
+		vendorTo: [{ path: '../../npm/devops/src/lib/forum/forum-schema.ts' }],
 		canonicalPackages: [
 			'kbve.forum.v1',
 			'kbve.common.v1',
@@ -247,32 +237,14 @@ export const protoRegistry = [
 		package: 'kbve.profile',
 	},
 	{
-		// The frozen tree split git across three packages -- `github`, `git`
-		// and `forgejo` -- so it needed three entries. kbve.git.v1 is one
-		// package across three files, and the zod generator filters by package
-		// rather than by file, so three entries would emit three copies of the
-		// same schema. github-schema.ts, git_common-schema.ts and
-		// forgejo-schema.ts are one file now.
-		//
-		// The descriptors stay: `github` keeps the protoFile so the frozen
-		// tree is still compiled and still checked for staleness.
-		name: 'github',
-		protoFile: 'git/github.proto',
-		package: 'github',
+		// The frozen tree split this across three packages -- `github`,
+		// `git` and `forgejo` -- so it needed three entries, two of them
+		// descriptor-only. kbve.git.v1 is one package across four files, and
+		// the zod generator filters by package rather than by file, so one
+		// entry emits the lot.
+		name: 'git',
 		outputPath: 'generated/git-schema.ts',
 		canonicalPackages: ['kbve.git.v1'],
-	},
-	{
-		name: 'git_common',
-		protoFile: 'git/git_common.proto',
-		package: 'git',
-		descriptorOnly: true,
-	},
-	{
-		name: 'forgejo',
-		protoFile: 'git/forgejo.proto',
-		package: 'forgejo',
-		descriptorOnly: true,
 	},
 	{
 		name: 'snapshot',
@@ -303,8 +275,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'icons',
-		protoFile: 'icon/icons.proto',
-		package: 'icon',
 		canonicalPackages: [
 			'kbve.icon.v1',
 			'kbve.common.v1',
@@ -313,8 +283,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'mc_lot',
-		protoFile: 'kbve/mc/mc_lot.proto',
-		package: 'kbve.mc',
 		// kbve.mc.v1 is one package across five files, and this generator
 		// filters by package. Without the config's `include` the lot schema
 		// would also emit every item, block and enchant in the registry.
@@ -328,8 +296,6 @@ export const protoRegistry = [
 	},
 	{
 		name: 'chat',
-		protoFile: 'kbve/chat.proto',
-		package: 'kbve.chat',
 		canonicalPackages: ['kbve.chat.v1'],
 		vendorTo: [{ path: '../../npm/chat/src/generated/chat-schema.ts' }],
 	},
