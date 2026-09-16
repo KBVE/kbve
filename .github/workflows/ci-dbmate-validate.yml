@@ -18,12 +18,11 @@
 name: CI - dbmate validate
 
 on:
-    push:
-        branches: [main]
-        paths:
-            - 'packages/data/sql/**'
-            - '.github/workflows/ci-dbmate-validate.yml'
+    # No push lane on main: main takes dev's tree unchanged, so the push there
+    # re-validated migrations the pull request into dev had already validated.
     pull_request:
+        # Base dev only -- the dev->main release pull request is the same tree.
+        branches: [dev]
         paths:
             - 'packages/data/sql/**'
             - '.github/workflows/ci-dbmate-validate.yml'

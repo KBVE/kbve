@@ -36,15 +36,22 @@ on:
                 default: 'all'
                 type: choice
                 options: [all, gradle, mods]
+    # Two lanes, because they do different work rather than the same work
+    # twice: a pull request builds the layer locally to prove it builds, and a
+    # push to dev is the only thing that pushes ghcr.io/kbve/mc:<layer>, which
+    # every later build restores from.
+    #
+    # main is not a lane. It took dev's tree unchanged and re-pushed tags
+    # identical to the ones dev had just pushed.
     push:
-        branches: [main, dev]
+        branches: [dev]
         paths:
             - 'apps/mc/**'
             - '!apps/mc/**/*.md'
             - '!apps/mc/**/*.mdx'
             - '.github/workflows/ci-mc.yml'
     pull_request:
-        branches: [main, dev]
+        branches: [dev]
         paths:
             - 'apps/mc/**'
             - '!apps/mc/**/*.md'

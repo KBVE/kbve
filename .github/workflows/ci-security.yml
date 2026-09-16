@@ -1,10 +1,12 @@
 name: CI - Security
 
 on:
+    # Base dev only. On the dev->main release pull request the diff is measured
+    # against main, so this reviewed every dependency change since the last
+    # release rather than the one being proposed -- a second, wider copy of a
+    # review the pull request into dev already did.
     pull_request:
-        branches:
-            - dev
-            - main
+        branches: [dev]
 
 # This workflow only ever runs on a pull request, so cancellation is
 # unconditional: the dependency review of the commit before the newest one is

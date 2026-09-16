@@ -14,7 +14,11 @@ on:
                 description: 'Epic UE container image tag'
                 type: string
                 default: 'dev-5.8.2'
+    # Base dev only. Unbased, this also ran on the dev->main release pull
+    # request, whose diff is measured against main -- every plugin touched
+    # since the last release rather than the one being proposed.
     pull_request:
+        branches: [dev]
         paths:
             - 'packages/unreal/**'
             - '.github/workflows/ci-unreal-plugins.yml'
