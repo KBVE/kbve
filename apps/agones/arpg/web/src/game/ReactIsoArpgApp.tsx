@@ -46,6 +46,9 @@ export default function ReactIsoArpgApp({
 	const [phase, setPhase] = useState<'loading' | 'signin' | 'ready'>(
 		'loading',
 	);
+	// A session that could not be given a username: the gate says so rather than
+	// asking a signed-in player to sign in again at a button that will not help.
+	const [nameless, setNameless] = useState(false);
 	const [glState, setGlState] = useState<'ok' | 'lost' | 'unsupported'>('ok');
 	// Phaser GPU lifecycle while space mode is active: its canvas is fully covered
 	// and its scene paused, so we release the WebGL context AND sleep the render
@@ -88,7 +91,12 @@ export default function ReactIsoArpgApp({
 		// rather than fake-readying off a stale saved name.
 		buildNetConfig().finally(() => {
 			if (cancelled) return;
-			setPhase(getNetConfig() ? 'ready' : 'signin');
+			const cfg = getNetConfig();
+			// A username, not just a token: the server admits players by the
+			// `kbve_username` claim, and buildNetConfig has already tried to
+			// claim one for a session that arrived without it.
+			setNameless(Boolean(cfg) && !cfg?.username);
+			setPhase(cfg?.username ? 'ready' : 'signin');
 		});
 		return () => {
 			cancelled = true;
@@ -246,7 +254,7 @@ export default function ReactIsoArpgApp({
 						textAlign: 'center',
 					}}>
 					<div style={{ fontSize: '15px', color: '#fcd34d' }}>
-						Sign in to play
+						{nameless ? 'No username yet' : 'Sign in to play'}
 					</div>
 					<div
 						style={{
@@ -254,8 +262,9 @@ export default function ReactIsoArpgApp({
 							lineHeight: 1.5,
 							color: '#9fb3d8',
 						}}>
-						The ARPG is server-authoritative and needs a KBVE
-						session. Sign in to play.
+						{nameless
+							? 'You are signed in, but this account has no KBVE username and one could not be claimed. Try again in a moment, or set one on kbve.com.'
+							: 'The ARPG is server-authoritative and needs a KBVE session. Sign in to play.'}
 					</div>
 					{(
 						[

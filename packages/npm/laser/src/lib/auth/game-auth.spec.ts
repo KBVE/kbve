@@ -120,6 +120,57 @@ describe('createNetConfig', () => {
 		expect(cfg?.jwt).toBe(jwt);
 		expect(cfg?.username).toBe('');
 	});
+
+	it('claims a username when the token has none, and connects with the new token', async () => {
+		const nameless = fakeJwt({ sub: 'no-name' });
+		const named = fakeJwt({ sub: 'no-name', kbve_username: 'cipher' });
+		let calls = 0;
+		const store = createNetConfig({
+			source: sourceWith(nameless),
+			resolveWsUrl,
+			ensureUsername: async () => {
+				calls += 1;
+				return named;
+			},
+		});
+		const cfg = await store.build();
+		expect(calls).toBe(1);
+		expect(cfg?.jwt).toBe(named);
+		expect(cfg?.username).toBe('cipher');
+	});
+
+	it('does not claim a username for a token that already carries one', async () => {
+		let calls = 0;
+		const store = createNetConfig({
+			source: sourceWith(fakeJwt({ kbve_username: 'trinity' })),
+			resolveWsUrl,
+			ensureUsername: async () => {
+				calls += 1;
+				return null;
+			},
+		});
+		await store.build();
+		expect(calls).toBe(0);
+	});
+
+	it('still builds when claiming a username fails, so the gate reports it', async () => {
+		const nameless = fakeJwt({ sub: 'no-name' });
+		for (const ensureUsername of [
+			async () => null,
+			async () => {
+				throw new Error('rpc down');
+			},
+		]) {
+			const store = createNetConfig({
+				source: sourceWith(nameless),
+				resolveWsUrl,
+				ensureUsername,
+			});
+			const cfg = await store.build();
+			expect(cfg?.jwt).toBe(nameless);
+			expect(cfg?.username).toBe('');
+		}
+	});
 });
 
 describe('createChatClient', () => {

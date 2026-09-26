@@ -8,7 +8,11 @@ export type NetConfig = GameNetConfig;
 // The shared net-config store, wired to the arpg WS resolver + the web Supabase
 // session source (lib/auth). buildNetConfig resolves null with no session, so
 // ReactIsoArpgApp shows the sign-in gate (the server denies an empty JWT).
-const store = createNetConfig({ source: authBridge, resolveWsUrl });
+const store = createNetConfig({
+	source: authBridge,
+	resolveWsUrl,
+	ensureUsername: () => authBridge.ensureUsername(),
+});
 
 export function setNetConfig(cfg: NetConfig): void {
 	store.set(cfg);

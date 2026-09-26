@@ -49,6 +49,18 @@ export interface NetConfigOptions {
 	source: SessionSource;
 	/** Resolve the game server WebSocket URL (game-specific env + default). */
 	resolveWsUrl: () => string;
+	/**
+	 * Give a signed-in account a canonical username when its token carries no
+	 * `kbve_username` claim, and resolve to a token that carries one (null when
+	 * that could not be done). A player who signed in with OAuth and never
+	 * visited the site has no `profile.username` row, so the access-token hook
+	 * has nothing to sign and the game server has nobody to admit.
+	 *
+	 * Injected, because claiming the name is a round trip to the database and
+	 * laser holds no client. Games that let a guest play without a name leave
+	 * it out.
+	 */
+	ensureUsername?: () => Promise<string | null>;
 }
 
 /**
@@ -72,12 +84,25 @@ export function createNetConfig(opts: NetConfigOptions) {
 		},
 		async build(): Promise<GameNetConfig | null> {
 			const session = await opts.source.getSession();
-			const jwt = session?.access_token ?? '';
+			let jwt = session?.access_token ?? '';
 			if (!jwt) return null;
+
+			let username = usernameFromToken(jwt);
+			if (!username && opts.ensureUsername) {
+				// The claim is signed into the token, so a name claimed now is
+				// only visible on the next one: whatever comes back replaces
+				// the token this config would have connected with.
+				const named = await opts.ensureUsername().catch(() => null);
+				if (named) {
+					jwt = named;
+					username = usernameFromToken(named);
+				}
+			}
+
 			current = {
 				wsUrl: opts.resolveWsUrl(),
 				jwt,
-				username: usernameFromToken(jwt),
+				username,
 			};
 			return current;
 		},
