@@ -2,7 +2,7 @@
 name: Unity report
 about: Create a bug report for Unity games.
 title: '[Bug] : [Unity] : Your Title Here'
-labels: ["0", "bug", "unity"]
+labels: ["0", "type::bug"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 ---

@@ -2,7 +2,7 @@
 name: Bounty & Invoice System!
 about: Create a bounty or invoice for KBVE.
 title: '[Bounty] : Describe The Bounty'
-labels: ["0", "bounty", "invoice"]
+labels: ["0", "help wanted"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 ---

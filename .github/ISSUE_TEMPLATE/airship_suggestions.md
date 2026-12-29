@@ -2,7 +2,7 @@
 name: Airship Game Suggestion
 about: Suggest a new feature, area, mechanic, or improvement for the Airship game.
 title: '[Suggestion] : [Airship] : Your Title Here'
-labels: ["1", "airship"]
+labels: ["1", "type::feature"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 ---

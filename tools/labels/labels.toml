@@ -1,0 +1,324 @@
+# The one label vocabulary for KBVE/kbve. A merge to main syncs it to GitHub
+# (tools/labels/labels.py): `replaces` renames an old label, so tickets keep it,
+# and a label that is not here is deleted. `paths` puts an area:: on a PR.
+
+# Where an issue came from, beside its type and area.
+[[label]]
+name = "audit"
+color = "#6699cc"
+description = "Filed by an audit sweep of the codebase or cluster"
+
+[[label]]
+name = "kbve-web"
+color = "#6699cc"
+description = "The kbve.com site (apps/kbve/web)"
+
+[[label]]
+name = "seo"
+color = "#6699cc"
+description = "Search visibility: indexing, redirects, broken links and page metadata"
+
+# Scope: type:: (#d9534f)
+[[label]]
+name = "type::bug"
+color = "#d9534f"
+description = "Something behaves differently from what it is meant to"
+replaces = ["bug"]
+
+[[label]]
+name = "type::feature"
+color = "#d9534f"
+description = "New user-facing functionality, capability, or enhancement"
+replaces = ["enhancement"]
+
+[[label]]
+name = "type::chore"
+color = "#d9534f"
+description = "Maintenance, dependency updates, and workspace housekeeping"
+replaces = ["update"]
+
+[[label]]
+name = "type::docs"
+color = "#d9534f"
+description = "Documentation, guides, specifications, or architectural notes"
+replaces = ["documentation"]
+
+[[label]]
+name = "type::perf"
+color = "#d9534f"
+description = "Performance optimization, latency reduction, or resource efficiency"
+
+[[label]]
+name = "type::security"
+color = "#d9534f"
+description = "Security vulnerabilities, hardening, secrets handling, or audit remediation"
+replaces = ["security"]
+
+[[label]]
+name = "type::refactor"
+color = "#d9534f"
+description = "Structural code changes that neither fix a bug nor add a feature"
+
+[[label]]
+name = "type::test"
+color = "#d9534f"
+description = "Test suites, test harnesses, fixtures, or end-to-end verification"
+
+# Scope: area:: (#0052cc)
+[[label]]
+name = "area::apps"
+color = "#0052cc"
+description = "User-facing deployables including web sites, clients, and frontends (apps/*)"
+paths = ["apps/"]
+
+[[label]]
+name = "area::services"
+color = "#0052cc"
+description = "Backend deployables, daemons, background workers, and shared APIs (services/*)"
+paths = ["services/"]
+
+[[label]]
+name = "area::packages"
+color = "#0052cc"
+description = "Shared JavaScript and TypeScript workspace packages (packages/*)"
+paths = ["packages/"]
+
+[[label]]
+name = "area::crates"
+color = "#0052cc"
+description = "Rust workspace crates and engine modules (crates/*)"
+paths = ["crates/"]
+
+[[label]]
+name = "area::schemas"
+color = "#0052cc"
+description = "Language-agnostic contracts including protobuf, SQL schemas, and i18n (schemas/*)"
+paths = ["schemas/"]
+
+[[label]]
+name = "area::tools"
+color = "#0052cc"
+description = "Repository tooling, developer scripts, and workspace generators (tools/*)"
+paths = ["tools/"]
+
+[[label]]
+name = "area::docker"
+color = "#0052cc"
+description = "Base builder and runtime container images (docker/*)"
+replaces = ["docker"]
+paths = ["docker/"]
+
+[[label]]
+name = "area::kube"
+color = "#0052cc"
+description = "Kubernetes manifests, Helm charts, and ArgoCD applications (kube/*)"
+paths = ["kube/"]
+
+[[label]]
+name = "area::docs"
+color = "#0052cc"
+description = "Documentation content, guides, and project MDX records (docs/*)"
+paths = ["docs/"]
+
+[[label]]
+name = "area::rareicon"
+color = "#0052cc"
+description = "RareIcon game client, server, and engine assets (apps/rareicon)"
+titles = ["rareicon"]
+paths = ["apps/rareicon/"]
+
+[[label]]
+name = "area::rentearth"
+color = "#0052cc"
+description = "RentEarth game, its bake pipeline, and site (apps/rentearth)"
+titles = ["rentearth"]
+paths = ["apps/rentearth/"]
+
+[[label]]
+name = "area::chuckrpg"
+color = "#0052cc"
+description = "ChuckRPG game, its zone server, and site (apps/chuckrpg, formerly apps/psx)"
+titles = ["chuckrpg", "psx"]
+paths = ["apps/chuckrpg/"]
+
+[[label]]
+name = "area::geoatlas"
+color = "#0052cc"
+description = "GeoAtlas driver app (apps/geoatlas)"
+titles = ["geoatlas"]
+paths = ["apps/geoatlas/"]
+
+[[label]]
+name = "area::unreal"
+color = "#0052cc"
+description = "Unreal Engine plugins and their host project (unreal/*)"
+replaces = ["ue"]
+paths = ["unreal/"]
+
+[[label]]
+name = "area::godot"
+color = "#0052cc"
+description = "Addons that Godot projects share (godot/*)"
+replaces = ["godot"]
+paths = ["godot/"]
+
+[[label]]
+name = "area::ci"
+color = "#0052cc"
+description = "GitHub Actions workflows, build orchestration, and test jobs (.github)"
+replaces = ["ci"]
+paths = [".github/"]
+
+[[label]]
+name = "area::agents"
+color = "#0052cc"
+description = "AI agent workflows, conventions, and tool integrations (AGENTS.md, tools/agy)"
+paths = ["AGENTS.md", "tools/agentic/"]
+
+# Scope: agent:: (#6f42c1)
+[[label]]
+name = "agent::agy"
+color = "#6f42c1"
+description = "Work assigned to or actively performed by the Antigravity CLI agent"
+
+[[label]]
+name = "agent::claude"
+color = "#6f42c1"
+description = "Work assigned to or actively performed by Claude"
+
+[[label]]
+name = "agent::human"
+color = "#6f42c1"
+description = "Work assigned to or actively performed by a human contributor"
+
+[[label]]
+name = "agent::codex"
+color = "#6f42c1"
+description = "Work assigned to or actively performed by the Codex CLI agent"
+
+[[label]]
+name = "agent::openrouter"
+color = "#6f42c1"
+description = "Work assigned to or actively performed by the Claude engine through OpenRouter"
+
+# Scope: dispatch:: (#5319e7)
+[[label]]
+name = "dispatch::claude"
+color = "#5319e7"
+description = "Handed to the desktop master from Discord; honoured only when the discordsh bot set it"
+
+# Scope: status:: (#e36209)
+[[label]]
+name = "status::in-progress"
+color = "#e36209"
+description = "An agent or contributor is working it now"
+
+[[label]]
+name = "status::needs-review"
+color = "#e36209"
+description = "Work is submitted and ready for worker or maintainer review"
+
+[[label]]
+name = "status::changes-requested"
+color = "#e36209"
+description = "Review feedback provided; revisions or follow-up changes are required"
+
+[[label]]
+name = "status::approved"
+color = "#e36209"
+description = "Changes approved by reviewer and ready to merge or deploy"
+
+[[label]]
+name = "status::blocked"
+color = "#e36209"
+description = "Progress is blocked by an external dependency, decision, or prerequisite"
+
+# Scope: hold:: (#b60205). Its own scope, so setting a status:: label never clears it.
+[[label]]
+name = "hold::owner"
+color = "#b60205"
+description = "A person checks or decides before this merges; only the owner removes it"
+
+# Scope: priority:: (#0e8a16)
+[[label]]
+name = "priority::critical"
+color = "#0e8a16"
+description = "Immediate attention required; active outage, data loss, or critical vulnerability"
+
+[[label]]
+name = "priority::high"
+color = "#0e8a16"
+description = "Major functionality impaired or blocking key milestone progress"
+
+[[label]]
+name = "priority::medium"
+color = "#0e8a16"
+description = "Normal priority issue or routine scheduled feature work"
+replaces = ["priority:medium"]
+
+[[label]]
+name = "priority::low"
+color = "#0e8a16"
+description = "Minor issue, polish, or backlog improvement with no time pressure"
+
+# The project board's fields: `todo` sets Status, 0 to 6 set Matrix.
+[[label]]
+name = "todo"
+color = "#71C2BC"
+description = "This issue is slated for progression."
+
+[[label]]
+name = "0"
+color = "#FBCA04"
+description = "Neutral Level"
+
+[[label]]
+name = "1"
+color = "#e7ba04"
+description = "Level 1"
+
+[[label]]
+name = "2"
+color = "#c49d03"
+description = "Level 2"
+
+[[label]]
+name = "3"
+color = "#c98003"
+description = "Level 3"
+
+[[label]]
+name = "4"
+color = "#c97d03"
+description = "Level 4"
+
+[[label]]
+name = "5"
+color = "#D93F0B"
+description = "Level 5"
+
+[[label]]
+name = "6"
+color = "#B60205"
+description = "Level 6"
+
+# GitHub shows these to people looking for something to pick up.
+[[label]]
+name = "good first issue"
+color = "#7057ff"
+description = "Good for newcomers"
+
+[[label]]
+name = "help wanted"
+color = "#008672"
+description = "Extra attention is needed"
+
+[[label]]
+name = "duplicate"
+color = "#cfd3d7"
+description = "This issue or pull request already exists"
+
+[[label]]
+name = "wontfix"
+color = "#ffffff"
+description = "This will not be worked on"

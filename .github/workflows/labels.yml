@@ -1,0 +1,81 @@
+name: Labels
+
+# tools/labels/labels.toml is the one label vocabulary. A pull request checks
+# it, a merge to main makes GitHub match it, and a new pull request gets the
+# area:: labels of the files it touches.
+on:
+    pull_request:
+        branches: [dev, main]
+        paths:
+            - tools/labels/**
+            - .github/ISSUE_TEMPLATE/**
+            - .github/dependabot.yml
+            - .github/workflows/labels.yml
+            - renovate.json
+    push:
+        branches: [main]
+        paths:
+            - tools/labels/labels.toml
+            - tools/labels/labels.py
+            - .github/workflows/labels.yml
+    pull_request_target:
+        types: [opened]
+
+permissions: {}
+
+concurrency:
+    group: labels-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    check:
+        name: Check
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: python3 tools/labels/labels.py check
+            - run: python3 tools/labels/labels.py uses
+            - run: python3 -m unittest discover -s tools/labels -p 'test_*.py'
+
+    sync:
+        name: Sync
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            issues: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: python3 tools/labels/labels.py apply --prune
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+
+    # This token can write and the pull request may come from a fork, so it
+    # checks out the base and only asks the API which files changed.
+    area:
+        name: Area
+        if: github.event_name == 'pull_request_target'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            issues: write
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: tools/labels
+            - run: python3 tools/labels/labels.py areas "$PR"
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}

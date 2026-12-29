@@ -1,0 +1,18 @@
+# The label vocabulary (labels.toml) and its sync to GitHub.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    check:
+        script: >-
+            python3 tools/labels/labels.py check &&
+            python3 tools/labels/labels.py uses &&
+            python3 -m unittest discover -s tools/labels -p 'test_*.py'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
