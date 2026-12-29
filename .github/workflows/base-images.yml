@@ -1,0 +1,124 @@
+name: Base images
+
+# Builds docker/base, the images our services and sites start from, natively
+# for both CPU types on GitHub's machines. A pull request only tests them; main
+# publishes the version in version.toml, once.
+on:
+    pull_request:
+        branches: [dev, main]
+        paths: &paths
+            - docker/base/**
+            - .github/workflows/base-images.yml
+    push:
+        branches: [main]
+        paths: *paths
+
+permissions: {}
+
+concurrency:
+    group: base-images-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    BUILDER: ghcr.io/kbve/kbve/base-builder
+    RUNTIME: ghcr.io/kbve/kbve/base-runtime
+
+jobs:
+    test:
+        name: Build and test ${{ matrix.arch }}
+        if: github.event_name == 'pull_request'
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 45
+        permissions:
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix: &arches
+                include:
+                    - { arch: amd64, os: ubuntu-24.04 }
+                    - { arch: arm64, os: ubuntu-24.04-arm }
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: docker build --target runtime -t "$RUNTIME:test" docker/base
+            - run: docker build --target builder -t "$BUILDER:test" docker/base
+            - run: sh docker/base/smoke.sh "$BUILDER:test" "$RUNTIME:test"
+
+    version:
+        name: Version
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            packages: read
+        outputs:
+            new: ${{ steps.version.outputs.new }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            # The runtime is tagged last, so its tag means the pair is complete.
+            - id: version
+              run: |
+                  version=$(sed -nE 's/^version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' docker/base/version.toml)
+                  [ -n "$version" ] || { echo "::error::no version in docker/base/version.toml"; exit 1; }
+                  if out=$(docker manifest inspect "$RUNTIME:$version" 2>&1); then
+                      echo "$version is already published"
+                  elif printf '%s' "$out" | grep -qiE 'manifest unknown|name unknown|not found'; then
+                      echo "new=$version" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "::error::cannot tell whether $version exists: $out"
+                      exit 1
+                  fi
+
+    build:
+        name: Build ${{ matrix.arch }}
+        needs: version
+        if: needs.version.outputs.new
+        runs-on: ${{ matrix.os }}
+        timeout-minutes: 45
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            matrix: *arches
+        env:
+            TAG: ${{ needs.version.outputs.new }}-${{ matrix.arch }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: docker build --target runtime -t "$RUNTIME:$TAG" docker/base
+            - run: docker build --target builder -t "$BUILDER:$TAG" docker/base
+            - run: sh docker/base/smoke.sh "$BUILDER:$TAG" "$RUNTIME:$TAG"
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            - run: docker push "$BUILDER:$TAG" && docker push "$RUNTIME:$TAG"
+
+    publish:
+        name: Publish
+        needs: [version, build]
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            packages: write
+        env:
+            VERSION: ${{ needs.version.outputs.new }}
+        steps:
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            - name: Join both CPU types under one tag
+              run: |
+                  for image in "$BUILDER" "$RUNTIME"; do
+                      docker buildx imagetools create -t "$image:$VERSION" "$image:$VERSION-amd64" "$image:$VERSION-arm64"
+                  done
