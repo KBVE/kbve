@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package kbve.map.v1;
+
+import "kbve/common/v1/math.proto";
+import "kbve/media/v1/screenshot.proto";
+
+// A player's world as kept on their machine beside their items and fleet:
+// the sky, and where they are. Every field may be left out, and a world
+// with none is a new game's.
+message WorldKept {
+  // Hours into the day, 0 to 24.
+  optional double hour = 1;
+  // How far round its month the moon is, 0 to 1.
+  optional double moon = 2;
+  // A weather held still; unspecified, the weathers come round.
+  kbve.media.v1.Weather weather = 3;
+  // Seconds the weathers had gone round when kept.
+  optional double weather_clock = 4;
+  // Absent on home's ground, where a new game starts.
+  PlaceKept place = 5;
+}
+
+// Aboard, over a planet or the station.
+message PlaceKept {
+  // The game's name for what it is over: home, ochre.
+  string over = 1;
+  // Metres over its ground.
+  double up = 2;
+  // The way out from its middle to here, in home's axes; absent, over the
+  // planet's side toward home, or over home's city.
+  kbve.common.v1.Vec3D way = 3;
+}
+
+// What a ship's scanner has read of the places it was turned on, kept beside
+// the world.
+message ScansKept {
+  repeated ScanKept scans = 1;
+}
+
+message ScanKept {
+  // The place scanned, as PlaceKept names it.
+  string over = 1;
+  // How many of the scanner's readings have been taken of it, in their order.
+  uint32 readings = 2;
+  // The way out from its middle to the ground read, in home's axes.
+  kbve.common.v1.Vec3D way = 3;
+  repeated SiteKept sites = 4;
+}
+
+// A place a scan found on the ground.
+message SiteKept {
+  SiteKind kind = 1;
+  // The way out to it from the planet's middle, in home's axes.
+  kbve.common.v1.Vec3D way = 2;
+  // Metres over the planet's datum its ground is.
+  double up = 3;
+}
+
+enum SiteKind {
+  SITE_KIND_UNSPECIFIED = 0;
+  // Level ground a ship can be set down on.
+  SITE_KIND_LANDING = 1;
+  SITE_KIND_SUMMIT = 2;
+  // The lowest dry ground about.
+  SITE_KIND_HOLLOW = 3;
+}

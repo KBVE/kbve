@@ -1,0 +1,121 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/common/v1/math.proto";
+import "kbve/type/v1/id.proto";
+
+// ROWS -- the Rust Open World Server.
+//
+// Migrated from `packages/data/proto/ows/ows.proto` (the entity model, 37
+// messages mirroring the `ows.*` Postgres tables) and
+// `packages/data/proto/rows/rows.proto` (five gRPC services over it). ROWS
+// replaces OWS, so there is one module rather than a successor importing its
+// predecessor's package.
+//
+// That import was not free. The zod generator filters by package, so nothing
+// in `rows` could resolve the `ows` types its RPCs return, and
+// `rows-schema.ts` has shipped referencing an undefined `CharacterSchema` --
+// the only genuinely broken generated schema in the repo.
+//
+// Every message is still one table. `customer_id` is the tenant key the whole
+// schema is partitioned on and stays on every row.
+
+// Whether a world server is accepting instances.
+enum ServerStatus {
+  SERVER_STATUS_UNSPECIFIED = 0;
+  SERVER_STATUS_ONLINE = 1;
+  SERVER_STATUS_OFFLINE = 2;
+  SERVER_STATUS_LAUNCHING = 3;
+  SERVER_STATUS_RESERVED = 4;
+}
+
+// How a map is instanced.
+enum MapMode {
+  MAP_MODE_UNSPECIFIED = 0;
+  MAP_MODE_OPEN_WORLD = 1;
+  MAP_MODE_INSTANCED = 2;
+  MAP_MODE_DUNGEON = 3;
+}
+
+// Position and orientation in world space.
+//
+// Was six loose doubles -- x, y, z, rx, ry, rz -- repeated on Character, on
+// AreaOfInterest and again in UpdatePositionRequest, so nothing could be
+// passed as a position.
+//
+// Not kbve.common.v1.Transform: that carries a quaternion and a scale, and
+// these are Euler angles on a thing that has no scale. Vec3D rather than
+// Vec3F because the Postgres columns are double precision and an open world
+// is wider than float32 resolves.
+message Pose {
+  kbve.common.v1.Vec3D position = 1;
+  // Degrees, applied X then Y then Z.
+  kbve.common.v1.Vec3D rotation_euler = 2;
+}
+
+// A tenant. Everything else in the schema hangs off one of these.
+message Customer {
+  kbve.type.v1.Uuid id = 1;
+  string name = 2;
+  string email = 3;
+  optional string phone = 4;
+  optional string stripe_customer_id = 5;
+  bool enable_debug_logging = 6;
+  bool support_unicode = 7;
+  bool no_port_forwarding = 8;
+  bool developer_paid = 9;
+  optional google.protobuf.Timestamp free_trial_started_at = 10;
+}
+
+// An account within a tenant.
+message User {
+  kbve.type.v1.Uuid id = 1;
+  kbve.type.v1.Uuid customer_id = 2;
+  string first_name = 3;
+  string last_name = 4;
+  string email = 5;
+  string role = 6;
+  optional google.protobuf.Timestamp created_at = 7;
+  optional google.protobuf.Timestamp last_access_at = 8;
+}
+
+// One login.
+message UserSession {
+  kbve.type.v1.Uuid id = 1;
+  kbve.type.v1.Uuid customer_id = 2;
+  kbve.type.v1.Uuid user_id = 3;
+  optional google.protobuf.Timestamp login_at = 4;
+  optional string selected_character_name = 5;
+}
+
+// A player waiting for a slot.
+message UserInQueue {
+  kbve.type.v1.Uuid customer_id = 1;
+  kbve.type.v1.Uuid user_id = 2;
+  string queue_name = 3;
+  google.protobuf.Timestamp joined_at = 4;
+  int32 match_making_score = 5;
+}
+
+// A tenant-scoped key/value setting.
+message GlobalData {
+  kbve.type.v1.Uuid customer_id = 1;
+  string key = 2;
+  optional string value = 3;
+}
+
+message DebugLog {
+  int32 id = 1;
+  optional google.protobuf.Timestamp logged_at = 2;
+  optional string description = 3;
+  optional kbve.type.v1.Uuid customer_id = 4;
+}
+
+// The database schema version.
+//
+// Was OWSVersion, named for the server this one replaces.
+message SchemaVersion {
+  optional string db_version = 1;
+}

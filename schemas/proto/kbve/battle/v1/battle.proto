@@ -1,0 +1,358 @@
+syntax = "proto3";
+
+package kbve.battle.v1;
+
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// The stances a commander gives a war's squad. One row each.
+enum SquadStanceKind {
+  SQUAD_STANCE_KIND_UNSPECIFIED = 0;
+  SQUAD_STANCE_KIND_AGGRESSIVE = 1;
+  SQUAD_STANCE_KIND_GUARDING = 2;
+  SQUAD_STANCE_KIND_DEFENSIVE = 3;
+}
+
+// How a war's squad goes about a fight under one stance, in world pixels from
+// the squad's point. Both ends read it: the server to aim a squad, the client
+// to name what it does.
+//
+// The MDX frontmatter under docs/battledb/*.mdx is the source of truth.
+message SquadStanceRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  SquadStanceKind kind = 5;
+
+  // How near a foe has to come to be gone for.
+  uint32 notice = 6;
+
+  // How far from where it was sent a foe may be and still be gone for.
+  uint32 leash = 7;
+
+  // How much further than the leash a foe already gone for is kept, so one on
+  // the edge is not taken up and dropped every tick.
+  uint32 lets_go = 8;
+
+  // Whether it leaves its place for a mate on the ground.
+  bool tends = 9;
+
+  // Whether, its fight over, it walks back to where it was sent.
+  bool returns = 10;
+}
+
+// How an army on the march keeps together: a point walks for the squads of
+// one order, and each body is sent on to its place round that point, so the
+// army goes as one shape and not each body its own way. One row.
+message MarchRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Its pace, as a share of a body's walk: under one, so a body behind its
+  // place catches up.
+  float pace = 5;
+
+  // The share of its bodies near their places it waits for before it walks
+  // on, so one stuck soldier does not hold an army.
+  float ready = 6;
+
+  // Seconds it waits on them before it sends every body straight on.
+  float waits = 7;
+
+  // World pixels from its place a body counts as at it.
+  uint32 near = 8;
+
+  // World pixels under which a march goes straight, with no shape to keep.
+  uint32 shortest = 9;
+
+  // Marches a banner holds after the one it is on, past which a queued
+  // order is refused.
+  uint32 queue = 10;
+}
+
+// How a band's heart goes: what drains it, how it comes back, and where it
+// breaks and rallies. Heart is a share, from nothing to whole, and every band
+// starts whole. One row.
+message HeartRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Heart lost for the whole band going down, shared out by the body: one of
+  // five falling costs a fifth of this.
+  float loss = 5;
+
+  // Heart lost to each blow taken from behind.
+  float rear = 6;
+
+  // Heart a second that comes back while nothing drains it.
+  float mend = 7;
+
+  // Seconds with nothing draining it before it mends.
+  float calm = 8;
+
+  // At or under this, the band breaks and runs.
+  float breaks = 9;
+
+  // A broken band rallies once its heart is back to this.
+  float rallies = 10;
+
+  // A war's side has lost once the share of its mustered soldiers still on
+  // their feet with their squad unbroken is down to this.
+  float yields = 11;
+
+  // The will a band's bodies have between them at which it starts with a whole
+  // heart; a band of less starts with that share of one.
+  uint32 steady = 12;
+
+  // Heart lost to each blow taken from higher ground.
+  float above = 13;
+
+  // How far short of whole a band can mend for each time it has broken. A band
+  // mends at least to `rallies`, so it always comes back, weaker each time.
+  float scar = 14;
+
+  // The share of each drain a band told to hold its ground still takes.
+  float held = 15;
+
+  // Heart a villager loses to each foe they see for themselves.
+  float sight = 16;
+
+  // Heart a villager loses to each foe they hear the alarm raised over.
+  float alarm = 17;
+}
+
+// What a war's side can see: a body of the enemy is sent to its commander
+// only while one of its own stands within reach of it. One row.
+message SightRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // World pixels a soldier sees.
+  uint32 reach = 5;
+
+  // World pixels further a body already seen must get before it is lost, so
+  // one on the edge does not come and go.
+  uint32 slack = 6;
+}
+
+// How a player's companions go about a fight, in world pixels from their
+// place in the party's line. One row.
+message PartyRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // How far from its place an aggressive companion goes after a foe.
+  uint32 joins_in = 5;
+
+  // How far it goes after a foe that is on one of the party.
+  uint32 answers_to = 6;
+
+  // How much further a foe may get before a fight already joined is let go.
+  uint32 lets_go = 7;
+
+  // How far from a companion somebody else in a fight may be for it to come
+  // to their help.
+  uint32 assists_within = 8;
+
+  // Seconds a companion stays on its guard after its last blow or chase
+  // before it takes up work again.
+  float stands_down = 9;
+}
+
+// How a march in a wedge stands its squads: the middle one leads, and each
+// further out stands across and back from the one nearer the middle. One row.
+message WedgeRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // World pixels between two squads' middles across the way it faces.
+  uint32 across = 5;
+
+  // World pixels each squad stands behind the one nearer the middle.
+  uint32 back = 6;
+}
+
+// How a march in a line stands its squads: side by side across the way it
+// faces. One row.
+message LineRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // World pixels between two squads' middles across the way it faces.
+  uint32 across = 5;
+}
+
+// How a march in a column stands its squads: one behind another along the way
+// it faces. One row.
+message ColumnRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // World pixels from one squad's point to the next one behind it.
+  uint32 along = 5;
+}
+
+// How a squad stands its soldiers, in two ranks round its point. One row.
+message DrillRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // World pixels between two soldiers side by side in a rank.
+  uint32 file = 5;
+
+  // World pixels from the front rank to the rear one.
+  uint32 depth = 6;
+}
+
+// What weather the world has, and how long each lasts: a function of the
+// clock, so both ends that keep the clock agree on it without being told. A
+// match may hold one weather instead. One row.
+message ForecastRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Seconds of the world's clock one weather holds before the next is rolled.
+  float spell = 5;
+
+  // How often each weather is rolled, against the others.
+  float clear = 6;
+  float overcast = 7;
+  float rain = 8;
+  float fog = 9;
+}
+
+// How a war's squads walk a line a commander draws for them, round and round
+// until told otherwise. One row.
+message BeatRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Points a drawn line keeps, past which the rest are dropped: they come
+  // from a client.
+  uint32 stops = 5;
+
+  // World pixels either side of a border a foe counts as over it.
+  uint32 band = 6;
+
+  // Squads sent at one foe come over a border; the rest keep their stretch.
+  uint32 answers = 7;
+
+  // Seconds between looks along a border for what has come over it.
+  float looks = 8;
+
+  // Seconds a squad on a route holds at each stop before it goes on.
+  float stays = 9;
+}
+
+// How a side is raised: its squads, and the generals who share them out
+// evenly. One row.
+message ArmyRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Squads a side raises.
+  uint32 squads = 5;
+
+  // Generals a side has, each leading an equal share of its squads.
+  uint32 generals = 6;
+}
+
+// A side's outriders: the squads it sends ahead to look, who see further and
+// ride faster than a soldier, are weaker in a fight and never start one.
+// One row.
+message OutriderRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // How many of a side's squads ride out, counted from its last.
+  uint32 squads = 5;
+
+  // World pixels an outrider sees.
+  uint32 reach = 6;
+
+  // An outrider's pace over a soldier's.
+  float pace = 7;
+
+  // An outrider's health as a share of a soldier's.
+  float health = 8;
+
+  // Seconds before a squad of them tells its commander again of a sighting
+  // that has grown.
+  float tells_every = 9;
+
+  // Seconds a commander keeps a report on screen.
+  float heard_for = 10;
+
+  // Outriders to each foe in sight before they take a fight of their own.
+  float outnumbers = 11;
+
+  // The share of their health foes are down to, or under, for more than one
+  // of them to count as weakened.
+  float weakened = 12;
+
+  // Seconds after a blow an outrider that cannot get away fights back.
+  float struck_for = 13;
+}
+
+// The outposts each side holds from the muster, which a foe takes by
+// standing in one with none of its holders there. One row.
+message OutpostRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Outposts each side starts with.
+  uint32 count = 5;
+
+  // World pixels round an outpost a body counts as in it.
+  uint32 radius = 6;
+
+  // Seconds a foe holds an outpost uncontested to take it.
+  float takes = 7;
+}
+
+// Every war rule, as shipped to clients.
+message BattleRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated SquadStanceRule stances = 2;
+  MarchRule march = 3;
+  HeartRule heart = 4;
+  SightRule sight = 5;
+  PartyRule party = 6;
+  WedgeRule wedge = 7;
+  LineRule line = 8;
+  ColumnRule column = 9;
+  DrillRule drill = 10;
+  ForecastRule forecast = 11;
+  BeatRule beat = 12;
+  OutriderRule outrider = 13;
+  ArmyRule army = 14;
+  OutpostRule outpost = 15;
+}

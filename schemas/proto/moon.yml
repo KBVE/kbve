@@ -1,0 +1,22 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# One project, not one per domain: protos import each other by path, and those
+# imports resolve against this directory alone. Generated code belongs to the
+# project that imports it, never here.
+layer: 'library'
+language: 'unknown'
+stack: 'systems'
+tags: ['proto', 'contract']
+
+tasks:
+    lint:
+        command: 'buf lint'
+        toolchains: ['node']
+        deps: ['~:format']
+        inputs: ['**/*.proto', 'buf.yaml']
+
+    # meme/ keeps its own layout, which its generator's line parser relies on.
+    format:
+        command: 'buf format --diff --exit-code --path kbve'
+        toolchains: ['node']
+        inputs: ['kbve/**/*.proto']

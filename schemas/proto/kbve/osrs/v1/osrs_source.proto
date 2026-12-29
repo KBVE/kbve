@@ -1,0 +1,127 @@
+syntax = "proto3";
+
+package kbve.osrs.v1;
+
+import "kbve/osrs/v1/osrs.proto";
+
+// How often a monster drops something.
+enum DropRarity {
+  DROP_RARITY_UNSPECIFIED = 0;
+  DROP_RARITY_ALWAYS = 1;
+  DROP_RARITY_COMMON = 2;
+  DROP_RARITY_UNCOMMON = 3;
+  DROP_RARITY_RARE = 4;
+  DROP_RARITY_VERY_RARE = 5;
+  DROP_RARITY_VARIES = 6;
+}
+
+// How many of something a drop gives.
+//
+// The wiki writes this as "1", "1-3" or "1 (noted)", and the string is kept
+// because that is what the page says. The numbers are pulled out beside it so a
+// consumer does not have to parse prose to sort or total a drop table.
+message DropQuantity {
+  string text = 1;
+  optional int32 min = 2;
+  optional int32 max = 3;
+  optional bool noted = 4;
+}
+
+// How likely a drop is.
+//
+// "1/128" as written, plus the fraction it denotes. A rate the wiki gives only
+// in words leaves the numbers unset.
+message DropRate {
+  string text = 1;
+  optional int64 numerator = 2;
+  optional int64 denominator = 3;
+}
+
+// One monster or NPC that drops an item.
+message DropSource {
+  string source = 1;
+  optional int32 combat_level = 2;
+  optional DropQuantity quantity = 3;
+  DropRarity rarity = 4;
+  optional DropRate rate = 5;
+  optional bool members_only = 6;
+  optional bool wilderness = 7;
+}
+
+// One shop that sells an item.
+message ShopSource {
+  optional string shop_name = 1;
+  optional string location = 2;
+  // As written, because it is not always a number: a shop can sell something
+  // for "Free".
+  optional string price_text = 3;
+  // The numeric price, when there is one.
+  optional int64 price = 6;
+  optional int32 stock = 4;
+  // "coins", "tokkul", and so on.
+  optional string currency = 5;
+}
+
+// Gathering an item from the world rather than buying or killing for it.
+message SkillingSource {
+  optional Skill skill = 1;
+  optional int32 level = 2;
+  optional float xp = 3;
+  optional string location = 4;
+  // e.g. "Net fishing", "Barb-tail harpoon".
+  optional string method = 5;
+  optional float catch_rate = 6;
+  optional float success_rate = 7;
+  optional string tool = 8;
+  optional string bait = 9;
+  optional bool members_only = 10;
+}
+
+// Clue scroll difficulty.
+enum TreasureTrailTier {
+  TREASURE_TRAIL_TIER_UNSPECIFIED = 0;
+  TREASURE_TRAIL_TIER_BEGINNER = 1;
+  TREASURE_TRAIL_TIER_EASY = 2;
+  TREASURE_TRAIL_TIER_MEDIUM = 3;
+  TREASURE_TRAIL_TIER_HARD = 4;
+  TREASURE_TRAIL_TIER_ELITE = 5;
+  TREASURE_TRAIL_TIER_MASTER = 6;
+}
+
+// What an item has to do with clue scrolls.
+message TreasureTrail {
+  TreasureTrailTier tier = 1;
+  repeated string emotes = 2;
+  optional string stash_location = 3;
+  repeated string required_items = 4;
+  // Whether the item is a reward rather than a requirement.
+  optional bool is_reward = 5;
+  repeated TreasureTrailTier reward_tiers = 6;
+}
+
+// One ingredient a recipe consumes or keeps.
+message RecipeMaterial {
+  ItemRef item = 1;
+  int32 quantity = 2;
+  // Whether making the item uses this up. A hammer is not consumed.
+  bool consumed = 3;
+}
+
+// How an item is made.
+//
+// Kept in the osrs domain rather than folded into item.CraftingRecipe or
+// profession.ProfessionAction. All three describe "skill + level + xp +
+// materials -> output", and whether they are one message is a real question,
+// but it is not this migration's to answer: the other two model a different
+// game with its own ids, and collapsing them here would bind OSRS content to
+// decisions neither has made yet.
+message Recipe {
+  optional Skill skill = 1;
+  // 0-99.
+  optional int32 level = 2;
+  optional float xp = 3;
+  optional Facility facility = 4;
+  // Game ticks per action.
+  optional int32 ticks = 5;
+  repeated RecipeMaterial materials = 6;
+}

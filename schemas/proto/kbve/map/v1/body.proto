@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package kbve.map.v1;
+
+import "kbve/common/v1/color.proto";
+import "kbve/common/v1/math.proto";
+
+// What a body of a star system is.
+enum BodyKind {
+  BODY_KIND_UNSPECIFIED = 0;
+  BODY_KIND_STAR = 1;
+  BODY_KIND_PLANET = 2;
+  BODY_KIND_MOON = 3;
+}
+
+// A circular orbit about the parent body, in game time.
+message BodyOrbit {
+  double semi_major_m = 1;
+  // Game days for one turn round the parent.
+  double period_days = 2;
+  double inclination_deg = 3;
+  // Of a turn from new, nought to one, where it stands at the game's start.
+  double phase = 4;
+}
+
+message BodySpin {
+  // Game seconds for one turn on its axis.
+  double day_seconds = 1;
+  double tilt_deg = 2;
+}
+
+// How a body looks from out of the air: what the planet shader reads.
+// Colours are linear.
+message BodyLook {
+  // Whether its land is the map's picture rather than noise.
+  bool mapped = 1;
+  bool seas = 2;
+  float craters = 3;
+  float rifts = 4;
+  float seed = 5;
+  kbve.common.v1.Color low = 6;
+  kbve.common.v1.Color high = 7;
+  kbve.common.v1.Color accent = 8;
+  kbve.common.v1.Color deep = 9;
+  kbve.common.v1.Color shallows = 10;
+  kbve.common.v1.Color ice = 11;
+  // The |sine of latitude| its ice caps start at; past 1, none.
+  float ice_from = 12;
+  kbve.common.v1.Color air = 13;
+  // How thick its air glows; nought for none.
+  float air_glow = 14;
+  kbve.common.v1.Color dusk = 15;
+  kbve.common.v1.Color cloud = 16;
+  // The cloud cover's threshold, higher for less; past 1, none.
+  float cloud_above = 17;
+}
+
+// What a star gives off.
+message BodyLight {
+  // Lux at one astronomical unit.
+  float lux_at_au = 1;
+  kbve.common.v1.Color colour = 2;
+}
+
+// A star, planet or moon, placed by its orbit about its parent or, for a
+// body that stands still in the system's frame, by `at`.
+message Body {
+  string ref = 1;
+  string name = 2;
+  optional string description = 3;
+  BodyKind kind = 4;
+  optional string parent_ref = 5;
+  double radius_m = 6;
+  // Pull at its ground, m/s².
+  double gravity = 7;
+  // Whether a ship may come down on it.
+  bool landable = 8;
+  optional BodyOrbit orbit = 9;
+  // Metres from the home planet's middle, in the system's axes.
+  optional kbve.common.v1.Vec3D at = 10;
+  optional BodySpin spin = 11;
+  optional BodyLook look = 12;
+  optional BodyLight light = 13;
+  // Whether it is the planet the game starts on.
+  bool home = 14;
+}

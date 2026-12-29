@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package kbve.discordsh.v1;
+
+// Per-guild configuration for the bot's GitHub integration.
+//
+// The frozen file put this beside the GitHub API shapes and the event queue in
+// one package. Those describe GitHub and the `gh` schema and have moved to
+// `kbve.git.v1`; what stays here is the part that is about a Discord guild.
+
+// What a guild's bot is wired to.
+//
+// Every field is optional because the row is sparse: a guild sets the channels
+// it uses and leaves the rest unset, and an unset channel means the bot does
+// not post that kind of message rather than posting it somewhere default.
+message GuildConfig {
+  // The repository commands act on when none is named.
+  optional string default_repo = 1;
+  // Where issue claims are announced.
+  optional string claim_channel_id = 2;
+  // The forum channel whose threads mirror issues.
+  optional string forum_channel_id = 3;
+  optional string noticeboard_channel_id = 4;
+  optional string taskboard_channel_id = 5;
+  // How many people may hold one issue at once.
+  optional int32 max_assignees = 6;
+  // Whether pull events are reflected as well as issue events.
+  optional bool mirror_pr_events = 7;
+  // Whether the integration runs at all. Absent is not active.
+  optional bool active = 8;
+}
+
+// The repositories a guild's bot may act on.
+//
+// Kept as a message around one list rather than flattened: it is the whole
+// body of the allowlist read, and a bare list has nowhere to grow a reason or
+// a source.
+message RepoAllowlist {
+  repeated string repos = 1;
+}

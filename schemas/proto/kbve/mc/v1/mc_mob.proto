@@ -1,0 +1,107 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+import "kbve/mc/v1/mc.proto";
+
+// The vanilla mob registry for the release apps/mc/server runs. One MDX page
+// is one Mob. Facts are read from the Minecraft Wiki infobox as it stood at
+// that release; a fact the infobox lacks is left unset, not guessed.
+
+enum MobKind {
+  MOB_KIND_UNSPECIFIED = 0;
+  MOB_KIND_HOSTILE = 1;
+  // Attacks only when provoked: wolf, enderman, bee, iron golem.
+  MOB_KIND_NEUTRAL = 2;
+  MOB_KIND_PASSIVE = 3;
+  MOB_KIND_BOSS = 4;
+}
+
+// Inclusive bounds; min equals max for a single value.
+message Span {
+  float min = 1;
+  float max = 2;
+}
+
+// One attack. Damage is in hit points, two to a heart, per difficulty.
+message MobAttack {
+  // "melee", "arrow", "sonic_boom", ...
+  string kind = 1;
+  optional Span easy = 2;
+  optional Span normal = 3;
+  optional Span hard = 4;
+}
+
+message MobDrop {
+  // Item ref.
+  string ref = 1;
+  optional Span count = 2;
+  // When the drop needs one: "killed by a player", "on fire", ...
+  optional string condition = 3;
+}
+
+// A named kind of the one mob: a fox colour, a cat type, a villager
+// profession. Its slug is the anchor of its section on the mob page.
+message MobVariant {
+  string slug = 1;
+  string display_name = 2;
+  optional string note = 3;
+}
+
+// The wiki revision a record's facts were read at.
+message WikiRevision {
+  string url = 1;
+  int64 revision_id = 2;
+  // YYYY-MM-DD.
+  string fetched_at = 3;
+}
+
+message Mob {
+  // Registry id; changes between releases, so nothing keys on it.
+  int32 id = 1;
+  // The entity id without "minecraft:", as the server's entity registry names
+  // it: "wolf", "iron_golem". The key every system joins on.
+  string ref = 2;
+  string slug = 3;
+  string display_name = 4;
+
+  MobKind kind = 5;
+  // The infobox's own words where one kind does not cover it, as the fox
+  // turns neutral toward a player it does not trust.
+  optional string behavior = 6;
+
+  // Values of the vanilla attributes of the same name. Max health is in hit
+  // points, two to a heart, and a span where it varies: horse, slime.
+  optional Span max_health = 7;
+  optional float armor = 8;
+  repeated MobAttack attacks = 9;
+  optional float movement_speed = 10;
+  // 0 to 1.
+  optional float knockback_resistance = 11;
+
+  // Adult hitbox, in blocks.
+  float width = 12;
+  float height = 13;
+
+  // Biome refs.
+  repeated string spawn_biomes = 14;
+  // Item ref of its spawn egg.
+  optional string spawn_egg = 15;
+  repeated MobDrop drops = 16;
+  // Item refs the mob reacts to: breeding food, leads, taming items.
+  repeated string usable_items = 17;
+  repeated MobVariant variants = 18;
+
+  repeated string tags = 19;
+  About about = 20;
+  repeated Faq faq = 21;
+
+  WikiRevision wiki = 22;
+  // The release the facts describe: the server's, "1.21.11".
+  string data_version = 23;
+}
+
+// Every mob, as shipped to clients.
+message MobRegistry {
+  repeated Mob mobs = 1;
+}

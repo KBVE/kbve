@@ -1,0 +1,199 @@
+syntax = "proto3";
+
+package kbve.mail.v1;
+
+// The services/mail HTTP API, read and written as JSON under these field names.
+// Direction is "in" or "out"; status is pending, processed, failed, queued or sent.
+
+// GET /mail/me
+message Mailbox {
+  string user_id = 1;
+  optional string username = 2;
+  // The username at herbmail.com, when the username is a valid local part.
+  optional string address = 3;
+  uint64 inbound = 4;
+  uint64 outbound = 5;
+  uint64 sent_24h = 6;
+  uint32 daily_cap = 7;
+  uint32 retention_days = 8;
+}
+
+// Query of GET /mail/inbox and GET /mail/threads. A page is asked for with both
+// cursor halves from the previous page's last row, or with neither.
+message ListRequest {
+  // How many rows to return, newest first: 1 to 200, default 50.
+  optional uint32 limit = 1;
+  // Cursor: last_activity (threads) or received_at (inbox) of the previous page's last row.
+  optional string before = 2;
+  // Cursor: thread_id (threads) or id (inbox) of the previous page's last row.
+  optional string before_id = 3;
+  // "in" or "out": only messages that way, or conversations holding one.
+  optional string direction = 4;
+}
+
+// GET /mail/threads/{thread_id}
+message GetThreadRequest {
+  // The thread's id, from a ThreadRow.
+  string thread_id = 1;
+}
+
+// POST /mail/reply: answers the thread's last inbound message, to its sender,
+// under the thread's subject, citing it.
+message ReplyRequest {
+  // The thread to answer, from a ThreadRow.
+  string thread_id = 1;
+  // Plain-text reply, without quoted history.
+  string body = 2;
+}
+
+// A row of GET /mail/inbox.
+message InboxRow {
+  string id = 1;
+  string direction = 2;
+  string status = 3;
+  string from_addr = 4;
+  optional string to_addr = 5;
+  optional string subject = 6;
+  optional string message_id = 7;
+  optional string in_reply_to = 8;
+  string received_at = 9;
+  optional string sent_at = 10;
+  optional string from_username = 11;
+  bool has_body = 12;
+  // "key" when an API key sent an outbound row, "session" otherwise.
+  optional string sent_by = 13;
+}
+
+message InboxList {
+  repeated InboxRow messages = 1;
+}
+
+// A row of GET /mail/threads.
+message ThreadRow {
+  string thread_id = 1;
+  optional string subject = 2;
+  repeated string participants = 3;
+  uint64 message_count = 4;
+  string last_activity = 5;
+  string last_direction = 6;
+  string last_status = 7;
+  // The last message's decoded text, whitespace folded, up to 200 characters.
+  optional string last_snippet = 8;
+  bool has_failure = 9;
+}
+
+message ThreadList {
+  repeated ThreadRow threads = 1;
+}
+
+message Attachment {
+  optional string name = 1;
+  optional string content_type = 2;
+  uint64 size = 3;
+}
+
+// A message body decoded from its MIME; the raw MIME never leaves the service.
+message Body {
+  optional string text = 1;
+  // The sender's own words, without the quoted history and signature.
+  optional string reply_text = 2;
+  optional string html = 3;
+  repeated Attachment attachments = 4;
+}
+
+// GET /mail/messages/{id}, and each message of a Thread.
+message Message {
+  string id = 1;
+  string direction = 2;
+  string status = 3;
+  // "smtp" or "internal".
+  string via = 4;
+  string from_addr = 5;
+  optional string to_addr = 6;
+  optional string subject = 7;
+  Body body = 8;
+  bool body_truncated = 9;
+  optional string message_id = 10;
+  optional string in_reply_to = 11;
+  string received_at = 12;
+  optional string sent_at = 13;
+  // "delivery failed" when an outbound send failed; the relay's reason stays private.
+  optional string error = 14;
+  optional string from_username = 15;
+  // "key" when an API key sent an outbound message, "session" otherwise.
+  optional string sent_by = 16;
+}
+
+// GET /mail/threads/{id}: up to 100 messages, oldest first.
+message Thread {
+  string thread_id = 1;
+  optional string subject = 2;
+  repeated Message messages = 3;
+}
+
+// POST /mail/send. Mail only answers: `to` must have written to the sender first.
+message SendRequest {
+  string to = 1;
+  string subject = 2;
+  // Plain text, up to 64 KiB.
+  string body = 3;
+  // The message_id being answered.
+  optional string in_reply_to = 4;
+}
+
+// Answer of POST /mail/send and of a reply.
+message SendResult {
+  string id = 1;
+  string message_id = 2;
+  // Set on a reply: who it went to and under what subject.
+  optional string to = 3;
+  optional string subject = 4;
+}
+
+// Query of GET /mail/friends, paged like ListRequest.
+message FriendListRequest {
+  // How many rows, newest first: 1 to 100, default 50.
+  optional uint32 limit = 1;
+  // Cursor: created_at of the previous page's last row.
+  optional string before = 2;
+  // Cursor: user_id of the previous page's last row.
+  optional string before_id = 3;
+}
+
+// A row of GET /mail/friends. Someone who blocked the caller is left out.
+message FriendRow {
+  string user_id = 1;
+  // Unset when the member no longer has a username.
+  optional string username = 2;
+  // "pending" or "accepted".
+  string state = 3;
+  string requested_by = 4;
+  // A pending request the other member sent.
+  bool incoming = 5;
+  string created_at = 6;
+}
+
+message FriendList {
+  repeated FriendRow friends = 1;
+}
+
+// POST /mail/friends
+message FriendActRequest {
+  string username = 1;
+  // request, respond, remove, block or unblock.
+  string action = 2;
+  // respond only, and required there: true accepts.
+  optional bool accept = 3;
+}
+
+// Answer of POST /mail/friends.
+message FriendActResult {
+  bool ok = 1;
+  // pending, accepted, declined or none; unset for block and unblock.
+  optional string state = 2;
+}
+
+// Every non-2xx answer.
+message Failure {
+  string error = 1;
+}

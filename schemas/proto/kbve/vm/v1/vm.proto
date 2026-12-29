@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+// Micro-VM runtime shapes, shared by every orchestrator.
+//
+// Migrated from `packages/data/proto/kbve/vm.proto` and
+// `packages/data/proto/kbve/firecracker.proto`, which were one data package
+// and one verb package over it. The split held for the shapes and broke for
+// everything else: the zod generator filters by package, so nothing in
+// `kbve.firecracker` could resolve the `kbve.vm` types it referenced, and
+// `firecracker-schema.ts` has shipped with six undefined references for as
+// long as it has existed.
+//
+// One package, four files by concern: runtime here, metering in
+// `vm_billing.proto`, the fleet in `vm_fleet.proto`, and multi-step runs in
+// `vm_workflow.proto`.
+//
+// A VM id is the orchestrator's own opaque handle, not a ULID and not a UUID.
+// It stays a string because that is what Firecracker hands back.
+
+enum VmStatus {
+  VM_STATUS_UNSPECIFIED = 0;
+  VM_STATUS_CREATING = 1;
+  VM_STATUS_RUNNING = 2;
+  VM_STATUS_COMPLETED = 3;
+  VM_STATUS_FAILED = 4;
+  VM_STATUS_TIMEOUT = 5;
+  VM_STATUS_DESTROYED = 6;
+}
+
+// Why a VM stopped.
+//
+// Distinct from VmStatus, which is where the VM is now: a run that ended in
+// VM_STATUS_COMPLETED still has a reason, and a destroyed VM records the
+// reason it stopped before it was reaped.
+enum VmExitReason {
+  VM_EXIT_REASON_UNSPECIFIED = 0;
+  VM_EXIT_REASON_COMPLETED = 1;
+  VM_EXIT_REASON_FAILED = 2;
+  VM_EXIT_REASON_TIMEOUT = 3;
+  VM_EXIT_REASON_KILLED = 4;
+}
+
+// What to boot and how much to give it: firecracker-ctl's POST /vm/create
+// body. Unset counts take the defaults noted.
+message VmSpec {
+  // Rootfs image name: up to 64 letters, digits, - and _. Also the billing
+  // SKU -- see VmRateCard.sku.
+  string rootfs = 1;
+  // 1 to 8, default 1.
+  optional uint32 vcpu_count = 2;
+  // 64 to 8192, default 128.
+  optional uint32 mem_size_mib = 3;
+  // Wall-clock ceiling for the run: 1000 to 600000, default 30000.
+  optional uint64 timeout_ms = 4;
+  // An absolute path to one binary, no arguments.
+  string entrypoint = 5;
+  // CODE, when set, is the program the guest runs in place of entrypoint.
+  map<string, string> env = 6;
+  // Default "console=ttyS0 reboot=k panic=1 init=/init".
+  optional string boot_args = 7;
+  // Installed from the rootfs's local package cache before the run.
+  repeated string packages = 8;
+  // Whether the guest gets a tap device. Gated per rate card.
+  optional bool network = 9;
+}
+
+// A VM as firecracker-ctl currently sees it.
+message VmInfo {
+  reserved 3, 4;
+  string vm_id = 1;
+  VmStatus status = 2;
+  string rootfs = 5;
+  uint32 vcpu_count = 6;
+  uint32 mem_size_mib = 7;
+  // RFC 3339, UTC.
+  string created_at = 8;
+}
+
+// GET /vm
+message VmList {
+  repeated VmInfo vms = 1;
+  uint64 count = 2;
+}
+
+// What a finished run produced.
+message VmResult {
+  // Never sent by firecracker-ctl: exit_reason, started_at, ended_at.
+  reserved 7, 8, 9;
+  string vm_id = 1;
+  VmStatus status = 2;
+  int32 exit_code = 3;
+  string stdout = 4;
+  string stderr = 5;
+  uint64 duration_ms = 6;
+}

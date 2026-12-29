@@ -1,0 +1,93 @@
+syntax = "proto3";
+
+package kbve.bones.v1;
+
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// Where a rig's skeleton comes from. The family says which naming a bone
+// list follows; two rigs of one family share names, not poses.
+enum RigFamily {
+  RIG_FAMILY_UNSPECIFIED = 0;
+  RIG_FAMILY_METAHUMAN = 1;
+  // Deprecated with herbmail-game, the only game that rigged it.
+  RIG_FAMILY_SIDEKICK = 2 [deprecated = true];
+  RIG_FAMILY_MIXAMO = 3;
+  RIG_FAMILY_CUSTOM = 4;
+}
+
+// Which half of a body a bone belongs to, so a tool can mirror a fix made to
+// one hand onto the other.
+enum BoneSide {
+  BONE_SIDE_UNSPECIFIED = 0;
+  BONE_SIDE_CENTER = 1;
+  BONE_SIDE_LEFT = 2;
+  BONE_SIDE_RIGHT = 3;
+}
+
+// A bone's job in a humanoid body, whatever its skeleton calls it. The same
+// roles as kinetree::rig::Bone, which recognises them from a name; a test
+// holds every bone written here to what kinetree reads from its name.
+enum BoneRole {
+  BONE_ROLE_UNSPECIFIED = 0;
+  BONE_ROLE_ROOT = 1;
+  BONE_ROLE_PELVIS = 2;
+  BONE_ROLE_SPINE = 3;
+  BONE_ROLE_NECK = 4;
+  BONE_ROLE_HEAD = 5;
+  BONE_ROLE_CLAVICLE = 6;
+  BONE_ROLE_UPPER_ARM = 7;
+  BONE_ROLE_LOWER_ARM = 8;
+  BONE_ROLE_HAND = 9;
+  BONE_ROLE_THIGH = 10;
+  BONE_ROLE_CALF = 11;
+  BONE_ROLE_FOOT = 12;
+  BONE_ROLE_BALL = 13;
+}
+
+message Bone {
+  string name = 1;
+  optional string parent = 2;
+  BoneSide side = 3;
+
+  // Unspecified for the many bones with no role: twists, correctives,
+  // helpers, fingers.
+  BoneRole role = 4;
+
+  // Which spine segment, counting up from the pelvis from nought, since rigs
+  // disagree on how many there are.
+  optional int32 spine = 5;
+}
+
+// One skeleton as a game drives it: a body mesh, under the retarget and LOD
+// it is played at. Facts about its bones are facts about that setup, not
+// about the family, so a second body of the same family is a second rig.
+//
+// The MDX frontmatter under docs/bonedb/*.mdx is the source of truth.
+message Rig {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+  RigFamily family = 5;
+
+  // The engine asset the bones are named in, e.g. SKM_Technician_BodyMesh.
+  string skeleton = 6;
+
+  // The engine and LOD the bone facts below were measured on.
+  optional string engine = 7;
+  optional int32 lod = 8;
+
+  // The skeleton, parents before children, where it has been written down.
+  repeated Bone bones = 9;
+
+  // Bones this rig never poses at runtime: they sit at the origin, so a
+  // garment weighted to them collapses to the ground. Garment tooling moves
+  // their weights to the nearest posed parent.
+  repeated string unposed = 10;
+}
+
+message BoneRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Rig rigs = 2;
+}

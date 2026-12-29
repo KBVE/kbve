@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package kbve.map.v1;
+
+import "kbve/common/v1/color.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/map/v1/terrain.proto";
+import "kbve/type/v1/id.proto";
+
+// The stuff a biome's ground is made of, as the game paints it and tools/kit
+// grows it: its rock and earth, the stones it sheds, and how a face cut into
+// it reads from its lip to its foot. A cliff, a mountain's wall, a river's
+// bank and its bed are all ground, so a landform asks the ground it stands in
+// what it looks like rather than holding colours of its own.
+//
+// The MDX frontmatter under docs/grounddb/*.mdx is the source of truth.
+message Ground {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // The biomes whose ground this is. Each biome is one ground's at most.
+  repeated Biome biomes = 5;
+
+  // Rock in five tones, dark to light, and the line drawn round a stone.
+  repeated kbve.common.v1.Color rock = 6;
+  kbve.common.v1.Color rock_line = 7;
+
+  // Earth in five tones, dark to light.
+  repeated kbve.common.v1.Color earth = 8;
+
+  // Moss in two tones, dark and light, for what grows on its stone.
+  repeated kbve.common.v1.Color moss = 9;
+
+  StoneRecipe stones = 10;
+
+  // A face cut into it, from its lip down; each band starts where the one
+  // before it ends.
+  repeated FaceBand face = 11;
+}
+
+// How the ground's stones are grown, each share from nought to one.
+message StoneRecipe {
+  // Of its stones, how many are flat slabs, and how many stood up tall.
+  float slab_share = 1;
+  float tall_share = 2;
+  // How long the longest is against its breadth.
+  float longest = 3;
+  // How rough a stone's skin is, and how deep the cracks it is creased by.
+  float roughness = 4;
+  float crease = 5;
+  // How much of a stone's lit top carries moss.
+  float moss_share = 6;
+}
+
+// What a band of a face is.
+enum FaceLayer {
+  FACE_LAYER_UNSPECIFIED = 0;
+  // Earth under the turf, with grit and the odd pebble, and roots.
+  FACE_LAYER_TOPSOIL = 1;
+  // Earth full of stones half buried in it.
+  FACE_LAYER_BURIED = 2;
+  // Slabs in courses with earth in their joints.
+  FACE_LAYER_COURSES = 3;
+}
+
+// Where a band of a face starts below its lip: a share of the whole drop and
+// tiles more, so a bank two tiles high and a mountain's wall read from the one
+// row, each with its bands at their own depths.
+message FaceBand {
+  FaceLayer layer = 1;
+  float from_share = 2;
+  float from_tiles = 3;
+}
+
+// Every ground, as shipped to clients.
+message GroundRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Ground grounds = 2;
+}

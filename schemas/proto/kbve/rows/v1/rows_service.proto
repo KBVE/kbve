@@ -1,0 +1,343 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "kbve/common/v1/result.proto";
+import "kbve/rows/v1/rows.proto";
+import "kbve/rows/v1/rows_character.proto";
+import "kbve/type/v1/id.proto";
+
+// The five ROWS gRPC services.
+//
+// Fourteen of the response messages were `bool success` plus an
+// `optional string error`, spelled out fourteen times and agreeing by
+// coincidence -- half carried the error field and half did not, so a caller
+// could not tell a silent failure from a success. They all carry
+// kbve.common.v1.Result now, which has a code as well as a message.
+//
+// The wrappers stay one-per-RPC rather than several RPCs sharing a Result:
+// buf's STANDARD lint wants <Method>Request and <Method>Response, and the rule
+// exists so a response can gain a field without dragging every other caller of
+// the same message along.
+
+// ---------- Public API ----------
+
+message LoginRequest {
+  string email = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  kbve.common.v1.Result result = 1;
+  optional kbve.type.v1.Uuid user_session_id = 2;
+}
+
+message RegisterRequest {
+  string email = 1;
+  string password = 2;
+  string first_name = 3;
+  string last_name = 4;
+}
+
+message RegisterResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message GetCharactersRequest {
+  kbve.type.v1.Uuid user_session_id = 1;
+}
+
+message GetCharactersResponse {
+  repeated Character characters = 1;
+}
+
+message CreateCharacterRequest {
+  kbve.type.v1.Uuid user_session_id = 1;
+  string character_name = 2;
+  string class_name = 3;
+}
+
+message CreateCharacterResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message RemoveCharacterRequest {
+  string character_name = 1;
+}
+
+message RemoveCharacterResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message GetServerToConnectToRequest {
+  string character_name = 1;
+  string zone_name = 2;
+}
+
+message GetServerToConnectToResponse {
+  kbve.common.v1.Result result = 1;
+  string server_ip = 2;
+  int32 port = 3;
+}
+
+message GetAllCharactersRequest {
+  kbve.type.v1.Uuid user_session_id = 1;
+}
+
+message GetAllCharactersResponse {
+  repeated Character characters = 1;
+}
+
+// Player-facing operations.
+service PublicApiService {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Register(RegisterRequest) returns (RegisterResponse);
+  rpc GetCharacters(GetCharactersRequest) returns (GetCharactersResponse);
+  rpc CreateCharacter(CreateCharacterRequest) returns (CreateCharacterResponse);
+  rpc RemoveCharacter(RemoveCharacterRequest) returns (RemoveCharacterResponse);
+  rpc GetServerToConnectTo(GetServerToConnectToRequest) returns (GetServerToConnectToResponse);
+  rpc GetAllCharacters(GetAllCharactersRequest) returns (GetAllCharactersResponse);
+}
+
+// ---------- Instance management ----------
+
+message RegisterLauncherRequest {
+  kbve.type.v1.Uuid launcher_id = 1;
+  string server_ip = 2;
+  int32 max_number_of_instances = 3;
+  string internal_server_ip = 4;
+  int32 starting_instance_port = 5;
+}
+
+message RegisterLauncherResponse {
+  kbve.common.v1.Result result = 1;
+  int32 world_server_id = 2;
+}
+
+message StartInstanceLauncherRequest {
+  int32 world_server_id = 1;
+}
+
+message StartInstanceLauncherResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message ShutDownInstanceLauncherRequest {
+  int32 world_server_id = 1;
+}
+
+message ShutDownInstanceLauncherResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message GetZoneInstancesRequest {
+  int32 world_server_id = 1;
+}
+
+// The frozen response carried a `bool success` and a TODO where the instances
+// belonged, so the RPC named for reading zone instances returned none.
+message GetZoneInstancesResponse {
+  kbve.common.v1.Result result = 1;
+  repeated ZoneInstance instances = 2;
+}
+
+// One instance as the launcher reports it.
+message ZoneInstance {
+  int32 zone_instance_id = 1;
+  int32 world_server_id = 2;
+  string map_name = 3;
+  string zone_name = 4;
+  int32 port = 5;
+  int32 number_of_players = 6;
+  // Zero means handcrafted, with no procedural generation.
+  int64 seed = 7;
+}
+
+message SetZoneInstanceStatusRequest {
+  int32 zone_instance_id = 1;
+  int32 instance_status = 2;
+}
+
+message SetZoneInstanceStatusResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message SpinUpInstanceRequest {
+  int32 world_server_id = 1;
+  int32 zone_instance_id = 2;
+  string zone_name = 3;
+  int32 port = 4;
+  // Zero means handcrafted, with no procedural generation.
+  int64 seed = 5;
+}
+
+message SpinUpInstanceResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message ShutDownInstanceRequest {
+  int32 zone_instance_id = 1;
+}
+
+message ShutDownInstanceResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message UpdateNumberOfPlayersRequest {
+  int32 zone_instance_id = 1;
+  int32 number_of_players = 2;
+}
+
+message UpdateNumberOfPlayersResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message GetZoneAssignmentRequest {
+  int32 world_server_id = 1;
+}
+
+message GetZoneAssignmentResponse {
+  kbve.common.v1.Result result = 1;
+  bool assigned = 2;
+  ZoneInstance instance = 3;
+  optional string biome = 4;
+}
+
+// Server-to-ROWS coordination.
+service InstanceManagementService {
+  rpc RegisterLauncher(RegisterLauncherRequest) returns (RegisterLauncherResponse);
+  rpc StartInstanceLauncher(StartInstanceLauncherRequest) returns (StartInstanceLauncherResponse);
+  rpc ShutDownInstanceLauncher(ShutDownInstanceLauncherRequest) returns (ShutDownInstanceLauncherResponse);
+  // Was GetZoneInstancesForWorldServer, which took a GetZoneInstancesRequest.
+  rpc GetZoneInstances(GetZoneInstancesRequest) returns (GetZoneInstancesResponse);
+  rpc SetZoneInstanceStatus(SetZoneInstanceStatusRequest) returns (SetZoneInstanceStatusResponse);
+  rpc SpinUpInstance(SpinUpInstanceRequest) returns (SpinUpInstanceResponse);
+  rpc ShutDownInstance(ShutDownInstanceRequest) returns (ShutDownInstanceResponse);
+  rpc UpdateNumberOfPlayers(UpdateNumberOfPlayersRequest) returns (UpdateNumberOfPlayersResponse);
+  // Was REST-only, with the messages defined here and a TODO above them.
+  rpc GetZoneAssignment(GetZoneAssignmentRequest) returns (GetZoneAssignmentResponse);
+}
+
+// ---------- Character persistence ----------
+
+message GetCharacterByNameRequest {
+  string character_name = 1;
+}
+
+// The frozen RPC returned `ows.Character` directly, so it could not report a
+// miss: a character that does not exist and one with every field defaulted
+// decode the same.
+message GetCharacterByNameResponse {
+  kbve.common.v1.Result result = 1;
+  optional Character character = 2;
+}
+
+message UpdatePositionRequest {
+  string character_name = 1;
+  // 2 through 7 were x, y, z, rx, ry, rz.
+  reserved 2, 3, 4, 5, 6, 7;
+  Pose pose = 8;
+}
+
+message UpdatePositionResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message UpdateStatsRequest {
+  string character_name = 1;
+  // Canonical JSON of the fields to change. Text rather than a structure
+  // because the service applies exactly these keys, the way
+  // kbve.wallet.v1.CouponTemplate carries its reward payload.
+  string update_stats_json = 2;
+}
+
+message UpdateStatsResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message PlayerLogoutRequest {
+  kbve.type.v1.Uuid user_session_id = 1;
+  string character_name = 2;
+}
+
+message PlayerLogoutResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+message JoinMapRequest {
+  string character_name = 1;
+  string zone_name = 2;
+}
+
+message JoinMapResponse {
+  kbve.common.v1.Result result = 1;
+  string server_ip = 2;
+  int32 port = 3;
+}
+
+message LeaveMapRequest {
+  string character_name = 1;
+}
+
+message LeaveMapResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+// Stat, position and ability persistence.
+service CharacterPersistenceService {
+  // Was GetByName, which took a GetCharacterByNameRequest.
+  rpc GetCharacterByName(GetCharacterByNameRequest) returns (GetCharacterByNameResponse);
+  rpc UpdatePosition(UpdatePositionRequest) returns (UpdatePositionResponse);
+  rpc UpdateStats(UpdateStatsRequest) returns (UpdateStatsResponse);
+  rpc PlayerLogout(PlayerLogoutRequest) returns (PlayerLogoutResponse);
+  rpc JoinMap(JoinMapRequest) returns (JoinMapResponse);
+  rpc LeaveMap(LeaveMapRequest) returns (LeaveMapResponse);
+}
+
+// ---------- Global data ----------
+
+message GetGlobalDataRequest {
+  string key = 1;
+}
+
+message GetGlobalDataResponse {
+  optional string value = 1;
+}
+
+message SetGlobalDataRequest {
+  string key = 1;
+  string value = 2;
+}
+
+message SetGlobalDataResponse {
+  kbve.common.v1.Result result = 1;
+}
+
+// Key/value world state.
+service GlobalDataService {
+  rpc GetGlobalData(GetGlobalDataRequest) returns (GetGlobalDataResponse);
+  rpc SetGlobalData(SetGlobalDataRequest) returns (SetGlobalDataResponse);
+}
+
+// ---------- Game server health ----------
+
+message ServerHeartbeat {
+  int32 zone_instance_id = 1;
+  int32 number_of_players = 2;
+  // 3 was a string, while WorldServer.server_status was already this enum.
+  reserved 3;
+  reserved "server_status";
+  ServerStatus server_status_kind = 6;
+  double cpu_usage = 4;
+  double memory_usage_mb = 5;
+}
+
+message ServerCommand {
+  string command = 1;
+  string payload = 2;
+}
+
+// Bidirectional heartbeat and command stream.
+service GameServerHealthService {
+  rpc HealthStream(stream ServerHeartbeat) returns (stream ServerCommand);
+}

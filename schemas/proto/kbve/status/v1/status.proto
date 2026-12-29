@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package kbve.status.v1;
+
+import "kbve/common/v1/registry.proto";
+import "kbve/item/v1/item.proto";
+import "kbve/type/v1/id.proto";
+
+// How a second dose meets a course already running on a body.
+enum StatusStacking {
+  STATUS_STACKING_UNSPECIFIED = 0;
+  // The worse level holds, so a weak dose cannot water a strong one down.
+  STATUS_STACKING_WORST = 1;
+  // Levels add, to `deepest`, so every cut that lands is felt.
+  STATUS_STACKING_DEEPEN = 2;
+}
+
+// A condition that runs a course on a body -- poison, a bleed -- as both ends
+// tick it. Its ticks fall on the world clock's own marks, so every body's land
+// together and a course is replicated once a dose, not once a tick.
+//
+// The MDX frontmatter under docs/statusdb/*.mdx is the source of truth; a
+// spell names one by ref in Spell.status_ref, and an item's remove_effect by
+// its kind.
+message StatusRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // What the tables call it. One row a kind, which is how the runtime finds
+  // it.
+  kbve.item.v1.StatusEffectKind kind = 5;
+
+  // World minutes between two ticks, rather than real seconds, so a course
+  // keeps its length in the world's hours however long a day is made.
+  uint32 every_world_minutes = 6;
+
+  // Ticks a fresh dose runs, whatever its level, counted again from each dose.
+  uint32 ticks = 7;
+
+  StatusStacking stacking = 8;
+
+  // The deepest the levels go when they add. Unset for one that does not.
+  optional uint32 deepest = 9;
+
+  // Health a level takes a tick, in the runtime's tenths of a point, so half
+  // a point is said exactly.
+  uint32 hurt_tenths_per_level = 10;
+}
+
+// Every condition, as shipped to clients.
+message StatusRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated StatusRule statuses = 2;
+}

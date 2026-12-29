@@ -1,0 +1,587 @@
+syntax = "proto3";
+
+package kbve.map.v1;
+
+// How a building is put together, tile by tile, and how a settlement's
+// buildings and open ground are laid out. Carried on a WorldObjectDef row, so a
+// game builds a house or a village from the row that describes it rather than
+// from a copy of it in code.
+//
+// Every coordinate is whole tiles in the thing's own frame, north +y and east
+// +x, from its south-west inside tile.
+
+// A side of a tile or of a building. Its own enum rather than Direction, which
+// has an up and a down that no wall has, and is in zone.proto, which imports
+// this file's importer.
+enum LayoutSide {
+  LAYOUT_SIDE_UNSPECIFIED = 0;
+  LAYOUT_SIDE_NORTH = 1;
+  LAYOUT_SIDE_EAST = 2;
+  LAYOUT_SIDE_SOUTH = 3;
+  LAYOUT_SIDE_WEST = 4;
+}
+
+// What a room is for, which decides how much clear floor it needs and what it
+// is floored with.
+enum RoomPurpose {
+  ROOM_PURPOSE_UNSPECIFIED = 0;
+  ROOM_PURPOSE_LIVING = 1;
+  ROOM_PURPOSE_KITCHEN = 2;
+  ROOM_PURPOSE_BEDROOM = 3;
+  ROOM_PURPOSE_PASSAGE = 4;
+  ROOM_PURPOSE_SHOP = 5;
+  ROOM_PURPOSE_WORK = 6;
+  ROOM_PURPOSE_NAVE = 7;
+  ROOM_PURPOSE_STORE = 8;
+  // Open to the sky behind a parapet: the top of a tower, a keep, a gate.
+  // Nothing stands over it, and a crenel goes on each outer edge with no gap.
+  ROOM_PURPOSE_WALK = 9;
+}
+
+// What fills a gap in a wall. DOOR, DOUBLE_DOOR, OPEN_BAY, ARCH and
+// GREAT_ARCH are walked through, the rest are seen through and walked into.
+// A double door is two DOUBLE_DOOR gaps side by side on one side, one leaf
+// each; an arcade is ARCH gaps in runs of three, one bay each, since the kit
+// draws an arch over three tiles. A GREAT_ARCH run is one arch over all of
+// it, a city gate's, with no pier between. Between two rooms only the
+// walked-through gaps may be.
+enum EdgeGap {
+  EDGE_GAP_UNSPECIFIED = 0;
+  EDGE_GAP_DOOR = 1;
+  EDGE_GAP_WINDOW = 2;
+  EDGE_GAP_SHOP_WINDOW = 3;
+  EDGE_GAP_LANCET = 4;
+  EDGE_GAP_OPEN_BAY = 5;
+  EDGE_GAP_DOUBLE_DOOR = 6;
+  EDGE_GAP_ARCH = 7;
+  // An arrow slit: stone walls only.
+  EDGE_GAP_SLIT = 8;
+  EDGE_GAP_GREAT_ARCH = 9;
+}
+
+enum WallMaterial {
+  WALL_MATERIAL_UNSPECIFIED = 0;
+  WALL_MATERIAL_STONE = 1;
+  WALL_MATERIAL_TIMBER_FRAME = 2;
+}
+
+// What open ground is laid in. A town is one stone; a building that names
+// its own has it laid round its doors instead.
+enum Paving {
+  PAVING_UNSPECIFIED = 0;
+  PAVING_COBBLE = 1;
+  PAVING_MARBLE = 2;
+  PAVING_GRANITE = 3;
+  PAVING_BRICK = 4;
+  PAVING_CLAY = 5;
+}
+
+enum RoofShape {
+  ROOF_SHAPE_UNSPECIFIED = 0;
+  ROOF_SHAPE_GABLE = 1;
+  // No roof: the top storey is a walk.
+  ROOF_SHAPE_FLAT = 2;
+  // One slope, falling toward a section's `face`: an aisle against a nave.
+  ROOF_SHAPE_LEAN = 3;
+  // A broach spire over its section, from the storey it stands on.
+  ROOF_SHAPE_SPIRE = 4;
+}
+
+enum RoofMaterial {
+  ROOF_MATERIAL_UNSPECIFIED = 0;
+  ROOF_MATERIAL_CLAY = 1;
+  ROOF_MATERIAL_SLATE = 2;
+  ROOF_MATERIAL_THATCH = 3;
+}
+
+// Which way a gable's ridge runs: X east-west, Y north-south.
+enum RidgeAxis {
+  RIDGE_AXIS_UNSPECIFIED = 0;
+  RIDGE_AXIS_X = 1;
+  RIDGE_AXIS_Y = 2;
+}
+
+// What hangs on a building's outside, which decides where it is drawn from: a
+// sign from the wall it is on, a bellcote from the ridge.
+enum OutsideKind {
+  OUTSIDE_KIND_UNSPECIFIED = 0;
+  OUTSIDE_KIND_SIGN = 1;
+  OUTSIDE_KIND_BELLCOTE = 2;
+  // Anything else stood on or hung from the fabric: a banner, a flag pole, a
+  // buttress, a pinnacle, a rose window, a portcullis.
+  OUTSIDE_KIND_ORNAMENT = 3;
+}
+
+enum GroundKind {
+  GROUND_KIND_UNSPECIFIED = 0;
+  // Laid stone: a square, a yard.
+  GROUND_KIND_PAVING = 1;
+  // Worn ground a way runs along.
+  GROUND_KIND_LANE = 2;
+  // Tilled rows.
+  GROUND_KIND_GARDEN = 3;
+  // Setts with a gutter down the middle and kerbs where a lane meets it.
+  GROUND_KIND_STREET = 4;
+  // A river or a moat, sunk below the ground between banks. Nothing stands on
+  // it but a bridge.
+  GROUND_KIND_WATER = 5;
+  // Kept grass: a close, a green.
+  GROUND_KIND_GRASS = 6;
+  // A deck over water, its `span` the way it is crossed. Every tile of it is
+  // over water and both its ends land on dry ground.
+  GROUND_KIND_BRIDGE = 7;
+  // Worn ground as a lane is, but a back way between or behind buildings
+  // rather than one a building fronts.
+  GROUND_KIND_ALLEY = 8;
+  // Ground dug `depth` levels below the site, its floor laid stone: a pit, a
+  // sunken court, the way down into what lies under a town. Its edges are a
+  // sheer drop but where a ramp meets it.
+  GROUND_KIND_PIT = 9;
+  // A way down from the site's ground to a pit's floor, `depth` levels below:
+  // it descends toward its `span`, from the ground at its far edge to the
+  // pit it meets at that one.
+  GROUND_KIND_RAMP = 10;
+  // Paved land laid flush along a water ground's edge, its water side a
+  // dressed stone face down to the water. Carts drive on it as on a street.
+  GROUND_KIND_QUAY = 11;
+  // A timber deck on piles standing over water, reached from a quay or the
+  // shore at one end and open at the rest. The water under it stays water, and
+  // only bodies walk on it.
+  GROUND_KIND_PIER = 12;
+}
+
+// The ways a bridge carries. A street is a settlement's own; the rest are
+// the country's, by how much they carry.
+enum BridgeWay {
+  BRIDGE_WAY_UNSPECIFIED = 0;
+  BRIDGE_WAY_LANE = 1;
+  BRIDGE_WAY_ROAD = 2;
+  BRIDGE_WAY_HIGHWAY = 3;
+  BRIDGE_WAY_STREET = 4;
+}
+
+// What a bridge is built of: dressed stone, a timber frame, or loose planks
+// on posts.
+enum BridgeMaterial {
+  BRIDGE_MATERIAL_UNSPECIFIED = 0;
+  BRIDGE_MATERIAL_STONE = 1;
+  BRIDGE_MATERIAL_TIMBER = 2;
+  BRIDGE_MATERIAL_PLANK = 3;
+}
+
+// A kind of bridge, for a BUILDING row whose sub_kind is "bridge": the ways
+// that cross water on it, the longest deck it is built to, and the kit pieces
+// it is put together from. A deck is straight and whole tiles; which kind a
+// crossing is built as, and where, is the game's rule.
+//
+// `side`, `abutment` and `arch` are named without their axis, which the game
+// appends (`_x` along x, `_y` along y); `arch` also takes its bay (`_l`, `_m`,
+// `_r`) first. A kind with no `arch` stands on `post`s instead.
+message BridgeSpec {
+  repeated BridgeWay ways = 1;
+  // Tiles of deck from end to end, at most.
+  int32 max_span = 2;
+  // How high its sides stand over the deck, in tiles.
+  float parapet_height = 3;
+  BridgeMaterial deck_material = 4;
+  BridgeMaterial side_material = 5;
+  string deck = 6;
+  string side = 7;
+  string abutment = 8;
+  optional string arch = 9;
+  optional string post = 10;
+  // How high its deck's crown stands over the water it crosses, in tiles: a
+  // town's water is sunk between banks, the country's lies level with it.
+  float deck_rise = 11;
+  // Tiles at each end over which its deck climbs from the bank to its crown.
+  int32 ramp = 12;
+  // A drawbridge's: its deck a leaf hinged at the end nearer its town's
+  // middle, drawn up at nightfall and let down at dawn.
+  optional BridgeDraw draw = 13;
+}
+
+// How wide a place's street is laid: a game's spacing, named rather than
+// counted so a row cannot drift from the widths its houses are fronted by.
+enum StreetWidth {
+  STREET_WIDTH_UNSPECIFIED = 0;
+  STREET_WIDTH_LANE = 1;
+  STREET_WIDTH_STREET = 2;
+  STREET_WIDTH_MAIN_STREET = 3;
+}
+
+// A building a kind of place cannot do without, by the role a game reads off
+// its row, and how many.
+message PlaceWant {
+  string role = 1;
+  int32 count = 2;
+}
+
+// A kind of place a game lays out from a node, for a SETTLEMENT row whose
+// sub_kind is "tier". Counts are in tiles.
+message PlaceTier {
+  // From the middle to the edge of its streets.
+  int32 reach = 1;
+  // The square or green, across and deep, before jitter.
+  int32 square_across = 2;
+  int32 square_deep = 3;
+  StreetWidth main_street = 4;
+  StreetWidth lane = 5;
+  // Street middle to street middle on the grid; nought for no grid.
+  int32 block = 6;
+  // A lane crosses the main street through the square.
+  bool through = 7;
+  // Cross lanes either side of the square, a block apart.
+  int32 crosses = 8;
+  // Lanes along the main street either side of it, a block apart.
+  int32 parallels = 9;
+  // Only one side's parallel is laid.
+  bool one_side = 10;
+  // The grid line, counted out from the middle, laid as wide as the main
+  // street; nought for none.
+  int32 ring = 11;
+  // Kept between neighbouring buildings.
+  int32 gap = 12;
+  int32 houses_least = 13;
+  int32 houses_most = 14;
+  // Quarters of houses given a garden behind.
+  int32 gardens = 15;
+  repeated PlaceWant wants = 16;
+  // Weights for a house of two storeys or more, and for one of one.
+  int32 dense = 17;
+  int32 loose = 18;
+  // Fields round its own reach, farmhouses at their heads.
+  int32 fields = 19;
+  // A house weighed by how many it sleeps as well as its storeys.
+  bool by_beds = 20;
+  // Percent of its households who work in the realm's capital, for a place
+  // at the capital's door, thinning to none at commute_reach tiles from it.
+  int32 commute_share = 21;
+  int32 commute_reach = 22;
+}
+
+// How a drawbridge's leaf is drawn up.
+message BridgeDraw {
+  // How far it stands up from the deck once raised, in degrees.
+  float raised = 1;
+  // World seconds it takes to rise, or to fall.
+  float seconds = 2;
+  // A run of the chain it is drawn up by, laid along the chain's line.
+  string chain = 3;
+}
+
+// How a settlement's origin is found.
+enum PlacementMode {
+  PLACEMENT_MODE_UNSPECIFIED = 0;
+  // Written down by hand: a docs row.
+  PLACEMENT_MODE_FIXED = 1;
+  // Laid out by a game from the world it stands in, keyed by the region it was
+  // generated for. Never on a row: a row that says so is a place nobody made.
+  PLACEMENT_MODE_GENERATED = 2;
+}
+
+// A rectangle of floor on one storey. A storey's floor is all its rooms, and
+// two rooms that meet are parted by a wall but where a gap is put in it.
+//
+// `height` is how many storeys it stands through, one when absent: a nave.
+// The storeys above its own have no floor in it, and its walls and their gaps
+// go on up, so nothing else may stand in it there.
+message LayoutRoom {
+  int32 storey = 1;
+  RoomPurpose purpose = 2;
+  int32 x = 3;
+  int32 y = 4;
+  int32 w = 5;
+  int32 d = 6;
+  optional string name = 7;
+  optional int32 height = 8;
+  // Why a room is smaller than its use and any flight in it need: the only
+  // way one is let stand.
+  optional string lore = 9;
+}
+
+// A gap in the wall on one side of one tile: an outer wall, or the one between
+// two rooms, named from either.
+//
+// `onto_walk` marks a door in an outer wall above the ground storey: it opens
+// onto a settlement's wall walk at its storey, and a lot built of it stands
+// where a wall run's walk meets it. No other way through an outer wall stands
+// off the ground, since it would open onto air.
+//
+// `onto_dock` marks an open gap in a dock tower's top walk: it opens onto the
+// tower's lift cars at the top, or onto the gangway out to an airship tied up
+// there, which the tower's own rules walk. Only on the top storey, and only
+// ever open.
+message LayoutOpening {
+  int32 storey = 1;
+  int32 x = 2;
+  int32 y = 3;
+  LayoutSide side = 4;
+  EdgeGap gap = 5;
+  optional bool onto_walk = 6;
+  optional bool onto_dock = 7;
+}
+
+// How a flight is built.
+enum StairKind {
+  STAIR_KIND_UNSPECIFIED = 0;
+  STAIR_KIND_STRAIGHT = 1;
+  STAIR_KIND_GRAND = 2;
+  STAIR_KIND_SPIRAL = 3;
+}
+
+// A flight from the tile (x, y) on storey `from`, climbing toward `climbs`, to
+// the storey above, `wide` tiles across running clockwise of `climbs` (the
+// bake writes it; one when a reader finds it unset). Its length is the game's
+// rule, not the row's. A row may name
+// the wall a flight runs along instead of its tile; the bake places it and
+// writes the tile and the way it climbs here. `lore` is the row's reason for
+// a flight narrower than the rule.
+message LayoutStair {
+  int32 from = 1;
+  int32 x = 2;
+  int32 y = 3;
+  LayoutSide climbs = 4;
+  optional int32 wide = 5;
+  // Absent is straight, which every flight is until the others are drawn.
+  optional StairKind kind = 6;
+  optional string lore = 7;
+}
+
+// A piece of furniture in the middle of a tile. The piece is the kit's name,
+// which carries the way it stands (`bench_x`, `bed_head_y`).
+message LayoutFurnish {
+  int32 storey = 1;
+  string piece = 2;
+  int32 x = 3;
+  int32 y = 4;
+}
+
+// Something on the outside of a building, at a point in its frame: a sign at
+// the middle of the wall edge it hangs from, a bellcote over its gable. `z` is
+// how high its origin is above the ground storey's floor, in metres; absent,
+// it is where its kind is drawn from.
+message LayoutOutside {
+  OutsideKind kind = 1;
+  string piece = 2;
+  float x = 3;
+  float y = 4;
+  optional float z = 5;
+}
+
+message LayoutRoof {
+  RoofShape shape = 1;
+  RoofMaterial material = 2;
+  RidgeAxis ridge = 3;
+}
+
+// A roof over part of a plan, standing on the walls of the storey below
+// `storey`. A gable has a `ridge`, a lean-to a `face` it falls toward, a spire
+// neither.
+message LayoutRoofSection {
+  RoofShape shape = 1;
+  RoofMaterial material = 2;
+  int32 x = 3;
+  int32 y = 4;
+  int32 w = 5;
+  int32 d = 6;
+  int32 storey = 7;
+  optional RidgeAxis ridge = 8;
+  optional LayoutSide face = 9;
+}
+
+// A walk-in building: its rooms storey by storey, the gaps in their walls, the
+// stairs between them, what each storey's walls are of (a storey past the end
+// of `walls` is of the last), the roof over the top, and what stands inside
+// and out. Which edges are walls and which tiles upstairs are floor are worked
+// out from these by the game, never written down.
+//
+// With `roof_sections`, the sections are its roofs and `roof` is what a reader
+// that knows none draws over the whole.
+message BuildingLayout {
+  repeated LayoutRoom rooms = 1;
+  repeated LayoutOpening openings = 2;
+  repeated LayoutStair stairs = 3;
+  repeated WallMaterial walls = 4;
+  LayoutRoof roof = 5;
+  repeated LayoutFurnish furnish = 6;
+  repeated LayoutOutside outside = 7;
+  repeated LayoutRoofSection roof_sections = 8;
+  // The ground laid round it, where the town's own is not what it wants.
+  optional Paving forecourt = 9;
+}
+
+// The world region a generated settlement was laid out for: its key, with
+// the lot's index, for anything kept about one of its buildings.
+message PlacementRegion {
+  int32 x = 1;
+  int32 y = 2;
+}
+
+// Where a settlement's (0, 0) is in the world, in world tiles, and for a
+// generated one the region it was laid out for.
+message SettlementPlacement {
+  PlacementMode mode = 1;
+  int32 x = 2;
+  int32 y = 3;
+  optional PlacementRegion region = 4;
+}
+
+// One building of a settlement: which row it is built as, where it stands,
+// and which way the plan's south side faces once it is turned. SOUTH is the
+// plan as written.
+//
+// `x, y` is the south-west tile of the footprint as it stands, turned: for a
+// lot facing SOUTH that is the plan's south-west inside tile, and for a turned
+// one it is whichever of the plan's corner tiles the turn brings there.
+//
+// Lots of one `terrace` stand wall to wall: each shares an edge with another,
+// the wall between two is drawn once, and nothing is opened in it.
+//
+// A lot `for_sale` stands empty, no household moved in, until a player buys
+// it.
+message SettlementLot {
+  string id = 1;
+  string building_ref = 2;
+  int32 x = 3;
+  int32 y = 4;
+  LayoutSide facing = 5;
+  optional string terrace = 6;
+  optional bool for_sale = 7;
+}
+
+// A gate in a fence: the side it is on, and how many tiles along that side
+// from its west or south end.
+message FenceGate {
+  LayoutSide side = 1;
+  int32 at = 2;
+}
+
+// A fence round the edge of a ground area, with its gates.
+message GroundFence {
+  repeated FenceGate gates = 1;
+}
+
+// A rectangle of open ground: a square, a lane, a garden.
+message GroundArea {
+  GroundKind kind = 1;
+  int32 x = 2;
+  int32 y = 3;
+  int32 w = 4;
+  int32 d = 5;
+  optional string name = 6;
+  optional GroundFence fence = 7;
+  optional LayoutSide span = 8;
+  // Levels below the site a pit's floor is, and the floor a ramp reaches.
+  optional int32 depth = 9;
+  // The bridge row a bridge is built as, where it is not a street's stone.
+  optional string bridge = 10;
+  // A garden worked as a farm's field: the id of the farmhouse lot, of the
+  // same row, whose farmer sows and reaps it.
+  optional string farm = 11;
+}
+
+// Ground a fixed settlement holds at one level, in tiles from its origin:
+// streets laid across the surveyed country's terraces met a cliff.
+message SettlementTerrace {
+  int32 x = 1;
+  int32 y = 2;
+  int32 w = 3;
+  int32 d = 4;
+  int32 level = 5;
+}
+
+// A kit piece standing on open ground, at its origin: a tile piece at the
+// tile's middle, an edge piece at the edge's.
+message GroundProp {
+  string piece = 1;
+  float x = 2;
+  float y = 3;
+  // Levels over the ground, below it for what stands down at the water, as
+  // a quay's steps do; on the ground when absent.
+  optional float z = 4;
+}
+
+// A run of curtain wall along a grid line, from (x0, y0) to (x1, y1), one of
+// the two the same: two tiles thick, a tile each side of its line. `storeys`
+// is its height, the site's `wall_storeys` when absent, and with a `walk` its
+// top is walked on at the floor of the storey above. A run ends at a tower's
+// or a gatehouse's face, or meets another run; the wall is closed but through
+// the lots that stand on it.
+message WallRun {
+  int32 x0 = 1;
+  int32 y0 = 2;
+  int32 x1 = 3;
+  int32 y1 = 4;
+  optional int32 storeys = 5;
+  bool walk = 6;
+  optional string name = 7;
+}
+
+// A great door across a way: a gap in a curtain wall, the head of a pit's
+// ramp. A rectangle one tile thick, its two leaves hung at its ends; shut to
+// every body, it swings open for one of `opens_for` come near and shuts
+// behind it.
+message LayoutGate {
+  int32 x = 1;
+  int32 y = 2;
+  int32 w = 3;
+  int32 d = 4;
+  optional string name = 5;
+  // The faction whose bodies it opens for, as their rows name it.
+  string opens_for = 6;
+}
+
+// The ground of a pitched battle: a rectangle of the world, in tiles, where
+// each side forms up on it, and the water and woods painted on it. Nothing
+// else on the ground is the row's: its height and grass are the world's.
+message FieldLayout {
+  // The corner with the lowest x and y, in world tiles.
+  int32 x = 1;
+  int32 y = 2;
+  int32 width = 3;
+  int32 depth = 4;
+  // Where each side's line forms up, from the corner.
+  repeated FieldLine lines = 5;
+  // Water shallow enough to wade, from the corner: it slows a body as a
+  // pond's shallows do.
+  repeated FieldPatch fords = 6;
+  // Trees close enough to hide in, from the corner. A field grows no tree
+  // outside its woods, so the rest of it stays open ground.
+  repeated FieldPatch woods = 7;
+  // Ground held at one level, from the corner, laid as a settlement's
+  // terraces are: edges on the plateaus' cell lines in world tiles.
+  repeated SettlementTerrace terraces = 8;
+}
+
+// One side's line on a field, from its corner, in tiles.
+message FieldLine {
+  uint32 side = 1;
+  int32 x = 2;
+  int32 y = 3;
+}
+
+// A rectangle painted on a field, from its corner, in tiles.
+message FieldPatch {
+  int32 x = 1;
+  int32 y = 2;
+  int32 w = 3;
+  int32 d = 4;
+}
+
+// A settlement's site: where it is, how far it reaches from its origin, its
+// buildings, its walls, and the open ground between them.
+message SettlementLayout {
+  SettlementPlacement placement = 1;
+  int32 width = 2;
+  int32 depth = 3;
+  repeated SettlementLot lots = 4;
+  repeated GroundArea grounds = 5;
+  repeated GroundProp props = 6;
+  repeated WallRun walls = 7;
+  optional int32 wall_storeys = 8;
+  repeated LayoutGate gates = 9;
+  repeated SettlementTerrace terraces = 10;
+  // The lot at whose front step the faction holding the town sells its
+  // charter to a player; absent, the town is not for sale.
+  optional string sold_at = 11;
+}

@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package kbve.profile.v1;
+
+// The profile JSON API as services/api/profile serves it. Public messages are
+// what anyone may read; an Owner message is the same plus the account ids, for
+// the member it belongs to. A linked account that is not linked is absent.
+
+message PublicDiscord {
+  optional string username = 1;
+  optional string avatar_url = 2;
+  optional bool is_guild_member = 3;
+  repeated string role_names = 4;
+}
+
+message PublicGithub {
+  optional string username = 1;
+  optional string avatar_url = 2;
+}
+
+message PublicTwitch {
+  optional string username = 1;
+  optional string avatar_url = 2;
+  optional bool is_live = 3;
+}
+
+message RentEarthCharacterSummary {
+  string display_name = 1;
+  int32 level = 2;
+}
+
+message RentEarthCharacter {
+  RentEarthCharacterSummary summary = 1;
+}
+
+message RentEarthPresence {
+  // The character last signed in with; unset when they have none.
+  RentEarthCharacter active_character = 1;
+}
+
+// GET /api/v1/profile/{username}.
+message PublicProfile {
+  string username = 1;
+  PublicDiscord discord = 2;
+  PublicGithub github = 3;
+  PublicTwitch twitch = 4;
+  RentEarthPresence rentearth = 5;
+  // Of discord, github, twitch and rentearth, the linked ones in that order.
+  repeated string connected_providers = 6;
+  int32 provider_count = 7;
+}
+
+message OwnerDiscord {
+  optional string username = 1;
+  optional string avatar_url = 2;
+  optional bool is_guild_member = 3;
+  repeated string role_names = 4;
+  string id = 5;
+  optional string guild_nickname = 6;
+  // RFC 3339.
+  optional string joined_at = 7;
+  repeated string role_ids = 8;
+  optional bool is_boosting = 9;
+}
+
+message OwnerGithub {
+  optional string username = 1;
+  optional string avatar_url = 2;
+  string id = 3;
+}
+
+message OwnerTwitch {
+  optional string username = 1;
+  optional string avatar_url = 2;
+  optional bool is_live = 3;
+  string id = 4;
+}
+
+// GET /api/v1/profile/me. A caller who has not claimed a username yet gets
+// profile_exists false, their account fields and a message, nothing else.
+message OwnerProfile {
+  string user_id = 1;
+  optional string email = 2;
+  string role = 3;
+  bool profile_exists = 4;
+  optional string message = 5;
+  optional string username = 6;
+  OwnerDiscord discord = 7;
+  OwnerGithub github = 8;
+  OwnerTwitch twitch = 9;
+  RentEarthPresence rentearth = 10;
+  repeated string connected_providers = 11;
+  int32 provider_count = 12;
+}
+
+// POST /api/v1/profile/username.
+message SetUsernameRequest {
+  string username = 1;
+}
+
+message SetUsernameResponse {
+  bool success = 1;
+  // As stored, which may differ from the request in case.
+  string username = 2;
+  string message = 3;
+}
+
+// GET /api/v1/me. An API key never reports staff.
+message Caller {
+  string user_id = 1;
+  optional string username = 2;
+  bool is_staff = 3;
+}
+
+// GET /api/v1/me/staff. Takes a signed-in session, not an API key.
+message StaffCheck {
+  bool is_staff = 1;
+  string user_id = 2;
+}

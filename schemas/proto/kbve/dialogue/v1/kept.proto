@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package kbve.dialogue.v1;
+
+// How often something has happened under one graph.
+message DialogueCount {
+  string graph_ref = 1;
+  // The counter's name; unset is the times the graph has been opened.
+  optional string counter = 2;
+  int32 count = 3;
+}
+
+// What one player's conversations leave behind. Kept by name rather than by
+// number, so a graph, node or choice since renamed or removed is forgotten
+// and not misread as another.
+message DialogueKept {
+  // Flags set.
+  repeated string flags = 1;
+  // Watched nodes entered, as "<graph_ref>/<node_id>".
+  repeated string seen = 2;
+  // Once-only choices taken, as "<graph_ref>/<node_id>/<choice_id>".
+  repeated string taken = 3;
+  repeated DialogueCount counts = 4;
+}
+
+// A player's place in a game's story, as one save file.
+message DialogueProgress {
+  DialogueKept memory = 1;
+  // Lines read to their end, as "<graph_ref>/<node_id>".
+  repeated string read = 2;
+}

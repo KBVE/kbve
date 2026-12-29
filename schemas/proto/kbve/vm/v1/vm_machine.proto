@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+// The machines people drive through the dashboard, as the machine.machines
+// table holds them (docs/plans/vm-flow/machine-inventory.md).
+
+enum MachineKind {
+  MACHINE_KIND_UNSPECIFIED = 0;
+  // A desktop streamed over Vibeshine, signalled through dashboard-proxy.
+  MACHINE_KIND_VIBESHINE_HOST = 1;
+  // A KubeVirt VM whose screen desktop-proxy serves over VNC.
+  MACHINE_KIND_KUBEVIRT_VM = 2;
+  MACHINE_KIND_KASM_WORKSPACE = 3;
+}
+
+// What a caller may do on a machine, as one bit each of a mask. A machine
+// holds a mask per audience, and a caller gets the bits of their audience's
+// mask that their own grants reach. A bit not named here grants nothing.
+enum MachineCap {
+  MACHINE_CAP_UNSPECIFIED = 0;
+  // Appears in the caller's machine list. Every non-zero mask has it.
+  MACHINE_CAP_LIST = 1;
+  // Watches the screen.
+  MACHINE_CAP_VIEW = 2;
+  // Keyboard and mouse.
+  MACHINE_CAP_CONTROL = 4;
+  MACHINE_CAP_CLIPBOARD = 8;
+  MACHINE_CAP_AUDIO = 16;
+  MACHINE_CAP_FILES = 32;
+  // Start, stop and restart.
+  MACHINE_CAP_POWER = 64;
+  // Ends other people's sessions on it. Never a renter's.
+  MACHINE_CAP_END_SESSIONS = 128;
+}
+
+enum MachineStatus {
+  MACHINE_STATUS_UNSPECIFIED = 0;
+  MACHINE_STATUS_ACTIVE = 1;
+  // Listed, and open only to DASHBOARD_MANAGE: being reimaged or repaired.
+  MACHINE_STATUS_MAINTENANCE = 2;
+  // Kept for its history; listed to nobody.
+  MACHINE_STATUS_RETIRED = 3;
+}
+
+// A machine as staff and the proxies see it.
+message Machine {
+  // public.gen_ulid()'s 32 lowercase hex: a 12-digit millisecond time, then
+  // 20 random. Not a Crockford ULID.
+  string id = 1;
+  // The URL segment, /dashboard/vm/{slug}/.
+  string slug = 2;
+  string name = 3;
+  reserved 5;
+  reserved "audience";
+  MachineKind kind = 4;
+  MachineStatus status = 6;
+  // What the proxy finds the upstream by, never a URL or a credential, one
+  // spelling per kind: a Secret's name for a Vibeshine host,
+  // `kasm/<deployment>` for Kasm, `<namespace>/<vm>` outside kasm for a
+  // KubeVirt VM. Fixed for the row's life, as is kind.
+  string upstream_ref = 7;
+  // People connected at once.
+  uint32 seats = 8;
+  // Runs more than its user's session: a CI runner, a WireGuard peer, cluster
+  // credentials. Never rental, and never cleared once set.
+  bool holds_secrets = 9;
+  optional string region = 10;
+  // Hardware and OS, as the card shows them.
+  optional string detail = 11;
+  // For staff only.
+  optional string notes = 12;
+  // RFC 3339, UTC.
+  string created_at = 13;
+  string updated_at = 14;
+  // MachineCap bits staff may hold here: LIST, VIEW, CONTROL, CLIPBOARD and
+  // AUDIO with DASHBOARD_VIEW, the rest with DASHBOARD_MANAGE too. On a
+  // rental VM only LIST, POWER and END_SESSIONS: staff never see a renter's
+  // screen.
+  uint32 staff_caps = 15;
+  // MachineCap bits a lease holder gets. Zero unless it is a one-seat
+  // KubeVirt VM in `rentals` that holds no secrets, and never zero there.
+  uint32 rental_caps = 16;
+}
+
+// A machine as the web lists it to someone who may use it.
+message MachineCard {
+  string slug = 1;
+  string name = 2;
+  MachineKind kind = 3;
+  MachineStatus status = 4;
+  uint32 seats = 5;
+  optional string region = 6;
+  optional string detail = 7;
+  // The MachineCap bits the caller holds on it.
+  uint32 caps = 8;
+}
+
+// The machines the caller may use, and only those.
+message MachineList {
+  repeated MachineCard machines = 1;
+}

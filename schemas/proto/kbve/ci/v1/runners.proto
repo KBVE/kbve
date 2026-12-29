@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package kbve.ci.v1;
+
+// The workspace project's GitLab runners and the jobs on and waiting for them,
+// read by services/dashboard-proxy:
+//   POST /dashboard/ci/runners/list  ListRunnersRequest -> ListRunnersResponse
+// Needs DASHBOARD_VIEW or a key with ops:read. gitlab.com's own shared runners
+// are left out.
+//
+// Proto3 JSON with the proto's field names.
+
+message ListRunnersRequest {}
+
+message ListRunnersResponse {
+  repeated CiRunner runners = 1;
+  // Oldest first.
+  repeated CiRunnerJob running = 2;
+  // Pending jobs, oldest first.
+  repeated CiRunnerJob waiting = 3;
+  // GitLab held more running or waiting jobs than the one page read.
+  bool truncated = 4;
+}
+
+message CiRunner {
+  int64 id = 1;
+  string name = 2;
+  // GitLab's runner status: online, offline, stale or never_contacted.
+  string status = 3;
+  bool paused = 4;
+  // Unset when GitLab would not give the runner's details.
+  optional CiRunnerDetail detail = 5;
+}
+
+message CiRunnerDetail {
+  repeated string tags = 1;
+  // RFC 3339, as GitLab gives it; empty when it has never called in.
+  string contacted_at = 2;
+}
+
+message CiRunnerJob {
+  int64 id = 1;
+  string name = 2;
+  // A branch or tag, or refs/merge-requests/<iid>/head.
+  string ref = 3;
+  string web_url = 4;
+  // What a runner must carry to take the job; empty for any.
+  repeated string tags = 5;
+  // RFC 3339: when it started, or was created while it waits.
+  string since = 6;
+  // Unset while it waits.
+  optional int64 runner_id = 7;
+}

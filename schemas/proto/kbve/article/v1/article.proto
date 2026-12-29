@@ -1,0 +1,96 @@
+syntax = "proto3";
+
+package kbve.article.v1;
+
+// What a piece is, which decides how it is labelled on the page and what kind
+// of article it is declared as to search: satire is never offered up as news,
+// and an opinion is never read as reporting.
+enum ArticleKind {
+  ARTICLE_KIND_UNSPECIFIED = 0;
+  ARTICLE_KIND_NEWS = 1;
+  ARTICLE_KIND_OPINION = 2;
+  ARTICLE_KIND_SATIRE = 3;
+  ARTICLE_KIND_ESSAY = 4;
+  ARTICLE_KIND_GUIDE = 5;
+  ARTICLE_KIND_REFERENCE = 6;
+  ARTICLE_KIND_JOURNAL = 7;
+}
+
+// Who wrote the words, stated on the page beside the byline.
+enum Provenance {
+  PROVENANCE_UNSPECIFIED = 0;
+  PROVENANCE_PERSON = 1;
+  PROVENANCE_AI_REVIEWED = 2;
+}
+
+message Byline {
+  string name = 1;
+  optional string url = 2;
+}
+
+message Credit {
+  string name = 1;
+  optional string url = 2;
+  optional string license = 3;
+}
+
+// A photograph by Unsplash id (the photo-... part of an images.unsplash.com
+// address) or by any direct address. Exactly one of the two is set; it is not a
+// oneof because the frontmatter writes both as plain keys beside alt.
+message Image {
+  optional string unsplash = 1;
+  optional string src = 2;
+  string alt = 3;
+  optional Credit credit = 4;
+  // CSS object-position, for a photograph whose subject is off centre.
+  optional string position = 5;
+  // A photograph too busy for the tint alone gives the head a shadow.
+  optional bool text_shadow = 6;
+}
+
+message Source {
+  string title = 1;
+  string url = 2;
+}
+
+// Overrides only: every field here is derived from the article when unset.
+message Seo {
+  optional string title = 1;
+  optional string description = 2;
+  optional string image = 3;
+  optional bool noindex = 4;
+  optional string canonical = 5;
+}
+
+message Faq {
+  string question = 1;
+  string answer = 2;
+}
+
+// One article on any KBVE site. The MDX frontmatter is the source of truth;
+// a site extends this with its own vocabulary (CityVote's topics) and fields
+// the page template needs, never with a second copy of these.
+message Article {
+  string title = 1;
+  // The standfirst: one or two sentences under the head.
+  string description = 2;
+  ArticleKind kind = 3;
+  // ISO 8601 date.
+  string published = 4;
+  // Set when a piece is corrected or added to after it runs.
+  optional string updated = 5;
+  repeated Byline authors = 6;
+  repeated string topics = 7;
+  optional Image image = 8;
+  repeated Source sources = 9;
+  Provenance made = 10;
+  optional string reviewed_by = 11;
+  optional Seo seo = 12;
+  repeated Faq faq = 13;
+  // What the piece says, standing alone wherever it is shared or posted.
+  optional string summary = 14;
+  // BCP 47; absent is English.
+  optional string lang = 15;
+  // The slug of the piece this one translates, on the same site.
+  optional string original = 16;
+}

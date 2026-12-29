@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+// A VM's shared VNC session as services/desktop-proxy serves it: every viewer
+// watches, one at a time drives.
+
+enum VncAction {
+  VNC_ACTION_UNSPECIFIED = 0;
+  // Ask to drive; granted at once when nobody is.
+  VNC_ACTION_TAKE = 1;
+  VNC_ACTION_RELEASE = 2;
+  // The driver turns a pending ask down.
+  VNC_ACTION_DENY = 3;
+}
+
+message VncViewer {
+  string viewer_id = 1;
+  bool is_controller = 2;
+}
+
+// An ask to drive, waiting on the current driver.
+message VncPending {
+  string requester_viewer_id = 1;
+  int64 seconds_remaining = 2;
+}
+
+// GET /dashboard/vm/vnc-info/{name}.
+message VncSession {
+  string vm_key = 1;
+  int64 viewers = 2;
+  optional string controller_viewer_id = 3;
+  bool has_primary = 4;
+  repeated VncViewer viewers_list = 5;
+  VncPending pending = 6;
+}
+
+// GET /dashboard/vm/vnc-sessions.
+message VncSessions {
+  repeated VncSession sessions = 1;
+}
+
+// POST /dashboard/vm/vnc-control/{name}.
+message VncControlRequest {
+  VncAction action = 1;
+  string viewer_id = 2;
+}
+
+message VncControlResponse {
+  bool ok = 1;
+}

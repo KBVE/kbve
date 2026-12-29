@@ -1,0 +1,219 @@
+syntax = "proto3";
+
+package kbve.agent.v1;
+
+// Work handed to machines through kbve-agent, read and written as JSON under
+// these field names at /v1/tasks/* and /v1/machines/*. Staff routes take a
+// staff session; machine routes take the machine's own key as the bearer
+// token, so a machine only ever sees and changes what it holds. Times are Unix
+// seconds.
+
+// One attempt at a task. A result from an older or lapsed attempt is refused.
+message Lease {
+  int64 task = 1;
+  int64 attempt = 2;
+}
+
+message Message {
+  int64 id = 1;
+  // "owner" for staff, else the machine's name.
+  string sender = 2;
+  string body = 3;
+  int64 at = 4;
+}
+
+message Task {
+  int64 id = 1;
+  string slug = 2;
+  // queued, held, done, failed or lost.
+  string state = 3;
+  int64 attempt = 4;
+  optional string machine = 5;
+  optional int64 lease_until = 6;
+  // Set while the runner waits on an answer.
+  optional string question = 7;
+  optional string summary = 8;
+  int64 updated_at = 9;
+}
+
+// Staff.
+
+// Queues a task; one open task per slug.
+message AddTaskRequest {
+  // ^[a-z0-9][a-z0-9-]{0,63}$, the worktree and branch name.
+  string slug = 1;
+  // What the runner is given: a JSON object with engine and prompt, and
+  // optionally check, subject, allow and mr.
+  string spec = 2;
+  // Tags a machine must all have, such as "mac" or "windows".
+  repeated string needs = 3;
+  // Takes its machine's one slot for rareicon, rentearth and unreal builds.
+  bool heavy = 4;
+}
+
+message AddTaskResponse {
+  // Unset while another task with the slug is open.
+  optional int64 id = 1;
+}
+
+message ListTasksRequest {
+  // 1 to 200, default 50; newest first.
+  optional uint32 limit = 1;
+}
+
+message ListTasksResponse {
+  repeated Task tasks = 1;
+}
+
+// Leaves a message for an open task, read by its runner at its next check-in.
+// It answers the task's question, if it has one.
+message SayRequest {
+  int64 task = 1;
+  // 1 to 4000 characters.
+  string body = 2;
+}
+
+message SayResponse {
+  bool said = 1;
+}
+
+message CancelTaskRequest {
+  int64 task = 1;
+  string why = 2;
+}
+
+message CancelTaskResponse {
+  bool cancelled = 1;
+}
+
+// Queues a lost or failed task again.
+message RequeueTaskRequest {
+  int64 task = 1;
+}
+
+message RequeueTaskResponse {
+  // False while another task with its slug is open.
+  bool requeued = 1;
+}
+
+message AddMachineRequest {
+  // ^[a-z0-9][a-z0-9-]{0,31}$.
+  string name = 1;
+  repeated string tags = 2;
+}
+
+message AddMachineResponse {
+  // Shown once; only its hash is kept. Unset when the name is in use.
+  optional string key = 1;
+}
+
+// Its key stops working and what it holds is lost at once.
+message RevokeMachineRequest {
+  string name = 1;
+}
+
+message RevokeMachineResponse {
+  bool revoked = 1;
+}
+
+message MachineRow {
+  string name = 1;
+  repeated string tags = 2;
+  // Its runner's last word, such as "idle" or "busy: gitlab-runner is running a job".
+  optional string status = 3;
+  // Unix seconds of its last call; unset before the first.
+  optional int64 seen_at = 4;
+  bool revoked = 5;
+}
+
+// Every machine, by name.
+message ListMachinesRequest {}
+
+message ListMachinesResponse {
+  repeated MachineRow machines = 1;
+}
+
+// Machine.
+
+// What the runner is doing when it holds no task, so the board shows why a
+// machine takes nothing.
+message ReportRequest {
+  string status = 1;
+}
+
+message ReportResponse {}
+
+// The oldest queued task this machine's tags allow, leased to it.
+message TakeRequest {}
+
+message TakeResponse {
+  // Unset when there is nothing for this machine.
+  optional Lease lease = 1;
+  string slug = 2;
+  string spec = 3;
+  int64 lease_until = 4;
+}
+
+// Renews the lease, at least every minute.
+message CheckInRequest {
+  Lease lease = 1;
+  // The newest message id the runner has read; 0 for none.
+  int64 seen = 2;
+  // A line for the board, such as "running the check".
+  optional string status = 3;
+}
+
+message CheckInResponse {
+  // False once the lease is over: the runner stops and reports nothing.
+  bool held = 1;
+  int64 lease_until = 2;
+  repeated Message messages = 3;
+}
+
+// Asks the owner; the task stays held, and the next message is the answer.
+message AskRequest {
+  Lease lease = 1;
+  // 1 to 4000 characters.
+  string question = 2;
+}
+
+message AskResponse {
+  bool asked = 1;
+}
+
+message FinishRequest {
+  Lease lease = 1;
+  bool done = 2;
+  // 0 to 4000 characters.
+  string summary = 3;
+}
+
+message FinishResponse {
+  // False for a lease that is over, whose result is dropped.
+  bool accepted = 1;
+}
+
+// Holds a named lock, such as "proto" or "main-push", for the lease; it is
+// freed with the lease. Taking one this task already holds succeeds.
+message LockRequest {
+  Lease lease = 1;
+  // ^[a-z0-9][a-z0-9-]{0,63}$.
+  string name = 2;
+}
+
+message LockResponse {
+  bool locked = 1;
+  // The task holding it, when locked is false and the lease is still held.
+  optional int64 held_by = 2;
+  // True when the lease is over.
+  bool over = 3;
+}
+
+message UnlockRequest {
+  Lease lease = 1;
+  string name = 2;
+}
+
+message UnlockResponse {
+  bool unlocked = 1;
+}

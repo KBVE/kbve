@@ -1,0 +1,161 @@
+syntax = "proto3";
+
+package kbve.wallet.v1;
+
+import "kbve/wallet/v1/wallet.proto";
+
+// The player marketplace as services/wallet serves it under /api/v1/market.
+// Times are RFC 3339 text, UTC. Prices are in the listing's currency, which is
+// always khash today.
+
+enum ListingStatus {
+  LISTING_STATUS_UNSPECIFIED = 0;
+  LISTING_STATUS_ACTIVE = 1;
+  LISTING_STATUS_SOLD = 2;
+  LISTING_STATUS_CANCELLED = 3;
+  LISTING_STATUS_EXPIRED = 4;
+}
+
+enum BidStatus {
+  BID_STATUS_UNSPECIFIED = 0;
+  BID_STATUS_ACTIVE = 1;
+  BID_STATUS_OUTBID = 2;
+  BID_STATUS_WON = 3;
+  BID_STATUS_REFUNDED = 4;
+  BID_STATUS_CANCELLED = 5;
+}
+
+// The item a listing sells, as wallet.listing.item_ref holds it. A key this
+// does not name is refused rather than dropped.
+message ItemRef {
+  // e.g. mc_item, rareicon_item.
+  string kind = 1;
+  // The inventory row's ref. A number in the JSON reads as its text.
+  string id = 2;
+  // Unset on listings made before items were escrowed from inventory.
+  optional int64 qty = 3;
+  optional string instance_id = 4;
+  // The item's NBT as JSON text; on the wire it is the object itself.
+  optional string nbt_json = 5;
+}
+
+// One bid in a listing's public history. The bidder is not shown.
+message ListingBid {
+  int64 bid_id = 1;
+  int64 amount = 2;
+  BidStatus status = 3;
+  string placed_at = 4;
+}
+
+// GET /api/v1/market/listings and /api/v1/market/me/listings. Newest first;
+// the cursor is the last row's created_at and listing_id.
+message MarketListingsRequest {
+  // 1 to 100, default 25.
+  optional int32 limit = 1;
+  optional string before_created_at = 2;
+  optional int64 before_id = 3;
+}
+
+// GET /api/v1/market/me/bids.
+message MarketBidsRequest {
+  // 1 to 100, default 25.
+  optional int32 limit = 1;
+  optional string before_placed_at = 2;
+  optional int64 before_id = 3;
+}
+
+// An active listing, as anyone browsing sees it.
+message MarketListing {
+  int64 listing_id = 1;
+  string seller_account = 2;
+  ItemRef item_ref = 3;
+  CurrencyKind currency = 4;
+  optional int64 buy_now_price = 5;
+  optional int64 min_bid = 6;
+  optional int64 current_bid = 7;
+  string expires_at = 8;
+  string created_at = 9;
+}
+
+// GET /api/v1/market/listings/{listing_id}, in any status.
+message MarketListingDetail {
+  int64 listing_id = 1;
+  string seller_account = 2;
+  ItemRef item_ref = 3;
+  CurrencyKind currency = 4;
+  optional int64 buy_now_price = 5;
+  optional int64 min_bid = 6;
+  optional int64 current_bid = 7;
+  optional int64 current_bid_id = 8;
+  ListingStatus listing_status = 9;
+  string expires_at = 10;
+  string created_at = 11;
+  string updated_at = 12;
+  optional string settled_at = 13;
+  // The latest fifty, newest first.
+  repeated ListingBid bids = 14;
+}
+
+// One of the caller's own listings.
+message MarketMyListing {
+  int64 listing_id = 1;
+  ItemRef item_ref = 2;
+  CurrencyKind currency = 3;
+  optional int64 buy_now_price = 4;
+  optional int64 min_bid = 5;
+  optional int64 current_bid = 6;
+  optional string current_bid_account = 7;
+  optional string buyer_account = 8;
+  ListingStatus listing_status = 9;
+  string expires_at = 10;
+  string created_at = 11;
+  optional string settled_at = 12;
+}
+
+// One of the caller's own bids.
+message MarketMyBid {
+  int64 bid_id = 1;
+  int64 listing_id = 2;
+  int64 amount = 3;
+  BidStatus bid_status = 4;
+  string placed_at = 5;
+  optional string settled_at = 6;
+  int64 escrow_ledger_id = 7;
+  optional int64 refund_ledger_id = 8;
+}
+
+// The listing or bid a create, bid or buy-now made.
+message MarketId {
+  int64 id = 1;
+}
+
+// POST /api/v1/market/listings: list qty of one inventory item, escrowed out
+// of the caller's inventory until the listing settles.
+message MarketCreateListingRequest {
+  string src_item_id = 1;
+  // Positive; the whole stack when unset.
+  optional int64 qty = 2;
+  // At least one of buy_now_price and min_bid; each positive when set.
+  optional int64 buy_now_price = 3;
+  optional int64 min_bid = 4;
+  string expires_at = 5;
+  // A UUID the caller makes, so a retry lists once.
+  string idempotency_key = 6;
+}
+
+// POST /api/v1/market/listings/{listing_id}/bid.
+message MarketPlaceBidRequest {
+  // Positive.
+  int64 amount = 1;
+  string idempotency_key = 2;
+}
+
+// POST /api/v1/market/listings/{listing_id}/buy-now.
+message MarketBuyNowRequest {
+  string idempotency_key = 1;
+}
+
+// POST /api/v1/market/listings/{listing_id}/cancel. Answers 204.
+message MarketCancelListingRequest {
+  optional string reason = 1;
+}

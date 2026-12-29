@@ -1,0 +1,67 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// Argo CD's applications as kbve.com's dashboard and KBVE Desktop show them,
+// summarised once by services/dashboard-proxy, for staff and for KBVE keys
+// with ops:read:
+//   POST /dashboard/cluster/v1/deployments  DeploymentsRequest -> Deployments
+//
+// Proto3 JSON with the proto's field names; enums are their numbers.
+
+// How a dashboard card reads at a glance, the same on every surface.
+enum ServiceStatus {
+  SERVICE_STATUS_UNSPECIFIED = 0;
+  SERVICE_STATUS_OK = 1;
+  SERVICE_STATUS_DEGRADED = 2;
+  // The service answered that it failed.
+  SERVICE_STATUS_ERROR = 3;
+  // No answer, or one that says nothing about the service.
+  SERVICE_STATUS_UNAVAILABLE = 4;
+  SERVICE_STATUS_STALE = 5;
+}
+
+// Argo CD's health of an application.
+enum AppHealth {
+  APP_HEALTH_UNSPECIFIED = 0;
+  APP_HEALTH_HEALTHY = 1;
+  APP_HEALTH_PROGRESSING = 2;
+  APP_HEALTH_DEGRADED = 3;
+  APP_HEALTH_MISSING = 4;
+  APP_HEALTH_SUSPENDED = 5;
+  APP_HEALTH_UNKNOWN = 6;
+}
+
+// Argo CD's sync state of an application.
+enum AppSync {
+  APP_SYNC_UNSPECIFIED = 0;
+  APP_SYNC_SYNCED = 1;
+  APP_SYNC_OUT_OF_SYNC = 2;
+  APP_SYNC_UNKNOWN = 3;
+}
+
+message DeploymentsRequest {}
+
+message Deployments {
+  uint32 total = 1;
+  uint32 healthy = 2;
+  uint32 synced = 3;
+  uint32 out_of_sync = 4;
+  // Degraded or Missing.
+  uint32 degraded = 5;
+  uint32 progressing = 6;
+  // Every app not both Healthy and Synced, worst first.
+  repeated DeploymentApp attention = 7;
+  // Unavailable when no app has a known health, or Argo CD lists none.
+  // Degraded when any app is Degraded, Missing or of unknown health, else ok.
+  ServiceStatus status = 8;
+  int64 generated_at = 9;
+}
+
+message DeploymentApp {
+  string name = 1;
+  // The namespace it deploys into.
+  string namespace = 2;
+  AppHealth health = 3;
+  AppSync sync = 4;
+}
