@@ -1,0 +1,315 @@
+syntax = "proto3";
+
+package kbve.vehicle.v1;
+
+import "kbve/common/v1/math.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// What a vehicle travels through. One table holds every kind, so a boat and an
+// airship are told apart by this and by their hulls, not by living in
+// different tables.
+enum Medium {
+  MEDIUM_UNSPECIFIED = 0;
+  MEDIUM_LAND = 1;
+  MEDIUM_WATER = 2;
+  MEDIUM_AIR = 3;
+  MEDIUM_SPACE = 4;
+}
+
+// A kind of vehicle: the hull a body stands on aboard it and how it moves.
+// Where it runs -- its docks, stations and routes -- is the map's, not this.
+//
+// The MDX frontmatter under docs/vehicledb/*.mdx is the source of truth.
+message Vehicle {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  Medium medium = 5;
+
+  // The games that field it, by moon project id: rareicon, rentearth.
+  repeated string games = 6;
+
+  // The docs/itemdb ref it is bought and placed as, for one a player owns
+  // rather than one the world runs.
+  optional string item = 7;
+
+  // Where its art is drawn from, as the game that draws it names it.
+  optional string art = 8;
+
+  Hull hull = 9;
+  Motion motion = 10;
+
+  // What it is for, for a frame a player fits. Unspecified for one that is
+  // only ever built as it stands.
+  VehicleClass class = 11;
+
+  // Its stats before anything is fitted, each at most once. A stat a module
+  // changes is given here and nowhere else on the row: a row with a speed
+  // stat gives no `motion.speed`.
+  repeated StatValue stats = 12;
+
+  // Where parts go on the outside, each by an id a fit names it by.
+  repeated Mount mounts = 13;
+
+  // Where parts pack inside, by their item's grid footprint.
+  repeated Bay bays = 14;
+  // What it comes fitted with, new.
+  repeated Fitted stock = 15;
+}
+
+// What a frame is built for. A class is a hull's role, not its size: two
+// fighters may differ in everything but carrying one pilot.
+enum VehicleClass {
+  VEHICLE_CLASS_UNSPECIFIED = 0;
+  // Cargo and passengers: large, slow, mostly bay.
+  VEHICLE_CLASS_TRANSPORT = 1;
+  // One pilot: small, fast, mostly mounts.
+  VEHICLE_CLASS_FIGHTER = 2;
+}
+
+// Every number a frame has and a module changes. One list, so a stat added
+// is a stat every frame and every module can name.
+enum VehicleStat {
+  VEHICLE_STAT_UNSPECIFIED = 0;
+  // World units a second at full speed.
+  VEHICLE_STAT_SPEED = 1;
+  // World units a second, gained each second.
+  VEHICLE_STAT_ACCELERATION = 2;
+  // Radians a second.
+  VEHICLE_STAT_TURN = 3;
+  VEHICLE_STAT_HULL = 4;
+  VEHICLE_STAT_SHIELD = 5;
+  // Supplied by a reactor, drawn by everything else: a fit that draws more
+  // than it is supplied does not fly.
+  VEHICLE_STAT_POWER = 6;
+  // Slows it and widens its turns.
+  VEHICLE_STAT_MASS = 7;
+  VEHICLE_STAT_SEATS = 8;
+}
+
+message StatValue {
+  VehicleStat stat = 1;
+  float value = 2;
+}
+
+// What a module does to one stat: added to it, or multiplied into it, one
+// of the two. Not a oneof, because a row writes `add:` beside `stat:`.
+message StatChange {
+  VehicleStat stat = 1;
+  optional float add = 2;
+  optional float mul = 3;
+}
+
+// What a part is. Engines, weapons, shields and sensors go on mounts, where
+// they point; the rest pack into bays.
+enum ModuleKind {
+  MODULE_KIND_UNSPECIFIED = 0;
+  MODULE_KIND_ENGINE = 1;
+  MODULE_KIND_WEAPON = 2;
+  MODULE_KIND_SHIELD = 3;
+  MODULE_KIND_SENSOR = 4;
+  MODULE_KIND_REACTOR = 5;
+  MODULE_KIND_CARGO = 6;
+  MODULE_KIND_CABIN = 7;
+  MODULE_KIND_UTILITY = 8;
+}
+
+enum MountSize {
+  MOUNT_SIZE_UNSPECIFIED = 0;
+  MOUNT_SIZE_SMALL = 1;
+  MOUNT_SIZE_MEDIUM = 2;
+  MOUNT_SIZE_LARGE = 3;
+}
+
+// A place on a frame a part is fitted to, in the hull's frame: outside, or
+// aboard where a body can walk up to what is fitted.
+message Mount {
+  string id = 1;
+  // In the model's frame, as `Hull.thrusters` are.
+  kbve.common.v1.Vec3F at = 2;
+  // Which way it points, in radians from the bow.
+  float facing = 3;
+  // How far either side of `facing` what is on it can turn, in radians.
+  // Nought for one fixed.
+  float arc = 4;
+  MountSize size = 5;
+  repeated ModuleKind takes = 6;
+  // Aboard: it takes what bays take, any size, and stands at `at` facing
+  // `facing`.
+  bool inside = 7;
+  // The pieces of the vehicle's own model that draw what it comes fitted
+  // with here, by name, the nearest of each to `at`.
+  repeated string pieces = 8;
+}
+
+// A grid of cells inside a frame that parts pack into.
+message Bay {
+  string id = 1;
+  uint32 width = 2;
+  uint32 depth = 3;
+  repeated ModuleKind takes = 4;
+}
+
+// The part of a docs/itemdb row that makes it a module: what kind it is,
+// the mount it sits on (a bay module's size is the item's `grid`), and what
+// it does to the ship it is fitted to, power and mass included.
+message ModuleInfo {
+  ModuleKind kind = 1;
+  optional MountSize size = 2;
+  repeated StatChange stats = 3;
+  // The docs/itemdb furniture row it serves as, fitted and working: a galley
+  // hob is a `hearth`.
+  optional string facility = 4;
+}
+
+// One player's ship: a frame and what is fitted to it. Held by whoever owns
+// the ship, never by a table.
+message Fit {
+  // The docs/vehicledb ref of its frame.
+  string vehicle = 1;
+  repeated Fitted parts = 2;
+}
+
+message Fitted {
+  // The docs/itemdb ref of the module.
+  string item = 1;
+  oneof at {
+    string mount = 2;
+    BayCell cell = 3;
+  }
+  // Turned a quarter, for one in a bay.
+  bool turned = 4;
+  // How worn it is, nought new to one broken. It gives that much less of
+  // what it adds, and nothing broken.
+  float wear = 5;
+}
+
+// The ships a player has, each as fitted, as kept on their machine.
+message Fleet {
+  repeated Fit ships = 1;
+}
+
+// A part's corner cell in a bay.
+message BayCell {
+  string bay = 1;
+  uint32 x = 2;
+  uint32 y = 3;
+}
+
+// What a body aboard stands on, in the hull's own frame: `x` toward the bow
+// and `y` to port, in world units from the point the vehicle is placed at, as
+// measured off its model before `scale`.
+message Hull {
+  // How much bigger it stands in the world than the model it was measured
+  // off. Every length below is multiplied by it.
+  float scale = 1;
+
+  // How many ways it is drawn facing, a turn apart in even steps. The deck
+  // turns a facing at a time with its picture.
+  uint32 facings = 2;
+
+  // The deck's edge, round in order.
+  repeated kbve.common.v1.Vec2F deck = 3;
+
+  // What on the deck is not walked on: a hatch and its rail.
+  repeated Area blocked = 4;
+
+  // The openings in its rail a body boards by.
+  repeated Gate gates = 5;
+
+  // Its jets, for a hull drawn as a 3D model. Positions here, the mounts'
+  // `at` and `centre` are in that model's own frame as glTF has it: x to
+  // starboard, y up, z astern, in its units before `scale`. The deck's
+  // outline above is the flat frame a 2D game walks it in.
+  repeated Thruster thrusters = 6;
+
+  // What it turns about, roughly its centre of mass: a jet far from it turns
+  // the ship harder.
+  kbve.common.v1.Vec3F centre = 7;
+
+  // Its lamps' circuits, for a hull walked inside, in the frame `thrusters`
+  // are in.
+  repeated Circuit circuits = 8;
+
+  // Hub to rim of its wheels, in the deck's units: nought for one without.
+  float wheel = 9;
+
+  // From the point it is placed at to its shafts' ends, toward the bow, in
+  // the deck's units: nought for one that is not pulled by them. One pulled
+  // goes at its puller's pace and gives no speed.
+  float shafts = 10;
+}
+
+// A room or a deck whose lamps are lit together: a lamp is on the circuit
+// whose box holds it.
+message Circuit {
+  string id = 1;
+  kbve.common.v1.Vec3F low = 2;
+  kbve.common.v1.Vec3F high = 3;
+  // Its share of full light while the vehicle stands by; nought is dark.
+  float standby = 4;
+  // The circuits seen into from it, lit while someone is in it.
+  repeated string opens_to = 5;
+  // Seen from outside, through a canopy or an open ramp: lit while it has
+  // power and nobody is aboard.
+  bool outward = 6;
+}
+
+// One jet. A pilot asks for a push and a turn, and every jet fires for its
+// share of that from where it sits and which way it points, so no list says
+// which jets yaw: a jet is placed where it is on the model, pointing where
+// its flame goes.
+message Thruster {
+  string name = 1;
+  // The nozzle's middle.
+  kbve.common.v1.Vec3F position = 2;
+  // Where the flame points; it pushes the ship the other way.
+  kbve.common.v1.Vec3F direction = 3;
+  // The nozzle's radius, and the flame's length at full thrust.
+  float radius = 4;
+  float length = 5;
+  // A main engine: idles while the engines run, and stretches with boost.
+  bool main = 6;
+  // Cold gas: puffs of compressed air rather than a flame, for the small
+  // corrections.
+  bool gas = 7;
+}
+
+// A box on the deck, by its low and high corners.
+message Area {
+  kbve.common.v1.Vec2F low = 1;
+  kbve.common.v1.Vec2F high = 2;
+}
+
+message Gate {
+  // Its middle along the keel.
+  float along = 1;
+  // Half its breadth.
+  float half = 2;
+  // How far to port it stands; to starboard is below nought.
+  float side = 3;
+}
+
+message Motion {
+  // World units a second at full speed.
+  float speed = 1;
+  // Seconds to rise off a berth to full height, and to settle onto one.
+  float climb = 2;
+  // How much higher the deck is at full height than tied up, in tiles. Nought
+  // for one that keeps to the ground or the water.
+  float cruise = 3;
+  // Seconds tied up at a berth.
+  float hold = 4;
+  // From a berth's edge to the gate of a vehicle tied up there, in world
+  // units: the gangway's open span, before `Hull.scale`.
+  float gangway_gap = 5;
+}
+
+// Every vehicle, as shipped to clients.
+message VehicleRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Vehicle vehicles = 2;
+}

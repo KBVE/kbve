@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "kbve/type/v1/id.proto";
+
+// Abilities, what a character knows, and the bars they are slotted into.
+
+message AbilityType {
+  int32 ability_type_id = 1;
+  string name = 2;
+  kbve.type.v1.Uuid customer_id = 3;
+}
+
+message Ability {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 ability_id = 2;
+  string name = 3;
+  int32 ability_type_id = 4;
+  optional string icon_texture = 5;
+  // 6 and 7 were `class` and `race`: foreign keys named as though they were
+  // the rows they point at. `class` is also a keyword in two of the four
+  // languages this module generates, which the C# generator works around by
+  // emitting `Class_`.
+  reserved 6, 7;
+  reserved "class", "race";
+  optional int32 class_id = 10;
+  optional int32 race_id = 11;
+  optional string custom_json = 8;
+  optional string gameplay_ability_class_name = 9;
+}
+
+message CharHasAbility {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 char_has_abilities_id = 2;
+  int32 character_id = 3;
+  int32 ability_id = 4;
+  int32 ability_level = 5;
+  optional string custom_json = 6;
+}
+
+message CharAbilityBar {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 char_ability_bar_id = 2;
+  int32 character_id = 3;
+  string name = 4;
+  optional string custom_json = 5;
+  int32 max_number_of_slots = 6;
+  int32 number_of_unlocked_slots = 7;
+}
+
+message CharAbilityBarAbility {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 char_ability_bar_ability_id = 2;
+  int32 char_ability_bar_id = 3;
+  int32 char_has_abilities_id = 4;
+  optional string custom_json = 5;
+  int32 in_slot_number = 6;
+}

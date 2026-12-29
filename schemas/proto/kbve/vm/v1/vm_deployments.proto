@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+// The caller's own Firecracker deployments from wallet.firecracker_deployment,
+// as services/wallet serves them under /api/v1/wallet/me/deployments. Times
+// are RFC 3339 text, UTC. The account is always the caller's; nothing here
+// can name another.
+
+// GET /api/v1/wallet/me/deployments
+message DeploymentsRequest {
+  // 1 to 200, default 25.
+  optional uint32 limit = 1;
+  optional uint32 offset = 2;
+  // Only deployments not yet destroyed.
+  optional bool live_only = 3;
+}
+
+// One VM the caller deployed, newest first.
+message Deployment {
+  int64 id = 1;
+  string vm_id = 2;
+  string rootfs = 3;
+  string entrypoint = 4;
+  int32 http_port = 5;
+  // staff or public.
+  string visibility = 6;
+  int32 vcpu_count = 7;
+  int32 mem_size_mib = 8;
+  // 0 when it never idles out.
+  int32 idle_ttl_secs = 9;
+  string created_at = 10;
+  // Unset while it runs.
+  optional string destroyed_at = 11;
+  // user, idle_sweep, crash, pod_shutdown or admin; unset while it runs.
+  optional string destroy_reason = 12;
+  // Unset until the run is billed.
+  optional int64 credits_spent = 13;
+}
+
+message DeploymentsResponse {
+  repeated Deployment deployments = 1;
+}
+
+// GET /api/v1/wallet/me/deployments/stats
+message DeploymentStatsRequest {}
+
+message DeploymentStats {
+  int64 total_deployments = 1;
+  int64 live_deployments = 2;
+  int64 total_credits_spent = 3;
+  // Unset with no deployments.
+  optional string earliest_deployment_at = 4;
+  optional string latest_deployment_at = 5;
+}
+
+message DeploymentStatsResponse {
+  DeploymentStats stats = 1;
+}

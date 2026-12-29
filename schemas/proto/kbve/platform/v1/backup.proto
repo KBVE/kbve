@@ -1,0 +1,489 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// Every backup the platform keeps, whoever runs it: a host member pulling
+// volumes over wg0, CNPG's barman plugin streaming Postgres to S3, Longhorn's
+// own backups, each member sealing its own files to a drive. Secrets are named by reference, never carried.
+//
+// Rows are canonical proto3 JSON with the proto's field names and enum value
+// names (kbve_proto::json reads them in Rust). Alternatives are a `*_kind`
+// enum beside one field per kind rather than a oneof, because prost's serde and
+// proto-zod spell a message oneof differently; exactly the field the kind names
+// is set, and a reader refuses anything else.
+//
+// Both readers refuse a field or enum value they do not know, so rows and the
+// runners that read them ship from the same commit.
+//
+// Times are UTC throughout.
+
+// Mirrors the data's `kbve.com/durability` label, which the delete guards
+// read; where the two differ, the label is right and the row is stale.
+enum BackupDurability {
+  BACKUP_DURABILITY_UNSPECIFIED = 0;
+  BACKUP_DURABILITY_IRREPLACEABLE = 1;
+  BACKUP_DURABILITY_COSTLY = 2;
+  BACKUP_DURABILITY_REBUILDABLE = 3;
+}
+
+// What carries a backup out, which decides how a row is applied.
+enum BackupRunner {
+  BACKUP_RUNNER_UNSPECIFIED = 0;
+  // `backup run` on the member each HOST destination names, from a scheduled
+  // pipeline on that member's runner: the Air today, any wg member with disk.
+  BACKUP_RUNNER_HOST = 1;
+  // The barman-cloud CNPG plugin, configured on the Cluster and ObjectStore.
+  BACKUP_RUNNER_CNPG_BARMAN = 2;
+  // Longhorn's RecurringJob backups to its backup target.
+  BACKUP_RUNNER_LONGHORN = 3;
+  // `backup local` on a member of tools/wg/inventory.toml, copying that
+  // member's own files: macOS, Windows or Linux.
+  BACKUP_RUNNER_MEMBER = 4;
+}
+
+enum BackupCompressionAlgorithm {
+  BACKUP_COMPRESSION_ALGORITHM_UNSPECIFIED = 0;
+  BACKUP_COMPRESSION_ALGORITHM_NONE = 1;
+  BACKUP_COMPRESSION_ALGORITHM_GZIP = 2;
+  BACKUP_COMPRESSION_ALGORITHM_ZSTD = 3;
+  BACKUP_COMPRESSION_ALGORITHM_LZ4 = 4;
+  BACKUP_COMPRESSION_ALGORITHM_BZIP2 = 5;
+  BACKUP_COMPRESSION_ALGORITHM_SNAPPY = 6;
+  BACKUP_COMPRESSION_ALGORITHM_XZ = 7;
+  BACKUP_COMPRESSION_ALGORITHM_LZMA2 = 8;
+}
+
+message BackupCompression {
+  BackupCompressionAlgorithm algorithm = 1;
+  // Absent means the tool's default level.
+  optional int32 level = 2;
+}
+
+enum BackupEncryptionMode {
+  BACKUP_ENCRYPTION_MODE_UNSPECIFIED = 0;
+  // Only the disk it lands on protects it.
+  BACKUP_ENCRYPTION_MODE_NONE = 1;
+  // Object store server-side encryption with the store's own key (AES256).
+  BACKUP_ENCRYPTION_MODE_SSE_STORE = 2;
+  // Object store server-side encryption with a KMS key.
+  BACKUP_ENCRYPTION_MODE_SSE_KMS = 3;
+  // age, encrypted before the archive leaves the runner.
+  BACKUP_ENCRYPTION_MODE_AGE = 4;
+  // A 7z archive, AES-256 over contents and file names, from a passphrase
+  // typed at run time and held only by its owner. Opens in any 7-Zip.
+  BACKUP_ENCRYPTION_MODE_SEVENZIP_AES = 5;
+}
+
+message BackupEncryption {
+  BackupEncryptionMode mode = 1;
+  // KMS key id or age recipient; never a private key.
+  optional string key_id = 2;
+  // Where a restore finds the private key or identity, for AGE.
+  CredentialRef decrypt_identity = 3;
+}
+
+// A key in a Kubernetes Secret, in the target's cluster.
+message SecretKeyRef {
+  string namespace = 1;
+  string name = 2;
+  string key = 3;
+}
+
+// A GitLab CI/CD variable of kbve/workspace, by name.
+message CiVariableRef {
+  string name = 1;
+  bool protected = 2;
+  bool masked = 3;
+  // A File variable: the job sees a path to the value, not the value.
+  bool file = 4;
+}
+
+enum CredentialKind {
+  CREDENTIAL_KIND_UNSPECIFIED = 0;
+  CREDENTIAL_KIND_SECRET = 1;
+  CREDENTIAL_KIND_CI_VARIABLE = 2;
+}
+
+message CredentialRef {
+  CredentialKind kind = 1;
+  SecretKeyRef secret = 2;
+  CiVariableRef ci_variable = 3;
+}
+
+// A Kubernetes object, in the target's cluster.
+message ResourceRef {
+  string api_version = 1;
+  string kind = 2;
+  string namespace = 3;
+  string name = 4;
+}
+
+// One RBAC rule, as in a Role. `*` is refused in any list.
+message AccessRule {
+  string namespace = 1;
+  repeated string api_groups = 2;
+  repeated string resources = 3;
+  repeated string verbs = 4;
+  // Empty means every object of the kind in the namespace. Pods made by a
+  // controller have no stable name, so `pods/exec` usually cannot be narrowed
+  // here; it then reaches every pod in the namespace.
+  repeated string resource_names = 5;
+}
+
+// The identity a runner uses in the cluster, and all it may do. The Roles are
+// generated from `rules`; access wider than this is a bug.
+message BackupAccess {
+  string service_account_namespace = 1;
+  string service_account = 2;
+  repeated AccessRule rules = 3;
+  // Where the runner finds that identity's token or kubeconfig.
+  CredentialRef token = 4;
+}
+
+// Cron is five fields, minute first, in UTC. A runner whose scheduler differs
+// translates: CNPG's ScheduledBackup takes six fields, so `0 2 * * *` is
+// written there as `0 0 2 * * *`.
+message BackupSchedule {
+  // When a full copy is taken.
+  string cron = 1;
+  // Changes stream between full copies (WAL archiving).
+  bool continuous = 2;
+  // Longest a change may wait before it is shipped, for a continuous source
+  // (Postgres archive_timeout).
+  optional uint32 max_lag_seconds = 3;
+}
+
+enum BackupRetentionKind {
+  BACKUP_RETENTION_KIND_UNSPECIFIED = 0;
+  // Grandfather-father-son counts over full copies.
+  BACKUP_RETENTION_KIND_GFS = 1;
+  // Whatever a point-in-time restore over the window needs (barman's policy).
+  BACKUP_RETENTION_KIND_RECOVERY_WINDOW = 2;
+  // Files named by their own sha256, each stored once and never removed. A copy
+  // is then a record and an index beside one shared `objects/`, not an archive.
+  BACKUP_RETENTION_KIND_ADDITIVE = 3;
+}
+
+// Counted back from the newest successful copy. A day is a UTC calendar day,
+// a week an ISO week, a month a calendar month; each keeps its newest copy, and
+// one copy may stand for its day, week and month at once. Nothing is pruned
+// while the newest copy is not a success.
+message BackupRetention {
+  BackupRetentionKind kind = 1;
+  // GFS. An absent count keeps none of that tier; a GFS retention with every
+  // count absent is refused.
+  optional uint32 daily = 2;
+  optional uint32 weekly = 3;
+  optional uint32 monthly = 4;
+  // RECOVERY_WINDOW.
+  optional uint32 recovery_window_days = 5;
+}
+
+// A command run in the target container, as argv rather than a shell line.
+message BackupHook {
+  repeated string argv = 1;
+  // The hook fails, and the copy with it, past this.
+  uint32 timeout_seconds = 2;
+}
+
+// Tar paths out of a running container.
+message PodExecSource {
+  string namespace = 1;
+  // Label selector that must match exactly one running pod.
+  string selector = 2;
+  string container = 3;
+  // Absolute paths in the container; the archive holds them relative to `/`.
+  repeated string paths = 4;
+  // tar --exclude patterns, relative to each path.
+  repeated string exclude = 5;
+  // Run before the copy, in order; any failure skips the copy.
+  repeated BackupHook pre = 6;
+  // Run once `pre` has started, whether or not the copy succeeded.
+  repeated BackupHook post = 7;
+}
+
+// Snapshot a Longhorn volume, clone it to a temporary PVC beside the original,
+// and tar the clone from a helper pod. Needs no exec into the workload.
+message LonghornCloneSource {
+  string namespace = 1;
+  string pvc = 2;
+  // Paths inside the volume; empty means all of it.
+  repeated string paths = 3;
+  repeated string exclude = 4;
+}
+
+enum PostgresBackupMethod {
+  POSTGRES_BACKUP_METHOD_UNSPECIFIED = 0;
+  // Base backups plus archived WAL, for point-in-time restore.
+  POSTGRES_BACKUP_METHOD_BARMAN_CLOUD = 1;
+  // A logical dump, restorable into any Postgres of the same major or newer.
+  POSTGRES_BACKUP_METHOD_PG_DUMP = 2;
+}
+
+enum PgDumpFormat {
+  PG_DUMP_FORMAT_UNSPECIFIED = 0;
+  PG_DUMP_FORMAT_CUSTOM = 1;
+  PG_DUMP_FORMAT_DIRECTORY = 2;
+  PG_DUMP_FORMAT_PLAIN = 3;
+}
+
+enum PostgresInstance {
+  POSTGRES_INSTANCE_UNSPECIFIED = 0;
+  POSTGRES_INSTANCE_PRIMARY = 1;
+  // A standby when one is healthy, else the primary.
+  POSTGRES_INSTANCE_PREFER_STANDBY = 2;
+}
+
+message PostgresSource {
+  // The CNPG Cluster.
+  string namespace = 1;
+  string cluster = 2;
+  PostgresBackupMethod method = 3;
+  // BARMAN_CLOUD: the plugin's serverName, the folder under the prefix.
+  optional string server_name = 4;
+  // BARMAN_CLOUD: compression of archived WAL; the destination's compression
+  // covers base backups. A barman target has exactly one destination, so the
+  // WAL lands where the base backups do.
+  BackupCompression wal_compression = 5;
+  // PG_DUMP: databases to dump; empty means every database.
+  repeated string databases = 6;
+  PgDumpFormat dump_format = 7;
+  // PG_DUMP: also `pg_dumpall --globals-only`, for roles and tablespaces.
+  bool globals = 8;
+  PostgresInstance instance = 9;
+  // PG_DUMP: the login it connects as.
+  CredentialRef login = 10;
+}
+
+// Files on the member running the copy. Paths are relative to the user's
+// home and `/`-separated, spelled the same on every OS.
+message LocalFilesSource {
+  // Each must exist, or the copy fails.
+  repeated string paths = 1;
+  // Taken where present; a machine without one skips it.
+  repeated string optional_paths = 2;
+  // Relative to home, each with everything under it: `.kube/cache`.
+  repeated string exclude = 3;
+  // Inventory names allowed to run it; a member knows itself by its wg address.
+  repeated string members = 4;
+  // Under paths or optional_paths, each with everything under it, belonging to
+  // the member that sealed them (its wg key): restored only onto that member.
+  repeated string member_only = 5;
+}
+
+enum BackupSourceKind {
+  BACKUP_SOURCE_KIND_UNSPECIFIED = 0;
+  BACKUP_SOURCE_KIND_POD_EXEC = 1;
+  BACKUP_SOURCE_KIND_LONGHORN_CLONE = 2;
+  BACKUP_SOURCE_KIND_POSTGRES = 3;
+  BACKUP_SOURCE_KIND_LOCAL_FILES = 4;
+}
+
+// A host we own, reached over wg0.
+message HostDestination {
+  // Machine name in tools/wg/inventory.toml: `air`.
+  string host = 1;
+  // Absolute root directory on the host. A copy lands in
+  // <path>/<target>/<YYYY-MM-DDTHHMMSSZ>/, the time the copy started.
+  string path = 2;
+  // GitLab runner tags of the jobs that write there.
+  repeated string runner_tags = 3;
+}
+
+// A removable drive we own, one row in tools/backup/drives.json. Its
+// `.kbve-drive.json` (a DriveMark) is how a member finds it, on any OS.
+message BackupDrive {
+  // `<brand>-<model>-<n>`: `sandisk-extreme-1`.
+  string name = 1;
+  // 32 hex digits, made at enrollment and never reused.
+  string id = 2;
+  // The inventory member it lives beside.
+  string home = 3;
+  // RFC 3339.
+  string enrolled_at = 4;
+  optional uint64 capacity_bytes = 5;
+  string notes = 6;
+}
+
+message BackupDrives {
+  repeated BackupDrive drives = 1;
+}
+
+// `.kbve-drive.json` at a drive's root.
+message DriveMark {
+  string id = 1;
+  string name = 2;
+}
+
+// One member's newest copy of a target on a drive; `at` is empty when it has none.
+message BackupDriveCopy {
+  string target = 1;
+  string member = 2;
+  // RFC 3339, from the copy directory's stamp.
+  string at = 3;
+  BackupOutcome outcome = 4;
+  // Of the archive as stored, from its manifest.
+  uint64 bytes = 5;
+  string sha256 = 6;
+  // SUCCEEDED copies of this target from this member kept on the drive.
+  uint32 kept = 7;
+  // RFC 3339: the first cron fire after the newest SUCCEEDED copy, past which it is overdue.
+  optional string due_at = 8;
+}
+
+// A drive's mark, space and manifests as `backup drive-report` read them; never an archive.
+message BackupDriveReport {
+  // A BackupDrive's name and id.
+  string drive = 1;
+  string id = 2;
+  // The member it was plugged into, which is where it was last seen.
+  string member = 3;
+  // RFC 3339.
+  string reported_at = 4;
+  uint64 free_bytes = 5;
+  uint64 total_bytes = 6;
+  repeated BackupDriveCopy copies = 7;
+}
+
+// A copy lands in <drive>/<path>/<target>/<member>/<YYYY-MM-DDTHHMMSSZ>/.
+message DriveDestination {
+  // A BackupDrive's name.
+  string drive = 1;
+  // Relative to the drive's root: `backup`.
+  string path = 2;
+}
+
+enum ObjectStoreProvider {
+  OBJECT_STORE_PROVIDER_UNSPECIFIED = 0;
+  OBJECT_STORE_PROVIDER_AWS_S3 = 1;
+  // MinIO, Garage, R2 and the like, at `endpoint_url`.
+  OBJECT_STORE_PROVIDER_S3_COMPATIBLE = 2;
+}
+
+message ObjectStoreDestination {
+  ObjectStoreProvider provider = 1;
+  string bucket = 2;
+  // Key prefix, no leading slash: `barman/backup`.
+  string prefix = 3;
+  optional string region = 4;
+  optional string endpoint_url = 5;
+  optional string storage_class = 6;
+  CredentialRef access_key_id = 7;
+  CredentialRef secret_access_key = 8;
+  // The CNPG ObjectStore or Longhorn BackupTarget carrying this configuration.
+  ResourceRef configured_by = 9;
+}
+
+enum BackupDestinationKind {
+  BACKUP_DESTINATION_KIND_UNSPECIFIED = 0;
+  BACKUP_DESTINATION_KIND_HOST = 1;
+  BACKUP_DESTINATION_KIND_OBJECT_STORE = 2;
+  BACKUP_DESTINATION_KIND_DRIVE = 3;
+}
+
+// One place copies land, and how they are kept there.
+message BackupDestination {
+  BackupDestinationKind kind = 1;
+  HostDestination host = 2;
+  ObjectStoreDestination object_store = 3;
+  BackupRetention retention = 4;
+  BackupCompression compression = 5;
+  BackupEncryption encryption = 6;
+  DriveDestination drive = 7;
+}
+
+// How a copy is proved usable.
+message BackupVerification {
+  // Paths the archive must contain, relative to its root.
+  repeated string expect = 1;
+  // Longest gap between restore drills before the target counts as unproven.
+  optional uint32 drill_interval_days = 2;
+  // Every Git LFS object kbve/workspace's `main` points at must be in the copy
+  // and in the source. ADDITIVE only.
+  bool lfs_pointers = 3;
+}
+
+message BackupTarget {
+  // Stable key and directory name: `mc-fabric-world`.
+  string name = 1;
+  string description = 2;
+  // Moon project id that owns the data.
+  string project = 3;
+  // The cluster every namespace and object here lives in, by its kubeconfig
+  // context name.
+  string cluster = 4;
+  BackupDurability durability = 5;
+  BackupRunner runner = 6;
+  BackupSchedule schedule = 7;
+  BackupAccess access = 8;
+  BackupVerification verification = 9;
+  repeated BackupDestination destinations = 10;
+  // The objects holding the data and the backup's own configuration.
+  repeated ResourceRef resources = 11;
+  // kbve/workspace GitLab issue numbers that track this backup.
+  repeated uint32 issues = 12;
+  // Repository-relative paths of runbooks and docs.
+  repeated string docs = 13;
+  BackupSourceKind source_kind = 14;
+  PodExecSource pod_exec = 15;
+  LonghornCloneSource longhorn_clone = 16;
+  PostgresSource postgres = 17;
+  LocalFilesSource local_files = 18;
+}
+
+message BackupTargets {
+  repeated BackupTarget targets = 1;
+}
+
+enum BackupOutcome {
+  BACKUP_OUTCOME_UNSPECIFIED = 0;
+  BACKUP_OUTCOME_SUCCEEDED = 1;
+  BACKUP_OUTCOME_FAILED = 2;
+  // The copy was made but a post hook or a check failed.
+  BACKUP_OUTCOME_DEGRADED = 3;
+}
+
+// `manifest.json` beside each archive, and the run's report.
+message BackupRecord {
+  // Bumped when this message changes meaning; 1 today.
+  uint32 manifest_version = 1;
+  string target = 2;
+  BackupOutcome outcome = 3;
+  // RFC 3339.
+  string started_at = 4;
+  string finished_at = 5;
+  // Pod, snapshot or Cluster the data came from.
+  string source = 6;
+  optional string image = 7;
+  // Where the copy landed: `air:<path>/<target>/<stamp>/`, `s3://kilobase/…`.
+  string location = 8;
+  // The tool's own id for the copy: barman backup id, Longhorn backup name.
+  optional string backup_id = 9;
+  // ADDITIVE: of every object held.
+  uint64 bytes = 10;
+  // Of the archive as stored; ADDITIVE: of the index, `objects.txt`.
+  string sha256 = 11;
+  BackupCompression compression = 12;
+  BackupEncryption encryption = 13;
+  // The CI job or controller run that made it.
+  optional string run_url = 14;
+  // `tar 1.35`, `zstd 1.5.7`, `barman-cloud 3.14`.
+  repeated string tools = 15;
+  // Why the outcome is not SUCCEEDED.
+  optional string error = 16;
+}
+
+// One restore drill and what it proved.
+message BackupDrill {
+  string target = 1;
+  // RFC 3339.
+  string at = 2;
+  bool passed = 3;
+  // RFC 3339: the newest change present in the restored copy.
+  optional string recovery_point = 4;
+  // Minutes from start to a usable copy.
+  optional uint32 minutes = 5;
+  string notes = 6;
+  // kbve/workspace GitLab issue the drill is recorded on.
+  optional uint32 issue = 7;
+}

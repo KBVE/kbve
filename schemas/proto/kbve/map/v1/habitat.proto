@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package kbve.map.v1;
+
+import "kbve/common/v1/color.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/map/v1/terrain.proto";
+import "kbve/type/v1/id.proto";
+
+// What lives and grows in a biome, where `Ground` is what it is made of: the
+// lawn's greens and how much of it goes dry, the tufts in it, how thick its
+// trees stand and which way they grow, and the flowers in its meadows. A
+// forest is told from open grassland by this row, as a mountain's grey stone
+// is by its ground's.
+//
+// The MDX frontmatter under docs/habitatdb/*.mdx is the source of truth.
+message Habitat {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // The biome this is the life of. Each biome is one habitat's at most.
+  Biome biome = 5;
+
+  // The `ref` of the docs/grounddb row it stands on.
+  string ground = 6;
+
+  Lawn lawn = 7;
+  Flora flora = 8;
+}
+
+// The grass a habitat's ground is under.
+message Lawn {
+  // Three tones, shade to light.
+  repeated kbve.common.v1.Color grass = 1;
+  // Grass gone out of season, and its lit tips.
+  kbve.common.v1.Color dry = 2;
+  kbve.common.v1.Color dry_tip = 3;
+  // The mark on the season's field past which grass is dry, nought to one:
+  // higher is greener.
+  float dry_mark = 4;
+  // A tuft's five tones, the shade under a blade to its lit tip.
+  repeated kbve.common.v1.Color tufts = 5;
+  // Of the blocks of lawn, how many grow a tuft, nought to one.
+  float tuft_share = 6;
+  // What the seasons turn the lawn toward, and how far at each season's
+  // height: fresh in spring, gold or russet in autumn, dull or frosted in
+  // winter. Summer is the lawn as it is.
+  SeasonTint spring = 7;
+  SeasonTint autumn = 8;
+  SeasonTint winter = 9;
+}
+
+message SeasonTint {
+  kbve.common.v1.Color toward = 1;
+  // Nought to one.
+  float mix = 2;
+}
+
+// What grows taller than the grass.
+message Flora {
+  // Of the grove cells, how many hold a tree, nought to one.
+  float tree_share = 1;
+  // Of its trees, how many stand upright rather than spread.
+  float upright_share = 2;
+  // The mark on the meadow field past which flowers grow, nought to one:
+  // higher is fewer.
+  float meadow_mark = 3;
+  // The flowers its meadows grow, by docs/itemdb ref, each with a weight.
+  repeated FlowerWeight flowers = 4;
+}
+
+message FlowerWeight {
+  string item = 1;
+  float weight = 2;
+}
+
+// Every habitat, as shipped to clients.
+message HabitatRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Habitat habitats = 2;
+}

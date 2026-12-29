@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package kbve.osrs.v1;
+
+// Old School RuneScape item catalogue.
+//
+// Migrated from `packages/data/proto/kbve/osrs.proto`, where it was one
+// 825-line file in package `kbve.osrs`. The reshaping happens here rather than
+// there: the frozen tree receives bugfixes only.
+//
+// Item ids are the game's own int64. They are not ULIDs and are not promoted to
+// one -- the number is the identity the wiki, the API and 4064 pages already
+// agree on. Where an id has to interoperate with the asset domain it goes
+// through `kbve.asset.v1.AssetIdentifier { scheme: "osrs-item-id" }`.
+
+// The 23 skills.
+//
+// Every skill reference in the module uses this. A removed OSRSRecipeSkill
+// enum, which was a partial duplicate, folded into it before the migration.
+enum Skill {
+  SKILL_UNSPECIFIED = 0;
+  SKILL_ATTACK = 1;
+  SKILL_STRENGTH = 2;
+  SKILL_DEFENCE = 3;
+  SKILL_RANGED = 4;
+  SKILL_PRAYER = 5;
+  SKILL_MAGIC = 6;
+  SKILL_RUNECRAFT = 7;
+  SKILL_HITPOINTS = 8;
+  SKILL_CRAFTING = 9;
+  SKILL_MINING = 10;
+  SKILL_SMITHING = 11;
+  SKILL_FISHING = 12;
+  SKILL_COOKING = 13;
+  SKILL_FIREMAKING = 14;
+  SKILL_WOODCUTTING = 15;
+  SKILL_AGILITY = 16;
+  SKILL_HERBLORE = 17;
+  SKILL_THIEVING = 18;
+  SKILL_FLETCHING = 19;
+  SKILL_SLAYER = 20;
+  SKILL_FARMING = 21;
+  SKILL_CONSTRUCTION = 22;
+  SKILL_HUNTER = 23;
+}
+
+// Where an action has to be performed.
+//
+// The enum existed in the frozen schema and was never used: Recipe.facility was
+// a string, so a typo across 4064 pages was unvalidated. It is the field type
+// now.
+enum Facility {
+  FACILITY_UNSPECIFIED = 0;
+  FACILITY_FURNACE = 1;
+  FACILITY_ANVIL = 2;
+  FACILITY_RANGE = 3;
+  FACILITY_SPINNING_WHEEL = 4;
+  FACILITY_POTTERY_WHEEL = 5;
+  FACILITY_LOOM = 6;
+  FACILITY_WORKBENCH = 7;
+  FACILITY_WATER_SOURCE = 8;
+  FACILITY_ALTAR = 9;
+  FACILITY_FIRE = 10;
+}
+
+// A reference to another item.
+//
+// The frozen schema carried these as bare `int32`/`int64` ids scattered across
+// farming, charges, construction and set bonuses, so nothing distinguished a
+// reference from a count. The name is denormalised and informational, the way
+// `kbve.common.v1.ItemAmount` carries one.
+message ItemRef {
+  int64 id = 1;
+  optional string name = 2;
+  optional string slug = 3;
+}
+
+// One skill level an item or action requires.
+//
+// Replaces a 23-field message with one `optional int32` per skill, where adding
+// a skill was a schema change and nothing could iterate the requirements.
+message SkillRequirement {
+  Skill skill = 1;
+  int32 level = 2;
+}
+
+// What an item or action requires before it can be used.
+message Requirements {
+  repeated SkillRequirement skills = 1;
+  // Quest that must be complete, by name.
+  optional string quest = 2;
+}

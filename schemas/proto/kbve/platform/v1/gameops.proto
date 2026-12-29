@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// Staff control of the game servers the platform runs, whatever the game.
+//
+// Proto3 JSON over HTTP, behind a bearer token. Minecraft's producer is
+// kbve-mc-relay's control endpoint on the Velocity proxy
+// (apps/mc-velocity/plugin-relay); the consumer is discord.sh's `/mc` command.
+//
+//   GET  /v1/roster -> GameRoster
+//   POST /v1/exec   GameExecRequest -> GameExecResult
+//   POST /v1/tell   GameTellRequest -> GameControlAck
+//   POST /v1/say    GameSayRequest  -> GameControlAck
+//
+// `game` is the game's moon project id: `mc`, `chuckrpg`, `rareicon`. A
+// producer that serves one game reads an empty `game` as its own and refuses
+// any other.
+
+// Every server a control endpoint knows, with whoever is on it.
+message GameRoster {
+  repeated GameServerRoster servers = 1;
+  string game = 2;
+}
+
+message GameServerRoster {
+  // The producer's name for the server, e.g. Velocity's "lobby" or "mc".
+  string server = 1;
+  repeated string players = 2;
+}
+
+message GameExecRequest {
+  // "proxy", a server name, or "@<player>" for whichever server that player
+  // is on.
+  string target = 1;
+  string command = 2;
+  // Who asked, for the producer's audit log.
+  string actor = 3;
+  string game = 4;
+}
+
+message GameExecResult {
+  bool ok = 1;
+  // Console output, or the reason it did not run.
+  string output = 2;
+  // The target the command ran on, with "@<player>" resolved.
+  string target = 3;
+}
+
+// A private line to one online player.
+message GameTellRequest {
+  string player = 1;
+  // Who it is from, shown in game.
+  string sender = 2;
+  string message = 3;
+  string game = 4;
+}
+
+// A staff announcement to every online player.
+message GameSayRequest {
+  string sender = 1;
+  string message = 2;
+  string game = 3;
+}
+
+message GameControlAck {
+  bool ok = 1;
+  string error = 2;
+}

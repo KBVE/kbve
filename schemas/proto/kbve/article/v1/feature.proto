@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package kbve.article.v1;
+
+enum FeatureStatus {
+  FEATURE_STATUS_UNSPECIFIED = 0;
+  FEATURE_STATUS_PLANNED = 1;
+  FEATURE_STATUS_BUILT = 2;
+}
+
+// A figure measured in the thing itself.
+message Measure {
+  double value = 1;
+  // As read after the value: km up.
+  string unit = 2;
+}
+
+// A part of a project as its site tells it, and whether the project has it yet.
+// The MDX frontmatter is the source of truth.
+message Feature {
+  string ref = 1;
+  // As a project's key: rentearth.
+  string project = 2;
+  string title = 3;
+  string line = 4;
+  FeatureStatus status = 5;
+  optional Measure measure = 6;
+  // The kbve.media.v1 slot its picture is in; without one it has no picture.
+  optional string slot = 7;
+  // Its name beside that picture, where not its title.
+  optional string label = 8;
+  // Lowest first.
+  int32 order = 9;
+}

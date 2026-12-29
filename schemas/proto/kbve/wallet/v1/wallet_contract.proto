@@ -1,0 +1,230 @@
+syntax = "proto3";
+
+package kbve.wallet.v1;
+
+import "kbve/wallet/v1/wallet.proto";
+
+// Contracts as services/wallet serves them under /api/v1/contracts: work
+// between a poster and a taker, paid from escrow by milestone, with an
+// arbiter all three accepted. Times are RFC 3339 text, UTC. User ids are
+// auth.users UUIDs. Amounts are in the contract's currency.
+
+enum ContractStatus {
+  CONTRACT_STATUS_UNSPECIFIED = 0;
+  // Terms are open; not every party has accepted this terms_version.
+  CONTRACT_STATUS_PROPOSED = 1;
+  // All three accepted; the total is in escrow.
+  CONTRACT_STATUS_ACTIVE = 2;
+  // A party opened a dispute; only the arbiter, or staff after escalation, moves escrow.
+  CONTRACT_STATUS_DISPUTED = 3;
+  // Every milestone is settled.
+  CONTRACT_STATUS_COMPLETED = 4;
+  CONTRACT_STATUS_CANCELLED = 5;
+}
+
+enum MilestoneStatus {
+  MILESTONE_STATUS_UNSPECIFIED = 0;
+  MILESTONE_STATUS_OPEN = 1;
+  // The taker says it is done; the poster may release it.
+  MILESTONE_STATUS_SUBMITTED = 2;
+  MILESTONE_STATUS_RELEASED = 3;
+  MILESTONE_STATUS_REFUNDED = 4;
+  // Decided in a dispute: part to the taker, the rest back to the poster.
+  MILESTONE_STATUS_SPLIT = 5;
+}
+
+enum ContractRole {
+  CONTRACT_ROLE_UNSPECIFIED = 0;
+  CONTRACT_ROLE_POSTER = 1;
+  CONTRACT_ROLE_TAKER = 2;
+  CONTRACT_ROLE_ARBITER = 3;
+  CONTRACT_ROLE_STAFF = 4;
+}
+
+enum ContractEventKind {
+  CONTRACT_EVENT_KIND_UNSPECIFIED = 0;
+  CONTRACT_EVENT_KIND_PROPOSED = 1;
+  CONTRACT_EVENT_KIND_TERMS_CHANGED = 2;
+  CONTRACT_EVENT_KIND_ACCEPTED = 3;
+  CONTRACT_EVENT_KIND_ACTIVATED = 4;
+  CONTRACT_EVENT_KIND_MILESTONE_SUBMITTED = 5;
+  CONTRACT_EVENT_KIND_MILESTONE_RELEASED = 6;
+  CONTRACT_EVENT_KIND_DISPUTE_OPENED = 7;
+  CONTRACT_EVENT_KIND_MILESTONE_DECIDED = 8;
+  CONTRACT_EVENT_KIND_ARBITER_DECLINED = 9;
+  // The arbiter declined or missed dispute_deadline; staff decide.
+  CONTRACT_EVENT_KIND_ESCALATED = 10;
+  CONTRACT_EVENT_KIND_CANCEL_REQUESTED = 11;
+  CONTRACT_EVENT_KIND_CANCELLED = 12;
+  CONTRACT_EVENT_KIND_COMPLETED = 13;
+}
+
+message ContractMilestone {
+  // 1-based, in the order the terms list them.
+  int32 seq = 1;
+  string title = 2;
+  // Positive.
+  int64 amount = 3;
+  MilestoneStatus status = 4;
+  optional string submitted_at = 5;
+  optional string settled_at = 6;
+  // Set once settled: to_taker + to_poster = amount, before the fee.
+  optional int64 to_taker = 7;
+  optional int64 to_poster = 8;
+}
+
+message Contract {
+  string contract_id = 1;
+  optional string gig_id = 2;
+  optional string application_id = 3;
+  string poster_id = 4;
+  string taker_id = 5;
+  // Unset once the arbiter declines a proposal, until a party names another.
+  optional string arbiter_id = 6;
+  CurrencyKind currency = 7;
+  // The sum of the milestones' amounts.
+  int64 total = 8;
+  // Paid to the arbiter only when they decide a dispute.
+  int64 arbiter_fee = 9;
+  ContractStatus status = 10;
+  int32 terms_version = 11;
+  // Set when that party accepted the current terms_version.
+  optional string poster_accepted_at = 12;
+  optional string taker_accepted_at = 13;
+  optional string arbiter_accepted_at = 14;
+  optional string deadline = 15;
+  optional string activated_at = 16;
+  optional string dispute_opened_at = 17;
+  optional string dispute_deadline = 18;
+  // True once the dispute has gone to staff.
+  bool escalated = 19;
+  string created_at = 20;
+  string updated_at = 21;
+  repeated ContractMilestone milestones = 22;
+}
+
+message ContractEvent {
+  int64 event_id = 1;
+  ContractEventKind kind = 2;
+  // Neither is set on an event the deadline sweep wrote.
+  optional string actor_id = 3;
+  optional ContractRole actor_role = 4;
+  int32 terms_version = 5;
+  optional int32 milestone_seq = 6;
+  optional string reason = 7;
+  // The ledger row of the escrow move, when the event moved any.
+  optional int64 ledger_id = 8;
+  string at = 9;
+}
+
+// GET /api/v1/contracts/{contract_id}, for a party, the arbiter or staff.
+message ContractDetail {
+  Contract contract = 1;
+  // Oldest first.
+  repeated ContractEvent events = 2;
+}
+
+message ContractId {
+  string id = 1;
+}
+
+message ContractMilestoneTerms {
+  // 1 to 120 characters.
+  string title = 1;
+  // Positive.
+  int64 amount = 2;
+}
+
+// POST /api/v1/contracts. The caller is one party and accepts the terms it proposes.
+message ContractProposeRequest {
+  // POSTER or TAKER: which side the caller is.
+  ContractRole as_role = 1;
+  string counterparty_id = 2;
+  string arbiter_id = 3;
+  // Credits when unspecified.
+  CurrencyKind currency = 4;
+  // One or more.
+  repeated ContractMilestoneTerms milestones = 5;
+  int64 arbiter_fee = 6;
+  optional string deadline = 7;
+  optional string gig_id = 8;
+  optional string application_id = 9;
+  // A UUID the caller makes, so a retry proposes once.
+  string idempotency_key = 10;
+}
+
+// POST /api/v1/contracts/{contract_id}/terms: any party, while PROPOSED.
+// Bumps terms_version and clears every acceptance but the caller's.
+message ContractChangeTermsRequest {
+  // The version the caller is changing; a stale one is refused.
+  int32 terms_version = 1;
+  optional string arbiter_id = 2;
+  // Replaces every milestone; left out or empty, they stay as they are.
+  repeated ContractMilestoneTerms milestones = 3;
+  optional int64 arbiter_fee = 4;
+  optional string deadline = 5;
+}
+
+// POST /api/v1/contracts/{contract_id}/accept: poster, taker or arbiter.
+// The last acceptance activates the contract and escrows the total from the poster.
+message ContractAcceptRequest {
+  int32 terms_version = 1;
+  string idempotency_key = 2;
+}
+
+// POST /api/v1/contracts/{contract_id}/milestones/{seq}/submit: the taker.
+message ContractSubmitMilestoneRequest {
+  optional string note = 1;
+}
+
+// POST /api/v1/contracts/{contract_id}/milestones/{seq}/release: the poster.
+message ContractReleaseMilestoneRequest {
+  string idempotency_key = 1;
+}
+
+// POST /api/v1/contracts/{contract_id}/dispute: poster or taker, while ACTIVE.
+message ContractDisputeRequest {
+  string reason = 1;
+}
+
+// POST /api/v1/contracts/{contract_id}/milestones/{seq}/decide: the arbiter
+// while DISPUTED, or staff once escalated. to_poster is the amount less to_taker.
+message ContractDecideRequest {
+  int64 to_taker = 1;
+  string reason = 2;
+  string idempotency_key = 3;
+}
+
+// POST /api/v1/contracts/{contract_id}/decline: the arbiter. While PROPOSED it
+// withdraws them; while DISPUTED it escalates to staff.
+message ContractDeclineRequest {
+  optional string reason = 1;
+  // The newest event_id the caller has read; refused once a later event exists.
+  // Unset skips the check.
+  optional int64 last_event_id = 2;
+}
+
+// POST /api/v1/contracts/{contract_id}/cancel. While PROPOSED any party
+// cancels; while ACTIVE both parties must ask, and unsettled milestones refund
+// to the poster.
+message ContractCancelRequest {
+  optional string reason = 1;
+  // The newest event_id the caller has read; refused once a later event exists.
+  // Unset skips the check.
+  optional int64 last_event_id = 2;
+}
+
+// GET /api/v1/contracts/me: contracts the caller is a party to or arbitrates.
+// Newest first; the cursor is the last row's created_at and contract_id.
+message ContractListRequest {
+  optional ContractRole role = 1;
+  optional ContractStatus status = 2;
+  // 1 to 100, default 25.
+  optional int32 limit = 3;
+  optional string before_created_at = 4;
+  optional string before_id = 5;
+}
+
+message ContractList {
+  repeated Contract contracts = 1;
+}

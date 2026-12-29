@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package kbve.item.v1;
+
+// One item as someone has it: its kind, how many, its wear and upgrades.
+message HeldItem {
+  string item_ref = 1;
+  uint32 count = 2;
+  uint32 wear = 3;
+  uint32 tier = 4;
+  // The npcdb ref of whoever this copy came from, if it came from anyone.
+  optional string of_ref = 5;
+}
+
+// An item laid in a grid inventory's cells, at its top-left cell.
+message GridPlacement {
+  HeldItem item = 1;
+  int32 x = 2;
+  int32 y = 3;
+  bool turned = 4;
+}
+
+// What a grid inventory holds: a bag, a chest, a ship's crate.
+message GridContents {
+  int32 width = 1;
+  int32 height = 2;
+  repeated GridPlacement placed = 3;
+}
+
+// What a player's grids and gear held when last kept: each grid by the key
+// of what holds it, and the gear by slot name.
+message ItemsKept {
+  map<string, GridContents> grids = 1;
+  // Absent until the gear is first kept, as no gear at all is kept as empty.
+  WornKept worn = 2;
+}
+
+message WornKept {
+  map<string, HeldItem> by_slot = 1;
+}

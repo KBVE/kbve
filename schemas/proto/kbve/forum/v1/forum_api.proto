@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package kbve.forum.v1;
+
+// The forum JSON API as services/forum serves it: the space and tag lists, and
+// the writes that open a thread or add a comment. ForumSpace and ForumTag are
+// the stored rows; these are what the API shows of them.
+
+message ForumSpaceSummary {
+  string id = 1;
+  string slug = 2;
+  string name = 3;
+  optional string description = 4;
+  // e.g. active, archived.
+  string status = 5;
+  // Thread types it takes, as text; empty takes any.
+  repeated string allowed_types = 6;
+  // open, or staff: threads and listings from staff only.
+  string post_policy = 7;
+  int32 thread_count = 8;
+}
+
+// GET /api/v1/forum/spaces.
+message ForumSpaces {
+  repeated ForumSpaceSummary spaces = 1;
+  // How many spaces beyond its home a thread may be listed in. Unset when the
+  // settings could not be read, so a composer offers no listings.
+  optional int32 max_thread_listings = 2;
+}
+
+message ForumTagSummary {
+  int32 id = 1;
+  string slug = 2;
+  string name = 3;
+  optional string description = 4;
+  int64 thread_count = 5;
+}
+
+// GET /api/v1/forum/tags: the 200 most used.
+message ForumTags {
+  repeated ForumTagSummary tags = 1;
+}
+
+// POST /api/v1/forum/threads, as the signed-in member.
+message CreateThreadRequest {
+  string space_slug = 1;
+  // At most 180 characters once trimmed.
+  string title = 2;
+  // At most 50000 characters.
+  string body = 3;
+  // A thread type as text; discussion when empty.
+  string thread_type = 4;
+  repeated string tags = 5;
+  // Slugs of the spaces to list it in beyond space_slug.
+  repeated string also_in = 6;
+}
+
+// POST /api/v1/forum/service/threads, by a trusted backend posting for
+// user_id, which it has authenticated some other way.
+message ServiceCreateThreadRequest {
+  string user_id = 1;
+  // One of the two names the space; the id skips a lookup.
+  optional string space_id = 2;
+  optional string space = 3;
+  string title = 4;
+  string body = 5;
+  string thread_type = 6;
+  // A JSON object, the type's own fields; {} when unset. Any other JSON is
+  // read and then refused by the thread's validation, field by field.
+  string type_data = 7;
+  repeated string tags = 8;
+  optional string slug = 9;
+  optional string locale = 10;
+  bool nsfw = 11;
+  // Each an id or a slug.
+  repeated string also_in = 12;
+  // 8 to 128 of letters, digits and -_.:. A retry with the same key gets the
+  // first thread back, answered 200 rather than 201.
+  optional string idempotency_key = 13;
+}
+
+message ThreadCreated {
+  string thread_id = 1;
+  // /forum/t/{thread_id}.
+  string url = 2;
+}
+
+// POST /api/v1/forum/t/{slug_or_id}/comments.
+message CreateCommentRequest {
+  string body = 1;
+  optional string parent_comment_id = 2;
+}
+
+// POST /api/v1/forum/service/t/{slug_or_id}/comments.
+message ServiceCreateCommentRequest {
+  string user_id = 1;
+  string body = 2;
+  // parent_comment_id is read as this too.
+  optional string parent_id = 3;
+}
+
+message CommentCreated {
+  string comment_id = 1;
+  string thread_id = 2;
+}

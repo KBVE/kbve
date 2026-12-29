@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+// Who is on the Minecraft servers, as GET /api/v1/mc/players answers it from
+// RCON. Anyone may read it.
+
+message McPosition {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  // e.g. minecraft:overworld.
+  string dimension = 4;
+}
+
+message McPlayer {
+  string name = 1;
+  // Unset until Mojang has answered for the name.
+  optional string uuid = 2;
+  optional string skin_url = 3;
+  // The server the player is on, e.g. SURVIVAL.
+  string server = 4;
+  // Unset when RCON could not place the player.
+  McPosition position = 5;
+}
+
+message McServerStatus {
+  string server = 1;
+  int64 online = 2;
+  int64 max = 3;
+  bool reachable = 4;
+}
+
+message McPlayerList {
+  int64 online = 1;
+  int64 max = 2;
+  repeated McPlayer players = 3;
+  repeated McServerStatus servers = 4;
+  // Unix seconds the list was read.
+  int64 cached_at = 5;
+}

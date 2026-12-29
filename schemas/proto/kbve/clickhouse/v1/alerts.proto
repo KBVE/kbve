@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// Alertmanager alerts from observability.alerts, as services/dashboard-proxy
+// serves them at POST /dashboard/clickhouse/v1/alerts/*. Counts are JSON
+// numbers. Times are ClickHouse DateTime text, UTC.
+
+// alerts/firing and alerts/severity.
+message AlertsWindowRequest {
+  // Window in minutes, 1 to 10080, default 60.
+  optional uint32 minutes = 1;
+}
+
+// alerts/recent (limit 1 to 500, default 100) and alerts/top (1 to 50, default 20).
+message AlertsRequest {
+  optional uint32 minutes = 1;
+  optional uint32 limit = 2;
+}
+
+// One notification as Alertmanager sent it, newest first.
+message AlertEvent {
+  string timestamp = 1;
+  // firing or resolved.
+  string status = 2;
+  string alertname = 3;
+  string severity = 4;
+  string namespace = 5;
+  string pod = 6;
+  string service = 7;
+  string summary = 8;
+  string description = 9;
+  string fingerprint = 10;
+  string starts_at = 11;
+  // Unset while the alert fires.
+  optional string ends_at = 12;
+  string source = 13;
+}
+
+message AlertEventsResponse {
+  repeated AlertEvent rows = 1;
+  uint64 count = 2;
+}
+
+// An alert whose latest notification in the window is firing, latest start first.
+message FiringAlert {
+  // Its latest notification.
+  string timestamp = 1;
+  string status = 2;
+  string alertname = 3;
+  string severity = 4;
+  string namespace = 5;
+  string pod = 6;
+  string service = 7;
+  string summary = 8;
+  string starts_at = 9;
+  string fingerprint = 10;
+}
+
+message FiringAlertsResponse {
+  repeated FiringAlert rows = 1;
+  uint64 count = 2;
+}
+
+// Notifications per severity, most firing first.
+message AlertSeverityCount {
+  string severity = 1;
+  uint64 distinct_alerts = 2;
+  uint64 total_events = 3;
+  uint64 firing_events = 4;
+  uint64 resolved_events = 5;
+}
+
+message AlertSeverityResponse {
+  repeated AlertSeverityCount rows = 1;
+  uint64 count = 2;
+}
+
+// Notifications per alert name, most first.
+message AlertNameCount {
+  string alertname = 1;
+  uint64 distinct_instances = 2;
+  uint64 total_events = 3;
+  uint64 firing_events = 4;
+}
+
+message AlertNamesResponse {
+  repeated AlertNameCount rows = 1;
+  uint64 count = 2;
+}

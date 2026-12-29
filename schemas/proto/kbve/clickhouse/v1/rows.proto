@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// ROWS request traces from observability.logs (namespace rows, target
+// rows::trace), as services/dashboard-proxy serves them at POST
+// /dashboard/clickhouse/v1/rows/*. Counts are JSON numbers. Times are
+// ClickHouse DateTime text, UTC.
+
+message RowsRequest {
+  // Window in minutes, 1 to 10080, default 60.
+  optional uint32 minutes = 1;
+  // rows/requests: bucket width in seconds, 5 to 3600, default 30.
+  optional uint32 bucket_seconds = 2;
+  // rows/endpoints: 1 to 50, default 20. rows/errors: 1 to 200, default 50.
+  optional uint32 limit = 3;
+}
+
+// Requests completed in one bucket, oldest first.
+message RowsRequestRate {
+  string bucket = 1;
+  uint64 reqs = 2;
+}
+
+message RowsRequestRateResponse {
+  repeated RowsRequestRate rows = 1;
+  uint64 count = 2;
+}
+
+// Requests per HTTP status, lowest status first.
+message RowsStatusCount {
+  int64 status = 1;
+  uint64 n = 2;
+}
+
+message RowsStatusResponse {
+  repeated RowsStatusCount rows = 1;
+  uint64 count = 2;
+}
+
+// Requests and latency quantiles in milliseconds per path, busiest first.
+message RowsEndpoint {
+  string path = 1;
+  uint64 n = 2;
+  double p50 = 3;
+  double p95 = 4;
+  double p99 = 5;
+}
+
+message RowsEndpointsResponse {
+  repeated RowsEndpoint rows = 1;
+  uint64 count = 2;
+}
+
+// A request answered 400 or above, newest first.
+message RowsError {
+  string timestamp = 1;
+  string method = 2;
+  string path = 3;
+  int64 status = 4;
+  int64 latency_ms = 5;
+  string customer = 6;
+  string request_id = 7;
+}
+
+message RowsErrorsResponse {
+  repeated RowsError rows = 1;
+  uint64 count = 2;
+}

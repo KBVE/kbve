@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package kbve.calling.v1;
+
+import "kbve/common/v1/equip_slot.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// How a body of the calling fights what it has picked to fight.
+enum CallingStyle {
+  CALLING_STYLE_UNSPECIFIED = 0;
+  // Closes to arm's reach and strikes.
+  CALLING_STYLE_MELEE = 1;
+  // Holds off at a distance and casts or shoots.
+  CALLING_STYLE_RANGED = 2;
+  // Keeps by whoever it guards, and mends and shields them.
+  CALLING_STYLE_SUPPORT = 3;
+}
+
+// What a body of the calling spends to fight.
+enum CallingResource {
+  // Neither: it fights, if at all, with what it is holding.
+  CALLING_RESOURCE_UNSPECIFIED = 0;
+  // Filled by blows dealt and taken, spent on a blow thrown in a rage.
+  CALLING_RESOURCE_RAGE = 1;
+  // Pooled and spent on spells.
+  CALLING_RESOURCE_MANA = 2;
+}
+
+// What a calling wants worn in one slot: item tags in the order it would
+// rather have them, so ["bronze", "leather"] takes bronze from a town's stock
+// when there is any and leather when there is not. An item's material and
+// kind are its tags.
+message CallingKit {
+  kbve.common.v1.EquipSlot slot = 1;
+  repeated string wants = 2;
+}
+
+// What a body is raised to do: scout, soldier, engineer, mage, paladin. Apart
+// from its kin, so a goblin and a human may both be scouts.
+//
+// The MDX frontmatter under docs/callingdb/*.mdx is the source of truth; an
+// npc row names one by ref in Npc.calling.
+message Calling {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  CallingStyle style = 5;
+  CallingResource resource = 6;
+
+  // The buildings it is trained at, by docs/mapdb ref, e.g. "barracks".
+  repeated string trains_at = 7;
+
+  // What it wants worn, slot by slot.
+  repeated CallingKit kit = 8;
+
+  // Spells it is taught, by docs/spelldb ref.
+  repeated string spells = 9;
+
+  optional bool drafted = 10;
+}
+
+// Every calling, as shipped to clients.
+message CallingRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Calling callings = 2;
+}

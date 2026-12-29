@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package kbve.feeds.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Known advisories in the packages this workspace locks, scanned once a week
+// by tools/dashboard-feeds and served as a static file:
+//   GET https://kbve.com/data/dashboard/security.json  SecurityFeed
+//
+// Public: anyone may read every field, signed in or not. Nothing goes in here
+// that a guest may not see: no host, no secret's name, no finding of our own.
+//
+// Proto3 JSON with the proto's field names. An unset count was not taken,
+// which is not zero.
+
+message SecurityFeed {
+  // When the scan ran.
+  google.protobuf.Timestamp generated_at = 1;
+  // Every ecosystem's counts added up.
+  SeverityCounts summary = 2;
+  // By package manager: npm, cargo. One that no scanner covers is left out.
+  map<string, SecurityEcosystem> ecosystems = 3;
+}
+
+message SeverityCounts {
+  optional uint32 critical = 1;
+  optional uint32 high = 2;
+  optional uint32 medium = 3;
+  optional uint32 low = 4;
+  // Notices without a rating: unmaintained, unsound or yanked packages.
+  optional uint32 info = 5;
+}
+
+message SecurityEcosystem {
+  // Rows in advisories.
+  optional uint32 total = 1;
+  SeverityCounts severities = 2;
+  repeated SecurityAdvisory advisories = 3;
+  // Advisories a person reviewed and left out of the rows and counts above.
+  optional uint32 accepted = 4;
+}
+
+// One public advisory at one locked version.
+message SecurityAdvisory {
+  // As its database names it: a RUSTSEC id or an npm advisory number.
+  string id = 1;
+  string title = 2;
+  // critical, high, medium, low or info.
+  string severity = 3;
+  string package = 4;
+  // The database's page for it, or empty.
+  string url = 5;
+  // The locked version it was found at.
+  string version = 6;
+  // The versions that fix it, or empty when the audit names none.
+  string fix = 7;
+  // unmaintained, unsound or yanked for a cargo notice, else empty.
+  string kind = 8;
+}

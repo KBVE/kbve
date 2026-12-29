@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package kbve.rows.v1;
+
+import "kbve/type/v1/id.proto";
+
+// The bags characters and classes keep items in.
+//
+// The item *definition* is not here. `kbve.item.v1.Item` is the one in this
+// monorepo, and ROWS points at it: `item_key` is that message's `key`, the
+// int32 it already documents as "authored per item and stable across builds,
+// primary lookup key for engines". A game server is an engine.
+//
+// `rows.v1.Item` and `rows.v1.ItemType` were a second definition of the same
+// concept, and every field they had -- name, weight, stacking, prices, tier,
+// mesh, icon, description -- kbve.item.v1.Item already has, usually with more
+// behind it. Keeping both meant a customer could author an item the catalogue
+// had never seen, which is a product decision nobody had made; nothing had
+// made it because nothing implemented them. There is no item repository, no
+// item service and no item model in `apps/rows`, and the seed creates an
+// empty bag and no items.
+//
+// What stays is instance state: who is holding what, in which slot, with how
+// much wear left. That is genuinely the server's and the catalogue has no
+// opinion about it.
+
+// An item a character owns, whether or not it is in a bag.
+message CharHasItem {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  int32 char_has_item_id = 3;
+  // 4 was item_id, a foreign key into a per-tenant rows.v1.Item table.
+  reserved 4;
+  reserved "item_id";
+  // kbve.item.v1.Item.key.
+  int32 item_key = 7;
+  int32 quantity = 5;
+  bool equipped = 6;
+}
+
+message CharInventory {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 character_id = 2;
+  int32 char_inventory_id = 3;
+  string name = 4;
+  int32 size = 5;
+  int32 width = 6;
+  int32 height = 7;
+}
+
+message CharInventoryItem {
+  kbve.type.v1.Uuid customer_id = 1;
+  int32 char_inventory_id = 2;
+  int32 char_inventory_item_id = 3;
+  reserved 4;
+  reserved "item_id";
+  // kbve.item.v1.Item.key.
+  int32 item_key = 11;
+  int32 in_slot_number = 5;
+  int32 quantity = 6;
+  int32 number_of_uses_left = 7;
+  int32 condition = 8;
+  optional kbve.type.v1.Uuid char_inventory_item_guid = 9;
+  optional string custom_data = 10;
+}
+
+// The bag a class starts with.
+message ClassInventory {
+  int32 class_inventory_id = 1;
+  kbve.type.v1.Uuid customer_id = 2;
+  int32 class_id = 3;
+  string name = 4;
+  int32 size = 5;
+  int32 width = 6;
+  int32 height = 7;
+}

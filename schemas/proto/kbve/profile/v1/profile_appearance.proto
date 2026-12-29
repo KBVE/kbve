@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package kbve.profile.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/type/v1/id.proto";
+
+// How a member's page at kbve.com/@{username} looks, as they set it.
+//
+// One row of profile.appearance. The limits written on each field are that
+// table's CHECK constraints, so a value the database refuses is one this
+// contract already says is wrong. Nothing here is a URL or CSS the page
+// emits as given: the photo URL is built from its id, each link from its
+// kind and handle, and a colour reaches the page only as a hex value.
+message ProfileAppearance {
+  kbve.type.v1.Uuid user_id = 1;
+  // An Unsplash photo as images.unsplash.com/photo-{id} names it, such as
+  // 1594671581654-cc7ed83167bb: ^[0-9]{10,16}-[0-9a-f]{10,16}$. Unset shows
+  // the site's own photo.
+  optional string banner_photo_id = 2;
+  // Plain text, 1 to 160 characters, with at least one visible character
+  // (not a space or a mark), no run of five marks, and
+  // no control, format, bidi, zero-width, tag or filler characters.
+  optional string bio = 3;
+  // Plain text as bio, 1 to 80 characters.
+  optional string status = 4;
+  ProfileColors colors = 5;
+  // At most five, one per kind, shown in this order.
+  repeated ProfileLink links = 6;
+  google.protobuf.Timestamp updated_at = 7;
+}
+
+// Colours as lowercase "#rrggbb": ^#[0-9a-f]{6}$. Text drawn on either is
+// black or white, whichever the page computes to contrast with it, so no
+// pick can make the page unreadable.
+message ProfileColors {
+  // Link buttons and chips. Unset is the site accent.
+  optional string accent = 1;
+  // The hero when there is no photo, and the shade laid over one.
+  optional string backdrop = 2;
+}
+
+// A link button to the member's account on a known site. The member gives
+// only the handle; the URL is built from kind and handle, so nothing a member
+// types is ever a link target.
+//
+//   github   [a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?   https://github.com/{handle}
+//   x        [a-z0-9_]{1,15}                       https://x.com/{handle}
+//   bluesky  a lowercase domain, at most 253       https://bsky.app/profile/{handle}
+//   youtube  [a-z0-9._-]{3,30}                     https://www.youtube.com/@{handle}
+//   twitch   [a-z0-9_]{4,25}                       https://www.twitch.tv/{handle}
+//   steam    [a-z0-9_-]{2,32}                      https://steamcommunity.com/id/{handle}
+//   itch     [a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?   https://{handle}.itch.io
+//            but not www, api or a punycode label
+//
+// Each pattern is anchored. No punycode label in a bluesky handle. Discord is
+// not here: an invite can point at any server, and the member's own Discord
+// account is shown from their sign-in.
+message ProfileLink {
+  ProfileLinkKind kind = 1;
+  string handle = 2;
+}
+
+// The sites a link can point at. There is no free-form website.
+enum ProfileLinkKind {
+  PROFILE_LINK_KIND_UNSPECIFIED = 0;
+  PROFILE_LINK_KIND_GITHUB = 1;
+  PROFILE_LINK_KIND_X = 2;
+  PROFILE_LINK_KIND_BLUESKY = 3;
+  PROFILE_LINK_KIND_YOUTUBE = 4;
+  PROFILE_LINK_KIND_TWITCH = 5;
+  PROFILE_LINK_KIND_STEAM = 6;
+  PROFILE_LINK_KIND_ITCH = 7;
+}
+
+// What a member sends to change their own page. Identity comes from the
+// bearer token, never from the body, so user_id and updated_at are ignored;
+// the whole appearance is replaced.
+message SetProfileAppearanceRequest {
+  ProfileAppearance appearance = 1;
+}
+
+message SetProfileAppearanceResponse {
+  ProfileAppearance appearance = 1;
+}

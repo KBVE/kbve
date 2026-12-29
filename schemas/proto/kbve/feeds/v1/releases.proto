@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package kbve.feeds.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Each project's version in git against the last one released, compared once a
+// week by tools/dashboard-feeds and served as a static file:
+//   GET https://kbve.com/data/dashboard/releases.json  ReleasesFeed
+//
+// Public: anyone may read every field, signed in or not.
+//
+// Proto3 JSON with the proto's field names. An unset count was not taken,
+// which is not zero.
+
+message ReleasesFeed {
+  // When the comparison ran.
+  google.protobuf.Timestamp generated_at = 1;
+  // How many rows are in each state, by ReleaseRow.state.
+  map<string, uint32> summary = 2;
+  // By lane: docker, crates, npm and so on.
+  map<string, ReleaseLane> lanes = 3;
+  repeated ReleaseRow rows = 4;
+  // Rows in all.
+  optional uint32 total = 5;
+  // Rows whose state is tag-pending or changes-unreleased.
+  optional uint32 waiting = 6;
+}
+
+message ReleaseLane {
+  optional uint32 total = 1;
+  optional uint32 waiting = 2;
+}
+
+message ReleaseRow {
+  // The project's id in the build graph.
+  string project = 1;
+  // How it ships; a project can have more than one.
+  repeated string lanes = 2;
+  // The version in git, unset when it has none.
+  optional string manifest = 3;
+  // The last version tagged or deployed, unset when there is none.
+  optional string released = 4;
+  // Commits to it since that version, unset when it was never released.
+  optional uint32 commits_since = 5;
+  // tag-pending, changes-unreleased, manifest-behind, no-version,
+  // never-released or current.
+  string state = 6;
+}
