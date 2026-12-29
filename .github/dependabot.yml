@@ -1,3 +1,5 @@
+# Paused while the repository moves here (#17559): a limit of 0 stops version
+# updates and leaves security updates on.
 version: 2
 
 updates:
@@ -7,7 +9,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 5
+      open-pull-requests-limit: 0
       labels:
           - 'type::chore'
       ignore:
@@ -24,7 +26,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 3
+      open-pull-requests-limit: 0
       labels:
           - 'type::chore'
 
@@ -34,7 +36,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 3
+      open-pull-requests-limit: 0
       labels:
           - 'type::chore'
 
@@ -44,7 +46,7 @@ updates:
       schedule:
           interval: weekly
           day: monday
-      open-pull-requests-limit: 5
+      open-pull-requests-limit: 0
       labels:
           - 'type::chore'
           - 'area::ci'
@@ -54,7 +56,7 @@ updates:
       target-branch: dev
       schedule:
           interval: monthly
-      open-pull-requests-limit: 3
+      open-pull-requests-limit: 0
       labels:
           - 'type::chore'
           - 'area::docker'
