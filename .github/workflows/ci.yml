@@ -1,0 +1,131 @@
+name: CI
+
+# Lints and tests what a pull request changed, on GitHub's own machines. It
+# holds no secret and publishes nothing, so it is safe for a fork's code.
+on:
+    pull_request:
+        branches: [dev]
+
+permissions: {}
+
+concurrency:
+    group: ci-${{ github.event.pull_request.number }}
+    cancel-in-progress: true
+
+jobs:
+    title:
+        name: Title
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            pull-requests: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: tools/commit
+            # Asked for live, because a re-run still carries the old title.
+            - run: node tools/commit/validate.mjs --title "$(gh pr view "$PR" -R "$GITHUB_REPOSITORY" --json title --jq .title)"
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
+
+    plan:
+        name: Plan
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+        outputs:
+            shards: ${{ steps.plan.outputs.shards }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-js
+              with:
+                  install: 'false'
+            - uses: ./.github/actions/setup-moon
+            - id: plan
+              run: node tools/moon/ci-plan.mjs
+              env:
+                  EVENT: ${{ github.event_name }}
+                  BASE_REF: ${{ github.base_ref }}
+
+    check:
+        name: Check ${{ matrix.index }}
+        needs: plan
+        if: needs.plan.outputs.shards != '[]'
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        permissions:
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.plan.outputs.shards) }}
+        steps:
+            - name: Free disk space
+              if: matrix.rust
+              run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+            - name: Install system libraries
+              if: matrix.rust || matrix.python
+              run: |
+                  sudo apt-get -o Acquire::Retries=3 update -qq
+                  sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends \
+                      pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev \
+                      libpq-dev protobuf-compiler libprotobuf-dev \
+                      libasound2-dev libudev-dev libxml2-dev libxslt1-dev
+            - uses: ./.github/actions/setup-js
+            - uses: astral-sh/setup-uv@v7
+              if: matrix.python
+            - name: Restore the cargo registry
+              if: matrix.rust
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      ~/.cargo/registry/index
+                      ~/.cargo/registry/cache
+                      ~/.cargo/git/db
+                  key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+                  restore-keys: cargo-${{ runner.os }}-
+            - name: Check generated data is current
+              if: matrix.index == 0
+              run: |
+                  node packages/data/codegen/check-descriptors.mjs
+                  node packages/data/codegen/check-data-artifacts.mjs
+                  node packages/data/codegen/gen-ch-telemetry.mjs --check
+            - uses: ./.github/actions/setup-rust
+            - uses: ./.github/actions/setup-moon
+            - run: moon setup
+            - name: Lint and test
+              run: xargs moon run <<< "$TARGETS"
+              env:
+                  TARGETS: ${{ matrix.targets }}
+
+    # The one check branch protection needs to name.
+    passed:
+        name: All passed
+        if: always()
+        needs: [title, plan, check]
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        steps:
+            - run: |
+                  echo "title=$TITLE plan=$PLAN check=$CHECK"
+                  [ "$TITLE" = success ]
+                  [ "$PLAN" = success ]
+                  [ "$CHECK" = success ] || { [ "$CHECK" = skipped ] && [ "$SHARDS" = '[]' ]; }
+              env:
+                  TITLE: ${{ needs.title.result }}
+                  PLAN: ${{ needs.plan.result }}
+                  CHECK: ${{ needs.check.result }}
+                  SHARDS: ${{ needs.plan.outputs.shards }}
