@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package kbve.memory.v1;
+
+// Notes agents share through the server, over the memory_note* functions, read
+// and written as JSON under these field names. The server embeds the text
+// itself, so no request carries an embedding. A scope names one shared pool,
+// such as "repo:kbve/workspace", and matches ^[a-z0-9][a-z0-9_.:/-]{0,127}$.
+
+// Saves a note. Text the scope already holds updates that note, and brings it
+// back if it had been superseded.
+message NoteRequest {
+  string scope = 1;
+  // 1 to 2000 characters.
+  string content = 2;
+  // A JSON object of at most 4 KiB; {} when unset.
+  string metadata = 3;
+}
+
+message NoteResponse {
+  // The note's id, the same one when the text was already held.
+  string id = 1;
+}
+
+// The live notes nearest the query, kept to max_chars of content in all; the
+// first is returned whatever its length.
+message RecallRequest {
+  string scope = 1;
+  // What to recall, embedded by the server.
+  string query = 2;
+  // 1 to 20, default 5.
+  optional uint32 limit = 3;
+  // Default 2000.
+  optional uint32 max_chars = 4;
+  // Cosine similarity from -1 to 1; nearer notes only.
+  optional double min_similarity = 5;
+}
+
+message RecalledNote {
+  string id = 1;
+  string content = 2;
+  // A JSON object.
+  string metadata = 3;
+  double similarity = 4;
+  // RFC 3339.
+  string created_at = 5;
+}
+
+// Nearest first.
+message RecallResponse {
+  repeated RecalledNote notes = 1;
+}
+
+// Marks old_id as replaced by new_id. Both must be the caller's, in one scope,
+// and new_id must itself be live.
+message SupersedeRequest {
+  string old_id = 1;
+  string new_id = 2;
+}
+
+message SupersedeResponse {
+  // False when either note is missing, not the caller's, in another scope, or
+  // new_id is itself superseded.
+  bool superseded = 1;
+}
+
+// Deletes one note, or with id unset every note of the caller in the scope.
+// Forgetting a note also forgets the notes it superseded.
+message ForgetRequest {
+  string scope = 1;
+  optional string id = 2;
+}
+
+message ForgetResponse {
+  uint32 forgotten = 1;
+}

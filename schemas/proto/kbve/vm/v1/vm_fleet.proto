@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package kbve.vm.v1;
+
+import "google/protobuf/timestamp.proto";
+import "kbve/type/v1/id.proto";
+
+// The fleet a micro-VM runs in: long-lived endpoints, capacity and quota.
+//
+// These were `kbve.firecracker` messages, next to that package's request and
+// response wrappers. The wrappers stay with the app -- they are one transport's
+// shape, and the module defines no service over them -- while the entities they
+// carried are the domain and live here.
+
+// Which pool a workload is placed in.
+enum DeploymentTier {
+  DEPLOYMENT_TIER_UNSPECIFIED = 0;
+  // No network. The default.
+  DEPLOYMENT_TIER_SANDBOX = 1;
+  // Tap device and an address from the pool.
+  DEPLOYMENT_TIER_NET = 2;
+}
+
+enum EndpointStatus {
+  // Never sent by firecracker-ctl.
+  reserved 4;
+  reserved "ENDPOINT_STATUS_STOPPED";
+  ENDPOINT_STATUS_UNSPECIFIED = 0;
+  // Address and tap allocated; the VM not yet started.
+  ENDPOINT_STATUS_PENDING = 1;
+  // Answered its health check.
+  ENDPOINT_STATUS_HEALTHY = 2;
+  // Was healthy; a later health check failed.
+  ENDPOINT_STATUS_DEGRADED = 3;
+  // Started, waiting for its first health check.
+  ENDPOINT_STATUS_STARTING = 5;
+  // Being torn down.
+  ENDPOINT_STATUS_STOPPING = 6;
+}
+
+enum EndpointVisibility {
+  ENDPOINT_VISIBILITY_UNSPECIFIED = 0;
+  // Behind a dashboard session. The default.
+  ENDPOINT_VISIBILITY_STAFF = 1;
+  // Anyone, at /fc/public/{name}/.
+  ENDPOINT_VISIBILITY_PUBLIC = 2;
+}
+
+// requests_per_sec 0 turns the limit off.
+message EndpointRateLimit {
+  uint32 requests_per_sec = 1;
+  uint32 burst = 2;
+}
+
+// CORS (public endpoints only), headers added to every forwarded request,
+// and a rate limit. Every field may be left out.
+message EndpointHttpConfig {
+  repeated string cors_allow_origins = 1;
+  repeated string cors_allow_methods = 2;
+  repeated string cors_allow_headers = 3;
+  uint32 cors_max_age_secs = 4;
+  bool cors_allow_credentials = 5;
+  map<string, string> inject_request_headers = 6;
+  EndpointRateLimit rate_limit = 7;
+}
+
+// Traffic through the endpoint since it started.
+message EndpointMetrics {
+  uint64 requests_total = 1;
+  uint64 requests_throttled = 2;
+  uint64 requests_forbidden = 3;
+  uint64 upstream_errors = 4;
+  uint64 bytes_in = 5;
+  uint64 bytes_out = 6;
+  // Unset before the first request.
+  optional uint64 last_request_age_secs = 7;
+  uint64 accumulated_credits = 8;
+}
+
+// POST /fc/deploy. Unset counts take the defaults noted.
+message DeployEndpointRequest {
+  // Unique, letters, digits, - and _; the /fc/{name} path. Not "public".
+  string name = 1;
+  // As VmSpec.rootfs.
+  string rootfs = 2;
+  // Where the guest's HTTP server listens.
+  uint32 http_port = 3;
+  // The command that starts the server, such as "python3 /tmp/code".
+  string entrypoint = 4;
+  // As VmSpec.vcpu_count.
+  optional uint32 vcpu_count = 5;
+  // As VmSpec.mem_size_mib.
+  optional uint32 mem_size_mib = 6;
+  // Default "/health".
+  optional string health_path = 7;
+  map<string, string> env = 8;
+  // Source handed to the guest as its code drive, for entrypoint to run.
+  optional string code = 9;
+  // Default staff. Fixed for the endpoint's life.
+  optional EndpointVisibility visibility = 10;
+  // Seconds without traffic before it is torn down; 0, the default, never.
+  optional uint32 idle_ttl_secs = 11;
+  optional EndpointHttpConfig http_config = 12;
+}
+
+// A VM kept alive to serve HTTP, rather than run once and exit, as
+// firecracker-ctl reports it.
+message PersistentEndpoint {
+  // Never sent by firecracker-ctl: spec, tap_ip, vm_id, created_at.
+  reserved 2, 4, 5, 7;
+  string name = 1;
+  uint32 http_port = 3;
+  EndpointStatus status = 6;
+  string health_path = 8;
+  string rootfs = 9;
+  string entrypoint = 10;
+  uint32 vcpu_count = 11;
+  uint32 mem_size_mib = 12;
+  string host_ip = 13;
+  string guest_ip = 14;
+  string tap = 15;
+  // The VMM's process id; unset before it starts.
+  optional uint32 pid = 16;
+  uint64 uptime_secs = 17;
+  EndpointVisibility visibility = 18;
+  EndpointHttpConfig http_config = 19;
+  uint32 idle_ttl_secs = 20;
+  EndpointMetrics metrics = 21;
+  // Matches VmCostBreakdown.sku.
+  string sku = 22;
+  uint64 credits_per_sec = 23;
+  uint64 credits_per_1k_requests = 24;
+}
+
+// POST /fc/deploy and GET /fc/{name}.
+message EndpointResponse {
+  PersistentEndpoint endpoint = 1;
+}
+
+// GET /fc/list
+message EndpointList {
+  repeated PersistentEndpoint endpoints = 1;
+  uint64 count = 2;
+}
+
+// Capacity for one tier, as the scheduler currently sees it.
+message FleetStatus {
+  DeploymentTier tier = 1;
+  uint32 active_vms = 2;
+  uint32 max_concurrent_vms = 3;
+  uint32 ip_pool_used = 4;
+  uint32 ip_pool_capacity = 5;
+  uint32 endpoints_count = 6;
+}
+
+// Placement preference. Advisory: the scheduler may ignore it.
+message SchedulerHint {
+  DeploymentTier tier = 1;
+  repeated string preferred_nodes = 2;
+}
+
+// What one account may spend and run in a day.
+//
+// The credit fields were uint64 and the wallet's are int64, so a budget could
+// name a number no ledger entry could carry. They are int64 here, and the
+// same width as kbve.wallet.v1.LedgerEntry.delta.
+message Quota {
+  kbve.type.v1.Uuid account_id = 1;
+  uint32 max_concurrent_vms = 2;
+  int64 daily_credits_budget = 3;
+  int64 daily_credits_spent = 4;
+  uint32 daily_runs_limit = 5;
+  uint32 daily_runs_count = 6;
+  google.protobuf.Timestamp resets_at = 7;
+}

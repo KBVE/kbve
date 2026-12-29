@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package kbve.quest.v1;
+
+// Where one player stands with a quest.
+enum QuestState {
+  QUEST_STATE_UNSPECIFIED = 0;
+  QUEST_STATE_ACCEPTED = 1;
+  // Its objectives are met; it waits to be turned in.
+  QUEST_STATE_COMPLETE = 2;
+  QUEST_STATE_TURNED_IN = 3;
+  QUEST_STATE_FAILED = 4;
+  QUEST_STATE_ABANDONED = 5;
+}
+
+// One quest as one player has it. Kept by name rather than by number, so a
+// row added to or taken from docs/questdb leaves every save readable; a game
+// turns the names into its own numbers once, on reading.
+message QuestProgress {
+  string quest_ref = 1;
+  QuestState state = 2;
+  // The step it is on; unset once it has none left.
+  optional string step_id = 3;
+  // How much of each objective of the step is done, by objective id.
+  map<string, int32> objectives = 4;
+  // Choices taken, as "<step_id>/<choice_id>".
+  repeated string choices = 5;
+  // Times turned in, for a repeatable quest.
+  int32 completions = 6;
+}
+
+// Every quest a player has, as kept on their machine or a server.
+message QuestLog {
+  repeated QuestProgress quests = 1;
+}

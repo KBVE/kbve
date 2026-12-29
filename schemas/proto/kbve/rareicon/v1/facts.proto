@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package kbve.rareicon.v1;
+
+// What the RareIcon website says about the game, as the game itself states
+// it. The site used to carry its own copy of these numbers and they drifted
+// from the build that shipped; now the game writes this message out and a test
+// in the game fails when the site's copy is not equal to it.
+//
+// Words are i18n keys rather than English, so the site translates them from
+// the same catalog the game does. Nothing here is versioned or stamped: the
+// file is compared whole, and a timestamp would make every run a difference.
+message GameFacts {
+  string tagline_key = 1;
+  repeated PlayMode modes = 2;
+  LobbyFacts lobby = 3;
+  WarSimFacts war_sim = 4;
+  repeated ContentRef professions = 5;
+  repeated ContentRef callings = 6;
+  repeated SteamApp steam_apps = 7;
+  FactionBanner realm = 8;
+  repeated RelicFact relics = 9;
+}
+
+// A catalog icon the game paints a relic from, so the site can mark that
+// variant from the relic table rather than from a list of its own. Items are
+// not localised, so the name is the item row's own, as the game shows it;
+// how one is come by is a key into the shared catalog.
+message RelicFact {
+  reserved 1;
+  reserved "ref";
+  string item_ref = 2;
+  string term_ref = 3;
+  string variant_ref = 4;
+  string name = 5;
+  string found_key = 6;
+}
+
+// One way to play, as the start menu offers it, and which shipped builds
+// offer it. A mode a build lacks is listed anyway so the site can say where
+// it is found.
+message PlayMode {
+  string ref = 1;
+  string name_key = 2;
+  string note_key = 3;
+  // Offered by the module the website serves.
+  bool browser = 4;
+  // Offered by the build Steam ships.
+  bool steam = 5;
+  // Plays a world run on the player's own machine, so it is gone from a
+  // build without the in-process server.
+  bool needs_host = 6;
+}
+
+// How many may share a friend's world over Steam.
+message LobbyFacts {
+  uint32 fewest_seats = 1;
+  uint32 most_seats = 2;
+}
+
+// The size of a War Sim battle, from the constants the server raises it by.
+message WarSimFacts {
+  uint32 sides = 1;
+  uint32 squads_per_side = 2;
+  uint32 bodies_per_squad = 3;
+  uint32 generals_per_side = 4;
+}
+
+// A row of content the game loads, by its ref and what it is called.
+message ContentRef {
+  string ref = 1;
+  string name = 2;
+}
+
+// A Steam app the game ships under. role is "full" or "demo"; a string rather
+// than an enum because the site's codegen renders it as one either way.
+message SteamApp {
+  uint32 app_id = 1;
+  string role = 2;
+  bool free = 3;
+  repeated string platforms = 4;
+}
+
+// The banner the game's own kingdom flies, as #rrggbb.
+message FactionBanner {
+  string ref = 1;
+  string primary = 2;
+  string secondary = 3;
+  string tertiary = 4;
+}

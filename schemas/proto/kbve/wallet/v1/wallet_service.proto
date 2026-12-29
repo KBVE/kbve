@@ -1,0 +1,230 @@
+syntax = "proto3";
+
+package kbve.wallet.v1;
+
+import "kbve/wallet/v1/wallet.proto";
+
+// Request and response contracts for the wallet.
+//
+// The first group is callable by an authenticated user and acts on their own
+// wallet, which is why none of those requests names an account. The second
+// group is callable only by the service role, names the account explicitly, and
+// mirrors the stored procedures the database exposes. Both are typed here
+// because the wallet schema is not surfaced directly.
+
+// Balance of the calling user's own wallet.
+message GetBalanceRequest {}
+
+// GET /api/v1/wallet/me/balance
+message GetBalanceResponse {
+  reserved 1;
+  string account_id = 2;
+  int64 credits = 3;
+  int64 khash = 4;
+  // RFC 3339, UTC.
+  string updated_at = 5;
+}
+
+// GET /api/v1/wallet/me/ledger: the caller's entries, newest first.
+message LedgerRequest {
+  // Clamped to 1 to 100, default 50.
+  optional int64 limit = 1;
+  // The cursor a previous page returned; both or neither.
+  optional string before_created_at = 2;
+  optional int64 before_id = 3;
+  // Comma-separated source kinds; "all" for every kind. Default
+  // market_buy,market_sell,market_fee.
+  optional string source_kinds = 4;
+  // credits or khash.
+  optional string currency = 5;
+}
+
+message LedgerRow {
+  int64 ledger_id = 1;
+  CurrencyKind currency = 2;
+  // Signed: positive credits the account, negative debits it.
+  int64 delta = 3;
+  int64 balance_after = 4;
+  SourceKind source_kind = 5;
+  optional string reason = 6;
+  optional string ref_type = 7;
+  optional int64 ref_id = 8;
+  // RFC 3339, UTC.
+  string created_at = 9;
+}
+
+message LedgerCursor {
+  string before_created_at = 1;
+  int64 before_id = 2;
+}
+
+message LedgerPage {
+  repeated LedgerRow rows = 1;
+  // Unset on the last page.
+  optional LedgerCursor next_cursor = 2;
+}
+
+// Coupons held by the calling user.
+message ListCouponsRequest {}
+
+// What a coupon pays out, as its template's reward_payload holds it. A key
+// this does not name is refused rather than dropped.
+message RewardPayload {
+  // credits and khash: the positive amount paid.
+  optional int64 amount = 1;
+}
+
+// A coupon and the template it came from, flattened for display. Times are
+// RFC 3339 text, UTC.
+message ListCouponsItem {
+  reserved 5, 7, 8, 9;
+  reserved "reward_payload_json";
+  int64 coupon_id = 1;
+  string template_code = 2;
+  string template_label = 3;
+  RewardKind reward_kind = 4;
+  CouponStatus status = 6;
+  RewardPayload reward_payload = 10;
+  string granted_at = 11;
+  optional string expires_at = 12;
+  optional string redeemed_at = 13;
+}
+
+message ListCouponsResponse {
+  repeated ListCouponsItem coupons = 1;
+}
+
+// POST /api/v1/wallet/me/redeem-coupon and, for the service role,
+// /api/v1/wallet/service/redeem-coupon.
+message RedeemCouponRequest {
+  reserved 2;
+  int64 coupon_id = 1;
+  // A UUID the caller makes, so a retried redemption pays out once.
+  string idempotency_key = 3;
+}
+
+message RedeemCouponResponse {
+  reserved 3, 4;
+  reserved "reward_payload_json";
+  bool success = 1;
+  RewardKind reward_kind = 2;
+  RewardPayload reward_payload = 5;
+  int64 ledger_id = 6;
+}
+
+// The service-role routes, /api/v1/wallet/service/*. Accounts and users are
+// UUID text; amounts are positive, the direction being the route.
+
+// POST .../credit and .../debit.
+message ServiceCreditRequest {
+  reserved 1, 8;
+  string account_id = 9;
+  CurrencyKind currency = 2;
+  int64 amount = 3;
+  SourceKind source_kind = 4;
+  optional string reason = 5;
+  optional string ref_type = 6;
+  optional int64 ref_id = 7;
+  // A UUID the caller makes, so a retry posts once.
+  string idempotency_key = 10;
+}
+
+// The journal entry a credit or debit wrote.
+message ServiceCreditResponse {
+  int64 ledger_id = 1;
+}
+
+// POST .../credit-user: as a credit, for a caller that knows only the user;
+// the account is made if the user has none.
+message ServiceCreditUserRequest {
+  string user_id = 1;
+  CurrencyKind currency = 2;
+  int64 amount = 3;
+  SourceKind source_kind = 4;
+  optional string reason = 5;
+  optional string ref_type = 6;
+  optional int64 ref_id = 7;
+  string idempotency_key = 8;
+}
+
+message ServiceCreditUserResponse {
+  string account_id = 1;
+  int64 ledger_id = 2;
+}
+
+// POST .../debit-discord, for the discordsh bot.
+message ServiceDebitDiscordRequest {
+  string discord_id = 1;
+  int64 amount = 2;
+  // Credits when unset.
+  CurrencyKind currency = 3;
+  // Purchase when unset.
+  SourceKind source_kind = 4;
+  optional string reason = 5;
+  optional string ref_type = 6;
+  optional int64 ref_id = 7;
+  string idempotency_key = 8;
+}
+
+message ServiceDebitDiscordResponse {
+  string user_id = 1;
+  string account_id = 2;
+  int64 ledger_id = 3;
+}
+
+// POST .../balance-discord.
+message ServiceBalanceDiscordRequest {
+  string discord_id = 1;
+}
+
+message ServiceBalanceDiscordResponse {
+  string user_id = 1;
+  string account_id = 2;
+  int64 credits = 3;
+  int64 khash = 4;
+}
+
+// POST .../transfer: both sides in one transaction. Answers 204.
+message ServiceTransferRequest {
+  reserved 1, 2, 9;
+  string from_account = 10;
+  string to_account = 11;
+  CurrencyKind currency = 3;
+  int64 amount = 4;
+  SourceKind source_kind = 5;
+  optional string reason = 6;
+  optional string ref_type = 7;
+  optional int64 ref_id = 8;
+  string idempotency_key = 12;
+}
+
+// POST .../revoke-coupon.
+message ServiceRevokeCouponRequest {
+  int64 coupon_id = 1;
+  optional string reason = 2;
+}
+
+message ServiceRevokeCouponResponse {
+  bool revoked = 1;
+}
+
+// GET .../verify-balance/{account_id}: the stored balances against the sum of
+// the journal.
+message ServiceVerifyBalanceResponse {
+  reserved 1;
+  string account_id = 7;
+  int64 stored_credits = 2;
+  int64 ledger_credits = 3;
+  int64 stored_khash = 4;
+  int64 ledger_khash = 5;
+  bool ok = 6;
+}
+
+// POST /api/v1/wallet/topup/checkout: a Stripe checkout for one credit pack.
+message TopupCheckoutRequest {
+  string pack_id = 1;
+}
+
+message TopupCheckoutResponse {
+  string checkout_url = 1;
+}

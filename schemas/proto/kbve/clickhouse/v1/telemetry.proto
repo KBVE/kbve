@@ -1,0 +1,146 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// Client telemetry, as services/metrics serves it under /api/v1. Counts and
+// quantiles are decimal text: a UInt64 past 2^53 loses precision as a JSON
+// number. Times are ClickHouse DateTime text, UTC.
+
+// GET /api/v1/groups
+message ClientErrorGroupsRequest {
+  optional string project = 1;
+  // How many groups, newest first: 1 to 1000, default 100.
+  optional uint32 limit = 2;
+  // Window in hours, 1 to 720. Unset reads all retention.
+  optional uint32 since_hours = 3;
+}
+
+// One kind of client error: the events sharing a fingerprint.
+message ClientErrorGroup {
+  string project = 1;
+  // Hex, made by the service from the error's type and frames.
+  string fingerprint = 2;
+  string error_type = 3;
+  string sample_message = 4;
+  string events = 5;
+  string sessions = 6;
+  string first_seen = 7;
+  string last_seen = 8;
+}
+
+message ClientErrorGroupsResponse {
+  repeated ClientErrorGroup groups = 1;
+}
+
+// GET /api/v1/events: one group's occurrences, newest first.
+message ClientErrorEventsRequest {
+  string fingerprint = 1;
+  optional string project = 2;
+  // 1 to 1000, default 50.
+  optional uint32 limit = 3;
+}
+
+message ClientErrorEvent {
+  string timestamp = 1;
+  string project = 2;
+  // web, unreal, unity and so on.
+  string platform = 3;
+  string release = 4;
+  string environment = 5;
+  string error_type = 6;
+  string message = 7;
+  string stack = 8;
+  string url = 9;
+  string user_id = 10;
+  string session_id = 11;
+  string user_agent = 12;
+  // 1 when the client caught it.
+  uint32 handled = 13;
+  // The client's extra fields as a JSON string.
+  string extra = 14;
+}
+
+message ClientErrorEventsResponse {
+  repeated ClientErrorEvent events = 1;
+}
+
+// GET /api/v1/perf
+message ClientPerfRequest {
+  optional string project = 1;
+  // 1 to 1000, default 100.
+  optional uint32 limit = 2;
+  // Window in hours, 1 to 720. Unset reads all retention.
+  optional uint32 since_hours = 3;
+  // "renderer" splits a windowed read by the renderer each sample names.
+  optional string by = 4;
+}
+
+// Quantiles of one metric, most sampled first.
+message ClientPerfRow {
+  string project = 1;
+  string metric = 2;
+  // Set only when split by renderer.
+  optional string renderer = 3;
+  string samples = 4;
+  string sessions = 5;
+  string p50 = 6;
+  string p75 = 7;
+  string p95 = 8;
+  string first_seen = 9;
+  string last_seen = 10;
+}
+
+message ClientPerfResponse {
+  repeated ClientPerfRow perf = 1;
+}
+
+// GET /api/v1/product
+message ClientProductRequest {
+  optional string project = 1;
+  // 1 to 1000, default 100.
+  optional uint32 limit = 2;
+  // Window in hours, 1 to 720. Unset reads all retention.
+  optional uint32 since_hours = 3;
+}
+
+// One named product event, most frequent first.
+message ClientProductRow {
+  string project = 1;
+  string name = 2;
+  string events = 3;
+  string sessions = 4;
+  string users = 5;
+  string first_seen = 6;
+  string last_seen = 7;
+}
+
+message ClientProductResponse {
+  repeated ClientProductRow product = 1;
+}
+
+// GET /api/v1/product/recent: one project's newest raw product events.
+message ClientRecentRequest {
+  string project = 1;
+  optional string name = 2;
+  // 1 to 1000, default 50.
+  optional uint32 limit = 3;
+  // Window in hours, 1 to 720, default 168.
+  optional uint32 since_hours = 4;
+}
+
+message ClientRecentEvent {
+  string timestamp = 1;
+  string project = 2;
+  string platform = 3;
+  string release = 4;
+  string environment = 5;
+  string name = 6;
+  string url = 7;
+  string session_id = 8;
+  // The event's extra fields as a JSON string.
+  string extra = 9;
+}
+
+message ClientRecentResponse {
+  repeated ClientRecentEvent recent = 1;
+}

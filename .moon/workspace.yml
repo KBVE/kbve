@@ -26,6 +26,7 @@ projects:
         # and every directory in it is a crate, so there are no repeated
         # basenames to collide and nothing task-less to pick up.
         - 'crates/*'
+        - 'schemas/*'
 
         # The Unreal plugins. Same reasoning: packages/unreal is flat, every
         # directory in it is a plugin with a .uplugin and a moon.yml, and the

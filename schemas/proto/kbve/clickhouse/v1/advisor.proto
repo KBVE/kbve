@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// Supabase advisor lints from advisor.lints, as services/dashboard-proxy
+// serves them at POST /dashboard/clickhouse/v1/advisor. The kilobase
+// supabase-advisor CronJob writes a run every six hours; a run with no
+// findings writes no rows. Times are ClickHouse DateTime text, UTC.
+
+message AdvisorRequest {}
+
+// Lints of one level and category in the latest run.
+message AdvisorCount {
+  string level = 1;
+  string category = 2;
+  uint64 lints = 3;
+}
+
+// A lint in one of the last two runs but not the other.
+message AdvisorChange {
+  // appeared or cleared.
+  string change = 1;
+  string lint = 2;
+  string level = 3;
+  string cache_key = 4;
+  string detail = 5;
+}
+
+message AdvisorResponse {
+  // The latest run first, then the one before it.
+  repeated string runs = 1;
+  repeated AdvisorCount counts = 2;
+  repeated AdvisorChange changes = 3;
+}

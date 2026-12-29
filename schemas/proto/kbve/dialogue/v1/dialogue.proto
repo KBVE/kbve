@@ -1,0 +1,416 @@
+syntax = "proto3";
+
+package kbve.dialogue.v1;
+
+import "kbve/common/v1/quest_status.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// What a node does when it is reached.
+enum DialogueNodeKind {
+  DIALOGUE_NODE_KIND_UNSPECIFIED = 0;
+  // Speaks its text and advances to next_node_id.
+  DIALOGUE_NODE_KIND_LINE = 1;
+  // Presents its choices and waits for the player.
+  DIALOGUE_NODE_KIND_CHOICE = 2;
+  DIALOGUE_NODE_KIND_QUEST_OFFER = 3;
+  DIALOGUE_NODE_KIND_QUEST_TURN_IN = 4;
+  DIALOGUE_NODE_KIND_SHOP_OPEN = 5;
+  DIALOGUE_NODE_KIND_END = 6;
+  // Jumps to next_node_id without speaking.
+  DIALOGUE_NODE_KIND_GOTO = 7;
+  DIALOGUE_NODE_KIND_SCRIPT = 8;
+  // Speaks one line chosen at random from texts.
+  DIALOGUE_NODE_KIND_RANDOM_LINE = 9;
+}
+
+// What choosing an option, or entering a node, does to the world.
+//
+// Supersedes kbve.quest.ChoiceConsequenceType and the free-text
+// consequence_type on npc.DialogueOption, which carried values like
+// "advance_quest" and "give_item" as strings.
+enum DialogueEffectKind {
+  DIALOGUE_EFFECT_KIND_UNSPECIFIED = 0;
+  DIALOGUE_EFFECT_KIND_NONE = 1;
+  DIALOGUE_EFFECT_KIND_SET_FLAG = 2;
+  DIALOGUE_EFFECT_KIND_CLEAR_FLAG = 3;
+  DIALOGUE_EFFECT_KIND_START_QUEST = 4;
+  DIALOGUE_EFFECT_KIND_ADVANCE_QUEST = 5;
+  DIALOGUE_EFFECT_KIND_FAIL_QUEST = 6;
+  DIALOGUE_EFFECT_KIND_BRANCH_QUEST = 7;
+  DIALOGUE_EFFECT_KIND_GIVE_ITEM = 8;
+  DIALOGUE_EFFECT_KIND_TAKE_ITEM = 9;
+  DIALOGUE_EFFECT_KIND_GRANT_CURRENCY = 10;
+  DIALOGUE_EFFECT_KIND_GRANT_XP = 11;
+  DIALOGUE_EFFECT_KIND_REPUTATION = 12;
+  DIALOGUE_EFFECT_KIND_NPC_DISPOSITION = 13;
+  DIALOGUE_EFFECT_KIND_SPAWN_ENEMY = 14;
+  DIALOGUE_EFFECT_KIND_TELEPORT = 15;
+  DIALOGUE_EFFECT_KIND_UNLOCK = 16;
+  DIALOGUE_EFFECT_KIND_OPEN_SHOP = 17;
+  DIALOGUE_EFFECT_KIND_PLAY_SOUND = 18;
+  DIALOGUE_EFFECT_KIND_RUN_SCRIPT = 19;
+}
+
+// How a line is set on screen.
+enum DialogueBubble {
+  DIALOGUE_BUBBLE_UNSPECIFIED = 0;
+  DIALOGUE_BUBBLE_SPEECH = 1;
+  DIALOGUE_BUBBLE_THOUGHT = 2;
+  DIALOGUE_BUBBLE_SHOUT = 3;
+  DIALOGUE_BUBBLE_WHISPER = 4;
+  // Nobody on stage says it: the box, not a bubble.
+  DIALOGUE_BUBBLE_NARRATION = 5;
+  // A game message, such as a quest update, in the conversation's flow.
+  DIALOGUE_BUBBLE_SYSTEM = 6;
+}
+
+// What holds the words.
+enum DialogueLayout {
+  DIALOGUE_LAYOUT_UNSPECIFIED = 0;
+  // A bubble over the speaker.
+  DIALOGUE_LAYOUT_BUBBLE = 1;
+  // A box along the bottom of the screen.
+  DIALOGUE_LAYOUT_BOX = 2;
+  // Text over the whole screen, line under line, as a page.
+  DIALOGUE_LAYOUT_FULL = 3;
+  // No words shown, for a node that only stages.
+  DIALOGUE_LAYOUT_NONE = 4;
+}
+
+// Where an actor stands, across the screen.
+enum StageSlot {
+  STAGE_SLOT_UNSPECIFIED = 0;
+  STAGE_SLOT_FAR_LEFT = 1;
+  STAGE_SLOT_LEFT = 2;
+  STAGE_SLOT_CENTER = 3;
+  STAGE_SLOT_RIGHT = 4;
+  STAGE_SLOT_FAR_RIGHT = 5;
+}
+
+// How much of an actor is shown.
+enum StageShot {
+  STAGE_SHOT_UNSPECIFIED = 0;
+  STAGE_SHOT_BUST = 1;
+  STAGE_SHOT_WAIST = 2;
+  STAGE_SHOT_FULL = 3;
+}
+
+// Required progress on one quest.
+message QuestCondition {
+  kbve.type.v1.Ulid quest_ref = 1;
+  // Any one of these satisfies the condition. Empty means any state but
+  // LOCKED.
+  repeated kbve.common.v1.QuestStatus states = 2;
+}
+
+// Whether a node, entry point or choice is available right now.
+//
+// Every field is a conjunct: all of the populated ones must hold. This is what
+// makes the graph respond to what the player has done, rather than replaying
+// the same path on every visit.
+message DialogueCondition {
+  // World-state flags that must be set, and must not be.
+  repeated string required_flags = 1;
+  repeated string blocked_flags = 2;
+
+  repeated QuestCondition quests = 3;
+
+  optional int32 min_level = 4;
+  optional int32 max_level = 5;
+
+  // Items the player must be carrying.
+  repeated kbve.type.v1.Ulid required_item_refs = 6;
+
+  optional string required_class = 7;
+  optional kbve.type.v1.Ulid faction_ref = 8;
+  optional int32 min_reputation = 9;
+  optional int32 min_disposition = 10;
+
+  // Skill check the player must pass, e.g. "persuasion:30".
+  optional string skill_check = 11;
+
+  // How many times this graph has been entered before. Lets an NPC greet a
+  // stranger differently from a regular.
+  optional int32 min_visits = 12;
+  optional int32 max_visits = 13;
+
+  // Escape hatch for conditions the structured fields cannot express. Prefer a
+  // real field: an expression is opaque to tooling and to every consumer that
+  // does not implement the same evaluator.
+  optional string expression = 14;
+}
+
+// A change written back to the world.
+message DialogueEffect {
+  DialogueEffectKind kind = 1;
+
+  // What the effect acts on: a quest, item, faction or NPC depending on kind.
+  optional kbve.type.v1.Ulid target_ref = 2;
+
+  // Flag name, for the flag effects.
+  optional string flag = 3;
+
+  // Magnitude: currency granted, reputation delta, item count.
+  optional int32 value = 4;
+
+  // Slug target for effects that address something by name rather than id,
+  // such as a script, sound or shop.
+  optional string slug = 5;
+}
+
+// One actor's part in a node's staging.
+//
+// A cue changes what the stage already holds: an actor keeps their place,
+// expression and pose until a later cue moves them, so a scene is written as
+// what happens rather than restated whole on every line.
+//
+// The string fields name presets the game defines -- expressions, poses,
+// transitions, emotes -- rather than describing motion, so a slide is tuned
+// once and a new transition needs no schema change. The registry holds each
+// name to the presets that exist.
+message StageCue {
+  // The npcdb row on stage. Empty with is_player set means the player.
+  optional kbve.type.v1.Ulid actor_ref = 1;
+  optional bool is_player = 2;
+
+  optional StageSlot slot = 3;
+  // Across the screen from 0 (left edge) to 1 (right edge), where the five
+  // slots do not fit, such as a crowd.
+  optional float x = 4;
+
+  // A facial expression preset, e.g. "smile". Held until changed.
+  optional string expression = 5;
+  // A body pose preset, e.g. "arms_crossed".
+  optional string pose = 6;
+  optional StageShot shot = 7;
+  // Faces the other way, toward someone on the far side.
+  optional bool flip = 8;
+  // Drawn over actors with a lower layer; equal layers keep stage order.
+  optional int32 layer = 9;
+
+  // Present means the actor arrives, by this transition, e.g. "slide_left".
+  optional string enter = 10;
+  // Present means the actor leaves, by this transition.
+  optional string exit = 11;
+  // How a change of slot is travelled, e.g. "walk". Defaults to the game's.
+  optional string move = 12;
+  // A one-off gesture that does not persist, e.g. "nod", "hop", "shake".
+  optional string emote = 13;
+
+  // Stays lit while someone else speaks. Unset, whoever speaks takes focus
+  // and the rest dim.
+  optional bool keep_focus = 14;
+
+  // A motion preset that runs while the actor is on stage, e.g. "breathe",
+  // "sway", "float".
+  optional string transform = 15;
+  // Drawn at this size, 1 as authored; held until changed.
+  optional float scale = 16;
+  // Up the screen from where the actor stands, as a fraction of its height.
+  optional float y = 17;
+  // How solid the actor is drawn, 0 to 1, e.g. a ghost or a memory.
+  optional float alpha = 18;
+}
+
+// The backdrop behind the stage.
+message SceneCue {
+  // The background, by ref.
+  optional string scene_ref = 1;
+  // How it replaces the last, e.g. "crossfade", "fade_black".
+  optional string transition = 2;
+  // A full-screen illustration over everything for a key moment; cleared by
+  // a later cue that names none and sets clear_illustration.
+  optional string illustration_ref = 3;
+  optional bool clear_illustration = 4;
+  // A light or time-of-day preset over the scene, e.g. "dusk".
+  optional string tint = 5;
+  // A video played over everything, which the node waits on.
+  optional string movie_ref = 6;
+}
+
+// What is heard while a node plays.
+message AudioCue {
+  // Music, by ref; held across nodes until changed.
+  optional string music_ref = 1;
+  // How the music changes, e.g. "crossfade", or "stop" with no music_ref.
+  optional string music_transition = 2;
+  optional string ambience_ref = 3;
+  // One-shots, played on arrival.
+  repeated string sfx_refs = 4;
+  // Played once rather than looped, such as a sting.
+  optional bool music_once = 5;
+}
+
+// How a node is presented as a visual novel: who is on stage and how, what
+// is behind them, what is heard, and how the line is set.
+//
+// Everything is optional and every reader may ignore it: a game that shows
+// conversations as a plain box plays the same graph, and one that stages
+// them reads the same words.
+message DialoguePresentation {
+  optional DialogueBubble bubble = 1;
+
+  // The speaker's expression, as shorthand for a stage cue that only sets it.
+  optional string expression = 2;
+
+  repeated StageCue stage = 3;
+  // The stage is set rather than changed: anyone not cued here leaves. For
+  // an entry point, which can be reached with any cast already on stage.
+  optional bool reset_stage = 4;
+
+  optional SceneCue scene = 5;
+  optional AudioCue audio = 6;
+
+  // Screen effects on arrival, e.g. "shake", "flash", "vignette".
+  repeated string effects = 7;
+  // A camera preset, e.g. "focus_speaker", "zoom_in".
+  optional string camera = 8;
+
+  // How fast the line types out, as a multiple of the player's setting.
+  optional float text_speed = 9;
+  // Advances on its own after this long once typed, rather than waiting for
+  // the player. For lines that interrupt or overlap.
+  optional int32 auto_advance_ms = 10;
+
+  optional DialogueLayout layout = 11;
+  // The speaker's portrait drawn in the box beside the words, for a speaker
+  // off stage or a layout with no stage.
+  optional bool side_portrait = 12;
+  // The line carries on from the last one in the same bubble rather than
+  // opening a new one, e.g. after a pause or a gesture.
+  optional bool extend = 13;
+  // The words are hidden while the node's staging plays, then come back.
+  optional bool hide_text = 14;
+  // Waits this long after arriving before the line starts, for staging to
+  // land first.
+  optional int32 delay_ms = 15;
+}
+
+// One option the player can pick at a CHOICE node.
+message DialogueChoice {
+  // Unique within its node.
+  string id = 1;
+  string label = 2;
+  optional string description = 3;
+
+  // Hidden, or shown greyed out, when this does not hold.
+  optional DialogueCondition condition = 4;
+  // Shown greyed out rather than hidden when the condition fails.
+  optional bool show_when_unavailable = 5;
+
+  // Applied in order when the choice is taken.
+  repeated DialogueEffect effects = 6;
+
+  // Where the conversation goes next. Empty ends it.
+  optional string next_node_id = 7;
+
+  // Selectable only once per player, ever.
+  optional bool once = 8;
+
+  // Display order. Equal values keep authoring order.
+  optional int32 order = 9;
+}
+
+// One node in the graph.
+message DialogueNode {
+  // Unique within its graph, e.g. "greet_stranger".
+  string id = 1;
+  DialogueNodeKind kind = 2;
+
+  // Who speaks. Defaults to the graph's speaker.
+  optional kbve.type.v1.Ulid speaker_ref = 3;
+  // Display overrides for multi-speaker scenes.
+  optional string speaker_override = 4;
+  optional string portrait_override = 5;
+
+  // Spoken text. RANDOM_LINE nodes pick one of texts at random; every other
+  // kind uses the first entry.
+  repeated string texts = 6;
+  optional string voice_ref = 7;
+
+  // Skipped when this does not hold, and the graph falls through to the next
+  // candidate.
+  optional DialogueCondition condition = 8;
+
+  repeated DialogueChoice choices = 9;
+
+  // For LINE, GOTO and the quest kinds.
+  optional string next_node_id = 10;
+
+  // Subject of QUEST_OFFER and QUEST_TURN_IN.
+  optional kbve.type.v1.Ulid quest_ref = 11;
+  // Subject of SHOP_OPEN and SCRIPT.
+  optional string shop_ref = 12;
+  optional string script_ref = 13;
+
+  // Applied on arrival and on departure.
+  repeated DialogueEffect on_enter = 14;
+  repeated DialogueEffect on_exit = 15;
+
+  // Higher wins when several nodes are eligible.
+  optional int32 priority = 16;
+
+  // Visited at most once per player.
+  optional bool once = 17;
+
+  // Free-form tags for tooling and filtering.
+  repeated string tags = 18;
+
+  // How the node is staged, for a game that shows conversations as a visual
+  // novel.
+  optional DialoguePresentation presentation = 19;
+}
+
+// A way into the graph.
+//
+// This is what makes a conversation a web rather than a tree: a graph has many
+// entry points, each guarded by a condition, and the highest-priority eligible
+// one wins. The same NPC opens on a different node depending on what the
+// player has done.
+message DialogueEntry {
+  string node_id = 1;
+  optional DialogueCondition condition = 2;
+  // Higher is considered first.
+  optional int32 priority = 3;
+  // Human-readable note about when this entry is meant to fire.
+  optional string comment = 4;
+
+  // The stage as this way in opens it, laid under the entry node's own.
+  optional DialoguePresentation presentation = 5;
+}
+
+// A conversation graph.
+//
+// Supersedes npc.DialogueTree, which had a single entry node and options-based
+// navigation, and map.DialogueTree, which had typed nodes but still one root.
+message DialogueGraph {
+  kbve.type.v1.Ulid id = 1;
+  // URL-safe identifier, e.g. "innkeeper-mara".
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // Evaluated in priority order; the first eligible entry starts the
+  // conversation. A graph with no eligible entry is not offered at all.
+  repeated DialogueEntry entries = 5;
+
+  repeated DialogueNode nodes = 6;
+
+  // Speaker for nodes that do not name one.
+  optional kbve.type.v1.Ulid default_speaker_ref = 7;
+
+  repeated string tags = 8;
+  optional string credits = 9;
+  optional bool drafted = 10;
+
+  // The stage every conversation in the graph opens on -- the speaker, the
+  // scene -- under whatever the entry and its node set.
+  optional DialoguePresentation opening = 11;
+}
+
+// Every conversation graph, as shipped to clients.
+message DialogueRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated DialogueGraph graphs = 2;
+}

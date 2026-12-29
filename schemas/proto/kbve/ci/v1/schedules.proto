@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package kbve.ci.v1;
+
+// GitLab pipeline schedules that services/dashboard-proxy may play on demand,
+// each known by an allowlisted name, never by id:
+//   POST /dashboard/ci/schedules/list  ListSchedulesRequest -> ListSchedulesResponse
+//   POST /dashboard/ci/schedules/run   RunScheduleRequest   -> RunScheduleResponse
+// List needs DASHBOARD_VIEW or a key with ops:read; run needs DASHBOARD_MANAGE
+// or a key with ops:run.
+//
+// Proto3 JSON with the proto's field names.
+
+message ListSchedulesRequest {}
+
+message ListSchedulesResponse {
+  repeated Schedule schedules = 1;
+}
+
+message Schedule {
+  // The allowlist name, e.g. dashboard-feeds.
+  string name = 1;
+  string description = 2;
+  string cron = 3;
+  string cron_timezone = 4;
+  bool active = 5;
+  // RFC 3339, as GitLab gives it; empty when unknown.
+  string next_run_at = 6;
+  // Unset until the schedule has run once.
+  SchedulePipeline last_pipeline = 7;
+}
+
+message SchedulePipeline {
+  int64 id = 1;
+  // GitLab's pipeline status: created, pending, running, success, failed, ...
+  string status = 2;
+  string web_url = 3;
+}
+
+message RunScheduleRequest {
+  string name = 1;
+}
+
+message RunScheduleResponse {
+  string name = 1;
+  // The pipeline the play started, once GitLab names it; unset if it had not
+  // within the wait, when the schedule's pipelines page is the place to look.
+  SchedulePipeline pipeline = 2;
+  string pipelines_url = 3;
+}

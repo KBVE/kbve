@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package kbve.mc.v1;
+
+import "kbve/mc/v1/mc.proto";
+
+// The vanilla block registry. One MDX page is one Block.
+//
+// Most blocks have a 1:1 item form, linked by `ref`: a placeable block's `ref`
+// equals its Item's. Block-only refs such as "fire" and "water" have no item.
+
+// How a block sounds and behaves physically.
+enum BlockMaterial {
+  BLOCK_MATERIAL_UNSPECIFIED = 0;
+  BLOCK_MATERIAL_AIR = 1;
+  BLOCK_MATERIAL_STONE = 2;
+  BLOCK_MATERIAL_WOOD = 3;
+  BLOCK_MATERIAL_DIRT = 4;
+  BLOCK_MATERIAL_SAND = 5;
+  BLOCK_MATERIAL_GRAVEL = 6;
+  BLOCK_MATERIAL_METAL = 7;
+  BLOCK_MATERIAL_GLASS = 8;
+  BLOCK_MATERIAL_WOOL = 9;
+  BLOCK_MATERIAL_PLANT = 10;
+  BLOCK_MATERIAL_LEAVES = 11;
+  BLOCK_MATERIAL_ICE = 12;
+  BLOCK_MATERIAL_SNOW = 13;
+  BLOCK_MATERIAL_LIQUID = 14;
+  BLOCK_MATERIAL_REDSTONE = 15;
+  BLOCK_MATERIAL_NETHER = 16;
+  BLOCK_MATERIAL_END = 17;
+  BLOCK_MATERIAL_MISC = 99;
+}
+
+// One thing breaking a block can yield.
+message BlockDrop {
+  // Namespaced ref of the dropped item, e.g. "cobblestone".
+  string ref = 1;
+  int32 qty_min = 2;
+  int32 qty_max = 3;
+  // Drops as the block itself only under Silk Touch.
+  bool silk_touch_only = 4;
+  // Fortune multiplies the quantity, as on ores.
+  bool affected_by_fortune = 5;
+}
+
+// Something a block is used for. Authored, not derived.
+message BlockUse {
+  string title = 1;
+  string detail = 2;
+  // The item or block this use produces or involves, where there is one.
+  string ref = 3;
+}
+
+// Where a block occurs in the world. Authored, not derived.
+message BlockFoundIn {
+  string location = 1;
+  string detail = 2;
+}
+
+message Block {
+  int32 id = 1;
+  string ref = 2;
+  string slug = 3;
+  string display_name = 4;
+
+  BlockMaterial material = 5;
+
+  // Vanilla units. -1 is indestructible, as bedrock is.
+  float hardness = 6;
+  float blast_resistance = 7;
+
+  // 8 was McBlockTool, which is now shared with the item side as Tool.
+  reserved 8;
+  Tool best_tool = 20;
+
+  // 9 was an int32 in the 0..6 band ToolTier already numbers, so a block and
+  // the tool that mines it described the same ladder two ways.
+  reserved 9;
+  // Unset means bare hands will do.
+  ToolTier required_tool_tier = 21;
+
+  // Zero to fifteen.
+  int32 light_emission = 10;
+  int32 light_opacity = 11;
+
+  bool transparent = 12;
+  // Has an item form and can be placed from the inventory.
+  bool placeable = 13;
+  // Collides with entities. False for air, water and most plants.
+  bool solid = 14;
+  bool renewable = 15;
+  // False for bedrock and command blocks.
+  bool diggable = 16;
+
+  repeated BlockDrop drops = 17;
+  repeated string tags = 18;
+  string data_version = 19;
+
+  // Authored on every block page and absent from the frozen schema, which
+  // described roughly half of what the catalogue carries.
+  About about = 22;
+  repeated BlockUse uses = 23;
+  repeated BlockFoundIn found_in = 24;
+  repeated Faq faq = 25;
+  int32 content_rev = 26;
+}
+
+// Every block, as shipped to clients.
+message BlockRegistry {
+  repeated Block blocks = 1;
+}

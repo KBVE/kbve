@@ -1,0 +1,719 @@
+syntax = "proto3";
+
+package kbve.chuckrpg.v1;
+
+import "kbve/common/v1/math.proto";
+import "kbve/item/v1/held.proto";
+
+// The wire between a game client and the zone server that holds the valley. The
+// zone is authoritative over where players are; a client predicts its own from
+// its inputs and reconciles to snapshots by `ack`.
+
+// What others see a player wear and hold; sent when it changes.
+message ZoneLook {
+  // itemdb refs of what is worn.
+  repeated string worn = 1;
+  // itemdb ref of what is in the right hand or at the hip, empty for nothing.
+  string held = 2;
+  repeated ZoneAllyLook allies = 3;
+}
+
+// The same of one who goes with a player.
+message ZoneAllyLook {
+  // The client's own number for them, as in ZoneAlly.
+  uint32 number = 1;
+  // npcdb ref of whose body it is.
+  string kind = 2;
+  repeated string worn = 3;
+  string held = 4;
+  // The limbs they have lost, a bit for each cut of the body.
+  uint32 gone = 5;
+}
+
+message ZoneJoin {
+  // Shown to others when the zone does not check sign-ins.
+  string character_name = 1;
+  // The player's Supabase access token. A zone that checks sign-ins refuses a
+  // join without one that verifies, and names the player by its handle.
+  string access_token = 2;
+  // Where the player comes into the valley: a barrow's door, or a save.
+  kbve.common.v1.Vec3F foot = 3;
+  ZoneLook look = 4;
+  // The client's ground, as ZoneWelcome.ground; the zone refuses another's.
+  uint32 ground = 5;
+  // Whether they come into the dungeon and not the valley. Each has a space of
+  // its own, and whoever goes from one to the other joins again.
+  bool below = 6;
+  // Which of the account's characters they play. Absent, the zone keeps nothing
+  // of what they have.
+  optional uint32 slot = 7;
+  // Drawn at random as the page is loaded, so that its deeds are known from
+  // those of another.
+  uint32 page = 8;
+  // Which of these messages the page knows, rising with each release that has
+  // more places. A zone that keeps a character refuses one that knows less than
+  // it does, as GROUND, so that it loads again.
+  uint32 knows = 9;
+}
+
+// What a client asks of its character for one tick.
+message ZoneInput {
+  // Rises by one per input; a snapshot acknowledges the last one applied.
+  uint32 seq = 1;
+  // Wanted direction on the ground, x and z, clamped to unit length by the zone.
+  kbve.common.v1.Vec2F direction = 2;
+  // Where the character faces, radians about the vertical from +z toward +x,
+  // and how far up it looks.
+  float yaw = 3;
+  float pitch = 4;
+  bool jump = 5;
+  // Where the player's horse has them, in place of walking. The zone holds it
+  // to a gallop. In the dungeon, where the player's page has them, held to a
+  // run: the zone does not know its walls.
+  optional kbve.common.v1.Vec3F ride = 6;
+  ZonePose pose = 7;
+  // Absent when they are as they last were.
+  optional ZoneBand band = 8;
+}
+
+// Those who go with a player and are on their feet.
+message ZoneBand {
+  repeated ZoneAlly allies = 1;
+}
+
+message ZoneAlly {
+  uint32 number = 1;
+  kbve.common.v1.Vec3F foot = 2;
+  float yaw = 3;
+  bool riding = 4;
+  ZonePose pose = 5;
+}
+
+// What a player's hands are doing, for others to see.
+message ZonePose {
+  // How many blows have been struck since joining, and which of those that
+  // follow on from one another the last was.
+  uint32 blows = 1;
+  uint32 step = 2;
+  bool guarding = 3;
+  bool sheathed = 4;
+  // How many arrows have been loosed since joining, and how far the next is:
+  // out of the quiver and on the string at a half, fully drawn at 1, and 0
+  // with the bow at rest.
+  uint32 shots = 5;
+  float drawn = 6;
+  // What else they last did, and how many such things since joining.
+  ZoneAct act = 7;
+  uint32 acts = 8;
+  // How many times they have been hurt since joining.
+  uint32 hurts = 9;
+  bool dead = 10;
+  // How much string they would have out to the kite they fly, in metres, and
+  // whether they tug at it. 0 is not said.
+  float string = 11;
+  bool tugs = 12;
+  // spelldb key of the spell last cast, 0 for none and once a bow is drawn
+  // since. With one, `drawn` is how far it has gathered.
+  uint32 spell = 13;
+  // Whether what they raised to fight beside them is on its feet.
+  bool minion = 14;
+}
+
+enum ZoneAct {
+  ZONE_ACT_UNSPECIFIED = 0;
+  ZONE_ACT_KICK = 1;
+  ZONE_ACT_CAST = 2;
+  // A blow with a pick.
+  ZONE_ACT_MINE = 3;
+  // A hand put out to a door, a lever or something to take.
+  ZONE_ACT_REACH = 4;
+  // A roll the way they go, or a leap back or aside.
+  ZONE_ACT_ROLL = 5;
+}
+
+// A thing put down in a house: in which thing that holds others, at which of
+// its places, and what, by itemdb ref.
+message ZonePut {
+  uint32 into = 1;
+  uint32 slot = 2;
+  string ref = 3;
+}
+
+// Asks for a thing in one of the village's houses, or to put one down there.
+message ZoneAsk {
+  // The client's own number for it, which the answer has.
+  uint32 number = 1;
+  string house = 2;
+  oneof ask {
+    // The thing's id in the house as it is laid out, or a put's own.
+    uint32 take = 3;
+    ZonePut put = 4;
+  }
+}
+
+// How the door of a barrow stands; sent by who moved it, and told to all.
+message ZoneGate {
+  // Which barrow's, in the order the game has them.
+  uint32 gate = 1;
+  // 0 for shut, or 1 or -1 for the way it was pushed along x.
+  sint32 swung = 2;
+}
+
+// How a thing in the dungeon is other than it was laid out; sent by who made it
+// so, and told to all.
+message ZoneMark {
+  // The thing's id in the dungeon, which is the same for all.
+  string id = 1;
+  ZoneMarkKind kind = 2;
+  // 0 for as it was laid out.
+  sint32 value = 3;
+  // Where it is, for one that was put there.
+  optional kbve.common.v1.Vec3F at = 4;
+}
+
+enum ZoneMarkKind {
+  ZONE_MARK_KIND_UNSPECIFIED = 0;
+  // How many blows it has had. The zone keeps the most it was told of.
+  ZONE_MARK_KIND_BLOWS = 1;
+  // Which way a door was pushed, 1 or -1.
+  ZONE_MARK_KIND_DOOR = 2;
+  // A torch that was taken off its wall.
+  ZONE_MARK_KIND_TAKEN = 3;
+  // A lever that was pulled, or a gate that is up.
+  ZONE_MARK_KIND_WORKED = 4;
+  // A torch that was put up.
+  ZONE_MARK_KIND_HUNG = 5;
+}
+
+// A blow of the player's on a creature the zone moves. The zone holds it to
+// how far off they are and to what one blow can take.
+message ZoneStrike {
+  uint32 creature_id = 1;
+  float harm = 2;
+  // Whether it is stopped by it.
+  bool shakes = 3;
+}
+
+// One who fights in the dungeon. The page of a player near it moves it, as the
+// zone does not know the dungeon's walls; it fights whoever is there.
+message ZoneFoe {
+  // Its id in the dungeon, which is the same for all.
+  string id = 1;
+  string kind = 2;
+  // The player whose page moves it, 0 for nobody; the zone's to say.
+  uint32 led_by = 3;
+  kbve.common.v1.Vec3F foot = 4;
+  float yaw = 5;
+  // Where it aims, up from level.
+  float pitch = 6;
+  ZonePose pose = 7;
+  // Whether it has a torch in its hand.
+  bool torch = 8;
+  bool below = 9;
+}
+
+// All the foes a player's page moves; any other is free for the next.
+message ZoneLead {
+  repeated ZoneFoe foes = 1;
+}
+
+// A blow on a foe; sent by whose player or ally struck it, and told to all.
+message ZoneBlow {
+  string foe = 1;
+  // The limb, by its place in the game's own order.
+  uint32 limb = 2;
+  float harm = 3;
+  // The bits of all the cuts it has lost what is past.
+  uint32 gone = 4;
+  // Which way it goes on the ground, x and z.
+  kbve.common.v1.Vec2F way = 5;
+  // For how long it is put off its own blow, in seconds.
+  float dazes = 6;
+  // Who struck; the zone's to say.
+  uint32 player_id = 7;
+}
+
+message ZoneTaken {
+  string ref = 1;
+  uint32 count = 2;
+}
+
+// Takes something from a dead foe.
+message ZoneSearch {
+  string foe = 1;
+  ZoneTaken takes = 2;
+  // How many of it had been taken before, as the page knows it: whoever is
+  // second does not know of the first.
+  uint32 had = 3;
+}
+
+// How a character came to have something or be rid of it.
+enum ZoneDeedKind {
+  ZONE_DEED_KIND_UNSPECIFIED = 0;
+  // Got in the world, with no place it came from that the zone knows. The zone
+  // holds it to what one could come by in the time.
+  ZONE_DEED_KIND_FOUND = 1;
+  // Gone for good: eaten, worn out, paid.
+  ZONE_DEED_KIND_USED = 2;
+  // From or to the keeper of a shop, by npcdb ref, at its prices.
+  ZONE_DEED_KIND_BOUGHT = 3;
+  ZONE_DEED_KIND_SOLD = 4;
+  // By an action of professiondb. What it takes may go in a deed before the
+  // one that what it gives comes in.
+  ZONE_DEED_KIND_MADE = 5;
+  // Put where it can be had again, and no place the zone knows. As much may be
+  // found again.
+  ZONE_DEED_KIND_LAID = 6;
+  // From one place to another, as ZoneDeed.from and ZoneDeed.to have them. The
+  // changes are how many went, none below 0, and are refused whole if there are
+  // not as many there. No other kind has a `to`.
+  ZONE_DEED_KIND_MOVED = 7;
+}
+
+// Where things are, other than with the player. One that is there but has no
+// `place` is one this side does not know, and its deed is refused.
+message ZonePlace {
+  oneof place {
+    // On one who goes with them, bag and gear together, by the save's own name
+    // for them, or in the saddlebag and tack of a horse of theirs.
+    string bag = 1;
+    ZoneLying lying = 2;
+    ZoneSource source = 3;
+    ZoneShelf shelf = 4;
+  }
+}
+
+// One entry of a heap on the ground.
+message ZoneLying {
+  // The heap's, which the zone gives out. 0 for one that the player laid and has
+  // not been told of, which `page` and `seq` of that deed then name.
+  uint64 heap = 1;
+  uint32 page = 2;
+  uint32 seq = 3;
+  // Which entry is taken, as ZoneLoose.number. A deed takes from one alone.
+  uint32 number = 4;
+}
+
+// In one of the village's houses. Takes the place of ZoneAsk for whoever's
+// character the zone keeps.
+message ZoneShelf {
+  string house = 1;
+  oneof at {
+    uint32 take = 2;
+    ZonePut put = 3;
+  }
+}
+
+// What gives things to whoever comes to it. The zone knows what is in it or the
+// most it can give, and how long it is empty after.
+message ZoneSource {
+  ZoneSourceKind kind = 1;
+  // Its id in the dungeon or in the valley, which is the same for all.
+  string id = 2;
+}
+
+enum ZoneSourceKind {
+  ZONE_SOURCE_KIND_UNSPECIFIED = 0;
+  // A chest, a barrel or another that holds things in the dungeon. Whoever
+  // takes a thing from it first has it.
+  ZONE_SOURCE_KIND_PROP = 1;
+  // One of the dead, likewise. Takes the place of ZoneSearch for whoever's
+  // character the zone keeps, whose searches are then passed over.
+  ZONE_SOURCE_KIND_FOE = 2;
+  // A vein, a tree, a plant, a nest. Each player has their own of it, and
+  // ZoneDeed.by is the action.
+  ZONE_SOURCE_KIND_GROWTH = 3;
+  // Work that is paid for, by questdb ref and the day it was taken on. Each
+  // player is paid once for each, and only for what was offered on that day.
+  ZONE_SOURCE_KIND_CONTRACT = 4;
+  // One of the board's, by dungeon, day and place on the board; likewise. The
+  // zone holds its pay to the most that place pays.
+  ZONE_SOURCE_KIND_BOUNTY = 5;
+}
+
+message ZoneChange {
+  string ref = 1;
+  sint32 by = 2;
+}
+
+message ZoneSkill {
+  // professiondb ref.
+  string skill = 1;
+  uint32 xp = 2;
+}
+
+// What the player's page had happen to what they carry and wear, already done
+// there. The zone does the same to its sheet, or refuses it.
+message ZoneDeed {
+  // Rises by one for each of a page's, from 1. One that was weighed before is
+  // passed over, so a page sends again what it had no answer to.
+  uint32 seq = 1;
+  ZoneDeedKind kind = 2;
+  // The keeper, or the action it was done by; empty for the rest.
+  string by = 3;
+  repeated ZoneChange changes = 4;
+  // The experience it taught.
+  repeated ZoneSkill learnt = 5;
+  // The page that did it, where that is not the one that joined: one loaded
+  // anew sends on what the one before had no answer to. 0 for the same.
+  uint32 page = 6;
+  // Where it was, and where it is put; absent for with the player. A `bag` may be
+  // the `from` of something USED; else only MOVED has either.
+  ZonePlace from = 7;
+  ZonePlace to = 8;
+  // The heap that is laid, whose `to` is a ZoneLying with nothing set. Refused
+  // unless its items come to just what `changes` has.
+  ZoneHeap heap = 9;
+}
+
+// Things that lie on the ground together.
+message ZoneHeap {
+  kbve.common.v1.Vec3F at = 1;
+  // Whether that is in the dungeon.
+  bool below = 2;
+  repeated ZoneLoose items = 3;
+}
+
+message ZoneLoose {
+  // From 1 within its heap, and never another's.
+  uint32 number = 4;
+  kbve.item.v1.HeldItem item = 1;
+  // Which picture it is, for a print.
+  optional uint32 print = 2;
+  // itemdb ref of the sigil it was given, empty for none.
+  string sigil = 3;
+}
+
+// How the player is, told when it changes.
+message ZoneVitals {
+  float health = 1;
+  float energy = 2;
+  float mana = 3;
+}
+
+enum ZoneTradeDoes {
+  ZONE_TRADE_DOES_UNSPECIFIED = 0;
+  ZONE_TRADE_DOES_ASK = 1;
+  ZONE_TRADE_DOES_ACCEPT = 2;
+  ZONE_TRADE_DOES_OFFER = 3;
+  ZONE_TRADE_DOES_AGREE = 4;
+  ZONE_TRADE_DOES_LEAVE = 5;
+}
+
+// What a player does in a trade with another.
+message ZoneTrade {
+  ZoneTradeDoes does = 1;
+  // Whom, for ASK and ACCEPT, as ZonePlayer has them.
+  uint32 player = 2;
+  // All that they offer now, for OFFER.
+  repeated ZoneLoose items = 3;
+  // Which ZoneTable.table they agree to, for AGREE. An older one is passed over.
+  uint32 table = 4;
+}
+
+// Every message a client sends.
+message ZoneClientMessage {
+  oneof message {
+    ZoneJoin join = 1;
+    ZoneInput input = 2;
+    ZoneLook look = 3;
+    ZoneAsk ask = 4;
+    ZoneGate gate = 5;
+    ZoneMark mark = 6;
+    ZoneStrike strike = 7;
+    ZoneLead lead = 8;
+    ZoneBlow blow = 9;
+    ZoneSearch search = 10;
+    ZoneDeed deed = 11;
+    ZoneVitals vitals = 12;
+    // 13 and 14 are kept for building: ZoneWork and ZoneBatter.
+    ZoneTrade trade = 15;
+  }
+}
+
+message ZonePlayer {
+  uint32 player_id = 1;
+  kbve.common.v1.Vec3F foot = 2;
+  float yaw = 3;
+  float pitch = 4;
+  // Vertical speed in m/s while in the air; absent on the ground.
+  optional float rise = 5;
+  // The last ZoneInput.seq this state includes.
+  uint32 ack = 6;
+  bool riding = 7;
+  ZonePose pose = 8;
+  repeated ZoneAlly allies = 9;
+  bool below = 10;
+}
+
+// A creature the zone moves, the same for all.
+message ZoneCreature {
+  uint32 creature_id = 1;
+  ZoneCreatureKind kind = 2;
+  kbve.common.v1.Vec3F foot = 3;
+  float yaw = 4;
+  // What it has left of its health, 0 to 1.
+  float left = 5;
+  ZoneCreatureDoes does = 6;
+  // How many things it has begun to do, so that two bites in a row are two.
+  uint32 begun = 7;
+  // The player it is after, or one who goes with them; 0 for nobody.
+  uint32 after = 8;
+}
+
+enum ZoneCreatureKind {
+  ZONE_CREATURE_KIND_UNSPECIFIED = 0;
+  ZONE_CREATURE_KIND_WOLF = 1;
+  // One of the village, told of only while they are not about their day. Which
+  // one is their creature_id less 1000, in the order the game has them.
+  ZONE_CREATURE_KIND_VILLAGER = 2;
+}
+
+enum ZoneCreatureDoes {
+  ZONE_CREATURE_DOES_UNSPECIFIED = 0;
+  ZONE_CREATURE_DOES_IDLE = 1;
+  ZONE_CREATURE_DOES_WALK = 2;
+  ZONE_CREATURE_DOES_REST = 3;
+  ZONE_CREATURE_DOES_HOWL = 4;
+  ZONE_CREATURE_DOES_HUNT = 5;
+  ZONE_CREATURE_DOES_BITE = 6;
+  ZONE_CREATURE_DOES_LEAP = 7;
+  ZONE_CREATURE_DOES_SHAKEN = 8;
+  ZONE_CREATURE_DOES_HOME = 9;
+  ZONE_CREATURE_DOES_DEAD = 10;
+  // Runs from danger, and is within the house whose door `foot` is before.
+  ZONE_CREATURE_DOES_RUN = 11;
+  ZONE_CREATURE_DOES_HIDE = 12;
+  // Has a weapon drawn, and strikes a blow with it.
+  ZONE_CREATURE_DOES_GUARD = 13;
+  ZONE_CREATURE_DOES_BLOW = 14;
+  // Struck down but not dead, and in bed until they are well.
+  ZONE_CREATURE_DOES_DOWN = 15;
+  ZONE_CREATURE_DOES_ABED = 16;
+}
+
+// A creature's bite on a player, or on one who goes with them. What it takes
+// off is for the player's page to say, which knows what they wear.
+message ZoneBite {
+  uint32 creature_id = 1;
+  uint32 player_id = 2;
+  // As ZoneAlly.number; absent for the player.
+  optional uint32 ally = 3;
+  float harm = 4;
+  // Which way it goes on the ground, x and z.
+  kbve.common.v1.Vec2F way = 5;
+}
+
+// What has become of a foe that was met.
+message ZoneFate {
+  string foe = 1;
+  // It is as it was laid out again, and nobody has met it.
+  bool forgotten = 2;
+  uint32 gone = 3;
+  // What each limb has left, in the game's own order; none if all are whole.
+  repeated float health = 4;
+  bool dead = 5;
+  repeated ZoneTaken taken = 6;
+}
+
+// Told to whoever took from the dead what another had taken before them.
+message ZoneLate {
+  uint32 player_id = 1;
+  string foe = 2;
+  ZoneTaken takes = 3;
+}
+
+message ZoneMember {
+  uint32 player_id = 1;
+  string name = 2;
+  ZoneLook look = 3;
+}
+
+// A change to what is in a house since it was laid out.
+message ZoneThing {
+  string house = 1;
+  oneof change {
+    uint32 taken = 2;
+    ZonePut put = 3;
+    // What was taken is there again, or what was put down is gone.
+    uint32 back = 4;
+  }
+}
+
+// Whether what a player asked for was done.
+message ZoneAnswer {
+  uint32 player_id = 1;
+  uint32 number = 2;
+  bool made = 3;
+}
+
+// What lies on the ground now of what was laid there; no items once all is taken
+// or it has lain too long.
+message ZoneLies {
+  uint64 id = 1;
+  ZoneHeap heap = 2;
+  // Told to all, so that whoever laid it knows it for theirs.
+  uint32 player_id = 3;
+  uint32 page = 4;
+  uint32 seq = 5;
+}
+
+// Changes to the houses, the doors and the dungeon in the order they were made,
+// answers, and what came of fights.
+message ZoneThings {
+  repeated ZoneThing changes = 1;
+  repeated ZoneAnswer answers = 2;
+  repeated ZoneGate gates = 3;
+  repeated ZoneMark marks = 4;
+  repeated ZoneBite bites = 5;
+  repeated ZoneBlow blows = 6;
+  // Made by the blows before them, if any.
+  repeated ZoneFate fates = 7;
+  repeated ZoneLate late = 8;
+  repeated ZoneLies lies = 9;
+}
+
+message ZoneWelcome {
+  uint32 player_id = 1;
+  uint32 tick_hz = 2;
+  uint64 tick = 3;
+  repeated ZoneMember members = 4;
+  // A hash of the ground the zone walks on.
+  uint32 ground = 5;
+  // All that is not as it was laid out in the houses.
+  repeated ZoneThing things = 6;
+  // The doors that stand open.
+  repeated ZoneGate gates = 7;
+  // All that is not as it was laid out in the dungeon.
+  repeated ZoneMark marks = 8;
+  // Every foe that was met.
+  repeated ZoneFate fates = 9;
+  // What lies on the ground near the player; the rest is told as they go.
+  repeated ZoneLies lies = 10;
+  // As ZoneJoin.knows, of the zone. A page that knows more sends no deed and
+  // joins again.
+  uint32 knows = 11;
+}
+
+message ZoneSnapshot {
+  uint64 tick = 1;
+  // Everyone in the zone; whoever is missing has left.
+  repeated ZonePlayer players = 2;
+  // Those who joined or changed their look, and now and then everyone.
+  repeated ZoneMember members = 3;
+  // The creatures anyone is near; whichever is missing is out of sight.
+  repeated ZoneCreature creatures = 4;
+  // The foes on their feet that anyone is near.
+  repeated ZoneFoe foes = 5;
+}
+
+message ZoneHave {
+  string ref = 1;
+  uint32 count = 2;
+}
+
+// All the zone holds of a character, which is what they have, whatever their
+// page thinks.
+message ZoneSheet {
+  // What they carry and wear, together.
+  repeated ZoneHave have = 1;
+  // All the experience they have in each.
+  repeated ZoneSkill skills = 2;
+  optional ZoneVitals vitals = 3;
+  repeated ZoneBag bags = 4;
+  // What was taken off the ground since the page's save was last kept, so that
+  // a page loaded anew has its wear, print and sigil.
+  repeated ZoneLoose taken = 5;
+  // The trades that were struck of late, oldest first, so that a page that
+  // missed the end of one knows which things went. Those that a kept save has
+  // are told on for a while, as an older save may still replace that one.
+  // 6 is kept for building: ZoneRepute.
+  repeated ZoneDeal deals = 7;
+}
+
+// A trade that was struck, as one of the two has it.
+message ZoneDeal {
+  // As ZoneTable.table was when both had agreed.
+  uint32 table = 1;
+  repeated ZoneLoose gave = 2;
+  repeated ZoneLoose got = 3;
+}
+
+message ZoneBag {
+  // As ZonePlace.bag.
+  string name = 1;
+  repeated ZoneHave have = 2;
+}
+
+// Told to one player alone, of their own character.
+message ZoneOwn {
+  // The last of the page's deeds that was weighed.
+  uint32 ack = 1;
+  // Those of them that were refused since it was last told.
+  repeated uint32 refused = 2;
+  // As it is after `ack`; told on joining, and after a refusal.
+  optional ZoneSheet sheet = 3;
+  // The last deed that is on the disk, and when that was written, in
+  // milliseconds since 1970.
+  uint32 kept = 4;
+  uint64 kept_ms = 5;
+  // Whose deeds all this is of.
+  uint32 page = 6;
+}
+
+// Why the zone turned a player away; the socket closes after it.
+message ZoneRefusal {
+  ZoneRefusalKind kind = 1;
+}
+
+enum ZoneRefusalKind {
+  ZONE_REFUSAL_KIND_UNSPECIFIED = 0;
+  ZONE_REFUSAL_KIND_SIGN_IN = 1;
+  ZONE_REFUSAL_KIND_FULL = 2;
+  // The client's ground is not the zone's: the page is older or newer.
+  ZONE_REFUSAL_KIND_GROUND = 3;
+  // The same account has joined from somewhere else since.
+  ZONE_REFUSAL_KIND_ELSEWHERE = 4;
+}
+
+enum ZoneTableStands {
+  ZONE_TABLE_STANDS_UNSPECIFIED = 0;
+  ZONE_TABLE_STANDS_ASKED = 1;
+  ZONE_TABLE_STANDS_OPEN = 2;
+  // It has changed hands, and is on the disk.
+  ZONE_TABLE_STANDS_DONE = 3;
+  // Nothing has changed hands, and nothing will.
+  ZONE_TABLE_STANDS_ENDED = 4;
+  // One of the two has no room for what comes. It is open still.
+  ZONE_TABLE_STANDS_NO_ROOM = 5;
+  // One of the two is too new to give away as much yet. It is open still.
+  ZONE_TABLE_STANDS_TOO_NEW = 6;
+  // One of the two has too much from earlier trades that no save of theirs has
+  // settled. It is open still, and can be agreed to once one has.
+  ZONE_TABLE_STANDS_UNSETTLED = 7;
+}
+
+// A trade as it is, told to each of the two whenever any of it changes.
+message ZoneTable {
+  ZoneTableStands stands = 1;
+  // The other of the two.
+  uint32 player = 2;
+  // Rises whenever either offer changes, which undoes both agreements.
+  uint32 table = 3;
+  repeated ZoneLoose mine = 4;
+  repeated ZoneLoose theirs = 5;
+  bool agreed = 6;
+  bool they_agreed = 7;
+}
+
+// Every message the zone sends.
+message ZoneServerMessage {
+  oneof message {
+    ZoneWelcome welcome = 1;
+    ZoneSnapshot snapshot = 2;
+    ZoneRefusal refusal = 3;
+    ZoneThings things = 4;
+    ZoneOwn own = 5;
+    ZoneTable table = 6;
+  }
+}

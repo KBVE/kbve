@@ -1,0 +1,113 @@
+syntax = "proto3";
+
+package kbve.osrs.v1;
+
+// How one item relates to another.
+//
+// The enum existed in the frozen schema and was never used: RelatedItem carried
+// the relationship as a string, so nothing checked the spelling across 4064
+// pages. It is the field type now.
+enum Relationship {
+  RELATIONSHIP_UNSPECIFIED = 0;
+  RELATIONSHIP_VARIANT = 1;
+  RELATIONSHIP_UPGRADE = 2;
+  RELATIONSHIP_DOWNGRADE = 3;
+  RELATIONSHIP_COMPONENT = 4;
+  RELATIONSHIP_PRODUCT = 5;
+  RELATIONSHIP_SET_PIECE = 6;
+  RELATIONSHIP_ALTERNATIVE = 7;
+}
+
+// Another item worth linking to from this one.
+message RelatedItem {
+  optional int64 item_id = 1;
+  optional string item_name = 2;
+  Relationship relationship = 3;
+  optional string slug = 4;
+}
+
+// A prose section of an item page, indexable on its own.
+message ContentSection {
+  string heading = 1;
+  string body = 2;
+  optional string anchor = 3;
+}
+
+// The written description of an item.
+message About {
+  string text = 1;
+  repeated ContentSection sections = 2;
+}
+
+// One question and answer, for the page accordion and its JSON-LD.
+message FaqEntry {
+  string question = 1;
+  string answer = 2;
+}
+
+// Page metadata.
+message Meta {
+  // Around 160 characters.
+  optional string description = 1;
+  repeated string keywords = 2;
+  optional string og_image = 3;
+  optional string canonical = 4;
+}
+
+// What an item is to its family.
+enum FamilyRole {
+  FAMILY_ROLE_UNSPECIFIED = 0;
+  FAMILY_ROLE_BASE = 1;
+  FAMILY_ROLE_POISON = 2;
+  FAMILY_ROLE_DOSE = 3;
+  FAMILY_ROLE_CHARGED = 4;
+}
+
+// What holds a family together.
+enum FamilyType {
+  FAMILY_TYPE_UNSPECIFIED = 0;
+  FAMILY_TYPE_POISON = 1;
+  FAMILY_TYPE_DOSE = 2;
+  FAMILY_TYPE_MIXED = 3;
+}
+
+// The back-reference every member of a family carries.
+message FamilyRef {
+  string family_slug = 1;
+  FamilyRole role = 2;
+  // Which dose, when the role is DOSE.
+  optional int32 dose = 3;
+}
+
+// One member, as listed on the family page.
+message FamilyMember {
+  int64 id = 1;
+  string slug = 2;
+  string name = 3;
+  optional string icon = 4;
+  FamilyRole role = 5;
+  optional int32 dose = 6;
+  // Coins. int64 because OSRS's own cash cap is int32 max, so any total of
+  // these overflows a 32-bit field.
+  optional int64 value = 7;
+  optional int64 lowalch = 8;
+  optional int64 highalch = 9;
+}
+
+// The roster, carried by the canonical family page.
+message Family {
+  string slug = 1;
+  string name = 2;
+  FamilyType type = 3;
+  optional int64 canonical_id = 4;
+  repeated FamilyMember members = 5;
+}
+
+// The OSRS Wiki page an item's text was adapted from, for the CC BY-NC-SA
+// credit the page has to carry.
+message WikiSource {
+  string wiki_url = 1;
+  optional string license = 2;
+  // The day the text was taken, as YYYY-MM-DD.
+  optional string wiki_fetched_at = 3;
+}

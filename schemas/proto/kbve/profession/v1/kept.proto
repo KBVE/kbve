@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package kbve.profession.v1;
+
+// What a player's work has come to, as kept on their machine: what they have
+// learnt, and what they have dug out of the world.
+message WorkKept {
+  // Experience in each profession, by its reference.
+  map<string, uint64> experience = 1;
+  repeated NodeKept nodes = 2;
+}
+
+// A resource node worked and not yet grown back whole. Its place is where
+// the rule that laid it put it, so a world's seed and that find it again.
+message NodeKept {
+  // The seed of the land it lies in.
+  uint32 seed = 1;
+  // Its cell of the lattice nodes are laid on.
+  sint64 x = 2;
+  sint64 y = 3;
+  sint64 z = 4;
+  // How much has been taken out of it.
+  uint32 taken = 5;
+  // When it was last worked, in seconds of the Unix epoch.
+  uint64 worked_at = 6;
+}

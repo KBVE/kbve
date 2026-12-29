@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package kbve.osrs.v1;
+
+import "kbve/osrs/v1/osrs.proto";
+
+// What an item is worn or wielded in.
+enum Slot {
+  SLOT_UNSPECIFIED = 0;
+  SLOT_HEAD = 1;
+  SLOT_CAPE = 2;
+  SLOT_NECK = 3;
+  SLOT_AMMO = 4;
+  SLOT_WEAPON = 5;
+  SLOT_BODY = 6;
+  SLOT_SHIELD = 7;
+  SLOT_LEGS = 8;
+  SLOT_HANDS = 9;
+  SLOT_FEET = 10;
+  SLOT_RING = 11;
+  SLOT_TWO_HANDED = 12;
+}
+
+// Weapon category, which decides the combat styles on offer.
+enum WeaponType {
+  WEAPON_TYPE_UNSPECIFIED = 0;
+  WEAPON_TYPE_UNARMED = 1;
+  WEAPON_TYPE_AXE = 2;
+  WEAPON_TYPE_BLUNT = 3;
+  WEAPON_TYPE_BOW = 4;
+  WEAPON_TYPE_BULWARK = 5;
+  WEAPON_TYPE_CHINCHOMPA = 6;
+  WEAPON_TYPE_CLAW = 7;
+  WEAPON_TYPE_CROSSBOW = 8;
+  WEAPON_TYPE_GUN = 9;
+  WEAPON_TYPE_PICKAXE = 10;
+  WEAPON_TYPE_POLEARM = 11;
+  WEAPON_TYPE_POLESTAFF = 12;
+  WEAPON_TYPE_POWERED_STAFF = 13;
+  WEAPON_TYPE_SALAMANDER = 14;
+  WEAPON_TYPE_SCYTHE = 15;
+  WEAPON_TYPE_SLASH_SWORD = 16;
+  WEAPON_TYPE_SPEAR = 17;
+  WEAPON_TYPE_SPIKED = 18;
+  WEAPON_TYPE_STAB_SWORD = 19;
+  WEAPON_TYPE_STAFF = 20;
+  WEAPON_TYPE_THROWN = 21;
+  WEAPON_TYPE_TWO_HANDED_SWORD = 22;
+  WEAPON_TYPE_WHIP = 23;
+}
+
+// What an item adds across the five attack styles.
+//
+// One message rather than two. OSRSAttackBonus and OSRSDefenceBonus were
+// identical field for field -- stab, slash, crush, magic, ranged -- because
+// offence and defence are measured on the same axes. Which one a value means is
+// decided by the field that holds it.
+message CombatBonus {
+  optional int32 stab = 1;
+  optional int32 slash = 2;
+  optional int32 crush = 3;
+  optional int32 magic = 4;
+  optional int32 ranged = 5;
+}
+
+// Bonuses that are not per-style.
+message OtherBonus {
+  optional int32 melee_strength = 1;
+  optional int32 ranged_strength = 2;
+  // Percentage, so 5 means +5%.
+  optional int32 magic_damage = 3;
+  optional int32 prayer = 4;
+}
+
+// Stats for an item that can be worn or wielded.
+message Equipment {
+  Slot slot = 1;
+  WeaponType weapon_type = 2;
+  // Kilograms.
+  optional float weight = 3;
+  // Game ticks between attacks, 1-10.
+  optional int32 attack_speed = 4;
+  // Tiles, 1-10.
+  optional int32 attack_range = 5;
+  optional bool tradeable = 6;
+  optional bool degradable = 7;
+  // Hours of combat before it degrades.
+  optional float degrade_hours = 8;
+
+  optional Requirements requirements = 9;
+
+  optional CombatBonus attack_bonus = 10;
+  optional CombatBonus defence_bonus = 11;
+  optional OtherBonus other_bonus = 12;
+}
+
+// A weapon's special attack.
+message SpecialAttack {
+  optional string name = 1;
+  // Percentage of the special attack bar, 0-100.
+  optional int32 energy = 2;
+  optional string description = 3;
+  // Multiplier, so 2 is double accuracy.
+  optional float accuracy_modifier = 4;
+  // Multiplier, so 1.25 is +25% damage.
+  optional float damage_modifier = 5;
+  optional bool heals = 6;
+  optional bool drains_defence = 7;
+  optional bool drains_stats = 8;
+  optional bool freezes = 9;
+  // Ticks.
+  optional int32 freeze_duration = 10;
+}
+
+// What wearing several pieces of one set gives.
+message SetBonus {
+  optional string set_name = 1;
+  // 2-5.
+  optional int32 pieces_required = 2;
+  optional string description = 3;
+  repeated ItemRef pieces = 4;
+}
+
+// What kind of ammunition an item is.
+enum AmmunitionType {
+  AMMUNITION_TYPE_UNSPECIFIED = 0;
+  AMMUNITION_TYPE_ARROW = 1;
+  AMMUNITION_TYPE_BOLT = 2;
+  AMMUNITION_TYPE_DART = 3;
+  AMMUNITION_TYPE_JAVELIN = 4;
+  AMMUNITION_TYPE_KNIFE = 5;
+  AMMUNITION_TYPE_THROWNAXE = 6;
+  AMMUNITION_TYPE_CHINCHOMPA = 7;
+}
+
+// The metal or material tier an item belongs to.
+enum MaterialTier {
+  MATERIAL_TIER_UNSPECIFIED = 0;
+  MATERIAL_TIER_BRONZE = 1;
+  MATERIAL_TIER_IRON = 2;
+  MATERIAL_TIER_STEEL = 3;
+  MATERIAL_TIER_MITHRIL = 4;
+  MATERIAL_TIER_ADAMANT = 5;
+  MATERIAL_TIER_RUNE = 6;
+  MATERIAL_TIER_DRAGON = 7;
+  MATERIAL_TIER_AMETHYST = 8;
+}
+
+// Arrows, bolts, darts and thrown weapons.
+message Ammunition {
+  AmmunitionType type = 1;
+  MaterialTier tier = 2;
+  optional int32 ranged_strength = 3;
+
+  // Gem enchantment, as on ruby bolts (e).
+  optional bool enchanted = 4;
+  optional string enchant_effect = 5;
+  optional string enchant_description = 6;
+  // Proc chance, zero to one.
+  optional float proc_rate_pvm = 7;
+  optional float proc_rate_pvp = 8;
+  optional int32 enchant_magic_level = 10;
+  repeated string enchant_runes = 11;
+
+  repeated string compatible_weapons = 9;
+}

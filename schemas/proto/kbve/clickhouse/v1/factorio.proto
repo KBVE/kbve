@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// Factorio servers from gameops.factorio_*, as services/dashboard-proxy serves
+// them at POST /dashboard/clickhouse/v1/factorio/*. Counts are JSON numbers.
+// Times are ClickHouse DateTime text, UTC.
+
+message FactorioRequest {
+  // Only this server.
+  optional string server_id = 1;
+  // Window in minutes, 1 to 10080, default 60. rotations has no window.
+  optional uint32 minutes = 2;
+  // 1 to 500, default 200. current answers one row per server.
+  optional uint32 limit = 3;
+}
+
+// factorio/current: each server's latest snapshot.
+message FactorioServer {
+  string server_id = 1;
+  string scenario = 2;
+  string rotation_id = 3;
+  uint64 seed = 4;
+  uint32 players = 5;
+  float ups = 6;
+  uint64 map_age_game_s = 7;
+  uint64 map_age_wall_s = 8;
+  // 1 when the server pauses with nobody on.
+  uint32 auto_pause_enabled = 9;
+  uint64 game_tick = 10;
+  string ts = 11;
+}
+
+message FactorioServersResponse {
+  repeated FactorioServer rows = 1;
+  uint64 count = 2;
+}
+
+// factorio/snapshots, newest first.
+message FactorioSnapshot {
+  string ts = 1;
+  string server_id = 2;
+  uint32 players = 3;
+  float ups = 4;
+  uint64 map_age_game_s = 5;
+  uint64 map_age_wall_s = 6;
+}
+
+message FactorioSnapshotsResponse {
+  repeated FactorioSnapshot rows = 1;
+  uint64 count = 2;
+}
+
+// factorio/players, newest first.
+message FactorioPlayerEvent {
+  string ts = 1;
+  string server_id = 2;
+  string player = 3;
+  // join, leave or kick.
+  string event = 4;
+  uint64 game_tick = 5;
+}
+
+message FactorioPlayerEventsResponse {
+  repeated FactorioPlayerEvent rows = 1;
+  uint64 count = 2;
+}
+
+// factorio/chat, newest first.
+message FactorioChatLine {
+  string ts = 1;
+  string server_id = 2;
+  string player = 3;
+  // chat, command or system.
+  string mode = 4;
+  string message = 5;
+  uint64 game_tick = 6;
+}
+
+message FactorioChatResponse {
+  repeated FactorioChatLine rows = 1;
+  uint64 count = 2;
+}
+
+// factorio/rotations: one map's life, latest start first.
+message FactorioRotation {
+  string rotation_id = 1;
+  string server_id = 2;
+  string scenario = 3;
+  uint64 seed = 4;
+  string started_at = 5;
+  // Unset while the map runs.
+  optional string ended_at = 6;
+  // open, auto_reset, admin_reset, corrupted, crash or migration.
+  string end_reason = 7;
+  uint32 auto_pause_enabled = 8;
+  uint32 peak_players = 9;
+  // Unset until anyone joined.
+  optional uint64 time_to_peak_s = 10;
+  uint32 joins_first_15m = 11;
+  uint32 joins_first_60m = 12;
+  uint64 total_player_seconds = 13;
+  uint64 wall_age_s = 14;
+  uint64 game_age_s = 15;
+}
+
+message FactorioRotationsResponse {
+  repeated FactorioRotation rows = 1;
+  uint64 count = 2;
+}

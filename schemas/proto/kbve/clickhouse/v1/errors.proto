@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package kbve.clickhouse.v1;
+
+// Cluster logs from observability.logs, as services/dashboard-proxy serves
+// them at POST /dashboard/clickhouse/v1/{errors,logs,stats,volume}. Counts are
+// JSON numbers. Times are ClickHouse DateTime text, UTC.
+
+message ErrorGroupsRequest {
+  // Only this namespace's errors.
+  optional string pod_namespace = 1;
+  // Window in minutes, 1 to 10080, default 60. 0 counts all retention.
+  optional uint32 minutes = 2;
+  // How many groups, most frequent first: 1 to 100, default 25.
+  optional uint32 limit = 3;
+}
+
+// One kind of error: messages alike once numbers and long ids are masked.
+message ErrorGroup {
+  string pod_namespace = 1;
+  string service = 2;
+  // The masked message, up to 200 characters; search for its longest unmasked run.
+  string signature = 3;
+  // Occurrences inside the window.
+  uint64 cnt = 4;
+  // Earliest occurrence in all retention, so a recurring error does not read as new.
+  string first_seen = 5;
+  string last_seen = 6;
+  // Counts per twelfth of the window, oldest first; empty for all retention.
+  repeated uint64 trend = 7;
+  // One message of the group, unmasked.
+  string sample = 8;
+}
+
+message ErrorGroupsResponse {
+  repeated ErrorGroup rows = 1;
+  uint64 count = 2;
+}
+
+message RecentLogsRequest {
+  optional string pod_namespace = 1;
+  optional string pod_name = 2;
+  optional string service = 3;
+  // error, warn, info or debug.
+  optional string level = 4;
+  // Case-insensitive substring of the message, up to 100 characters.
+  optional string search = 5;
+  // Window in minutes, 1 to 10080, default 60.
+  optional uint32 minutes = 6;
+  // How many lines, newest first: 1 to 500, default 100.
+  optional uint32 limit = 7;
+  // Unix seconds. Both set, they replace `minutes` with an exact window.
+  optional uint64 from_ts = 8;
+  optional uint64 to_ts = 9;
+  // Leave out liveness pings.
+  optional bool hide_heartbeat = 10;
+}
+
+message LogLine {
+  string timestamp = 1;
+  string pod_namespace = 2;
+  string service = 3;
+  string level = 4;
+  string message = 5;
+  string pod_name = 6;
+  // The line's structured fields as a JSON string.
+  string metadata = 7;
+}
+
+message RecentLogsResponse {
+  repeated LogLine rows = 1;
+  uint64 count = 2;
+}
+
+message LogStatsRequest {
+  // Window in minutes, 1 to 10080, default 60. 0 counts all retention.
+  optional uint32 minutes = 1;
+  // Shifts the window this many minutes back, to count the one before it.
+  optional uint32 offset_minutes = 2;
+  optional bool hide_heartbeat = 3;
+}
+
+// Lines per namespace, service and level, busiest first; at most 5000.
+message LogStat {
+  string pod_namespace = 1;
+  string service = 2;
+  string level = 3;
+  uint64 cnt = 4;
+}
+
+message LogStatsResponse {
+  repeated LogStat rows = 1;
+  uint64 count = 2;
+}
+
+message LogVolumeRequest {
+  optional string pod_namespace = 1;
+  // Window in minutes, 1 to 10080, default 60. 0 counts all retention.
+  optional uint32 minutes = 2;
+  // Bucket width in seconds, 5 to 3600, default 30.
+  optional uint32 bucket_seconds = 3;
+  optional bool hide_heartbeat = 4;
+}
+
+// Lines in one bucket of one tone, oldest bucket first.
+message LogVolumeBucket {
+  // The bucket's start.
+  string bucket = 1;
+  // error, warn, info or other: emitters' level spellings folded.
+  string tone = 2;
+  uint64 cnt = 3;
+}
+
+message LogVolumeResponse {
+  repeated LogVolumeBucket rows = 1;
+  uint64 count = 2;
+}

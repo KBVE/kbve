@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package kbve.media.v1;
+
+import "kbve/common/v1/math.proto";
+import "kbve/media/v1/screenshot.proto";
+
+enum MediaKind {
+  MEDIA_KIND_UNSPECIFIED = 0;
+  MEDIA_KIND_SCREENSHOT = 1;
+}
+
+// A place on a site media goes, and the size it goes there at.
+message Slot {
+  string name = 1;
+  string file = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  // The corners words lie between, each a share of the frame from its top left.
+  optional kbve.common.v1.Vec2F calm_min = 5;
+  optional kbve.common.v1.Vec2F calm_max = 6;
+}
+
+// Something made to be shown, and how to make it again. The MDX frontmatter is
+// the source of truth; what was approved and published is not kept here.
+message Media {
+  string ref = 1;
+  string title = 2;
+  optional string description = 3;
+  // What it is of, as a project's key: rentearth.
+  string project = 4;
+  MediaKind kind = 5;
+  repeated string tags = 6;
+  // The kind's own part: exactly the one kind names.
+  optional Screenshot screenshot = 7;
+}

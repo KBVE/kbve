@@ -1,0 +1,187 @@
+syntax = "proto3";
+
+package kbve.discordsh.v1;
+
+import "kbve/common/v1/result.proto";
+
+// The Discord server directory: the listings, the votes on them, and the
+// browse surface over both.
+//
+// Backed by the `discordsh` Postgres schema
+// (`packages/data/sql/schema/discordsh/discordsh_servers.sql`). The SQL names
+// this package's enums in its own column comments, so the numbering below is
+// load-bearing in both directions.
+
+// Lifecycle and moderation state of a listing. Mirrors
+// `discordsh.servers.status`, which defaults to PENDING: a submission is not
+// visible until a moderator moves it.
+enum ServerStatus {
+  SERVER_STATUS_UNSPECIFIED = 0;
+  SERVER_STATUS_ACTIVE = 1;
+  SERVER_STATUS_PENDING = 2;
+  // Hidden by the owner, or soft-removed.
+  SERVER_STATUS_HIDDEN = 3;
+  // Hard-removed by an admin.
+  SERVER_STATUS_BANNED = 4;
+}
+
+// What a server is for. Stored as a `SMALLINT[]` and validated by
+// `discordsh.are_valid_categories`, which rejects anything outside 1..12.
+enum ServerCategory {
+  SERVER_CATEGORY_UNSPECIFIED = 0;
+  SERVER_CATEGORY_GAMING = 1;
+  SERVER_CATEGORY_ANIME = 2;
+  SERVER_CATEGORY_MUSIC = 3;
+  SERVER_CATEGORY_TECH = 4;
+  SERVER_CATEGORY_ART = 5;
+  SERVER_CATEGORY_EDUCATION = 6;
+  SERVER_CATEGORY_SOCIAL = 7;
+  SERVER_CATEGORY_PROGRAMMING = 8;
+  SERVER_CATEGORY_MEMES = 9;
+  SERVER_CATEGORY_CRYPTO = 10;
+  SERVER_CATEGORY_ROLEPLAY = 11;
+  SERVER_CATEGORY_NSFW = 12;
+}
+
+// Feed ordering. Each value has its own partial index on `status = 1`.
+enum ServerSort {
+  SERVER_SORT_UNSPECIFIED = 0;
+  SERVER_SORT_VOTES = 1;
+  SERVER_SORT_MEMBERS = 2;
+  SERVER_SORT_NEWEST = 3;
+  SERVER_SORT_BUMPED = 4;
+}
+
+// A listing in the directory.
+message DiscordServer {
+  // Discord snowflake. Text rather than uint64 because the column is TEXT:
+  // a snowflake exceeds what JSON and some clients carry as a number.
+  // Matches `^\d{17,20}$`.
+  string server_id = 1;
+  // `auth.users` UUID.
+  string owner_id = 2;
+
+  // One to a hundred characters, and checked against
+  // `discordsh.is_safe_text`.
+  string name = 3;
+  // One to two hundred characters, same safety check.
+  string summary = 4;
+  // Up to two thousand characters.
+  optional string description = 5;
+  optional string icon_url = 6;
+  optional string banner_url = 7;
+  // Matches `^[a-zA-Z0-9_-]{2,32}$`.
+  string invite_code = 8;
+
+  // At most three.
+  repeated ServerCategory categories = 9;
+  // At most ten, each one to fifty characters.
+  repeated string tags = 10;
+
+  // Maintained by triggers and not writable by a client.
+  int64 vote_count = 11;
+  int64 member_count = 12;
+  bool is_online = 13;
+
+  ServerStatus status = 14;
+  // RFC 3339. This surface carries timestamps as text.
+  string created_at = 15;
+  optional string updated_at = 16;
+  // Null until the owner first bumps the listing.
+  optional string bumped_at = 17;
+}
+
+// One user's vote for one server. Unique on the pair.
+message ServerVote {
+  // ULID.
+  string id = 1;
+  string server_id = 2;
+  string user_id = 3;
+  string created_at = 4;
+}
+
+// A tag and how many listings carry it, for the tag cloud.
+message ServerTag {
+  // Lowercase slug, one to fifty characters.
+  string tag = 1;
+  int64 usage_count = 2;
+}
+
+// Browse the directory. `limit` is 1..50 and defaults to 24; `page` is
+// one-based.
+message ListServersRequest {
+  int32 limit = 1;
+  int32 page = 2;
+  ServerSort sort = 3;
+  optional ServerCategory category = 4;
+  // Full-text search over name and summary.
+  optional string search = 5;
+}
+
+message ListServersResponse {
+  repeated DiscordServer servers = 1;
+  int32 total = 2;
+  bool has_more = 3;
+}
+
+message GetServerRequest {
+  string server_id = 1;
+}
+
+message GetServerResponse {
+  bool found = 1;
+  optional DiscordServer server = 2;
+}
+
+// Add a listing. It enters the directory as PENDING.
+//
+// `owner_id` is absent on purpose: the caller is the owner, and the RPC takes
+// it from the session rather than from the body.
+message SubmitServerRequest {
+  string server_id = 1;
+  string name = 2;
+  string summary = 3;
+  optional string description = 4;
+  optional string icon_url = 5;
+  optional string banner_url = 6;
+  string invite_code = 7;
+  repeated ServerCategory categories = 8;
+  repeated string tags = 9;
+  int64 member_count = 10;
+}
+
+message SubmitServerResponse {
+  kbve.common.v1.Result result = 1;
+  optional DiscordServer server = 2;
+}
+
+message VoteServerRequest {
+  string server_id = 1;
+}
+
+message VoteServerResponse {
+  kbve.common.v1.Result result = 1;
+  optional ServerVote vote = 2;
+}
+
+message BumpServerRequest {
+  string server_id = 1;
+}
+
+message BumpServerResponse {
+  kbve.common.v1.Result result = 1;
+  optional string bumped_at = 2;
+}
+
+// The directory surface.
+//
+// The frozen schema declared one service carrying the directory and the
+// dungeon together. They share nothing but a Discord bot, so they are two
+// services in two files now.
+service DirectoryService {
+  rpc ListServers(ListServersRequest) returns (ListServersResponse);
+  rpc GetServer(GetServerRequest) returns (GetServerResponse);
+  rpc SubmitServer(SubmitServerRequest) returns (SubmitServerResponse);
+  rpc VoteServer(VoteServerRequest) returns (VoteServerResponse);
+  rpc BumpServer(BumpServerRequest) returns (BumpServerResponse);
+}

@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// What the cluster is pinned to, read from the file that pins it: a hand-kept
+// table of these trailed the tree within weeks.
+
+// How a pin is written, which is also how it gets bumped.
+enum PinSource {
+  PIN_SOURCE_UNSPECIFIED = 0;
+  // `targetRevision` of an Argo CD Application's Helm source.
+  PIN_SOURCE_HELM_CHART = 1;
+  // The tag of a container image in a committed manifest.
+  PIN_SOURCE_IMAGE = 2;
+  // A release manifest kustomize fetches by URL.
+  PIN_SOURCE_MANIFEST_URL = 3;
+  // `.prototools`, for what runs on the node rather than in the cluster:
+  // check-drift holds the client pins equal to the node's own versions.
+  PIN_SOURCE_TOOLCHAIN = 4;
+  // `targetRevision` of an Argo CD git source outside this repository.
+  PIN_SOURCE_GIT_TAG = 5;
+  // An `ARG` default in a Dockerfile, for a binary built into one of our images.
+  PIN_SOURCE_BUILD_ARG = 6;
+}
+
+message PlatformPin {
+  // Stable key, unique within a PlatformPins.
+  string id = 1;
+  string name = 2;
+  // As pinned, prefix and all: `v1.9.3` and `1.20.4` are both kept verbatim.
+  string version = 3;
+  PinSource source = 4;
+  // Repository-relative path of the file holding the pin.
+  string pinned_in = 5;
+  // Helm chart name, for a HELM_CHART pin.
+  optional string chart = 6;
+  // Helm, git or image repository the version is resolved against.
+  optional string repository = 7;
+  // The Application's `kbve.com/category` annotation, when it has one.
+  optional string category = 8;
+  // The Argo CD Application that syncs `pinned_in`, so live status can be
+  // matched to the pin. Absent for what Argo CD does not apply (.prototools).
+  optional string application = 9;
+}
+
+message PlatformPins {
+  repeated PlatformPin pins = 1;
+}
+
+// The weekly feed beside the pins: what the tree alone cannot say at build
+// time, because the site's image is built without git history or network.
+// Keyed by PlatformPin.id; a pin the feed has not seen yet has no entry.
+message PlatformFeed {
+  // RFC 3339.
+  string generated_at = 1;
+  repeated PinHistory pins = 2;
+}
+
+message PinHistory {
+  string id = 1;
+  // Newest first. Versions and dates only: the repository is private and
+  // its commit messages stay off the public site.
+  repeated PinChange changes = 2;
+  optional PinSupport support = 3;
+}
+
+message PinChange {
+  // YYYY-MM-DD, the commit date of the change on main.
+  string date = 1;
+  // Absent for the change that introduced the pin.
+  optional string from_version = 2;
+  string to_version = 3;
+}
+
+// Upstream's support window for the release line the pin is on, from
+// endoflife.date.
+message PinSupport {
+  // The release line, as upstream names it: `1.20`, `3.5`.
+  string cycle = 1;
+  // YYYY-MM-DD the line stops being supported. Absent while upstream has
+  // not announced one.
+  optional string eol = 2;
+  // Newest release within the line.
+  optional string latest_in_cycle = 3;
+  // Newest release line upstream has.
+  optional string latest_cycle = 4;
+  string source = 5;
+}
+
+// When each docs page last changed on main.
+message DocsFreshness {
+  // RFC 3339.
+  string generated_at = 1;
+  repeated PageFreshness pages = 2;
+}
+
+message PageFreshness {
+  // Repository-relative path of the page's source, `docs/application/kubernetes.mdx`.
+  string path = 1;
+  // YYYY-MM-DD.
+  string last_changed = 2;
+}

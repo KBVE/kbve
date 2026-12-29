@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package kbve.rule.v1;
+
+import "kbve/common/v1/registry.proto";
+import "kbve/type/v1/id.proto";
+
+// A rule of the world that moves a number one way or the other: a blow struck
+// from higher ground lands harder, and one struck up at it softer. Any body is
+// held to it, in a war or out of one.
+//
+// The MDX frontmatter under docs/ruledb/*.mdx is the source of truth; the
+// runtime finds a rule by its ref.
+message WorldRule {
+  kbve.type.v1.Ulid id = 1;
+  string ref = 2;
+  string name = 3;
+  optional string description = 4;
+
+  // What the number is multiplied by when the rule goes for a body.
+  float more = 5;
+
+  // What it is multiplied by when the rule goes against it.
+  float less = 6;
+}
+
+// Every rule, as shipped to clients.
+message RuleRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated WorldRule rules = 2;
+}

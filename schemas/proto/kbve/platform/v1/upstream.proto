@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// What the dashboard proxy knows of a host it fronts, as
+// GET /api/v1/vibeshine/status answers it. The proxy asks the host once
+// a minute and answers from memory, asking again at a read while it is not
+// reachable, at most about once a second.
+message UpstreamProbe {
+  // The host takes the proxy's stream token: pressing Play can work.
+  bool reachable = 1;
+  // The stream check's HTTP status; unset when no answer came.
+  optional int32 upstream_status = 2;
+  optional int64 latency_ms = 3;
+  // Why it is not usable; unset when it is.
+  optional string error = 4;
+  // With the token that opens streams.
+  optional UpstreamCheck stream = 5;
+  // With the token that lists and closes apps.
+  optional UpstreamCheck control = 6;
+}
+
+enum UpstreamState {
+  UPSTREAM_STATE_UNSPECIFIED = 0;
+  UPSTREAM_STATE_UP = 1;
+  // The host answers, but not to the proxy's token.
+  UPSTREAM_STATE_REFUSED = 2;
+  // The host answers wrongly.
+  UPSTREAM_STATE_ERRORING = 3;
+  // No answer: off, asleep or cut off.
+  UPSTREAM_STATE_UNREACHABLE = 4;
+}
+
+// One token's check. Times are unix seconds.
+message UpstreamCheck {
+  UpstreamState state = 1;
+  // When the proxy first saw this state.
+  int64 since = 2;
+  // When it stopped being up, through every state since; unset while up.
+  optional int64 down_since = 3;
+  // This state, or the whole outage when down, is as old as the proxy's memory,
+  // which a restart empties: it may have begun earlier than these times.
+  bool since_first_check = 4;
+  int64 checked_at = 5;
+  optional int32 upstream_status = 6;
+  optional string error = 7;
+}

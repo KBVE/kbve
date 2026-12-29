@@ -1,0 +1,311 @@
+syntax = "proto3";
+
+package kbve.wallet.v1;
+
+import "kbve/wallet/v1/wallet.proto";
+
+// The store and inventory as services/wallet serves them under /api/v1/store
+// and /api/v1/inventory. Times are RFC 3339 text, UTC; ids are UUID text except
+// the numeric order and purchase ids. A field noted as a JSON object is the
+// object itself on the wire and its text here.
+
+enum Fulfillment {
+  FULFILLMENT_UNSPECIFIED = 0;
+  FULFILLMENT_DIGITAL = 1;
+  FULFILLMENT_PHYSICAL = 2;
+  FULFILLMENT_BOTH = 3;
+}
+
+// A product's or variant's place in the catalog.
+enum CatalogStatus {
+  CATALOG_STATUS_UNSPECIFIED = 0;
+  CATALOG_STATUS_ACTIVE = 1;
+  CATALOG_STATUS_HIDDEN = 2;
+  CATALOG_STATUS_RETIRED = 3;
+}
+
+enum OrderStatus {
+  ORDER_STATUS_UNSPECIFIED = 0;
+  ORDER_STATUS_PAID = 1;
+  ORDER_STATUS_PROCESSING = 2;
+  ORDER_STATUS_SHIPPED = 3;
+  ORDER_STATUS_DELIVERED = 4;
+  ORDER_STATUS_CANCELLED = 5;
+  ORDER_STATUS_REFUNDED = 6;
+}
+
+// What a digital buy did: minted the item, or found it already owned.
+enum PurchaseResult {
+  PURCHASE_RESULT_UNSPECIFIED = 0;
+  PURCHASE_RESULT_MINTED = 1;
+  PURCHASE_RESULT_ALREADY_OWNED = 2;
+}
+
+enum ItemState {
+  ITEM_STATE_UNSPECIFIED = 0;
+  ITEM_STATE_HELD = 1;
+  ITEM_STATE_LISTING_ESCROW = 2;
+  ITEM_STATE_TRANSIT_IN = 3;
+  ITEM_STATE_TRANSIT_OUT = 4;
+  ITEM_STATE_CONSUMED = 5;
+}
+
+// GET /api/v1/store/products lists the active ones; anyone may read it.
+message StoreProduct {
+  string product_id = 1;
+  string slug = 2;
+  string title = 3;
+  optional string description = 4;
+  int64 price = 5;
+  CurrencyKind currency = 6;
+  Fulfillment fulfillment = 7;
+  // A JSON object, public by contract.
+  string asset_ref = 8;
+  int64 variant_count = 9;
+  string created_at = 10;
+}
+
+message StoreVariant {
+  string variant_id = 1;
+  string sku = 2;
+  // A JSON object, e.g. size and colour.
+  string attributes = 3;
+  int64 price = 4;
+  // Unset is unlimited.
+  optional int64 stock = 5;
+}
+
+// GET /api/v1/store/products/{slug}.
+message StoreProductDetail {
+  StoreProduct product = 1;
+  repeated StoreVariant variants = 2;
+}
+
+// A store product the caller owns: GET /api/v1/store/me/entitlements.
+message StoreEntitlement {
+  string item_id = 1;
+  string slug = 2;
+  string product_id = 3;
+  optional string title = 4;
+  string granted_at = 5;
+}
+
+// POST /api/v1/store/products/{slug}/buy. A retry with the same key buys once.
+//
+// Every buy names the total and currency the person was shown. One that differs
+// from what would be charged, or is missing, is refused with a 422 and a
+// StorePriceChanged, and nothing is charged.
+message StoreBuyRequest {
+  string idempotency_key = 1;
+  optional int64 expected_total = 2;
+  CurrencyKind expected_currency = 3;
+}
+
+// What the refused buy costs now.
+message StorePriceChanged {
+  // Always "price_changed".
+  string error = 1;
+  string message = 2;
+  int64 unit_price = 3;
+  // For the whole order, with everything that is added to it.
+  int64 total = 4;
+  CurrencyKind currency = 5;
+}
+
+message StoreItem {
+  string item_id = 1;
+}
+
+// POST /api/v1/store/service/buy-discord, for the discordsh bot.
+message StoreBuyDiscordRequest {
+  string discord_id = 1;
+  string slug = 2;
+  string idempotency_key = 3;
+  optional int64 expected_total = 4;
+  CurrencyKind expected_currency = 5;
+}
+
+message StoreItemDiscord {
+  string user_id = 1;
+  string item_id = 2;
+}
+
+// POST /api/v1/store/service/inventory-discord.
+message StoreInventoryDiscordRequest {
+  string discord_id = 1;
+}
+
+message StoreInventoryDiscord {
+  string user_id = 1;
+  repeated StoreEntitlement items = 2;
+}
+
+// POST /api/v1/store/staff/products: insert or update by slug.
+message StoreUpsertProductRequest {
+  string slug = 1;
+  string title = 2;
+  optional string description = 3;
+  int64 price = 4;
+  // Digital when unset.
+  Fulfillment fulfillment = 5;
+  // A JSON object; empty when unset.
+  string asset_ref = 6;
+  // Active when unset.
+  CatalogStatus status = 7;
+}
+
+// POST /api/v1/store/staff/products/{product_id}/variants: by sku.
+message StoreUpsertVariantRequest {
+  string sku = 1;
+  // A JSON object; empty when unset.
+  string attributes = 2;
+  int64 price = 3;
+  optional int64 stock = 4;
+  // Active when unset.
+  CatalogStatus status = 5;
+}
+
+// POST .../products/{product_id}/status and .../variants/{variant_id}/status.
+// Answers 204.
+message StoreStatusRequest {
+  CatalogStatus status = 1;
+}
+
+// The product or variant an upsert wrote.
+message StoreId {
+  string id = 1;
+}
+
+message ShippingAddress {
+  string name = 1;
+  string line1 = 2;
+  optional string line2 = 3;
+  string city = 4;
+  string region = 5;
+  string postal_code = 6;
+  string country = 7;
+}
+
+message Tracking {
+  optional string carrier = 1;
+  optional string number = 2;
+  // https only is shown as a link.
+  optional string url = 3;
+}
+
+// POST /api/v1/store/variants/{variant_id}/buy: a physical order.
+message StoreBuyPhysicalRequest {
+  // 1 when unset.
+  optional int64 qty = 1;
+  ShippingAddress shipping_address = 2;
+  string idempotency_key = 3;
+  optional int64 expected_total = 4;
+  CurrencyKind expected_currency = 5;
+}
+
+message StoreOrderId {
+  int64 order_id = 1;
+}
+
+// GET /api/v1/store/me/orders and /me/purchases. Newest first; the cursor is the
+// last row's created_at and id.
+message StoreReceiptsRequest {
+  // 1 to 100, default 50.
+  optional int32 limit = 1;
+  optional string before_created_at = 2;
+  optional int64 before_id = 3;
+}
+
+// One of the caller's physical orders. The product and price are as they were
+// at the buy, not as the catalog says now.
+message StoreOrder {
+  int64 order_id = 1;
+  string product_id = 2;
+  optional string variant_id = 3;
+  int64 qty = 4;
+  string product_slug = 5;
+  string product_title = 6;
+  string variant_sku = 7;
+  int64 unit_price = 8;
+  CurrencyKind currency = 9;
+  Fulfillment fulfillment = 10;
+  int64 credits_amount = 11;
+  OrderStatus status = 12;
+  Tracking tracking = 13;
+  string created_at = 14;
+  string updated_at = 15;
+}
+
+// One of the caller's digital buys.
+message StorePurchase {
+  int64 purchase_id = 1;
+  string product_id = 2;
+  string slug = 3;
+  string title = 4;
+  string item_id = 5;
+  int64 price = 6;
+  CurrencyKind currency = 7;
+  PurchaseResult result_kind = 8;
+  optional int64 ledger_id = 9;
+  string created_at = 10;
+}
+
+// GET /api/v1/inventory/me/items: everything the caller owns, every kind.
+message InventoryItemsRequest {
+  // 1 to 200, default 50.
+  optional int32 limit = 1;
+  optional string before_created_at = 2;
+  optional string before_id = 3;
+}
+
+message InventoryItem {
+  string item_id = 1;
+  // e.g. store_product, mc_item.
+  string kind = 2;
+  string ref = 3;
+  int64 qty = 4;
+  // A JSON object, or null.
+  optional string nbt = 5;
+  ItemState state = 6;
+  string created_at = 7;
+}
+
+// GET /api/v1/store/staff/orders. Newest first, keyset on order_id.
+message StoreStaffOrdersRequest {
+  optional OrderStatus status = 1;
+  // 1 to 200, default 50.
+  optional int32 limit = 2;
+  optional int64 before_id = 3;
+}
+
+message StoreStaffOrder {
+  int64 order_id = 1;
+  string account_id = 2;
+  string product_id = 3;
+  optional string variant_id = 4;
+  int64 qty = 5;
+  int64 credits_amount = 6;
+  OrderStatus status = 7;
+  ShippingAddress shipping_address = 8;
+  Tracking tracking = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+// POST /api/v1/store/staff/orders/{order_id}/advance. Answers 204.
+message StoreAdvanceOrderRequest {
+  OrderStatus to_status = 1;
+  Tracking tracking = 2;
+  optional string note = 3;
+}
+
+// POST /api/v1/store/staff/orders/{order_id}/refund. Answers 204.
+message StoreRefundOrderRequest {
+  optional string reason = 1;
+}
+
+// POST /api/v1/store/staff/orders/{order_id}/submit-pod.
+message StorePodSubmission {
+  int64 order_id = 1;
+  string external_id = 2;
+}

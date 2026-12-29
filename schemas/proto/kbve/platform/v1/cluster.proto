@@ -1,0 +1,174 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// The cluster as kbve.com's portal draws it: node, WireGuard peers,
+// namespaces, workloads, the Argo CD apps deploying into each namespace and
+// the alerts firing in it. services/dashboard-proxy answers from Prometheus
+// and Argo CD, for staff and for KBVE keys with ops:read:
+//   POST /dashboard/cluster/v1/overview  ClusterOverviewRequest  -> ClusterOverview
+//   POST /dashboard/cluster/v1/namespace ClusterNamespaceRequest -> ClusterNamespace
+//   POST /dashboard/cluster/v1/workload  ClusterWorkloadRequest  -> ClusterWorkload
+//
+// Proto3 JSON with the proto's field names; 64-bit integers are JSON numbers.
+// Memory is bytes, CPU is cores, rates are bytes per second, times are unix
+// seconds. Memory used is the container working set.
+
+message ClusterOverviewRequest {}
+
+message ClusterOverview {
+  repeated ClusterNode nodes = 1;
+  repeated ClusterPeer peers = 2;
+  repeated ClusterNamespaceUsage namespaces = 3;
+  int64 generated_at = 4;
+  // Firing alerts that name no namespace, worst first.
+  repeated ClusterAlert alerts = 5;
+  // Set when Argo CD could not be read; every namespace's apps are then empty.
+  optional string apps_error = 6;
+  // Set when the firing alerts could not be read; every alerts list is then empty.
+  optional string alerts_error = 7;
+  // Set when pods run but no namespace has a restart count; every restarts is then 0.
+  optional string restarts_error = 8;
+}
+
+message ClusterNode {
+  string name = 1;
+  // As the kubelet reports it, e.g. `Talos (v1.14.5)`.
+  string os_image = 2;
+  string kernel_version = 3;
+  string kubelet_version = 4;
+  string internal_ip = 5;
+  double cpu_cores = 6;
+  double cpu_used_cores = 7;
+  uint64 memory_bytes = 8;
+  uint64 memory_used_bytes = 9;
+  uint64 disk_bytes = 10;
+  uint64 disk_used_bytes = 11;
+  uint32 pods = 12;
+  double wg_rx_rate = 13;
+  double wg_tx_rate = 14;
+  double net_rx_rate = 15;
+  double net_tx_rate = 16;
+}
+
+// A member of the node's wg0, from the WireGuard exporter. Empty until it runs.
+message ClusterPeer {
+  // tools/wg/inventory.toml's name, or the public key when it has none.
+  string name = 1;
+  string allowed_ips = 2;
+  // Unset when the peer has never shaken hands.
+  optional int64 latest_handshake = 3;
+  double rx_rate = 4;
+  double tx_rate = 5;
+}
+
+message ClusterNamespaceUsage {
+  string name = 1;
+  uint64 memory_bytes = 2;
+  double cpu_cores = 3;
+  uint32 pods = 4;
+  uint32 ready_pods = 5;
+  // Container restarts in the last hour.
+  uint32 restarts = 6;
+  uint64 memory_request_bytes = 7;
+  uint64 memory_limit_bytes = 8;
+  // The Argo CD apps whose destination is this namespace, by name.
+  repeated ClusterApp apps = 9;
+  // Alerts firing with this namespace's label, worst first: the first is the top one.
+  repeated ClusterAlert alerts = 10;
+}
+
+message ClusterApp {
+  string name = 1;
+  // As Argo CD words them: Healthy, Progressing, Degraded, Missing, Suspended, Unknown.
+  string health = 2;
+  // Synced, OutOfSync or Unknown.
+  string sync = 3;
+  // What it is synced to: a commit, or a digest for a chart from an OCI registry.
+  string revision = 4;
+  // When the last sync operation finished; 0 when none has.
+  int64 synced_at = 5;
+  // The current or last operation's phase (Running, Succeeded, Failed, Error); empty when none.
+  string operation = 6;
+  // When that operation started; 0 when none has.
+  int64 operation_started_at = 7;
+  // When Argo CD last compared it with git; 0 when never.
+  int64 reconciled_at = 8;
+}
+
+// One firing alert, from Prometheus' ALERTS series.
+message ClusterAlert {
+  string name = 1;
+  // As labelled: critical, warning, info, or empty.
+  string severity = 2;
+  string namespace = 3;
+  // The pod it names, or empty.
+  string pod = 4;
+  // The workload it names (from its deployment, statefulset, daemonset,
+  // cronjob or job_name label) as kind and name, or empty.
+  string workload_kind = 5;
+  string workload = 6;
+}
+
+message ClusterNamespaceRequest {
+  string namespace = 1;
+}
+
+message ClusterNamespace {
+  string name = 1;
+  repeated ClusterWorkloadUsage workloads = 2;
+}
+
+// What owns a set of pods; a pod with no owner is its own. Finished pods are
+// left out.
+message ClusterWorkloadUsage {
+  // Deployment, StatefulSet, DaemonSet, CronJob, Job, ReplicaSet or Pod.
+  string kind = 1;
+  string name = 2;
+  uint64 memory_bytes = 3;
+  double cpu_cores = 4;
+  uint32 pods = 5;
+  uint32 ready_pods = 6;
+  // Container restarts in the last hour.
+  uint32 restarts = 7;
+  uint64 memory_request_bytes = 8;
+  uint64 memory_limit_bytes = 9;
+  double cpu_request_cores = 10;
+  double cpu_limit_cores = 11;
+}
+
+// Names are refused unless lowercase letters, digits and hyphens.
+message ClusterWorkloadRequest {
+  string namespace = 1;
+  // Deployment, StatefulSet, DaemonSet, CronJob, Job or Pod.
+  string kind = 2;
+  string name = 3;
+  // Series window in minutes, 5 to 1440, default 60.
+  optional uint32 minutes = 4;
+}
+
+message ClusterWorkload {
+  ClusterWorkloadUsage usage = 1;
+  string namespace = 2;
+  repeated ClusterPod pods = 3;
+  repeated ClusterPoint memory = 4;
+  repeated ClusterPoint cpu = 5;
+  // Container restarts per step, summed over its pods.
+  repeated ClusterPoint restarts = 6;
+}
+
+message ClusterPod {
+  string name = 1;
+  string phase = 2;
+  bool ready = 3;
+  // Container restarts since the pod started.
+  uint32 restarts = 4;
+  uint64 memory_bytes = 5;
+  double cpu_cores = 6;
+  string node = 7;
+}
+
+message ClusterPoint {
+  int64 t = 1;
+  double v = 2;
+}

@@ -1,0 +1,337 @@
+syntax = "proto3";
+
+package kbve.platform.v1;
+
+// Bans, rate limits and word rules for every surface KBVE runs, kept in one
+// place (docs/plans/firewall). The `firewall` Postgres schema holds the rows;
+// services/firewall publishes them as a FirewallSnapshot to Valkey under
+// `fw:snapshot` and announces each new version on `fw:changed`; crates/shieldwall
+// enforces them in-process. Callers without the crate use HTTP:
+//   GET  /v1/snapshot -> FirewallSnapshot
+//   POST /v1/check    FirewallCheckRequest  -> FirewallCheckResult
+//   POST /v1/ban      FirewallBanRequest    -> FirewallBan
+//   POST /v1/unban    FirewallUnbanRequest  -> FirewallBan
+//
+// Proto3 JSON with the proto's field names and enum value names, as the rest
+// of kbve.platform.v1; 64-bit integers are written as JSON numbers, as
+// kbve_proto::json and proto-zod both do. Times are RFC 3339 in UTC; ids are
+// lowercase UUID strings.
+//
+// A reader refuses a field or enum value it does not know, and a refused
+// snapshot is not applied: the reader keeps its last good one and says so in
+// its metrics. A new enum value therefore ships to every reader before the
+// publisher accepts a row that uses it.
+
+// Who a ban or a limit is keyed on. Values are written one way only, so every
+// reader matches the same ban: UUIDs lowercase; an address in its shortest
+// text form with an IPv4-mapped IPv6 address written as IPv4, a range as
+// `<address>/<prefix>`; SteamID64 and Discord ids in decimal; a nick lowercase.
+enum FirewallSubjectKind {
+  FIREWALL_SUBJECT_KIND_UNSPECIFIED = 0;
+  // A KBVE account, by auth user id.
+  FIREWALL_SUBJECT_KIND_USER = 1;
+  // An address or range, taken through crates/shieldwall's client_ip rule. A
+  // ban on one is always GLOBAL, so an appeal has one list to look in.
+  FIREWALL_SUBJECT_KIND_IP = 2;
+  FIREWALL_SUBJECT_KIND_STEAM = 3;
+  FIREWALL_SUBJECT_KIND_DISCORD = 4;
+  // A Minecraft player UUID.
+  FIREWALL_SUBJECT_KIND_MINECRAFT = 5;
+  // A KBVE API key, by its public id.
+  FIREWALL_SUBJECT_KIND_API_KEY = 6;
+  // An IRC nick, for callers that know no account.
+  FIREWALL_SUBJECT_KIND_NICK = 7;
+}
+
+message FirewallSubject {
+  FirewallSubjectKind kind = 1;
+  string value = 2;
+}
+
+// Where a rule applies. GLOBAL covers every surface.
+enum FirewallSurface {
+  FIREWALL_SURFACE_UNSPECIFIED = 0;
+  FIREWALL_SURFACE_GLOBAL = 1;
+  // IRC and the web chat gateway.
+  FIREWALL_SURFACE_CHAT = 2;
+  FIREWALL_SURFACE_FORUM = 3;
+  FIREWALL_SURFACE_BBS = 4;
+  FIREWALL_SURFACE_MAIL = 5;
+  FIREWALL_SURFACE_RAREICON = 6;
+  FIREWALL_SURFACE_MINECRAFT = 7;
+  // discord.sh listings, votes and the Discord relay.
+  FIREWALL_SURFACE_DISCORDSH = 8;
+  // Usernames and profile text.
+  FIREWALL_SURFACE_PROFILE = 9;
+  // Public HTTP APIs and API keys.
+  FIREWALL_SURFACE_API = 10;
+  FIREWALL_SURFACE_WALLET = 11;
+}
+
+// Strongest first: when several bans match a request, the strongest effect
+// decides.
+// Each effect takes in the ones below it: a banned subject is also muted and
+// hidden, a muted one also hidden. Only the strongest in force is reported,
+// and it is what the subject is told.
+enum FirewallBanEffect {
+  FIREWALL_BAN_EFFECT_UNSPECIFIED = 0;
+  // Refused at the door.
+  FIREWALL_BAN_EFFECT_BAN = 1;
+  // May read and connect, may not write.
+  FIREWALL_BAN_EFFECT_MUTE = 2;
+  // May use the surface, but is not listed or shown to others there (a
+  // rareicon host's room, a discord.sh listing's owner).
+  FIREWALL_BAN_EFFECT_HIDE = 3;
+}
+
+// A ban as staff see it.
+message FirewallBan {
+  string id = 1;
+  FirewallSubject subject = 2;
+  FirewallSurface surface = 3;
+  FirewallBanEffect effect = 4;
+  // For staff only.
+  string reason = 5;
+  // What the subject is told; absent tells them nothing beyond the effect.
+  optional string public_reason = 6;
+  // Auth user id of the staff member, or `system:<service>` for an automatic ban.
+  string created_by = 7;
+  string created_at = 8;
+  // Absent means until revoked.
+  optional string expires_at = 9;
+  optional string revoked_at = 10;
+  optional string revoked_by = 11;
+}
+
+// A ban in force, as every enforcing service holds it: no staff reason, no
+// staff identity.
+message FirewallBanEntry {
+  string id = 1;
+  FirewallSubject subject = 2;
+  FirewallSurface surface = 3;
+  FirewallBanEffect effect = 4;
+  optional string public_reason = 5;
+  optional string expires_at = 6;
+}
+
+// What a refused subject is told.
+message FirewallBanNotice {
+  FirewallSurface surface = 1;
+  FirewallBanEffect effect = 2;
+  optional string public_reason = 3;
+  optional string expires_at = 4;
+}
+
+// How a word rule's pattern is compared. Text is normalised first, at the
+// version the snapshot names; crates/shieldwall's normalize.rs and its
+// tests/normalization_v1.json vectors define version 1: NFKC, lowercase one
+// char at a time, marks and zero-width characters dropped, Latin letter
+// variants (small capitals, dotless i) and the symbols @ $ folded. A word that
+// holds a Latin letter, or a letter and one of the digits 0 1 3 4 5 7 8, is
+// Latin: those digits become letters and letters of other scripts drawn like
+// Latin ones are folded, so Russian or Greek text stays itself and a number
+// stays a number. That gives `folded`, which keeps punctuation; from it come
+// `words` (every run of non-alphanumerics becomes one space) and `joined`
+// (`words` with no space inside a run of one-letter words), alphanumeric
+// being Unicode Alphabetic or a Number.
+// WORD and SUBSTRING patterns are normalised the same way; REGEX patterns are
+// not, so they are written as `folded` reads: lowercase, without `@`, `$` or
+// the swapped digits.
+enum FirewallMatchKind {
+  FIREWALL_MATCH_KIND_UNSPECIFIED = 0;
+  // A whole word of `words`.
+  FIREWALL_MATCH_KIND_WORD = 1;
+  // Anywhere in `joined`: inside a word, or across spaced-out letters, never
+  // across two ordinary words.
+  FIREWALL_MATCH_KIND_SUBSTRING = 2;
+  // A regular expression run on `folded`, so it sees `://` and `.gg`, limited to
+  // syntax Rust `regex` and JavaScript `RegExp` read alike: no lookaround,
+  // backreferences, inline flags, nested or POSIX classes or class set
+  // operations; no escapes but of metacharacters and `\n \t \r` (`\d \w \s
+  // \b` differ, so a class is written); never matching empty text.
+  FIREWALL_MATCH_KIND_REGEX = 3;
+}
+
+enum FirewallWordCategory {
+  FIREWALL_WORD_CATEGORY_UNSPECIFIED = 0;
+  FIREWALL_WORD_CATEGORY_PROFANITY = 1;
+  FIREWALL_WORD_CATEGORY_SLUR = 2;
+  // URLs, invites and shorteners.
+  FIREWALL_WORD_CATEGORY_LINK = 3;
+  FIREWALL_WORD_CATEGORY_SPAM = 4;
+  // Names staff keep for themselves (admin, mod); usernames only.
+  FIREWALL_WORD_CATEGORY_RESERVED = 5;
+}
+
+// Strongest first: when several rules match, the strongest action decides, and
+// the category reported is the first matching rule's of that action, in id
+// order.
+enum FirewallWordAction {
+  FIREWALL_WORD_ACTION_UNSPECIFIED = 0;
+  // The text is refused.
+  FIREWALL_WORD_ACTION_BLOCK = 1;
+  // Every word of the original text a match touches is replaced with as many
+  // asterisks, so a spaced-out match masks each of its letters, and the text
+  // goes through.
+  FIREWALL_WORD_ACTION_MASK = 2;
+  // The text goes through and is queued for staff review.
+  FIREWALL_WORD_ACTION_FLAG = 3;
+}
+
+message FirewallWordRule {
+  string id = 1;
+  string pattern = 2;
+  FirewallMatchKind match_kind = 3;
+  FirewallWordCategory category = 4;
+  FirewallWordAction action = 5;
+  // Empty means every surface.
+  repeated FirewallSurface surfaces = 6;
+  // Whole words, normalised like the text, in which a match is ignored, so a
+  // substring rule does not refuse ordinary words.
+  repeated string exceptions = 7;
+}
+
+enum FirewallLimitAction {
+  FIREWALL_LIMIT_ACTION_UNSPECIFIED = 0;
+  // Refused with a retry-after; the caller may try again.
+  FIREWALL_LIMIT_ACTION_THROTTLE = 1;
+  // Refused for the rest of the window.
+  FIREWALL_LIMIT_ACTION_REFUSE = 2;
+  // The connection is dropped.
+  FIREWALL_LIMIT_ACTION_KICK = 3;
+}
+
+enum FirewallLimitKind {
+  FIREWALL_LIMIT_KIND_UNSPECIFIED = 0;
+  // Events per fixed window of `window_secs`.
+  FIREWALL_LIMIT_KIND_WINDOW = 1;
+  // Open at once, such as connections from one address; `window_secs` is 0.
+  FIREWALL_LIMIT_KIND_CONCURRENT = 2;
+}
+
+// Past `max`, `action` applies.
+message FirewallLimitStep {
+  uint32 max = 1;
+  FirewallLimitAction action = 2;
+}
+
+// A limit is named by (surface, name, key): the same action may be counted per
+// user and per address at once. The name `repeat` is kept for the same text
+// sent again: it counts identical normalised text per key. Counters live in
+// Valkey; without it each replica keeps its own count with the same numbers,
+// and never lets everything through.
+message FirewallLimitRule {
+  FirewallSurface surface = 1;
+  // The action limited within the surface, e.g. `post`, `send`, `claim`.
+  string name = 2;
+  FirewallSubjectKind key = 3;
+  FirewallLimitKind kind = 4;
+  uint32 window_secs = 5;
+  // In ascending `max`; the highest step passed applies.
+  repeated FirewallLimitStep steps = 6;
+  // Count only the events the caller refused, such as failed key lookups.
+  bool count_refused_only = 7;
+}
+
+// What a reader holds. Lists are sorted by id, limits by (surface, name, key).
+message FirewallSnapshot {
+  // Rises by one with every change; a reader ignores an older one.
+  uint64 version = 1;
+  string generated_at = 2;
+  // The normalisation every reader applies to text and patterns; a reader
+  // that does not know it refuses the snapshot.
+  uint32 normalization = 3;
+  repeated FirewallBanEntry bans = 4;
+  repeated FirewallWordRule words = 5;
+  // Overrides of the limits a service compiles in.
+  repeated FirewallLimitRule limits = 6;
+}
+
+// Decided in order: bans, then each limit as listed, then the text; the first
+// refusal answers.
+message FirewallCheckRequest {
+  FirewallSurface surface = 1;
+  // Everyone the request is from, e.g. the user and their address. A ban on
+  // any of them applies; a limit is counted on the subject its rule keys on.
+  repeated FirewallSubject subjects = 2;
+  // Whether the request writes, so a MUTE refuses it.
+  bool write = 3;
+  // The limits to count against, e.g. `send` and `repeat` for a chat line.
+  repeated string limits = 4;
+  // Text to filter; absent filters none.
+  optional string text = 5;
+}
+
+enum FirewallVerdict {
+  FIREWALL_VERDICT_UNSPECIFIED = 0;
+  FIREWALL_VERDICT_ALLOW = 1;
+  FIREWALL_VERDICT_THROTTLE = 2;
+  FIREWALL_VERDICT_REFUSE = 3;
+  FIREWALL_VERDICT_KICK = 4;
+}
+
+enum FirewallCause {
+  FIREWALL_CAUSE_UNSPECIFIED = 0;
+  FIREWALL_CAUSE_NONE = 1;
+  FIREWALL_CAUSE_BAN = 2;
+  FIREWALL_CAUSE_LIMIT = 3;
+  FIREWALL_CAUSE_WORD = 4;
+  // The `repeat` limit.
+  FIREWALL_CAUSE_REPEAT = 5;
+}
+
+message FirewallCheckResult {
+  FirewallVerdict verdict = 1;
+  FirewallCause cause = 2;
+  // For a THROTTLE or REFUSE by a limit.
+  optional uint32 retry_after_ms = 3;
+  // For BAN: what the subject may be told. HIDE is reported here with ALLOW.
+  FirewallBanNotice ban = 4;
+  // For WORD: the category matched, never the word.
+  FirewallWordCategory word_category = 5;
+  // The text as it may be sent, when a MASK rule changed it.
+  optional string text = 6;
+  // True when a FLAG rule matched.
+  bool flagged = 7;
+  // The snapshot version that decided.
+  uint64 snapshot_version = 8;
+}
+
+message FirewallBanRequest {
+  FirewallSubject subject = 1;
+  FirewallSurface surface = 2;
+  FirewallBanEffect effect = 3;
+  string reason = 4;
+  optional string public_reason = 5;
+  // Absent means until revoked.
+  optional uint32 duration_secs = 6;
+}
+
+message FirewallUnbanRequest {
+  string ban_id = 1;
+  string reason = 2;
+}
+
+enum FirewallActionKind {
+  FIREWALL_ACTION_KIND_UNSPECIFIED = 0;
+  FIREWALL_ACTION_KIND_BAN = 1;
+  FIREWALL_ACTION_KIND_UNBAN = 2;
+  FIREWALL_ACTION_KIND_WORD_ADD = 3;
+  FIREWALL_ACTION_KIND_WORD_CHANGE = 4;
+  FIREWALL_ACTION_KIND_WORD_REMOVE = 5;
+  FIREWALL_ACTION_KIND_LIMIT_SET = 6;
+  FIREWALL_ACTION_KIND_LIMIT_CLEAR = 7;
+}
+
+// One change to the rules, appended to the audit log.
+message FirewallAction {
+  string id = 1;
+  FirewallActionKind kind = 2;
+  // Auth user id, or `system:<service>`.
+  string actor = 3;
+  // The ban or word rule id, or `<surface>/<name>/<key>` for a limit, each
+  // part its full enum value name or the limit's name.
+  string target = 4;
+  string reason = 5;
+  string created_at = 6;
+}

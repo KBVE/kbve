@@ -1,0 +1,820 @@
+syntax = "proto3";
+
+package kbve.item.v1;
+
+import "google/protobuf/struct.proto";
+import "kbve/common/v1/element.proto";
+import "kbve/common/v1/equip_slot.proto";
+import "kbve/common/v1/extension.proto";
+import "kbve/common/v1/item_amount.proto";
+import "kbve/common/v1/rarity.proto";
+import "kbve/common/v1/registry.proto";
+import "kbve/icon/v1/icon.proto";
+import "kbve/type/v1/id.proto";
+import "kbve/vehicle/v1/vehicle.proto";
+
+// Item archetypes, as a bitmask: an item may be several at once, so these are
+// combined into Item.type_flags rather than assigned singly.
+enum ItemTypeFlag {
+  ITEM_TYPE_FLAG_UNSPECIFIED = 0;
+  ITEM_TYPE_FLAG_WEAPON = 0x00000001;
+  ITEM_TYPE_FLAG_ARMOR = 0x00000002;
+  ITEM_TYPE_FLAG_TOOL = 0x00000004;
+  ITEM_TYPE_FLAG_FOOD = 0x00000008;
+  ITEM_TYPE_FLAG_DRINK = 0x00000010;
+  ITEM_TYPE_FLAG_POTION = 0x00000020;
+  ITEM_TYPE_FLAG_MATERIAL = 0x00000040;
+  ITEM_TYPE_FLAG_RESOURCE = 0x00000080;
+  ITEM_TYPE_FLAG_SKILLING = 0x00000100;
+  ITEM_TYPE_FLAG_COMBAT = 0x00000200;
+  ITEM_TYPE_FLAG_STRUCTURE = 0x00000400;
+  ITEM_TYPE_FLAG_MAGIC = 0x00000800;
+  ITEM_TYPE_FLAG_QUEST = 0x00001000;
+  ITEM_TYPE_FLAG_UTILITY = 0x00002000;
+  ITEM_TYPE_FLAG_DEPLETABLE = 0x00004000;
+  ITEM_TYPE_FLAG_LEGENDARY = 0x00008000;
+  ITEM_TYPE_FLAG_VEHICLE = 0x00010000;
+  ITEM_TYPE_FLAG_PET = 0x00020000;
+  ITEM_TYPE_FLAG_CURRENCY = 0x00040000;
+  ITEM_TYPE_FLAG_COSMETIC = 0x00080000;
+  ITEM_TYPE_FLAG_DEPLOYABLE = 0x00100000;
+  ITEM_TYPE_FLAG_SOUL = 0x40000000;
+}
+
+// What happens when an item is consumed or activated.
+enum UseEffectType {
+  USE_EFFECT_TYPE_UNSPECIFIED = 0;
+  USE_EFFECT_TYPE_HEAL = 1;
+  USE_EFFECT_TYPE_DAMAGE_ENEMY = 2;
+  USE_EFFECT_TYPE_APPLY_EFFECT = 3;
+  USE_EFFECT_TYPE_REMOVE_EFFECT = 4;
+  USE_EFFECT_TYPE_GUARANTEED_FLEE = 5;
+  USE_EFFECT_TYPE_FULL_HEAL = 6;
+  USE_EFFECT_TYPE_REMOVE_ALL_NEGATIVE = 7;
+  USE_EFFECT_TYPE_CAMPFIRE_REST = 8;
+  USE_EFFECT_TYPE_TELEPORT_CITY = 9;
+  USE_EFFECT_TYPE_DAMAGE_AND_APPLY = 10;
+  USE_EFFECT_TYPE_REVIVE_ALLY = 11;
+  USE_EFFECT_TYPE_BUFF_PARTY = 12;
+  USE_EFFECT_TYPE_SUMMON = 13;
+  USE_EFFECT_TYPE_TRANSFORM = 14;
+  // Blueprints, which teach a CraftingRecipe.
+  USE_EFFECT_TYPE_LEARN_RECIPE = 15;
+  // Tomes, which add a spell to the spellbook.
+  USE_EFFECT_TYPE_LEARN_SPELL = 16;
+  // Lore pickups, which reveal a codex entry.
+  USE_EFFECT_TYPE_UNLOCK_LORE = 17;
+}
+
+// Passive carried by a piece of gear.
+enum GearSpecialType {
+  GEAR_SPECIAL_TYPE_UNSPECIFIED = 0;
+  GEAR_SPECIAL_TYPE_LIFE_STEAL = 1;
+  GEAR_SPECIAL_TYPE_THORNS = 2;
+  GEAR_SPECIAL_TYPE_CRIT_BONUS = 3;
+  GEAR_SPECIAL_TYPE_DAMAGE_REDUCTION = 4;
+}
+
+// Codified status effects, so lookups do not depend on matching free text.
+enum StatusEffectKind {
+  STATUS_EFFECT_KIND_UNSPECIFIED = 0;
+  STATUS_EFFECT_KIND_POISON = 1;
+  STATUS_EFFECT_KIND_BURNING = 2;
+  STATUS_EFFECT_KIND_BLEED = 3;
+  STATUS_EFFECT_KIND_SHIELDED = 4;
+  STATUS_EFFECT_KIND_WEAKENED = 5;
+  STATUS_EFFECT_KIND_STUNNED = 6;
+  STATUS_EFFECT_KIND_SHARPENED = 7;
+  STATUS_EFFECT_KIND_THORNS = 8;
+  STATUS_EFFECT_KIND_REGEN = 9;
+  STATUS_EFFECT_KIND_HASTE = 10;
+  STATUS_EFFECT_KIND_SLOW = 11;
+  STATUS_EFFECT_KIND_FROZEN = 12;
+  STATUS_EFFECT_KIND_CURSED = 13;
+  STATUS_EFFECT_KIND_BLESSED = 14;
+}
+
+// Stat bonuses granted by equipping or using an item.
+message ItemBonuses {
+  optional int32 armor = 1;
+  optional int32 attack = 2;
+  optional int32 defense = 3;
+  optional int32 strength = 4;
+  optional int32 intelligence = 5;
+  optional int32 health = 6;
+  optional int32 mana = 7;
+  optional int32 energy = 8;
+  optional int32 speed = 9;
+  optional int32 agility = 10;
+  // Zero to one.
+  optional float crit_chance = 11;
+  // Multiplier, e.g. 1.5.
+  optional float crit_damage = 12;
+  optional int32 stamina = 13;
+  optional int32 charisma = 14;
+  optional int32 dexterity = 15;
+  optional int32 perception = 16;
+
+  // Game-specific stats that do not warrant a field of their own, e.g.
+  // "cookingSpeed" or "fallDamageReduction".
+  map<string, double> extra = 17;
+}
+
+// Elemental boost or resistance carried by an item.
+message ItemAffinity {
+  kbve.common.v1.Element element = 1;
+  // Zero to one; 0.3 means a 30 percent boost or resistance.
+  float magnitude = 2;
+}
+
+// One effect triggered by using an item.
+message UseEffect {
+  UseEffectType type = 1;
+  optional int32 amount = 2;
+  optional StatusEffectKind status_effect = 3;
+  // Free-form effect slug, for effects with no codified kind.
+  optional string effect_kind_custom = 4;
+  optional int32 stacks = 5;
+  optional int32 turns = 6;
+  optional int32 percent = 7;
+  optional string summon_ref = 8;
+  optional kbve.common.v1.Element element = 9;
+}
+
+// A script attached to an item, with its variable overrides.
+message ScriptBinding {
+  // 32 character hex GUID.
+  string guid = 1;
+  optional string name = 2;
+  // Values are stored as text and parsed by the runtime.
+  map<string, string> vars = 3;
+}
+
+// What an enchantment grants to the equipment it is attached to. Items
+// carrying this are eligible to occupy an EquipmentInfo enchantment slot.
+message EnchantmentInfo {
+  // Namespace matching EquipmentInfo.enchantment_types.
+  string slug = 1;
+  optional ItemBonuses bonuses = 2;
+  repeated UseEffect on_use = 3;
+  repeated UseEffect while_equipped = 4;
+  optional int32 tier = 5;
+  // False means removing it destroys the enchantment.
+  optional bool removable = 6;
+  optional int32 level_requirement = 7;
+  repeated ItemAffinity affinities = 8;
+  repeated ItemAffinity resistances = 9;
+}
+
+// Present when an item can be equipped.
+message EquipmentInfo {
+  kbve.common.v1.EquipSlot slot = 1;
+  ItemBonuses bonuses = 2;
+  optional GearSpecialType special = 3;
+  // Magnitude of the special, e.g. 0.15 for 15 percent lifesteal.
+  optional float special_value = 4;
+  optional int32 durability = 5;
+  optional int32 max_durability = 6;
+  optional int32 enchantment_slots = 7;
+  // Accepted enchantment slugs, e.g. "gem", "rune", "sigil".
+  repeated string enchantment_types = 8;
+  // Cannot be removed without a remedy.
+  optional bool cursed = 9;
+  // Zero to one speed reduction while worn.
+  optional float movement_penalty = 10;
+  // Wardrobe piece the renderer resolves, e.g. "ranger_head_hood". Carries no
+  // sex, because which mesh it becomes depends on the body wearing it.
+  optional string wardrobe = 11;
+  // Sheet-and-dye garment for the 2D memao renderer; `wardrobe` keys the
+  // 3D modular set and the two do not share pieces.
+  optional Garment garment = 12;
+}
+
+// One numbered sheet on a memao garment rack, and the dye it is drawn in.
+message Garment {
+  // Rack, e.g. "shoes", "gloves", "shoulders".
+  string slot = 1;
+  // Sheet on that rack, counting from one.
+  int32 pick = 2;
+  // Named dye, e.g. "tan"; the rack's first when absent.
+  optional string dye = 3;
+}
+
+// How an item is made.
+message CraftingRecipe {
+  repeated kbve.common.v1.ItemAmount ingredients = 1;
+  // Tools required but not consumed.
+  repeated string required_tools = 2;
+  optional string skill = 3;
+  optional int32 skill_level = 4;
+  optional float xp_reward = 5;
+  optional int32 output_quantity = 6;
+  // Required crafting station, e.g. "furnace", "anvil".
+  optional string facility = 7;
+  optional bool members_only = 8;
+}
+
+// Placement behaviour for structures and placeables.
+message DeployableInfo {
+  // Width and height in grid cells.
+  repeated int32 size = 1;
+  // Anchor point, x and y from zero to one.
+  repeated float pivot = 2;
+  optional string override_prefab = 3;
+  optional float scale_multiplier = 4;
+  optional bool grid_snap = 5;
+  repeated ScriptBinding scripts = 6;
+  // Functional type, e.g. "cooker", "campfire", "workbench".
+  optional string deployable_type = 7;
+}
+
+// How a placed item stands.
+enum PlaceMount {
+  PLACE_MOUNT_UNSPECIFIED = 0;
+  // On a floor or open ground. A piece with a long side is laid as its _x or
+  // _y, whichever way it is turned.
+  PLACE_MOUNT_GROUND = 1;
+  // Hung on a wall, which picks its _x or _y.
+  PLACE_MOUNT_WALL = 2;
+  // On a floor with its back to a wall: a hearth, a shelf, a bed's head.
+  PLACE_MOUNT_AGAINST = 3;
+}
+
+// When a placed light is lit. Unspecified is no light at all.
+enum PlaceLit {
+  PLACE_LIT_UNSPECIFIED = 0;
+  // Dusk to dawn, by the world's clock.
+  PLACE_LIT_CLOCK = 1;
+  PLACE_LIT_ALWAYS = 2;
+  // Lit and put out by a body.
+  PLACE_LIT_HAND = 3;
+}
+
+// How a placed item is sat on. Unspecified is not a seat.
+enum PlaceSeat {
+  PLACE_SEAT_UNSPECIFIED = 0;
+  // Either long side, facing off it: a bench.
+  PLACE_SEAT_ACROSS = 1;
+  // The long side away from its back only: a pew.
+  PLACE_SEAT_BACKED = 2;
+  // Any way: a stool.
+  PLACE_SEAT_ROUND = 3;
+}
+
+// A box on the ground about a piece's origin, in tiles.
+message PlaceBox {
+  float low_x = 1;
+  float low_y = 2;
+  float high_x = 3;
+  float high_y = 4;
+}
+
+// A plant a farm sows in its fields: what it is sown from and what it
+// yields, how long it grows, when in the year it may be sown, and what a
+// tile of it is drawn as at each stage.
+message CropInfo {
+  // The item sown, one a tile.
+  string seed_ref = 1;
+  // The item reaped.
+  string yield_ref = 2;
+  // How many are reaped from a ripe tile.
+  int32 yield_per_tile = 3;
+  // Days of full growth from sowing to ripe; growth slows with the season.
+  float grow_days = 4;
+  // The first and last day of the year it may be sown.
+  int32 sow_from = 5;
+  int32 sow_until = 6;
+  // The kit pieces a tile is drawn as, from sown to ripe, in order.
+  repeated string stages = 7;
+  // The kit piece a reaped tile is drawn as until the field is sown again.
+  optional string stubble = 8;
+}
+
+// An item put down in the world. One row backs both the piece a map lays and
+// the one a player places, so a town's bench and a crafted one are the same
+// thing.
+message PlaceInfo {
+  // The kit piece's base name, e.g. "bench", "lantern".
+  string piece = 1;
+  optional PlaceMount mount = 2;
+  optional PlaceLit lit = 3;
+  optional PlaceSeat seat = 4;
+  // What a body is kept off, laid as the first of `turned`, or as `piece`
+  // when it has none. Another turn of it is turned with it.
+  optional PlaceBox footprint = 5;
+  // The kit piece it is laid as at each turn. Two for a piece with a long
+  // side, along x then along y; four for one against a wall, backed onto the
+  // north, east, south then west. None for a piece that never turns. Named
+  // rather than derived, because the kit's names are not regular.
+  repeated string turned = 6;
+  // It burns, so it carries a chimney breast up every storey above it.
+  optional bool flue = 7;
+  // The piece laid on the tile after its first at each turn, for one two
+  // tiles long: a bed's foot, a tile out from the wall its head backs onto.
+  // A map writes such a piece once, at its first tile.
+  repeated string tail = 8;
+}
+
+// Where an item can be obtained.
+message ItemSource {
+  // "drop", "shop", "craft", "quest" or "gather".
+  optional string source_type = 1;
+  optional string source_ref = 2;
+  optional string source_name = 3;
+  // Zero to one probability.
+  optional float drop_rate = 4;
+  optional int32 min_quantity = 5;
+  optional int32 max_quantity = 6;
+  optional int32 level_requirement = 7;
+}
+
+// Food and consumable behaviour.
+message FoodInfo {
+  reserved 3, 4, 12, 13, 14;
+  reserved "cooking_level", "cooking_xp", "perishable", "shelf_life_seconds", "spoils_into_ref";
+
+  optional int32 heals = 1;
+  // Potions carry one to four.
+  optional int32 doses = 2;
+  optional int32 burn_level = 5;
+  optional int32 duration = 6;
+  repeated UseEffect buff_effects = 7;
+  optional int32 restore_energy = 8;
+  optional int32 restore_mana = 9;
+  // Health per second after consumption.
+  optional float regen_per_second = 10;
+  optional float regen_duration = 11;
+}
+
+// How an item wears out, in the terms of whichever game reads it: what counts
+// as a use and how long its day is are that game's, so one row serves every
+// engine. Condition runs from life down to nothing.
+message WearInfo {
+  // Wear it takes before it is ruined.
+  optional int32 life = 1;
+  // Wear each use adds: a blow, a hit landed or taken, a cast.
+  optional int32 per_use = 2;
+  // Wear an in-game day adds while it sits anywhere.
+  optional float per_day = 3;
+  // Wear an in-game day adds while worn or held, in place of per_day.
+  optional float worn_per_day = 4;
+  // What it becomes once ruined; gone where unset.
+  optional string spoils_into_ref = 5;
+}
+
+// Carrying hints beyond a raw stack limit.
+message StackingInfo {
+  // Per-unit carried cap, distinct from storage max_stack.
+  optional int32 pack_max = 1;
+  // Storage only, e.g. gold bars.
+  optional bool no_pack = 2;
+  // Any item sharing this group substitutes for another, e.g. "food".
+  optional string pool_group = 3;
+}
+
+// Cells occupied in a spatial inventory, measured upright before rotation.
+// Distinct from DeployableInfo.size, which is the footprint once placed in the
+// world. Absent means a single cell.
+message GridFootprint {
+  optional int32 width = 1;
+  optional int32 height = 2;
+  optional bool no_rotate = 3;
+}
+
+// Weapon behaviour, melee and ranged alike. A range of zero or one is melee.
+message WeaponInfo {
+  optional float range = 1;
+  // Attacks per second; lower is slower.
+  optional float attack_speed = 2;
+  optional string projectile_ref = 3;
+  // Primary consumed ammunition, e.g. "arrow".
+  optional string ammo_ref = 4;
+  repeated string compatible_ammo = 5;
+  optional kbve.common.v1.Element damage_element = 6;
+  optional int32 min_damage = 7;
+  optional int32 max_damage = 8;
+  optional float crit_chance = 9;
+  optional float crit_damage = 10;
+  optional int32 windup_ticks = 11;
+  optional int32 recovery_ticks = 12;
+  // Zero is single-target.
+  optional int32 aoe_radius = 13;
+  // Occupies both hands even when the slot is a main hand.
+  optional bool two_handed = 14;
+  // Limited uses for wands and one-shots; zero is unlimited.
+  optional int32 charges = 15;
+}
+
+// Combustible behaviour, for furnaces, cookfires and campfires.
+message FuelInfo {
+  int32 burn_seconds = 1;
+  // Relative heat rating: a cookfire needs one, a smelter three.
+  optional int32 heat_output = 2;
+  optional string residue_ref = 3;
+  optional float residue_chance = 4;
+  // Regrows or crafts indefinitely, as wood does and coal does not.
+  optional bool renewable = 5;
+}
+
+// Storage capacity, for pouches, quivers and deployed chests.
+message ContainerInfo {
+  optional int32 added_slots = 1;
+  optional float volume_multiplier = 2;
+  // Fraction by which contained items weigh less.
+  optional float weight_reduction = 3;
+  // Tag filter; empty accepts anything.
+  repeated string category_filter = 4;
+  optional int32 storage_slots = 5;
+  optional bool shared_inventory = 6;
+  optional bool locked_by_default = 7;
+  // How fast what it holds wears, against the open: 0.25 keeps it four
+  // times as long.
+  optional float keeps = 8;
+  // The grid of cells it holds, for a grid inventory.
+  optional GridFootprint storage_grid = 9;
+  // What it may hold when first found: each with its chance, up to its
+  // quantity.
+  repeated kbve.common.v1.ItemAmount found_with = 10;
+}
+
+// Growth behaviour for seeds and saplings.
+message PlantingInfo {
+  string grows_into_ref = 1;
+  int32 grow_seconds = 2;
+  optional int32 yield_amount = 3;
+  // Tile slug, e.g. "farmland".
+  optional string required_tile = 4;
+  // Minimum light level, zero to 255.
+  optional int32 required_light = 5;
+  // Zero means rain-fed.
+  optional float water_per_hour = 6;
+  // The plant regrows rather than being destroyed.
+  optional bool multi_harvest = 7;
+  optional int32 regrow_seconds = 8;
+  optional string season = 9;
+  optional float frost_tolerance = 10;
+}
+
+// Flight and impact behaviour for arrows, bolts and thrown items.
+message ProjectileInfo {
+  optional float speed = 1;
+  // Zero is a flat trajectory; higher values arc.
+  optional float gravity = 2;
+  optional int32 pierce_count = 3;
+  optional string impact_effect_ref = 4;
+  optional string trail_ref = 5;
+  optional bool homing = 6;
+  optional int32 splash_radius = 7;
+  optional float splash_falloff = 8;
+}
+
+// Casting behaviour for scrolls, tomes, wands and staves.
+message SpellInfo {
+  // Slug of a spell in the spell domain, e.g. "fireball".
+  string spell_ref = 1;
+  optional int32 mana_cost = 2;
+  optional float cast_seconds = 3;
+  optional float cooldown_seconds = 4;
+  optional string scaling_stat = 5;
+  optional float scaling_multiplier = 6;
+  optional int32 base_damage = 7;
+  optional kbve.common.v1.Element element = 8;
+  optional float range = 9;
+  optional int32 aoe_radius = 10;
+  // Tomes add the spell to the caster's book permanently.
+  optional bool teaches_permanent = 11;
+  optional bool consumed_on_cast = 12;
+  optional int32 charges = 13;
+  repeated UseEffect side_effects = 14;
+}
+
+// Readable content, for lore books, journals and recipe books.
+message BookInfo {
+  optional string body_text = 1;
+  optional string body_text_ref = 2;
+  optional int32 reading_seconds = 3;
+  optional string teaches_recipe_ref = 4;
+  optional string teaches_spell_ref = 5;
+  optional string unlocks_lore_ref = 6;
+  optional bool consumed_on_read = 7;
+  optional string language = 8;
+  repeated string chapters = 9;
+}
+
+// What a key opens.
+message KeyInfo {
+  string unlocks_ref = 1;
+  // "door", "chest", "gate" or "cell".
+  optional string unlock_category = 2;
+  optional bool consumed_on_use = 3;
+  optional string grant_item_ref = 4;
+  // Unlocks before the key breaks; zero is unlimited.
+  optional int32 uses = 5;
+  optional string faction_lock = 6;
+}
+
+// Conveyance behaviour for boats, carts and mounts. Deprecated with
+// `Item.vehicle`: a vehicle is a docs/vehicledb frame.
+message VehicleInfo {
+  option deprecated = true;
+
+  optional float max_speed = 1;
+  optional float acceleration = 2;
+  optional float turn_rate = 3;
+  optional int32 passenger_capacity = 4;
+  // Empty means self-propelled.
+  optional string fuel_ref = 5;
+  optional float fuel_per_distance = 6;
+  // "water", "land", "air" or "amphibious".
+  optional string terrain_type = 7;
+  optional int32 cargo_slots = 8;
+  optional float cargo_weight_capacity = 9;
+  optional float damage_reduction = 10;
+  optional bool requires_leash = 11;
+}
+
+// Trigger behaviour for placed hazards.
+message TrapInfo {
+  // "step", "proximity" or "timer".
+  optional string trigger = 1;
+  optional int32 arming_seconds = 2;
+  optional int32 proximity_radius = 3;
+  // Uses before the trap is spent; zero is unlimited.
+  optional int32 max_triggers = 4;
+  optional bool reusable = 5;
+  repeated UseEffect on_trigger = 6;
+}
+
+// One tier of a set bonus.
+message SetBonus {
+  int32 pieces_required = 1;
+  optional string description = 2;
+  optional ItemBonuses stat_bonuses = 3;
+  repeated UseEffect effects = 4;
+}
+
+// A group of items granting bonuses when worn together.
+message ItemSet {
+  string set_id = 1;
+  string set_name = 2;
+  repeated string item_refs = 3;
+  repeated SetBonus bonuses = 4;
+}
+
+// An item definition.
+//
+// Supersedes kbve.schema.Object, which carried a single flat set of fields with
+// no per-facet sub-messages, and ows.Item.
+message Item {
+  reserved 42, 48;
+  reserved "skilling", "compress";
+
+  kbve.type.v1.Ulid id = 1;
+  // URL-safe identifier, e.g. "fire-flask".
+  string ref = 2;
+  string name = 3;
+  optional string title = 4;
+  optional string description = 5;
+  optional string lore = 6;
+
+  // Bitmask of ItemTypeFlag values.
+  int32 type_flags = 7;
+  kbve.common.v1.Rarity rarity = 8;
+  optional kbve.common.v1.Element element = 9;
+  repeated string tags = 10;
+
+  optional string img = 11;
+  optional string icon = 12;
+  optional string emoji = 13;
+  // Eight to 512.
+  optional int32 pixel_density = 14;
+  optional string sorting_layer = 15;
+  optional int32 sorting_order = 16;
+  optional string model_ref = 17;
+  optional string animation_ref = 18;
+  optional string sound_ref = 19;
+
+  optional int32 max_stack = 20;
+  optional bool stackable = 21;
+  optional float weight = 22;
+
+  optional int32 level_requirement = 23;
+  optional string quest_requirement = 24;
+
+  optional int32 buy_price = 25;
+  optional int32 sell_price = 26;
+  optional bool tradeable = 27;
+
+  optional bool consumable = 28;
+  optional int32 cooldown = 29;
+  // Primary action verb, e.g. "consume", "deploy".
+  optional string action = 30;
+  repeated UseEffect use_effects = 31;
+
+  optional EquipmentInfo equipment = 32;
+  repeated CraftingRecipe recipes = 33;
+  optional DeployableInfo deployable = 34;
+  repeated ItemSource sources = 35;
+
+  // Variants, upgrades and set pieces.
+  repeated string related_item_refs = 36;
+  optional string set_ref = 37;
+
+  repeated kbve.common.v1.Extension extensions = 38;
+  optional string credits = 39;
+  // Hidden from production builds.
+  optional bool drafted = 40;
+
+  optional FoodInfo food = 41;
+
+  repeated ItemAffinity resistances = 43;
+  repeated ItemAffinity affinities = 44;
+  repeated ScriptBinding scripts = 45;
+
+  // Superseded by wear; still read from older JSON snapshots.
+  optional int32 durability = 46;
+  optional int32 max_durability = 47;
+
+  optional StackingInfo stacking = 49;
+  // Shortcut for the common case where no other StackingInfo field is set.
+  optional string pool_group = 50;
+
+  optional WeaponInfo weapon = 51;
+  optional FuelInfo fuel = 52;
+  optional ContainerInfo container = 53;
+  optional PlantingInfo planting = 54;
+  optional ProjectileInfo projectile = 55;
+  optional TrapInfo trap = 56;
+  // Present when the item is itself an enchantment.
+  optional EnchantmentInfo enchantment = 57;
+
+  // Physical volume, parallel to weight, for volume-aware containers.
+  optional float volume = 58;
+
+  optional SpellInfo spell = 59;
+  optional BookInfo book = 60;
+  optional KeyInfo unlock = 61;
+  // Refused on every row: what a vehicle is is its docs/vehicledb frame.
+  optional VehicleInfo vehicle = 62 [deprecated = true];
+
+  // Tiles of light cast; zero emits none.
+  optional float light_radius = 63;
+  // Hex colour such as "#ffcc88", or a named slug such as "warm".
+  optional string light_color = 64;
+
+  // Numeric runtime identifier, authored per item and stable across builds.
+  // Primary lookup key for engines.
+  int32 key = 65;
+  // Whether a sprite asset exists, derived from img.
+  //
+  // Named img_present rather than has_img: `optional string img` makes C#
+  // emit a presence property called HasImg, and a field named has_img emits a
+  // value property of the same name, so the two collide and the type does not
+  // compile. The original itemdb.proto carries that collision.
+  optional bool img_present = 66;
+
+  // Bonuses authored flat in MDX. Heterogeneous by nature, mixing numbers such
+  // as cookingSpeed with boolean flags such as quantumFlux, so it is an
+  // arbitrary structure rather than the fixed-field ItemBonuses.
+  optional google.protobuf.Struct bonuses = 67;
+
+  optional GridFootprint grid = 68;
+
+  optional PlaceInfo place = 69;
+
+  optional CropInfo crop = 70;
+
+  optional WearInfo wear = 71;
+
+  // What using or holding it does, as prose for a reader. Apart from
+  // description, which says what it is.
+  optional string effects = 72;
+
+  // Whether it is worn or held rather than carried in a bag.
+  optional bool equipped = 73;
+
+  // The modular mesh it is drawn from, for items worn on a character.
+  // Deprecated with herbmail-game's SIDEKICK outfits, its only reader: kept
+  // so the rows that carry it still decode, and refused on any new row.
+  optional ItemModel model = 74 [deprecated = true];
+
+  // What it does fitted to a ship, for a part of one. The frame it fits is
+  // docs/vehicledb's; what it changes is here and nowhere else.
+  optional kbve.vehicle.v1.ModuleInfo module = 75;
+  // Set on an item that is a relic: whose art its picture is and how one is
+  // found. Its row carries the `relic` tag too.
+  optional Relic relic = 76;
+
+  // The day the row was last gone over by hand, as "2026-12-24": its picture,
+  // words, prices, stack and grid. "2024-01-01" is a row that never was. An
+  // edit across many rows leaves it alone.
+  optional string reviewed = 77;
+
+  // Set on an item that is another one in other colours, as a green apple is.
+  // A game with no model or picture of its own for it draws the other's.
+  optional ItemVariant variant = 78;
+
+  // What a tool is worth at the work it is for.
+  optional ToolInfo tool = 79;
+  // How a shield wards off blows.
+  optional ShieldInfo shield = 80;
+}
+
+// What a tool is worth at the work it is for.
+message ToolInfo {
+  // How far a well timed stroke goes, in plain strokes.
+  uint32 bite = 1;
+  // Wrong strokes on one piece of work that do it no harm.
+  uint32 spares = 2;
+}
+
+// How a shield wards off blows.
+message ShieldInfo {
+  // What it takes before it is knocked aside, and how much of that comes back
+  // in a second.
+  float guard = 1;
+  float mends_per_second = 2;
+  // How far round its bearer it covers, as the cosine of the angle.
+  float cover = 3;
+  // How long it takes to come up, and how long after that a blow is turned
+  // rather than only stopped.
+  float raise_seconds = 4;
+  float parry_seconds = 5;
+  // The share of their walk its bearer keeps behind it, from nought to one.
+  float pace = 6;
+  // How long a shove with it takes.
+  float shove_seconds = 7;
+}
+
+// Which item a variant is of, and how that one's picture becomes its own.
+message ItemVariant {
+  // Never itself a variant.
+  string of_ref = 1;
+  // Each colour of the other's picture that changes; the rest stay.
+  repeated Recolour recolours = 2;
+}
+
+// One colour of a picture for another, both as "#e42019".
+message Recolour {
+  string from = 1;
+  string to = 2;
+}
+
+// A piece of a modular character kit: the pack and set name the kit, the nodes
+// the meshes it switches on. Deprecated with `Item.model`.
+message ItemModel {
+  option deprecated = true;
+
+  string pack = 1;
+  string set = 2;
+  repeated string nodes = 3;
+  // The slot keys it occupies, so two pieces that claim one slot cannot both
+  // be worn.
+  repeated string slot_keys = 4;
+  // The kit's meshes it hides while worn, e.g. the hair under a helm.
+  repeated string covers = 5;
+}
+
+// Every item and set, as shipped to clients.
+message ItemRegistry {
+  kbve.common.v1.RegistryMeta meta = 1;
+  repeated Item items = 2;
+  repeated ItemSet sets = 3;
+}
+
+// What makes an item a relic: whom its 16px picture owes. The picture is
+// painted from the catalog variant its item's `icon` names, `<term>/<variant>`:
+// a term merges variants from several packs under several licences, so the
+// variant is what decides the licence. A relic binds, stacks and sells as
+// the item it is; nothing in the game has to learn a new kind of thing.
+message Relic {
+  reserved 1 to 4;
+  reserved "ref", "item_ref", "term_ref", "variant_ref";
+  // The colour ramp the art is painted in, named by the gem it is scribed from.
+  string ramp_ref = 5;
+  RelicCredit credit = 6;
+  // The i18n key for how one is come by, so the site and the game say it from
+  // one catalog.
+  string found_key = 7;
+  // What the catalog audit judged the variant: "eligible" or
+  // "eligible-with-credit". Carried, because the audit's output is not
+  // committed and a build has to refuse a site-only mark without it.
+  string verdict = 8;
+  // The row's own words on the picture, as the site shows them.
+  optional string description = 9;
+}
+
+// Whom a relic's picture is owed to, copied from the variant's own pack, never
+// the term's default licence, which is wrong for merged variants.
+message RelicCredit {
+  kbve.icon.v1.IconLicense license = 1;
+  string author = 2;
+  string source_url = 3;
+  // The line the credits screen shows as written. Empty only for a licence
+  // that asks for no credit.
+  string attribution_line = 4;
+  // The 16px art is a repaint, and CC BY asks that a change be said.
+  bool modified = 5;
+  // Where the licence text is.
+  string license_url = 6;
+}

@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package kbve.media.v1;
+
+import "kbve/common/v1/math.proto";
+
+// Held still for the whole capture, so two runs see one sky.
+enum Weather {
+  WEATHER_UNSPECIFIED = 0;
+  WEATHER_FAIR = 1;
+  WEATHER_BROKEN = 2;
+  WEATHER_OVERCAST = 3;
+  WEATHER_RAIN = 4;
+  WEATHER_STORM = 5;
+}
+
+// Positions here are the game world's own, in metres, and angles are degrees:
+// yaw counterclockwise seen from above, a camera's zero along -Z, pitch up, fov
+// over the frame's height.
+message Camera {
+  kbve.common.v1.Vec3D from = 1;
+  double yaw = 2;
+  double pitch = 3;
+  double fov = 4;
+}
+
+message Moment {
+  // Hours into the day, 0 to 24.
+  double hour = 1;
+  // How far round its month the moon is, 0 to 1.
+  optional double moon = 2;
+  Weather weather = 3;
+}
+
+// Who or what stands in the picture, and where.
+message Stand {
+  // The game's word for it: player, ally, ship, beast.
+  string who = 1;
+  // Its row, as vehicledb's fighter.
+  optional string ref = 2;
+  kbve.common.v1.Vec3D at = 3;
+  double yaw = 4;
+  optional double pitch = 5;
+  optional double roll = 6;
+  optional string outfit = 7;
+  // Metres a second, of a ship taken in flight.
+  optional kbve.common.v1.Vec3D velocity = 8;
+}
+
+// A story's panel in the picture: which dialogue, and how far into it.
+message Scene {
+  string dialogue_ref = 1;
+  uint32 step = 2;
+  // The n-th open choice at each choice on the way; the first where not given.
+  repeated uint32 picks = 3;
+}
+
+// One look at the place, and where on the site it goes.
+message Take {
+  string name = 1;
+  Moment moment = 2;
+  // A take with no slot is kept and shot, and goes nowhere.
+  optional string slot = 3;
+  string alt = 4;
+  optional string line = 5;
+}
+
+// A picture of a game that can be taken again.
+message Screenshot {
+  // mapdb's, where it stands in a place that has a row.
+  optional string place_ref = 1;
+  // The place's scene as it was when framed: changed since, the frame is to be
+  // looked at again.
+  optional string place_version = 2;
+  Camera camera = 3;
+  repeated Stand cast = 4;
+  optional Scene scene = 5;
+  repeated Take takes = 6;
+}
