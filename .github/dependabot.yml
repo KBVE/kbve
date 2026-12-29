@@ -9,10 +9,7 @@ updates:
           day: monday
       open-pull-requests-limit: 5
       labels:
-          - dependencies
-          - npm
-          - security
-          - update
+          - 'type::chore'
       ignore:
           - dependency-name: '@react-native-async-storage/async-storage'
             update-types:
@@ -29,10 +26,7 @@ updates:
           day: monday
       open-pull-requests-limit: 3
       labels:
-          - dependencies
-          - python
-          - security
-          - update
+          - 'type::chore'
 
     - package-ecosystem: cargo
       directory: /
@@ -42,10 +36,7 @@ updates:
           day: monday
       open-pull-requests-limit: 3
       labels:
-          - dependencies
-          - rust
-          - security
-          - update
+          - 'type::chore'
 
     - package-ecosystem: github-actions
       directory: /
@@ -55,10 +46,8 @@ updates:
           day: monday
       open-pull-requests-limit: 5
       labels:
-          - dependencies
-          - ci
-          - security
-          - update
+          - 'type::chore'
+          - 'area::ci'
 
     - package-ecosystem: docker
       directory: /
@@ -67,7 +56,5 @@ updates:
           interval: monthly
       open-pull-requests-limit: 3
       labels:
-          - dependencies
-          - docker
-          - security
-          - update
+          - 'type::chore'
+          - 'area::docker'

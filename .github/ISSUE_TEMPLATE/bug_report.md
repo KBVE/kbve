@@ -2,7 +2,7 @@
 name: Bug report
 about: Create a bug report on any of our KBVE services, besides Unity!
 title: '[Bug] : '
-labels: ["0", "bug"]
+labels: ["0", "type::bug"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 

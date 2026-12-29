@@ -2,7 +2,7 @@
 name: Music Request
 about: Request a song to the Jukebox
 title: '[MUSIC] : Song Title, keep the music tag in brackets'
-labels: ["0", "media"]
+labels: ["0", "type::feature"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 

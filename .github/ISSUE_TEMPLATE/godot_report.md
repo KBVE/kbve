@@ -2,7 +2,7 @@
 name: Godot Suggestion/Report
 about: Create a bug report or suggest a feature or improvement for our Godot-based games.
 title: '[Suggestion] : [Godot] : Your Title Here'
-labels: ["0", "bug", "godot"]
+labels: ["0", "type::bug", "area::godot"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 ---
