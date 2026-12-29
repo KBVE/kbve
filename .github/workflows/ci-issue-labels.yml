@@ -60,23 +60,3 @@ jobs:
                   key: ${{ steps.map.outputs.key }}
                   value: ${{ steps.map.outputs.value }}
                   idref: ${{ github.event.issue.node_id }}
-
-    # ---------------------------------------------------------------------------
-    # Failure tracker — surfaces failures as GitHub issues (#8186).
-    # Event-driven label automation — low risk but tracked for completeness.
-    # ---------------------------------------------------------------------------
-    track-label-jobs:
-        name: Track Label Automation
-        if: always()
-        needs: [assign]
-        permissions:
-            actions: read
-            issues: write
-            contents: read
-        uses: ./.github/workflows/utils-ci-failure-tracker.yml
-        with:
-            workflow_name: 'Organize Labels'
-            job_name: 'Label Automation'
-            run_id: ${{ github.run_id }}
-            run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            status: ${{ needs.assign.result == 'failure' && 'failure' || 'success' }}
