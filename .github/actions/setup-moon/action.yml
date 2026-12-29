@@ -63,6 +63,8 @@ runs:
           run: |
               curl -fsSL https://moonrepo.dev/install/moon.sh | bash -s -- "$MOON_VERSION"
               echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+              # Plugins come from GitHub releases: ghcr.io/moonrepo refuses anonymous pulls.
+              echo "MOON_PLUGINS_USE_URL_DIST=true" >> "$GITHUB_ENV"
 
         - name: Verify
           shell: bash
