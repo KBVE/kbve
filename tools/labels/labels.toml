@@ -261,11 +261,16 @@ name = "priority::low"
 color = "#0e8a16"
 description = "Minor issue, polish, or backlog improvement with no time pressure"
 
-# The project board's fields: `todo` sets Status, 0 to 6 set Matrix.
+# The project board's fields: `todo` and `backlog` set Status, 0 to 6 set Matrix.
 [[label]]
 name = "todo"
 color = "#71C2BC"
 description = "This issue is slated for progression."
+
+[[label]]
+name = "backlog"
+color = "#F03402"
+description = "This issue is postponed."
 
 [[label]]
 name = "0"

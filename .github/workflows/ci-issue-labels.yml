@@ -29,6 +29,7 @@ jobs:
                         'type::chore': ['Status', 'Todo'],
                         'type::bug': ['Status', 'Error'],
                         todo: ['Status', 'Todo'],
+                        backlog: ['Status', 'Backlog'],
                         'help wanted': ['Status', 'Support'],
                         ...Object.fromEntries(
                           [0, 1, 2, 3, 4, 5, 6].map((n) => [String(n), ['Matrix', String(n)]]),
