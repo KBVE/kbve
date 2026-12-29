@@ -1,30 +1,18 @@
 name: CI - Actionlint
 
-# Push as well as pull request, which is what lets the release pull request be
-# skipped below.
+# Pull request into dev only.
 #
-# This used to be a pull request lane only, so a workflow change that reached
-# dev without one was never linted -- thirteen of the last two hundred commits
-# touching .github carried no pull request reference. The dev->main release
-# pull request was the accidental backstop for that, and it paid for it by
-# re-linting the whole accumulated .github diff on every merge into dev.
+# There was a push lane too, on dev and main, which linted a sha a second time
+# after the pull request that proposed it had already linted it, and a third
+# time when main took the same tree. The dev->main release pull request reached
+# this workflow as well and skipped its one job on `head_ref != 'dev'` -- a
+# skipped job still opens a workflow run.
 #
-# With a push trigger the sha is linted when it lands, and the release pull
-# request -- whose head is the tip of dev, a commit that was pushed -- shows
-# that result, because check runs belong to the sha rather than to the run that
-# produced them. ci.yml and ci-codeql.yml are gated the same way.
+# What the push lane covered is a workflow change that reaches dev without a
+# pull request. That is now unlinted until someone dispatches this by hand.
 on:
-    push:
-        branches:
-            - dev
-            - main
-        paths:
-            - '.github/workflows/**'
-            - '.github/actions/**'
     pull_request:
-        branches:
-            - dev
-            - main
+        branches: [dev]
         paths:
             - '.github/workflows/**'
             - '.github/actions/**'
@@ -32,19 +20,17 @@ on:
 
 # `github.workflow` is fine here: nothing calls this workflow.
 #
-# Cancellation on a pull request only. A push is a commit that already landed
-# and is worth linting even if another follows; a pull request superseded by
-# its own next commit is not.
+# Cancellation is unconditional: a pull request superseded by its own next
+# commit is linting a diff nobody is proposing any more.
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    cancel-in-progress: true
 
 permissions: {}
 
 jobs:
     actionlint:
         name: actionlint + shellcheck
-        if: github.head_ref != 'dev'
         runs-on: ubuntu-latest
         timeout-minutes: 5
         permissions:
@@ -117,28 +103,3 @@ jobs:
                       echo "::warning::zizmor exited with $EC (likely a crash) — see logs above; surfacing as warning, not failure"
                   fi
                   exit 0
-
-    # One job rather than a failure/success pair. The pair reported the same
-    # five inputs twice and differed only in a status string, and their two
-    # conditions had to stay each other's exact complement by hand.
-    track:
-        name: Track Failures
-        # Pushes only, which is the rule ci.yml states and #17231 applied to
-        # ci-security: on a pull request the failure is the author's, it is
-        # already visible on the pull request, and tracking it would open an
-        # issue for every red branch. Before this workflow had a push trigger
-        # there was no event here that rule allowed, which is why the tracker
-        # could not be pointed at one.
-        if: ${{ always() && github.event_name == 'push' && (contains(needs.*.result, 'failure') || !contains(needs.*.result, 'cancelled')) }}
-        needs: [actionlint]
-        permissions:
-            actions: read
-            issues: write
-            contents: read
-        uses: ./.github/workflows/utils-ci-failure-tracker.yml
-        with:
-            workflow_name: 'CI - Actionlint'
-            job_name: 'actionlint'
-            run_id: ${{ github.run_id }}
-            run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-            status: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}

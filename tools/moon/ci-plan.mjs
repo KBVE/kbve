@@ -135,10 +135,17 @@ function queryTasks(range) {
     }
 }
 
-const base = resolveBase();
+// A scheduled run has no diff to be affected by, and it is the only lane left
+// that writes a rust cache anything else can read: the trunk push lanes are
+// gone, and a cache saved on a pull request is scoped to that pull request.
+// So it runs the whole graph rather than resolving a base that would come back
+// as the handful of commits since the last one.
+const scheduled = process.env['EVENT'] === 'schedule';
+const base = scheduled ? null : resolveBase();
 const head = sha('HEAD');
 const range = base && head ? { base, head } : null;
-if (!range) console.log('no resolvable base or head ref; falling back to the whole graph');
+if (!range && !scheduled) console.log('no resolvable base or head ref; falling back to the whole graph');
+if (scheduled) console.log('scheduled run: the whole graph, to refresh the shared caches');
 
 let byProject = range ? queryTasks(range) : null;
 let scoped = byProject !== null;
