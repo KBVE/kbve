@@ -1,0 +1,78 @@
+name: Runner image
+
+# Builds docker/runner on GitHub's machines, so the image never depends on a
+# runner made from it. A pull request only tests it; main publishes the version
+# in version.toml, once.
+on:
+    pull_request:
+        branches: [dev, main]
+        paths: &paths
+            - docker/runner/**
+            - .github/workflows/runner-image.yml
+    push:
+        branches: [main]
+        paths: *paths
+
+permissions: {}
+
+concurrency:
+    group: runner-image-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+    IMAGE: ghcr.io/kbve/kbve/runner
+
+jobs:
+    test:
+        name: Build and test
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: docker build -t "$IMAGE:test" docker/runner
+            - run: sh docker/runner/smoke.sh "$IMAGE:test"
+
+    publish:
+        name: Publish
+        if: github.event_name == 'push'
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+            packages: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            # A published version never changes, and an answer that is neither
+            # yes nor no stops the job rather than overwrite one.
+            - name: Is this version new?
+              id: version
+              run: |
+                  version=$(sed -nE 's/^version = "([0-9]+\.[0-9]+\.[0-9]+)"$/\1/p' docker/runner/version.toml)
+                  [ -n "$version" ] || { echo "::error::no version in docker/runner/version.toml"; exit 1; }
+                  if out=$(docker manifest inspect "$IMAGE:$version" 2>&1); then
+                      echo "$IMAGE:$version is already published"
+                  elif printf '%s' "$out" | grep -qiE 'manifest unknown|name unknown|not found'; then
+                      echo "new=$version" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "::error::cannot tell whether $IMAGE:$version exists: $out"
+                      exit 1
+                  fi
+            - name: Build, test and push
+              if: steps.version.outputs.new
+              env:
+                  VERSION: ${{ steps.version.outputs.new }}
+              run: |
+                  docker build -t "$IMAGE:$VERSION" docker/runner
+                  sh docker/runner/smoke.sh "$IMAGE:$VERSION"
+                  docker push "$IMAGE:$VERSION"
