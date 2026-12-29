@@ -2,7 +2,7 @@
 name: Media Center
 about: Create or request a Media object, image, video for any of our KBVE services.
 title: '[Media] :'
-labels: ["0", "media"]
+labels: ["0", "type::feature"]
 projects: ["kbve/5"]
 assignees: 'h0lybyte'
 

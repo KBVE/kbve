@@ -18,9 +18,8 @@
 	"prConcurrentLimit": 3,
 	"prHourlyLimit": 2,
 	"labels": [
-		"dependencies",
-		"kubernetes",
-		"update"
+		"type::chore",
+		"area::kube"
 	],
 	"schedule": [
 		"* 0-6 * * 1"
@@ -43,9 +42,6 @@
 			"matchUpdateTypes": [
 				"major"
 			],
-			"addLabels": [
-				"major"
-			],
 			"minimumReleaseAge": "7 days"
 		},
 		{
@@ -53,13 +49,13 @@
 				"digest"
 			],
 			"addLabels": [
-				"security"
+				"type::security"
 			]
 		}
 	],
 	"vulnerabilityAlerts": {
 		"labels": [
-			"security"
+			"type::security"
 		],
 		"schedule": null
 	}

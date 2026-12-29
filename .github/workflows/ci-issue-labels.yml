@@ -25,11 +25,9 @@ jobs:
               with:
                   script: |
                       const FIELDS = {
-                        codex: ['Status', 'AI'],
-                        enhancement: ['Status', 'Theory'],
-                        update: ['Status', 'Todo'],
-                        media: ['Status', 'Theory'],
-                        bug: ['Status', 'Error'],
+                        'type::feature': ['Status', 'Theory'],
+                        'type::chore': ['Status', 'Todo'],
+                        'type::bug': ['Status', 'Error'],
                         todo: ['Status', 'Todo'],
                         backlog: ['Status', 'Backlog'],
                         'help wanted': ['Status', 'Support'],
