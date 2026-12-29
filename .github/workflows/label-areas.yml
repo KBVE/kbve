@@ -1,0 +1,29 @@
+name: Label areas
+
+# A new pull request gets the area:: labels of the files it touches. A fork's
+# token cannot write, so its pull request is labelled by hand.
+on:
+    pull_request:
+        types: [opened]
+
+permissions: {}
+
+jobs:
+    area:
+        name: Area
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            issues: write
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: tools/labels
+            - run: python3 tools/labels/labels.py areas "$PR"
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+                  PR: ${{ github.event.pull_request.number }}
