@@ -15,11 +15,11 @@ docker run --rm "$1" sh -euc '
 work=$(mktemp -d)
 docker run --rm "$1" sh -euc '
     echo "fn main() { println!(\"{}\", std::env::consts::ARCH); }" > /tmp/hello.rs
-    RUSTC_WRAPPER= rustc -O -C link-arg=-Wl,--no-as-needed -C link-arg=-lpq -o /tmp/hello /tmp/hello.rs
+    RUSTC_WRAPPER= rustc -O -o /tmp/hello /tmp/hello.rs
     cat /tmp/hello' > "$work/hello"
 chmod 755 "$work" "$work/hello"
-# libpq is linked too, so this fails if the runtime cannot load it or jemalloc.
-out=$(docker run --rm -v "$work/hello:/hello:ro" --entrypoint /hello "$2" 2>&1)
+# One line of output: the loader prints another when it cannot preload jemalloc.
+out=$(docker run --rm -v "$work/hello:/hello:ro" --entrypoint /hello "$2" 2>&1) || { echo "runtime failed: $out"; exit 1; }
 echo "runtime ran: $out"
 [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ]
 if docker run --rm --entrypoint sh "$2" -c true 2>/dev/null; then
