@@ -12,11 +12,11 @@
 //! `transport::https` ahead of the fallback below.
 
 use axum::{
+    Router,
     extract::{OriginalUri, Request},
-    http::{header, StatusCode, Uri},
+    http::{StatusCode, Uri, header},
     response::{IntoResponse, Redirect},
     routing::get,
-    Router,
 };
 
 /// Where the site went. Overridable so a preview environment can point at its

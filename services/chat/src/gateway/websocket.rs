@@ -1,6 +1,6 @@
 use axum::{
-    extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
     extract::Request,
+    extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
     http::StatusCode,
     response::IntoResponse,
 };

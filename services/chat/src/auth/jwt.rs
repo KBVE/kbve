@@ -1,14 +1,14 @@
 use axum::{
     extract::Request,
-    http::{header, StatusCode},
+    http::{StatusCode, header},
     middleware::Next,
     response::IntoResponse,
 };
-use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
+use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
 use serde::{Deserialize, Serialize};
 use std::sync::{
-    atomic::{AtomicU64, Ordering},
     OnceLock,
+    atomic::{AtomicU64, Ordering},
 };
 
 pub const SUPABASE_AUDIENCE: &str = "authenticated";
@@ -236,7 +236,7 @@ pub async fn require_auth(mut req: Request, next: Next) -> impl IntoResponse {
 mod tests {
     use super::*;
     use axum::body::Body;
-    use jsonwebtoken::{encode, EncodingKey, Header};
+    use jsonwebtoken::{EncodingKey, Header, encode};
     use serial_test::serial;
     use std::time::{SystemTime, UNIX_EPOCH};
 

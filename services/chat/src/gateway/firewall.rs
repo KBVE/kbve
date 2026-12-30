@@ -14,7 +14,7 @@ use kbve_proto::kbve::platform::v1::{
     FirewallLimitStep, FirewallSnapshot, FirewallSubject, FirewallSubjectKind, FirewallSurface,
     FirewallVerdict, FirewallWordCategory, FirewallWordRule,
 };
-use shieldwall::{list, Counter, Firewall, NORMALIZATION, REPEAT};
+use shieldwall::{Counter, Firewall, NORMALIZATION, REPEAT, list};
 use tracing::{info, warn};
 
 use crate::gateway::kv;

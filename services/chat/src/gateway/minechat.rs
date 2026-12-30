@@ -41,8 +41,8 @@
 //!   IRC commands from this endpoint. If you want raw IRC, use `/ws`.
 
 use axum::{
-    extract::ws::{Message, WebSocket, WebSocketUpgrade},
     extract::Request,
+    extract::ws::{Message, WebSocket, WebSocketUpgrade},
     http::StatusCode,
     response::IntoResponse,
 };

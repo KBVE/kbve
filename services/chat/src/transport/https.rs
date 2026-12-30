@@ -2,11 +2,11 @@ use anyhow::Result;
 use std::{net::SocketAddr, time::Duration};
 
 use axum::{
+    Json, Router,
     extract::Request,
-    http::{header, request::Parts as RequestParts, HeaderName, HeaderValue, Method, StatusCode},
+    http::{HeaderName, HeaderValue, Method, StatusCode, header, request::Parts as RequestParts},
     response::IntoResponse,
     routing::get,
-    Json, Router,
 };
 use tokio::net::TcpListener;
 use tower_http::cors::{AllowOrigin, CorsLayer};
@@ -302,7 +302,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_valkey_outage_shows_in_health() {
-        use jedi::state::kv::{connect_valkey_pool, KvCache, KvCacheConfig};
+        use jedi::state::kv::{KvCache, KvCacheConfig, connect_valkey_pool};
 
         let pool = connect_valkey_pool("redis://127.0.0.1:1", 1).await.unwrap();
         let config = KvCacheConfig {
@@ -440,7 +440,7 @@ mod tests {
         query: &str,
         header: Option<(HeaderName, String)>,
     ) -> (StatusCode, Option<String>) {
-        use tokio_tungstenite::tungstenite::{client::IntoClientRequest, Error};
+        use tokio_tungstenite::tungstenite::{Error, client::IntoClientRequest};
 
         let mut req = format!("ws://{addr}{route}?game=psx{query}")
             .into_client_request()

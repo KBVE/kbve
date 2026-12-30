@@ -301,9 +301,7 @@ mod tests {
         let [Action::Create { description, .. }] = actions.as_slice() else {
             panic!("expected one create");
         };
-        assert!(description.contains(&format!(
-            "- **drive-1 from win:** last good copy {never}"
-        )));
+        assert!(description.contains(&format!("- **drive-1 from win:** last good copy {never}")));
         assert!(description.contains("drive-1 from mbp"));
 
         let open = filed("opened", description, None);
