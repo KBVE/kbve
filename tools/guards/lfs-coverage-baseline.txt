@@ -28,8 +28,6 @@
 #
 # Regenerate after an intentional change: moon run guards:sync-lfs-baseline
 
-apps/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
-apps/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
 apps/arcade/isometric/src-tauri/app-icon.png
 apps/arcade/isometric/src-tauri/assets/textures/creatures/badger/badger-sprite.png
 apps/arcade/isometric/src-tauri/assets/textures/creatures/boar/boar-sprite.png
@@ -132,6 +130,8 @@ apps/arcade/yuki/e2e/__screenshots__/chromium/yuki-vrm.spec.ts/yuki-vrm-canvas.p
 apps/arcade/yuki/e2e/__screenshots__/mobile-chrome/yuki-vrm.spec.ts/yuki-vrm-canvas.png
 apps/arcade/yuki/e2e/__screenshots__/mobile-safari/yuki-vrm.spec.ts/yuki-vrm-canvas.png
 apps/arcade/yuki/e2e/__screenshots__/webkit/yuki-vrm.spec.ts/yuki-vrm-canvas.png
+apps/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
+apps/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
 apps/friendslop/godot-friendslop/addons/gdUnit4/src/core/assets/touch-button.png
 apps/friendslop/godot-friendslop/addons/gdUnit4/src/reporters/html/template/css/logo.png
 apps/friendslop/godot-friendslop/addons/gdUnit4/src/ui/settings/logo.png
