@@ -68,6 +68,9 @@ projects:
         # kanban, platform) into the site's data directory.
         dashboard-feeds: 'tools/dashboard-feeds'
 
+        # Compares the versions pinned here against their upstream releases.
+        release-watch: 'tools/release-watch'
+
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 

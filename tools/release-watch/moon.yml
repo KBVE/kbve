@@ -1,0 +1,43 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Compares every operator, chart and platform version the cluster runs against
+# its upstream releases, so upgrades are found by looking once a week rather
+# than by something breaking.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # Byte-compiles watch.py and parses watch.toml. Offline: the watch itself
+    # needs the GitHub API, and PyYAML for the manifests it scans.
+    check:
+        script: >-
+            uv run --no-project python -m py_compile tools/release-watch/watch.py &&
+            uv run --no-project python -c "import tomllib; tomllib.load(open('tools/release-watch/watch.toml', 'rb'))"
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Checks that every pin still matches the file it reads.
+    test:
+        command: "uv run --no-project python -m unittest discover -s tools/release-watch -p 'test_*.py'"
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Read-only: it reads the pins, asks the node its versions and queries
+    # upstreams, so it is local only. On GitLab the weekly dashboard-feeds job
+    # ran it too, through `feeds.py platform`, which reads its --json output.
+    # Its GitHub token is optional: GH_TOKEN, GITHUB_TOKEN or `gh auth token`.
+    # Without one the API is anonymous, 60 requests an hour, which a full run
+    # can use up. No GitHub workflow runs it.
+    watch:
+        command: 'uv run --script tools/release-watch/watch.py'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

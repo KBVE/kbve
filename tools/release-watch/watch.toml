@@ -1,0 +1,190 @@
+# Pins the Argo Application scan cannot see. Helm charts and GitHub sources
+# pinned to a tag are found from kube/**/application*.yaml on their own, so an
+# entry here is only for a version that lives in a URL, an image reference or
+# the running cluster.
+#
+# `match` is a regex whose first group is the version as it appears in `file`.
+# `github` is where newer releases are looked for.
+#
+# kube/ has not moved into this repository yet. A pin is skipped while the
+# top-level path its `file` lives under is absent, or the one named by
+# `requires` for a pin whose file is elsewhere but only means something beside
+# that tree. Once the path exists the pin is live, and a file that is missing
+# or no longer matches fails the tests instead of being skipped.
+
+[[pin]]
+name = "argo-cd"
+file = "kube/argocd/manifests/kustomization.yaml"
+match = 'argo-cd/v([0-9.]+)/'
+github = "argoproj/argo-cd"
+
+[[pin]]
+name = "cert-manager"
+file = "kube/cert-manager/manifests/kustomization.yaml"
+match = 'download/v([0-9.]+)/cert-manager'
+github = "cert-manager/cert-manager"
+
+# The chart scan covers the operator; the CRDs are fetched separately and have
+# to move with it.
+[[pin]]
+name = "clickhouse-crds"
+file = "kube/clickhouse-crds/manifests/kustomization.yaml"
+match = 'release-([0-9.]+)/'
+github = "Altinity/clickhouse-operator"
+
+# Pinned past the chart's appVersion on purpose, so it is tracked on its own.
+[[pin]]
+name = "cnpg-operator"
+file = "kube/cnpg/manifests/values.yaml"
+match = "tag: '([0-9.]+)'"
+github = "cloudnative-pg/cloudnative-pg"
+
+[[pin]]
+name = "valkey-image"
+file = "kube/valkey/manifests/values.yaml"
+match = "tag: '([0-9.]+)'"
+github = "valkey-io/valkey"
+
+[[pin]]
+name = "barman-cloud-plugin"
+file = "kube/cnpg/plugins/barman-cloud-plugin.yaml"
+match = 'plugin-barman-cloud:v([0-9.]+)'
+github = "cloudnative-pg/plugin-barman-cloud"
+
+[[pin]]
+name = "rabbitmq-cluster-operator"
+file = "kube/rabbitmq/manifests/cluster-operator.yaml"
+match = 'cluster-operator:([0-9.]+)'
+github = "rabbitmq/cluster-operator"
+
+[[pin]]
+name = "rabbitmq"
+file = "kube/rabbitmq/manifests/rabbitmq-cluster.yaml"
+match = 'rabbitmq:([0-9.]+)-management'
+github = "rabbitmq/rabbitmq-server"
+
+[[pin]]
+name = "kubevirt"
+file = "kube/kubevirt/manifests/kubevirt-operator.yaml"
+match = 'virt-operator:v([0-9.]+)'
+github = "kubevirt/kubevirt"
+
+[[pin]]
+name = "cdi"
+file = "kube/cdi/manifests/cdi-operator.yaml"
+match = 'cdi-operator:v([0-9.]+)'
+github = "kubevirt/containerized-data-importer"
+
+[[pin]]
+name = "multus"
+file = "kube/multus/manifests/multus-daemonset.yaml"
+match = 'multus-cni:v([0-9.]+)'
+github = "k8snetworkplumbingwg/multus-cni"
+
+[[pin]]
+name = "coredns"
+file = "kube/coredns/manifests/deployment.yaml"
+match = 'coredns/coredns:v([0-9.]+)'
+github = "coredns/coredns"
+
+[[pin]]
+name = "vector"
+file = "kube/vector/manifests/vector-daemonset.yaml"
+match = 'timberio/vector:([0-9.]+)'
+github = "vectordotdev/vector"
+
+# The four raw envoy pins move together; one entry each so a straggler shows.
+[[pin]]
+name = "envoy-gatewayclass"
+file = "kube/envoy-gateway/manifests/gatewayclass.yaml"
+match = 'envoy:distroless-v([0-9.]+)@'
+github = "envoyproxy/envoy"
+
+[[pin]]
+name = "envoy-headscale"
+file = "kube/headscale/manifests/edge.yaml"
+match = 'envoy:distroless-v([0-9.]+)@'
+github = "envoyproxy/envoy"
+
+[[pin]]
+name = "envoy-kbve-gateway"
+file = "kube/kbve/manifests/kbve-gateway.yaml"
+match = 'envoy:distroless-v([0-9.]+)@'
+github = "envoyproxy/envoy"
+
+[[pin]]
+name = "envoy-supabase-gateway"
+file = "kube/supabase-gateway/manifests/gateway.yaml"
+match = 'envoy:distroless-v([0-9.]+)@'
+github = "envoyproxy/envoy"
+
+[[pin]]
+name = "buildkit"
+file = "kube/buildkit/manifests/buildkitd.yaml"
+match = 'moby/buildkit:v([0-9.]+)'
+github = "moby/buildkit"
+
+# The runner image's buildctl, which has to equal the daemon above, the one it
+# talks to.
+[[pin]]
+name = "buildkit-client"
+file = "docker/runner/Dockerfile"
+match = '(?m)^ARG BUILDKIT_VERSION=([0-9.]+)'
+github = "moby/buildkit"
+
+[[pin]]
+name = "clickhouse-server"
+file = "kube/clickhouse/manifests/clickhouse-installation.yaml"
+match = 'clickhouse-server:([0-9.]+)'
+github = "ClickHouse/ClickHouse"
+
+[[pin]]
+name = "clickhouse-keeper"
+file = "kube/clickhouse/manifests/clickhouse-keeper.yaml"
+match = 'clickhouse-keeper:([0-9.]+)'
+github = "ClickHouse/ClickHouse"
+
+[[pin]]
+name = "valkey-rows"
+file = "kube/rows/manifests/valkey.yaml"
+match = 'valkey/valkey:([0-9.]+)-alpine'
+github = "valkey-io/valkey"
+
+[[pin]]
+name = "supabase-auth"
+file = "kube/auth/manifests/supabase-gotrue-auth.yaml"
+match = 'supabase/gotrue:v([0-9.]+)'
+github = "supabase/auth"
+
+[[pin]]
+name = "supabase-storage-api"
+file = "kube/storage-api/manifests/storage-api-deployment.yaml"
+match = 'supabase/storage-api:v([0-9.]+)'
+github = "supabase/storage"
+
+# The worker machine config sits outside every kustomization.
+[[pin]]
+name = "talos-installer"
+file = "kube/talos-worker.yaml"
+match = 'siderolabs/installer:v([0-9.]+)'
+github = "siderolabs/talos"
+
+# Talos and Kubernetes are set with talosctl, not from this repo, so the node is
+# asked; the client pinned beside it stands in where the node cannot be reached.
+# .prototools carries no talosctl or kubectl until kube/ and the cluster it
+# describes are here, hence `requires`.
+[[pin]]
+name = "talos"
+live = "talos"
+requires = "kube"
+file = ".prototools"
+match = '(?m)^talosctl = "([0-9.]+)"'
+github = "siderolabs/talos"
+
+[[pin]]
+name = "kubernetes"
+live = "kubelet"
+requires = "kube"
+file = ".prototools"
+match = '(?m)^kubectl = "([0-9.]+)"'
+github = "kubernetes/kubernetes"
