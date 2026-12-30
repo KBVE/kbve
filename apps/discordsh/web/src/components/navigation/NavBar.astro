@@ -1,127 +1,80 @@
 ---
-import ReactNavBar from './ReactNavBar.tsx';
+import { NAV_ITEMS, isActive } from '@/lib/nav';
+import NavIcon from './NavIcon.astro';
 
 const currentPath = Astro.url.pathname;
 ---
 
-<nav class="nav-bar not-content flex items-center gap-1">
-	{/* Desktop nav links — uniform icon row */}
+<nav class="nav-bar not-content" aria-label="Main">
+	{
+		/* Home is the logo's job; a "Home" beside it said the same thing twice. */
+	}
 	<div class="desktop-links">
-		<a
-			href="/"
-			class:list={[
-				'nav-link',
-				{ active: currentPath === '/' || currentPath === '' },
-			]}
-			data-astro-prefetch
-			data-tooltip-id="home">
-			<svg
-				class="nav-icon"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round">
-				<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z">
-				</path><polyline points="9 22 9 12 15 12 15 22"></polyline>
-			</svg>
-		</a>
-		<a
-			href="/docs"
-			class:list={[
-				'nav-link',
-				{
-					active: currentPath.startsWith('/docs'),
-				},
-			]}
-			data-astro-prefetch
-			data-tooltip-id="docs">
-			<svg
-				class="nav-icon"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round">
-				<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path
-					d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z">
-				</path>
-			</svg>
-		</a>
-		<a
-			href="/dashboard"
-			class:list={[
-				'nav-link',
-				{ active: currentPath.startsWith('/dashboard') },
-			]}
-			data-astro-prefetch
-			data-tooltip-id="dashboard">
-			<svg
-				class="nav-icon"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round">
-				<rect x="3" y="3" width="7" height="7"></rect><rect
-					x="14"
-					y="3"
-					width="7"
-					height="7">
-				</rect><rect x="14" y="14" width="7" height="7"></rect><rect
-					x="3"
-					y="14"
-					width="7"
-					height="7">
-				</rect>
-			</svg>
-		</a>
-
 		{
-			/* Auth icon slot — static login icon with skeleton z-overlay, no tooltip (has dropdown) */
+			NAV_ITEMS.filter((item) => item.href !== '/').map((item) => (
+				<a
+					href={item.href}
+					class:list={[
+						'nav-link',
+						{ active: isActive(item, currentPath) },
+					]}
+					data-astro-prefetch
+					aria-current={
+						isActive(item, currentPath) ? 'page' : undefined
+					}>
+					<NavIcon name={item.icon} class="nav-icon" />
+					{item.label}
+				</a>
+			))
 		}
-		<div id="nav-auth-desktop" class="nav-link nav-auth-icon">
-			<svg
-				class="nav-icon auth-login-icon"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round">
-				<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4">
-				</path><polyline points="10 17 15 12 10 7"></polyline><line
-					x1="15"
-					y1="12"
-					x2="3"
-					y2="12">
-				</line>
-			</svg>
-			<div class="auth-skeleton">
-				<div class="skeleton-pulse"></div>
-			</div>
-		</div>
 	</div>
 
-	{/* Add-bot CTA — desktop only */}
-	<a href="/discord" class="nav-cta">
+	{
+		/* The island renders the avatar and the menu into here, if it ever loads. */
+	}
+	<div id="nav-auth-desktop" class="nav-auth-slot">
+		<button
+			type="button"
+			class="nav-auth"
+			data-nav-auth
+			aria-label="Sign in">
+			<svg
+				class="nav-icon"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+				<polyline points="10 17 15 12 10 7"></polyline>
+				<line x1="15" y1="12" x2="3" y2="12"></line>
+			</svg>
+			<span class="nav-auth-label">Sign in</span>
+		</button>
+	</div>
+
+	<a href="/discord/" class="nav-cta">
 		<span class="nav-cta-prompt">$</span> add bot
 	</a>
 
-	{/* Single shared tooltip — positioned via $activeTooltip nanostore */}
-	<div id="nav-tooltip" class="nav-tooltip" aria-hidden="true">
-		<span id="nav-tooltip-text"></span>
-	</div>
-
-	{/* Mobile hamburger */}
-	<button
-		id="nav-hamburger"
-		type="button"
-		class="hamburger-btn"
-		aria-label="Open menu">
+	{
+		/*
+		The drawer opens on a checkbox rather than on a click handler, so it works
+		before -- or without -- any JavaScript. The hamburger used to be markup
+		whose listener was attached inside a React effect: on a slow connection it
+		was a button that did nothing, and with JS off it was a site with no
+		navigation at all on a phone.
+	*/
+	}
+	<input
+		type="checkbox"
+		id="nav-drawer"
+		class="drawer-toggle"
+		aria-label="Menu"
+	/>
+	<label class="hamburger-btn" for="nav-drawer" title="Menu">
 		<svg
 			class="hamburger-icon"
 			viewBox="0 0 24 24"
@@ -129,174 +82,216 @@ const currentPath = Astro.url.pathname;
 			stroke="currentColor"
 			stroke-width="2"
 			stroke-linecap="round"
-			stroke-linejoin="round">
+			stroke-linejoin="round"
+			aria-hidden="true">
 			<line x1="3" y1="12" x2="21" y2="12"></line>
 			<line x1="3" y1="6" x2="21" y2="6"></line>
 			<line x1="3" y1="18" x2="21" y2="18"></line>
 		</svg>
-	</button>
-
-	{/* React handles: auth state, portals, drawer, modal */}
-	<ReactNavBar client:only="react" currentPath={currentPath} />
+	</label>
 </nav>
 
 <script>
-	import { $activeTooltip, openTooltip, closeTooltip } from '@kbve/droid';
+	import { armNavAuth } from '@/lib/navAuth';
 
-	const LABELS: Record<string, string> = {
-		home: 'Home',
-		docs: 'Docs',
-		dashboard: 'Dashboard',
-	};
+	// Escape closes the drawer, and an open drawer does not scroll the page
+	// behind it. Both are affordances on top of a drawer that already opens and
+	// closes without this script.
+	function armDrawer() {
+		const toggle = document.getElementById(
+			'nav-drawer',
+		) as HTMLInputElement | null;
+		if (!toggle) return;
 
-	function setup(): (() => void) | undefined {
-		const tooltip = document.getElementById('nav-tooltip');
-		const text = document.getElementById('nav-tooltip-text');
-		if (!tooltip || !text) return;
+		const sync = () => {
+			document.body.style.overflow = toggle.checked ? 'hidden' : '';
+		};
+		toggle.addEventListener('change', sync);
+		sync();
 
-		// Attach hover listeners to each nav icon with a tooltip ID
-		document
-			.querySelectorAll<HTMLElement>('[data-tooltip-id]')
-			.forEach((el) => {
-				el.addEventListener('mouseenter', () => {
-					const id = el.dataset.tooltipId;
-					if (id) openTooltip(id);
-				});
-				el.addEventListener('mouseleave', () => closeTooltip());
-			});
-
-		// Subscribe to the shared store — position and show the single tooltip element
-		const unsub = $activeTooltip.subscribe((id) => {
-			if (!id || !LABELS[id]) {
-				tooltip.style.opacity = '0';
-				tooltip.style.pointerEvents = 'none';
-				return;
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && toggle.checked) {
+				toggle.checked = false;
+				sync();
 			}
-
-			const trigger = document.querySelector<HTMLElement>(
-				`[data-tooltip-id="${id}"]`,
-			);
-			if (!trigger) return;
-
-			const rect = trigger.getBoundingClientRect();
-			text.textContent = LABELS[id];
-			tooltip.style.opacity = '1';
-			tooltip.style.left = `${rect.left + rect.width / 2}px`;
-			tooltip.style.top = `${rect.bottom + 6}px`;
 		});
-
-		return unsub;
 	}
 
-	// Clean up store subscription before page swap to prevent listener leaks
-	let cleanup: (() => void) | undefined;
-	function teardown() {
-		cleanup?.();
-	}
-
-	// Run on initial load and after view transitions
 	function init() {
-		teardown();
-		cleanup = setup();
+		armDrawer();
+		armNavAuth();
 	}
+
 	init();
 	document.addEventListener('astro:after-swap', init);
-	document.addEventListener('astro:before-swap', teardown);
 </script>
 
 <style>
+	/* The header is dark in both themes, so these colours are too. The active
+	   pill used to be --sl-color-accent-low, which the light theme sets to
+	   near-white: a white blob on a black bar. */
 	.nav-bar {
-		gap: 0.25rem;
+		--nav-idle: #a1a1aa;
+		--nav-hot: #f4f4f5;
+		--nav-tint: rgba(255, 255, 255, 0.06);
+		--nav-line: rgba(255, 255, 255, 0.1);
+
+		display: flex;
+		flex: 1;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.5rem;
 	}
 
 	.desktop-links {
 		display: none;
 		align-items: center;
 		gap: 0.25rem;
+		margin-inline-end: auto;
 	}
 
-	/* Auth icon slot */
-	.nav-auth-icon {
+	.nav-link {
 		position: relative;
-		cursor: pointer;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		height: 2.25rem;
+		padding: 0 0.75rem;
+		border-radius: 0.5rem;
+		color: var(--nav-idle);
+		font-size: 0.875rem;
+		font-weight: 500;
+		text-decoration: none;
+		transition:
+			background-color 150ms ease,
+			color 150ms ease;
 	}
-
-	.auth-login-icon {
-		transition: opacity 300ms ease;
+	.nav-link:hover {
+		background-color: var(--nav-tint);
+		color: var(--nav-hot);
 	}
-
-	/* Hide login icon when React renders the avatar */
-	.nav-auth-icon:has([data-auth-avatar]) .auth-login-icon {
-		opacity: 0;
-		pointer-events: none;
+	.nav-link.active {
+		color: var(--nav-hot);
 	}
-
-	.auth-skeleton {
+	/* The underline sits on the header's bottom edge, so the current page is
+	   marked where the eye already reads the bar's boundary. */
+	.nav-link.active::after {
+		content: '';
 		position: absolute;
-		inset: 0;
-		z-index: 2;
+		left: 0.75rem;
+		right: 0.75rem;
+		bottom: calc((2.25rem - 3.5rem) / 2);
+		height: 2px;
+		border-radius: 2px 2px 0 0;
+		background: var(--sl-color-accent, #8b5cf6);
+	}
+
+	.nav-icon {
+		width: 1rem;
+		height: 1rem;
+		flex-shrink: 0;
+		opacity: 0.75;
+	}
+	.nav-link:hover .nav-icon,
+	.nav-link.active .nav-icon {
+		opacity: 1;
+	}
+	.nav-link.active .nav-icon {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+
+	/* A rem width rather than the label's, so it does not depend on which font
+	   has loaded. */
+	.nav-auth-slot {
+		position: relative;
+		display: none;
+		flex: none;
+		width: 6.5rem;
+		height: 2.25rem;
+	}
+	.nav-auth {
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		opacity: 1;
-		transition: opacity 2s ease-in-out;
-		pointer-events: none;
-	}
-
-	.nav-auth-icon:has([data-auth-ready]) .auth-skeleton {
-		opacity: 0;
-	}
-
-	.skeleton-pulse {
-		width: 0.75rem;
-		height: 0.75rem;
-		border-radius: 50%;
-		background: var(--sl-color-accent);
-		animation: skeleton-pulse 1.5s ease-in-out infinite;
-	}
-
-	@keyframes skeleton-pulse {
-		0%,
-		100% {
-			opacity: 0.2;
-			transform: scale(0.7);
-		}
-		50% {
-			opacity: 0.7;
-			transform: scale(1);
-		}
-	}
-
-	/* Shared tooltip — single element, positioned via JS */
-	.nav-tooltip {
-		position: fixed;
-		z-index: 50;
-		transform: translateX(-50%);
-		padding: 0.25rem 0.625rem;
-		border-radius: 0.375rem;
-		background: var(--sl-color-bg-nav, #18181b);
-		border: 1px solid var(--sl-color-hairline, #27272a);
-		color: var(--sl-color-white, #e2e8f0);
-		font-size: 0.6875rem;
-		font-weight: 500;
-		letter-spacing: 0.01em;
-		pointer-events: none;
-		opacity: 0;
-		transition: opacity 150ms ease;
+		gap: 0.45rem;
+		width: 100%;
+		height: 100%;
+		padding: 0;
 		white-space: nowrap;
-		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--nav-line);
+		border-radius: 0.5rem;
+		background: none;
+		color: var(--nav-hot);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 500;
+		cursor: pointer;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease;
+	}
+	.nav-auth:hover {
+		background-color: var(--nav-tint);
+		border-color: rgba(255, 255, 255, 0.2);
+	}
+	/* Signed in, the slot grows to the name pill. It grows leftward into the
+	   space the links' auto margin leaves, so nothing beside it moves. */
+	.nav-auth-slot:has([data-auth-avatar]) {
+		width: auto;
+		min-width: 6.5rem;
+		max-width: 12rem;
+	}
+	.nav-auth-slot:has([data-auth-avatar]) > .nav-auth {
+		display: none;
+	}
+	.nav-auth-slot :global([data-auth-avatar]) {
+		position: static;
+		justify-content: flex-start;
+		gap: 0.5rem;
+		width: 100%;
+		min-width: 0;
+		padding: 0 0.85rem 0 0.25rem;
+		border: 1px solid var(--nav-line);
+		border-radius: 9999px;
+		background: none;
+		color: var(--nav-hot);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 500;
+		transition:
+			background-color 150ms ease,
+			border-color 150ms ease;
+	}
+	.nav-auth-slot :global([data-auth-avatar]:hover),
+	.nav-auth-slot :global([data-auth-avatar][aria-expanded='true']) {
+		background-color: var(--nav-tint);
+		border-color: rgba(255, 255, 255, 0.2);
+	}
+	.nav-auth-slot :global([data-auth-avatar]:focus-visible) {
+		outline: 2px solid var(--sl-color-accent, #8b5cf6);
+		outline-offset: 2px;
+	}
+	.nav-auth-slot :global([data-auth-avatar] img) {
+		flex: none;
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+	.nav-auth-slot :global(.nav-user-name) {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
-	/* Add-bot CTA */
 	.nav-cta {
 		display: none;
 		align-items: center;
 		gap: 0.35rem;
-		margin-left: 0.5rem;
-		font-family: ui-monospace, 'SF Mono', Menlo, monospace;
-		font-size: 0.78rem;
+		height: 2.25rem;
+		padding: 0 0.95rem;
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
 		font-weight: 600;
-		padding: 0.4rem 0.85rem;
 		border-radius: 0.5rem;
 		text-decoration: none;
 		color: #fff;
@@ -305,24 +300,49 @@ const currentPath = Astro.url.pathname;
 			var(--sl-color-accent, #8b5cf6),
 			#7c3aed 70%
 		);
-		box-shadow: 0 4px 16px
-			color-mix(in srgb, var(--sl-color-accent, #8b5cf6) 35%, transparent);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.18),
+			0 4px 14px
+				color-mix(
+					in srgb,
+					var(--sl-color-accent, #8b5cf6) 30%,
+					transparent
+				);
 		transition:
-			transform 150ms ease,
+			filter 150ms ease,
 			box-shadow 200ms ease;
 	}
 	.nav-cta:hover {
-		transform: translateY(-1px);
-		box-shadow: 0 6px 22px
-			color-mix(in srgb, var(--sl-color-accent, #8b5cf6) 50%, transparent);
+		filter: brightness(1.1);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.18),
+			0 6px 20px
+				color-mix(
+					in srgb,
+					var(--sl-color-accent, #8b5cf6) 45%,
+					transparent
+				);
 	}
 	.nav-cta-prompt {
-		opacity: 0.75;
+		opacity: 0.7;
 	}
-	@media (min-width: 768px) {
-		.nav-cta {
-			display: inline-flex;
-		}
+
+	.nav-link:focus-visible,
+	.nav-auth:focus-visible,
+	.nav-cta:focus-visible {
+		outline: 2px solid var(--sl-color-accent, #8b5cf6);
+		outline-offset: 2px;
+	}
+
+	.drawer-toggle {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	.hamburger-btn {
@@ -331,75 +351,43 @@ const currentPath = Astro.url.pathname;
 		justify-content: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border-radius: 0.375rem;
-		border: none;
-		background: none;
-		color: var(--sl-color-gray-2, #a1a1aa);
+		border-radius: 0.5rem;
+		color: var(--nav-idle);
 		cursor: pointer;
-		transition: color 150ms ease;
+		transition:
+			color 150ms ease,
+			background-color 150ms ease;
 	}
 	.hamburger-btn:hover {
-		color: var(--sl-color-white, #e2e8f0);
+		color: var(--nav-hot);
+		background-color: var(--nav-tint);
+	}
+	.drawer-toggle:focus-visible + .hamburger-btn {
+		outline: 2px solid var(--sl-color-accent, #8b5cf6);
 	}
 	.hamburger-icon {
 		width: 1.25rem;
 		height: 1.25rem;
 	}
 
-	@media (min-width: 768px) {
-		.desktop-links {
-			display: flex;
+	/* Someone who has asked the system for less motion gets a drawer that is
+	   simply there or not, rather than one that slides. */
+	@media (prefers-reduced-motion: reduce) {
+		.nav-link,
+		.nav-auth,
+		.nav-cta {
+			transition: none;
+		}
+	}
+
+	@media (min-width: 50em) {
+		.desktop-links,
+		.nav-auth-slot,
+		.nav-cta {
+			display: inline-flex;
 		}
 		.hamburger-btn {
 			display: none;
-		}
-	}
-
-	.nav-icon {
-		width: 1rem;
-		height: 1rem;
-		flex-shrink: 0;
-		opacity: 0.8;
-	}
-
-	.nav-link {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 2rem;
-		height: 2rem;
-		border-radius: 0.375rem;
-		color: var(--sl-color-gray-2, #94a3b8);
-		text-decoration: none;
-		transition:
-			background-color 150ms ease,
-			color 150ms ease,
-			transform 200ms ease,
-			box-shadow 200ms ease;
-	}
-
-	.nav-link:hover {
-		background-color: var(--sl-color-gray-6, rgba(148, 163, 184, 0.1));
-		color: var(--sl-color-white, #e2e8f0);
-		transform: scale(1.1);
-		box-shadow: 0 2px 8px rgba(139, 92, 246, 0.15);
-	}
-
-	.nav-link.active {
-		background-color: var(--sl-color-accent-low);
-		color: var(--sl-color-accent);
-		box-shadow: 0 0 0 1px
-			color-mix(in srgb, var(--sl-color-accent) 30%, transparent);
-	}
-
-	.nav-link:hover .nav-icon,
-	.nav-link.active .nav-icon {
-		opacity: 1;
-	}
-
-	@media (max-width: 767px) {
-		.nav-bar {
-			gap: 0.5rem;
 		}
 	}
 </style>

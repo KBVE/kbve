@@ -1,12 +1,20 @@
 {
+	"id": "/",
 	"name": "Discord.sh",
 	"short_name": "Discord.sh",
-	"description": "Find your next Discord server",
+	"description": "Find Discord servers and bots, ranked by the votes of the people who use them.",
+	"lang": "en",
+	"dir": "ltr",
 	"start_url": "/",
 	"scope": "/",
 	"display": "standalone",
+	"orientation": "any",
 	"background_color": "#0a0a0f",
 	"theme_color": "#0a0a0f",
+	"categories": [
+		"social",
+		"entertainment"
+	],
 	"icons": [
 		{
 			"src": "/icon-192.png",
@@ -19,10 +27,45 @@
 			"type": "image/png"
 		},
 		{
-			"src": "/icon-512.png",
+			"src": "/icon-maskable-512.png",
 			"sizes": "512x512",
 			"type": "image/png",
 			"purpose": "maskable"
+		}
+	],
+	"shortcuts": [
+		{
+			"name": "Browse servers",
+			"url": "/servers/",
+			"icons": [
+				{
+					"src": "/icon-192.png",
+					"sizes": "192x192",
+					"type": "image/png"
+				}
+			]
+		},
+		{
+			"name": "Categories",
+			"url": "/c/",
+			"icons": [
+				{
+					"src": "/icon-192.png",
+					"sizes": "192x192",
+					"type": "image/png"
+				}
+			]
+		},
+		{
+			"name": "Dashboard",
+			"url": "/dashboard/",
+			"icons": [
+				{
+					"src": "/icon-192.png",
+					"sizes": "192x192",
+					"type": "image/png"
+				}
+			]
 		}
 	]
 }

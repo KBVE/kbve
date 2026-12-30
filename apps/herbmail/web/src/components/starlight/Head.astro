@@ -1,0 +1,9 @@
+---
+import Default from '@astrojs/starlight/components/Head.astro';
+import { isNoindexPath } from '../../lib/noindex.mjs';
+
+const noindex = isNoindexPath(Astro.url.pathname);
+---
+
+<Default />
+{noindex && <meta name="robots" content="noindex, nofollow" />}

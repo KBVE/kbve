@@ -1,9 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { gradients, ui, type GradientName } from './gradients';
 
-// Web card surface: real CSS gradient, generous radius, hairline border + soft
-// shadow for depth. Children are @kbve/rn (react-native-web) nodes; they render
-// fine inside this DOM element. Use instead of the banded RN Gradient on web.
+// Card surface: CSS gradient, generous radius, hairline border and soft shadow.
 export function Panel({
 	gradient,
 	radius = 20,

@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ComingSoon from '../../components/stub/ComingSoon.astro';
+---
+
+<Layout
+	title="Settings | Discord.sh"
+	noindex
+	runtime={false}
+	description="Account settings for Discord.sh.">
+	<ComingSoon
+		command="discordsh config --edit"
+		heading="Nothing to configure yet"
+		lede="There are no account settings to change while the only thing an account does is sign a vote. Sign out from the avatar menu."
+	/>
+</Layout>

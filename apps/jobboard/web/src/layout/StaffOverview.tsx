@@ -1,6 +1,5 @@
-import { View } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { Stack, Text, Button, tokens } from '@kbve/rn/ui';
+import { Stack, Text, Button, tokens } from '@kbve/astro/ui';
 import { ShieldCheck, Users, ClipboardList } from 'lucide-react';
 import { fetchAdminApplications } from '../api/client';
 import { Panel } from '../ui/Panel';
@@ -17,12 +16,12 @@ export function StaffOverview({
 	canVet: boolean;
 	onGoVetting: () => void;
 }) {
-	const { data } = useQuery({
+	const { data, error } = useQuery({
 		queryKey: ['admin-applications'],
 		queryFn: fetchAdminApplications,
 		enabled: canVet,
 	});
-	const pending = data?.applications.length ?? 0;
+	const pending = data?.applications.length;
 
 	return (
 		<Stack gap="lg">
@@ -67,14 +66,18 @@ export function StaffOverview({
 								Vetting queue
 							</Text>
 							<Text tone="muted">
-								{pending === 0
-									? 'No applications waiting for review.'
-									: `${pending} application${pending === 1 ? '' : 's'} waiting for review.`}
+								{pending === undefined
+									? error
+										? 'The queue could not be read.'
+										: 'Reading the queue…'
+									: pending === 0
+										? 'No applications waiting for review.'
+										: `${pending} application${pending === 1 ? '' : 's'} waiting for review.`}
 							</Text>
 						</Stack>
 						<Button
-							title={pending > 0 ? `Review (${pending})` : 'Open'}
-							onPress={onGoVetting}
+							title={pending ? `Review (${pending})` : 'Open'}
+							onClick={onGoVetting}
 						/>
 					</Stack>
 				</Panel>
@@ -90,7 +93,7 @@ export function StaffOverview({
 				</Panel>
 			)}
 
-			<View style={{ height: tokens.space.sm }} />
+			<div style={{ height: tokens.space.sm }} />
 		</Stack>
 	);
 }

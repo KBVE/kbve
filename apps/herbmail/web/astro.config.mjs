@@ -1,30 +1,15 @@
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@astrojs/react';
-
-/// The api crate manifest is the single source of the deployed version; the
-/// site ships inside that image, so its footer reports the same number.
-function apiVersion() {
-  try {
-    const manifest = readFileSync(
-      fileURLToPath(new URL('../api/Cargo.toml', import.meta.url)),
-      'utf8',
-    );
-    return manifest.match(/^version\s*=\s*"([^"]+)"/m)?.[1] ?? 'dev';
-  } catch {
-    return 'dev';
-  }
-}
-
-process.env.PUBLIC_HERBMAIL_VERSION = apiVersion();
+import sitemap from '@astrojs/sitemap';
+import { isIndexableUrl } from './src/lib/noindex.mjs';
 
 export default defineConfig({
+  // Starlight forced this before 0.43; the site's CSS is written against it.
+  scopedStyleStrategy: 'where',
   site: 'https://herbmail.com',
-  outDir: '../../../dist/apps/herbmail-web',
+  outDir: './dist',
   integrations: [
     starlight({
       title: 'Herbmail',
@@ -58,14 +43,33 @@ export default defineConfig({
           tag: 'meta',
           attrs: { name: 'theme-color', content: '#0e1512' },
         },
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        },
+        {
+          tag: 'link',
+          attrs: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: true },
+        },
+        {
+          tag: 'link',
+          attrs: {
+            rel: 'stylesheet',
+            href: 'https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&family=IBM+Plex+Mono:wght@400&display=swap',
+          },
+        },
       ],
       social: [],
       customCss: [
         './src/styles/global.css',
+        './src/styles/landing.css',
       ],
       components: {
+        Head: './src/components/starlight/Head.astro',
         Header: './src/components/header/Header.astro',
+        Hero: './src/components/landing/Hero.astro',
         Footer: './src/components/starlight/Footer.astro',
+        ThemeSelect: './src/components/starlight/ThemeSelect.astro',
       },
       sidebar: [
         {
@@ -75,6 +79,7 @@ export default defineConfig({
       ],
     }),
     react(),
+    sitemap({ filter: isIndexableUrl }),
   ],
   vite: {
     plugins: [tailwindcss()],

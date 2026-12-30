@@ -1,0 +1,63 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Offline | Discord.sh"
+	runtime={false}
+	noindex
+	description="You are offline.">
+	<main class="off-main">
+		<img
+			src="/images/mascot-face.webp"
+			alt=""
+			width="124"
+			height="124"
+			class="off-mascot"
+		/>
+		<h1>You're offline</h1>
+		<p>
+			Discord.sh needs a connection for this page. It will load once
+			you're back online.
+		</p>
+		<button type="button" class="off-btn" onclick="location.reload()">
+			Try again
+		</button>
+	</main>
+</Layout>
+
+<style>
+	.off-main {
+		max-width: 32rem;
+		margin: 0 auto;
+		padding: 6rem 1.25rem;
+		text-align: center;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.off-mascot {
+		display: block;
+		width: 6rem;
+		height: 6rem;
+		margin: 0 auto 1.5rem;
+		filter: grayscale(0.4);
+	}
+	h1 {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.75rem, 5vw, 2.25rem);
+	}
+	p {
+		margin: 0 0 1.75rem;
+		line-height: 1.7;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.off-btn {
+		padding: 0.6rem 1.2rem;
+		border: 0;
+		border-radius: 0.6rem;
+		background: var(--sl-color-accent, #8b5cf6);
+		color: #fff;
+		font: inherit;
+		font-weight: 600;
+		cursor: pointer;
+	}
+</style>

@@ -1,0 +1,39 @@
+---
+import type { NavIconName } from '@/lib/nav';
+
+interface Props {
+	name: NavIconName;
+	class?: string;
+}
+
+const { name, class: className } = Astro.props;
+
+// Inline rather than imported from lucide-react: these three are the only icons
+// the header needs, and reaching for the icon package pulls React in with it.
+const PATHS: Record<NavIconName, string[]> = {
+	home: ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
+	docs: [
+		'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z',
+		'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+	],
+	chat: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'],
+	dashboard: [
+		'M3 3h7v7H3z',
+		'M14 3h7v7h-7z',
+		'M14 14h7v7h-7z',
+		'M3 14h7v7H3z',
+	],
+};
+---
+
+<svg
+	class={className}
+	viewBox="0 0 24 24"
+	fill="none"
+	stroke="currentColor"
+	stroke-width="2"
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	aria-hidden="true">
+	{PATHS[name].map((d) => <path d={d} />)}
+</svg>

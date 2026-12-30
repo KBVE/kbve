@@ -1,2 +1,4 @@
 version = "0.1.46"
+image = "discordsh-web"
+context = "."
 publish = true

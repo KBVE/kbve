@@ -1,17 +1,9 @@
 import { useEffect, useRef } from 'react';
 import type { FieldValues, UseFormReset, UseFormWatch } from 'react-hook-form';
-import { createWorkerPool } from '@kbve/rn';
+import { jobboardStore } from './persister';
 
-// Auto-persist a react-hook-form's values to IndexedDB through the @kbve/rn
-// worker (the tab's sole IndexedDB writer) so a half-filled form survives a
-// reload and refills itself. Restores once on mount, debounce-saves on change,
-// and exposes clearDraft() to drop the saved copy after a successful submit.
-//
-// Persistence is keyed by `key` (the form id) and stores the whole RHF values
-// object — no per-field DOM wiring; restore goes through reset() so controlled
-// inputs and field arrays stay consistent.
-
-const pool = createWorkerPool();
+// Keeps a react-hook-form's values in droid storage so a half-filled form
+// refills after a reload; clearDraft() drops it after a successful submit.
 
 interface FormDraftOptions<T extends FieldValues> {
 	key: string;
@@ -31,30 +23,33 @@ export function useFormDraft<T extends FieldValues>({
 	debounceMs = 400,
 }: FormDraftOptions<T>): { clearDraft: () => void } {
 	const cleared = useRef(false);
+	const edited = useRef(false);
+	const draftKey = `draft:${key}`;
 
 	useEffect(() => {
 		if (!enabled) return;
 		let active = true;
-		pool.cacheGet<Partial<T>>(key).then((saved) => {
-			if (active && saved && !cleared.current) {
+		void jobboardStore.get<Partial<T>>(draftKey).then((saved) => {
+			// Droid can boot after the user starts typing; their input wins.
+			if (active && saved && !cleared.current && !edited.current) {
 				reset({ ...defaults, ...saved });
 			}
 		});
 		return () => {
 			active = false;
 		};
-		// defaults is a stable literal from the caller; key identifies the form.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key, enabled]);
+	}, [draftKey, enabled]);
 
 	useEffect(() => {
 		if (!enabled) return;
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const sub = watch((values) => {
 			if (cleared.current) return;
+			edited.current = true;
 			clearTimeout(timer);
 			timer = setTimeout(() => {
-				void pool.cacheSet(key, values);
+				void jobboardStore.set(draftKey, values);
 			}, debounceMs);
 		});
 		return () => {
@@ -62,11 +57,11 @@ export function useFormDraft<T extends FieldValues>({
 			sub.unsubscribe();
 		};
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key, enabled, debounceMs]);
+	}, [draftKey, enabled, debounceMs]);
 
 	const clearDraft = () => {
 		cleared.current = true;
-		void pool.cacheRemove(key);
+		void jobboardStore.remove(draftKey);
 	};
 
 	return { clearDraft };

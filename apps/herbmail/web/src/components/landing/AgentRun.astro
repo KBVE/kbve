@@ -1,0 +1,202 @@
+---
+const steps = [
+	{ head: 'Arrived', body: 'Mail to your address lands in the inbox, tagged In.' },
+	{ head: 'Checked', body: 'SPF, DKIM and DMARC are verified before you see it.' },
+	{ head: 'Read', body: 'It opens as plain text. No remote images, no tracking pixels.' },
+	{ head: 'Replied', body: 'From the browser, or from your own agent through the same API.', now: true },
+];
+---
+
+<section class="hm-run not-content" aria-labelledby="hm-run-head">
+	<div class="hm-container hm-run__grid">
+		<div class="hm-run__pane">
+			<h2 id="hm-run-head">Read and reply on herbmail.com.</h2>
+			<p class="lead">One message, start to finish. You and your agent work the same mailbox.</p>
+			<ol class="hm-run__steps" aria-label="What happens to a message">
+				{
+					steps.map((step, i) => (
+						<li class:list={{ 'is-now': step.now }} aria-current={step.now ? 'step' : undefined}>
+							<span class="hm-run__n" aria-hidden="true">{i + 1}</span>
+							<span class="hm-run__text">
+								<b>{step.head}</b>
+								<span>{step.body}</span>
+							</span>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+
+		<figure class="hm-shot hm-run__shot">
+			<div
+				class="hm-run__frame"
+				data-slot="run"
+				data-kind="product"
+				data-alt="One message followed from the inbox row, through its checks and the open plain-text view, to a reply your agent sends through the API"
+				role="img"
+				aria-label="A sample message: it arrives tagged In, passes SPF, DKIM and DMARC, opens in plain text, and your own agent sends the reply through the API"
+			>
+				<div class="hm-mock">
+					<div class="hm-mock__bar">
+						<span class="hm-mock__tab is-on">Inbox</span>
+						<span class="hm-mock__tab">Sent</span>
+						<span class="hm-mock__who">username@herbmail.com</span>
+					</div>
+
+					<div class="hm-run__turn">
+						<p class="hm-run__label"><span>1</span> Arrived</p>
+						<ul class="hm-mock__list">
+							<li><b>ana@example.com</b><span>Saturday raid times</span><time>08:40</time><span class="tag tag--in">In</span></li>
+						</ul>
+					</div>
+
+					<div class="hm-run__turn">
+						<p class="hm-run__label"><span>2</span> Checked</p>
+						<ul class="hm-run__checks">
+							<li>SPF <span>pass</span></li>
+							<li>DKIM <span>pass</span></li>
+							<li>DMARC <span>pass</span></li>
+						</ul>
+					</div>
+
+					<div class="hm-run__turn">
+						<p class="hm-run__label"><span>3</span> Read <span class="tag hm-run__you">You</span></p>
+						<div class="hm-mock__head">
+							<b>Saturday raid times</b>
+							<span>ana@example.com to username@herbmail.com</span>
+						</div>
+						<div class="hm-mock__body">
+							<p>Doors open at eight on Saturday. Bring the spare keys if you still have them.</p>
+							<p>Ana</p>
+						</div>
+					</div>
+
+					<div class="hm-run__turn">
+						<p class="hm-run__label"><span>4</span> Replied <span class="tag hm-run__agent">Your agent · via API</span></p>
+						<dl class="hm-mock__fields">
+							<div><dt>From</dt><dd>username@herbmail.com <span class="tag hm-run__you">You</span></dd></div>
+							<div><dt>To</dt><dd>ana@example.com</dd></div>
+						</dl>
+						<div class="hm-mock__body">
+							<p>I have the keys. See you at eight.</p>
+						</div>
+						<div class="hm-mock__foot">
+							<code class="hm-run__call">POST /mail/send</code>
+							<span class="tag tag--out">Out</span>
+						</div>
+					</div>
+				</div>
+			</div>
+			<figcaption>The agent is your own script with your token. herbmail sends what it is given, from your address only.</figcaption>
+		</figure>
+	</div>
+</section>
+
+<style>
+	/* Hallmark · section: AgentRun (replaces the three-card stack) · one inbox mock read top to bottom, Arrived → Checked → Read → Replied, mirrored by the sequence in the sticky pane · teal on the In tag, the agent mark and the current step only · still: no motion beyond existing hover · the agent is the visitor's own script on POST /mail/send, never a herbmail feature */
+
+	.hm-run { padding-block: var(--section-gap) var(--section-gap-l); }
+	.hm-run__grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--space-2xl);
+	}
+	.hm-run__pane {
+		display: grid;
+		gap: var(--space-lg);
+		align-content: start;
+		min-width: 0;
+	}
+	.hm-run__pane h2 { font-style: normal; text-wrap: balance; }
+	.hm-run__pane .lead { color: var(--color-ink-2); max-width: 40ch; }
+
+	.hm-run__steps {
+		list-style: none;
+		margin: var(--space-md) 0 0;
+		padding: 0;
+		border-top: var(--rule-hair) solid var(--color-ink);
+	}
+	.hm-run__steps li {
+		display: grid;
+		grid-template-columns: var(--space-xl) minmax(0, 1fr);
+		gap: var(--space-sm);
+		padding-block: var(--space-md);
+		border-bottom: var(--rule-hair) solid var(--color-rule);
+	}
+	.hm-run__n {
+		font: 700 var(--text-xl) / 1 var(--font-display);
+		letter-spacing: var(--tracking-display);
+		font-variant-numeric: tabular-nums;
+		color: var(--color-ink-3);
+	}
+	.hm-run__text { display: grid; gap: var(--space-3xs); min-width: 0; }
+	.hm-run__text b { font-weight: 600; color: var(--color-ink); }
+	.hm-run__text span { font-size: var(--text-sm); color: var(--color-ink-2); }
+	.hm-run__steps li.is-now { box-shadow: inset 0 calc(-2 * var(--rule-hair)) 0 var(--color-accent); }
+	.hm-run__steps li.is-now .hm-run__n { color: var(--color-accent); }
+
+	.hm-run__shot { min-width: 0; }
+	.hm-run__frame { min-width: 0; }
+
+	.hm-run__turn { border-bottom: var(--rule-hair) solid var(--color-rule); }
+	.hm-run__turn:last-child { border-bottom: 0; }
+	.hm-run__label {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-xs);
+		margin: 0;
+		padding: var(--space-sm) var(--space-md) 0;
+		font: 500 var(--text-xs) / 1.2 var(--font-outlier);
+		color: var(--color-muted);
+	}
+	.hm-run__label > span:first-child { color: var(--color-ink); font-variant-numeric: tabular-nums; }
+	.hm-run__turn .hm-mock__list li { border-bottom: 0; }
+
+	.hm-run__checks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-xs) var(--space-lg);
+		margin: 0;
+		padding: var(--space-sm) var(--space-md) var(--space-md);
+		list-style: none;
+		font: 400 var(--text-sm) / 1.4 var(--font-outlier);
+		color: var(--color-ink);
+	}
+	.hm-run__checks span { color: var(--color-muted); }
+
+	.hm-run__turn .hm-mock__head { border-bottom: var(--rule-hair) solid var(--color-rule); }
+	.hm-run__turn .hm-mock__head span { overflow-wrap: anywhere; }
+	.hm-run__turn .hm-mock__fields { border-top: var(--rule-hair) solid var(--color-rule); margin-top: var(--space-sm); border-bottom-color: var(--color-rule); }
+	.hm-run__turn .hm-mock__fields dd { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); overflow-wrap: anywhere; }
+
+	.hm-run__you { font-family: var(--font-body); }
+	.hm-run__agent {
+		font-family: var(--font-body);
+		background: transparent;
+		box-shadow: inset 0 0 0 var(--rule-hair) var(--color-accent);
+		color: var(--color-accent-soft-ink);
+	}
+	.hm-run__call {
+		margin-right: auto;
+		min-width: 0;
+		padding: 0;
+		background: none;
+		font: 400 var(--text-sm) / 1.4 var(--font-outlier);
+		color: var(--color-ink);
+		overflow-wrap: anywhere;
+	}
+
+	.hm-run__shot figcaption { max-width: 60ch; }
+
+	@media (min-width: 64rem) {
+		.hm-run__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap-columns); }
+		.hm-run__pane {
+			grid-column: 1 / span 5;
+			align-self: start;
+			position: sticky;
+			top: calc(var(--nav-height) + var(--space-2xl));
+		}
+		.hm-run__shot { grid-column: 6 / span 7; }
+	}
+</style>

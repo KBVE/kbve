@@ -1,6 +1,7 @@
 // The container images this repo builds: every folder whose version.toml names an
 // `image`. The Dockerfile sits beside it, and is given its own folder unless
-// `context = "."` hands it the whole repo.
+// `context = "."` hands it the whole repo. `lfs = "arpg"` fetches that game's LFS files
+// first, as tools/lfs/remotes.tsv lists them.
 //
 //   node tools/ci/images.mjs                   every image, as JSON
 //   node tools/ci/images.mjs --changed <base>  those whose folder changed since <base>
@@ -26,7 +27,9 @@ export function parseImage(folder, text) {
     // "17.12.0.001-2" is our second build of someone else's 17.12.0.001.
     if (!/^\d+(\.\d+){2,3}(-\d+)?$/.test(version ?? '')) throw new Error(`${folder}: version must look like "1.2.3"`);
     if (context !== folder && context !== '.') throw new Error(`${folder}: context can only be "."`);
-    return { name, version, folder, context };
+    const lfs = read('lfs');
+    if (lfs !== undefined && !/^[a-z0-9]+$/.test(lfs)) throw new Error(`${folder}: lfs must be a name from tools/lfs/remotes.tsv`);
+    return { name, version, folder, context, ...(lfs && { lfs }) };
 }
 
 export function findImages(files, read, exists) {

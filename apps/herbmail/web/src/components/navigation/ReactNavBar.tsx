@@ -5,20 +5,13 @@ import {
 	$auth,
 	$currentPath,
 	$drawerOpen,
-	$modalId,
 	bootRouter,
 	openDrawer,
 	closeDrawer,
-	openModal,
-	closeModal,
-	useAuthBridge,
-	cn,
-	DiscordIcon,
-	GitHubIcon,
-	TwitchIcon,
-} from '@kbve/astro';
-import type { OAuthProvider } from '@kbve/astro';
-import { authBridge, initSupa } from '../../lib/supa';
+} from '@kbve/droid';
+import { initSupa } from '../../lib/supa';
+import { loginHref } from '../../lib/next';
+import { getMailbox } from '../../lib/api';
 import {
 	Home,
 	BookOpen,
@@ -28,11 +21,13 @@ import {
 	X,
 	User,
 	UserCircle,
+	ChevronDown,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 const ICON_SIZE = 16;
-const SIGNIN_MODAL = 'signin';
+
+const cn = (...parts: Array<string | false | null | undefined>) => parts.filter(Boolean).join(' ');
 
 interface NavItem {
 	label: string;
@@ -51,42 +46,65 @@ const USER_MENU_ITEMS: NavItem[] = [
 	{ label: 'Your address', href: '/profile', icon: UserCircle },
 ];
 
+/// The session knows the provider's display name; the username needs a round
+/// trip to /mail/me. Remembering it paints the badge right on the next load.
+const remembered = {
+	get(): string | null {
+		try {
+			return localStorage.getItem('hm-username');
+		} catch {
+			return null;
+		}
+	},
+	set(name: string | null) {
+		try {
+			if (name) localStorage.setItem('hm-username', name);
+			else localStorage.removeItem('hm-username');
+		} catch {
+			// storage blocked; the badge waits for /mail/me
+		}
+	},
+};
+
+function rememberAvatar(url: string | null | undefined) {
+	try {
+		if (url) localStorage.setItem('hm-avatar', url);
+		else localStorage.removeItem('hm-avatar');
+	} catch {
+		// storage blocked; the header shows a blank avatar first
+	}
+}
+
 function isActive(href: string, path: string): boolean {
 	if (href === '/') return path === '/' || path === '';
 	return path.startsWith(href);
 }
 
-const slVar = (name: string, fallback: string) => `var(${name}, ${fallback})`;
-
 const styles = {
 	surface: {
-		backgroundColor: slVar('--sl-color-bg-nav', '#18181b'),
-		color: slVar('--sl-color-white', '#e2e8f0'),
+		backgroundColor: 'var(--color-paper)',
+		color: 'var(--color-ink)',
+		boxShadow: 'var(--shadow-card)',
 	} as React.CSSProperties,
 
 	activeLink: {
-		backgroundColor: 'var(--sl-color-accent-low)',
-		color: 'var(--sl-color-text-accent)',
-	} as React.CSSProperties,
-
-	accentBtn: {
-		backgroundColor: 'var(--sl-color-accent)',
-		color: '#fff',
-	} as React.CSSProperties,
-
-	accentBtnHover: {
-		backgroundColor: 'var(--sl-color-accent-high)',
+		backgroundColor: 'var(--color-paper-2)',
+		color: 'var(--color-ink)',
 	} as React.CSSProperties,
 
 	avatarRing: {
-		boxShadow: '0 0 0 2px color-mix(in srgb, var(--sl-color-accent) 25%, transparent)',
+		boxShadow: '0 0 0 1px var(--color-rule)',
 	} as React.CSSProperties,
 
 	userMenu: {
-		background:
-			'linear-gradient(139deg, rgba(36,40,50,1) 0%, rgba(36,40,50,1) 100%)',
-		boxShadow: '0 18px 50px rgba(0,0,0,0.45)',
+		background: 'var(--color-paper)',
+		boxShadow: 'var(--shadow-card)',
 	} as React.CSSProperties,
+
+	scrim: {
+		background: 'var(--color-scrim)',
+	} as React.CSSProperties,
+
 };
 
 export default function ReactNavBar({
@@ -104,14 +122,32 @@ export default function ReactNavBar({
 
 	const auth = useStore($auth);
 	const drawerOpen = useStore($drawerOpen);
-	const modalId = useStore($modalId);
-	const modalOpen = modalId === SIGNIN_MODAL;
-
-	const { signInWithOAuth, loading: authLoading } =
-		useAuthBridge(authBridge);
-	const busy = authLoading;
 
 	const currentPath = useStore($currentPath);
+	const [address, setAddress] = useState<string | null>(null);
+	const [knownUsername] = useState(() => remembered.get());
+
+	useEffect(() => {
+		if (auth.tone === 'anon') remembered.set(null);
+		if (auth.tone === 'anon' || auth.tone === 'auth') rememberAvatar(auth.tone === 'auth' ? auth.avatar : null);
+	}, [auth.tone, auth.avatar]);
+
+	useEffect(() => {
+		if (auth.tone !== 'auth' || address) return;
+		let live = true;
+		getMailbox()
+			.then((m) => {
+				if (!live) return;
+				setAddress(m.address);
+				remembered.set(m.username);
+				if (m.username && $auth.get().username !== m.username)
+					$auth.set({ ...$auth.get(), username: m.username });
+			})
+			.catch(() => {});
+		return () => {
+			live = false;
+		};
+	}, [auth.tone, address]);
 
 	useEffect(() => {
 		setMounted(true);
@@ -164,28 +200,19 @@ export default function ReactNavBar({
 		return () => hamburger.removeEventListener('click', handler);
 	}, [doOpenDrawer]);
 
-	const handleOAuth = useCallback(
-		async (p: OAuthProvider) => {
-			try {
-				await signInWithOAuth(p);
-				closeModal(SIGNIN_MODAL);
-			} catch {
-				// useAuthBridge tracks the error
-			}
-		},
-		[signInWithOAuth],
-	);
-
 	if (!mounted) return null;
 
 	const authDesktopEl = document.getElementById('nav-auth-desktop');
 
+	const handle = auth.username || knownUsername || auth.name;
+	const secondary = address ?? (auth.username ? `@${auth.username}` : null);
+
 	const Avatar = ({ large }: { large?: boolean }) => {
-		const cls = large ? 'w-8 h-8 rounded-full' : 'w-7 h-7 rounded-full';
+		const cls = large ? 'w-8 h-8 rounded-full' : 'w-6 h-6 rounded-full';
 		return auth.avatar ? (
 			<img
 				src={auth.avatar}
-				alt={auth.name}
+				alt=""
 				className={cls}
 				style={styles.avatarRing}
 			/>
@@ -193,13 +220,13 @@ export default function ReactNavBar({
 			<div
 				className={`${cls} flex items-center justify-center`}
 				style={{
-					backgroundColor: 'var(--sl-color-accent-low)',
+					backgroundColor: 'var(--color-paper-3)',
 				}}
 			>
 				<User
 					size={large ? 18 : ICON_SIZE}
 					style={{
-						color: 'var(--sl-color-text-accent)',
+						color: 'var(--color-ink)',
 					}}
 				/>
 			</div>
@@ -212,7 +239,7 @@ export default function ReactNavBar({
 		return (
 			<div
 				data-auth-ready
-				className="absolute inset-0 z-[1] flex items-center justify-center"
+				className="relative z-[1] flex min-w-0 items-center justify-end"
 			>
 				{auth.tone === 'auth' ? (
 					<div className="group relative flex items-center">
@@ -229,47 +256,40 @@ export default function ReactNavBar({
 								});
 								setMenuOpen((v) => !v);
 							}}
-							className="flex items-center gap-1.5 rounded-full px-2 py-0.5 transition-colors duration-150 hover:bg-white/5 focus:outline-none"
-							aria-label="User menu"
+							className="hm-nav-ctl hm-nav-account"
+							aria-label={`Account menu for ${handle}`}
 							aria-expanded={menuOpen}
-							aria-haspopup="true"
+							aria-haspopup="menu"
 						>
 							<Avatar />
 							<span
-								className="text-xs font-medium max-w-[4rem] truncate"
+								className="max-w-[5.5rem] truncate"
 								style={{
-									color: slVar(
-										'--sl-color-white',
-										'#e2e8f0',
-									),
+									color: 'var(--color-ink)',
 								}}
 							>
-								{auth.name}
+								{handle}
 							</span>
+							<ChevronDown
+								size={14}
+								aria-hidden="true"
+								className={cn(
+									'transition-transform duration-150 motion-reduce:transition-none',
+									menuOpen && 'rotate-180',
+								)}
+								style={{ color: 'var(--color-muted)' }}
+							/>
 						</button>
 					</div>
 				) : (
-					<button
-						type="button"
-						onClick={() => openModal(SIGNIN_MODAL)}
-						className="inline-flex items-center gap-1.5 rounded-full font-medium px-3 text-xs transition-colors duration-150 h-7 whitespace-nowrap"
-						style={styles.accentBtn}
-						onMouseEnter={(e) => {
-							Object.assign(
-								e.currentTarget.style,
-								styles.accentBtnHover,
-							);
-						}}
-						onMouseLeave={(e) => {
-							Object.assign(
-								e.currentTarget.style,
-								styles.accentBtn,
-							);
-						}}
+					<a
+						href={loginHref(currentPath)}
+						className="hm-nav-ctl"
+						style={{ color: 'var(--color-ink)' }}
 					>
-						<LogIn size={14} />
-						Sign In
-					</button>
+						<LogIn size={16} aria-hidden="true" />
+						Sign in
+					</a>
 				)}
 			</div>
 		);
@@ -282,10 +302,7 @@ export default function ReactNavBar({
 					<div
 						className="w-7 h-7 rounded-full animate-pulse"
 						style={{
-							backgroundColor: slVar(
-								'--sl-color-gray-5',
-								'#3f3f46',
-							),
+							backgroundColor: 'var(--color-rule)',
 						}}
 					/>
 				</div>
@@ -296,30 +313,26 @@ export default function ReactNavBar({
 			return (
 				<div className="flex items-center gap-2 px-4 py-3">
 					<Avatar />
-					<span
-						className="text-sm font-medium"
-						style={{
-							color: slVar('--sl-color-white', '#e2e8f0'),
-						}}
-					>
-						{auth.name}
+					<span className="min-w-0 grid">
+						<span
+							className="text-sm font-semibold truncate"
+							style={{ color: 'var(--color-ink)' }}
+						>
+							{handle}
+						</span>
+						{secondary && (
+							<span
+								className="text-xs truncate"
+								style={{ color: 'var(--color-muted)' }}
+							>
+								{auth.name && auth.name !== handle ? auth.name : secondary}
+							</span>
+						)}
 					</span>
 					<a
 						href="/auth/logout"
 						title="Sign out"
-						className="inline-flex items-center gap-1 rounded-md text-sm ml-auto px-3 py-1.5 transition-colors duration-150"
-						style={{
-							color: slVar('--sl-color-gray-2', '#a1a1aa'),
-						}}
-						onMouseEnter={(e) => {
-							e.currentTarget.style.color = '#ef4444';
-						}}
-						onMouseLeave={(e) => {
-							e.currentTarget.style.color = slVar(
-								'--sl-color-gray-2',
-								'#a1a1aa',
-							);
-						}}
+						className="inline-flex items-center gap-1 rounded-md text-sm ml-auto px-3 py-1.5 transition-colors duration-150 text-[var(--color-ink-2)] hover:text-[var(--color-error)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)] motion-reduce:transition-none"
 					>
 						<LogOut size={ICON_SIZE} />
 						Sign out
@@ -329,17 +342,16 @@ export default function ReactNavBar({
 		}
 
 		return (
-			<button
-				type="button"
-				onClick={() => openModal(SIGNIN_MODAL)}
-				className="inline-flex items-center gap-1.5 w-full px-4 py-3 text-sm font-medium transition-colors duration-150"
+			<a
+				href={loginHref(currentPath)}
+				className="flex items-center gap-1.5 w-full px-4 py-3 text-sm font-medium no-underline transition-colors duration-150 hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-reduce:transition-none"
 				style={{
-					color: 'var(--sl-color-text-accent)',
+					color: 'var(--color-ink)',
 				}}
 			>
 				<LogIn size={ICON_SIZE} />
-				Sign In
-			</button>
+				Sign in
+			</a>
 		);
 	};
 
@@ -352,7 +364,7 @@ export default function ReactNavBar({
 				createPortal(
 					<div
 						className={cn(
-							'fixed inset-0 z-50 transition-opacity duration-300',
+							'fixed inset-0 z-50 transition-opacity duration-300 motion-reduce:transition-none',
 							drawerVisible ? 'opacity-100' : 'opacity-0',
 						)}
 						role="dialog"
@@ -360,13 +372,14 @@ export default function ReactNavBar({
 						aria-label="Navigation menu"
 					>
 						<div
-							className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+							className="absolute inset-0"
+							style={styles.scrim}
 							onClick={doCloseDrawer}
 						/>
 
 						<div
 							className={cn(
-								'absolute top-0 right-0 h-full w-72 shadow-2xl flex flex-col transition-transform duration-300 ease-out',
+								'absolute top-0 right-0 h-full w-72 flex flex-col transition-transform duration-300 ease-out motion-reduce:transition-none',
 								drawerVisible
 									? 'translate-x-0'
 									: 'translate-x-full',
@@ -376,16 +389,13 @@ export default function ReactNavBar({
 							<div
 								className="flex items-center justify-between px-4 py-3"
 								style={{
-									borderBottom: `1px solid ${slVar('--sl-color-hairline', '#27272a')}`,
+									borderBottom: `1px solid var(--color-rule)`,
 								}}
 							>
 								<span
 									className="text-sm font-semibold"
 									style={{
-										color: slVar(
-											'--sl-color-white',
-											'#e2e8f0',
-										),
+										color: 'var(--color-ink)',
 									}}
 								>
 									Herbmail
@@ -396,10 +406,7 @@ export default function ReactNavBar({
 									aria-label="Close menu"
 									className="inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors"
 									style={{
-										color: slVar(
-											'--sl-color-gray-3',
-											'#71717a',
-										),
+										color: 'var(--color-muted)',
 									}}
 								>
 									<X size={ICON_SIZE} />
@@ -417,33 +424,13 @@ export default function ReactNavBar({
 											key={item.href}
 											href={item.href}
 											onClick={doCloseDrawer}
-											className="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors duration-150"
-											style={
-												active
-													? styles.activeLink
-													: {
-															color: slVar(
-																'--sl-color-gray-2',
-																'#a1a1aa',
-															),
-														}
-											}
-											onMouseEnter={(e) => {
-												if (!active)
-													e.currentTarget.style.color =
-														slVar(
-															'--sl-color-white',
-															'#e2e8f0',
-														);
-											}}
-											onMouseLeave={(e) => {
-												if (!active)
-													e.currentTarget.style.color =
-														slVar(
-															'--sl-color-gray-2',
-															'#a1a1aa',
-														);
-											}}
+											className={cn(
+												'flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--color-focus)] motion-reduce:transition-none',
+												!active &&
+													'text-[var(--color-ink-2)] hover:text-[var(--color-ink)]',
+											)}
+											style={active ? styles.activeLink : undefined}
+											aria-current={active ? 'page' : undefined}
 										>
 											<item.icon size={ICON_SIZE} />
 											{item.label}
@@ -454,7 +441,7 @@ export default function ReactNavBar({
 
 							<div
 								style={{
-									borderTop: `1px solid ${slVar('--sl-color-hairline', '#27272a')}`,
+									borderTop: `1px solid var(--color-rule)`,
 								}}
 								className="py-2"
 							>
@@ -471,7 +458,7 @@ export default function ReactNavBar({
 				createPortal(
 					<div
 						ref={menuRef}
-						className="not-content fixed w-52 rounded-xl py-3 z-50"
+						className="not-content fixed w-64 rounded-xl py-3 z-50"
 						style={{
 							...styles.userMenu,
 							top: menuPos.top,
@@ -485,24 +472,27 @@ export default function ReactNavBar({
 								<div
 									className="text-sm font-semibold truncate"
 									style={{
-										color: slVar(
-											'--sl-color-white',
-											'#e2e8f0',
-										),
+										color: 'var(--color-ink)',
 									}}
 								>
-									{auth.name}
+									{auth.name || handle}
 								</div>
-								<div
-									className="text-xs truncate"
-									style={{ color: '#7e8590' }}
-								>
-									Online
-								</div>
+								{secondary && (
+									<div
+										className="text-xs truncate"
+										style={{
+											color: 'var(--color-muted)',
+											fontFamily: 'var(--font-outlier)',
+										}}
+										title={secondary}
+									>
+										{secondary}
+									</div>
+								)}
 							</div>
 						</div>
 
-						<div style={{ borderTop: '1.5px solid #42434a' }} />
+						<div style={{ borderTop: '1px solid var(--color-rule)' }} />
 
 						<div className="flex flex-col gap-1 px-2.5 pt-2">
 							{USER_MENU_ITEMS.map((item) => (
@@ -510,18 +500,8 @@ export default function ReactNavBar({
 									key={item.href}
 									href={item.href}
 									onClick={() => setMenuOpen(false)}
-									className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm font-semibold transition-all duration-200 ease-out"
-									style={{ color: '#7e8590' }}
-									onMouseEnter={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'var(--sl-color-accent)';
-										e.currentTarget.style.color = '#ffffff';
-									}}
-									onMouseLeave={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'transparent';
-										e.currentTarget.style.color = '#7e8590';
-									}}
+									className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm font-semibold no-underline transition-colors duration-200 ease-out hover:bg-[var(--color-paper-2)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+									style={{ color: 'var(--color-ink)' }}
 									role="menuitem"
 								>
 									<item.icon size={ICON_SIZE} />
@@ -532,178 +512,24 @@ export default function ReactNavBar({
 
 						<div
 							className="mx-2.5 my-1.5"
-							style={{ borderTop: '1.5px solid #42434a' }}
+							style={{ borderTop: '1px solid var(--color-rule)' }}
 						/>
 
 						<div className="flex flex-col gap-1 px-2.5">
 							<a
 								href="/auth/logout"
-								className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm font-semibold transition-all duration-200 ease-out"
-								style={{ color: 'var(--sl-color-text-accent)' }}
-								onMouseEnter={(e) => {
-									e.currentTarget.style.backgroundColor =
-										'rgba(142,42,42,1)';
-									e.currentTarget.style.color = '#ffffff';
-								}}
-								onMouseLeave={(e) => {
-									e.currentTarget.style.backgroundColor =
-										'transparent';
-									e.currentTarget.style.color =
-										'var(--sl-color-text-accent)';
-								}}
+								className="flex items-center gap-2.5 px-2 py-1.5 rounded-md text-sm font-semibold no-underline transition-colors duration-200 ease-out hover:bg-[var(--color-paper-2)] hover:text-[var(--color-error)] focus-visible:outline-2 focus-visible:outline-[var(--color-focus)]"
+								style={{ color: 'var(--color-ink)' }}
 								role="menuitem"
 							>
 								<LogOut size={ICON_SIZE} />
-								Sign Out
+								Sign out
 							</a>
 						</div>
 					</div>,
 					document.body,
 				)}
 
-			{/* Sign-in modal */}
-			{modalOpen &&
-				createPortal(
-					<div
-						className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4"
-						role="dialog"
-						aria-modal="true"
-						aria-label="Sign in"
-						onClick={(e) => {
-							if (e.target === e.currentTarget && !busy)
-								closeModal(SIGNIN_MODAL);
-						}}
-					>
-						<div
-							className="w-full max-w-sm rounded-xl shadow-2xl p-5"
-							style={styles.surface}
-						>
-							<div className="flex items-center justify-between mb-4">
-								<h2
-									className="text-base font-semibold"
-									style={{
-										color: slVar(
-											'--sl-color-white',
-											'#e2e8f0',
-										),
-									}}
-								>
-									Sign in to Herbmail
-								</h2>
-								<button
-									className="inline-flex items-center justify-center w-8 h-8 rounded-md transition-colors"
-									style={{
-										color: slVar(
-											'--sl-color-gray-3',
-											'#71717a',
-										),
-									}}
-									onClick={() =>
-										!busy && closeModal(SIGNIN_MODAL)
-									}
-									aria-label="Close"
-								>
-									<X size={ICON_SIZE} />
-								</button>
-							</div>
-
-							{auth.error && (
-								<div
-									className="mb-3 text-xs rounded-md px-3 py-2"
-									style={{
-										color: '#fca5a5',
-										backgroundColor:
-											'rgba(239,68,68,0.1)',
-									}}
-								>
-									{auth.error}
-								</div>
-							)}
-
-							<div className="flex flex-col gap-2">
-								<button
-									type="button"
-									onClick={() => handleOAuth('discord')}
-									disabled={busy}
-									className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg text-sm font-medium px-4 py-2.5 transition-colors disabled:opacity-60"
-									style={{
-										backgroundColor: '#5865F2',
-										color: '#fff',
-									}}
-									onMouseEnter={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#4752C4';
-									}}
-									onMouseLeave={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#5865F2';
-									}}
-								>
-									<DiscordIcon className="w-5 h-5" />
-									Continue with Discord
-								</button>
-
-								<button
-									type="button"
-									onClick={() => handleOAuth('github')}
-									disabled={busy}
-									className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg text-sm font-medium px-4 py-2.5 transition-colors disabled:opacity-60"
-									style={{
-										backgroundColor: '#24292f',
-										color: '#fff',
-									}}
-									onMouseEnter={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#1b1f23';
-									}}
-									onMouseLeave={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#24292f';
-									}}
-								>
-									<GitHubIcon className="w-5 h-5" />
-									Continue with GitHub
-								</button>
-
-								<button
-									type="button"
-									onClick={() => handleOAuth('twitch')}
-									disabled={busy}
-									className="w-full inline-flex items-center justify-center gap-2.5 rounded-lg text-sm font-medium px-4 py-2.5 transition-colors disabled:opacity-60"
-									style={{
-										backgroundColor: '#9146FF',
-										color: '#fff',
-									}}
-									onMouseEnter={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#7B2FFF';
-									}}
-									onMouseLeave={(e) => {
-										e.currentTarget.style.backgroundColor =
-											'#9146FF';
-									}}
-								>
-									<TwitchIcon className="w-5 h-5" />
-									Continue with Twitch
-								</button>
-							</div>
-
-							<p
-								className="mt-4 text-[11px] text-center"
-								style={{
-									color: slVar(
-										'--sl-color-gray-3',
-										'#71717a',
-									),
-								}}
-							>
-								Your session syncs automatically across all
-								tabs.
-							</p>
-						</div>
-					</div>,
-					document.body,
-				)}
 		</>
 	);
 }

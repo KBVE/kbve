@@ -1,0 +1,534 @@
+.db-main {
+	min-height: 100svh;
+	max-width: 52rem;
+	margin: 0 auto;
+	padding: 4rem 1.25rem 6rem;
+	color: var(--sl-color-white, #f4f4f5);
+}
+.db-head {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+	margin-bottom: 2rem;
+}
+.db-kicker {
+	margin: 0 0 0.75rem;
+	font-family: var(--dsh-font-mono, ui-monospace, monospace);
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-prompt {
+	color: var(--sl-color-accent, #8b5cf6);
+}
+.db-title {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.75rem, 4vw, 2.25rem);
+}
+.db-lede {
+	margin: 0;
+	max-width: 38rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+	line-height: 1.7;
+}
+
+.db-main .db-btn {
+	display: inline-flex;
+	align-items: center;
+	height: 2.25rem;
+	padding: 0 1rem;
+	border: 1px solid var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.5rem;
+	background: transparent;
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--sl-color-white, #f4f4f5);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+}
+.db-main .db-btn:disabled {
+	opacity: 0.6;
+	cursor: default;
+}
+.db-main .db-btn-primary {
+	border-color: transparent;
+	background: var(--sl-color-accent, #8b5cf6);
+	color: #fff;
+}
+.db-main .db-btn:focus-visible {
+	outline: 2px solid var(--sl-color-accent, #8b5cf6);
+	outline-offset: 2px;
+}
+
+.db-main .db-quiet {
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-main .db-panel {
+	padding: 1.5rem;
+	border: 1px solid var(--sl-color-hairline, #27272a);
+	border-radius: var(--dsh-radius-md, 0.75rem);
+	background: rgba(255, 255, 255, 0.02);
+}
+.db-main .db-panel h2 {
+	margin: 0 0 0.35rem;
+	font-size: 1.0625rem;
+}
+.db-main .db-panel p {
+	margin: 0 0 1.25rem;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+
+.db-main .db-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.db-main .db-item {
+	border: 1px solid var(--sl-color-hairline, #27272a);
+	border-radius: var(--dsh-radius-md, 0.75rem);
+	background: rgba(255, 255, 255, 0.02);
+}
+.db-main .db-row {
+	display: grid;
+	grid-template-columns: 3rem 1fr auto;
+	gap: 1rem;
+	align-items: center;
+	padding: 1rem 1.25rem;
+}
+@media (max-width: 36rem) {
+	.db-main .db-row {
+		grid-template-columns: 3rem 1fr;
+	}
+	.db-main .db-actions {
+		grid-column: 1 / -1;
+	}
+}
+.db-main .db-icon {
+	width: 3rem;
+	height: 3rem;
+	border-radius: 50%;
+	overflow: hidden;
+	display: grid;
+	place-items: center;
+	font-weight: 700;
+	background: var(--sl-color-accent-low, #1e1033);
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-icon img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+.db-main .db-text {
+	min-width: 0;
+}
+.db-main .db-name-line {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.db-main .db-name {
+	font-size: 1rem;
+}
+.db-main .db-status {
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	padding: 0.1rem 0.5rem;
+	border-radius: 999px;
+	border: 1px solid currentColor;
+}
+.db-main .db-ok {
+	color: #4ade80;
+}
+.db-main .db-wait {
+	color: #fbbf24;
+}
+.db-main .db-off {
+	color: #a1a1aa;
+}
+.db-main .db-bad {
+	color: #f87171;
+}
+.db-main .db-summary {
+	margin: 0.25rem 0;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.db-main .db-meta {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3, #71717a);
+}
+.db-main .db-meta a {
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-actions {
+	display: flex;
+	gap: 0.5rem;
+}
+.db-main .db-note {
+	margin: 0 1.25rem 1rem;
+	font-size: 0.875rem;
+	color: #fbbf24;
+}
+.db-main .db-note a {
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-head-actions {
+	display: flex;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.db-head-actions [data-db-staff-slot] {
+	display: inline-flex;
+	width: 5rem;
+}
+.db-head-actions [data-db-staff-slot] .db-btn {
+	flex: 1;
+	justify-content: center;
+}
+.db-main .db-btn-small {
+	height: 1.875rem;
+	padding: 0 0.7rem;
+	font-size: 0.8125rem;
+}
+.db-main .db-btn[aria-expanded='true'],
+.db-main .db-btn[aria-pressed='true'] {
+	border-color: var(--sl-color-accent, #8b5cf6);
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	font: inherit;
+	font-weight: 600;
+	color: var(--sl-color-accent-high, #c4b5fd);
+	text-decoration: underline;
+	cursor: pointer;
+}
+.db-main .db-warn {
+	margin: 0 1.25rem 1rem;
+	padding: 0.6rem 0.85rem;
+	border: 1px solid rgba(248, 113, 113, 0.4);
+	border-radius: 0.5rem;
+	background: rgba(248, 113, 113, 0.08);
+	font-size: 0.875rem;
+	color: #fca5a5;
+}
+.db-main .db-tools {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	padding: 0.75rem 1.25rem;
+	border-top: 1px solid var(--sl-color-hairline, #27272a);
+}
+.db-main .db-tabs {
+	display: flex;
+	gap: 0.4rem;
+}
+.db-main .db-lang {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-main .db-lang select,
+.db-main .db-input {
+	height: 1.875rem;
+	padding: 0 0.5rem;
+	border: 1px solid var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.375rem;
+	background: var(--sl-color-black, #0a0a0f);
+	font: inherit;
+	font-size: 0.8125rem;
+	color: var(--sl-color-white, #f4f4f5);
+}
+.db-main .db-input {
+	flex: 1;
+	min-width: 12rem;
+	height: 2.25rem;
+}
+.db-main .db-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+.db-main .db-panel-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1rem 1.25rem 1.25rem;
+	border-top: 1px solid var(--sl-color-hairline, #27272a);
+	font-size: 0.875rem;
+}
+.db-main .db-panel-body .db-quiet {
+	margin: 0;
+	font-size: 0.8125rem;
+	line-height: 1.6;
+}
+.db-main .db-panel-body code {
+	font-size: 0.75rem;
+	word-break: break-all;
+}
+.db-main .db-panel-body a {
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-metrics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 0.75rem;
+	margin-top: 0.5rem;
+}
+.db-main .db-metric {
+	margin: 0;
+	padding: 0.75rem;
+	border: 1px solid var(--sl-color-hairline, #27272a);
+	border-radius: 0.5rem;
+}
+.db-main .db-metric figcaption {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	margin-bottom: 0.5rem;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-main .db-metric strong {
+	font-size: 1.125rem;
+	color: var(--sl-color-white, #f4f4f5);
+}
+.db-main .db-metric rect {
+	fill: var(--sl-color-accent, #8b5cf6);
+}
+.db-main .db-metric rect:hover {
+	fill: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-axis {
+	stroke: var(--sl-color-gray-5, #3f3f46);
+	stroke-width: 1;
+}
+.db-main .db-hook-row,
+.db-main .db-secret,
+.db-main .db-snippet {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+.db-main .db-secret > span {
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-main .db-snippet code,
+.db-main .db-secret code {
+	padding: 0.3rem 0.5rem;
+	border-radius: 0.375rem;
+	background: rgba(255, 255, 255, 0.04);
+}
+.db-main .db-snippet pre {
+	width: 100%;
+	margin: 0;
+	padding: 0.75rem;
+	overflow-x: auto;
+	border-radius: 0.5rem;
+	background: rgba(255, 255, 255, 0.04);
+}
+.db-main .db-snippet pre code {
+	padding: 0;
+	background: none;
+	word-break: normal;
+	white-space: pre;
+}
+.db-main .db-editor {
+	padding: 1.25rem;
+	border-top: 1px solid var(--sl-color-hairline, #27272a);
+}
+
+/* ── Vanity names ── */
+.db-main .db-vanities {
+	margin-top: 3rem;
+	padding-top: 2rem;
+	border-top: 1px solid var(--sl-color-hairline, #27272a);
+}
+.db-main .db-vanities h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.375rem;
+}
+.db-main .db-vanities .db-lede {
+	margin-bottom: 1.5rem;
+}
+.db-main .db-vanities code {
+	padding: 0.05em 0.35em;
+	border-radius: 0.3rem;
+	background: var(--sl-color-gray-6, #27272a);
+	font-size: 0.875em;
+}
+.db-main .db-select {
+	height: 2.25rem;
+	max-width: 100%;
+	padding: 0 0.6rem;
+	border: 1px solid var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black, #0a0a0f);
+	font: inherit;
+	font-size: 0.875rem;
+	color: var(--sl-color-white, #f4f4f5);
+}
+.db-main .db-vanity-list {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+.db-main .db-vanity {
+	padding: 1rem 1.25rem;
+	border: 1px solid var(--sl-color-hairline, #27272a);
+	border-radius: 0.75rem;
+	background: rgba(255, 255, 255, 0.02);
+}
+.db-main .db-vanity-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+.db-main .db-vanity-name {
+	font-family: var(--dsh-font-mono, ui-monospace, monospace);
+	font-weight: 700;
+	color: var(--sl-color-white, #f4f4f5);
+	overflow-wrap: anywhere;
+}
+.db-main a.db-vanity-name {
+	color: var(--sl-color-accent-high, #c4b5fd);
+}
+.db-main .db-vanity-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+.db-main .db-vanity-claim {
+	padding: 1.25rem;
+	border: 1px dashed var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.75rem;
+}
+.db-main .db-vanity-field {
+	display: flex;
+	align-items: center;
+	max-width: 26rem;
+	border: 1px solid var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black, #0a0a0f);
+	overflow: hidden;
+}
+.db-main .db-vanity-prefix {
+	padding: 0 0.25rem 0 0.75rem;
+	font-family: var(--dsh-font-mono, ui-monospace, monospace);
+	color: var(--sl-color-gray-3, #a1a1aa);
+}
+.db-main .db-vanity-field input {
+	flex: 1;
+	min-width: 0;
+	height: 2.5rem;
+	padding: 0 0.75rem 0 0;
+	border: 0;
+	background: transparent;
+	font-family: var(--dsh-font-mono, ui-monospace, monospace);
+	font-size: 1rem;
+	color: var(--sl-color-white, #f4f4f5);
+	outline: none;
+}
+.db-main .db-vanity-field:focus-within {
+	border-color: var(--sl-color-accent, #8b5cf6);
+}
+.db-main .db-vanity-hint {
+	margin: 0.5rem 0 0;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2, #a1a1aa);
+}
+.db-main .db-vanity-no {
+	color: #fca5a5;
+}
+.db-main .db-vanity-claim-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: 0.75rem;
+}
+.db-main .db-vanity-sell {
+	margin-top: 0.75rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--sl-color-hairline, #27272a);
+}
+.db-main .db-vanity-price {
+	display: inline-flex;
+	align-items: center;
+	height: 2.25rem;
+	border: 1px solid var(--sl-color-gray-5, #3f3f46);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black, #0a0a0f);
+	overflow: hidden;
+}
+.db-main .db-vanity-price input {
+	width: 8rem;
+	height: 100%;
+	padding: 0 0.6rem;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	font-size: 0.875rem;
+	color: var(--sl-color-white, #f4f4f5);
+	outline: none;
+}
+.db-main .db-vanity-price span {
+	padding: 0 0.6rem;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3, #a1a1aa);
+}
+.db-main .db-vanity-price:focus-within {
+	border-color: var(--sl-color-accent, #8b5cf6);
+}
+.db-main .db-skel .db-skel-bar {
+	display: inline-block;
+	width: 70%;
+	height: 0.8em;
+	border-radius: 0.25rem;
+	background: rgba(255, 255, 255, 0.06);
+	vertical-align: middle;
+}
+.db-main .db-skel .db-name {
+	width: 9rem;
+	height: 1em;
+}
+.db-main .db-skel .db-skel-short {
+	width: 40%;
+}
+.db-main .db-skel .db-skel-btn {
+	width: 4.25rem;
+	border-color: transparent;
+	background: rgba(255, 255, 255, 0.04);
+}
+.db-main .db-skel .db-icon {
+	background: rgba(255, 255, 255, 0.04);
+}

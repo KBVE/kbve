@@ -1,17 +1,40 @@
-import { View } from 'react-native';
-import { Stack, Text, Badge, Avatar, tokens } from '@kbve/rn/ui';
-import { useApiResource } from '@kbve/rn/auth';
+import { Stack, Text, Badge, Avatar, tokens } from '@kbve/astro/ui';
+import { useQuery } from '@tanstack/react-query';
+import { apiFetch } from '@kbve/droid';
+import type { OwnerProfile } from '@kbve/proto/profile-schema';
+import type { GetBalanceResponse } from '@kbve/proto/wallet-schema';
+import { KBVE_API_URL, accessToken } from '../lib/session';
+import { useKbveSession } from '../lib/auth';
 import { Skeleton } from '../components/ui';
 import { Coins, Gem } from 'lucide-react';
 import { Panel } from '../ui/Panel';
+
+function useKbveApi<T>(name: string, path: string) {
+	const { userId } = useKbveSession();
+	const q = useQuery({
+		queryKey: ['kbve', name, userId],
+		queryFn: async () =>
+			apiFetch<T>(path, {
+				apiBase: KBVE_API_URL,
+				token: await accessToken(),
+			}),
+		enabled: !!userId,
+	});
+	return {
+		data: q.data ?? null,
+		loading: q.isPending,
+		error: q.error ? q.error.message || 'Request failed' : null,
+	};
+}
 
 function fmt(n: number): string {
 	return n.toLocaleString();
 }
 
 export function WalletCard() {
-	const { data, loading, error } = useApiResource((api) =>
-		api.wallet.balance(),
+	const { data, loading, error } = useKbveApi<GetBalanceResponse>(
+		'wallet',
+		'/api/v1/wallet/me/balance',
 	);
 	return (
 		<Panel gradient="accent" glow style={{ gap: tokens.space.md }}>
@@ -58,8 +81,14 @@ export function WalletCard() {
 }
 
 export function Profile() {
-	const { data, loading, error } = useApiResource((api) => api.profile.me());
-	const avatarUri = data?.providers?.find((p) => p.avatar_url)?.avatar_url;
+	const { data, loading, error } = useKbveApi<OwnerProfile>(
+		'profile',
+		'/api/v1/profile/me',
+	);
+	const avatarUri =
+		data?.discord?.avatar_url ??
+		data?.github?.avatar_url ??
+		data?.twitch?.avatar_url;
 
 	return (
 		<Stack gap="lg">
@@ -75,14 +104,9 @@ export function Profile() {
 						</Stack>
 					</Stack>
 				) : (
-					<View
-						style={{
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: tokens.space.lg,
-						}}>
+					<Stack direction="row" align="center" gap="lg">
 						<Avatar
-							name={data.username}
+							name={data.username ?? ''}
 							uri={avatarUri ?? undefined}
 							size={64}
 						/>
@@ -90,21 +114,13 @@ export function Profile() {
 							<Text variant="title" weight="bold">
 								@{data.username}
 							</Text>
-							<View
-								style={{
-									flexDirection: 'row',
-									flexWrap: 'wrap',
-									gap: tokens.space.xs,
-								}}>
-								{data.providers?.map((p) => (
-									<Badge
-										key={p.provider}
-										label={p.provider}
-									/>
+							<Stack direction="row" wrap gap="xs">
+								{data.connected_providers?.map((p) => (
+									<Badge key={p} label={p} />
 								))}
-							</View>
+							</Stack>
 						</Stack>
-					</View>
+					</Stack>
 				)}
 			</Panel>
 

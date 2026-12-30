@@ -1,0 +1,84 @@
+{
+	"asset": {
+		"accept": [
+			"https://images.unsplash.com/photo-1?w=1200&q=60",
+			" https://example.com/a.png ",
+			"HTTPS://EXAMPLE.COM/a.png",
+			"https://example.com:443/a.png"
+		],
+		"refuse": [
+			"",
+			"a.png",
+			"/relative.png",
+			"//example.com/a.png",
+			"http://example.com/a.png",
+			"javascript:alert(1)",
+			"data:image/svg+xml,<svg/>",
+			"blob:https://example.com/1",
+			"ftp://example.com/a.png",
+			"https://",
+			"https://user@example.com/a.png",
+			"https://user:pw@example.com/a.png",
+			"https://example.com:444/a.png"
+		]
+	},
+	"youtube": {
+		"accept": [
+			"aqz-KE-bpKQ",
+			" aqz-KE-bpKQ ",
+			"\ufeffaqz-KE-bpKQ",
+			"https://www.youtube.com/watch?v=aqz-KE-bpKQ&t=5",
+			"https://youtube.com/watch?v=aqz-KE-bpKQ",
+			"https://m.youtube.com/watch?v=aqz-KE-bpKQ",
+			"https://youtu.be/aqz-KE-bpKQ",
+			"https://www.youtube.com/embed/aqz-KE-bpKQ",
+			"https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ",
+			"https://www.youtube.com/shorts/aqz-KE-bpKQ",
+			"HTTPS://WWW.YOUTUBE.COM/watch?v=aqz-KE-bpKQ",
+			"https://www.youtube.com./watch?v=aqz-KE-bpKQ",
+			"https://www.youtube.com:443/watch?v=aqz-KE-bpKQ"
+		],
+		"refuse": [
+			"",
+			"short",
+			"aqz-KE-bpKQx",
+			"aqz-KE-bpK!",
+			"\u0085aqz-KE-bpKQ",
+			"https://youtube.com.evil.com/watch?v=aqz-KE-bpKQ",
+			"https://evilyoutube.com/watch?v=aqz-KE-bpKQ",
+			"https://evil.com/youtube.com/watch?v=aqz-KE-bpKQ",
+			"https://notyoutu.be/aqz-KE-bpKQ",
+			"https://y\u043eutube.com/watch?v=aqz-KE-bpKQ",
+			"https://youtube.com@evil.com/watch?v=aqz-KE-bpKQ",
+			"https://user:pw@www.youtube.com/watch?v=aqz-KE-bpKQ",
+			"https://www.youtube.com:8443/watch?v=aqz-KE-bpKQ",
+			"http://www.youtube.com/watch?v=aqz-KE-bpKQ",
+			"//www.youtube.com/watch?v=aqz-KE-bpKQ",
+			"javascript:alert(1)//youtube.com/watch?v=aqz-KE-bpKQ",
+			"https://www.youtube.com/watch/extra?v=aqz-KE-bpKQ",
+			"https://www.youtube.com/playlist?list=aqz-KE-bpKQ",
+			"https://www.youtube.com/watch?v=nope&v=aqz-KE-bpKQ",
+			"https://youtu.be/aqz-KE-bpKQ/",
+			"https://www.youtube.com..//watch?v=aqz-KE-bpKQ",
+			"https://www.youtube.com/",
+			"https://youtu.be"
+		]
+	},
+	"itch": {
+		"accept": [
+			"https://itch.io/embed-upload/123456?color=333333",
+			"https://itch.io/embed/42",
+			"https://someone.itch.io/game"
+		],
+		"refuse": [
+			"",
+			"42",
+			"http://itch.io/embed/42",
+			"https://itch.io@evil.com/embed/42",
+			"https://itch.io:pw@evil.com/embed/42",
+			"https://itch.io:8443/embed/42",
+			"javascript:alert(1)",
+			"data:text/html,hi"
+		]
+	}
+}

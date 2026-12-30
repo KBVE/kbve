@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+Disallow: /auth/callback/
+Disallow: /auth/logout/
+Disallow: /downloads/
+
+Sitemap: https://chuckrpg.com/sitemap-index.xml

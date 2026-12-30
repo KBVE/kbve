@@ -1,0 +1,54 @@
+---
+interface Props {
+	size?: 'header' | 'footer';
+	eager?: boolean;
+}
+
+const { size = 'header', eager = false } = Astro.props;
+---
+
+<span class:list={['dsh-mark', `dsh-mark--${size}`]}>
+	<img
+		src="/images/mascot-face.webp"
+		alt=""
+		width="124"
+		height="124"
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={eager ? 'high' : undefined}
+		class="dsh-mark-face"
+	/>
+	<span class="dsh-mark-name">
+		Discord<span class="dsh-mark-tld">.sh</span>
+	</span>
+</span>
+
+<style>
+	.dsh-mark {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		line-height: 1;
+		white-space: nowrap;
+	}
+	.dsh-mark-face {
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+	}
+	.dsh-mark-name {
+		color: var(--sl-color-white, #f4f4f5);
+		font-size: 1.125rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+	}
+	.dsh-mark-tld {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.dsh-mark--footer .dsh-mark-face {
+		width: 2.25rem;
+		height: 2.25rem;
+	}
+	.dsh-mark--footer .dsh-mark-name {
+		font-size: 1.25rem;
+	}
+</style>

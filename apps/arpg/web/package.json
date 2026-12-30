@@ -1,0 +1,35 @@
+{
+	"name": "@kbve/arpg-web",
+	"private": true,
+	"version": "0.1.0",
+	"type": "module",
+	"dependencies": {
+		"@discord/embedded-app-sdk": "2.5.0",
+		"@kbve/astro": "workspace:*",
+		"@kbve/laser": "workspace:*",
+		"@kbve/observ": "workspace:*",
+		"@phaserjs/rapier-connector": "catalog:",
+		"@react-three/drei": "catalog:",
+		"@react-three/fiber": "catalog:",
+		"@supabase/supabase-js": "catalog:",
+		"bitecs": "catalog:",
+		"fastnoise-lite": "catalog:",
+		"phaser": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"three": "catalog:"
+	},
+	"devDependencies": {
+		"@bufbuild/protobuf": "catalog:",
+		"@testing-library/react": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@types/three": "catalog:",
+		"@vitejs/plugin-react": "6.1.1",
+		"jsdom": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

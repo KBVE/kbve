@@ -1,0 +1,110 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { Font } from 'astro:assets';
+import {
+	buildSeo,
+	graph,
+	organization,
+	website,
+	type SchemaNode,
+} from '@kbve/core';
+import { SITE_NAME, SITE_URL, abs } from '@web/lib/seo';
+import Nav from '../islands/Nav';
+import Footer from '../components/Footer.astro';
+import '../styles/global.css';
+
+interface Props {
+	title: string;
+	description: string;
+	path: string;
+	image?: string;
+	type?: 'website' | 'article' | 'profile';
+	noindex?: boolean;
+	jsonLd?: SchemaNode[];
+	/** Full-bleed: no nav, main or footer; the page brings its own session island. */
+	bare?: boolean;
+}
+
+const {
+	title,
+	description,
+	path,
+	image,
+	type,
+	noindex,
+	jsonLd = [],
+	bare = false,
+} = Astro.props;
+const seo = buildSeo({
+	title,
+	description,
+	url: abs(path),
+	image,
+	type,
+	noindex,
+	siteName: SITE_NAME,
+	twitterSite: '@kbve',
+});
+const ld = graph([
+	organization({
+		id: `${SITE_URL}/#org`,
+		name: SITE_NAME,
+		url: SITE_URL,
+		logo: `${SITE_URL}/icon.svg`,
+		sameAs: ['https://kbve.com', 'https://github.com/KBVE'],
+	}),
+	website({
+		id: `${SITE_URL}/#website`,
+		name: SITE_NAME,
+		url: SITE_URL,
+		publisher: `${SITE_URL}/#org`,
+	}),
+	...jsonLd,
+]);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		{/* data-seo: the tags @web/lib/seo's Seo replaces when a shell learns its page. */}
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{seo.title}</title>
+		<link rel="canonical" href={seo.canonical} data-seo />
+		{
+			seo.meta.map((m) =>
+				m.property ? (
+					<meta property={m.property} content={m.content} data-seo />
+				) : (
+					<meta name={m.name} content={m.content} data-seo />
+				),
+			)
+		}
+		<script
+			type="application/ld+json"
+			data-seo
+			set:html={JSON.stringify(ld)}
+		/>
+		<Font cssVariable="--font-space-grotesk" preload />
+		<ClientRouter />
+	</head>
+	<body class="min-h-screen text-zinc-100">
+		{
+			bare ? (
+				<slot />
+			) : (
+				<>
+					<Nav client:load pathname={Astro.url.pathname} transition:persist />
+					<main class="px-6 py-8">
+						<slot />
+					</main>
+					<Footer />
+				</>
+			)
+		}
+		<script>
+			import { initJobboardObserv } from '@web/lib/observ';
+			initJobboardObserv();
+		</script>
+	</body>
+</html>

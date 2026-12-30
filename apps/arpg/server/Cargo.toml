@@ -1,0 +1,32 @@
+[package]
+name = "arpg-server"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.29"
+edition.workspace = true
+publish = false
+rust-version.workspace = true
+license.workspace = true
+description = "ARPG game server — axum + tokio host for the simgrid grid-authoritative bevy sim (Diablo-style isometric)."
+
+[[bin]]
+name = "arpg-server"
+path = "src/main.rs"
+
+[dependencies]
+simgrid = { path = "../../../crates/simgrid" }
+bevy_items = { path = "../../../crates/bevy_items" }
+bevy_spells = { path = "../../../crates/bevy_spells" }
+bevy_mapdb = { path = "../../../crates/bevy_mapdb" }
+kbve-registry = { path = "../../../crates/kbve-registry" }
+jedi = { path = "../../../crates/jedi", features = ["postgres", "valkey", "observ"] }
+bevy = { workspace = true, features = ["bevy_state"] }
+axum = { workspace = true, features = ["ws", "json", "http1", "tokio"] }
+tokio = { workspace = true, features = ["default", "rt-multi-thread", "macros", "signal", "sync", "time", "net"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter", "fmt"] }
+async-trait = { workspace = true }
+agones = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+jsonwebtoken = { workspace = true, features = ["use_pem"] }

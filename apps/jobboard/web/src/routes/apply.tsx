@@ -1,6 +1,10 @@
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link } from '@tanstack/react-router';
+import { useEffect, useMemo, useState } from 'react';
+import {
+	useMutation,
+	useQuery,
+	useQueryClient,
+	type UseQueryResult,
+} from '@tanstack/react-query';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,11 +23,17 @@ import {
 import type {
 	MembershipApplication,
 	ProfileDraft,
-	TaxonomyItem,
+	TaxonomyResponse,
 	Vertical,
 } from '../api/types';
 import { Capability } from '../api/types';
-import { Button, EmptyState, ErrorNote, Spinner } from '../components/ui';
+import {
+	Button,
+	EmptyState,
+	ErrorNote,
+	ListPending,
+	Spinner,
+} from '../components/ui';
 import {
 	fieldCls,
 	fieldClsRow,
@@ -103,22 +113,24 @@ const APPLY_DEFAULTS: ApplicationValues = {
 };
 
 export function ApplyPage() {
-	const { user } = useAuth();
+	const { user, loading } = useAuth();
 	const queryClient = useQueryClient();
 
-	const { data, isLoading, error } = useQuery({
+	const { data, isPending, error } = useQuery({
 		queryKey: ['my-application'],
 		queryFn: fetchMyApplication,
 		enabled: !!user,
 	});
-	const { data: vertData } = useQuery({
+	const verticals = useQuery({
 		queryKey: ['verticals', {}],
 		queryFn: fetchVerticals,
 	});
-	const { data: taxData } = useQuery({
+	const taxonomy = useQuery({
 		queryKey: ['taxonomy', GAME_DEV_ID],
 		queryFn: () => fetchTaxonomy(GAME_DEV_ID),
 	});
+
+	if (loading) return <Spinner label="Loading…" />;
 
 	if (!user) {
 		return (
@@ -128,17 +140,17 @@ export function ApplyPage() {
 					hint="Both sides are vetted — sign in, then submit an application."
 				/>
 				<div className="text-center">
-					<Link
-						to="/login"
+					<a
+						href="/login"
 						className="inline-block rounded-lg bg-quest-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-quest-400">
 						Log in
-					</Link>
+					</a>
 				</div>
 			</div>
 		);
 	}
 
-	if (isLoading) return <Spinner label="Loading your application…" />;
+	if (isPending) return <Spinner label="Loading your application…" />;
 	if (error) return <ErrorNote error={error} />;
 
 	const existing = data?.application ?? null;
@@ -148,8 +160,8 @@ export function ApplyPage() {
 
 	return (
 		<ApplicationForm
-			verticals={vertData?.verticals ?? []}
-			disciplines={(taxData?.taxonomy ?? []).filter((t) => t.kind === 1)}
+			verticals={verticals}
+			taxonomy={taxonomy}
 			previouslyRejected={existing?.status === 2}
 			onSubmitted={() =>
 				queryClient.invalidateQueries({ queryKey: ['my-application'] })
@@ -172,15 +184,11 @@ function StatusView({ app }: { app: MembershipApplication }) {
 		<div className="mx-auto max-w-lg">
 			<h1 className="font-display text-2xl font-bold">Membership</h1>
 			<div className={`mt-4 rounded-xl border px-5 py-4 ${tone}`}>
-				<div className="text-xs uppercase tracking-wide opacity-80">
-					Status
-				</div>
+				<div className="text-xs uppercase tracking-wide opacity-80">Status</div>
 				<div className="font-display text-lg font-bold">
 					{STATUS_LABEL[app.status]}
 				</div>
-				<p className="mt-2 text-sm">
-					Requested: {caps.join(' + ') || '—'}
-				</p>
+				<p className="mt-2 text-sm">Requested: {caps.join(' + ') || '—'}</p>
 				{app.status === 0 && (
 					<p className="mt-2 text-sm text-zinc-400">
 						An admin will review your portfolio shortly.
@@ -188,8 +196,7 @@ function StatusView({ app }: { app: MembershipApplication }) {
 				)}
 				{app.status === 1 && (
 					<p className="mt-2 text-sm">
-						You're vetted — head to your dashboard to finish your
-						profile.
+						You're vetted — head to your dashboard to finish your profile.
 					</p>
 				)}
 				{app.review_notes && (
@@ -205,12 +212,12 @@ function StatusView({ app }: { app: MembershipApplication }) {
 
 function ApplicationForm({
 	verticals,
-	disciplines,
+	taxonomy,
 	previouslyRejected,
 	onSubmitted,
 }: {
-	verticals: Vertical[];
-	disciplines: TaxonomyItem[];
+	verticals: UseQueryResult<{ verticals: Vertical[] }>;
+	taxonomy: UseQueryResult<TaxonomyResponse>;
 	previouslyRejected: boolean;
 	onSubmitted: () => void;
 }) {
@@ -253,6 +260,34 @@ function ApplicationForm({
 	const disciplineIds = watch('disciplineIds');
 	const isTaker = (caps & CAP_TAKER) !== 0;
 
+	const verticalItems = verticals.data?.verticals;
+	const disciplineItems = useMemo(
+		() => taxonomy.data?.taxonomy.filter((t) => t.kind === 1),
+		[taxonomy.data],
+	);
+	const listsReady = !!verticalItems && (!isTaker || !!disciplineItems);
+
+	// The API refuses an application that names an id it does not know.
+	const [dropped, setDropped] = useState({
+		verticalIds: false,
+		disciplineIds: false,
+	});
+	useEffect(() => {
+		const dropUnknown = (
+			name: 'verticalIds' | 'disciplineIds',
+			ids: number[],
+			items: { id: number }[] | undefined,
+		) => {
+			if (!items) return;
+			const known = ids.filter((id) => items.some((it) => it.id === id));
+			if (known.length === ids.length) return;
+			setValue(name, known, { shouldDirty: true });
+			setDropped((d) => ({ ...d, [name]: true }));
+		};
+		dropUnknown('verticalIds', verticalIds, verticalItems);
+		dropUnknown('disciplineIds', disciplineIds, disciplineItems);
+	}, [verticalIds, disciplineIds, verticalItems, disciplineItems, setValue]);
+
 	const toggleCap = (bit: number) =>
 		setValue('caps', caps & bit ? caps & ~bit : caps | bit, {
 			shouldValidate: true,
@@ -263,12 +298,14 @@ function ApplicationForm({
 		name: 'verticalIds' | 'disciplineIds',
 		ids: number[],
 		id: number,
-	) =>
+	) => {
+		setDropped((d) => ({ ...d, [name]: false }));
 		setValue(
 			name,
 			ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
 			{ shouldDirty: true },
 		);
+	};
 
 	const onSubmit = (v: ApplicationValues) => {
 		const taker = (v.caps & CAP_TAKER) !== 0;
@@ -296,18 +333,14 @@ function ApplicationForm({
 			requested_capabilities: v.caps,
 			vertical_ids: v.verticalIds,
 			statement: v.about.trim(),
-			portfolio_links: v.projects
-				.map((p) => p.url.trim())
-				.filter(Boolean),
+			portfolio_links: v.projects.map((p) => p.url.trim()).filter(Boolean),
 			profile_draft: parsed.data as ProfileDraft,
 		});
 	};
 
 	return (
 		<div className="mx-auto max-w-2xl">
-			<h1 className="font-display text-2xl font-bold">
-				Apply for membership
-			</h1>
+			<h1 className="font-display text-2xl font-bold">Apply for membership</h1>
 			<p className="mt-1 text-sm text-zinc-400">
 				{previouslyRejected
 					? 'Your last application was declined — revise and re-apply.'
@@ -342,32 +375,26 @@ function ApplicationForm({
 					<FieldMessage error={errors.caps} />
 				</div>
 
-				{verticals.length > 0 && (
+				<ListPending query={verticals} what="verticals" />
+				{verticalItems && verticalItems.length > 0 && (
 					<ChipGroup
 						title="Vertical(s)"
-						items={verticals.map((v) => ({
-							id: v.id,
-							label: v.label,
-						}))}
+						items={verticalItems}
 						selected={verticalIds}
-						onToggle={(id) =>
-							toggleId('verticalIds', verticalIds, id)
-						}
+						dropped={dropped.verticalIds}
+						onToggle={(id) => toggleId('verticalIds', verticalIds, id)}
 					/>
 				)}
 
 				{/* Disciplines — takers pick their expertise */}
-				{isTaker && disciplines.length > 0 && (
+				{isTaker && <ListPending query={taxonomy} what="disciplines" />}
+				{isTaker && disciplineItems && disciplineItems.length > 0 && (
 					<ChipGroup
 						title="Your disciplines / expertise"
-						items={disciplines.map((d) => ({
-							id: d.id,
-							label: d.label,
-						}))}
+						items={disciplineItems}
 						selected={disciplineIds}
-						onToggle={(id) =>
-							toggleId('disciplineIds', disciplineIds, id)
-						}
+						dropped={dropped.disciplineIds}
+						onToggle={(id) => toggleId('disciplineIds', disciplineIds, id)}
 					/>
 				)}
 
@@ -450,9 +477,7 @@ function ApplicationForm({
 						{links.fields.length < 10 && (
 							<button
 								type="button"
-								onClick={() =>
-									links.append({ kind: 'other', url: '' })
-								}
+								onClick={() => links.append({ kind: 'other', url: '' })}
 								className="text-xs text-quest-300 hover:text-quest-200">
 								+ add link
 							</button>
@@ -482,9 +507,7 @@ function ApplicationForm({
 										</button>
 									)}
 								</div>
-								<FieldMessage
-									error={errors.projects?.[i]?.url}
-								/>
+								<FieldMessage error={errors.projects?.[i]?.url} />
 							</div>
 						))}
 						{projects.fields.length < 20 && (
@@ -500,15 +523,12 @@ function ApplicationForm({
 
 				{submitCount > 0 && Object.keys(errors).length > 0 && (
 					<p className="text-sm text-amber-400">
-						Some fields need attention:{' '}
-						{Object.keys(errors).join(', ')}. Fix the highlighted
-						fields above, then submit again.
+						Some fields need attention: {Object.keys(errors).join(', ')}. Fix
+						the highlighted fields above, then submit again.
 					</p>
 				)}
 
-				{draftError && (
-					<p className="text-sm text-amber-400">{draftError}</p>
-				)}
+				{draftError && <p className="text-sm text-amber-400">{draftError}</p>}
 
 				{mutation.isError && (
 					<p className="text-sm text-red-400">
@@ -516,7 +536,13 @@ function ApplicationForm({
 					</p>
 				)}
 
-				<Button type="submit" disabled={mutation.isPending}>
+				{!listsReady && (
+					<p className="text-sm text-zinc-400">
+						You can submit once the lists above have loaded.
+					</p>
+				)}
+
+				<Button type="submit" disabled={mutation.isPending || !listsReady}>
 					{mutation.isPending ? 'Submitting…' : 'Submit application'}
 				</Button>
 			</form>
@@ -528,16 +554,24 @@ function ChipGroup({
 	title,
 	items,
 	selected,
+	dropped,
 	onToggle,
 }: {
 	title: string;
 	items: { id: number; label: string }[];
 	selected: number[];
+	dropped: boolean;
 	onToggle: (id: number) => void;
 }) {
 	return (
 		<div>
 			<span className={labelCls}>{title}</span>
+			{dropped && (
+				<p role="status" className="mb-2 text-sm text-amber-400">
+					Some choices in your saved draft are no longer on this list and were
+					removed. Please choose again.
+				</p>
+			)}
 			<div className="flex flex-wrap gap-2">
 				{items.map((it) => (
 					<button

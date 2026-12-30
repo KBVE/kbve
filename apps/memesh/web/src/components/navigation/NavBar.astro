@@ -1,0 +1,199 @@
+---
+// The destinations, beside the wordmark.
+//
+// They were three bare icons -- a house, a book and a flame -- with no labels
+// and no tooltip until hover. A flame is not a word: nobody reads it as "the
+// feed" on first sight, and the icons were the only clue to what this site
+// even has. They carry their names now, and Home is gone because the wordmark
+// two centimetres to the left is already the way home.
+//
+// The React half -- auth state, drawer, sign-in modal -- is loaded on demand
+// rather than mounted with client:only. It pulls supabase, and with it most of
+// a megabyte, which every guide in the docs was paying for so that a signed-out
+// reader could look at an avatar they do not have.
+const currentPath = Astro.url.pathname;
+
+const links = [
+	{
+		href: '/feed',
+		label: 'Feed',
+		match: (p: string) => p.startsWith('/feed'),
+		icon: 'M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z',
+	},
+	{
+		href: '/inbox',
+		label: 'Inbox',
+		match: (p: string) => p.startsWith('/inbox'),
+		// lucide `mail`: the envelope, drawn as one rect and the flap.
+		icon: 'M2 5h20v14H2zM2 6l10 7 10-7',
+	},
+	{
+		href: '/guides/getting-started',
+		label: 'Docs',
+		match: (p: string) => p.startsWith('/guides') || p.startsWith('/reference'),
+		icon: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z',
+	},
+];
+---
+
+<nav class="nav-bar not-content" aria-label="Site">
+	<ul class="nav-links">
+		{
+			links.map((link) => (
+				<li>
+					<a
+						href={link.href}
+						class:list={['nav-link', { active: link.match(currentPath) }]}
+						aria-current={link.match(currentPath) ? 'page' : undefined}
+						data-astro-prefetch>
+						<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d={link.icon} />
+						</svg>
+						<span>{link.label}</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+
+	{/* React mounts here: auth state, portals, drawer, modal */}
+	<div id="nav-react-root"></div>
+</nav>
+
+<style>
+	.nav-bar {
+		display: flex;
+		align-items: center;
+		min-width: 0;
+	}
+
+	.nav-links {
+		display: none;
+		align-items: center;
+		gap: 0.125rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.nav-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4375rem;
+		height: 2rem;
+		padding-inline: 0.625rem;
+		border-radius: 0.5rem;
+		color: var(--sl-color-gray-2);
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+		text-decoration: none;
+		transition:
+			color 150ms ease-out,
+			background-color 150ms ease-out;
+	}
+
+	.nav-link:hover {
+		color: var(--sl-color-white);
+		background-color: var(--sl-color-gray-6);
+	}
+
+	.nav-link:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+	}
+
+	/* The current page is stated in colour and a rule under the word, not with
+	   a filled chip. The chip was heavier than the sign-in button beside it,
+	   so the bar's loudest element was a label for where you already are. */
+	.nav-link.active {
+		color: var(--sl-color-white);
+		background-color: transparent;
+		box-shadow: inset 0 -2px 0 var(--sl-color-accent);
+		border-radius: 0.5rem 0.5rem 0 0;
+	}
+
+	.nav-link.active .nav-icon {
+		color: var(--sl-color-accent);
+		opacity: 1;
+	}
+
+	.nav-icon {
+		width: 1rem;
+		height: 1rem;
+		flex-shrink: 0;
+		opacity: 0.75;
+	}
+
+	.nav-link:hover .nav-icon {
+		opacity: 1;
+	}
+
+	/* Below this the drawer carries the destinations; the bar keeps the
+	   wordmark and the actions, which is all a phone has room for. */
+	@media (min-width: 50rem) {
+		.nav-links {
+			display: flex;
+			margin-inline-start: 0.75rem;
+			padding-inline-start: 0.75rem;
+			border-inline-start: 1px solid var(--sl-color-gray-5);
+		}
+	}
+</style>
+
+<script>
+	// Written by the React nav once it has seen a session, so a returning
+	// reader gets their avatar without touching anything. A first-time or
+	// signed-out visitor waits until they reach for the menu.
+	const RETURNING = 'memesh:has-session';
+
+	let mounting: Promise<void> | null = null;
+
+	function mount(openDrawer = false) {
+		if (mounting) return mounting;
+		mounting = (async () => {
+			const [{ createRoot }, react, nav] = await Promise.all([
+				import('react-dom/client'),
+				import('react'),
+				import('./ReactNavBar'),
+			]);
+			const host = document.getElementById('nav-react-root');
+			if (!host) return;
+			createRoot(host).render(
+				react.createElement(nav.default, {
+					currentPath: location.pathname,
+					autoOpenDrawer: openDrawer,
+				}),
+			);
+		})();
+		return mounting;
+	}
+
+	// The tap that triggers the load happens before React exists to hear it, so
+	// it is passed as a prop rather than replayed as a click -- the replay
+	// raced the effect that attaches the listener, and lost.
+	document
+		.getElementById('nav-hamburger')
+		?.addEventListener('click', () => mount(true), { once: true });
+
+	// Wrapped, not passed: requestIdleCallback hands its callback a deadline
+	// object, which arrived as mount's argument and opened the drawer over
+	// every feed page a returning reader loaded.
+	const idle = (fn: () => void) =>
+		'requestIdleCallback' in window
+			? (window as any).requestIdleCallback(() => fn(), { timeout: 3000 })
+			: setTimeout(() => fn(), 1000);
+
+	document
+		.getElementById('nav-auth-desktop')
+		?.addEventListener('pointerenter', () => mount(), { once: true });
+
+	try {
+		if (localStorage.getItem(RETURNING) === '1' || document.querySelector('astro-island')) {
+			idle(mount);
+		}
+	} catch {
+		// localStorage can throw in a private window; the interaction paths above still work.
+	}
+</script>

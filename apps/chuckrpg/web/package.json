@@ -1,0 +1,29 @@
+{
+	"name": "@kbve/chuckrpg-web",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@astrojs/sitemap": "^3.7.5",
+		"@astrojs/starlight": "catalog:",
+		"@kbve/astro": "workspace:*",
+		"@kbve/droid": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"@supabase/supabase-js": "catalog:",
+		"@tailwindcss/vite": "^4.3.3",
+		"astro": "catalog:",
+		"nanostores": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.3.3"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"sharp": "^0.35.6",
+		"typescript": "catalog:"
+	}
+}

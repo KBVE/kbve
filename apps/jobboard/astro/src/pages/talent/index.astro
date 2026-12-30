@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ogImage } from '@web/lib/seo';
+import { TalentBrowser } from '../../islands/TalentBrowser';
+---
+
+<Base
+	title="Browse talent — KBVE Jobs"
+	description="Vetted game-dev specialists, hired by their work, not their résumé."
+	path="/talent"
+	image={ogImage('site', 'talent')}>
+	<TalentBrowser client:load />
+</Base>

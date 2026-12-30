@@ -1,0 +1,93 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# arpg-web: the Phaser client for the arpg (an early RentEarth). Three bundles:
+# the standalone app, the kbve.com embed and the Discord Activity.
+# Its art is in LFS: `./kbve.sh -lfs arpg pull`.
+layer: 'application'
+language: 'typescript'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,laser,observ,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,laser,observ,proto-zod}/{sitemap,src}/**/*',
+        ]
+
+tasks:
+    build:
+        script: 'vite build && vite build --mode embed && vite build --mode discord'
+        toolchains: ['node']
+        inputs:
+            [
+                'src/**/*',
+                'public/**/*',
+                'index.html',
+                'vite.config.ts',
+                'registry-data.ts',
+                'version.toml',
+                '/crates/kbve-registry/data/itemdb.binpb',
+                '/crates/kbve-registry/data/spelldb.binpb',
+                '@group(packages)',
+            ]
+        outputs: ['dist']
+
+    typecheck:
+        command: 'tsc --noEmit'
+        toolchains: ['node']
+        inputs:
+            [
+                'src/**/*',
+                'vite.config.ts',
+                'registry-data.ts',
+                'tsconfig.json',
+                '@group(packages)',
+            ]
+
+    test:
+        command: 'vitest run'
+        deps: ['~:server-test']
+        toolchains: ['node']
+        inputs:
+            [
+                'src/**/*',
+                'vitest.config.ts',
+                'registry-data.ts',
+                '/crates/kbve-registry/data/itemdb.binpb',
+                '/crates/kbve-registry/data/spelldb.binpb',
+                '@group(packages)',
+            ]
+
+    dev:
+        command: 'vite'
+        toolchains: ['node']
+        preset: 'server'
+        options:
+            runInCI: false
+
+    # arpg-web: the axum that serves dist/ in the image.
+    lint:
+        command: 'cargo clippy -p arpg-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p arpg-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true

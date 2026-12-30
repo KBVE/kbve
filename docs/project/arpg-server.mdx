@@ -13,14 +13,14 @@ tags:
 key: arpg_server
 pipeline: docker
 app_name: arpg-server
-version: "0.1.29"
-source_path: apps/agones/arpg/server
-version_toml: apps/agones/arpg/server/version.toml
+version: "0.1.30"
+source_path: apps/arpg/server
+version_toml: apps/arpg/server/version.toml
 # Pre-build sync: CI writes this MDX `version` into version_target (Cargo.toml →
 # CARGO_PKG_VERSION) BEFORE the docker build so the server's reported version
 # matches the image tag instead of lagging a publish cycle.
 version_source: docs/project/arpg-server.mdx
-version_target: apps/agones/arpg/server/Cargo.toml
+version_target: apps/arpg/server/Cargo.toml
 runner: arc-runner-set
 image: kbve/arpg-server
 deployment_yaml: apps/kube/agones/arpg/manifests/fleet.yaml
@@ -59,7 +59,7 @@ bento:
         server-owned on its own Agones Fleet.
     ctas:
         - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/arpg/server
+          href: https://github.com/KBVE/kbve/tree/main/apps/arpg/server
           primary: true
           external: true
         - label: Wire protocol
@@ -125,12 +125,12 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 ### Relationship to the client
 
-The browser client lives at `apps/agones/arpg/web/src/game/` (the standalone vite app — see [ARPG Web](/project/arpg-web/)) and connects over `PUBLIC_ARPG_GAME_WS` (default `wss://arpg.kbve.com/ws`). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14).
+The browser client lives at `apps/arpg/web/src/game/` (the standalone vite app — see [ARPG Web](/project/arpg-web/)) and connects over `PUBLIC_ARPG_GAME_WS` (default `wss://arpg.kbve.com/ws`). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14).
 
 ### Layout
 
 ```
-apps/agones/arpg/server/
+apps/arpg/server/
 ├── Cargo.toml         # package manifest (path-dep to ../../../../packages/rust/simgrid)
 ├── Dockerfile         # multi-stage chisel build (cargo-chef + sccache); no webkit stage
 ├── project.json       # nx build / run / container targets

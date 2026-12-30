@@ -1,0 +1,10 @@
+---
+import { MAIL_ENDPOINTS } from '@kbve/astro/mail/client';
+---
+
+<table>
+  <thead><tr><th>Method</th><th>Path</th><th>What it does</th></tr></thead>
+  <tbody>
+    {MAIL_ENDPOINTS.map((e) => <tr><td><code>{e.method}</code></td><td><code>{e.path}</code></td><td>{e.summary}</td></tr>)}
+  </tbody>
+</table>

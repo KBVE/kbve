@@ -1,19 +1,144 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# herbmail — herbmail.com.
+#
+#   web/      Astro/Starlight front end, builds static to web/dist
+#   server/   Axum binary that serves web/dist and nothing else
+#
+# The server serves the build; it has no API half. The KBVE tree's herbmail-api
+# answered /mail/* beside the site, and that API is services/mail here, shared
+# with every other surface that sends mail. They meet at the gateway, which
+# routes /mail to mail-service and everything else to this image, so the
+# browser still talks same-origin and no CORS conversation exists to get wrong.
+#
+# moon has no per-task working directory, so astro is pointed at its
+# subdirectory by flag and cargo selects with -p.
 layer: 'application'
 language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*',
+        ]
 
 tasks:
-    e2e:
-        deps:
+    build:
+        command: 'astro build --root web'
+        toolchains: ['node']
+        inputs:
             [
-                'herbmail-api:test',
-                'herbmail-api:container',
-                'herbmail-api-e2e:e2e-docker',
+                'web/src/**/*',
+                'web/public/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['web/dist']
+
+    # Writes web/.astro/types.d.ts, where the `virtual:starlight/*` module
+    # declarations come from. `build` does this itself; `check` does not.
+    sync:
+        command: 'astro sync --root web'
+        toolchains: ['node']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                '@group(packages)',
+            ]
+        outputs: ['web/.astro']
+
+    check:
+        command: 'astro check --root web'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'web/.astro/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+
+    test:
+        command: 'vitest run --config web/vitest.config.ts'
+        toolchains: ['node']
+        deps: ['~:server-test']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/vitest.config.ts',
+                'web/vitest.environment.ts',
+                '@group(packages)',
+            ]
+
+    # ── the server ──────────────────────────────────────────────────────────
+    #
+    # Rust tasks in a project moon calls typescript, because the deployable is
+    # the pair: one image, one version, one port.
+    #
+    # `-p` and runFromWorkspaceRoot, because cargo must load the whole
+    # workspace to build one member of it.
+    server-check:
+        command: 'cargo check -p herbmail-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
             ]
         options:
-            cache: false
-    container:
-        deps: ['herbmail-api:container']
+            runFromWorkspaceRoot: true
+
+    # `lint`, `test` and `check` are the names CI runs, so the server goes by them too.
+    lint:
+        command: 'cargo clippy -p herbmail-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
         options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p herbmail-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # Serves web/dist on 8080, the port the image exposes. Depends on the
+    # build: the server refuses to start without a dist to serve, which here
+    # catches a forgotten build rather than a mis-built image.
+    server-dev:
+        command: 'cargo run -p herbmail-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/herbmail/web/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
             cache: false
+            runInCI: false

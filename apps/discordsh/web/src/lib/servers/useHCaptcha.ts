@@ -52,22 +52,25 @@ export function useHCaptcha() {
 	const widgetIdRef = useRef<string | null>(null);
 	const [ready, setReady] = useState(false);
 
-	useEffect(() => {
-		let cancelled = false;
-
-		loadScript().then(() => {
-			if (cancelled || !containerRef.current || !window.hcaptcha) return;
-
-			const id = window.hcaptcha.render(containerRef.current, {
-				sitekey: HCAPTCHA_SITEKEY,
-				size: 'invisible',
-			});
-			widgetIdRef.current = id;
-			setReady(true);
+	// Loaded on the first execute, not on mount: every listing card mounts this.
+	const ensure = useCallback(async () => {
+		await loadScript();
+		if (
+			widgetIdRef.current !== null ||
+			!containerRef.current ||
+			!window.hcaptcha
+		) {
+			return;
+		}
+		widgetIdRef.current = window.hcaptcha.render(containerRef.current, {
+			sitekey: HCAPTCHA_SITEKEY,
+			size: 'invisible',
 		});
+		setReady(true);
+	}, []);
 
+	useEffect(() => {
 		return () => {
-			cancelled = true;
 			if (widgetIdRef.current !== null && window.hcaptcha) {
 				window.hcaptcha.remove(widgetIdRef.current);
 				widgetIdRef.current = null;
@@ -76,6 +79,7 @@ export function useHCaptcha() {
 	}, []);
 
 	const execute = useCallback(async (): Promise<string> => {
+		await ensure();
 		if (!window.hcaptcha || widgetIdRef.current === null) {
 			throw new Error('hCaptcha not ready');
 		}
@@ -83,7 +87,7 @@ export function useHCaptcha() {
 			async: true,
 		});
 		return result.response;
-	}, []);
+	}, [ensure]);
 
 	const reset = useCallback(() => {
 		if (window.hcaptcha && widgetIdRef.current !== null) {

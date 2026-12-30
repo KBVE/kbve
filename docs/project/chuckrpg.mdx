@@ -10,15 +10,14 @@ tags:
     - api
 key: chuckrpg
 pipeline: docker
-app_name: axum-chuckrpg
-version: "0.1.9"
-source_path: apps/chuckrpg/api
-version_toml: apps/chuckrpg/api/version.toml
-version_target: apps/chuckrpg/api/Cargo.toml
+app_name: chuckrpg-web
+version: "0.6.35"
+source_path: apps/chuckrpg/web
+version_toml: apps/chuckrpg/web/version.toml
+version_target: apps/chuckrpg/web/server/Cargo.toml
 runner: ubuntu-latest
-image: kbve/chuckrpg
+image: ghcr.io/kbve/kbve/chuckrpg-web
 deployment_yaml: apps/kube/chuckrpg/manifest/deployment.yaml
-e2e_name: axum-chuckrpg-e2e
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -39,7 +38,7 @@ jsonld:
     faq:
         - question: What is ChuckRPG?
           answer: ChuckRPG is an open-world multiplayer RPG powered by Unreal Engine with OWS (Open World Server) as its game backend.
-        - question: What does the axum-chuckrpg service do?
+        - question: What does the chuckrpg-web service do?
           answer: It is the Rust Axum API service that serves the ChuckRPG website, game API, and resolves signed itch.io desktop downloads via the shared jedi itch client.
         - question: How do desktop downloads work?
           answer: A request to /downloads/{platform} redirects to the signed itch.io URL, while /api/downloads exposes the live per-platform build state the web consumes.
@@ -49,11 +48,11 @@ bento:
     accent: ChuckRPG
     lede: >-
         An Unreal Engine open-world multiplayer RPG on the OWS game backend. This
-        page tracks axum-chuckrpg — the Rust Axum service that serves the website,
+        page tracks chuckrpg-web — the Rust Axum service that serves the website,
         game API, and signed itch.io desktop downloads.
     ctas:
         - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/chuckrpg/api
+          href: https://github.com/KBVE/kbve/tree/main/apps/chuckrpg/web
           primary: true
           external: true
         - label: Usage
@@ -64,14 +63,14 @@ bento:
         icon: server
         title: One Axum service, three jobs
         body: >-
-            axum-chuckrpg serves the ChuckRPG web frontend, the backend game API,
+            chuckrpg-web serves the ChuckRPG web frontend, the backend game API,
             and resolves signed itch.io desktop downloads through the shared
             <a href="/project/jedi-crate/">jedi</a> itch client.
         points:
             - <strong>Website + API</strong> — askama-rendered web plus the game API.
             - <strong>Downloads</strong> — signed per-platform itch.io redirects.
     stats:
-        - { label: App, value: axum-chuckrpg, icon: server }
+        - { label: App, value: chuckrpg-web, icon: server }
         - { label: Language, value: Rust, icon: rust }
         - { label: Image, value: kbve/chuckrpg, icon: box }
         - { label: Status, value: beta, icon: activity }

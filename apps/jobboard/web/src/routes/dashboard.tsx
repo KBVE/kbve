@@ -1,8 +1,6 @@
 import { useEffect } from 'react';
-import { useNavigate } from '@tanstack/react-router';
-import { OverlayHost, ToastViewport } from '@kbve/rn/ui';
 import { DashboardShell } from '../layout/DashboardShell';
-import { Spinner } from '../components/ui';
+import { ErrorNote, Spinner } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { useStaffContext } from '../lib/staff';
 
@@ -14,9 +12,8 @@ import { useStaffContext } from '../lib/staff';
 // reach the dashboard, so the gate also honors staff permissions. Redirecting
 // reactively on sign-out lands "Sign out" back on /login.
 export function DashboardPage() {
-	const { signedIn, hasCapability, loading } = useAuth();
+	const { signedIn, hasCapability, loading, error } = useAuth();
 	const staff = useStaffContext();
-	const navigate = useNavigate();
 
 	// Wait for staff to resolve before judging capability, or a staff-only user
 	// would be redirected during the staff_permissions RPC round-trip.
@@ -25,14 +22,17 @@ export function DashboardPage() {
 
 	useEffect(() => {
 		if (settling) return;
-		const go = (to: string) =>
-			void Promise.resolve(navigate({ to })).catch(() => {});
-		if (!signedIn) {
-			go('/login');
-		} else if (!allowed) {
-			go('/apply');
-		}
-	}, [settling, signedIn, allowed, navigate]);
+		if (!signedIn) location.assign('/login');
+		else if (!allowed && !error) location.assign('/apply');
+	}, [settling, signedIn, allowed, error]);
+
+	if (!settling && signedIn && !allowed && error) {
+		return (
+			<div className="flex min-h-screen items-center justify-center">
+				<ErrorNote error={error} />
+			</div>
+		);
+	}
 
 	if (settling || !signedIn || !allowed) {
 		return (
@@ -42,11 +42,5 @@ export function DashboardPage() {
 		);
 	}
 
-	return (
-		<>
-			<DashboardShell />
-			<OverlayHost />
-			<ToastViewport />
-		</>
-	);
+	return <DashboardShell />;
 }

@@ -7,14 +7,7 @@
 		"jsxImportSource": "react",
 		"baseUrl": ".",
 		"paths": {
-			"@/*": ["src/*"],
-			"@kbve/astro": ["../../../packages/npm/astro/src/index.ts"],
-			"@kbve/astro/components/*": [
-				"../../../packages/npm/astro/src/components/*"
-			],
-			"@kbve/droid": ["../../../packages/npm/droid/src/index.ts"],
-			"@kbve/codegen/*": ["../../../packages/data/codegen/generated/*"]
-		},
-		"ignoreDeprecations": "6.0"
+			"@/*": ["src/*"]
+		}
 	}
 }

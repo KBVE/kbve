@@ -1,3 +1,4 @@
+pub mod discord;
 pub mod friends;
 pub mod hooks;
 pub mod https;

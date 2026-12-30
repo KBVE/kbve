@@ -1,7 +1,7 @@
 [package]
 name = "mail"
 authors = ["kbve", "h0lybyte"]
-version = "0.1.0"
+version = "0.1.4"
 edition = "2021"
 rust-version.workspace = true
 publish = false
@@ -18,6 +18,8 @@ serde_json = { workspace = true }
 
 reqwest = { workspace = true, features = ["json"] }
 mail-send = { workspace = true }
+mail-auth = { workspace = true }
+rustls = { workspace = true, features = ["ring"] }
 mail-builder = { workspace = true }
 mail-parser = { workspace = true }
 
@@ -30,8 +32,10 @@ anyhow = { workspace = true }
 thiserror = { workspace = true }
 dotenvy = { workspace = true }
 
-jedi = { path = "../../crates/jedi" }
+jedi = { path = "../../crates/jedi", features = ["postgres", "valkey"] }
+kbve-proto = { path = "../../crates/kbve-proto" }
 
 [dev-dependencies]
 http-body-util = { workspace = true }
+jsonwebtoken = { workspace = true }
 serial_test = { workspace = true }

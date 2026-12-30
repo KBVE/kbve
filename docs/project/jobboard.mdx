@@ -23,7 +23,7 @@ app_name: jobboard
 version: "0.1.9"
 source_path: apps/jobboard
 version_toml: apps/jobboard/version.toml
-version_target: apps/jobboard/Cargo.toml
+version_target: apps/jobboard/server/Cargo.toml
 runner: ubuntu-latest
 image: kbve/jobboard
 e2e_name: jobboard
@@ -307,7 +307,7 @@ The deployable surface lives in `apps/jobboard`: `Dockerfile` (chiseled Ubuntu a
 ### Container image
 - Built via `moon run jobboard:container` → `kbve/jobboard:latest` (+ version tag); production config also tags `ghcr.io/kbve/jobboard`.
 - Multi-stage cargo-chef build (planner → cook → builder → runtime) on `ghcr.io/kbve/chisel-ubuntu-axum`. Runtime image runs `/app/jobboard` as uid 10001, exposes `5400`.
-- Protos are **vendored** (`apps/jobboard/src/proto/jobboard.rs`); the image build does not run `protoc`. Regenerate only when the `.proto` changes: `BUILD_PROTO=1 cargo build -p jobboard` (and revert the incidental jedi proto regen before committing).
+- Protos are **vendored** (`apps/jobboard/server/src/proto/jobboard.rs`); the image build does not run `protoc`. Regenerate only when the `.proto` changes: `BUILD_PROTO=1 cargo build -p jobboard` (and revert the incidental jedi proto regen before committing).
 
 ### Runtime environment (env var contract)
 | Var | Required | Default | Notes |

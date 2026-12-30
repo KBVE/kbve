@@ -1,0 +1,19 @@
+---
+// The client-side machinery the meme surfaces need: the droid workers and the
+// toast/modal/tooltip overlays.
+//
+// Mounted per page rather than from the footer. In the footer it was on every
+// page Starlight renders, so a guide -- static prose, no feed, no session --
+// still hydrated supabase and three workers before it could be read.
+import { DroidProvider } from '@kbve/astro';
+import { OverlayShell } from '../overlay/OverlayShell';
+import { workerURLs } from '../../lib/workers';
+---
+
+{/* The first thing a feed card asks for is a YouTube still, and the
+    connection to that host is otherwise opened only once a card is
+    already on screen. */}
+<link rel="preconnect" href="https://img.youtube.com" />
+
+<DroidProvider client:only="react" workerURLs={workerURLs} />
+<OverlayShell client:only="react" />

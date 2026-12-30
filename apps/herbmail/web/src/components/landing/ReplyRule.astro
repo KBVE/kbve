@@ -1,0 +1,114 @@
+<section class="hm-statement hm-rule not-content">
+  <div class="hm-container hm-rule__grid">
+    <div class="hm-rule__copy">
+      <p class="hm-statement__line">You can answer anyone who wrote to you. You cannot cold-email strangers from here.</p>
+      <p class="lead">So the domain stays clean, and your mail keeps landing in inboxes.</p>
+    </div>
+    <figure class="hm-rule__figure">
+      <svg
+        class="hm-rule__svg"
+        viewBox="0 0 360 456"
+        role="img"
+        aria-label="ana@example.com wrote to username@herbmail.com, so mail comes in and your reply goes back out. stranger@example.org never wrote, so a message to them is stopped and never sent."
+      >
+        <rect class="hm-rule__node" x="60" y="16" width="240" height="48" rx="10" />
+        <text class="hm-rule__addr" x="180" y="45" text-anchor="middle">ana@example.com</text>
+
+        <line class="hm-rule__ok" x1="140" y1="72" x2="140" y2="182" />
+        <polyline class="hm-rule__ok" points="133,173 140,184 147,173" />
+        <text class="hm-rule__label" x="128" y="133" text-anchor="end">wrote to you</text>
+
+        <line class="hm-rule__ok" x1="220" y1="186" x2="220" y2="76" />
+        <polyline class="hm-rule__ok" points="213,85 220,74 227,85" />
+        <text class="hm-rule__label" x="232" y="133">your reply</text>
+
+        <rect class="hm-rule__node hm-rule__node--you" x="30" y="192" width="300" height="64" rx="12" />
+        <text class="hm-rule__tag" x="180" y="217" text-anchor="middle">you</text>
+        <text class="hm-rule__addr hm-rule__addr--you" x="180" y="241" text-anchor="middle">username@herbmail.com</text>
+
+        <line class="hm-rule__no" x1="180" y1="264" x2="180" y2="334" />
+        <line class="hm-rule__stop" x1="160" y1="340" x2="200" y2="340" />
+        <text class="hm-rule__label hm-rule__label--stop" x="212" y="345">not sent</text>
+
+        <text class="hm-rule__label hm-rule__label--muted" x="212" y="380">never wrote</text>
+        <rect class="hm-rule__node hm-rule__node--stranger" x="60" y="392" width="240" height="48" rx="10" />
+        <text class="hm-rule__addr hm-rule__addr--stranger" x="180" y="421" text-anchor="middle">stranger@example.org</text>
+      </svg>
+    </figure>
+  </div>
+</section>
+
+<style>
+  /* Hallmark · section: the reply-only rule, set beside a drawn map of it · teal on the allowed path only, the refused send stops on one error rule · still, no motion · labels are real text in the drawing, sized to read at 320px */
+  .hm-rule__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gap-columns);
+    row-gap: var(--space-2xl);
+    align-items: center;
+  }
+  .hm-rule__copy { grid-column: 1 / span 7; min-width: 0; }
+  .hm-rule__figure { grid-column: 9 / span 4; min-width: 0; margin: 0; }
+  .hm-rule__svg {
+    display: block;
+    width: 100%;
+    max-width: 24rem;
+    height: auto;
+    margin-inline: auto;
+    overflow: visible;
+  }
+
+  .hm-rule__node {
+    fill: var(--color-paper);
+    stroke: var(--color-rule);
+    stroke-width: 1.5;
+  }
+  .hm-rule__node--you { stroke: var(--color-ink); stroke-width: 2; }
+  .hm-rule__node--stranger {
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-dasharray: 5 5;
+  }
+
+  .hm-rule__addr {
+    fill: var(--color-ink);
+    font: 500 15px var(--font-outlier);
+  }
+  .hm-rule__addr--you { font-weight: 600; }
+  .hm-rule__addr--stranger { fill: var(--color-muted); }
+  .hm-rule__tag {
+    fill: var(--color-muted);
+    font: 600 13px var(--font-body);
+    letter-spacing: 0.04em;
+  }
+  .hm-rule__label {
+    fill: var(--color-ink-2);
+    font: 500 15px var(--font-body);
+  }
+  .hm-rule__label--muted { fill: var(--color-muted); }
+  .hm-rule__label--stop { fill: var(--color-error); font-weight: 600; }
+
+  .hm-rule__ok {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hm-rule__no {
+    stroke: var(--color-muted);
+    stroke-width: 2;
+    stroke-dasharray: 4 6;
+    stroke-linecap: round;
+  }
+  .hm-rule__stop {
+    stroke: var(--color-error);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+
+  @media (max-width: 64rem) {
+    .hm-rule__copy, .hm-rule__figure { grid-column: 1 / -1; }
+    .hm-rule__svg { margin-inline: 0; }
+  }
+</style>

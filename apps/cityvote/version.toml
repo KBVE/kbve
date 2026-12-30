@@ -1,0 +1,4 @@
+version = "1.0.51"
+image = "cityvote-web"
+context = "."
+publish = true

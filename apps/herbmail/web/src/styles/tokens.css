@@ -1,0 +1,121 @@
+/* Hallmark · waive 22 · ink and greys at zero chroma · herbmail is printed in plain black on every page, Ink's own rule */
+
+@font-face {
+  font-family: "Epilogue Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 105.5%;
+  ascent-override: 74.9%;
+  descent-override: 22.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Epilogue Fallback";
+  font-weight: 600;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 102.9%;
+  ascent-override: 76.8%;
+  descent-override: 23.3%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Epilogue Fallback";
+  font-weight: 700 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 104.5%;
+  ascent-override: 75.6%;
+  descent-override: 23.0%;
+  line-gap-override: 0%;
+}
+@theme static {
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5625rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem);
+  --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem);
+  --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem);
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --color-error: oklch(52% 0.19 27);
+  --color-success: oklch(50% 0.12 150);
+  --color-paper: oklch(99.5% 0.003 100);
+  --color-paper-2: oklch(97% 0.004 100);
+  --color-paper-3: oklch(94% 0.006 100);
+  --color-ink: oklch(16% 0 0);
+  --color-ink-2: oklch(28% 0 0);
+  --color-muted: oklch(44% 0 0);
+  --color-rule: oklch(89% 0.004 100);
+  --color-rule-2: oklch(93.5% 0.003 100);
+  --color-accent: oklch(50% 0.095 188);
+  --color-accent-ink: oklch(99.5% 0.003 100);
+  --color-accent-soft: oklch(93% 0.05 190);
+  --color-accent-soft-ink: oklch(27% 0.045 190);
+  --color-focus: oklch(50% 0.095 188);
+  --font-display: "Epilogue", "Epilogue Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-display);
+  --font-outlier: "IBM Plex Mono", ui-monospace, monospace;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 20px 40px oklch(20% 0 0 / 0.16);
+  --tracking-display: -0.04em;
+}
+:root {
+  color-scheme: light;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+  --container: 1440px;
+  --gutter: 64px;
+  --gap-columns: 32px;
+  --section-gap-s: 120px;
+  --section-gap: 144px;
+  --section-gap-l: 176px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
+  --rule-hair: 1px;
+  --display-weight: 700;
+}
+@media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
+@media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+:root {
+  --color-band: var(--color-ink); --color-band-ink: var(--color-paper); --color-band-muted: oklch(78% 0 0);
+  --color-ink-3: oklch(60% 0 0);
+  --nav-height: 4rem;
+  --color-scrim: oklch(16% 0 0 / 0.45);
+  --color-mail-paper: oklch(99.5% 0.003 100);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: oklch(16% 0.004 100); --color-paper-2: oklch(19.5% 0.005 100); --color-paper-3: oklch(23% 0.006 100);
+  --color-ink: oklch(95% 0 0); --color-ink-2: oklch(84% 0 0); --color-muted: oklch(70% 0 0); --color-ink-3: oklch(52% 0 0);
+  --color-rule: oklch(32% 0.004 100); --color-rule-2: oklch(26% 0.004 100);
+  --color-accent: oklch(70% 0.075 188); --color-accent-ink: oklch(16% 0.004 100); --color-accent-soft: oklch(31% 0.045 190); --color-accent-soft-ink: oklch(91% 0.045 190);
+  --color-focus: oklch(70% 0.075 188);
+  --color-error: oklch(68% 0.15 27); --color-success: oklch(72% 0.1 150);
+  --color-band: oklch(28% 0.006 100); --color-band-ink: var(--color-ink); --color-band-muted: var(--color-muted);
+  --shadow-card: 0 0 0 1px var(--color-rule);
+  --color-scrim: oklch(8% 0 0 / 0.6);
+}
