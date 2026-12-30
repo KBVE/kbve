@@ -90,6 +90,9 @@ projects:
         # pages name against the tracked tree.
         docs-claims: 'tools/docs-claims'
 
+        # The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
+        protoc-gen-prost: 'tools/protoc-gen-prost'
+
         # ToCloud9 images. Registered late: both had a Dockerfile and a manifest
         # entry but no moon.yml, so neither was in the graph at all.
         tocloud9-gameserver: 'apps/agones/tocloud9/gameserver'
