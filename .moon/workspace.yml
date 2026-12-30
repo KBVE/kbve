@@ -61,6 +61,9 @@ projects:
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
+        # The Steam builder login every game's CI upload shares, and its watch.
+        steam: 'tools/steam'
+
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
