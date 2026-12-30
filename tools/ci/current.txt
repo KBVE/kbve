@@ -6,6 +6,8 @@ packages/kbve-py
 schemas/
 services/ballot
 services/cdn
+services/dashboard-proxy
+services/desktop-proxy
 services/factorio-ctl
 services/firewall
 services/functions/deno

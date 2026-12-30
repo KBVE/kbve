@@ -20,6 +20,8 @@ members = [
 	'apps/cryptothrone/api',
 	'apps/rows',
 	'apps/jobboard',
+	'services/dashboard-proxy',
+	'services/desktop-proxy',
 	'services/firewall',
 	'services/workflows',
 	'services/mail',
