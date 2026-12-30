@@ -2,9 +2,9 @@
 # old copy that installs from the root package.json.
 packages:
     - 'apps/arcade'
-    - 'apps/chuckrpg/web'
     - 'apps/arpg/e2e'
     - 'apps/arpg/web'
+    - 'apps/chuckrpg/web'
     - 'apps/cityvote'
     - 'apps/discordsh'
     - 'apps/herbmail'
