@@ -229,7 +229,7 @@ projects:
         # Other apps
         chuckrpg-server: 'apps/chuckrpg/gameserver'
         aria2-proxy: 'services/aria2'
-        arpg-web: 'apps/agones/arpg/web'
+        arpg-web: 'apps/arpg/web'
         herbmail-game: 'apps/herbmail/game'
         rentearth-web: 'apps/rentearth/axum-rentearth/web'
 
@@ -248,7 +248,7 @@ projects:
         arc-runner-e2e: 'packages/docker/arc-runner-e2e'
         aria2-proxy-e2e: 'services/aria2/e2e'
         mail-e2e: 'services/mail/e2e'
-        arpg-e2e: 'apps/agones/arpg/arpg-e2e'
+        arpg-e2e: 'apps/arpg/e2e'
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         axum-rareicon-e2e: 'apps/rareicon/api/e2e'
@@ -287,7 +287,6 @@ projects:
 
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
-        arpg: 'apps/agones/arpg'
         kbve-react-native: 'apps/kbve/kbve-react-native'
         unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'

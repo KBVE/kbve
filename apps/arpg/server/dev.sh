@@ -18,7 +18,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
 cd "$ROOT"
-COMPOSE="docker compose -f apps/agones/arpg/docker-compose.yml"
+COMPOSE="docker compose -f apps/arpg/server/docker-compose.yml"
 
 # Kill any prior native server first — cargo-watch's child can outlive a tmux kill
 # and keep holding :7979 + the cargo lock (stale world, blocked rebuild). No swap,

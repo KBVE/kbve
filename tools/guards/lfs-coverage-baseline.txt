@@ -28,8 +28,8 @@
 #
 # Regenerate after an intentional change: moon run guards:sync-lfs-baseline
 
-apps/agones/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
-apps/agones/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
+apps/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
+apps/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
 apps/arcade/isometric/src-tauri/app-icon.png
 apps/arcade/isometric/src-tauri/assets/textures/creatures/badger/badger-sprite.png
 apps/arcade/isometric/src-tauri/assets/textures/creatures/boar/boar-sprite.png

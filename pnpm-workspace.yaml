@@ -3,6 +3,8 @@
 packages:
     - 'apps/arcade'
     - 'apps/chuckrpg/web'
+    - 'apps/arpg/e2e'
+    - 'apps/arpg/web'
     - 'apps/cityvote'
     - 'apps/discordsh'
     - 'apps/herbmail'
