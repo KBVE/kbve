@@ -21,6 +21,7 @@ beside the current one:
 | --- | --- |
 | `schemas/proto` | `packages/proto`, `packages/data/proto` |
 | `packages/<name>` | `packages/npm/<name>` |
+| `packages/kbve-py` | `packages/python/kbve` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 

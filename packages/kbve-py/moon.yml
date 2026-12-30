@@ -1,0 +1,71 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The `kbve` distribution on PyPI. uv pins python from .python-version.
+layer: 'library'
+language: 'python'
+
+fileGroups:
+    sources:
+        - 'kbve/**/*'
+    tests:
+        - 'tests/**/*'
+    manifests:
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.python-version'
+
+tasks:
+    # The suite imports the modules behind [server] and [blender] too.
+    install:
+        command: 'uv sync --dev --all-extras'
+        toolchains: ['system']
+        inputs: ['@group(manifests)']
+        options:
+            cache: false
+
+    test:
+        command: 'uv run pytest tests/'
+        toolchains: ['system']
+        deps: ['~:install']
+        inputs: ['@group(sources)', '@group(tests)', '@group(manifests)']
+        outputs: ['reports']
+
+    lint:
+        command: 'uv run flake8 .'
+        toolchains: ['system']
+        deps: ['~:install']
+        inputs: ['@group(sources)', '@group(tests)', '@group(manifests)', '.flake8']
+
+    build:
+        command: 'uv build --out-dir dist'
+        toolchains: ['system']
+        deps: ['~:install']
+        inputs: ['@group(sources)', '@group(manifests)', 'README.md']
+        outputs: ['dist']
+
+    # What search would make of docs/. Findings never fail it; a broken run does.
+    seo-docs:
+        command: 'uv run --frozen --no-dev --project packages/kbve-py kbve-seo-audit --content docs --report-only --json packages/kbve-py/reports/seo-docs.json'
+        type: 'run'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # `test` runs on an editable install; this proves the wheel stands alone.
+    verify:
+        command: 'bash tools/verify-wheel.sh'
+        toolchains: ['system']
+        deps: ['~:build']
+        inputs: ['@group(sources)', '@group(manifests)', 'tools/verify-wheel.sh']
+
+    # docs/osrs item families, read-only. The README in docs/plans/osrs runs the rest.
+    osrs-families:
+        command: 'uv run --frozen --no-dev --project packages/kbve-py kbve-osrs-families --json packages/kbve-py/reports/osrs/families.json'
+        type: 'run'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

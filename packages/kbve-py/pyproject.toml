@@ -1,0 +1,162 @@
+[project]
+name = "kbve"
+version = "2.0.0"
+description = "KBVE - API layer and complexity handler for async HTTP, WebSocket, gRPC, and broadcasting"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+requires-python = ">=3.14,<3.15"
+# Deliberately small. Everything here is needed by kbve.models and kbve.seo,
+# which is the most any consumer gets without asking for more -- and what the
+# stdlib-only modules (kbve.mdx, kbve.svg, kbve.ai, kbve.utils, kbve.config,
+# kbve.tasks) cost to install.
+#
+# The server stack used to live here, so auditing a static site for SEO
+# installed a gRPC runtime and a web server: 30 packages and 60MB where six
+# and a few MB would do. That is the cost this split removes.
+dependencies = [
+    "pydantic>=1.10,<3.0",
+    "pyyaml>=6.0,<7.0",
+]
+
+[project.optional-dependencies]
+# kbve.api, kbve.grpc, kbve.health, kbve.proto and kbve.server -- everything
+# `from kbve import AppServer` reaches. The top-level names are resolved
+# lazily, so `import kbve` still works without this; asking for one of them
+# without it raises with the extra named.
+server = [
+    "aiohttp>=3.9,<4.0",
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.32,<1.0",
+    "grpcio>=1.62,<2.0",
+    "protobuf>=4.25,<7.0",
+]
+
+# kbve.story: drawn pictures into game formats, as patches of one another,
+# and the acting between faces. ktx2 also needs basisu on the PATH.
+story = [
+    "pillow>=13.0,<14.0",
+]
+
+# kbve.story.fonts: Noto cut down to the letters a game says.
+fonts = [
+    "fonttools>=4.60,<5.0",
+]
+
+# kbve.seo.gsc: signing in to Search Console as a service account.
+gsc = [
+    "google-auth>=2.38,<3.0",
+    "requests>=2.32,<3.0",
+]
+
+# kbve.blender. Its four bakers import bpy and only ever run inside Blender,
+# which brings its own interpreter -- nothing to install for those. The image
+# passes either side of a bake -- pack_orm, sprite_postprocess, skin_variant --
+# stay out of Blender on purpose and are what these are for. Upstream declared
+# no blender extra at all and kept these in `sprite`, so `pip install kbve`
+# gave you a kbve-blender-turf that worked and a pack_orm that raised
+# ImportError.
+blender = [
+    "pillow>=13.0,<14.0",
+    # skin_variant only.
+    "numpy>=1.26,<3.0",
+]
+
+[project.scripts]
+kbve-pictures = "kbve.story.pictures:main"
+kbve-story = "kbve.story.cast:main"
+kbve-fonts = "kbve.story.fonts:main"
+kbve-blender-retarget = "kbve.blender.cli:retarget_main"
+kbve-blender-vat = "kbve.blender.cli:vat_main"
+kbve-blender-turf = "kbve.blender.cli:turf_main"
+kbve-model-sprites = "kbve.blender.cli:model_sprites_main"
+kbve-blender-turntable = "kbve.blender.cli:turntable_main"
+kbve-blender-glb = "kbve.blender.cli:glb_main"
+kbve-turntable-pack = "kbve.blender.turntable_pack:main"
+kbve-turntable-clips = "kbve.blender.turntable_pack:clips_main"
+kbve-sprite-postprocess = "kbve.blender.sprite_postprocess:main"
+kbve-skin-variant = "kbve.blender.skin_variant:main"
+# kbve.seo needs no extra: it is pydantic and PyYAML, both core.
+kbve-seo-audit = "kbve.seo.audit:main"
+kbve-seo-report = "kbve.seo.report:main"
+kbve-seo-stamp = "kbve.seo.stamp:main"
+# Needs the gsc extra.
+kbve-seo-gsc = "kbve.seo.gsc:main"
+# kbve.argocd is PyYAML only -- file manipulation, no cluster access.
+kbve-argocd-annotate = "kbve.argocd.annotate:main"
+kbve-argocd-label = "kbve.argocd.label_resources:main"
+# kbve.unreal is stdlib only; it shells out to UBT and clang rather than
+# importing anything.
+kbve-unreal-clangd = "kbve.unreal.clangd:main"
+kbve-unreal-check = "kbve.unreal.check:main"
+# kbve.mc reads minecraft-data and the Minecraft Wiki over the network; stdlib and PyYAML.
+kbve-mc-mobs = "kbve.mc.mobs:main"
+kbve-mc-items = "kbve.mc.items:main"
+# kbve.osrs reads and rewrites docs/osrs; PyYAML only.
+kbve-osrs-families = "kbve.osrs.families:main"
+
+# Everything else the Nx workspace hung off this distribution stayed there:
+# kbve.nx, kbve.sprite, kbve.seo, kbve.mdx, kbve.svg, kbve.ai,
+# kbve.unreal and kbve.argocd, and 15 of the original 18 console scripts. Half
+# of them read paths that exist only in that repository.
+
+[dependency-groups]
+dev = [
+    # `moon run kbve-py:install` syncs --all-extras, so server and blender come
+    # in that way; these are the tools the tasks need on top.
+    # Ranges rather than == pins. uv.lock is what makes a sync reproducible;
+    # pinning here as well meant the lock could not move the toolchain forward
+    # without an edit, and flake8 6.0.0 is exactly where that bit -- its
+    # pyflakes calls ast.Str, which 3.14 removed, so linting died on the
+    # interpreter bump rather than on anything in the code.
+    "autopep8>=2.0,<3.0",
+    "flake8>=7.1,<9.0",
+    "pytest>=8.3,<10.0",
+    "pytest-sugar>=1.0,<2.0",
+    "pytest-cov>=5.0,<8.0",
+    "pytest-asyncio>=1.0,<2.0",
+    "grpcio-tools>=1.62,<2.0",
+    "httpx>=0.27,<1.0",
+    # The kbve.blender image passes, so their tests are not silently skipped.
+    "pillow>=13.0,<14.0",
+    "numpy>=1.26,<3.0",
+]
+
+# The package is fully annotated and ships .pyi stubs for the generated proto
+# modules. Without py.typed beside them PEP 561 says a type checker must ignore
+# the lot, so the stubs would be dead weight in the wheel.
+[tool.hatch.build.targets.wheel]
+packages = ["kbve"]
+
+[tool.coverage.run]
+branch = true
+source = [ "kbve" ]
+# These import bpy at module scope, so they cannot be imported by the test
+# venv at all -- coverage would report each as 0% and drag the total down to
+# describe code no test could ever reach. Their wrapper in kbve.blender.cli is
+# covered, and what happens inside Blender needs Blender to check.
+omit = [
+    "kbve/blender/retarget.py",
+    "kbve/blender/turf_bake.py",
+    "kbve/blender/vat_bake.py",
+    "kbve/blender/model_sprites.py",
+    "kbve/blender/turntable.py",
+]
+
+[tool.coverage.report]
+exclude_lines = ['if TYPE_CHECKING:']
+show_missing = true
+
+[tool.pytest.ini_options]
+# Project-relative on purpose. Upstream wrote these to '../../../coverage/...',
+# which only resolves at one nesting depth and put the artifacts outside the
+# project moon would have to declare them as outputs of.
+addopts = "--cov --cov-report=term-missing --cov-report=xml:reports/coverage.xml --junitxml=reports/junit.xml"
+asyncio_mode = "auto"
+# Unset, pytest-asyncio warns on every run that the default will change in a
+# future release. "function" is the current default, so this pins today's
+# behaviour rather than adopting an unreviewed one later.
+asyncio_default_fixture_loop_scope = "function"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
