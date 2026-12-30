@@ -7,33 +7,31 @@
 //! any game can load the same proto quest registry and query it by slug, ULID,
 //! category, or tags.
 //!
-//! ## Loading from Astro JSON
+//! ## Loading the registry
 //!
-//! ```rust,ignore
-//! use bevy::prelude::*;
-//! use bevy_quests::{BevyQuestsPlugin, QuestDb};
+//! Decode a binary registry and look up a quest by its ref.
 //!
-//! fn load_quests(mut commands: Commands) {
-//!     let json = include_str!("path/to/questdb.json");
-//!     let db = QuestDb::from_json(json).expect("Failed to parse quest JSON");
-//!     commands.insert_resource(db);
-//! }
 //! ```
+//! use bevy_quests::{Quest, QuestDb, QuestRegistry};
+//! use prost::Message;
 //!
-//! ## Loading from proto binary
-//!
-//! ```rust,ignore
-//! let bytes = include_bytes!("path/to/quests.binpb");
-//! let db = QuestDb::from_bytes(bytes).expect("Failed to decode quest registry");
+//! let bytes = QuestRegistry {
+//!     quests: vec![Quest { r#ref: "arrival".into(), ..Default::default() }],
+//!     ..Default::default()
+//! }.encode_to_vec();
+//! let db = QuestDb::from_bytes(&bytes).unwrap();
+//! assert!(db.get_by_ref("arrival").is_some());
 //! ```
 #![deny(missing_docs)]
 
+mod journal;
 pub mod json;
 mod proto;
 mod registry;
 
 pub use proto::quest::*;
 
+pub use journal::{Errand, Hook, Journal, Moved};
 pub use registry::{ProtoQuestId, QuestDb};
 
 use bevy::prelude::*;
