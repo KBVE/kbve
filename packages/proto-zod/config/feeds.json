@@ -1,0 +1,21 @@
+{
+	"integerRanges": true,
+	"nullable": [
+		"kbve.feeds.v1.SecurityFeed.*",
+		"kbve.feeds.v1.SeverityCounts.*",
+		"kbve.feeds.v1.SecurityEcosystem.*",
+		"kbve.feeds.v1.SecurityAdvisory.*",
+		"kbve.feeds.v1.ReleasesFeed.*",
+		"kbve.feeds.v1.ReleaseLane.*",
+		"kbve.feeds.v1.ReleaseRow.*"
+	],
+	"omittable": [
+		"kbve.feeds.v1.SecurityFeed.*",
+		"kbve.feeds.v1.SeverityCounts.*",
+		"kbve.feeds.v1.SecurityEcosystem.*",
+		"kbve.feeds.v1.SecurityAdvisory.*",
+		"kbve.feeds.v1.ReleasesFeed.*",
+		"kbve.feeds.v1.ReleaseLane.*",
+		"kbve.feeds.v1.ReleaseRow.*"
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"name": "@kbve/proto",
+	"version": "0.1.0",
+	"description": "Zod schemas generated from the KBVE protobuf contracts.",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*": "./src/*.ts"
+	},
+	"dependencies": {
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@bufbuild/protobuf": "catalog:",
+		"@types/node": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

@@ -69,9 +69,21 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith('.yml')).sort()) {
   }
 }
 
+// moon installs with its own pin and rewrites packageManager to match it, so a
+// difference here leaves package.json modified after any `moon run`.
+const toolchains = parse(readFileSync(join(root, '.moon', 'toolchains.yml'), 'utf8'));
+for (const [tool, { version } = {}] of Object.entries(toolchains)) {
+  if (version && owned[tool] && version !== owned[tool]) {
+    problems.push(`.moon/toolchains.yml: ${tool} ${version}, but .prototools says ${owned[tool]}.`);
+  }
+}
+if (packageManager !== `pnpm@${owned.pnpm}`) {
+  problems.push(`package.json: ${packageManager}, but .prototools says pnpm ${owned.pnpm}.`);
+}
+
 if (problems.length > 0) {
   console.error(
-    `${problems.length} workflow toolchain pin(s) duplicate a version that is owned elsewhere:\n` +
+    `${problems.length} toolchain pin(s) duplicate or contradict a version that is owned elsewhere:\n` +
       problems.map((p) => `  ${p}`).join('\n'),
   );
   process.exit(1);

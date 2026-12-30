@@ -31,6 +31,7 @@ tasks:
             - 'pins.mjs'
             - '/.prototools'
             - '/package.json'
+            - '/.moon/toolchains.yml'
             - '/.github/workflows/*.yml'
 
     # A secret nothing can resolve does not fail where it is written: it becomes

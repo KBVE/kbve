@@ -1,0 +1,40 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The TypeScript view of schemas/proto, as crates/kbve-proto is the Rust one:
+# Zod schemas per domain, generated from the same module and committed.
+layer: 'library'
+language: 'typescript'
+tags: ['vitest']
+
+dependsOn:
+    - id: 'proto'
+      scope: 'development'
+
+tasks:
+    generate:
+        command: 'node codegen/generate.ts'
+        toolchains: ['node']
+        inputs:
+            - '/schemas/proto/kbve/**/*.proto'
+            - '/schemas/proto/buf.yaml'
+            - 'codegen/**/*.ts'
+            - 'config/*.json'
+        outputs: ['src/**/*']
+
+    # Fails when src/ is behind schemas/proto.
+    check:
+        command: 'sh check.sh'
+        toolchains: ['node']
+        deps: ['~:generate']
+        options:
+            cache: false
+
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.json'
+        toolchains: ['node']
+        deps: ['~:generate']
+        inputs: ['src/**/*', 'codegen/**/*', 'tsconfig.json', '/tsconfig.workspace.json', '/pnpm-lock.yaml']
+
+    test:
+        deps: ['~:generate']
+        inputs: ['codegen/**/*', 'config/*.json', '/crates/kbve-proto/tests/fixtures/*.json', '/pnpm-lock.yaml']

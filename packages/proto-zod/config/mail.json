@@ -1,0 +1,40 @@
+{
+	"nullable": [
+		"kbve.mail.v1.Mailbox.*",
+		"kbve.mail.v1.ListRequest.*",
+		"kbve.mail.v1.InboxRow.*",
+		"kbve.mail.v1.ThreadRow.*",
+		"kbve.mail.v1.Attachment.*",
+		"kbve.mail.v1.Body.*",
+		"kbve.mail.v1.Message.to_addr",
+		"kbve.mail.v1.Message.subject",
+		"kbve.mail.v1.Message.message_id",
+		"kbve.mail.v1.Message.in_reply_to",
+		"kbve.mail.v1.Message.sent_at",
+		"kbve.mail.v1.Message.error",
+		"kbve.mail.v1.Message.from_username",
+		"kbve.mail.v1.Message.sent_by",
+		"kbve.mail.v1.Thread.*",
+		"kbve.mail.v1.SendRequest.*",
+		"kbve.mail.v1.SendResult.*",
+		"kbve.mail.v1.FriendListRequest.*",
+		"kbve.mail.v1.FriendRow.username",
+		"kbve.mail.v1.FriendActRequest.accept",
+		"kbve.mail.v1.FriendActResult.state"
+	],
+	"required": [
+		"kbve.mail.v1.Mailbox.*",
+		"kbve.mail.v1.InboxRow.*",
+		"kbve.mail.v1.InboxList.*",
+		"kbve.mail.v1.ThreadRow.*",
+		"kbve.mail.v1.ThreadList.*",
+		"kbve.mail.v1.Attachment.*",
+		"kbve.mail.v1.Body.*",
+		"kbve.mail.v1.Message.*",
+		"kbve.mail.v1.Thread.*",
+		"kbve.mail.v1.SendResult.*",
+		"kbve.mail.v1.FriendRow.*",
+		"kbve.mail.v1.FriendList.*",
+		"kbve.mail.v1.FriendActResult.*"
+	]
+}

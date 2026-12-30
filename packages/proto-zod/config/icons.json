@@ -1,0 +1,78 @@
+{
+	"enums": {
+		"kbve.icon.v1.IconStyle": {
+			"mode": "const_array",
+			"stripPrefix": "ICON_STYLE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.icon.v1.IconFormat": {
+			"mode": "const_array",
+			"stripPrefix": "ICON_FORMAT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.icon.v1.IconLicense": {
+			"mode": "const_array",
+			"stripPrefix": "ICON_LICENSE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.icon.v1.IconOffering": {
+			"mode": "const_array",
+			"stripPrefix": "ICON_OFFERING_",
+			"caseTransform": "lowercase"
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "IconStyles",
+			"sourceEnum": "kbve.icon.v1.IconStyle",
+			"typeName": "IconStyleValue",
+			"zodSchemaName": "IconStyleSchema"
+		},
+		{
+			"name": "IconFormats",
+			"sourceEnum": "kbve.icon.v1.IconFormat",
+			"typeName": "IconFormatValue",
+			"zodSchemaName": "IconFormatSchema"
+		},
+		{
+			"name": "IconLicenses",
+			"sourceEnum": "kbve.icon.v1.IconLicense",
+			"typeName": "IconLicenseValue",
+			"zodSchemaName": "IconLicenseSchema"
+		},
+		{
+			"name": "IconOfferings",
+			"sourceEnum": "kbve.icon.v1.IconOffering",
+			"typeName": "IconOfferingValue",
+			"zodSchemaName": "IconOfferingSchema"
+		}
+	],
+
+	"passthrough": [
+		"kbve.icon.v1.IconRender",
+		"kbve.icon.v1.IconSearch",
+		"kbve.icon.v1.IconLicenseInfo",
+		"kbve.icon.v1.IconOfferingInfo"
+	],
+
+	"nullable": [
+		"kbve.icon.v1.IconRender.*",
+		"kbve.icon.v1.IconSearch.*",
+		"kbve.icon.v1.IconLicenseInfo.*",
+		"kbve.icon.v1.IconOfferingInfo.*",
+		"kbve.icon.v1.IconViewBox.min_x",
+		"kbve.icon.v1.IconViewBox.min_y"
+	],
+
+	"refinements": {
+		"kbve.icon.v1.IconViewBox.width": ".min(1)",
+		"kbve.icon.v1.IconViewBox.height": ".min(1)",
+		"kbve.icon.v1.IconRender.stroke_width": ".min(0)",
+		"kbve.icon.v1.IconRender.color_count": ".min(0)",
+		"kbve.icon.v1.IconSearch.search_weight": ".min(0).max(2)",
+		"kbve.icon.v1.IconOfferingInfo.price_cents": ".min(0)",
+		"kbve.icon.v1.IconOfferingInfo.download_count": ".min(0)",
+		"kbve.icon.v1.IconCollection.icon_count": ".min(0)"
+	}
+}

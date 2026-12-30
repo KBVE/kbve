@@ -1,0 +1,19 @@
+{
+	"include": [
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec3F",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable"
+	],
+
+	"preamble": [
+		"export const UUIDSchema = z.string().uuid();",
+		"export const ULIDSchema = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, 'must be 26-char Crockford base32 ULID');",
+		"export const GUIDSchema = z.string().regex(/^[a-f0-9]{32}$/, 'must be 32-char lowercase hex GUID');"
+	]
+}

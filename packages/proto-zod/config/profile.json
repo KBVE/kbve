@@ -1,0 +1,106 @@
+{
+	"include": [
+		"kbve.profile.v1.ProfileLink",
+		"kbve.profile.v1.ProfileColors",
+		"kbve.profile.v1.ProfileAppearance",
+		"kbve.profile.v1.SetProfileAppearanceRequest",
+		"kbve.profile.v1.SetProfileAppearanceResponse",
+		"kbve.profile.v1.PublicDiscord",
+		"kbve.profile.v1.PublicGithub",
+		"kbve.profile.v1.PublicTwitch",
+		"kbve.profile.v1.RentEarthCharacterSummary",
+		"kbve.profile.v1.RentEarthCharacter",
+		"kbve.profile.v1.RentEarthPresence",
+		"kbve.profile.v1.PublicProfile",
+		"kbve.profile.v1.OwnerDiscord",
+		"kbve.profile.v1.OwnerGithub",
+		"kbve.profile.v1.OwnerTwitch",
+		"kbve.profile.v1.OwnerProfile",
+		"kbve.profile.v1.SetUsernameRequest",
+		"kbve.profile.v1.SetUsernameResponse",
+		"kbve.profile.v1.Caller",
+		"kbve.profile.v1.StaffCheck"
+	],
+	"enums": {
+		"kbve.profile.v1.ProfileLinkKind": {
+			"mode": "const_array",
+			"stripPrefix": "PROFILE_LINK_KIND_",
+			"caseTransform": "lowercase"
+		}
+	},
+	"constArrays": [
+		{
+			"name": "ProfileLinkKinds",
+			"sourceEnum": "kbve.profile.v1.ProfileLinkKind",
+			"typeName": "ProfileLinkKindValue",
+			"zodSchemaName": "ProfileLinkKindSchema"
+		}
+	],
+	"fieldOverrides": {
+		"kbve.profile.v1.ProfileAppearance.user_id": "z.string().uuid().optional()",
+		"kbve.profile.v1.ProfileAppearance.updated_at": "z.string().optional()",
+		"kbve.profile.v1.ProfileAppearance.banner_photo_id": "z.string().regex(/^[0-9]{10,16}-[0-9a-f]{10,16}$/).optional()",
+		"kbve.profile.v1.ProfileAppearance.bio": "z.string().refine((s) => profileTextOk(s, 160)).optional()",
+		"kbve.profile.v1.ProfileAppearance.status": "z.string().refine((s) => profileTextOk(s, 80)).optional()",
+		"kbve.profile.v1.ProfileAppearance.links": "z.array(ProfileLinkSchema.strict().refine((l) => profileLinkHref(l.kind, l.handle) !== null, { message: 'not a handle this site accepts', path: ['handle'] })).max(5).refine((ls) => new Set(ls.map((l) => l.kind)).size === ls.length, { message: 'one link per site' }).default([])",
+		"kbve.profile.v1.ProfileColors.accent": "z.string().regex(/^#[0-9a-f]{6}$/).optional()",
+		"kbve.profile.v1.ProfileColors.backdrop": "z.string().regex(/^#[0-9a-f]{6}$/).optional()",
+		"kbve.profile.v1.ProfileLink.kind": "ProfileLinkKindSchema",
+		"kbve.profile.v1.ProfileLink.handle": "z.string().min(1).max(253)"
+	},
+	"preamble": [
+		"/**\n * Each linkable site: the handle a member may give (mirrors profile.appearance_handle_ok),\n * the URL built from it, and the only shape that URL may have once built.\n */\nexport const PROFILE_LINK_SITES = {\n\tgithub: { label: 'GitHub', handle: /^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?$/, url: (h: string) => `https://github.com/${h}`, href: /^https:\\/\\/github\\.com\\/[a-z0-9-]{1,39}$/ },\n\tx: { label: 'X', handle: /^[a-z0-9_]{1,15}$/, url: (h: string) => `https://x.com/${h}`, href: /^https:\\/\\/x\\.com\\/[a-z0-9_]{1,15}$/ },\n\tbluesky: { label: 'Bluesky', handle: /^(?=.{1,253}$)(?!(?:.*\\.)?xn--)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/, url: (h: string) => `https://bsky.app/profile/${h}`, href: /^https:\\/\\/bsky\\.app\\/profile\\/[a-z0-9.-]{1,253}$/ },\n\tyoutube: { label: 'YouTube', handle: /^[a-z0-9._-]{3,30}$/, url: (h: string) => `https://www.youtube.com/@${h}`, href: /^https:\\/\\/www\\.youtube\\.com\\/@[a-z0-9._-]{3,30}$/ },\n\ttwitch: { label: 'Twitch', handle: /^[a-z0-9_]{4,25}$/, url: (h: string) => `https://www.twitch.tv/${h}`, href: /^https:\\/\\/www\\.twitch\\.tv\\/[a-z0-9_]{4,25}$/ },\n\tsteam: { label: 'Steam', handle: /^[a-z0-9_-]{2,32}$/, url: (h: string) => `https://steamcommunity.com/id/${h}`, href: /^https:\\/\\/steamcommunity\\.com\\/id\\/[a-z0-9_-]{2,32}$/ },\n\titch: { label: 'itch.io', handle: /^(?!(?:www|api)$)(?!xn--)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/, url: (h: string) => `https://${h}.itch.io`, href: /^https:\\/\\/[a-z0-9-]{1,63}\\.itch\\.io$/ },\n} as const;\n\n/** The URL a link opens: built from the handle, then held to the site's URL shape. Null if either fails. */\nexport function profileLinkHref(kind: string, handle: string): string | null {\n\tif (!Object.hasOwn(PROFILE_LINK_SITES, kind)) return null;\n\tconst site = PROFILE_LINK_SITES[kind as keyof typeof PROFILE_LINK_SITES];\n\tif (!site.handle.test(handle)) return null;\n\tconst url = site.url(handle);\n\treturn site.href.test(url) ? url : null;\n}\n\n/** Member text: no control, format, bidi, zero-width, tag or blank-looking filler characters, something that is not a space or a mark, and no run of five marks. Mirrors profile.appearance_text_ok. */\nexport function profileTextOk(s: string, max: number): boolean {\n\tconst n = [...s].length;\n\treturn (\n\t\tn >= 1 &&\n\t\tn <= max &&\n\t\t!/[\\p{Cc}\\p{Cf}\\p{Zl}\\p{Zp}\\u{115F}\\u{1160}\\u{2060}-\\u{206F}\\u{2800}\\u{3164}\\u{FFA0}\\u{FFF0}-\\u{FFFC}\\u{16FE4}\\u{1D159}\\u{E0000}-\\u{E00FF}\\u{E01F0}-\\u{E0FFF}]/u.test(s) &&\n\t\t/[^\\p{Zs}\\p{M}]/u.test(s) &&\n\t\t!/\\p{M}{5}/u.test(s)\n\t);\n}"
+	],
+	"required": [
+		"kbve.profile.v1.PublicDiscord.*",
+		"kbve.profile.v1.PublicGithub.*",
+		"kbve.profile.v1.PublicTwitch.*",
+		"kbve.profile.v1.RentEarthCharacterSummary.*",
+		"kbve.profile.v1.RentEarthCharacter.*",
+		"kbve.profile.v1.RentEarthPresence.*",
+		"kbve.profile.v1.PublicProfile.*",
+		"kbve.profile.v1.OwnerDiscord.*",
+		"kbve.profile.v1.OwnerGithub.*",
+		"kbve.profile.v1.OwnerTwitch.*",
+		"kbve.profile.v1.OwnerProfile.*",
+		"kbve.profile.v1.SetUsernameRequest.*",
+		"kbve.profile.v1.SetUsernameResponse.*",
+		"kbve.profile.v1.Caller.*",
+		"kbve.profile.v1.StaffCheck.*"
+	],
+	"nullable": [
+		"kbve.profile.v1.PublicDiscord.username",
+		"kbve.profile.v1.PublicDiscord.avatar_url",
+		"kbve.profile.v1.PublicDiscord.is_guild_member",
+		"kbve.profile.v1.PublicGithub.username",
+		"kbve.profile.v1.PublicGithub.avatar_url",
+		"kbve.profile.v1.PublicTwitch.username",
+		"kbve.profile.v1.PublicTwitch.avatar_url",
+		"kbve.profile.v1.PublicTwitch.is_live",
+		"kbve.profile.v1.RentEarthCharacter.summary",
+		"kbve.profile.v1.RentEarthPresence.active_character",
+		"kbve.profile.v1.PublicProfile.discord",
+		"kbve.profile.v1.PublicProfile.github",
+		"kbve.profile.v1.PublicProfile.twitch",
+		"kbve.profile.v1.PublicProfile.rentearth",
+		"kbve.profile.v1.OwnerDiscord.username",
+		"kbve.profile.v1.OwnerDiscord.avatar_url",
+		"kbve.profile.v1.OwnerDiscord.is_guild_member",
+		"kbve.profile.v1.OwnerDiscord.guild_nickname",
+		"kbve.profile.v1.OwnerDiscord.joined_at",
+		"kbve.profile.v1.OwnerDiscord.is_boosting",
+		"kbve.profile.v1.OwnerGithub.username",
+		"kbve.profile.v1.OwnerGithub.avatar_url",
+		"kbve.profile.v1.OwnerTwitch.username",
+		"kbve.profile.v1.OwnerTwitch.avatar_url",
+		"kbve.profile.v1.OwnerTwitch.is_live",
+		"kbve.profile.v1.OwnerProfile.email",
+		"kbve.profile.v1.OwnerProfile.message",
+		"kbve.profile.v1.OwnerProfile.username",
+		"kbve.profile.v1.OwnerProfile.discord",
+		"kbve.profile.v1.OwnerProfile.github",
+		"kbve.profile.v1.OwnerProfile.twitch",
+		"kbve.profile.v1.OwnerProfile.rentearth",
+		"kbve.profile.v1.Caller.username"
+	]
+}

@@ -1,3 +1,18 @@
+# Packages that have moved here from GitLab, one line each. Everything else is an
+# old copy that installs from the root package.json.
+packages:
+    - 'packages/proto-zod'
+
+# Versions the members share: a member writes `"zod": "catalog:"`. Add an entry
+# when a member needs it, at the version GitLab has. The react and vite overrides
+# below win over anything here until the old projects are gone.
+catalog:
+    '@bufbuild/protobuf': ^2.16.0
+    '@types/node': 24.19.2
+    typescript: 6.0.3
+    vitest: 5.0.5
+    zod: ^4.5.4
+
 minimumReleaseAge: 2880
 nodeLinker: hoisted
 shamefullyHoist: true

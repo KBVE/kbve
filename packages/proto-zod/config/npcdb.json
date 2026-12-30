@@ -1,0 +1,266 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
+	"enums": {
+		"kbve.npc.v1.NpcTypeFlag": {
+			"mode": "const_array",
+			"stripPrefix": "NPC_TYPE_FLAG_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.Personality": {
+			"mode": "const_array",
+			"stripPrefix": "PERSONALITY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.Element": {
+			"mode": "const_array",
+			"stripPrefix": "ELEMENT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.Rarity": {
+			"mode": "const_array",
+			"stripPrefix": "RARITY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.NpcRank": {
+			"mode": "const_array",
+			"stripPrefix": "NPC_RANK_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.CreatureFamily": {
+			"mode": "const_array",
+			"stripPrefix": "CREATURE_FAMILY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.MovementType": {
+			"mode": "const_array",
+			"stripPrefix": "MOVEMENT_TYPE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.DifficultyMode": {
+			"mode": "const_array",
+			"stripPrefix": "DIFFICULTY_MODE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.EquipSlot": {
+			"mode": "const_array",
+			"stripPrefix": "EQUIP_SLOT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.GrowthRate": {
+			"mode": "const_array",
+			"stripPrefix": "GROWTH_RATE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.MoveCategory": {
+			"mode": "const_array",
+			"stripPrefix": "MOVE_CATEGORY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.MoveTarget": {
+			"mode": "const_array",
+			"stripPrefix": "MOVE_TARGET_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.StatKind": {
+			"mode": "const_array",
+			"stripPrefix": "STAT_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.CreatureRenderKind": {
+			"mode": "const_array",
+			"stripPrefix": "CREATURE_RENDER_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.CreatureSchedule": {
+			"mode": "const_array",
+			"stripPrefix": "CREATURE_SCHEDULE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.SpriteAnim": {
+			"mode": "const_array",
+			"stripPrefix": "SPRITE_ANIM_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.SpritePlay": {
+			"mode": "const_array",
+			"stripPrefix": "SPRITE_PLAY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.npc.v1.ScreenFacing": {
+			"mode": "const_array",
+			"stripPrefix": "SCREEN_FACING_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "NpcTypeFlags",
+			"sourceEnum": "kbve.npc.v1.NpcTypeFlag",
+			"typeName": "NpcTypeFlag",
+			"zodSchemaName": "NpcTypeFlagSchema"
+		},
+		{
+			"name": "Personalities",
+			"sourceEnum": "kbve.npc.v1.Personality",
+			"typeName": "PersonalityValue",
+			"zodSchemaName": "PersonalitySchema"
+		},
+		{
+			"name": "Elements",
+			"sourceEnum": "kbve.common.v1.Element",
+			"typeName": "ElementValue",
+			"zodSchemaName": "ElementSchema"
+		},
+		{
+			"name": "NpcRarities",
+			"sourceEnum": "kbve.common.v1.Rarity",
+			"typeName": "NpcRarityValue",
+			"zodSchemaName": "NpcRaritySchema"
+		},
+		{
+			"name": "NpcRanks",
+			"sourceEnum": "kbve.npc.v1.NpcRank",
+			"typeName": "NpcRankValue",
+			"zodSchemaName": "NpcRankSchema"
+		},
+		{
+			"name": "CreatureFamilies",
+			"sourceEnum": "kbve.npc.v1.CreatureFamily",
+			"typeName": "CreatureFamilyValue",
+			"zodSchemaName": "CreatureFamilySchema"
+		},
+		{
+			"name": "MovementTypes",
+			"sourceEnum": "kbve.npc.v1.MovementType",
+			"typeName": "MovementTypeValue",
+			"zodSchemaName": "MovementTypeSchema"
+		},
+		{
+			"name": "DifficultyModes",
+			"sourceEnum": "kbve.npc.v1.DifficultyMode",
+			"typeName": "DifficultyModeValue",
+			"zodSchemaName": "DifficultyModeSchema"
+		},
+		{
+			"name": "EquipSlots",
+			"sourceEnum": "kbve.common.v1.EquipSlot",
+			"typeName": "EquipSlotValue",
+			"zodSchemaName": "EquipSlotSchema"
+		},
+		{
+			"name": "GrowthRates",
+			"sourceEnum": "kbve.npc.v1.GrowthRate",
+			"typeName": "GrowthRateValue",
+			"zodSchemaName": "GrowthRateSchema"
+		},
+		{
+			"name": "MoveCategories",
+			"sourceEnum": "kbve.npc.v1.MoveCategory",
+			"typeName": "MoveCategoryValue",
+			"zodSchemaName": "MoveCategorySchema"
+		},
+		{
+			"name": "MoveTargets",
+			"sourceEnum": "kbve.npc.v1.MoveTarget",
+			"typeName": "MoveTargetValue",
+			"zodSchemaName": "MoveTargetSchema"
+		},
+		{
+			"name": "StatKinds",
+			"sourceEnum": "kbve.npc.v1.StatKind",
+			"typeName": "StatKindValue",
+			"zodSchemaName": "StatKindSchema"
+		},
+		{
+			"name": "CreatureRenderKinds",
+			"sourceEnum": "kbve.npc.v1.CreatureRenderKind",
+			"typeName": "CreatureRenderKindValue",
+			"zodSchemaName": "CreatureRenderKindSchema"
+		},
+		{
+			"name": "CreatureSchedules",
+			"sourceEnum": "kbve.npc.v1.CreatureSchedule",
+			"typeName": "CreatureScheduleValue",
+			"zodSchemaName": "CreatureScheduleSchema"
+		},
+		{
+			"name": "SpriteAnims",
+			"sourceEnum": "kbve.npc.v1.SpriteAnim",
+			"typeName": "SpriteAnimValue",
+			"zodSchemaName": "SpriteAnimSchema"
+		},
+		{
+			"name": "SpritePlays",
+			"sourceEnum": "kbve.npc.v1.SpritePlay",
+			"typeName": "SpritePlayValue",
+			"zodSchemaName": "SpritePlaySchema"
+		},
+		{
+			"name": "ScreenFacings",
+			"sourceEnum": "kbve.npc.v1.ScreenFacing",
+			"typeName": "ScreenFacingValue",
+			"zodSchemaName": "ScreenFacingSchema"
+		}
+	],
+
+	"passthrough": [
+		"kbve.npc.v1.NpcStats",
+		"kbve.npc.v1.BehaviorTraits",
+		"kbve.npc.v1.SpatialProperties",
+		"kbve.npc.v1.InteractionFlags"
+	],
+
+	"nullable": [
+		"kbve.npc.v1.NpcStats.*",
+		"kbve.npc.v1.BehaviorTraits.*",
+		"kbve.npc.v1.SpatialProperties.*",
+		"kbve.npc.v1.InteractionFlags.*"
+	],
+
+	"fieldOverrides": {
+		"kbve.npc.v1.Npc.id": "z.string()"
+	},
+
+	"refinements": {
+		"kbve.npc.v1.Npc.level": ".min(0).max(999)",
+		"kbve.npc.v1.ElementalAffinity.magnitude": ".min(0).max(1)",
+		"kbve.npc.v1.NpcAbility.hit_chance": ".min(0).max(1)",
+		"kbve.npc.v1.LootEntry.drop_rate": ".min(0).max(1)",
+		"kbve.npc.v1.SpawnRule.spawn_weight": ".min(0)"
+	}
+}

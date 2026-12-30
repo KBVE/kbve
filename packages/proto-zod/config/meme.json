@@ -1,0 +1,138 @@
+{
+	"enums": {
+		"kbve.meme.v1.MemeFormat": {
+			"mode": "const_array",
+			"stripPrefix": "MEME_FORMAT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.MemeStatus": {
+			"mode": "const_array",
+			"stripPrefix": "MEME_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.ReactionKind": {
+			"mode": "const_array",
+			"stripPrefix": "REACTION_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.Rarity": {
+			"mode": "const_array",
+			"stripPrefix": "RARITY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.MemeGenre": {
+			"mode": "const_array",
+			"stripPrefix": "MEME_GENRE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.AbilityTrigger": {
+			"mode": "const_array",
+			"stripPrefix": "ABILITY_TRIGGER_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.AbilityEffect": {
+			"mode": "const_array",
+			"stripPrefix": "ABILITY_EFFECT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.FeedSort": {
+			"mode": "const_array",
+			"stripPrefix": "FEED_SORT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.FeedTimeWindow": {
+			"mode": "const_array",
+			"stripPrefix": "FEED_TIME_WINDOW_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.ReportReason": {
+			"mode": "const_array",
+			"stripPrefix": "REPORT_REASON_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.meme.v1.BattleStatus": {
+			"mode": "const_array",
+			"stripPrefix": "BATTLE_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "MemeFormats",
+			"sourceEnum": "kbve.meme.v1.MemeFormat",
+			"typeName": "MemeFormatValue",
+			"zodSchemaName": "MemeFormatSchema"
+		},
+		{
+			"name": "MemeStatuses",
+			"sourceEnum": "kbve.meme.v1.MemeStatus",
+			"typeName": "MemeStatusValue",
+			"zodSchemaName": "MemeStatusSchema"
+		},
+		{
+			"name": "ReactionTypes",
+			"sourceEnum": "kbve.common.v1.ReactionKind",
+			"typeName": "ReactionTypeValue",
+			"zodSchemaName": "ReactionTypeSchema"
+		},
+		{
+			"name": "MemeRarities",
+			"sourceEnum": "kbve.common.v1.Rarity",
+			"typeName": "MemeRarityValue",
+			"zodSchemaName": "MemeRaritySchema"
+		},
+		{
+			"name": "MemeElements",
+			"sourceEnum": "kbve.meme.v1.MemeGenre",
+			"typeName": "MemeElementValue",
+			"zodSchemaName": "MemeElementSchema"
+		},
+		{
+			"name": "AbilityTriggers",
+			"sourceEnum": "kbve.meme.v1.AbilityTrigger",
+			"typeName": "AbilityTriggerValue",
+			"zodSchemaName": "AbilityTriggerSchema"
+		},
+		{
+			"name": "AbilityEffects",
+			"sourceEnum": "kbve.meme.v1.AbilityEffect",
+			"typeName": "AbilityEffectValue",
+			"zodSchemaName": "AbilityEffectSchema"
+		},
+		{
+			"name": "FeedSorts",
+			"sourceEnum": "kbve.meme.v1.FeedSort",
+			"typeName": "FeedSortValue",
+			"zodSchemaName": "FeedSortSchema"
+		},
+		{
+			"name": "FeedTimeWindows",
+			"sourceEnum": "kbve.meme.v1.FeedTimeWindow",
+			"typeName": "FeedTimeWindowValue",
+			"zodSchemaName": "FeedTimeWindowSchema"
+		},
+		{
+			"name": "ReportReasons",
+			"sourceEnum": "kbve.common.v1.ReportReason",
+			"typeName": "ReportReasonValue",
+			"zodSchemaName": "ReportReasonSchema"
+		},
+		{
+			"name": "BattleStatuses",
+			"sourceEnum": "kbve.meme.v1.BattleStatus",
+			"typeName": "BattleStatusValue",
+			"zodSchemaName": "BattleStatusSchema"
+		}
+	]
+}

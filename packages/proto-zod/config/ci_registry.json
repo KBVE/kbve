@@ -1,0 +1,344 @@
+{
+	"include": [
+		"kbve.ci.v1.CiProject",
+		"kbve.ci.v1.ReleasePart",
+		"kbve.ci.v1.CiRegistry",
+		"kbve.ci.v1.ExternalPublish",
+		"kbve.ci.v1.FactorioMod",
+		"kbve.ci.v1.GameEngineConfig",
+		"kbve.ci.v1.GdExtensionConfig",
+		"kbve.ci.v1.KubeMetadata",
+		"kbve.ci.v1.ServicePort",
+		"kbve.ci.v1.SteamApp",
+		"kbve.bento.v1.BentoDoc",
+		"kbve.bento.v1.Cta",
+		"kbve.bento.v1.Aside",
+		"kbve.bento.v1.Stat",
+		"kbve.bento.v1.Feature",
+		"kbve.bento.v1.Related",
+		"kbve.bento.v1.Usage",
+		"kbve.bento.v1.Faq",
+		"kbve.bento.v1.Theme",
+		"kbve.ci.v1.ListSchedulesRequest",
+		"kbve.ci.v1.ListSchedulesResponse",
+		"kbve.ci.v1.Schedule",
+		"kbve.ci.v1.SchedulePipeline",
+		"kbve.ci.v1.RunScheduleRequest",
+		"kbve.ci.v1.RunScheduleResponse",
+		"kbve.ci.v1.ListRunnersRequest",
+		"kbve.ci.v1.ListRunnersResponse",
+		"kbve.ci.v1.CiRunner",
+		"kbve.ci.v1.CiRunnerDetail",
+		"kbve.ci.v1.CiRunnerJob"
+	],
+
+	"schemaNames": {
+		"kbve.bento.v1.Cta": "BentoCtaSchema",
+		"kbve.bento.v1.Aside": "BentoAsideSchema",
+		"kbve.bento.v1.Stat": "BentoStatSchema",
+		"kbve.bento.v1.Feature": "BentoFeatureSchema",
+		"kbve.bento.v1.Related": "BentoRelatedSchema",
+		"kbve.bento.v1.Usage": "BentoUsageSchema",
+		"kbve.bento.v1.Faq": "BentoFaqSchema",
+		"kbve.bento.v1.Theme": "BentoThemeSchema"
+	},
+
+	"typeNames": {
+		"kbve.bento.v1.Cta": "BentoCta",
+		"kbve.bento.v1.Aside": "BentoAside",
+		"kbve.bento.v1.Stat": "BentoStat",
+		"kbve.bento.v1.Feature": "BentoFeature",
+		"kbve.bento.v1.Related": "BentoRelated",
+		"kbve.bento.v1.Usage": "BentoUsage",
+		"kbve.bento.v1.Faq": "BentoFaq",
+		"kbve.bento.v1.Theme": "BentoTheme"
+	},
+
+	"enums": {
+		"kbve.ci.v1.DispatchPipeline": {
+			"mode": "const_array",
+			"stripPrefix": "DISPATCH_PIPELINE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.TestFramework": {
+			"mode": "const_array",
+			"stripPrefix": "TEST_FRAMEWORK_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.ProjectStatus": {
+			"mode": "const_array",
+			"stripPrefix": "PROJECT_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.KubeStack": {
+			"mode": "const_array",
+			"stripPrefix": "KUBE_STACK_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.TransportProtocol": {
+			"mode": "const_array",
+			"stripPrefix": "TRANSPORT_PROTOCOL_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.KubeEnvironment": {
+			"mode": "const_array",
+			"stripPrefix": "KUBE_ENVIRONMENT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.KubeTier": {
+			"mode": "const_array",
+			"stripPrefix": "KUBE_TIER_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.KubeCriticality": {
+			"mode": "const_array",
+			"stripPrefix": "KUBE_CRITICALITY_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.ReleaseChannel": {
+			"mode": "const_array",
+			"stripPrefix": "RELEASE_CHANNEL_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.GooglePlayTrack": {
+			"mode": "const_array",
+			"stripPrefix": "GOOGLE_PLAY_TRACK_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.UnityLicenseMethod": {
+			"mode": "const_array",
+			"stripPrefix": "UNITY_LICENSE_METHOD_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.ci.v1.UnrealToggle": {
+			"mode": "const_array",
+			"stripPrefix": "UNREAL_TOGGLE_",
+			"caseTransform": "none",
+			"valueOverrides": {
+				"UNREAL_TOGGLE_OFF": "0",
+				"UNREAL_TOGGLE_ON": "1"
+			}
+		},
+		"kbve.ci.v1.UnrealBuildConfig": {
+			"mode": "const_array",
+			"stripPrefix": "UNREAL_BUILD_CONFIG_",
+			"caseTransform": "none",
+			"valueOverrides": {
+				"UNREAL_BUILD_CONFIG_DEVELOPMENT": "Development",
+				"UNREAL_BUILD_CONFIG_SHIPPING": "Shipping",
+				"UNREAL_BUILD_CONFIG_TEST": "Test",
+				"UNREAL_BUILD_CONFIG_DEBUG_GAME": "DebugGame",
+				"UNREAL_BUILD_CONFIG_DEBUG": "Debug"
+			}
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "DispatchPipelines",
+			"sourceEnum": "kbve.ci.v1.DispatchPipeline",
+			"typeName": "DispatchPipelineValue",
+			"zodSchemaName": "DispatchPipelineSchema"
+		},
+		{
+			"name": "TestFrameworks",
+			"sourceEnum": "kbve.ci.v1.TestFramework",
+			"typeName": "TestFrameworkValue",
+			"zodSchemaName": "TestFrameworkSchema"
+		},
+		{
+			"name": "ProjectStatuses",
+			"sourceEnum": "kbve.ci.v1.ProjectStatus",
+			"typeName": "ProjectStatusValue",
+			"zodSchemaName": "ProjectStatusSchema"
+		},
+		{
+			"name": "KubeStacks",
+			"sourceEnum": "kbve.ci.v1.KubeStack",
+			"typeName": "KubeStackValue",
+			"zodSchemaName": "KubeStackSchema"
+		},
+		{
+			"name": "TransportProtocols",
+			"sourceEnum": "kbve.ci.v1.TransportProtocol",
+			"typeName": "TransportProtocolValue",
+			"zodSchemaName": "TransportProtocolSchema"
+		},
+		{
+			"name": "KubeEnvironments",
+			"sourceEnum": "kbve.ci.v1.KubeEnvironment",
+			"typeName": "KubeEnvironmentValue",
+			"zodSchemaName": "KubeEnvironmentSchema"
+		},
+		{
+			"name": "KubeTiers",
+			"sourceEnum": "kbve.ci.v1.KubeTier",
+			"typeName": "KubeTierValue",
+			"zodSchemaName": "KubeTierSchema"
+		},
+		{
+			"name": "KubeCriticalities",
+			"sourceEnum": "kbve.ci.v1.KubeCriticality",
+			"typeName": "KubeCriticalityValue",
+			"zodSchemaName": "KubeCriticalitySchema"
+		},
+		{
+			"name": "ReleaseChannels",
+			"sourceEnum": "kbve.ci.v1.ReleaseChannel",
+			"typeName": "ReleaseChannelValue",
+			"zodSchemaName": "ReleaseChannelSchema"
+		},
+		{
+			"name": "GooglePlayTracks",
+			"sourceEnum": "kbve.ci.v1.GooglePlayTrack",
+			"typeName": "GooglePlayTrackValue",
+			"zodSchemaName": "GooglePlayTrackSchema"
+		},
+		{
+			"name": "UnityLicenseMethods",
+			"sourceEnum": "kbve.ci.v1.UnityLicenseMethod",
+			"typeName": "UnityLicenseMethodValue",
+			"zodSchemaName": "UnityLicenseMethodSchema"
+		},
+		{
+			"name": "UnrealBuildConfigs",
+			"sourceEnum": "kbve.ci.v1.UnrealBuildConfig",
+			"typeName": "UnrealBuildConfigValue",
+			"zodSchemaName": "UnrealBuildConfigSchema"
+		},
+		{
+			"name": "UnrealToggles",
+			"sourceEnum": "kbve.ci.v1.UnrealToggle",
+			"typeName": "UnrealToggleValue",
+			"zodSchemaName": "UnrealToggleSchema"
+		}
+	],
+
+	"refinements": {
+		"kbve.ci.v1.CiProject.key": ".min(1, 'Alteration key is required').max(64, 'Key must be 64 characters or less').regex(/^[a-z][a-z0-9_]*$/, 'Key must be lowercase alphanumeric with underscores')",
+		"kbve.ci.v1.CiProject.name": ".min(1, 'Project name is required').max(128, 'Name must be 128 characters or less')",
+		"kbve.ci.v1.ReleasePart.key": ".min(1, 'Alteration key is required').max(64, 'Key must be 64 characters or less').regex(/^[a-z][a-z0-9_]*$/, 'Key must be lowercase alphanumeric with underscores')",
+		"kbve.ci.v1.ReleasePart.name": ".min(1, 'Project name is required').max(128, 'Name must be 128 characters or less')"
+	},
+
+	"fieldOverrides": {
+		"kbve.ci.v1.CiProject.description": "z.string().max(500, 'Description must be 500 characters or less').optional()",
+		"kbve.ci.v1.CiProject.tags": "z.array(z.string().min(1).max(50)).max(20, 'Maximum 20 tags').optional()",
+		"kbve.ci.v1.CiProject.source_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.plugin_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.dependency_plugins": "z.string().max(512).optional()",
+		"kbve.ci.v1.CiProject.app_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.package_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.pypi_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.plugin_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.itch_game_id": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.version_toml": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.version": "z.string().regex(/^\\d+\\.\\d+\\.\\d+$/, 'Must be valid semver (x.y.z)').optional()",
+		"kbve.ci.v1.CiProject.author": "z.string().min(1).max(128).optional()",
+		"kbve.ci.v1.CiProject.license": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.CiProject.repository_url": "z.string().url().max(512).optional()",
+		"kbve.ci.v1.CiProject.homepage_url": "z.string().url().max(512).optional()",
+		"kbve.ci.v1.CiProject.status": "ProjectStatusSchema.optional()",
+		"kbve.ci.v1.CiProject.min_engine_version": "z.string().max(32).optional()",
+		"kbve.ci.v1.CiProject.supported_platforms": "z.array(z.string().min(1).max(32)).max(10).optional()",
+		"kbve.ci.v1.CiProject.runner": "z.string().max(64).optional()",
+		"kbve.ci.v1.CiProject.image": "z.string().max(128).optional()",
+		"kbve.ci.v1.CiProject.e2e_name": "z.string().max(64).optional()",
+		"kbve.ci.v1.CiProject.deployment_yaml": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.version_target": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.has_test": "z.boolean().optional()",
+		"kbve.ci.v1.CiProject.target": "z.string().max(64).optional()",
+		"kbve.ci.v1.CiProject.nx_project": "z.string().max(64).optional()",
+		"kbve.ci.v1.CiProject.test_framework": "TestFrameworkSchema.optional()",
+		"kbve.ci.v1.CiProject.external_publish": "ExternalPublishSchema.optional()",
+		"kbve.ci.v1.CiProject.engine": "GameEngineConfigSchema.optional()",
+		"kbve.ci.v1.CiProject.shell_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.version_source": "z.string().max(256).optional()",
+		"kbve.ci.v1.GameEngineConfig.version": "z.string().min(1).max(64)",
+		"kbve.ci.v1.GameEngineConfig.project_path": "z.string().min(1).max(256)",
+		"kbve.ci.v1.GameEngineConfig.build_targets": "z.array(z.string().min(1).max(64)).max(20)",
+		"kbve.ci.v1.GameEngineConfig.license_method": "UnityLicenseMethodSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.dotnet_enabled": "z.boolean().optional()",
+		"kbve.ci.v1.GameEngineConfig.test_args": "z.array(z.string().max(256)).max(50).optional()",
+		"kbve.ci.v1.GameEngineConfig.features": "z.array(z.string().min(1).max(64)).max(50).optional()",
+		"kbve.ci.v1.GameEngineConfig.external_repo_url": "z.string().url().max(512).optional()",
+		"kbve.ci.v1.GameEngineConfig.server_config": "UnrealBuildConfigSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.client_config": "UnrealBuildConfigSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.gdextension": "GdExtensionConfigSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.use_logging_in_shipping": "UnrealToggleSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.debug_symbols": "UnrealToggleSchema.optional()",
+		"kbve.ci.v1.GameEngineConfig.verify_baked_config": "z.boolean().optional()",
+		"kbve.ci.v1.GdExtensionConfig.package": "z.string().min(1).max(64)",
+		"kbve.ci.v1.GdExtensionConfig.addon_path": "z.string().min(1).max(256)",
+		"kbve.ci.v1.ExternalPublish.modrinth_mod_id": "z.string().max(32).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_pack_id": "z.string().max(32).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_version_type": "ReleaseChannelSchema.optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_game_versions": "z.array(z.string().min(1).max(32)).max(32).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_loaders": "z.array(z.string().min(1).max(32)).max(16).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_retain_count": "z.number().int().min(1).max(50).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_rolling_version": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ExternalPublish.modrinth_server_address": "z.string().min(1).max(253).optional()",
+		"kbve.ci.v1.ExternalPublish.itch_user": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ExternalPublish.itch_game": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ExternalPublish.itch_channel": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ExternalPublish.steam_apps": "z.array(SteamAppSchema).max(10).optional()",
+		"kbve.ci.v1.SteamApp.app_id": "z.string().regex(/^\\d+$/, 'Steam app id must be numeric').max(16)",
+		"kbve.ci.v1.SteamApp.label": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.SteamApp.depot_id": "z.string().regex(/^\\d+$/).max(16).optional()",
+		"kbve.ci.v1.SteamApp.branch": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ExternalPublish.apple_bundle_id": "z.string().min(1).max(128).optional()",
+		"kbve.ci.v1.ExternalPublish.apple_app_id": "z.string().regex(/^\\d+$/).max(16).optional()",
+		"kbve.ci.v1.ExternalPublish.apple_team_id": "z.string().min(1).max(32).optional()",
+		"kbve.ci.v1.ExternalPublish.google_play_package": "z.string().min(1).max(128).optional()",
+		"kbve.ci.v1.ExternalPublish.google_play_track": "GooglePlayTrackSchema.optional()",
+		"kbve.ci.v1.ExternalPublish.curseforge_project_id": "z.string().regex(/^\\d+$/).max(16).optional()",
+		"kbve.ci.v1.ExternalPublish.curseforge_pack_id": "z.string().regex(/^\\d+$/).max(16).optional()",
+		"kbve.ci.v1.ExternalPublish.curseforge_release_type": "ReleaseChannelSchema.optional()",
+		"kbve.ci.v1.ExternalPublish.factorio_mods": "z.array(FactorioModSchema).max(10).optional()",
+		"kbve.ci.v1.FactorioMod.name": "z.string().min(1).max(50).regex(/^[a-zA-Z0-9_-]+$/, 'Factorio mod name must match the portal slug')",
+		"kbve.ci.v1.FactorioMod.source_path": "z.string().min(1).max(256)",
+		"kbve.ci.v1.KubeMetadata.stack": "KubeStackSchema.optional()",
+		"kbve.ci.v1.KubeMetadata.environment": "KubeEnvironmentSchema.optional()",
+		"kbve.ci.v1.KubeMetadata.tier": "KubeTierSchema.optional()",
+		"kbve.ci.v1.KubeMetadata.owner": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.KubeMetadata.criticality": "KubeCriticalitySchema.optional()",
+		"kbve.ci.v1.KubeMetadata.component": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.KubeMetadata.part_of": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ServicePort.name": "z.string().min(1).max(63)",
+		"kbve.ci.v1.ServicePort.port": "z.number().int().min(1).max(65535)",
+		"kbve.ci.v1.ServicePort.target_port": "z.number().int().min(1).max(65535)",
+		"kbve.ci.v1.ServicePort.protocol": "TransportProtocolSchema",
+		"kbve.ci.v1.CiProject.service_yaml": "z.string().max(256).optional()",
+		"kbve.ci.v1.CiProject.ssh_host_key": "z.string().regex(/^SHA256:[A-Za-z0-9+/]{43}$/, 'An ssh-keygen -l SHA256 fingerprint').optional()",
+		"kbve.ci.v1.CiProject.kube": "KubeMetadataSchema.optional()",
+		"kbve.ci.v1.CiProject.parts": "z.array(ReleasePartSchema).max(20).optional()",
+		"kbve.ci.v1.ReleasePart.description": "z.string().max(500, 'Description must be 500 characters or less').optional()",
+		"kbve.ci.v1.ReleasePart.source_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.plugin_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.dependency_plugins": "z.string().max(512).optional()",
+		"kbve.ci.v1.ReleasePart.app_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ReleasePart.package_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ReleasePart.pypi_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ReleasePart.plugin_name": "z.string().min(1).max(64).optional()",
+		"kbve.ci.v1.ReleasePart.version_toml": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.version": "z.string().regex(/^\\d+\\.\\d+\\.\\d+$/, 'Must be valid semver (x.y.z)').optional()",
+		"kbve.ci.v1.ReleasePart.status": "ProjectStatusSchema.optional()",
+		"kbve.ci.v1.ReleasePart.min_engine_version": "z.string().max(32).optional()",
+		"kbve.ci.v1.ReleasePart.supported_platforms": "z.array(z.string().min(1).max(32)).max(10).optional()",
+		"kbve.ci.v1.ReleasePart.runner": "z.string().max(64).optional()",
+		"kbve.ci.v1.ReleasePart.image": "z.string().max(128).optional()",
+		"kbve.ci.v1.ReleasePart.e2e_name": "z.string().max(64).optional()",
+		"kbve.ci.v1.ReleasePart.deployment_yaml": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.version_target": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.has_test": "z.boolean().optional()",
+		"kbve.ci.v1.ReleasePart.target": "z.string().max(64).optional()",
+		"kbve.ci.v1.ReleasePart.test_framework": "TestFrameworkSchema.optional()",
+		"kbve.ci.v1.ReleasePart.external_publish": "ExternalPublishSchema.optional()",
+		"kbve.ci.v1.ReleasePart.engine": "GameEngineConfigSchema.optional()",
+		"kbve.ci.v1.ReleasePart.shell_path": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.version_source": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.service_yaml": "z.string().max(256).optional()",
+		"kbve.ci.v1.ReleasePart.ssh_host_key": "z.string().regex(/^SHA256:[A-Za-z0-9+/]{43}$/, 'An ssh-keygen -l SHA256 fingerprint').optional()",
+		"kbve.ci.v1.ReleasePart.kube": "KubeMetadataSchema.optional()"
+	}
+}

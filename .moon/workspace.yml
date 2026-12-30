@@ -125,6 +125,7 @@ projects:
         # Named 'protobuf' because the crates that came from KBVE/workspace
         # declare dependsOn: ['protobuf']; the directory is packages/proto.
         protobuf: 'packages/proto'
+        proto-zod: 'packages/proto-zod'
 
         # Desktop shells (tauri)
         chuck-launcher: 'apps/chuckrpg/launcher'

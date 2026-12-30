@@ -1,0 +1,425 @@
+{
+	"exclude": [
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F"
+	],
+
+	"enums": {
+		"kbve.map.v1.Biome": {
+			"mode": "const_array",
+			"stripPrefix": "BIOME_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.ZoneType": {
+			"mode": "const_array",
+			"stripPrefix": "ZONE_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RoomType": {
+			"mode": "const_array",
+			"stripPrefix": "ROOM_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.Direction": {
+			"mode": "const_array",
+			"stripPrefix": "DIRECTION_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RoomModifier": {
+			"mode": "const_array",
+			"stripPrefix": "ROOM_MODIFIER_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.WorldObjectType": {
+			"mode": "const_array",
+			"stripPrefix": "WORLD_OBJECT_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.PoiType": {
+			"mode": "const_array",
+			"stripPrefix": "POI_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.TerrainBand": {
+			"mode": "const_array",
+			"stripPrefix": "TERRAIN_BAND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.SpawnCategory": {
+			"mode": "const_array",
+			"stripPrefix": "SPAWN_CATEGORY_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.ResourceType": {
+			"mode": "const_array",
+			"stripPrefix": "RESOURCE_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.ContainerType": {
+			"mode": "const_array",
+			"stripPrefix": "CONTAINER_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.CraftingStationType": {
+			"mode": "const_array",
+			"stripPrefix": "CRAFTING_STATION_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.GenerationMode": {
+			"mode": "const_array",
+			"stripPrefix": "GENERATION_MODE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.PersistenceMode": {
+			"mode": "const_array",
+			"stripPrefix": "PERSISTENCE_MODE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.StreamingHint": {
+			"mode": "const_array",
+			"stripPrefix": "STREAMING_HINT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.ReplicationHint": {
+			"mode": "const_array",
+			"stripPrefix": "REPLICATION_HINT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.HexTravelLink.TravelType": {
+			"mode": "const_array",
+			"stripPrefix": "TRAVEL_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.FootprintShape": {
+			"mode": "const_array",
+			"stripPrefix": "FOOTPRINT_SHAPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.CostSource": {
+			"mode": "const_array",
+			"stripPrefix": "COST_SOURCE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.ServiceKind": {
+			"mode": "const_array",
+			"stripPrefix": "SERVICE_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.InteractionKind": {
+			"mode": "const_array",
+			"stripPrefix": "INTERACTION_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.LayoutSide": {
+			"mode": "const_array",
+			"stripPrefix": "LAYOUT_SIDE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RoomPurpose": {
+			"mode": "const_array",
+			"stripPrefix": "ROOM_PURPOSE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.EdgeGap": {
+			"mode": "const_array",
+			"stripPrefix": "EDGE_GAP_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.WallMaterial": {
+			"mode": "const_array",
+			"stripPrefix": "WALL_MATERIAL_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RoofShape": {
+			"mode": "const_array",
+			"stripPrefix": "ROOF_SHAPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RoofMaterial": {
+			"mode": "const_array",
+			"stripPrefix": "ROOF_MATERIAL_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.Paving": {
+			"mode": "const_array",
+			"stripPrefix": "PAVING_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.RidgeAxis": {
+			"mode": "const_array",
+			"stripPrefix": "RIDGE_AXIS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.OutsideKind": {
+			"mode": "const_array",
+			"stripPrefix": "OUTSIDE_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.GroundKind": {
+			"mode": "const_array",
+			"stripPrefix": "GROUND_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.map.v1.PlacementMode": {
+			"mode": "const_array",
+			"stripPrefix": "PLACEMENT_MODE_",
+			"caseTransform": "lowercase"
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "Biomes",
+			"sourceEnum": "kbve.map.v1.Biome",
+			"typeName": "BiomeValue",
+			"zodSchemaName": "BiomeSchema"
+		},
+		{
+			"name": "ZoneTypes",
+			"sourceEnum": "kbve.map.v1.ZoneType",
+			"typeName": "ZoneTypeValue",
+			"zodSchemaName": "ZoneTypeSchema"
+		},
+		{
+			"name": "RoomTypes",
+			"sourceEnum": "kbve.map.v1.RoomType",
+			"typeName": "RoomTypeValue",
+			"zodSchemaName": "RoomTypeSchema"
+		},
+		{
+			"name": "Directions",
+			"sourceEnum": "kbve.map.v1.Direction",
+			"typeName": "DirectionValue",
+			"zodSchemaName": "DirectionSchema"
+		},
+		{
+			"name": "RoomModifiers",
+			"sourceEnum": "kbve.map.v1.RoomModifier",
+			"typeName": "RoomModifierValue",
+			"zodSchemaName": "RoomModifierSchema"
+		},
+		{
+			"name": "WorldObjectTypes",
+			"sourceEnum": "kbve.map.v1.WorldObjectType",
+			"typeName": "WorldObjectTypeValue",
+			"zodSchemaName": "WorldObjectTypeSchema"
+		},
+		{
+			"name": "PoiTypes",
+			"sourceEnum": "kbve.map.v1.PoiType",
+			"typeName": "PoiTypeValue",
+			"zodSchemaName": "PoiTypeSchema"
+		},
+		{
+			"name": "TerrainBands",
+			"sourceEnum": "kbve.map.v1.TerrainBand",
+			"typeName": "TerrainBandValue",
+			"zodSchemaName": "TerrainBandSchema"
+		},
+		{
+			"name": "SpawnCategories",
+			"sourceEnum": "kbve.map.v1.SpawnCategory",
+			"typeName": "SpawnCategoryValue",
+			"zodSchemaName": "SpawnCategorySchema"
+		},
+		{
+			"name": "ResourceTypes",
+			"sourceEnum": "kbve.map.v1.ResourceType",
+			"typeName": "ResourceTypeValue",
+			"zodSchemaName": "ResourceTypeSchema"
+		},
+		{
+			"name": "ContainerTypes",
+			"sourceEnum": "kbve.map.v1.ContainerType",
+			"typeName": "ContainerTypeValue",
+			"zodSchemaName": "ContainerTypeSchema"
+		},
+		{
+			"name": "CraftingStationTypes",
+			"sourceEnum": "kbve.map.v1.CraftingStationType",
+			"typeName": "CraftingStationTypeValue",
+			"zodSchemaName": "CraftingStationTypeSchema"
+		},
+		{
+			"name": "GenerationModes",
+			"sourceEnum": "kbve.map.v1.GenerationMode",
+			"typeName": "GenerationModeValue",
+			"zodSchemaName": "GenerationModeSchema"
+		},
+		{
+			"name": "PersistenceModes",
+			"sourceEnum": "kbve.map.v1.PersistenceMode",
+			"typeName": "PersistenceModeValue",
+			"zodSchemaName": "PersistenceModeSchema"
+		},
+		{
+			"name": "StreamingHints",
+			"sourceEnum": "kbve.map.v1.StreamingHint",
+			"typeName": "StreamingHintValue",
+			"zodSchemaName": "StreamingHintSchema"
+		},
+		{
+			"name": "ReplicationHints",
+			"sourceEnum": "kbve.map.v1.ReplicationHint",
+			"typeName": "ReplicationHintValue",
+			"zodSchemaName": "ReplicationHintSchema"
+		},
+		{
+			"name": "TravelTypes",
+			"sourceEnum": "kbve.map.v1.HexTravelLink.TravelType",
+			"typeName": "TravelTypeValue",
+			"zodSchemaName": "TravelTypeSchema"
+		},
+		{
+			"name": "FootprintShapes",
+			"sourceEnum": "kbve.map.v1.FootprintShape",
+			"typeName": "FootprintShapeValue",
+			"zodSchemaName": "FootprintShapeSchema"
+		},
+		{
+			"name": "CostSources",
+			"sourceEnum": "kbve.map.v1.CostSource",
+			"typeName": "CostSourceValue",
+			"zodSchemaName": "CostSourceSchema"
+		},
+		{
+			"name": "ServiceKinds",
+			"sourceEnum": "kbve.map.v1.ServiceKind",
+			"typeName": "ServiceKindValue",
+			"zodSchemaName": "ServiceKindSchema"
+		},
+		{
+			"name": "InteractionKinds",
+			"sourceEnum": "kbve.map.v1.InteractionKind",
+			"typeName": "InteractionKindValue",
+			"zodSchemaName": "InteractionKindSchema"
+		},
+		{
+			"name": "LayoutSides",
+			"sourceEnum": "kbve.map.v1.LayoutSide",
+			"typeName": "LayoutSideValue",
+			"zodSchemaName": "LayoutSideSchema"
+		},
+		{
+			"name": "RoomPurposes",
+			"sourceEnum": "kbve.map.v1.RoomPurpose",
+			"typeName": "RoomPurposeValue",
+			"zodSchemaName": "RoomPurposeSchema"
+		},
+		{
+			"name": "EdgeGaps",
+			"sourceEnum": "kbve.map.v1.EdgeGap",
+			"typeName": "EdgeGapValue",
+			"zodSchemaName": "EdgeGapSchema"
+		},
+		{
+			"name": "WallMaterials",
+			"sourceEnum": "kbve.map.v1.WallMaterial",
+			"typeName": "WallMaterialValue",
+			"zodSchemaName": "WallMaterialSchema"
+		},
+		{
+			"name": "RoofShapes",
+			"sourceEnum": "kbve.map.v1.RoofShape",
+			"typeName": "RoofShapeValue",
+			"zodSchemaName": "RoofShapeSchema"
+		},
+		{
+			"name": "RoofMaterials",
+			"sourceEnum": "kbve.map.v1.RoofMaterial",
+			"typeName": "RoofMaterialValue",
+			"zodSchemaName": "RoofMaterialSchema"
+		},
+		{
+			"name": "Pavings",
+			"sourceEnum": "kbve.map.v1.Paving",
+			"typeName": "PavingValue",
+			"zodSchemaName": "PavingSchema"
+		},
+		{
+			"name": "RidgeAxes",
+			"sourceEnum": "kbve.map.v1.RidgeAxis",
+			"typeName": "RidgeAxisValue",
+			"zodSchemaName": "RidgeAxisSchema"
+		},
+		{
+			"name": "OutsideKinds",
+			"sourceEnum": "kbve.map.v1.OutsideKind",
+			"typeName": "OutsideKindValue",
+			"zodSchemaName": "OutsideKindSchema"
+		},
+		{
+			"name": "GroundKinds",
+			"sourceEnum": "kbve.map.v1.GroundKind",
+			"typeName": "GroundKindValue",
+			"zodSchemaName": "GroundKindSchema"
+		},
+		{
+			"name": "PlacementModes",
+			"sourceEnum": "kbve.map.v1.PlacementMode",
+			"typeName": "PlacementModeValue",
+			"zodSchemaName": "PlacementModeSchema"
+		}
+	],
+
+	"passthrough": [
+		"kbve.map.v1.TerrainConfig",
+		"kbve.map.v1.WaterConfig",
+		"kbve.common.v1.Color"
+	],
+
+	"nullable": [
+		"kbve.map.v1.TerrainConfig.*",
+		"kbve.map.v1.WaterConfig.*",
+		"kbve.map.v1.Zone.level_min",
+		"kbve.map.v1.Zone.level_max",
+		"kbve.map.v1.ZoneConnection.level_requirement",
+		"kbve.map.v1.SpawnPoint.level_min",
+		"kbve.map.v1.SpawnPoint.level_max"
+	],
+
+	"fieldOverrides": {
+		"kbve.map.v1.WorldObjectDef.id": "z.string()",
+		"kbve.map.v1.LayoutRoof.material": "RoofMaterialSchema.optional()",
+		"kbve.map.v1.LayoutRoof.ridge": "RidgeAxisSchema.optional()",
+		"kbve.map.v1.BuildingLayout.forecourt": "PavingSchema.optional()"
+	},
+
+	"refinements": {
+		"kbve.common.v1.Color.r": ".min(0).max(1)",
+		"kbve.common.v1.Color.g": ".min(0).max(1)",
+		"kbve.common.v1.Color.b": ".min(0).max(1)",
+		"kbve.common.v1.Color.a": ".min(0).max(1)",
+		"kbve.map.v1.TerrainBandDef.min_height": ".min(0)",
+		"kbve.map.v1.TerrainBandDef.body_darkness": ".min(0).max(1)",
+		"kbve.map.v1.RoomSpawnWeight.weight": ".min(0)",
+		"kbve.map.v1.TileHazard.trigger_chance": ".min(0).max(1)",
+		"kbve.map.v1.SpawnPoint.spawn_weight": ".min(0)",
+		"kbve.map.v1.PointOfInterest.radius": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.spawn_weight": ".min(0).max(1)",
+		"kbve.map.v1.WorldObjectDef.harvest_yield": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.max_amount": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.initial_amount": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.max_health": ".min(0)",
+		"kbve.map.v1.WorldObjectDef.footprint_width": ".min(1)",
+		"kbve.map.v1.WorldObjectDef.footprint_height": ".min(1)",
+		"kbve.map.v1.WorldObjectDef.construction_time_secs": ".min(0)",
+		"kbve.map.v1.BuildCost.amount": ".min(1)",
+		"kbve.map.v1.SeedPolicy.content_version": ".min(0)",
+		"kbve.map.v1.HexWorldMap.hex_size": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.sun_pitch": ".min(-90).max(90)",
+		"kbve.map.v1.EnvironmentConfig.sun_yaw": ".min(0).max(360)",
+		"kbve.map.v1.EnvironmentConfig.sun_intensity": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.sky_intensity": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_density": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_height_falloff": ".min(0)",
+		"kbve.map.v1.EnvironmentConfig.fog_start_distance": ".min(0)"
+	}
+}
