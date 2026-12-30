@@ -1,0 +1,4 @@
+# Migrations of main that a merge request may delete, rename or give another up
+# part, because production never applied them: check `dbmate-status` first. A
+# person adds the line, not an agent. One a line, the text after the second
+# word saying why; the second is `gone`, or `git hash-object` of the new file.

@@ -1,0 +1,4 @@
+.env
+# Written by the test scripts.
+.cluster/
+.mirror-check/

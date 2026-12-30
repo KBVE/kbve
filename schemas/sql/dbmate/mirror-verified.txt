@@ -1,0 +1,30 @@
+# Schemas whose schema/<name>/ mirror matches what dbmate/migrations builds,
+# checked by mirror-check.sh. A schema listed here fails the check if it drifts;
+# add one once its mirror is brought up to date.
+memory
+staff
+authz
+forum
+meme
+store
+inventory
+apikeys
+events
+roles
+workflows
+referral
+jobboard
+osrs
+tracker
+discordsh
+profile
+wallet
+mc
+gh
+mail
+vault
+ows
+public
+firewall
+machine
+realtime

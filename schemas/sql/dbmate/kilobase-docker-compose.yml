@@ -1,0 +1,60 @@
+# The database as production runs it, for testing migrations: its image, its settings
+# (cluster-config.py renders them first) and its auth schema.
+
+services:
+    postgres:
+        # The version the cluster runs.
+        image: ${KILOBASE_IMAGE:-ghcr.io/kbve/kbve/kilobase:17.12.0.001-2}
+        platform: linux/amd64
+        ports:
+            - '${KILOBASE_PORT:-54322}:5432'
+        environment:
+            # supabase/postgres' migrate.sh authenticates as
+            # supabase_admin via pg_hba's scram entry — initdb must
+            # use that user or migrate.sh can't log in. POSTGRES_DB
+            # creates the `supabase` DB at initdb time so migrate.sh
+            # can apply its bundled migrations against it.
+            POSTGRES_USER: supabase_admin
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: supabase
+        volumes:
+            # Mount individual KBVE init scripts with a zz_ prefix so they
+            # sort AFTER supabase's bundled migrate.sh (which processes the
+            # baked-in init-scripts/ + migrations/ subdirs that create the
+            # real auth.*, storage.*, extensions, pgsodium, vault, etc.).
+            # DO NOT bind ./init over the whole /docker-entrypoint-initdb.d
+            # — that masks supabase's own setup and leaves us with no auth
+            # schema, no extensions schema, no pgsodium key.
+            - ./init/00-roles.sql:/docker-entrypoint-initdb.d/zz_00-roles.sql:ro
+            - ./init/04-profile-stub.sql:/docker-entrypoint-initdb.d/zz_04-profile-stub.sql:ro
+            - ./init/05-cluster-bootstrap.sql:/docker-entrypoint-initdb.d/zz_05-cluster-bootstrap.sql:ro
+            # The image's own config is not read, as CNPG does not read it.
+            - ./.cluster:/etc/postgresql-cluster:ro
+            - ./.cluster/projected:/projected:ro
+            - pgdata:/var/lib/postgresql/data
+        command: ['postgres', '-c', 'config_file=/etc/postgresql-cluster/postgresql.conf']
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+    # The auth service's own migrations, which it applies when it starts. Without them
+    # auth.users has 21 columns and the cluster's has 35. The version the cluster runs.
+    gotrue-migrate:
+        image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
+        platform: linux/amd64
+        command: ['gotrue', 'migrate']
+        environment:
+            GOTRUE_DB_DRIVER: postgres
+            GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:postgres@postgres:5432/supabase?search_path=auth&sslmode=disable
+            API_EXTERNAL_URL: http://localhost
+            GOTRUE_SITE_URL: http://localhost
+            GOTRUE_JWT_SECRET: local-replica-only-not-a-secret-0000
+        depends_on:
+            postgres:
+                condition: service_healthy
+        restart: on-failure:60
+
+volumes:
+    pgdata:

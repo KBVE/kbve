@@ -40,6 +40,7 @@ jobs:
         outputs:
             shards: ${{ steps.plan.outputs.shards }}
             images: ${{ steps.images.outputs.images }}
+            sql: ${{ steps.sql.outputs.sql }}
         steps:
             - uses: actions/checkout@v7
               with:
@@ -60,6 +61,12 @@ jobs:
                   images=$(node tools/ci/images.mjs --changed "origin/$BASE_REF")
                   echo "$images"
                   echo "images=$images" >> "$GITHUB_OUTPUT"
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+            - id: sql
+              run: |
+                  changed=$(git diff --name-only "origin/$BASE_REF...HEAD" -- schemas/sql tools/ci/test-sql.sh ':!*.md')
+                  echo "sql=$([ -n "$changed" ] && echo true || echo false)" | tee -a "$GITHUB_OUTPUT"
               env:
                   BASE_REF: ${{ github.base_ref }}
 
@@ -142,20 +149,39 @@ jobs:
                   CONTEXT: ${{ matrix.context }}
                   NAME: ${{ matrix.name }}
 
+    migrations:
+        name: Migrations
+        needs: plan
+        if: needs.plan.outputs.sql == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 45
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+                  filter: blob:none
+                  persist-credentials: false
+            - run: bash tools/ci/test-sql.sh "origin/$BASE_REF"
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+
     # The one check branch protection needs to name.
     passed:
         name: All passed
         if: always()
-        needs: [title, plan, check, image]
+        needs: [title, plan, check, image, migrations]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - run: |
-                  echo "title=$TITLE plan=$PLAN check=$CHECK image=$IMAGE"
+                  echo "title=$TITLE plan=$PLAN check=$CHECK image=$IMAGE migrations=$MIGRATIONS"
                   [ "$TITLE" = success ]
                   [ "$PLAN" = success ]
                   [ "$CHECK" = success ] || { [ "$CHECK" = skipped ] && [ "$SHARDS" = '[]' ]; }
                   [ "$IMAGE" = success ] || { [ "$IMAGE" = skipped ] && [ "$IMAGES" = '[]' ]; }
+                  [ "$MIGRATIONS" = success ] || { [ "$MIGRATIONS" = skipped ] && [ "$SQL" = false ]; }
               env:
                   TITLE: ${{ needs.title.result }}
                   PLAN: ${{ needs.plan.result }}
@@ -163,3 +189,5 @@ jobs:
                   SHARDS: ${{ needs.plan.outputs.shards }}
                   IMAGE: ${{ needs.image.result }}
                   IMAGES: ${{ needs.plan.outputs.images }}
+                  MIGRATIONS: ${{ needs.migrations.result }}
+                  SQL: ${{ needs.plan.outputs.sql }}
