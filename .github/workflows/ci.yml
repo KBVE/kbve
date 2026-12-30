@@ -176,11 +176,18 @@ jobs:
         steps:
             - run: |
                   echo "title=$TITLE plan=$PLAN check=$CHECK image=$IMAGE migrations=$MIGRATIONS"
-                  [ "$TITLE" = success ]
-                  [ "$PLAN" = success ]
-                  [ "$CHECK" = success ] || { [ "$CHECK" = skipped ] && [ "$SHARDS" = '[]' ]; }
-                  [ "$IMAGE" = success ] || { [ "$IMAGE" = skipped ] && [ "$IMAGES" = '[]' ]; }
-                  [ "$MIGRATIONS" = success ] || { [ "$MIGRATIONS" = skipped ] && [ "$SQL" = false ]; }
+                  # Each verdict exits by itself: `bash -e` ignores a false `a || { b && c; }`.
+                  ok() {
+                      if [ "$2" = success ]; then return; fi
+                      if [ "$2" = skipped ] && [ "$3" = "$4" ]; then return; fi
+                      echo "::error::$1 is $2"
+                      exit 1
+                  }
+                  ok title "$TITLE" run always
+                  ok plan "$PLAN" run always
+                  ok check "$CHECK" "$SHARDS" '[]'
+                  ok image "$IMAGE" "$IMAGES" '[]'
+                  ok migrations "$MIGRATIONS" "$SQL" false
               env:
                   TITLE: ${{ needs.title.result }}
                   PLAN: ${{ needs.plan.result }}

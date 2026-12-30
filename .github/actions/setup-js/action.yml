@@ -106,7 +106,7 @@ runs:
                   break
                 fi
                 echo "::warning::pnpm install failed (attempt $attempt/3), retrying in $((attempt * 15))s"
-                ARGS+=(--prefer-offline)
+                [ "$attempt" -eq 1 ] && ARGS+=(--prefer-offline)
                 sleep "$((attempt * 15))"
               done
               exit 1
