@@ -12,6 +12,7 @@ live. Nothing in this repo deploys to production yet.
 | Current: work here | Old copy: do not build on it |
 | --- | --- |
 | `schemas/proto` | `packages/proto`, `packages/data/proto` |
+| `crates/bevy_tasker` | |
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 | `crates/kbve-proto` | |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |

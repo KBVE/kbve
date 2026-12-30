@@ -8,13 +8,13 @@
 //!   web workers via a shared work queue; [`spawn_local`] pins `!Send`
 //!   futures to the spawning thread via `Atomics.waitAsync`. The pool is
 //!   not implicit: call [`start_workers`] once before the app starts, or
-//!   `spawn` queues work that nothing is awake to run.
+//!   `spawn` uses the current thread’s microtask queue until a worker enters.
 //! - **Desktop**: tasks run on a thread pool sized to
 //!   [`std::thread::available_parallelism`], wired through crossbeam
 //!   channels.
 //!
 //! All paths return an [`async_task::Task`], so calling code is
-//! identical across targets — `await` it, drop it to detach, or
+//! identical across targets — `await` it, call `.detach()`, or
 //! `.cancel()` it.
 //!
 //! ## Quick start
@@ -56,18 +56,26 @@ mod desktop;
 use async_task::Task;
 use core::future::Future;
 
+/// The handle [`spawn`] and [`spawn_local`] hand back.
+///
+/// Re-exported because a caller has to be able to name it. Holding one in a
+/// struct -- a map of work in flight, which is the ordinary way to use this --
+/// means writing the type down, and without this that meant depending on
+/// `async_task` directly and pinning it in step with this crate by hand.
+pub use async_task::Task as SpawnedTask;
+
 #[cfg(all(target_arch = "wasm32", target_feature = "atomics"))]
-pub use bootstrap::{default_worker_count, is_worker, start_workers};
+pub use bootstrap::{can_park, default_worker_count, is_worker, start_workers};
 #[cfg(all(target_arch = "wasm32", target_feature = "atomics"))]
-pub use worker::{worker_count, worker_entry_point};
+pub use worker::{counters, worker_count, worker_entry_point};
 
 /// Spawn a `Send + 'static` future on the runtime's executor.
 ///
 /// # Returns
 ///
 /// An [`async_task::Task`] handle. Await it to retrieve the future's
-/// output, drop it to detach (the future continues running), or call
-/// `.cancel()` to abort.
+/// output, call `.detach()` to keep it running, or call `.cancel()` to abort.
+/// Dropping the handle cancels the task.
 ///
 /// # Platform behavior
 ///
@@ -87,6 +95,27 @@ where
     {
         #[cfg(target_feature = "atomics")]
         {
+            // No worker has parked on the queue, so nothing would ever run what
+            // is pushed to it. That is not a hypothetical: a page without
+            // cross-origin isolation starts no workers at all, and a build made
+            // for threads still runs there -- it simply has no pool. Queuing to
+            // an empty pool there is a game that loads forever, which is worse
+            // than one that never threaded in the first place.
+            //
+            // So the work goes to this thread's microtask queue instead, which
+            // is exactly what a build without atomics does with it. Slower, and
+            // it finishes.
+            //
+            // Checked per spawn rather than once: the pool fills asynchronously
+            // after `start_workers`, so early work takes this path and later
+            // work takes the queue.
+            if worker::worker_count() == 0 {
+                let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
+                let (runnable, task) = async_task::spawn(future, schedule);
+                runnable.schedule();
+                return task;
+            }
+
             let schedule = |runnable| worker::push_work(runnable);
             let (runnable, task) = async_task::spawn(future, schedule);
             runnable.schedule();
@@ -106,6 +135,54 @@ where
     #[cfg(not(target_arch = "wasm32"))]
     {
         desktop::spawn(future)
+    }
+}
+
+/// [`spawn`] for work something is waiting on: a few milliseconds that a tick
+/// or a frame wants back. Every worker takes it before long work, and some
+/// take nothing else, so it never queues behind a layout that takes seconds.
+/// Long work on this lane takes away what it is for; send that to [`spawn`].
+///
+/// # Platform behavior
+///
+/// - **Desktop** — a lane of its own on the same pool: every worker takes
+///   from it first, and one or two (with four cores or more) take only from
+///   it.
+/// - **WASM + atomics** — a queue of its own, taken first by every worker and
+///   alone by the second to start. With no worker yet, the microtask queue,
+///   as [`spawn`].
+/// - **WASM (no atomics)** — as [`spawn`]: there is one thread.
+pub fn spawn_quick<F>(future: F) -> Task<F::Output>
+where
+    F: Future + Send + 'static,
+    F::Output: Send + 'static,
+{
+    #[cfg(target_arch = "wasm32")]
+    {
+        #[cfg(target_feature = "atomics")]
+        {
+            if worker::worker_count() == 0 {
+                let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
+                let (runnable, task) = async_task::spawn(future, schedule);
+                runnable.schedule();
+                return task;
+            }
+
+            let schedule = |runnable| worker::push_quick(runnable);
+            let (runnable, task) = async_task::spawn(future, schedule);
+            runnable.schedule();
+            task
+        }
+
+        #[cfg(not(target_feature = "atomics"))]
+        {
+            spawn(future)
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    {
+        desktop::spawn_quick(future)
     }
 }
 

@@ -8,3 +8,4 @@ schemas/
 tools/ci
 tools/commit
 tools/labels
+crates/bevy_tasker

@@ -34,6 +34,11 @@ use wasm_bindgen::prelude::*;
         return typeof WorkerGlobalScope !== 'undefined'
             && self instanceof WorkerGlobalScope;
     }
+
+    export function bevy_tasker_has_wait_async() {
+        return typeof Atomics !== 'undefined'
+            && typeof Atomics.waitAsync === 'function';
+    }
 "#)]
 extern "C" {
     fn bevy_tasker_spawn_worker(
@@ -49,6 +54,8 @@ extern "C" {
 
     fn bevy_tasker_is_isolated() -> bool;
 
+    fn bevy_tasker_has_wait_async() -> bool;
+
     #[wasm_bindgen(js_name = bevy_tasker_console_error)]
     fn web_sys_console_error(message: &str);
 }
@@ -62,6 +69,18 @@ extern "C" {
 /// Checked first so the reason is stated instead.
 pub fn is_isolated() -> bool {
     bevy_tasker_is_isolated()
+}
+
+/// Whether a parked worker could ever be woken again.
+///
+/// A worker sleeps on `Atomics.waitAsync`, which only became available in every
+/// engine recently -- Chrome 90, Safari 16.4, Firefox 145. Without it a worker
+/// enters the queue, throws on the first park, and dies *after* saying it
+/// arrived, which is worse than never starting: work would be handed to a pool
+/// that counts a worker it no longer has, and the fallback in `spawn` only
+/// catches a pool with none.
+pub fn can_park() -> bool {
+    bevy_tasker_has_wait_async()
 }
 
 /// Whether this thread is a web worker rather than the page's main thread.
@@ -99,6 +118,14 @@ pub fn start_workers(worker_url: &str, bundle_url: &str, count: Option<usize>) -
             "bevy_tasker: this page is not cross-origin isolated, so no workers \
              can be started. Serve it with Cross-Origin-Opener-Policy: same-origin \
              and Cross-Origin-Embedder-Policy: require-corp.",
+        );
+        return 0;
+    }
+
+    if !can_park() {
+        web_sys_console_error(
+            "bevy_tasker: this engine has no Atomics.waitAsync, so a worker could \
+             not be woken once it slept. Running on one thread instead.",
         );
         return 0;
     }

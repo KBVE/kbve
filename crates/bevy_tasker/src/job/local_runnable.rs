@@ -99,9 +99,11 @@ impl LocalRunnable {
 
         if let Some(promise) = this.wait() {
             let weak_clone = this_weak.clone();
-            let continuation =
-                Closure::new(move |_| unsafe { LocalRunnable::run_to_completion(&weak_clone) });
+            let continuation = Closure::once(move |_: JsValue| unsafe {
+                LocalRunnable::run_to_completion(&weak_clone)
+            });
             drop(promise.then(&continuation));
+            continuation.forget();
         } else {
             // Already re-scheduled — re-enqueue immediately.
             queue::enqueue(Job::Local(this_weak.clone()));
