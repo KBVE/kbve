@@ -104,8 +104,8 @@ mod tests {
 
     #[test]
     fn write_session_file_round_trips() {
-        let mut path = std::env::temp_dir();
-        path.push("erust_test_session_handoff.json");
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("session.json");
         let written = write_session_file(&path, &session()).unwrap();
         let raw = std::fs::read(&written).unwrap();
         let back: SessionHandoff = serde_json::from_slice(&raw).unwrap();
@@ -117,6 +117,5 @@ mod tests {
             let mode = std::fs::metadata(&written).unwrap().permissions().mode();
             assert_eq!(mode & 0o777, 0o600);
         }
-        let _ = std::fs::remove_file(&written);
     }
 }
