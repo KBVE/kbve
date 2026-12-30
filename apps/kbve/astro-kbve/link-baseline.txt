@@ -42,6 +42,7 @@
 /docs/project/rareicon
 /docs/project/soul-crate
 /docs/project/yuki
+/favicon.svg
 /forum/
 /forum/compose
 /forum/s/announcements
