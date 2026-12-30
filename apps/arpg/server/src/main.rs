@@ -63,21 +63,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .unwrap_or_default()
         .into_bytes();
 
-    // Auth precedence: a local HS256 secret (SUPABASE_JWT_SECRET) wins — verifying
-    // the signature locally is what the rest of the platform does (irc-gateway,
-    // jobboard, rows, kbve-gate) and avoids depending on GoTrue's /auth/v1/user,
-    // which rejects validly-signed tokens when its verifying secret drifts. Else
-    // fall back to a GoTrue verifier (SUPABASE_URL + SUPABASE_ANON_KEY), else
-    // dev-accept (no auth) when neither is set.
-    // Prefer the local accept-both verifier (HS256 + ES256/JWKS, one jedi path)
-    // when a JWKS URI is available; else the GoTrue-API verifier; else fall back
-    // to the in-sim HS256 secret (ServerState) or dev-accept.
-    let verifier = match auth::jwks_verifier().await {
-        Some(v) => Some(v),
-        None => auth::gotrue_verifier(),
-    };
-    let auth_mode = if verifier.is_some() {
-        "supabase accept-both (HS256 + ES256/JWKS) / GoTrue"
+    // With no JWKS URI the sim checks HS256 by the secret, or accepts anyone when that is unset too.
+    let verifier = auth::jwks_verifier().await;
+    let auth_mode = if verifier.is_some() && jwt_secret.is_empty() {
+        "supabase JWKS (ES256)"
+    } else if verifier.is_some() {
+        "supabase JWKS (ES256) + HS256 secret"
     } else if !jwt_secret.is_empty() {
         "supabase HS256 (in-sim local secret)"
     } else {

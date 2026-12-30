@@ -931,6 +931,8 @@ dependencies = [
  "bevy_mapdb",
  "bevy_spells",
  "jedi",
+ "jsonwebtoken",
+ "kbve-registry",
  "serde_json",
  "simgrid",
  "tokio",

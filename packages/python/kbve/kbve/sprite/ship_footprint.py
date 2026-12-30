@@ -18,7 +18,7 @@ the tightest box around the projected opaque-pixel cloud, oriented along its PCA
 
 Writes TWO generated files (one bake, two languages — never hand-edit):
   - apps/agones/arpg/web/src/game/entities/shipFootprint.generated.ts
-  - apps/agones/arpg/server/src/ship_footprint_gen.rs
+  - apps/arpg/server/src/ship_footprint_gen.rs
 
 Regen (from anywhere in the repo): uv run kbve-ship-footprint
 """
@@ -289,7 +289,7 @@ def main():
     web = arpg_web()
     SHEET = os.path.join(web, "public/assets/arcade/arpg/environment/structures/ship/ship.png")
     TS_OUT = os.path.join(web, "src/game/entities/shipFootprint.generated.ts")
-    RS_OUT = os.path.join(root, "apps/agones/arpg/server/src/ship_footprint_gen.rs")
+    RS_OUT = os.path.join(root, "apps/arpg/server/src/ship_footprint_gen.rs")
 
     PX, F = open_sheet()
     footprints = bake_footprints()

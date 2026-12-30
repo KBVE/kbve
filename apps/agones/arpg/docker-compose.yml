@@ -24,7 +24,7 @@ services:
     arpg-server:
         build:
             context: ../../..
-            dockerfile: apps/agones/arpg/server/Dockerfile
+            dockerfile: apps/arpg/server/Dockerfile
         image: kbve/arpg-server:dev
         ports:
             - '7979:7979'

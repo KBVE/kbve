@@ -14,7 +14,7 @@ floor-change clear, and `tryHarvestAdjacentBush` in the Space handler. (Bushes a
 walkable — do NOT add them to `envBlocked` / `markEnvDirty`.)
 
 **Revive (server):** add `game::stream_bushes` back to the `SimSet::Spawn` schedule in
-`apps/agones/arpg/server/src/main.rs` and drop the `dead_code` allow on `stream_bushes`
+`apps/arpg/server/src/main.rs` and drop the `dead_code` allow on `stream_bushes`
 in `creatures.rs`. Everything else (`BushState`, `bush_at`, `spawn_bush`, the harvest
 branch in `apply_fells`, `register_env("bush")`) is still live.
 

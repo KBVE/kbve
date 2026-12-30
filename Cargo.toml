@@ -38,7 +38,7 @@ members = [
 	'apps/agones/factorio/relay',
 	'apps/agones/palworld/relay',
 	'apps/cryptothrone/gameserver',
-	'apps/agones/arpg/server',
+	'apps/arpg/server',
 	'apps/agones/herbmail/server',
 	'apps/agones/friendslop/server',
 	'apps/arcade/kbve-mmorpg/server',
