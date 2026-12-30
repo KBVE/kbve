@@ -232,6 +232,7 @@
 		"kasm-void",
 		"kbve",
 		"kbve-gate",
+		"kbve-i18n",
 		"kbve-kubectl",
 		"kbve-mmorpg",
 		"kbve-mmorpg-server",

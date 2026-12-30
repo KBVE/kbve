@@ -10721,6 +10721,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-i18n"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "serde_json",
+ "thiserror 2.0.19",
+]
+
+[[package]]
 name = "kbve-kubectl"
 version = "0.1.10"
 dependencies = [

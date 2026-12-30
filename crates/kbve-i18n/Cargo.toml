@@ -1,0 +1,28 @@
+[package]
+name = "kbve-i18n"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Translation catalogs out of schemas/i18n for any Rust surface: dotted keys, English fallback, {{slot}} filling, and key constants generated at build time."
+homepage = "https://kbve.com/"
+repository.workspace = true
+keywords = ["i18n", "localization", "translation", "bevy", "gamedev"]
+categories = ["internationalization", "localization", "game-development"]
+readme = "README.md"
+
+[dependencies]
+bevy = { workspace = true, optional = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[features]
+# `I18n` as a Bevy resource. Off, nothing here knows an engine exists, so a
+# server or a CLI reads the same catalogs without linking one.
+default = []
+bevy = ["dep:bevy"]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
