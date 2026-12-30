@@ -16,3 +16,7 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    test:
+        inputs: ['/crates/kbve-registry/data/dialoguedb.binpb']
