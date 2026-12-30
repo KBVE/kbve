@@ -2938,6 +2938,7 @@ dependencies = [
  "redb",
  "rexie",
  "serde",
+ "tempfile",
  "tokio",
  "wasm-bindgen",
  "wasm-bindgen-futures",
