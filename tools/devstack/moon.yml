@@ -1,0 +1,55 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The shared datastores every other project's dev stack builds on: one Postgres,
+# one Redis, one network named kbve-dev.
+#
+# A project that needs infrastructure of its own -- a mock API, a game server,
+# a second broker -- writes its own compose.dev.yaml next to its moon.yml,
+# joins the kbve-dev network as external, and depends on devstack:dev-up. What
+# it does not do is run a second Postgres.
+#
+# Nothing here starts in CI: `check` only parses the shell. CI gets its services
+# from the pipeline, and an e2e harness that needs a database brings its own
+# throwaway one.
+layer: 'tool'
+language: 'bash'
+stack: 'systems'
+
+tasks:
+    dev-up:
+        script: 'docker compose -f tools/devstack/compose.dev.yaml up -d --wait'
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    dev-down:
+        script: 'docker compose -f tools/devstack/compose.dev.yaml down'
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    # Takes the volume with it, which is the point: this is how a project gets
+    # back to an empty database without arguing with a migration.
+    dev-reset:
+        script: >-
+            docker compose -f tools/devstack/compose.dev.yaml down -v &&
+            docker compose -f tools/devstack/compose.dev.yaml up -d --wait
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    # moon run devstack:ensure-db -- discordsh
+    ensure-db:
+        command: 'bash tools/devstack/ensure-db.sh'
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    # Parses the shell before it merges. The compose file has no parser here, so
+    # it is not checked, and nothing is started.
+    check:
+        command: 'bash -n ensure-db.sh'

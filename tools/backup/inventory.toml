@@ -1,0 +1,29 @@
+# The members `backup` knows, in the shape of a WireGuard inventory: the port,
+# the hub and each member's name and address. It reads nothing else from it.
+#
+# These are invented. 192.0.2.0/24 is the documentation block (RFC 5737), which
+# routes nowhere. A real deployment keeps its own inventory outside the
+# repository and points BACKUP_DATA_DIR at the folder holding it; see README.md.
+
+[network]
+port = 51820
+
+[[hub]]
+name = "hub"
+address = "192.0.2.1"
+
+[[member]]
+name = "host-a"
+address = "192.0.2.2"
+
+[[member]]
+name = "host-b"
+address = "192.0.2.3"
+
+[[member]]
+name = "host-c"
+address = "192.0.2.4"
+
+[[member]]
+name = "host-d"
+address = "192.0.2.5"

@@ -1,0 +1,205 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Every backup we run, as kbve.platform.v1 BackupTargets in targets.json, and the
+# drives they land on in drives.json. A host member pulls cluster volumes on a
+# schedule (src/host); each wg member seals its own files to a drive (src/member).
+# targets.json, drives.json and inventory.toml here are a sample with invented
+# names; README.md says how a deployment points the tool at its own.
+layer: 'tool'
+language: 'rust'
+stack: 'infrastructure'
+
+dependsOn:
+    - 'kbve-cron'
+    - 'kbve-proto'
+
+fileGroups:
+    # The sample rows, and the generated manifests the golden tests hold to them.
+    data:
+        - 'targets.json'
+        - 'drives.json'
+        - 'inventory.toml'
+        - 'fixtures/**/*'
+    # install-host.sh and the save gate's scripts, and what they are tested with.
+    scripts:
+        - '*.sh'
+        - '*.py'
+        - 'alerts.test.yaml'
+    # What the crate reads from the rest of the workspace.
+    shared:
+        - '/crates/kbve-cron/**/*'
+        - '/crates/kbve-proto/**/*'
+        - '/schemas/proto/kbve/platform/**/*'
+
+# The CI plan runs the tasks named test, check, lint and format on a pull request
+# and nothing else, so `alerts-test` and `scripts-test` run as the deps of `test`.
+tasks:
+    # `backup-test` on GitLab ran cargo test, then `backup check` (the task below).
+    # cargo test is the inherited task; this adds what that job's `changes:` named
+    # as inputs, and the two checks that need neither a cluster nor a secret.
+    test:
+        deps: ['~:alerts-test', '~:scripts-test']
+        inputs: ['@group(data)', '@group(scripts)', '@group(shared)']
+
+    # Holds every row to the rules both proto readers apply. BACKUP_HOST_JOBS, when
+    # set, also holds each HOST row to its pipeline job (README.md).
+    check:
+        command: 'cargo run -q -p backup -- check'
+        toolchains: ['rust']
+        inputs: ['@group(data)', '@group(shared)', '@group(sources)', '@group(manifests)']
+        options:
+            runFromWorkspaceRoot: true
+
+    # `backup-alerts-test` on GitLab: promtool over the generated overdue alerts. The
+    # runners have no promtool, so alerts-test.sh runs the prometheus image it pins,
+    # with docker, unless promtool is on PATH. The rule is fixtures/backup-target-alerts.yaml;
+    # after a row changes, first:
+    # cargo run -p backup -- alerts > tools/backup/fixtures/backup-target-alerts.yaml
+    alerts-test:
+        command: 'sh tools/backup/alerts-test.sh'
+        toolchains: ['system']
+        inputs: ['alerts.test.yaml', 'alerts-test.sh', 'fixtures/backup-target-alerts.yaml']
+        options:
+            runFromWorkspaceRoot: true
+            # BACKUP_ALERTS_FILE may name a rule outside the workspace.
+            cache: false
+
+    # `backup-scripts-test` on GitLab: install-host.sh, kubeconfig.sh and the save
+    # gate's scripts, against fakes. Needs python3, git and jq; the classes that run
+    # the scripts skip on Windows.
+    scripts-test:
+        command: "python3 -m unittest discover -s tools/backup -p 'test_*.py'"
+        toolchains: ['system']
+        inputs: ['@group(scripts)', '@group(data)', '@group(sources)', 'Cargo.toml', 'moon.yml']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # `backup-host-<member>` on GitLab: an hourly schedule (BACKUP_HOST=due) ran this on
+    # the member's own runner, with the scoped kubeconfig that install-host made, and
+    # copied each due row whose HOST destination is that member. Nothing schedules it on
+    # GitHub, and the runners stay on GitLab. By hand, on the member, with KUBECONFIG
+    # and BACKUP_HOST_NAME set (KUBECTL names a pinned kubectl; BACKUP_HOST_TARGET
+    # forces one row, due or not): the report lands in backup-host-report.json.
+    # macOS and Linux hosts; a Windows host needs a pwsh twin.
+    host-run:
+        script: >-
+            cargo run --locked --release -q -p backup -- run --host "$BACKUP_HOST_NAME"
+            --report backup-host-report.json ${BACKUP_HOST_TARGET:+--target "$BACKUP_HOST_TARGET"}
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The host job's after_script on GitLab: a cancelled or timed-out copy can stop
+    # between save-off and save-on, so once it is stopped the post hooks are sent
+    # again (save-on twice is harmless).
+    host-post:
+        script: 'cargo run --locked --release -q -p backup -- post --host "$BACKUP_HOST_NAME"'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # `backup-windows` on GitLab: a private Windows runner built and tested the crate, then
+    # asked it who it is and which drives it sees. Nothing runs it on GitHub; on a Windows
+    # member, moon run backup:test-windows.
+    test-windows:
+        command: 'cargo test --locked -p backup'
+        toolchains: ['rust']
+        deps: ['~:check', '~:whoami', '~:drives']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # This member's own files to its drive rows (asks for the passphrase), uploaded on to
+    # their HOST destinations by sftp over wg, and its host copies mirrored there.
+    local:
+        command: 'cargo run -q -p backup -- local'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            interactive: true
+            cache: false
+            runInCI: false
+
+    # Puts the newest copy back under this member's home: -- --from host-b [--dry-run] [--overwrite]
+    restore:
+        command: 'cargo run -q -p backup -- restore'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            interactive: true
+            cache: false
+            runInCI: false
+
+    # What local would seal on this member, without a passphrase or a write.
+    local-dry-run:
+        command: 'cargo run -q -p backup -- local --dry-run'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Each plugged-in drive's copies, from their manifests only, to the
+    # Pushgateway for the storage dashboard: -- --dry-run prints them instead.
+    drive-report:
+        command: 'cargo run -q -p backup -- drive-report'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Unmounts and powers off the plugged-in drive: -- --name D when there are several.
+    eject:
+        command: 'cargo run -q -p backup -- eject'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Marks a new drive and adds it to drives.json: -- --mount PATH --name usb-drive
+    enroll:
+        command: 'cargo run -q -p backup -- enroll'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Every enrolled drive and where it is plugged in now.
+    drives:
+        command: 'cargo run -q -p backup -- drives'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Owner, with admin kubectl: the host credential, or its replacement, in the GitLab
+    # project's CI variables, and the hourly schedule that runs the host job there. Needs
+    # REPO and BACKUP_HOST_SERVER (README.md).
+    install-host:
+        command: 'bash tools/backup/install-host.sh'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            # Its own terminal, so that what it says when stopped is seen.
+            interactive: true
+            cache: false
+            runInCI: false
+
+    # Which inventory member this machine is.
+    whoami:
+        command: 'cargo run -q -p backup -- whoami'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

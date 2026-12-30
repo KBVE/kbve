@@ -8,10 +8,12 @@
 use chrono::{DateTime, Utc};
 use diesel::QueryableByName;
 use diesel::sql_query;
-use diesel::sql_types::{BigInt, Bool, Integer, Nullable, SmallInt, Text};
+use diesel::sql_types::{BigInt, Bool, Integer, Nullable, SmallInt, Text, Timestamptz};
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use jiff::Timestamp;
 use uuid::Uuid;
 
+use crate::timestamptz::{NullableTs, Ts};
 use crate::wallet::client::{WalletClient, set_user_claims};
 
 use super::error::{LotError, Result};
@@ -104,6 +106,32 @@ struct OwnedLotRowDb {
 }
 
 #[derive(QueryableByName)]
+struct PlayerBuildRowDb {
+    #[diesel(sql_type = Text)]
+    build_id: String,
+    #[diesel(sql_type = Text)]
+    lot_id: String,
+    #[diesel(sql_type = SmallInt)]
+    action_kind: i16,
+    #[diesel(sql_type = Nullable<Text>)]
+    schematic_id: Option<String>,
+    #[diesel(sql_type = SmallInt)]
+    apply_state: i16,
+    #[diesel(sql_type = BigInt)]
+    price_credits: i64,
+    #[diesel(sql_type = BigInt)]
+    price_khash: i64,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    queued_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    applied_at: Option<Timestamp>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    failed_at: Option<Timestamp>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    refunded_at: Option<Timestamp>,
+}
+
+#[derive(QueryableByName)]
 struct ViewportLotRowDb {
     #[diesel(sql_type = Text)]
     lot_id: String,
@@ -139,6 +167,12 @@ struct ViewportLotRowDb {
 struct PurchaseLotRowDb {
     #[diesel(sql_type = Text)]
     purchase_id: String,
+}
+
+#[derive(QueryableByName)]
+struct OpenRowDb {
+    #[diesel(sql_type = Bool)]
+    open: bool,
 }
 
 #[derive(QueryableByName)]
@@ -309,6 +343,31 @@ impl LotClient {
                 Ok(r.purchase_id)
             })
             .await
+    }
+
+    /// The caller's build and demolish jobs, newest first.
+    pub async fn list_my_builds(&self, user_id: Uuid, limit: i32) -> Result<Vec<PlayerBuildRow>> {
+        let mut conn = self.inner.read().await.map_err(LotError::Wallet)?;
+        let inner: &mut AsyncPgConnection = &mut conn;
+        inner
+            .transaction::<Vec<PlayerBuildRow>, LotError, _>(async |c| {
+                set_user_claims(c, user_id)
+                    .await
+                    .map_err(LotError::Wallet)?;
+                list_my_builds_async(c, limit).await
+            })
+            .await
+    }
+
+    /// Whether a worker is building, without which an order is refused.
+    pub async fn lot_builds_open(&self) -> Result<bool> {
+        let mut conn = self.inner.read().await.map_err(LotError::Wallet)?;
+        let inner: &mut AsyncPgConnection = &mut conn;
+        let r: OpenRowDb = sql_query("SELECT public.proxy_lot_builds_open() AS open")
+            .get_result(inner)
+            .await
+            .map_err(LotError::from_diesel)?;
+        Ok(r.open)
     }
 
     pub async fn queue_build_on_lot(
@@ -486,6 +545,48 @@ async fn list_owned_async(
         .collect()
 }
 
+async fn list_my_builds_async(
+    conn: &mut AsyncPgConnection,
+    limit: i32,
+) -> Result<Vec<PlayerBuildRow>> {
+    let rows: Vec<PlayerBuildRowDb> = sql_query(
+        "SELECT build_id, lot_id, action_kind, schematic_id, apply_state, \
+                price_credits, price_khash, queued_at, applied_at, failed_at, refunded_at \
+         FROM public.proxy_list_my_builds($1)",
+    )
+    .bind::<Integer, _>(limit)
+    .get_results(conn)
+    .await
+    .map_err(LotError::from_diesel)?;
+    rows.into_iter().map(PlayerBuildRow::try_from).collect()
+}
+
+impl TryFrom<PlayerBuildRowDb> for PlayerBuildRow {
+    type Error = LotError;
+
+    fn try_from(r: PlayerBuildRowDb) -> Result<Self> {
+        let action_kind = BuildActionKind::from_pg(r.action_kind).ok_or_else(|| {
+            LotError::InvalidArgument(format!("unknown action_kind: {}", r.action_kind))
+        })?;
+        let apply_state = BuildApplyState::from_pg(r.apply_state).ok_or_else(|| {
+            LotError::InvalidArgument(format!("unknown apply_state: {}", r.apply_state))
+        })?;
+        Ok(PlayerBuildRow {
+            build_id: r.build_id,
+            lot_id: r.lot_id,
+            action_kind,
+            schematic_id: r.schematic_id,
+            apply_state,
+            price_credits: r.price_credits,
+            price_khash: r.price_khash,
+            queued_at: r.queued_at,
+            applied_at: r.applied_at,
+            failed_at: r.failed_at,
+            refunded_at: r.refunded_at,
+        })
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 async fn list_viewport_async(
     conn: &mut AsyncPgConnection,
@@ -542,4 +643,72 @@ async fn list_viewport_async(
 #[allow(dead_code)]
 fn ts_to_string(ts: DateTime<Utc>) -> String {
     ts.to_rfc3339()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn build_row() -> PlayerBuildRowDb {
+        PlayerBuildRowDb {
+            build_id: "build-1".into(),
+            lot_id: "lot-1".into(),
+            action_kind: 0,
+            schematic_id: Some("tower".into()),
+            apply_state: 2,
+            price_credits: 40,
+            price_khash: 7,
+            queued_at: "2026-01-01T00:00:00.123456Z".parse().unwrap(),
+            applied_at: None,
+            failed_at: Some("2026-01-01T00:00:01Z".parse().unwrap()),
+            refunded_at: Some("2026-01-01T00:00:02Z".parse().unwrap()),
+        }
+    }
+
+    #[test]
+    fn build_history_preserves_failure_and_refund_details() {
+        let row = PlayerBuildRow::try_from(build_row()).unwrap();
+        assert_eq!(row.action_kind, BuildActionKind::Build);
+        assert_eq!(row.apply_state, BuildApplyState::Failed);
+        assert_eq!(row.schematic_id.as_deref(), Some("tower"));
+        assert_eq!((row.price_credits, row.price_khash), (40, 7));
+        let json = serde_json::to_value(row).unwrap();
+        assert_eq!(json["queued_at"], "2026-01-01T00:00:00.123456Z");
+        assert!(json["applied_at"].is_null());
+        assert_eq!(json["failed_at"], "2026-01-01T00:00:01Z");
+        assert_eq!(json["refunded_at"], "2026-01-01T00:00:02Z");
+    }
+
+    #[test]
+    fn demolition_can_have_no_schematic_or_refund() {
+        let row = PlayerBuildRow::try_from(PlayerBuildRowDb {
+            action_kind: 1,
+            schematic_id: None,
+            apply_state: 1,
+            applied_at: Some("2026-01-01T00:00:03Z".parse().unwrap()),
+            failed_at: None,
+            refunded_at: None,
+            ..build_row()
+        })
+        .unwrap();
+        assert_eq!(row.action_kind, BuildActionKind::Demolish);
+        assert_eq!(row.apply_state, BuildApplyState::Applied);
+        assert!(row.schematic_id.is_none());
+        assert!(row.applied_at.is_some());
+        assert!(row.failed_at.is_none());
+        assert!(row.refunded_at.is_none());
+    }
+
+    #[test]
+    fn unknown_build_codes_are_rejected() {
+        for (action_kind, apply_state, field) in [(-1, 0, "action_kind"), (0, 5, "apply_state")] {
+            let err = PlayerBuildRow::try_from(PlayerBuildRowDb {
+                action_kind,
+                apply_state,
+                ..build_row()
+            })
+            .unwrap_err();
+            assert!(matches!(err, LotError::InvalidArgument(msg) if msg.contains(field)));
+        }
+    }
 }
