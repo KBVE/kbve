@@ -8,7 +8,18 @@
 //!
 //! ## Quick start
 //!
-//! ```rust,ignore
+//! The default curve works without Bevy.
+//!
+//! ```rust
+//! use bevy_skills::XpCurve;
+//! assert_eq!(XpCurve::default().level_for_xp(75), 1);
+//! ```
+//!
+//! With the Bevy feature, register skills and process level notifications.
+//!
+//! ```rust
+//! # #[cfg(feature = "bevy")]
+//! # {
 //! use bevy::prelude::*;
 //! use bevy_skills::{
 //!     BevySkillsPlugin, SkillProfile, SkillId, SkillRegistry, SkillDef,
@@ -45,6 +56,8 @@
 //!         amount: 25,
 //!     });
 //! }
+//! # build_app();
+//! # }
 //! ```
 //!
 //! ## Surface
@@ -57,6 +70,7 @@
 //!   [`SkillCheckResultMsg`] — Bevy messages for the publish/subscribe
 //!   pipeline.
 
+mod practice;
 mod profile;
 mod registry;
 mod xp;
@@ -71,11 +85,14 @@ mod systems;
 
 #[cfg(feature = "bevy")]
 pub use events::{GrantXpMsg, LevelUpMsg, SkillCheckMsg, SkillCheckResultMsg};
+pub use practice::{Practice, Standing};
 pub use profile::{SkillEntry, SkillProfile};
 pub use registry::{SkillDef, SkillId, SkillRegistry};
 #[cfg(feature = "bevy")]
 pub use systems::{process_skill_checks, process_xp_grants};
 pub use xp::XpCurve;
+#[cfg(feature = "professions")]
+pub use xp::level_in;
 
 #[cfg(feature = "bevy")]
 mod plugin {
