@@ -1,16 +1,15 @@
-FROM rust:1.88-bookworm
+FROM rust:1.101.0-bookworm
 
 RUN rustup target add wasm32-unknown-unknown && \
     rustup component add rustfmt clippy
 
 WORKDIR /workspace
 
-# NOTE: As of godot-rust 0.4.5, `cargo check` for wasm32-unknown-unknown fails
-# due to upstream godot-ffi struct size assertions (GDExtensionScriptInstanceInfo3,
-# GDExtensionInitialization, etc.) that assume 64-bit pointer widths.
-# This Dockerfile is ready to use once godot-rust resolves their wasm32 support.
+# The default Q client enables Tokio's net feature, which pulls in mio.
+# Locked mio 1.2.2 rejects wasm32-unknown-unknown, so this check currently
+# stops before it can verify the Godot 0.5.6 client.
 #
 # Usage (from repo root):
 #   docker build -t q-wasm-check -f crates/q/Dockerfile.wasm-check .
-#   docker run --rm -v "$(pwd):/workspace" q-wasm-check cargo check  -p q --target wasm32-unknown-unknown
-#   docker run --rm -v "$(pwd):/workspace" q-wasm-check cargo clippy -p q --target wasm32-unknown-unknown
+#   docker run --rm -v "$(pwd):/workspace" q-wasm-check cargo check --locked -p q --target wasm32-unknown-unknown
+#   docker run --rm -v "$(pwd):/workspace" q-wasm-check cargo clippy --locked -p q --target wasm32-unknown-unknown

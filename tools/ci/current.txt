@@ -25,5 +25,3 @@ tools/ci
 tools/commit
 tools/docs-claims
 tools/labels
-# An old copy that has had a version.toml all along. Drop this line when it moves.
-!crates/q

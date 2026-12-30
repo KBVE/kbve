@@ -1,6 +1,4 @@
 #![allow(dead_code)]
-// godot-macros 0.5 emits the init `base: base` spanned to the field type, so clippy blames our struct.
-#![allow(clippy::redundant_field_names)]
 
 #[cfg(all(feature = "client", feature = "server"))]
 compile_error!("q: enable either the `client` or `server` feature, not both.");
