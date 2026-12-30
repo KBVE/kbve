@@ -41,6 +41,7 @@ wasm-bindgen-futures = { workspace = true }
 js-sys = { workspace = true, features = ["default"] }
 
 [dev-dependencies]
+tempfile.workspace = true
 tokio = { workspace = true, features = ["default", "macros", "rt"] }
 
 [package.metadata.docs.rs]

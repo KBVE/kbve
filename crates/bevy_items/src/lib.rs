@@ -7,24 +7,20 @@
 //! any game can load the same proto item registry and query it by slug, ULID,
 //! type flags, or rarity.
 //!
-//! ## Loading from Astro JSON
+//! ## Loading the registry
 //!
-//! ```rust,ignore
-//! use bevy::prelude::*;
-//! use bevy_items::{BevyItemsPlugin, ItemDb};
+//! Decode a binary registry and look up an item by its ref.
 //!
-//! fn load_items(mut commands: Commands) {
-//!     let json = include_str!("path/to/itemdb.json");
-//!     let db = ItemDb::from_json(json).expect("Failed to parse item JSON");
-//!     commands.insert_resource(db);
-//! }
-//! ```
+//! ```rust
+//! use bevy_items::{Item, ItemDb, ItemRegistry};
+//! use prost::Message;
 //!
-//! ## Loading from proto binary
-//!
-//! ```rust,ignore
-//! let bytes = include_bytes!("path/to/items.binpb");
-//! let db = ItemDb::from_bytes(bytes).expect("Failed to decode item registry");
+//! let bytes = ItemRegistry {
+//!     items: vec![Item { r#ref: "ore".into(), ..Default::default() }],
+//!     ..Default::default()
+//! }.encode_to_vec();
+//! let db = ItemDb::from_bytes(&bytes).unwrap();
+//! assert!(db.get_by_ref("ore").is_some());
 //! ```
 
 #[cfg(feature = "inventory")]

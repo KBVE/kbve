@@ -196,19 +196,64 @@ mod tests {
         score: u32,
     }
 
-    fn temp_db() -> NativeStore {
-        use std::sync::atomic::{AtomicU64, Ordering};
-        static COUNTER: AtomicU64 = AtomicU64::new(0);
-        let id = COUNTER.fetch_add(1, Ordering::Relaxed);
-        let mut path = std::env::temp_dir();
-        path.push(format!("bevy_db_test_{}_{}.redb", std::process::id(), id));
-        let _ = std::fs::remove_file(&path);
-        NativeStore::open(path).expect("open redb")
+    fn temp_db() -> (tempfile::TempDir, NativeStore) {
+        let dir = tempfile::tempdir().unwrap();
+        let db = NativeStore::open(dir.path().join("test.redb")).unwrap();
+        (dir, db)
+    }
+
+    #[tokio::test]
+    async fn failed_decode_preserves_data_across_reopen() {
+        let (dir, db) = temp_db();
+        db.put("players", "hero", &7_u8).await.unwrap();
+        assert!(matches!(
+            db.get::<Sample>("players", "hero").await,
+            Err(DbError::Serialization(_))
+        ));
+        drop(db);
+
+        let reopened = NativeStore::open(dir.path().join("test.redb")).unwrap();
+        assert_eq!(
+            reopened.get::<u8>("players", "hero").await.unwrap(),
+            Some(7)
+        );
+        reopened.put("players", "hero", &9_u8).await.unwrap();
+        assert_eq!(
+            reopened.get::<u8>("players", "hero").await.unwrap(),
+            Some(9)
+        );
+    }
+
+    #[cfg(feature = "bevy-plugin")]
+    #[tokio::test]
+    async fn plugin_batch_and_direct_store_share_the_same_file_layout() {
+        use crate::{backend::BackendStore, store::DbStore};
+        let (dir, db) = temp_db();
+        let path = dir.path().join("test.redb");
+        db.put("save", "slot/1", &42_u32).await.unwrap();
+        db.put("save-old", "slot/1", &99_u32).await.unwrap();
+        drop(db);
+
+        let plugin = BackendStore::open(path.clone()).unwrap();
+        let bytes = plugin.get("save", "slot/1").await.unwrap().unwrap();
+        plugin
+            .write_batch(vec![
+                ("save".into(), "slot/2".into(), Some(bytes)),
+                ("save".into(), "slot/1".into(), None),
+            ])
+            .await
+            .unwrap();
+        drop(plugin);
+
+        let db = NativeStore::open(path).unwrap();
+        assert_eq!(db.list_keys("save", "slot/").await.unwrap(), ["slot/2"]);
+        assert_eq!(db.get::<u32>("save", "slot/2").await.unwrap(), Some(42));
+        assert_eq!(db.get::<u32>("save-old", "slot/1").await.unwrap(), Some(99));
     }
 
     #[tokio::test]
     async fn round_trip_typed_value() {
-        let db = temp_db();
+        let (_dir, db) = temp_db();
         let v = Sample {
             name: "alice".into(),
             score: 42,
@@ -220,14 +265,14 @@ mod tests {
 
     #[tokio::test]
     async fn missing_key_returns_none() {
-        let db = temp_db();
+        let (_dir, db) = temp_db();
         let got: Option<Sample> = db.get("samples", "missing").await.unwrap();
         assert!(got.is_none());
     }
 
     #[tokio::test]
     async fn delete_removes_entry() {
-        let db = temp_db();
+        let (_dir, db) = temp_db();
         let v = Sample {
             name: "bob".into(),
             score: 1,
@@ -240,7 +285,7 @@ mod tests {
 
     #[tokio::test]
     async fn list_keys_filters_by_prefix() {
-        let db = temp_db();
+        let (_dir, db) = temp_db();
         for k in ["alpha", "alfa", "beta"] {
             db.put(
                 "samples",

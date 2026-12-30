@@ -68,8 +68,16 @@ impl ItemDb {
     /// Insert a single item into the registry.
     pub fn insert(&mut self, item: item::Item) {
         let id = ProtoItemId::from_ref(&item.r#ref);
-        let name: &'static str = Box::leak(item.name.clone().into_boxed_str());
-        self.display_names.insert(id, name);
+        if let Some(previous) = self.by_id.get(&id)
+            && let Some(old) = kbve_proto::ulid_text(previous.id.as_ref())
+            && self.by_ulid.get(&old) == Some(&id)
+        {
+            self.by_ulid.remove(&old);
+        }
+        if self.display_names.get(&id).copied() != Some(item.name.as_str()) {
+            self.display_names
+                .insert(id, Box::leak(item.name.clone().into_boxed_str()));
+        }
         self.by_ref.insert(item.r#ref.clone(), id);
         if let Some(ulid) = kbve_proto::ulid_text(item.id.as_ref()) {
             self.by_ulid.insert(ulid, id);
@@ -104,12 +112,12 @@ impl ItemDb {
         self.display_names.get(&id).copied().unwrap_or("Unknown")
     }
 
-    /// Get the max stack size for an item (defaults to 1).
+    /// Get the max stack size for an item. Missing or negative limits default to 1.
     pub fn max_stack(&self, id: ProtoItemId) -> u32 {
         self.by_id
             .get(&id)
             .and_then(|i| i.max_stack)
-            .map(|s| s as u32)
+            .and_then(|s| u32::try_from(s).ok())
             .unwrap_or(1)
     }
 
@@ -143,4 +151,34 @@ impl ItemDb {
     pub fn iter(&self) -> impl Iterator<Item = (ProtoItemId, &item::Item)> {
         self.by_id.iter().map(|(&id, item)| (id, item))
     }
+}
+
+#[test]
+fn replacing_an_item_retires_only_its_own_ulid() {
+    let mut db = ItemDb::default();
+    let make = |name: &str, identified: bool| item::Item {
+        r#ref: name.into(),
+        id: identified.then(|| kbve_proto::kbve::r#type::v1::Ulid { value: vec![1; 16] }),
+        ..Default::default()
+    };
+    let ore = make("ore", true);
+    let key = kbve_proto::ulid_text(ore.id.as_ref()).unwrap();
+    db.insert(ore);
+    db.insert(make("ore", false));
+    assert!(db.get_by_ulid(&key).is_none());
+    db.insert(make("ore", true));
+    db.insert(make("bar", true));
+    db.insert(make("ore", false));
+    assert_eq!(db.get_by_ulid(&key).unwrap().r#ref, "bar");
+}
+
+#[test]
+fn negative_stack_limits_never_become_large_unsigned_capacities() {
+    let mut db = ItemDb::default();
+    db.insert(item::Item {
+        r#ref: "ore".into(),
+        max_stack: Some(-1),
+        ..Default::default()
+    });
+    assert_eq!(db.max_stack(ProtoItemId::from_ref("ore")), 1);
 }
