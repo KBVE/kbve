@@ -120,7 +120,12 @@ pub fn write_snapshot<T: 'static>(
 /// assert!(get_snapshot::<Health>().is_none());
 ///
 /// // Write via internal API, then read back.
-/// bevy_statemachine::store::write_snapshot::<Health>(Some(r#"{"hp":100}"#.into()), );
+/// bevy_statemachine::store::write_snapshot::<Health>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"hp":100}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
 /// let h: Health = get_snapshot().unwrap();
 /// assert_eq!(h.hp, 100);
 ///
@@ -149,7 +154,12 @@ where
 /// #[derive(Clone, serde::Serialize, serde::Deserialize)]
 /// struct Score { points: u32 }
 ///
-/// bevy_statemachine::store::write_snapshot::<Score>(Some(r#"{"points":50}"#.into()), );
+/// bevy_statemachine::store::write_snapshot::<Score>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"points":50}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
 /// let json = get_snapshot_json::<Score>().unwrap();
 /// assert!(json.contains("50"));
 ///
@@ -187,12 +197,16 @@ pub fn get_snapshot_binary<T: 'static>() -> Option<Vec<u8>> {
 /// ```
 /// use bevy_statemachine::{snapshot_version, clear_snapshot};
 ///
-/// #[derive(Clone, serde::Serialize, serde::Deserialize)]
-/// struct Tick { n: u64 }
+/// struct Tick;
 ///
 /// assert_eq!(snapshot_version::<Tick>(), 0);
 ///
-/// bevy_statemachine::store::write_snapshot::<Tick>(Some(r#"{"n":1}"#.into()), );
+/// bevy_statemachine::store::write_snapshot::<Tick>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"n":1}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
 /// assert!(snapshot_version::<Tick>() > 0);
 ///
 /// clear_snapshot::<Tick>();
@@ -211,10 +225,14 @@ pub fn snapshot_version<T: 'static>() -> u64 {
 /// ```
 /// use bevy_statemachine::{clear_snapshot, snapshot_version};
 ///
-/// #[derive(Clone, serde::Serialize, serde::Deserialize)]
-/// struct Pos { x: f32 }
+/// struct Pos;
 ///
-/// bevy_statemachine::store::write_snapshot::<Pos>(Some(r#"{"x":1.0}"#.into()), );
+/// bevy_statemachine::store::write_snapshot::<Pos>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"x":1.0}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
 /// assert!(snapshot_version::<Pos>() > 0);
 ///
 /// clear_snapshot::<Pos>();

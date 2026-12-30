@@ -246,13 +246,21 @@ fn scoped_clear_system<R: 'static>() {
 /// ```
 /// use bevy_statemachine::{snapshot_versions_batch, snapshot_version, clear_snapshot};
 ///
-/// #[derive(Clone, serde::Serialize, serde::Deserialize)]
-/// struct A { x: i32 }
-/// #[derive(Clone, serde::Serialize, serde::Deserialize)]
-/// struct B { y: i32 }
+/// struct A;
+/// struct B;
 ///
-/// bevy_statemachine::store::write_snapshot::<A>(Some(r#"{"x":1}"#.into()), );
-/// bevy_statemachine::store::write_snapshot::<B>(Some(r#"{"y":2}"#.into()), );
+/// bevy_statemachine::store::write_snapshot::<A>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"x":1}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
+/// bevy_statemachine::store::write_snapshot::<B>(
+///     #[cfg(feature = "serde")]
+///     Some(r#"{"y":2}"#.into()),
+///     #[cfg(feature = "bincode")]
+///     None,
+/// );
 ///
 /// let versions = snapshot_versions_batch!(A, B);
 /// assert_eq!(versions.len(), 2);
