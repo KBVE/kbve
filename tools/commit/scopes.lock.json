@@ -111,6 +111,7 @@
 		"bevy_player",
 		"bevy_quests",
 		"bevy_skills",
+		"bevy_span_clock",
 		"bevy_spells",
 		"bevy_statemachine",
 		"bevy_supa",
