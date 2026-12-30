@@ -73,9 +73,9 @@ pub use error::SupaError;
 
 // PostgREST client lives under the native transport gate.
 #[cfg(feature = "native")]
-mod client;
+mod postgrest;
 #[cfg(feature = "native")]
-pub use client::{QueryBuilder, SupaClient};
+pub use postgrest::{QueryBuilder, SupaClient};
 
 // GoTrue auth + edge functions. `ehttp` compiles for native and wasm32 alike,
 // so this module carries no per-target gate of its own.

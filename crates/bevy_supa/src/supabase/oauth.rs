@@ -128,7 +128,7 @@ fn urlencode(s: &str) -> String {
     out
 }
 
-fn urldecode(s: &str) -> String {
+pub(super) fn urldecode(s: &str) -> String {
     let bytes = s.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;

@@ -16,6 +16,16 @@ impl SupabaseConfig {
         format!("{}/auth/v1/{}", self.url.trim_end_matches('/'), path)
     }
 
+    /// Where a PostgREST function lives. The schema it resolves in is a header
+    /// (`Content-Profile`), not part of the path.
+    pub fn rest_rpc_url(&self, function: &str) -> String {
+        format!(
+            "{}/rest/v1/rpc/{}",
+            self.url.trim_end_matches('/'),
+            function
+        )
+    }
+
     pub fn functions_url(&self, function_name: &str) -> String {
         format!(
             "{}/functions/v1/{}",
