@@ -1,0 +1,16 @@
+# Copied to the root of the export graphify reads; .gitignore already applies.
+
+# Generated: regenerated from schemas/, and would outweigh the code that uses it.
+crates/kbve-proto/src/gen/
+packages/proto-zod/src/*-schema.ts
+**/generated/
+
+# Configuration and data, not code: their keys extract as thousands of symbols.
+*.yaml
+*.yml
+*.json
+*.toml
+kube/
+
+# Content, rendered by the site and linked to code through the doc index.
+docs/
