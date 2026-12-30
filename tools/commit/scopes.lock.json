@@ -171,6 +171,7 @@
 		"embeddb",
 		"embeddb-derive",
 		"engine",
+		"errors",
 		"erust",
 		"esp32c6-display",
 		"factorio",
