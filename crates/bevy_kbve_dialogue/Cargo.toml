@@ -11,6 +11,8 @@ repository.workspace = true
 keywords = ["bevy", "dialogue", "gamedev", "protobuf", "plugin"]
 categories = ["game-development", "game-engines"]
 readme = "README.md"
+# The baked data lives in a sibling workspace crate.
+exclude = ["tests/workspace_registry.rs"]
 
 [dependencies]
 bevy = { workspace = true, features = ["bevy_state"], optional = true }
