@@ -61,7 +61,12 @@ runs:
           env:
               MOON_VERSION: ${{ steps.version.outputs.version }}
           run: |
-              curl -fsSL https://moonrepo.dev/install/moon.sh | bash -s -- "$MOON_VERSION"
+              # The script downloads from GitHub itself, so the whole of it is retried.
+              for attempt in 1 2 3; do
+                  if curl -fsSL https://moonrepo.dev/install/moon.sh | bash -s -- "$MOON_VERSION"; then break; fi
+                  if [ "$attempt" = 3 ]; then echo "::error::moon could not be installed"; exit 1; fi
+                  sleep $((attempt * 15))
+              done
               echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
               # Plugins come from GitHub releases: ghcr.io/moonrepo refuses anonymous pulls.
               echo "MOON_PLUGINS_USE_URL_DIST=true" >> "$GITHUB_ENV"
