@@ -4,15 +4,15 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use axum::{
     body::Body,
     extract::{FromRequestParts, Request, State, ws::WebSocketUpgrade},
-    http::{HeaderMap, HeaderName, HeaderValue, StatusCode, Uri, header},
+    http::{HeaderMap, HeaderName, HeaderValue, Method, StatusCode, Uri, header},
     response::{IntoResponse, Response},
 };
 use reqwest::Client;
-use tracing::{debug, warn};
+use tracing::{debug, info, warn};
 
 use super::auth::{
-    Authz, Claims, GATE_SESSION_COOKIE, SB_ACCESS_TOKEN_COOKIE, StaffGate, access_token_in_query,
-    extract_token, validate_token,
+    Authz, Claims, GATE_SESSION_COOKIE, SB_ACCESS_TOKEN_COOKIE, SHARED_TOKEN_COOKIE, StaffGate,
+    access_token_in_query, extract_token, validate_token,
 };
 
 /// Runtime configuration for the gate, normally built from env in the binary.
@@ -33,7 +33,8 @@ pub struct GateConfig {
     pub upstream_basic: Option<String>,
     /// Where to send unauthenticated browser navigations (302). When unset a
     /// bare 401/403 is returned instead. The gate appends `?redirect_to=<this
-    /// URL>` so the login page can bounce the browser back with a token.
+    /// URL>` so the login page can post a token back to it; only a form post from
+    /// this URL's origin may sign a browser in.
     pub login_redirect: Option<String>,
     /// Domain scope for the minted `kbve_gate` session cookie, e.g. `.kbve.com`,
     /// so every subdomain behind the gate shares it. When unset the cookie is
@@ -213,13 +214,85 @@ fn warn_unbounceable(ext_url: &str) {
     });
 }
 
+/// The origin this gate's own pages load from: `external_base`, else the `Host` asked for.
+/// `None` when a fronting proxy has replaced that `Host` with an internal name.
+fn own_origin(base: Option<&str>, headers: &HeaderMap) -> Option<url::Origin> {
+    let own = match base {
+        Some(base) => base.to_string(),
+        None => {
+            let host = headers.get(header::HOST)?.to_str().ok()?;
+            Some(format!("https://{host}")).filter(|u| is_bounceable(u))?
+        }
+    };
+    Some(url::Url::parse(&own).ok()?.origin())
+}
+
+/// A missing, `null` or unparsable `Origin` is never ours.
+fn is_from(own: &url::Origin, headers: &HeaderMap) -> bool {
+    headers
+        .get(header::ORIGIN)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|o| url::Url::parse(o).ok())
+        .is_some_and(|o| o.origin() == *own)
+}
+
+/// A browser sends the session cookie whichever page asked, so a request resting on it alone
+/// must name the gate's own origin. `Some` is the refusal.
+fn refuse_foreign_origin(state: &GateState, headers: &HeaderMap, path: &str) -> Option<Response> {
+    let Some(own) = own_origin(state.cfg.external_base.as_deref(), headers) else {
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            warn!(
+                host = ?headers.get(header::HOST),
+                "gate cannot tell its own origin, so it does not check Origin; \
+                 set GATE_EXTERNAL_BASE to this gate's public origin"
+            );
+        });
+        return None;
+    };
+    if is_from(&own, headers) {
+        return None;
+    }
+    warn!(
+        origin = ?headers.get(header::ORIGIN),
+        expected = %own.ascii_serialization(),
+        %path,
+        "gate refused a cookie request from another origin"
+    );
+    metrics::counter!("gate_auth_total", "result" => "deny_origin").increment(1);
+    Some(
+        (
+            StatusCode::FORBIDDEN,
+            axum::Json(serde_json::json!({ "error": "origin not allowed" })),
+        )
+            .into_response(),
+    )
+}
+
+fn is_access_token_pair(pair: &str) -> bool {
+    pair == "access_token" || pair.starts_with("access_token=")
+}
+
+fn has_access_token(query: &str) -> bool {
+    query.split('&').any(is_access_token_pair)
+}
+
 /// Drop the `access_token` pair from a query string, preserving the rest.
 fn strip_access_token(query: &str) -> String {
     query
         .split('&')
-        .filter(|p| *p != "access_token" && !p.starts_with("access_token="))
+        .filter(|p| !is_access_token_pair(p))
         .collect::<Vec<_>>()
         .join("&")
+}
+
+/// Same-origin path and query without `access_token`; one leading `/` so it is never `//host`.
+fn clean_location(uri: &Uri) -> String {
+    let path = format!("/{}", uri.path().trim_start_matches(['/', '\\']));
+    match uri.query().map(strip_access_token) {
+        Some(q) if !q.is_empty() => format!("{path}?{q}"),
+        _ => path,
+    }
 }
 
 /// Strip the upstream path prefix from a redirect `Location` so the browser
@@ -278,12 +351,7 @@ fn unix_now() -> i64 {
 /// clean URL so the JWT never lingers in history, referrers, or logs. The cookie
 /// lifetime tracks the token's own `exp` so it never outlives the JWT.
 fn cookie_land(state: &GateState, uri: &Uri, token: &str, exp: i64) -> Response {
-    let cleaned = uri.query().map(strip_access_token).unwrap_or_default();
-    let location = if cleaned.is_empty() {
-        uri.path().to_string()
-    } else {
-        format!("{}?{}", uri.path(), cleaned)
-    };
+    let location = clean_location(uri);
     let max_age = (exp - unix_now()).clamp(0, 86400);
     let mut cookie = format!(
         "{GATE_SESSION_COOKIE}={token}; Path=/; Max-Age={max_age}; HttpOnly; Secure; SameSite=Lax"
@@ -303,7 +371,17 @@ fn deny(
     ext_url: &str,
     bounced: bool,
 ) -> Response {
-    warn!(%status, reason = %msg, path = %ext_url, bounced, "gate deny");
+    // Scanners hit the gate unauthenticated all day; a 401/403 is the gate
+    // working, and its own faults answer 5xx without coming through here.
+    match status {
+        StatusCode::UNAUTHORIZED => {
+            debug!(%status, reason = %msg, path = %ext_url, bounced, "gate deny")
+        }
+        StatusCode::FORBIDDEN => {
+            info!(%status, reason = %msg, path = %ext_url, bounced, "gate deny")
+        }
+        _ => warn!(%status, reason = %msg, path = %ext_url, bounced, "gate deny"),
+    }
     let result = match status {
         StatusCode::UNAUTHORIZED => "deny_unauthorized",
         StatusCode::FORBIDDEN => "deny_forbidden",
@@ -383,7 +461,16 @@ fn loop_break_page(reason: &str) -> Response {
         .into_response()
 }
 
-/// Validate the JWT and apply the authz policy. Returns the token `exp` on pass.
+/// `landing` holds the token only when it came from the login page and was the one verified.
+struct Authorized {
+    exp: i64,
+    user: String,
+    email: Option<String>,
+    landing: Option<String>,
+    by_cookie: bool,
+}
+
+/// Validate the JWT and apply the authz policy.
 ///
 /// The error is the response to send, which is the axum pattern: a failure here
 /// has already decided its status and body. clippy wants that boxed because it
@@ -394,21 +481,28 @@ fn loop_break_page(reason: &str) -> Response {
 async fn authorize(
     state: &GateState,
     headers: &HeaderMap,
+    posted: Option<String>,
     query: Option<&str>,
     ext_url: &str,
     bounced: bool,
-) -> Result<(i64, String, Option<String>), Response> {
-    let token = extract_token(
+) -> Result<Authorized, Response> {
+    let text = |name| {
         headers
-            .get(header::AUTHORIZATION)
-            .and_then(|v| v.to_str().ok()),
-        headers.get(header::COOKIE).and_then(|v| v.to_str().ok()),
-        query,
-    );
+            .get(name)
+            .and_then(|v: &HeaderValue| v.to_str().ok())
+    };
+    let bearer = extract_token(text(header::AUTHORIZATION), None, None);
+    let cookie = extract_token(None, text(header::COOKIE), None);
+    let by_cookie = posted.is_none() && bearer.is_none() && cookie.is_some();
+    let held = bearer.or(cookie).filter(|_| posted.is_none());
+    let lands = held.is_none();
+    let token = held
+        .or(posted)
+        .or_else(|| query.and_then(access_token_in_query));
 
     let token = match token {
-        Some(t) => t,
-        None => {
+        Some(t) if !t.is_empty() => t,
+        _ => {
             return Err(deny(
                 state,
                 headers,
@@ -450,9 +544,17 @@ async fn authorize(
         .or_else(|| claims.email.clone())
         .unwrap_or_else(|| claims.sub.clone());
     let sub = claims.sub;
+    let landing = lands.then_some(token);
+    let ok = Authorized {
+        exp,
+        user,
+        email,
+        landing,
+        by_cookie,
+    };
 
     match &state.cfg.authz {
-        Authz::JwtOnly => Ok((exp, user, email)),
+        Authz::JwtOnly => Ok(ok),
         Authz::IsStaff => {
             let staff = match &state.cfg.staff {
                 Some(s) => s,
@@ -466,7 +568,7 @@ async fn authorize(
                 }
             };
             match staff.is_staff(&sub).await {
-                Ok(true) => Ok((exp, user, email)),
+                Ok(true) => Ok(ok),
                 Ok(false) => Err(deny(
                     state,
                     headers,
@@ -488,26 +590,90 @@ async fn authorize(
     }
 }
 
+/// Largest sign-in form read: one access token.
+const SIGN_IN_FORM_MAX: usize = 16 << 10;
+
+/// The login page posts the token to the page it returns to. No other POST from its
+/// origin is let through on a cookie, so the upstream loses none.
+fn is_sign_in_post(state: &GateState, req: &Request<Body>) -> bool {
+    let headers = req.headers();
+    let form = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("application/x-www-form-urlencoded"));
+    req.method() == Method::POST
+        && form
+        && !headers.contains_key(header::AUTHORIZATION)
+        && state
+            .cfg
+            .login_redirect
+            .as_deref()
+            .and_then(|l| url::Url::parse(l).ok())
+            .is_some_and(|l| is_from(&l.origin(), headers))
+}
+
+/// Turn a posted token into the session cookie. A fresh sign-in, so it wins over a held cookie.
+async fn sign_in(state: &GateState, headers: &HeaderMap, req: Request<Body>) -> Response {
+    let uri = req.uri().clone();
+    let ext_url = external_url(state.cfg.external_base.as_deref(), headers, &uri);
+    let Ok(body) = axum::body::to_bytes(req.into_body(), SIGN_IN_FORM_MAX).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let posted = std::str::from_utf8(&body)
+        .ok()
+        .and_then(access_token_in_query)
+        .unwrap_or_default();
+    match authorize(state, headers, Some(posted), None, &ext_url, true).await {
+        Ok(Authorized {
+            exp,
+            landing: Some(token),
+            ..
+        }) => {
+            metrics::counter!("gate_auth_total", "result" => "allow").increment(1);
+            let mut resp = cookie_land(state, &uri, &token, exp);
+            *resp.status_mut() = StatusCode::SEE_OTHER;
+            resp
+        }
+        Ok(_) => StatusCode::BAD_REQUEST.into_response(),
+        Err(resp) => resp,
+    }
+}
+
 async fn gate_handler(State(state): State<Arc<GateState>>, req: Request<Body>) -> Response {
     let headers = req.headers().clone();
+    if is_sign_in_post(&state, &req) {
+        return sign_in(&state, &headers, req).await;
+    }
     let query = req.uri().query().map(|q| q.to_string());
     let ext_url = external_url(state.cfg.external_base.as_deref(), &headers, req.uri());
     let bounced = query.as_deref().and_then(access_token_in_query).is_some();
 
-    let (exp, user, email) =
-        match authorize(&state, &headers, query.as_deref(), &ext_url, bounced).await {
-            Ok(ok) => ok,
-            Err(resp) => return resp,
-        };
+    let Authorized {
+        exp,
+        user,
+        email,
+        landing,
+        by_cookie,
+    } = match authorize(&state, &headers, None, query.as_deref(), &ext_url, bounced).await {
+        Ok(ok) => ok,
+        Err(resp) => return resp,
+    };
+    if by_cookie
+        && (!req.method().is_safe() || is_websocket_upgrade(&headers))
+        && let Some(refusal) = refuse_foreign_origin(&state, &headers, req.uri().path())
+    {
+        return refusal;
+    }
     metrics::counter!("gate_auth_total", "result" => "allow").increment(1);
 
-    // Token arrived in the URL (post-login bounce): convert it to a session
-    // cookie and redirect to a clean URL. Skipped for WebSocket upgrades, which
-    // carry the token in the cookie the browser already holds.
-    if !is_websocket_upgrade(&headers)
-        && let Some(token) = query.as_deref().and_then(access_token_in_query)
-    {
-        return cookie_land(&state, req.uri(), &token, exp);
+    if !is_websocket_upgrade(&headers) {
+        if let Some(token) = landing {
+            metrics::counter!("gate_url_token_total").increment(1);
+            return cookie_land(&state, req.uri(), &token, exp);
+        }
+        if query.as_deref().is_some_and(has_access_token) {
+            return redirect(&clean_location(req.uri()), None);
+        }
     }
 
     // Windmill bridge: swap the gate identity for a per-user upstream token so
@@ -560,8 +726,33 @@ const HOP_BY_HOP: &[&str] = &[
     "upgrade",
 ];
 
-/// Drop the gate's own cookies (`kbve_gate`, `sb-access-token`) from a Cookie
-/// header, leaving the upstream's own cookies (e.g. n8n's session) intact.
+/// Identity headers an auth proxy upstream may trust. Only the gate speaks for
+/// who the caller is, so a client's copy of any of these never gets through —
+/// not just the one header `forward_user_header` names today.
+const IDENTITY_PREFIXES: &[&str] = &[
+    "x-webauth-",
+    "x-auth-request-",
+    "x-forwarded-user",
+    "x-forwarded-email",
+    "x-forwarded-groups",
+    "x-forwarded-preferred-username",
+    "x-remote-",
+    "remote-user",
+];
+
+fn strip_identity_headers(headers: &mut HeaderMap) {
+    let claimed: Vec<HeaderName> = headers
+        .keys()
+        .filter(|k| IDENTITY_PREFIXES.iter().any(|p| k.as_str().starts_with(p)))
+        .cloned()
+        .collect();
+    for name in claimed {
+        headers.remove(name);
+    }
+}
+
+/// Drop every cookie carrying a KBVE token from a Cookie header, leaving the
+/// upstream's own cookies (e.g. Grafana's session) intact.
 fn strip_gate_cookies(cookie_header: &str) -> String {
     cookie_header
         .split(';')
@@ -569,7 +760,12 @@ fn strip_gate_cookies(cookie_header: &str) -> String {
         .filter(|p| !p.is_empty())
         .filter(|p| {
             let name = p.split_once('=').map(|(k, _)| k).unwrap_or(p);
-            name != GATE_SESSION_COOKIE && name != SB_ACCESS_TOKEN_COOKIE
+            ![
+                GATE_SESSION_COOKIE,
+                SB_ACCESS_TOKEN_COOKIE,
+                SHARED_TOKEN_COOKIE,
+            ]
+            .contains(&name)
         })
         .collect::<Vec<_>>()
         .join("; ")
@@ -593,7 +789,12 @@ fn sanitize_cookies(headers: &mut HeaderMap) {
 
 fn upstream_uri(upstream: &str, prefix: &str, uri: &Uri) -> String {
     let path = uri.path();
-    let query = uri.query().map(|q| format!("?{q}")).unwrap_or_default();
+    let query = uri
+        .query()
+        .map(strip_access_token)
+        .filter(|q| !q.is_empty())
+        .map(|q| format!("?{q}"))
+        .unwrap_or_default();
     let applied_prefix =
         if prefix.is_empty() || path == prefix || path.starts_with(&format!("{prefix}/")) {
             ""
@@ -658,6 +859,7 @@ async fn forward_http(
     headers.remove(header::AUTHORIZATION);
     headers.remove(header::ACCEPT_ENCODING);
     sanitize_cookies(&mut headers);
+    strip_identity_headers(&mut headers);
     for h in HOP_BY_HOP {
         headers.remove(*h);
     }
@@ -894,6 +1096,19 @@ async fn pump_ws(
 mod tests {
     use super::*;
 
+    #[test]
+    fn a_clean_location_never_leaves_the_host() {
+        for raw in [
+            "//foreign.invalid/x?access_token=a.b.c",
+            "/\\foreign.invalid/x?access_token=a.b.c",
+            "/\\/foreign.invalid",
+        ] {
+            let uri: Uri = raw.parse().unwrap();
+            let loc = clean_location(&uri);
+            assert!(loc.starts_with("/foreign.invalid"), "{raw} -> {loc}");
+        }
+    }
+
     fn headers(host: &str, proto: Option<&str>) -> HeaderMap {
         let mut h = HeaderMap::new();
         h.insert(header::HOST, HeaderValue::from_str(host).unwrap());
@@ -901,6 +1116,29 @@ mod tests {
             h.insert("x-forwarded-proto", HeaderValue::from_str(p).unwrap());
         }
         h
+    }
+
+    #[test]
+    fn a_caller_cannot_claim_an_identity_header() {
+        let mut h = headers("gate.example.test", Some("https"));
+        for name in [
+            "x-webauth-user",
+            "X-WEBAUTH-EMAIL",
+            "x-webauth-groups",
+            "x-forwarded-user",
+            "remote-user",
+            "x-auth-request-email",
+        ] {
+            h.insert(
+                HeaderName::from_bytes(name.as_bytes()).unwrap(),
+                HeaderValue::from_static("admin"),
+            );
+        }
+
+        strip_identity_headers(&mut h);
+
+        assert_eq!(h.len(), 2, "left {h:?}");
+        assert!(h.contains_key("x-forwarded-proto"));
     }
 
     #[test]
@@ -984,5 +1222,484 @@ mod tests {
         assert!(!is_bounceable("http://supabase.kbve.com/x"));
         assert!(!is_bounceable("https:///x"));
         assert!(!is_bounceable("not a url"));
+    }
+
+    const SECRET: &str = "synthetic-local-fixture-not-for-real-signing-0123456789";
+
+    fn jwt(sub: &str) -> String {
+        let claims = Claims {
+            sub: sub.into(),
+            exp: unix_now() + 3600,
+            iss: String::new(),
+            role: "authenticated".into(),
+            email: None,
+            kbve_username: None,
+        };
+        jsonwebtoken::encode(
+            &jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256),
+            &claims,
+            &jsonwebtoken::EncodingKey::from_secret(SECRET.as_bytes()).unwrap(),
+        )
+        .unwrap()
+    }
+
+    fn gate(external_base: Option<&str>) -> axum::Router {
+        GateState::new(GateConfig {
+            upstream: "http://127.0.0.1:9".into(),
+            upstream_prefix: String::new(),
+            jwt_secret: SECRET.into(),
+            authz: Authz::JwtOnly,
+            upstream_basic: None,
+            login_redirect: Some("https://example.test/login".into()),
+            cookie_domain: Some(".example.test".into()),
+            external_base: external_base.map(str::to_string),
+            staff: None,
+            upstream_ca_cert_path: None,
+            upstream_bearer: None,
+            forward_user_header: None,
+            forward_user_value: None,
+            verifier: None,
+            windmill: None,
+        })
+        .into_router()
+    }
+
+    async fn call(uri: &str, cookie: Option<&str>) -> Response {
+        use tower::ServiceExt;
+        let mut req = Request::builder()
+            .uri(uri)
+            .header(header::HOST, "grafana.example.test");
+        if let Some(c) = cookie {
+            req = req.header(header::COOKIE, c);
+        }
+        gate(None)
+            .oneshot(req.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
+    }
+
+    fn set_cookie(resp: &Response) -> Option<String> {
+        resp.headers()
+            .get(header::SET_COOKIE)
+            .map(|v| v.to_str().unwrap().to_string())
+    }
+
+    #[tokio::test]
+    async fn a_verified_url_token_becomes_the_session_cookie() {
+        let token = jwt("me");
+        let resp = call(&format!("/d/x?a=1&access_token={token}"), None).await;
+        assert_eq!(resp.status(), StatusCode::FOUND);
+        assert_eq!(resp.headers()[header::LOCATION], "/d/x?a=1");
+        assert!(
+            set_cookie(&resp)
+                .unwrap()
+                .starts_with(&format!("kbve_gate={token};"))
+        );
+    }
+
+    #[tokio::test]
+    async fn a_url_token_never_replaces_a_valid_cookie() {
+        let cookie = format!("kbve_gate={}", jwt("me"));
+        let other = jwt("attacker");
+        for q in ["garbage", "a;Domain=foreign.invalid", other.as_str()] {
+            let resp = call(&format!("//d/x?access_token={q}"), Some(&cookie)).await;
+            assert_eq!(resp.status(), StatusCode::FOUND, "{q}");
+            assert_eq!(set_cookie(&resp), None, "{q}");
+            assert_eq!(resp.headers()[header::LOCATION], "/d/x", "{q}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_malformed_url_token_is_never_landed() {
+        for q in ["a.b.c;Domain=foreign.invalid", "a.b.c,x", "a.b.c%0D%0Ax"] {
+            let resp = call(&format!("/?access_token={q}"), None).await;
+            assert_eq!(resp.status(), StatusCode::UNAUTHORIZED, "{q}");
+            assert_eq!(set_cookie(&resp), None, "{q}");
+        }
+    }
+
+    async fn post(body: String, headers: &[(&str, &str)]) -> Response {
+        use tower::ServiceExt;
+        let mut req = Request::builder()
+            .method("POST")
+            .uri("/d/x?a=1")
+            .header(header::HOST, HOST)
+            .header(header::ACCEPT, "text/html");
+        for (k, v) in headers {
+            req = req.header(*k, *v);
+        }
+        gate(BASE)
+            .oneshot(req.body(Body::from(body)).unwrap())
+            .await
+            .unwrap()
+    }
+
+    const FORM: (&str, &str) = ("content-type", "application/x-www-form-urlencoded");
+    const LOGIN: (&str, &str) = ("origin", "https://example.test");
+
+    #[tokio::test]
+    async fn a_token_the_login_page_posts_becomes_the_session_cookie() {
+        let token = jwt("me");
+        let held = format!("kbve_gate={}", jwt("before"));
+        for cookie in [
+            None,
+            Some(("cookie", held.as_str())),
+            Some(("cookie", "kbve_gate=stale")),
+        ] {
+            let mut h = vec![FORM, LOGIN];
+            h.extend(cookie);
+            let resp = post(format!("access_token={token}"), &h).await;
+            assert_eq!(resp.status(), StatusCode::SEE_OTHER, "{cookie:?}");
+            assert_eq!(resp.headers()[header::LOCATION], "/d/x?a=1");
+            let set = set_cookie(&resp).unwrap();
+            assert!(
+                set.starts_with(&format!("kbve_gate={token};")),
+                "{cookie:?}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn only_the_login_page_may_post_a_token() {
+        let body = format!("access_token={}", jwt("attacker"));
+        for origin in FOREIGN
+            .into_iter()
+            .chain([Some("http://example.test"), Some(OWN)])
+        {
+            let mut h = vec![FORM];
+            h.extend(origin.map(|o| ("origin", o)));
+            let resp = post(body.clone(), &h).await;
+            assert_eq!(set_cookie(&resp), None, "{origin:?}");
+            assert_eq!(resp.status(), StatusCode::FOUND, "{origin:?}");
+            let to = resp.headers()[header::LOCATION].to_str().unwrap();
+            assert!(to.starts_with("https://example.test/login?"), "{origin:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_posted_token_that_does_not_verify_stops_without_a_loop() {
+        let big = "a".repeat(SIGN_IN_FORM_MAX + 1);
+        for (body, want) in [
+            (String::new(), StatusCode::UNAUTHORIZED),
+            ("access_token=".into(), StatusCode::UNAUTHORIZED),
+            ("access_token=a.b.c".into(), StatusCode::UNAUTHORIZED),
+            (
+                "access_token=a.b.c;Domain=foreign.invalid".into(),
+                StatusCode::UNAUTHORIZED,
+            ),
+            (big, StatusCode::PAYLOAD_TOO_LARGE),
+        ] {
+            let resp = post(body, &[FORM, LOGIN]).await;
+            assert_eq!(resp.status(), want);
+            assert_eq!(set_cookie(&resp), None);
+        }
+    }
+
+    const BASE: Option<&str> = Some("https://grafana.example.test");
+    const HOST: &str = "grafana.example.test";
+    const OWN: &str = "https://grafana.example.test";
+    /// What the gate answers once it lets a request through: there is no upstream.
+    const PASSED: StatusCode = StatusCode::BAD_GATEWAY;
+    /// The same for an upgrade, which `oneshot` has no connection to perform.
+    const WS_PASSED: StatusCode = StatusCode::UPGRADE_REQUIRED;
+    const WS: [(&str, &str); 4] = [
+        ("connection", "Upgrade"),
+        ("upgrade", "websocket"),
+        ("sec-websocket-version", "13"),
+        ("sec-websocket-key", "dGhlIHNhbXBsZSBub25jZQ=="),
+    ];
+
+    async fn ask(
+        base: Option<&str>,
+        host: &str,
+        method: &str,
+        uri: &str,
+        headers: &[(&str, &str)],
+    ) -> StatusCode {
+        use tower::ServiceExt;
+        let mut req = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header(header::HOST, host);
+        for (k, v) in headers {
+            req = req.header(*k, *v);
+        }
+        gate(base)
+            .oneshot(req.body(Body::empty()).unwrap())
+            .await
+            .unwrap()
+            .status()
+    }
+
+    fn cookie() -> String {
+        format!("kbve_gate={}", jwt("me"))
+    }
+
+    const FOREIGN: [Option<&str>; 8] = [
+        None,
+        Some("null"),
+        Some(""),
+        Some("https://foreign.invalid"),
+        Some("https://other.example.test"),
+        Some("https://grafana.example.test.foreign.invalid"),
+        Some("http://grafana.example.test"),
+        Some("https://grafana.example.test:8443"),
+    ];
+
+    #[tokio::test]
+    async fn a_cookie_write_needs_the_gates_own_origin() {
+        for name in ["kbve_gate", "sb-access-token"] {
+            let cookie = format!("{name}={}", jwt("me"));
+            for method in ["POST", "PUT", "PATCH", "DELETE"] {
+                for origin in FOREIGN {
+                    let mut h = vec![("cookie", cookie.as_str())];
+                    h.extend(origin.map(|o| ("origin", o)));
+                    let got = ask(BASE, HOST, method, "/x", &h).await;
+                    assert_eq!(got, StatusCode::FORBIDDEN, "{name} {method} {origin:?}");
+                }
+                let h = [("cookie", cookie.as_str()), ("origin", OWN)];
+                assert_eq!(ask(BASE, HOST, method, "/x", &h).await, PASSED, "{method}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_cookie_websocket_needs_the_gates_own_origin() {
+        let cookie = cookie();
+        for origin in FOREIGN {
+            let mut h = WS.to_vec();
+            h.push(("cookie", cookie.as_str()));
+            h.extend(origin.map(|o| ("origin", o)));
+            let got = ask(BASE, HOST, "GET", "/ws", &h).await;
+            assert_eq!(got, StatusCode::FORBIDDEN, "{origin:?}");
+        }
+        let mut h = WS.to_vec();
+        h.extend([("cookie", cookie.as_str()), ("origin", OWN)]);
+        assert_eq!(ask(BASE, HOST, "GET", "/ws", &h).await, WS_PASSED);
+    }
+
+    #[tokio::test]
+    async fn a_bearer_caller_is_not_asked_for_an_origin() {
+        let bearer = format!("Bearer {}", jwt("me"));
+        let cookie = cookie();
+        for origin in FOREIGN {
+            for with_cookie in [false, true] {
+                let mut h = vec![("authorization", bearer.as_str())];
+                h.extend(with_cookie.then_some(("cookie", cookie.as_str())));
+                h.extend(origin.map(|o| ("origin", o)));
+                let got = ask(BASE, HOST, "POST", "/x", &h).await;
+                assert_eq!(got, PASSED, "{origin:?} cookie={with_cookie}");
+                h.extend(WS);
+                let got = ask(BASE, HOST, "GET", "/ws", &h).await;
+                assert_eq!(got, WS_PASSED, "{origin:?} cookie={with_cookie}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn another_authorization_scheme_does_not_excuse_a_cookie() {
+        let cookie = cookie();
+        let h = [
+            ("cookie", cookie.as_str()),
+            ("authorization", "Basic YTpi"),
+            ("origin", "https://foreign.invalid"),
+        ];
+        let got = ask(BASE, HOST, "POST", "/x", &h).await;
+        assert_eq!(got, StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn a_url_token_does_not_excuse_a_cookie() {
+        let cookie = cookie();
+        let uri = format!("/x?access_token={}", jwt("me"));
+        let h = [
+            ("cookie", cookie.as_str()),
+            ("origin", "https://foreign.invalid"),
+        ];
+        let got = ask(BASE, HOST, "POST", &uri, &h).await;
+        assert_eq!(got, StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn a_safe_method_is_not_asked_for_an_origin() {
+        let cookie = cookie();
+        for method in ["GET", "HEAD", "OPTIONS"] {
+            for origin in FOREIGN {
+                let mut h = vec![("cookie", cookie.as_str())];
+                h.extend(origin.map(|o| ("origin", o)));
+                let got = ask(BASE, HOST, method, "/x", &h).await;
+                assert_eq!(got, PASSED, "{method} {origin:?}");
+            }
+        }
+    }
+
+    #[tokio::test]
+    async fn a_signed_out_write_is_still_unauthorized() {
+        let h = [("origin", "https://foreign.invalid")];
+        let got = ask(BASE, HOST, "POST", "/x", &h).await;
+        assert_eq!(got, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn without_a_base_the_origin_must_match_the_host_asked_for() {
+        let cookie = cookie();
+        for (host, origin, want) in [
+            ("git.example.test", Some("https://git.example.test"), PASSED),
+            (
+                "forgejo.example.test",
+                Some("https://forgejo.example.test"),
+                PASSED,
+            ),
+            (
+                "git.example.test",
+                Some("https://forgejo.example.test"),
+                StatusCode::FORBIDDEN,
+            ),
+            (
+                "git.example.test",
+                Some("http://git.example.test"),
+                StatusCode::FORBIDDEN,
+            ),
+            ("git.example.test", Some("null"), StatusCode::FORBIDDEN),
+            ("git.example.test", None, StatusCode::FORBIDDEN),
+        ] {
+            let mut h = vec![("cookie", cookie.as_str())];
+            h.extend(origin.map(|o| ("origin", o)));
+            let got = ask(None, host, "POST", "/x", &h).await;
+            assert_eq!(got, want, "{host} {origin:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn without_a_base_or_a_public_host_nothing_is_locked_out() {
+        let cookie = cookie();
+        for host in ["test-gateway:5678", "service.local"] {
+            let h = [("cookie", cookie.as_str()), ("origin", OWN)];
+            assert_eq!(ask(None, host, "POST", "/x", &h).await, PASSED, "{host}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_base_decides_over_a_rewritten_host() {
+        let cookie = cookie();
+        for (origin, want) in [
+            (OWN, PASSED),
+            ("https://test-gateway:5678", StatusCode::FORBIDDEN),
+        ] {
+            let h = [("cookie", cookie.as_str()), ("origin", origin)];
+            let got = ask(BASE, "test-gateway:5678", "POST", "/x", &h).await;
+            assert_eq!(got, want, "{origin}");
+        }
+    }
+
+    #[test]
+    fn the_url_token_is_not_forwarded_upstream() {
+        let uri: Uri = "/api/live/ws?orgId=1&access_token=a.b.c".parse().unwrap();
+        assert_eq!(
+            upstream_uri("http://127.0.0.1:3000", "", &uri),
+            "http://127.0.0.1:3000/api/live/ws?orgId=1"
+        );
+        let uri: Uri = "/ws?access_token=a.b.c".parse().unwrap();
+        assert_eq!(
+            upstream_uri("http://127.0.0.1:3000", "", &uri),
+            "http://127.0.0.1:3000/ws"
+        );
+    }
+
+    #[test]
+    fn a_kbve_token_cookie_is_stripped_and_the_upstreams_own_is_kept() {
+        for name in ["kbve_gate", "sb-access-token", "kbve_auth_token"] {
+            assert_eq!(strip_gate_cookies(&format!("{name}=a.b.c")), "", "{name}");
+            assert_eq!(
+                strip_gate_cookies(&format!("a=1; {name}=a.b.c; {name}_x=2")),
+                format!("a=1; {name}_x=2")
+            );
+        }
+    }
+
+    async fn serve(app: axum::Router) -> String {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+        addr.to_string()
+    }
+
+    /// A gate whose upstream answers with the Cookie header it got: as the body, or as the
+    /// first websocket message.
+    async fn gate_over_cookie_echo() -> String {
+        use axum::extract::ws::{Message, WebSocket, rejection::WebSocketUpgradeRejection};
+
+        async fn echo(
+            ws: Result<WebSocketUpgrade, WebSocketUpgradeRejection>,
+            headers: HeaderMap,
+        ) -> Response {
+            let seen = headers
+                .get_all(header::COOKIE)
+                .iter()
+                .map(|v| v.to_str().unwrap())
+                .collect::<Vec<_>>()
+                .join("; ");
+            match ws {
+                Ok(ws) => ws.on_upgrade(move |mut socket: WebSocket| async move {
+                    let _ = socket.send(Message::Text(seen.into())).await;
+                }),
+                Err(_) => seen.into_response(),
+            }
+        }
+
+        let upstream = serve(axum::Router::new().fallback(echo)).await;
+        let gate = GateState::new(GateConfig {
+            upstream: format!("http://{upstream}"),
+            upstream_prefix: String::new(),
+            jwt_secret: SECRET.into(),
+            authz: Authz::JwtOnly,
+            upstream_basic: None,
+            login_redirect: Some("https://example.test/login".into()),
+            cookie_domain: None,
+            external_base: None,
+            staff: None,
+            upstream_ca_cert_path: None,
+            upstream_bearer: None,
+            forward_user_header: None,
+            forward_user_value: None,
+            verifier: None,
+            windmill: None,
+        });
+        serve(gate.into_router()).await
+    }
+
+    const SENT_COOKIES: &str =
+        "grafana_session=s; kbve_auth_token=a.b.c; kbve_gate=d.e.f; sb-access-token=g.h.i; theme=x";
+    const KEPT_COOKIES: &str = "grafana_session=s; theme=x";
+
+    #[tokio::test]
+    async fn no_kbve_token_cookie_reaches_an_http_upstream() {
+        let gate = gate_over_cookie_echo().await;
+        let resp = Client::new()
+            .get(format!("http://{gate}/x"))
+            .header("authorization", format!("Bearer {}", jwt("me")))
+            .header("cookie", SENT_COOKIES)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status().as_u16(), 200);
+        assert_eq!(resp.text().await.unwrap(), KEPT_COOKIES);
+    }
+
+    #[tokio::test]
+    async fn no_kbve_token_cookie_reaches_a_websocket_upstream() {
+        use futures_util::StreamExt;
+        use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+
+        let gate = gate_over_cookie_echo().await;
+        let mut req = format!("ws://{gate}/ws").into_client_request().unwrap();
+        let bearer = format!("Bearer {}", jwt("me"));
+        req.headers_mut()
+            .insert("authorization", bearer.parse().unwrap());
+        req.headers_mut()
+            .insert("cookie", SENT_COOKIES.parse().unwrap());
+        let (mut socket, _) = tokio_tungstenite::connect_async(req).await.unwrap();
+        let first = socket.next().await.unwrap().unwrap();
+        assert_eq!(first.into_text().unwrap().as_str(), KEPT_COOKIES);
     }
 }
