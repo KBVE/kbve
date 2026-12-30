@@ -10,6 +10,7 @@ tags: ['rust', 'crates']
 tasks:
     test:
         deps: ['~:test-chat']
+        inputs: ['/packages/data/codegen/generated/itemdb.json']
 
     test-chat:
         command: 'cargo test --locked --lib --no-default-features --features net-ws net::chat::'

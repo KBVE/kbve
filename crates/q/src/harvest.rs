@@ -413,36 +413,49 @@ mod merge_tests {
         assert_eq!(a.to_flat(), before);
     }
 
-    /// Every drop names an item that exists.
-    ///
-    /// Nothing resolves these at runtime yet, so a wrong ref is silent until an
-    /// inventory tries to award it and finds nothing. Reads the generated itemdb
-    /// rather than a copy, and skips rather than fails if it is not there, so a
-    /// checkout without codegen still tests everything else.
-    #[test]
-    fn drop_tables_name_real_items() {
-        let path = concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../data/codegen/generated/itemdb.json"
-        );
-        let Ok(raw) = std::fs::read_to_string(path) else {
-            return;
-        };
-        let doc: serde_json::Value = serde_json::from_str(&raw).expect("itemdb.json parses");
+    fn missing_drops(
+        raw: &str,
+        drops: impl IntoIterator<Item = &'static str>,
+    ) -> Vec<&'static str> {
+        let doc: serde_json::Value = serde_json::from_str(raw).expect("itemdb.json parses");
         let refs: std::collections::HashSet<&str> = doc["items"]
             .as_array()
             .expect("itemdb.json has an items array")
             .iter()
-            .filter_map(|i| i["ref"].as_str())
+            .map(|item| {
+                item["ref"]
+                    .as_str()
+                    .filter(|name| !name.trim().is_empty())
+                    .expect("each item needs a nonempty ref")
+            })
             .collect();
         assert!(!refs.is_empty(), "itemdb.json yielded no refs");
-        let mut missing: Vec<&str> = Stone::drop_table()
+        let mut missing: Vec<_> = drops.into_iter().filter(|r| !refs.contains(r)).collect();
+        missing.sort_unstable();
+        missing
+    }
+
+    #[test]
+    fn an_unknown_drop_is_reported() {
+        let raw = r#"{"items":[{"ref":"stone"}]}"#;
+        assert_eq!(missing_drops(raw, ["stone", "unknown"]), ["unknown"]);
+    }
+
+    #[test]
+    fn drop_tables_name_real_items() {
+        let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        // Cargo packages ship without the monorepo's generated item database.
+        if !manifest.ends_with("crates/q") {
+            return;
+        }
+        let path = manifest.join("../../packages/data/codegen/generated/itemdb.json");
+        let raw = std::fs::read_to_string(&path)
+            .unwrap_or_else(|err| panic!("cannot read {}: {err}", path.display()));
+        let drops = Stone::drop_table()
             .iter()
             .chain(Tree::drop_table())
-            .map(|d| d.ore)
-            .filter(|r| !refs.contains(r))
-            .collect();
-        missing.sort_unstable();
+            .map(|d| d.ore);
+        let missing = missing_drops(&raw, drops);
         assert!(missing.is_empty(), "drops name no such item: {missing:?}");
     }
 }
