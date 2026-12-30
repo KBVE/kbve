@@ -1,0 +1,94 @@
+# Shared development datastores.
+#
+# One Postgres and one Redis for the whole workspace, rather than a copy per
+# project: three services in flight should not mean three Postgres containers,
+# three volumes and three migration states to keep straight.
+#
+# What stays per-project is the data, not the server. Each project gets its own
+# database inside this Postgres (see ensure-db.sh) and its own Redis logical
+# database (see the registry in README.md), so nothing shares a namespace and a
+# project can be reset without touching its neighbours.
+#
+# Host ports are deliberately not 5432 and 6379: a workstation usually already
+# has one of those from brew or a previous project, and a dev stack that only
+# works on a machine with nothing else installed is not a dev stack.
+#
+#   docker compose -f tools/devstack/compose.dev.yaml up -d
+#
+# or `moon run devstack:dev-up`, which is the same thing with the path
+# remembered for you.
+
+name: kbve-devstack
+
+services:
+    # kilobase, the image CNPG runs -- not postgres:17-alpine. A dev database
+    # without the Supabase auth.* schema and the ownership chain around it
+    # accepts migrations that then fail in production on permission errors,
+    # which is exactly why schemas/sql retired its vanilla smoke target.
+    #
+    # The cost is speed: the image is x86-only, so an ARM Mac runs it under
+    # Rosetta. That is the trade being made deliberately.
+    #
+    # The version in services/kilobase/version.toml, as `main` publishes it. The
+    # package is public: no `docker login` first.
+    postgres:
+        image: ghcr.io/kbve/kbve/kilobase:17.12.0.001-2
+        platform: linux/amd64
+        restart: unless-stopped
+        environment:
+            # supabase/postgres' migrate.sh authenticates as supabase_admin
+            # through pg_hba's scram entry, so initdb must create that user or
+            # the bundled migrations cannot log in to apply themselves.
+            POSTGRES_USER: supabase_admin
+            POSTGRES_PASSWORD: postgres
+            POSTGRES_DB: supabase
+        ports:
+            - '54320:5432'
+        volumes:
+            # The zz_ prefix sorts these AFTER supabase's own migrate.sh, which
+            # creates the real auth.*, storage.*, extensions, pgsodium and
+            # vault. Binding over the whole initdb directory instead would mask
+            # that setup and leave a database with none of it -- the same
+            # mistake schemas/sql documents at length.
+            #
+            # Shared with the sql tier rather than copied: these stubs exist
+            # once, and a dev database that drifts from the smoke lane's is
+            # worse than no dev database.
+            - ../../schemas/sql/dbmate/init/00-roles.sql:/docker-entrypoint-initdb.d/zz_00-roles.sql:ro
+            - ../../schemas/sql/dbmate/init/04-profile-stub.sql:/docker-entrypoint-initdb.d/zz_04-profile-stub.sql:ro
+            - devstack-postgres:/var/lib/postgresql/data
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U postgres']
+            interval: 5s
+            timeout: 3s
+            retries: 60
+        networks:
+            - kbve-dev
+
+    redis:
+        image: redis:8-alpine
+        restart: unless-stopped
+        # No volume and no persistence. This is a cache and a queue for local
+        # work: anything that cannot survive `dev-reset` did not belong here.
+        command: ['redis-server', '--save', '', '--appendonly', 'no']
+        ports:
+            - '63790:6379'
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 2s
+            timeout: 3s
+            retries: 30
+        networks:
+            - kbve-dev
+
+volumes:
+    devstack-postgres:
+        name: kbve-devstack-postgres
+
+# Named rather than generated, and external for everyone else: a project's own
+# compose file joins this network to reach postgres and redis by name, and
+# declaring it external there means the project stack refuses to start without
+# the devstack rather than quietly creating a second, empty network.
+networks:
+    kbve-dev:
+        name: kbve-dev
