@@ -32,3 +32,4 @@ tools/errors
 tools/kit
 tools/labels
 tools/release-watch
+tools/steam

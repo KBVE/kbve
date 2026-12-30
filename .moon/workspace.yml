@@ -63,6 +63,8 @@ projects:
 
         # Compares the versions pinned here against their upstream releases.
         release-watch: 'tools/release-watch'
+        # The Steam builder login every game's CI upload shares, and its watch.
+        steam: 'tools/steam'
 
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
