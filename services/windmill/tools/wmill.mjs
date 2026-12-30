@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 
 const base = process.env.WMILL_BASE_URL;
 if (!base) {
-	console.error('WMILL_BASE_URL must be set. Run this through moon.');
+	console.error('WMILL_BASE_URL must be set.');
 	process.exit(1);
 }
 

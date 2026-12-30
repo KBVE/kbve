@@ -17,11 +17,11 @@
 #   4. (out-of-band) kubeadm token create --print-join-command  # get token + ca-hash
 #   5. ./bootstrap.sh render \
 #          --name edge-laptop-01 \
-#          --wg-address 10.88.0.12/32 \
+#          --wg-address 192.0.2.12/32 \
 #          --wg-peer-pubkey <talos-wg-pubkey> \
-#          --wg-endpoint 10.0.0.1:51820 \
-#          --wg-allowed-ips 10.96.0.0/12,10.244.0.0/16 \
-#          --apiserver https://10.88.0.1:6443 \
+#          --wg-endpoint example.invalid:51820 \
+#          --wg-allowed-ips 192.0.2.0/24,198.51.100.0/24 \
+#          --apiserver https://192.0.2.1:6443 \
 #          --token abcdef.1234567890abcdef \
 #          --ca-hash sha256:abc123... \
 #          --k8s-version 1.33 \
@@ -45,10 +45,10 @@ subcommands:
 render flags (all required):
   --name <hostname>              node name / hostname
   --wg-private-key <key>         wireguard private key (from keygen)
-  --wg-address <cidr>            tunnel IP with prefix (e.g. 10.88.0.12/32)
+  --wg-address <cidr>            tunnel IP with prefix (e.g. 192.0.2.12/32)
   --wg-peer-pubkey <key>         server-side wireguard public key
   --wg-endpoint <host:port>      server-side wireguard endpoint
-  --wg-allowed-ips <csv>         cluster CIDRs (e.g. 10.96.0.0/12,10.244.0.0/16)
+  --wg-allowed-ips <csv>         cluster CIDRs (e.g. 192.0.2.0/24,198.51.100.0/24)
   --apiserver <url>              kube-apiserver URL (https://...)
   --token <token>                kubeadm bootstrap token
   --ca-hash <sha256:...>         discovery-token-ca-cert-hash

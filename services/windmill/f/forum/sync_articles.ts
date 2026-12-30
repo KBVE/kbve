@@ -1,8 +1,6 @@
 // Tells the forum to look for our sites' articles without a thread. It sends nothing
 // and holds no key; the sites are in services/forum/src/publish.rs.
 
-const FORUM = 'http://kbve-forum-service.kbve.svc.cluster.local:8080/internal/articles/sync';
-
 type Site =
 	| { state: 'busy' | 'failed' }
 	| {
@@ -18,7 +16,11 @@ type Site =
 export type Report = { sites: Record<string, Site> };
 
 export async function main(): Promise<Report> {
-	const res = await fetch(FORUM, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000) });
+	const forum = process.env.FORUM_SYNC_URL;
+	if (!forum) {
+		throw new Error('FORUM_SYNC_URL is not configured');
+	}
+	const res = await fetch(forum, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15_000) });
 	if (!res.ok) {
 		throw new Error(`the forum answered ${res.status}: ${(await res.text()).slice(0, 200)}`);
 	}
