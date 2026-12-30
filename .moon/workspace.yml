@@ -101,6 +101,8 @@ projects:
         # The building kit: town and building pieces rendered in Blender and
         # pixelled into the atlas the rareicon game reads.
         kit: 'tools/kit'
+        # The pictures of items, exported from their Aseprite sources.
+        item-art: 'tools/item-art'
 
         # Checks the repo paths, moon targets and old-repo links that docs
         # pages name against the tracked tree.
