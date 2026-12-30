@@ -1,0 +1,8 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Per-system cost of a fixed tick, read off bevy's own system spans. A
+# profiling tool: a game or server pulls it in behind a feature that also turns
+# on bevy's `trace`, never in a shipped build.
+layer: 'library'
+language: 'rust'
+stack: 'systems'

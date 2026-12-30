@@ -1,0 +1,16 @@
+[package]
+name = "bevy_span_clock"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "What each Bevy system costs a fixed tick, timed off the spans bevy's `trace` feature opens round every system."
+homepage = "https://kbve.com/"
+repository.workspace = true
+publish = false
+
+[dependencies]
+bevy = { workspace = true, default-features = false, features = ["std", "bevy_log"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["registry", "std"] }
