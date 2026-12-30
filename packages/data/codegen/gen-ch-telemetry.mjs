@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * telemetry schema fan-out — packages/data/ch/schemas/telemetry.sql is the only
+ * telemetry schema fan-out — schemas/clickhouse/schema/telemetry.sql is the only
  * place the telemetry DDL is written by hand, and
  *
  *   apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml  what prod applies
@@ -25,7 +25,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const SOURCE = 'packages/data/ch/schemas/telemetry.sql';
+const SOURCE = 'schemas/clickhouse/schema/telemetry.sql';
 const SETUP_JOB = 'apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml';
 
 const read = (p) => readFileSync(resolve(repoRoot, p), 'utf8');

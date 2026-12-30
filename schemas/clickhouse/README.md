@@ -1,4 +1,4 @@
-# `packages/data/ch` — ClickHouse Schemas
+# `schemas/clickhouse` — ClickHouse DDL
 
 ClickHouse DDL for the KBVE observability stack. Two flavors live side by side:
 
@@ -16,8 +16,8 @@ ClickHouse DDL for the KBVE observability stack. Two flavors live side by side:
 | `observability.sql`      | `observability.logs_raw` (replicated) + `logs_distributed` — direct Vector → ClickHouse log pipeline. Day-partitioned, 8-day TTL. |
 | `telemetry.sql`          | `telemetry.errors_raw` (replicated) + `errors_distributed` + `error_groups` view — direct metrics ingest pipeline. 30-day TTL.    |
 | `firecracker.sql`        | `firecracker.vm_events` — microVM lifecycle telemetry from `firecracker-ctl`. 90-day TTL for capacity planning.                   |
-| `grants.sql`             | Canonical GRANTs for the shared `logflare` ingest user (incl. `CLUSTER ON *.*` required for all `ON CLUSTER` DDL).                |
-| `migrations/`            | One-shot deltas to align an existing cluster with `schemas/*.sql`. See `migrations/README.md` for the naming + apply convention.  |
+| `grants.sql`             | Canonical GRANTs for the shared `kbve_ingest` user (incl. `CLUSTER ON *.*` required for all `ON CLUSTER` DDL).                |
+| `migrations/`            | One-shot deltas to align an existing cluster with `schema/*.sql`. See `migrations/README.md` for the naming + apply convention.  |
 | `dev-docker-compose.yml` | Single-node ClickHouse for local DDL validation (no Logflare, no Postgres). Mounted on `tmpfs` for cheap teardown.                |
 
 ## Engines and retention
@@ -42,23 +42,23 @@ config :logflare, :clickhouse_backend_adaptor, engine: "ReplicatedMergeTree"
 ## Local DDL validation
 
 ```bash
-cd packages/data/ch
+cd schemas/clickhouse
 cp dev-docker-compose.yml docker-compose.yml
 docker compose up -d
 
 # Apply schemas (skip the ON CLUSTER clauses — single node has no cluster).
 docker compose exec -T clickhouse clickhouse-client \
-  --user logflare --password logflare \
-  --multiquery < schemas/database.sql
-for f in schemas/logs.sql schemas/metrics.sql schemas/traces.sql; do
+  --user dev --password dev \
+  --multiquery < schema/database.sql
+for f in schema/logs.sql schema/metrics.sql schema/traces.sql; do
   docker compose exec -T clickhouse clickhouse-client \
-    --user logflare --password logflare -d logflare \
+    --user dev --password dev -d logflare \
     --multiquery < "$f"
 done
 
 # Inspect:
 docker compose exec clickhouse clickhouse-client \
-  --user logflare --password logflare -d logflare -q "SHOW TABLES"
+  --user dev --password dev -d logflare -q "SHOW TABLES"
 
 docker compose down -v
 ```
@@ -87,10 +87,10 @@ For Logflare-managed sources the same shape applies, but Logflare provisions one
 
 ## Future work
 
-OpenTelemetry trace ingestion (Vector 0.54 experimental) is queued behind the log pipeline stabilisation — see [`project_otel_tracing.md`](../../../../.claude/projects/-Users--Documents-GitHub-kbve/memory/project_otel_tracing.md) in the auto-memory.
+OpenTelemetry trace ingestion (Vector 0.54 experimental) is queued behind the
+log pipeline stabilisation.
 
 ## Related
 
-- Vector pipelines: `apps/kube/observability/manifests/`
-- Postgres-side audit log: [`../sql/`](../sql/)
-- KBVE log routing service: `apps/kbve/axum-kbve/src/observability/`
+- Postgres: [`../sql/`](../sql/)
+- The Rust types for these tables: `crates/kbve-proto`

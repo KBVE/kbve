@@ -3,7 +3,7 @@
 -- Convert observability.logs_raw from plain MergeTree (per-node, no
 -- replication) to ReplicatedMergeTree across the 2 shard × 2 replica
 -- cluster, matching the engine declared in
--- packages/data/ch/schemas/observability.sql.
+-- schemas/clickhouse/schema/observability.sql.
 --
 -- Background: every node currently has `observability.logs_raw` as plain
 -- `MergeTree`. The Distributed engine `Distributed('cluster', ..., rand())`

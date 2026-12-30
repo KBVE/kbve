@@ -9,7 +9,7 @@
 -- Cluster topology mirrors observability.logs_raw: 2 shards × 2 replicas.
 -- Producers (relay sidecar at apps/agones/factorio/relay/) write to the
 -- `*_raw` tables on whichever shard the round-robin lands on. Readers
--- (axum-kbve /dashboard/clickhouse/proxy + services/functions/deno/functions/factorio)
+-- (dashboard-proxy /dashboard/clickhouse/v1/factorio + services/functions/deno/functions/factorio)
 -- query through the `Distributed` twins so the result fans out across shards.
 --
 -- Retention:
@@ -26,7 +26,7 @@
 --
 --   kubectl -n clickhouse exec -i \
 --     chi-clickhouse-cluster-cluster-0-0-0 -c clickhouse -- \
---     clickhouse-client --multiquery < packages/data/ch/schemas/factorio.sql
+--     clickhouse-client --multiquery < schemas/clickhouse/schema/factorio.sql
 --
 -- Every DDL below is `IF NOT EXISTS` + `ON CLUSTER 'cluster'`, so re-running
 -- against a partially-applied cluster is safe. Record the apply in the

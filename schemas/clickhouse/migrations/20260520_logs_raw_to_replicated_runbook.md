@@ -60,7 +60,7 @@ Run from any pod:
 
 ```bash
 kubectl -n clickhouse exec -i chi-clickhouse-cluster-cluster-0-0-0 -c clickhouse -- \
-  clickhouse-client --multiquery < packages/data/ch/migrations/20260520_logs_raw_to_replicated.sql
+  clickhouse-client --multiquery < schemas/clickhouse/migrations/20260520_logs_raw_to_replicated.sql
 ```
 
 …but **stop at the EXCHANGE TABLES line** (the DDL file is intentionally
@@ -71,7 +71,7 @@ observability.logs_raw_new ...` block and execute that:
 ```bash
 kubectl -n clickhouse exec chi-clickhouse-cluster-cluster-0-0-0 -c clickhouse -- \
   clickhouse-client --query "$(sed -n '/^CREATE TABLE IF NOT EXISTS observability.logs_raw_new/,/^TTL toDateTime/p' \
-    packages/data/ch/migrations/20260520_logs_raw_to_replicated.sql)"
+    schemas/clickhouse/migrations/20260520_logs_raw_to_replicated.sql)"
 ```
 
 Verify all four pods now show both tables:

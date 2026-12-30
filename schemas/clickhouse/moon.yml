@@ -1,0 +1,8 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# schema/ is the shape a new cluster gets and migrations/ what brought the old one to
+# it. No tasks: half of these files need a real cluster to run.
+layer: 'library'
+language: 'unknown'
+stack: 'systems'
+tags: ['sql', 'contract']
