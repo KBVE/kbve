@@ -31,7 +31,7 @@
 
 use bevy::prelude::*;
 
-use crate::client::SupaClient;
+use crate::postgrest::SupaClient;
 
 // SupaClient derives Resource under the `bevy` feature (see client.rs), so
 // game code uses the same type as JNI / CLI consumers — no newtype shim.

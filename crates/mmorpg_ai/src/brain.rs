@@ -10,11 +10,11 @@
 //! `bevy_behavior` supplies the tree; it knows nothing about this game, so the
 //! observation type, the action type and the leaves live here.
 
-use bevy::math::Vec3;
 use bevy_behavior::{
     Aware, BehaviorContext, BehaviorNode, EntitySnapshot, Healthed, NodeStatus, Positioned,
     Selector, Sequence, TickCooldown, Ticked,
 };
+use glam::Vec3;
 
 use crate::tuning::{AGGRO_RANGE, HOME_TOLERANCE, LEASH_RANGE, STRIKE_RANGE};
 

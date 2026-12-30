@@ -1,12 +1,17 @@
-# What the mmorpg's NPCs decide, for both halves of the game.
-#
-# A behaviour tree and the steering maths around it, with no bevy systems and
-# no renderer, so the dedicated server reaches the same decision the client
-# predicted rather than a second implementation of the same rule.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# NPC decision making for the mmorpg: behaviour trees driving pathfinding over
+# the deterministic terrain both ends sample.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
+
+dependsOn:
+    - 'bevy_behavior'
+    - 'bevy_pathfinder'
+    - 'mmorpg_world'
 
 owners:
     defaultOwner: '@h0lybyte'
+
+tags: ['crates']

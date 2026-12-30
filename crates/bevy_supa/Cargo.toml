@@ -27,6 +27,11 @@ native = ["dep:reqwest"]
 # single thread. Independent of `native` -- a game can enable both.
 auth = ["dep:ehttp"]
 
+# Provider sign-in by one-time code: the address the browser returns to holds
+# nothing another app could use. Apart from `auth` because the random source
+# needs a backend chosen by the final binary on wasm32.
+pkce = ["auth", "dep:base64", "dep:getrandom", "dep:sha2"]
+
 # Kept as the name browser consumers already reach for. Formerly a
 # `compile_error!` stub; it now just selects the transport that compiles for
 # wasm32.
@@ -48,6 +53,9 @@ tracing = { workspace = true }
 reqwest = { workspace = true, features = ["json", "rustls"], optional = true }
 # Auth transport — only pulled in under the `auth` feature.
 ehttp = { version = "0.6.0", optional = true }
+base64 = { workspace = true, optional = true }
+getrandom = { version = "0.3", default-features = false, optional = true }
+sha2 = { workspace = true, optional = true }
 # Bevy — only pulled in under the `bevy` feature. Game consumers that
 # want the plugin opt in; JNI consumers stay skinny.
 bevy = { workspace = true, optional = true, features = ["bevy_state"] }
@@ -59,5 +67,5 @@ js-sys = { workspace = true }
 # `native` does not build for wasm32; `auth` builds everywhere. Document the
 # full surface.
 [package.metadata.docs.rs]
-features = ["native", "auth", "bevy"]
+features = ["native", "auth", "pkce", "bevy"]
 rustdoc-args = ["--cfg", "docsrs"]

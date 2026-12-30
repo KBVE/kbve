@@ -27,14 +27,13 @@ For detailed contribution guidelines, please refer to the CONTRIBUTING.md file i
 
 Check out our [discord](https://kbve.com/discord/).
 
-Dry run for devs:
+Run local checks with `moon run jedi:format jedi:lint jedi:test`.
 
-```shell
+### Unreleased API changes
 
-moon run jedi:dry
+The workspace still records version 0.2.3. These changes require a breaking release and coordinated consumer updates.
 
-```
-
-### v0.2.x
-
-Preparing the next build of the jedi crate.
+- The ClickHouse builders `factorio::build_current_sql`, `build_snapshots_sql`, `build_players_sql`, `build_chat_sql`, `build_rotations_sql`, `logs::build_query_sql` and `logs::build_error_groups_sql` now return `BoundSql`. Use `query.select(config).await` so the server receives both the SQL and its bound parameters. Passing only `query.sql` drops the values.
+- Existing dashboard calls to `run_query` and `run_stats` keep their parameter types. For explicit time windows or heartbeat filtering, use `logs::LogsQueryWindow` with `logs::run_query_window` or `logs::LogsStatsWindow` with `logs::run_stats_window`.
+- Existing game clients can still await `client_versions(game_id)` and `resolve_download`. Call `ItchClient::versions_from_uploads` to reuse an existing upload snapshot.
+- PostgreSQL callers constructing `PgPoolConfig` directly must supply `acquire_timeout`. The built-in configuration uses three seconds.

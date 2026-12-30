@@ -14,13 +14,22 @@ use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
+use jsonwebtoken::dangerous::insecure_decode;
 use jsonwebtoken::jwk::JwkSet;
 use jsonwebtoken::{Algorithm, DecodingKey, Header, Validation, decode, decode_header};
+use serde::Deserialize;
 use serde::de::DeserializeOwned;
 
 /// Minimum spacing between unknown-`kid` refresh attempts, so a flood of bogus
 /// kids cannot hammer the JWKS endpoint.
 const MISS_REFRESH_MIN_SECS: i64 = 30;
+
+const HS256_LOG_EVERY_SECS: i64 = 60;
+
+pub(crate) const HS256_TARGET: &str = "jwt_hs256";
+
+/// Filter directive that lets the HS256 line through a service that does not list it.
+pub const HS256_LOG: &str = "jwt_hs256=warn";
 
 #[derive(Debug, thiserror::Error)]
 pub enum VerifyError {
@@ -84,6 +93,33 @@ impl JwtVerifier {
         }
     }
 
+    /// The env kbve-gate reads, so a service and the gate agree on what a valid
+    /// token is. `None` when there is nothing to verify against.
+    pub fn from_env() -> Option<Self> {
+        Self::from_vars(|k| std::env::var(k).ok())
+    }
+
+    fn from_vars(var: impl Fn(&str) -> Option<String>) -> Option<Self> {
+        let secret = var("SUPABASE_JWT_SECRET").filter(|s| !s.is_empty());
+        let jwks_uri = var("SUPABASE_JWKS_URI")
+            .filter(|s| !s.trim().is_empty())
+            .or_else(|| {
+                var("SUPABASE_URL").and_then(|u| {
+                    let u = u.trim().trim_end_matches('/');
+                    (!u.is_empty()).then(|| format!("{u}/auth/v1/.well-known/jwks.json"))
+                })
+            });
+        if secret.is_none() && jwks_uri.is_none() {
+            return None;
+        }
+        Some(Self::new(
+            jwks_uri.unwrap_or_default(),
+            secret.as_deref().map(str::as_bytes),
+            var("SUPABASE_JWT_ISSUER"),
+            None,
+        ))
+    }
+
     /// Fetch the JWKS from GoTrue and swap the pre-parsed keys into the cache.
     pub async fn refresh(&self) -> Result<(), VerifyError> {
         let set: JwkSet = self
@@ -145,6 +181,12 @@ impl JwtVerifier {
     /// the pre-parsed JWKS key by `kid`. Validates exp (+ issuer/audience when
     /// configured).
     pub fn verify<T: DeserializeOwned>(&self, token: &str) -> Result<T, VerifyError> {
+        let out = self.check(token);
+        record_verify(token, out.is_ok());
+        out
+    }
+
+    fn check<T: DeserializeOwned>(&self, token: &str) -> Result<T, VerifyError> {
         let header = decode_header(token).map_err(|e| VerifyError::Invalid(e.to_string()))?;
         let key = self.key_for(&header)?;
         let mut validation = Validation::new(header.alg);
@@ -171,16 +213,22 @@ impl JwtVerifier {
         &self,
         token: &str,
     ) -> Result<T, VerifyError> {
-        match self.verify(token) {
+        let out = self.check_refreshed(token).await;
+        record_verify(token, out.is_ok());
+        out
+    }
+
+    async fn check_refreshed<T: DeserializeOwned>(&self, token: &str) -> Result<T, VerifyError> {
+        match self.check(token) {
             Err(VerifyError::NoKey(Algorithm::ES256, _)) => {}
             other => return other,
         }
         let _flight = self.inner.miss_refresh.lock().await;
-        match self.verify(token) {
+        match self.check(token) {
             Err(VerifyError::NoKey(Algorithm::ES256, _)) => {}
             other => return other,
         }
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let last = self.inner.last_miss_refresh.load(Ordering::Acquire);
         if now - last >= MISS_REFRESH_MIN_SECS {
             self.inner.last_miss_refresh.store(now, Ordering::Release);
@@ -188,7 +236,7 @@ impl JwtVerifier {
                 tracing::warn!(error = %e, "jwks refresh-on-miss failed; serving cached keys");
             }
         }
-        self.verify(token)
+        self.check(token)
     }
 
     fn key_for(&self, header: &Header) -> Result<DecodingKey, VerifyError> {
@@ -209,6 +257,92 @@ impl JwtVerifier {
                     .ok_or_else(|| VerifyError::NoKey(Algorithm::ES256, Some(kid.to_string())))
             }
             other => Err(VerifyError::NoKey(other, header.kid.clone())),
+        }
+    }
+}
+
+/// Logs and counts one verification, so each HS256 holder shows up before the
+/// secret is withdrawn. `role`/`iss` come only from a verified token, keeping labels bounded.
+pub fn record_verify(token: &str, ok: bool) {
+    let seen = Seen::read(token, ok);
+    tracing::debug!(
+        alg = seen.alg,
+        kid = seen.kid.as_deref().unwrap_or(""),
+        role = %seen.role,
+        iss = %seen.iss,
+        ok,
+        "jwt verify"
+    );
+    static HS256_NEXT: AtomicI64 = AtomicI64::new(0);
+    if hs256_due(&HS256_NEXT, jiff::Timestamp::now().as_second(), &seen, ok) {
+        let service = std::env::current_exe()
+            .ok()
+            .and_then(|p| Some(p.file_stem()?.to_string_lossy().into_owned()))
+            .unwrap_or_default();
+        // Vector's level_gate drops info before ClickHouse.
+        tracing::warn!(target: HS256_TARGET, alg = seen.alg, service = %service, "legacy jwt verified");
+    }
+    #[cfg(feature = "prometheus")]
+    metrics::counter!(
+        "jwt_verify_total",
+        "alg" => seen.alg,
+        "role" => seen.role,
+        "iss" => seen.iss,
+        "result" => if ok { "ok" } else { "error" }
+    )
+    .increment(1);
+}
+
+fn hs256_due(next: &AtomicI64, now: i64, seen: &Seen, ok: bool) -> bool {
+    ok && seen.alg == "HS256"
+        && next
+            .try_update(Ordering::AcqRel, Ordering::Acquire, |at| {
+                (now >= at).then_some(now + HS256_LOG_EVERY_SECS)
+            })
+            .is_ok()
+}
+
+#[derive(Debug, Default, PartialEq)]
+struct Seen {
+    alg: &'static str,
+    kid: Option<String>,
+    role: String,
+    iss: String,
+}
+
+#[derive(Default, Deserialize)]
+struct RoleIss {
+    #[serde(default)]
+    role: String,
+    #[serde(default)]
+    iss: String,
+}
+
+impl Seen {
+    fn read(token: &str, ok: bool) -> Self {
+        let Ok(header) = decode_header(token) else {
+            return Self {
+                alg: "invalid",
+                ..Self::default()
+            };
+        };
+        let RoleIss { role, iss } = if ok {
+            insecure_decode::<RoleIss>(token)
+                .map(|d| d.claims)
+                .unwrap_or_default()
+        } else {
+            RoleIss::default()
+        };
+        let alg = match header.alg {
+            Algorithm::HS256 => "HS256",
+            Algorithm::ES256 => "ES256",
+            _ => "other",
+        };
+        Self {
+            alg,
+            kid: header.kid,
+            role,
+            iss,
         }
     }
 }
@@ -234,7 +368,7 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
     const ES256_JWKS: &str = r#"{"keys":[{"kty":"EC","crv":"P-256","x":"j2rgEJLo0gRbAeA7u7aJQ--x7yD-5Msn89qQ5z8n_Qo","y":"cZ5wojMrGz-Qb795EnDmyq5goqENH5NfmMgykx-KJV8","kid":"test-es256","alg":"ES256","use":"sig"}]}"#;
 
     fn future() -> i64 {
-        chrono::Utc::now().timestamp() + 3600
+        jiff::Timestamp::now().as_second() + 3600
     }
 
     fn sign(alg: Algorithm, kid: Option<&str>, key: &EncodingKey, sub: &str) -> String {
@@ -315,6 +449,92 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
         assert!(matches!(
             v.verify::<TestClaims>(&token),
             Err(VerifyError::NoKey(Algorithm::HS256, _))
+        ));
+    }
+
+    #[test]
+    fn seen_reads_claims_only_from_a_verified_token() {
+        let key = EncodingKey::from_secret(b"s");
+        let claims =
+            serde_json::json!({"sub": "u", "exp": future(), "role": "service_role", "iss": "sb"});
+        let token = encode(&Header::new(Algorithm::HS256), &claims, &key).unwrap();
+        assert_eq!(
+            Seen::read(&token, true),
+            Seen {
+                alg: "HS256",
+                kid: None,
+                role: "service_role".into(),
+                iss: "sb".into(),
+            }
+        );
+        let rejected = Seen::read(&token, false);
+        assert_eq!((rejected.alg, rejected.role.as_str()), ("HS256", ""));
+        assert_eq!(Seen::read("not-a-jwt", false).alg, "invalid");
+    }
+
+    #[test]
+    fn only_a_verified_hs256_token_is_announced_and_once_a_window() {
+        let seen = |alg| Seen {
+            alg,
+            ..Seen::default()
+        };
+        let next = AtomicI64::new(0);
+        assert!(!hs256_due(&next, 1_000, &seen("ES256"), true));
+        assert!(!hs256_due(&next, 1_000, &seen("HS256"), false));
+        assert!(hs256_due(&next, 1_000, &seen("HS256"), true));
+        let reopens = 1_000 + HS256_LOG_EVERY_SECS;
+        assert!(!hs256_due(&next, reopens - 1, &seen("HS256"), true));
+        assert!(hs256_due(&next, reopens, &seen("HS256"), true));
+    }
+
+    fn vars(pairs: &'static [(&'static str, &'static str)]) -> impl Fn(&str) -> Option<String> {
+        move |k| {
+            pairs
+                .iter()
+                .find(|(n, _)| *n == k)
+                .map(|(_, v)| v.to_string())
+        }
+    }
+
+    #[test]
+    fn from_vars_needs_a_secret_or_a_jwks_uri() {
+        assert!(JwtVerifier::from_vars(vars(&[])).is_none());
+        assert!(JwtVerifier::from_vars(vars(&[("SUPABASE_JWT_SECRET", "")])).is_none());
+        assert!(JwtVerifier::from_vars(vars(&[("SUPABASE_JWT_ISSUER", "supabase")])).is_none());
+    }
+
+    #[test]
+    fn from_vars_derives_the_jwks_uri_from_the_supabase_url() {
+        let v = JwtVerifier::from_vars(vars(&[("SUPABASE_URL", " https://sb.example/ ")])).unwrap();
+        assert_eq!(
+            v.inner.jwks_uri,
+            "https://sb.example/auth/v1/.well-known/jwks.json"
+        );
+        assert!(v.inner.hs256.is_none());
+        let v = JwtVerifier::from_vars(vars(&[
+            ("SUPABASE_URL", "https://sb.example"),
+            ("SUPABASE_JWKS_URI", "https://keys.example/jwks"),
+        ]))
+        .unwrap();
+        assert_eq!(v.inner.jwks_uri, "https://keys.example/jwks");
+    }
+
+    #[test]
+    fn from_vars_holds_tokens_to_the_issuer() {
+        let v = JwtVerifier::from_vars(vars(&[
+            ("SUPABASE_JWT_SECRET", "legacy-shared-secret"),
+            ("SUPABASE_JWT_ISSUER", "supabase"),
+        ]))
+        .unwrap();
+        let key = EncodingKey::from_secret(b"legacy-shared-secret");
+        let mint = |iss: &str| {
+            let claims = serde_json::json!({"sub": "u1", "exp": future(), "iss": iss});
+            encode(&Header::new(Algorithm::HS256), &claims, &key).unwrap()
+        };
+        assert_eq!(v.verify::<TestClaims>(&mint("supabase")).unwrap().sub, "u1");
+        assert!(matches!(
+            v.verify::<TestClaims>(&mint("elsewhere")),
+            Err(VerifyError::Invalid(_))
         ));
     }
 

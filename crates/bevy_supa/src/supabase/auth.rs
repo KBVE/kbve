@@ -42,11 +42,27 @@ where
     });
 }
 
+/// Ends every session of this person, on every device.
 pub fn sign_out<F>(config: &SupabaseConfig, access_token: &str, callback: F)
 where
     F: FnOnce(Result<(), SupabaseError>) + Send + 'static,
 {
-    let url = config.auth_url("logout");
+    end_sessions(config.auth_url("logout"), config, access_token, callback);
+}
+
+/// Ends only the session this token belongs to.
+pub fn sign_out_here<F>(config: &SupabaseConfig, access_token: &str, callback: F)
+where
+    F: FnOnce(Result<(), SupabaseError>) + Send + 'static,
+{
+    let url = config.auth_url("logout?scope=local");
+    end_sessions(url, config, access_token, callback);
+}
+
+fn end_sessions<F>(url: String, config: &SupabaseConfig, access_token: &str, callback: F)
+where
+    F: FnOnce(Result<(), SupabaseError>) + Send + 'static,
+{
     let auth_header = format!("Bearer {}", access_token);
     let mut request = Request::post(&url, vec![]);
     request.headers = ehttp::Headers::new(&[
@@ -102,7 +118,7 @@ where
     });
 }
 
-fn parse_auth_response(response: ehttp::Response) -> Result<Session, SupabaseError> {
+pub(super) fn parse_auth_response(response: ehttp::Response) -> Result<Session, SupabaseError> {
     if !response.ok {
         let message = String::from_utf8_lossy(&response.bytes).to_string();
         return Err(SupabaseError::HttpError {

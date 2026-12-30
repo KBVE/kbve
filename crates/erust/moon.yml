@@ -1,19 +1,16 @@
-# egui and eframe components, migrated from the legacy Nx workspace at
-# KBVE/kbve packages/rust/erust.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# egui/eframe desktop and wasm shell over bevy_supa's auth, with holy doing the
+# field validation on the way in.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
 dependsOn:
+    - 'bevy_supa'
     - 'holy'
 
 owners:
     defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
 
 tags: ['crates']

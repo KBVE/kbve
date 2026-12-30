@@ -1,5 +1,5 @@
 //! Empire snapshot FFI — Unity publishes a serialized
-//! [`EmpireSnapshot`](../../../../packages/data/proto/empire/empire.proto)
+//! [`EmpireSnapshot`](../../../schemas/proto/kbve/empire/v1/empire.proto)
 //! every couple seconds; Rust holds it under a global mutex so the
 //! background ticker can read + mutate it independently of Unity's
 //! frame loop, then Unity pulls the updated bytes back via

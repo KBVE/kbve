@@ -155,7 +155,7 @@ impl From<ThinRedisCommand> for RedisEnvelope {
                     ttl,
                 },
                 ttl_seconds: ttl,
-                timestamp: Some(chrono::Utc::now().timestamp_millis() as u64),
+                timestamp: Some(jiff::Timestamp::now().as_millisecond() as u64),
                 response_tx: None,
             },
             ThinRedisCommand::Get { key } => RedisEnvelope::get(key),
@@ -586,7 +586,7 @@ fn parse_pubsub_message(msg: &RedisMessage) -> Option<RedisEventEnvelope> {
 
     Some(RedisEventEnvelope {
         channel: key.clone(),
-        received_at: chrono::Utc::now().timestamp_millis() as u64,
+        received_at: jiff::Timestamp::now().as_millisecond() as u64,
         event: RedisEventObject {
             object: Some(redis_event_object::Object::Update(update)),
         },
@@ -702,7 +702,7 @@ where
     RedisKeyUpdate {
         key: key.as_ref().to_string(),
         state: Some(State::Value(value.as_ref().to_string())),
-        timestamp: chrono::Utc::now().timestamp_millis() as u64,
+        timestamp: jiff::Timestamp::now().as_millisecond() as u64,
     }
 }
 
@@ -713,7 +713,7 @@ where
     RedisKeyUpdate {
         key: key.as_ref().to_string(),
         state: Some(State::Deleted(true)),
-        timestamp: chrono::Utc::now().timestamp_millis() as u64,
+        timestamp: jiff::Timestamp::now().as_millisecond() as u64,
     }
 }
 
@@ -979,7 +979,7 @@ pub fn set_with_ttl(key: String, value: String, ttl: u64) -> RedisEnvelope {
             ttl: Some(ttl),
         },
         ttl_seconds: Some(ttl),
-        timestamp: Some(chrono::Utc::now().timestamp_millis() as u64),
+        timestamp: Some(jiff::Timestamp::now().as_millisecond() as u64),
         response_tx: None,
     }
 }

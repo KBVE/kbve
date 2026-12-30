@@ -23,14 +23,14 @@
 
 use std::{
     num::NonZeroUsize,
-    sync::Arc,
+    sync::{Arc, Weak},
     time::{Duration, Instant},
 };
 
 use dashmap::{DashMap, mapref::entry::Entry};
 use fred::clients::Pool as ValkeyPool;
 use fred::prelude::*;
-use fred::types::Expiration;
+use fred::types::{Expiration, SetOptions};
 use lru::LruCache;
 use serde::{Serialize, de::DeserializeOwned};
 use tokio::sync::{Mutex, broadcast};
@@ -41,6 +41,12 @@ use crate::entity::error::JediError;
 /// this only trips when a connection is stale/blocked, in which case the cache
 /// degrades to a miss rather than hanging the request.
 const L2_OP_TIMEOUT: Duration = Duration::from_millis(250);
+/// INCRBY, and an expiry for a counter that has none, as one step.
+const WINDOW_ADD: &str = "local n = redis.call('INCRBY', KEYS[1], ARGV[1]) \
+     if redis.call('PTTL', KEYS[1]) < 0 then redis.call('PEXPIRE', KEYS[1], ARGV[2]) end \
+     return n";
+const L2_CONNECT_WAIT: Duration = Duration::from_secs(3);
+const L2_WATCH_EVERY: Duration = Duration::from_secs(5);
 
 #[derive(Debug, Clone)]
 pub struct KvCacheConfig {
@@ -83,7 +89,7 @@ pub struct KvCache {
     l1: Mutex<LruCache<String, L1Entry>>,
     l2: Option<ValkeyPool>,
     #[allow(clippy::type_complexity)]
-    inflight: DashMap<String, broadcast::Sender<Result<Arc<[u8]>, String>>>,
+    inflight: Inflight,
     /// `tag → set<qualified_key>` reverse index for L1 invalidation.
     /// L2 mirrors this in `<namespace>:tag:<tag>` Redis SETs.
     tag_index: DashMap<Arc<str>, dashmap::DashSet<Arc<str>>>,
@@ -93,19 +99,26 @@ impl KvCache {
     pub fn new(cfg: KvCacheConfig, l2: Option<ValkeyPool>) -> Arc<Self> {
         let l2 = if cfg.l2_enabled { l2 } else { None };
         let l1 = Mutex::new(LruCache::new(cfg.l1_capacity));
-        Arc::new(Self {
+        let cache = Arc::new(Self {
             cfg,
             l1,
             l2,
             inflight: DashMap::new(),
             tag_index: DashMap::new(),
-        })
+        });
+        if cache.l2.is_some()
+            && let Ok(rt) = tokio::runtime::Handle::try_current()
+        {
+            rt.spawn(watch_l2(Arc::downgrade(&cache), cache.l2_connected()));
+        }
+        cache
     }
 
     /// Construct from env. Builds a fred pool against
     /// `KBVE_KV_URL` / `REDIS_URL` (size `KBVE_KV_POOL_SIZE`,
-    /// default 4) when `KBVE_KV_L2_ENABLED` is on. On pool build
-    /// failure the cache stays L1-only and a warning is logged.
+    /// default 4) when `KBVE_KV_L2_ENABLED` is on. A Valkey that is not up
+    /// yet is retried in the background; only a URL or pool that cannot be
+    /// built leaves the cache L1-only.
     pub async fn from_env() -> Arc<Self> {
         let cfg = KvCacheConfig::from_env();
         let l2 = if cfg.l2_enabled {
@@ -120,6 +133,12 @@ impl KvCache {
             None
         };
         Self::new(cfg, l2)
+    }
+
+    pub fn l2_connected(&self) -> bool {
+        self.l2
+            .as_ref()
+            .is_some_and(|pool| pool.clients().iter().any(|c| c.is_connected()))
     }
 
     pub fn config(&self) -> &KvCacheConfig {
@@ -200,29 +219,38 @@ impl KvCache {
         Fut: std::future::Future<Output = Result<T, JediError>> + Send,
         TagFn: FnOnce(&T) -> Vec<String> + Send,
     {
-        let receiver = match self.inflight.entry(qualified.to_string()) {
-            Entry::Occupied(o) => {
-                metrics_inc("kbve_kv_inflight_share");
-                Some(o.get().subscribe())
-            }
-            Entry::Vacant(v) => {
-                let (tx, _rx) = broadcast::channel(1);
-                v.insert(tx);
-                None
+        // A leader that is dropped mid-fetch -- a client gone, a request
+        // timeout -- used to leave its entry behind, and every later caller
+        // for the key waited on a sender that would never send. The guard
+        // removes it however the leader ends; followers see the channel close
+        // and one of them leads instead.
+        let mut guard = loop {
+            let receiver = match self.inflight.entry(qualified.to_string()) {
+                Entry::Occupied(o) => {
+                    metrics_inc("kbve_kv_inflight_share");
+                    o.get().subscribe()
+                }
+                Entry::Vacant(v) => {
+                    let (tx, _rx) = broadcast::channel(1);
+                    v.insert(tx);
+                    break InflightGuard {
+                        map: &self.inflight,
+                        key: qualified,
+                        armed: true,
+                    };
+                }
+            };
+            let mut rx = receiver;
+            match rx.recv().await {
+                Ok(Ok(bytes)) => return Ok(bytes),
+                Ok(Err(s)) => {
+                    return Err(JediError::Internal(
+                        format!("kv single-flight upstream: {s}").into(),
+                    ));
+                }
+                Err(_) => continue,
             }
         };
-
-        if let Some(mut rx) = receiver {
-            return match rx.recv().await {
-                Ok(Ok(bytes)) => Ok(bytes),
-                Ok(Err(s)) => Err(JediError::Internal(
-                    format!("kv single-flight upstream: {s}").into(),
-                )),
-                Err(_) => Err(JediError::Internal(
-                    "kv single-flight channel closed".into(),
-                )),
-            };
-        }
 
         let outcome = fetch().await;
         let (bytes, tags, err_str): (Option<Arc<[u8]>>, Vec<String>, Option<String>) =
@@ -234,6 +262,7 @@ impl KvCache {
                 Err(e) => (None, Vec::new(), Some(e.to_string())),
             };
 
+        guard.armed = false;
         if let Some((_, tx)) = self.inflight.remove(qualified) {
             let payload = match (&bytes, &err_str) {
                 (Some(b), _) => Ok(Arc::clone(b)),
@@ -313,19 +342,21 @@ impl KvCache {
             .map(|(_, set)| set.into_iter().collect())
             .unwrap_or_default();
         let l1_count = l1_keys.len();
-        {
+        let popped: Vec<(Arc<str>, L1Entry)> = {
             let mut l1 = self.l1.lock().await;
-            for k in &l1_keys {
-                if let Some(entry) = l1.pop(&**k) {
-                    let other_tags: Vec<Arc<str>> = entry
-                        .tags
-                        .iter()
-                        .filter(|t| **t != qualified_tag)
-                        .cloned()
-                        .collect();
-                    drop(other_tags);
-                }
-            }
+            l1_keys
+                .iter()
+                .filter_map(|k| l1.pop(&**k).map(|e| (Arc::clone(k), e)))
+                .collect()
+        };
+        for (key, entry) in &popped {
+            let others: Vec<Arc<str>> = entry
+                .tags
+                .iter()
+                .filter(|t| **t != qualified_tag)
+                .cloned()
+                .collect();
+            self.tag_index_remove_key(key, &others);
         }
 
         if let Some(pool) = &self.l2 {
@@ -337,10 +368,15 @@ impl KvCache {
                     Vec::new()
                 }
             };
-            for m in &members {
-                let _: Result<i64, _> = pool.del(m.as_str()).await;
+            // One DEL for the members and the set, under the L2 bound: this
+            // runs on the write path, where a member-at-a-time loop against
+            // a slow Valkey cost a round trip per key.
+            let mut keys: Vec<String> = members;
+            keys.push(tag_set_key.to_string());
+            let del = pool.del::<i64, _>(keys);
+            if tokio::time::timeout(L2_OP_TIMEOUT, del).await.is_err() {
+                tracing::warn!(tag = %tag, "[KvCache] L2 tag invalidation timed out");
             }
-            let _: Result<i64, _> = pool.del(&*tag_set_key).await;
         }
 
         Ok(l1_count)
@@ -364,6 +400,7 @@ impl KvCache {
             if let Some(set) = self.tag_index.get(tag) {
                 set.remove(qualified_key);
             }
+            self.tag_index.remove_if(tag, |_, set| set.is_empty());
         }
     }
 
@@ -371,15 +408,20 @@ impl KvCache {
         format!("{}:{}", self.cfg.namespace, key)
     }
 
+    /// A hit counts as use, so the LRU keeps what is read rather than what
+    /// was written last.
     async fn l1_get(&self, key: &str) -> Option<Arc<[u8]>> {
         let mut l1 = self.l1.lock().await;
-        let body = match l1.peek(key) {
+        let body = match l1.get(key) {
             Some(e) if e.expires_at > Instant::now() => Some(Arc::clone(&e.body)),
             Some(_) => None,
             None => return None,
         };
-        if body.is_none() {
-            l1.pop(key);
+        if body.is_none()
+            && let Some(expired) = l1.pop(key)
+        {
+            drop(l1);
+            self.tag_index_remove_key(key, &expired.tags);
         }
         body
     }
@@ -404,7 +446,22 @@ impl KvCache {
             tags: tag_slice,
             expires_at: Instant::now() + ttl,
         };
-        self.l1.lock().await.put(key, entry);
+        // Whatever the put displaces -- the LRU's oldest, or this key's own
+        // previous entry -- leaves the tag index with it, which otherwise
+        // grew by every key ever cached for the life of the pod.
+        let displaced = self.l1.lock().await.push(key, entry);
+        if let Some((old_key, old)) = displaced {
+            let stale: Vec<Arc<str>> = if *old_key == *qualified_key {
+                old.tags
+                    .iter()
+                    .filter(|t| !tag_arcs.contains(t))
+                    .cloned()
+                    .collect()
+            } else {
+                old.tags.to_vec()
+            };
+            self.tag_index_remove_key(&old_key, &stale);
+        }
     }
 
     async fn l2_get(&self, key: &str) -> Option<Vec<u8>> {
@@ -457,11 +514,94 @@ impl KvCache {
     pub async fn check_rate(&self, key: &str, window_secs: u64) -> Option<u64> {
         let pool = self.l2.as_ref()?;
         let rkey = self.qualified(&format!("rl:{key}"));
-        let count: i64 = pool.incr::<i64, _>(&rkey).await.ok()?;
-        if count == 1 {
-            let _ = pool.expire::<(), _>(&rkey, window_secs as i64, None).await;
-        }
+        let count = window_incr(pool, &rkey, 1, Duration::from_secs(window_secs))
+            .await
+            .ok()?;
         Some(count.max(0) as u64)
+    }
+
+    /// Takes back one count [`check_rate`](Self::check_rate) added for `key`.
+    pub async fn rate_undo(&self, key: &str) -> Option<()> {
+        let pool = self.l2.as_ref()?;
+        let rkey = self.qualified(&format!("rl:{key}"));
+        pool.decr::<i64, _>(&rkey).await.ok().map(drop)
+    }
+
+    /// Time left in the window [`check_rate`](Self::check_rate) opened for `key`.
+    /// A counter with no expiry would refuse forever, so it is given one.
+    pub async fn rate_ttl(&self, key: &str, window_secs: u64) -> Option<Duration> {
+        let pool = self.l2.as_ref()?;
+        let rkey = self.qualified(&format!("rl:{key}"));
+        let ms: i64 = pool.pttl::<i64, _>(&rkey).await.ok()?;
+        if ms == -1 {
+            let _ = pool.expire::<(), _>(&rkey, window_secs as i64, None).await;
+            return Some(Duration::from_secs(window_secs));
+        }
+        (ms > 0).then(|| Duration::from_millis(ms as u64))
+    }
+
+    /// Adds `by` to the window counter at `key` and returns the count after;
+    /// the window opens in the same step as its first count, and `by` 0 only
+    /// reads. `None` when Valkey is unreachable or slower than the L2 timeout.
+    pub async fn window_add(&self, key: &str, by: u64, window: Duration) -> Option<u64> {
+        let pool = self.l2.as_ref()?;
+        let rkey = self.qualified(&format!("rl:{key}"));
+        let op = async {
+            if by == 0 {
+                pool.get::<Option<i64>, _>(&rkey)
+                    .await
+                    .map(|n| n.unwrap_or(0))
+            } else {
+                window_incr(pool, &rkey, by, window).await
+            }
+        };
+        match tokio::time::timeout(L2_OP_TIMEOUT, op).await {
+            Ok(Ok(n)) => Some(n.max(0) as u64),
+            Ok(Err(e)) => {
+                metrics_inc("kbve_kv_window_error");
+                static WARNED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+                let now = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map_or(0, |d| d.as_secs());
+                let last = WARNED.load(std::sync::atomic::Ordering::Relaxed);
+                if now.saturating_sub(last) >= 60
+                    && WARNED
+                        .compare_exchange(
+                            last,
+                            now,
+                            std::sync::atomic::Ordering::Relaxed,
+                            std::sync::atomic::Ordering::Relaxed,
+                        )
+                        .is_ok()
+                {
+                    tracing::warn!(error = %e, "[KvCache] window count failed");
+                }
+                None
+            }
+            Err(_) => {
+                metrics_inc("kbve_kv_l2_timeout");
+                None
+            }
+        }
+    }
+
+    /// Time left in the window [`window_add`](Self::window_add) opened at `key`.
+    pub async fn window_left(&self, key: &str, window: Duration) -> Option<Duration> {
+        let pool = self.l2.as_ref()?;
+        let rkey = self.qualified(&format!("rl:{key}"));
+        let ms = tokio::time::timeout(L2_OP_TIMEOUT, pool.pttl::<i64, _>(&rkey))
+            .await
+            .ok()?
+            .ok()?;
+        if ms == -1 {
+            let _ = tokio::time::timeout(
+                L2_OP_TIMEOUT,
+                pool.pexpire::<(), _>(&rkey, window.as_millis().max(1) as i64, None),
+            )
+            .await;
+            return Some(window);
+        }
+        (ms > 0).then(|| Duration::from_millis(ms as u64))
     }
 
     /// Append `value` to a capped Valkey list and trim it to the newest
@@ -505,6 +645,116 @@ impl KvCache {
             _ => None,
         }
     }
+
+    /// Claim `key` for `ttl` if nothing holds it: `Some(None)` when this call
+    /// took it, `Some(Some(value))` with whatever holds it otherwise. `None`
+    /// when L2 is unavailable -- an in-process fallback could not see other
+    /// pods' claims, so the caller decides what an unprotected write means.
+    pub async fn kv_claim(&self, key: &str, value: &str, ttl: Duration) -> Option<Option<String>> {
+        let pool = self.l2.as_ref()?;
+        let qkey = self.qualified(key);
+        let ttl_secs = ttl.as_secs().max(1) as i64;
+        let fut = pool.set::<Option<String>, _, _>(
+            &qkey,
+            value,
+            Some(Expiration::EX(ttl_secs)),
+            Some(SetOptions::NX),
+            false,
+        );
+        match tokio::time::timeout(L2_OP_TIMEOUT, fut).await {
+            Ok(Ok(Some(_))) => Some(None),
+            Ok(Ok(None)) => {
+                let get = pool.get::<Option<String>, _>(&qkey);
+                match tokio::time::timeout(L2_OP_TIMEOUT, get).await {
+                    Ok(Ok(Some(held))) => Some(Some(held)),
+                    // Expired between the two calls; reporting it as held
+                    // makes the caller retry rather than write unclaimed.
+                    Ok(Ok(None)) => Some(Some(String::new())),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
+    /// Overwrite `key` for `ttl`, e.g. to replace a claim with its result.
+    pub async fn kv_set_str_ttl(&self, key: &str, value: &str, ttl: Duration) -> Option<()> {
+        let pool = self.l2.as_ref()?;
+        let qkey = self.qualified(key);
+        let ttl_secs = ttl.as_secs().max(1) as i64;
+        let fut = pool.set::<(), _, _>(&qkey, value, Some(Expiration::EX(ttl_secs)), None, false);
+        match tokio::time::timeout(L2_OP_TIMEOUT, fut).await {
+            Ok(Ok(())) => Some(()),
+            _ => None,
+        }
+    }
+
+    /// Release a claim whose write failed, so a retry is not refused.
+    pub async fn kv_delete(&self, key: &str) -> Option<()> {
+        let pool = self.l2.as_ref()?;
+        let qkey = self.qualified(key);
+        match tokio::time::timeout(L2_OP_TIMEOUT, pool.del::<i64, _>(&qkey)).await {
+            Ok(Ok(_)) => Some(()),
+            _ => None,
+        }
+    }
+}
+
+type Inflight = DashMap<String, broadcast::Sender<Result<Arc<[u8]>, String>>>;
+
+struct InflightGuard<'a> {
+    map: &'a Inflight,
+    key: &'a str,
+    armed: bool,
+}
+
+impl Drop for InflightGuard<'_> {
+    fn drop(&mut self) {
+        if self.armed {
+            self.map.remove(self.key);
+        }
+    }
+}
+
+/// `/health` detail: `null` with no L2 configured, else whether it is connected.
+pub fn health_detail(kv: Option<&KvCache>) -> serde_json::Value {
+    match kv {
+        Some(kv) if kv.l2.is_some() => kv.l2_connected().into(),
+        _ => serde_json::Value::Null,
+    }
+}
+
+async fn window_incr(
+    pool: &ValkeyPool,
+    rkey: &str,
+    by: u64,
+    window: Duration,
+) -> Result<i64, Error> {
+    pool.eval(
+        WINDOW_ADD,
+        vec![rkey.to_string()],
+        vec![by.to_string(), window.as_millis().max(1).to_string()],
+    )
+    .await
+}
+
+async fn watch_l2(cache: Weak<KvCache>, mut was: bool) {
+    let mut tick = tokio::time::interval(L2_WATCH_EVERY);
+    loop {
+        tick.tick().await;
+        let Some(cache) = cache.upgrade() else {
+            return;
+        };
+        let now = cache.l2_connected();
+        if now != was {
+            if now {
+                tracing::info!(namespace = %cache.cfg.namespace, "[KvCache] L2 reconnected");
+            } else {
+                tracing::warn!(namespace = %cache.cfg.namespace, "[KvCache] L2 disconnected; serving L1 only");
+            }
+            was = now;
+        }
+    }
 }
 
 async fn build_valkey_pool() -> Result<ValkeyPool, String> {
@@ -517,7 +767,16 @@ async fn build_valkey_pool() -> Result<ValkeyPool, String> {
         .and_then(|s| s.parse().ok())
         .unwrap_or(4);
 
-    let config = Config::from_url(&url).map_err(|e| format!("invalid KV URL: {e}"))?;
+    connect_valkey_pool(&url, pool_size).await
+}
+
+/// Keeps retrying in the background when the first connection fails.
+pub async fn connect_valkey_pool(url: &str, pool_size: usize) -> Result<ValkeyPool, String> {
+    let mut config = Config::from_url(url).map_err(|e| format!("invalid KV URL: {e}"))?;
+    // fail_fast hands a refused first connection back as an error, and a pool
+    // dropped at boot stayed dropped: a service that started before Valkey ran
+    // L1-only until restarted. Off, the reconnect policy covers that attempt too.
+    config.fail_fast = false;
     let pool = Builder::from_config(config)
         .set_policy(ReconnectPolicy::default())
         // Global ceiling on every command so a silently-broken connection
@@ -528,9 +787,16 @@ async fn build_valkey_pool() -> Result<ValkeyPool, String> {
         })
         .build_pool(pool_size)
         .map_err(|e| format!("KV pool build failed: {e}"))?;
-    pool.init()
-        .await
-        .map_err(|e| format!("KV pool init failed: {e}"))?;
+    drop(pool.connect());
+    match tokio::time::timeout(L2_CONNECT_WAIT, pool.wait_for_connect()).await {
+        Ok(Ok(())) => {}
+        Ok(Err(e)) => {
+            tracing::warn!(error = %e, "[KvCache] Valkey connect failed; retrying in the background");
+        }
+        Err(_) => {
+            tracing::warn!("[KvCache] Valkey not reachable yet; L2 attaches once it is");
+        }
+    }
     Ok(pool)
 }
 
@@ -635,6 +901,116 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(v, 200);
+    }
+
+    /// The tag index follows L1: once the LRU has let a key go, no tag still
+    /// lists it, however many distinct keys came and went.
+    #[tokio::test]
+    async fn the_tag_index_does_not_outlive_evicted_keys() {
+        let cache = KvCache::new(cfg(), None);
+        for i in 0..200u32 {
+            let _: u32 = cache
+                .get_or_fetch_json_tagged(
+                    &format!("k{i}"),
+                    None,
+                    || async move { Ok::<u32, JediError>(i) },
+                    move |_| vec![format!("user:{i}"), "all".into()],
+                )
+                .await
+                .unwrap();
+        }
+        let indexed: usize = cache.tag_index.iter().map(|e| e.value().len()).sum();
+        // Eight live keys, each under its own tag and "all".
+        assert_eq!(indexed, 16);
+        assert_eq!(cache.tag_index.len(), 9);
+
+        assert_eq!(cache.invalidate_tag("all").await.unwrap(), 8);
+        assert!(cache.tag_index.is_empty(), "{:?}", cache.tag_index.len());
+    }
+
+    /// A request dropped mid-fetch -- a client gone, a timeout -- must not
+    /// leave the key waiting on a fetch that will never finish: the next
+    /// caller, and any caller already waiting, fetches for itself.
+    #[tokio::test]
+    async fn a_cancelled_leader_does_not_strand_its_key() {
+        let cache = KvCache::new(cfg(), None);
+        let never = || std::future::pending::<Result<u32, JediError>>();
+
+        let leader = tokio::time::timeout(
+            Duration::from_millis(20),
+            cache.get_or_fetch_json("stuck", None, never),
+        );
+        let follower = async {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+            cache
+                .get_or_fetch_json("stuck", None, || async { Ok::<u32, JediError>(7) })
+                .await
+        };
+        let (cancelled, waited) = tokio::time::timeout(Duration::from_secs(1), async {
+            tokio::join!(leader, follower)
+        })
+        .await
+        .expect("a waiter hung on the cancelled leader");
+        assert!(cancelled.is_err());
+        assert_eq!(waited.unwrap(), 7);
+
+        let after = tokio::time::timeout(
+            Duration::from_secs(1),
+            cache.get_or_fetch_json("stuck", None, || async { Ok::<u32, JediError>(9) }),
+        )
+        .await
+        .expect("a later caller hung on the cancelled leader");
+        assert_eq!(after.unwrap(), 7, "the follower's fetch was cached");
+        assert!(cache.inflight.is_empty());
+    }
+
+    /// L1 is per pod, so a claim it held would not stop another pod's
+    /// duplicate; without L2 the answer is "unprotected", never "claimed".
+    #[tokio::test]
+    async fn a_claim_without_valkey_is_refused_not_faked() {
+        let cache = KvCache::new(cfg(), None);
+        let ttl = Duration::from_secs(60);
+        assert_eq!(cache.kv_claim("k", "v", ttl).await, None);
+        assert_eq!(cache.kv_set_str_ttl("k", "v", ttl).await, None);
+        assert_eq!(cache.kv_delete("k").await, None);
+    }
+
+    #[tokio::test]
+    async fn a_valkey_that_refuses_at_boot_keeps_its_pool() {
+        let port = std::net::TcpListener::bind("127.0.0.1:0")
+            .and_then(|l| l.local_addr())
+            .expect("free port")
+            .port();
+        let pool = connect_valkey_pool(&format!("redis://127.0.0.1:{port}"), 1)
+            .await
+            .expect("a refused connection is retried, not returned");
+        let cache = KvCache::new(
+            KvCacheConfig {
+                l2_enabled: true,
+                ..cfg()
+            },
+            Some(pool),
+        );
+
+        assert!(!cache.l2_connected());
+        assert_eq!(health_detail(Some(&cache)), serde_json::Value::Bool(false));
+        let started = Instant::now();
+        assert_eq!(cache.check_rate("k", 10).await, None);
+        assert!(started.elapsed() < Duration::from_secs(2));
+
+        let watched = Arc::downgrade(&cache);
+        drop(cache);
+        assert!(
+            watched.upgrade().is_none(),
+            "the L2 watcher holds the cache"
+        );
+    }
+
+    #[tokio::test]
+    async fn health_detail_is_null_without_l2() {
+        assert_eq!(health_detail(None), serde_json::Value::Null);
+        let cache = KvCache::new(cfg(), None);
+        assert_eq!(health_detail(Some(&cache)), serde_json::Value::Null);
     }
 
     #[tokio::test]
@@ -780,5 +1156,156 @@ mod tests {
             std::env::remove_var("KBVE_KV_L2_TTL_S");
             std::env::remove_var("KBVE_KV_L2_ENABLED");
         }
+    }
+
+    #[derive(Default)]
+    struct FakeValkey {
+        /// key → (count, pttl)
+        counters: std::collections::HashMap<String, (i64, Option<i64>)>,
+        commands: Vec<String>,
+    }
+
+    impl FakeValkey {
+        fn answer(&mut self, args: &[String]) -> String {
+            let name = args[0].to_ascii_uppercase();
+            if matches!(name.as_str(), "PING" | "CLIENT" | "INFO") {
+                return match name.as_str() {
+                    "PING" => "+PONG\r\n".into(),
+                    "CLIENT" => ":1\r\n".into(),
+                    _ => "$19\r\nredis_version:8.0.0\r\n".into(),
+                };
+            }
+            self.commands.push(name.clone());
+            match name.as_str() {
+                "INCR" => {
+                    let c = self.counters.entry(args[1].clone()).or_default();
+                    c.0 += 1;
+                    format!(":{}\r\n", c.0)
+                }
+                "EVAL" if args[1] == WINDOW_ADD && args[2] == "1" => {
+                    let c = self.counters.entry(args[3].clone()).or_default();
+                    c.0 += args[4].parse::<i64>().unwrap();
+                    c.1 = c.1.or(Some(args[5].parse().unwrap()));
+                    format!(":{}\r\n", c.0)
+                }
+                _ => "-ERR lost\r\n".into(),
+            }
+        }
+    }
+
+    async fn read_command<R: tokio::io::AsyncBufRead + Unpin>(r: &mut R) -> Option<Vec<String>> {
+        use tokio::io::{AsyncBufReadExt, AsyncReadExt};
+        let mut line = String::new();
+        r.read_line(&mut line).await.ok().filter(|n| *n > 0)?;
+        let parts: usize = line.trim().strip_prefix('*')?.parse().ok()?;
+        let mut args = Vec::new();
+        for _ in 0..parts {
+            line.clear();
+            r.read_line(&mut line).await.ok()?;
+            let len: usize = line.trim().strip_prefix('$')?.parse().ok()?;
+            let mut body = vec![0; len + 2];
+            r.read_exact(&mut body).await.ok()?;
+            body.truncate(len);
+            args.push(String::from_utf8(body).ok()?);
+        }
+        Some(args)
+    }
+
+    async fn fake_valkey() -> (Arc<KvCache>, Arc<std::sync::Mutex<FakeValkey>>) {
+        use tokio::io::{AsyncWriteExt, BufReader};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let state = Arc::new(std::sync::Mutex::new(FakeValkey::default()));
+        let shared = Arc::clone(&state);
+        tokio::spawn(async move {
+            while let Ok((socket, _)) = listener.accept().await {
+                let state = Arc::clone(&shared);
+                tokio::spawn(async move {
+                    let (r, mut w) = socket.into_split();
+                    let mut r = BufReader::new(r);
+                    while let Some(args) = read_command(&mut r).await {
+                        let reply = state.lock().unwrap().answer(&args);
+                        if w.write_all(reply.as_bytes()).await.is_err() {
+                            return;
+                        }
+                    }
+                });
+            }
+        });
+        let pool = connect_valkey_pool(&format!("redis://127.0.0.1:{port}"), 1)
+            .await
+            .unwrap();
+        let cache = KvCache::new(
+            KvCacheConfig {
+                l2_enabled: true,
+                ..cfg()
+            },
+            Some(pool),
+        );
+        (cache, state)
+    }
+
+    #[tokio::test]
+    async fn a_rate_count_and_its_expiry_are_one_command() {
+        let (cache, fake) = fake_valkey().await;
+        assert_eq!(cache.check_rate("k", 10).await, Some(1));
+        assert_eq!(cache.check_rate("k", 10).await, Some(2));
+        let fake = fake.lock().unwrap();
+        assert_eq!(fake.commands, ["EVAL", "EVAL"]);
+        assert_eq!(fake.counters["test:rl:k"], (2, Some(10_000)));
+    }
+
+    #[tokio::test]
+    async fn a_rate_counter_without_an_expiry_is_given_one() {
+        let (cache, fake) = fake_valkey().await;
+        fake.lock()
+            .unwrap()
+            .counters
+            .insert("test:rl:stuck".into(), (500, None));
+        assert_eq!(cache.check_rate("stuck", 60).await, Some(501));
+        let fake = fake.lock().unwrap();
+        assert_eq!(fake.counters["test:rl:stuck"], (501, Some(60_000)));
+    }
+
+    /// Runs against a real Valkey only when `KBVE_KV_TEST_URL` names one.
+    #[tokio::test]
+    async fn a_window_counts_atomically_and_a_read_leaves_nothing() {
+        let Ok(url) = std::env::var("KBVE_KV_TEST_URL") else {
+            return;
+        };
+        let pool =
+            fred::types::Builder::from_config(fred::types::config::Config::from_url(&url).unwrap())
+                .build_pool(1)
+                .unwrap();
+        pool.init().await.unwrap();
+        let mut c = cfg();
+        c.l2_enabled = true;
+        c.namespace = format!("jedi-test-{}", uuid::Uuid::new_v4());
+        let cache = KvCache::new(c, Some(pool.clone()));
+        let w = Duration::from_millis(400);
+        assert_eq!(cache.window_add("k", 0, w).await, Some(0));
+        let raw = cache.qualified("rl:k");
+        assert_eq!(pool.exists::<i64, _>(&raw).await.unwrap(), 0);
+        assert_eq!(cache.window_add("k", 1, w).await, Some(1));
+        assert_eq!(cache.window_add("k", 2, w).await, Some(3));
+        assert_eq!(cache.window_add("k", 0, w).await, Some(3));
+        let left = cache.window_left("k", w).await.unwrap();
+        assert!(left > Duration::ZERO && left <= w, "{left:?}");
+        pool.persist::<(), _>(&raw).await.unwrap();
+        assert_eq!(cache.window_add("k", 1, w).await, Some(4));
+        assert!(
+            pool.pttl::<i64, _>(&raw).await.unwrap() > 0,
+            "a lost expiry is set again"
+        );
+        tokio::time::sleep(w + Duration::from_millis(100)).await;
+        assert_eq!(cache.window_add("k", 1, w).await, Some(1));
+        assert_eq!(cache.window_left("gone", w).await, None);
+
+        let raw = cache.qualified("rl:r");
+        assert_eq!(cache.check_rate("r", 60).await, Some(1));
+        pool.persist::<(), _>(&raw).await.unwrap();
+        assert_eq!(cache.check_rate("r", 60).await, Some(2));
+        let ms: i64 = pool.pttl(&raw).await.unwrap();
+        assert!(ms > 0 && ms <= 60_000, "{ms}");
     }
 }

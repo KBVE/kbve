@@ -10,6 +10,7 @@
 # Database schema source of truth + migration files. Pairs with the
 # kilobase-prod GitHub Environment gate so we get review-time AND
 # deploy-time approval on every schema change.
+schemas/sql/                              @h0lybyte
 packages/data/sql/schema/                 @h0lybyte
 packages/data/sql/dbmate/migrations/      @h0lybyte
 

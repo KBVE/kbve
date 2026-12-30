@@ -1,7 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use crate::supabase::{Session, SupabaseConfig, SupabaseError, auth, functions, oauth};
+use crate::supabase::{Session, SupabaseConfig, SupabaseError, auth, functions, oauth, rest};
 
 #[derive(serde::Deserialize, serde::Serialize, Clone)]
 pub struct SupabaseClient {
@@ -190,6 +190,31 @@ impl SupabaseClient {
             loading_flag.store(false, Ordering::Release);
             callback(result);
         });
+    }
+
+    /// Call a PostgREST function as the player whose session this client holds.
+    ///
+    /// `schema` is `None` for `public`. The session is what authorises it, so
+    /// what a caller can reach here is exactly what the `authenticated` role is
+    /// granted -- nothing about holding this client widens that.
+    pub fn rpc<F>(
+        &self,
+        function: &str,
+        schema: Option<&str>,
+        body: &serde_json::Value,
+        callback: F,
+    ) where
+        F: FnOnce(Result<Vec<u8>, SupabaseError>) + Send + 'static,
+    {
+        let token = self.access_token();
+        rest::rpc(
+            &self.config,
+            function,
+            schema,
+            body,
+            token.as_deref(),
+            callback,
+        );
     }
 
     pub fn invoke_function<F>(&self, function_name: &str, body: &serde_json::Value, callback: F)

@@ -11,22 +11,21 @@ Builds as a `cdylib` (`libuniti.dylib` / `uniti.dll` / `libuniti.so`) and is con
 - `bevy_battle` — combat resolution
 - `bevy_skills` — skill / proc tables
 - `rusqlite` (bundled) — save-archive persistence, no system libsqlite3 dep
-- `zstd` (default-features off) — pure-Rust compression for save blobs
+- `zstd` (default-features off) — compression for save blobs
 
 ## Build
 
-Per-platform Nx targets copy the artifact straight into the Unity project's `Plugins/` tree and (on macOS) re-codesign it adhoc to satisfy Gatekeeper.
-
 ```sh
-moon run uniti:build-macos
-moon run uniti:build-windows
-moon run uniti:build-linux
-moon run uniti:build-all
+moon run uniti:build
 ```
+
+The per-platform targets (`build-macos` / `build-windows` / `build-linux` /
+`build-all`) that copied the artifact into the Unity project's `Plugins/` tree
+and re-codesigned it adhoc on macOS were removed. Copy the resulting library into the Unity project separately.
 
 ## Bindings
 
-`build.rs` runs `csbindgen` to emit the C# wrapper consumed by Unity. The generated file lives at:
+The Unity project keeps its C# wrapper in the following file. Building this crate does not regenerate it.
 
 ```
 apps/rareicon/unity/Assets/_RareIcon/Scripts/Native/Uniti.g.cs
