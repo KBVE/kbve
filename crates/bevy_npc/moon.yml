@@ -12,3 +12,10 @@ tags: ['crates']
 
 dependsOn:
     - 'kbve-proto'
+
+tasks:
+    # The default Bevy feature leaves the capture and pooling tests disabled.
+    test:
+        command: 'cargo test --features creature'
+        options:
+            mergeArgs: 'replace'

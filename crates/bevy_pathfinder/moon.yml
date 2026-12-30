@@ -10,3 +10,9 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    test:
+        command: 'cargo test --features tile-graph'
+        options:
+            mergeArgs: 'replace'
