@@ -27,9 +27,9 @@ locales/
 | chuckrpg         | `game.chuckrpg.json` is bundled by Vite and read through `apps/chuckrpg/game/src/words.ts`, whose keys are typed from English; `words.test.ts` holds the code and the catalog to each other |
 | cityvote.com     | `web.cityvote.json` is imported when Astro builds (`apps/cityvote/web/src/lib/i18n.ts`); a missing key fails the build, and `catalog.test.ts` holds Spanish to English's keys and slots |
 | rareicon web     | `/play` imports `web.rareicon.json` when Astro builds (`src/lib/play-words.ts`): English in the markup, every offered locale as JSON for the loader to swap in |
-| TypeScript       | not wired yet — `desktop-kbve` still has its own `src/i18n/en.json`                                      |
+| TypeScript       | not wired yet — `desktop` still has its own `src/i18n/en.json`                                      |
 
-Friendslop and desktop-kbve have not migrated to this workspace yet, so
+Friendslop and desktop have not migrated to this workspace yet, so
 rareicon is the only surface reading these catalogs today. Theirs are migrated
 ahead of them because a catalog that arrives with the app that needs it
 arrives as a copy, and then there are two.
@@ -47,7 +47,7 @@ translation ships by adding its files; the page hands the game its choice as
 ## Conventions
 
 - Nested objects, addressed with dotted keys (`settings.camera_name.first_person`).
-- Interpolation is `{{name}}`, matching the existing `desktop-kbve` helper.
+- Interpolation is `{{name}}`, matching the existing `desktop` helper.
 - Language names in `locales.json` are endonyms and are never translated: a
   picker is read by someone who cannot yet read the rest of the UI.
 

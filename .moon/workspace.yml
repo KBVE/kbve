@@ -126,7 +126,7 @@ projects:
 
         # Desktop shells (tauri)
         chuck-launcher: 'apps/chuckrpg/launcher'
-        desktop-kbve: 'apps/kbve/desktop-kbve'
+        kbve-desktop: 'apps/kbve/desktop'
 
         # isometric itself is no longer named here: it lives under apps/arcade,
         # which the glob above already registers by shape. Its rust crate still
