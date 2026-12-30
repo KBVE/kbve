@@ -425,20 +425,22 @@ fn resize_render_target_on_window_change(
     }
 }
 
+type FollowCameraFilter = (With<IsometricCamera>, Without<CameraFollowTarget>);
+
 fn camera_follow_target(
     target_query: Query<&GlobalTransform, (With<CameraFollowTarget>, Without<IsometricCamera>)>,
-    mut camera_query: Query<&mut Transform, (With<IsometricCamera>, Without<CameraFollowTarget>)>,
+    mut camera_query: Query<(Entity, &mut Transform), FollowCameraFilter>,
     config: Res<CameraConfig>,
     axes: Res<StableAxes>,
     mut subpixel: ResMut<SubPixelOffset>,
-    // Last desired position cached across frames so the pixel-snap math
+    // Last camera and desired position cached across frames so the pixel-snap math
     // skips when the player hasn't moved a meaningful fraction of a pixel.
-    mut last_desired: Local<Option<Vec3>>,
+    mut last_desired: Local<Option<(Entity, Vec3)>>,
 ) {
     let Ok(target_tf) = target_query.single() else {
         return;
     };
-    let Ok(mut camera_tf) = camera_query.single_mut() else {
+    let Ok((camera, mut camera_tf)) = camera_query.single_mut() else {
         return;
     };
 
@@ -448,12 +450,13 @@ fn camera_follow_target(
     // pixel step on any axis — saves 9 multiplications + 3 rounds per idle
     // frame and avoids retriggering `Changed<Transform>` on the camera.
     let skip_threshold_sq = (pixel_step * 0.01).powi(2);
-    if let Some(prev) = *last_desired
+    if let Some((previous_camera, prev)) = *last_desired
+        && previous_camera == camera
         && (desired - prev).length_squared() < skip_threshold_sq
     {
         return;
     }
-    *last_desired = Some(desired);
+    *last_desired = Some((camera, desired));
 
     let (snapped_right, rem_right) = pixel_snap_along_axis(desired, axes.right, pixel_step);
     let (snapped_up, rem_up) = pixel_snap_along_axis(desired, axes.up, pixel_step);
@@ -559,6 +562,40 @@ fn apply_subpixel_offset(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replacement_camera_follows_a_stationary_target() {
+        let mut app = App::new();
+        let config = CameraConfig::default();
+        app.insert_resource(StableAxes::from_offset(config.offset))
+            .insert_resource(config)
+            .init_resource::<SubPixelOffset>()
+            .add_systems(Update, camera_follow_target);
+        app.world_mut().spawn((
+            CameraFollowTarget,
+            GlobalTransform::from_translation(Vec3::new(1.25, 2.5, 3.75)),
+        ));
+        let first = app
+            .world_mut()
+            .spawn((IsometricCamera, Transform::default()))
+            .id();
+        app.update();
+        let expected = app.world().get::<Transform>(first).unwrap().translation;
+        assert_ne!(expected, Vec3::ZERO);
+        app.world_mut().despawn(first);
+        let replacement = app
+            .world_mut()
+            .spawn((IsometricCamera, Transform::default()))
+            .id();
+        app.update();
+        assert_eq!(
+            app.world()
+                .get::<Transform>(replacement)
+                .unwrap()
+                .translation,
+            expected
+        );
+    }
 
     #[test]
     fn default_config() {
