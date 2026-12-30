@@ -446,4 +446,15 @@ mod tests {
         assert!(walkable_line(&grid, (0, 0), (5, 5)));
         assert!(walkable_line(&grid, (0, 3), (5, 3)));
     }
+
+    #[test]
+    fn a_zero_length_route_still_requires_a_walkable_start() {
+        let mut grid = open(3, 3);
+        let start = (1, 1);
+        assert_eq!(astar_within(&grid, start, start, 0), Some(vec![start]));
+        block(&mut grid, 1, 1);
+        assert_eq!(astar(&grid, start, start), None);
+        assert_eq!(astar(&grid, start, (2, 2)), None);
+        assert_eq!(astar(&grid, (-1, 0), (-1, 0)), None);
+    }
 }
