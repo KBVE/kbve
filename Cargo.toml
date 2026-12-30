@@ -4,6 +4,7 @@ resolver = '2'
 members = [
 	'crates/*',
 	'tools/protoc-gen-prost',
+	'tools/protoc-gen-kbve-ue',
 	'apps/herbmail/server',
 	'apps/memesh/server',
 	'services/ballot',

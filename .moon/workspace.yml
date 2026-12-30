@@ -58,6 +58,9 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
+        # Writes the KBVERegistry plugin's USTRUCTs and decoders from kbve-proto's descriptor set.
+        protoc-gen-kbve-ue: 'tools/protoc-gen-kbve-ue'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
