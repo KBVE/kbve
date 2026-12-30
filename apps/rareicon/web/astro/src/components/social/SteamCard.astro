@@ -1,0 +1,177 @@
+---
+/**
+ * The Steam store card, rendered here rather than embedded from Steam.
+ *
+ * It used to be Steam's own widget in an iframe. That blends fine when it
+ * loads -- Steam's document is transparent and its card is dark -- but when it
+ * does not load it paints an opaque white rectangle in the middle of a dark
+ * page, and a blocked cross-origin frame cannot be styled, hidden or even
+ * detected from here: Chrome fires `load` for its error document and reports it
+ * as an opaque origin, identical in every respect a script can observe to a
+ * real one. Content blockers, strict tracking protection and DNS filters all
+ * produce it, which for this audience is a large minority of visitors.
+ *
+ * So the card is ours. It costs a live availability string -- the text below is
+ * maintained by hand rather than read from Steam -- and buys a panel that
+ * matches the site for everyone, one fewer third-party request, and no
+ * tracker to block.
+ *
+ * The art is served from this site for the same reason: the capsule on Steam's
+ * CDN is blocked by the same filters as the widget. It is a card-sized copy
+ * rather than the press header, which is the same picture at five times the
+ * width this lays out -- that one stays in public/ because the og:image meta
+ * points at it by absolute URL and wants a stable name.
+ */
+interface Props {
+	/** Steam app id, for the store link. */
+	appId: string;
+	/** Store page slug, as Steam spells it. */
+	slug: string;
+	name: string;
+	blurb: string;
+	/** Availability, as Steam shows it. Maintained here -- see above. */
+	status: string;
+	/** Locally hosted art, not Steam's CDN. */
+	image: string;
+	/** As the store page lists them; the full app and the demo differ. */
+	platforms?: string;
+	class?: string;
+}
+
+const {
+	appId,
+	slug,
+	name,
+	blurb,
+	status,
+	image,
+	platforms = 'Windows',
+	class: className,
+} = Astro.props;
+
+const href = `https://store.steampowered.com/app/${appId}/${slug}/`;
+---
+
+<a
+	class:list={['ri-steamcard', className]}
+	href={href}
+	target="_blank"
+	rel="noopener noreferrer">
+	<img
+		class="ri-steamcard__art"
+		src={image}
+		alt={`${name} on Steam`}
+		width="368"
+		height="172"
+		loading="lazy"
+		decoding="async"
+	/>
+	<div class="ri-steamcard__body">
+		<h3 class="ri-steamcard__title">
+			{name}<span class="ri-steamcard__on"> on Steam</span>
+		</h3>
+		<p class="ri-steamcard__blurb">{blurb}</p>
+		<p class="ri-steamcard__meta">
+			<span class="ri-steamcard__status">{status}</span>
+			<span class="ri-steamcard__platform">{platforms}</span>
+		</p>
+	</div>
+</a>
+
+<style>
+	.ri-steamcard {
+		display: grid;
+		grid-template-columns: 184px minmax(0, 1fr);
+		gap: var(--space-md);
+		align-items: center;
+		width: 100%;
+		max-width: 40.375rem; /* 646px, the width the widget occupied */
+		margin-inline: auto;
+		padding: var(--space-sm);
+		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-card);
+		background: var(--color-paper-2);
+		color: var(--color-ink);
+		text-decoration: none;
+		transition:
+			border-color var(--dur-micro) var(--ease-out),
+			background-color var(--dur-micro) var(--ease-out);
+	}
+
+	.ri-steamcard:hover {
+		border-color: var(--color-ink-2);
+		background: var(--color-paper-3);
+	}
+
+	.ri-steamcard:hover .ri-steamcard__title {
+		text-decoration-color: var(--color-accent);
+	}
+
+	.ri-steamcard:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+		transition: none;
+	}
+
+	.ri-steamcard:active {
+		background: var(--color-paper);
+	}
+
+	.ri-steamcard__art {
+		width: 100%;
+		height: auto;
+		display: block;
+		border-radius: var(--radius-card);
+		outline: 1px solid var(--color-rule);
+		outline-offset: -1px;
+	}
+
+	.ri-steamcard__body {
+		min-width: 0;
+	}
+
+	.ri-steamcard__title {
+		margin: 0;
+		max-width: none;
+		font-family: var(--font-display);
+		font-size: var(--text-lg);
+		font-weight: var(--display-weight);
+		line-height: 1.2;
+		color: var(--color-ink);
+		text-decoration: underline 1px transparent;
+		text-underline-offset: 0.16em;
+		transition: text-decoration-color var(--dur-micro) var(--ease-out);
+	}
+
+	.ri-steamcard__blurb {
+		margin: var(--space-xs) 0 0;
+		font-family: var(--font-body);
+		font-size: var(--text-sm);
+		line-height: 1.5;
+		color: var(--color-ink-2);
+	}
+
+	.ri-steamcard__meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-md);
+		margin: var(--space-sm) 0 0;
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+	}
+
+	.ri-steamcard__status {
+		color: var(--color-ink);
+	}
+
+	.ri-steamcard__platform {
+		color: var(--color-muted);
+	}
+
+	@media (max-width: 30rem) {
+		.ri-steamcard {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+</style>

@@ -1,0 +1,38 @@
+---
+const route = Astro.locals.starlightRoute;
+const isSplash = route.entry.data.template === 'splash';
+---
+
+{
+	isSplash ? (
+		<span data-splash-no-title aria-hidden="true" style="display:none" />
+	) : (
+		<h1 id="_top">{route.entry.data.title}</h1>
+	)
+}
+
+<style is:global>
+	/* the scaffold's base h1 is the landing's display size; a docs title keeps Starlight's */
+	h1#_top {
+		font-size: var(--sl-text-h1);
+		max-width: 24ch;
+		font-family: var(--font-display);
+		font-weight: var(--display-weight);
+		letter-spacing: var(--tracking-display);
+		line-height: 1.1;
+		overflow-wrap: break-word;
+		min-width: 0;
+		text-wrap: balance;
+	}
+	.content-panel:has([data-splash-no-title]) {
+		display: none !important;
+	}
+	.content-panel:has([data-splash-no-title]) + .content-panel {
+		padding: 0;
+	}
+	.content-panel:has([data-splash-no-title])
+		+ .content-panel
+		> .sl-container {
+		max-width: none;
+	}
+</style>

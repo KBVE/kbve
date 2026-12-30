@@ -1,0 +1,49 @@
+---
+/**
+ * One primary_category of the catalog, on the same tile and grid as the
+ * browser. Starlight already prints the frontmatter title, so this starts at
+ * the count. No filters and no featured row: every card here is on topic.
+ */
+import { getCollection } from 'astro:content';
+import { collectTermSummaries } from '@/lib/icons/terms';
+import IconTile from './IconTile.astro';
+
+interface Props {
+	category: string;
+	headline?: string;
+	lede?: string;
+}
+
+const { category, headline, lede } = Astro.props;
+const docs = await getCollection('docs');
+const terms = collectTermSummaries(docs).filter((t) => t.primary_category === category);
+
+const categoryLabel = headline ?? category.charAt(0).toUpperCase() + category.slice(1);
+---
+
+<section class="ri-cat-landing not-content" data-category={category}>
+	<header class="ri-cat-landing__header">
+		<p class="ri-cat-landing__count">
+			{terms.length} {terms.length === 1 ? 'icon' : 'icons'} filed under {categoryLabel}.
+			<a href="/icons/">Search the whole catalog</a>
+		</p>
+		{lede && <p class="ri-cat-landing__lede">{lede}</p>}
+	</header>
+
+	{
+		terms.length === 0 ? (
+			<div class="ri-cat-landing__empty">
+				<p>No icons are filed under {categoryLabel} yet.</p>
+				<a class="ri-icon-btn" href="/icons/">
+					Browse the full catalog
+				</a>
+			</div>
+		) : (
+			<ul class="ri-icon-grid">
+				{terms.map((t) => (
+					<IconTile href={`/icons/${t.ref}/`} name={t.name} svg={t.previewSvg} class="ri-cat-landing__card" />
+				))}
+			</ul>
+		)
+	}
+</section>

@@ -1,0 +1,375 @@
+/* Hallmark · shape: Feature Stack (swapped from Conversational FAQ, draw 17b583: a game sells through its screens, not an interview) · genre: editorial · theme: brand (the game's own: Rareford gold, hem blue, Playfair Display and Lora) · redesign: full
+ * paper: oklch(16% 0.018 266) · accent: oklch(78% 0.12 84) · display: Playfair Display · body: Lora · hero: Counter (the play button beside the running game) · nav: edge-aligned · footer: colophon block · signature: the browser build running in Rareford at 10:55 on the first day of spring, set at its own pixels
+ * job: try · imagery: screenshots 4 (live browser build, puppeteer) plus the Steam key art · modes: light+dark · axes: dark/high-contrast-serif/warm · posture: restrained, gold on the primary action, focus and the active nav; hem blue as the one field band · contrast: pass · fold: pass · draw: 17b583 · v2.0.0 */
+/* Hallmark · reworded "Try the demo on Steam" to "Take Rareford home for free" · the finish review named it a head any Steam game could carry */
+/* Hallmark · hero-review: fix · 4 findings · 4 resolved (1:1 frame, 60% tall, frame first on phones, nav on the container edge) · finish-review: subagent · 7 findings · 6 resolved 1 partial (the Steam key art scales smoothly, answered in pages.css) · gap: the docs bodies still carry the retired pitch, scheduled for the copy pass */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, a game page argues little; the War Sim line is set as the one claim a reader can weigh, and every other line is a thing the build shows */
+/* Hallmark · dropped #ri-yt-player, the YouTube iframe API script · the owner retired the old trailer; the hero shows the live build instead */
+/* Hallmark · waive 71 · the h3 titles sit in each figcaption under its capture, naming the frame above them · in the one-day stack a caption heads the picture it hangs from, not what follows */
+/* Hallmark · dismissed 77 · the landing's six sections render inside Starlight's one content-panel, counted as one */
+/* Hallmark · dropped the tech tiles' /icons/rust/ … /icons/kubernetes/ links · the close names the open icon catalog; the community channels are back in the close with their tracked links */
+/* Hallmark · dismissed kept field RareIcon · it was the SteamCard name prop, not a form field; the card still renders on /steam/ */
+/* Hallmark · dismissed 28a · the lazy image in LandingSections sits below the fold; the LCP is the hero capture, which carries fetchpriority=high */
+/* Hallmark · dropped the tech-stack tiles (Rust, Bevy, Godot, Python, TypeScript, Astro, Docker, Kubernetes) and the community cards · the colophon names the engine and carries the same community links */
+/* Hallmark · dropped "Bullet-hell first", "Run + return", "Multi-role units", "Hex-grid world", "Recursive abilities", "Built in public" · they describe a game the owner has replaced */
+
+.ri-container {
+	width: 100%;
+	max-width: var(--container);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.ri-hero,
+.ri-day,
+.ri-modes,
+.ri-war,
+.ri-trades,
+.ri-close {
+	color: var(--color-ink);
+}
+
+.ri-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-sm);
+}
+
+.ri-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding: 0 var(--space-lg);
+	border: var(--rule-hair) solid var(--color-ink-2);
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-ink);
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		border-color var(--dur-micro) var(--ease-out),
+		color var(--dur-micro) var(--ease-out);
+}
+.ri-btn:hover {
+	border-color: var(--color-ink);
+	background: var(--color-paper-3);
+	color: var(--color-ink);
+}
+.ri-btn:active {
+	background: var(--color-paper-2);
+}
+.ri-btn:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+.ri-btn--primary {
+	border-color: var(--color-accent);
+	background: var(--color-accent);
+	color: var(--color-accent-ink);
+}
+.ri-btn--primary:hover {
+	border-color: var(--color-accent-hover);
+	background: var(--color-accent-hover);
+	color: var(--color-accent-ink);
+}
+.ri-btn--primary:active {
+	background: var(--color-accent);
+}
+
+.ri-link,
+.ri-hero__note a,
+.ri-close__more a {
+	color: var(--color-ink);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+	transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+.ri-link:hover,
+.ri-hero__note a:hover,
+.ri-close__more a:hover {
+	color: var(--color-ink);
+	text-decoration-color: var(--color-accent);
+}
+.ri-link:active,
+.ri-hero__note a:active,
+.ri-close__more a:active {
+	color: var(--color-ink-2);
+}
+.ri-link:focus-visible,
+.ri-hero__note a:focus-visible,
+.ri-close__more a:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* a capture is the product: a hairline edge, never a drawn frame */
+.ri-shot {
+	margin: 0;
+	min-width: 0;
+}
+.ri-shot img {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 4 / 3;
+	object-fit: cover;
+	border-radius: var(--radius-card);
+	box-shadow: 0 0 0 var(--rule-hair) var(--color-rule);
+	background: var(--color-paper-2);
+}
+.ri-shot figcaption {
+	margin-top: var(--space-sm);
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+/* ── Hero: Counter ── */
+.ri-hero {
+	display: grid;
+	align-items: center;
+	min-height: calc(100svh - var(--nav-height));
+	padding-block: var(--space-2xl);
+}
+/* the frame is a 720 x 540 crop shown at its own pixels: pixel art resampled by a fraction goes soft */
+.ri-hero__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+	gap: var(--space-2xl);
+	align-items: center;
+}
+.ri-hero__shot img,
+.ri-day__shots img {
+	image-rendering: pixelated;
+}
+.ri-hero__text {
+	display: grid;
+	gap: var(--space-lg);
+	min-width: 0;
+}
+.ri-hero h1 {
+	max-width: 11ch;
+	text-wrap: balance;
+}
+.ri-hero__lead {
+	color: var(--color-ink-2);
+	max-width: 34ch;
+}
+.ri-hero__note {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+	max-width: 44ch;
+}
+
+/* ── One day in Rareford: the pane holds while the captures pass ── */
+.ri-day {
+	padding-block: var(--section-gap) var(--section-gap-s);
+	border-top: var(--rule-hair) solid var(--color-rule);
+}
+.ri-day__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 720px);
+	gap: var(--space-2xl);
+	align-items: start;
+}
+.ri-day__pane {
+	position: sticky;
+	top: calc(var(--nav-height) + var(--space-2xl));
+	display: grid;
+	gap: var(--space-lg);
+	justify-items: start;
+}
+.ri-day__pane .lead {
+	color: var(--color-ink-2);
+	max-width: 30ch;
+}
+.ri-day__shots {
+	display: grid;
+	gap: var(--space-3xl);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.ri-day__shots figcaption {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--space-lg);
+	align-items: baseline;
+	margin-top: var(--space-md);
+	color: var(--color-ink-2);
+	font-size: var(--text-md);
+}
+.ri-day__shots h3 {
+	color: var(--color-ink);
+}
+
+/* ── Modes: rows on a ruled ledger ── */
+.ri-modes {
+	padding-block: var(--section-gap-s) var(--section-gap);
+}
+.ri-modes__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+	gap: var(--gap-columns);
+	align-items: start;
+}
+.ri-modes__rows {
+	margin: 0;
+	border-top: var(--rule-hair) solid var(--color-ink-2);
+}
+.ri-modes__row {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3fr);
+	gap: var(--space-lg);
+	align-items: baseline;
+	padding-block: var(--space-lg);
+	border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+.ri-modes__row dt {
+	font-family: var(--font-display);
+	font-size: var(--text-title);
+	line-height: 1.2;
+}
+.ri-modes__row dd {
+	margin: 0;
+	color: var(--color-ink-2);
+}
+.ri-modes__row .ri-modes__where {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+/* ── War Sim: the one field band ── */
+.ri-war {
+	padding-block: var(--section-gap-s);
+	background: var(--color-field);
+	color: var(--color-field-ink);
+}
+.ri-war__inner {
+	display: grid;
+	gap: var(--space-xl);
+}
+.ri-war__statement {
+	max-width: 24ch;
+	font-size: var(--text-display);
+	line-height: 1.05;
+	color: var(--color-field-ink);
+}
+.ri-war__note {
+	max-width: 52ch;
+	font-size: var(--text-lead);
+	color: var(--color-field-ink);
+	border-top: var(--rule-hair) solid var(--color-field-rule);
+	padding-top: var(--space-md);
+}
+
+/* ── Trades and callings, set as type ── */
+.ri-trades {
+	padding-block: var(--section-gap-l) var(--section-gap);
+}
+.ri-trades__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+	gap: var(--space-2xl) var(--gap-columns);
+}
+.ri-trades__head {
+	grid-column: 1 / -1;
+	display: grid;
+	gap: var(--space-md);
+}
+.ri-trades__head .lead {
+	color: var(--color-ink-2);
+}
+.ri-trades__list,
+.ri-trades__callings {
+	margin: 0;
+	padding: var(--space-lg) 0 0;
+	list-style: none;
+	border-top: var(--rule-hair) solid var(--color-ink-2);
+	font-family: var(--font-display);
+	font-size: var(--text-title);
+	line-height: 1.2;
+}
+.ri-trades__list {
+	columns: 3;
+	column-gap: var(--gap-columns);
+}
+.ri-trades__list li,
+.ri-trades__callings li {
+	padding-block: var(--space-xs);
+	break-inside: avoid;
+}
+.ri-trades__callings li {
+	color: var(--color-ink-2);
+}
+
+/* ── Close: the demo beside the key art ── */
+.ri-close {
+	padding-block: var(--section-gap-s);
+	background: var(--color-paper-2);
+}
+.ri-close__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: var(--space-3xl);
+	align-items: center;
+}
+.ri-close__art {
+	margin: 0;
+	min-width: 0;
+}
+.ri-close__art img {
+	width: 100%;
+	height: auto;
+	border-radius: var(--radius-card);
+	image-rendering: pixelated;
+}
+.ri-close__text {
+	display: grid;
+	gap: var(--space-lg);
+	justify-items: start;
+}
+.ri-close__text > p {
+	color: var(--color-ink-2);
+	max-width: 48ch;
+}
+.ri-close__more {
+	font-size: var(--text-sm);
+}
+
+@media (max-width: 60rem) {
+	.ri-hero {
+		min-height: 0;
+		padding-block: var(--space-lg) var(--space-3xl);
+	}
+	.ri-hero__shot {
+		order: -1;
+	}
+	.ri-hero__grid,
+	.ri-day__grid,
+	.ri-modes__grid,
+	.ri-close__grid,
+	.ri-trades__grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-xl);
+	}
+	.ri-day__pane {
+		position: static;
+	}
+	.ri-day__shots figcaption {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2xs);
+	}
+	.ri-modes__row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2xs);
+	}
+	.ri-trades__list {
+		columns: 2;
+	}
+}

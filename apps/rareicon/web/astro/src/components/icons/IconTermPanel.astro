@@ -1,0 +1,465 @@
+---
+import { getCollection } from 'astro:content';
+import type { Icon } from '@/data/schema';
+import { toTermSummary } from '@/lib/icons/terms';
+import { licenseName, packsOf, toDownloadHref } from '@/lib/icons/present';
+import IconVariantCard from './IconVariantCard.astro';
+import IconInkControls from './IconInkControls.astro';
+import IconTile from './IconTile.astro';
+
+interface LicenseInfo {
+	license?: string;
+	license_url?: string;
+	attribution_required?: boolean;
+	attribution_line?: string;
+	author?: string;
+	author_url?: string;
+	source_url?: string;
+	commercial_use?: boolean;
+	modifications_allowed?: boolean;
+}
+
+interface Props {
+	termRef: string;
+	name?: string;
+	description?: string;
+	primary_category?: string;
+	categories?: string[];
+	tags?: string[];
+	icons: Icon[];
+	/** Kept for older term pages; the stage now sets its own sizes. */
+	swatchSize?: number;
+	default_license?: LicenseInfo;
+	keywords?: string[];
+	pagefindFilters?: string[];
+}
+
+const {
+	termRef,
+	name,
+	description,
+	primary_category,
+	categories = [],
+	tags = [],
+	icons,
+	default_license,
+	keywords = [],
+	pagefindFilters = [],
+} = Astro.props;
+
+const basePath = '/icons';
+const title = name ?? termRef;
+const variants = icons ?? [];
+const variantCount = variants.length;
+const sourcePacks = Array.from(new Set(variants.flatMap((i) => packsOf(i?.tags))));
+
+const isMerged = tags.includes('merged-multi-source');
+const STYLE_TAGS = new Set([
+	'outline',
+	'filled',
+	'duotone',
+	'thin',
+	'light',
+	'regular',
+	'bold',
+	'fill',
+	'multi-weight',
+	'brand',
+	'gamedev',
+]);
+const sourceCount = isMerged
+	? new Set(variants.flatMap((i) => i?.tags ?? []).filter((t) => !STYLE_TAGS.has(t))).size || 1
+	: 1;
+
+const first = variants.find((v) => !v.drafted && v.svg_body) ?? variants[0];
+const firstSvg = first?.svg_body ?? '';
+const firstLabel = first ? (first.label ?? first.ref) : '';
+
+// One lookup per page, filtered as the collection is read, rather than
+// shaping all 1252 terms 1252 times over.
+const [self] = await getCollection('docs', (e) => e.data.ref === termRef && !!e.data.icons);
+const relatedRefs = self?.data.related_term_refs ?? [];
+const related = relatedRefs.length
+	? (await getCollection('docs', (e) => !!e.data.ref && relatedRefs.includes(e.data.ref) && e.data.ref !== termRef))
+			.map(toTermSummary)
+			.filter((t) => t !== undefined)
+	: [];
+const categoryPages = new Set(
+	(await getCollection('docs', (e) => e.id.startsWith('icons/category/'))).map((d) =>
+		d.id.replace(/^icons\/category\//, '').replace(/\.mdx?$/, ''),
+	),
+);
+const categoryHref = (c: string) =>
+	categoryPages.has(c) ? `${basePath}/category/${c}/` : `${basePath}/?category=${encodeURIComponent(c)}`;
+const orderedCategories = primary_category
+	? [primary_category, ...categories.filter((c) => c !== primary_category)]
+	: categories;
+const shownTags = tags.filter((t) => t !== 'merged-multi-source');
+
+// A merged term mixes packs, so default_license speaks only for its base
+// pack; each variant's own licence wins.
+const licenseRows = (variants.length > 0 ? variants : [undefined])
+	.map((v) => ({
+		label: v ? (v.label ?? v.ref) : title,
+		license: (v?.license ?? default_license) as LicenseInfo | undefined,
+		trademark: !!v?.tags?.includes('trademark'),
+	}))
+	.filter((r): r is { label: string; license: LicenseInfo; trademark: boolean } => !!r.license);
+// CC BY 3.0 and 4.0 oblige different credit, and the enum has no version.
+const licenseLabel = (l: LicenseInfo) => {
+	const version = l.license === 'cc_by' ? l.license_url?.match(/\/by\/(\d\.\d)\//)?.[1] : undefined;
+	const limits = [
+		l.commercial_use === false && 'no commercial use',
+		l.modifications_allowed === false && 'no changes',
+	].filter(Boolean);
+	return [`${licenseName(l.license)}${version ? ` ${version}` : ''}`, ...limits].join(', ');
+};
+const attributionRequired = licenseRows.some((r) => r.license.attribution_required);
+---
+
+<section
+	class="ri-icon-term not-content"
+	data-ri-term
+	data-ri-ink-scope
+	data-term-name={title}
+	data-icon-term={termRef}
+	data-pagefind-body
+	data-pagefind-meta={`ref:${termRef}${name ? `|title:${name}` : ''}`}
+	data-pagefind-filter={primary_category ? `category:${primary_category}` : undefined}>
+	{
+		/* Invisible but indexed, at five times the weight, so a search for
+		   "blade" reaches the sword page though the word is never shown. */
+	}
+	<div class="ri-icon-term__pagefind-weight" data-pagefind-weight="5.0">
+		{name}
+		{termRef.replace(/-/g, ' ')}
+		{keywords.join(' ')}
+		{categories.join(' ')}
+		{shownTags.join(' ')}
+		{sourcePacks.join(' ')}
+	</div>
+	{
+		pagefindFilters.map((f) => {
+			const [key, value] = f.includes(':') ? f.split(':', 2) : [f, ''];
+			return <span hidden data-pagefind-filter={value ? `${key}:${value}` : key} />;
+		})
+	}
+	{sourcePacks.map((pack) => <span hidden data-pagefind-filter={`source:${pack}`} />)}
+
+	{description && <p class="ri-icon-term__description">{description}</p>}
+
+	{
+		isMerged && variantCount > 1 && (
+			<p class="ri-icon-term__multi-source" role="note">
+				{variantCount} variants merged from {sourceCount} FOSS icon {sourceCount === 1 ? 'library' : 'libraries'}
+			</p>
+		)
+	}
+
+	<div class="ri-icon-term__work">
+		{
+			variantCount > 1 && (
+				<div class="ri-icon-seg ri-icon-term__picker" role="group" aria-labelledby={`ri-pick-${termRef}`}>
+					<p class="ri-icon-seg__legend" id={`ri-pick-${termRef}`}>
+						Variant
+					</p>
+					<div class="ri-icon-seg__opts">
+						{variants.map((v) => (
+							<a
+								class="ri-icon-seg__opt ri-icon-term__pick"
+								href={`#ri-v-${v.ref}`}
+								aria-current={v === first ? 'true' : undefined}
+								data-pick-variant={v.ref}>
+								<span class="ri-icon-term__pick-icon" aria-hidden="true" set:html={v.svg_body ?? ''} />
+								<span>{v.label ?? v.ref}</span>
+							</a>
+						))}
+					</div>
+				</div>
+			)
+		}
+
+		<div class="ri-icon-term__grid">
+			{
+				variants.map((v) => (
+					<IconVariantCard variant={v} termRef={termRef} initial={v === first} defaultLicense={default_license} />
+				))
+			}
+		</div>
+
+		<div class="ri-icon-term__actions">
+			<div class="ri-icon-term__copy" role="group" aria-labelledby={`ri-copy-${termRef}`}>
+				<p class="ri-icon-seg__legend" id={`ri-copy-${termRef}`}>Copy</p>
+				<button
+					type="button"
+					class="ri-icon-btn ri-icon-variant__copy"
+					data-copy-format="svg"
+					data-copy-svg={firstSvg}
+					aria-label={`Copy ${title}, ${firstLabel}, as SVG`}
+					disabled>
+					SVG
+				</button>
+				<button
+					type="button"
+					class="ri-icon-btn ri-icon-variant__copy"
+					data-copy-format="jsx"
+					data-copy-svg={firstSvg}
+					aria-label={`Copy ${title}, ${firstLabel}, as JSX`}
+					disabled>
+					JSX
+				</button>
+				<button
+					type="button"
+					class="ri-icon-btn ri-icon-variant__copy"
+					data-copy-format="data-uri"
+					data-copy-svg={firstSvg}
+					aria-label={`Copy ${title}, ${firstLabel}, as a data URI`}
+					disabled>
+					Data URI
+				</button>
+				<a
+					class="ri-icon-btn ri-icon-term__download"
+					href={toDownloadHref(firstSvg)}
+					download={`${termRef}-${first?.ref ?? 'icon'}.svg`}
+					data-download>
+					Download .svg
+				</a>
+			</div>
+			<IconInkControls />
+		</div>
+		<p class="ri-icon-term__status" role="status" data-copy-status></p>
+		<noscript>
+			<p class="ri-icon-term__status">
+				Copying needs scripting. The SVG source sits under each variant, ready to select, and the download works as is.
+			</p>
+		</noscript>
+	</div>
+
+	{
+		licenseRows.length > 0 && (
+			<section
+				class:list={['ri-icon-term__license', attributionRequired && 'ri-icon-term__license--required']}
+				aria-labelledby={`ri-licence-${termRef}`}>
+				<h2 class="ri-icon-term__head" id={`ri-licence-${termRef}`}>
+					Licence
+				</h2>
+				{attributionRequired && (
+					<p class="ri-icon-term__license-lead">
+						Attribution required: ship the credit line with each variant marked required.
+					</p>
+				)}
+				<table class="ri-icon-term__table">
+					<thead>
+						<tr>
+							<th scope="col">Variant</th>
+							<th scope="col">Licence</th>
+							<th scope="col">Credit line</th>
+							<th scope="col">Author</th>
+							<th scope="col">Source</th>
+						</tr>
+					</thead>
+					<tbody>
+						{licenseRows.map(({ label, license, trademark }) => (
+							<tr>
+								<th scope="row">{label}</th>
+								<td>
+									{licenseLabel(license)}
+									{license.attribution_required && <span class="ri-icon-term__license-note">credit required</span>}
+									{trademark && <span class="ri-icon-term__license-note">trademark</span>}
+								</td>
+								<td>{license.attribution_line ?? 'None given'}</td>
+								<td>{license.author ?? 'Not named'}</td>
+								<td>
+									{license.source_url ? (
+										<a
+											class="ri-icon-term__license-link"
+											href={license.source_url}
+											target="_blank"
+											rel="noopener noreferrer">
+											Source page
+										</a>
+									) : (
+										'None'
+									)}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</section>
+		)
+	}
+
+	{
+		variantCount > 0 && (
+			<section class="ri-icon-term__sources" aria-labelledby={`ri-sources-${termRef}`}>
+				<h2 class="ri-icon-term__head" id={`ri-sources-${termRef}`}>
+					Sources
+				</h2>
+				<table class="ri-icon-term__table">
+					<thead>
+						<tr>
+							<th scope="col">Variant</th>
+							<th scope="col">Style</th>
+							<th scope="col">Library</th>
+							<th scope="col">Licence</th>
+						</tr>
+					</thead>
+					<tbody>
+						{variants.map((v) => (
+							<tr>
+								<th scope="row">{v.label ?? v.ref}</th>
+								<td>{v.style}</td>
+								<td>{packsOf(v.tags).join(', ') || default_license?.author || 'Not named'}</td>
+								<td>{licenseName(v.license?.license ?? default_license?.license)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</section>
+		)
+	}
+
+	{
+		(orderedCategories.length > 0 || shownTags.length > 0) && (
+			<section class="ri-icon-term__filed" aria-labelledby={`ri-filed-${termRef}`}>
+				<h2 class="ri-icon-term__head" id={`ri-filed-${termRef}`}>
+					Filed under
+				</h2>
+				<dl class="ri-icon-term__rows">
+					{orderedCategories.length > 0 && (
+						<div class="ri-icon-term__row">
+							<dt>Categories</dt>
+							<dd>
+								<ul class="ri-icon-term__links">
+									{orderedCategories.map((c) => (
+										<li>
+											<a href={categoryHref(c)}>{c}</a>
+										</li>
+									))}
+								</ul>
+							</dd>
+						</div>
+					)}
+					{shownTags.length > 0 && (
+						<div class="ri-icon-term__row">
+							<dt>Tags</dt>
+							<dd>
+								<ul class="ri-icon-term__links">
+									{shownTags.map((t) => (
+										<li>
+											<a href={`${basePath}/?q=${encodeURIComponent(t)}`}>{t}</a>
+										</li>
+									))}
+								</ul>
+							</dd>
+						</div>
+					)}
+				</dl>
+			</section>
+		)
+	}
+
+	{
+		related.length > 0 && (
+			<section class="ri-icon-term__related" aria-labelledby={`ri-related-${termRef}`}>
+				<h2 class="ri-icon-term__head" id={`ri-related-${termRef}`}>
+					Related
+				</h2>
+				<ul class="ri-icon-grid ri-icon-grid--small">
+					{related.map((t) => (
+						<IconTile href={`${basePath}/${t.ref}/`} name={t.name} svg={t.previewSvg} small />
+					))}
+				</ul>
+			</section>
+		)
+	}
+</section>
+
+<script>
+	import { toDataUri, toDownloadHref, toJSX } from '@/lib/icons/present';
+
+	const FORMATS: Record<string, string> = { svg: 'SVG', jsx: 'JSX', 'data-uri': 'a data URI' };
+	const RESET_MS = 2500;
+
+	function init(root: HTMLElement) {
+		root.dataset.live = '';
+		const term = root.dataset.iconTerm ?? 'icon';
+		const title = root.dataset.termName ?? term;
+		const figures = Array.from(root.querySelectorAll<HTMLElement>('.ri-icon-variant'));
+		const picks = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-pick-variant]'));
+		const copies = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-copy-format]'));
+		const download = root.querySelector<HTMLAnchorElement>('[data-download]');
+		const status = root.querySelector<HTMLElement>('[data-copy-status]');
+		let label = '';
+
+		const select = (ref: string | undefined) => {
+			const fig =
+				figures.find((f) => f.dataset.iconVariant === ref) ??
+				figures.find((f) => f.classList.contains('is-initial')) ??
+				figures[0];
+			if (!fig) return;
+			for (const f of figures) f.hidden = f !== fig;
+			for (const p of picks) {
+				if (p.dataset.pickVariant === fig.dataset.iconVariant) p.setAttribute('aria-current', 'true');
+				else p.removeAttribute('aria-current');
+			}
+			label = fig.dataset.variantLabel ?? '';
+			const svg = fig.querySelector('.ri-icon-variant__code')?.textContent ?? '';
+			for (const b of copies) {
+				b.dataset.copySvg = svg;
+				b.setAttribute('aria-label', `Copy ${title}, ${label}, as ${FORMATS[b.dataset.copyFormat ?? 'svg']}`);
+			}
+			if (download) {
+				download.href = toDownloadHref(svg);
+				download.download = `${term}-${fig.dataset.iconVariant}.svg`;
+			}
+		};
+
+		const fromHash = location.hash.startsWith('#ri-v-') ? decodeURIComponent(location.hash.slice(6)) : undefined;
+		select(fromHash);
+
+		for (const p of picks) {
+			p.addEventListener('click', (e) => {
+				if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+				e.preventDefault();
+				select(p.dataset.pickVariant);
+				history.replaceState(history.state, '', `#ri-v-${p.dataset.pickVariant}`);
+			});
+		}
+
+		for (const btn of copies) {
+			btn.disabled = false;
+			const rest = btn.textContent ?? '';
+			let timer = 0;
+			btn.addEventListener('click', () => {
+				const svg = btn.dataset.copySvg ?? '';
+				if (!svg) return;
+				const format = btn.dataset.copyFormat ?? 'svg';
+				const payload = format === 'jsx' ? toJSX(svg) : format === 'data-uri' ? toDataUri(svg) : svg;
+				const done = (ok: boolean) => {
+					window.clearTimeout(timer);
+					if (ok) {
+						btn.dataset.copied = 'true';
+						btn.textContent = 'Copied';
+					}
+					if (status)
+						status.textContent = ok
+							? `Copied ${title}, ${label}, as ${FORMATS[format]}.`
+							: 'The browser refused the clipboard. Open SVG source under the preview and copy it from there.';
+					timer = window.setTimeout(() => {
+						delete btn.dataset.copied;
+						btn.textContent = rest;
+					}, RESET_MS);
+				};
+				if (!navigator.clipboard?.writeText) return done(false);
+				navigator.clipboard.writeText(payload).then(
+					() => done(true),
+					() => done(false),
+				);
+			});
+		}
+	}
+
+	for (const root of document.querySelectorAll<HTMLElement>('[data-ri-term]')) init(root);
+</script>

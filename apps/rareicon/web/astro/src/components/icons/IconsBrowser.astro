@@ -1,0 +1,309 @@
+---
+import { getCollection } from 'astro:content';
+import { collectTermSummaries, collectFacet } from '@/lib/icons/terms';
+import { prepaint } from '@/lib/scope-dom';
+import IconsBrowserReact from './IconsBrowser';
+import IconTile from './IconTile.astro';
+import IconInkControls from './IconInkControls.astro';
+import synonymsJson from '../../../../codegen/icons/dedup-keys.json';
+
+interface Props {
+	basePath?: string;
+}
+
+const { basePath = '/icons' } = Astro.props;
+
+const docs = await getCollection('docs');
+const terms = collectTermSummaries(docs);
+
+// Only the first screen is printed. The rest of the catalog is a fetch the
+// island makes once it is running (`/api/icons/browse.json`): passing all of
+// it through island props put 2.3MB of escaped JSON in the page.
+const FIRST_SCREEN = 60;
+const FEATURED = 12;
+const featured = terms.filter((t) => t.featured).slice(0, FEATURED);
+const featuredRefs = new Set(featured.map((t) => t.ref));
+const rest = terms
+	.filter((t) => !featuredRefs.has(t.ref))
+	.slice(0, FIRST_SCREEN - featured.length);
+
+const categories = collectFacet(terms, (t) =>
+	t.primary_category ? [t.primary_category] : [],
+);
+// The order a designer reaches for them, not the alphabet's.
+const STYLE_ORDER = ['outline', 'filled', 'bold', 'duotone', 'glyph'];
+const rank = (s: string) => (STYLE_ORDER.indexOf(s) + 1 || STYLE_ORDER.length + 1);
+const styles = collectFacet(terms, (t) => t.styles).sort((a, b) => rank(a) - rank(b));
+const themes = collectFacet(terms, (t) => t.themes);
+const sources = collectFacet(terms, (t) => t.sourcePacks);
+const categoryPages = new Set(
+	docs
+		.filter((d) => d.id.startsWith('icons/category/'))
+		.map((d) => d.id.replace(/^icons\/category\//, '').replace(/\.mdx?$/, '')),
+);
+const categoryHref = (c: string) =>
+	categoryPages.has(c) ? `${basePath}/category/${c}/` : `${basePath}/?category=${encodeURIComponent(c)}`;
+
+/**
+ * Synonyms from the dedup ledger, so a search for "blade" finds `sword`. The
+ * ledger carries a hand-curated `synonyms` key and, per concept, the pack
+ * slugs the merger folded into it; both become `{ baseRef: [alias, ...] }`.
+ */
+function buildSynonymMap(): Record<string, string[]> {
+	const ledger = synonymsJson as Record<string, unknown>;
+	const out: Record<string, string[]> = {};
+	const explicit = ledger['synonyms'] as Record<string, string[]> | undefined;
+	if (explicit) {
+		for (const [baseRef, aliases] of Object.entries(explicit)) {
+			if (!Array.isArray(aliases)) continue;
+			out[baseRef] = (out[baseRef] ?? []).concat(aliases);
+		}
+	}
+	for (const [baseRef, value] of Object.entries(ledger)) {
+		if (baseRef === 'synonyms' || typeof value !== 'object' || !value) continue;
+		const aliases = Object.values(value as Record<string, string>).filter(
+			(v) => typeof v === 'string' && v !== baseRef,
+		);
+		if (aliases.length > 0) out[baseRef] = (out[baseRef] ?? []).concat(aliases);
+	}
+	return out;
+}
+
+const synonyms = buildSynonymMap();
+
+// Runs before first paint: the parts that only make sense with scripting on
+// are printed for the scripting-off reader and corrected here, and a query
+// in the URL is in the field before the island arrives.
+const early = prepaint((apply, root) => {
+	const q = new URLSearchParams(location.search);
+	const field = root.querySelector<HTMLInputElement>('[data-ri-search]');
+	if (field) field.value = q.get('q') ?? '';
+	const style = q.get('style');
+	const radio = style
+		? root.querySelector<HTMLInputElement>(`input[name="ri-style"][value="${CSS.escape(style)}"]`)
+		: null;
+	if (radio) radio.checked = true;
+	root.querySelector('[data-action="filters"]')?.setAttribute('aria-expanded', 'false');
+	apply(root, { catalog: 'loading', list: 'full', more: 'no', filters: 'closed', active: 'no' });
+});
+---
+
+<div
+	class="ri-icons ri-icons-browser not-content"
+	data-scope="icons"
+	data-ri-ink-scope
+	data-catalog="loading"
+	data-list="full"
+	data-more="no"
+	data-filters="open"
+	data-active="no">
+	<IconsBrowserReact
+		client:only="react"
+		totalCount={terms.length}
+		catalogUrl="/api/icons/browse.json"
+		synonyms={synonyms}
+		basePath={basePath}
+		featuredLimit={FEATURED}
+	/>
+
+	<div class="ri-icons__toolbar">
+		<div class="ri-icons__find">
+			<label class="visually-hidden" for="ri-icons-search">Search icons</label>
+			<input
+				id="ri-icons-search"
+				class="ri-icons-browser__search"
+				type="search"
+				placeholder="sword, close, arrow"
+				autocomplete="off"
+				spellcheck="false"
+				data-ri-search
+			/>
+			<p class="ri-icons-browser__count" aria-live="polite" data-bind="count">
+				{terms.length} terms
+			</p>
+		</div>
+
+		<div class="ri-icons__controls">
+			<fieldset class="ri-icon-seg">
+				<legend class="ri-icon-seg__legend">Style</legend>
+				<div class="ri-icon-seg__opts">
+					<label class="ri-icon-seg__opt">
+						<input class="ri-icon-seg__input" type="radio" name="ri-style" value="" checked />
+						<span>All</span>
+					</label>
+					{
+						styles.map((s) => (
+							<label class="ri-icon-seg__opt">
+								<input class="ri-icon-seg__input" type="radio" name="ri-style" value={s} />
+								<span>{s}</span>
+							</label>
+						))
+					}
+				</div>
+			</fieldset>
+
+			<button
+				type="button"
+				class="ri-icon-btn ri-icons__filters-toggle"
+				aria-expanded="true"
+				aria-controls="ri-icons-filters"
+				data-action="filters">
+				Filters
+				<span class="ri-icons__filter-count" data-bind="filter-count"></span>
+			</button>
+
+			<IconInkControls sizes={[24, 32, 48]} defaultSize={32} />
+		</div>
+
+		<div class="ri-icons__tokens" data-when="active:yes" data-bind="tokens" hidden></div>
+	</div>
+
+	<div class="ri-icons__filters" id="ri-icons-filters" data-when="filters:open">
+		<div class="ri-icons__facet" role="group" aria-labelledby="ri-facet-category">
+			<p class="ri-icons__facet-name" id="ri-facet-category">Category</p>
+			<ul class="ri-icons__facet-values">
+				{
+					categories.map((c) => (
+						<li>
+							<a
+								class="ri-icons__facet-value"
+								href={categoryHref(c)}
+								data-facet="category"
+								data-value={c}>
+								{c}
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+		{
+			themes.length > 0 && (
+				<div class="ri-icons__facet" role="group" aria-labelledby="ri-facet-theme">
+					<p class="ri-icons__facet-name" id="ri-facet-theme">Theme</p>
+					<ul class="ri-icons__facet-values">
+						{themes.map((t) => (
+							<li>
+								<button
+									type="button"
+									class="ri-icons__facet-value"
+									aria-pressed="false"
+									data-facet="theme"
+									data-value={t}>
+									{t}
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			)
+		}
+		{
+			sources.length > 0 && (
+				<div class="ri-icons__facet" role="group" aria-labelledby="ri-facet-source">
+					<p class="ri-icons__facet-name" id="ri-facet-source">Source</p>
+					<ul class="ri-icons__facet-values">
+						{sources.map((s) => (
+							<li>
+								<button
+									type="button"
+									class="ri-icons__facet-value"
+									aria-pressed="false"
+									data-facet="source"
+									data-value={s}>
+									{s}
+								</button>
+							</li>
+						))}
+					</ul>
+				</div>
+			)
+		}
+		<div class="ri-icons__facet" role="group" aria-labelledby="ri-facet-licence">
+			<p class="ri-icons__facet-name" id="ri-facet-licence">Sources and licence</p>
+			<ul class="ri-icons__facet-values">
+				<li>
+					<button
+						type="button"
+						class="ri-icons__facet-value"
+						aria-pressed="false"
+						data-facet="multi"
+						data-value="1">
+						Multi-source only
+					</button>
+				</li>
+				<li>
+					<button
+						type="button"
+						class="ri-icons__facet-value"
+						aria-pressed="false"
+						data-facet="cc"
+						data-value="1">
+						Attribution required (CC BY)
+					</button>
+				</li>
+			</ul>
+		</div>
+		<noscript>
+			<p class="ri-icons__note">
+				Search, styles and these filters run in the browser. With scripting off, each category is a page of its own.
+			</p>
+		</noscript>
+	</div>
+
+	<div class="ri-icons__results" data-bind="cards">
+		{
+			featured.length > 0 && (
+				<section class="ri-icons__group" aria-labelledby="ri-icons-featured">
+					<h2 class="ri-icons__group-name" id="ri-icons-featured">Featured</h2>
+					<ul class="ri-icon-grid">
+						{featured.map((t) => (
+							<IconTile
+								href={`${basePath}/${t.ref}/`}
+								name={t.name}
+								svg={t.previewSvg}
+								class="ri-icons-browser__card"
+							/>
+						))}
+					</ul>
+				</section>
+			)
+		}
+		<section class="ri-icons__group" aria-labelledby="ri-icons-all">
+			<h2 class="ri-icons__group-name" id="ri-icons-all">All icons</h2>
+			<ul class="ri-icon-grid">
+				{
+					rest.map((t) => (
+						<IconTile
+							href={`${basePath}/${t.ref}/`}
+							name={t.name}
+							svg={t.previewSvg}
+							class="ri-icons-browser__card"
+						/>
+					))
+				}
+			</ul>
+		</section>
+	</div>
+
+	<!-- Under the grid, where the catalog lands: above it, the note going away
+	     when the fetch finished moved every icon on the screen. -->
+	<p class="ri-icons__note" data-when="catalog:loading" hidden>
+		Showing the first {FIRST_SCREEN} icons while the rest of the catalog loads.
+	</p>
+	<div class="ri-icons__note ri-icons__note--error" role="alert" data-when="catalog:error" hidden>
+		<p>The rest of the catalog did not load, so search only covers the icons shown.</p>
+		<button type="button" class="ri-icon-btn" data-action="retry">Try again</button>
+	</div>
+
+	<div class="ri-icons-browser__none" data-when="list:empty" hidden>
+		<p class="ri-icons__none-title">No icons match.</p>
+		<p>Every term is searched by name, tag and synonym. Fewer filters usually finds it.</p>
+		<button type="button" class="ri-icon-btn" data-action="clear">Clear filters</button>
+	</div>
+
+	<button type="button" class="ri-icon-btn ri-icons__more" data-action="more" data-when="more:yes" hidden>
+		Show more icons
+	</button>
+</div>
+<script is:inline set:html={early} />

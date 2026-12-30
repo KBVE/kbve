@@ -1,0 +1,48 @@
+---
+import { ALL_PROVIDERS, PROVIDERS } from '@kbve/astro/auth/providers';
+import { PROVIDER_ICONS } from '@kbve/astro/icons';
+import ReactAuthLogin from './ReactAuthLogin';
+
+const providers = ALL_PROVIDERS.map((id) => ({
+	id,
+	label: PROVIDERS[id].label,
+	Icon: PROVIDER_ICONS[id],
+}));
+---
+
+<div class="ri-auth not-content" data-scope="login" data-state="idle" data-pending="none">
+	<ReactAuthLogin client:only="react" />
+
+	<h2 class="ri-auth__title">Enter the Realm</h2>
+	<p class="ri-auth__desc">
+		Sign in to keep one character across devices.
+	</p>
+
+	<div class="ri-auth-buttons">
+		{
+			providers.map(({ id, label, Icon }) => (
+				<button
+					type="button"
+					class={`ri-auth-btn ri-auth-btn--${id}`}
+					data-action="oauth"
+					data-value={id}
+					aria-busy="false">
+					<Icon className="ri-auth-icon" width={18} height={18} aria-hidden="true" />
+					<span data-when={`pending:none ${providers
+						.filter((p) => p.id !== id)
+						.map((p) => `pending:${p.id}`)
+						.join(' ')}`}>
+						Sign in with {label}
+					</span>
+					<span data-when={`pending:${id}`} hidden>
+						Opening portal…
+					</span>
+				</button>
+			))
+		}
+	</div>
+
+	<p class="ri-auth__info">
+		By signing in, you agree to our Terms of Service and Privacy Policy.
+	</p>
+</div>

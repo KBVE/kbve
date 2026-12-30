@@ -1,0 +1,758 @@
+/* Hallmark · shape: Feature Stack (/steam/), Index-First (/press/) · genre: editorial · theme: brand (the game's own: Rareford gold, hem blue, Playfair Display and Lora) · redesign: full · scope: page
+ * paper: oklch(16% 0.018 266) · accent: oklch(78% 0.12 84) · display: Playfair Display · body: Lora · hero: head on 5 and the Steam key art on 7, Banner (/steam/, /press/) · nav: edge-aligned (global.css) · footer: colophon block (global.css) · signature: the Steam key art beside the wishlist, the files a reporter can take
+ * job: try (/steam/), download (/press/) · modes: light+dark · axes: dark/high-contrast-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the press kit is a reference sheet and its sections are rows and tables by nature; the split hero and the paper band are what keep it from one long list */
+/* Hallmark · reworded the retired sci-fi pitch on /steam/ and /press/ to the shipping game · design.md retires the old pitch and 19 names its dashes */
+/* Hallmark · waive 49b · the press download labels describe each capture in a real phrase and wrap to two lines only at 320px · a reporter needs to know which frame is which before downloading it */
+/* Hallmark · waive 79 · /steam/ and /press/ take a Banner hero whose next section, Gather, craft, fight on /steam/ and the fact sheet on /press/, starts above the 1440 x 900 fold · a page one step from the landing does not repeat its full-screen hero */
+/* Hallmark · reworded "Wishlist it today" to "Put Rareford on your wishlist" · the finish review named it a head any Steam game could carry */
+/* Hallmark · answered F-pixel · the Steam key art is drawn at mixed pixel scales and has no 1:1 size that fits seven columns, so it scales smoothly; every game capture is a 1:1 crop */
+/* Hallmark · dropped #what-is-rareicon, #wishlist-now, #stay-in-the-loop and the other heading anchors of the old /steam/ and /press/, and SocialBar's card-variant utm links · the anchors pointed at headings of the retired pitch; the compact SocialBar links the same channels */
+/* Hallmark · dismissed 28a · the SteamCard capsule sits in the closing band of /steam/ and below the hero on the landing; the key art in each hero carries fetchpriority */
+/* Hallmark · dropped the six Card tiles on /steam/ and the Key Features list on /press/ · each restated the retired pitch; the modes and the fact sheet carry what is true */
+
+:is(.ri-steam, .ri-press) {
+	width: 100%;
+	max-width: var(--container);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+	padding-block-end: var(--section-gap-s);
+	color: var(--color-ink);
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	line-height: 1.6;
+}
+
+:is(.ri-steam, .ri-press):focus {
+	outline: none;
+}
+
+:is(.ri-steam, .ri-press) :is(h1, h2) {
+	margin: 0;
+	font-family: var(--font-display);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.05;
+	color: var(--color-ink);
+	overflow-wrap: break-word;
+	min-width: 0;
+	text-wrap: balance;
+}
+
+:is(.ri-steam, .ri-press) h1 {
+	max-width: 12ch;
+	font-size: var(--text-display);
+}
+
+:is(.ri-steam, .ri-press) h2 {
+	max-width: 22ch;
+	font-size: var(--text-section);
+	margin-block-end: var(--space-lg);
+}
+
+:is(.ri-steam, .ri-press) p {
+	margin: 0;
+}
+
+:is(.ri-steam, .ri-press) a:not([class]) {
+	color: var(--color-ink);
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+	text-decoration-color: currentColor;
+	transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+
+:is(.ri-steam, .ri-press) a:not([class]):hover {
+	text-decoration-color: var(--color-accent);
+}
+
+:is(.ri-steam, .ri-press) a:not([class]):active {
+	color: var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) a:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+	transition: none;
+}
+
+/* hero: the head on five columns, the key art on seven; it fills its screen and only its screen */
+:is(.ri-steam, .ri-press) .ri-pg__hero {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--gap-columns);
+	align-items: center;
+	min-height: calc(100svh - var(--nav-height) - var(--space-xl));
+	padding-block: var(--space-2xl) var(--space-xl);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__hero-text {
+	display: grid;
+	gap: var(--space-lg);
+	min-width: 0;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__lede {
+	max-width: 34ch;
+	font-size: var(--text-lead);
+	line-height: 1.45;
+	color: var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__hero-art img {
+	width: 100%;
+	max-width: 920px;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-sm);
+	margin-block-start: var(--space-xs);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 48px;
+	padding-inline: var(--space-lg);
+	border: 1px solid var(--color-ink-2);
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-ink);
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	line-height: 1;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		border-color var(--dur-micro) var(--ease-out);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn:hover {
+	border-color: var(--color-ink);
+	background: var(--color-paper-3);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn:active {
+	background: var(--color-paper-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn--primary {
+	border-color: var(--color-accent);
+	background: var(--color-accent);
+	color: var(--color-accent-ink);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn--primary:hover {
+	border-color: var(--color-accent);
+	background: color-mix(in oklab, var(--color-accent) 86%, var(--color-ink));
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn--primary:active {
+	background: color-mix(in oklab, var(--color-accent) 88%, var(--color-paper));
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__btn[aria-disabled='true'] {
+	opacity: 0.55;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+/* game captures: a 1px inset edge, never a drawn frame; the caption states the hour and place from the frame */
+:is(.ri-steam, .ri-press) .ri-pg__figure {
+	margin: 0;
+	min-width: 0;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__figure img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--radius-card);
+	outline: 1px solid var(--color-rule);
+	outline-offset: -1px;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__figure figcaption {
+	margin-block-start: var(--space-xs);
+	max-width: 60ch;
+	font-size: var(--text-sm);
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__section {
+	margin-block-start: var(--section-gap);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__section + .ri-pg__section {
+	margin-block-start: var(--section-gap-s);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__intro {
+	max-width: 52ch;
+	font-size: var(--text-lead);
+	line-height: 1.5;
+	color: var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__intro + .ri-pg__intro {
+	margin-block-start: var(--space-md);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__note {
+	max-width: 65ch;
+	margin-block-start: var(--space-lg);
+	font-size: var(--text-sm);
+	line-height: 1.6;
+	color: var(--color-ink-2);
+}
+
+/* splits: the play section leads with words and the capture follows on seven */
+.ri-steam .ri-steam__play,
+.ri-press .ri-press__about {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--gap-columns);
+	align-items: center;
+}
+
+.ri-press .ri-press__about {
+	grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+	align-items: start;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__split-text {
+	min-width: 0;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__facts {
+	display: grid;
+	margin: var(--space-xl) 0 0;
+	border-block-start: 1px solid var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__facts > div {
+	display: grid;
+	gap: var(--space-3xs);
+	padding-block: var(--space-sm);
+	border-block-end: 1px solid var(--color-rule);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__facts dt {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__facts dd {
+	margin: 0;
+	color: var(--color-ink);
+}
+
+/* rows: the name on five columns, its line on seven, parted by hairlines */
+:is(.ri-steam, .ri-press) .ri-pg__rows {
+	margin: 0;
+	border-block-start: 1px solid var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__rows > div {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--gap-columns);
+	align-items: baseline;
+	padding-block: var(--space-lg);
+	border-block-end: 1px solid var(--color-rule);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__rows dt {
+	font-family: var(--font-display);
+	font-size: var(--text-title);
+	line-height: 1.2;
+	color: var(--color-ink);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__rows dd {
+	margin: 0;
+	max-width: 52ch;
+	color: var(--color-ink-2);
+}
+
+.ri-press .ri-press__facts .ri-pg__rows > div,
+.ri-press .ri-press__contacts > div {
+	padding-block: var(--space-sm);
+}
+
+.ri-press .ri-press__facts .ri-pg__rows dt,
+.ri-press .ri-press__contacts dt {
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	color: var(--color-muted);
+}
+
+.ri-press .ri-press__facts .ri-pg__rows dd,
+.ri-press .ri-press__contacts dd {
+	color: var(--color-ink);
+}
+
+.ri-press .ri-press__contacts > div {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* tables: the column that names the row a step heavier, the heads in the body face */
+:is(.ri-steam, .ri-press) .ri-pg__table {
+	width: 100%;
+	border-collapse: collapse;
+	border-block-start: 1px solid var(--color-ink-2);
+	font-size: var(--text-md);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__table :is(th, td) {
+	padding: var(--space-md) var(--space-md) var(--space-md) 0;
+	border-block-end: 1px solid var(--color-rule);
+	text-align: start;
+	vertical-align: baseline;
+	color: var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__table thead th {
+	padding-block: var(--space-sm);
+	font-size: var(--text-sm);
+	font-weight: 400;
+	color: var(--color-muted);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__table tbody th {
+	font-weight: 600;
+	color: var(--color-ink);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__table .num {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.ri-press .ri-press__downloads {
+	margin-block-start: var(--space-2xl);
+}
+
+.ri-press .ri-press__downloads tbody th {
+	overflow-wrap: anywhere;
+	font-weight: 400;
+}
+
+/* press copy: the one-liner set large, the paragraph at reading size */
+.ri-press .ri-press__quotes {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: var(--gap-columns);
+	border-block-start: 1px solid var(--color-ink-2);
+	padding-block-start: var(--space-lg);
+}
+
+.ri-press .ri-press__quote {
+	display: flex;
+	flex-direction: column-reverse;
+	justify-content: start;
+	gap: var(--space-sm);
+	margin: 0;
+	min-width: 0;
+}
+
+.ri-press .ri-press__quote blockquote {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+}
+
+.ri-press .ri-press__quote:first-child blockquote p {
+	font-family: var(--font-display);
+	font-size: var(--text-2xl);
+	line-height: 1.2;
+	letter-spacing: var(--tracking-display);
+	color: var(--color-ink);
+}
+
+.ri-press .ri-press__quote:last-child blockquote p {
+	max-width: 65ch;
+	color: var(--color-ink);
+}
+
+.ri-press .ri-press__quote figcaption {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+.ri-press .ri-press__shots {
+	display: grid;
+	grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+	gap: var(--gap-columns);
+	align-items: start;
+}
+
+/* the close: one change of paper holding the actions again */
+:is(.ri-steam, .ri-press) .ri-pg__band {
+	margin-block-start: var(--section-gap-l);
+	padding: var(--space-2xl) var(--space-xl);
+	background: var(--color-paper-2);
+	border-radius: var(--radius-card);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__band-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+	gap: var(--gap-columns);
+	align-items: center;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__band-text {
+	display: grid;
+	gap: var(--space-md);
+	min-width: 0;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__band-text h2 {
+	margin-block-end: 0;
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__links {
+	margin: var(--space-xs) 0 0;
+	padding: 0;
+	list-style: none;
+	color: var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__links li {
+	padding-block: var(--space-xs);
+	border-block-end: 1px solid var(--color-rule);
+}
+
+.ri-press .ri-press__channels {
+	border-block-start: 1px solid var(--color-ink-2);
+}
+
+:is(.ri-steam, .ri-press) .ri-pg__social {
+	display: block;
+	margin-block-start: var(--space-xl);
+	padding-block-start: var(--space-lg);
+	border-block-start: 1px solid var(--color-rule);
+}
+
+@media (max-width: 60rem) {
+	:is(.ri-steam, .ri-press) .ri-pg__hero,
+	.ri-steam .ri-steam__play,
+	.ri-press .ri-press__about,
+	.ri-press .ri-press__quotes,
+	.ri-press .ri-press__shots,
+	:is(.ri-steam, .ri-press) .ri-pg__band-inner {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:is(.ri-steam, .ri-press) .ri-pg__hero {
+		min-height: 0;
+		padding-block: var(--space-xl);
+	}
+
+	:is(.ri-steam, .ri-press) .ri-pg__band {
+		padding: var(--space-xl) var(--space-lg);
+	}
+}
+
+@media (max-width: 40rem) {
+	:is(.ri-steam, .ri-press) .ri-pg__rows > div,
+	.ri-press .ri-press__contacts > div {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2xs);
+	}
+
+	:is(.ri-steam, .ri-press) .ri-pg__table {
+		display: block;
+		overflow-x: auto;
+	}
+
+	:is(.ri-steam, .ri-press) .ri-pg__band {
+		padding: var(--space-lg) var(--space-md);
+	}
+}
+
+/* filenames are one unbroken token; on a phone they would push the table past the screen */
+.ri-press .ri-press__file {
+	overflow-wrap: anywhere;
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+/* three columns cannot hold a description on a phone; each download becomes its own block */
+@media (max-width: 48rem) {
+	.ri-press .ri-press__downloads thead {
+		display: none;
+	}
+	.ri-press .ri-press__downloads tr {
+		display: grid;
+		gap: var(--space-2xs);
+		padding-block: var(--space-md);
+		border-bottom: var(--rule-hair) solid var(--color-rule);
+	}
+	.ri-press .ri-press__downloads th,
+	.ri-press .ri-press__downloads td {
+		display: block;
+		padding: 0;
+		border: 0;
+		text-align: start;
+	}
+}
+
+/* both pages are one step from the landing, so the first section shows above the fold rather than behind a second full-screen hero */
+:is(.ri-steam, .ri-press) .ri-pg__hero {
+	min-height: 0;
+	padding-block: var(--space-2xl);
+}
+:is(.ri-steam, .ri-press) .ri-pg__hero + * {
+	margin-top: 0;
+	padding-top: var(--space-2xl);
+}
+
+/* the captures are 720 x 540 crops of the browser build shown at their own pixels, as on the landing */
+:is(.ri-steam, .ri-press) img[src*='/assets/screens/'] {
+	max-width: 720px;
+	image-rendering: pixelated;
+}
+
+/* /lobbies/: an app screen in the docs shell; rows open on the ink rule and part on hairlines */
+.ri-lobbies {
+	max-width: 52rem;
+	margin-block: var(--space-lg);
+}
+
+.ri-lobbies__lede,
+.ri-lobbies__state p,
+.ri-lobbies__stale,
+.ri-lobbies__note {
+	max-width: 65ch;
+	margin: 0;
+	line-height: 1.6;
+}
+
+.ri-lobbies__lede {
+	font-size: var(--text-lead);
+	color: var(--color-ink-2);
+}
+
+.ri-lobbies__state,
+.ri-lobbies__stale {
+	margin-block-start: var(--space-lg);
+	padding-block: var(--space-lg);
+	border-block-start: 1px solid var(--color-ink-2);
+	color: var(--color-ink-2);
+}
+
+/* an answer takes the place the two loading rows held, so the note under it stays put */
+.ri-lobbies__state {
+	min-height: calc(2 * (3rem + 2 * var(--space-md) + 1px) + 1px);
+}
+
+.ri-lobbies__stale {
+	padding-block: var(--space-sm);
+	border: 0;
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+.ri-lobbies__note {
+	margin-block-start: var(--space-xl);
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+.ri-lobbies__rows {
+	margin: var(--space-lg) 0 0;
+	padding: 0;
+	list-style: none;
+	border-block-start: 1px solid var(--color-ink-2);
+}
+
+.ri-lobbies__stale + .ri-lobbies__rows {
+	margin-block-start: 0;
+}
+
+.ri-lobbies__row {
+	display: grid;
+	grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) auto;
+	gap: var(--space-md) var(--gap-columns);
+	align-items: center;
+	margin: 0;
+	padding-block: var(--space-md);
+	border-block-end: 1px solid var(--color-rule);
+}
+
+.ri-lobbies__skel {
+	grid-column: 1 / -1;
+	height: 3rem;
+}
+
+.ri-lobbies__host {
+	margin: 0;
+	font-family: var(--font-display);
+	font-size: var(--text-title);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.2;
+	color: var(--color-ink);
+	overflow-wrap: anywhere;
+}
+
+.ri-lobbies__world {
+	margin: var(--space-3xs) 0 0;
+	font-size: var(--text-sm);
+	color: var(--color-ink-2);
+	overflow-wrap: anywhere;
+}
+
+.ri-lobbies__facts {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, auto));
+	gap: var(--space-xs) var(--space-lg);
+	margin: 0;
+}
+
+.ri-lobbies__facts dt {
+	font-size: var(--text-xs);
+	color: var(--color-muted);
+}
+
+.ri-lobbies__facts dd {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--color-ink);
+}
+
+.ri-lobbies__join {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 var(--space-md);
+	border: 1px solid var(--color-ink-2);
+	border-radius: var(--radius-control);
+	color: var(--color-ink);
+	font-size: var(--text-md);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.ri-lobbies__join:hover {
+	background: var(--color-paper-3);
+}
+
+.ri-lobbies__join:active {
+	background: var(--color-paper-2);
+}
+
+.ri-lobbies__join:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+	transition: none;
+}
+
+/* a quiet disclosure under the row: reporting is there when wanted, never the row's action */
+.ri-lobbies__report {
+	grid-column: 1 / -1;
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+.ri-lobbies__report summary {
+	width: max-content;
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+}
+
+.ri-lobbies__report summary:hover {
+	text-decoration-color: var(--color-accent);
+}
+
+.ri-lobbies__report summary:focus-visible,
+.ri-lobbies__report select:focus-visible,
+.ri-lobbies__report button:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.ri-lobbies__report p {
+	margin: var(--space-xs) 0 0;
+	max-width: 65ch;
+	color: var(--color-ink-2);
+}
+
+.ri-lobbies__report-form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: var(--space-sm) var(--space-md);
+	margin-block-start: var(--space-sm);
+}
+
+.ri-lobbies__report-form label {
+	display: grid;
+	gap: var(--space-3xs);
+}
+
+.ri-lobbies__report-form p {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+.ri-lobbies__report select,
+.ri-lobbies__report button {
+	min-height: 40px;
+	padding: 0 var(--space-md);
+	border: 1px solid var(--color-ink-2);
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-ink);
+	font: inherit;
+	font-size: var(--text-sm);
+}
+
+.ri-lobbies__report select {
+	background: var(--color-paper-2);
+}
+
+.ri-lobbies__report button {
+	cursor: pointer;
+	transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+.ri-lobbies__report button:hover {
+	background: var(--color-paper-3);
+}
+
+.ri-lobbies__report button:active {
+	background: var(--color-paper-2);
+}
+
+.ri-lobbies__report button:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+@media (max-width: 44rem) {
+	.ri-lobbies__row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ri-lobbies__facts {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.ri-lobbies__join {
+		justify-self: start;
+	}
+}

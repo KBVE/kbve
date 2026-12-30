@@ -1,0 +1,12 @@
+---
+import ReactAuthLogout from './ReactAuthLogout';
+---
+
+<div class="ri-auth-status not-content" data-scope="logout" data-state="busy" role="status">
+	<ReactAuthLogout client:only="react" />
+	<div class="ri-spinner keep-motion" data-when="busy" aria-hidden="true"></div>
+	<p class="ri-status-message" data-when="busy">Signing out…</p>
+	<p class="ri-status-sub" data-when="busy">Please wait</p>
+	<p class="ri-status-message" data-when="done" hidden>Signed out successfully</p>
+	<p class="ri-status-sub" data-when="done" hidden>Returning to the realm…</p>
+</div>

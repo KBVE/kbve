@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The auth pages are not disallowed: they carry noindex, and a crawler that is
+# kept out never reads it, so a linked URL can still be listed without content.
+
+Sitemap: https://rareicon.com/sitemap-index.xml

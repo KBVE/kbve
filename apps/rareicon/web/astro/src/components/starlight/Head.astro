@@ -1,0 +1,148 @@
+---
+/**
+ * Custom Head override.
+ *
+ * Starlight's default Head emits og:title / og:description / twitter:title
+ * / twitter:description from the page's frontmatter `title` and
+ * `description`. This override layers per-page social-meta hooks on top:
+ *
+ *   ---
+ *   title: Press Kit
+ *   description: Internal description for in-app SEO.
+ *   ogTitle: "RareIcon press kit"
+ *   ogDescription: "Fact sheet, key art and captures."
+ *   ogImage: "/branding/og-card-1200x630.png"
+ *   ---
+ *
+ * and, below those, what src/lib/seo/page.ts plans for the page's kind: a
+ * search title, a description derived from an icon term's data, the capture a
+ * link preview shows, noindex, and structured data. Frontmatter wins over the
+ * plan, and the plan over Starlight. Every tag we own replaces Starlight's
+ * rather than repeating it.
+ */
+import { Font } from 'astro:assets';
+import { catalogIndex } from '@/lib/seo/catalog';
+import { isIconTerm, planPage, type PageInput } from '@/lib/seo/page';
+import { SITE, type SeoImage } from '@/lib/seo/facts';
+import Observ from '@/components/observ/Observ.astro';
+
+const route = Astro.locals.starlightRoute;
+const head = route.head;
+const data = route.entry.data as Record<string, unknown> & PageInput['data'];
+
+const str = (v: unknown) => (typeof v === 'string' ? v : undefined);
+
+const slug = (route.entry.id ?? '').replace(/\.mdx?$/, '').replace(/\/index$/, '');
+const canonical = slug === 'index' || slug === '' ? `${SITE}/` : `${SITE}/${slug}/`;
+
+let category: PageInput['category'];
+let qualifier: string | undefined;
+let termCount: number | undefined;
+if (slug.startsWith('icons')) {
+	const catalog = await catalogIndex();
+	termCount = catalog.termCount;
+	if (isIconTerm(slug, data)) {
+		const primary = str(data.primary_category);
+		const categoryName = primary ? catalog.categories.get(primary) : undefined;
+		if (primary && categoryName) {
+			category = { name: categoryName, url: `${SITE}/icons/category/${primary}/` };
+		}
+		const name = (str(data.name) ?? str(data.title) ?? '').toLowerCase();
+		if (catalog.sharedNames.has(name)) qualifier = categoryName ?? primary;
+	}
+}
+
+const plan = planPage({ slug, data, canonical, category, qualifier, termCount });
+
+const ogImageOverride = str(data.ogImage);
+const image: SeoImage | undefined = ogImageOverride
+	? {
+			src: ogImageOverride.startsWith('http')
+				? ogImageOverride
+				: `${SITE}${ogImageOverride}`,
+			alt: str(data.title) ?? 'RareIcon',
+		}
+	: plan.image;
+
+const ogTitle = str(data.ogTitle) ?? plan.socialTitle;
+const ogDescription = str(data.ogDescription) ?? plan.description;
+const twitterTitle = str(data.twitterTitle) ?? ogTitle;
+const twitterDescription = str(data.twitterDescription) ?? ogDescription;
+const twitterImage = str(data.twitterImage);
+
+// Keys are the `property` (og:*) or `name` attribute of the meta tag replaced.
+// `null` drops Starlight's tag with nothing in its place.
+const owned: Record<string, string | null | undefined> = {
+	description: plan.description,
+	'og:title': ogTitle,
+	'og:description': ogDescription,
+	'twitter:title': twitterTitle,
+	'twitter:description': twitterDescription,
+};
+if (image) {
+	owned['og:image'] = image.src;
+	owned['og:image:alt'] = image.alt;
+	owned['og:image:width'] = image.width ? String(image.width) : null;
+	owned['og:image:height'] = image.height ? String(image.height) : null;
+	owned['twitter:image'] = image.src;
+	owned['twitter:image:alt'] = image.alt;
+}
+if (twitterImage) owned['twitter:image'] = twitterImage;
+if (plan.noCanonical) owned['og:url'] = null;
+
+type HeadTag = (typeof head)[number];
+
+function tagKey(t: HeadTag): string | undefined {
+	if (t.tag !== 'meta' || !t.attrs) return undefined;
+	const property = t.attrs.property;
+	const name = t.attrs.name;
+	if (typeof property === 'string') return property;
+	if (typeof name === 'string') return name;
+	return undefined;
+}
+
+const hasRobots = head.some((t) => tagKey(t) === 'robots');
+
+const filteredHead = head
+	.filter((t) => {
+		const key = tagKey(t);
+		if (key && owned[key] !== undefined) return false;
+		if (plan.noCanonical && t.tag === 'link' && t.attrs?.rel === 'canonical') {
+			return false;
+		}
+		return true;
+	})
+	.map((t) => (t.tag === 'title' && plan.title ? { ...t, content: plan.title } : t));
+
+const overrideTags = Object.entries(owned)
+	.filter((e): e is [string, string] => typeof e[1] === 'string')
+	.map(([key, content]) =>
+		key.startsWith('og:') ? { property: key, content } : { name: key, content },
+	);
+if (plan.noindex && !hasRobots) {
+	overrideTags.push({ name: 'robots', content: 'noindex, follow' });
+}
+
+// One graph per page, so the @id references between Organization, WebSite and
+// VideoGame resolve within it. `</` is escaped so a description can never
+// close the script element early.
+const graph =
+	plan.jsonLd.length > 0
+		? JSON.stringify({ '@context': 'https://schema.org', '@graph': plan.jsonLd }).replace(
+				/</g,
+				'\\u003c',
+			)
+		: undefined;
+---
+
+<Font cssVariable="--ri-font-display" preload />
+{/* Upright only: every page's first screen sets nav and running text in it, and the italic is one file nobody waits on. */}
+<Font cssVariable="--ri-font-body" preload={[{ style: 'normal' }]} />
+{
+	filteredHead.map(({ tag: Tag, attrs, content }) => (
+		<Tag {...attrs} set:html={content} />
+	))
+}
+{overrideTags.map((attrs) => <meta {...attrs} />)}
+{graph && <script type="application/ld+json" set:html={graph} />}
+<Observ />

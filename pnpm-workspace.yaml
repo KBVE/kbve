@@ -11,6 +11,7 @@ packages:
     - 'apps/jobboard'
     - 'apps/kbve/web'
     - 'apps/memesh'
+    - 'apps/rareicon/web'
     - 'packages/astro'
     - 'packages/chat'
     - 'packages/core'

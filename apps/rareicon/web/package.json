@@ -1,0 +1,38 @@
+{
+	"name": "@kbve/rareicon-web",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@astrojs/sitemap": "^3.7.5",
+		"@astrojs/starlight": "catalog:",
+		"@astrojs/starlight-tailwind": "^5.0.0",
+		"@kbve/astro": "workspace:*",
+		"@kbve/droid": "workspace:*",
+		"@kbve/observ": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"@supabase/supabase-js": "catalog:",
+		"@tailwindcss/vite": "^4.3.3",
+		"astro": "catalog:",
+		"lucide-react": "catalog:",
+		"nanostores": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.3.3",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@playwright/test": "^1.64.1",
+		"@tailwindcss/postcss": "^4.3.3",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"cssnano": "^9.9.0",
+		"jsdom": "catalog:",
+		"postcss": "^8.5.28",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}
