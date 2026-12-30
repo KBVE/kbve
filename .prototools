@@ -16,3 +16,8 @@ rust = "1.98.0"
 # project's .python-version and downloads its own build, so a pin here would be
 # a second claim that loses silently. proto pins uv; uv pins python.
 uv = "0.11.29"
+
+# moon 2.5.4 fetches its plugins from ghcr.io/moonrepo, which refuses anonymous
+# pulls; this takes the same versions from its GitHub releases.
+[env]
+MOON_PLUGINS_USE_URL_DIST = "true"
