@@ -112,7 +112,7 @@ mod tests {
         jsonwebtoken::encode(
             &jsonwebtoken::Header::default(),
             &claims,
-            &jsonwebtoken::EncodingKey::from_secret(secret),
+            &jsonwebtoken::EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap()
     }

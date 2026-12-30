@@ -55,7 +55,7 @@ bevy = { workspace = true, features = ["bevy_asset", "bevy_render", "bevy_core_p
 libm = "0.2"
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
-avian3d = { workspace = true, features = ["3d", "f32", "parry-f32", "debug-plugin"] }
+avian3d = { workspace = true, features = ["3d", "parry-f32", "debug-plugin"] }
 bevy_inventory = { path = "../../../../crates/bevy_inventory" }
 bevy_items = { path = "../../../../crates/bevy_items", features = ["inventory"] }
 bevy_cam = { path = "../../../../crates/bevy_cam" }
@@ -105,12 +105,12 @@ android-activity = { version = "0.6", features = ["native-activity"] }
 
 # --- Linux-only Bevy features (x11/wayland) ---
 [target.'cfg(target_os = "linux")'.dependencies.bevy]
-version = "0.19"
+version = "0.20.1"
 features = ["x11", "wayland"]
 
 # --- WASM-only Bevy features (WebGPU backend) ---
 [target.'cfg(target_arch = "wasm32")'.dependencies.bevy]
-version = "0.19"
+version = "0.20.1"
 features = ["webgpu"]
 
 # --- WASM-only dependencies ---

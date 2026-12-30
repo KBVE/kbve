@@ -46,6 +46,8 @@ projects:
         # a project per game is the wrong place to pay that, so the arcade
         # registers by shape rather than by name.
         - 'apps/arcade/*'
+        # apps/arcade is itself a project, @kbve/arcade, and this is its source.
+        - '!apps/arcade/src'
     sources:
         # The workspace itself: whole-tree tasks that belong to no project.
         root: '.'
@@ -192,7 +194,7 @@ projects:
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
-        factorio-ctl: 'apps/agones/factorio/ctl'
+        factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
         friendslop-server: 'apps/agones/friendslop/server'
         kbve-mmorpg-server: 'apps/arcade/kbve-mmorpg/server'
@@ -201,7 +203,7 @@ projects:
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
         kilobase: 'services/kilobase'
-        reel: 'apps/media/reel'
+        reel: 'services/media/reel'
         rows: 'apps/rows'
 
         # Godot
@@ -323,6 +325,12 @@ projects:
         # Shared static assets, served off the repository over raw HTTPS until a
         # real origin exists. Registered for its guard task, not for a build.
         cdn: 'services/cdn'
+
+        ballot: 'services/ballot'
+        dashboard-proxy: 'services/dashboard-proxy'
+        desktop-proxy: 'services/desktop-proxy'
+        firewall: 'services/firewall'
+        workflows: 'services/workflows'
 
 vcs:
     defaultBranch: 'dev'

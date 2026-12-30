@@ -77,7 +77,7 @@ tasks:
     # with an imported memory at link time, and std rebuilt with -Z build-std so
     # the standard library agrees with the rest of the module about both. That
     # last one is nightly-only, which is why this task pins the toolchain rather
-    # than taking rust-toolchain.toml's 1.98.0.
+    # than taking rust-toolchain.toml's pinned version.
     #
     # The export list is not decoration. wasm-bindgen injects the per-worker
     # thread-id glue by looking those symbols up, and recent nightly rustc no

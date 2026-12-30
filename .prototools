@@ -1,6 +1,6 @@
-node = "24.21.0"
-pnpm = "12.4.1"
-moon = "2.5.4"
+node = "24.22.3"
+pnpm = "12.14.0"
+moon = "2.6.8"
 
 # Matches the deno bundled inside supabase/edge-runtime (see
 # services/functions/deno/Dockerfile). The edge worker executes on the
@@ -9,7 +9,7 @@ moon = "2.5.4"
 # the edge-runtime tag, after confirming the new image's `deno --version`.
 deno = "2.1.4"
 # Matches rust-toolchain.toml; the crates from KBVE/workspace are edition 2024.
-rust = "1.98.0"
+rust = "1.101.0"
 
 # Pinned to match uv.toml at the repo root, which uv itself enforces. The
 # interpreter is deliberately not pinned here: uv resolves it from each
@@ -17,7 +17,7 @@ rust = "1.98.0"
 # a second claim that loses silently. proto pins uv; uv pins python.
 uv = "0.11.29"
 
-# moon 2.5.4 fetches its plugins from ghcr.io/moonrepo, which refuses anonymous
+# moon fetches its plugins from ghcr.io/moonrepo, which refuses anonymous
 # pulls; this takes the same versions from its GitHub releases.
 [env]
 MOON_PLUGINS_USE_URL_DIST = "true"

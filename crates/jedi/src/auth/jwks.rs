@@ -81,7 +81,7 @@ impl JwtVerifier {
             inner: Arc::new(Inner {
                 hs256: hs256_secret
                     .filter(|s| !s.is_empty())
-                    .map(DecodingKey::from_secret),
+                    .and_then(|s| DecodingKey::from_secret(s).ok()),
                 jwks_uri: jwks_uri.into(),
                 issuer: issuer.filter(|s| !s.trim().is_empty()),
                 audience: audience.filter(|s| !s.trim().is_empty()),
@@ -393,7 +393,7 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
         let token = sign(
             Algorithm::HS256,
             None,
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
             "u1",
         );
         let got: TestClaims = v.verify(&token).unwrap();
@@ -418,7 +418,7 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
         let hs = sign(
             Algorithm::HS256,
             None,
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
             "hs",
         );
         let es = sign(
@@ -445,7 +445,12 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
     #[test]
     fn hs256_rejected_when_secret_absent() {
         let v = JwtVerifier::new("http://unused", None, None, None);
-        let token = sign(Algorithm::HS256, None, &EncodingKey::from_secret(b"x"), "x");
+        let token = sign(
+            Algorithm::HS256,
+            None,
+            &EncodingKey::from_secret(b"x").unwrap(),
+            "x",
+        );
         assert!(matches!(
             v.verify::<TestClaims>(&token),
             Err(VerifyError::NoKey(Algorithm::HS256, _))
@@ -454,7 +459,7 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
 
     #[test]
     fn seen_reads_claims_only_from_a_verified_token() {
-        let key = EncodingKey::from_secret(b"s");
+        let key = EncodingKey::from_secret(b"s").unwrap();
         let claims =
             serde_json::json!({"sub": "u", "exp": future(), "role": "service_role", "iss": "sb"});
         let token = encode(&Header::new(Algorithm::HS256), &claims, &key).unwrap();
@@ -526,7 +531,7 @@ yyfz2pDnPyf9CnGecKIzKxs/kG+/eRJw5squYKKhDR+TX5jIMpMfiiVf
             ("SUPABASE_JWT_ISSUER", "supabase"),
         ]))
         .unwrap();
-        let key = EncodingKey::from_secret(b"legacy-shared-secret");
+        let key = EncodingKey::from_secret(b"legacy-shared-secret").unwrap();
         let mint = |iss: &str| {
             let claims = serde_json::json!({"sub": "u1", "exp": future(), "iss": iss});
             encode(&Header::new(Algorithm::HS256), &claims, &key).unwrap()

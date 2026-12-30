@@ -1,0 +1,32 @@
+[package]
+publish = false
+name = "shieldwall"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "KBVE firewall checks in-process: text normalisation, word rules, bans and limits read from a kbve.platform.v1 FirewallSnapshot."
+homepage = "https://kbve.com/"
+repository.workspace = true
+keywords = ["moderation", "filter", "rate-limit", "ban", "unicode"]
+categories = ["text-processing", "web-programming"]
+readme = "README.md"
+
+[dependencies]
+aho-corasick = "1.1"
+base64 = { workspace = true }
+http = { workspace = true }
+jiff = { workspace = true, features = ["std"] }
+kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
+prost = { workspace = true }
+regex = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+unicode-normalization = "0.1.24"
+
+[dev-dependencies]
+kbve-proto = { path = "../kbve-proto", version = "0.1.0", features = ["json"] }
+serde = { workspace = true, features = ["derive"] }
+tokio = { workspace = true, features = ["macros", "rt"] }

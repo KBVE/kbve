@@ -1,0 +1,51 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The deterministic half of RareIcon's world: the noise the ground is made of
+# and the grid it is addressed by. Linked by the client, which draws it, and by
+# the server, which has to agree with the client about it.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'
+
+dependsOn:
+    - 'bevy_skills'
+    - 'kbve-proto'
+    - 'kbve-registry'
+
+tasks:
+    # The recipes, items and creatures it reads are the baked tables, which
+    # other games' rows are in as well.
+    test:
+        command: 'cargo test --all-features'
+        inputs: ['/crates/kbve-registry/data/*.binpb']
+        options:
+            mergeArgs: 'replace'
+
+    # Both ways: code used only behind a feature is dead without it.
+    lint:
+        deps: ['lint-features']
+
+    lint-features:
+        command: 'cargo clippy --all-targets --all-features -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(tests)', '@group(manifests)']
+
+    # The docks the world places are baked into src/transport/stations/baked.rs,
+    # since placing them lays a quarter of a minute of roads. This fails when the
+    # world has moved from under them; `REBAKE_DOCKS=1` before it writes them
+    # again. Release, for the roads.
+    docks-check:
+        command: 'cargo test --release -p rareicon_world --lib -- --ignored the_baked_docks'
+        toolchains: ['rust']
+        inputs: ['src/**/*', 'Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    # Roads a changed estate asks for first, on the browser's stack, the least
+    # we ship: native and web lay the same ones and neither runs out.
+    least-stack:
+        command: 'node crates/rareicon_world/least-stack.mjs'
+        toolchains: ['rust', 'node']
+        inputs: ['src/**/*', 'examples/**/*', 'least-stack.mjs', 'Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true

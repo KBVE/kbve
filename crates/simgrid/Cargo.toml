@@ -2,12 +2,13 @@
 name = "simgrid"
 authors = ["kbve", "h0lybyte"]
 version = "0.0.1"
-edition = "2024"
+publish = false
+edition.workspace = true
 rust-version.workspace = true
-license = "MIT"
+license.workspace = true
 description = "Headless grid-authoritative multiplayer sim core for KBVE games — bevy ECS + axum WS + postcard wire + Supabase JWT. No godot, no rapier, no lightyear."
 homepage = "https://kbve.com/"
-repository = "https://github.com/KBVE/kbve/tree/main/packages/rust/simgrid"
+repository.workspace = true
 keywords = ["bevy", "grid", "multiplayer", "gamedev", "axum"]
 categories = ["game-development", "game-engines", "network-programming"]
 
@@ -36,8 +37,11 @@ sha2 = { workspace = true }
 hex = { workspace = true }
 fastnoise-lite = "=1.1.1"
 getrandom = "0.2"
+kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
+prost = { workspace = true, features = ["derive"] }
 
 [dev-dependencies]
+kbve-registry = { path = "../kbve-registry" }
 # Integration tests spin the real axum WS router + sim loop and drive a client.
 tokio = { workspace = true, features = ["default", "rt-multi-thread", "macros", "time", "net"] }
 axum = { workspace = true, features = ["default", "ws", "tokio"] }

@@ -22,7 +22,7 @@ pub const BJ_INSURANCE_TICKS: u32 = SIM_TICK_HZ * 10;
 pub const BJ_MAX_HANDS: usize = 4;
 
 /// A casino table the game crate exposes for blackjack. Generic so simgrid stays
-/// game-agnostic; cryptothrone populates `Tables` at bootstrap.
+/// game-agnostic; the host populates `Tables` at bootstrap.
 #[derive(Clone)]
 pub struct TableDef {
     pub table_ref: String,

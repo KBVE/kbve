@@ -1,6 +1,7 @@
 # Packages that have moved here from GitLab, one line each. Everything else is an
 # old copy that installs from the root package.json.
 packages:
+    - 'apps/arcade'
     - 'apps/cityvote'
     - 'packages/astro'
     - 'packages/chat'
@@ -34,7 +35,7 @@ catalog:
     '@testing-library/react': 16.3.3
     '@types/d3-force': ^3.0.10
     '@types/node': 24.19.2
-    '@types/react': 19.3.0
+    '@types/react': 19.3.4
     '@types/react-dom': 19.3.0
     '@types/three': 0.187.0
     '@vitest/web-worker': 5.0.5
@@ -45,6 +46,7 @@ catalog:
     d3-force: ^3.0.0
     dexie: ^4.4.5
     fake-indexeddb: ^6.2.6
+    fast-check: ^4.9.0
     fastnoise-lite: 1.1.1
     flatbuffers: ^25.9.23
     gsap: ^3.15.0
@@ -71,6 +73,7 @@ autoInstallPeers: true
 strictPeerDependencies: false
 enablePrePostScripts: true
 overrides:
+    '@astrojs/starlight>@astrojs/mdx': 8.1.6
     '@xmldom/xmldom@<0.8.13': '>=0.8.13'
     '@expo/plist>@xmldom/xmldom': ^0.8.13
     react: 19.3.1

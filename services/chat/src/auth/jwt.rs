@@ -156,13 +156,10 @@ pub fn validate_token(token: &str) -> Result<Claims, StatusCode> {
     validation.set_required_spec_claims(&["sub", "exp", "iat", "aud"]);
     validation.set_audience(&[SUPABASE_AUDIENCE]);
 
-    decode::<Claims>(
-        token,
-        &DecodingKey::from_secret(secret.as_bytes()),
-        &validation,
-    )
-    .map(|data| data.claims)
-    .map_err(|_| StatusCode::UNAUTHORIZED)
+    let key = DecodingKey::from_secret(secret.as_bytes()).map_err(|_| StatusCode::UNAUTHORIZED)?;
+    decode::<Claims>(token, &key, &validation)
+        .map(|data| data.claims)
+        .map_err(|_| StatusCode::UNAUTHORIZED)
 }
 
 pub async fn require_auth(mut req: Request, next: Next) -> impl IntoResponse {
@@ -238,7 +235,7 @@ mod tests {
         encode(
             &Header::default(),
             &claims,
-            &EncodingKey::from_secret(secret.as_bytes()),
+            &EncodingKey::from_secret(secret.as_bytes()).unwrap(),
         )
         .expect("encode test jwt")
     }

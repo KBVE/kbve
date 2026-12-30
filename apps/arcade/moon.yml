@@ -1,0 +1,24 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The arcade's game code, shipped as source; kbve-web renders the pages.
+layer: 'library'
+language: 'typescript'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{droid,laser}/package.json',
+            '/packages/{droid,laser}/src/**/*',
+        ]
+
+tasks:
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', '@group(packages)']
+
+    test:
+        command: 'vitest run --config vitest.config.ts'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'vitest.config.ts', '@group(packages)']

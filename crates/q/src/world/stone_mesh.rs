@@ -151,7 +151,7 @@ impl Facets {
 }
 
 fn icosahedron() -> (Vec<Vector3>, Vec<[u32; 3]>) {
-    let t = 1.618_034_f32;
+    let t = std::f32::consts::GOLDEN_RATIO;
     let verts = vec![
         Vector3::new(-1.0, t, 0.0),
         Vector3::new(1.0, t, 0.0),

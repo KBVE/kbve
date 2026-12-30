@@ -14,3 +14,9 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    test:
+        command: 'cargo test --features tauri'
+        options:
+            mergeArgs: 'replace'

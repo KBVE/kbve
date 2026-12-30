@@ -10,10 +10,10 @@ $schema: 'https://moonrepo.dev/schemas/toolchains.json'
 # plugin would pin for the whole workspace.
 
 node:
-    version: '24.21.0'
+    version: '24.22.3'
 
 pnpm:
-    version: '12.4.1'
+    version: '12.14.0'
 
 javascript:
     packageManager: 'pnpm'
@@ -37,7 +37,7 @@ deno:
     version: '2.1.4'
 
 rust:
-    version: '1.98.0'
+    version: '1.101.0'
     # Both of these rewrite Cargo.toml on sync: the writer reformats the file,
     # drops the comments, and adds a member entry for every project it sees --
     # including the ones with no Cargo.toml, which breaks the workspace.

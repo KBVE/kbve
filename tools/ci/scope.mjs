@@ -1,7 +1,7 @@
 // Which of the affected projects a pull request checks while the repo is moving
 // over from GitLab. current.mjs finds what has moved.
 
-const under = (path, folder) => path === folder || path.startsWith(`${folder.replace(/\/$/, '')}/`);
+const under = (path, folder) => `${path}/`.startsWith(`${folder.replace(/\/$/, '')}/`);
 
 // The project with the deepest folder holding the file, or null for the root's.
 function owner(projects, file) {
@@ -45,7 +45,9 @@ export function reach(projects, changed) {
 export function scope({ affected, projects, changedFiles, current, lockIsLocal = false }) {
     const byId = new Map(projects.map((p) => [p.id, p]));
     const changed = changedProjects(projects, changedFiles);
-    const isCurrent = (p) => current.some((c) => under(p.source, c));
+    // Only a folder written with a slash at its end takes in the projects below it:
+    // apps/arcade has moved, and the old games inside it have not.
+    const isCurrent = (p) => current.some((c) => (c.endsWith('/') ? under(p.source, c) : p.source === c));
     const moved = new Set([...changed].filter((id) => isCurrent(byId.get(id))));
     const cratesOnly = changedFiles.every(
         (f) => f === 'Cargo.lock' || owner(projects, f)?.source.startsWith('crates/'),

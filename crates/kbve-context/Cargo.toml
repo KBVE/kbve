@@ -1,0 +1,20 @@
+[package]
+name = "kbve-context"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Local store for raw agent tool output: chunked, full-text searchable, with a session journal."
+homepage = "https://kbve.com/"
+publish = false
+
+[dependencies]
+embeddb = { path = "../embeddb", version = "0.3.0", default-features = false, features = ["full-text", "mimalloc"] }
+
+[features]
+memory = ["embeddb/vector"]
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["rt", "macros"] }

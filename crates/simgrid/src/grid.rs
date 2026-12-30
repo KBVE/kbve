@@ -380,7 +380,7 @@ pub struct StairLink {
 }
 
 /// How a world resolves the stair (if any) under a tile. `Explicit` is a fixed
-/// list (cryptothrone hand-places); `Dungeon` derives the two seed-driven stairs
+/// list (a hand-placed map); `Dungeon` derives the two seed-driven stairs
 /// per floor on demand for the endless ARPG. Inserted as a Bevy resource; absent
 /// = no stairs (single-floor default).
 #[derive(Resource, Clone)]

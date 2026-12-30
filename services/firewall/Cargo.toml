@@ -1,0 +1,26 @@
+[package]
+name = "kbve-firewall"
+description = "Publishes the firewall schema to Valkey as one versioned snapshot every service reads."
+version = "0.1.0"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+jedi = { path = "../../crates/jedi", features = ["postgres", "valkey"] }
+kbve-proto = { path = "../../crates/kbve-proto" }
+serde_json = { workspace = true }
+shieldwall = { path = "../../crates/shieldwall" }
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync"] }
+tokio-postgres = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter", "json"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

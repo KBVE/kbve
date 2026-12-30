@@ -34,7 +34,7 @@ serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 
 # Database
-sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json"] }
+sqlx = { version = "0.9", features = ["runtime-tokio", "tls-rustls", "postgres", "uuid", "chrono", "json"] }
 
 # Auth / crypto
 uuid = { workspace = true, features = ["v4", "serde"] }
@@ -57,7 +57,7 @@ dashmap = { workspace = true }
 
 # OpenAPI documentation
 utoipa = { workspace = true, features = ["axum_extras", "uuid", "chrono"] }
-utoipa-swagger-ui = { version = "9", features = ["axum"] }
+utoipa-swagger-ui = { version = "10", features = ["axum", "vendored"] }
 
 # Utilities
 anyhow = { workspace = true }
