@@ -1,4 +1,5 @@
 [package]
+publish = false
 name = "shieldwall"
 authors = ["kbve", "h0lybyte"]
 version = "0.1.0"
