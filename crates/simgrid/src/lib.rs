@@ -16,6 +16,7 @@ pub mod net_udp;
 pub mod pets;
 pub mod progress;
 pub mod proto;
+pub mod registry;
 pub mod rng;
 pub mod shop;
 pub mod sim;
