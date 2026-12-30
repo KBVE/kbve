@@ -1,0 +1,71 @@
+# promtool test rules, over the PrometheusRule with its wrapper cut off:
+# `moon run kube-policy:vibeshine-alerts-test`.
+rule_files:
+    - rules.yaml
+
+evaluation_interval: 30s
+
+tests:
+    - name: a host that is up with HEVC reports nothing
+      interval: 30s
+      input_series:
+          - series: 'vibeshine_up{pod="a"}'
+            values: '1x120'
+          - series: 'vibeshine_hevc{pod="a"}'
+            values: '1x120'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 60m
+
+    - name: a host that goes down is reported once, as down, and clears when it is back
+      interval: 30s
+      input_series:
+          - series: 'vibeshine_up{pod="a"}'
+            values: '1x19 0x59 1x40'
+          - series: 'vibeshine_hevc{pod="a"}'
+            values: '1x19 stale _x58 1x40'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 23m
+          - expr: count by (alertname, severity) (ALERTS{alertstate="firing"})
+            eval_time: 26m
+            exp_samples:
+                - labels: '{alertname="VibeshineHostDown", severity="warning"}'
+                  value: 1
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 41m
+
+    - name: HEVC back after the machine's three restarts reports nothing
+      interval: 30s
+      input_series:
+          - series: 'vibeshine_up{pod="a"}'
+            values: '1x19 1x5 0x1 1x5 0x1 1x5 0x1 1x70'
+          - series: 'vibeshine_hevc{pod="a"}'
+            values: '1x19 0x5 stale _x0 0x5 stale _x0 0x5 stale _x0 1x70'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 19m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 26m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 40m
+
+    - name: lost HEVC is reported through a restart of the host and a new proxy pod
+      interval: 30s
+      input_series:
+          - series: 'vibeshine_up{pod="a"}'
+            values: '1x39 stale'
+          - series: 'vibeshine_up{pod="b"}'
+            values: '_x41 1x60'
+          - series: 'vibeshine_hevc{pod="a"}'
+            values: '1x19 0x9 stale _x1 0x6 stale'
+          - series: 'vibeshine_hevc{pod="b"}'
+            values: '_x41 0x60'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 23m
+          - expr: count by (alertname, severity) (ALERTS{alertstate="firing"})
+            eval_time: 26m
+            exp_samples:
+                - labels: '{alertname="VibeshineHevcLost", severity="warning"}'
+                  value: 1
