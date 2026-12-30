@@ -1,4 +1,5 @@
-FROM rust:1.88-bookworm
+FROM rust:1.101.0-bookworm
+ARG DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update -qq && \
     apt-get install -y --no-install-recommends \
