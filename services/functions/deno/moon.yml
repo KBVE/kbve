@@ -16,6 +16,7 @@ tasks:
     # reaches the network or the disk fails.
     test:
         command: 'sh ../../../tools/version-sync/pinned.sh deno deno test --frozen --allow-env functions'
+        deps: ['~:test-pinned']
         toolchains: ['deno']
         inputs: ['functions/**/*', 'deno.json', 'deno.lock', '/tools/version-sync/pinned.sh']
 
