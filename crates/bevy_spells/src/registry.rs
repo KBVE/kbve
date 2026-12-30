@@ -50,8 +50,18 @@ impl SpellDb {
     /// Insert a single spell into the registry.
     pub fn insert(&mut self, s: spell::Spell) {
         let id = ProtoSpellId::from_ref(&s.r#ref);
-        let name: &'static str = Box::leak(s.name.clone().into_boxed_str());
-        self.display_names.insert(id, name);
+        if let Some(old) = self
+            .by_id
+            .get(&id)
+            .and_then(|old| kbve_proto::ulid_text(old.id.as_ref()))
+            && self.by_ulid.get(&old) == Some(&id)
+        {
+            self.by_ulid.remove(&old);
+        }
+        if self.display_names.get(&id).copied() != Some(s.name.as_str()) {
+            let name: &'static str = Box::leak(s.name.clone().into_boxed_str());
+            self.display_names.insert(id, name);
+        }
         self.by_ref.insert(s.r#ref.clone(), id);
         if let Some(text) = kbve_proto::ulid_text(s.id.as_ref()) {
             self.by_ulid.insert(text, id);
@@ -115,5 +125,64 @@ impl SpellDb {
     /// Iterate over all spells.
     pub fn iter(&self) -> impl Iterator<Item = (ProtoSpellId, &spell::Spell)> {
         self.by_id.iter().map(|(&id, s)| (id, s))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use kbve_proto::kbve::r#type::v1::Ulid;
+
+    fn spell(key: &str, value: u8) -> spell::Spell {
+        spell::Spell {
+            r#ref: key.into(),
+            id: Some(Ulid {
+                value: vec![value; 16],
+            }),
+            name: key.into(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn replacing_a_spell_retires_its_old_ulid() {
+        let mut db = SpellDb::default();
+        let first = spell("ember", 1);
+        let old = kbve_proto::ulid_text(first.id.as_ref()).unwrap();
+        db.insert(first);
+        let mut next = spell("ember", 2);
+        let new = kbve_proto::ulid_text(next.id.as_ref()).unwrap();
+        next.name = "Ember".into();
+        db.insert(next);
+        assert_eq!(db.len(), 1);
+        assert!(db.get_by_ulid(&old).is_none());
+        assert_eq!(db.get_by_ulid(&new).unwrap().name, "Ember");
+        assert_eq!(db.display_name(ProtoSpellId::from_ref("ember")), "Ember");
+        let mut missing = spell("ember", 3);
+        missing.id = None;
+        db.insert(missing);
+        assert!(db.get_by_ulid(&new).is_none());
+    }
+
+    #[test]
+    fn replacing_a_spell_keeps_a_reassigned_ulid() {
+        let mut db = SpellDb::default();
+        let first = spell("ember", 1);
+        let key = kbve_proto::ulid_text(first.id.as_ref()).unwrap();
+        db.insert(first);
+        db.insert(spell("frost", 1));
+        db.insert(spell("ember", 2));
+        assert_eq!(db.get_by_ulid(&key).unwrap().r#ref, "frost");
+    }
+
+    #[test]
+    fn truncated_registry_is_rejected() {
+        let bytes = spell::SpellRegistry {
+            spells: vec![spell("ember", 1), spell("frost", 2)],
+            ..Default::default()
+        }
+        .encode_to_vec();
+        assert_eq!(SpellDb::from_bytes(&bytes).unwrap().len(), 2);
+        assert!(SpellDb::from_bytes(&bytes[..bytes.len() - 1]).is_err());
     }
 }

@@ -4,14 +4,28 @@
 //!
 //! Wraps the generated spell types in a searchable [`SpellDb`] Bevy resource.
 //! Game-agnostic — any game loads the same registry and queries it by ref,
-//! ULID, school, or rarity. The types come from `packages/proto` via
+//! ULID, school, or rarity. The types come from `schemas/proto` via
 //! `kbve-proto`; this crate no longer generates any.
 //!
 //! ## Loading from proto binary
 //!
-//! ```rust,ignore
-//! let bytes = include_bytes!("path/to/spelldb-data.binpb");
-//! let db = SpellDb::from_bytes(bytes).expect("Failed to decode spell registry");
+//! ```rust
+//! use bevy_spells::{Element, Rarity, Spell, SpellDb, SpellRegistry};
+//! use prost::Message;
+//!
+//! let bytes = SpellRegistry {
+//!     spells: vec![Spell {
+//!         r#ref: "ember".into(),
+//!         school: Element::Fire as i32,
+//!         rarity: Rarity::Rare as i32,
+//!         ..Default::default()
+//!     }],
+//!     ..Default::default()
+//! }.encode_to_vec();
+//! let db = SpellDb::from_bytes(&bytes)?;
+//! assert_eq!(db.find_by_school(Element::Fire)[0].r#ref, "ember");
+//! assert_eq!(db.find_by_rarity(Rarity::Rare).len(), 1);
+//! # Ok::<(), prost::DecodeError>(())
 //! ```
 
 mod proto;
