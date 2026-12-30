@@ -1,0 +1,5 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Serves the build that services/graph writes. Both ship in its image.
+layer: 'application'
+language: 'rust'

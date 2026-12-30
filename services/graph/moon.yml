@@ -1,0 +1,55 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Builds the graph kbve.com/graph/ renders, apart from the site: a whole-tree
+# graphify pass is minutes of work the web release should never wait on.
+layer: 'application'
+language: 'python'
+
+fileGroups:
+    sources:
+        - 'kbve_graph/**/*'
+        - 'graphifyignore'
+    tests:
+        - 'tests/**/*'
+    manifests:
+        - 'pyproject.toml'
+        - 'uv.lock'
+        - '.python-version'
+
+tasks:
+    install:
+        command: 'uv sync'
+        toolchains: ['system']
+        inputs: ['@group(manifests)']
+        options:
+            cache: false
+
+    test:
+        command: 'uv run pytest -q tests'
+        toolchains: ['system']
+        deps: ['~:install']
+        inputs: ['@group(sources)', '@group(tests)', '@group(manifests)']
+
+    lint:
+        command: 'uv run ruff check .'
+        toolchains: ['system']
+        deps: ['~:install']
+        inputs: ['@group(sources)', '@group(tests)', '@group(manifests)']
+
+    # The whole graph, from HEAD, into out/. What the CronJob runs.
+    graph:
+        command: 'uv run kbve-graph --repo $workspaceRoot --out $projectRoot/out'
+        toolchains: ['system']
+        deps: ['~:install']
+        options:
+            cache: false
+
+    # What agents and people ask the graph: `moon run graph:ask -- dependents
+    # <project>`. Uncached, since `where` reads a published graph moon cannot see.
+    ask:
+        command: 'uv run --quiet kbve-graph-ask --repo $workspaceRoot'
+        toolchains: ['system']
+        deps: ['~:install']
+        options:
+            cache: false
+            outputStyle: 'stream'

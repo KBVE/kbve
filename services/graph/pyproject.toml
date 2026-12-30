@@ -1,0 +1,41 @@
+[project]
+name = "kbve-graph"
+version = "0.1.0"
+description = "Builds the monorepo graph kbve.com/graph/ renders: graphify code analysis fused with the moon project graph and the doc index"
+license = "MIT"
+requires-python = ">=3.14,<3.15"
+# Exact pins: the force layout is seeded, but only reproducible for a fixed
+# networkx/numpy/scipy, and a floating one moves every node on each rebuild.
+dependencies = [
+    "graphifyy[sql]==0.9.100",
+    "networkx==3.5",
+    "numpy==2.3.4",
+    "scipy==1.16.3",
+]
+
+[project.scripts]
+kbve-graph = "kbve_graph.build:main"
+kbve-graph-ask = "kbve_graph.ask:main"
+kbve-graph-mcp = "kbve_graph.mcp:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3,<10.0",
+    "ruff>=0.15,<1.0",
+]
+# Local only: the server agents talk to. Not a default group, so neither the
+# image nor graph-check installs it.
+mcp = [
+    "graphifyy[mcp]==0.9.100",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

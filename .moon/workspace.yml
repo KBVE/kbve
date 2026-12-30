@@ -300,6 +300,8 @@ projects:
         unreal-rentearth: 'apps/rentearth/unreal-rentearth'
 
         # Remaining
+        graph: 'services/graph'
+        graph-web: 'services/graph/web'
         iot-edge-worker: 'services/iot'
         metrics-e2e: 'services/metrics/e2e'
 
