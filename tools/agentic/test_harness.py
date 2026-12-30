@@ -3688,7 +3688,13 @@ class QuickActions(unittest.TestCase):
             "base_sha": self.SHA,
             "answer": {"summary": f"done\n{self.ACTION}\n```\n/close\n```", "done": True},
         }
-        info = {"number": 7, "state": "open", "head_ref": "trunk/agy-x-1700000000"}
+        info = {
+            "number": 7,
+            "state": "open",
+            "head_ref": "trunk/agy-x-1700000000",
+            "head_repo": "o/r",
+            "base_repo": "o/r",
+        }
         with (
             mock.patch.object(harness, "root", return_value=Path(".")),
             mock.patch.object(harness, "pr_view", return_value=info),
