@@ -43,11 +43,6 @@ tasks:
         toolchains: ['node']
         preset: 'server'
 
-    quick:
-        script: 'bash scripts/deploy_isometric_quick.sh'
-        options:
-            cache: false
-
     run:
         command: 'cargo run -p isometric-game'
         options:

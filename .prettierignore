@@ -3,15 +3,6 @@
 /coverage
 /.moon/cache
 
-# Unity WebGL template files use mustache-style {{{ }}} syntax
-apps/kbve/astro-kbve/public/data/scripts/unity/WebGLTemplates/
-
-# Generated isometric WASM client bundle (exact build output; must not reflow)
-apps/kbve/astro-kbve/public/isometric/
-
-# Example file with embedded frontmatter in <pre> blocks
-apps/kbve/astro-kbve/src/components/realtime/example.astro
-
 # Deno edge functions — formatted by deno fmt
 services/functions/deno/functions/
 
@@ -28,13 +19,6 @@ packages/data/codegen/generated/*.json
 apps/rareicon/unity/Assets/StreamingAssets/*.json
 apps/friendslop/godot-friendslop/assets/*db/*.json
 apps/discordsh/bot/data/*.json
-
-# Daily dashboard data — written by the kbve-content-build routes and committed
-# by the Daily Content workflow, where no hook runs. Prettier only ever saw them
-# when a human staged them, and a reflow there turns the next nightly rewrite
-# into a whole-file diff.
-apps/kbve/astro-kbve/public/data/dashboard/*.json
-apps/kbve/astro-kbve/src/data/kanban.json
 
 # Generated CI dispatch manifest (generated, must not be reflowed; prettier must not reflow it)
 .github/ci-dispatch-manifest.json
@@ -53,5 +37,4 @@ apps/agones/tocloud9/modules/mod-underbarrel-bootlegger/**
 # Generated dashboard and graph data. The daily content workflow writes these
 # from CI, where lint-staged does not run, so reformatting them locally means
 # every nightly regeneration comes back as a whole-file diff.
-apps/kbve/astro-kbve/public/data/nx/
 packages/data/graph/monorepo/

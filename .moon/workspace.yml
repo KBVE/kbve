@@ -11,7 +11,7 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   so a glob there is exact and a new crate needs no edit here.
 #
 #   apps/ and packages/ are not. They nest unevenly -- apps/mc,
-#   apps/kbve/astro-kbve, apps/arpg/server -- so covering them takes
+#   apps/kbve/web, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
 #   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
@@ -118,7 +118,6 @@ projects:
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
-        astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
         rareicon-web: 'apps/rareicon/web'
 
@@ -186,7 +185,6 @@ projects:
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
         axum-cryptothrone: 'apps/cryptothrone/api'
-        axum-kbve: 'apps/kbve/axum-kbve'
         kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'
@@ -256,8 +254,6 @@ projects:
         aria2-proxy-e2e: 'services/aria2/e2e'
         mail-e2e: 'services/mail/e2e'
         arpg-e2e: 'apps/arpg/e2e'
-        astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
-        axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         devops-e2e: 'packages/npm/devops-e2e'
         droid-e2e: 'packages/npm/droid-e2e'
         firecracker-ctl-e2e: 'services/firecracker/e2e'

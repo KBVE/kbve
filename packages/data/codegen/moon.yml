@@ -367,3 +367,16 @@ tasks:
             ]
         options:
             runFromWorkspaceRoot: true
+    # Copies the plugin versions the built site lists into the .uplugin files.
+    sync-unreal:
+        script: 'node packages/data/codegen/sync-unreal-uplugin.mjs'
+        deps: ['kbve-web:build']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+    sync-unreal-check:
+        script: 'node packages/data/codegen/sync-unreal-uplugin.mjs --check'
+        deps: ['kbve-web:build']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
