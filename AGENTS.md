@@ -18,7 +18,7 @@ live. Nothing in this repo deploys to production yet.
 
 Anything not listed as current will be replaced by its GitLab version, so a fix
 to it is lost. If you need one, say so on #17559 first. A PR that moves a piece
-updates this table.
+updates this table and `tools/ci/current.txt`.
 
 ## Before you start
 
@@ -77,9 +77,9 @@ moon run <project>:lint <project>:test
 | `docker/<image>` | `docker build` it, then its `smoke.sh` |
 | a new or renamed project | `moon run commit:sync`, and commit the scope list |
 
-- `Cargo.lock`, `pnpm-lock.yaml` and `.moon/workspace.yml` reach nearly every
-  project, so CI then tests old code too, and some of that fails already. Compare
-  with your own change before fixing it, and name such failures in the PR.
+- CI checks the current folders, what directly uses one you changed, and any old
+  project whose own folder you changed. The Plan job lists the affected projects
+  it leaves out, so run those yourself if your change could break them.
 - A folder in `crates/` or `schemas/` is a project automatically. Anywhere else,
   add it to `.moon/workspace.yml`.
 

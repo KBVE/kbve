@@ -1,0 +1,9 @@
+# Folders that have moved here from GitLab. CI always checks these when a change
+# reaches them. Any other project is an old copy, checked only when its own folder
+# changes, or one of these that it directly uses. Keep in step with AGENTS.md.
+crates/kbve-proto
+docker/
+schemas/
+tools/ci
+tools/commit
+tools/labels
