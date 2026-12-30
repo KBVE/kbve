@@ -190,15 +190,18 @@ fn a_dot_deals_the_same_damage_however_often_it_is_ticked() {
     let coarse: i32 = (0..4).map(|_| once_per_second.tick(Millis(1000))).sum();
 
     let mut per_frame = build();
-    let fine: i32 = (0..240).map(|_| per_frame.tick(Millis(16))).sum();
-
-    // 4 per second, 3 stacks, 4 seconds. The fine ticks lose the last partial
-    // frame (240 * 16ms is 3840ms), so allow that one step of slack.
+    // Three frames of 16, 17 and 17 ms span 50 ms. Eighty groups are
+    // exactly four seconds, so a lost fractional point cannot hide in slack.
+    let fine: i32 = [16, 17, 17]
+        .into_iter()
+        .cycle()
+        .take(240)
+        .map(|ms| per_frame.tick(Millis(ms)))
+        .sum();
     assert_eq!(coarse, 48);
-    assert!(
-        (coarse - fine).abs() <= 2,
-        "tick rate changed the total: {coarse} vs {fine}"
-    );
+    assert_eq!(fine, coarse);
+    assert!(per_frame.is_expired());
+    assert_eq!(per_frame.tick(Millis(u32::MAX)), 0);
 }
 
 #[test]
@@ -355,4 +358,14 @@ fn applying_an_effect_deals_no_damage_of_its_own() {
 
     assert_eq!(outcome, Outcome::Applied);
     assert_eq!(outcome.damage(), 0);
+}
+
+#[cfg(feature = "std")]
+#[test]
+fn frame_deltas_reject_invalid_values_and_saturate_large_finite_steps() {
+    for seconds in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, -1.0, 0.0] {
+        assert_eq!(Millis::from_secs_f32(seconds), Millis::ZERO);
+    }
+    assert_eq!(Millis::from_secs_f32(0.125), Millis(125));
+    assert_eq!(Millis::from_secs_f32(f32::MAX), Millis(u32::MAX));
 }
