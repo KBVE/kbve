@@ -10883,6 +10883,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-context"
+version = "0.1.0"
+dependencies = [
+ "embeddb",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "kbve-cron"
 version = "0.1.0"
 dependencies = [
@@ -16174,6 +16183,26 @@ dependencies = [
  "static_assertions",
  "thiserror 2.0.27",
  "wide",
+]
+
+[[package]]
+name = "rareicon_world"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_skills",
+ "dashmap 6.2.1",
+ "glam 0.33.12",
+ "kbve-proto",
+ "kbve-registry",
+ "log",
+ "once_cell",
+ "prost 0.14.4",
+ "prost-types 0.14.4",
+ "serde",
 ]
 
 [[package]]
