@@ -1,19 +1,19 @@
-# Single-file embedded database: Turso for writes, DuckDB for analytics reads.
-# Migrated from the legacy Nx workspace at KBVE/kbve packages/rust/embeddb.
-layer: 'library'
-stack: 'systems'
-toolchains:
-    default: 'rust'
+$schema: 'https://moonrepo.dev/schemas/project.json'
 
-dependsOn:
-    - 'embeddb-derive'
+# Single-file embedded database: a Turso write path and a DuckDB analytics read
+# path over the same file.
+#
+# The default features carry both, so the inherited tasks exercise both. duckdb
+# is `bundled`, which means the first build in a clean target dir compiles
+# DuckDB itself and takes minutes.
+layer: 'library'
+language: 'rust'
+stack: 'systems'
 
 owners:
     defaultOwner: '@h0lybyte'
 
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
-
 tags: ['crates']
+
+dependsOn:
+    - 'embeddb-derive'

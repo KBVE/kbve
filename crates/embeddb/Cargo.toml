@@ -19,10 +19,13 @@ serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
 
 [features]
-default = ["derive", "analytics"]
+default = ["derive", "analytics", "full-text", "mimalloc"]
 derive = ["dep:embeddb-derive"]
 analytics = ["dep:duckdb"]
 vector = []
+full-text = ["turso/fts"]
+# Makes mimalloc the allocator of the whole binary.
+mimalloc = ["turso/mimalloc"]
 embed-api = ["vector", "dep:reqwest", "dep:serde", "dep:serde_json"]
 
 [dev-dependencies]
@@ -38,6 +41,10 @@ required-features = ["analytics"]
 [[test]]
 name = "e2e_core"
 required-features = ["derive", "analytics"]
+
+[[test]]
+name = "e2e_fts"
+required-features = ["full-text"]
 
 [[test]]
 name = "e2e_vector"

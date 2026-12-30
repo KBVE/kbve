@@ -31,8 +31,14 @@ impl EmbedDb {
     }
 
     pub async fn open_with(path: impl AsRef<Path>, config: crate::EmbedConfig) -> Result<EmbedDb> {
+        if config.full_text && !cfg!(feature = "full-text") {
+            return Err(crate::EmbedError::FullTextMissing);
+        }
         let path = path.as_ref().to_path_buf();
-        let db = turso::Builder::new_local(path_str(&path)?).build().await?;
+        let db = turso::Builder::new_local(path_str(&path)?)
+            .experimental_index_method(config.full_text)
+            .build()
+            .await?;
         let conn = db.connect()?;
         let pragma = format!("PRAGMA journal_mode={}", config.journal_mode);
         conn.execute(&pragma, ()).await.ok();
@@ -40,6 +46,7 @@ impl EmbedDb {
         let reader = Arc::new(crate::pool::LazyReaderPool::new(
             config.reader_pool_size,
             config.duckdb_extension_dir.clone(),
+            config.full_text,
         ));
         Ok(EmbedDb {
             path,
@@ -500,6 +507,7 @@ mod tests {
             duckdb_extension_dir: None,
             checkpoint_max_retries: 1,
             reader_pool_size: 2,
+            full_text: false,
         };
         let db = EmbedDb::open_with(dir.path().join("cfg.db"), cfg)
             .await
@@ -1318,6 +1326,20 @@ mod tests {
 #[cfg(test)]
 mod core_tests {
     use super::*;
+
+    #[cfg(not(feature = "full-text"))]
+    #[tokio::test]
+    async fn missing_full_text_feature_leaves_no_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("missing-feature.db");
+        let config = crate::EmbedConfig {
+            full_text: true,
+            ..Default::default()
+        };
+        let result = EmbedDb::open_with(&file, config).await;
+        assert!(matches!(result, Err(crate::EmbedError::FullTextMissing)));
+        assert!(!file.try_exists().unwrap());
+    }
 
     async fn open(name: &str) -> (tempfile::TempDir, EmbedDb) {
         let dir = tempfile::tempdir().unwrap();

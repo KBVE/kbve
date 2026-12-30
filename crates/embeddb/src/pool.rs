@@ -71,19 +71,24 @@ impl Drop for ReaderGuard<'_> {
 pub(crate) struct LazyReaderPool {
     size: usize,
     ext_dir: Option<std::path::PathBuf>,
+    full_text: bool,
     inner: std::sync::Mutex<Option<std::sync::Arc<ReaderPool>>>,
 }
 
 impl LazyReaderPool {
-    pub(crate) fn new(size: usize, ext_dir: Option<std::path::PathBuf>) -> Self {
+    pub(crate) fn new(size: usize, ext_dir: Option<std::path::PathBuf>, full_text: bool) -> Self {
         LazyReaderPool {
             size,
             ext_dir,
+            full_text,
             inner: std::sync::Mutex::new(None),
         }
     }
 
     pub(crate) fn get(&self) -> crate::Result<std::sync::Arc<ReaderPool>> {
+        if self.full_text {
+            return Err(crate::EmbedError::FullTextAnalytics);
+        }
         let mut guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
         if let Some(pool) = guard.as_ref() {
             return Ok(pool.clone());
@@ -163,7 +168,7 @@ mod tests {
 
     #[test]
     fn lazy_pool_defers_construction_and_caches_it() {
-        let lazy = LazyReaderPool::new(1, None);
+        let lazy = LazyReaderPool::new(1, None, false);
         let first = lazy.get().unwrap();
         let second = lazy.get().unwrap();
         assert!(std::sync::Arc::ptr_eq(&first, &second));
@@ -175,17 +180,17 @@ mod tests {
         let not_a_dir = dir.path().join("extension_dir_is_a_file");
         std::fs::write(&not_a_dir, b"x").unwrap();
 
-        let lazy = LazyReaderPool::new(1, Some(not_a_dir));
+        let lazy = LazyReaderPool::new(1, Some(not_a_dir), false);
         assert!(lazy.get().is_err());
         assert!(lazy.get().is_err());
 
-        let ok = LazyReaderPool::new(1, None);
+        let ok = LazyReaderPool::new(1, None, false);
         assert!(ok.get().is_ok());
     }
 
     #[test]
     fn lazy_pool_rejects_zero_size_on_first_use() {
-        let lazy = LazyReaderPool::new(0, None);
+        let lazy = LazyReaderPool::new(0, None, false);
         assert!(matches!(
             lazy.get().unwrap_err(),
             crate::EmbedError::Other(_)
