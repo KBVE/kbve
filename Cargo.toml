@@ -20,6 +20,7 @@ members = [
 	'apps/rows',
 	'apps/jobboard',
 	'services/mail',
+	'services/mcp',
 	'services/metrics',
 	'apps/arcade/isometric/src-tauri',
 	'services/firecracker',
@@ -125,6 +126,7 @@ quote = "1.0.44"
 rand = "0.10"
 raw-window-handle = "0.6.2"
 regex = "1.11"
+rmcp = { version = "=3.10.0", default-features = false }
 reqwest = { version = "0.13.4", default-features = false }
 rustls = { version = "0.23", default-features = false }
 rustls-pemfile = "2"
