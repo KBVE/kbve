@@ -7,6 +7,10 @@
 
 # Rust build artifacts
 **/target/
+# Side target dirs: tools/reclaim moves a target/ to target-reclaimed-* while it
+# deletes it, and CARGO_TARGET_DIR=target-wt keeps a worktree's build out of the
+# main cache. Left unignored, either reads as an uncommitted edit.
+/target-*/
 
 # Gradle build artifacts + caches + runClient runtime data
 **/.gradle/

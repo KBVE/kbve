@@ -93,6 +93,9 @@ projects:
         # Git and Claude Code hooks that hold agents to the roles in AGENTS.md:
         # pre-push is called from .husky/pre-push.
         hooks: 'tools/hooks'
+        # Frees the disk parallel sessions fill: backup branches and worktrees whose
+        # work has landed on dev, and the cargo target dirs they built in.
+        reclaim: 'tools/reclaim'
 
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
