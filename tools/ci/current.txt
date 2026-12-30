@@ -29,6 +29,7 @@ tools/ci
 tools/commit
 tools/dashboard-feeds
 tools/docs-claims
+tools/errors
 tools/git-mirror
 tools/labels
 tools/protoc-gen-prost
