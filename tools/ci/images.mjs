@@ -23,7 +23,8 @@ export function parseImage(folder, text) {
     const version = read('version');
     const context = read('context') ?? folder;
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error(`${folder}: image must be a plain name like "chat-relay"`);
-    if (!/^\d+\.\d+\.\d+$/.test(version ?? '')) throw new Error(`${folder}: version must look like "1.2.3"`);
+    // "17.12.0.001-2" is our second build of someone else's 17.12.0.001.
+    if (!/^\d+(\.\d+){2,3}(-\d+)?$/.test(version ?? '')) throw new Error(`${folder}: version must look like "1.2.3"`);
     if (context !== folder && context !== '.') throw new Error(`${folder}: context can only be "."`);
     return { name, version, folder, context };
 }

@@ -17,8 +17,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../../../" && pwd)"
 KILOBASE_DIR="$SCRIPT_DIR"
+# cargo runs from the crate, not the workspace root: this crate is excluded from
+# the root workspace (see the root Cargo.toml), so `-p kilobase` from there
+# resolves nothing. Building here needs the pgrx toolchain -- postgresql-server-
+# dev-17, cargo-pgrx, `cargo pgrx init` -- which is why the e2e pipeline leaves
+# the unit tests to the image build when the host does not have it.
+CARGO_FEATURES="pg${PG_MAJOR:-17}"
 RESULTS_DIR="$KILOBASE_DIR/test-results"
 RESULTS_FILE="$RESULTS_DIR/test-results.json"
 IMAGE_NAME="kilobase-test"
@@ -93,7 +98,7 @@ run_unit_tests() {
     local start_time=$SECONDS
 
     local output
-    if output=$(cd "$PROJECT_ROOT" && cargo test -p kilobase --lib 2>&1); then
+    if output=$(cd "$KILOBASE_DIR" && cargo test --lib --features "$CARGO_FEATURES" 2>&1); then
         local duration=$(( SECONDS - start_time ))
         local passed
         passed=$(parse_test_count "$output" "passed")
@@ -163,7 +168,7 @@ run_full_tests() {
 }
 
 # Run e2e pipeline: unit tests -> Docker run integration tests
-# Note: Docker image is built by nx container-test target (dependsOn in project.json)
+# Note: the Docker image is built by `moon run kilobase:container-test`, which the e2e task depends on.
 run_e2e_tests() {
     local start_time=$SECONDS
     local unit_passed=0
@@ -183,28 +188,40 @@ run_e2e_tests() {
 
     if ! docker image inspect "$IMAGE_NAME" &> /dev/null; then
         echo "[kilobase_dev] ERROR: Test image '$IMAGE_NAME' not found."
-        echo "[kilobase_dev] Build it first with: nx run kilobase:container-test"
+        echo "[kilobase_dev] Build it first with: moon run kilobase:container-test"
         write_results "failed" "e2e" "0" "0" "0" "0" "0" "Test image not found - run container-test first"
         return 1
     fi
 
-    # Phase 1: Local unit tests
+    # Phase 1: Local unit tests -- opt-in with KILOBASE_HOST_UNIT=1.
+    #
+    # The builder stage of Dockerfile.test runs the identical `cargo test --lib`
+    # and the image would not exist if it had failed, so the host run adds no
+    # coverage; it is a faster loop for someone with a working pgrx toolchain.
+    # Opt-in rather than detected, because a cargo-pgrx on PATH is not a working
+    # one: an init done against an Xcode SDK that has since been removed fails
+    # in bindgen with "'stdio.h' file not found", and that is not this crate's
+    # problem to report as a test failure.
     echo ""
-    echo "[kilobase_dev] Phase 1/2: Running local unit tests..."
-    local unit_output
-    if unit_output=$(cd "$PROJECT_ROOT" && cargo test -p kilobase --lib 2>&1); then
-        unit_passed=$(parse_test_count "$unit_output" "passed")
-        unit_failed=$(parse_test_count "$unit_output" "failed")
-        echo "$unit_output"
-        echo ""
-        echo "[kilobase_dev] Phase 1/2 PASSED: $unit_passed passed, $unit_failed failed"
+    if [ "${KILOBASE_HOST_UNIT:-0}" = "1" ]; then
+        echo "[kilobase_dev] Phase 1/2: Running local unit tests..."
+        local unit_output
+        if unit_output=$(cd "$KILOBASE_DIR" && cargo test --lib --features "$CARGO_FEATURES" 2>&1); then
+            unit_passed=$(parse_test_count "$unit_output" "passed")
+            unit_failed=$(parse_test_count "$unit_output" "failed")
+            echo "$unit_output"
+            echo ""
+            echo "[kilobase_dev] Phase 1/2 PASSED: $unit_passed passed, $unit_failed failed"
+        else
+            local duration=$(( SECONDS - start_time ))
+            echo "$unit_output"
+            echo ""
+            echo "[kilobase_dev] Phase 1/2 FAILED: Unit tests did not pass"
+            write_results "failed" "e2e" "0" "0" "0" "0" "$duration" "Unit tests failed - aborting e2e pipeline"
+            return 1
+        fi
     else
-        local duration=$(( SECONDS - start_time ))
-        echo "$unit_output"
-        echo ""
-        echo "[kilobase_dev] Phase 1/2 FAILED: Unit tests did not pass"
-        write_results "failed" "e2e" "0" "0" "0" "0" "$duration" "Unit tests failed - aborting e2e pipeline"
-        return 1
+        echo "[kilobase_dev] Phase 1/2: skipped on the host (KILOBASE_HOST_UNIT=1 to enable); unit tests ran in the image build"
     fi
 
     # Phase 2: Docker run (pgrx integration tests using Nx-built image)

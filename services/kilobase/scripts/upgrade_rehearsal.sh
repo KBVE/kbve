@@ -34,13 +34,21 @@ set -euo pipefail
 
 NS=${NS:-kilobase}
 CLUSTER=${CLUSTER:-supabase-cluster}
-LOCAL_IMAGE=${KILOBASE_IMAGE:-kbve/kilobase:17.6.1.136-local}
+LOCAL_IMAGE=${KILOBASE_IMAGE:-kbve/kilobase:local}
 FACTS=${FACTS:-/tmp/kilobase-facts.txt}
 DUMPDIR=${DUMPDIR:-/tmp/kilobase-rehearsal}
 WITH_DATA=0
 for a in "$@"; do [ "$a" = "--data" ] && WITH_DATA=1; done
 
 confirm() { read -r -p "$1 [y/N] " r; [ "$r" = y ] || [ "$r" = Y ]; }
+
+# Over TCP, not the socket: supabase's entrypoint runs a socket-only init server
+# for its roles and migrations, then shuts it down for the real one. The socket
+# answers through all of that, and a restore started then is cut off mid-file.
+wait_real() {
+    for _ in $(seq 1 60); do docker exec "$1" pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && return 0; sleep 2; done
+    echo "candidate never came up on TCP"; return 1
+}
 
 find_primary() {
     kubectl -n "$NS" get pods -l "cnpg.io/cluster=$CLUSTER,cnpg.io/instanceRole=primary" \
@@ -68,6 +76,7 @@ collect() {
         echo "instances=$(kubectl -n "$NS" get cluster "$CLUSTER" -o jsonpath='{.spec.instances}')"
         echo "server_version=$(pq "$pod" postgres 'SHOW server_version;')"
         echo "shared_preload_libraries=$(pq "$pod" postgres 'SHOW shared_preload_libraries;')"
+        echo "cron_database_name=$(pq "$pod" postgres 'SHOW cron.database_name;')"
         echo "databases=$(list_dbs "$pod" | paste -sd, -)"
         for db in $(list_dbs "$pod"); do
             echo "extensions[$db]=$(pq "$pod" "$db" "SELECT string_agg(extname||' '||extversion, ',' ORDER BY extname) FROM pg_extension;")"
@@ -86,7 +95,7 @@ verify() {
     echo ">> booting candidate $LOCAL_IMAGE"
     cid=$(docker run -d -e POSTGRES_PASSWORD=verify "$LOCAL_IMAGE")
     trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' RETURN
-    for _ in $(seq 1 40); do docker exec "$cid" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
+    wait_real "$cid"
     lib=$(libdir_in "$cid")
 
     echo "== [A] preload library coverage =="
@@ -128,14 +137,23 @@ rehearse() {
     local cid; echo ">> booting candidate $LOCAL_IMAGE"
     cid=$(docker run -d -e POSTGRES_PASSWORD=rehearse "$LOCAL_IMAGE")
     trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' RETURN
-    for _ in $(seq 1 40); do docker exec "$cid" pg_isready -U postgres >/dev/null 2>&1 && break; sleep 2; done
+    wait_real "$cid"
+    # pg_cron creates only in cron.database_name, a startup GUC; the cluster
+    # sets it to the database its jobs live in, so the restore of that one
+    # fails without it.
+    local crondb; crondb=$(sed -n 's/^cron_database_name=//p' "$FACTS" 2>/dev/null)
+    if [ -n "$crondb" ]; then
+        docker exec "$cid" psql -U supabase_admin -d postgres -Xqc "ALTER SYSTEM SET cron.database_name = '$crondb'" >/dev/null
+        docker restart "$cid" >/dev/null
+        wait_real "$cid"
+    fi
     for f in "$DUMPDIR"/*.sql; do
         db=$(basename "$f" .sql)
         echo "== restore + upgrade db: $db =="
         docker exec "$cid" psql -U supabase_admin -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname='$db'" | grep -q 1 \
             || docker exec "$cid" createdb -U supabase_admin "$db" 2>/dev/null || true
         docker exec -i "$cid" psql -U supabase_admin -d "$db" -v ON_ERROR_STOP=0 < "$f" > "/tmp/restore-$db.log" 2>&1 || true
-        echo "  restore ERRORs: $(grep -c 'ERROR:' "/tmp/restore-$db.log" 2>/dev/null || echo 0) (see /tmp/restore-$db.log)"
+        echo "  restore ERRORs: $(grep -c 'ERROR:' "/tmp/restore-$db.log" 2>/dev/null || true) (see /tmp/restore-$db.log)"
         echo "  versions before -> after ALTER EXTENSION UPDATE:"
         before=$(docker exec "$cid" psql -U supabase_admin -d "$db" -tAc "SELECT extname||' '||extversion FROM pg_extension ORDER BY extname;")
         docker exec "$cid" psql -U supabase_admin -d "$db" -Xq -c \

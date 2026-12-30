@@ -4,7 +4,6 @@ resolver = '2'
 members = [
 	'crates/*',
 	'tools/protoc-gen-prost',
-	'apps/kbve/kilobase',
 'apps/herbmail/api',
 	'apps/memes/axum-memes',
 	'services/cdn',
@@ -41,6 +40,9 @@ members = [
 ]
 
 exclude = [
+	# A Postgres extension: cargo needs postgresql-server-dev and `cargo pgrx init`
+	# to build it. Its image installs both.
+	'services/kilobase',
 	'crates/uniti/fuzz',
 	'apps/kbve/desktop-kbve/src-tauri',
 ]

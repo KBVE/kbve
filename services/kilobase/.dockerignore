@@ -10,3 +10,5 @@ project.lock.json
 test-results/
 kilobase_dev.sh
 Dockerfile.test
+.env
+.env.*
