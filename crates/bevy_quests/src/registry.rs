@@ -12,12 +12,13 @@ use crate::proto::quest;
 pub struct ProtoQuestId(pub u64);
 
 impl ProtoQuestId {
-    /// Create an id from a quest ref using the existing save-file mapping.
+    /// Create an id from a quest ref by FNV-1a, the same in every build:
+    /// std's `DefaultHasher` is free to change between Rust releases.
     pub fn from_ref(r: &str) -> Self {
-        use std::hash::{Hash, Hasher};
-        let mut h = std::collections::hash_map::DefaultHasher::new();
-        r.hash(&mut h);
-        Self(h.finish())
+        let hash = r.bytes().fold(0xcbf2_9ce4_8422_2325_u64, |hash, byte| {
+            (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3)
+        });
+        Self(hash)
     }
 }
 
@@ -204,6 +205,12 @@ impl QuestDb {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_ref_hashes_to_the_same_id_in_every_build() {
+        assert_eq!(ProtoQuestId::from_ref("").0, 0xcbf2_9ce4_8422_2325);
+        assert_eq!(ProtoQuestId::from_ref("a").0, 0xaf63_dc4c_8601_ec8c);
+    }
 
     #[test]
     fn replacing_a_quest_retires_only_its_own_ulid() {
