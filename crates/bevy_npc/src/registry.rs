@@ -205,6 +205,22 @@ mod tests {
     }
 
     #[test]
+    fn binary_registry_rejects_a_truncated_npc() {
+        let mut bytes = npc::NpcRegistry {
+            npcs: vec![sample("a", "Alpha"), sample("b", "Beta")],
+            ..Default::default()
+        }
+        .encode_to_vec();
+        let db = NpcDb::from_bytes(&bytes).unwrap();
+        assert_eq!(db.len(), 2);
+        assert_eq!(db.display_name(ProtoNpcId::from_ref("b")), "Beta");
+
+        // A complete first record must not hide a truncated second one.
+        bytes.pop();
+        assert!(NpcDb::from_bytes(&bytes).is_err());
+    }
+
+    #[test]
     fn insert_and_lookup() {
         let mut db = NpcDb::default();
         db.insert(sample("glass-slime", "Glass Slime"));

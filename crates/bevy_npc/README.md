@@ -2,29 +2,26 @@
 
 Proto-driven NPC definitions for Bevy games.
 
-Compiles `npcdb.proto` into typed Rust structs via `prost` and wraps them in a searchable `NpcDb` Bevy resource. Game-agnostic — any game can load the same proto NPC registry and query it by slug, ULID, type flags, rarity, or creature family.
+The `kbve-proto` crate generates NPC types from `schemas/proto/kbve/npc/v1/npc.proto`.
+`NpcDb` indexes them by slug and ULID and lets you filter by type flags, rarity, level or creature family.
 
-## Usage
+## Loading the registry
 
-### Loading from JSON
+Read an encoded `NpcRegistry` from a file or a network response and pass its bytes to `NpcDb::from_bytes`.
+With the default `bevy` feature, insert the database as a resource during startup.
 
 ```rust
-use bevy::prelude::*;
-use bevy_npc::{BevyNpcPlugin, NpcDb};
+use bevy::prelude::Commands;
+use bevy_npc::NpcDb;
 
 fn load_npcs(mut commands: Commands) {
-    let json = include_str!("path/to/npcdb.json");
-    let db = NpcDb::from_json(json).expect("Failed to parse NPC JSON");
+    let bytes = std::fs::read("assets/npcdb.binpb").expect("NPC registry file");
+    let db = NpcDb::from_bytes(&bytes).expect("valid NPC registry");
     commands.insert_resource(db);
 }
 ```
 
-### Loading from proto binary
-
-```rust
-let bytes = include_bytes!("path/to/npcs.binpb");
-let db = NpcDb::from_bytes(bytes).expect("Failed to decode NPC registry");
-```
+For a JSON array of NPC definitions, use `NpcDb::from_json` instead.
 
 ## Features
 
