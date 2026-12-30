@@ -155,13 +155,17 @@ where
 /// # Examples
 ///
 /// ```
-/// use bevy_statemachine::{write_take_snapshot, clear_take_snapshot, take_snapshot};
+/// use bevy_statemachine::clear_take_snapshot;
+/// #[cfg(feature = "serde")]
+/// use bevy_statemachine::{write_take_snapshot, take_snapshot};
 ///
-/// #[derive(serde::Serialize, serde::Deserialize)]
+/// #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 /// struct Evt { id: u32 }
 ///
+/// #[cfg(feature = "serde")]
 /// write_take_snapshot(&Evt { id: 1 });
 /// clear_take_snapshot::<Evt>();
+/// #[cfg(feature = "serde")]
 /// assert!(take_snapshot::<Evt>().is_none());
 /// ```
 pub fn clear_take_snapshot<T: 'static>() {
