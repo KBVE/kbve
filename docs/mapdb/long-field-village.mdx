@@ -1,0 +1,161 @@
+---
+id: "01M4MCSMXMS6CKTP7ABCRV30NW"
+ref: "long-field-village"
+drafted: false
+name: "Long Field"
+title: "Long Field"
+template: splash
+sidebar:
+    label: "Long Field"
+    hidden: true
+description: "The village west of spawn: a cottage, an inn and a townhouse in a row round a cobbled square, a store, a bakery and a smithy, a chapel on Church Lane, a farmhouse at the head of its field on the west edge, and gardens behind their fences."
+type: "settlement"
+sub_kind: "village"
+faction_ref: 'rareicon'
+settlement_layout:
+    sold_at: 'hall'
+    placement:
+        mode: 'fixed'
+        x: -51
+        y: -1
+    width: 58
+    depth: 59
+    terraces:
+        - { x: 0, y: 0, w: 58, d: 59, level: 0 }
+    lots:
+        - { id: 'cottage', building_ref: 'cottage', x: 14, y: 6, facing: 'south', for_sale: true }
+        - { id: 'townhouse', building_ref: 'townhouse', x: 32, y: 37, facing: 'south' }
+        - { id: 'inn', building_ref: 'inn', x: 21, y: 23, facing: 'south' }
+        - { id: 'store', building_ref: 'general-store', x: 37, y: 6, facing: 'south' }
+        - { id: 'bakery', building_ref: 'bakery', x: 14, y: 22, facing: 'south' }
+        - { id: 'bothy_n', building_ref: 'bothy', x: 14, y: 38, facing: 'north' }
+        - { id: 'chapel', building_ref: 'chapel', x: 8, y: 52, facing: 'south' }
+        - { id: 'hall', building_ref: 'hall-house', x: 25, y: 53, facing: 'south' }
+        - { id: 'townhouse_b', building_ref: 'timber-townhouse', x: 37, y: 53, facing: 'south' }
+        - { id: 'smithy', building_ref: 'smithy', x: 49, y: 53, facing: 'south' }
+        - { id: 'bothy_w', building_ref: 'bothy', x: 0, y: 52, facing: 'east' }
+        - { id: 'farmhouse', building_ref: 'farmhouse', x: 0, y: 36, facing: 'north', for_sale: true }
+        - { id: 'mill', building_ref: 'mill', x: 46, y: 18, facing: 'west' }
+    grounds:
+        - { kind: 'paving', x: 25, y: 6, w: 11, d: 11, name: 'the square' }
+        - { kind: 'lane', x: 12, y: 0, w: 32, d: 6, name: "the way in" }
+        - { kind: 'lane', x: 12, y: 11, w: 9, d: 11, name: "the cottage lane" }
+        - { kind: 'lane', x: 21, y: 17, w: 12, d: 6, name: "the inn's forecourt" }
+        - { kind: 'alley', x: 19, y: 11, w: 2, d: 26, name: "the bakery alley" }
+        - { kind: 'lane', x: 19, y: 31, w: 22, d: 6, name: "behind the inn" }
+        - { kind: 'alley', x: 34, y: 6, w: 2, d: 25, name: "the store alley" }
+        - { kind: 'alley', x: 29, y: 37, w: 2, d: 6, name: "the townhouse alley" }
+        - { kind: 'lane', x: 5, y: 43, w: 53, d: 6, name: "Church Lane" }
+        - { kind: 'grass', x: 44, y: 16, w: 10, d: 14, name: "the mill green" }
+        - { kind: 'lane', x: 18, y: 49, w: 6, d: 6, name: "the chapel green" }
+        - { kind: 'lane', x: 1, y: 11, w: 16, d: 6, name: "the field lane" }
+        - kind: 'garden'
+          x: 10
+          y: 6
+          w: 3
+          d: 5
+          fence:
+              gates:
+                  - { side: 'east', at: 2 }
+        - kind: 'garden'
+          x: 21
+          y: 37
+          w: 4
+          d: 4
+          fence:
+              gates:
+                  - { side: 'west', at: 1 }
+        - kind: 'garden'
+          x: 29
+          y: 49
+          w: 5
+          d: 3
+          fence:
+              gates:
+                  - { side: 'west', at: 1 }
+        - kind: 'garden'
+          x: 41
+          y: 49
+          w: 4
+          d: 3
+          fence:
+              gates:
+                  - { side: 'west', at: 1 }
+        - kind: 'garden'
+          x: 4
+          y: 48
+          w: 4
+          d: 3
+          fence:
+              gates:
+                  - { side: 'west', at: 1 }
+        - kind: 'garden'
+          x: 0
+          y: 17
+          w: 4
+          d: 17
+          name: "the long field's west strip"
+          farm: 'farmhouse'
+          fence:
+              gates:
+                  - { side: 'north', at: 1 }
+        - kind: 'garden'
+          x: 4
+          y: 17
+          w: 4
+          d: 17
+          name: "the long field's middle strip"
+          farm: 'farmhouse'
+          fence:
+              gates:
+                  - { side: 'south', at: 2 }
+                  - { side: 'north', at: 1 }
+        - kind: 'garden'
+          x: 8
+          y: 17
+          w: 4
+          d: 17
+          name: "the long field's east strip"
+          farm: 'farmhouse'
+          fence:
+              gates:
+                  - { side: 'north', at: 1 }
+    props:
+        - { piece: 'well', x: 30.5, y: 9.5 }
+        - { piece: 'stall_e', x: 25.5, y: 7.5 }
+        - { piece: 'stall_e', x: 25.5, y: 10.5 }
+        - { piece: 'stall_s', x: 32.5, y: 6.5 }
+        - { piece: 'crate', x: 26.5, y: 6.5 }
+        - { piece: 'sack', x: 26.5, y: 9.5 }
+        - { piece: 'barrel', x: 33.5, y: 6.5 }
+        - { piece: 'crate', x: 31.5, y: 6.5 }
+        - { piece: 'lantern', x: 24.5, y: 16.5 }
+        - { piece: 'lantern', x: 35.5, y: 16.5 }
+        - { piece: 'lantern', x: 35.5, y: 5.5 }
+        - { piece: 'bench_x', x: 22.5, y: 17.5 }
+        - { piece: 'bench_x', x: 25.5, y: 17.5 }
+        - { piece: 'cart_x', x: 39.5, y: 27.5 }
+        - { piece: 'woodpile_x', x: 38.5, y: 27.5 }
+        - { piece: 'bench_y', x: 23.5, y: 55.5 }
+        - { piece: 'lantern', x: 18.5, y: 52.5 }
+        - { piece: 'trough_x', x: 56.5, y: 54.5 }
+        - { piece: 'cart_x', x: 57.5, y: 51.5 }
+        - { piece: 'crate', x: 47.5, y: 51.5 }
+        - { piece: 'tanning_rack', x: 52.5, y: 51.5 }
+        - { piece: 'woodpile_x', x: 6.5, y: 56.5 }
+        - { piece: 'woodpile_x', x: 20.5, y: 42 }
+        - { piece: 'cart_x', x: 53.5, y: 1.5 }
+        - { piece: 'wagon_w', x: 53.5, y: 31.5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Long Field
+
+The village west of spawn, where the airship's Long Field dock stands. A cottage, an inn and a townhouse stand in a row across the field, and the village is built round them: a cobbled square with a well and market stalls before the inn's door, a general store toward the gate road, a bakery behind the cottage, and along Church Lane a chapel, a hall house, a timber townhouse, a smithy and two bothies, each behind a fenced garden, and on the west edge a farmhouse at the head of the long field, whose grain goes to the bakery and the inn.
+
+<MapDBPanel data={frontmatter} />
+
+## Site
+
+Every building on a lot is its own row, named by `building_ref`; the site places each by the south-west inside tile of its plan, in tiles from the site's origin. The open ground -- the square, the lanes, the gardens and their fences -- and what stands on it are written here, so the ground a house does not cover is still nobody's to grow a tree through.

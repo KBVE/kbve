@@ -11,6 +11,7 @@ lore: |
 ref: 'quick-toolbelt'
 key: 11
 id: '01JW9MMAPMYMX7F6C1XYMNT9BN'
+reviewed: '2024-01-01'
 name: 'Quick Toolbelt'
 type_flags: 398
 img: '/assets/items/tools/quick_toolbelt.png'
@@ -23,7 +24,10 @@ rarity: 'common'
 weight: 1.6
 effects: 'Improves repair efficiency by 1%. Compatible with bots, drones, and ships.'
 buy_price: 450
-durability: 300
+wear:
+  life: 300
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 2
 cooldown: 15
@@ -83,7 +87,6 @@ Some belts come with engraved names from past owners, most scratched off, some s
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/quickfix_zone.webp"
   defaultId="01HTXYZTBL001"
   onChoice="trackChoice"
   options={[

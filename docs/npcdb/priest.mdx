@@ -1,0 +1,108 @@
+---
+title: 'Priest'
+template: splash
+sidebar:
+    label: 'Priest'
+    hidden: true
+description: |
+    Keeps a village chapel: at the lectern most of the day, and on the square for an hour after morning prayers.
+ref: 'priest'
+id: '01M4MNGNWZR3Y22GRZFSQ3P7QY'
+name: 'Priest'
+type_flags: 1
+rarity: 'common'
+personality: 'noble'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - town-pays
+    - works-at-lectern
+    - heals-by-hand
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 10.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.6
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: chest
+          item_ref: heather-wool-jacket
+        - slot: legs
+          item_ref: peasant-trousers
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} prays for me. I suspect it's needed."
+    - trigger: 'greet'
+      messages:
+          - "Peace be with you, traveller."
+          - "The chapel door is never locked."
+          - "Rest a while; the road will wait."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I didn't see you at the bell."
+          - "Fewer at prayers lately."
+          - "The bell needs mending."
+          - "Peace be on this house."
+          - "Light a candle for them."
+          - "The old shrine's roof leaks."
+    - trigger: 'asleep'
+      messages:
+          - "Even the faithful sleep, child."
+          - "Pray quietly. Somebody is sleeping."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the lectern of whichever village building has one, by the `works-at-` tag; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`. Paid its `wage-` out of the town's treasury, by `town-pays`, since its work takes no coin.
+
+</NpcLeaf>

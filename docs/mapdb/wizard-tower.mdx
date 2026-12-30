@@ -1,0 +1,129 @@
+---
+id: "01M53725DN0VBF4MEVSWQTYF12"
+ref: "wizard-tower"
+drafted: false
+name: "Wizard Tower"
+title: "Wizard Tower"
+template: splash
+sidebar:
+    label: "Wizard Tower"
+    hidden: true
+description: "Wizard tower: a 6x6 stone tower of four storeys round a turret stair, a battlemented walk and a slate spire, and a two-storey library wing beside it with the chandler's counter. Where a city's magi are trained."
+type: "building"
+sub_kind: "wizard_tower"
+interactable: true
+blocks_movement: true
+footprint_width: 14
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "merchant", priority: 2, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    roof_sections:
+        - { shape: 'gable', material: 'slate', x: 6, y: 0, w: 8, d: 6, storey: 2, ridge: 'x' }
+        - { shape: 'spire', material: 'slate', x: 1, y: 1, w: 4, d: 4, storey: 4 }
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 6, d: 6, name: "lecture hall", lore: 'a tower floor is a landing round its stair' }
+        - { storey: 0, purpose: 'shop', x: 6, y: 0, w: 8, d: 6, name: "chandlery" }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 6, d: 6, name: "tower landing", lore: 'a tower floor is a landing round its stair' }
+        - { storey: 1, purpose: 'living', x: 6, y: 0, w: 8, d: 6, name: "library" }
+        - { storey: 2, purpose: 'work', x: 0, y: 0, w: 6, d: 6, name: "study", lore: 'a tower floor is a landing round its stair' }
+        - { storey: 3, purpose: 'store', x: 0, y: 0, w: 6, d: 6, name: "observatory", lore: 'a tower floor is a landing round its stair' }
+        - { storey: 4, purpose: 'walk', x: 0, y: 0, w: 6, d: 6 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 5, y: 2, side: 'east', gap: 'door' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 12, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 13, y: 2, side: 'east', gap: 'lancet' }
+        - { storey: 0, x: 13, y: 3, side: 'east', gap: 'lancet' }
+        - { storey: 1, x: 5, y: 2, side: 'east', gap: 'door' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 1, x: 0, y: 3, side: 'west', gap: 'lancet' }
+        - { storey: 1, x: 7, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 1, x: 9, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 1, x: 11, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 1, x: 13, y: 2, side: 'east', gap: 'lancet' }
+        - { storey: 1, x: 13, y: 3, side: 'east', gap: 'lancet' }
+        - { storey: 1, x: 8, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 1, x: 11, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 3, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 0, y: 2, side: 'west', gap: 'slit' }
+        - { storey: 2, x: 5, y: 3, side: 'east', gap: 'slit' }
+        - { storey: 3, x: 1, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 3, x: 4, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 3, x: 0, y: 3, side: 'west', gap: 'lancet' }
+        - { storey: 3, x: 5, y: 3, side: 'east', gap: 'lancet' }
+        - { storey: 3, x: 2, y: 5, side: 'north', gap: 'lancet' }
+    stairs:
+        - { from: 0, x: 1, y: 4, climbs: 'east', wide: 1, lore: 'a turret stair, wound tight inside the tower wall' }
+        - { from: 1, x: 4, y: 1, climbs: 'west', wide: 1, lore: 'a turret stair, wound tight inside the tower wall' }
+        - { from: 2, x: 1, y: 4, climbs: 'east', wide: 1, lore: 'a turret stair, wound tight inside the tower wall' }
+        - { from: 3, x: 4, y: 1, climbs: 'west', wide: 1, lore: 'a turret stair, wound tight inside the tower wall' }
+    furnish:
+        - { storey: 0, piece: 'candles', x: 0, y: 0 }
+        - { storey: 0, piece: 'chest', x: 0, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 3, y: 2 }
+        - { storey: 0, piece: 'shelf_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 3, y: 5 }
+        - { storey: 0, piece: 'lectern', x: 4, y: 4 }
+        - { storey: 0, piece: 'stall_arcana_s', x: 10, y: 3 }
+        - { storey: 0, piece: 'shelf_x', x: 7, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 8, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 11, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 12, y: 5 }
+        - { storey: 0, piece: 'candles', x: 13, y: 0 }
+        - { storey: 0, piece: 'crate', x: 6, y: 5 }
+        - { storey: 1, piece: 'candles', x: 0, y: 5 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'shelf_x', x: 7, y: 5 }
+        - { storey: 1, piece: 'shelf_x', x: 8, y: 5 }
+        - { storey: 1, piece: 'shelf_x', x: 9, y: 5 }
+        - { storey: 1, piece: 'shelf_x', x: 10, y: 5 }
+        - { storey: 1, piece: 'shelf_x', x: 11, y: 5 }
+        - { storey: 1, piece: 'shelf_x', x: 12, y: 5 }
+        - { storey: 1, piece: 'ltable_x', x: 9, y: 2 }
+        - { storey: 1, piece: 'ltable_x', x: 10, y: 2 }
+        - { storey: 1, piece: 'bench_x', x: 9, y: 1 }
+        - { storey: 1, piece: 'bench_x', x: 10, y: 1 }
+        - { storey: 1, piece: 'candles', x: 13, y: 0 }
+        - { storey: 2, piece: 'ltable_x', x: 2, y: 2 }
+        - { storey: 2, piece: 'ltable_x', x: 3, y: 2 }
+        - { storey: 2, piece: 'stool', x: 2, y: 3 }
+        - { storey: 2, piece: 'candles', x: 0, y: 0 }
+        - { storey: 2, piece: 'chest', x: 5, y: 0 }
+        - { storey: 2, piece: 'crate', x: 5, y: 5 }
+        - { storey: 3, piece: 'chest', x: 5, y: 5 }
+        - { storey: 3, piece: 'candles', x: 0, y: 5 }
+        - { storey: 3, piece: 'crate', x: 5, y: 2 }
+        - { storey: 3, piece: 'barrel', x: 0, y: 2 }
+    outside:
+        - { kind: 'ornament', piece: 'banner_x', x: 1.0, y: 0.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 5.0, y: 0.0, z: 3.0 }
+        - { kind: 'sign', piece: 'sign_guild_x', x: 11.5, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Wizard Tower
+
+Wizard tower: a 6x6 stone tower of four storeys round a turret stair, a battlemented walk and a slate spire, and a two-storey library wing beside it with the chandler's counter. Where a city's magi are trained.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block. The tower is a cathedral bell tower's: a lecture hall at the door, a landing over it, a study and an observatory above, and a walk round the spire at the top. The wing beside it is the chandlery, where the tower chandler keeps the arcane counter, with the library over it, reached from the tower's landing. No bed in it: the magi it trains are posted at its door rather than housed in it.

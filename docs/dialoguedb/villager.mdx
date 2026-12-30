@@ -1,0 +1,99 @@
+---
+title: "Villager — Dialogue"
+template: splash
+sidebar:
+  label: "Villager"
+  hidden: true
+description: "Conversation graph for anyone in a village without one of their own."
+ref: "villager"
+id: "01M4Z24B9CABRJKTWXF2VM3C7T"
+name: "Villager"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Morning. Something you need?"
+    - "Hm? Oh — hello."
+    - "Busy day. What is it?"
+    - "You're not from here, are you."
+    - "{{player}}, is it? Word gets round. Go on."
+    - "If it's directions, I'm the wrong one to ask. If it's anything else, go on."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Go on, then."
+  choices:
+    - id: "ask_town"
+      label: "What's this place like?"
+      next_node_id: "town"
+      order: 0
+    - id: "ask_work"
+      label: "What do you do here?"
+      next_node_id: "work"
+      order: 1
+    - id: "ask_capital"
+      label: "What about the capital?"
+      next_node_id: "capital"
+      order: 2
+    - id: "ask_news"
+      label: "Heard anything lately?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Nod and move on.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "town"
+  kind: "random_line"
+  texts:
+    - "Quiet, mostly. Quiet's good. Quiet means nobody's burning anything."
+    - "The well's sweet and the inn's honest. You could do worse."
+    - "Everyone knows everyone. Which is a blessing until it isn't."
+    - "Small enough to walk across before your bread goes cold. Big enough to have opinions about the next village."
+    - "The mill turns, the chimneys smoke, the town pays its wages on time. Most weeks."
+  next_node_id: "menu"
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Whatever wants doing. There's always something wants doing."
+    - "Same as yesterday. Same as tomorrow, gods willing."
+    - "Ask me again when the day's done and I might know."
+    - "A bit of everything. Carry this, mend that, hold the other while somebody swears at it."
+    - "The town pays me to be useful. I try to be useful slowly, so it lasts."
+  next_node_id: "menu"
+- id: "capital"
+  kind: "random_line"
+  texts:
+    - "Big walls, bigger prices. Everything we grow goes up the road and comes back dearer."
+    - "Been once. Too many people walking too fast. Came home the same day."
+    - "They make the rules behind those walls. We find out about them a week later."
+    - "You can see the towers from the ridge on a clear day. That's close enough for me."
+    - "Folk go up there to make their fortune. Mostly they come back to make their beds."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Airships coming in more often. Nobody says why."
+    - "Goblins on the far road again. Keep to the lit paths."
+    - "Somebody's been lifting purses near the square. Keep yours close."
+    - "The watch chased a lad clean through the market yesterday. Didn't catch him. Lost a hat."
+    - "Something went bang at the wizard tower last week. They say it was meant to."
+    - "Nothing worth telling. That's how I like a week."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind how you go."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What anyone in a village says when their row has no conversation of its own. It keeps no memory of the player: one graph is shared by every villager, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

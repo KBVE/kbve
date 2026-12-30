@@ -1,0 +1,70 @@
+---
+id: "01M8HPCCFF9RZ1J0KW76K5XH33"
+ref: "rentearth-zero-hour"
+drafted: false
+title: "Zero Hour"
+description: "A bounty is posted on h0lybyte. Lucky has picked something up on the perimeter."
+category: "bounty"
+bounty_term: "dead"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "story"
+  - "bounty"
+hidden: false
+repeatable: false
+dialogue_hooks:
+  turn_in_ref: "zero-hour-turn-in"
+steps:
+  - id: "step-hear-lucky-out"
+    title: "Hear Lucky Out"
+    dialogue_hooks:
+      in_progress_ref: "zero-hour"
+    objectives:
+      - id: "obj-hear-lucky-out"
+        description: "Talk to Lucky about the bounty"
+        type: "interact"
+        target_refs:
+          - "rentearth-lucky"
+        required_amount: 1
+  - id: "step-kill-h0lybyte"
+    title: "Kill h0lybyte"
+    objectives:
+      - id: "obj-kill-h0lybyte"
+        description: "Kill h0lybyte"
+        type: "kill"
+        target_refs:
+          - "rentearth-h0lybyte"
+        required_amount: 1
+outcomes:
+  - id: "dead"
+    description: "h0lybyte is dead, and the broker pays for it."
+    canonical: true
+    rewards:
+      currency: 2500
+      xp: 250
+      items:
+        - item_ref: "crystal-bar"
+          amount: 2
+        - item_ref: "medkit"
+          amount: 3
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+RentEarth's starter mission. Any broker posts the bounty and takes it in; talking to
+Lucky once it is taken plays the Zero Hour scene. h0lybyte then stands past the broker
+until shot down. The turn-in scene and what it pays are placeholders.
+</Aside>
+
+## Quest Overview
+
+A bounty is up on h0lybyte. Lucky has picked something up on the sensors, an hour
+before midnight.
+
+## Reward
+
+Paid by the broker on turn-in: 25 silver, 250 experience, two crystal bars and three
+medkits.

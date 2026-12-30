@@ -1,0 +1,38 @@
+---
+id: "01M315GS144782M27EDM4PZZHB"
+ref: "elm-tree"
+drafted: false
+name: "Elm Tree"
+title: "Elm Tree"
+template: splash
+sidebar:
+    label: "Elm Tree"
+    hidden: true
+description: "An upright elm, narrower in the crown than an oak and taller for its age."
+type: "resource_node"
+sub_kind: "elm"
+interactable: true
+destructible: true
+harvest_yield: 6
+max_amount: 50
+initial_amount: 50
+harvest_time_ms: 2500
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "fell-elm"
+collision_radius: 0.4
+collision_height: 8.0
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Elm Tree
+
+One of two builds of wood in Rare Icon. Felled in about a dozen blows and worth a trunk's worth of logs, bark off the trunk and branches off the crown.
+
+<MapDBPanel data={frontmatter} />

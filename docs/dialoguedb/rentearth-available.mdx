@@ -1,0 +1,70 @@
+---
+title: "Available Immediately — Dialogue"
+template: splash
+sidebar:
+  label: "Available Immediately"
+  hidden: true
+drafted: true
+description: "Pell wants to know what is still talking on Ochre."
+ref: "rentearth-available"
+id: "01M9FNTYB37Z9PAZWAXC1VKQNC"
+name: "Available Immediately"
+default_speaker_ref: "01M9FNTYB2T3DYRZVXWV0KK33Z"
+entries:
+- node_id: "unfit"
+  priority: 0
+nodes:
+- id: "unfit"
+  kind: "line"
+  texts:
+    - "I surveyed Ochre, twenty years back, for a letting firm. I wrote: unfit to let."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "is_it"
+- id: "is_it"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Is it?"
+  presentation:
+    expression: "thinking"
+  next_node_id: "beautiful"
+- id: "beautiful"
+  kind: "line"
+  texts:
+    - "It's beautiful. So I wrote: unfit to let."
+  presentation:
+    layout: "box"
+  next_node_id: "post"
+- id: "post"
+  kind: "line"
+  texts:
+    - "There's a listing post by my last camp. It ought to be dead. Go and see what it's telling people."
+  presentation:
+    layout: "box"
+  next_node_id: "stay"
+- id: "stay"
+  kind: "end"
+  texts:
+    - "Fifteen silver. I'd go myself, but I'd stay."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Pell wants to know what is still talking on Ochre.
+
+</DialogueLeaf>

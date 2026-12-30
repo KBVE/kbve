@@ -1,0 +1,37 @@
+---
+title: "A Larder for Winter — Dialogue"
+template: splash
+sidebar:
+  label: "A Larder for Winter"
+  hidden: true
+description: "What Edda Pell says about A Larder for Winter: the offer, the reminder and the thanks."
+ref: "chuckrpg-a-larder-for-winter"
+id: "01MA3DRF8GZE3EQ3TAE0QMW62R"
+name: "A Larder for Winter"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "No sense in good boar going to the crows. Bring me meat for the smokehouse, four cuts, and two hides I can scrape for the roof of the shed. The slope's full of them yet."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "Meat and hide off the boars, or off a wolf if you're braver than me. Loot what they leave and bring it here."
+- id: "done"
+  kind: "end"
+  texts:
+    - "That'll see us to the thaw. My man wore this belt to his wedding and never since. It's yours."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

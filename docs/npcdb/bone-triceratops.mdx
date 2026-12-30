@@ -1,0 +1,40 @@
+---
+title: 'Bone Triceratops'
+template: splash
+sidebar:
+    label: 'Bone Triceratops'
+    hidden: true
+description: |
+    A heap of old bones in a great hall, until someone comes near. Then it gets up, roars and charges.
+ref: 'bone-triceratops'
+id: '01MA745JDA36W6G25HGE20Q5ZB'
+name: 'Bone Triceratops'
+type_flags: 1
+rarity: 'epic'
+personality: 'ancient'
+rank: 'elite'
+family: 'undead'
+level: 6
+tags:
+    - dungeon
+stats:
+    hp: 110
+    max_hp: 110
+    attack: 9
+    defense: 4
+    speed: 3
+    armor: 3
+behavior:
+    movement_type: 'stationary'
+    first_strike: false
+credits: |
+    "Animated triceratops skeleton" by Zacxophone, from a scan by the Smithsonian Institution (CC0).
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+It lay down here before there was a dungeon.
+
+</NpcLeaf>

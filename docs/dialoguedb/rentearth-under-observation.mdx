@@ -1,0 +1,99 @@
+---
+title: "Under Observation — Dialogue"
+template: splash
+sidebar:
+  label: "Under Observation"
+  hidden: true
+drafted: true
+description: "Quist wants five rogue drones off her books."
+ref: "rentearth-under-observation"
+id: "01M9FNTYB2X8WD5YYC5SG97X0E"
+name: "Under Observation"
+default_speaker_ref: "01M9FNTYAXPFJWW63JE516Z5R5"
+entries:
+- node_id: "back"
+  condition:
+    required_flags:
+      - "rentearth_drones_paid"
+  priority: 10
+- node_id: "ring"
+  priority: 0
+nodes:
+- id: "ring"
+  kind: "line"
+  texts:
+    - "Rogue drones over the island. Five of them, holding a ring."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "shooting"
+- id: "shooting"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Are they shooting at people?"
+  presentation:
+    expression: "skeptical"
+  next_node_id: "looking"
+- id: "looking"
+  kind: "line"
+  texts:
+    - "They look at people. Pilots look back. Eleven have done it into a hillside."
+  presentation:
+    layout: "box"
+  next_node_id: "never_hit"
+- id: "never_hit"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "So they've never hit anyone."
+  presentation:
+    expression: "thinking"
+  next_node_id: "bring_down"
+- id: "bring_down"
+  kind: "end"
+  texts:
+    - "Which is why I can't claim against them. Bring down five. Six silver, and I stop paying for hillsides."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+- id: "back"
+  kind: "line"
+  texts:
+    - "They're back over the island. Same five places, as if they had leases."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "experience"
+- id: "experience"
+  kind: "end"
+  texts:
+    - "Two silver fifty this time. I've adjusted for experience."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Quist wants five rogue drones off her books.
+
+</DialogueLeaf>

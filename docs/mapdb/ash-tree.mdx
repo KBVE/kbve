@@ -1,0 +1,38 @@
+---
+id: "01MAQTKF2P9GPCMYYQXMCJQDP9"
+ref: "ash-tree"
+drafted: false
+name: "Ash Tree"
+title: "Ash Tree"
+template: splash
+sidebar:
+    label: "Ash Tree"
+    hidden: true
+description: "A young, upright ash with a narrow crown. Its pale wood is wanted for bows and staffs."
+type: "resource_node"
+sub_kind: "ash"
+interactable: true
+destructible: true
+harvest_yield: 4
+max_amount: 50
+initial_amount: 50
+harvest_time_ms: 2500
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "fell-ash"
+collision_radius: 0.4
+collision_height: 8.0
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Ash Tree
+
+Stands among the elms in ChuckRPG's valley. Felled for ash logs, which bows and staffs are made of.
+
+<MapDBPanel data={frontmatter} />

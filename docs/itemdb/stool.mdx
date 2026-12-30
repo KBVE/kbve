@@ -1,0 +1,58 @@
+---
+title: 'Stool'
+template: splash
+sidebar:
+    label: 'Stool'
+    hidden: true
+description: |
+    A round-topped stool on four short legs, light enough to drag to wherever the talk is.
+lore: |
+    Taverns buy them by the dozen and lose them by the dozen. A stool is the first thing a joiner's apprentice is set to make, and the first thing thrown in a brawl.
+ref: 'stool'
+key: 692
+id: '01M4PYP6M4J8QN2Z9Q5MS9E400'
+reviewed: '2024-01-01'
+name: 'Stool'
+type_flags: 1048576
+img: '/assets/items/furniture/stool.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 10
+sell_price: 5
+emoji: '🪑'
+weight: 3.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - seat
+place:
+  piece: 'stool'
+  mount: 'ground'
+  seat: 'round'
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 5
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

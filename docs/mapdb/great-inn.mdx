@@ -1,0 +1,123 @@
+---
+id: "01M4MNHDT1NQRNGBEDBRYYQ5YP"
+ref: "great-inn"
+drafted: false
+name: "Great Inn"
+title: "Great Inn"
+template: splash
+sidebar:
+    label: "Great Inn"
+    hidden: true
+description: "Coaching inn: 14x10, taproom, kitchen and an open stable bay below, five bedrooms and a stairhead off a passage above."
+type: "building"
+sub_kind: "inn"
+interactable: true
+blocks_movement: true
+footprint_width: 14
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "food", priority: 2, capacity: 0 }
+    - { kind: "sleep", priority: 0, capacity: 8 }
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 8, d: 10, name: "taproom" }
+        - { storey: 0, purpose: 'work', x: 8, y: 0, w: 6, d: 5, name: "stable" }
+        - { storey: 0, purpose: 'kitchen', x: 8, y: 5, w: 6, d: 5 }
+        - { storey: 1, purpose: 'passage', x: 0, y: 0, w: 4, d: 4, name: "stairhead" }
+        - { storey: 1, purpose: 'bedroom', x: 4, y: 0, w: 5, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 9, y: 0, w: 5, d: 4 }
+        - { storey: 1, purpose: 'passage', x: 0, y: 4, w: 14, d: 2 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 6, w: 5, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 5, y: 6, w: 4, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 9, y: 6, w: 5, d: 4 }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 12, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 0, side: 'east', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 1, side: 'east', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 2, side: 'east', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 3, side: 'east', gap: 'open_bay' }
+        - { storey: 0, x: 13, y: 4, side: 'east', gap: 'open_bay' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 7, side: 'west', gap: 'window' }
+        - { storey: 0, x: 7, y: 7, side: 'east', gap: 'door' }
+        - { storey: 0, x: 7, y: 2, side: 'east', gap: 'door' }
+        - { storey: 0, x: 13, y: 7, side: 'east', gap: 'window' }
+        - { storey: 0, x: 4, y: 9, side: 'north', gap: 'window' }
+        - { storey: 0, x: 10, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 13, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 13, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 1, x: 2, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 7, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 11, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 3, y: 3, side: 'north', gap: 'door' }
+        - { storey: 1, x: 6, y: 3, side: 'north', gap: 'door' }
+        - { storey: 1, x: 11, y: 3, side: 'north', gap: 'door' }
+        - { storey: 1, x: 2, y: 5, side: 'north', gap: 'door' }
+        - { storey: 1, x: 6, y: 5, side: 'north', gap: 'door' }
+        - { storey: 1, x: 11, y: 5, side: 'north', gap: 'door' }
+    stairs:
+        - { from: 0, x: 1, y: 2, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 5, y: 9 }
+        - { storey: 0, piece: 'bar_x', x: 1, y: 7 }
+        - { storey: 0, piece: 'bar_x', x: 2, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 1, y: 9 }
+        - { storey: 0, piece: 'cask_s', x: 2, y: 9 }
+        - { storey: 0, piece: 'table', x: 4, y: 3 }
+        - { storey: 0, piece: 'stool', x: 4, y: 2 }
+        - { storey: 0, piece: 'stool', x: 4, y: 4 }
+        - { storey: 0, piece: 'table', x: 6, y: 5 }
+        - { storey: 0, piece: 'stool', x: 6, y: 4 }
+        - { storey: 0, piece: 'stool', x: 6, y: 6 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 0, piece: 'bench_y', x: 0, y: 5 }
+        - { storey: 0, piece: 'hearth', x: 11, y: 9 }
+        - { storey: 0, piece: 'ltable_x', x: 12, y: 7 }
+        - { storey: 0, piece: 'barrel', x: 13, y: 9 }
+        - { storey: 0, piece: 'sack', x: 9, y: 9 }
+        - { storey: 0, piece: 'sack', x: 8, y: 9 }
+        - { storey: 0, piece: 'trough_y', x: 8, y: 1 }
+        - { storey: 0, piece: 'woodpile_x', x: 8, y: 4 }
+        - { storey: 0, piece: 'cart_x', x: 11, y: 3 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'bed_head_y', x: 8, y: 3 }
+        - { storey: 1, piece: 'chest', x: 4, y: 0 }
+        - { storey: 1, piece: 'bed_head_y', x: 13, y: 3 }
+        - { storey: 1, piece: 'chest', x: 9, y: 0 }
+        - { storey: 1, piece: 'bed_head_x', x: 0, y: 9 }
+        - { storey: 1, piece: 'bed_head_x', x: 5, y: 9 }
+        - { storey: 1, piece: 'bed_head_x', x: 9, y: 9 }
+    outside:
+        - { kind: 'sign', piece: 'sign_inn_x', x: 6.0, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Great Inn
+
+Coaching inn: 14x10, taproom, kitchen and an open stable bay below, five bedrooms and a stairhead off a passage above.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 14 by 10 tiles, 2 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

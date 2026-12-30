@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "Two-bay wooden hall with tiled roof and a counter of goods — Market tier 1. Upgrade from Market with 5 Gold Bars."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "trade_house"
 interactable: true
 destructible: true
@@ -41,6 +43,66 @@ sorting_layer: "Foreground"
 sorting_index: 0
 static_sorting: true
 wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 10, d: 5 }
+        - { storey: 0, purpose: 'store', x: 0, y: 5, w: 10, d: 4 }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 6, d: 9 }
+        - { storey: 1, purpose: 'bedroom', x: 6, y: 0, w: 4, d: 5 }
+        - { storey: 1, purpose: 'bedroom', x: 6, y: 5, w: 4, d: 4 }
+    openings:
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'shop_window' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'shop_window' }
+        - { storey: 0, x: 9, y: 2, side: 'east', gap: 'shop_window' }
+        - { storey: 0, x: 4, y: 4, side: 'north', gap: 'door' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 9, y: 7, side: 'east', gap: 'window' }
+        - { storey: 0, x: 0, y: 7, side: 'west', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 9, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 9, y: 7, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 1, x: 5, y: 2, side: 'east', gap: 'door' }
+        - { storey: 1, x: 5, y: 6, side: 'east', gap: 'door' }
+    stairs:
+        - { from: 0, x: 1, y: 6, climbs: 'east', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'counter_x', x: 3, y: 2 }
+        - { storey: 0, piece: 'counter_x', x: 6, y: 2 }
+        - { storey: 0, piece: 'counter_x', x: 7, y: 2 }
+        - { storey: 0, piece: 'shelf_x', x: 0, y: 4 }
+        - { storey: 0, piece: 'shelf_x', x: 2, y: 4 }
+        - { storey: 0, piece: 'shelf_x', x: 7, y: 4 }
+        - { storey: 0, piece: 'shelf_x', x: 8, y: 4 }
+        - { storey: 0, piece: 'crate', x: 9, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 4, y: 8 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 8 }
+        - { storey: 0, piece: 'crate', x: 6, y: 8 }
+        - { storey: 0, piece: 'crate', x: 7, y: 8 }
+        - { storey: 0, piece: 'sack', x: 8, y: 8 }
+        - { storey: 0, piece: 'sack', x: 9, y: 8 }
+        - { storey: 0, piece: 'cart_x', x: 6, y: 6 }
+        - { storey: 1, piece: 'hearth', x: 3, y: 8 }
+        - { storey: 1, piece: 'table', x: 3, y: 4 }
+        - { storey: 1, piece: 'stool', x: 2, y: 4 }
+        - { storey: 1, piece: 'stool', x: 4, y: 4 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'shelf_y', x: 0, y: 2 }
+        - { storey: 1, piece: 'bed_head_y', x: 9, y: 4 }
+        - { storey: 1, piece: 'bed_head_y', x: 9, y: 8 }
+        - { storey: 1, piece: 'chest', x: 6, y: 8 }
+    outside:
+        - { kind: 'sign', piece: 'sign_store_x', x: 7.0, y: 0.0 }
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
@@ -62,3 +124,7 @@ The Market outgrew its awning. Where there were two wooden posts and a canvas st
 ## Lore
 
 A Trade House is the moment a Market realises it is a business. Ledgers appear. Prices stabilise. The stallholder learns to say no. And somewhere in a back room, someone who has never sold anything with their own hands begins to write rules for everyone who does.
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 10 by 9 tiles, 2 storeys. Trade house: 10x9, a shop with double doors and serving windows, a store behind, the merchant's family above.

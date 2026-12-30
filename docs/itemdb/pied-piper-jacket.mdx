@@ -11,6 +11,7 @@ lore: |
 ref: 'pied-piper-jacket'
 key: 22
 id: '01J2GHZQ9CXY89NB7NS5Q2DRPP'
+reviewed: '2024-01-01'
 name: 'Pied Piper Jacket'
 type_flags: 410
 img: '/assets/items/set/memes/sv/pied_piper_jacket.png'
@@ -23,7 +24,10 @@ rarity: 'epic'
 weight: 2.1
 effects: 'Boosts charm and minor control over low-intelligence creatures.'
 buy_price: 2200
-durability: 850
+wear:
+  life: 850
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 6
 cooldown: 90
@@ -89,7 +93,6 @@ Others say that's when it's too late to take it off.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/piper_followers.webp"
   defaultId="01HTXYZJKT001"
   onChoice="trackChoice"
   options={[

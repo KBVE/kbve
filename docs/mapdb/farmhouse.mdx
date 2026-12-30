@@ -1,0 +1,69 @@
+---
+id: "01M4YA5HZC988ZT64CEXD1PRH9"
+ref: "farmhouse"
+drafted: false
+name: "Farmhouse"
+title: "Farmhouse"
+template: splash
+sidebar:
+    label: "Farmhouse"
+    hidden: true
+description: "A long low house at the head of its fields, timber under thatch: a hall with its hearth, a chamber of two beds, and a store at the end where the plough is kept, with a door out to the furrows."
+type: "building"
+sub_kind: "house"
+interactable: true
+blocks_movement: true
+footprint_width: 13
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "sleep", priority: 0, capacity: 2 }
+building_layout:
+    walls: ['timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 5, d: 6 }
+        - { storey: 0, purpose: 'bedroom', x: 5, y: 0, w: 4, d: 6 }
+        - { storey: 0, purpose: 'store', x: 9, y: 0, w: 4, d: 6 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 3, y: 5, side: 'north', gap: 'window' }
+        - { storey: 0, x: 4, y: 1, side: 'east', gap: 'door' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 7, y: 5, side: 'north', gap: 'window' }
+        - { storey: 0, x: 8, y: 1, side: 'east', gap: 'door' }
+        - { storey: 0, x: 11, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 12, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 1, y: 5 }
+        - { storey: 0, piece: 'table', x: 2, y: 2 }
+        - { storey: 0, piece: 'stool', x: 1, y: 2 }
+        - { storey: 0, piece: 'stool', x: 3, y: 2 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 0, piece: 'shelf_y', x: 0, y: 3 }
+        - { storey: 0, piece: 'bed_head_y', x: 6, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 8, y: 5 }
+        - { storey: 0, piece: 'chest', x: 8, y: 0 }
+        - { storey: 0, piece: 'plough', x: 10, y: 3 }
+        - { storey: 0, piece: 'sack', x: 12, y: 0 }
+        - { storey: 0, piece: 'sack', x: 12, y: 1 }
+        - { storey: 0, piece: 'barrel', x: 9, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Farmhouse
+
+A long low house at the head of its fields, timber under thatch: a hall with its hearth, a chamber of two beds, and a store at the end where the plough is kept, with a door out to the furrows.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 13 by 6 tiles, 1 storey. A town lays it out only at the head of a field in the belt round its houses, never on a street; a farmer works at its plough.

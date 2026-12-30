@@ -1,0 +1,57 @@
+---
+title: 'Cargo Rack'
+template: splash
+sidebar:
+    label: 'Cargo Rack'
+    hidden: true
+description: |
+    A deck rack the hold's crates and canisters are strapped down in, its rails worn bright where they slide.
+lore: |
+    A rack is what makes a pile of crates into a hold.
+ref: 'cargo-rack'
+key: 1526
+id: '01M8H9NPSFXTYBGMC2XBZE2X4E'
+reviewed: '2024-01-01'
+name: 'Cargo Rack'
+type_flags: 65536
+img: '/assets/items/ship/cargo-rack.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 200
+sell_price: 100
+emoji: '📦'
+weight: 16.0
+model_ref: 'crate__sm_crate_03'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 2
+module:
+    kind: 'cargo'
+    stats:
+        - stat: 'mass'
+          add: 2
+recipes:
+    - skill: 'engineering'
+      skill_level: 0
+      xp_reward: 20
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the place it stands at in the kit's own layout.
+
+</ItemLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'impact-shoulder-pads'
 key: 627
 id: '01KXFBEGM2EGGJYW693H99X0NW'
+reviewed: '2024-01-01'
 name: 'Impact Shoulder Pads'
 type_flags: 514
 consumable: false
@@ -56,10 +57,18 @@ sources:
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 <ItemLeaf data={frontmatter}>
 
 ## Overview
+
+<Aside type="caution" title="Deprecated">
+This piece belonged to herbmail-game's SIDEKICK outfits, which no game in
+this workspace reads any more. Its `model` is kept so the row still decodes,
+and no new item is given one.
+</Aside>
+
 
 One point of armor for one point of weight, in a 2×1 footprint that fits the awkward gap most packs have left over. The Impact set is the cheap floor of protection: nothing here saves you from a real hit, but the whole kit costs less than one Vanguard piece and never slows you down.
 

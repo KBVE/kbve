@@ -16,8 +16,30 @@ personality: 'cunning'
 rank: 'normal'
 family: 'humanoid'
 level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
 role: 'Harbourmaster'
+games:
+    - rareicon
 tags:
+    - villager
+    - mark-noble
+    - wage-15
+    - town-pays
+    - works-at-counter_x
+    - works-in-harbour-master
     - friendslop
     - harbour
     - talker
@@ -27,24 +49,49 @@ routine:
         - hour: 6.0
           offset_x: 0.0
           offset_z: 0.0
+          task: work
         - hour: 11.0
           offset_x: -3.0
           offset_z: 3.0
+          task: work
         - hour: 16.0
           offset_x: 0.0
           offset_z: 0.0
+          task: work
         - hour: 21.0
           offset_x: 2.0
           offset_z: -2.5
+          task: sleep
     walk_speed: 0.95
 dialogue_graph_refs:
     - 'harbourmaster'
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} waits up whenever a ship's late. So do I."
+    - trigger: 'greet'
+      messages:
+          - "Berth fees at the counter."
+          - "Name of your vessel?"
+          - "The channel's marked. Mostly."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the tide's turned. So has my mood."
+          - "The beacon wants oil."
+          - "Two berths fouled again."
+          - "A galley paid in foreign coin."
+          - "The channel's moved and the chart hasn't."
+          - "The ledger's a week behind."
+    - trigger: 'asleep'
+      messages:
+          - "The harbour office opens at six."
+          - "Berths are assigned in daylight."
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
 
 <NpcLeaf data={frontmatter}>
 
-Stands on the quay by the largest warehouse, facing the water.
+Keeps the counter of the harbour master's house, by the `works-in-harbour-master` tag, and stands on the quay by the largest warehouse, facing the water, wherever else the world places a harbour's.
 
 </NpcLeaf>

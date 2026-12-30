@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "Three-story stone guildhall with columned mezzanine, tiled hip roof, and a purple banner. Market tier 2, the peak of the commerce chain."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "merchants_guild"
 interactable: true
 destructible: true
@@ -36,6 +38,104 @@ sorting_layer: "Foreground"
 sorting_index: 0
 static_sorting: true
 wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone', 'stone', 'timber_frame']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 12, d: 6, name: "arcade" }
+        - { storey: 0, purpose: 'store', x: 0, y: 6, w: 12, d: 4 }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 12, d: 10, name: "guild hall" }
+        - { storey: 2, purpose: 'work', x: 0, y: 0, w: 6, d: 10, name: "counting room" }
+        - { storey: 2, purpose: 'bedroom', x: 6, y: 0, w: 6, d: 5 }
+        - { storey: 2, purpose: 'bedroom', x: 6, y: 5, w: 6, d: 5 }
+    openings:
+        - { storey: 0, x: 0, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 11, y: 0, side: 'east', gap: 'arch' }
+        - { storey: 0, x: 11, y: 1, side: 'east', gap: 'arch' }
+        - { storey: 0, x: 11, y: 2, side: 'east', gap: 'arch' }
+        - { storey: 0, x: 3, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 10, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 0, x: 11, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 9, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 11, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 11, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 1, x: 6, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 5, y: 2, side: 'east', gap: 'door' }
+        - { storey: 2, x: 5, y: 7, side: 'east', gap: 'door' }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 2, x: 11, y: 7, side: 'east', gap: 'window' }
+        - { storey: 2, x: 0, y: 4, side: 'west', gap: 'window' }
+    stairs:
+        - { from: 0, x: 9, y: 6, climbs: 'west', wide: 2 }
+        - { from: 1, x: 1, y: 5, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 3, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 7, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 8, y: 3 }
+        - { storey: 0, piece: 'crate', x: 0, y: 5 }
+        - { storey: 0, piece: 'sack', x: 11, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 6, y: 5 }
+        - { storey: 0, piece: 'crate', x: 0, y: 9 }
+        - { storey: 0, piece: 'crate', x: 1, y: 9 }
+        - { storey: 0, piece: 'sack', x: 2, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 6, y: 9 }
+        - { storey: 0, piece: 'sack', x: 7, y: 9 }
+        - { storey: 1, piece: 'hearth', x: 6, y: 9 }
+        - { storey: 1, piece: 'ltable_x', x: 3, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 4, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 5, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 6, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 7, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 8, y: 4 }
+        - { storey: 1, piece: 'bench_x', x: 3, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 5, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 6, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 7, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 8, y: 3 }
+        - { storey: 1, piece: 'chest', x: 11, y: 9 }
+        - { storey: 1, piece: 'candles', x: 4, y: 9 }
+        - { storey: 1, piece: 'candles', x: 8, y: 9 }
+        - { storey: 2, piece: 'table', x: 3, y: 3 }
+        - { storey: 2, piece: 'stool', x: 3, y: 2 }
+        - { storey: 2, piece: 'chest', x: 0, y: 0 }
+        - { storey: 2, piece: 'chest', x: 0, y: 9 }
+        - { storey: 2, piece: 'shelf_x', x: 3, y: 9 }
+        - { storey: 2, piece: 'shelf_x', x: 4, y: 9 }
+        - { storey: 2, piece: 'bed_head_y', x: 11, y: 4 }
+        - { storey: 2, piece: 'chest', x: 8, y: 0 }
+        - { storey: 2, piece: 'bed_head_y', x: 11, y: 9 }
+        - { storey: 2, piece: 'chest', x: 8, y: 9 }
+    outside:
+        - { kind: 'sign', piece: 'sign_guild_x', x: 11.5, y: 0.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 6.0, y: 0.0, z: 3.0 }
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
@@ -57,3 +157,7 @@ The Trade House has been building toward this since the first ledger closed in p
 ## Lore
 
 The Merchants Guild owes fealty to no crown and no banner except its own. Kingdoms rise and fall; the Guild outlives all of them, ledgers intact, contracts honoured across borders that no longer exist. The banner is purple because purple dye was once more valuable than the silk it stained — and the Guild never forgets a price.
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 12 by 10 tiles, 3 storeys. Merchants' guild: 12x10, an arcade open to the square below, the guild hall over it, counting rooms above.

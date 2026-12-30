@@ -1,0 +1,52 @@
+---
+title: 'Bronze Sword'
+template: splash
+sidebar:
+    label: 'Bronze Sword'
+    hidden: true
+description: |
+    A short leaf-bladed sword poured in bronze and hammered thin along both edges.
+lore: |
+    An honest first blade. It takes more edge than a training sword and keeps less of it than iron.
+ref: 'bronze-sword'
+key: 903
+id: '01M9AB0XN6AEF6SSHV2XAQDD2G'
+reviewed: '2024-01-01'
+name: 'Bronze Sword'
+type_flags: 513
+img: '/assets/items/weapons/bronze-sword.png'
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 120
+sell_price: 60
+emoji: '🗡️'
+equipped: true
+wear:
+  life: 450
+  per_use: 1
+  per_day: 0.5
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 1
+  garment:
+    slot: 'sword'
+    pick: 1
+    dye: 'bronze'
+grid:
+  width: 1
+  height: 3
+tags:
+  - rareicon
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+One more point of attack than a training sword.
+
+</ItemLeaf>

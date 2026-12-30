@@ -11,6 +11,7 @@ lore: |
 ref: 'swiss-cheese'
 key: 37
 id: '01JWG6FTDT249H8AGN439GEXQQ'
+reviewed: '2024-01-01'
 name: 'Swiss Cheese'
 type_flags: 392
 img: '/assets/items/skills/cooking/materials/swiss_cheese.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 0.5
 effects: 'Restores health and slightly improves focus. May attract unwanted attention.'
 buy_price: 55
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 30
@@ -41,6 +41,10 @@ scripts:
             focusBoost: 2
             npcAffinity: 'rodent'
             duration: 120
+wear:
+  life: 30
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -85,7 +89,6 @@ Some say the holes align when placed under moonlight. Others say that's nonsense
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/swiss_cheese_slice.webp"
   defaultId="01HTXYZCHS001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,66 @@
+---
+title: 'Passenger Cabin'
+template: splash
+sidebar:
+    label: 'Passenger Cabin'
+    hidden: true
+description: |
+    Two seats and a door, built to pack into a transport's quarters.
+lore: |
+    Nobody pays to be comfortable on a transport. They pay to arrive.
+ref: 'passenger-cabin'
+key: 1508
+id: '01M817ZTS8AS4M3N6TY2CXP8AQ'
+reviewed: '2024-01-01'
+name: 'Passenger Cabin'
+type_flags: 65536
+img: '/assets/items/ship/passenger-cabin.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 700
+sell_price: 350
+emoji: '🛏️'
+weight: 20.0
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 2
+module:
+    kind: 'cabin'
+    stats:
+        - stat: 'seats'
+          add: 2
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 4
+recipes:
+    - skill: 'engineering'
+      skill_level: 20
+      xp_reward: 80
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'log'
+            quantity: 8
+          - item_ref: 'iron-bar'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -36,8 +36,10 @@ i18n:
 ref: 'iron-skin-potion'
 key: 81
 id: '01KKR7QNRCWS11606Z2MJC11QA'
+reviewed: '2024-01-01'
 name: 'Iron Skin Potion'
 type_flags: 544
+img: '/assets/items/potion/iron-skin-potion.png'
 consumable: true
 stackable: true
 max_stack: 2
@@ -48,16 +50,22 @@ action: 'consume'
 tags:
   - discordsh
 use_effects:
-  - { type: 'apply_effect', status_effect: 'shielded', stacks: 1, turns: 3 }
+  - { type: 'apply_effect', status_effect: 'shielded', stacks: 1, turns: 3, percent: 35 }
+cooldown: 90
+bonuses:
+    health: 0
+    energy: 0
 recipes:
     - skill: 'alchemy'
-      skill_level: 15
-      xp_reward: 45
+      skill_level: 30
+      xp_reward: 150
       output_quantity: 1
       ingredients:
-          - item_ref: 'allium'
-            quantity: 2
           - item_ref: 'iron-ore'
+            quantity: 1
+          - item_ref: 'buttercup'
+            quantity: 2
+          - item_ref: 'herb'
             quantity: 1
 ---
 

@@ -1,0 +1,77 @@
+---
+title: Timber Wolf
+template: splash
+sidebar:
+  label: Timber Wolf
+  hidden: true
+description: >
+  Grey wolf of the Meadow's north woods. Runs in packs of two or three; turns
+  on anyone who strays close, and the rest of the pack comes when one is
+  pulled.
+ref: timber-wolf
+id: 01MA38XMKJJF0V5PTEKRZ9HDG2
+name: Timber Wolf
+type_flags: 1
+rarity: common
+personality: aggressive
+rank: normal
+family: beast
+level: 3
+level_min: 3
+level_max: 4
+tags:
+  - chuckrpg
+stats:
+  hp: 62
+  max_hp: 62
+  attack: 3
+  defense: 1
+  speed: 5
+  armor: 0
+  strength: 10
+  agility: 14
+  intelligence: 3
+  will: 6
+  move_speed: 0.68
+behavior:
+  movement_type: random_wander
+  first_strike: true
+  aggro_range: 11.0
+  call_for_help_radius: 16.0
+  wander_radius: 9.0
+  leash_distance: 45.0
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The timber wolf snaps at {target}! {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The timber wolf whines and lies still.'
+loot:
+  entries:
+    - item_ref: 'wolf-pelt'
+      drop_rate: 1.0
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'wolf-fang'
+      drop_rate: 1.0
+      min_quantity: 1
+      max_quantity: 3
+abilities:
+  - id: attack
+    name: Bite
+    damage: 8
+  - id: howl
+    name: Howl
+faction:
+  faction_id: beast
+name_key: creature.timber-wolf
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Grey wolf of the Meadow's north woods. Hunts in packs of two or three; pull one and the pack follows.
+
+</NpcLeaf>

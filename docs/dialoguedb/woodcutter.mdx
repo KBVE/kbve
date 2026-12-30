@@ -1,0 +1,97 @@
+---
+title: "Woodcutter — Dialogue"
+template: splash
+sidebar:
+  label: "Woodcutter"
+  hidden: true
+description: "Conversation graph for a woodcutter of the woodcutters' lodge."
+ref: "woodcutter"
+id: "01M80GM5YFH0WXK563NNJT4NG3"
+name: "Woodcutter"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the axe."
+    - "Oak today. Ash tomorrow. What is it?"
+    - "Mm. Morning."
+    - "Don't stand behind me. Ever."
+    - "The saw wants setting again. Talk while I do it."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well?"
+  choices:
+    - id: "ask_work"
+      label: "How's the felling?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_wood"
+      label: "What wood's best?"
+      next_node_id: "wood"
+      order: 1
+    - id: "ask_forest"
+      label: "What's the forest like?"
+      next_node_id: "forest"
+      order: 2
+    - id: "ask_news"
+      label: "Anything new in the woods?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Step out of the axe's reach.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Out at first light, back by dusk. In between, trees come down."
+    - "Notch on the side you want it to fall. Cut from the other. Step back. Then step back again."
+    - "Felled a beech as wide as a cart this week. Took all morning and both arms."
+    - "Logs go to the yard, the shipwright, the tower. Everyone wants wood and nobody wants to cut it."
+    - "Steady. The trees don't argue, which is more than I can say for the yard."
+  next_node_id: "menu"
+- id: "wood"
+  kind: "random_line"
+  texts:
+    - "Depends what for. Oak for building, ash for handles, beech for burning, birch for kindling."
+    - "Oak. Always oak. Unless you want to lift it."
+    - "Whatever's dry. Sap's rising now; the wood's wet. Everything's heavier in spring."
+    - "The shipwright wants straight oak. The tower wants yew. I want both of them to come and cut it themselves."
+    - "Ash splits clean. Elm twists. You learn which by the blisters."
+  next_node_id: "menu"
+- id: "forest"
+  kind: "random_line"
+  texts:
+    - "Quiet near the edge. Less quiet further in."
+    - "Wolves in the far wood. I don't go further than I can see smoke."
+    - "Big. Older than the town. It'll be here after the town too, if we're not careful with it."
+    - "Fine, if you keep to the cut paths and come out before dark."
+    - "Goblin marks on a stump out past the ford. I turned the sledge round."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "The sledge runner's split. That's my news."
+    - "Logs are wanted at the yard. Logs are always wanted at the yard."
+    - "Airships coming over lower. Spooks the horses. Spooks me."
+    - "Somebody's been taking deadwood off the town's side. Not me. Not saying who."
+    - "Nothing. Trees grow. I cut them. Next year, same again."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the axe."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Woodcutter's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every woodcutter in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

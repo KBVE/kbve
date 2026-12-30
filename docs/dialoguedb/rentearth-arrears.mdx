@@ -1,0 +1,71 @@
+---
+title: "Arrears — Dialogue"
+template: splash
+sidebar:
+  label: "Arrears"
+  hidden: true
+drafted: true
+description: "Sublet has a tenant three weeks behind, and you know her."
+ref: "rentearth-arrears"
+id: "01M9FNTYB33056KEFNNENPHA8Z"
+name: "Arrears"
+default_speaker_ref: "01M9FNTYB1WQ10S3VAWMARFX0H"
+entries:
+- node_id: "behind"
+  priority: 0
+nodes:
+- id: "behind"
+  kind: "line"
+  texts:
+    - "Unit 412 is three weeks behind. The tenant is listed as Lucky."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "just"
+- id: "just"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Just Lucky?"
+  presentation:
+    expression: "thinking"
+  next_node_id: "kin"
+- id: "kin"
+  kind: "line"
+  texts:
+    - "Under next of kin she has written 'see above'. She owes three silver. Please ask her for it."
+  presentation:
+    layout: "box"
+  next_node_id: "yourself"
+- id: "yourself"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "You could knock."
+  presentation:
+    expression: "skeptical"
+  next_node_id: "door"
+- id: "door"
+  kind: "end"
+  texts:
+    - "I have knocked. She has taught the door to laugh."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Sublet has a tenant three weeks behind, and you know her.
+
+</DialogueLeaf>

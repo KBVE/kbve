@@ -1,0 +1,34 @@
+---
+title: "Tobin Pell — Dialogue"
+template: splash
+sidebar:
+  label: "Tobin Pell"
+  hidden: true
+description: "What the farm's provisioner says over his stall."
+ref: "meadow-provisioner"
+id: "01MA400B1CQTPTMZ1Q5JXXMMFK"
+name: "Tobin Pell"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Bread's this morning's. The cheese is older than you, and better for it."
+    - "Edda finds the work, I find the supper. Coin first, mind."
+    - "Anything you've pulled off a bandit I'll take, so long as it doesn't still have the bandit in it."
+  next_node_id: "farewell"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back hungry."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The provisioner's greeting, shown over his wares.
+
+</DialogueLeaf>

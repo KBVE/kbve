@@ -1,0 +1,64 @@
+---
+title: 'Anvil'
+template: splash
+sidebar:
+    label: 'Anvil'
+    hidden: true
+description: |
+    A horned iron anvil on a squat wooden block, its face worn bright where the work is struck.
+lore: |
+    An anvil outlives the smith who bought it and usually the one after. They are passed down, sold with the shop, and once in a while carried off in a war, which the smiths of both sides agree is the worst thing about war.
+ref: 'anvil'
+key: 712
+id: '01M4QHMR9MEAEVN2NH28FBCCJM'
+reviewed: '2024-01-01'
+name: 'Anvil'
+type_flags: 1048576
+img: '/assets/items/furniture/anvil.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 140
+sell_price: 70
+emoji: '⚒️'
+weight: 60.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - smithing
+place:
+  piece: 'anvil'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.3
+    high_x: 0.3
+    high_y: 0.3
+recipes:
+    - skill: 'crafting'
+      skill_level: 8
+      xp_reward: 50
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'iron-ore'
+            quantity: 8
+          - item_ref: 'log'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

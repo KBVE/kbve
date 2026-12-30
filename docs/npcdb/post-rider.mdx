@@ -1,0 +1,101 @@
+---
+title: 'Post Rider'
+template: splash
+sidebar:
+    label: 'Post Rider'
+    hidden: true
+description: |
+    Carries letters and gossip between the far farm and the village, twice a day, and trusts the horse to know the way.
+ref: 'post-rider'
+id: '01MAJNF571P9A4ZGQ758C10DA5'
+name: 'Post Rider'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 7
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - chuckrpg
+tags:
+    - villager
+    - rides
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: head
+          item_ref: bycocket
+        - slot: chest
+          item_ref: green-jacket
+        - slot: legs
+          item_ref: yellow-trousers
+        - slot: feet
+          item_ref: leather-shoes
+        - slot: back
+          item_ref: long-cloak
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Nothing for you today. Sorry."
+          - "Make it quick, the horse gets ideas."
+          - "Letters for the farm? I leave before noon."
+    - trigger: 'chatter'
+      messages:
+          - "The pass is clear. Cold, but clear."
+          - "There are wolves by the tarn. I do not stop to water there."
+          - "I have seen lights in the barrows from the road. I did not count them."
+          - "It is a long way to the farm on foot. I would not walk it at night."
+          - "Keep to the road over the pass and it brings you out by the farm."
+    - trigger: 'asleep'
+      messages:
+          - "No post at this hour."
+          - "The horse is asleep too. Come back at seven."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Rides between the farm in the second valley and the village. Lives at the farm and works in the village: each stop's `task` says which.
+
+</NpcLeaf>

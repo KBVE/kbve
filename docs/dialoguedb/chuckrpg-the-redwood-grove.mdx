@@ -1,0 +1,37 @@
+---
+title: "The Redwood Grove — Dialogue"
+template: splash
+sidebar:
+  label: "The Redwood Grove"
+  hidden: true
+description: "What Warden Hale says about The Redwood Grove: the offer, the reminder and the thanks."
+ref: "chuckrpg-the-redwood-grove"
+id: "01MA3CQ1X1H3J5K7M9P2Q4RS6T"
+name: "The Redwood Grove"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "There's a grove out west where the trees stand taller than a tower. Nobody's been out to it since the last warden. Go and see it with your own eyes, then come and tell me it's still there."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "West and a little south. You'll know it when you're standing under it."
+- id: "done"
+  kind: "end"
+  texts:
+    - "Still standing? Good. Some things in this Meadow ought to last."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

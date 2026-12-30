@@ -1,0 +1,28 @@
+---
+title: 'Poison'
+sidebar:
+    label: 'Poison'
+    hidden: true
+description: |
+    Venom in the blood: a point of health a level, every six world minutes, for thirty-six of them.
+ref: 'poison'
+id: '01M4SR1YY2NNS9QPKZSVZPNH0B'
+name: 'Poison'
+kind: 'poison'
+every_world_minutes: 6
+ticks: 6
+stacking: 'worst'
+hurt_tenths_per_level: 10
+---
+
+What a worm's bite and a [Venom Bolt](/spelldb/venom-bolt) leave working.
+It ticks every six world minutes, six times, whatever its level: a
+level-one dose is six points over thirty-six minutes, a level-two dose
+twelve.
+
+`stacking: worst` is why a second bite does not add up. The worse dose
+holds and the count starts again, so a weak venom never waters a strong
+one down, and being bitten twice is no worse than being bitten hard.
+
+`hurt_tenths_per_level` is in tenths of a point because that is what
+health is counted in, so a row can say half a point exactly.

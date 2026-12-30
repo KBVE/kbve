@@ -1,0 +1,108 @@
+---
+title: 'Miller'
+template: splash
+sidebar:
+    label: 'Miller'
+    hidden: true
+description: |
+    Dressed in flour to the eyebrows, minding the millstones from first light and taking the mill's toll of every sack ground.
+ref: 'miller'
+id: '01M4MNGNWZXP9W6KRBPNR86D2R'
+name: 'Miller'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - town-pays
+    - works-at-grindstone
+    - works-in-mill
+    - makes-flour
+    - makes-30
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} counts the sacks. I'd lose them otherwise."
+    - trigger: 'greet'
+      messages:
+          - "Mind the stones, they don't stop for fingers."
+          - "The toll's one sack in sixteen, as ever."
+          - "Flour's fine today."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, flour on your sleeve. Mine, probably."
+          - "The water's low for grinding."
+          - "Somebody brought me wet grain again."
+          - "The upper stone wants dressing."
+          - "Rats in the bins."
+          - "The baker owes me a week's toll."
+    - trigger: 'asleep'
+      messages:
+          - "The stones are still and so am I."
+          - "Grinding starts at five. Come then."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the millstones of a mill, by the `works-in-mill` tag.
+
+</NpcLeaf>

@@ -1,0 +1,55 @@
+---
+id: "01M9FNTYB3NKGZ8RBW04GKWEEA"
+ref: "rentearth-under-observation"
+drafted: true
+title: "Under Observation"
+description: "Five rogue drones ring the island, and pilots will look at them."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "hunt"
+  - "draft"
+hidden: false
+repeatable: true
+giver_npc_refs:
+  - "rentearth-quist"
+turn_in_npc_refs:
+  - "rentearth-quist"
+dialogue_hooks:
+  accept_ref: "rentearth-under-observation"
+  turn_in_ref: "rentearth-under-observation-done"
+steps:
+  - id: "step-drones"
+    title: "Bring Down the Drones"
+    objectives:
+      - id: "obj-drones"
+        description: "Shoot down rogue drones over the island"
+        type: "kill"
+        target_refs:
+          - "rogue-drone"
+        required_amount: 5
+rewards:
+  currency: 600
+  xp: 100
+repeat_rewards:
+  first_time:
+    currency: 600
+    xp: 100
+  repeat:
+    currency: 250
+    xp: 40
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+Quist's books cannot stand another hillside. Five drones pay six silver the first time, and
+two and a half each time they are back.

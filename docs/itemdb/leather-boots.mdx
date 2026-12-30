@@ -1,0 +1,54 @@
+---
+title: 'Leather Boots'
+template: splash
+sidebar:
+    label: 'Leather Boots'
+    hidden: true
+description: |
+    Calf-high boots of plain tanned leather, the sole stitched double and the toe left soft. Creased across the instep from the first day's march and never from anything after.
+lore: |
+    The boot a scout is issued and the boot a scout is buried in, usually the same pair. Iron on the feet is for men who expect to stand still; leather is for the ones who are sent to look and expected to come back and say what they saw.
+ref: 'leather-boots'
+key: 702
+id: '01M4Q6QE1VRSPEWYG7NKMT4MJC'
+reviewed: '2024-01-01'
+name: 'Leather Boots'
+type_flags: 514
+img: '/assets/items/equipment/leather-boots.png'
+rarity: 'common'
+stackable: false
+max_stack: 1
+buy_price: 22
+emoji: '🥾'
+action: 'equip'
+tags:
+  - rareicon
+  - chuckrpg
+wear:
+  life: 100
+  per_day: 0.5
+  worn_per_day: 30
+equipment:
+  slot: 'feet'
+  garment:
+    slot: 'shoes'
+    pick: 3
+    dye: 'tan'
+  bonuses:
+    armor: 1
+    energy: 5
+grid:
+  width: 2
+  height: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The feet of the leather rail, matched to the [gloves](/itemdb/leather-gloves/):
+one point turned aside and energy back for the weight not carried.
+
+</ItemLeaf>

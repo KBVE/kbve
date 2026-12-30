@@ -1,0 +1,71 @@
+---
+title: 'Cyber Brute'
+template: splash
+sidebar:
+    label: 'Cyber Brute'
+    hidden: true
+description: |
+    A horned beast twice a man's height, its hide grown through with plating and cable: it stands about with its pack until something comes close, roars, and runs it down.
+ref: 'cyber-brute'
+id: '01M8K3FWKVNXJJ3Y5QF7FRCGHY'
+name: 'Cyber Brute'
+type_flags: 1
+rarity: 'uncommon'
+personality: 'feral'
+rank: 'elite'
+family: 'beast'
+element: 'none'
+level: 12
+stats:
+    hp: 240
+    max_hp: 240
+    attack: 8
+    defense: 12
+    speed: 9
+    special_attack: 2
+    special_defense: 8
+    accuracy: 85
+    evasion: 80
+    crit_rate: 5
+    crit_damage: 1.5
+behavior:
+    movement_type: 'random_wander'
+    first_strike: false
+    aggro_range: 30.0
+    can_flee: false
+spatial:
+    walk_speed: 2.0
+    run_speed: 7.0
+    can_fly: false
+    can_swim: false
+interaction:
+    is_interactable: false
+    is_attackable: true
+    is_targetable: true
+loot:
+    entries:
+        - item_ref: 'scrap-metal'
+          drop_rate: 0.8
+          min_quantity: 2
+          max_quantity: 6
+        - item_ref: 'spare-battery'
+          drop_rate: 0.25
+          min_quantity: 1
+          max_quantity: 1
+        - item_ref: 'micro-cell'
+          drop_rate: 0.05
+          min_quantity: 1
+          max_quantity: 1
+    guaranteed_drops: 1
+    max_drops: 2
+lore: |
+    Bred for a war nobody remembers, and wired to outlast it. The plating has long since grown into the hide and the cables into the muscle, and what was fitted to it is what a scavenger cuts out of one that falls.
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A horned beast twice a man's height, its hide grown through with plating and cable: it stands about with its pack until something comes close, roars, and runs it down.
+
+</NpcLeaf>

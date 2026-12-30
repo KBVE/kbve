@@ -1,0 +1,41 @@
+---
+title: 'Venom Bolt Rune'
+template: splash
+sidebar:
+    label: 'Venom Bolt Rune'
+    hidden: true
+description: |
+    Four leaves stitched into a wrap of oiled hide, with a pebble of green river slate lashed to the front and engraved through once. The drilled hole is stained darker than the stone around it and does not wash out.
+lore: |
+    The cheapest tome anybody sells, and the one every hedge-witch engraves badly on purpose — a bolt that fails to take is a bolt nobody can prove was thrown. Temple carvers will not cut the plates and will not say why, which has done more for the trade than any advertisement.
+ref: 'venom-bolt-rune'
+key: 684
+id: '01M31BZ4YZ3WJ58H2C8TEGRHTF'
+reviewed: '2024-01-01'
+name: 'Venom Bolt Rune'
+type_flags: 10752
+img: '/assets/items/potion/venom-bolt-rune.png'
+consumable: true
+stackable: true
+max_stack: 10
+rarity: 'common'
+buy_price: 15
+emoji: '🟢'
+action: 'consume'
+spell:
+  spell_ref: 'venom-bolt'
+  mana_cost: 10
+use_effects:
+  - { type: 'apply_effect', status_effect: 'poison', stacks: 1, turns: 6 }
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+One reading of [Venom Bolt](/spelldb/venom-bolt), and the engraving goes
+with it.
+
+</ItemLeaf>

@@ -1,0 +1,108 @@
+---
+title: Blue Jay
+template: splash
+sidebar:
+  label: Blue Jay
+  hidden: true
+description: >
+  Bold crested jay. Larger than the songbirds and unbothered by an audience. Cannot attack. Rare Icon overworld wildlife; one of twelve garden
+  bird species sharing a behaviour, differing in size, quickness and wit --
+  the one drawn from a sheet of its own.
+ref: blue-jay
+id: 01M3107ERJ70P2B6F9S61A8S2K
+name: Blue Jay
+type_flags: 1
+rarity: common
+personality: bold
+rank: normal
+family: beast
+level: 1
+tags:
+  - flies
+stats:
+  hp: 5
+  max_hp: 5
+  attack: 0
+  defense: 0
+  speed: 8
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 58
+  max_ep: 58
+  strength: 2
+  agility: 14
+  intelligence: 6
+  will: 5
+  move_speed: 1.1
+  rage: 0
+  max_rage: 5
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The blue jay drops out of the air and does not get up.'
+abilities: []
+faction:
+  faction_id: wildlife
+name_key: creature.blue_jay
+unit_type: 27
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: bluejay
+    file: bluejay.png
+    frame_width: 32
+    frame_height: 32
+    columns: 3
+    rows: 8
+    ground_row: 25
+    facings:
+      - facing: west
+        row: 0
+      - facing: north
+        row: 1
+      - facing: south
+        row: 2
+      - facing: east
+        row: 3
+    clips:
+      - motion: fly
+        row: 0
+        frames: 3
+        hold_secs: 0.08
+        play: loop
+      # The sheet draws no hurt or sit: both are the walk, played once and
+      # held on its first step.
+      - motion: hurt
+        row: 4
+        frames: 3
+        hold_secs: 0.09
+        play: once
+      - motion: sit
+        row: 4
+        frames: 1
+        hold_secs: 0.16
+        play: once
+      - motion: walk
+        row: 4
+        frames: 3
+        hold_secs: 0.13
+        play: loop
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Bold crested jay. Larger than the songbirds and unbothered by an audience.
+
+Loud enough to empty a feeder by arriving at it. Keeps a running account of every cat in the district and shares it at volume.
+
+No attack, like every garden bird: startled, it flinches and leaves. The
+energy is the one number anything leans on -- a flight spends a point of it
+and a bird on the grass earns it back.
+
+</NpcLeaf>

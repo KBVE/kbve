@@ -1,0 +1,128 @@
+---
+id: "01M54JQY55DMRY81EKJJ989FE8"
+ref: "shipyard"
+drafted: false
+name: "Shipyard"
+title: "Shipyard"
+template: splash
+sidebar:
+    label: "Shipyard"
+    hidden: true
+description: "A long timber slip shed on the quay's edge, open to the water down its back: a hull's floor under a high roof, a saw pit and a timber store beside it, and a mould loft over them where the lines are drawn."
+type: "building"
+sub_kind: "shipyard"
+interactable: true
+blocks_movement: true
+footprint_width: 20
+footprint_height: 10
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 13, d: 10, height: 2, name: "slip", lore: 'open to the roof, so a hull can stand to its rail on the slip' }
+        - { storey: 0, purpose: 'work', x: 13, y: 0, w: 7, d: 6, name: "saw pit" }
+        - { storey: 0, purpose: 'store', x: 13, y: 6, w: 7, d: 4, name: "timber store" }
+        - { storey: 1, purpose: 'work', x: 13, y: 0, w: 7, d: 10, name: "mould loft" }
+    openings:
+        - { storey: 0, x: 0, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 1, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 2, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 3, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 4, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 5, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 6, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 7, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 8, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 9, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 10, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 11, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 12, y: 9, side: 'north', gap: 'open_bay' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 0, x: 12, y: 3, side: 'east', gap: 'door' }
+        - { storey: 0, x: 12, y: 8, side: 'east', gap: 'door' }
+        - { storey: 0, x: 15, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 17, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 19, y: 4, side: 'east', gap: 'window' }
+        - { storey: 0, x: 15, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 19, y: 8, side: 'east', gap: 'window' }
+        - { storey: 0, x: 17, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 1, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 4, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 7, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 10, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 1, x: 14, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 16, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 19, y: 6, side: 'east', gap: 'window' }
+        - { storey: 1, x: 19, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 16, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 18, y: 9, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 18, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'woodpile_y', x: 0, y: 1 }
+        - { storey: 0, piece: 'woodpile_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'woodpile_y', x: 0, y: 7 }
+        - { storey: 0, piece: 'woodpile_y', x: 0, y: 8 }
+        - { storey: 0, piece: 'grindstone', x: 3, y: 1 }
+        - { storey: 0, piece: 'cart_x', x: 9, y: 1 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 12, y: 0 }
+        - { storey: 0, piece: 'winch', x: 6, y: 6 }
+        - { storey: 0, piece: 'workbench_y', x: 13, y: 1 }
+        - { storey: 0, piece: 'workbench_y', x: 13, y: 2 }
+        - { storey: 0, piece: 'grindstone', x: 16, y: 2 }
+        - { storey: 0, piece: 'woodpile_x', x: 13, y: 5 }
+        - { storey: 0, piece: 'woodpile_x', x: 14, y: 5 }
+        - { storey: 0, piece: 'woodpile_x', x: 16, y: 5 }
+        - { storey: 0, piece: 'woodpile_x', x: 17, y: 5 }
+        - { storey: 0, piece: 'woodpile_x', x: 14, y: 9 }
+        - { storey: 0, piece: 'woodpile_x', x: 15, y: 9 }
+        - { storey: 0, piece: 'woodpile_x', x: 16, y: 9 }
+        - { storey: 0, piece: 'woodpile_x', x: 18, y: 9 }
+        - { storey: 0, piece: 'crate', x: 13, y: 6 }
+        - { storey: 0, piece: 'crate', x: 19, y: 6 }
+        - { storey: 0, piece: 'barrel', x: 19, y: 7 }
+        - { storey: 1, piece: 'ltable_x', x: 15, y: 7 }
+        - { storey: 1, piece: 'ltable_x', x: 16, y: 7 }
+        - { storey: 1, piece: 'bench_x', x: 15, y: 6 }
+        - { storey: 1, piece: 'bench_x', x: 16, y: 6 }
+        - { storey: 1, piece: 'shelf_x', x: 13, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 14, y: 9 }
+        - { storey: 1, piece: 'chest', x: 13, y: 0 }
+        - { storey: 1, piece: 'candles', x: 19, y: 9 }
+        - { storey: 0, piece: 'hull_stern_y', x: 9, y: 2 }
+        - { storey: 0, piece: 'hull_mid_y', x: 9, y: 3 }
+        - { storey: 0, piece: 'hull_mid_y', x: 9, y: 4 }
+        - { storey: 0, piece: 'hull_mid_y', x: 9, y: 5 }
+        - { storey: 0, piece: 'hull_mid_y', x: 9, y: 6 }
+        - { storey: 0, piece: 'hull_bow_y', x: 9, y: 7 }
+        - { storey: 0, piece: 'slipway_y', x: 9, y: 8 }
+    outside:
+        - { kind: 'sign', piece: 'sign_shipyard_x', x: 8.0, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Shipyard
+
+A long timber slip shed on the quay's edge, open to the water down its back: a hull's floor under a high roof, a saw pit and a timber store beside it, and a mould loft over them where the lines are drawn.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 20 by 10 tiles, 2 storeys. It stands with its back on a quay's edge, so the slip's open bays give onto the water; the street side takes the timber carts through its double doors.

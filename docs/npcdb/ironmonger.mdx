@@ -1,0 +1,110 @@
+---
+title: 'Ironmonger'
+template: splash
+sidebar:
+    label: 'Ironmonger'
+    hidden: true
+description: |
+    Keeps a pitch on the market square laid with picks, axes, hoes and the odd sword, all still warm from the smithy.
+ref: 'ironmonger'
+id: '01M58M3S0ZM7BKRH8DQZ36QN93'
+name: 'Ironmonger'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-stall
+    - sells-pickaxe
+    - sells-felling-axe
+    - sells-hoe
+    - sells-iron-sword
+    - sells-fishing-rod
+    - sells-copper-bar
+    - sells-crude-lockpick
+    - restocks-4
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ash-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} hangs our pots on the nails I don't sell."
+    - trigger: 'greet'
+      messages:
+          - "Smithy-made, every one. Feel the weight."
+          - "A good edge pays for itself."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I've nails if you need them. Always nails."
+          - "The smith's short of coal again."
+          - "Picks sell faster than swords round here."
+          - "Iron's dear this week."
+    - trigger: 'asleep'
+      messages:
+          - "Iron's locked up. Come back at first light."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps a market stall of the smith's ironwork: picks, felling axes and hoes forged from copper, and iron swords from bars the smith smelted from the miner's ore and the collier's coal.
+
+</NpcLeaf>

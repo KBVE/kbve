@@ -1,0 +1,85 @@
+---
+title: 'Commuter'
+template: splash
+sidebar:
+    label: 'Commuter'
+    hidden: true
+description: |
+    Lives in a village at the capital's door and works in the capital: out before dawn, back by supper.
+ref: 'commuter'
+id: '01MXAGHSHC2HDDCNBTT9PRJF0Z'
+name: 'Commuter'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - commutes
+    - wage-6
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 21.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.2
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} thinks the city will eat me. It hasn't yet."
+    - trigger: 'greet'
+      messages:
+          - "Can't stop, I've the capital to get to."
+          - "Long walk in, longer walk home."
+          - "Rareford pays better than the fields ever did."
+    - trigger: 'asleep'
+      messages:
+          - "I'm up before the cock as it is. Let me sleep."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Some of a village's households work in the realm's capital rather than on the square: how many is its tier row's `commute_share`, thinning with distance to none at its `commute_reach`. Its `work` stop is when it sets out, on foot or by whatever ship gets it there sooner, and its `home` stop is when it sets out back. On a day off it stays in the village.
+
+</NpcLeaf>

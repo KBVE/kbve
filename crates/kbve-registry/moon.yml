@@ -1,0 +1,130 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The MDX content tables as the proto registries games decode at runtime.
+#
+# The other direction from kbve-proto: that one turns schemas/proto into Rust
+# types, this one turns docs/*db into instances of them. Both write their
+# output into the package and commit it, for the same reason -- a path that
+# escapes the package root is not carried by `cargo package`.
+layer: 'library'
+language: 'rust'
+stack: 'systems'
+
+# The registry is encoded with the generated types, so a schema change has to
+# reach this crate before it can be generated against.
+dependsOn:
+    - 'kbve-proto'
+
+tasks:
+    # Reads docs/*db and rewrites data/*.binpb, and src/item.rs from itemdb.
+    # Run after editing a row.
+    #
+    # runFromWorkspaceRoot because the tables are at the top of the tree and
+    # the output is under this package; the binary is told the root and works
+    # both out from there.
+    generate:
+        command: 'cargo run -q -p kbve-registry --bin registry-gen -- .'
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/docs/spelldb/**/*.mdx'
+            - '/docs/callingdb/*.mdx'
+            - '/docs/statusdb/*.mdx'
+            - '/docs/battledb/*.mdx'
+            - '/docs/ruledb/*.mdx'
+            - '/docs/grounddb/*.mdx'
+            - '/docs/habitatdb/*.mdx'
+            - '/docs/dialoguedb/*.mdx'
+            - '/docs/professiondb/**/*.mdx'
+            - '/docs/npcdb/**/*.mdx'
+            - '/docs/itemdb/**/*.mdx'
+            - '/docs/mapdb/*.mdx'
+            - '/docs/mapdb/factions/*.mdx'
+            - '/docs/mapdb/bodies/*.mdx'
+            - '/docs/mapdb/zones/*.mdx'
+            - '/docs/bonedb/*.mdx'
+            - '/docs/questdb/**/*.mdx'
+            - '/docs/vehicledb/*.mdx'
+            # A relic is held to the catalog variant it is painted from and to
+            # the line that says how it is found.
+            - '/apps/rareicon/web/src/content/docs/icons/*.mdx'
+            - '/schemas/i18n/locales/en/game.rareicon.json'
+            - 'src/**/*.rs'
+        outputs:
+            - 'data/spelldb.binpb'
+            - 'data/callingdb.binpb'
+            - 'data/statusdb.binpb'
+            - 'data/battledb.binpb'
+            - 'data/ruledb.binpb'
+            - 'data/grounddb.binpb'
+            - 'data/habitatdb.binpb'
+            - 'data/dialoguedb.binpb'
+            - 'data/professiondb.binpb'
+            - 'data/npcdb.binpb'
+            - 'data/itemdb.binpb'
+            - 'data/mapdb.binpb'
+            - 'data/bonedb.binpb'
+            - 'data/questdb.binpb'
+            - 'data/vehicledb.binpb'
+            - 'data/i18n/*.json'
+            - 'src/item.rs'
+
+    # The item rows nobody has gone over by hand yet, by their `reviewed` day.
+    # `-- --tag=chuckrpg` for one game's, `-- --before=2026-06-30` for another round.
+    due:
+        command: 'cargo run -q -p kbve-registry --bin registry-gen -- . --due'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The same read, writing nothing, failing if the committed bytes are behind
+    # the rows. This is the one CI wants: a row edited without a regeneration
+    # should fail on the change that caused it.
+    check:
+        command: 'cargo run -q -p kbve-registry --bin registry-gen -- . --check'
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/docs/spelldb/**/*.mdx'
+            - '/docs/callingdb/*.mdx'
+            - '/docs/statusdb/*.mdx'
+            - '/docs/battledb/*.mdx'
+            - '/docs/ruledb/*.mdx'
+            - '/docs/grounddb/*.mdx'
+            - '/docs/habitatdb/*.mdx'
+            - '/docs/dialoguedb/*.mdx'
+            - '/docs/professiondb/**/*.mdx'
+            - '/docs/npcdb/**/*.mdx'
+            - '/docs/itemdb/**/*.mdx'
+            - '/docs/mapdb/*.mdx'
+            - '/docs/mapdb/factions/*.mdx'
+            - '/docs/mapdb/bodies/*.mdx'
+            - '/docs/mapdb/zones/*.mdx'
+            - '/docs/bonedb/*.mdx'
+            - '/docs/questdb/**/*.mdx'
+            - '/docs/vehicledb/*.mdx'
+            - '/apps/rareicon/web/src/content/docs/icons/*.mdx'
+            - '/schemas/i18n/locales/en/game.rareicon.json'
+            - 'data/spelldb.binpb'
+            - 'data/callingdb.binpb'
+            - 'data/statusdb.binpb'
+            - 'data/battledb.binpb'
+            - 'data/ruledb.binpb'
+            - 'data/grounddb.binpb'
+            - 'data/habitatdb.binpb'
+            - 'data/dialoguedb.binpb'
+            - 'data/professiondb.binpb'
+            - 'data/npcdb.binpb'
+            - 'data/itemdb.binpb'
+            - 'data/mapdb.binpb'
+            - 'data/bonedb.binpb'
+            - 'data/questdb.binpb'
+            - 'data/vehicledb.binpb'
+            - 'data/i18n/*.json'
+            - 'src/**/*.rs'
+
+    # The inherited test already covers drift -- `the_baked_registry_is_what_
+    # the_tables_say_today` is the same assertion from inside the crate -- so
+    # nothing here overrides it. `check` exists for the case where cargo is not
+    # what is running.

@@ -1,0 +1,92 @@
+---
+title: "Fisher — Dialogue"
+template: splash
+sidebar:
+  label: "Fisher"
+  hidden: true
+description: "Conversation graph for whoever takes the nets out before light."
+ref: "fisher"
+id: "01M80GM5MN2NMSHP7WF9BFAPFF"
+name: "Fisher"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the nets."
+    - "Hm. Morning."
+    - "Back from the water. What do you need?"
+    - "Good catch. Or near enough. Stand clear of the crates."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Go on."
+  choices:
+    - id: "ask_nets"
+      label: "Why go out before the light?"
+      next_node_id: "nets"
+      order: 0
+    - id: "ask_catch"
+      label: "What's in the crates?"
+      next_node_id: "catch"
+      order: 1
+    - id: "ask_water"
+      label: "What's the water like?"
+      next_node_id: "water"
+      order: 2
+    - id: "ask_harbour"
+      label: "Anything out past the harbour?"
+      next_node_id: "harbour"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the crates.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "nets"
+  kind: "random_line"
+  texts:
+    - "Fish feed at dawn. So you're there first."
+    - "Calm water before the wind gets up."
+    - "Because the market opens when it opens. The catch has to be sorted by then."
+    - "Habit. My father went before light. I go before light."
+  next_node_id: "menu"
+- id: "catch"
+  kind: "random_line"
+  texts:
+    - "Trout. Shrimp. A salmon if the river's kind."
+    - "Not much today. Some days the water keeps it."
+    - "Sorted by size. Big ones to the front. The monger likes it that way."
+    - "Enough to pay the wage. The town buys what the monger doesn't sell."
+  next_node_id: "menu"
+- id: "water"
+  kind: "random_line"
+  texts:
+    - "Cold. Always cold."
+    - "Rougher than last month. Nobody knows why."
+    - "Quiet near the shore. I don't go far out anymore."
+    - "Fine, until it isn't. You watch the clouds."
+  next_node_id: "menu"
+- id: "harbour"
+  kind: "random_line"
+  texts:
+    - "Something big moved under the boat last week. I didn't look."
+    - "Airships fly low over the water now. Scares the fish."
+    - "A boat came in from the far side, empty. Nobody's said whose."
+    - "Gulls. Weather. Same as always."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the nets."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a fisher says on the quay. It keeps no memory of the player: every fisher shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

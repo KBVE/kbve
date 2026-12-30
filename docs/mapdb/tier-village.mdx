@@ -1,0 +1,58 @@
+---
+id: "01M636JD9GG3BNBZZCDVSDSAS2"
+ref: "tier-village"
+drafted: false
+name: "Village Plan"
+title: "Village Plan"
+template: splash
+sidebar:
+    label: "Village Plan"
+    hidden: true
+description: "A street, a square and a back lane: how a village is laid out from its node."
+type: "settlement"
+sub_kind: "tier"
+place_tier:
+    reach: 32
+    square_across: 11
+    square_deep: 9
+    main_street: 'street'
+    lane: 'lane'
+    block: 31
+    through: true
+    crosses: 0
+    parallels: 1
+    one_side: true
+    ring: 0
+    gap: 2
+    houses_least: 8
+    houses_most: 14
+    gardens: 4
+    wants:
+        - { role: 'inn', count: 1 }
+        - { role: 'store', count: 1 }
+        - { role: 'bakery', count: 1 }
+        - { role: 'chapel', count: 1 }
+        - { role: 'smithy', count: 1 }
+        - { role: 'mill', count: 1 }
+        - { role: 'lodge', count: 1 }
+        - { role: 'byre', count: 1 }
+    dense: 1
+    loose: 2
+    fields: 0
+    by_beds: false
+    commute_share: 25
+    commute_reach: 480
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Village Plan
+
+A village is a street through a square with a back lane behind one side of it, and the inn, store, bakery, chapel, smithy, mill, lodge and byre a village cannot do without.
+
+## Game Role
+
+- **Reaches** 32 tiles from its node to the edge of its streets.
+- **Houses** 8 to 14.
+
+<MapDBPanel data={frontmatter} />

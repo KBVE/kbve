@@ -1,0 +1,60 @@
+---
+title: 'Plough'
+template: splash
+sidebar:
+    label: 'Plough'
+    hidden: true
+description: |
+    An ash beam on a wheel with an iron share and mouldboard, turned at the headland by two worn handles.
+lore: |
+    A farmhouse keeps its plough by the door, where the frost cannot get at the share. Whoever owns the plough feeds the house; whoever borrows it feeds the gossip.
+ref: 'plough'
+key: 741
+id: '01M4Y5R269DX67W15CVPSVDCE6'
+reviewed: '2024-01-01'
+name: 'Plough'
+type_flags: 1048576
+img: '/assets/items/furniture/plough.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🌾'
+weight: 45.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - farming
+place:
+  piece: 'plough'
+  mount: 'ground'
+  footprint:
+    low_x: -0.45
+    low_y: -0.2
+    high_x: 0.45
+    high_y: 0.2
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+          - item_ref: 'iron-bar'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Kept in a farmhouse's store: a farmer is hired at every house that has one.
+
+</ItemLeaf>

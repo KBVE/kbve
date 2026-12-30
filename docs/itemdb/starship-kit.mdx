@@ -11,6 +11,7 @@ lore: |
 ref: 'starship-kit'
 key: 600
 id: '01KWA1B2C3D4E5F6G7H8J9K0M1'
+reviewed: '2024-01-01'
 name: 'Starship'
 type_flags: 8704
 img: '/assets/items/furniture/starship-kit.png'
@@ -58,9 +59,9 @@ page is the **ship-specific recipe** so it isn't lost.
 
 | What | Path |
 | --- | --- |
-| Source model + skins | `apps/agones/arpg/web/scripts/ship-src/` — `fighter1.obj` (+ `.fbx`), `idolknight.jpg` (engines on), `idolknight_off.jpg` (off) |
-| Baked sheets (LFS) | `apps/agones/arpg/web/public/assets/arcade/arpg/environment/structures/ship/` |
-| Space-mode model copy | `apps/agones/arpg/web/public/assets/arcade/arpg/models/ship/` (r3f `SpaceScene` loads the same OBJ) |
+| Source model + skins | `apps/arpg/web/scripts/ship-src/` — `fighter1.obj` (+ `.fbx`), `idolknight.jpg` (engines on), `idolknight_off.jpg` (off) |
+| Baked sheets (LFS) | `apps/arpg/web/public/assets/arcade/arpg/environment/structures/ship/` |
+| Space-mode model copy | `apps/arpg/web/public/assets/arcade/arpg/models/ship/` (r3f `SpaceScene` loads the same OBJ) |
 
 Model + skins are **in-repo** (moved off `~/Downloads` in `9560dbb94`) so bakes are
 reproducible. `idolknight_off.jpg` is generated from the on skin via
@@ -97,7 +98,7 @@ The bake **flags were never committed** (not in commit messages, not shell histo
 The original 256px sheets baked at **`--yaw-offset 45 --elev 30`**; the 512px re-bake
 (`9560dbb94`) used the baker defaults **`--yaw-offset 0 --elev 35`** → a **45° facing
 shift** that broke ship-pilot heading calibration (`PILOT_STEER_ROT` in
-`apps/agones/arpg/web/src/game/systems/movement.ts`).
+`apps/arpg/web/src/game/systems/movement.ts`).
 
 All 8 sheets are now uniform at **`--yaw-offset 0 --elev 35`** — keep it there. Calibrate
 `PILOT_STEER_ROT` empirically with the in-game debug overlay (compass + velocity arrow),
@@ -146,8 +147,8 @@ Hover (`ship_idle`) — low wobble + grounded shadow:
 
 ```bash
 uv run --project packages/python/kbve kbve-model-sprites -- \
-  --model apps/agones/arpg/web/scripts/ship-src/fighter1.obj \
-  --skin apps/agones/arpg/web/scripts/ship-src/idolknight.jpg \
+  --model apps/arpg/web/scripts/ship-src/fighter1.obj \
+  --skin apps/arpg/web/scripts/ship-src/idolknight.jpg \
   --out ship_idle --frames 16 --anim-frames 8 --anim-mode idle --res 512 \
   --elev 35 --pitch 90 --yaw-offset 0 --lift 0.6 --bob 0.015 --real-shadow
 ```
@@ -167,8 +168,8 @@ frames reversed.
 ```bash
 # ascension — ship_leaving_atmosphere.png
 uv run --project packages/python/kbve kbve-model-sprites -- \
-  --model apps/agones/arpg/web/scripts/ship-src/fighter1.obj \
-  --skin apps/agones/arpg/web/scripts/ship-src/idolknight.jpg \
+  --model apps/arpg/web/scripts/ship-src/fighter1.obj \
+  --skin apps/arpg/web/scripts/ship-src/idolknight.jpg \
   --out ship_leaving --frames 1 --anim-frames 16 --anim-mode launch --res 512 \
   --elev 35 --pitch 90 --yaw-offset 0 --real-shadow \
   --launch-height 5 --launch-pitch 70 --launch-shrink 0.12

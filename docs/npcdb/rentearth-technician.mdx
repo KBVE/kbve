@@ -1,0 +1,34 @@
+---
+title: 'Technician'
+template: splash
+sidebar:
+    label: 'Technician'
+    hidden: true
+description: |
+    RentEarth's player character, as he appears in the story.
+ref: 'rentearth-technician'
+id: '01M858H23AX7E1Q0W830MPZK3E'
+name: 'Technician'
+type_flags: 0
+rarity: 'rare'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Player'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+The player's own part in a story scene. His sprites are drawn by `apps/rentearth/bake/story.py`.
+
+</NpcLeaf>

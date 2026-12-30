@@ -1,0 +1,37 @@
+---
+title: 'Lucky'
+template: splash
+sidebar:
+    label: 'Lucky'
+    hidden: true
+description: |
+    The technician's ally in RentEarth, never more than a few steps behind.
+ref: 'rentearth-lucky'
+id: '01M858H23AMH9KXHYG36PD8WDN'
+name: 'Lucky'
+type_flags: 8
+rarity: 'rare'
+personality: 'bold'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Ally'
+animation_set: 'feminine'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+dialogue_graph_refs:
+    - 'rentearth-lucky'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+Lucky keeps at the player's side. Her story scenes are told in the comic style, from the sprites `apps/rentearth/bake/story.py` draws of her.
+
+</NpcLeaf>

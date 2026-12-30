@@ -1,0 +1,37 @@
+---
+id: "01MA3699M288E1711FD39FVGZT"
+ref: "bramble"
+drafted: false
+name: "Bramble"
+title: "Bramble"
+template: splash
+sidebar:
+    label: "Bramble"
+    hidden: true
+description: "A low tangle of thorny canes heavy with dark berries in season."
+type: "resource_node"
+sub_kind: "bramble"
+interactable: true
+destructible: true
+harvest_yield: 2
+max_amount: 40
+initial_amount: 40
+harvest_time_ms: 900
+harvest_weight: 75
+spawn_weight: 0.4
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+collision_radius: 0.8
+collision_height: 0.9
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Bramble
+
+Brambles fill the swales and the margins nobody mows. Picking from one is a slow business; walking through one is a mistake you make once.
+
+<MapDBPanel data={frontmatter} />

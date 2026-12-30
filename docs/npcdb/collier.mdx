@@ -1,0 +1,103 @@
+---
+title: 'Collier'
+template: splash
+sidebar:
+    label: 'Collier'
+    hidden: true
+description: |
+    Tends the smouldering heaps behind the lodge, turf over the logs and a nose for when the smoke turns blue.
+ref: 'collier'
+id: '01M58HN2GG7DEAJ3R9B92NNW53'
+name: 'Collier'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - works-at-workbench_y
+    - wage-8
+    - works-in-woodcutters-lodge
+    - makes-coal
+    - makes-6
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: foresters-tunic
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} scrubs the soot off me every night. Never all of it."
+    - trigger: 'greet'
+      messages:
+          - "Stand upwind, friend."
+          - "Two logs in, one coal out. That's the trade."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, you've got soot on you. Oh. That's mine."
+          - "The heap's drawing well today."
+          - "Smith wants coal again."
+          - "Wet logs burn to nothing."
+    - trigger: 'asleep'
+      messages:
+          - "The heaps burn on without me."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Burns the woodcutter's logs into coal at the lodge, two logs to a coal, by the same recipe a player follows at a coal heap. The smith's forge smelts iron with it.
+
+</NpcLeaf>

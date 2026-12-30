@@ -1,0 +1,64 @@
+---
+title: 'Coal Heap'
+template: splash
+sidebar:
+    label: 'Coal Heap'
+    hidden: true
+description: |
+    A bin of boards heaped with coal beside a forge, its shovel left standing in the pile.
+lore: |
+    Kept close enough to the forge to feed it and far enough to not catch from it. The smiths argue over the right distance, and the ones who got it wrong are not around to argue.
+ref: 'coal-heap'
+key: 715
+id: '01M4QHMR9PG3HPV0ZSG2ERJMRB'
+reviewed: '2024-01-01'
+name: 'Coal Heap'
+type_flags: 1048576
+img: '/assets/items/furniture/coal-heap.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 25
+sell_price: 12
+emoji: '⚫'
+weight: 30.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - smithing
+place:
+  piece: 'coal'
+  mount: 'ground'
+  footprint:
+    low_x: -0.4
+    low_y: -0.35
+    high_x: 0.4
+    high_y: 0.46
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 10
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+          - item_ref: 'coal'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

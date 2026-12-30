@@ -5,12 +5,13 @@ sidebar:
     label: 'Lobster'
     hidden: true
 description: |
-    Deep-blue shell shades to bronze where the joints catch the light, claws banded closed with twine the fisherman will ask for back. Still wet from the pot, still holding an opinion about the matter.
+    Boiled red from whiskers to tail, the shell gone dark at the joints and bright along the back, one claw still held out as if to settle something. Still wet from the pot, still holding an opinion about the matter.
 lore: |
     Trapped off the continental shelf by crews whose pot-lines run miles along the sea floor, marked by painted floats that everybody on the dock can read at a glance. The market in the capital prices them by weight and by cunning, the latter measured informally at the unloading and never written on the tag. A lobster that reaches a cookpot without fighting is suspected of having arranged something the diner is not yet aware of.
 ref: 'lobster'
 key: 47
 id: '01JWG9JF11KYG4DAXF1VTKYZWS'
+reviewed: '2026-12-24'
 name: 'Lobster'
 type_flags: 392
 img: '/assets/items/food/lobster.png'
@@ -23,13 +24,12 @@ rarity: 'rare'
 weight: 5.2
 effects: 'Restores a large amount of health and grants minor natural armor.'
 buy_price: 400
-durability: 1
 equipped: false
 level_requirement: 5
 cooldown: 90
 action: 'consume'
 credits: |
-    Pixel artwork by KBVE Pixel Workshop.
+    Pixel artwork by KBVE Pixel Workshop. 3D model based on "Lobster" (https://sketchfab.com/3d-models/lobster-3ab14e5ce84141cda62c3405d8086157) by Ant Gregory (https://sketchfab.com/MrRat), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
 bonuses:
     health: 75
     armor: 2
@@ -39,8 +39,16 @@ scripts:
       vars:
             traits: 'shell-hardened'
 food:
-  perishable: true
-  shelf_life_seconds: 43200
+  heals: 75
+  doses: 1
+grid:
+  width: 2
+  height: 2
+tags:
+  - chuckrpg
+wear:
+  life: 1
+  per_day: 2.0
   spoils_into_ref: 'rotten-meat'
 ---
 
@@ -87,7 +95,6 @@ Lobsters are ancient. Older than myths. They remember things we forgot to fear.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/lobster_echo.webp"
   defaultId="01HTXYZLOB001"
   onChoice="trackChoice"
   options={[

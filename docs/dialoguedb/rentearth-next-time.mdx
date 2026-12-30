@@ -1,0 +1,71 @@
+---
+title: "Next Time — Dialogue"
+template: splash
+sidebar:
+  label: "Next Time"
+  hidden: true
+drafted: true
+description: "Okafor sends what he owes the cantina."
+ref: "rentearth-next-time"
+id: "01M9FNTYB3WKMNTBAVJZ2PB5KZ"
+name: "Next Time"
+default_speaker_ref: "01M9FNTYB1HQ37QFNNVFF8DD00"
+entries:
+- node_id: "two_twelve"
+  priority: 0
+nodes:
+- id: "two_twelve"
+  kind: "line"
+  texts:
+    - "Two hundred and twelve copper. It's for Halloran."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "owe"
+- id: "owe"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "What you owe her."
+  presentation:
+    expression: "thinking"
+  next_node_id: "supper"
+- id: "supper"
+  kind: "line"
+  texts:
+    - "One supper, nine years back. I had a ship on the pad. I said next time."
+  presentation:
+    layout: "box"
+  next_node_id: "yourself"
+- id: "yourself"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "You could take it yourself."
+  presentation:
+    expression: "skeptical"
+  next_node_id: "board"
+- id: "board"
+  kind: "end"
+  texts:
+    - "I've got eighteen ships on that board. Keep it level."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Okafor sends what he owes the cantina.
+
+</DialogueLeaf>

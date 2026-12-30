@@ -1,0 +1,50 @@
+---
+title: 'Micro Cell'
+template: splash
+sidebar:
+    label: 'Micro Cell'
+    hidden: true
+description: |
+    A reactor the size of a fist, for a frame too small for a fusion cell: what a drone's core runs its upgrades on.
+lore: |
+    It is warm to the touch, always, and nobody will say why.
+ref: 'micro-cell'
+key: 1514
+id: '01M86DVKESHTPRJ7FQM8JHE0KE'
+reviewed: '2024-01-01'
+name: 'Micro Cell'
+type_flags: 65536
+img: '/assets/items/ship/micro-cell.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 450
+sell_price: 225
+emoji: '🔋'
+weight: 0.4
+tags:
+  - rentearth
+  - ship-module
+  - drone-module
+grid:
+    width: 1
+    height: 1
+module:
+    kind: 'reactor'
+    stats:
+        - stat: 'power'
+          add: 3
+        - stat: 'mass'
+          add: 0.2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Packs into a bay that takes a reactor. Supplies the power a second emitter coil or a bank of capacitors draws.
+
+</ItemLeaf>

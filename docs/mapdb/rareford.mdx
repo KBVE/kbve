@@ -1,0 +1,386 @@
+---
+id: "01M4MNHDT83FJ0X37M3028Q4W3"
+ref: "rareford"
+drafted: false
+name: "Rareford"
+title: "Rareford"
+template: splash
+sidebar:
+    label: "Rareford"
+    hidden: true
+description: "A walled market town on a river: a curtain wall with towers and two gatehouses, a castle in its north-west corner, a cathedral close, a market square with its guild halls and the royal airship tower in the middle of it, a craft quarter and rows of terraced houses."
+type: "settlement"
+faction_ref: 'rareicon'
+sub_kind: "city"
+settlement_layout:
+    placement:
+        mode: 'fixed'
+        x: 36
+        y: 97
+    width: 231
+    depth: 266
+    terraces:
+        - { x: 0, y: 0, w: 231, d: 266, level: 2 }
+        - { x: 172, y: 23, w: 59, d: 56, level: 1 }
+    wall_storeys: 2
+    lots:
+        - { id: 'tower_sw', building_ref: 'corner-tower', x: 9, y: 28, facing: 'east' }
+        - { id: 'tower_se', building_ref: 'corner-tower', x: 162, y: 28, facing: 'north' }
+        - { id: 'tower_ne', building_ref: 'corner-tower', x: 162, y: 178, facing: 'west' }
+        - { id: 'north_gate', building_ref: 'gatehouse', x: 109, y: 178, facing: 'north' }
+        - { id: 'ward_gate', building_ref: 'gatehouse', x: 109, y: 196, facing: 'south' }
+        - { id: 'ward_sw', building_ref: 'corner-tower', x: 67, y: 196, facing: 'east' }
+        - { id: 'ward_se', building_ref: 'corner-tower', x: 165, y: 196, facing: 'north' }
+        - { id: 'ward_ne', building_ref: 'corner-tower', x: 165, y: 259, facing: 'west' }
+        - { id: 'ward_nw', building_ref: 'corner-tower', x: 67, y: 259, facing: 'south' }
+        - { id: 'ward_w', building_ref: 'tower', x: 67, y: 228, facing: 'east' }
+        - { id: 'ward_e', building_ref: 'tower', x: 165, y: 228, facing: 'west' }
+        - { id: 'ward_n', building_ref: 'tower', x: 100, y: 259, facing: 'south' }
+        - { id: 'tower_nw', building_ref: 'corner-tower', x: 9, y: 178, facing: 'south' }
+        - { id: 'tower_s0', building_ref: 'tower', x: 49, y: 28, facing: 'north' }
+        - { id: 'tower_s1', building_ref: 'tower', x: 123, y: 28, facing: 'north' }
+        - { id: 'tower_n0', building_ref: 'corner-tower', x: 48, y: 178, facing: 'south' }
+        - { id: 'tower_n1', building_ref: 'tower', x: 95, y: 178, facing: 'south' }
+        - { id: 'tower_w0', building_ref: 'tower', x: 9, y: 65, facing: 'east' }
+        - { id: 'tower_w1', building_ref: 'tower', x: 9, y: 150, facing: 'east' }
+        - { id: 'tower_e0', building_ref: 'tower', x: 162, y: 59, facing: 'west' }
+        - { id: 'tower_e1', building_ref: 'tower', x: 162, y: 151, facing: 'west' }
+        - { id: 'south_gate', building_ref: 'gatehouse', x: 80, y: 28, facing: 'south' }
+        - { id: 'east_gate', building_ref: 'gatehouse', x: 162, y: 91, facing: 'east' }
+        - { id: 'castle_gate', building_ref: 'watch-gatehouse', x: 50, y: 138, facing: 'east' }
+        - { id: 'castle_tower', building_ref: 'corner-tower', x: 50, y: 124, facing: 'north' }
+        - { id: 'craft_a0', building_ref: 'row-house', x: 21, y: 41, facing: 'south', terrace: 'craft_a' }
+        - { id: 'craft_a1', building_ref: 'row-shop', x: 28, y: 41, facing: 'south', terrace: 'craft_a' }
+        - { id: 'craft_b0', building_ref: 'row-house', x: 48, y: 41, facing: 'south', terrace: 'craft_b' }
+        - { id: 'craft_b1', building_ref: 'row-shop', x: 55, y: 41, facing: 'south', terrace: 'craft_b' }
+        - { id: 'bakery', building_ref: 'bakery', x: 70, y: 41, facing: 'south' }
+        - { id: 'smithy', building_ref: 'smithy', x: 77, y: 41, facing: 'south' }
+        - { id: 'craft_guild', building_ref: 'guild-hall', x: 21, y: 61, facing: 'south' }
+        - { id: 'cheap_w0', building_ref: 'row-shop', x: 48, y: 61, facing: 'south' }
+        - { id: 'timber_w', building_ref: 'timber-townhouse', x: 61, y: 61, facing: 'south' }
+        - { id: 'townhouse_b', building_ref: 'timber-townhouse', x: 73, y: 61, facing: 'south' }
+        - { id: 'west_inn', building_ref: 'inn', x: 21, y: 81, facing: 'south' }
+        - { id: 'west_a0', building_ref: 'row-house', x: 36, y: 81, facing: 'south', terrace: 'west_a' }
+        - { id: 'west_a1', building_ref: 'row-house-wide', x: 43, y: 81, facing: 'south', terrace: 'west_a' }
+        - { id: 'townhouse_w', building_ref: 'townhouse', x: 21, y: 112, facing: 'south', for_sale: true }
+        - { id: 'west_b0', building_ref: 'row-house', x: 35, y: 112, facing: 'south', terrace: 'west_b' }
+        - { id: 'west_b1', building_ref: 'row-house', x: 42, y: 112, facing: 'south', terrace: 'west_b', for_sale: true }
+        - { id: 'se_a0', building_ref: 'row-house', x: 104, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_a1', building_ref: 'row-house-wide', x: 111, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_a2', building_ref: 'row-house', x: 118, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_ae1', building_ref: 'row-shop', x: 147, y: 41, facing: 'south' }
+        - { id: 'cheap_e0', building_ref: 'row-shop', x: 104, y: 61, facing: 'south', terrace: 'cheap_e' }
+        - { id: 'cheap_e1', building_ref: 'row-shop', x: 113, y: 61, facing: 'south', terrace: 'cheap_e' }
+        - { id: 'se_b0', building_ref: 'row-house', x: 124, y: 61, facing: 'south' }
+        - { id: 'city_hall', building_ref: 'city-hall', x: 102, y: 82, facing: 'west' }
+        - { id: 'low_hall_house', building_ref: 'hall-house', x: 205, y: 63, facing: 'south' }
+        - { id: 'low_bothy', building_ref: 'bothy', x: 217, y: 63, facing: 'south' }
+        - { id: 'low_cottage', building_ref: 'cottage', x: 213, y: 50, facing: 'north' }
+        - { id: 'low_cottage_s', building_ref: 'cottage', x: 201, y: 50, facing: 'north' }
+        - { id: 'se_ce1', building_ref: 'row-house', x: 129, y: 81, facing: 'south' }
+        - { id: 'great_inn', building_ref: 'great-inn', x: 111, y: 112, facing: 'south' }
+        - { id: 'merchants_guild', building_ref: 'merchants-guild', x: 64, y: 113, facing: 'south' }
+        - { id: 'guild_hall', building_ref: 'guild-hall', x: 78, y: 113, facing: 'south' }
+        - { id: 'trade_house', building_ref: 'trade-house', x: 92, y: 113, facing: 'south' }
+        - { id: 'bank', building_ref: 'bank', x: 80, y: 122, facing: 'north' }
+        - { id: 'storehouse', building_ref: 'storehouse', x: 92, y: 123, facing: 'north' }
+        - { id: 'keep', building_ref: 'keep', x: 21, y: 144, facing: 'south' }
+        - { id: 'castle_smithy', building_ref: 'smithy', x: 36, y: 138, facing: 'south' }
+        - { id: 'barracks', building_ref: 'barracks', x: 21, y: 163, facing: 'south' }
+        - { id: 'castle_chapel', building_ref: 'chapel', x: 38, y: 163, facing: 'south' }
+        - { id: 'minster_a0', building_ref: 'row-house-wide', x: 64, y: 147, facing: 'south', terrace: 'minster_a' }
+        - { id: 'minster_a1', building_ref: 'row-house', x: 71, y: 147, facing: 'south', terrace: 'minster_a' }
+        - { id: 'minster_b0', building_ref: 'row-house', x: 64, y: 166, facing: 'south', terrace: 'minster_b' }
+        - { id: 'minster_b1', building_ref: 'row-house', x: 71, y: 166, facing: 'south', terrace: 'minster_b' }
+        - { id: 'minster_b2', building_ref: 'row-house-wide', x: 80, y: 166, facing: 'south' }
+        - { id: 'cathedral', building_ref: 'cathedral', x: 87, y: 149, facing: 'south' }
+        - { id: 'station', building_ref: 'dock-tower-15x14', x: 74, y: 85, facing: 'south' }
+        - { id: 'wizard_tower', building_ref: 'wizard-tower', x: 109, y: 163, facing: 'east' }
+        - { id: 'east_coaching_inn', building_ref: 'coaching-inn', x: 176, y: 111, facing: 'south' }
+        - { id: 'east_farrier', building_ref: 'smithy', x: 202, y: 119, facing: 'west' }
+        - { id: 'east_friary', building_ref: 'friary', x: 202, y: 127, facing: 'west' }
+        - { id: 'east_bakery', building_ref: 'bakery', x: 202, y: 143, facing: 'west' }
+        - { id: 'east_chapel', building_ref: 'chapel', x: 185, y: 152, facing: 'south' }
+        - { id: 'east_farmhouse', building_ref: 'farmhouse', x: 212, y: 160, facing: 'north' }
+        - { id: 'east_w0', building_ref: 'row-house', x: 185, y: 122, facing: 'east', terrace: 'east_w' }
+        - { id: 'east_w1', building_ref: 'row-house-wide', x: 185, y: 129, facing: 'east', terrace: 'east_w' }
+        - { id: 'east_w2', building_ref: 'row-house', x: 185, y: 136, facing: 'east', terrace: 'east_w' }
+        - { id: 'east_w3', building_ref: 'row-house', x: 185, y: 143, facing: 'east', terrace: 'east_w', for_sale: true }
+        - { id: 'hay_0', building_ref: 'row-house', x: 210, y: 125, facing: 'south', terrace: 'hay' }
+        - { id: 'hay_1', building_ref: 'row-shop', x: 217, y: 125, facing: 'south', terrace: 'hay' }
+        - { id: 'friars_0', building_ref: 'row-house', x: 203, y: 172, facing: 'south', terrace: 'friars' }
+        - { id: 'friars_1', building_ref: 'row-house-wide', x: 210, y: 172, facing: 'south', terrace: 'friars' }
+        - { id: 'east_s0', building_ref: 'row-house', x: 210, y: 86, facing: 'north', terrace: 'east_s' }
+        - { id: 'east_s1', building_ref: 'row-house', x: 217, y: 86, facing: 'north', terrace: 'east_s' }
+        - { id: 'east_bothy', building_ref: 'bothy', x: 177, y: 91, facing: 'north' }
+        - { id: 'mill', building_ref: 'mill', x: 182, y: 2, facing: 'west' }
+        - { id: 'lodge', building_ref: 'woodcutters-lodge', x: 192, y: 5, facing: 'north' }
+        - { id: 'mine_head', building_ref: 'mine-head', x: 203, y: 5, facing: 'north' }
+        - { id: 'byre', building_ref: 'byre', x: 192, y: 14, facing: 'south' }
+        - { id: 'weavers', building_ref: 'weavers-house', x: 205, y: 14, facing: 'south' }
+    walls:
+        - { x0: 15, y0: 31, x1: 49, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 55, y0: 31, x1: 80, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 105, y0: 31, x1: 123, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 129, y0: 31, x1: 162, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 15, y0: 181, x1: 48, y1: 181, storeys: 2, walk: true, name: "north wall" }
+        - { x0: 54, y0: 181, x1: 95, y1: 181, storeys: 2, walk: true, name: "north wall" }
+        - { x0: 101, y0: 181, x1: 109, y1: 181, storeys: 2, walk: true, name: "north wall" }
+        - { x0: 134, y0: 181, x1: 162, y1: 181, storeys: 2, walk: true, name: "north wall" }
+        - { x0: 73, y0: 199, x1: 109, y1: 199, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 134, y0: 199, x1: 165, y1: 199, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 73, y0: 262, x1: 100, y1: 262, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 106, y0: 262, x1: 165, y1: 262, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 70, y0: 202, x1: 70, y1: 228, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 70, y0: 234, x1: 70, y1: 259, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 168, y0: 202, x1: 168, y1: 228, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 168, y0: 234, x1: 168, y1: 259, storeys: 2, walk: true, name: "ward wall" }
+        - { x0: 12, y0: 34, x1: 12, y1: 65, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 12, y0: 71, x1: 12, y1: 150, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 12, y0: 156, x1: 12, y1: 178, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 165, y0: 34, x1: 165, y1: 59, storeys: 2, walk: true, name: "east wall" }
+        - { x0: 165, y0: 65, x1: 165, y1: 91, storeys: 2, walk: true, name: "east wall" }
+        - { x0: 165, y0: 116, x1: 165, y1: 151, storeys: 2, walk: true, name: "east wall" }
+        - { x0: 165, y0: 157, x1: 165, y1: 178, storeys: 2, walk: true, name: "east wall" }
+        - { x0: 13, y0: 127, x1: 50, y1: 127, storeys: 2, walk: true, name: "castle wall" }
+        - { x0: 51, y0: 130, x1: 51, y1: 138, storeys: 2, walk: true, name: "castle wall" }
+        - { x0: 51, y0: 163, x1: 51, y1: 178, storeys: 2, walk: true, name: "castle wall" }
+    grounds:
+        - { kind: 'water', x: 0, y: 13, w: 178, d: 9, name: "the river" }
+        - { kind: 'water', x: 3, y: 22, w: 5, d: 162, name: "the west moat" }
+        - { kind: 'water', x: 169, y: 22, w: 5, d: 162, name: "the east moat" }
+        - { kind: 'water', x: 3, y: 184, w: 171, d: 9, name: "the north moat" }
+        - { kind: 'lane', x: 4, y: 0, w: 174, d: 13, name: "the south bank" }
+        - { kind: 'grass', x: 178, y: 0, w: 12, d: 14, name: "the mill green" }
+        - { kind: 'grass', x: 190, y: 0, w: 25, d: 12, name: "the east yards" }
+        - { kind: 'grass', x: 190, y: 14, w: 25, d: 8, name: "the east yards" }
+        - { kind: 'alley', x: 178, y: 12, w: 37, d: 2, name: "the yards path" }
+        - { kind: 'lane', x: 8, y: 22, w: 161, d: 6, name: "the quay" }
+        - { kind: 'bridge', x: 85, y: 13, w: 15, d: 9, name: "the river bridge", span: 'north' }
+        - { kind: 'street', x: 85, y: 0, w: 15, d: 13, name: "the south road" }
+        - { kind: 'bridge', x: 169, y: 96, w: 5, d: 15, name: "the moat bridge", span: 'east', bridge: 'drawbridge' }
+        - { kind: 'street', x: 174, y: 96, w: 17, d: 15, name: "the east road" }
+        - { kind: 'street', x: 191, y: 96, w: 36, d: 15, name: "Eastgate" }
+        - { kind: 'street', x: 195, y: 111, w: 7, d: 61, name: "Friars' Lane" }
+        - { kind: 'lane', x: 202, y: 166, w: 27, d: 6, name: "Friars' Row" }
+        - { kind: 'paving', x: 210, y: 111, w: 19, d: 14, name: "the Haymarket" }
+        - { kind: 'street', x: 13, y: 32, w: 151, d: 9, name: "Wall Street" }
+        - { kind: 'street', x: 83, y: 41, w: 18, d: 40, name: "High Street" }
+        - { kind: 'street', x: 13, y: 54, w: 151, d: 7, name: "Cheap Street" }
+        - { kind: 'street', x: 13, y: 74, w: 70, d: 7, name: "West Street" }
+        - { kind: 'street', x: 101, y: 74, w: 63, d: 7, name: "Mill Street" }
+        - { kind: 'paving', x: 61, y: 81, w: 13, d: 32, name: "the market square" }
+        - { kind: 'paving', x: 74, y: 81, w: 27, d: 4, name: "the market square" }
+        - { kind: 'paving', x: 89, y: 85, w: 12, d: 28, name: "the market square" }
+        - { kind: 'paving', x: 74, y: 99, w: 15, d: 14, name: "the market square" }
+        - { kind: 'street', x: 54, y: 81, w: 7, d: 78, name: "Castle Street" }
+        - { kind: 'lane', x: 13, y: 94, w: 41, d: 18, name: "Castle Lane" }
+        - { kind: 'street', x: 101, y: 94, w: 61, d: 18, name: "East Street" }
+        - { kind: 'street', x: 61, y: 126, w: 103, d: 21, name: "Minster Street" }
+        - { kind: 'lane', x: 61, y: 160, w: 26, d: 6, name: "Canon's Row" }
+        - { kind: 'lane', x: 38, y: 41, w: 10, d: 33, name: "Smith's Alley" }
+        - { kind: 'lane', x: 132, y: 41, w: 15, d: 13, name: "Cross Alley" }
+        - { kind: 'lane', x: 114, y: 81, w: 15, d: 13, name: "Cross Alley" }
+        - { kind: 'lane', x: 13, y: 41, w: 8, d: 53, name: "the west wall lane" }
+        - { kind: 'lane', x: 158, y: 41, w: 6, d: 50, name: "the east wall lane" }
+        - { kind: 'lane', x: 146, y: 116, w: 18, d: 10, name: "the east wall lane" }
+        - { kind: 'paving', x: 13, y: 128, w: 37, d: 51, name: "the bailey" }
+        - { kind: 'paving', x: 117, y: 147, w: 47, d: 31, name: "the minster forecourt" }
+        - { kind: 'grass', x: 83, y: 147, w: 34, d: 2, name: "the close" }
+        - { kind: 'grass', x: 83, y: 149, w: 4, d: 10, name: "the close" }
+        - { kind: 'grass', x: 87, y: 159, w: 30, d: 17, name: "the close" }
+        - kind: 'garden'
+          x: 21
+          y: 52
+          w: 16
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - kind: 'garden'
+          x: 48
+          y: 52
+          w: 15
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - kind: 'garden'
+          x: 104
+          y: 52
+          w: 16
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - kind: 'garden'
+          x: 148
+          y: 52
+          w: 10
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - kind: 'garden'
+          x: 104
+          y: 72
+          w: 15
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - kind: 'garden'
+          x: 21
+          y: 70
+          w: 10
+          d: 2
+          fence:
+              gates:
+                  - { side: 'south', at: 1 }
+        - { kind: 'grass', x: 47, y: 112, w: 6, d: 10, name: "the herb garden" }
+        - { kind: 'lane', x: 185, y: 87, w: 6, d: 9, name: "Low Road" }
+        - { kind: 'lane', x: 191, y: 87, w: 12, d: 6, name: "Low Road" }
+        - { kind: 'lane', x: 197, y: 63, w: 6, d: 24, name: "Low Road" }
+        - { kind: 'street', x: 179, y: 56, w: 52, d: 7, name: "Low Street" }
+        - kind: 'garden'
+          x: 183
+          y: 33
+          w: 12
+          d: 12
+          name: "the low fields"
+          farm: 'east_farmhouse'
+          fence:
+              gates:
+                  - { side: 'north', at: 5 }
+        - kind: 'garden'
+          x: 200
+          y: 37
+          w: 10
+          d: 8
+          name: "the low fields"
+          farm: 'east_farmhouse'
+          fence:
+              gates:
+                  - { side: 'north', at: 4 }
+        - { kind: 'bridge', x: 114, y: 184, w: 15, d: 9, name: "the ward bridge", span: 'north', bridge: 'drawbridge' }
+        - { kind: 'street', x: 114, y: 193, w: 15, d: 3, name: "the ward road" }
+        - { kind: 'paving', x: 73, y: 202, w: 92, d: 57, name: "the dragon court" }
+        - { kind: 'pit', x: 85, y: 216, w: 50, d: 36, depth: 2, name: "the dragon pit" }
+        - { kind: 'ramp', x: 101, y: 206, w: 6, d: 10, depth: 2, span: 'north', name: "the pit's ramp" }
+    gates:
+        - { x: 101, y: 205, w: 6, d: 1, opens_for: 'rareicon', name: "the pit doors" }
+    props:
+        - { piece: 'flag_staff', x: 82.5, y: 40.5 }
+        - { piece: 'flag_staff', x: 101.5, y: 40.5 }
+        - { piece: 'flag_staff', x: 76.5, y: 81.5 }
+        - { piece: 'flag_staff', x: 83.5, y: 81.5 }
+        - { piece: 'lamp_post', x: 23.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 33.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 50.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 60.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 70.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 112.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 122.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 132.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 154.5, y: 39.5 }
+        - { piece: 'lamp_post', x: 83.5, y: 43.5 }
+        - { piece: 'lamp_post', x: 100.5, y: 43.5 }
+        - { piece: 'lamp_post', x: 83.5, y: 50.5 }
+        - { piece: 'lamp_post', x: 100.5, y: 50.5 }
+        - { piece: 'lamp_post', x: 83.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 100.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 83.5, y: 72.5 }
+        - { piece: 'lamp_post', x: 100.5, y: 72.5 }
+        - { piece: 'lamp_post', x: 104.5, y: 110.5 }
+        - { piece: 'lamp_post', x: 112.5, y: 110.5 }
+        - { piece: 'lamp_post', x: 120.5, y: 110.5 }
+        - { piece: 'lamp_post', x: 146.5, y: 110.5 }
+        - { piece: 'lamp_post', x: 62.5, y: 99.5 }
+        - { piece: 'lamp_post', x: 62.5, y: 82.5 }
+        - { piece: 'lamp_post', x: 71.5, y: 99.5 }
+        - { piece: 'lamp_post', x: 71.5, y: 82.5 }
+        - { piece: 'lamp_post', x: 90.5, y: 111.5 }
+        - { piece: 'lamp_post', x: 90.5, y: 82.5 }
+        - { piece: 'lamp_post', x: 99.5, y: 111.5 }
+        - { piece: 'lamp_post', x: 99.5, y: 82.5 }
+        - { piece: 'market_cross', x: 68.5, y: 96.5 }
+        - { piece: 'stall_s', x: 65.5, y: 84.5 }
+        - { piece: 'stall_s', x: 65.5, y: 88.5 }
+        - { piece: 'stall_s', x: 68.5, y: 84.5 }
+        - { piece: 'stall_s', x: 68.5, y: 88.5 }
+        - { piece: 'stall_s', x: 71.5, y: 84.5 }
+        - { piece: 'stall_s', x: 71.5, y: 88.5 }
+        - { piece: 'stall_s', x: 93.5, y: 84.5 }
+        - { piece: 'stall_s', x: 93.5, y: 88.5 }
+        - { piece: 'stall_s', x: 96.5, y: 84.5 }
+        - { piece: 'stall_s', x: 96.5, y: 88.5 }
+        - { piece: 'stall_e', x: 62.5, y: 86.5 }
+        - { piece: 'stall_e', x: 99.5, y: 86.5 }
+        - { piece: 'stall_e', x: 62.5, y: 90.5 }
+        - { piece: 'stall_e', x: 99.5, y: 90.5 }
+        - { piece: 'stall_e', x: 62.5, y: 94.5 }
+        - { piece: 'stall_e', x: 99.5, y: 94.5 }
+        - { piece: 'crate', x: 66.5, y: 87.5 }
+        - { piece: 'crate', x: 72.5, y: 87.5 }
+        - { piece: 'crate', x: 96.5, y: 87.5 }
+        - { piece: 'sack', x: 63.5, y: 92.5 }
+        - { piece: 'crate', x: 98.5, y: 92.5 }
+        - { piece: 'cart_x', x: 95.5, y: 110.5 }
+        - { piece: 'trough_x', x: 66.5, y: 83.5 }
+        - { piece: 'post_box', x: 100.5, y: 92.5 }
+        - { piece: 'post_box', x: 107.5, y: 112.5 }
+        - { piece: 'tree_round', x: 95.5, y: 169.5 }
+        - { piece: 'tree_round', x: 95.5, y: 174.5 }
+        - { piece: 'tree_round', x: 101.5, y: 169.5 }
+        - { piece: 'tree_round', x: 101.5, y: 174.5 }
+        - { piece: 'tree_round', x: 107.5, y: 169.5 }
+        - { piece: 'tree_round', x: 107.5, y: 174.5 }
+        - { piece: 'lamp_post', x: 162.5, y: 150.5 }
+        - { piece: 'lamp_post', x: 162.5, y: 157.5 }
+        - { piece: 'lamp_post', x: 162.5, y: 167.5 }
+        - { piece: 'lamp_post', x: 162.5, y: 174.5 }
+        - { piece: 'market_cross', x: 123.5, y: 159.5 }
+        - { piece: 'bench_y', x: 121.5, y: 153.5 }
+        - { piece: 'bench_y', x: 121.5, y: 168.5 }
+        - { piece: 'well', x: 44.5, y: 159.5 }
+        - { piece: 'cart_x', x: 26.5, y: 173.5 }
+        - { piece: 'trough_y', x: 44.5, y: 172.5 }
+        - { piece: 'lamp_post', x: 34.5, y: 130.5 }
+        - { piece: 'lamp_post', x: 48.5, y: 130.5 }
+        - { piece: 'lamp_post', x: 34.5, y: 161.5 }
+        - { piece: 'lamp_post', x: 48.5, y: 161.5 }
+        - { piece: 'well', x: 30.5, y: 60.5 }
+        - { piece: 'well', x: 122.5, y: 60.5 }
+        - { piece: 'cart_x', x: 34.5, y: 78.5 }
+        - { piece: 'barrel', x: 34.5, y: 90.5 }
+        - { piece: 'barrel', x: 35.5, y: 90.5 }
+        - { piece: 'woodpile_x', x: 81.5, y: 48.5 }
+        - { piece: 'trough_y', x: 121.5, y: 96.5 }
+        - { piece: 'cart_x', x: 144.5, y: 95.5 }
+        - { piece: 'crate', x: 63.5, y: 51.5 }
+        - { piece: 'cart_x', x: 48.5, y: 98.5 }
+        - { piece: 'tree_round', x: 182.5, y: 51.5 }
+        - { piece: 'tree_round', x: 224.5, y: 52.5 }
+        - { piece: 'tree_round', x: 190.5, y: 79.5 }
+        - { piece: 'tree_round', x: 228.5, y: 68.5 }
+        - { piece: 'tree_round', x: 186.5, y: 23.5 }
+        - { piece: 'tree_round', x: 203.5, y: 27.5 }
+        - { piece: 'well', x: 191.5, y: 54.5 }
+        - { piece: 'wagon_x', x: 192.5, y: 64.5 }
+        - { piece: 'woodpile_x', x: 224.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 196.5, y: 62.5 }
+        - { piece: 'lamp_post', x: 196.5, y: 81.5 }
+        - { piece: 'lamp_post', x: 184.5, y: 93.5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Rareford
+
+A walled market town on a river. The south gate crosses the river by a bridge of three arches; the east gate crosses the moat on a drawbridge, drawn up at nightfall, as the north gate's ward bridge is. Inside, the castle holds the north-west corner behind its own wall, its gate opening east onto Castle Street; the cathedral and its close hold the north-east, and between them and the gates lie the market square, the royal airship tower standing in its middle and the merchants' guild, a guild hall and a trade house on its north side, the craft quarter in the south-west, the mill pond at the east end of Mill Street, and rows of terraced houses and shops sharing their party walls, no row longer than three before a passage, each with a yard behind it.
+
+<MapDBPanel data={frontmatter} />
+
+## Site
+
+Every building on a lot is its own row, named by `building_ref`; the site places each by the south-west tile of its footprint once turned, in tiles from the site's origin. The curtain wall's runs, the streets, the square, the water, the bridges and what stands on them are written here, so the ground a house does not cover is still nobody's to grow a tree through.

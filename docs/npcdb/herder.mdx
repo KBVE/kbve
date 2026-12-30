@@ -1,0 +1,105 @@
+---
+title: 'Herder'
+template: splash
+sidebar:
+    label: 'Herder'
+    hidden: true
+description: |
+    Keeps the beasts of the byre, out to pasture at dawn and in at dusk, and their hides and fleeces for the tanner and the weaver.
+ref: 'herder'
+id: '01M4MNGNWZ3EAF2HP2AR3N8Y0M'
+name: 'Herder'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-trough_x
+    - works-in-byre
+    - makes-hide
+    - makes-wool
+    - makes-6
+    - uses-nothing
+routine:
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: green-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+extensions:
+  - { key: chuckrpg.horse, int_value: 200 }
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} names every lamb. I try not to."
+    - trigger: 'greet'
+      messages:
+          - "Mind the cows."
+          - "Shearing next week."
+          - "Close the gate behind you."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, one of your goats is in my field again."
+          - "A ewe's gone lame."
+          - "The hay's damp."
+          - "Fleece is heavy this year."
+          - "Something's been at the troughs."
+          - "The calf came early."
+    - trigger: 'asleep'
+      messages:
+          - "The beasts are in and so am I."
+          - "Come at dawn."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the troughs of a byre, by the `works-in-byre` tag.
+
+</NpcLeaf>

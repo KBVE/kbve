@@ -1,0 +1,134 @@
+---
+title: Demonic Slime
+template: splash
+sidebar:
+  label: Demonic Slime
+  hidden: true
+description: >
+  Roaming gel beast with something looking out of it. The middle rung of the
+  slime ladder: harder to put down than the poison kind, hits for as much as
+  a player does, and splits the same way.
+ref: demonic-slime
+id: 01M3W2P9P8DX2BS0AK6H6TT19D
+name: Demonic Slime
+type_flags: 1
+rarity: uncommon
+personality: 'aggressive'
+rank: normal
+family: 'demon'
+level: 4
+tags:
+  - splits
+stats:
+  hp: 20
+  max_hp: 20
+  attack: 5
+  defense: 1
+  speed: 4
+  armor: 1
+  mp: 5
+  max_mp: 5
+  ep: 50
+  max_ep: 50
+  strength: 8
+  agility: 6
+  intelligence: 2
+  will: 3
+  move_speed: 0.55
+  rage: 0
+  max_rage: 30
+behavior:
+  movement_type: 'random_wander'
+  first_strike: true
+  aggro_range: 130
+  leash_distance: 230
+  reach: 22
+  attack_every: 1.1
+  chase_speed: 46
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The slime lunges, and something behind its eyes enjoys it — {dmg} damage!'
+      - 'Cold gel slams into {target} for {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The slime comes apart, and the halves keep moving.'
+abilities:
+  - id: attack
+    name: Slam
+    damage: 5
+faction:
+  faction_id: hostile
+name_key: creature.demonic_slime
+unit_type: 41
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: slime/demonic
+    frame_width: 64
+    frame_height: 64
+    # Every kind shares one atlas, as wide as the longest clip: the demonic
+    # slime's eleven-frame attack.
+    columns: 11
+    ground_row: 40
+    facings:
+      - facing: south
+        row: 0
+      - facing: north
+        row: 1
+      - facing: west
+        row: 2
+      - facing: east
+        row: 3
+    clips:
+      - motion: idle
+        file: idle.png
+        frames: 6
+        hold_secs: 0.14
+        play: loop
+      - motion: walk
+        file: walk.png
+        frames: 8
+        hold_secs: 0.11
+        play: loop
+      - motion: run
+        file: run.png
+        frames: 8
+        hold_secs: 0.07
+        play: loop
+      # Read off the art: a clip claiming more frames than were drawn plays
+      # clear cells mid-swing.
+      - motion: attack
+        file: attack.png
+        frames: 11
+        hold_secs: 0.07
+        play: once
+        lands: 5
+      - motion: hurt
+        file: hurt.png
+        frames: 5
+        hold_secs: 0.08
+        play: once
+      # Slower on purpose: a death is played once and looked at, and at the
+      # cycle rate it was over in under a second.
+      - motion: death
+        file: death.png
+        frames: 10
+        hold_secs: 0.15
+        play: once
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The middle rung. It hits for five, which is exactly what an armed player hits
+for, and it wears a point of armour on top of twenty health — five swings,
+against the poison slime's three.
+
+The faster of the three as well. Still slower than a run, so leaving is still
+an answer; it is just a longer walk.
+
+Dies into two, like all of them.
+
+</NpcLeaf>

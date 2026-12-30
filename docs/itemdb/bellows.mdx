@@ -1,0 +1,64 @@
+---
+title: 'Bellows'
+template: splash
+sidebar:
+    label: 'Bellows'
+    hidden: true
+description: |
+    A pair of leather bellows on a wooden frame, its nozzle aimed at the forge it feeds.
+lore: |
+    The apprentice's first job and the one they remember longest. A good pair of bellows breathes slow and even; a bad pair wheezes, and a smith can tell from the street which kind a shop has.
+ref: 'bellows'
+key: 713
+id: '01M4QHMR9NPG083F0E34WTMRB2'
+reviewed: '2024-01-01'
+name: 'Bellows'
+type_flags: 1048576
+img: '/assets/items/furniture/bellows.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 45
+sell_price: 22
+emoji: '💨'
+weight: 12.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - smithing
+place:
+  piece: 'bellows'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.3
+    high_x: 0.3
+    high_y: 0.3
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+          - item_ref: 'leather'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -1,0 +1,55 @@
+---
+id: "01M4MNGNWZ8GPRWXBPATNQXMSC"
+ref: "byre"
+drafted: false
+name: "Byre"
+title: "Byre"
+template: splash
+sidebar:
+    label: "Byre"
+    hidden: true
+description: "Byre: 10x6 of timber under thatch, troughs and hay along its back wall, where a herder keeps the beasts and their hides and wool."
+type: "building"
+sub_kind: "byre"
+interactable: true
+blocks_movement: true
+footprint_width: 10
+footprint_height: 6
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 10, d: 6, name: "byre floor" }
+    openings:
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 9, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 5, y: 5, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'trough_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'trough_x', x: 6, y: 5 }
+        - { storey: 0, piece: 'sack', x: 0, y: 5 }
+        - { storey: 0, piece: 'sack', x: 9, y: 5 }
+        - { storey: 0, piece: 'sack', x: 9, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 0 }
+        - { storey: 0, piece: 'bed_head_y', x: 4, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Byre
+
+Byre: 10x6 of timber under thatch, troughs and hay along its back wall, where a herder keeps the beasts and their hides and wool.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: one byre floor. A herder works its troughs, by the `works-in-byre` tag.

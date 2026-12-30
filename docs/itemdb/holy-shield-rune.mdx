@@ -1,0 +1,41 @@
+---
+title: 'Holy Shield Rune'
+template: splash
+sidebar:
+    label: 'Holy Shield Rune'
+    hidden: true
+description: |
+    A slim tome in limewood boards, four leaves and no more, with a thumb of pale limestone set into the front cover and engraved with a cross that has been deepened by rubbing rather than by the carver. The plate is warm on the side that has been against a palm, and it stays warm longer than stone should.
+lore: |
+    Cut and bound in quantity by temple novices as the dull half of their first year, which is why so many of them are slightly wrong and why the good ones are worth asking after by the carver's mark. The blessing is laid on at the altar in batches at dawn, and a plate left uncut past its season simply stops taking one — the temples say the stone forgets, and the stonemasons say the temples cut them too thin.
+ref: 'holy-shield-rune'
+key: 648
+id: '01M30Y6N0GFX3D2WN87BW4QGXF'
+reviewed: '2024-01-01'
+name: 'Holy Shield Rune'
+type_flags: 10752
+img: '/assets/items/potion/holy-shield-rune.png'
+consumable: true
+stackable: true
+max_stack: 10
+rarity: 'uncommon'
+buy_price: 60
+emoji: '🛡️'
+action: 'consume'
+spell:
+  spell_ref: 'holy-shield'
+  mana_cost: 20
+use_effects:
+  - { type: 'apply_effect', status_effect: 'shielded', stacks: 1, turns: 6 }
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+One reading of [Holy Shield](/spelldb/holy-shield), and the engraving goes
+with it. The boards are kept; it is the rune that is spent.
+
+</ItemLeaf>

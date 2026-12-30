@@ -1,0 +1,41 @@
+---
+id: "01M4PSNZC612ZV678WNM2Z263G"
+ref: "plank-footbridge"
+drafted: false
+name: "Plank Footbridge"
+title: "Plank Footbridge"
+template: splash
+sidebar:
+    label: "Plank Footbridge"
+    hidden: true
+description: "Loose planks on posts with a hand rail: what a lane or a track crosses water on."
+type: "building"
+sub_kind: "bridge"
+bridge:
+    ways: ['lane']
+    max_span: 12
+    deck_rise: 0.3
+    ramp: 2
+    parapet_height: 0.9
+    deck_material: 'plank'
+    side_material: 'plank'
+    deck: 'plank_deck'
+    side: 'plank_rail'
+    abutment: 'plank_landing'
+    post: 'plank_post'
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Plank Footbridge
+
+A lane out to a hamlet crosses a stream on planks laid over posts driven into the bed, with a hand rail down each side.
+
+## Game Role
+
+- **Carries** lanes and tracks.
+- **Span** at most 12 tiles of deck.
+- **Stands** its crown 0.3 tiles over the water it crosses, climbing to it over 2 tiles from each bank; over a town's sunk water it lies level with the street.
+- **Walked** as the ground is, its rails solid.
+
+<MapDBPanel data={frontmatter} />

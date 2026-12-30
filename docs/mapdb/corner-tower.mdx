@@ -1,0 +1,76 @@
+---
+id: "01M4MNHDSVP04R2VSYXWCQ69WS"
+ref: "corner-tower"
+drafted: false
+name: "Corner Tower"
+title: "Corner Tower"
+template: splash
+sidebar:
+    label: "Corner Tower"
+    hidden: true
+description: "Corner tower: 6x6, three storeys and a roof walk, doors onto the wall's walk on two sides."
+type: "building"
+sub_kind: "tower"
+interactable: true
+blocks_movement: true
+footprint_width: 6
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "healing", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'flat'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 2, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 3, purpose: 'walk', x: 0, y: 0, w: 6, d: 6 }
+    openings:
+        - { storey: 0, x: 5, y: 1, side: 'east', gap: 'door' }
+        - { storey: 0, x: 1, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 0, x: 0, y: 4, side: 'west', gap: 'slit' }
+        - { storey: 0, x: 0, y: 1, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 1, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 4, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 0, y: 1, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 5, y: 4, side: 'east', gap: 'slit' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 2, x: 5, y: 2, side: 'east', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 1, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 2, x: 0, y: 3, side: 'west', gap: 'slit' }
+    stairs:
+        - { from: 0, x: 4, y: 2, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+        - { from: 1, x: 1, y: 1, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+        - { from: 2, x: 4, y: 1, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+    furnish:
+        - { storey: 0, piece: 'table', x: 2, y: 3 }
+        - { storey: 0, piece: 'stool', x: 1, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 5 }
+        - { storey: 0, piece: 'crate', x: 5, y: 5 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'table', x: 3, y: 3 }
+        - { storey: 1, piece: 'stool', x: 3, y: 2 }
+        - { storey: 1, piece: 'barrel', x: 5, y: 5 }
+        - { storey: 1, piece: 'crate', x: 0, y: 5 }
+        - { storey: 2, piece: 'crate', x: 1, y: 5 }
+        - { storey: 2, piece: 'barrel', x: 0, y: 0 }
+    outside:
+        - { kind: 'ornament', piece: 'flag_pole', x: 2.5, y: 4.5, z: 9.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Corner Tower
+
+Corner tower: 6x6, three storeys and a roof walk, doors onto the wall's walk on two sides.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 6 by 6 tiles, 4 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

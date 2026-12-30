@@ -1,0 +1,52 @@
+---
+title: 'Shield Capacitor'
+template: splash
+sidebar:
+    label: 'Shield Capacitor'
+    hidden: true
+description: |
+    A one-cell bank that holds charge for a shield: a little more shell for a little power, packed into a core bay.
+lore: |
+    Holds enough to stop one more blow. Whether that is the one that matters is not the capacitor's business.
+ref: 'shield-capacitor'
+key: 1513
+id: '01M86DVKESZ6KSST0ST1JN0X8W'
+reviewed: '2024-01-01'
+name: 'Shield Capacitor'
+type_flags: 65536
+img: '/assets/items/ship/shield-capacitor.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 350
+sell_price: 175
+emoji: '🔋'
+weight: 0.3
+tags:
+  - rentearth
+  - ship-module
+  - drone-module
+grid:
+    width: 1
+    height: 1
+module:
+    kind: 'utility'
+    stats:
+        - stat: 'shield'
+          add: 10
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 0.1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Packs into a bay that takes utility parts. Several stack, as far as the power lasts.
+
+</ItemLeaf>

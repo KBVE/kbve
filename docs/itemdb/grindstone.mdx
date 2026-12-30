@@ -1,0 +1,64 @@
+---
+title: 'Grindstone'
+template: splash
+sidebar:
+    label: 'Grindstone'
+    hidden: true
+description: |
+    A round sandstone wheel on a wooden frame, turned by a crank and wetted from a trough beneath.
+lore: |
+    Every blade in town comes to the wheel sooner or later. The grinder hears the gossip of every trade that cuts, which is most of them, and is the best-informed person on the street for it.
+ref: 'grindstone'
+key: 714
+id: '01M4QHMR9NBB3YBE3CERDANZP0'
+reviewed: '2024-01-01'
+name: 'Grindstone'
+type_flags: 1048576
+img: '/assets/items/furniture/grindstone.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 55
+sell_price: 27
+emoji: '🪨'
+weight: 40.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - smithing
+place:
+  piece: 'grindstone'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.3
+    high_x: 0.3
+    high_y: 0.3
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 4
+          - item_ref: 'log'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

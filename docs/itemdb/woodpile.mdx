@@ -1,0 +1,63 @@
+---
+title: 'Woodpile'
+template: splash
+sidebar:
+    label: 'Woodpile'
+    hidden: true
+description: |
+    A stack of split logs laid crosswise to dry, a tile long, by a wall or a hearth.
+lore: |
+    A house's winter is measured in woodpiles. The careful stack in autumn and burn in spring; the careless burn in autumn and stack nothing at all.
+ref: 'woodpile'
+key: 724
+id: '01M4QHMR9RN7HHAB22RV6452E4'
+reviewed: '2024-01-01'
+name: 'Woodpile'
+type_flags: 1048576
+img: '/assets/items/furniture/woodpile.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 12
+sell_price: 6
+emoji: '🪵'
+weight: 40.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+place:
+  piece: 'woodpile'
+  mount: 'ground'
+  turned: ['woodpile_x', 'woodpile_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.25
+    high_x: 0.5
+    high_y: 0.25
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 8
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 6
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

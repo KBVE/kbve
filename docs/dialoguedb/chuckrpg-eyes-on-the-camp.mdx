@@ -1,0 +1,37 @@
+---
+title: "Eyes on the Camp — Dialogue"
+template: splash
+sidebar:
+  label: "Eyes on the Camp"
+  hidden: true
+description: "What Edda Pell says about Eyes on the Camp: the offer, the reminder and the thanks."
+ref: "chuckrpg-eyes-on-the-camp"
+id: "01MA3DX0R24XXZ6TBSEZHETBRZ"
+name: "Eyes on the Camp"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "There's a camp east of the stones with a tower on its edge and a fire that never goes out. They've had two of my hens and a pig, and they'll want more. Get close enough to see that tower, take down a few of them, and come tell me what we're up against."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "Due east of the arrival stones, this side of the pond. The tower stands on the camp's near edge. Don't go in among the tents, not yet."
+- id: "done"
+  kind: "end"
+  texts:
+    - "A dozen, and one who gives the orders. That's past what a farmer can mend. Go to Warden Hale by the arrival stones and tell him what you told me. Take these potions; you'll want them."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

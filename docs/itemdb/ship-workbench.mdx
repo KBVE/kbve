@@ -1,0 +1,62 @@
+---
+title: 'Ship Workbench'
+template: splash
+sidebar:
+    label: 'Ship Workbench'
+    hidden: true
+description: |
+    A steel counter on the lower deck, with a vice at one end and the ship's tools racked above it.
+lore: |
+    Everything aboard that breaks comes here, and most of it leaves again.
+ref: 'ship-workbench'
+key: 1528
+id: '01M8H9NPSGS11WPWBZ7B013BW4'
+reviewed: '2024-01-01'
+name: 'Ship Workbench'
+type_flags: 65536
+img: '/assets/items/ship/ship-workbench.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 350
+sell_price: 175
+emoji: '🛠️'
+weight: 20.0
+model_ref: 'kitchen__sm_kitchen_01'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 3
+    height: 2
+module:
+    kind: 'utility'
+    facility: 'workbench'
+    stats:
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 1
+recipes:
+    - skill: 'engineering'
+      skill_level: 0
+      xp_reward: 20
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 4
+          - item_ref: 'scrap-metal'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the place it stands at in the kit's own layout.
+
+</ItemLeaf>

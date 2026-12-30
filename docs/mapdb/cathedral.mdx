@@ -1,0 +1,238 @@
+---
+id: "01M4MNHDSRHZNJA146W5NDX4HN"
+ref: "cathedral"
+drafted: false
+name: "Cathedral"
+title: "Cathedral"
+template: splash
+sidebar:
+    label: "Cathedral"
+    hidden: true
+description: "Cathedral: 30x10, a nave three storeys tall between two aisles, arcades, clerestory, a porch tower with an infirmary over the porch and a spire."
+type: "building"
+sub_kind: "cathedral"
+interactable: true
+blocks_movement: true
+footprint_width: 30
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "healing", priority: 3, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    roof_sections:
+        - { shape: 'gable', material: 'slate', x: 0, y: 2, w: 24, d: 6, storey: 3, ridge: 'x' }
+        - { shape: 'lean', material: 'slate', x: 0, y: 0, w: 24, d: 2, storey: 1, face: 'south' }
+        - { shape: 'lean', material: 'slate', x: 0, y: 8, w: 24, d: 2, storey: 1, face: 'north' }
+        - { shape: 'spire', material: 'slate', x: 25, y: 3, w: 4, d: 4, storey: 4 }
+    rooms:
+        - { storey: 0, purpose: 'passage', x: 0, y: 0, w: 24, d: 2, name: "south aisle" }
+        - { storey: 0, purpose: 'nave', x: 0, y: 2, w: 24, d: 6, height: 3, name: "nave" }
+        - { storey: 0, purpose: 'passage', x: 0, y: 8, w: 24, d: 2, name: "north aisle" }
+        - { storey: 0, purpose: 'living', x: 24, y: 2, w: 6, d: 6, name: "porch", lore: 'a bell tower floor is a landing round its stair' }
+        - { storey: 1, purpose: 'bedroom', x: 24, y: 2, w: 6, d: 6, name: "infirmary", lore: 'a bell tower floor is a landing round its stair' }
+        - { storey: 2, purpose: 'store', x: 24, y: 2, w: 6, d: 6, name: "bell chamber", lore: 'a bell tower floor is a landing round its stair' }
+        - { storey: 3, purpose: 'store', x: 24, y: 2, w: 6, d: 6, name: "spire room", lore: 'a bell tower floor is a landing round its stair' }
+        - { storey: 4, purpose: 'walk', x: 24, y: 2, w: 6, d: 6 }
+    openings:
+        - { storey: 0, x: 0, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 1, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 2, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 3, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 4, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 5, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 6, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 7, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 8, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 9, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 10, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 11, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 12, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 13, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 14, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 15, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 16, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 17, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 18, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 19, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 20, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 21, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 22, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 23, y: 2, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 0, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 1, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 2, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 3, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 4, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 5, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 6, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 7, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 8, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 9, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 10, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 11, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 12, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 13, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 14, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 15, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 16, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 17, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 18, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 19, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 20, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 21, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 22, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 23, y: 7, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 24, y: 3, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 24, y: 4, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 24, y: 5, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 29, y: 4, side: 'east', gap: 'double_door' }
+        - { storey: 0, x: 29, y: 5, side: 'east', gap: 'double_door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 13, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 16, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 19, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 22, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 1, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 4, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 7, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 10, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 13, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 16, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 19, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 22, y: 9, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 0, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 9, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 23, y: 0, side: 'east', gap: 'lancet' }
+        - { storey: 0, x: 23, y: 9, side: 'east', gap: 'lancet' }
+        - { storey: 2, x: 1, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 4, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 7, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 10, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 13, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 16, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 19, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 22, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 1, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 4, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 7, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 10, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 13, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 16, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 19, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 22, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'lancet' }
+        - { storey: 1, x: 0, y: 5, side: 'west', gap: 'lancet' }
+        - { storey: 2, x: 0, y: 4, side: 'west', gap: 'lancet' }
+        - { storey: 2, x: 0, y: 5, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 26, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 26, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 2, x: 29, y: 3, side: 'east', gap: 'lancet' }
+        - { storey: 2, x: 29, y: 6, side: 'east', gap: 'lancet' }
+        - { storey: 2, x: 26, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 2, x: 27, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 3, x: 29, y: 4, side: 'east', gap: 'lancet' }
+        - { storey: 3, x: 29, y: 5, side: 'east', gap: 'lancet' }
+        - { storey: 3, x: 26, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 3, x: 27, y: 2, side: 'south', gap: 'lancet' }
+        - { storey: 3, x: 26, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 3, x: 27, y: 7, side: 'north', gap: 'lancet' }
+        - { storey: 1, x: 26, y: 2, side: 'south', gap: 'slit' }
+        - { storey: 1, x: 29, y: 6, side: 'east', gap: 'slit' }
+    stairs:
+        - { from: 0, x: 25, y: 6, climbs: 'east', wide: 1, lore: 'a bell tower turret stair, wound tight inside the tower wall' }
+        - { from: 1, x: 28, y: 3, climbs: 'west', wide: 1, lore: 'a bell tower turret stair, wound tight inside the tower wall' }
+        - { from: 2, x: 25, y: 6, climbs: 'east', wide: 1, lore: 'a bell tower turret stair, wound tight inside the tower wall' }
+        - { from: 3, x: 28, y: 3, climbs: 'west', wide: 1, lore: 'a bell tower turret stair, wound tight inside the tower wall' }
+    furnish:
+        - { storey: 0, piece: 'altar_y', x: 0, y: 4 }
+        - { storey: 0, piece: 'altar_y', x: 0, y: 5 }
+        - { storey: 0, piece: 'candles', x: 0, y: 3 }
+        - { storey: 0, piece: 'candles', x: 0, y: 6 }
+        - { storey: 0, piece: 'lectern', x: 2, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 4, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 4, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 6, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 6, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 7, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 7, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 8, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 8, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 9, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 9, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 10, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 10, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 11, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 11, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 12, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 12, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 13, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 13, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 14, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 14, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 15, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 15, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 16, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 16, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 17, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 17, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 18, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 18, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 19, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 19, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 20, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 20, y: 6 }
+        - { storey: 0, piece: 'pew_y', x: 21, y: 3 }
+        - { storey: 0, piece: 'pew_y', x: 21, y: 6 }
+        - { storey: 0, piece: 'candles', x: 24, y: 2 }
+        - { storey: 0, piece: 'candles', x: 24, y: 7 }
+        - { storey: 0, piece: 'bench_y', x: 29, y: 2 }
+        - { storey: 0, piece: 'bench_y', x: 29, y: 7 }
+        - { storey: 1, piece: 'bed_head_x', x: 24, y: 5 }
+        - { storey: 1, piece: 'bed_head_x', x: 24, y: 2 }
+        - { storey: 1, piece: 'physick_table', x: 29, y: 7 }
+        - { storey: 2, piece: 'barrel', x: 29, y: 7 }
+        - { storey: 3, piece: 'crate', x: 24, y: 7 }
+    outside:
+        - { kind: 'ornament', piece: 'buttress_s', x: 3.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 6.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 9.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 12.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 15.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 18.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_s', x: 21.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 3.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 6.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 9.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 12.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 15.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 18.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'buttress_n', x: 21.0, y: 10.0 }
+        - { kind: 'ornament', piece: 'rose_y', x: 30.0, y: 5.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'pinnacle', x: 24.0, y: 2.0, z: 12.0 }
+        - { kind: 'ornament', piece: 'pinnacle', x: 24.0, y: 8.0, z: 12.0 }
+        - { kind: 'ornament', piece: 'pinnacle', x: 30.0, y: 2.0, z: 12.0 }
+        - { kind: 'ornament', piece: 'pinnacle', x: 30.0, y: 8.0, z: 12.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Cathedral
+
+Cathedral: 30x10, a nave three storeys tall between two aisles, arcades, clerestory, a porch tower with an infirmary over the porch and a spire.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 30 by 10 tiles, 5 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

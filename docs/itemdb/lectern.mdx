@@ -1,0 +1,62 @@
+---
+title: 'Lectern'
+template: splash
+sidebar:
+    label: 'Lectern'
+    hidden: true
+description: |
+    A slanted reading desk on a turned post, a book left open on it at the page last read.
+lore: |
+    The book on a church's lectern is chained, and the chain is the one part of it nobody has ever tried to steal.
+ref: 'lectern'
+key: 726
+id: '01M4QHMR9R9842PE674G2EXN5S'
+reviewed: '2024-01-01'
+name: 'Lectern'
+type_flags: 1048576
+img: '/assets/items/furniture/lectern.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 40
+sell_price: 20
+emoji: '📖'
+weight: 15.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - church
+place:
+  piece: 'lectern'
+  mount: 'ground'
+  footprint:
+    low_x: -0.2
+    low_y: -0.2
+    high_x: 0.2
+    high_y: 0.2
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 15
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

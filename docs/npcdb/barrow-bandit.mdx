@@ -1,0 +1,64 @@
+---
+title: Barrow Bandit
+template: splash
+sidebar:
+  label: Barrow Bandit
+  hidden: true
+description: >
+  One of those who live in the barrows under ChuckRPG's valley and come up to
+  raid its hamlet by night. Goes about in stolen clothes with a purse, and now
+  and then something to eat or to bind a wound with.
+ref: barrow-bandit
+id: 01MANTDTEDKT9WFEGR6G5V0F4N
+name: Barrow Bandit
+type_flags: 1
+rarity: common
+personality: aggressive
+rank: normal
+family: humanoid
+level: 2
+games:
+  - chuckrpg
+tags:
+  - chuckrpg
+stats:
+  hp: 60
+  max_hp: 60
+  attack: 5
+  defense: 2
+  speed: 4
+  armor: 1
+behavior:
+  movement_type: patrol
+  first_strike: true
+loot:
+  entries:
+    - item_ref: 'coin'
+      drop_rate: 1.0
+      min_quantity: 2
+      max_quantity: 10
+    - item_ref: 'rations'
+      drop_rate: 0.3333333
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'bandage'
+      drop_rate: 0.25
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'potion'
+      drop_rate: 0.2
+      min_quantity: 1
+      max_quantity: 1
+faction:
+  faction_id: hostile
+name_key: creature.barrow-bandit
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The bandit of ChuckRPG's barrows. What one carries is the same each time for the
+same one, so its rates are read as one in so many.
+
+</NpcLeaf>

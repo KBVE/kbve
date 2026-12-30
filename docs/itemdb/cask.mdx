@@ -1,0 +1,69 @@
+---
+title: 'Cask'
+template: splash
+sidebar:
+    label: 'Cask'
+    hidden: true
+description: |
+    A barrel laid on its side in a wooden cradle, a brass tap in its head, as a bar keeps one to pour from.
+lore: |
+    A cask is never stood up once it is tapped: the lees settle along its belly, and the ale is drawn clear above them. Moving a full one is a job for two and a song.
+ref: 'cask'
+key: 752
+id: '01M53V50TSEMYC7THG1R01G21J'
+reviewed: '2024-01-01'
+name: 'Cask'
+type_flags: 1048576
+img: '/assets/items/furniture/cask.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 26
+sell_price: 13
+emoji: '🛢️'
+weight: 12.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+  - holds-tapped
+container:
+  storage_slots: 12
+  keeps: 0.5
+place:
+  piece: 'cask_s'
+  mount: 'ground'
+  turned: ['cask_s', 'cask_e']
+  footprint:
+    low_x: -0.34
+    low_y: -0.45
+    high_x: 0.34
+    high_y: 0.45
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 12
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

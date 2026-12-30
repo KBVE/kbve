@@ -1,0 +1,36 @@
+---
+title: 'Bone Spear'
+description: |
+    Tears a limb off a body that lies near for the bone in it, and throws that through whoever stands in the way.
+ref: 'bone-spear'
+key: 30
+id: '01MAQWZFMXASN6PT9BYHASXVJE'
+name: 'Bone Spear'
+school: 'shadow'
+target: 'projectile'
+effect: 'damage'
+rarity: 'rare'
+emoji: '🦴'
+mana_cost: 9
+cooldown_ms: 1200
+cast_time_ms: 600
+range: 18
+radius: 7
+power: 10
+duration_ms: 750
+pierce:
+  bodies: 3
+  keeps: 0.65
+level_req: 1
+---
+
+It is thrown at what is looked at, but the bone comes from the nearest body
+within `radius`, and nobody has to look at that one. A body has four to give:
+its arms, and then its legs. After the first leg
+[Raise Dead](/spelldb/raise-dead) has no use for it. A dead wolf gives its four
+legs, and is not raised again without any one of them.
+
+`power` is what the first it meets takes. It goes on through two more, each
+for about a third less than the one before.
+
+`duration_ms` is how long it is in the air when it flies all of `range`.

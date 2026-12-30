@@ -11,8 +11,10 @@ lore: |
 ref: 'raw-chicken'
 key: 518
 id: '01KPTSDW05751DV6FHW7P5BBHX'
+reviewed: '2024-01-01'
 name: 'Raw Chicken'
 type_flags: 72
+img: '/assets/items/food/raw-chicken.png'
 rarity: 'common'
 stackable: true
 max_stack: 20
@@ -20,8 +22,9 @@ buy_price: 6
 pool_group: 'food'
 food:
   restore_energy: 9
-  perishable: true
-  shelf_life_seconds: 86400
+wear:
+  life: 1
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

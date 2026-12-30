@@ -1,0 +1,66 @@
+---
+title: 'Bed'
+template: splash
+sidebar:
+    label: 'Bed'
+    hidden: true
+description: |
+    A plank bed two tiles long, its head against a wall under a slatted headboard, a straw mattress, a linen pillow and a wool blanket over it.
+lore: |
+    A household's best bed goes to whoever is oldest, then whoever is sickest, then whoever is getting married. Everyone else sleeps in the next best and argues about the order.
+ref: 'bed'
+key: 730
+id: '01M4QK42EY2YNQGJ4VWF8QWNKF'
+reviewed: '2024-01-01'
+name: 'Bed'
+type_flags: 1048576
+img: '/assets/items/furniture/bed.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 80
+sell_price: 40
+emoji: '🛏️'
+weight: 40.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - bedroom
+place:
+  piece: 'bed'
+  mount: 'against'
+  turned: ['bed_head_y', 'bed_head_e', 'bed_head_s', 'bed_head_x']
+  tail: ['bed_foot_y', 'bed_foot_e', 'bed_foot_s', 'bed_foot_x']
+  footprint:
+    low_x: -0.42
+    low_y: -0.42
+    high_x: 0.42
+    high_y: 0.42
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 25
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+          - item_ref: 'leather'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

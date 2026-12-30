@@ -1,0 +1,73 @@
+---
+id: "01M4MCSMXM5CT35WD2R3G5HS68"
+ref: "chapel"
+drafted: false
+name: "Chapel"
+title: "Chapel"
+template: splash
+sidebar:
+    label: "Chapel"
+    hidden: true
+description: "A stone chapel under slate: a nave of pews, the altar west, an infirmary of two beds by the door, and a bellcote on the east gable."
+type: "building"
+sub_kind: "chapel"
+interactable: true
+blocks_movement: true
+footprint_width: 10
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "healing", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'nave', x: 0, y: 0, w: 6, d: 6 }
+        - { storey: 0, purpose: 'bedroom', x: 6, y: 0, w: 4, d: 6, name: "infirmary" }
+    openings:
+        - { storey: 0, x: 9, y: 2, side: 'east', gap: 'door' }
+        - { storey: 0, x: 9, y: 4, side: 'east', gap: 'lancet' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 5, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 8, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 6, y: 2, side: 'west', gap: 'door' }
+    furnish:
+        - { storey: 0, piece: 'altar_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'altar_y', x: 0, y: 3 }
+        - { storey: 0, piece: 'lectern', x: 2, y: 4 }
+        - { storey: 0, piece: 'candles', x: 0, y: 1 }
+        - { storey: 0, piece: 'candles', x: 0, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 0 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 1 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 5 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 0 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 1 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 6, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 9, y: 5 }
+        - { storey: 0, piece: 'physick_table', x: 9, y: 0 }
+    outside:
+        - { kind: 'bellcote', piece: 'bellcote', x: 10, y: 3 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Chapel
+
+A stone chapel under slate: a nave of pews, the altar west, an infirmary of two beds by the door, and a bellcote on the east gable.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 10 by 6 tiles, 1 storey. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

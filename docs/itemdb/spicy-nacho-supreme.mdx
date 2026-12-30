@@ -11,6 +11,7 @@ lore: |
 ref: 'spicy-nacho-supreme'
 key: 57
 id: '01JX0YKWS3482FA3MBZ9EZQD31'
+reviewed: '2024-01-01'
 name: 'Spicy Nacho Supreme'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/spicy_nacho_supreme.png'
@@ -23,7 +24,6 @@ rarity: 'uncommon'
 weight: 0.6
 effects: 'Restores health and ignites your agility with fiery enthusiasm.'
 buy_price: 125
-durability: 1
 equipped: false
 level_requirement: 1
 cooldown: 70
@@ -40,6 +40,10 @@ scripts:
             healAmount: 20
             agilityBoost: 4
             duration: 120
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -80,7 +84,6 @@ Made famous in underground markets where spice competitions rage on through the 
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/nacho_supreme.webp"
   defaultId="01HTXYZNCH001"
   onChoice="trackChoice"
   options={[

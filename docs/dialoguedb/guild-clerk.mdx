@@ -1,0 +1,92 @@
+---
+title: "Guild Clerk — Dialogue"
+template: splash
+sidebar:
+  label: "Guild Clerk"
+  hidden: true
+description: "Conversation graph for any clerk at the merchants' guild counter."
+ref: "guild-clerk"
+id: "01M80GM5Q3EX6KKEDBZBTWFCYF"
+name: "Guild Clerk"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Dues are payable at the counter."
+    - "Yes?"
+    - "Name and business. In that order."
+    - "If this is about a contract, it is already late."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Briefly, please."
+  choices:
+    - id: "ask_dues"
+      label: "What are the dues for?"
+      next_node_id: "dues"
+      order: 0
+    - id: "ask_contracts"
+      label: "How are contracts written?"
+      next_node_id: "contracts"
+      order: 1
+    - id: "ask_behind"
+      label: "Who's behind on payment?"
+      next_node_id: "behind"
+      order: 2
+    - id: "ask_news"
+      label: "How's trade?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave the counter.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "dues"
+  kind: "random_line"
+  texts:
+    - "Membership. The guild's protection. The right to complain about the guild."
+    - "They are for paying. What the guild does with them is above this counter."
+    - "Quarterly. Every member is told. Most members forget. I do not."
+    - "A fixed sum. The penalty for lateness is also fixed, and larger."
+  next_node_id: "menu"
+- id: "contracts"
+  kind: "random_line"
+  texts:
+    - "In ink, in duplicate, and signed before witnesses. Handshakes are for people who enjoy court."
+    - "Goods, price, date, penalty. Everything else is a merchant hoping I won't notice."
+    - "I write what both parties agree. If they don't agree, I write nothing and charge for the afternoon."
+    - "Airship freight has its own form. It is longer. So are the delays."
+  next_node_id: "menu"
+- id: "behind"
+  kind: "random_line"
+  texts:
+    - "I could tell you. I won't. The list is the guild's, not the street's."
+    - "More than should be. Fewer than will be by winter."
+    - "Everyone thinks they are the only one. They are never the only one."
+    - "I keep the names. The guild decides what to do with them. I prefer my half."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Grain up, iron steady, leather down. That is all the news a merchant needs."
+    - "The capital's buying. When the capital buys, everyone here suddenly remembers their dues."
+    - "Two carts lost on the far road this month. Goblins. The insurance clause was read very closely."
+    - "The airship timetable changed again. Every contract with a date in it is now an argument."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Good day. Mind the date on anything you sign."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any guild clerk says across the counter. It keeps no memory of the player: one graph is shared by every guild clerk, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

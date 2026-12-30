@@ -11,6 +11,7 @@ lore: |
 ref: 'natural-beeswax'
 key: 16
 id: '01JWA62X4JRK6MMNJBFEZENK0V'
+reviewed: '2024-01-01'
 name: 'Natural Beeswax'
 type_flags: 404
 img: '/assets/items/skills/farming/materials/natural_beeswax.png'
@@ -19,11 +20,15 @@ sorting_layer: Ground
 sorting_order: 65
 consumable: false
 stackable: true
+max_stack: 20
 rarity: 'common'
 weight: 0.2
 effects: 'Used for crafting candles, medicine, and magical warding items.'
 buy_price: 80
-durability: 100
+wear:
+  life: 100
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 0
@@ -84,7 +89,6 @@ Others use it to muffle weeping spirits.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/beeswax_infuse.webp"
   defaultId="01HTXYZWAX001"
   onChoice="trackChoice"
   options={[

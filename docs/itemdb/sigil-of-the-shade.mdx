@@ -1,0 +1,61 @@
+---
+title: 'Sigil of the Shade'
+template: splash
+sidebar:
+    label: 'Sigil of the Shade'
+    hidden: true
+description: |
+    Two emerald chips for eyes in a drift of pressed ash, its hem left ragged on purpose.
+lore: |
+    A blow aimed at the one who wears it finds less there than it expected. Nobody who wears one has been able to say what it found instead.
+ref: 'sigil-of-the-shade'
+key: 947
+id: '01M7RTE85SGYGYEKP0JZ92BGEM'
+reviewed: '2024-01-01'
+name: 'Sigil of the Shade'
+type_flags: 384
+img: '/assets/items/relics/sigil-of-the-shade.png'
+consumable: false
+stackable: true
+max_stack: 16
+rarity: 'rare'
+buy_price: 600
+sell_price: 240
+emoji: '👻'
+icon: 'ghost/outline'
+weight: 0.2
+tags:
+  - rareicon
+  - isometric
+  - sigil
+  - relic
+equipment:
+  slot: 'chest'
+  bonuses:
+    armor: 3
+relic:
+    ramp_ref: 'emerald'
+    found_key: 'relic.found.scribed'
+    verdict: 'eligible'
+    # Lucide's ghost is an outline whose eyes fall apart from it at 16px, so
+    # the sprite is relic-art's hand override: the same outline filled to a body,
+    # the eyes left open.
+    credit:
+        license: 'isc'
+        license_url: 'https://lucide.dev/license'
+        author: 'Lucide contributors'
+        source_url: 'https://lucide.dev/icons/ghost'
+        attribution_line: 'Lucide (https://lucide.dev/) — ISC License'
+        modified: true
+    description: 'Sigil of the Shade, painted from the Lucide ghost glyph.'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Bound to the jacket on the back at a lectern, it turns blows aside. A relic, whose picture is painted down from the icon catalog.
+
+</ItemLeaf>

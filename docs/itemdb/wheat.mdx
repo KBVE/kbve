@@ -1,0 +1,49 @@
+---
+title: 'Wheat'
+template: splash
+sidebar:
+    label: 'Wheat'
+    hidden: true
+description: |
+    A sheaf of wheat bound at the waist with a twist of its own straw, the ears heavy and gold.
+lore: |
+    Sown in the first warm days of spring and cut when the ears turn, wheat is the year's measure on a farm: a field that comes in heavy feeds a town through the winter, and one that fails empties its barns before the snow.
+ref: 'wheat'
+key: 763
+id: '01M55B0RRS156KE9C9TVWAJBMT'
+reviewed: '2024-01-01'
+name: 'Wheat'
+type_flags: 64
+img: '/assets/items/materials/wheat.png'
+rarity: 'common'
+emoji: '🌾'
+stackable: true
+max_stack: 20
+buy_price: 3
+pool_group: 'food'
+tags:
+  - sacked
+crop:
+  seed_ref: 'grain'
+  yield_ref: 'grain'
+  yield_per_tile: 3
+  grow_days: 4.0
+  sow_from: 0
+  sow_until: 2
+  stages: ['crop_wheat_sown', 'crop_wheat_shoots', 'crop_wheat_green', 'crop_wheat_ripe']
+  stubble: 'crop_stubble'
+wear:
+  life: 24
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Sown from grain on a farm's field in spring and reaped for grain when ripe.
+
+</ItemLeaf>

@@ -1,0 +1,110 @@
+---
+title: "Dock Keeper — Dialogue"
+template: splash
+sidebar:
+  label: "Dock Keeper"
+  hidden: true
+description: "Conversation graph for the goblin who keeps a dock tower's berth at the foot of the gangway."
+ref: "dock-keeper"
+id: "01M80GM5ZXJ800JQ8FVVZ973J9"
+name: "Dock Keeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "{{place}} tower. Berth's mine. What do you want?"
+    - "Off the gangway unless you're boarding. On it if you are. Pick."
+    - "Welcome to {{place}}. Mind the lines. Mind the drop more."
+    - "Ticket? No tickets. Just ask your question."
+    - "Hm. Human. Lost, or flying?"
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Make it short. Ships don't wait."
+  choices:
+    - id: "ask_next"
+      label: "When's the next ship?"
+      next_node_id: "next"
+      order: 0
+    - id: "ask_boarding"
+      label: "How do I get aboard?"
+      next_node_id: "boarding"
+      order: 1
+    - id: "ask_tower"
+      label: "What's this tower for?"
+      next_node_id: "tower"
+      order: 2
+    - id: "ask_lift"
+      label: "How does the lift work?"
+      next_node_id: "lift"
+      order: 3
+    - id: "ask_trouble"
+      label: "What goes wrong here?"
+      next_node_id: "trouble"
+      order: 4
+    - id: "leave"
+      label: "(Step clear of the gangway.)"
+      next_node_id: "farewell"
+      order: 5
+- id: "next"
+  kind: "random_line"
+  texts:
+    - "Next in is {{next_route}}, {{due}}."
+    - "Next to tie up is {{next_route}}, {{due}}. Board says so, board's right."
+    - "You want {{next_route}}. It's due {{due}}. Stand somewhere useful till then."
+    - "Yours is {{next_route}}, {{due}}. Earlier if the wind's kind. Never is."
+    - "Board's behind you. Says {{next_route}}, {{due}}. Reading's free."
+  next_node_id: "menu"
+- id: "boarding"
+  kind: "random_line"
+  texts:
+    - "Ship's tied, you walk up the gangway. That's it. No form, no fuss."
+    - "Walk up when she's tied. She holds about an hour, then casts off. With you or without."
+    - "Gangway's down, you go up. Gangway's up, you've missed it."
+    - "About an hour at the berth. Crew don't count heads. Be aboard or be here."
+    - "Step on, stay out of the lines, find a corner nobody's shouting in. Easy."
+  next_node_id: "menu"
+- id: "tower"
+  kind: "random_line"
+  texts:
+    - "Holding ships up where they can't hit roofs. Very important. Roofs disagree."
+    - "Berth on top, lift up the middle, me at the bottom. Everything in its place."
+    - "Built tall so the ships don't have to come down. Coming down's the hard part."
+    - "Town paid for the stone. We keep the ropes. Fair split, they think."
+    - "It's a dock. Just tall. Water's for boats; air's for us."
+  next_node_id: "menu"
+- id: "lift"
+  kind: "random_line"
+  texts:
+    - "Counterweight goes down, cage goes up. Don't lean on the gate."
+    - "Step in, hold the rail, don't jump. Last one who jumped is still explaining it."
+    - "Rope and pulleys and a good brake. I check the brake. Sometimes twice."
+    - "Stairs if you don't trust it. Many stairs. Lift's faster. I'd trust it."
+    - "Cage up, cage down. Goblin oils it. Humans complain about the creak. Creak means it's working."
+  next_node_id: "menu"
+- id: "trouble"
+  kind: "random_line"
+  texts:
+    - "Ship late, crowd grows, crowd blames me. Wind's fault. Tell the wind."
+    - "Somebody on the gangway when she casts off. Every week. Every week!"
+    - "Lines fouled on the mast. Ship sits sideways. Captain shouts. I shout back."
+    - "Purse-lifters love a crowd at the berth. Watch your coin; watch won't."
+    - "Gusts. Big ones. Hold the rail, or hold whoever's holding the rail."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Clear the gangway. Mind the drop."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a goblin dock keeper says at the foot of a tower's gangway. It keeps no memory of the player: one graph is spoken by every keeper on every tower, and the server fills in the place, the next round to tie up and when it's due from the live timetable.
+
+</DialogueLeaf>

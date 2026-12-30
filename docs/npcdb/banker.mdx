@@ -1,0 +1,105 @@
+---
+title: 'Banker'
+template: splash
+sidebar:
+    label: 'Banker'
+    hidden: true
+description: |
+    Counts the town's silver behind the bank's counter, and lends it to anybody who looks as if they will pay it back.
+ref: 'banker'
+id: '01M4MNGNWZWNX3XZ0GFYHPD3K4'
+name: 'Banker'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - mark-noble
+    - wage-15
+    - town-pays
+    - works-at-counter_x
+    - works-in-bank
+routine:
+    stops:
+        - hour: 8.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.6
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: teal-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} keeps the household books. Stricter than mine."
+    - trigger: 'greet'
+      messages:
+          - "Deposits on the left, loans by appointment."
+          - "Copper, silver or gold, all weighed fair."
+          - "Mind the ledger, the ink's wet."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, your account's in better shape than mine."
+          - "Rates went up with the river."
+          - "Nobody pays on time."
+          - "The guild wants another loan."
+          - "A clipped coin came in again."
+          - "Gold's scarce since the war."
+    - trigger: 'asleep'
+      messages:
+          - "The vault is shut and so am I."
+          - "Banking hours, friend. Banking hours."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the counter of the bank, by the `works-in-bank` tag, before the shopkeeper a counter would otherwise have.
+
+</NpcLeaf>

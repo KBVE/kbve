@@ -1,0 +1,71 @@
+---
+title: "A Quiet Perimeter, Turned In — Dialogue"
+template: splash
+sidebar:
+  label: "A Quiet Perimeter, Turned In"
+  hidden: true
+drafted: true
+description: "Lucky has her sensor back."
+ref: "rentearth-quiet-perimeter-done"
+id: "01M9FNTYB24WDP44QW2X0V8RDV"
+name: "A Quiet Perimeter, Turned In"
+default_speaker_ref: "01M858H23AMH9KXHYG36PD8WDN"
+entries:
+- node_id: "counted"
+  priority: 0
+nodes:
+- id: "counted"
+  kind: "line"
+  texts:
+    - "I counted four. Found the sensor, too."
+  presentation:
+    expression: "grin"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        slot: "right"
+        shot: "bust"
+        expression: "grin"
+        enter: "slide_right"
+        transform: "breathe"
+  next_node_id: "where"
+- id: "where"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Where?"
+  presentation:
+    expression: "confused"
+  next_node_id: "works"
+- id: "works"
+  kind: "line"
+  texts:
+    - "You don't want to know where. It still works. That's the upsetting part."
+  presentation:
+    expression: "embarrassed"
+  next_node_id: "wage"
+- id: "wage"
+  kind: "end"
+  texts:
+    - "Here. Three silver and the good medkits. Don't call it a wage."
+  presentation:
+    expression: "smirk"
+    stage:
+      - is_player: true
+        exit: "fade"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Lucky has her sensor back.
+
+</DialogueLeaf>

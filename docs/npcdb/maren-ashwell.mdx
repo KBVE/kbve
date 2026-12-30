@@ -1,0 +1,97 @@
+---
+title: 'Maren Ashwell'
+template: splash
+sidebar:
+    label: 'Maren Ashwell'
+    hidden: true
+description: |
+    A cleric who keeps to the near bank of the Friendslop crossing, because people go into that river faster than they come back out of it. Keeps the dressing for a cut, and wants to hear about bitterroot from somebody who was shown it.
+ref: 'maren-ashwell'
+id: '01M9S9STEFM0AW9M277Y3NH55M'
+name: 'Maren Ashwell'
+type_flags: 1
+rarity: 'common'
+personality: 'noble'
+rank: 'normal'
+family: 'humanoid'
+level: 3
+role: 'Cleric'
+stats:
+    hp: 40
+    max_hp: 40
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 90
+    strength: 6
+    agility: 7
+    intelligence: 12
+    will: 13
+    move_speed: 0.75
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - friendslop
+    - character
+    - bridge
+    - talker
+    - villager
+    - works-at-bridge
+    - along-the-bank
+    - town-pays
+    - wage-8
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: -1.5
+          offset_z: 3.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Sit, if you are hurt."
+          - "Drink upstream of the shallows."
+          - "The river gives back most of what it takes. Most."
+    - trigger: 'asleep'
+      messages:
+          - "If it is bleeding, knock. If not, morning."
+person:
+    given: 'Maren'
+    family: 'Ashwell'
+    home_ref: 'rareford'
+dialogue_graph_refs:
+    - 'cleric'
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<Card title="Maren" icon="star">
+	Rareford's cleric at the river crossing. She stands on the near bank so
+	somebody is there when a body comes out of the water, and she keeps the
+	dressing that Wren's bitterroot is half of.
+</Card>
+
+<CardGrid>
+	<Card title="Where" icon="map">
+		The near bank of the Friendslop crossing, along from Marlow's end of the
+		span.
+	</Card>
+	<Card title="Flags" icon="setting">
+		Reads `wren_taught_bitterroot` to hear about it, and sets
+		`cleric_taught_the_dressing`, which finishes *Word from the Riverbank*.
+	</Card>
+</CardGrid>

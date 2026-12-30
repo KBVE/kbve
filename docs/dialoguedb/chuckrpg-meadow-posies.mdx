@@ -1,0 +1,37 @@
+---
+title: "Meadow Posies — Dialogue"
+template: splash
+sidebar:
+  label: "Meadow Posies"
+  hidden: true
+description: "What Warden Hale says about Meadow Posies: the offer, the reminder and the thanks."
+ref: "chuckrpg-meadow-posies"
+id: "01MA3CQ1X1C7D3F5H9J2KM4NPQ"
+name: "Meadow Posies"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "The physician down the road makes her salves from what grows here, and her basket is empty. Bring me eight flowers from the grass: daisies, poppies, buttercups, cornflowers, lavender, whatever's blooming."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "Look where the grass is open. The patches are thick to the east and south of here."
+- id: "done"
+  kind: "end"
+  texts:
+    - "That's a fine posy. She'll have her salves by morning."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

@@ -12,6 +12,7 @@ lore: |
 ref: 'propagandist-laptop'
 key: 7
 id: '01JW8GK1Z1DYXTB7KB8RRKP87B'
+reviewed: '2024-01-01'
 name: 'Propagandist Laptop'
 type_flags: 395
 img: '/assets/items/tools/propagandist_laptop.png'
@@ -24,7 +25,10 @@ rarity: 'epic'
 weight: 2.7
 effects: 'Enables narrative injection and cyber surveillance.'
 buy_price: 3750
-durability: 450
+wear:
+  life: 450
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 6
 cooldown: 90
@@ -78,7 +82,6 @@ It is often recovered in abandoned war rooms, fake news bunkers, or sealed diplo
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/keyboard_warfare.webp"
   defaultId="01HTXYZCYB0001"
   onChoice="trackChoice"
   options={[

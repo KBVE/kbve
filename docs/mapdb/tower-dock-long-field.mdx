@@ -1,0 +1,35 @@
+---
+id: "01M4Q2EBG980ST3MKZ3YH0HEG4"
+ref: "tower-dock-long-field"
+drafted: false
+name: "The Long Field Dock"
+title: "The Long Field Dock"
+template: splash
+sidebar:
+    label: "The Long Field Dock"
+    hidden: true
+description: "The airship's dock east of Long Field: a tower to climb or ride up, and a deck the ship ties up beside."
+type: "settlement"
+sub_kind: "outpost"
+settlement_layout:
+    placement:
+        mode: 'fixed'
+        x: 22
+        y: 36
+    width: 16
+    depth: 19
+    terraces:
+        - { x: 0, y: 0, w: 16, d: 19, level: 0 }
+    lots:
+        - { id: 'tower', building_ref: 'dock-tower-14x14', x: 1, y: 4, facing: 'south' }
+    grounds:
+        - { kind: 'street', x: 4, y: 0, w: 3, d: 4, name: 'the way up' }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# The Long Field Dock
+
+The airship's dock east of Long Field: a tower to climb or ride up, and a deck the ship ties up beside.
+
+<MapDBPanel data={frontmatter} />

@@ -1,0 +1,42 @@
+---
+title: 'Honey Cake'
+template: splash
+sidebar:
+    label: 'Honey Cake'
+    hidden: true
+description: |
+    A small round cake soaked in honey while it is still hot.
+lore: |
+    They keep for weeks in a tin. No tin of them has ever been put to the test.
+ref: 'honey-cake'
+key: 1729
+id: '01MAR3H7V2C8Q5N9XK4T6WJDEB'
+reviewed: '2026-12-25'
+name: 'Honey Cake'
+img: '/assets/items/food/honey-cake.png'
+rarity: 'common'
+emoji: '🍯'
+type_flags: 8
+stackable: true
+max_stack: 20
+buy_price: 60
+consumable: true
+action: 'consume'
+food:
+  heals: 26
+  restore_energy: 22
+  regen_per_second: 2
+  regen_duration: 6
+tags:
+  - chuckrpg
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Baked in an oven from [flour](/itemdb/flour/) and a [jar of honey](/itemdb/jar-of-honey/).
+
+</ItemLeaf>

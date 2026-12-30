@@ -1,0 +1,93 @@
+---
+title: "Innkeeper — Dialogue"
+template: splash
+sidebar:
+  label: "Innkeeper"
+  hidden: true
+description: "Conversation graph for any innkeeper behind a village bar."
+ref: "innkeeper"
+id: "01M80GM5PM28HEJAV8SBJNBFZ8"
+name: "Innkeeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Welcome in. There's a bed upstairs if you need one."
+    - "Come in out of it, {{player}}. Sit anywhere that isn't wet."
+    - "Evening. Or morning. It all looks the same from behind the bar."
+    - "Hello, love. Drink, bed, or gossip? I do all three."
+    - "In you come. Mind the step, it's been minding nobody for years."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I get you?"
+  choices:
+    - id: "ask_beds"
+      label: "Any beds free?"
+      next_node_id: "beds"
+      order: 0
+    - id: "ask_drink"
+      label: "What's on tap?"
+      next_node_id: "drink"
+      order: 1
+    - id: "ask_regulars"
+      label: "Who drinks here?"
+      next_node_id: "regulars"
+      order: 2
+    - id: "ask_news"
+      label: "Heard anything over the bar?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the bar.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "beds"
+  kind: "random_line"
+  texts:
+    - "Two upstairs, one with a window that shuts. You can guess which goes first."
+    - "Clean sheets this week. Not every week, so I'd take this one."
+    - "I sleep up there too, so nobody's dancing on the boards. Not twice, anyway."
+    - "Bed's paid before you climb. Not because I don't trust you. Because I don't trust anyone."
+  next_node_id: "menu"
+- id: "drink"
+  kind: "random_line"
+  texts:
+    - "Brewed here, from the mill's grain. It's brown and it's wet and nobody's died of it."
+    - "The regulars drink the dark. The farmers drink the cheap. The watch drinks whatever's free."
+    - "One barrel's good and one's ambitious. I'll let you guess which you're getting."
+    - "There's cider if you're the delicate sort. No shame in it. Some shame."
+  next_node_id: "menu"
+- id: "regulars"
+  kind: "random_line"
+  texts:
+    - "Smith comes in thirsty and leaves quiet. Miller comes in quiet and leaves floury."
+    - "Dockhands on payday, the watch after shift, and one old man who's been at that corner since I was a girl."
+    - "Whoever the town's paying that week. Wages come out, beer goes down."
+    - "Mostly folk who want to sit somewhere that isn't their own house. That's what an inn is, really."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Everything, and half of it's true. The trick is knowing which half."
+    - "Somebody's been lifting purses on the square. Not in here. In here they'd have to get past me."
+    - "Airship crews drink like they're making up for lost altitude. They say the timetable's been slipping."
+    - "Talk of goblins on the far road again. There's always talk. Sometimes there's goblins."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Door's always open. Mostly."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any innkeeper says from behind the bar. It keeps no memory of the player: one graph is shared by every innkeeper, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

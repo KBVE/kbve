@@ -1,0 +1,78 @@
+---
+title: Wild Boar
+template: splash
+sidebar:
+  label: Wild Boar
+  hidden: true
+description: >
+  Bristled boar rooting on the Meadow's west slope. Pays a passer-by no mind,
+  but gores whoever strikes it.
+ref: wild-boar
+id: 01MA38XMKJZ69MCNVNDRQK12EE
+name: Wild Boar
+type_flags: 1
+rarity: common
+personality: stoic
+rank: normal
+family: beast
+level: 2
+level_min: 2
+level_max: 3
+tags:
+  - chuckrpg
+stats:
+  hp: 60
+  max_hp: 60
+  attack: 4
+  defense: 2
+  speed: 3
+  armor: 1
+  strength: 12
+  agility: 6
+  intelligence: 2
+  will: 8
+  move_speed: 0.55
+behavior:
+  movement_type: random_wander
+  first_strike: false
+  wander_radius: 7.0
+  leash_distance: 35.0
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The boar gores {target} with its tusks! {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The boar grunts once and topples over.'
+loot:
+  entries:
+    - item_ref: 'meat'
+      drop_rate: 0.7
+      min_quantity: 1
+      max_quantity: 2
+    - item_ref: 'hide'
+      drop_rate: 0.45
+      min_quantity: 1
+      max_quantity: 1
+  max_drops: 2
+  gold_min: 1
+  gold_max: 6
+abilities:
+  - id: attack
+    name: Gore
+    damage: 6
+  - id: charge
+    name: Charge
+    damage: 5
+faction:
+  faction_id: wildlife
+name_key: creature.wild-boar
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Bristled boar of the Meadow's west slope. Leaves you be until you strike it.
+
+</NpcLeaf>

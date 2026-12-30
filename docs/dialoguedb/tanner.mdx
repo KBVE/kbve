@@ -1,0 +1,97 @@
+---
+title: "Tanner — Dialogue"
+template: splash
+sidebar:
+  label: "Tanner"
+  hidden: true
+description: "Conversation graph for a town tannery's tanner."
+ref: "tanner"
+id: "01M80GM5XGS47EE691JR004RTM"
+name: "Tanner"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Stand upwind if you're staying."
+    - "Hides don't cure themselves. What is it?"
+    - "You've found the tannery. Your nose found it first."
+    - "Don't lean on the rack. Or the trough. Or me."
+    - "Every boot in this town started on my racks. What do you want?"
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Go on. Quickly, before the smell gets in your clothes."
+  choices:
+    - id: "ask_work"
+      label: "How does tanning work?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_goods"
+      label: "What do you make?"
+      next_node_id: "goods"
+      order: 1
+    - id: "ask_smell"
+      label: "How do you stand the smell?"
+      next_node_id: "smell"
+      order: 2
+    - id: "ask_news"
+      label: "Anything going on?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Step back upwind.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Soak, lime, scrape, soak again, rack. Weeks of it. Nobody believes the weeks."
+    - "Take the hair off, take the flesh off, put the bark in. The bark does the rest, slowly."
+    - "Hard, wet and smelly. In that order, every day."
+    - "You turn a skin into something that won't rot. Then you smell like the bit in between."
+    - "Patience and lime. I've plenty of lime."
+  next_node_id: "menu"
+- id: "goods"
+  kind: "random_line"
+  texts:
+    - "Leather. Then boots, gloves, pauldrons when somebody's expecting a fight."
+    - "Good leather goes to the cobbler. Thick leather goes to the guard. Scraps go to whoever asks nicely."
+    - "Gloves for the airship crews lately. They burn through them on the lines."
+    - "Anything you'd want between you and the world. Leather's honest that way."
+    - "Mostly hides that look like hides. The pretty part is someone else's trade."
+  next_node_id: "menu"
+- id: "smell"
+  kind: "random_line"
+  texts:
+    - "What smell."
+    - "After the first year you stop noticing. After the second, so does everyone who'll still talk to you."
+    - "Same way the miller stands the noise. You stop listening."
+    - "Wash in the river at dusk. Doesn't help. Makes me feel better."
+    - "The town put the tannery downwind for a reason. Then the wind changed."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "The lime pit wants topping up and the cart's late."
+    - "The cobbler owes me for three hides. If you see him, breathe on him for me."
+    - "Watch wants new jerkins. They've been running after purse-lifters and splitting the old ones."
+    - "Hides coming in thin. Something's eating the herds out past the far road."
+    - "Nothing changes here except the hides, and they change slowly."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Wash your hands before you eat."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Tanner's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every tanner in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

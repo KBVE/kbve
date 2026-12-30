@@ -11,6 +11,7 @@ lore: |
 ref: 'portable-powerbank'
 key: 25
 id: '01JWCKTE3TC42CNP3X24TM0BA1'
+reviewed: '2024-01-01'
 name: 'Portable Powerbank'
 type_flags: 413
 img: '/assets/items/skills/technology/structures/portable_powerbank.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 1.9
 effects: 'Recharges devices and tools. May overheat if pushed too far.'
 buy_price: 440
-durability: 400
+wear:
+  life: 400
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 2
 cooldown: 60
@@ -86,7 +90,6 @@ Others say that's the capacitor failing.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/powerbank_field.webp"
   defaultId="01HTXYZPWR001"
   onChoice="trackChoice"
   options={[

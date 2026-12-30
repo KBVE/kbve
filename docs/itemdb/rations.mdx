@@ -11,8 +11,10 @@ lore: |
 ref: 'rations'
 key: 71
 id: '01KKR7QNRCTKXB470J4ENW4KCK'
+reviewed: '2024-01-01'
 name: 'Rations'
 type_flags: 520
+img: '/assets/items/food/rations.png'
 consumable: true
 stackable: true
 max_stack: 3
@@ -22,8 +24,11 @@ emoji: '🍞'
 action: 'consume'
 tags:
   - discordsh
+  - chuckrpg
 use_effects:
   - { type: 'heal', amount: 8 }
+food:
+  restore_energy: 15
 recipes:
     - skill: 'cooking'
       skill_level: 1
@@ -34,6 +39,10 @@ recipes:
             quantity: 2
           - item_ref: 'wildflower'
             quantity: 1
+wear:
+  life: 60
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

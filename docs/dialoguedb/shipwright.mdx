@@ -1,0 +1,97 @@
+---
+title: "Shipwright — Dialogue"
+template: splash
+sidebar:
+  label: "Shipwright"
+  hidden: true
+description: "Conversation graph for a shipwright on the shipyard slipway."
+ref: "shipwright"
+id: "01M80GM5VHTMG51RG9YJ0SF9KY"
+name: "Shipwright"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the slipway. It's greased."
+    - "Stand clear of the props. She's not finished settling."
+    - "What. I've a plank in the steam box."
+    - "If you've come to say she won't float, get in line."
+    - "Hm. You're in my light."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Quick, then."
+  choices:
+    - id: "ask_work"
+      label: "What are you building?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_wood"
+      label: "What wood do you use?"
+      next_node_id: "wood"
+      order: 1
+    - id: "ask_harbour"
+      label: "What do you make of the harbour boats?"
+      next_node_id: "harbour"
+      order: 2
+    - id: "ask_news"
+      label: "Anything holding the yard up?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Get out of the light.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "A hull. Plank by plank. It's slower than it looks and it looks slow."
+    - "Fishing boat for the harbour. She'll float. Probably."
+    - "Ribs are up, planking's half on. Then caulk, then pitch, then argue about the mast."
+    - "The new hull wants a mast and the yard wants the slipway back. Neither is getting its way today."
+    - "Whatever the town pays for. This one's a ferry. Wide and dull and won't sink."
+  next_node_id: "menu"
+- id: "wood"
+  kind: "random_line"
+  texts:
+    - "Oak for the keel. Always oak. Anyone who says otherwise has never been wet."
+    - "Oak frames, larch for planking if I can get it, pine if I can't."
+    - "Whatever the woodcutters bring me, which is never quite what I asked for."
+    - "Trenails are oak too. Wooden pegs. Iron rusts; oak swells and holds."
+    - "Wood with the grain running true. You'd be amazed how rare that is."
+  next_node_id: "menu"
+- id: "harbour"
+  kind: "random_line"
+  texts:
+    - "That galley's a disgrace. Somebody's going to find out how much of one in a swell."
+    - "Most of them are older than their owners and in better shape."
+    - "The blue one's mine. Twelve years. Still dry. I'll say no more."
+    - "Patched, mostly. Patched is fine. Patched in green wood is not."
+    - "They all leak. The question's whether faster than a man can bail."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Pitch is late from the forest. Again."
+    - "The steam box is cracked. You can't bend oak with good intentions."
+    - "Short of trenails. I've a boy whittling them on a stool, slowly."
+    - "Everyone's looking up at the airships. Nobody's looking at the boats. Suits me."
+    - "Harbourmaster wants the slipway clear by the spring tide. The hull has other plans."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the grease on your way."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Shipwright's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every shipwright in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

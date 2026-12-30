@@ -11,15 +11,16 @@ lore: |
 ref: 'mana-potion'
 key: 546
 id: '01KTVTRAB178QT80WF541PYXNF'
+reviewed: '2024-01-01'
 name: 'Mana Potion'
 type_flags: 544
+img: '/assets/items/potion/mana-potion.png'
 rarity: 'common'
 emoji: '🧪'
 stackable: true
 max_stack: 16
 buy_price: 25
 consumable: true
-cooldown: 15
 action: 'consume'
 food:
   restore_mana: 25
@@ -29,6 +30,23 @@ food:
       status_effect: 'regen'
       stacks: 1
       turns: 8
+cooldown: 15
+bonuses:
+    health: 0
+    energy: 0
+    mana: 25
+recipes:
+    - skill: 'alchemy'
+      skill_level: 15
+      xp_reward: 80
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'cornflower'
+            quantity: 1
+          - item_ref: 'buttercup'
+            quantity: 2
+          - item_ref: 'herb'
+            quantity: 1
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

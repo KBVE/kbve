@@ -11,6 +11,7 @@ lore: |
 ref: 'gin'
 key: 43
 id: '01J2GHZQ9CXY89NB7NS5Q2DRGN'
+reviewed: '2024-01-01'
 name: 'Gin'
 type_flags: 392
 img: '/assets/items/skills/cooking/materials/liquor/gin.png'
@@ -23,7 +24,6 @@ rarity: 'uncommon'
 weight: 0.75
 effects: 'Increases charm and clarity briefly, but risks hallucination or truth leaks.'
 buy_price: 140
-durability: 1
 equipped: false
 level_requirement: 2
 cooldown: 60
@@ -39,6 +39,8 @@ scripts:
       vars:
             buffDuration: 90
             effectRisk: 'hallucination'
+tags:
+    - tapped
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -81,7 +83,6 @@ It's banned in three cities and worshipped in two.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/gin_tumbler.webp"
   defaultId="01HTXYZGIN001"
   onChoice="trackChoice"
   options={[

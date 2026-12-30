@@ -1,13 +1,17 @@
 ---
 title: 'Cook Shrimp'
 kind: 'action'
-drafted: true
 profession: 'cooking'
 ref: 'cook-shrimp'
 key: 11
 name: 'Cook Shrimp'
 required_level: 1
 xp_reward: 10
+outgrown_level: 9
+haste_per_level: 0.01
+spare_per_level: 0.005
+facility_refs:
+    - 'hearth'
 duration_ms: 2500
 inputs:
     - item_ref: 'raw-shrimp'
@@ -15,7 +19,6 @@ inputs:
 outputs:
     - item_ref: 'cooked-shrimp'
       quantity: 1
-      chance: 0.9
 ---
 
 Cook raw shrimp over a fire.

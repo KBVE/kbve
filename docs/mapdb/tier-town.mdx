@@ -1,0 +1,65 @@
+---
+id: "01M636JD9H6QXB5J0T6RQ3KM8W"
+ref: "tier-town"
+drafted: false
+name: "Town Plan"
+title: "Town Plan"
+template: splash
+sidebar:
+    label: "Town Plan"
+    hidden: true
+description: "A grid of lanes round a market, ringed by fields: how a town is laid out from its node."
+type: "settlement"
+sub_kind: "tier"
+place_tier:
+    reach: 52
+    square_across: 15
+    square_deep: 12
+    main_street: 'main-street'
+    lane: 'street'
+    block: 35
+    through: true
+    crosses: 1
+    parallels: 1
+    one_side: false
+    ring: 0
+    gap: 2
+    houses_least: 20
+    houses_most: 32
+    gardens: 1
+    wants:
+        - { role: 'inn', count: 1 }
+        - { role: 'coaching-inn', count: 1 }
+        - { role: 'market', count: 1 }
+        - { role: 'store', count: 2 }
+        - { role: 'bakery', count: 2 }
+        - { role: 'barracks', count: 1 }
+        - { role: 'chapel', count: 1 }
+        - { role: 'smithy', count: 2 }
+        - { role: 'wizard-tower', count: 1 }
+        - { role: 'tannery', count: 1 }
+        - { role: 'mill', count: 1 }
+        - { role: 'lodge', count: 1 }
+        - { role: 'mine-head', count: 1 }
+        - { role: 'byre', count: 1 }
+        - { role: 'weavery', count: 1 }
+    dense: 3
+    loose: 1
+    fields: 14
+    by_beds: true
+    commute_share: 0
+    commute_reach: 0
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Town Plan
+
+A town is a main street and a grid of streets a block apart round its market square, its houses mostly tall and weighed by the beds they hold, with a belt of fields and farmhouses round it.
+
+## Game Role
+
+- **Reaches** 52 tiles from its node to the edge of its streets, and 14 more of fields.
+- **Houses** 20 to 32.
+
+<MapDBPanel data={frontmatter} />

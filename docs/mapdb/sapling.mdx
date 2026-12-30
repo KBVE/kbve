@@ -1,0 +1,38 @@
+---
+id: "01M315GS143T3KWZ208724HGEK"
+ref: "sapling"
+drafted: false
+name: "Sapling"
+title: "Sapling"
+template: splash
+sidebar:
+    label: "Sapling"
+    hidden: true
+description: "A young tree that is still mostly stick: too thin to climb and too thin to be worth felling."
+type: "resource_node"
+sub_kind: "sapling"
+interactable: true
+destructible: true
+harvest_yield: 2
+max_amount: 50
+initial_amount: 50
+harvest_time_ms: 800
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "gather-branches"
+collision_radius: 0.1
+collision_height: 2.2
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Sapling
+
+Yields branches and nothing else -- there is no trunk in a stick. Worth knowing before swinging, which is why the readout names the age from across the field.
+
+<MapDBPanel data={frontmatter} />

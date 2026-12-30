@@ -11,6 +11,7 @@ lore: |
 ref: 'steel-beehive'
 key: 15
 id: '01J2GHZQ9CXY89NB7NS5Q2DRBH'
+reviewed: '2024-01-01'
 name: 'Steel Beehive'
 type_flags: 403
 img: '/assets/items/skills/farming/structures/steel_beehive.png'
@@ -23,7 +24,10 @@ rarity: 'common'
 weight: 6.8
 effects: 'Generates beeswax and honey over time. Supports crafting of candles, drinks, and medicine.'
 buy_price: 700
-durability: 1200
+wear:
+  life: 1200
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 4
 cooldown: 300
@@ -86,7 +90,6 @@ Legends speak of a beehive made of pure silver - but steel is safer, and doesn't
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/beehive_field.webp"
   defaultId="01HTXYZBEE001"
   onChoice="trackChoice"
   options={[

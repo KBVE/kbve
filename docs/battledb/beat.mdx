@@ -1,0 +1,40 @@
+---
+title: 'Beat'
+sidebar:
+    label: 'Beat'
+    hidden: true
+description: |
+    How a war's squads walk a line their commander draws for them: a patrol, kept round and round until they are told otherwise.
+ref: 'beat'
+id: '01M7RQCZQD284R986QF4CBEHV6'
+name: 'Beat'
+row: 'beat'
+stops: 12
+band: 48
+answers: 1
+looks: 0.5
+stays: 4
+---
+
+A commander can draw a line of points on the field and set squads to walk
+it. A patrol is the chosen squads walking the points in turn, as one shape,
+and from the last back to the first, round and round. It goes on while
+nobody is watching, and ends only when those squads are told something
+else.
+
+A border is a line the chosen squads share out: each keeps its own stretch,
+walking out along it and back. Every `looks` seconds the line is looked
+along, and an enemy squad with a body within `band` of it that was not
+there at the last look has come over. The `answers` squads nearest it that
+are not already answering one go at it, fighting what they meet there, and
+then walk back to their stretch. The rest keep theirs, so one intruder does
+not empty a front.
+
+A route is a round of three stops or more, taken in order round their
+middle however they were clicked, so the loop never crosses itself. Each
+chosen squad walks it on its own, spread evenly round it from the start,
+and holds `stays` seconds at every stop before going on. It goes by
+arrival, not by the clock: a squad held up by a fight gets to its next stop
+late rather than skipping it.
+
+A line keeps its first `stops` points; any after them are dropped.

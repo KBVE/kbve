@@ -1,0 +1,40 @@
+---
+title: 'Sublet'
+template: splash
+sidebar:
+    label: 'Sublet'
+    hidden: true
+description: |
+    The machine that lets Module Row: nine hundred doors, no malice, and a fee for that.
+ref: 'rentearth-sublet'
+id: '01M9FNTYB1WQ10S3VAWMARFX0H'
+name: 'Sublet'
+type_flags: 2052
+rarity: 'uncommon'
+personality: 'passive'
+rank: 'normal'
+family: 'mechanical'
+level: 1
+role: 'Broker, Module Row Lettings'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+    - cirrus-module-row
+extensions:
+    - { key: rentearth.post, string_value: "110 1 -95 180" }
+    - { key: rentearth.wears, string_value: "soldier_v1 weapon=0" }
+dialogue_graph_refs:
+    - 'rentearth-sublet'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+It keeps the Corridor of Module Row, and posts errands it has been asked not to do in person. It says exactly what it means, is courteous about all of it, and is fond of its tenants in a way the lease does not cover.
+
+</NpcLeaf>

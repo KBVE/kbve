@@ -36,10 +36,19 @@ faction:
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 <NpcLeaf data={frontmatter}>
 
 ## Overview
+
+<Aside type="caution" title="Deprecated">
+Deprecated with herbmail-game, whose source did not come over to this
+workspace. Nothing here reads this row; it stays for reference. Rigs a game
+here plays live in the bone database, `docs/bonedb`, where the MetaHuman
+technician is the only one.
+</Aside>
+
 
 **Sidekick** is the shared humanoid base for `herbmail-game`. The same rig and
 mesh set drive the **player avatar** and every humanoid **NPC** — an NPC is just

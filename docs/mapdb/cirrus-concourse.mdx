@@ -1,0 +1,31 @@
+---
+id: "01M82HKDHFZPH614AJSNC9R8JD"
+ref: "cirrus-concourse"
+drafted: false
+name: "The Concourse"
+title: "The Concourse"
+template: splash
+sidebar:
+    label: "The Concourse"
+    hidden: true
+description: "Cirrus's streets: bridges and walkways strung between shops and stalls, with a tunnel running under them."
+type: "landmark"
+sub_kind: "district"
+settlement_ref: "cirrus"
+tags:
+    - rentearth
+    - sky-city
+lore: |
+    The Concourse is the city's street, though no street in Cirrus is ever on the ground: a web of more than a hundred bridges and walkways strung between the decks, shops and stalls along its spine and holograms over every crossing. Beneath it a tunnel runs between the lower decks, for freight and for those who want to cross the city out of sight.
+credits: |
+    City model and layout: "Open World Science fiction City" by Laya Design (Fab, Standard License).
+extensions:
+    - { key: region, string_value: "109 -35 -344 525 61 30" }
+    - { key: view, string_value: "Streets" }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+<MapDBPanel data={frontmatter} />
+
+The Concourse is the city's street, though no street in Cirrus is ever on the ground: a web of more than a hundred bridges and walkways strung between the decks, shops and stalls along its spine and holograms over every crossing. Beneath it a tunnel runs between the lower decks, for freight and for those who want to cross the city out of sight.

@@ -1,0 +1,9 @@
+{
+    "relic": {
+        "tooltip_label": "Relic",
+        "tooltip_credit": "Icon by {{author}}, {{licence}}",
+        "found": {
+            "scribed": "Scribed from a gem and rune ash at a lectern, and bound there to a garment."
+        }
+    }
+}

@@ -1,0 +1,335 @@
+---
+title: 'Fighter'
+template: splash
+sidebar:
+    label: 'Fighter'
+    hidden: true
+description: |
+    A one-seat starfighter: a gun under each wing, an engine aft, and a core just big enough for a reactor and one more part.
+ref: 'fighter'
+id: '01M817GWNH908362Q9Y5EANZ0X'
+name: 'Fighter'
+medium: 'space'
+class: 'fighter'
+games:
+    - 'rentearth'
+item: 'starship-kit'
+art: 'fighter1'
+hull:
+    scale: 1.0
+    facings: 32
+    # Measured off fighter1 for LuckyNumbers' flight school, in its frame.
+    centre:
+        x: 0.0
+        y: 0.572
+        z: 1.527
+    thrusters:
+        - name: 'main_l'
+          main: true
+          position:
+              x: -1.567
+              y: 0.531
+              z: 5.007
+          direction:
+              x: 0
+              y: 0
+              z: 1.0
+          radius: 0.448
+          length: 6.105
+        - name: 'main_r'
+          main: true
+          position:
+              x: 1.567
+              y: 0.531
+              z: 5.007
+          direction:
+              x: 0
+              y: 0
+              z: 1.0
+          radius: 0.448
+          length: 6.105
+        - name: 'retro_l'
+          position:
+              x: -1.567
+              y: -0.018
+              z: 3.155
+          direction:
+              x: 0
+              y: 0
+              z: -1.0
+          radius: 0.142
+          length: 1.709
+        - name: 'retro_r'
+          position:
+              x: 1.567
+              y: -0.018
+              z: 3.155
+          direction:
+              x: 0
+              y: 0
+              z: -1.0
+          radius: 0.142
+          length: 1.709
+        - name: 'lift_belly'
+          position:
+              x: 0.0
+              y: 0.084
+              z: 0.102
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.265
+          length: 1.994
+        - name: 'lift_l'
+          position:
+              x: -1.567
+              y: -0.039
+              z: 4.376
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.224
+          length: 1.852
+        - name: 'lift_r'
+          position:
+              x: 1.567
+              y: -0.039
+              z: 4.376
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.224
+          length: 1.852
+        - name: 'down_l'
+          gas: true
+          position:
+              x: -1.567
+              y: 1.081
+              z: 4.376
+          direction:
+              x: 0
+              y: 1.0
+              z: 0
+          radius: 0.13
+          length: 2.564
+        - name: 'down_r'
+          gas: true
+          position:
+              x: 1.567
+              y: 1.081
+              z: 4.376
+          direction:
+              x: 0
+              y: 1.0
+              z: 0
+          radius: 0.13
+          length: 2.564
+        - name: 'down_nose_l'
+          gas: true
+          position:
+              x: -0.712
+              y: 0.633
+              z: -2.543
+          direction:
+              x: 0
+              y: 1.0
+              z: 0
+          radius: 0.081
+          length: 2.055
+        - name: 'down_nose_r'
+          gas: true
+          position:
+              x: 0.712
+              y: 0.633
+              z: -2.543
+          direction:
+              x: 0
+              y: 1.0
+              z: 0
+          radius: 0.081
+          length: 2.055
+        - name: 'under_nose_l'
+          gas: true
+          position:
+              x: -0.712
+              y: 0.43
+              z: -2.543
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.081
+          length: 2.035
+        - name: 'under_nose_r'
+          gas: true
+          position:
+              x: 0.712
+              y: 0.43
+              z: -2.543
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.081
+          length: 2.035
+        - name: 'under_tail_l'
+          gas: true
+          position:
+              x: -2.035
+              y: 0.063
+              z: 4.884
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.102
+          length: 2.239
+        - name: 'under_tail_r'
+          gas: true
+          position:
+              x: 2.035
+              y: 0.063
+              z: 4.884
+          direction:
+              x: 0
+              y: -1.0
+              z: 0
+          radius: 0.102
+          length: 2.239
+        - name: 'side_l'
+          gas: true
+          position:
+              x: -2.116
+              y: 0.531
+              z: 4.172
+          direction:
+              x: -1.0
+              y: 0
+              z: 0
+          radius: 0.13
+          length: 2.564
+        - name: 'side_r'
+          gas: true
+          position:
+              x: 2.116
+              y: 0.531
+              z: 4.172
+          direction:
+              x: 1.0
+              y: 0
+              z: 0
+          radius: 0.13
+          length: 2.564
+        - name: 'side_nose_l'
+          gas: true
+          position:
+              x: -1.018
+              y: 0.531
+              z: -2.543
+          direction:
+              x: -1.0
+              y: 0
+              z: 0
+          radius: 0.081
+          length: 2.055
+        - name: 'side_nose_r'
+          gas: true
+          position:
+              x: 1.018
+              y: 0.531
+              z: -2.543
+          direction:
+              x: 1.0
+              y: 0
+              z: 0
+          radius: 0.081
+          length: 2.055
+# Before anything is fitted: fast and light, with only the power its
+# cockpit runs on. A reactor in the core is what feeds the guns.
+stats:
+    - stat: 'speed'
+      value: 540
+    - stat: 'acceleration'
+      value: 270
+    - stat: 'turn'
+      value: 3.0
+    - stat: 'hull'
+      value: 100
+    - stat: 'shield'
+      value: 0
+    - stat: 'power'
+      value: 4
+    - stat: 'mass'
+      value: 10
+    - stat: 'seats'
+      value: 1
+mounts:
+    # Where they sit on fighter1, in its frame (x starboard, y up, z astern).
+    - id: 'wing-port'
+      at:
+          x: -2.24
+          y: 0.47
+          z: -0.2
+      arc: 0.2
+      size: 'small'
+      takes:
+          - 'weapon'
+    - id: 'wing-starboard'
+      at:
+          x: 2.24
+          y: 0.47
+          z: -0.2
+      arc: 0.2
+      size: 'small'
+      takes:
+          - 'weapon'
+    - id: 'nose'
+      at:
+          x: 0
+          y: 0.55
+          z: -2.5
+      size: 'small'
+      takes:
+          - 'sensor'
+          - 'shield'
+    - id: 'tail'
+      at:
+          x: 0
+          y: 0.53
+          z: 5.01
+      facing: 3.1415927
+      size: 'medium'
+      takes:
+          - 'engine'
+bays:
+    - id: 'core'
+      width: 2
+      depth: 2
+      takes:
+          - 'reactor'
+          - 'utility'
+          - 'cargo'
+stock:
+    - item: 'pulse-cannon'
+      mount: 'wing-port'
+    - item: 'pulse-cannon'
+      mount: 'wing-starboard'
+    - item: 'ion-thruster'
+      mount: 'tail'
+    - item: 'fusion-cell'
+      cell:
+          bay: 'core'
+          x: 0
+          y: 0
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+The first ship most pilots own, summoned to the ground by its beacon. Everything about it is spent on going fast: one seat, two light guns that fire where the nose points, a single engine, and a core two cells square. A reactor fills half of it; what goes in the other half — a second power cell, a shield booster, a crate — is the fit.
+
+</VehicleLeaf>

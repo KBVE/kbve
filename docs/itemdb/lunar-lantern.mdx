@@ -11,6 +11,7 @@ lore: |
 ref: 'lunar-lantern'
 key: 66
 id: '01JX727N5R6EKJ61NME0QD08RW'
+reviewed: '2024-01-01'
 name: 'Lunar Lantern'
 type_flags: 402
 img: '/assets/items/utility/magic/lunar_lantern.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 1.2
 effects: 'Reveals secrets and sheds bright silver light at night.'
 buy_price: 850
-durability: 300
+wear:
+  life: 300
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 4
 cooldown: 30
@@ -73,7 +77,6 @@ Combine purified moonstone with enchanted glass and alchemical oils at a tier-tw
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/lunarlantern.webp"
   defaultId="01HTXYZLUN001"
   onChoice="trackChoice"
   options={[

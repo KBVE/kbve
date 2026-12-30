@@ -1,0 +1,49 @@
+---
+title: 'Leather Pauldron'
+template: splash
+sidebar:
+    label: 'Leather Pauldron'
+    hidden: true
+description: |
+    A single cap of boiled leather over the leading shoulder, strapped across the chest and under the far arm. Hard enough to turn a glancing cut, light enough to forget.
+lore: |
+    One shoulder, not two: the leading one, the side a scout turns toward trouble. The far shoulder is left bare so the arm can swing, which is the whole argument of leather put into a single strap.
+ref: 'leather-pauldron'
+key: 703
+id: '01M4Q6QE1Y66EJYQVVX1AVX5HS'
+reviewed: '2024-01-01'
+name: 'Leather Pauldron'
+type_flags: 514
+img: '/assets/items/equipment/leather-pauldron.png'
+rarity: 'common'
+stackable: false
+max_stack: 1
+buy_price: 24
+emoji: '🛡️'
+action: 'equip'
+tags:
+  - rareicon
+wear:
+  life: 100
+  per_day: 0.5
+  worn_per_day: 30
+equipment:
+  slot: 'back'
+  garment:
+    slot: 'shoulders'
+    pick: 3
+    dye: 'tan'
+  bonuses:
+    armor: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The scout's shoulder piece, cut and boiled by a leatherworker from
+[leather](/itemdb/leather/).
+
+</ItemLeaf>

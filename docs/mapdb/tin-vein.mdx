@@ -1,0 +1,36 @@
+---
+id: "01M9JRG4B36BCDGP8T3KK78V2F"
+ref: "tin-vein"
+drafted: false
+name: "Tin Vein"
+title: "Tin Vein"
+template: splash
+sidebar:
+    label: "Tin Vein"
+    hidden: true
+description: "Pale streaks of tin ore running through grey rock, soft enough to mark with a pick's first blow"
+type: "resource_node"
+sub_kind: "tin_ore"
+profession_action_ref: "gather-tin-ore"
+interactable: true
+destructible: true
+harvest_yield: 3
+max_amount: 75
+initial_amount: 75
+harvest_time_ms: 3000
+harvest_weight: 50
+spawn_weight: 0.2
+spawn_count: 12
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Tin Vein
+
+Tin gives itself up easily and is worth little alone. A smith wants it for what it does to copper.
+
+<MapDBPanel data={frontmatter} />

@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A kiln of stacked stone with a brick chimney belching heat. Smelts ore into ingots and stone into brick whenever it's fed fuel."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "furnace"
 crafting_station_type: "furnace"
 interactable: true
@@ -34,7 +36,7 @@ recipes:
       - { item_ref: "iron-ore", amount: 1 }
       - { item_ref: "coal",     amount: 1 }
     outputs:
-      - { item_ref: "iron-ingot", amount: 1 }
+      - { item_ref: "iron-bar", amount: 1 }
     cycle_secs: 6
     pulls_from_treasury: false
   - inputs:
@@ -45,7 +47,7 @@ recipes:
     cycle_secs: 5
     pulls_from_treasury: false
 surplus:
-  - { item_ref: "iron-ingot", floor: 0 }
+  - { item_ref: "iron-bar", floor: 0 }
   - { item_ref: "brick",      floor: 0 }
 pixels_per_unit: 64
 pivot: "Center"

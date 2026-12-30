@@ -1,0 +1,104 @@
+---
+title: 'Shipwright'
+template: splash
+sidebar:
+    label: 'Shipwright'
+    hidden: true
+description: |
+    Builds hulls on the shipyard's slipway, plank by steamed plank, and has opinions about every boat in the harbour.
+ref: 'shipwright'
+id: '01M4MNGNWZ83XAMB5C8NBJ52N6'
+name: 'Shipwright'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-12
+    - town-pays
+    - works-at-slipway_y
+    - works-in-shipyard
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: blacksmiths-apron
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} says I love the boats more. Not true. Nearly."
+    - trigger: 'greet'
+      messages:
+          - "Mind the slipway, it's greased."
+          - "She'll float. Probably."
+          - "Oak for the keel, always oak."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the keel's laid. Come and look."
+          - "The steam box is cracked."
+          - "Pitch is late from the forest."
+          - "That galley's a disgrace."
+          - "Short of trenails again."
+          - "The new hull wants a mast."
+    - trigger: 'asleep'
+      messages:
+          - "The yard's shut. The hull's not going anywhere."
+          - "Come back when the tar's dry."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the slipway of the shipyard, by the `works-in-shipyard` tag.
+
+</NpcLeaf>

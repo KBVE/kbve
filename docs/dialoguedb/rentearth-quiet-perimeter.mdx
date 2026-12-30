@@ -1,0 +1,79 @@
+---
+title: "A Quiet Perimeter — Dialogue"
+template: splash
+sidebar:
+  label: "A Quiet Perimeter"
+  hidden: true
+drafted: true
+description: "Lucky has lost a sensor, and knows what ate it."
+ref: "rentearth-quiet-perimeter"
+id: "01M9FNTYB25N50FAEZQK32QYV2"
+name: "A Quiet Perimeter"
+default_speaker_ref: "01M858H23AMH9KXHYG36PD8WDN"
+entries:
+- node_id: "gone_quiet"
+  priority: 0
+nodes:
+- id: "gone_quiet"
+  kind: "line"
+  texts:
+    - "My north sensor's gone quiet."
+  presentation:
+    expression: "worried"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        slot: "right"
+        shot: "bust"
+        expression: "worried"
+        enter: "slide_right"
+        transform: "breathe"
+  next_node_id: "good"
+- id: "good"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Quiet is good."
+  presentation:
+    expression: "neutral"
+  next_node_id: "chewing"
+- id: "chewing"
+  kind: "line"
+  texts:
+    - "Quiet is good. Chewing, then quiet, is four cyber brutes and no sensor."
+  presentation:
+    expression: "annoyed"
+  next_node_id: "want_it"
+- id: "want_it"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "You want it back?"
+  presentation:
+    expression: "skeptical"
+  next_node_id: "regret"
+- id: "regret"
+  kind: "end"
+  texts:
+    - "I want them to regret it. Four brutes, down on the island."
+  presentation:
+    expression: "determined"
+    stage:
+      - is_player: true
+        exit: "fade"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Lucky has lost a sensor, and knows what ate it.
+
+</DialogueLeaf>

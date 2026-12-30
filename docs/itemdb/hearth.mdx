@@ -1,0 +1,66 @@
+---
+title: 'Hearth'
+template: splash
+sidebar:
+    label: 'Hearth'
+    hidden: true
+description: |
+    A stone hearth built into a wall, its mantel shelf over a fire bed of flags and a breast that carries the smoke up through every storey.
+lore: |
+    A house is counted by its hearths, and taxed by them too. A family that moves takes the fire with it in a pot of coals, so the new hearth is lit from the old one and the house is never quite new.
+ref: 'hearth'
+key: 708
+id: '01M4QBDSYTN7HQG13FQ0DFJ09K'
+reviewed: '2024-01-01'
+name: 'Hearth'
+type_flags: 1048576
+img: '/assets/items/furniture/hearth.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 90
+sell_price: 45
+emoji: '🔥'
+weight: 80.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - fire
+place:
+  piece: 'hearth'
+  mount: 'against'
+  turned: ['hearth', 'hearth_e', 'hearth_s', 'hearth_w']
+  flue: true
+  footprint:
+    low_x: -0.48
+    low_y: -0.3
+    high_x: 0.48
+    high_y: 0.5
+recipes:
+    - skill: 'crafting'
+      skill_level: 5
+      xp_reward: 40
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 12
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

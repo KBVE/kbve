@@ -1,0 +1,359 @@
+---
+title: Dragon
+template: splash
+sidebar:
+  label: Dragon
+  hidden: true
+description: >
+  A dark-scaled dragon that walks, runs and flies about its roost, unhurried
+  and unbothered. It never starts a fight, and breathes fire on whoever does.
+  Rare Icon overworld wildlife, and the first creature drawn facing eight
+  ways.
+ref: dragon
+id: 01M4M213XJXXQWHZJ0VBQ7QZHT
+name: Dragon
+type_flags: 1
+rarity: legendary
+personality: ancient
+rank: elite
+family: dragon
+level: 30
+tags:
+  - soars
+stats:
+  hp: 400
+  max_hp: 400
+  attack: 6
+  defense: 8
+  speed: 4
+  armor: 0
+  mp: 50
+  max_mp: 50
+  ep: 200
+  max_ep: 200
+  strength: 30
+  agility: 6
+  intelligence: 12
+  will: 20
+  charisma: 10
+  move_speed: 0.6
+  rage: 0
+  max_rage: 50
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+  aggro_range: 120
+  leash_distance: 300
+  # The breath carries about six tiles.
+  reach: 90
+  attack_every: 2.4
+  riled_for: 12
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The dragon breathes fire over {target} — {dmg} damage!'
+      - 'Flame rolls from the dragon''s jaws onto {target}. {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The dragon folds its wings one last time and is still.'
+abilities:
+  - id: attack
+    name: Fire Breath
+    damage: 6
+    # Retaliation only, as the turtle's snap: nothing makes a dragon breathe
+    # but being struck.
+# The realm's: every dragon is Rareicon's, posted to guard one of its
+# settlements by the zone below, and none are wild.
+faction:
+  faction_id: rareicon
+spawn_rules:
+  - zone: 'rareford/the dragon pit'
+    spawn_weight: 1.0
+    max_active: 1
+name_key: creature.dragon
+unit_type: 44
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: dragon
+    frame_width: 484
+    frame_height: 301
+    columns: 4
+    ground_row: 250.22
+    # Turned on a turntable, clockwise seen from above, and drawn a sheet a
+    # facing of each clip, each clip cut to its own window: one clip of a body
+    # this size is past 4096 a side, the most a browser's GPU can be counted
+    # on for, and a walk need not be as wide as a flight. A run longer than
+    # the columns carries on into the next row. Take-off, landing and the
+    # wings opening are drawn four ways and the rest eight; a point a clip
+    # does not draw is drawn from the nearest it does.
+    clips:
+      # The first five seconds of a twenty-two second idle, played out and back
+      # so the cut does not show.
+      - motion: idle
+        frames: 8
+        hold_secs: 0.16
+        play: bounce
+        frame_width: 484
+        frame_height: 301
+        ground_row: 250.22
+        foot_column: 242.0
+        facings:
+          - facing: south
+            row: 0
+            file: idle/south.png
+          - facing: south_west
+            row: 0
+            file: idle/south-west.png
+          - facing: west
+            row: 0
+            file: idle/west.png
+          - facing: north_west
+            row: 0
+            file: idle/north-west.png
+          - facing: north
+            row: 0
+            file: idle/north.png
+          - facing: north_east
+            row: 0
+            file: idle/north-east.png
+          - facing: east
+            row: 0
+            file: idle/east.png
+          - facing: south_east
+            row: 0
+            file: idle/south-east.png
+      - motion: walk
+        frames: 12
+        hold_secs: 0.14
+        play: loop
+        frame_width: 336
+        frame_height: 216
+        ground_row: 164.22
+        foot_column: 168.0
+        facings:
+          - facing: south
+            row: 0
+            file: walk/south.png
+          - facing: south_west
+            row: 0
+            file: walk/south-west.png
+          - facing: west
+            row: 0
+            file: walk/west.png
+          - facing: north_west
+            row: 0
+            file: walk/north-west.png
+          - facing: north
+            row: 0
+            file: walk/north.png
+          - facing: north_east
+            row: 0
+            file: walk/north-east.png
+          - facing: east
+            row: 0
+            file: walk/east.png
+          - facing: south_east
+            row: 0
+            file: walk/south-east.png
+      - motion: run
+        frames: 8
+        hold_secs: 0.12
+        play: loop
+        frame_width: 338
+        frame_height: 217
+        ground_row: 164.22
+        foot_column: 168.0
+        facings:
+          - facing: south
+            row: 0
+            file: run/south.png
+          - facing: south_west
+            row: 0
+            file: run/south-west.png
+          - facing: west
+            row: 0
+            file: run/west.png
+          - facing: north_west
+            row: 0
+            file: run/north-west.png
+          - facing: north
+            row: 0
+            file: run/north.png
+          - facing: north_east
+            row: 0
+            file: run/north-east.png
+          - facing: east
+            row: 0
+            file: run/east.png
+          - facing: south_east
+            row: 0
+            file: run/south-east.png
+      # Taking off: the first second of a take-off-to-landing flight.
+      - motion: rise
+        frames: 6
+        hold_secs: 0.16
+        play: once
+        frame_width: 424
+        frame_height: 341
+        ground_row: 266.22
+        foot_column: 212.0
+        facings:
+          - facing: south
+            row: 0
+            file: rise/south.png
+          - facing: west
+            row: 0
+            file: rise/west.png
+          - facing: north
+            row: 0
+            file: rise/north.png
+          - facing: east
+            row: 0
+            file: rise/east.png
+      # Two wingbeats of the hover, which close on the pose they open on.
+      - motion: fly
+        frames: 12
+        hold_secs: 0.125
+        play: loop
+        frame_width: 451
+        frame_height: 367
+        ground_row: 334.22
+        foot_column: 225.0
+        facings:
+          - facing: south
+            row: 0
+            file: fly/south.png
+          - facing: south_west
+            row: 0
+            file: fly/south-west.png
+          - facing: west
+            row: 0
+            file: fly/west.png
+          - facing: north_west
+            row: 0
+            file: fly/north-west.png
+          - facing: north
+            row: 0
+            file: fly/north.png
+          - facing: north_east
+            row: 0
+            file: fly/north-east.png
+          - facing: east
+            row: 0
+            file: fly/east.png
+          - facing: south_east
+            row: 0
+            file: fly/south-east.png
+      # Landing, from the end of the same flight.
+      - motion: sink
+        frames: 6
+        hold_secs: 0.25
+        play: once
+        frame_width: 428
+        frame_height: 378
+        ground_row: 327.22
+        foot_column: 214.0
+        facings:
+          - facing: south
+            row: 0
+            file: sink/south.png
+          - facing: west
+            row: 0
+            file: sink/west.png
+          - facing: north
+            row: 0
+            file: sink/north.png
+          - facing: east
+            row: 0
+            file: sink/east.png
+      # Wings opened: the game engine's wing layer over the idle.
+      - motion: special
+        frames: 8
+        hold_secs: 0.3
+        play: once
+        frame_width: 421
+        frame_height: 293
+        ground_row: 180.22
+        foot_column: 211.0
+        facings:
+          - facing: south
+            row: 0
+            file: special/south.png
+          - facing: west
+            row: 0
+            file: special/west.png
+          - facing: north
+            row: 0
+            file: special/north.png
+          - facing: east
+            row: 0
+            file: special/east.png
+      # A breath of fire: the game engine's jaw layer over the idle. The flame
+      # leaves from each facing's aim, the snout, on the frame it lands.
+      - motion: attack
+        frames: 6
+        hold_secs: 0.1
+        play: once
+        lands: 3
+        frame_width: 332
+        frame_height: 213
+        ground_row: 162.22
+        foot_column: 166.0
+        facings:
+          - facing: south
+            row: 0
+            file: attack/south.png
+            aim_x: 166.26
+            aim_y: 121.47
+          - facing: south_west
+            row: 0
+            file: attack/south-west.png
+            aim_x: 104.54
+            aim_y: 108.79
+          - facing: west
+            row: 0
+            file: attack/west.png
+            aim_x: 78.82
+            aim_y: 78.01
+          - facing: north_west
+            row: 0
+            file: attack/north-west.png
+            aim_x: 104.17
+            aim_y: 47.15
+          - facing: north
+            row: 0
+            file: attack/north.png
+            aim_x: 165.74
+            aim_y: 34.29
+          - facing: north_east
+            row: 0
+            file: attack/north-east.png
+            aim_x: 227.46
+            aim_y: 46.97
+          - facing: east
+            row: 0
+            file: attack/east.png
+            aim_x: 253.18
+            aim_y: 77.75
+          - facing: south_east
+            row: 0
+            file: attack/south-east.png
+            aim_x: 227.83
+            aim_y: 108.61
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A dark-scaled dragon that walks the overworld on all fours, wings folded.
+
+It is rendered rather than drawn: a rigged model turned on a turntable and
+pixelled, so it faces eight ways where every other creature faces four.
+
+It walks about a wide roost, runs the longer legs and flies the longest,
+taking off and landing at either end. Left standing it now and then opens
+its wings. It breathes fire only at whoever strikes it.
+
+</NpcLeaf>

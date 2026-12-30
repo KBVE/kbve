@@ -1,0 +1,54 @@
+---
+id: "01M4MNGNWZT0W4QD0YAZCRDK1K"
+ref: "woodcutters-lodge"
+drafted: false
+name: "Woodcutter's Lodge"
+title: "Woodcutter's Lodge"
+template: splash
+sidebar:
+    label: "Woodcutter's Lodge"
+    hidden: true
+description: "Woodcutter's Lodge: 8x6 of timber under thatch, its logs stacked along the walls and the saw bench by the door, where the felling is done from."
+type: "building"
+sub_kind: "woodcutters-lodge"
+interactable: true
+blocks_movement: true
+footprint_width: 8
+footprint_height: 6
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 8, d: 6, name: "log floor" }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 7, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'workbench_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'grindstone', x: 7, y: 2 }
+        - { storey: 0, piece: 'woodpile_x', x: 0, y: 5 }
+        - { storey: 0, piece: 'woodpile_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 0 }
+        - { storey: 0, piece: 'bed_head_y', x: 6, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Woodcutter's Lodge
+
+Woodcutter's Lodge: 8x6 of timber under thatch, its logs stacked along the walls and the saw bench by the door, where the felling is done from.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: one log floor. A woodcutter works its saw bench, by the `works-in-woodcutters-lodge` tag, and walks out to the trees to fell them.

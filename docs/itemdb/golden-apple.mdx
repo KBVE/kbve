@@ -1,0 +1,72 @@
+---
+title: 'Golden Apple'
+template: splash
+sidebar:
+    label: 'Golden Apple'
+    hidden: true
+description: |
+    A golden apple with a blush on one cheek, soft-skinned and honey-sweet.
+lore: |
+    No magic in it, whatever the pedlar says. The colour comes of a warm autumn and a tree that was left alone.
+ref: 'golden-apple'
+key: 1685
+id: '01MANHXQTDEG58H96PT3R1TTFE'
+reviewed: '2026-12-24'
+name: 'Golden Apple'
+type_flags: 72
+img: '/assets/items/food/golden-apple.png'
+rarity: 'uncommon'
+emoji: '🍎'
+stackable: true
+max_stack: 30
+buy_price: 15
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 5
+  restore_energy: 30
+  restore_mana: 8
+related_item_refs:
+  - 'apple'
+  - 'green-apple'
+  - 'blue-apple'
+variant:
+  of_ref: 'apple'
+  recolours:
+    - { from: '#2a0710', to: '#3a1c0c' }
+    - { from: '#540a18', to: '#6e3c14' }
+    - { from: '#83101c', to: '#9c5c18' }
+    - { from: '#ab1620', to: '#c4821e' }
+    - { from: '#cf2424', to: '#e0a42c' }
+    - { from: '#e8432f', to: '#f2c440' }
+    - { from: '#f57a52', to: '#fbdc68' }
+    - { from: '#ffc89a', to: '#fff0a8' }
+    - { from: '#fff1dc', to: '#fffbe4' }
+credits: |
+    Pixel artwork by KBVE Pixel Workshop. 3D model based on "Apples - Green, Red and Golden" (https://sketchfab.com/3d-models/apples-green-red-and-golden-f4f9274382904f4fbf69c61c5cbdf989) by Trace of Humanity (https://sketchfab.com/trace-of-humanity), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
+tags:
+  - crated
+  - barrelled
+  - chuckrpg
+wear:
+  life: 14
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+## Credit
+
+{frontmatter.credits}
+
+</ItemLeaf>

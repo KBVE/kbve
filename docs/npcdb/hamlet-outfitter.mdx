@@ -1,0 +1,87 @@
+---
+title: 'Wenna Cole'
+template: splash
+sidebar:
+    label: 'Wenna Cole'
+    hidden: true
+description: |
+    Keeps the front table of the smithy in the valley village: leathers she
+    cuts herself, cloaks, ash staffs, and the smith's pickaxes. She buys
+    back what she sells, at half, and nothing else.
+ref: 'hamlet-outfitter'
+id: '01MAJNF5ZZ7JXAX617BXFJ8D72'
+name: 'Wenna Cole'
+type_flags: 2
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 5
+role: 'Outfitter'
+games:
+    - chuckrpg
+tags:
+    - chuckrpg
+    - vendor
+routine:
+    days_on: 6
+    days_off: 1
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 8.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-merchant
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: head
+          item_ref: ranger-hood
+        - slot: chest
+          item_ref: leather-vest
+        - slot: legs
+          item_ref: green-trousers
+        - slot: feet
+          item_ref: leather-boots
+        - slot: hands
+          item_ref: leather-gloves
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Leathers, cloaks, a pick for the barrows. Have a look."
+          - "Cut and stitched here, every piece."
+          - "Try it on. I'll take it back at half if it doesn't suit."
+    - trigger: 'chatter'
+      messages:
+          - "Wolf hide wears better than you'd think."
+          - "The smith says I talk over his hammer. I say he hammers over me."
+          - "A good hood keeps more than rain off."
+          - "Boots go first on that road. Always the boots."
+    - trigger: 'asleep'
+      messages:
+          - "Table's shut. Come back in the morning."
+extensions:
+  - { key: chuckrpg.buys, string_value: 'wolf-pelt | wolf-fang | spider-silk | cloth | log | timber | ash-log | plank | wooden-shield | buckler | recurve-bow | stool | crate | barrel | chest | table | staff-shaft | palisade-section | palisade-gate | watch-platform | spiked-barricade' }
+  - { key: chuckrpg.wares, string_value: 'long-cloak | hooded-cloak | knights-cape | pack | leather-vest | pickaxe | ash-staff | ranger-hood | leather-gloves | leather-boots | iron-band | wolf-tooth-necklace | wool' }
+---
+
+Wenna Cole sells leathers, cloaks, ash staffs and pickaxes at the valley village's smithy.

@@ -1,0 +1,75 @@
+---
+title: Barrow Necromancer
+template: splash
+sidebar:
+  label: Barrow Necromancer
+  hidden: true
+description: >
+  Lies in a coffin of the crypt under ChuckRPG's valley until someone living
+  comes near, and then has the dead about it do its fighting.
+ref: barrow-necromancer
+id: 01MDCZ4K2S97VFYYGM6PBWJEER
+name: Barrow Necromancer
+type_flags: 1
+rarity: rare
+personality: aggressive
+rank: rare_elite
+family: undead
+level: 12
+games:
+  - chuckrpg
+tags:
+  - chuckrpg
+stats:
+  hp: 360
+  max_hp: 360
+  attack: 6
+  defense: 2
+  speed: 3
+  armor: 2
+behavior:
+  movement_type: patrol
+  first_strike: true
+abilities:
+  - id: bone-spear
+    name: Bone Spear
+    damage: 14
+  - id: raise-dead
+    name: Raise Dead
+  - id: dark-mending
+    name: Dark Mending
+loot:
+  entries:
+    - item_ref: 'hooded-cloak'
+      drop_rate: 1.0
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'green-dress'
+      drop_rate: 1.0
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'coin'
+      drop_rate: 1.0
+      min_quantity: 25
+      max_quantity: 60
+    - item_ref: 'bone'
+      drop_rate: 1.0
+      min_quantity: 2
+      max_quantity: 5
+faction:
+  faction_id: hostile
+name_key: creature.barrow-necromancer
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The master of the crypt, and the boss of ChuckRPG's second floor. It climbs out
+of its coffin when someone comes near, throws spears of bone from afar, and
+raises the bodies that lie about, and those that wait in the other coffins. Hurt
+badly it drains one of its own dead to mend itself. Take the bodies away first,
+or strike it while it chants. One of a bone ring and a knucklebone necklace is
+always on it.
+
+</NpcLeaf>

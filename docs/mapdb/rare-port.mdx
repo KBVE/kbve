@@ -1,0 +1,282 @@
+---
+id: "01M54WC2EBWQ1KQVZHFBGQRTT3"
+ref: "rare-port"
+drafted: false
+name: "Rare Port"
+title: "Rare Port"
+template: splash
+sidebar:
+    label: "Rare Port"
+    hidden: true
+description: "A walled harbour city at the river's mouth: a curtain wall with towers on its land sides and great gatehouses west and south, the river outside its south wall and round its east to the basin, quays stepping round the basin with two piers run out over the water and pinnace berths beside them, a shipyard, warehouses, the harbour master's office, a fish market and a sailors' tavern on the quays, a castle on its knoll in the west, a market square, the royal airship tower on its own square between the town and the port, a cathedral close and rows of terraced houses."
+type: "settlement"
+faction_ref: 'rareicon'
+sub_kind: "city"
+settlement_layout:
+    placement:
+        mode: 'fixed'
+        x: 390
+        y: 594
+    width: 230
+    depth: 260
+    terraces:
+        - { x: 0, y: 0, w: 230, d: 260, level: 0 }
+        - { x: 18, y: 142, w: 24, d: 24, level: 1 }
+    wall_storeys: 2
+    lots:
+        - { id: 'tower_sw', building_ref: 'corner-tower', x: 9, y: 28, facing: 'east' }
+        - { id: 'tower_s0', building_ref: 'tower', x: 40, y: 28, facing: 'north' }
+        - { id: 'south_gate', building_ref: 'gatehouse', x: 75, y: 28, facing: 'south' }
+        - { id: 'tower_s1', building_ref: 'tower', x: 120, y: 28, facing: 'north' }
+        - { id: 'river_watch', building_ref: 'storehouse', x: 147, y: 28, facing: 'north' }
+        - { id: 'west_gate', building_ref: 'gatehouse', x: 9, y: 60, facing: 'west' }
+        - { id: 'tower_w0', building_ref: 'tower', x: 9, y: 110, facing: 'east' }
+        - { id: 'tower_w1', building_ref: 'tower', x: 9, y: 170, facing: 'east' }
+        - { id: 'shore_watch', building_ref: 'bothy', x: 9, y: 214, facing: 'north' }
+        - { id: 'warehouse_0', building_ref: 'warehouse', x: 181, y: 82, facing: 'east' }
+        - { id: 'warehouse_1', building_ref: 'warehouse', x: 181, y: 106, facing: 'east' }
+        - { id: 'warehouse_2', building_ref: 'warehouse', x: 181, y: 130, facing: 'east' }
+        - { id: 'sailors_tavern', building_ref: 'sailors-tavern', x: 84, y: 194, facing: 'south' }
+        - { id: 'shipyard', building_ref: 'shipyard', x: 100, y: 192, facing: 'south' }
+        - { id: 'fish_market', building_ref: 'fish-market', x: 123, y: 192, facing: 'south' }
+        - { id: 'harbour_master', building_ref: 'harbour-master', x: 141, y: 192, facing: 'south' }
+        - { id: 'craft_a_0', building_ref: 'row-house', x: 20, y: 41, facing: 'south', terrace: 'craft_a' }
+        - { id: 'craft_a_1', building_ref: 'row-shop', x: 27, y: 41, facing: 'south', terrace: 'craft_a' }
+        - { id: 'craft_b_0', building_ref: 'row-house', x: 38, y: 41, facing: 'south', terrace: 'craft_b' }
+        - { id: 'craft_b_1', building_ref: 'row-house-wide', x: 45, y: 41, facing: 'south', terrace: 'craft_b' }
+        - { id: 'craft_b_2', building_ref: 'row-house', x: 52, y: 41, facing: 'south', terrace: 'craft_b' }
+        - { id: 'bakery', building_ref: 'bakery', x: 61, y: 41, facing: 'south' }
+        - { id: 'smithy', building_ref: 'smithy', x: 68, y: 41, facing: 'south' }
+        - { id: 'cheap_a_0', building_ref: 'row-house', x: 20, y: 54, facing: 'north', terrace: 'cheap_a' }
+        - { id: 'cheap_a_1', building_ref: 'row-house-wide', x: 27, y: 54, facing: 'north', terrace: 'cheap_a' }
+        - { id: 'cheap_a_2', building_ref: 'row-shop', x: 34, y: 54, facing: 'north', terrace: 'cheap_a' }
+        - { id: 'timber_w', building_ref: 'timber-townhouse', x: 45, y: 58, facing: 'north' }
+        - { id: 'cheap_b_0', building_ref: 'row-house', x: 57, y: 54, facing: 'north', terrace: 'cheap_b' }
+        - { id: 'cheap_b_1', building_ref: 'row-house', x: 64, y: 54, facing: 'north', terrace: 'cheap_b' }
+        - { id: 'se_a_0', building_ref: 'row-house', x: 101, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_a_1', building_ref: 'row-house-wide', x: 108, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_a_2', building_ref: 'row-house', x: 115, y: 41, facing: 'south', terrace: 'se_a' }
+        - { id: 'se_b_0', building_ref: 'row-shop', x: 124, y: 41, facing: 'south', terrace: 'se_b' }
+        - { id: 'se_b_1', building_ref: 'row-house', x: 133, y: 41, facing: 'south', terrace: 'se_b' }
+        - { id: 'townhouse_se', building_ref: 'townhouse', x: 142, y: 41, facing: 'south' }
+        - { id: 'guild_hall', building_ref: 'guild-hall', x: 101, y: 56, facing: 'north' }
+        - { id: 'se_c_0', building_ref: 'row-house', x: 115, y: 54, facing: 'north', terrace: 'se_c' }
+        - { id: 'se_c_1', building_ref: 'row-house', x: 122, y: 54, facing: 'north', terrace: 'se_c' }
+        - { id: 'se_d_0', building_ref: 'row-shop', x: 131, y: 54, facing: 'north', terrace: 'se_d' }
+        - { id: 'se_d_1', building_ref: 'row-house-wide', x: 140, y: 54, facing: 'north', terrace: 'se_d' }
+        - { id: 'bothy_se', building_ref: 'bothy', x: 149, y: 59, facing: 'north' }
+        - { id: 'merchants_guild', building_ref: 'merchants-guild', x: 84, y: 101, facing: 'south' }
+        - { id: 'city_hall', building_ref: 'city-hall', x: 99, y: 101, facing: 'south' }
+        - { id: 'trade_house', building_ref: 'trade-house', x: 114, y: 101, facing: 'south' }
+        - { id: 'bank', building_ref: 'bank', x: 133, y: 84, facing: 'west' }
+        - { id: 'station', building_ref: 'dock-tower-15x14', x: 148, y: 92, facing: 'south' }
+        - { id: 'broad_a_0', building_ref: 'row-house', x: 20, y: 78, facing: 'south', terrace: 'broad_a' }
+        - { id: 'broad_a_1', building_ref: 'row-shop', x: 27, y: 78, facing: 'south', terrace: 'broad_a' }
+        - { id: 'broad_a_2', building_ref: 'row-house', x: 36, y: 78, facing: 'south', terrace: 'broad_a' }
+        - { id: 'broad_b_0', building_ref: 'row-house-wide', x: 45, y: 78, facing: 'south', terrace: 'broad_b' }
+        - { id: 'broad_b_1', building_ref: 'row-house', x: 52, y: 78, facing: 'south', terrace: 'broad_b' }
+        - { id: 'west_inn', building_ref: 'inn', x: 20, y: 99, facing: 'north' }
+        - { id: 'lane_a_0', building_ref: 'row-house', x: 34, y: 97, facing: 'north', terrace: 'lane_a' }
+        - { id: 'lane_a_1', building_ref: 'row-house-wide', x: 41, y: 97, facing: 'north', terrace: 'lane_a' }
+        - { id: 'great_inn', building_ref: 'great-inn', x: 52, y: 90, facing: 'east' }
+        - { id: 'timber_a', building_ref: 'timber-townhouse', x: 20, y: 115, facing: 'south' }
+        - { id: 'timber_b', building_ref: 'timber-townhouse', x: 32, y: 115, facing: 'south' }
+        - { id: 'cottage_w', building_ref: 'cottage', x: 44, y: 115, facing: 'south' }
+        - { id: 'townhouse_w', building_ref: 'townhouse', x: 56, y: 115, facing: 'south', for_sale: true }
+        - { id: 'castle_se', building_ref: 'corner-tower', x: 57, y: 125, facing: 'north' }
+        - { id: 'castle_gate', building_ref: 'watch-gatehouse', x: 57, y: 140, facing: 'east' }
+        - { id: 'castle_ne', building_ref: 'corner-tower', x: 57, y: 186, facing: 'west' }
+        - { id: 'castle_store', building_ref: 'storehouse', x: 22, y: 131, facing: 'south' }
+        - { id: 'castle_smithy', building_ref: 'smithy', x: 47, y: 133, facing: 'south' }
+        - { id: 'keep', building_ref: 'keep', x: 24, y: 150, facing: 'south' }
+        - { id: 'barracks', building_ref: 'barracks', x: 22, y: 172, facing: 'south' }
+        - { id: 'castle_chapel', building_ref: 'chapel', x: 40, y: 172, facing: 'south' }
+        - { id: 'cathedral', building_ref: 'cathedral', x: 95, y: 131, facing: 'south' }
+        - { id: 'canons_0', building_ref: 'row-house', x: 79, y: 128, facing: 'south', terrace: 'canons' }
+        - { id: 'canons_1', building_ref: 'row-house', x: 86, y: 128, facing: 'south', terrace: 'canons' }
+        - { id: 'minster_0', building_ref: 'row-house', x: 140, y: 128, facing: 'south', terrace: 'minster' }
+        - { id: 'minster_1', building_ref: 'row-house-wide', x: 147, y: 128, facing: 'south', terrace: 'minster' }
+        - { id: 'ship_a_0', building_ref: 'row-house', x: 82, y: 168, facing: 'north', terrace: 'ship_a' }
+        - { id: 'ship_a_1', building_ref: 'row-shop', x: 89, y: 168, facing: 'north', terrace: 'ship_a' }
+        - { id: 'ship_a_2', building_ref: 'row-house', x: 98, y: 168, facing: 'north', terrace: 'ship_a' }
+        - { id: 'ship_b_0', building_ref: 'row-house', x: 139, y: 168, facing: 'north', terrace: 'ship_b' }
+        - { id: 'ship_b_1', building_ref: 'row-house', x: 146, y: 168, facing: 'north', terrace: 'ship_b', for_sale: true }
+        - { id: 'strand_a_0', building_ref: 'row-house', x: 20, y: 194, facing: 'north', terrace: 'strand_a' }
+        - { id: 'strand_a_1', building_ref: 'row-house', x: 27, y: 194, facing: 'north', terrace: 'strand_a' }
+        - { id: 'strand_a_2', building_ref: 'row-house-wide', x: 34, y: 194, facing: 'north', terrace: 'strand_a' }
+        - { id: 'strand_b_0', building_ref: 'row-shop', x: 43, y: 194, facing: 'north', terrace: 'strand_b' }
+        - { id: 'strand_b_1', building_ref: 'row-house', x: 52, y: 194, facing: 'north', terrace: 'strand_b' }
+        - { id: 'farmhouse_n', building_ref: 'farmhouse', x: 61, y: 198, facing: 'north' }
+        - { id: 'shore_a_0', building_ref: 'row-house', x: 20, y: 212, facing: 'south', terrace: 'shore_a' }
+        - { id: 'shore_a_1', building_ref: 'row-house', x: 27, y: 212, facing: 'south', terrace: 'shore_a' }
+        - { id: 'shore_a_2', building_ref: 'row-shop', x: 34, y: 212, facing: 'south', terrace: 'shore_a' }
+        - { id: 'cottage_n', building_ref: 'cottage', x: 45, y: 212, facing: 'south' }
+        - { id: 'coaching_inn', building_ref: 'coaching-inn', x: 57, y: 212, facing: 'south' }
+        - { id: 'mill', building_ref: 'mill', x: 62, y: 2, facing: 'north' }
+        - { id: 'lodge', building_ref: 'woodcutters-lodge', x: 10, y: 2, facing: 'north' }
+        - { id: 'mine_head', building_ref: 'mine-head', x: 22, y: 2, facing: 'north' }
+        - { id: 'byre', building_ref: 'byre', x: 34, y: 2, facing: 'north' }
+        - { id: 'weavers', building_ref: 'weavers-house', x: 48, y: 2, facing: 'north' }
+    walls:
+        - { x0: 15, y0: 31, x1: 40, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 46, y0: 31, x1: 75, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 100, y0: 31, x1: 120, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 126, y0: 31, x1: 147, y1: 31, storeys: 2, walk: true, name: "south wall" }
+        - { x0: 12, y0: 34, x1: 12, y1: 60, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 12, y0: 85, x1: 12, y1: 110, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 12, y0: 116, x1: 12, y1: 170, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 12, y0: 176, x1: 12, y1: 214, storeys: 2, walk: true, name: "west wall" }
+        - { x0: 13, y0: 128, x1: 57, y1: 128, storeys: 2, walk: true, name: "castle wall" }
+        - { x0: 60, y0: 131, x1: 60, y1: 140, storeys: 2, walk: true, name: "castle wall" }
+        - { x0: 60, y0: 165, x1: 60, y1: 186, storeys: 2, walk: true, name: "castle wall" }
+        - { x0: 13, y0: 189, x1: 57, y1: 189, storeys: 2, walk: true, name: "castle wall" }
+    grounds:
+        - { kind: 'water', x: 0, y: 12, w: 167, d: 7, name: "the river" }
+        - { kind: 'water', x: 160, y: 19, w: 7, d: 36, name: "the river" }
+        - { kind: 'water', x: 160, y: 55, w: 40, d: 7, name: "the river mouth" }
+        - { kind: 'water', x: 200, y: 55, w: 30, d: 205, name: "the harbour" }
+        - { kind: 'water', x: 166, y: 160, w: 34, d: 6, name: "the harbour" }
+        - { kind: 'water', x: 160, y: 166, w: 40, d: 94, name: "the harbour" }
+        - { kind: 'water', x: 95, y: 212, w: 65, d: 48, name: "the harbour" }
+        - { kind: 'water', x: 21, y: 238, w: 74, d: 22, name: "the harbour" }
+        - { kind: 'street', x: 80, y: 0, w: 15, d: 12, name: "the south road" }
+        - { kind: 'grass', x: 60, y: 0, w: 20, d: 10, name: "the mill green" }
+        - { kind: 'grass', x: 8, y: 0, w: 52, d: 9, name: "the south yards" }
+        - { kind: 'alley', x: 8, y: 9, w: 72, d: 2, name: "the yards path" }
+        - { kind: 'bridge', x: 80, y: 12, w: 15, d: 7, name: "the river bridge", span: 'north' }
+        - { kind: 'street', x: 80, y: 19, w: 15, d: 9, name: "the gate road" }
+        - { kind: 'street', x: 0, y: 65, w: 9, d: 15, name: "the west road" }
+        - { kind: 'street', x: 13, y: 67, w: 180, d: 11, name: "Broad Street" }
+        - { kind: 'street', x: 13, y: 34, w: 134, d: 7, name: "Wall Street" }
+        - { kind: 'street', x: 80, y: 41, w: 15, d: 26, name: "Market Street" }
+        - { kind: 'quay', x: 193, y: 62, w: 7, d: 98, name: "the East Quay" }
+        - { kind: 'quay', x: 153, y: 153, w: 47, d: 7, name: "the North Quay" }
+        - { kind: 'quay', x: 153, y: 153, w: 7, d: 59, name: "the North Quay" }
+        - { kind: 'quay', x: 160, y: 160, w: 6, d: 6, name: "the North Quay" }
+        - { kind: 'quay', x: 88, y: 205, w: 72, d: 7, name: "the Long Quay" }
+        - { kind: 'pier', x: 125, y: 212, w: 6, d: 28, name: "the Long Pier", span: 'north' }
+        - { kind: 'pier', x: 200, y: 110, w: 26, d: 6, name: "the East Pier", span: 'east' }
+        - { kind: 'street', x: 172, y: 78, w: 7, d: 75, name: "Harbour Street" }
+        - { kind: 'street', x: 80, y: 180, w: 73, d: 7, name: "Ship Street" }
+        - { kind: 'paving', x: 80, y: 78, w: 50, d: 22, name: "the market square" }
+        - { kind: 'paving', x: 140, y: 78, w: 30, d: 42, name: "the tower square" }
+        - { kind: 'street', x: 70, y: 78, w: 7, d: 57, name: "Castle Street" }
+        - { kind: 'lane', x: 16, y: 108, w: 54, d: 6, name: "Castle Lane" }
+        - { kind: 'paving', x: 13, y: 130, w: 44, d: 10, name: "the bailey" }
+        - { kind: 'paving', x: 13, y: 168, w: 44, d: 20, name: "the bailey" }
+        - { kind: 'paving', x: 13, y: 140, w: 3, d: 28, name: "the bailey" }
+        - { kind: 'paving', x: 44, y: 140, w: 13, d: 28, name: "the bailey" }
+        - { kind: 'paving', x: 36, y: 150, w: 8, d: 8, name: "the keep stair" }
+        - { kind: 'paving', x: 63, y: 135, w: 17, d: 35, name: "the castle green" }
+        - { kind: 'street', x: 77, y: 120, w: 95, d: 7, name: "Minster Street" }
+        - { kind: 'street', x: 130, y: 127, w: 7, d: 53, name: "Cross Street" }
+        - { kind: 'grass', x: 95, y: 143, w: 33, d: 22, name: "the close" }
+        - { kind: 'lane', x: 13, y: 205, w: 75, d: 6, name: "the Strand" }
+    props:
+        - { piece: 'lamp_post', x: 81.5, y: 80.5 }
+        - { piece: 'lamp_post', x: 128.5, y: 80.5 }
+        - { piece: 'lamp_post', x: 81.5, y: 98.5 }
+        - { piece: 'lamp_post', x: 128.5, y: 98.5 }
+        - { piece: 'market_cross', x: 105.5, y: 92.5 }
+        - { piece: 'stall_s', x: 88.5, y: 84.5 }
+        - { piece: 'stall_s', x: 88.5, y: 88.5 }
+        - { piece: 'stall_s', x: 91.5, y: 84.5 }
+        - { piece: 'stall_s', x: 91.5, y: 88.5 }
+        - { piece: 'stall_s', x: 94.5, y: 84.5 }
+        - { piece: 'stall_s', x: 94.5, y: 88.5 }
+        - { piece: 'stall_s', x: 116.5, y: 84.5 }
+        - { piece: 'stall_s', x: 116.5, y: 88.5 }
+        - { piece: 'stall_s', x: 119.5, y: 84.5 }
+        - { piece: 'stall_s', x: 119.5, y: 88.5 }
+        - { piece: 'stall_s', x: 122.5, y: 84.5 }
+        - { piece: 'stall_s', x: 122.5, y: 88.5 }
+        - { piece: 'stall_e', x: 83.5, y: 86.5 }
+        - { piece: 'stall_e', x: 83.5, y: 90.5 }
+        - { piece: 'stall_e', x: 127.5, y: 86.5 }
+        - { piece: 'stall_e', x: 127.5, y: 90.5 }
+        - { piece: 'crate', x: 89.5, y: 86.5 }
+        - { piece: 'crate', x: 117.5, y: 86.5 }
+        - { piece: 'crate', x: 126.5, y: 94.5 }
+        - { piece: 'sack', x: 84.5, y: 94.5 }
+        - { piece: 'well', x: 95.5, y: 96.5 }
+        - { piece: 'trough_x', x: 110.5, y: 81.5 }
+        - { piece: 'flag_staff', x: 97.5, y: 99.5 }
+        - { piece: 'flag_staff', x: 113.5, y: 99.5 }
+        - { piece: 'post_box', x: 125.5, y: 97.5 }
+        - { piece: 'lamp_post', x: 142.5, y: 80.5 }
+        - { piece: 'lamp_post', x: 168.5, y: 80.5 }
+        - { piece: 'lamp_post', x: 142.5, y: 118.5 }
+        - { piece: 'lamp_post', x: 168.5, y: 118.5 }
+        - { piece: 'bench_y', x: 143.5, y: 95.5 }
+        - { piece: 'bench_y', x: 143.5, y: 103.5 }
+        - { piece: 'flag_staff', x: 160.5, y: 88.5 }
+        - { piece: 'trough_y', x: 166.5, y: 90.5 }
+        - { piece: 'post_box', x: 145.5, y: 110.5 }
+        - { piece: 'well', x: 50.5, y: 150.5 }
+        - { piece: 'trough_y', x: 54.5, y: 155.5 }
+        - { piece: 'cart_x', x: 18.5, y: 183.5 }
+        - { piece: 'lamp_post', x: 36.5, y: 138.5 }
+        - { piece: 'lamp_post', x: 54.5, y: 138.5 }
+        - { piece: 'lamp_post', x: 16.5, y: 185.5 }
+        - { piece: 'lamp_post', x: 54.5, y: 185.5 }
+        - { piece: 'flag_staff', x: 72.5, y: 138.5 }
+        - { piece: 'lamp_post', x: 66.5, y: 138.5 }
+        - { piece: 'flag_staff', x: 72.5, y: 167.5 }
+        - { piece: 'lamp_post', x: 66.5, y: 167.5 }
+        - { piece: 'tree_round', x: 100.5, y: 150.5 }
+        - { piece: 'tree_round', x: 106.5, y: 150.5 }
+        - { piece: 'tree_round', x: 112.5, y: 150.5 }
+        - { piece: 'tree_round', x: 118.5, y: 150.5 }
+        - { piece: 'tree_round', x: 124.5, y: 150.5 }
+        - { piece: 'tree_round', x: 100.5, y: 160.5 }
+        - { piece: 'tree_round', x: 112.5, y: 160.5 }
+        - { piece: 'tree_round', x: 124.5, y: 160.5 }
+        - { piece: 'bench_y', x: 97.5, y: 155.5 }
+        - { piece: 'bench_y', x: 122.5, y: 155.5 }
+        - { piece: 'well', x: 76.5, y: 58.5 }
+        - { piece: 'woodpile_x', x: 76.5, y: 50.5 }
+        - { piece: 'well', x: 156.5, y: 50.5 }
+        - { piece: 'lamp_post', x: 44.5, y: 79.5 }
+        - { piece: 'lamp_post', x: 65.5, y: 79.5 }
+        - { piece: 'lamp_post', x: 135.5, y: 79.5 }
+        - { piece: 'lamp_post', x: 44.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 56.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 77.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 98.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 114.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 130.5, y: 65.5 }
+        - { piece: 'lamp_post', x: 148.5, y: 65.5 }
+        - { piece: 'flag_staff', x: 78.5, y: 42.5 }
+        - { piece: 'flag_staff', x: 97.5, y: 42.5 }
+        - { piece: 'flag_staff', x: 16.5, y: 64.5 }
+        - { piece: 'flag_staff', x: 16.5, y: 80.5 }
+        - { piece: 'crate', x: 192.5, y: 84.5 }
+        - { piece: 'barrel', x: 192.5, y: 100.5 }
+        - { piece: 'crate', x: 192.5, y: 108.5 }
+        - { piece: 'sack', x: 192.5, y: 124.5 }
+        - { piece: 'barrel', x: 192.5, y: 132.5 }
+        - { piece: 'crate', x: 192.5, y: 148.5 }
+        - { piece: 'crate', x: 98.5, y: 203.5 }
+        - { piece: 'crate', x: 121.5, y: 203.5 }
+        - { piece: 'crate', x: 139.5, y: 203.5 }
+        - { piece: 'well', x: 80.5, y: 215.5 }
+        - { piece: 'tree_round', x: 17.5, y: 225.5 }
+        - { piece: 'quay_steps_e', x: 200, y: 68.5, z: -1.5 }
+        - { piece: 'quay_steps_e', x: 200, y: 95.5, z: -1.5 }
+        - { piece: 'quay_steps_e', x: 200, y: 128.5, z: -1.5 }
+        - { piece: 'quay_steps_e', x: 160, y: 180.5, z: -1.5 }
+        - { piece: 'quay_steps_e', x: 160, y: 195.5, z: -1.5 }
+        - { piece: 'quay_steps_s', x: 196.5, y: 62, z: -1.5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Rare Port
+
+A walled harbour city where the river from Rareford meets the sea. The river comes in from the west outside the south wall, where the south gate crosses it by a bridge, and turns north round the town's east side to its mouth in the harbour basin. The basin lies in the city's north-east and opens to the sea; its shore steps down from the north edge to the east, and quays a wagon drives run along its steps: the East Quay with its warehouses and the East Pier, the North Quay, and the Long Quay, where the shipyard's slip, the fish market, the harbour master's office and the sailors' tavern stand along the water and the Long Pier runs out over it, berths for the pinnaces beside both piers and along the quays. The west gate opens onto Broad Street, which runs straight through the town to the East Quay, past the market square with the city hall and the guild halls on its north side, and the royal airship tower on its own square between the town and the port. The castle stands in the west behind its own wall, its keep a level up on a knoll and its gate opening east onto the castle green; north of the square stand the cathedral and its close, and along the north shore the Strand runs west from the Long Quay past the coaching inn. Round them all stand rows of terraced houses and shops, no row longer than three before a passage.
+
+<MapDBPanel data={frontmatter} />
+
+## Site
+
+Every building on a lot is its own row, named by `building_ref`; the site places each by the south-west tile of its footprint once turned, in tiles from the site's origin. The curtain wall's runs, the streets, the quays, the squares, the water, the bridge, the piers and what stands on them are written here, so the ground a house does not cover is still nobody's to grow a tree through.

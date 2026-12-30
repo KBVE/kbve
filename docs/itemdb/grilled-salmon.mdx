@@ -1,0 +1,47 @@
+---
+title: 'Grilled Salmon'
+template: splash
+sidebar:
+    label: 'Grilled Salmon'
+    hidden: true
+description: |
+    A side of salmon with the skin blistered black and the flesh just gone opaque.
+lore: |
+    The fishing families eat it the hour it lands and consider everything after that to be salting.
+ref: 'grilled-salmon'
+key: 801
+id: '01M6AR7ZHV2Y3YWVP8E6F13C4S'
+reviewed: '2024-01-01'
+name: 'Grilled Salmon'
+type_flags: 8
+img: '/assets/items/food/grilled-salmon.png'
+rarity: 'common'
+emoji: '🍣'
+stackable: true
+max_stack: 20
+buy_price: 14
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 30
+  restore_energy: 12
+  regen_per_second: 2
+  regen_duration: 8
+tags:
+  - rareicon
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Grilled at a hearth from a fresh [salmon](/itemdb/salmon/).
+
+</ItemLeaf>

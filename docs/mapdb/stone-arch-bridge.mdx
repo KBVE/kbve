@@ -1,0 +1,41 @@
+---
+id: "01M4PSNZBC4CZQDX5HX5J141P5"
+ref: "stone-arch-bridge"
+drafted: false
+name: "Stone Arch Bridge"
+title: "Stone Arch Bridge"
+template: splash
+sidebar:
+    label: "Stone Arch Bridge"
+    hidden: true
+description: "A bridge of dressed stone on arches, with a parapet down each side: what a highway crosses water on, and a town's streets its river and moat."
+type: "building"
+sub_kind: "bridge"
+bridge:
+    ways: ['highway', 'street']
+    max_span: 24
+    deck_rise: 1.5
+    ramp: 5
+    parapet_height: 1.0
+    deck_material: 'stone'
+    side_material: 'stone'
+    deck: 'bridge_deck'
+    side: 'bridge_rail'
+    abutment: 'bridge_abutment'
+    arch: 'bridge_arch'
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Stone Arch Bridge
+
+A highway does not ford. Where one meets a river or a pond it crosses on stone: a deck of setts over a run of arches, a coped parapet down each side, and an abutment where each end meets the bank.
+
+## Game Role
+
+- **Carries** highways between towns, and a town's own streets over its river and moat.
+- **Span** at most 24 tiles of deck, bank to bank; wider water is gone round.
+- **Stands** its crown 1.5 tiles over the water it crosses, climbing to it over 5 tiles from each bank; over a town's sunk water it lies level with the street.
+- **Walked** as the ground is: a body on the deck walks, it does not wade, and its parapets are solid.
+
+<MapDBPanel data={frontmatter} />

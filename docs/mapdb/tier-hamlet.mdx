@@ -1,0 +1,49 @@
+---
+id: "01M636JD9FASVG19ZTY46X3H9T"
+ref: "tier-hamlet"
+drafted: false
+name: "Hamlet Plan"
+title: "Hamlet Plan"
+template: splash
+sidebar:
+    label: "Hamlet Plan"
+    hidden: true
+description: "A few houses on a lane round a green: how a hamlet is laid out from its node."
+type: "settlement"
+sub_kind: "tier"
+place_tier:
+    reach: 22
+    square_across: 5
+    square_deep: 5
+    main_street: 'lane'
+    lane: 'lane'
+    block: 0
+    through: true
+    crosses: 0
+    parallels: 0
+    one_side: false
+    ring: 0
+    gap: 3
+    houses_least: 2
+    houses_most: 5
+    gardens: 4
+    dense: 0
+    loose: 1
+    fields: 0
+    by_beds: false
+    commute_share: 30
+    commute_reach: 480
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Hamlet Plan
+
+A hamlet is a lane through a green and a handful of houses spread loose along it, each with room round it and most with a garden behind.
+
+## Game Role
+
+- **Reaches** 22 tiles from its node to the edge of its streets.
+- **Houses** 2 to 5.
+
+<MapDBPanel data={frontmatter} />

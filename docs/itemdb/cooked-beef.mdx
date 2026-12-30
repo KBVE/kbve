@@ -11,8 +11,10 @@ lore: |
 ref: 'cooked-beef'
 key: 526
 id: '01KPTSDW06VFDEQZXX9YD0QDET'
+reviewed: '2024-01-01'
 name: 'Cooked Beef'
 type_flags: 8
+img: '/assets/items/food/cooked-beef.png'
 rarity: 'uncommon'
 emoji: '🥩'
 stackable: true
@@ -23,8 +25,11 @@ action: 'consume'
 pool_group: 'food'
 food:
   restore_energy: 50
-  perishable: true
-  shelf_life_seconds: 259200
+tags:
+  - meal
+wear:
+  life: 3
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

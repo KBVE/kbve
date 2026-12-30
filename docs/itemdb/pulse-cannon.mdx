@@ -1,0 +1,70 @@
+---
+title: 'Pulse Cannon'
+template: splash
+sidebar:
+    label: 'Pulse Cannon'
+    hidden: true
+description: |
+    A light cannon for a wing mount, firing where the nose points in short bright pulses.
+lore: |
+    Two of these and a steady hand are most of what a fighter is.
+ref: 'pulse-cannon'
+key: 1502
+id: '01M817ZTR9ZX9JR38TFVJH2GR1'
+reviewed: '2024-01-01'
+name: 'Pulse Cannon'
+type_flags: 66048
+img: '/assets/items/ship/pulse-cannon.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 500
+sell_price: 250
+emoji: '🔫'
+weight: 5.0
+tags:
+  - rentearth
+  - ship-module
+# Range in vehicledb units, read at a tenth of a metre in rentearth.
+weapon:
+    range: 1500
+    attack_speed: 2.0
+    min_damage: 8
+    max_damage: 12
+    crit_chance: 0.05
+    crit_damage: 1.5
+module:
+    kind: 'weapon'
+    size: 'small'
+    stats:
+        - stat: 'power'
+          add: -2
+        - stat: 'mass'
+          add: 1
+recipes:
+    - skill: 'engineering'
+      skill_level: 20
+      xp_reward: 80
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 3
+          - item_ref: 'scrap-metal'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -1,0 +1,69 @@
+---
+id: "01M4MCSMXMST28SJTJW5XF8HB5"
+ref: "bakery"
+drafted: false
+name: "Bakery"
+title: "Bakery"
+template: splash
+sidebar:
+    label: "Bakery"
+    hidden: true
+description: "A bakery: a shop with its counter and bread racks, and the bakehouse behind with the oven."
+type: "building"
+sub_kind: "shop"
+interactable: true
+blocks_movement: true
+footprint_width: 5
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "food", priority: 2, capacity: 0 }
+    - { kind: "merchant", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'y'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 5, d: 6 }
+        - { storey: 0, purpose: 'kitchen', x: 0, y: 6, w: 5, d: 4 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'shop_window' }
+        - { storey: 0, x: 4, y: 2, side: 'east', gap: 'shop_window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 0, y: 7, side: 'west', gap: 'window' }
+        - { storey: 0, x: 4, y: 7, side: 'east', gap: 'window' }
+        - { storey: 0, x: 3, y: 9, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 3, y: 3 }
+        - { storey: 0, piece: 'bread_x', x: 0, y: 5 }
+        - { storey: 0, piece: 'bread_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'bread_x', x: 3, y: 5 }
+        - { storey: 0, piece: 'bread_x', x: 4, y: 5 }
+        - { storey: 0, piece: 'crate', x: 0, y: 0 }
+        - { storey: 0, piece: 'oven', x: 2, y: 9 }
+        - { storey: 0, piece: 'sack', x: 0, y: 9 }
+        - { storey: 0, piece: 'woodpile_x', x: 1, y: 9 }
+        - { storey: 0, piece: 'ltable_x', x: 3, y: 7 }
+        - { storey: 0, piece: 'ltable_x', x: 4, y: 7 }
+        - { storey: 0, piece: 'barrel', x: 4, y: 9 }
+    outside:
+        - { kind: 'sign', piece: 'sign_bakery_x', x: 3.5, y: 0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Bakery
+
+A bakery: a shop with its counter and bread racks, and the bakehouse behind with the oven.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 5 by 10 tiles, 1 storey. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

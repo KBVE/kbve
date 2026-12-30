@@ -1,0 +1,104 @@
+---
+title: 'Storehouse Keeper'
+template: splash
+sidebar:
+    label: 'Storehouse Keeper'
+    hidden: true
+description: |
+    Keeps the town's storehouse, its tallies of grain and salt, and the key on a cord round the neck.
+ref: 'storehouse-keeper'
+id: '01M4MNGNWZY719RTFD2KZN3E1B'
+name: 'Storehouse Keeper'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - town-pays
+    - works-at-crate
+    - works-in-storehouse
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ash-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} knows where everything in the house is. I only know the storehouse."
+    - trigger: 'greet'
+      messages:
+          - "Sign the tally if you're taking anything."
+          - "Sacks on the left, barrels on the right."
+          - "It's all counted, mind."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the stores are short again. Not my fault."
+          - "The salt's damp again."
+          - "Somebody's been at the oats."
+          - "Two crates short and nobody knows a thing."
+          - "Rats in the far corner."
+          - "The carts were late from the field."
+    - trigger: 'asleep'
+      messages:
+          - "The store's locked. Come back at six."
+          - "Nothing leaves at night."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the crates of the storehouse, by the `works-in-storehouse` tag, before any other trade with a piece there.
+
+</NpcLeaf>

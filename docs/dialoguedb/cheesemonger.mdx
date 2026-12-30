@@ -1,0 +1,91 @@
+---
+title: "Cheesemonger — Dialogue"
+template: splash
+sidebar:
+  label: "Cheesemonger"
+  hidden: true
+description: "Conversation graph for whoever keeps a dairy stall on the square."
+ref: "cheesemonger"
+id: "01M80GM5G3DQNEEPNRN1YHA89P"
+name: "Cheesemonger"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Morning, {{player}}. Eggs are this morning's. The cheese is older, but it's meant to be."
+    - "Come in under the awning. The sun's no friend to a soft cheese."
+    - "You've caught me before noon. After noon there's nothing left but the cloth."
+    - "Hello. Mind the straw, it gets everywhere and I'm the one who sweeps it."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I do you for?"
+  choices:
+    - id: "ask_cheese"
+      label: "Which cheese is good today?"
+      next_node_id: "cheese"
+      order: 0
+    - id: "ask_cloth"
+      label: "Why the damp cloth?"
+      next_node_id: "cloth"
+      order: 1
+    - id: "ask_eggs"
+      label: "How fresh are the eggs, really?"
+      next_node_id: "eggs"
+      order: 2
+    - id: "ask_square"
+      label: "What's the talk on the square?"
+      next_node_id: "square"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the stall.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "cheese"
+  kind: "random_line"
+  texts:
+    - "The hard one. It's had a year to think about it and it's come out well."
+    - "The soft one goes by tonight whether you buy it or not. Price reflects that."
+    - "All of them, if you ask me. Ask the henwife which ones get kept back at the farm."
+    - "Taste the corner. I don't mind. Most people who taste, buy."
+  next_node_id: "menu"
+- id: "cloth"
+  kind: "random_line"
+  texts:
+    - "Keeps the rind from cracking. A cracked rind lets the air in, and the air is nobody's friend."
+    - "Cheese sweats in the sun the same as you do. The cloth keeps it from noticing."
+    - "My mother used linen. I use linen. Somebody tried canvas once and we don't talk about it."
+  next_node_id: "menu"
+- id: "eggs"
+  kind: "random_line"
+  texts:
+    - "This morning's. I collect them myself before the square opens."
+    - "Put one in a bowl of water. If it sinks it's fresh. If it floats, it isn't mine."
+    - "Straw keeps them from rolling and the shade keeps them honest. Buy them today, though."
+    - "Fresher than the bakery's bread, and I'll say so at the oven door."
+  next_node_id: "menu"
+- id: "square"
+  kind: "random_line"
+  texts:
+    - "The watch chased a purse-lifter clean through the fish stalls. Ruined a crate of trout. Nobody caught anybody."
+    - "The airship ran late again. Half the square stood looking up for an hour."
+    - "Flour's up, so the baker's cross, so everyone's cross. That's the whole of it."
+    - "Somebody's selling cheese out of a cart by the gate. Cheaper. Also worse."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come early next time. The good ones go first."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a cheesemonger says across the stall. It keeps no memory of the player: every cheesemonger shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

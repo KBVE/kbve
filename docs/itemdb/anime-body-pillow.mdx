@@ -11,6 +11,7 @@ lore: |
 ref: 'anime-body-pillow'
 key: 30
 id: '01JWFA5N2C1SFDP1S7331YF4A6'
+reviewed: '2024-01-01'
 name: 'Anime Body Pillow'
 type_flags: 418
 img: '/assets/items/set/memes/lewdchat/anime-body-pillow.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 3.4
 effects: 'Restores morale. Reduces loneliness debuff. May alter dreams.'
 buy_price: 160
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 0
 cooldown: 69
@@ -88,7 +92,6 @@ Either way, you sleep better.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/pillow_altar.webp"
   defaultId="01HTXYZPIL001"
   onChoice="trackChoice"
   options={[

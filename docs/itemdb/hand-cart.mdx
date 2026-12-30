@@ -1,0 +1,67 @@
+---
+title: 'Hand Cart'
+template: splash
+sidebar:
+    label: 'Hand Cart'
+    hidden: true
+description: |
+    A two-wheeled hand cart with a plank bed and shafts down to the ground, loaded with straw.
+lore: |
+    The cart carries everything a household owns once in a generation and the harvest every year between. Its wheels are replaced so often that nobody can say how old the cart is.
+ref: 'hand-cart'
+key: 729
+id: '01M4QHMR9SEPYG8NV4BCRYJRYY'
+reviewed: '2024-01-01'
+name: 'Hand Cart'
+type_flags: 1048576
+img: '/assets/items/furniture/hand-cart.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🛒'
+weight: 45.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - outdoor
+place:
+  piece: 'cart'
+  mount: 'ground'
+  turned: ['cart_x', 'cart_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.45
+    high_x: 0.5
+    high_y: 0.45
+container:
+  storage_slots: 18
+recipes:
+    - skill: 'crafting'
+      skill_level: 5
+      xp_reward: 30
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 5
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

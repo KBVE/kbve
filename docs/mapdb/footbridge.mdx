@@ -1,0 +1,29 @@
+---
+id: "01MA3CVA5JG1Z6114FHJ2VKVKH"
+ref: "footbridge"
+drafted: false
+name: "Footbridge"
+title: "Footbridge"
+template: splash
+sidebar:
+    label: "Footbridge"
+    hidden: true
+description: "Planks on posts over a brook, a hand rail each side; the ford beside it is quicker."
+type: "prop"
+tags:
+    - chuckrpg
+sub_kind: "footbridge"
+interactable: false
+destructible: false
+blocks_movement: false
+collision_radius: 4.5
+collision_height: 0.8
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Footbridge
+
+It stands on its near bank and reaches over the water: its collision radius is how far out the deck begins, its height how high the deck stands over that bank. The deck is not walked; the ford beside it is.
+
+<MapDBPanel data={frontmatter} />

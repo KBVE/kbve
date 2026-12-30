@@ -1,0 +1,56 @@
+---
+title: 'Iron Pickaxe'
+template: splash
+sidebar:
+    label: 'Iron Pickaxe'
+    hidden: true
+description: |
+    A drawn iron pick, the point hardened in the trough and ground on a wheel.
+lore: |
+    Miners keep these oiled and do not lend them.
+ref: 'iron-pickaxe'
+key: 905
+id: '01M93397BV5H1N5QMF50518RVH'
+reviewed: '2024-01-01'
+name: 'Iron Pickaxe'
+type_flags: 4
+img: '/assets/items/tools/iron-pickaxe.png'
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 320
+sell_price: 160
+emoji: '⛏️'
+equipped: true
+tool:
+  bite: 3
+  spares: 2
+wear:
+  life: 900
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 2
+  garment:
+    slot: 'pick'
+    pick: 1
+    dye: 'iron'
+grid:
+  width: 2
+  height: 3
+tags:
+  - rareicon
+  - isometric
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Two points of bite and a longer life than bronze.
+
+</ItemLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'microchip-motherboard'
 key: 19
 id: '01J2GHZQ9CXY89NB7NS5Q2DRMM'
+reviewed: '2024-01-01'
 name: 'Microchip Motherboard'
 type_flags: 407
 img: '/assets/items/skills/technology/materials/microchip_motherboard.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 0.7
 effects: 'Core component for robots, drones, and terminal upgrades.'
 buy_price: 650
-durability: 300
+wear:
+  life: 300
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 4
 cooldown: 2
@@ -88,7 +92,6 @@ Some engineers believe if you align five boards under a blood moon, they boot in
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/motherboard_grid.webp"
   defaultId="01HTXYZCHIP001"
   onChoice="trackChoice"
   options={[

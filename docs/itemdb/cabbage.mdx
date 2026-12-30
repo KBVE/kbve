@@ -1,0 +1,48 @@
+---
+title: 'Cabbage'
+template: splash
+sidebar:
+    label: 'Cabbage'
+    hidden: true
+description: |
+    A tight round head of pale green leaves, heavy for its size, with the outer leaves torn back where the slugs had first claim.
+lore: |
+    Kept through the winter in a cool corner and cut a leaf at a time, a cabbage feeds a family longer than anything else the garden gives.
+ref: 'cabbage'
+key: 1679
+id: '01MAJGTW8QS2HAH53SSFADEY38'
+reviewed: '2024-01-01'
+name: 'Cabbage'
+type_flags: 72
+img: '/assets/items/food/cabbage.png'
+rarity: 'common'
+emoji: '🥬'
+stackable: true
+max_stack: 30
+buy_price: 4
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 10
+tags:
+  - crated
+  - sacked
+  - chuckrpg
+wear:
+  life: 21
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+</ItemLeaf>

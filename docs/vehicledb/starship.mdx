@@ -1,0 +1,380 @@
+---
+title: 'Starship'
+template: splash
+sidebar:
+    label: 'Starship'
+    hidden: true
+description: |
+    The crew's ship: a walkable hauler with a cargo hold behind a ramp, a passenger deck, a cockpit up the stairs and two great engines astern.
+ref: 'starship'
+id: '01M8CTC129TXMBXG9FDRWD64Y3'
+name: 'Starship'
+medium: 'space'
+class: 'transport'
+games:
+    - 'rentearth'
+hull:
+    scale: 1.0
+    facings: 32
+    # In the ship's own frame (x starboard, y up, z astern), from the middle
+    # of its footprint at its soles, as rentearth lays the Spaceship Kit's
+    # landed ship out (ships/spaceship_kit): its two reactor nacelles' rear
+    # faces, measured off their meshes, 4.3 m across; their flames a big
+    # hauler's, twice the nacelle's length.
+    centre:
+        x: 0.0
+        y: 5.0
+        z: 0.0
+    thrusters:
+        - name: 'main_port'
+          main: true
+          position:
+              x: -11.47
+              y: 6.52
+              z: 25.39
+          direction:
+              x: 0
+              y: 0
+              z: 1.0
+          radius: 2.1
+          length: 18.0
+        - name: 'main_starboard'
+          main: true
+          position:
+              x: 11.48
+              y: 6.52
+              z: 25.39
+          direction:
+              x: 0
+              y: 0
+              z: 1.0
+          radius: 2.1
+          length: 18.0
+    # Boxes round the kit's eleven lamps: the hold astern of the passenger
+    # deck's door, the passenger deck under the upper one, and the cockpit
+    # forward of the upper deck's crates.
+    circuits:
+        - id: 'hold'
+          low:
+              x: -6.0
+              y: 1.5
+              z: 11.5
+          high:
+              x: 6.0
+              y: 10.5
+              z: 28.0
+          standby: 0.3
+          opens_to:
+              - 'lower'
+          outward: true
+        - id: 'lower'
+          low:
+              x: -6.0
+              y: 1.5
+              z: -18.0
+          high:
+              x: 6.0
+              y: 5.8
+              z: 11.5
+          standby: 0.25
+          opens_to:
+              - 'hold'
+        - id: 'upper'
+          low:
+              x: -6.0
+              y: 5.8
+              z: -18.0
+          high:
+              x: 6.0
+              y: 10.5
+              z: 11.5
+          standby: 0.25
+          opens_to:
+              - 'cockpit'
+        - id: 'cockpit'
+          low:
+              x: -6.0
+              y: 5.0
+              z: -30.0
+          high:
+              x: 6.0
+              y: 10.5
+              z: -18.0
+          standby: 0.4
+          opens_to:
+              - 'upper'
+          outward: true
+# The hull alone: what its drives, helm and core add is theirs. Stock, it
+# flies at some 900 and turns as a big ship does; with no drive working it
+# barely crawls, and with no core running nothing aboard does.
+stats:
+    - stat: 'speed'
+      value: 200
+    - stat: 'acceleration'
+      value: 90
+    - stat: 'turn'
+      value: 0.45
+    - stat: 'hull'
+      value: 900
+    - stat: 'shield'
+      value: 0
+    - stat: 'power'
+      value: 0
+    - stat: 'mass'
+      value: 300
+    - stat: 'seats'
+      value: 9
+# In the hull's frame as the thrusters are (x starboard, y up, z astern),
+# read off the kit's layout: each mount at the piece that draws what it
+# comes with, those pieces named in `pieces`.
+mounts:
+    - id: 'engine-port'
+      at:
+          x: -4.2
+          y: 6.59
+          z: 14.8
+      facing: 3.1415927
+      size: 'large'
+      takes:
+          - 'engine'
+      pieces:
+          - 'ship_parts__sm_reactor_right__vcabc62'
+    - id: 'engine-starboard'
+      at:
+          x: 4.2
+          y: 6.59
+          z: 14.8
+      facing: 3.1415927
+      size: 'large'
+      takes:
+          - 'engine'
+      pieces:
+          - 'ship_parts__sm_reactor_left__vcabc62'
+    - id: 'turret-dorsal'
+      at:
+          x: -0.01
+          y: 10.53
+          z: 15.78
+      arc: 3.1415927
+      size: 'medium'
+      takes:
+          - 'weapon'
+      pieces:
+          - 'ship_parts__sm_turret_bottoom'
+          - 'ship_parts__sm_turret_top'
+    - id: 'turret-port'
+      at:
+          x: -2.78
+          y: 5.72
+          z: -13.08
+      arc: 3.1415927
+      size: 'medium'
+      takes:
+          - 'weapon'
+      pieces:
+          - 'ship_parts__sm_turret_bottoom'
+          - 'ship_parts__sm_turret_top'
+    - id: 'turret-starboard'
+      at:
+          x: 2.84
+          y: 5.72
+          z: -12.74
+      arc: 3.1415927
+      size: 'medium'
+      takes:
+          - 'weapon'
+      pieces:
+          - 'ship_parts__sm_turret_bottoom'
+          - 'ship_parts__sm_turret_top'
+    - id: 'core'
+      at:
+          x: -3.82
+          y: 2.7
+          z: 13.34
+      facing: 0.03
+      inside: true
+      takes:
+          - 'reactor'
+      pieces:
+          - 'ship_computer__sm_computer_06'
+    - id: 'helm'
+      at:
+          x: -1.97
+          y: 5.97
+          z: -20.99
+      inside: true
+      takes:
+          - 'utility'
+      pieces:
+          - 'ship_computer__sm_computer_01'
+          - 'ship_computer__sm_computer_03'
+    - id: 'galley'
+      at:
+          x: -1.98
+          y: 5.87
+          z: -5.05
+      facing: 1.54
+      inside: true
+      takes:
+          - 'utility'
+      pieces:
+          - 'kitchen__sm_kitchen_01'
+          - 'kitchen__sm_kitchen_cooking_plate'
+    - id: 'bench'
+      at:
+          x: 0.35
+          y: 3.34
+          z: 0.7
+      facing: 0.01
+      inside: true
+      takes:
+          - 'utility'
+      pieces:
+          - 'kitchen__sm_kitchen_01'
+    - id: 'berth-upper'
+      at:
+          x: -3.74
+          y: 5.78
+          z: 2.53
+      facing: -0.07
+      inside: true
+      takes:
+          - 'cabin'
+      pieces:
+          - 'bed__sm_bed_02'
+    - id: 'berth-fore'
+      at:
+          x: 3.56
+          y: 3.32
+          z: -0.31
+      facing: -1.53
+      inside: true
+      takes:
+          - 'cabin'
+      pieces:
+          - 'bed__sm_bed_01'
+    - id: 'berth-aft'
+      at:
+          x: 3.93
+          y: 3.28
+          z: 6.62
+      facing: 3.17
+      inside: true
+      takes:
+          - 'cabin'
+      pieces:
+          - 'bed__sm_bed_01'
+    - id: 'hold-port'
+      at:
+          x: 2.3
+          y: 2.7
+          z: 18.9
+      inside: true
+      takes:
+          - 'cargo'
+      pieces:
+          - 'crate__sm_crate_02'
+          - 'crate__sm_crate_02'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+    - id: 'hold-starboard'
+      at:
+          x: -2.3
+          y: 2.7
+          z: 15.5
+      inside: true
+      takes:
+          - 'cargo'
+      pieces:
+          - 'crate__sm_crate_01'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+    - id: 'deck-port'
+      at:
+          x: 1.25
+          y: 5.97
+          z: -16.0
+      inside: true
+      takes:
+          - 'cargo'
+      pieces:
+          - 'crate__sm_crate_03'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_01'
+          - 'crate__sm_circular_crate_02'
+    - id: 'deck-starboard'
+      at:
+          x: -1.55
+          y: 6.0
+          z: -13.8
+      inside: true
+      takes:
+          - 'cargo'
+      pieces:
+          - 'crate__sm_crate_02'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_crate_03'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+          - 'crate__sm_circular_crate_02'
+# Second-hand: some of it is worn when the crew takes it on.
+stock:
+    - item: 'hauler-drive'
+      mount: 'engine-port'
+    - item: 'hauler-drive'
+      mount: 'engine-starboard'
+    - item: 'hull-turret'
+      mount: 'turret-dorsal'
+    - item: 'hull-turret'
+      mount: 'turret-port'
+      wear: 0.5
+    - item: 'hull-turret'
+      mount: 'turret-starboard'
+    - item: 'ship-core'
+      mount: 'core'
+    - item: 'helm-console'
+      mount: 'helm'
+      wear: 0.2
+    - item: 'galley-hob'
+      mount: 'galley'
+      wear: 0.15
+    - item: 'ship-workbench'
+      mount: 'bench'
+    - item: 'ship-berth'
+      mount: 'berth-upper'
+    - item: 'ship-berth'
+      mount: 'berth-fore'
+    - item: 'ship-berth'
+      mount: 'berth-aft'
+      wear: 0.6
+    - item: 'cargo-rack'
+      mount: 'hold-port'
+    - item: 'cargo-rack'
+      mount: 'hold-starboard'
+    - item: 'cargo-rack'
+      mount: 'deck-port'
+    - item: 'cargo-rack'
+      mount: 'deck-starboard'
+      wear: 0.3
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+The ship the crew lives on and travels in, laid out from Laya Design's Spaceship Kit. Its ramp lets down from the hold astern, steps fold out to a door in its flank, and nine seats wait inside: six in the cockpit up the stairs, three on the passenger deck beyond the hold.
+
+</VehicleLeaf>

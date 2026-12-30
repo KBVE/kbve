@@ -1,0 +1,31 @@
+---
+id: "01M82HKDHF0E3F5VN0B2P9KMCE"
+ref: "cirrus-high-pads"
+drafted: false
+name: "The High Pads"
+title: "The High Pads"
+template: splash
+sidebar:
+    label: "The High Pads"
+    hidden: true
+description: "A cluster of smaller landing pads east of the concourse, some raised high on pylons, for couriers and private ships."
+type: "landmark"
+sub_kind: "landing_pads"
+settlement_ref: "cirrus"
+tags:
+    - rentearth
+    - sky-city
+lore: |
+    East of the concourse the High Pads stand in tiers, a dozen smaller decks for couriers, private ships and anyone who would rather not be seen on the Grand Deck. The highest sit on pylons almost ninety metres over the rest of the city, reached by lift or by flying in.
+credits: |
+    City model and layout: "Open World Science fiction City" by Laya Design (Fab, Standard License).
+extensions:
+    - { key: region, string_value: "500 -10 -380 667 100 -180" }
+    - { key: view, string_value: "Secondary Landing Pad" }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+<MapDBPanel data={frontmatter} />
+
+East of the concourse the High Pads stand in tiers, a dozen smaller decks for couriers, private ships and anyone who would rather not be seen on the Grand Deck. The highest sit on pylons almost ninety metres over the rest of the city, reached by lift or by flying in.

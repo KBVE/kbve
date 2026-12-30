@@ -10758,6 +10758,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-registry"
+version = "0.1.0"
+dependencies = [
+ "kbve-i18n",
+ "kbve-proto",
+ "kinetree",
+ "prost 0.14.4",
+ "prost-reflect",
+ "prost-types 0.14.4",
+ "serde",
+ "serde_json",
+ "ulid",
+]
+
+[[package]]
 name = "kbve_wgpu"
 version = "0.1.0"
 dependencies = [

@@ -11,13 +11,32 @@ lore: |
 ref: 'iron-sword'
 key: 551
 id: '01KTVTRAB13YSPZYF986TXQJSZ'
+reviewed: '2024-01-01'
 name: 'Iron Sword'
 type_flags: 513
+img: '/assets/items/weapons/iron-sword.png'
 rarity: 'common'
 stackable: false
 max_stack: 1
-buy_price: 40
+buy_price: 160
 equipped: true
+wear:
+  life: 600
+  per_use: 1
+  per_day: 0.5
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 3
+  garment:
+    slot: 'sword'
+    pick: 2
+    dye: 'wood'
+grid:
+  width: 1
+  height: 3
+tags:
+  - chuckrpg
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

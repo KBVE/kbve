@@ -11,6 +11,7 @@ lore: |
 ref: 'vanguard-greaves'
 key: 612
 id: '01KXFBEGM1AND3T0XSCAC2WRXZ'
+reviewed: '2024-01-01'
 name: 'Vanguard Greaves'
 type_flags: 514
 consumable: false
@@ -43,15 +44,38 @@ tags:
   - armor
   - vanguard
   - herbmail
+  - chuckrpg
 sources:
   - source_type: 'vendor'
     source_name: 'Garrison quartermaster'
+wear:
+  life: 400
+  per_day: 0.5
+  worn_per_day: 20
+variant:
+  of_ref: 'blackened-greaves'
+  recolours:
+    - { from: '#0d0d14', to: '#1b1e29' }
+    - { from: '#1a1a24', to: '#323746' }
+    - { from: '#262733', to: '#4a5163' }
+    - { from: '#373947', to: '#69738a' }
+    - { from: '#4d5162', to: '#8f9bb0' }
+    - { from: '#6d7386', to: '#bcc6d3' }
+    - { from: '#a3abbd', to: '#eef3f7' }
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 <ItemLeaf data={frontmatter}>
 
 ## Overview
+
+<Aside type="caution" title="Deprecated">
+This piece belonged to herbmail-game's SIDEKICK outfits, which no game in
+this workspace reads any more. Its `model` is kept so the row still decodes,
+and no new item is given one.
+</Aside>
+
 
 </ItemLeaf>

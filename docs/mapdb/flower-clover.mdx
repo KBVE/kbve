@@ -1,0 +1,36 @@
+---
+id: "01M315GS14VTGYEXZYGD8F6B84"
+ref: "flower-clover"
+drafted: false
+name: "Red Clover"
+title: "Red Clover"
+template: splash
+sidebar:
+    label: "Red Clover"
+    hidden: true
+description: "A squat rose-pink head of many small tubes, each holding a bead of nectar at the bottom."
+type: "resource_node"
+sub_kind: "clover"
+interactable: true
+destructible: true
+harvest_yield: 1
+max_amount: 50
+initial_amount: 50
+harvest_time_ms: 400
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "gather-clover"
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Red Clover
+
+Filler between the flowers you notice, which a meadow needs as much as the ones you do. The bees and the soil both do better where it grows.
+
+<MapDBPanel data={frontmatter} />

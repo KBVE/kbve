@@ -1,0 +1,78 @@
+---
+title: 'Goblin Mage'
+template: splash
+sidebar:
+    label: 'Goblin Mage'
+    hidden: true
+description: |
+    One of five in a city's squad of magi, in the chapel's woad linen: frail in a scrap, and deadly from across one with an ice shard wand.
+ref: 'goblin-mage'
+id: '01M522AHNXQWERCJZ0YMH554AF'
+name: 'Goblin Mage'
+type_flags: 1
+rarity: 'uncommon'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+kin: 'goblin'
+calling: 'mage'
+level: 2
+stats:
+    hp: 26
+    max_hp: 26
+    attack: 2
+    defense: 1
+    speed: 5
+    armor: 0
+    mp: 60
+    max_mp: 60
+    max_ep: 100
+    strength: 4
+    agility: 10
+    intelligence: 18
+    will: 12
+    move_speed: 0.9
+    ep_regen: 5
+behavior:
+    movement_type: patrol
+    first_strike: false
+faction:
+    faction_id: rareicon
+games:
+    - rareicon
+tags:
+    - magi
+    - heals-by-item
+equipment:
+    equipped:
+        - slot: head
+          item_ref: linen-witch-hat
+        - slot: chest
+          item_ref: linen-vestment-top
+        - slot: legs
+          item_ref: linen-vestment-bottom
+        - slot: feet
+          item_ref: leather-boots
+        - slot: main_hand
+          item_ref: ice-shard-wand
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Stand clear of the line. Shards don't ask whose back they hit."
+          - "The chapel sent us. The hat was not my idea."
+          - "Keep your distance and I'll keep mine."
+    - trigger: 'asleep'
+      messages:
+          - "Resting the pool. Come back when it's full."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A city's squad of magi is five of these, raised by the simulation beside its
+scouts and walking the same beat. Where a scout closes, a mage keeps its
+distance and looses ice shards from its wand, paid for out of a pool that its
+hat and vestment more than double.
+
+</NpcLeaf>

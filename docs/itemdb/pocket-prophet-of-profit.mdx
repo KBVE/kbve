@@ -11,6 +11,7 @@ lore: |
 ref: 'pocket-prophet-of-profit'
 key: 6
 id: '01J2GHZQ9CXY89NB7NS5Q2DRZZ'
+reviewed: '2024-01-01'
 name: 'Pocket Prophet of Profit'
 type_flags: 393
 img: '/assets/items/utility/pocket_prophet_of_profit.png'
@@ -23,7 +24,10 @@ rarity: 'legendary'
 weight: 0.3
 effects: 'Reveals future market trends and causes minor existential dread.'
 buy_price: 9999
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 9
 cooldown: 666
@@ -76,7 +80,6 @@ This item cannot be bought. It finds you, usually after strange dreams involving
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/greed_incarnate.webp"
   defaultId="01HTXYZGME0001"
   onChoice="trackChoice"
   options={[

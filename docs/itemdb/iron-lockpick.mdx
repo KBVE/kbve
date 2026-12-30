@@ -1,0 +1,44 @@
+---
+title: 'Iron Lockpick'
+template: splash
+sidebar:
+    label: 'Iron Lockpick'
+    hidden: true
+description: |
+    A thin iron pick, drawn and tempered, with a half-diamond tip and a flattened grip that sits under the thumb. Stiff enough to hold a pin against a sturdy spring, and quiet about it.
+lore: |
+    Drawn in batches by smiths who do not ask what they are for and sold by fences who do not say. The tip is shaped by the buyer, never the maker, because every thief swears by a different angle and none of them will name theirs. An iron pick found at the scene of a strongbox is reckoned a professional's; a crude one, a desperate man's.
+ref: 'iron-lockpick'
+key: 705
+id: '01M4Q4GECC3KKFNW5AF3TXYMKV'
+reviewed: '2024-01-01'
+name: 'Iron Lockpick'
+type_flags: 16644
+img: '/assets/items/tools/iron-lockpick.png'
+rarity: 'uncommon'
+emoji: '🪝'
+stackable: true
+max_stack: 15
+level_requirement: 25
+buy_price: 30
+sell_price: 8
+weight: 0.05
+related_item_refs:
+  - 'crude-lockpick'
+  - 'steel-lockpick'
+sources:
+  - source_type: 'vendor'
+    source_name: 'Back-alley fence'
+  - source_type: 'craft'
+    source_name: 'forge-iron-lockpick'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The Iron Lockpick opens simple and sturdy locks. It snaps less often than a crude pick, but it still snaps.
+
+</ItemLeaf>

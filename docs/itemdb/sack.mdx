@@ -1,0 +1,66 @@
+---
+title: 'Sack'
+template: splash
+sidebar:
+    label: 'Sack'
+    hidden: true
+description: |
+    A stuffed sack tied at the neck, slumped against whatever it was set down by.
+lore: |
+    Grain, flour, wool, onions or stones; a sack does not say, which is why the miller stamps his and the thief does not.
+ref: 'sack'
+key: 723
+id: '01M4QHMR9RBEGVCW3MDZ2WX6Q2'
+reviewed: '2024-01-01'
+name: 'Sack'
+type_flags: 1048576
+img: '/assets/items/furniture/sack.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 8
+sell_price: 4
+emoji: '🛍️'
+weight: 5.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+  - holds-sacked
+container:
+  storage_slots: 4
+  keeps: 0.75
+place:
+  piece: 'sack'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.3
+    high_x: 0.3
+    high_y: 0.3
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 5
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'leather'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

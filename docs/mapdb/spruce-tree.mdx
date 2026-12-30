@@ -1,0 +1,37 @@
+---
+id: "01MA3699KZ0ZASV012BZ7JA6Q6"
+ref: "spruce-tree"
+drafted: false
+name: "Spruce"
+title: "Spruce"
+template: splash
+sidebar:
+    label: "Spruce"
+    hidden: true
+description: "A dark, narrow conifer whose drooping boughs reach almost to the ground."
+type: "resource_node"
+sub_kind: "spruce"
+interactable: true
+destructible: true
+harvest_yield: 6
+max_amount: 120
+initial_amount: 120
+harvest_time_ms: 3000
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+collision_radius: 0.35
+collision_height: 11.0
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Spruce
+
+Spruce stand close on the cold slopes and keep the ground under them dry and bare. The wood is light and straight; the resin is what every torch-maker on the hill is after.
+
+<MapDBPanel data={frontmatter} />

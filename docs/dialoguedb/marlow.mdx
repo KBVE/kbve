@@ -1,5 +1,6 @@
 ---
 title: "Marlow — Dialogue"
+template: splash
 sidebar:
   label: "Marlow"
   hidden: true
@@ -140,4 +141,10 @@ nodes:
     - "Safe crossing. Third plank."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Marlow's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

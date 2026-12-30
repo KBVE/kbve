@@ -1,0 +1,60 @@
+---
+id: "01M53HSF5G13BF5C6YGDX4S7D0"
+ref: "tannery"
+drafted: false
+name: "Tannery"
+title: "Tannery"
+template: splash
+sidebar:
+    label: "Tannery"
+    hidden: true
+description: "Tannery: 10x6 of stone, open to the lane along its front so the stink has somewhere to go, hides stretched on racks and soaking in the troughs."
+type: "building"
+sub_kind: "tannery"
+interactable: true
+blocks_movement: true
+footprint_width: 10
+footprint_height: 6
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 10, d: 6, name: "tanning floor" }
+    openings:
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 9, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 3, y: 5, side: 'north', gap: 'window' }
+        - { storey: 0, x: 7, y: 5, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'tanning_rack', x: 1, y: 4 }
+        - { storey: 0, piece: 'tanning_rack', x: 3, y: 4 }
+        - { storey: 0, piece: 'tanning_rack', x: 5, y: 4 }
+        - { storey: 0, piece: 'trough_x', x: 8, y: 4 }
+        - { storey: 0, piece: 'trough_x', x: 8, y: 2 }
+        - { storey: 0, piece: 'barrel', x: 9, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 5 }
+        - { storey: 0, piece: 'workbench_y', x: 0, y: 1 }
+        - { storey: 0, piece: 'sack', x: 9, y: 0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Tannery
+
+Tannery: 10x6 of stone, open to the lane along its front so the stink has somewhere to go, hides stretched on racks and soaking in the troughs.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: one tanning floor, open bays along its front. A tanner works its racks, by the `works-at-tanning_rack` tag; a place lays one off its high street, on a lane.

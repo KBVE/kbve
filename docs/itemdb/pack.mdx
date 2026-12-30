@@ -11,14 +11,25 @@ lore: |
 ref: 'pack'
 key: 532
 id: '01KPTSDW06EQ5FZETRGGW0YNMH'
+reviewed: '2024-01-01'
 name: 'Pack'
 type_flags: 8196
+img: '/assets/items/equipment/pack.png'
 rarity: 'rare'
-stackable: true
-max_stack: 2
+stackable: false
+max_stack: 1
 buy_price: 150
 container:
-  added_slots: 8
+  added_slots: 20
+grid:
+  width: 2
+  height: 1
+tags:
+  - chuckrpg
+wear:
+  life: 300
+  per_day: 0.2
+  worn_per_day: 20
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

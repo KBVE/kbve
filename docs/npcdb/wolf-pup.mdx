@@ -1,0 +1,63 @@
+---
+title: Wolf Pup
+template: splash
+sidebar:
+  label: Wolf Pup
+  hidden: true
+description: >
+  This year's cubs of the den south of the birch grove. Tumble about the cave
+  mouth and bolt into the rocks from anyone who comes near.
+ref: wolf-pup
+id: 01MA3ZABE68V9CAYXQ6VTMEBT8
+name: Wolf Pup
+type_flags: 1
+rarity: common
+personality: fearful
+rank: normal
+family: beast
+level: 1
+tags:
+  - chuckrpg
+stats:
+  hp: 10
+  max_hp: 10
+  attack: 0
+  defense: 0
+  speed: 6
+  armor: 0
+  strength: 2
+  agility: 15
+  intelligence: 2
+  will: 2
+  move_speed: 0.8
+behavior:
+  movement_type: random_wander
+  first_strike: false
+  can_flee: true
+  aggro_range: 8.0
+  wander_radius: 4.0
+  leash_distance: 22.0
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The pup yelps once and goes still.'
+loot:
+  entries:
+    - item_ref: 'hide'
+      drop_rate: 0.25
+      min_quantity: 1
+      max_quantity: 1
+  max_drops: 1
+faction:
+  faction_id: wildlife
+name_key: creature.wolf-pup
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Wolf cubs of the Meadow's den. They never fight, and scatter into the rocks from
+anyone who comes near.
+
+</NpcLeaf>

@@ -1,0 +1,41 @@
+---
+id: "01M4PSNZBSNS2CXE1Q3D3F7GPZ"
+ref: "timber-bridge"
+drafted: false
+name: "Timber Bridge"
+title: "Timber Bridge"
+template: splash
+sidebar:
+    label: "Timber Bridge"
+    hidden: true
+description: "A timber bridge on trestles, railed down each side: what a road to a village crosses water on."
+type: "building"
+sub_kind: "bridge"
+bridge:
+    ways: ['road']
+    max_span: 16
+    deck_rise: 0.75
+    ramp: 3
+    parapet_height: 1.0
+    deck_material: 'timber'
+    side_material: 'timber'
+    deck: 'timber_deck'
+    side: 'timber_rail'
+    abutment: 'timber_abutment'
+    post: 'timber_trestle'
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Timber Bridge
+
+A road out to a village crosses water on a timber deck laid over trestles, with a rail down each side and a stone abutment at each bank.
+
+## Game Role
+
+- **Carries** roads.
+- **Span** at most 16 tiles of deck.
+- **Stands** its crown 0.75 tiles over the water it crosses, climbing to it over 3 tiles from each bank; over a town's sunk water it lies level with the street.
+- **Walked** as the ground is, its rails solid.
+
+<MapDBPanel data={frontmatter} />

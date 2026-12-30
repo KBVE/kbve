@@ -1,0 +1,92 @@
+---
+title: "Miner — Dialogue"
+template: splash
+sidebar:
+  label: "Miner"
+  hidden: true
+description: "Conversation graph for any miner at the mine head."
+ref: "miner"
+id: "01M80GM5T2TCEQ0B98GPBQ54AQ"
+name: "Miner"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the shaft."
+    - "Hm. You're in the light."
+    - "Up for air. What is it?"
+    - "Careful. Bench is sharp and so am I."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Quick."
+  choices:
+    - id: "ask_shaft"
+      label: "What's it like down there?"
+      next_node_id: "shaft"
+      order: 0
+    - id: "ask_ore"
+      label: "What are you sorting?"
+      next_node_id: "ore"
+      order: 1
+    - id: "ask_danger"
+      label: "Is it dangerous?"
+      next_node_id: "danger"
+      order: 2
+    - id: "ask_news"
+      label: "Anything doing?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the bench.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "shaft"
+  kind: "random_line"
+  texts:
+    - "Dark. Cold. Loud when the picks are going, worse when they stop."
+    - "Down before the light, up after. You don't see much sun."
+    - "Props creak. You learn which creaks are fine. You learn fast."
+    - "Deeper every year. Same ladder, though."
+  next_node_id: "menu"
+- id: "ore"
+  kind: "random_line"
+  texts:
+    - "Ore from rock. Iron one side, copper the other, the rest back down the hill."
+    - "Good seam this week. Means a bad one next week. That's how it goes."
+    - "The smith says it's dirty. The smith can come down and dig it clean."
+    - "Weight tells you most of it. Colour tells you the rest. Lying tells you nothing."
+  next_node_id: "menu"
+- id: "danger"
+  kind: "random_line"
+  texts:
+    - "Yes."
+    - "The rock doesn't want you there. You make it put up with you."
+    - "Bad air, loose roof, flooded drift. Pick one. Then pick the other two as well."
+    - "Picks break more than miners. That's the right way round. Keep it that way."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Town wants more ore. Same wage. Same hours. Different speech."
+    - "Heard knocking in the old drift. Probably water. Probably."
+    - "I go to the square of an evening and wash. That's my news."
+    - "Somebody said goblins dig too. Not in our mine. Not yet."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Watch your head."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any miner says at the bench by the mine head. It keeps no memory of the player: one graph is shared by every miner, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

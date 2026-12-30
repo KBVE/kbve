@@ -1,0 +1,37 @@
+---
+id: "01M82HKDHFFMRTT9WX6DJWHH4W"
+ref: "cirrus"
+drafted: false
+name: "Cirrus"
+title: "Cirrus"
+template: splash
+sidebar:
+    label: "Cirrus"
+    hidden: true
+description: "A city of decks and towers held above the clouds, three and a half kilometres over the sea east of the meadow, its landing pads busy with flying cars and ships."
+type: "settlement"
+sub_kind: "sky_city"
+model_ref: "city/mega_city"
+tags:
+    - rentearth
+    - sky-city
+lore: |
+    Cirrus was raised where the air is clear: a city of stacked decks and pylons standing over the cloud sea, three and a half kilometres up, east of the meadow coast. Nothing of it touches the ground. Its towers run down into the cloud and end there, and everything that comes or goes does so by air, which is why the city is built around its landing pads rather than its streets.
+
+    The main deck is its front door, a plate of steel nearly half a kilometre across where fighters set down beside freighters. From it the concourse runs east, bridges and walkways strung between the shops, and above them all stands the Spire. Holograms hang over the walkways, and the traffic never stops: cars and ships streaming between the pads day and night.
+credits: |
+    City model and layout: "Open World Science fiction City" by Laya Design (Fab, Standard License).
+extensions:
+    - { key: anchor_x, float_value: 900.0 }
+    - { key: anchor_y, float_value: 3500.0 }
+    - { key: anchor_z, float_value: 0.0 }
+    - { key: anchor_heading, float_value: 0.0 }
+    - { key: anchor_frame, string_value: "home" }
+    - { key: scene, string_value: "city/mega_city/scene.json" }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+<MapDBPanel data={frontmatter} />
+
+Cirrus was raised where the air is clear: a city of stacked decks and pylons standing over the cloud sea, three and a half kilometres up, east of the meadow coast. Nothing of it touches the ground. Its towers run down into the cloud and end there, and everything that comes or goes does so by air, which is why the city is built around its landing pads rather than its streets.

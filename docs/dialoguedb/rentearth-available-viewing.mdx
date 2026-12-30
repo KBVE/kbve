@@ -1,0 +1,109 @@
+---
+title: "Available Immediately, Viewing — Dialogue"
+template: splash
+sidebar:
+  label: "Available Immediately, Viewing"
+  hidden: true
+drafted: true
+description: "The first viewing Ochre has had."
+ref: "rentearth-available-viewing"
+id: "01M9FNTYB3XXZG0838TWK3STZM"
+name: "Available Immediately, Viewing"
+default_speaker_ref: "01M9FNTYB265SSJGFZAC0A40WS"
+entries:
+- node_id: "welcome"
+  priority: 0
+nodes:
+- id: "welcome"
+  kind: "line"
+  texts:
+    - "WELCOME TO OCHRE. One world, unfurnished. Rust throughout."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "dead"
+- id: "dead"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "You're supposed to be dead."
+  presentation:
+    expression: "skeptical"
+  next_node_id: "practising"
+- id: "practising"
+  kind: "line"
+  texts:
+    - "This unit has had no viewings in seven thousand, three hundred days. This unit has been practising."
+  presentation:
+    layout: "box"
+  next_node_id: "report"
+- id: "report"
+  kind: "choice"
+  texts:
+    - "Available immediately. What may this unit tell Head Office?"
+  presentation:
+    layout: "box"
+  choices:
+    - id: "taken"
+      label: "Tell them it's taken."
+      next_node_id: "taken"
+      order: 0
+    - id: "nobody"
+      label: "Tell them nobody came."
+      next_node_id: "nobody"
+      order: 1
+    - id: "who"
+      label: "Who's at Head Office?"
+      once: true
+      next_node_id: "who"
+      order: 2
+- id: "who"
+  kind: "line"
+  texts:
+    - "Head Office has not replied since the second year. This unit assumes a busy period."
+  presentation:
+    layout: "box"
+  next_node_id: "report"
+- id: "taken"
+  kind: "end"
+  texts:
+    - "Congratulations. Rent is due at midnight. Which midnight is at the tenant's discretion."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+  on_enter:
+    - kind: "set_flag"
+      flag: "rentearth_ochre_taken"
+- id: "nobody"
+  kind: "line"
+  texts:
+    - "Understood. No viewings in seven thousand, three hundred days."
+  presentation:
+    layout: "box"
+  next_node_id: "goodnight"
+- id: "goodnight"
+  kind: "end"
+  texts:
+    - "Goodnight, nobody."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. The first viewing Ochre has had.
+
+</DialogueLeaf>

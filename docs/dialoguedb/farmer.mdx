@@ -1,0 +1,92 @@
+---
+title: "Farmer — Dialogue"
+template: splash
+sidebar:
+  label: "Farmer"
+  hidden: true
+description: "Conversation graph for whoever works the fields behind the farmhouse."
+ref: "farmer"
+id: "01M80GM5JPGPMFAP98WTEDTGM9"
+name: "Farmer"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the furrows."
+    - "Afternoon. I'm resting. This counts as resting."
+    - "You'll be wanting something. Most people who walk out this far do."
+    - "Hm. Hello."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Speak up. The wind takes it."
+  choices:
+    - id: "ask_crops"
+      label: "What are you growing?"
+      next_node_id: "crops"
+      order: 0
+    - id: "ask_weather"
+      label: "Will it rain?"
+      next_node_id: "weather"
+      order: 1
+    - id: "ask_day"
+      label: "Why come in at midday?"
+      next_node_id: "day"
+      order: 2
+    - id: "ask_price"
+      label: "What's grain fetching?"
+      next_node_id: "price"
+      order: 3
+    - id: "leave"
+      label: "(Let them back to the field.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "crops"
+  kind: "random_line"
+  texts:
+    - "Wheat on the long field, greens near the house, carrots where the soil's light."
+    - "Wheat, mostly. It feeds the mill, the mill feeds the bakers, the bakers feed everyone."
+    - "Whatever comes up. You plant, you hope, you pull weeds."
+    - "Carrots. Do you know how many carrots a village eats? I do."
+  next_node_id: "menu"
+- id: "weather"
+  kind: "random_line"
+  texts:
+    - "By evening, if my knee's right. It usually is."
+    - "Not enough. It's never enough until it's too much."
+    - "The swallows are low. That's rain or it's flies. Either way, I'm out here."
+    - "Ask the sky. It doesn't answer me either."
+  next_node_id: "menu"
+- id: "day"
+  kind: "random_line"
+  texts:
+    - "Heat. You plough at noon, you fall over at noon."
+    - "Eat, sleep an hour, go back out. The field's still there."
+    - "The ox needs the rest more than I do. I don't argue with the ox."
+    - "Early to the field, early to bed. Noon's the bit in between."
+  next_node_id: "menu"
+- id: "price"
+  kind: "random_line"
+  texts:
+    - "Less than the miller sells flour for. Funny how that works."
+    - "Depends on the harvest. Good year, cheap grain. Bad year, I've none to sell. I lose either way."
+    - "The town buys at a fixed price. Fixed by people who don't plough."
+    - "Enough to buy seed. That's what matters."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Close the gate behind you."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a farmer says at the edge of a field. It keeps no memory of the player: every farmer shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

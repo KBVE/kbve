@@ -11,6 +11,7 @@ lore: |
 ref: 'butter'
 key: 49
 id: '01JWJ9XF2P7MFM2W96T55XTGA7'
+reviewed: '2024-01-01'
 name: 'Butter'
 type_flags: 392
 img: '/assets/items/skills/cooking/materials/butter.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 0.5
 effects: 'Enhances crafted meals. May cause mild speed boost when applied oddly.'
 buy_price: 25
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 15
@@ -39,9 +39,13 @@ scripts:
             effectContext: 'cooking'
             flavorBoost: 1
             mobilityBonus: 0.5
+tags:
+    - barrelled
 food:
-  perishable: true
-  shelf_life_seconds: 1209600
+  doses: 1
+wear:
+  life: 14
+  per_day: 1
   spoils_into_ref: 'rotten-food'
 ---
 
@@ -87,7 +91,6 @@ Butter is love, leverage and surprisingly flammable.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/butter_block.webp"
   defaultId="01HTXYZBUT001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,92 @@
+---
+title: "Ironmonger — Dialogue"
+template: splash
+sidebar:
+  label: "Ironmonger"
+  hidden: true
+description: "Conversation graph for anyone keeping an iron-goods pitch on the market square."
+ref: "ironmonger"
+id: "01M80GM5RJJV2C7K48ESZKCPMG"
+name: "Ironmonger"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Smithy-made, every one. Feel the weight."
+    - "Hello! Pick one up. Go on, it won't bite. The axe might."
+    - "Morning. Looking for something that cuts, digs, or lasts?"
+    - "There's a face that needs a new hoe. Come here."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I put in your hands?"
+  choices:
+    - id: "ask_tools"
+      label: "What've you got?"
+      next_node_id: "tools"
+      order: 0
+    - id: "ask_smith"
+      label: "Who makes them?"
+      next_node_id: "smith"
+      order: 1
+    - id: "ask_lockpick"
+      label: "Is that a lockpick?"
+      next_node_id: "lockpick"
+      order: 2
+    - id: "ask_news"
+      label: "Who's buying what?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the pitch.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "tools"
+  kind: "random_line"
+  texts:
+    - "Picks for the mine, axes for the wood, hoes for the field. A sword for anybody who's worried."
+    - "Fishing rods too. Odd, I know. The smith gets bored."
+    - "Copper bar, if you're making something yourself. I won't ask what."
+    - "Whatever came from the forge this morning. Some of it's still warm. Don't lick it."
+  next_node_id: "menu"
+- id: "smith"
+  kind: "random_line"
+  texts:
+    - "The smith, down the way. Doesn't like to sell. I like nothing better. We get on."
+    - "Same forge as always. If it bends, take it back to them, not me. I only carry it."
+    - "Good hands, bad manners. Best iron in the village, though."
+    - "They make, I talk. It's the only way either of us gets anything done."
+  next_node_id: "menu"
+- id: "lockpick"
+  kind: "random_line"
+  texts:
+    - "For your own doors. Everybody loses a key. I don't ask, and you don't tell the watch."
+    - "Crude, it says, and it means it. Won't open anything that matters."
+    - "Sells better than the swords, which tells you something about this village."
+    - "Put it back if you're going to look at me like that."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Picks, all week. Mine's gone deeper, or the miners are just harder on them."
+    - "Swords are up. Usually means talk of goblins on the far road. Usually means it's just talk."
+    - "Farmers buy hoes in spring and complain about them till autumn."
+    - "The watch came by asking about lockpicks. I sold them one."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back when it breaks."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What anyone with an iron-goods pitch on the square says across the counter. It keeps no memory of the player: one graph is shared by every ironmonger, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

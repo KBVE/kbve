@@ -11,13 +11,36 @@ lore: |
 ref: 'buckler'
 key: 557
 id: '01KTVTRAB1E75ZBZ64P450GKPW'
+reviewed: '2024-01-01'
 name: 'Buckler'
 type_flags: 514
+img: '/assets/items/misc/buckler.png'
 rarity: 'common'
 stackable: false
 max_stack: 1
 buy_price: 8
 equipped: true
+shield:
+  guard: 60
+  mends_per_second: 34
+  cover: 0.5
+  raise_seconds: 0.07
+  parry_seconds: 0.28
+  pace: 1
+  shove_seconds: 0.36
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 1
+tags:
+  - chuckrpg
+wear:
+  life: 180
+  per_use: 1
+  per_day: 0.5
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

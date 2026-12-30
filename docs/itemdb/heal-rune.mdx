@@ -1,0 +1,40 @@
+---
+title: 'Heal Rune'
+template: splash
+sidebar:
+    label: 'Heal Rune'
+    hidden: true
+description: |
+    A thin tome, barely a pamphlet, with a disc of river slate no thicker than a fingernail inlaid in the cover and engraved with a single closed circle. The plate is cold to hold and warm the moment it is read, and it comes apart along the circle when it goes, in two clean halves rather than in pieces.
+lore: |
+    The tome every field company carries and nobody writes about. The plates are cut from the shale the temples reject for shield work, blessed in the same dawn batches and priced at half, and the reason it is common is that it has to be: a rune that mends a wound is a rune that is spent the day it is bought. The two halves are kept and strung, by some, on the theory that a plate remembers who it closed.
+ref: 'heal-rune'
+key: 690
+id: '01M37QTWJ06HSKTVCHCST06MKK'
+reviewed: '2024-01-01'
+name: 'Heal Rune'
+type_flags: 10752
+img: '/assets/items/potion/heal-rune.png'
+consumable: true
+stackable: true
+max_stack: 10
+rarity: 'common'
+buy_price: 45
+emoji: '✨'
+action: 'consume'
+spell:
+  spell_ref: 'heal'
+  mana_cost: 15
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+One reading of [Heal](/spelldb/heal), and the engraving goes with it. A
+friend on the ground can be read back onto their feet; you cannot do that
+for yourself.
+
+</ItemLeaf>

@@ -1,0 +1,92 @@
+---
+title: "Mill Keeper — Dialogue"
+template: splash
+sidebar:
+  label: "Mill Keeper"
+  hidden: true
+description: "Conversation graph for any mill keeper at the scales and the book."
+ref: "mill-keeper"
+id: "01M80GM5P5T68FGQX60G8MTKX3"
+name: "Mill Keeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Sacks to the left for grinding, right for collecting. And you are neither, so hello."
+    - "Morning! Mind the scale, it's honest and I'd like it to stay so."
+    - "Come in, come in. Don't lean on the sacks."
+    - "Hello there. Weighing something, or just looking?"
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What'll it be?"
+  choices:
+    - id: "ask_book"
+      label: "What's in the book?"
+      next_node_id: "book"
+      order: 0
+    - id: "ask_scale"
+      label: "Is the scale honest?"
+      next_node_id: "scale"
+      order: 1
+    - id: "ask_toll"
+      label: "How does the toll work?"
+      next_node_id: "toll"
+      order: 2
+    - id: "ask_news"
+      label: "Who's been in lately?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Let them get back to the book.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "book"
+  kind: "random_line"
+  texts:
+    - "Everything in, everything out, and who it belongs to. In my hand, which is my own business."
+    - "Nobody else can read it. That isn't a secret. It's a kindness to them."
+    - "Three years of sacks. If you ever want to know who grew what, I'm the one to ask."
+    - "Ink, mostly. And the odd thumbprint of flour. I call those signatures."
+  next_node_id: "menu"
+- id: "scale"
+  kind: "random_line"
+  texts:
+    - "Honest as I keep it. I check the weights every morning against the town's own."
+    - "Everyone thinks the scale is short when it's theirs going in and long when it's theirs coming out."
+    - "The town pays me, not the farmers and not the miller. That's what keeps the scale level."
+    - "Put your hand on it if you like. It'll weigh that too."
+  next_node_id: "menu"
+- id: "toll"
+  kind: "random_line"
+  texts:
+    - "The mill takes its share of every sack ground. I write it down so nobody argues. They argue anyway."
+    - "A fair cut for the stones and the miller's back. The rest goes home as flour."
+    - "Farmers think the toll is robbery until the mill stops. Then they think it's cheap."
+    - "I don't set it, I just count it. Counting's the cheerful half of the job."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Half the village and a cart from out past the walls. Grain's moving, which means somebody's hungry."
+    - "A farmer swore his sack was lighter than last year. It was. So was his harvest."
+    - "The inn's taking more grain than usual. Busy upstairs, I hear."
+    - "Someone asked if I'd weigh a goblin. I said bring me one and we'll see."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the sacks on your way out."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any mill keeper says between the scale and the book. It keeps no memory of the player: one graph is shared by every mill keeper, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

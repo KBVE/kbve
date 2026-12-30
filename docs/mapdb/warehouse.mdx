@@ -1,0 +1,141 @@
+---
+id: "01M54JQY5AB5NBHT42QSB3N52H"
+ref: "warehouse"
+drafted: false
+name: "Warehouse"
+title: "Warehouse"
+template: splash
+sidebar:
+    label: "Warehouse"
+    hidden: true
+description: "A long stone store on the quay with a timber loft over it, double doors to the quay and to the street: crates, barrels and sacks in rows on both floors, what comes off the ships and what goes on them."
+type: "building"
+sub_kind: "warehouse"
+interactable: true
+blocks_movement: true
+footprint_width: 20
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "storage", priority: 2, capacity: 0 }
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'store', x: 0, y: 0, w: 20, d: 10, name: "quay floor" }
+        - { storey: 1, purpose: 'store', x: 0, y: 0, w: 20, d: 10, name: "loft" }
+    openings:
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 9, y: 9, side: 'north', gap: 'double_door' }
+        - { storey: 0, x: 10, y: 9, side: 'north', gap: 'double_door' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 15, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 3, y: 9, side: 'north', gap: 'window' }
+        - { storey: 0, x: 15, y: 9, side: 'north', gap: 'window' }
+        - { storey: 0, x: 19, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 19, y: 6, side: 'east', gap: 'window' }
+        - { storey: 0, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 14, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 18, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 1, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 5, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 10, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 14, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 18, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 19, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 19, y: 7, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 1, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 8, side: 'west', gap: 'window' }
+    stairs:
+        - { from: 0, x: 0, y: 3, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'crate', x: 2, y: 0 }
+        - { storey: 0, piece: 'crate', x: 3, y: 0 }
+        - { storey: 0, piece: 'crate', x: 4, y: 0 }
+        - { storey: 0, piece: 'crate', x: 5, y: 0 }
+        - { storey: 0, piece: 'crate', x: 6, y: 0 }
+        - { storey: 0, piece: 'crate', x: 7, y: 0 }
+        - { storey: 0, piece: 'crate', x: 12, y: 0 }
+        - { storey: 0, piece: 'crate', x: 13, y: 0 }
+        - { storey: 0, piece: 'crate', x: 14, y: 0 }
+        - { storey: 0, piece: 'crate', x: 15, y: 0 }
+        - { storey: 0, piece: 'crate', x: 16, y: 0 }
+        - { storey: 0, piece: 'crate', x: 17, y: 0 }
+        - { storey: 0, piece: 'crate', x: 18, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 2, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 3, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 4, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 6, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 7, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 12, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 13, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 14, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 15, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 16, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 17, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 18, y: 9 }
+        - { storey: 0, piece: 'sack', x: 4, y: 4 }
+        - { storey: 0, piece: 'sack', x: 4, y: 5 }
+        - { storey: 0, piece: 'sack', x: 5, y: 4 }
+        - { storey: 0, piece: 'sack', x: 5, y: 5 }
+        - { storey: 0, piece: 'sack', x: 6, y: 4 }
+        - { storey: 0, piece: 'sack', x: 6, y: 5 }
+        - { storey: 0, piece: 'crate', x: 13, y: 4 }
+        - { storey: 0, piece: 'sack', x: 13, y: 5 }
+        - { storey: 0, piece: 'crate', x: 14, y: 4 }
+        - { storey: 0, piece: 'sack', x: 14, y: 5 }
+        - { storey: 0, piece: 'crate', x: 15, y: 4 }
+        - { storey: 0, piece: 'sack', x: 15, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 19, y: 9 }
+        - { storey: 0, piece: 'crate', x: 19, y: 0 }
+        - { storey: 1, piece: 'crate', x: 3, y: 0 }
+        - { storey: 1, piece: 'crate', x: 4, y: 0 }
+        - { storey: 1, piece: 'crate', x: 5, y: 0 }
+        - { storey: 1, piece: 'crate', x: 6, y: 0 }
+        - { storey: 1, piece: 'crate', x: 7, y: 0 }
+        - { storey: 1, piece: 'crate', x: 12, y: 0 }
+        - { storey: 1, piece: 'crate', x: 13, y: 0 }
+        - { storey: 1, piece: 'crate', x: 14, y: 0 }
+        - { storey: 1, piece: 'crate', x: 15, y: 0 }
+        - { storey: 1, piece: 'crate', x: 16, y: 0 }
+        - { storey: 1, piece: 'crate', x: 17, y: 0 }
+        - { storey: 1, piece: 'sack', x: 3, y: 9 }
+        - { storey: 1, piece: 'sack', x: 4, y: 9 }
+        - { storey: 1, piece: 'sack', x: 5, y: 9 }
+        - { storey: 1, piece: 'sack', x: 6, y: 9 }
+        - { storey: 1, piece: 'sack', x: 7, y: 9 }
+        - { storey: 1, piece: 'sack', x: 12, y: 9 }
+        - { storey: 1, piece: 'sack', x: 13, y: 9 }
+        - { storey: 1, piece: 'sack', x: 14, y: 9 }
+        - { storey: 1, piece: 'sack', x: 15, y: 9 }
+        - { storey: 1, piece: 'sack', x: 16, y: 9 }
+        - { storey: 1, piece: 'sack', x: 17, y: 9 }
+        - { storey: 1, piece: 'barrel', x: 5, y: 5 }
+        - { storey: 1, piece: 'barrel', x: 6, y: 5 }
+        - { storey: 1, piece: 'barrel', x: 13, y: 5 }
+        - { storey: 1, piece: 'barrel', x: 14, y: 5 }
+        - { storey: 1, piece: 'chest', x: 19, y: 0 }
+    outside:
+        - { kind: 'ornament', piece: 'loft_door_n', x: 9.5, y: 10.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'hoist_n', x: 9.5, y: 10.0, z: 3.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Warehouse
+
+A long stone store on the quay with a timber loft over it, double doors to the quay and to the street: crates, barrels and sacks in rows on both floors, what comes off the ships and what goes on them.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 20 by 10 tiles, 2 storeys. Both floors are stores, so every crate, barrel and sack in it is the town's; a cart runs straight through between the two pairs of doors.

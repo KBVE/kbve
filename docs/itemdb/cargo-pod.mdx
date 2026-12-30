@@ -1,0 +1,62 @@
+---
+title: 'Cargo Pod'
+template: splash
+sidebar:
+    label: 'Cargo Pod'
+    hidden: true
+description: |
+    A sealed pod two cells long that packs into a hold or a fighter's core.
+lore: |
+    Smugglers prefer the fighter's core. Nobody looks there twice.
+ref: 'cargo-pod'
+key: 1506
+id: '01M817ZTRZH3DFAB71XTQFC5B2'
+reviewed: '2024-01-01'
+name: 'Cargo Pod'
+type_flags: 65536
+img: '/assets/items/ship/cargo-pod.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 400
+sell_price: 200
+emoji: '📦'
+weight: 10.0
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 1
+    height: 2
+module:
+    kind: 'cargo'
+    stats:
+        - stat: 'mass'
+          add: 2
+recipes:
+    - skill: 'engineering'
+      skill_level: 15
+      xp_reward: 60
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'scrap-metal'
+            quantity: 6
+          - item_ref: 'iron-bar'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -1,5 +1,6 @@
 ---
 title: "Keep Steward — Dialogue"
+template: splash
 sidebar:
   label: "Keep Steward"
   hidden: true
@@ -57,4 +58,10 @@ nodes:
     - "Mind the flagstones."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Keep Steward's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

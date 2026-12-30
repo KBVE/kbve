@@ -1,0 +1,38 @@
+---
+title: 'Title Deed'
+template: splash
+sidebar:
+    label: 'Title Deed'
+    hidden: true
+description: |
+    A folded sheet of town parchment, its corner clipped where the clerk's knife took the counterfoil, the house's lot written in a careful hand above the seal.
+lore: |
+    Every town keeps a few houses standing empty for whoever will pay for them, and the clerk prices each by its floor: so much a square of boards, counted room by room and storey by storey. The town's counterfoil is the one that counts; the buyer's half is a keepsake.
+ref: 'title-deed'
+key: 753
+id: '01M53Y8Y8EF1WPTV52TCE677A8'
+reviewed: '2024-01-01'
+name: 'Title Deed'
+type_flags: 4096
+img: '/assets/items/misc/title-deed.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 450
+sell_price: 300
+tradeable: false
+emoji: '📜'
+tags:
+  - rareicon
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+What a house for sale costs, by the square of floor: its `buy_price` is the town's rate for one tile, and a house's price is that times every tile of floor on every storey. Its `sell_price` is what the town gives back a tile when a house is sold to it again.
+
+</ItemLeaf>
