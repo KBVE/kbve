@@ -4133,12 +4133,15 @@ dependencies = [
 name = "bevy_supa"
 version = "0.2.0"
 dependencies = [
+ "base64 0.22.1",
  "bevy",
  "ehttp",
+ "getrandom 0.3.4",
  "js-sys",
  "reqwest 0.13.4",
  "serde",
  "serde_json",
+ "sha2 0.11.0",
  "thiserror 2.0.19",
  "tracing",
 ]
