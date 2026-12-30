@@ -14,17 +14,19 @@
 //! tuning and the meaning of tile bits all arrive via [`SimbodyConfig`].
 //! Shipped configurations live in `presets`.
 //!
-//! rapier is pinned to 0.30.1 because that is what
-//! `@dimforge/rapier3d-compat` 0.19.3 is built from, so a client still using
-//! the npm package runs the same solver version.
+//! Consumers that exchange Rapier types can import [`rapier3d`] from this
+//! crate to use the same version as the physics world.
 
 pub mod config;
 pub mod motor;
+mod slide;
 pub mod tiles;
 pub mod world;
 
 #[cfg(feature = "presets")]
 pub mod presets;
+
+pub use rapier3d;
 
 pub use config::{CharacterConfig, SimbodyConfig, StepConfig, WorldConfig};
 pub use motor::{FixedStep, approach};
