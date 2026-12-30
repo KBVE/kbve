@@ -148,6 +148,11 @@ sh "$HERE/check.sh" "$WORK/base.toml" >"$WORK/out" 2>&1
 lacks "check.sh is quiet about the peer list for an inventory it was handed" "$WORK/out" 'no peer list'
 if WG_INVENTORY="$WORK/base.toml" WG_PEERS_PATCH="$WORK/missing/peers.yaml" sh "$HERE/hub.sh" >"$WORK/out" 2>&1; then bad "hub.sh wrote into a directory that is not there"; else ok; fi
 has "hub.sh says where the peer list goes" "$WORK/out" 'set WG_PEERS_PATCH'
+cp "$PEERS" "$WORK/kept.yaml"
+if WG_PEERS_PATCH="$WORK/kept.yaml" sh "$HERE/hub.sh" >"$WORK/out" 2>&1; then bad "hub.sh wrote the example peers over a named list"; else ok; fi
+if cmp -s "$PEERS" "$WORK/kept.yaml"; then ok; else bad "hub.sh changed the list it refused"; fi
+if sh "$HERE/up.sh" >"$WORK/out" 2>&1; then bad "up.sh took the example hub for a real one"; else ok; fi
+has "up.sh asks for an inventory" "$WORK/out" 'set WG_INVENTORY'
 
 # config.sh, up.sh and join.sh take the hub and the next address from it too.
 key 9 >"$WORK/keys/laptop-a.key"
@@ -191,6 +196,9 @@ EOF
     has "dns.sh wants a record per member" "$WORK/out" '+ laptop-a.wg.example.test 10.200.0.2'
     has "dns.sh wants one for the hub" "$WORK/out" '+ hub.wg.example.test 10.200.0.1'
     lacks "dns.sh changes nothing without --apply" "$WORK/curl.log" 'POST'
+    if WG_DNS_ZONE=wg.example.test CURL_LOG="$WORK/curl.log" CLOUDFLARE_API_TOKEN=token-for-tests \
+        WG_INVENTORY="$WORK/base.toml" sh "$HERE/dns.sh" --apply >"$WORK/out" 2>&1; then bad "dns.sh took over a whole Cloudflare zone"; else ok; fi
+    has "dns.sh wants a name below the zone" "$WORK/out" 'must be a name below'
 else
     echo "skip: dns.sh needs jq" >&2
 fi

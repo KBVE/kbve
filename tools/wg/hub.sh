@@ -53,6 +53,11 @@ if [ "${1:-}" = "--check" ]; then
     exit 0
 fi
 
+if [ -n "${WG_PEERS_PATCH:-}" ] && [ -z "${WG_INVENTORY:-}" ]; then
+    echo "wg: WG_PEERS_PATCH is set but WG_INVENTORY is not, so this would write the example peers" >&2
+    exit 1
+fi
+
 if [ ! -d "$(dirname "$OUT")" ]; then
     echo "wg: $(dirname "$OUT") does not exist; set WG_PEERS_PATCH to where the peer list goes" >&2
     exit 1

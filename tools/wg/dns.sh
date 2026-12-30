@@ -35,6 +35,14 @@ cf() {
 
 SUFFIX=$(awk -F '"' '/^zone *=/ { print $2; exit }' "$INVENTORY")
 ZONE_NAME=${WG_DNS_ZONE:-${SUFFIX#*.}}
+# Everything under SUFFIX that the inventory lacks is deleted, so it may not be the whole zone.
+case $SUFFIX in
+*."$ZONE_NAME") ;;
+*)
+    echo "wg: the inventory's zone ($SUFFIX) must be a name below $ZONE_NAME" >&2
+    exit 1
+    ;;
+esac
 ZONE=$(cf GET "$API/zones?name=$ZONE_NAME" | jq -r '.result[0].id')
 if [ -z "$ZONE" ] || [ "$ZONE" = null ]; then
     echo "wg: the token cannot see the $ZONE_NAME zone" >&2
