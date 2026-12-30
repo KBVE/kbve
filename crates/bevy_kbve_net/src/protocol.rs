@@ -414,10 +414,8 @@ pub struct ProtocolPlugin;
 
 impl Plugin for ProtocolPlugin {
     fn build(&self, app: &mut App) {
-        // Workaround: lightyear 0.26.4 SharedPlugins adds the empty
-        // lightyear_connection::ConnectionPlugin instead of the client-side
-        // one that inits PeerMetadata. Without this resource the server's
-        // receive_input_message system panics on the first tick.
+        // Lightyear 0.29 SharedPlugins installs connection topology without
+        // initializing the peer map. Keep it available on both endpoints.
         app.init_resource::<PeerMetadata>();
 
         app.add_plugins(lightyear::input::native::prelude::InputPlugin::<PlayerInput>::default());
@@ -579,5 +577,32 @@ mod tests {
     fn creature_kind_equality() {
         assert_eq!(CreatureKind::Firefly, CreatureKind::Firefly);
         assert_ne!(CreatureKind::Firefly, CreatureKind::Frog);
+    }
+
+    #[test]
+    fn captured_batch_round_trips_distinct_ids_and_rejects_truncation() {
+        let batch = CreatureCapturedBatch {
+            entries: vec![
+                CapturedCreatureEntry {
+                    creature_id: 1,
+                    kind: CreatureKind::Frog,
+                },
+                CapturedCreatureEntry {
+                    creature_id: (1_u128 << 127) | 1,
+                    kind: CreatureKind::Firefly,
+                },
+            ],
+        };
+        let mut buffer = [0; 64];
+        let encoded = postcard::to_slice(&batch, &mut buffer).unwrap();
+        let decoded: CreatureCapturedBatch = postcard::from_bytes(encoded).unwrap();
+        assert_eq!(decoded.entries.len(), batch.entries.len());
+        for (actual, expected) in decoded.entries.iter().zip(&batch.entries) {
+            assert_eq!(actual.creature_id, expected.creature_id);
+            assert_eq!(actual.kind, expected.kind);
+        }
+        assert!(
+            postcard::from_bytes::<CreatureCapturedBatch>(&encoded[..encoded.len() - 1]).is_err()
+        );
     }
 }

@@ -42,6 +42,9 @@ wasm-bindgen = { workspace = true, features = ["default"] }
 web-sys = { workspace = true, features = ["WebSocket", "BinaryType", "MessageEvent", "CloseEvent", "Event"] }
 js-sys = { workspace = true, features = ["default"] }
 
+[dev-dependencies]
+postcard.workspace = true
+
 # `client` pulls lightyear/udp which doesn't compile on wasm32. Use the
 # creatures feature set for cross-target docs; client docs ride along on
 # the linux target via all-features in CI builds, not on docs.rs.
