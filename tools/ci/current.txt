@@ -35,6 +35,7 @@ tools/devstack
 tools/docs-claims
 tools/errors
 tools/git-mirror
+tools/hooks
 tools/item-art
 tools/kit
 tools/kube-policy

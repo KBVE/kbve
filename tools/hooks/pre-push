@@ -1,0 +1,62 @@
+#!/bin/sh
+# Refuses agent pushes that break the roles in AGENTS.md, then hands the push to git-lfs.
+# With --guard first it stops after the refusals: .husky/pre-push runs it so, ahead of its
+# own git-lfs steps, and a checkout that has no husky runs it whole through install.sh.
+
+zero() { case $1 in *[!0]*) return 1 ;; esac; }
+refuse() {
+	printf >&2 'pre-push (%s): refusing %s: %s\n' "$role" "$1" "$2"
+	exit 1
+}
+
+guard_only=
+if [ "${1:-}" = --guard ]; then
+	guard_only=1
+	shift
+fi
+
+role=${KBVE_AGENT_ROLE:-}
+if [ -z "$role" ]; then
+	case $(git rev-parse --show-toplevel 2>/dev/null) in
+	*/.claude/worktrees/agent-*) role=worker ;;
+	esac
+fi
+
+input=$(cat)
+
+if [ -n "$role" ]; then
+	printf '%s\n' "$input" | while read -r lref lsha rref rsha; do
+		case $rref in
+		refs/heads/dev | refs/heads/main)
+			branch=${rref#refs/heads/}
+			if [ "$role" = worker ]; then
+				refuse "$rref" "a worker pushes its own branch and opens a draft pull request"
+			fi
+			if zero "$lsha"; then
+				refuse "$rref" "deleting $branch"
+			fi
+			if ! zero "$rsha" && ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
+				refuse "$rref" "not a fast-forward of the remote $branch; fetch and rebase"
+			fi
+			;;
+		refs/tags/*)
+			if [ "$role" = worker ]; then
+				refuse "$rref" "a worker pushes no tags"
+			fi
+			;;
+		esac
+	done
+	[ $? -eq 0 ] || exit 1
+fi
+
+[ -z "$guard_only" ] || exit 0
+
+command -v git-lfs >/dev/null 2>&1 || {
+	printf >&2 '\n%s\n\n' "This repository is configured for Git LFS but 'git-lfs' was not found on your path."
+	exit 2
+}
+if [ -n "$input" ]; then
+	printf '%s\n' "$input" | git lfs pre-push "$@"
+else
+	git lfs pre-push "$@" </dev/null
+fi
