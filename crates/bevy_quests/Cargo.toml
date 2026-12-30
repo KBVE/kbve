@@ -18,6 +18,7 @@ bevy = { workspace = true, features = ["bevy_state"] }
 prost = { workspace = true, features = ["derive"] }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
+ulid = { workspace = true }
 
 [package.metadata.docs.rs]
 all-features = true

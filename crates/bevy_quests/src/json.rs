@@ -82,7 +82,6 @@ fn json_value_to_quest(v: &Value) -> Option<quest::Quest> {
         category: parse_category(v.get("category")),
         tags: str_array(v, "tags"),
         games: str_array(v, "games"),
-        bounty_term: v.get("bounty_term").map(|bt| parse_bounty_term(Some(bt))),
         icon: str_opt(v, "icon"),
         img: str_opt(v, "img"),
         marker_icon: str_opt(v, "marker_icon"),
@@ -112,6 +111,7 @@ fn json_value_to_quest(v: &Value) -> Option<quest::Quest> {
         failure_policy: v
             .get("failure_policy")
             .map(|fp| parse_failure_policy(Some(fp))),
+        bounty_term: v.get("bounty_term").map(|bt| parse_bounty_term(Some(bt))),
         dialogue_hooks: parse_dialogue_hooks(v.get("dialogue_hooks")),
         triggers: str_array(v, "triggers"),
         required_flags: str_array(v, "required_flags"),
@@ -120,15 +120,6 @@ fn json_value_to_quest(v: &Value) -> Option<quest::Quest> {
         credits: str_opt(v, "credits"),
         drafted: bool_opt(v, "drafted"),
     })
-}
-
-fn parse_bounty_term(v: Option<&Value>) -> i32 {
-    match v.and_then(|v| v.as_str()) {
-        Some("dead") => quest::BountyTerm::Dead as i32,
-        Some("alive") => quest::BountyTerm::Alive as i32,
-        Some("either") => quest::BountyTerm::Either as i32,
-        _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
-    }
 }
 
 fn parse_category(v: Option<&Value>) -> i32 {
@@ -156,6 +147,7 @@ fn parse_objective_type(v: Option<&Value>) -> i32 {
         Some("craft") => quest::ObjectiveType::Craft as i32,
         Some("explore") => quest::ObjectiveType::Explore as i32,
         Some("custom") => quest::ObjectiveType::Custom as i32,
+        Some("capture") => quest::ObjectiveType::Capture as i32,
         _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
     }
 }
@@ -166,6 +158,15 @@ fn parse_failure_policy(v: Option<&Value>) -> i32 {
         Some("retry_step") => quest::FailurePolicy::RetryStep as i32,
         Some("retry_quest") => quest::FailurePolicy::RetryQuest as i32,
         Some("soft_fail") => quest::FailurePolicy::SoftFail as i32,
+        _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
+    }
+}
+
+fn parse_bounty_term(v: Option<&Value>) -> i32 {
+    match v.and_then(|v| v.as_str()) {
+        Some("dead") => quest::BountyTerm::Dead as i32,
+        Some("alive") => quest::BountyTerm::Alive as i32,
+        Some("either") => quest::BountyTerm::Either as i32,
         _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
     }
 }
@@ -564,4 +565,14 @@ fn str_array_from(v: Option<&Value>) -> Vec<String> {
                 .collect()
         })
         .unwrap_or_default()
+}
+
+#[test]
+fn capture_objectives_and_live_bounties_decode_together() {
+    let rows = parse_questdb_json(r#"{"quests":[{"ref":"hunt","title":"Hunt","bounty_term":"alive","steps":[{"id":"first","objectives":[{"id":"catch","type":"capture"}]}]}]}"#).unwrap();
+    assert_eq!(rows[0].bounty_term, Some(quest::BountyTerm::Alive as i32));
+    assert_eq!(
+        rows[0].steps[0].objectives[0].r#type(),
+        quest::ObjectiveType::Capture
+    );
 }
