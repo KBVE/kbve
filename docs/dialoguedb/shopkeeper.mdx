@@ -1,0 +1,97 @@
+---
+title: "Shopkeeper — Dialogue"
+template: splash
+sidebar:
+  label: "Shopkeeper"
+  hidden: true
+description: "Conversation graph for a village store's shopkeeper."
+ref: "shopkeeper"
+id: "01M80GM5WGKYDXY5FKDQKZVGVP"
+name: "Shopkeeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the shelves."
+    - "If it isn't on the counter, I haven't got it."
+    - "Morning. Prices are fair. Ask anybody."
+    - "Buying, or warming your hands?"
+    - "Shut the door behind you. Cat gets out."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What'll it be?"
+  choices:
+    - id: "ask_stock"
+      label: "What do you sell?"
+      next_node_id: "stock"
+      order: 0
+    - id: "ask_prices"
+      label: "Why is everything so dear?"
+      next_node_id: "prices"
+      order: 1
+    - id: "ask_stock_due"
+      label: "When's new stock in?"
+      next_node_id: "due"
+      order: 2
+    - id: "ask_news"
+      label: "Anything going on in town?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave the shelves be.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "stock"
+  kind: "random_line"
+  texts:
+    - "Rope, nails, lamp oil, salt. What people need, not what they want."
+    - "A bit of everything and not much of anything. Ask before you look, it's quicker."
+    - "Rope's selling like bread. Bread's selling like bread. Nails, I'm out."
+    - "Whatever came on the last ship and didn't go straight to the capital."
+    - "Thread, candles, soap, string. The glamorous end of trade."
+  next_node_id: "menu"
+- id: "prices"
+  kind: "random_line"
+  texts:
+    - "Prices went up again. Not my doing. I just write the new number."
+    - "Everything goes to the capital first. We get what's left, at what's left of a price."
+    - "Carting costs. Goblins on the far road cost more. Somebody has to pay the guards."
+    - "It isn't dear. It's correct. Dear is what it costs in the city."
+    - "Because nobody pays on time, so the ones who do pay for the ones who don't."
+  next_node_id: "menu"
+- id: "due"
+  kind: "random_line"
+  texts:
+    - "The ship's due with stock. When it's due, it's due. Ships don't hurry for me."
+    - "When the cart comes. The cart comes when it comes."
+    - "Nails by the end of the week, if the smith's sober."
+    - "Soon. That's all I'm told and all I'm telling."
+    - "Ask me at closing. I close when the lanterns are lit, so don't ask late."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Purse went missing outside. I keep the coins under the counter now. Don't tell anyone."
+    - "Folk are buying rope like they're expecting to tie something down."
+    - "The watch came in asking about a boy with quick hands. Haven't seen him. Haven't looked."
+    - "Nobody's buying candles at the chapel rate. Priest's upset."
+    - "Same people, same complaints. Steady, that's what this is."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Door. Cat."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Shopkeeper's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every shopkeeper in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

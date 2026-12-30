@@ -11,8 +11,10 @@ lore: |
 ref: 'elixir'
 key: 73
 id: '01KKR7QNRCNNPNQD46DYT110R9'
+reviewed: '2024-01-01'
 name: 'Elixir'
 type_flags: 33312
+img: '/assets/items/potion/elixir.png'
 consumable: true
 stackable: true
 max_stack: 1
@@ -24,18 +26,24 @@ tags:
   - discordsh
 use_effects:
   - { type: 'full_heal' }
+cooldown: 120
+bonuses:
+    health: 200
+    energy: 120
 recipes:
     - skill: 'alchemy'
-      skill_level: 30
-      xp_reward: 80
+      skill_level: 60
+      xp_reward: 500
       output_quantity: 1
       ingredients:
           - item_ref: 'crystal-ore'
             quantity: 1
-          - item_ref: 'rose'
+          - item_ref: 'ruby'
+            quantity: 1
+          - item_ref: 'field-poppy'
             quantity: 3
-          - item_ref: 'chanterelle'
-            quantity: 2
+          - item_ref: 'red-clover'
+            quantity: 3
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

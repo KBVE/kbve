@@ -1,0 +1,91 @@
+---
+id: "01M4MNHDT4CF4CS4P8ZECT89V8"
+ref: "guild-hall"
+drafted: false
+name: "Guild Hall"
+title: "Guild Hall"
+template: splash
+sidebar:
+    label: "Guild Hall"
+    hidden: true
+description: "Guild hall: 12x8 timber-framed, the guild's workshop and store below, its meeting hall above."
+type: "building"
+sub_kind: "guild_hall"
+interactable: true
+blocks_movement: true
+footprint_width: 12
+footprint_height: 8
+footprint_shape: "rectangular"
+services:
+    - { kind: "merchant", priority: 2, capacity: 0 }
+building_layout:
+    walls: ['timber_frame', 'timber_frame']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 6, d: 8, name: "workshop" }
+        - { storey: 0, purpose: 'store', x: 6, y: 0, w: 6, d: 8 }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 12, d: 8, name: "meeting hall" }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 0, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 5, y: 4, side: 'east', gap: 'door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 11, y: 4, side: 'east', gap: 'window' }
+        - { storey: 0, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 0, x: 3, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 11, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 1, x: 6, y: 7, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 10, y: 2, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'forge', x: 1, y: 7 }
+        - { storey: 0, piece: 'anvil', x: 1, y: 5 }
+        - { storey: 0, piece: 'workbench_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'workbench_y', x: 0, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 7 }
+        - { storey: 0, piece: 'crate', x: 4, y: 7 }
+        - { storey: 0, piece: 'grindstone', x: 4, y: 4 }
+        - { storey: 0, piece: 'crate', x: 6, y: 7 }
+        - { storey: 0, piece: 'sack', x: 10, y: 7 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 7 }
+        - { storey: 0, piece: 'crate', x: 11, y: 0 }
+        - { storey: 1, piece: 'hearth', x: 3, y: 7 }
+        - { storey: 1, piece: 'ltable_x', x: 3, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 4, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 5, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 6, y: 4 }
+        - { storey: 1, piece: 'bench_x', x: 3, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 5, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 6, y: 3 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'chest', x: 11, y: 0 }
+        - { storey: 1, piece: 'candles', x: 0, y: 7 }
+    outside:
+        - { kind: 'sign', piece: 'sign_smith_x', x: 7.0, y: 0.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 5.0, y: 0.0, z: 3.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Guild Hall
+
+Guild hall: 12x8 timber-framed, the guild's workshop and store below, its meeting hall above.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 12 by 8 tiles, 2 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

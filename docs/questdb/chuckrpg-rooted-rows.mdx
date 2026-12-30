@@ -1,0 +1,50 @@
+---
+id: "01MA3DEFEVD2Q5TKX9906F0471"
+ref: "chuckrpg-rooted-rows"
+drafted: false
+title: "Rooted Rows"
+description: "Boars come down off the west slope at night and turn Edda Pell's turnip rows into wallows."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+dialogue_hooks:
+  accept_ref: "chuckrpg-rooted-rows"
+  in_progress_ref: "chuckrpg-rooted-rows"
+  turn_in_ref: "chuckrpg-rooted-rows"
+steps:
+  - id: "step-1"
+    title: "Drive off wild boars on the west slope"
+    objectives:
+      - id: "obj-1"
+        description: "Drive off wild boars on the west slope"
+        type: "kill"
+        target_refs:
+          - "wild-boar"
+        required_amount: 4
+rewards:
+  items:
+    - item_ref: "cheese"
+      amount: 2
+  currency: 50
+  xp: 100
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm north of the Meadow's spawn in ChuckRPG, one of the chain that ends at the bandit camp.
+</Aside>

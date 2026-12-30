@@ -1,0 +1,50 @@
+---
+title: 'Shield Emitter Mk II'
+template: splash
+sidebar:
+    label: 'Shield Emitter Mk II'
+    hidden: true
+description: |
+    A shield emitter with a second coil: more than twice the shell of the first, for half as much power again. More than a bare drone can feed.
+lore: |
+    Twice the coil, twice the hum, and a warning label nobody has read to the end.
+ref: 'shield-emitter-mk2'
+key: 1512
+id: '01M86DVKESPXBH2NMKAE8HF6Z7'
+reviewed: '2024-01-01'
+name: 'Shield Emitter Mk II'
+type_flags: 66048
+img: '/assets/items/ship/shield-emitter-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1500
+sell_price: 750
+emoji: '🛡️'
+weight: 1.1
+tags:
+  - rentearth
+  - ship-module
+  - drone-module
+module:
+    kind: 'shield'
+    size: 'small'
+    stats:
+        - stat: 'shield'
+          add: 45
+        - stat: 'power'
+          add: -3
+        - stat: 'mass'
+          add: 0.3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted to a small shield mount in place of the first emitter. A bare Aeris cannot power it: it wants a [Micro Cell](/docs/itemdb/micro-cell/) in the core.
+
+</ItemLeaf>

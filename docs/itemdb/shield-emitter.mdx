@@ -1,0 +1,50 @@
+---
+title: 'Shield Emitter'
+template: splash
+sidebar:
+    label: 'Shield Emitter'
+    hidden: true
+description: |
+    A small projector that throws a shell of energy round whatever carries it: a drone's dorsal mount, or the nose of a fighter.
+lore: |
+    The lattice you see is not the shield. It is the shield telling you where it is.
+ref: 'shield-emitter'
+key: 1511
+id: '01M86DVKESEGK7BV2WQFX07GTM'
+reviewed: '2024-01-01'
+name: 'Shield Emitter'
+type_flags: 66048
+img: '/assets/items/ship/shield-emitter.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 600
+sell_price: 300
+emoji: '🛡️'
+weight: 0.8
+tags:
+  - rentearth
+  - ship-module
+  - drone-module
+module:
+    kind: 'shield'
+    size: 'small'
+    stats:
+        - stat: 'shield'
+          add: 20
+        - stat: 'power'
+          add: -2
+        - stat: 'mass'
+          add: 0.2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted to a small shield mount. Adds to the shield its frame already has, and draws power for it.
+
+</ItemLeaf>

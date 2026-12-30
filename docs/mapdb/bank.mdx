@@ -1,0 +1,60 @@
+---
+id: "01M4YJQFWB0VE32SSKDEA27BPA"
+ref: "bank"
+drafted: false
+name: "Bank"
+title: "Bank"
+template: splash
+sidebar:
+    label: "Bank"
+    hidden: true
+description: "A stone banking hall under slate, a counter across it and a vault behind with the chests in: where a city keeps its coin."
+type: "building"
+sub_kind: "bank"
+interactable: true
+blocks_movement: true
+footprint_width: 9
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "banker", priority: 2, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 5, d: 6, name: "banking hall" }
+        - { storey: 0, purpose: 'store', x: 5, y: 0, w: 4, d: 6, name: "vault" }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 0, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'window' }
+        - { storey: 0, x: 4, y: 3, side: 'east', gap: 'door' }
+        - { storey: 0, x: 8, y: 3, side: 'east', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'shelf_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'candles', x: 0, y: 0 }
+        - { storey: 0, piece: 'chest', x: 7, y: 0 }
+        - { storey: 0, piece: 'chest', x: 8, y: 0 }
+        - { storey: 0, piece: 'chest', x: 8, y: 5 }
+        - { storey: 0, piece: 'chest', x: 7, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Bank
+
+A stone banking hall under slate, a counter across it and a vault behind with the chests in: where a city keeps its coin.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 9 by 6 tiles, 1 storey. A city lays it out by its market square, at the head of its market corner beside the storehouse and the merchants guild; in Rareford it stands behind the guild hall, by the trade house.

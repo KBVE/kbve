@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A placed campfire — blocks its tile, warms the ring around it, and burns anything forced onto the embers."
 type: "prop"
+tags:
+    - dungeon
 sub_kind: "campfire"
 img: "/assets/arcade/arpg/environment/hazards/campfire/campfire-Sheet.png"
 interactable: false
@@ -20,6 +22,8 @@ placed_effects:
   - { status: "burning", magnitude: 8, period_ticks: 20, range: 0 }
 credits: |
     Campfire sprite by Rodwan - https://rodwan.itch.io/isometric-asset-campfire
+collision_radius: 0.8
+collision_height: 0.6
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

@@ -1,0 +1,63 @@
+---
+title: 'Ship Crate'
+template: splash
+sidebar:
+    label: 'Ship Crate'
+    hidden: true
+description: |
+    A ribbed cargo crate strapped down in a starship's hold, its lid on magnetic latches.
+lore: |
+    Every hold carries more of them than its manifest lists, and nobody remembers packing half of what is inside.
+ref: 'ship-crate'
+key: 1517
+id: '01M8ECB906RBXSAM0X30SY2MGD'
+reviewed: '2024-01-01'
+name: 'Ship Crate'
+type_flags: 1048576
+img: '/assets/items/ship/ship-crate.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '📦'
+weight: 12.0
+tags:
+  - rentearth
+  - storage
+container:
+  storage_grid:
+    width: 6
+    height: 4
+  found_with:
+    - item_ref: 'rations'
+      quantity: 3
+      chance: 0.3
+    - item_ref: 'bandage'
+      quantity: 3
+      chance: 0.3
+    - item_ref: 'medkit'
+      quantity: 1
+      chance: 0.15
+    - item_ref: 'spare-battery'
+      quantity: 2
+      chance: 0.2
+    - item_ref: 'micro-cell'
+      quantity: 1
+      chance: 0.1
+    - item_ref: 'shield-capacitor'
+      quantity: 1
+      chance: 0.1
+    - item_ref: 'fusion-cell'
+      quantity: 1
+      chance: 0.05
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -84,6 +84,10 @@ projects:
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
 
+        # Checks the repo paths, moon targets and old-repo links that docs
+        # pages name against the tracked tree.
+        docs-claims: 'tools/docs-claims'
+
         # ToCloud9 images. Registered late: both had a Dockerfile and a manifest
         # entry but no moon.yml, so neither was in the graph at all.
         tocloud9-gameserver: 'apps/agones/tocloud9/gameserver'
@@ -300,7 +304,10 @@ projects:
         unreal-rentearth: 'apps/rentearth/unreal-rentearth'
 
         # Remaining
+        graph: 'services/graph'
+        graph-web: 'services/graph/web'
         iot-edge-worker: 'services/iot'
+        mcp: 'services/mcp'
         metrics-e2e: 'services/metrics/e2e'
 
         # Services: deployed infrastructure that is configured here rather than

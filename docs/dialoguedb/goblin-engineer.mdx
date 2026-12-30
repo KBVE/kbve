@@ -1,0 +1,110 @@
+---
+title: "Goblin Engineer — Dialogue"
+template: splash
+sidebar:
+  label: "Goblin Engineer"
+  hidden: true
+description: "Conversation graph for an airship's goblin crew, working the deck in flight or tied up."
+ref: "goblin-engineer"
+id: "01M80GM5ZD4N7G538XZ1DQAWGN"
+name: "Goblin Engineer"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the lines. Mind the lines!"
+    - "Touch nothing that hisses. Most things hiss."
+    - "Passenger. Wonderful. Stand there. No, there. No."
+    - "She flies on hot air and goblin sweat. Mostly sweat. What?"
+    - "You're standing on a coil. Off. Now. Then talk."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Quick. Engine doesn't wait."
+  choices:
+    - id: "ask_route"
+      label: "Where are we going?"
+      next_node_id: "route"
+      order: 0
+    - id: "ask_engines"
+      label: "How do the engines work?"
+      next_node_id: "engines"
+      order: 1
+    - id: "ask_envelope"
+      label: "What's holding us up?"
+      next_node_id: "envelope"
+      order: 2
+    - id: "ask_height"
+      label: "How high are we?"
+      next_node_id: "height"
+      order: 3
+    - id: "ask_trouble"
+      label: "Does anything go wrong up here?"
+      next_node_id: "trouble"
+      order: 4
+    - id: "leave"
+      label: "(Get off the coil.)"
+      next_node_id: "farewell"
+      order: 5
+- id: "route"
+  kind: "random_line"
+  texts:
+    - "This is {{route}}. Next stop's {{bound_for}}, {{due}}."
+    - "{{bound_for}}. We get there {{due}}. Same as the board says, same as always."
+    - "We fly {{route}}, so it's {{bound_for}} next, {{due}} if the wind behaves."
+    - "Didn't read the board? {{bound_for}}, {{due}}. Then on round. It's {{route}}. It goes round."
+    - "{{bound_for}}, {{due}}. Want it sooner? Shovel coal."
+  next_node_id: "menu"
+- id: "engines"
+  kind: "random_line"
+  texts:
+    - "Fire makes heat, heat makes push, push makes the big fans go. Don't put your hand in the big fans."
+    - "Coal in, smoke out, ship moves. Everything in between is goblin business."
+    - "Brass, steam and swearing. Take one away and she drops."
+    - "Gauge says red, I hit it with a spanner. Gauge says green. That's engineering."
+    - "Hot. Loud. Hungry. Like me, but useful."
+  next_node_id: "menu"
+- id: "envelope"
+  kind: "random_line"
+  texts:
+    - "The envelope. Big bag of hot air up top. Keep it full, keep it whole, keep sharp things away."
+    - "Hot air and stitching. Mostly stitching. Don't look at the stitching."
+    - "The bag. Patched eleven times. Twelve's lucky."
+    - "Lines hold the deck to the bag. Bag holds the air. Air holds the grudge. Mind the lines."
+    - "Lift. Fancy word. Means we're not falling yet."
+  next_node_id: "menu"
+- id: "height"
+  kind: "random_line"
+  texts:
+    - "High enough that falling's the whole trip. Stay in the middle."
+    - "Above the birds, below the weather. Usually."
+    - "Look down if you want. Most humans only want to once."
+    - "Up where it's cold and the wind's honest. Cloud's wetter than it looks."
+    - "Higher than the towers, lower than the storms. We dodge those. Mostly."
+  next_node_id: "menu"
+- id: "trouble"
+  kind: "random_line"
+  texts:
+    - "Headwind eats the timetable. Then the dock keepers shout. Then I shout."
+    - "Passengers. In the way, on the lines, leaning over the rail. Passengers go wrong."
+    - "Bag tears, we patch it. Engine coughs, we hit it. Somebody boards us, we hit them harder."
+    - "Ice on the lines in winter. Lines go stiff, crew goes stiff, captain goes loud."
+    - "Nothing, while you mind the lines. Everything, when you don't."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the lines!"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What an airship's goblin crew says on deck. It keeps no memory of the player: one graph is spoken by every hand on every ship, and the server fills in the round, the next stop and when it's due from the live timetable.
+
+</DialogueLeaf>

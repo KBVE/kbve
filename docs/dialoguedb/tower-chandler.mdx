@@ -1,0 +1,93 @@
+---
+title: "Tower Chandler — Dialogue"
+template: splash
+sidebar:
+  label: "Tower Chandler"
+  hidden: true
+description: "Conversation graph for any chandler keeping the wizard tower's counter."
+ref: "tower-chandler"
+id: "01M80GM5TH5M42Q2HSZG7QRK8V"
+name: "Tower Chandler"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Hats on the left, wands behind the counter. Mind the chalk."
+    - "Customer! Or a draught. You look like coin, so customer."
+    - "Hello, {{player}}. Don't touch the wands. Do touch the hats, they sell better touched."
+    - "Come in, come in. Everything's for sale and the prices are a matter of opinion."
+    - "Ah. A thinking face. Thinking faces buy hats."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Buying, browsing, or wasting my afternoon?"
+  choices:
+    - id: "ask_wands"
+      label: "What do the wands do?"
+      next_node_id: "wands"
+      order: 0
+    - id: "ask_linen"
+      label: "Why sell linen in a wizard tower?"
+      next_node_id: "linen"
+      order: 1
+    - id: "ask_price"
+      label: "Are your prices fair?"
+      next_node_id: "price"
+      order: 2
+    - id: "ask_tower"
+      label: "What goes on upstairs?"
+      next_node_id: "tower"
+      order: 3
+    - id: "leave"
+      label: "(Back away from the counter.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "wands"
+  kind: "random_line"
+  texts:
+    - "Ice. Point the thin end at what you dislike. Not at me, I'm the one selling them."
+    - "Made upstairs by people who forget to eat. I sell them to people who remember to pay."
+    - "They're charged. They're sharp. They're behind the counter for a reason, and the reason is you."
+    - "One a customer, and I don't take returns. Melted is not a defect."
+  next_node_id: "menu"
+- id: "linen"
+  kind: "random_line"
+  texts:
+    - "Chapel weaves it, woad dyes it, I sell it. The blue makes people feel learned."
+    - "Vestments, hats, the full look. Nobody trusts a mage in a plain shirt."
+    - "Woad linen wears well and looks dear. Half of that is true and both halves sell."
+    - "The tower wants coin, the chapel wants coin, I want my cut. Everybody's devout."
+  next_node_id: "menu"
+- id: "price"
+  kind: "random_line"
+  texts:
+    - "Fair is what you'll pay. I'm very good at finding it."
+    - "Fairer than the capital. Cheaper than freezing your own hand off building one."
+    - "The wage keeps me fed. The prices keep me interested."
+    - "I could go lower. I won't. But I could. Hold onto that feeling."
+  next_node_id: "menu"
+- id: "tower"
+  kind: "random_line"
+  texts:
+    - "Chalk, candles, arguments about chalk. I stay down here where the coin is."
+    - "They study. I sell what they make when they get bored of studying it."
+    - "Nobody upstairs asks why a goblin keeps the counter. I count faster than any of them."
+    - "Airships slow down passing the tower. Somebody up there's interested in the timetable. Not my business. Yet."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back with more coin. Or the same coin. I'm not fussy."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any chandler at the wizard tower's counter says. It keeps no memory of the player: one graph is shared by every chandler, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

@@ -1,0 +1,31 @@
+---
+id: "01M82HKDHFAXXYDWHZ54B6BX5T"
+ref: "cirrus-grand-deck"
+drafted: false
+name: "The Grand Deck"
+title: "The Grand Deck"
+template: splash
+sidebar:
+    label: "The Grand Deck"
+    hidden: true
+description: "The city's main landing deck, a steel plate nearly half a kilometre across where fighters and freighters set down."
+type: "landmark"
+sub_kind: "landing_deck"
+settlement_ref: "cirrus"
+tags:
+    - rentearth
+    - sky-city
+lore: |
+    The Grand Deck is where most people first stand in Cirrus. Nearly half a kilometre of steel plate hung over the cloud, it takes fighters, freighters and the city's own shuttles side by side, with room to spare. New arrivals are set down here, and the hangars along its edge keep a berth for every pilot who calls Cirrus home.
+credits: |
+    City model and layout: "Open World Science fiction City" by Laya Design (Fab, Standard License).
+extensions:
+    - { key: region, string_value: "-213 -143 -100 228 40 218" }
+    - { key: view, string_value: "Main landing pad" }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+<MapDBPanel data={frontmatter} />
+
+The Grand Deck is where most people first stand in Cirrus. Nearly half a kilometre of steel plate hung over the cloud, it takes fighters, freighters and the city's own shuttles side by side, with room to spare. New arrivals are set down here, and the hangars along its edge keep a berth for every pilot who calls Cirrus home.

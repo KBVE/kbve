@@ -1,0 +1,66 @@
+---
+title: 'Crate'
+template: splash
+sidebar:
+    label: 'Crate'
+    hidden: true
+description: |
+    A slatted wooden crate, nailed shut for the road or prised open for the shelf.
+lore: |
+    Everything comes in a crate and nothing goes back in one; the crates themselves pile up behind every shop until someone burns them in a cold week.
+ref: 'crate'
+key: 722
+id: '01M4QHMR9R0DMABBSBVNJ0GF40'
+reviewed: '2024-01-01'
+name: 'Crate'
+type_flags: 1048576
+img: '/assets/items/furniture/crate.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 10
+sell_price: 5
+emoji: '📦'
+weight: 8.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+  - holds-crated
+container:
+  storage_slots: 8
+  keeps: 0.75
+place:
+  piece: 'crate'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.3
+    high_x: 0.3
+    high_y: 0.3
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 6
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

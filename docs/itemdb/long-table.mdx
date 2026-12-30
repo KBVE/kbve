@@ -1,0 +1,63 @@
+---
+title: 'Long Table'
+template: splash
+sidebar:
+    label: 'Long Table'
+    hidden: true
+description: |
+    A trestle table built in tile-long lengths, laid end to end for a hall or a feast.
+lore: |
+    Guild halls and inns keep them in sections so a room can be set for ten or for a hundred. The joins between sections are where the arguments start.
+ref: 'long-table'
+key: 695
+id: '01M4PYP6M4M58HGKJTMZZAQ5GG'
+reviewed: '2024-01-01'
+name: 'Long Table'
+type_flags: 1048576
+img: '/assets/items/furniture/long-table.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 55
+sell_price: 25
+emoji: '🍽️'
+weight: 20.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - table
+place:
+  piece: 'ltable'
+  mount: 'ground'
+  turned: ['ltable_x', 'ltable_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.36
+    high_x: 0.5
+    high_y: 0.36
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

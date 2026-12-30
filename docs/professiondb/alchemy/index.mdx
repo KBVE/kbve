@@ -2,8 +2,8 @@
 title: 'Alchemy'
 kind: 'profession'
 description: |
-    Brew potions from herbs and reagents. A production discipline consuming
-    farming output.
+    Brew potions at a physick table from picked flowers, herbs and reagents.
+    A production discipline consuming foraging and mining output.
 ref: 'alchemy'
 key: 7
 id: '01KYN93E3QEX0BFWNHCKP6FRG7'
@@ -11,15 +11,41 @@ name: 'Alchemy'
 category: 'production'
 emoji: '⚗️'
 max_level: 99
+trade_level: 5
 experience_curve:
     kind: 'polynomial'
     base_xp: 55
     growth_factor: 1.65
     max_level: 99
 unlocks:
-    - level: 12
-      action_ref: 'brew-health-potion'
-      description: 'Health potions become brewable.'
+    - level: 5
+      action_ref: 'brew-antidote'
+      description: 'Antidotes become brewable.'
+    - level: 10
+      action_ref: 'brew-vitality-potion'
+      description: 'Vitality potions become brewable.'
+    - level: 15
+      action_ref: 'brew-mana-potion'
+      description: 'Mana potions become brewable.'
+    - level: 20
+      action_ref: 'brew-rage-draught'
+      description: 'Rage draughts become brewable.'
+    - level: 30
+      action_ref: 'brew-iron-skin-potion'
+      description: 'Iron skin potions become brewable.'
+    - level: 40
+      action_ref: 'brew-potion-batch'
+      description: 'Potions brew four at a time.'
+    - level: 50
+      action_ref: 'brew-vitality-batch'
+      description: 'Vitality potions brew three at a time.'
+    - level: 60
+      action_ref: 'brew-elixir'
+      description: 'The elixir becomes brewable.'
+tags:
+  - intelligence
 ---
 
-Alchemy brews potions from herbs and reagents, consuming farming output.
+Alchemy brews potions at the physick table of a chapel, friary or cathedral,
+from flowers picked in the fields, herbs and mushrooms off a market stall, and
+ore out of the ground.

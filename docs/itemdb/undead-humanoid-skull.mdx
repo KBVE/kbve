@@ -11,6 +11,7 @@ lore: |
 ref: 'undead-humanoid-skull'
 key: 10
 id: '01J2GHZQ9CXY89NB7NS5Q2DRSK'
+reviewed: '2024-01-01'
 name: 'Undead Humanoid Skull'
 type_flags: 398
 img: '/assets/items/set/bones/undead_humanoid_skull.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 2.3
 effects: 'Used in necromantic rituals, dark crafting, or calcium-based agriculture.'
 buy_price: 220
-durability: 666
+wear:
+  life: 666
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 3
 cooldown: 0
@@ -85,7 +89,6 @@ Scholars call it subsonic resonance; cultists call it the `Choir of the Bone`.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/skull_altar.webp"
   defaultId="01HTXYZSKL001"
   onChoice="trackChoice"
   options={[

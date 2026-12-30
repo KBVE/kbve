@@ -1,0 +1,70 @@
+---
+title: 'Pulse Cannon Mk II'
+template: splash
+sidebar:
+    label: 'Pulse Cannon Mk II'
+    hidden: true
+description: |
+    The pulse cannon with a crystal focus: the same mount, a harder pulse, and a little more power drawn.
+lore: |
+    The crystal hums before it fires. Pilots learn to fire before it finishes.
+ref: 'pulse-cannon-mk2'
+key: 1503
+id: '01M817ZTRC1FTY7MBC9SN8W4TX'
+reviewed: '2024-01-01'
+name: 'Pulse Cannon Mk II'
+type_flags: 66048
+img: '/assets/items/ship/pulse-cannon-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1500
+sell_price: 750
+emoji: '🔫'
+weight: 5.0
+tags:
+  - rentearth
+  - ship-module
+# Range in vehicledb units, read at a tenth of a metre in rentearth.
+weapon:
+    range: 1800
+    attack_speed: 2.5
+    min_damage: 12
+    max_damage: 18
+    crit_chance: 0.05
+    crit_damage: 1.5
+module:
+    kind: 'weapon'
+    size: 'small'
+    stats:
+        - stat: 'power'
+          add: -3
+        - stat: 'mass'
+          add: 1
+recipes:
+    - skill: 'engineering'
+      skill_level: 35
+      xp_reward: 140
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'pulse-cannon'
+            quantity: 1
+          - item_ref: 'crystal-bar'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

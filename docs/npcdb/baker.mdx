@@ -1,0 +1,109 @@
+---
+title: 'Baker'
+template: splash
+sidebar:
+    label: 'Baker'
+    hidden: true
+description: |
+    Up before the light to fire the oven, out on the square when the first batch is cooling, and home early.
+ref: 'baker'
+id: '01M4MNGNWZ2P3HKC9NZQY3JCK4'
+name: 'Baker'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-12
+    - works-at-oven
+    - makes-bread
+    - makes-24
+routine:
+    stops:
+        - hour: 4.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-merchant
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.1
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ash-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} was up before me to light the oven."
+          - "{kin} eats the burnt ones. Somebody has to."
+    - trigger: 'greet'
+      messages:
+          - "Morning! The first batch is still cooling."
+          - "Mind the loaves, they bruise."
+          - "Come back at noon, there'll be buns."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I kept you a loaf."
+          - "Up since four, as ever."
+          - "Rye's dear this season."
+          - "The oven's running hot."
+          - "Buns sell out before noon now."
+          - "Flour from the city is late."
+    - trigger: 'asleep'
+      messages:
+          - "Mm... the oven... five o'clock..."
+          - "Not now. Dough's proving. So am I."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the oven of whichever village building has one, by the `works-at-` tag; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`. Its `wage-` tag is the copper a day the house it works in pays it for each day worked, out of that house's till.
+
+</NpcLeaf>

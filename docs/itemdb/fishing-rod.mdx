@@ -1,0 +1,50 @@
+---
+title: 'Fishing Rod'
+template: splash
+sidebar:
+    label: 'Fishing Rod'
+    hidden: true
+description: |
+    A long ash pole with a copper wire line and a barbed hook, for casting from the bank into deep water.
+lore: |
+    Every fisher swears by the wood of their own rod and says nothing of the hook, which is the part that catches anything. The line is wound back round the butt at night so it does not kink.
+ref: 'fishing-rod'
+key: 764
+id: '01M62Y83S3PJ1R2CJF2K1VZ2H8'
+reviewed: '2024-01-01'
+name: 'Fishing Rod'
+type_flags: 4
+img: '/assets/items/tools/fishing-rod.png'
+rarity: 'common'
+stackable: false
+max_stack: 1
+buy_price: 70
+sell_price: 35
+equipped: true
+grid:
+  width: 1
+  height: 3
+tags:
+  - rareicon
+wear:
+  life: 400
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  garment:
+    slot: 'pick'
+    pick: 3
+    dye: 'wood'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Held in the pickaxe's hand in Rare Icon. Cast at deep water and held there,
+it lands a salmon every few seconds.
+
+</ItemLeaf>

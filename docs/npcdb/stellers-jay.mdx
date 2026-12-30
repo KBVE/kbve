@@ -1,0 +1,109 @@
+---
+title: Steller's Jay
+template: splash
+sidebar:
+  label: Steller's Jay
+  hidden: true
+description: >
+  Dark crested jay. The larger and darker of the pair. Cannot attack. Rare Icon overworld wildlife; one of twelve garden
+  bird species sharing a sprite sheet and a behaviour, differing in size,
+  quickness and wit.
+ref: stellers-jay
+id: 01M3107ERK6CJ3HY2SJ933RPNC
+name: Steller's Jay
+type_flags: 1
+rarity: common
+personality: bold
+rank: normal
+family: beast
+level: 1
+tags:
+  - flies
+stats:
+  hp: 5
+  max_hp: 5
+  attack: 0
+  defense: 0
+  speed: 7
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 60
+  max_ep: 60
+  strength: 2
+  agility: 14
+  intelligence: 6
+  will: 6
+  move_speed: 1.05
+  rage: 0
+  max_rage: 5
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+flavor_text:
+  - trigger: death
+    messages:
+      - "The steller's jay drops out of the air and does not get up."
+abilities: []
+faction:
+  faction_id: wildlife
+name_key: creature.stellers_jay
+unit_type: 36
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: gardenbirds
+    file: birds.png
+    frame_width: 16
+    frame_height: 16
+    columns: 16
+    rows: 16
+    ground_row: 16
+    origin_column: 0
+    origin_row: 8
+    facings:
+      - facing: west
+        row: 0
+      - facing: east
+        of: west
+        mirror: true
+      - facing: south
+        of: west
+      - facing: north
+        of: west
+    clips:
+      - motion: fly
+        row: 0
+        frames: 4
+        hold_secs: 0.07
+        play: loop
+      - motion: hurt
+        row: 1
+        frames: 4
+        hold_secs: 0.09
+        play: once
+      - motion: sit
+        row: 2
+        frames: 4
+        hold_secs: 0.16
+        play: once
+      - motion: walk
+        row: 3
+        frames: 4
+        hold_secs: 0.13
+        play: loop
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Dark crested jay. The larger and darker of the pair.
+
+A mountain bird that has decided the campsite is a mountain. Mimics a hawk well enough to clear a picnic table it wants.
+
+No attack, like every garden bird: startled, it flinches and leaves. The
+energy is the one number anything leans on -- a flight spends a point of it
+and a bird on the grass earns it back.
+
+</NpcLeaf>

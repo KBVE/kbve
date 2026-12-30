@@ -1,0 +1,89 @@
+---
+title: 'Goblin Scout'
+template: splash
+sidebar:
+    label: 'Goblin Scout'
+    hidden: true
+description: |
+    One of five in a village's squad, in the RareLord's leather: quick on its feet, light in the hand, and posted to keep watch over the town it lives in.
+ref: 'goblin-scout'
+id: '01M4QBG15K91Q4GB3WVSDQX2Q1'
+name: 'Goblin Scout'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+kin: 'goblin'
+calling: 'scout'
+level: 1
+stats:
+    hp: 35
+    max_hp: 35
+    attack: 3
+    defense: 2
+    speed: 6
+    armor: 0
+    mp: 45
+    max_mp: 45
+    max_ep: 120
+    strength: 6
+    agility: 16
+    intelligence: 9
+    will: 7
+    move_speed: 0.95
+    ep_regen: 6
+    max_rage: 40
+behavior:
+    movement_type: patrol
+    first_strike: false
+abilities:
+    - id: 'rageful-swing'
+      name: 'Rageful Swing'
+      description: 'Thrown once its rage is full, and spends all of it: a rage blow that opens a bleed.'
+      status_effect: 'bleed'
+      status_chance: 1.0
+      status_power: 2
+faction:
+    faction_id: rareicon
+games:
+    - rareicon
+tags:
+    - squad
+    - heals-by-item
+equipment:
+    equipped:
+        - slot: hands
+          item_ref: leather-gloves
+        - slot: feet
+          item_ref: leather-boots
+        - slot: back
+          item_ref: leather-pauldron
+        - slot: chest
+          item_ref: green-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+        - slot: main_hand
+          item_ref: training-sword
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Eyes on the road. Move along."
+          - "Squad's posted. Nothing gets past the square."
+          - "The RareLord pays in leather and keeps us in boots."
+    - trigger: 'asleep'
+      messages:
+          - "Off watch. Ask the next one."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A village's squad is five of these, raised and posted by the simulation rather
+than by a house: they live, work and stand watch in the town their squad
+belongs to.
+
+</NpcLeaf>

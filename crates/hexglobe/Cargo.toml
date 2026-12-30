@@ -1,0 +1,13 @@
+[package]
+name = "hexglobe"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "A planet as a hex grid: the cells of a Goldberg polyhedron, twelve of them pentagons, addressed by id and worked out on demand rather than stored."
+homepage = "https://kbve.com/"
+repository.workspace = true
+publish = false
+
+[dependencies]

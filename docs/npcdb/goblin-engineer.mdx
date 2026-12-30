@@ -1,0 +1,79 @@
+---
+title: 'Goblin Engineer'
+template: splash
+sidebar:
+    label: 'Goblin Engineer'
+    hidden: true
+description: |
+    One of an airship's crew, in brass goggles and leather gloves: it keeps the engines turning and the envelope full, and fights only when the deck is boarded.
+ref: 'goblin-engineer'
+id: '01M4QRS6SXJ3RT9PNJ6SW4QBF9'
+name: 'Goblin Engineer'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+kin: 'goblin'
+calling: 'engineer'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 2
+    defense: 2
+    speed: 5
+    armor: 0
+    mp: 30
+    max_mp: 30
+    max_ep: 100
+    strength: 7
+    agility: 11
+    intelligence: 15
+    will: 8
+    move_speed: 0.9
+    ep_regen: 5
+behavior:
+    movement_type: 'stationary'
+    first_strike: false
+faction:
+    faction_id: rareicon
+games:
+    - rareicon
+tags:
+    - crew
+equipment:
+    equipped:
+        - slot: head
+          item_ref: goggles
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+        - slot: hands
+          item_ref: leather-gloves
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Mind the lines. Mind the lines!"
+          - "She flies on hot air and goblin sweat."
+          - "Touch nothing that hisses."
+    - trigger: 'asleep'
+      messages:
+          - "Engines are idle. So am I."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+An airship carries two of these, raised by the simulation with the ship rather
+than housed in a town: they work its deck between docks and ride it wherever it
+is sent. Every dock tower keeps two more of them on its deck, one at each
+berth, to see the ships in and out.
+
+</NpcLeaf>

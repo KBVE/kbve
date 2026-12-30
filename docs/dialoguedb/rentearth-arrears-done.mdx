@@ -1,0 +1,131 @@
+---
+title: "Arrears, Turned In — Dialogue"
+template: splash
+sidebar:
+  label: "Arrears, Turned In"
+  hidden: true
+drafted: true
+description: "However it was settled, Sublet takes off three."
+ref: "rentearth-arrears-done"
+id: "01M9FNTYB36QH731TC158M9H11"
+name: "Arrears, Turned In"
+default_speaker_ref: "01M9FNTYB1WQ10S3VAWMARFX0H"
+entries:
+- node_id: "covered"
+  condition:
+    required_flags:
+      - "rentearth_arrears_covered"
+  priority: 10
+- node_id: "uninhabitable"
+  condition:
+    required_flags:
+      - "rentearth_arrears_heating"
+  priority: 10
+- node_id: "not_found"
+  priority: 0
+nodes:
+- id: "covered"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Her three silver."
+  presentation:
+    expression: "neutral"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "thumbprints"
+- id: "thumbprints"
+  kind: "line"
+  texts:
+    - "The debt is hers. The thumbprints are yours. I had no form for this, so I have made one."
+  presentation:
+    layout: "box"
+  next_node_id: "form"
+- id: "form"
+  kind: "line"
+  texts:
+    - "Your fee was eight silver. The form is three."
+  presentation:
+    layout: "box"
+  next_node_id: "door"
+- id: "uninhabitable"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Her room's uninhabitable."
+  presentation:
+    expression: "neutral"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "that_word"
+- id: "that_word"
+  kind: "line"
+  texts:
+    - "That word. An engineer has been called."
+  presentation:
+    layout: "box"
+  next_node_id: "engineer"
+- id: "engineer"
+  kind: "line"
+  texts:
+    - "Your fee was eight silver. The engineer is three."
+  presentation:
+    layout: "box"
+  next_node_id: "door"
+- id: "not_found"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "I couldn't find her."
+  presentation:
+    expression: "neutral"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "waved"
+- id: "waved"
+  kind: "line"
+  texts:
+    - "She is behind you. She waved."
+  presentation:
+    layout: "box"
+  next_node_id: "looking"
+- id: "looking"
+  kind: "line"
+  texts:
+    - "Your fee was eight silver. Looking is three."
+  presentation:
+    layout: "box"
+  next_node_id: "door"
+- id: "door"
+  kind: "end"
+  texts:
+    - "Five silver. Mind the door. It has started on visitors."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. However it was settled, Sublet takes off three.
+
+</DialogueLeaf>

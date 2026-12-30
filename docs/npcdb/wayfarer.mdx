@@ -1,0 +1,51 @@
+---
+title: Wayfarer
+template: splash
+sidebar:
+  label: Wayfarer
+  hidden: true
+description: >
+  The player character in ChuckRPG, as they first come to the valley: no
+  trade learnt and nothing on them that turns a blade.
+ref: wayfarer
+id: 01MANTDTEG7P3EV8WV1XMHA6J4
+name: Wayfarer
+type_flags: 1
+rarity: common
+personality: stoic
+rank: normal
+family: humanoid
+level: 1
+games:
+  - chuckrpg
+tags:
+  - chuckrpg
+stats:
+  hp: 45
+  max_hp: 45
+  attack: 3
+  defense: 1
+  speed: 5
+  strength: 5
+  agility: 5
+  intelligence: 5
+  mp: 50
+  max_mp: 50
+  ep: 100
+  max_ep: 100
+  hp_regen: 0
+  mp_regen: 1
+  ep_regen: 20
+faction:
+  faction_id: player
+name_key: creature.wayfarer
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The player character of ChuckRPG. Health does not come back on its own. Mana
+does, a point a second, and energy twenty a second once they stop spending it.
+
+</NpcLeaf>

@@ -1,0 +1,58 @@
+---
+title: 'Apple'
+template: splash
+sidebar:
+    label: 'Apple'
+    hidden: true
+description: |
+    A red-streaked apple, gone dark on the side that had the sun, crisp and sharp-sweet.
+lore: |
+    Every village has an orchard older than its oldest grandmother, and an argument about whose tree it is.
+ref: 'apple'
+key: 757
+id: '01M54KY3MJ1YS6J2T3E16KF1RV'
+reviewed: '2026-12-24'
+name: 'Apple'
+type_flags: 72
+img: '/assets/items/food/apple.png'
+rarity: 'common'
+emoji: '🍎'
+stackable: true
+max_stack: 30
+buy_price: 5
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 5
+related_item_refs:
+  - 'green-apple'
+  - 'golden-apple'
+  - 'blue-apple'
+credits: |
+    Pixel artwork by KBVE Pixel Workshop. 3D model based on "Apples - Green, Red and Golden" (https://sketchfab.com/3d-models/apples-green-red-and-golden-f4f9274382904f4fbf69c61c5cbdf989) by Trace of Humanity (https://sketchfab.com/trace-of-humanity), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
+tags:
+  - crated
+  - barrelled
+  - chuckrpg
+wear:
+  life: 14
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+## Credit
+
+{frontmatter.credits}
+
+</ItemLeaf>

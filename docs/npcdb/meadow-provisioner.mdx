@@ -1,0 +1,51 @@
+---
+title: 'Tobin Pell'
+template: splash
+sidebar:
+    label: 'Tobin Pell'
+    hidden: true
+description: |
+    Edda's husband keeps the farm's stall by the gate: bread and cheese from
+    the house, bandages and draughts from the town carts, and now and then
+    something a passing traveller could not pay for any other way.
+ref: 'meadow-provisioner'
+id: '01MA400B1CY51N1HJ1VNEBDT3X'
+name: 'Tobin Pell'
+type_flags: 2
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 8
+role: 'Provisioner'
+games:
+    - chuckrpg
+tags:
+    - chuckrpg
+    - vendor
+behavior:
+    movement_type: stationary
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+extensions:
+  - { key: chuckrpg.title, string_value: 'Provisioner' }
+  - { key: chuckrpg.vendor, string_value: 'bread 5 | apple 3 | cheese 15 | bandage 12 | mana-potion 30 | ice-shard-wand 250 1 600 | long-cloak 180 2 900' }
+dialogue_graph_refs:
+    - 'meadow-provisioner'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Stands at the farm gate beside his wife Edda and sells food, bandages and mana draughts for copper, with a
+wand and a cloak or two that come back to the stall slowly once bought. He buys back anything a bag
+carries that is not wanted for a quest, at half what it would cost.
+
+</NpcLeaf>

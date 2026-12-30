@@ -1,0 +1,44 @@
+---
+title: 'Crude Lockpick'
+template: splash
+sidebar:
+    label: 'Crude Lockpick'
+    hidden: true
+description: |
+    A bent length of soft wire with a hooked tip and a rag wound round the grip, filed by hand against a doorstep until it caught. Good for a cottage latch and a peasant's chest, and not for much past either.
+lore: |
+    Every apprentice's first pick is made rather than bought, usually from a hairpin or a bucket handle, and usually the night before it is needed. The locksmiths call them sighs, after the sound a crude pick makes when it gives way inside a ward. A thief is said to have learned the trade once a whole bundle of them lasts longer than a week.
+ref: 'crude-lockpick'
+key: 704
+id: '01M4Q4GECCZKKXEQWJY6QQHARV'
+reviewed: '2024-01-01'
+name: 'Crude Lockpick'
+type_flags: 16644
+img: '/assets/items/tools/crude-lockpick.png'
+rarity: 'common'
+emoji: '🪝'
+stackable: true
+max_stack: 20
+level_requirement: 0
+buy_price: 5
+sell_price: 1
+weight: 0.05
+related_item_refs:
+  - 'iron-lockpick'
+  - 'steel-lockpick'
+sources:
+  - source_type: 'vendor'
+    source_name: 'Ironmonger'
+  - source_type: 'craft'
+    source_name: 'forge-crude-lockpick'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The Crude Lockpick opens simple locks and nothing harder. A failed attempt can snap it, which is why it comes in bundles.
+
+</ItemLeaf>

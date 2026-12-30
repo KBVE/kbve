@@ -1,0 +1,51 @@
+---
+id: "01MA3DG3J47CRXTBFQRF2J61FG"
+ref: "chuckrpg-the-hill-stones"
+drafted: false
+title: "The Hill Stones"
+description: "Edda's mother used to leave bread at a ring of stones on the hill. Someone should look in on it."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-a-larder-for-winter"
+dialogue_hooks:
+  accept_ref: "chuckrpg-the-hill-stones"
+  in_progress_ref: "chuckrpg-the-hill-stones"
+  turn_in_ref: "chuckrpg-the-hill-stones"
+steps:
+  - id: "step-1"
+    title: "Visit the standing stones on the hill"
+    objectives:
+      - id: "obj-1"
+        description: "Visit the standing stones on the hill"
+        type: "explore"
+        target_refs:
+          - "hill-shrine"
+        required_amount: 1
+        zone_ref: "meadow"
+rewards:
+  currency: 40
+  xp: 90
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm north of the Meadow's spawn in ChuckRPG, one of the chain that ends at the bandit camp.
+</Aside>

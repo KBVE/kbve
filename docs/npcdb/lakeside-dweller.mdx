@@ -1,0 +1,105 @@
+---
+title: 'Lakeside Dweller'
+template: splash
+sidebar:
+    label: 'Lakeside Dweller'
+    hidden: true
+description: |
+    Lives by the lake over the pass, and thinks the road brings enough trouble as it is.
+ref: 'lakeside-dweller'
+id: '01MARQB362Z82GX8HT8ANVKF9C'
+name: 'Lakeside Dweller'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 7
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - chuckrpg
+tags:
+    - villager
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 9.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 14.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: blue-jacket
+        - slot: legs
+          item_ref: green-trousers
+        - slot: feet
+          item_ref: leather-shoes
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Over the pass, were you? On foot?"
+          - "Fine day for it. The water is as flat as a plate."
+          - "Come in off the road. Wipe your boots."
+    - trigger: 'chatter'
+      messages:
+          - "You can wade the lake from end to end. Nobody will say what the holes in the mud are."
+          - "Wolves den across the road. They come down to drink when we have gone in."
+          - "The farm sends us turnips. We send back the turnips."
+          - "They have an inn over the pass. We have a lake. I know which I would rather."
+          - "My cousin went over the pass to see the barrows. My cousin does not talk about it."
+          - "We light the lamps round the green ourselves. It keeps us busy."
+    - trigger: 'asleep'
+      messages:
+          - "It is the middle of the night. Go home."
+          - "Mm. Is it the wolves? Then it can wait."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Anyone of the village by the lake, over the pass from the barrows. Their day goes between home and their own green, by each stop's `task`.
+
+</NpcLeaf>

@@ -1,0 +1,50 @@
+---
+id: "01M9FNTYB540ES5DYMTCEPPGDZ"
+ref: "rentearth-passengers"
+drafted: true
+title: "Forty Thousand Passengers"
+description: "A crate for Meridian Station. It hums."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "haul"
+  - "draft"
+hidden: false
+repeatable: false
+giver_npc_refs:
+  - "rentearth-okafor"
+turn_in_npc_refs:
+  - "rentearth-okafor"
+dialogue_hooks:
+  accept_ref: "rentearth-passengers"
+  turn_in_ref: "rentearth-passengers-done"
+steps:
+  - id: "step-meridian"
+    title: "Take the Crate to Meridian"
+    dialogue_hooks:
+      in_progress_ref: "rentearth-passengers-landed"
+    objectives:
+      - id: "obj-meridian"
+        description: "Take the crate to Halloran at Meridian Station"
+        type: "interact"
+        target_refs:
+          - "rentearth-halloran"
+        required_amount: 1
+rewards:
+  currency: 1200
+  xp: 200
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+A haul out to the cantina at Meridian and back to Okafor for twelve silver, the long flight
+both ways. The crate rides in the telling: no item is given.

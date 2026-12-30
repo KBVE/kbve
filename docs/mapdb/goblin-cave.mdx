@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A mossy rock mound hiding a torch-lit archway. Feed it food and it spits out more goblins."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "goblin_cave"
 interactable: true
 destructible: true
@@ -29,7 +31,7 @@ build_costs:
   - resource_type: "stone-block"
     amount: 5
 population_spawn:
-  spawn_entity_ref: "looter-goblin"
+  spawn_entity_ref: "goblin"
   cadence_turns: 1
   cost_per_spawn:
     item_ref: "food"

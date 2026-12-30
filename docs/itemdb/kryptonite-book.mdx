@@ -11,6 +11,7 @@ lore: |
 ref: 'kryptonite-book'
 key: 29
 id: '01JWCXER3NRHA3J4DNCJN250MX'
+reviewed: '2024-01-01'
 name: 'Kryptonite Book'
 type_flags: 417
 img: '/assets/items/set/data/kryptonite-book.png'
@@ -23,7 +24,10 @@ rarity: 'mythic'
 weight: 1.3
 effects: 'Provides theoretical knowledge on dismantling godlike figures.'
 buy_price: 1337
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 10
 cooldown: 2
@@ -89,7 +93,6 @@ Some believe the book was written by one of them. Others believe it was dictated
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/kryptonite_text.webp"
   defaultId="01HTXYZKRY001"
   onChoice="trackChoice"
   options={[

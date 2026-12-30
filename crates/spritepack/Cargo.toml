@@ -1,0 +1,37 @@
+[package]
+name = "spritepack"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "One file holding many sprite sheets: the container the game reads, and the pack tool that builds one."
+publish = false
+
+# The same split lpc uses, and for the same reason: the game links the reader
+# and nothing else. `pack` is behind a feature, so a game build takes neither a
+# directory walker nor a PNG decoder it does not need.
+[lib]
+name = "spritepack"
+path = "src/lib.rs"
+
+[[bin]]
+name = "spritepack"
+path = "src/bin/spritepack.rs"
+required-features = ["pack"]
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+postcard = { workspace = true, features = ["alloc"] }
+thiserror = { workspace = true }
+
+anyhow = { workspace = true, optional = true }
+# Only to read each sheet's dimensions while packing. The bytes themselves are
+# copied through untouched -- see the note on re-encoding in lib.rs.
+image = { version = "0.25.9", default-features = false, features = ["png"], optional = true }
+walkdir = { version = "2.5", optional = true }
+
+[features]
+default = []
+pack = ["dep:anyhow", "dep:image", "dep:walkdir"]

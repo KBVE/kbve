@@ -1,0 +1,7 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The planet's hex grid as pure arithmetic. No bevy and no stored cells, so a
+# server, a baker and the game all agree on which cell a place is in.
+layer: 'library'
+language: 'rust'
+stack: 'systems'

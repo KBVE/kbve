@@ -1,0 +1,57 @@
+---
+title: 'Round Shield'
+template: splash
+sidebar:
+    label: 'Round Shield'
+    hidden: true
+description: |
+    Three-foot planked disc with an iron boss and a rawhide rim, gripped behind the boss.
+lore: |
+    The rim is the expensive part and the reason the shield survives more than one season -- an unrimmed edge splits along the grain the first time it takes a proper blow. Painted in whatever the owner's district uses, which is how bodies get sorted afterwards.
+ref: 'round-shield'
+key: 683
+id: '01M313YT7CSAV920SBXAZ1535K'
+reviewed: '2024-01-01'
+name: 'Round Shield'
+type_flags: 514
+img: '/assets/items/misc/round-shield.png'
+rarity: 'common'
+stackable: false
+max_stack: 1
+buy_price: 18
+equipped: true
+tags:
+  - rareicon
+  - chuckrpg
+wear:
+  life: 300
+  per_use: 1
+  per_day: 0.5
+shield:
+  guard: 90
+  mends_per_second: 36
+  cover: 0.3
+  raise_seconds: 0.11
+  parry_seconds: 0.21
+  pace: 0.85
+  shove_seconds: 0.46
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 2
+grid:
+  width: 2
+  height: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Worn or carried in Rare Icon. Part of the starting wardrobe: everything in it
+is drawn for every direction and every action, so any of it can be put on
+without leaving the character half-painted.
+
+</ItemLeaf>

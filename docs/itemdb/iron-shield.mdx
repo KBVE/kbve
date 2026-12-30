@@ -11,13 +11,36 @@ lore: |
 ref: 'iron-shield'
 key: 552
 id: '01KTVTRAB1QR7WT4TMS6QN6CJE'
+reviewed: '2024-01-01'
 name: 'Iron Shield'
 type_flags: 514
+img: '/assets/items/misc/iron-shield.png'
 rarity: 'common'
 stackable: false
 max_stack: 1
 buy_price: 30
 equipped: true
+tags:
+  - chuckrpg
+wear:
+  life: 480
+  per_use: 1
+  per_day: 0.5
+shield:
+  guard: 130
+  mends_per_second: 38
+  cover: 0.15
+  raise_seconds: 0.19
+  parry_seconds: 0.15
+  pace: 0.65
+  shove_seconds: 0.58
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 3
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

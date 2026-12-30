@@ -1,0 +1,109 @@
+---
+title: Red Robin
+template: splash
+sidebar:
+  label: Red Robin
+  hidden: true
+description: >
+  Lawn thrush. On the ground more than anything else here. Cannot attack. Rare Icon overworld wildlife; one of twelve garden
+  bird species sharing a sprite sheet and a behaviour, differing in size,
+  quickness and wit.
+ref: red-robin
+id: 01M3107ERK7EVDGRR6NMV9516W
+name: Red Robin
+type_flags: 1
+rarity: common
+personality: cheerful
+rank: normal
+family: beast
+level: 1
+tags:
+  - flies
+stats:
+  hp: 4
+  max_hp: 4
+  attack: 0
+  defense: 0
+  speed: 7
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 50
+  max_ep: 50
+  strength: 2
+  agility: 14
+  intelligence: 3
+  will: 4
+  move_speed: 1.0
+  rage: 0
+  max_rage: 5
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The red robin drops out of the air and does not get up.'
+abilities: []
+faction:
+  faction_id: wildlife
+name_key: creature.red_robin
+unit_type: 35
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: gardenbirds
+    file: birds.png
+    frame_width: 16
+    frame_height: 16
+    columns: 16
+    rows: 16
+    ground_row: 16
+    origin_column: 12
+    origin_row: 4
+    facings:
+      - facing: west
+        row: 0
+      - facing: east
+        of: west
+        mirror: true
+      - facing: south
+        of: west
+      - facing: north
+        of: west
+    clips:
+      - motion: fly
+        row: 0
+        frames: 4
+        hold_secs: 0.07
+        play: loop
+      - motion: hurt
+        row: 1
+        frames: 4
+        hold_secs: 0.09
+        play: once
+      - motion: sit
+        row: 2
+        frames: 4
+        hold_secs: 0.16
+        play: once
+      - motion: walk
+        row: 3
+        frames: 4
+        hold_secs: 0.13
+        play: loop
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Lawn thrush. On the ground more than anything else here.
+
+Follows a spade around a garden at a distance of one pace, waiting for the turned soil. Considers the digging to be a service provided to it.
+
+No attack, like every garden bird: startled, it flinches and leaves. The
+energy is the one number anything leans on -- a flight spends a point of it
+and a bird on the grass earns it back.
+
+</NpcLeaf>

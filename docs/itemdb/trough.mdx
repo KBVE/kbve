@@ -1,0 +1,63 @@
+---
+title: 'Trough'
+template: splash
+sidebar:
+    label: 'Trough'
+    hidden: true
+description: |
+    A long plank trough on short legs, filled for the horses at a yard or for quenching at a forge.
+lore: |
+    Half a smith's work goes in the trough hissing. The other half is the horses drinking from it, which is why a smithy's trough is never quite clean and never quite empty.
+ref: 'trough'
+key: 717
+id: '01M4QHMR9Q2XKAXAKNQFC1FZP3'
+reviewed: '2024-01-01'
+name: 'Trough'
+type_flags: 1048576
+img: '/assets/items/furniture/trough.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 20
+sell_price: 10
+emoji: '🪣'
+weight: 20.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - water
+place:
+  piece: 'trough'
+  mount: 'ground'
+  turned: ['trough_x', 'trough_y']
+  footprint:
+    low_x: -0.48
+    low_y: -0.24
+    high_x: 0.48
+    high_y: 0.24
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 10
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

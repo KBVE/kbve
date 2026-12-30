@@ -1,0 +1,47 @@
+---
+title: 'Stew'
+template: splash
+sidebar:
+    label: 'Stew'
+    hidden: true
+description: |
+    A thick brown stew of meat, carrot and greens, better on the second day and rarely given the chance.
+lore: |
+    Every family claims the pot has never been empty. Every family is lying, but a little less each year.
+ref: 'stew'
+key: 803
+id: '01M6M8VJ249N02S1QZVQ7FZS40'
+reviewed: '2024-01-01'
+name: 'Stew'
+type_flags: 8
+img: '/assets/items/food/stew.png'
+rarity: 'common'
+emoji: '🍲'
+stackable: true
+max_stack: 20
+buy_price: 26
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 40
+  restore_energy: 40
+  regen_per_second: 3
+  regen_duration: 10
+tags:
+  - rareicon
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Simmered at a hearth from [meat](/itemdb/meat/), [carrot](/itemdb/carrot/) and [greens](/itemdb/greens/).
+
+</ItemLeaf>

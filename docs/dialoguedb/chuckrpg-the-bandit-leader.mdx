@@ -1,0 +1,37 @@
+---
+title: "The Bandit Leader — Dialogue"
+template: splash
+sidebar:
+  label: "The Bandit Leader"
+  hidden: true
+description: "What Warden Hale says about The Bandit Leader: the offer, the reminder and the thanks."
+ref: "chuckrpg-the-bandit-leader"
+id: "01MA3CQ1X1E6G8R2S4T7VW9XYB"
+name: "The Bandit Leader"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "Edda Pell sent you? Then you've seen the camp for yourself: a dozen blades and one who keeps them bold. Go in, cut down six of them, and finish the one between the fires. When the leader falls the rest will scatter."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "East, inside the palisade by the pond. The leader keeps to the middle, between the two fires."
+- id: "done"
+  kind: "end"
+  texts:
+    - "It's done, then. The road east is safe, and Edda's hens with it. Wear this cloak; the Meadow will know you by it."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

@@ -1,0 +1,106 @@
+---
+title: 'Shopkeeper'
+template: splash
+sidebar:
+    label: 'Shopkeeper'
+    hidden: true
+description: |
+    Stands behind a village store's counter, and closes up when the lanterns are lit.
+ref: 'shopkeeper'
+id: '01M4MNGNWZQ6ZZBT8EW6JT4VWW'
+name: 'Shopkeeper'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - works-at-counter_x
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 8.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-banker
+        - hour: 19.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: teal-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} minds the till when I'm out. Counts better than me."
+    - trigger: 'greet'
+      messages:
+          - "Mind the shelves."
+          - "If it isn't on the counter, I haven't got it."
+          - "Prices are fair. Ask anybody."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I've your order in the back."
+          - "Prices went up again."
+          - "Nails sold out by midweek."
+          - "The ship's due with stock."
+          - "Nobody pays on time."
+          - "Rope's selling like bread."
+    - trigger: 'asleep'
+      messages:
+          - "Closed. Come back when the lanterns are out."
+          - "The till's locked and so am I."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the counter of whichever village building has one, by the `works-at-` tag; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`.
+
+</NpcLeaf>

@@ -1,0 +1,70 @@
+---
+title: Red Deer
+template: splash
+sidebar:
+  label: Red Deer
+  hidden: true
+description: >
+  Antlered stag that grazes by the Meadow's southern ponds and stream. Bolts
+  from anyone who comes near and never fights.
+ref: red-deer
+id: 01MA38XMKJFQE1BCKYH8DSQXAK
+name: Red Deer
+type_flags: 1
+rarity: common
+personality: fearful
+rank: normal
+family: beast
+level: 2
+tags:
+  - chuckrpg
+stats:
+  hp: 40
+  max_hp: 40
+  attack: 0
+  defense: 1
+  speed: 7
+  armor: 0
+  strength: 7
+  agility: 15
+  intelligence: 3
+  will: 4
+  move_speed: 0.95
+behavior:
+  movement_type: random_wander
+  first_strike: false
+  can_flee: true
+  aggro_range: 13.0
+  wander_radius: 12.0
+  leash_distance: 70.0
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The stag folds onto its knees and is still.'
+loot:
+  entries:
+    - item_ref: 'meat'
+      drop_rate: 0.6
+      min_quantity: 1
+      max_quantity: 2
+    - item_ref: 'hide'
+      drop_rate: 0.5
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'mossy-antler'
+      drop_rate: 0.06
+      min_quantity: 1
+      max_quantity: 1
+  max_drops: 2
+faction:
+  faction_id: wildlife
+name_key: creature.red-deer
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Antlered stag of the Meadow's southern ponds. Bolts from anyone who comes near.
+
+</NpcLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'jareds-teddy-bear'
 key: 20
 id: '01JWAWYPGZHJW1Q103D8M2Q29W'
+reviewed: '2024-01-01'
 name: "Jared's Teddy Bear"
 type_flags: 408
 img: '/assets/items/set/memes/sv/jareds_ziplock_teddy.png'
@@ -23,7 +24,10 @@ rarity: 'mythic'
 weight: 0.3
 effects: 'Boosts morale slightly. May trigger unknown emotional responses in NPCs.'
 buy_price: 2
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 0
 cooldown: 5
@@ -87,7 +91,6 @@ Some say the bear listens. Others say it remembers. Either way, no one ever thro
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/sad_toybag.webp"
   defaultId="01HTXYZTED001"
   onChoice="trackChoice"
   options={[

@@ -12,13 +12,22 @@ effect: 'damage'
 rarity: 'common'
 emoji: '🔥'
 mana_cost: 12
-cooldown_ms: 1500
-cast_time_ms: 0
+cooldown_ms: 0
+cast_time_ms: 2000
 range: 15
 radius: 0
-power: 18
-duration_ms: 0
+power: 24
+duration_ms: 1000
+burn_ms: 4000
+splash:
+  radius: 1.8
+  share: 0.3333333
+  burn_share: 0.5
 level_req: 1
 ---
 
 A hurled bolt of fire that detonates on the first enemy it strikes.
+
+`duration_ms` is how long it is in the air when it flies all of `range`.
+`burn_ms` is how long a whole one sets alight whom it meets; those within
+`splash` take a third of the blow and burn half as long.

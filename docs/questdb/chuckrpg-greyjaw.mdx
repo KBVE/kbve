@@ -1,0 +1,60 @@
+---
+id: "01MA3ZABE6A6W6T8Y6123JQ1H0"
+ref: "chuckrpg-greyjaw"
+drafted: false
+title: "Greyjaw"
+description: "The glade pack had a leader, and he has gone to ground in a den south of the birch grove."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 4
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-the-glade-pack"
+dialogue_hooks:
+  accept_ref: "chuckrpg-greyjaw"
+  in_progress_ref: "chuckrpg-greyjaw"
+  turn_in_ref: "chuckrpg-greyjaw"
+steps:
+  - id: "step-1"
+    title: "Put down Greyjaw"
+    objectives:
+      - id: "obj-kill"
+        description: "Kill Greyjaw in the wolf den"
+        type: "kill"
+        target_refs:
+          - "greyjaw"
+        required_amount: 1
+      - id: "obj-pelt"
+        description: "Bring Greyjaw's pelt"
+        type: "collect"
+        target_refs:
+          - "greyjaws-pelt"
+        required_amount: 1
+rewards:
+  items:
+    - item_ref: "wolf-fur-cloak"
+      amount: 1
+  currency: 250
+  xp: 320
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm in ChuckRPG once The Glade Pack is handed in. Greyjaw
+lies up in the wolf den south of the birch grove.
+</Aside>

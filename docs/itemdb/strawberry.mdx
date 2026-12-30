@@ -1,0 +1,46 @@
+---
+title: 'Strawberry'
+template: splash
+sidebar:
+    label: 'Strawberry'
+    hidden: true
+description: |
+    A small red strawberry off the floor of the woods, seeds standing out on its skin, gone in one bite and tasted for the next ten steps.
+lore: |
+    They hide under their own leaves, and whoever finds the first of the year is supposed to say so. Nobody ever has.
+ref: 'strawberry'
+key: 1692
+id: '01MAPBBRM3M2G2480XKVCCATG2'
+reviewed: '2026-12-25'
+name: 'Strawberry'
+type_flags: 72
+img: '/assets/items/food/strawberry.png'
+rarity: 'common'
+emoji: '🍓'
+stackable: true
+max_stack: 30
+buy_price: 2
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 8
+tags:
+    - chuckrpg
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+</ItemLeaf>

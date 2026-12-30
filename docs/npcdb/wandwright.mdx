@@ -1,0 +1,108 @@
+---
+title: 'Wandwright'
+template: splash
+sidebar:
+    label: 'Wandwright'
+    hidden: true
+description: |
+    Shapes wands at the long table of the wizard tower, from wood the magi will not say where they found.
+ref: 'wandwright'
+id: '01M4MNGNWZTVXC87A62BWFJ7HR'
+name: 'Wandwright'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - works-at-ltable_x
+    - works-in-wizard-tower
+    - makes-ice-shard-wand
+    - makes-2
+    - uses-log
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 8.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 23.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.6
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ochre-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} uses my wands to stir the pot. Works, too."
+    - trigger: 'greet'
+      messages:
+          - "Don't touch the shavings."
+          - "Holly, yew, or something stranger?"
+          - "A wand chooses, they say. I say it's the grain."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, don't touch that one. It's thinking."
+          - "The yew stock's run out."
+          - "One cracked in the drying."
+          - "The magi want ten by midsummer."
+          - "Linen for the wrappings is late."
+          - "Something hummed in the drawer last night."
+    - trigger: 'asleep'
+      messages:
+          - "The tower's shut. The wands are sleeping too."
+          - "Come back when the candles are lit."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Shapes wands at the long table of a wizard tower, by the `works-in-wizard-tower` tag, beside its chandler.
+
+</NpcLeaf>

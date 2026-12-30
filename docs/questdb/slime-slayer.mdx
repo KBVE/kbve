@@ -5,8 +5,11 @@ drafted: false
 title: "Slime Slayer"
 description: "The dungeon's lower tunnels are overrun with slimes. Clear them out to prove your worth."
 category: "side"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "combat"
   - "beginner"
 hidden: false
@@ -36,7 +39,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside>
 The dungeon's lower tunnels are teeming with slimes. A bounty has been posted
@@ -67,4 +70,4 @@ reward.
    The quest completes automatically once the third enemy falls.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

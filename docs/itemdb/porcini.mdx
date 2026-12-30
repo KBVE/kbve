@@ -11,8 +11,10 @@ lore: |
 ref: 'porcini'
 key: 115
 id: '01KMVPV9ZJB35BQJ3SNZ4W9GDA'
+reviewed: '2024-01-01'
 name: 'Porcini'
 type_flags: 136
+img: '/assets/items/materials/porcini.png'
 consumable: true
 stackable: true
 max_stack: 32
@@ -24,11 +26,12 @@ weight: 0.2
 food:
   heals: 3
   doses: 1
-  perishable: true
-  shelf_life_seconds: 259200
-  spoils_into_ref: 'rotten-food'
 tags:
   - isometric
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

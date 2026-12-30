@@ -1,0 +1,42 @@
+---
+title: 'Quist'
+template: splash
+sidebar:
+    label: 'Quist'
+    hidden: true
+description: |
+    Settles claims for Concourse Mutual, and posts bounties wherever a bullet is cheaper than a payout.
+ref: 'rentearth-quist'
+id: '01M9FNTYAXPFJWW63JE516Z5R5'
+name: 'Quist'
+type_flags: 2052
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Broker, Concourse Mutual'
+animation_set: 'feminine'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+    - cirrus-concourse
+extensions:
+    - { key: rentearth.post, string_value: "350 1 -180 180" }
+    - { key: rentearth.wears, string_value: "soldier_v1 head=0 weapon=0" }
+    - { key: rentearth.cast, string_value: "rentearth-lucky" }
+dialogue_graph_refs:
+    - 'rentearth-quist'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+Her post is a counter on the Concourse, where the freight tunnel comes up. She speaks in clauses, knows every figure to the copper, and has never raised her voice or a premium without notice.
+
+</NpcLeaf>

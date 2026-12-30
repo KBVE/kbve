@@ -11,6 +11,7 @@ lore: |
 ref: 'lobster-soup'
 key: 48
 id: '01JWG9ZCRB9JW5F4DHMRXQ2VM8'
+reviewed: '2024-01-01'
 name: 'Lobster Soup'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/lobster_soup.png'
@@ -23,7 +24,6 @@ rarity: 'rare'
 weight: 2.5
 effects: 'Restores large health, boosts regeneration, and grants temporary sea affinity.'
 buy_price: 520
-durability: 1
 equipped: false
 level_requirement: 6
 cooldown: 120
@@ -52,8 +52,10 @@ recipes:
           - item_ref: 'allium'
             quantity: 1
 food:
-  perishable: true
-  shelf_life_seconds: 86400
+  doses: 1
+wear:
+  life: 1
+  per_day: 1
   spoils_into_ref: 'rotten-food'
 ---
 
@@ -97,7 +99,6 @@ It's said the soul of the lobster remains in the broth and it remembers.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/lobster_soup.webp"
   defaultId="01HTXYZSOUP001"
   onChoice="trackChoice"
   options={[

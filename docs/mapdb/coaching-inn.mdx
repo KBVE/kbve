@@ -1,0 +1,150 @@
+---
+id: "01M53HSF898G5F9H3ZBJ0D4WGR"
+ref: "coaching-inn"
+drafted: false
+name: "Coaching Inn"
+title: "Coaching Inn"
+template: splash
+sidebar:
+    label: "Coaching Inn"
+    hidden: true
+description: "A half-timbered coaching inn on the high road, its stable bay open to the street for the wagons and post riders who stop the night."
+type: "building"
+sub_kind: "coaching_inn"
+interactable: true
+destructible: true
+blocks_movement: true
+blocks_placement: true
+max_health: 280
+footprint_width: 1
+footprint_height: 1
+footprint_shape: "rectangular"
+construction_time_secs: 30
+spawns_fully_built: false
+requires_in_territory: true
+cost_source: "faction_treasury"
+build_costs:
+  - resource_type: "timber"
+    amount: 3
+  - resource_type: "stone-block"
+    amount: 2
+services:
+  - { kind: "food",  priority: 1, capacity: 0 }
+  - { kind: "sleep", priority: 0, capacity: 5 }
+pixels_per_unit: 64
+pivot: "Center"
+pivot_x: 0.5
+pivot_y: 0.5
+mesh_type: "FullRect"
+extrude_edges: 1
+sorting_layer: "Foreground"
+sorting_index: 0
+static_sorting: true
+wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    roof_sections:
+        - { shape: 'gable', material: 'clay', x: 0, y: 0, w: 12, d: 8, storey: 2, ridge: 'x' }
+        - { shape: 'lean', material: 'clay', x: 12, y: 0, w: 5, d: 8, storey: 1, face: 'east' }
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 8, d: 8 }
+        - { storey: 0, purpose: 'kitchen', x: 8, y: 0, w: 4, d: 8 }
+        - { storey: 0, purpose: 'store', x: 12, y: 0, w: 5, d: 8, name: "stable" }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 5, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 4, w: 5, d: 4 }
+        - { storey: 1, purpose: 'passage', x: 5, y: 0, w: 3, d: 8 }
+        - { storey: 1, purpose: 'bedroom', x: 8, y: 0, w: 4, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 8, y: 4, w: 4, d: 4 }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 0, x: 6, y: 7, side: 'north', gap: 'window' }
+        - { storey: 0, x: 7, y: 6, side: 'east', gap: 'door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 10, y: 7, side: 'north', gap: 'window' }
+        - { storey: 0, x: 11, y: 6, side: 'east', gap: 'door' }
+        - { storey: 0, x: 13, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 14, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 15, y: 0, side: 'south', gap: 'open_bay' }
+        - { storey: 0, x: 16, y: 3, side: 'east', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 4, y: 1, side: 'east', gap: 'door' }
+        - { storey: 1, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 1, x: 1, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 4, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'east', gap: 'door' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 7, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 10, y: 7, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 6, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 4, y: 7 }
+        - { storey: 0, piece: 'ltable_x', x: 1, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 4, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 5, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 0, piece: 'bar_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 3, y: 5 }
+        - { storey: 0, piece: 'cask_s', x: 1, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 2, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 3, y: 7 }
+        - { storey: 0, piece: 'hearth', x: 9, y: 7 }
+        - { storey: 0, piece: 'table', x: 9, y: 3 }
+        - { storey: 0, piece: 'stool', x: 10, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 1 }
+        - { storey: 0, piece: 'chest', x: 11, y: 4 }
+        - { storey: 0, piece: 'trough_y', x: 16, y: 5 }
+        - { storey: 0, piece: 'trough_y', x: 16, y: 6 }
+        - { storey: 0, piece: 'sack', x: 12, y: 7 }
+        - { storey: 0, piece: 'cart_x', x: 14, y: 6 }
+        - { storey: 1, piece: 'bed_head_y', x: 0, y: 3 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'table', x: 3, y: 3 }
+        - { storey: 1, piece: 'stool', x: 2, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 2, y: 7 }
+        - { storey: 1, piece: 'chest', x: 0, y: 4 }
+        - { storey: 1, piece: 'bed_head_y', x: 11, y: 3 }
+        - { storey: 1, piece: 'chest', x: 8, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 11, y: 7 }
+        - { storey: 1, piece: 'chest', x: 8, y: 7 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Inn
+
+Stone footing, timber-beam upper story faced with plaster, tile roof pitched against winter. Windows glow amber at dusk and the common-room door never quite closes — someone's always ducking in out of the cold or back out toward the road. Smells like baking bread and hot cider and a hearth that hasn't gone out since someone's grandparent lit it.
+
+<MapDBPanel data={frontmatter} />
+
+## Game Role
+
+- **Services** — provides Food (priority 1) and Sleep (capacity 5). Tired or hungry units path here over the Capital when they're closer.
+- **No production** — the Inn doesn't craft anything; it's a pure service building.
+- **Footprint** — single hex. Must be placed inside Player territory.
+- **Durability** — 280 HP. Modestly tough; Builders keep the thatch patched.
+
+## Lore
+
+The oldest Inn in any kingdom is usually older than the kingdom itself. Borders shift, flags change, but the same hearth keeps burning and the same ale barrels keep turning over. Kings have been known to route a trade road three miles out of line to keep a particularly well-loved Inn on the main route.

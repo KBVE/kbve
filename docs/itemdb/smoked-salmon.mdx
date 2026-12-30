@@ -1,0 +1,47 @@
+---
+title: 'Smoked Salmon'
+template: splash
+sidebar:
+    label: 'Smoked Salmon'
+    hidden: true
+description: |
+    A dark, stiff side of salmon that smells of bark and takes some chewing.
+lore: |
+    It goes to sea, to the mines and to war, and is complained about in all three.
+ref: 'smoked-salmon'
+key: 802
+id: '01M6JS29WGHMGSH5C45V2F94GX'
+reviewed: '2024-01-01'
+name: 'Smoked Salmon'
+type_flags: 8
+img: '/assets/items/food/smoked-salmon.png'
+rarity: 'common'
+emoji: '🐟'
+stackable: true
+max_stack: 20
+buy_price: 18
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 20
+  restore_energy: 8
+  regen_per_second: 1
+  regen_duration: 12
+tags:
+  - rareicon
+wear:
+  life: 12
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Smoked at a hearth over [bark](/itemdb/bark/), and keeps long after a fresh fish would have gone.
+
+</ItemLeaf>

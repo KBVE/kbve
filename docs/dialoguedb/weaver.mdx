@@ -1,0 +1,97 @@
+---
+title: "Weaver — Dialogue"
+template: splash
+sidebar:
+  label: "Weaver"
+  hidden: true
+description: "Conversation graph for a weaver at the weavers' house loom bench."
+ref: "weaver"
+id: "01M80GM5YY61EJBJHVHTPREPAX"
+name: "Weaver"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Oh, hello! Mind the threads, they get everywhere."
+    - "Linen or wool? Sorry, habit. Hello."
+    - "Come in, come in. Don't mind the clatter, I can talk over it."
+    - "Visitor! Sit if you can find a stool that isn't holding a bolt."
+    - "Morning, {{player}}. Careful, that bolt's spoken for."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I tell you?"
+  choices:
+    - id: "ask_work"
+      label: "How does the loom work?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_cloth"
+      label: "What do you weave?"
+      next_node_id: "cloth"
+      order: 1
+    - id: "ask_flax"
+      label: "Where does the thread come from?"
+      next_node_id: "flax"
+      order: 2
+    - id: "ask_news"
+      label: "Heard any gossip?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Let them get back to the shuttle.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Warp goes long, weft goes across. Throw the shuttle, beat it down, again. Ten thousand times."
+    - "It looks clever. Mostly it's counting and not losing count when someone asks you something. Like now."
+    - "Feet change the shed, hands throw the shuttle. My back does the complaining."
+    - "Set the warp right and the rest is just patience. Set it wrong and the rest is just crying."
+    - "Morning to dusk, a bolt every few days. Faster when nobody's chatting. So, slower."
+  next_node_id: "menu"
+- id: "cloth"
+  kind: "random_line"
+  texts:
+    - "Linen, mostly. Vestments for the chapel, hats for the tower. They're very particular about hats."
+    - "Wool for winter, linen for everything else. Nobody's ever cold in my wool."
+    - "Whatever the tailor wants this week. Last week it was grey. This week it's also grey."
+    - "Bolts for the tailor and the tower alike. The tower pays more and complains more."
+    - "Plain cloth. The fancy work's for people with better eyes and fewer orders."
+  next_node_id: "menu"
+- id: "flax"
+  kind: "random_line"
+  texts:
+    - "Flax from the fields, wool from the hills. Spun before it gets here, thank goodness."
+    - "The flax came in short this year. Too much rain, then too little. Flax is fussy."
+    - "Wool comes by cart. Sometimes by airship now, if you'll believe it. Smells of engine oil."
+    - "From sheep who didn't ask to be involved, and fields that did."
+    - "Wherever's cheapest, which is never where's best. I make it work."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "The tower wants twelve hats by the new moon. Twelve! Who has twelve heads?"
+    - "Somebody's sweet on the miller's girl. I'm not saying who. It's the tanner. Don't tell anyone."
+    - "The watch chased a purse-lifter through the market and knocked over my stall. Lovely chase, though."
+    - "The priest wants a new altar cloth. The old one has a candle burn shaped like a rabbit."
+    - "Airships everywhere these days. I wave. Nobody waves back. Goblins, probably. Busy."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back any time! Mind the threads."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Weaver's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every weaver in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

@@ -1,0 +1,128 @@
+---
+title: Adventurer
+template: splash
+sidebar:
+  label: Adventurer
+  hidden: true
+description: >
+  The player character in Rare Icon. A level-one generalist who has
+  specialised in nothing: between the scout and the archer in health and
+  reach, ten in every one of the five attributes, and the row every other creature in these
+  tables is balanced against.
+ref: adventurer
+id: 01M3125S8R3MZF6E7E74JWGEQ8
+name: Adventurer
+type_flags: 1
+rarity: common
+personality: stoic
+rank: normal
+family: humanoid
+level: 1
+stats:
+  hp: 45
+  max_hp: 45
+  attack: 3
+  defense: 1
+  speed: 5
+  armor: 0
+  mp: 80
+  max_mp: 80
+  ep: 120
+  max_ep: 120
+  strength: 10
+  agility: 10
+  intelligence: 10
+  will: 10
+  charisma: 10
+  hp_regen: 0
+  mp_regen: 0.95
+  ep_regen: 6
+  move_speed: 0.75
+  rage: 0
+  max_rage: 100
+behavior:
+  movement_type: 'scripted'
+  first_strike: true
+flavor_text:
+  - trigger: attack
+    messages:
+      - '{target} takes {dmg} damage!'
+abilities:
+  - id: attack
+    name: Swing
+    damage: 5
+  - id: holy-shield
+    name: Holy Shield
+    damage: 0
+faction:
+  faction_id: player
+name_key: creature.adventurer
+unit_type: 39
+default_weapon: 0
+dialogue_tree_id: 0
+# The eight-way body the player is to be drawn with, standing in the museum
+# beside the four-way Memao rig it replaces. Cut from
+# apps/rareicon/game/sheets/adventurer/characters.aseprite by
+# apps/rareicon/game/tools/pack_adventurer.py.
+sprites:
+  - folder: adventurer
+    file: body.png
+    frame_width: 64
+    frame_height: 64
+    columns: 8
+    rows: 32
+    ground_row: 56
+    facings:
+      - facing: south
+        row: 0
+      - facing: south_west
+        row: 1
+      - facing: west
+        row: 2
+      - facing: north_west
+        row: 3
+      - facing: north
+        row: 4
+      - facing: north_east
+        row: 5
+      - facing: east
+        row: 6
+      - facing: south_east
+        row: 7
+    clips:
+      - motion: idle
+        row: 0
+        frames: 1
+        hold_secs: 0.12
+        play: loop
+      - motion: walk
+        row: 8
+        frames: 8
+        hold_secs: 0.14
+        play: loop
+      - motion: run
+        row: 16
+        frames: 4
+        hold_secs: 0.09
+        play: loop
+      - motion: pickup
+        row: 24
+        frames: 6
+        hold_secs: 0.12
+        play: once
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The player character, written down so the rest of these tables have something
+to be balanced against. Ten in every attribute is the middle on purpose: the
+archer's nine strength and fourteen agility are nine and fourteen *of this*.
+
+Health does not come back on its own. Mana does, at a little under a point a
+second -- some eighty-five seconds from dry to full, the longest wait the
+tables give a caster. Energy pays for running, swinging, chopping and
+climbing, and comes back fastest sitting down.
+
+</NpcLeaf>

@@ -1,0 +1,110 @@
+---
+title: 'Weaver'
+template: splash
+sidebar:
+    label: 'Weaver'
+    hidden: true
+description: |
+    Works the loom bench from morning to dusk, linen and wool, and sells the bolts to the tailor and the tower alike.
+ref: 'weaver'
+id: '01M4MNGNWZEFJHRKQ4D1T8T9K2'
+name: 'Weaver'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-workbench_y
+    - works-in-weavers-house
+    - makes-linen-witch-hat
+    - makes-linen-vestment-top
+    - makes-linen-vestment-bottom
+    - makes-3
+    - uses-wool
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: teal-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} spins, I weave. The cloth's half {kin}'s."
+    - trigger: 'greet'
+      messages:
+          - "Mind the threads."
+          - "Linen or wool?"
+          - "That bolt's spoken for."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, that colour suits you. I'd know."
+          - "The flax came in short."
+          - "The heddles want mending."
+          - "Blue dye's dear."
+          - "The wizard wants linen again."
+          - "Wool's coarse this year."
+    - trigger: 'asleep'
+      messages:
+          - "The loom's still. Come back in the morning."
+          - "Mm... over, under... over..."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the loom bench of a weaver's house, by the `works-in-weavers-house` tag.
+
+</NpcLeaf>

@@ -1,0 +1,62 @@
+---
+title: 'Hull Turret'
+template: splash
+sidebar:
+    label: 'Hull Turret'
+    hidden: true
+description: |
+    A twin-barrelled turret on a turning ring, set into a hauler's hull to see off whatever follows it.
+lore: |
+    It spends most voyages pointed at nothing, and the crew sleep better for it anyway.
+ref: 'hull-turret'
+key: 1521
+id: '01M8H9NPSFDCVXP6880RJ1KXQG'
+reviewed: '2024-01-01'
+name: 'Hull Turret'
+type_flags: 65536
+img: '/assets/items/ship/hull-turret.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 1600
+sell_price: 800
+emoji: '🔫'
+weight: 18.0
+model_ref: 'ship_parts__sm_turret_top'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 2
+module:
+    kind: 'weapon'
+    size: 'medium'
+    stats:
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 2
+recipes:
+    - skill: 'engineering'
+      skill_level: 4
+      xp_reward: 70
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 6
+          - item_ref: 'scrap-metal'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the mount it stands at in the kit's own layout.
+
+</ItemLeaf>

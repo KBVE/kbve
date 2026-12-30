@@ -1,0 +1,38 @@
+---
+title: "Listing Post 6 — Dialogue"
+template: splash
+sidebar:
+  label: "Listing Post 6"
+  hidden: true
+drafted: true
+description: "What Listing Post 6 says in a bubble when there is no errand to speak of."
+ref: "rentearth-listing-post"
+id: "01M9FNTYB27M1V1C9K3P6STJYB"
+name: "Listing Post 6"
+default_speaker_ref: "01M9FNTYB265SSJGFZAC0A40WS"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "WELCOME TO OCHRE. One world, unfurnished."
+    - "WELCOME TO OCHRE. Rust throughout. Pets considered."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "Sunset is included."
+    - "The neighbours are quiet. The neighbours are four hundred thousand kilometres away."
+    - "This unit recommends a hat."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. A greeting first, then a line each time after.
+
+</DialogueLeaf>

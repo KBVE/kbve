@@ -1,5 +1,6 @@
 ---
 title: "Gate Warden — Dialogue"
+template: splash
 sidebar:
   label: "Gate Warden"
   hidden: true
@@ -57,4 +58,10 @@ nodes:
     - "Mm."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Gate Warden's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

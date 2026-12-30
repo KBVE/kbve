@@ -11,8 +11,10 @@ lore: |
 ref: 'potion'
 key: 67
 id: '01KKR7QNRATCW9JB66FKPMYB65'
+reviewed: '2024-01-01'
 name: 'Potion'
 type_flags: 544
+img: '/assets/items/potion/potion.png'
 consumable: true
 stackable: true
 max_stack: 5
@@ -22,17 +24,22 @@ emoji: '🧪'
 action: 'consume'
 tags:
   - discordsh
+  - chuckrpg
 use_effects:
   - { type: 'heal', amount: 15 }
+cooldown: 30
+bonuses:
+    health: 15
+    energy: 5
 recipes:
     - skill: 'alchemy'
-      skill_level: 1
-      xp_reward: 15
+      skill_level: 0
+      xp_reward: 25
       output_quantity: 1
       ingredients:
-          - item_ref: 'wildflower'
+          - item_ref: 'daisy'
             quantity: 2
-          - item_ref: 'porcini'
+          - item_ref: 'herb'
             quantity: 1
 ---
 

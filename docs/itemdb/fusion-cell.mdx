@@ -1,0 +1,61 @@
+---
+title: 'Fusion Cell'
+template: splash
+sidebar:
+    label: 'Fusion Cell'
+    hidden: true
+description: |
+    A one-cell reactor for a ship's core: what every engine and gun aboard draws its power from.
+lore: |
+    A ship with no cell in its core is a very expensive coffin.
+ref: 'fusion-cell'
+key: 1504
+id: '01M817ZTRKGKCTP70XD8WJ1BFF'
+reviewed: '2024-01-01'
+name: 'Fusion Cell'
+type_flags: 65536
+img: '/assets/items/ship/fusion-cell.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 800
+sell_price: 400
+emoji: '🔋'
+weight: 6.0
+tags:
+  - rentearth
+  - ship-module
+module:
+    kind: 'reactor'
+    stats:
+        - stat: 'power'
+          add: 10
+        - stat: 'mass'
+          add: 2
+recipes:
+    - skill: 'engineering'
+      skill_level: 25
+      xp_reward: 100
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'spare-battery'
+            quantity: 2
+          - item_ref: 'crystal-bar'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

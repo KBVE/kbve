@@ -1,0 +1,200 @@
+---
+id: "01M4RSMJ4S8YN7YVTTJC2Q85CA"
+ref: "watch-gatehouse"
+drafted: false
+name: "Watch Gatehouse"
+title: "Watch Gatehouse"
+template: splash
+sidebar:
+    label: "Watch Gatehouse"
+    hidden: true
+description: "Watch gatehouse: a gatehouse raised a storey, a watch room over the hall the width of the gate, and its roof walk the town's lookout, where its guardians are sent out from."
+type: "building"
+sub_kind: "gatehouse"
+interactable: true
+blocks_movement: true
+footprint_width: 25
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "healing", priority: 1, capacity: 0 }
+    - { kind: "sleep", priority: 0, capacity: 4 }
+    - { kind: "watch", priority: 2, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'flat'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 5, d: 6, name: "west guard room", lore: 'the stair up to the store takes the back of the west guard room' }
+        - { storey: 0, purpose: 'passage', x: 5, y: 0, w: 15, d: 2, height: 4, name: "gate bay", lore: 'under the great arch, open four storeys to the hall floor, where the portcullis drops' }
+        - { storey: 0, purpose: 'passage', x: 5, y: 2, w: 15, d: 4, height: 2, name: "gate passage", lore: 'two wagons abreast under the galleries' }
+        - { storey: 0, purpose: 'living', x: 20, y: 0, w: 5, d: 6, height: 2, name: "east guard room", lore: 'open to the gallery floor, as the passage is' }
+        - { storey: 1, purpose: 'store', x: 0, y: 0, w: 5, d: 6, name: "west store", lore: 'the guard room stair comes up through its floor, and the tower stair goes on up' }
+        - { storey: 2, purpose: 'living', x: 0, y: 0, w: 5, d: 6, name: "west tower room", lore: 'the tower stair turns in it, beside the door out onto the wall' }
+        - { storey: 2, purpose: 'passage', x: 5, y: 2, w: 15, d: 4, name: "lower gallery", lore: 'over the passage, from tower to tower' }
+        - { storey: 2, purpose: 'living', x: 20, y: 0, w: 5, d: 6, name: "east tower room" }
+        - { storey: 3, purpose: 'living', x: 0, y: 0, w: 5, d: 6, name: "west tower loft", lore: 'the tower stair comes up through its floor' }
+        - { storey: 3, purpose: 'passage', x: 5, y: 2, w: 15, d: 4, name: "winch gallery", lore: 'the portcullis winches stand against the gate bay' }
+        - { storey: 3, purpose: 'living', x: 20, y: 0, w: 5, d: 6, name: "east tower loft", lore: 'the hall stair takes the back of the east tower loft' }
+        - { storey: 4, purpose: 'living', x: 0, y: 0, w: 25, d: 6, name: "hall", lore: 'over the great arch, the whole width of the gate' }
+        - { storey: 5, purpose: 'living', x: 0, y: 0, w: 25, d: 6, name: "watch room", lore: 'the watch keeps its log at the long table, with a window on every side' }
+        - { storey: 6, purpose: 'walk', x: 0, y: 0, w: 25, d: 6 }
+    openings:
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 12, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 13, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 14, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 15, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 16, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 17, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 18, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 19, y: 0, side: 'south', gap: 'great_arch' }
+        - { storey: 0, x: 5, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 6, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 7, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 8, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 9, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 10, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 11, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 12, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 13, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 14, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 15, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 16, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 17, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 18, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 19, y: 1, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 5, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 6, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 7, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 8, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 9, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 10, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 11, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 12, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 13, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 14, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 15, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 16, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 17, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 18, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 19, y: 5, side: 'north', gap: 'great_arch' }
+        - { storey: 0, x: 5, y: 3, side: 'west', gap: 'door' }
+        - { storey: 0, x: 19, y: 3, side: 'east', gap: 'door' }
+        - { storey: 2, x: 5, y: 3, side: 'west', gap: 'door' }
+        - { storey: 2, x: 19, y: 3, side: 'east', gap: 'door' }
+        - { storey: 3, x: 5, y: 3, side: 'west', gap: 'door' }
+        - { storey: 3, x: 19, y: 3, side: 'east', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 0, x: 21, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 0, x: 23, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 0, x: 0, y: 0, side: 'west', gap: 'slit' }
+        - { storey: 0, x: 24, y: 0, side: 'east', gap: 'slit' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 0, x: 22, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 2, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 1, x: 22, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 1, x: 0, y: 0, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 24, y: 0, side: 'east', gap: 'slit' }
+        - { storey: 1, x: 0, y: 5, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 24, y: 5, side: 'east', gap: 'slit' }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 2, x: 22, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 2, x: 0, y: 5, side: 'west', gap: 'slit' }
+        - { storey: 2, x: 24, y: 5, side: 'east', gap: 'slit' }
+        - { storey: 3, x: 2, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 3, x: 22, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 3, x: 0, y: 2, side: 'west', gap: 'slit' }
+        - { storey: 3, x: 24, y: 2, side: 'east', gap: 'slit' }
+        - { storey: 4, x: 0, y: 2, side: 'west', gap: 'slit' }
+        - { storey: 4, x: 24, y: 2, side: 'east', gap: 'slit' }
+        - { storey: 2, x: 0, y: 2, side: 'west', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 24, y: 2, side: 'east', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 9, y: 5, side: 'north', gap: 'window' }
+        - { storey: 2, x: 15, y: 5, side: 'north', gap: 'window' }
+        - { storey: 3, x: 12, y: 5, side: 'north', gap: 'window' }
+        - { storey: 4, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 4, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 4, x: 12, y: 0, side: 'south', gap: 'window' }
+        - { storey: 4, x: 16, y: 0, side: 'south', gap: 'window' }
+        - { storey: 4, x: 22, y: 0, side: 'south', gap: 'window' }
+        - { storey: 4, x: 2, y: 5, side: 'north', gap: 'window' }
+        - { storey: 4, x: 12, y: 5, side: 'north', gap: 'window' }
+        - { storey: 4, x: 22, y: 5, side: 'north', gap: 'window' }
+        - { storey: 5, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 5, x: 12, y: 0, side: 'south', gap: 'window' }
+        - { storey: 5, x: 21, y: 0, side: 'south', gap: 'window' }
+        - { storey: 5, x: 3, y: 5, side: 'north', gap: 'window' }
+        - { storey: 5, x: 12, y: 5, side: 'north', gap: 'window' }
+        - { storey: 5, x: 21, y: 5, side: 'north', gap: 'window' }
+        - { storey: 5, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 5, x: 24, y: 2, side: 'east', gap: 'window' }
+    stairs:
+        - { from: 0, x: 1, y: 1, climbs: 'north', wide: 1, lore: 'a gate tower stair, narrow to be held against the gate passage' }
+        - { from: 1, x: 2, y: 1, climbs: 'north', wide: 1, lore: 'a gate tower stair, narrow to be held against the gate passage' }
+        - { from: 2, x: 3, y: 1, climbs: 'north', wide: 1, lore: 'a gate tower stair, narrow to be held against the gate passage' }
+        - { from: 3, x: 21, y: 1, climbs: 'north', wide: 1, lore: 'a gate tower stair, narrow to be held against the gate passage' }
+        - { from: 4, x: 22, y: 1, climbs: 'north', wide: 1, lore: 'the hall stair, up to the watch' }
+        - { from: 5, x: 23, y: 1, climbs: 'north', wide: 1, lore: 'the watch stair, up to the lookout' }
+    furnish:
+        - { storey: 0, piece: 'table', x: 3, y: 3 }
+        - { storey: 0, piece: 'stool', x: 3, y: 2 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 5 }
+        - { storey: 0, piece: 'chest', x: 4, y: 5 }
+        - { storey: 0, piece: 'table', x: 22, y: 3 }
+        - { storey: 0, piece: 'stool', x: 22, y: 2 }
+        - { storey: 0, piece: 'bench_y', x: 24, y: 3 }
+        - { storey: 0, piece: 'crate', x: 24, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 20, y: 5 }
+        - { storey: 1, piece: 'crate', x: 3, y: 2 }
+        - { storey: 1, piece: 'crate', x: 4, y: 5 }
+        - { storey: 1, piece: 'barrel', x: 0, y: 5 }
+        - { storey: 2, piece: 'chest', x: 0, y: 5 }
+        - { storey: 2, piece: 'barrel', x: 6, y: 5 }
+        - { storey: 2, piece: 'barrel', x: 18, y: 5 }
+        - { storey: 2, piece: 'barrel', x: 24, y: 5 }
+        - { storey: 2, piece: 'crate', x: 22, y: 5 }
+        - { storey: 3, piece: 'chest', x: 0, y: 5 }
+        - { storey: 3, piece: 'winch', x: 7, y: 2 }
+        - { storey: 3, piece: 'winch', x: 17, y: 2 }
+        - { storey: 3, piece: 'crate', x: 8, y: 2 }
+        - { storey: 3, piece: 'crate', x: 24, y: 5 }
+        - { storey: 4, piece: 'ltable_x', x: 12, y: 3 }
+        - { storey: 4, piece: 'ltable_x', x: 13, y: 3 }
+        - { storey: 4, piece: 'bench_x', x: 12, y: 2 }
+        - { storey: 4, piece: 'bench_x', x: 13, y: 2 }
+        - { storey: 4, piece: 'chest', x: 0, y: 5 }
+        - { storey: 4, piece: 'barrel', x: 24, y: 5 }
+        - { storey: 4, piece: 'crate', x: 3, y: 5 }
+        - { storey: 5, piece: 'ltable_x', x: 11, y: 3 }
+        - { storey: 5, piece: 'ltable_x', x: 12, y: 3 }
+        - { storey: 5, piece: 'bench_x', x: 11, y: 2 }
+        - { storey: 5, piece: 'bench_x', x: 12, y: 2 }
+        - { storey: 5, piece: 'chest', x: 0, y: 5 }
+        - { storey: 5, piece: 'barrel', x: 24, y: 5 }
+    outside:
+        - { kind: 'ornament', piece: 'banner_x', x: 4.5, y: 0.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 20.5, y: 0.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'flag_pole', x: 12.5, y: 3.5, z: 18.0 }
+        - { kind: 'ornament', piece: 'lantern', x: 3.0, y: 0.0, z: 0.0 }
+        - { kind: 'ornament', piece: 'lantern', x: 22.0, y: 0.0, z: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Watch Gatehouse
+
+A gatehouse raised a storey: over its guard rooms, winch room and walk-level hall, a watch room the width of the gate, and above it the roof walk the town keeps its lookout from. A town's guardians are sent out from its watch.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 25 by 6 tiles, 7 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

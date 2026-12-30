@@ -11,8 +11,10 @@ lore: |
 ref: 'rage-draught'
 key: 82
 id: '01KKR7QNRC4PXBN13CNS1YR9HY'
+reviewed: '2024-01-01'
 name: 'Rage Draught'
 type_flags: 544
+img: '/assets/items/potion/rage-draught.png'
 consumable: true
 stackable: true
 max_stack: 2
@@ -23,16 +25,23 @@ action: 'consume'
 tags:
   - discordsh
 use_effects:
-  - { type: 'apply_effect', status_effect: 'sharpened', stacks: 2, turns: 4 }
+  - { type: 'apply_effect', status_effect: 'sharpened', stacks: 2, turns: 4, percent: 40 }
+cooldown: 60
+bonuses:
+    health: 0
+    energy: 0
+    rage: 40
 recipes:
     - skill: 'alchemy'
       skill_level: 20
-      xp_reward: 55
+      xp_reward: 100
       output_quantity: 1
       ingredients:
-          - item_ref: 'fly-agaric'
+          - item_ref: 'red-clover'
             quantity: 2
-          - item_ref: 'sunflower'
+          - item_ref: 'mushroom'
+            quantity: 2
+          - item_ref: 'grubs'
             quantity: 1
 ---
 

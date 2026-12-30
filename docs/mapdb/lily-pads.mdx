@@ -1,0 +1,38 @@
+---
+id: "01MA3699M6XF9N6PVR9TNFXMTV"
+ref: "lily-pads"
+drafted: false
+name: "Water Lilies"
+title: "Water Lilies"
+template: splash
+sidebar:
+    label: "Water Lilies"
+    hidden: true
+description: "Round floating leaves on still water, one or two in white flower."
+type: "resource_node"
+sub_kind: "lily_pad"
+interactable: true
+destructible: true
+harvest_yield: 1
+max_amount: 20
+initial_amount: 20
+harvest_time_ms: 700
+harvest_weight: 75
+spawn_weight: 0.2
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+collision_radius: 0.5
+collision_height: 0.02
+blocks_movement: false
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Water Lilies
+
+Lilies only open on water that does not move. Where you see them, the pond is deep enough to drown in and still enough to drink from.
+
+<MapDBPanel data={frontmatter} />

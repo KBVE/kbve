@@ -1,0 +1,111 @@
+---
+title: 'Innkeeper'
+template: splash
+sidebar:
+    label: 'Innkeeper'
+    hidden: true
+description: |
+    Keeps a village inn: pours at the bar from morning until late, and sleeps upstairs over the common room.
+ref: 'innkeeper'
+id: '01M4MNGNWY35HV9HFGB9RR7AB9'
+name: 'Innkeeper'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+    - chuckrpg
+tags:
+    - villager
+    - wage-10
+    - works-at-bar_x
+    - makes-beer
+    - makes-12
+    - uses-grain
+routine:
+    stops:
+        - hour: 5.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 6.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-merchant
+        - hour: 7.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-banker
+        - hour: 15.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 23.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ochre-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+        - slot: feet
+          item_ref: leather-boots
+extensions:
+  - { key: chuckrpg.wares, string_value: 'rations | cooked-chicken | lobster | apple | green-apple | blue-apple | potion | vitality-potion | mana-potion | bandage | wall-torch | red-kite | blue-kite | yellow-kite | meat 3 | egg 3 | fresh-milk | cheese | raw-chicken | raw-mutton | raw-beef | cooked-mutton | cooked-beef | grubs 3 | hoe | carrot 3 | greens 3 | grain 3' }
+  - { key: chuckrpg.buys, string_value: 'carrot | pear | cabbage | herring | allium | bellflower | blue-orchid | buttercup | cornflower | daisy | field-poppy | lavender | red-clover | rose | sunflower | tulip | wildflower | herb | berry | mushroom | porcini | chanterelle | fly-agaric | prickly-pear | dragonfruit | raw-cacti | cacti-needle | cacti-seeds | grain | greens | flour | bread | cooked-egg | roast-meat | stew | meal | cooked-shrimp | grilled-salmon | grilled-trout | fried-perch | jar-of-honey | honey-cake | honey-spirit | truffle | forest-soup | truffled-eggs | berry-tart | old-mossback | smoked-salmon' }
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} cooks. I pour. That's the arrangement."
+    - trigger: 'greet'
+      messages:
+          - "Welcome in. There's a bed upstairs if you need one."
+          - "Pull up a bench, the stew's on."
+          - "Travellers bring the best stories. Got one?"
+    - trigger: 'chatter'
+      messages:
+          - "{them}, your tab is longer than my bar."
+          - "Rooms full since the fair."
+          - "The ale's nearly out."
+          - "A merchant left without paying."
+          - "Travellers say the roads are bad."
+          - "Kitchen's short of meat."
+    - trigger: 'asleep'
+      messages:
+          - "We're shut. Knock again at six."
+          - "Bar's closed, friend. Let a body sleep."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the bar of whichever village building has one, by the `works-at-` tag; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`.
+
+</NpcLeaf>

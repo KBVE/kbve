@@ -5,8 +5,11 @@ drafted: false
 title: "Dungeon Delver"
 description: "Venture deep into the dungeon and explore its forgotten corridors."
 category: "main"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "exploration"
   - "beginner"
 hidden: false
@@ -36,7 +39,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside>
 The dungeon stretches endlessly beneath the surface. Map its corridors and
@@ -66,4 +69,4 @@ discover what secrets lie within.
    The reward is granted automatically once you visit the fifth room.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

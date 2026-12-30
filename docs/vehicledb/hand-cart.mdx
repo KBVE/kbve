@@ -1,0 +1,54 @@
+---
+title: 'Hand Cart'
+template: splash
+sidebar:
+    label: 'Hand Cart'
+    hidden: true
+description: |
+    A two-wheeled hand cart with a plank bed and shafts down to the ground, pulled by whoever takes it by them.
+ref: 'hand-cart'
+id: '01M9XZRJWZE63V790J9RSMR67V'
+name: 'Hand Cart'
+medium: 'land'
+games:
+    - 'rareicon'
+item: 'hand-cart'
+art: 'cart/hand-cart'
+# In tiles about the axle, x toward the shafts and y to its left: the scale
+# is a tile's world units.
+hull:
+    scale: 16
+    facings: 16
+    wheel: 0.46
+    shafts: 1.82
+    deck:
+        - x: -1.15
+          y: -0.7
+        - x: 0.7
+          y: -0.7
+        - x: 0.7
+          y: 0.7
+        - x: -1.15
+          y: 0.7
+    blocked:
+        - low:
+              x: -1.15
+              y: -0.7
+          high:
+              x: 0.7
+              y: 0.7
+bays:
+    - id: 'bed'
+      width: 6
+      depth: 3
+      takes:
+          - 'cargo'
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+The cart every household has: two wheels half a body high, a bed whose rim stands at a puller's waist, and eighteen squares of goods in it. Nobody rides in one. It goes at the pace of whoever holds its shafts.
+
+</VehicleLeaf>

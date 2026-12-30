@@ -1,0 +1,114 @@
+---
+title: 'Physician'
+template: splash
+sidebar:
+    label: 'Physician'
+    hidden: true
+description: |
+    Tends the sick in an infirmary: at the physick table through the day, and the wounded laid in its beds mend faster while they are in.
+ref: 'physician'
+id: '01M4ZAVA1H79DV0SM1DEGCMY2R'
+name: 'Physician'
+type_flags: 1
+rarity: 'common'
+personality: 'noble'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - mark-noble
+    - wage-15
+    - town-pays
+    - works-at-physick_table
+    - heals-by-hand
+    - makes-ecto-cooler-drank-type-95
+    - makes-potion
+    - makes-antidote
+    - makes-6
+    - uses-herb
+routine:
+    stops:
+        - hour: 6.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.6
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ash-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} is the only patient who never listens."
+    - trigger: 'greet'
+      messages:
+          - "Sit, if you are hurt. Lie down, if you are worse."
+          - "Boil the linen, wash the hands. Most of physick is that."
+          - "The beds are for the wounded; the bench is for the rest."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, you look pale. Come by later."
+          - "Three fevers this week."
+          - "Keep that cut clean."
+          - "Too many slime burns lately."
+          - "Sleep is half the cure."
+          - "Herbs from the hills are late."
+    - trigger: 'asleep'
+      messages:
+          - "Wake me if anybody is bleeding."
+          - "The wounded sleep here. Quietly, please."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the physick table of whichever infirmary has one, by the `works-at-` tag,, in every one. Heals by hand: the wounded laid in that infirmary mend faster while the physician is in it. Paid its `wage-` out of the town's treasury, by `town-pays`, since its work takes no coin.
+
+</NpcLeaf>

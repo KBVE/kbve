@@ -11,6 +11,7 @@ lore: |
 ref: 'grilled-fish-burrito'
 key: 32
 id: '01JWFZBV4K5T7KNFYKY7Q5YF29'
+reviewed: '2024-01-01'
 name: 'Grilled Fish Burrito'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/grilled_fish_burrito.png'
@@ -23,7 +24,6 @@ rarity: 'uncommon'
 weight: 0.9
 effects: 'Restores health and grants a temporary strength/resistance buff.'
 buy_price: 120
-durability: 1
 equipped: false
 level_requirement: 1
 cooldown: 90
@@ -42,8 +42,10 @@ scripts:
             resistanceBoost: 4
             duration: 240
 food:
-  perishable: true
-  shelf_life_seconds: 43200
+  doses: 1
+wear:
+  life: 1
+  per_day: 2.0
   spoils_into_ref: 'rotten-food'
 ---
 
@@ -89,7 +91,6 @@ Originally served only during post-storm rebuilds.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/burrito_buffed.webp"
   defaultId="01HTXYZBTO001"
   onChoice="trackChoice"
   options={[

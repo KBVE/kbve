@@ -1,0 +1,53 @@
+---
+id: "01M9FNTYB55YNP0XENP94X6HR3"
+ref: "rentearth-next-time"
+drafted: true
+title: "Next Time"
+description: "Okafor owes the cantina for a supper. He would rather you took it."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "delivery"
+  - "draft"
+hidden: false
+repeatable: false
+giver_npc_refs:
+  - "rentearth-okafor"
+turn_in_npc_refs:
+  - "rentearth-okafor"
+prerequisites:
+  quest_refs:
+    - "rentearth-passengers"
+dialogue_hooks:
+  accept_ref: "rentearth-next-time"
+  turn_in_ref: "rentearth-next-time-done"
+steps:
+  - id: "step-supper"
+    title: "Pay for the Supper"
+    dialogue_hooks:
+      in_progress_ref: "rentearth-next-time-landed"
+    objectives:
+      - id: "obj-supper"
+        description: "Take Okafor's copper to Halloran at the cantina"
+        type: "interact"
+        target_refs:
+          - "rentearth-halloran"
+        required_amount: 1
+rewards:
+  currency: 212
+  xp: 250
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+After the bees. The pay is the copper you carried out and back, which is the point of it;
+the experience makes up the fuel.

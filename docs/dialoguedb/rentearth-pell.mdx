@@ -1,0 +1,40 @@
+---
+title: "Pell — Dialogue"
+template: splash
+sidebar:
+  label: "Pell"
+  hidden: true
+drafted: true
+description: "What Pell says in a bubble when there is no errand to speak of."
+ref: "rentearth-pell"
+id: "01M9FNTYB2B2R0WK86T83W2GTN"
+name: "Pell"
+default_speaker_ref: "01M9FNTYB2T3DYRZVXWV0KK33Z"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the chart. It's wrong, but it's the only one."
+    - "You came in from the Gaia side. You're still squinting."
+    - "Pell. Surveyor. Retired, according to everyone but me."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "Ochre isn't empty. It's unfurnished."
+    - "From this seat Ochre is nine millimetres wide. I check."
+    - "I've walked further on Ochre than on anything with a door."
+    - "Halloran charges me for the window. She's right to."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. A greeting first, then a line each time after.
+
+</DialogueLeaf>

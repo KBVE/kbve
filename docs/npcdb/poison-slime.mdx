@@ -1,0 +1,136 @@
+---
+title: Poison Slime
+template: splash
+sidebar:
+  label: Poison Slime
+  hidden: true
+description: >
+  Roaming gel beast. Notices, follows and strikes, and leaves two smaller
+  slimes behind when it dies. The bottom rung of the slime ladder and the
+  first thing in Rare Icon that crosses the field to reach you.
+ref: poison-slime
+id: 01M3W2P9PCYAA2R7R90EGM7VAP
+name: Poison Slime
+type_flags: 1
+rarity: common
+personality: 'aggressive'
+rank: normal
+family: 'aberration'
+level: 2
+tags:
+  - splits
+stats:
+  hp: 14
+  max_hp: 14
+  attack: 3
+  defense: 0
+  speed: 3
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 40
+  max_ep: 40
+  strength: 5
+  agility: 5
+  intelligence: 2
+  will: 3
+  move_speed: 0.45
+  rage: 0
+  max_rage: 30
+behavior:
+  movement_type: 'random_wander'
+  first_strike: true
+  aggro_range: 130
+  leash_distance: 230
+  reach: 22
+  attack_every: 1.1
+  chase_speed: 46
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The slime throws itself at {target}! {dmg} damage!'
+      - 'A green slap lands on {target} — {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The slime bursts, and two smaller ones pull themselves out of it.'
+abilities:
+  - id: attack
+    name: Slap
+    damage: 3
+faction:
+  faction_id: hostile
+name_key: creature.poison_slime
+unit_type: 40
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: slime/poison
+    frame_width: 64
+    frame_height: 64
+    # Every kind shares one atlas, as wide as the longest clip: the demonic
+    # slime's eleven-frame attack.
+    columns: 11
+    ground_row: 40
+    facings:
+      - facing: south
+        row: 0
+      - facing: north
+        row: 1
+      - facing: west
+        row: 2
+      - facing: east
+        row: 3
+    clips:
+      - motion: idle
+        file: idle.png
+        frames: 6
+        hold_secs: 0.14
+        play: loop
+      - motion: walk
+        file: walk.png
+        frames: 8
+        hold_secs: 0.11
+        play: loop
+      - motion: run
+        file: run.png
+        frames: 8
+        hold_secs: 0.07
+        play: loop
+      # Read off the art: a clip claiming more frames than were drawn plays
+      # clear cells mid-swing.
+      - motion: attack
+        file: attack.png
+        frames: 10
+        hold_secs: 0.07
+        play: once
+        lands: 5
+      - motion: hurt
+        file: hurt.png
+        frames: 5
+        hold_secs: 0.08
+        play: once
+      # Slower on purpose: a death is played once and looked at, and at the
+      # cycle rate it was over in under a second.
+      - motion: death
+        file: death.png
+        frames: 10
+        hold_secs: 0.15
+        play: once
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Roaming gel beast, and the first thing in Rare Icon that comes to you rather
+than waiting to be walked into.
+
+Fourteen health is three swings from an armed player, which makes one of these
+a nuisance rather than a fight. What makes a field of them a fight is that
+killing one leaves two — smaller, weaker and awake, and already looking for
+whoever did it.
+
+It moves slower than a player runs. Walking away always works; what it costs
+is the ground.
+
+</NpcLeaf>

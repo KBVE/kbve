@@ -1,0 +1,48 @@
+---
+id: "01MA3CQ1X0V7TP6ZQ4B8M2ND5K"
+ref: "chuckrpg-wolves-at-the-edge"
+drafted: false
+title: "Wolves at the Edge"
+description: "The timber wolves of the north wood have started coming out onto the grass."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-warden"
+turn_in_npc_refs:
+  - "meadow-warden"
+dialogue_hooks:
+  accept_ref: "chuckrpg-wolves-at-the-edge"
+  in_progress_ref: "chuckrpg-wolves-at-the-edge"
+  turn_in_ref: "chuckrpg-wolves-at-the-edge"
+steps:
+  - id: "step-kill"
+    title: "Kill timber wolves in the north wood"
+    objectives:
+      - id: "obj-kill"
+        description: "Kill timber wolves in the north wood"
+        type: "kill"
+        target_refs:
+          - "timber-wolf"
+        required_amount: 6
+rewards:
+  currency: 40
+  xp: 60
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Warden Hale at the Meadow's spawn in ChuckRPG, and ticked by the zone server as it
+is done. 
+</Aside>

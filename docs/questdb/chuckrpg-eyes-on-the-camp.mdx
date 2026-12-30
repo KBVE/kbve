@@ -1,0 +1,60 @@
+---
+id: "01MA3DD4GQ9CPC4YGXEY1K11QD"
+ref: "chuckrpg-eyes-on-the-camp"
+drafted: false
+title: "Eyes on the Camp"
+description: "Smoke rises from the bandit camp east of the arrival stones. Edda wants to know how many sit round its fires."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 2
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-the-glade-pack"
+dialogue_hooks:
+  accept_ref: "chuckrpg-eyes-on-the-camp"
+  in_progress_ref: "chuckrpg-eyes-on-the-camp"
+  turn_in_ref: "chuckrpg-eyes-on-the-camp"
+steps:
+  - id: "step-1"
+    title: "Scout the bandit watchtower"
+    objectives:
+      - id: "obj-1"
+        description: "Scout the bandit watchtower"
+        type: "explore"
+        target_refs:
+          - "bandit-watchtower"
+        required_amount: 1
+        zone_ref: "meadow"
+      - id: "obj-2"
+        description: "Thin the bandits out"
+        type: "kill"
+        target_refs:
+          - "bandit"
+        required_amount: 4
+rewards:
+  items:
+    - item_ref: "potion"
+      amount: 3
+  currency: 120
+  xp: 250
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm north of the Meadow's spawn in ChuckRPG, one of the chain that ends at the bandit camp.
+</Aside>

@@ -1,0 +1,92 @@
+---
+title: "Commuter — Dialogue"
+template: splash
+sidebar:
+  label: "Commuter"
+  hidden: true
+description: "Conversation graph for whoever lives in a village and works in the capital."
+ref: "commuter"
+id: "01M80GM5H4Z2KZHGZ6GPH25ASA"
+name: "Commuter"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Walk with me if you're talking. The gate doesn't wait."
+    - "Oh, hello, {{player}}. I've two minutes, if you're quick."
+    - "Morning. Or evening. I lose track, honestly. It's dark at both ends."
+    - "You've caught me between doors. Go on."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What is it?"
+  choices:
+    - id: "ask_work"
+      label: "What do you do in the capital?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_walk"
+      label: "Isn't it a long walk?"
+      next_node_id: "walk"
+      order: 1
+    - id: "ask_live_here"
+      label: "Why not live in the capital?"
+      next_node_id: "live_here"
+      order: 2
+    - id: "ask_capital"
+      label: "What's the news in the capital?"
+      next_node_id: "capital"
+      order: 3
+    - id: "leave"
+      label: "(Let them get to the gate.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Ledgers for a merchant house. Numbers in, numbers out. Pays better than out here."
+    - "I carry messages between offices. My feet know the streets better than I do."
+    - "Clerk to a clerk to somebody important. I've never met the somebody."
+    - "Whatever they pay me to do. This week it's counting rope."
+  next_node_id: "menu"
+- id: "walk"
+  kind: "random_line"
+  texts:
+    - "An hour in, an hour and a half back. The road goes uphill both ways. I've checked."
+    - "Long enough to have my best ideas, and to forget them at the gate."
+    - "I'd take an airship if I could afford it. I wave at them instead."
+    - "You get to know the other walkers. We don't talk. We nod. It's a whole society."
+  next_node_id: "menu"
+- id: "live_here"
+  kind: "random_line"
+  texts:
+    - "Rents in there would eat the wage. Out here I've a garden and a door that shuts."
+    - "The walls keep things out. They keep the smell in, too."
+    - "My family's here. The work's there. The road's the price of having both."
+    - "I tried. A room the size of a cupboard, and the cupboard was extra."
+  next_node_id: "menu"
+- id: "capital"
+  kind: "random_line"
+  texts:
+    - "They're doubling the watch on the walls. Nobody's said why, which is how you know it's something."
+    - "More airships at the towers. The timetable's pinned up and nobody can read it."
+    - "Prices up, again. The capital always hears about it first and complains loudest."
+    - "There's talk of goblins on the east road. The capital talks, the villages walk past them."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Right. I'm late. I'm always late."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a commuter says on the way in or the way home. It keeps no memory of the player: every commuter shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

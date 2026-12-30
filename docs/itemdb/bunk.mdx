@@ -1,0 +1,64 @@
+---
+title: 'Bunk'
+template: splash
+sidebar:
+    label: 'Bunk'
+    hidden: true
+description: |
+    Two plank berths one over the other, two tiles long, on four corner posts with a ladder up the foot: a straw mattress, a pillow and a blanket to each.
+lore: |
+    A crew ashore sleeps where it drinks, and a tavern by the water stacks its beds so one room sleeps two watches. The top berth goes to whoever still climbs best after closing.
+ref: 'bunk'
+key: 762
+id: '01M54QTEG4M0AHW0CMXRSTP0BX'
+reviewed: '2024-01-01'
+name: 'Bunk'
+type_flags: 1048576
+img: '/assets/items/furniture/bunk.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 90
+sell_price: 45
+emoji: '🛏️'
+weight: 50.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - bedroom
+place:
+  piece: 'bunk'
+  mount: 'against'
+  turned: ['bunk_head_y', 'bunk_head_e', 'bunk_head_s', 'bunk_head_x']
+  tail: ['bunk_foot_y', 'bunk_foot_e', 'bunk_foot_s', 'bunk_foot_x']
+  footprint:
+    low_x: -0.45
+    low_y: -0.45
+    high_x: 0.45
+    high_y: 0.45
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 28
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 6
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

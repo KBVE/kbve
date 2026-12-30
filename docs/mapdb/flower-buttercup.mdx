@@ -1,0 +1,40 @@
+---
+id: "01M315GS14QDMKJTRWAERKV7FJ"
+ref: "flower-buttercup"
+drafted: false
+name: "Buttercup"
+title: "Buttercup"
+template: splash
+sidebar:
+    label: "Buttercup"
+    hidden: true
+description: "A low yellow cup that grows so close to the grass it reads as part of the field until you are standing over it."
+type: "resource_node"
+sub_kind: "buttercup"
+interactable: true
+destructible: true
+harvest_yield: 1
+max_amount: 50
+initial_amount: 50
+respawn_time_secs: 60
+harvest_time_ms: 500
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "gather-buttercup"
+collision_radius: 0.3
+collision_height: 0.02
+blocks_movement: false
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Buttercup
+
+Picked by the handful in Rare Icon's meadows. The sap stings a cut lip, which is why the cattle crop around it and why the patches spread.
+
+<MapDBPanel data={frontmatter} />

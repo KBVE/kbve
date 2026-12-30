@@ -1,0 +1,47 @@
+---
+title: 'Edda Pell'
+template: splash
+sidebar:
+    label: 'Edda Pell'
+    hidden: true
+description: |
+    Works the plot north of where newcomers arrive and has opinions about
+    everything that eats from it, walks through it or camps within sight of it.
+ref: 'meadow-farmer'
+id: '01MA3DAJRTVC7EK0FS4397NEAC'
+name: 'Edda Pell'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 8
+role: 'Farmer'
+games:
+    - chuckrpg
+tags:
+    - chuckrpg
+    - quest-giver
+behavior:
+    movement_type: stationary
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+dialogue_graph_refs:
+    - 'meadow-farmer'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Stands by the farm north of the Meadow's spawn and gives a chain of quests that walks a newcomer
+from her turnip rows to the bandit camp: boars, a larder, the hill stones, the glade wolves and a
+look at the camp, after which Warden Hale takes over.
+
+</NpcLeaf>

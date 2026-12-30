@@ -1,0 +1,53 @@
+---
+id: "01M9FNTYB576D41NCW14JS1GMT"
+ref: "rentearth-arrears"
+drafted: true
+title: "Arrears"
+description: "Unit 412 is three weeks behind with the rent. You know the tenant."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "story"
+  - "draft"
+hidden: false
+repeatable: false
+giver_npc_refs:
+  - "rentearth-sublet"
+turn_in_npc_refs:
+  - "rentearth-sublet"
+prerequisites:
+  quest_refs:
+    - "rentearth-zero-hour"
+dialogue_hooks:
+  accept_ref: "rentearth-arrears"
+  turn_in_ref: "rentearth-arrears-done"
+steps:
+  - id: "step-lucky"
+    title: "Ask Lucky for the Rent"
+    dialogue_hooks:
+      in_progress_ref: "rentearth-arrears-lucky"
+    objectives:
+      - id: "obj-lucky"
+        description: "Ask Lucky about unit 412"
+        type: "interact"
+        target_refs:
+          - "rentearth-lucky"
+        required_amount: 1
+rewards:
+  currency: 500
+  xp: 100
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+After Zero Hour, so that Lucky has one thing at a time to be asked about. Three ways to settle
+it; each comes to five silver, because Sublet takes off three for all of them.

@@ -1,0 +1,39 @@
+---
+title: "Sublet — Dialogue"
+template: splash
+sidebar:
+  label: "Sublet"
+  hidden: true
+description: "What Sublet says in a bubble when there is no errand to speak of."
+ref: "rentearth-sublet"
+id: "01M9FNTYB131WXNBW4NARHQ7KX"
+name: "Sublet"
+default_speaker_ref: "01M9FNTYB1WQ10S3VAWMARFX0H"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Good evening. The corridor is always evening. The bulbs are extra."
+    - "Hello. I am Sublet. I keep nine hundred doors and one complaint."
+    - "You are not a tenant. You are a prospect. Hello, prospect."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "Air is included. Breathing is a separate line."
+    - "I do not sleep. Tenants find this reassuring when they are told to."
+    - "Your footsteps are within the permitted volume. Thank you for your footsteps."
+    - "I forgave a late payment once. I have kept the recording."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+A greeting first, then a line each time after.
+
+</DialogueLeaf>

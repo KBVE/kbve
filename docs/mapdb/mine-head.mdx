@@ -1,0 +1,55 @@
+---
+id: "01M4MNGNWZBBQRW65Z8YJNXQSC"
+ref: "mine-head"
+drafted: false
+name: "Mine Head"
+title: "Mine Head"
+template: splash
+sidebar:
+    label: "Mine Head"
+    hidden: true
+description: "Mine Head: 8x6 of stone under slate over the shaft's mouth, crates of ore along its walls and the sorting bench by the door."
+type: "building"
+sub_kind: "mine-head"
+interactable: true
+blocks_movement: true
+footprint_width: 8
+footprint_height: 6
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 8, d: 6, name: "sorting floor" }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 7, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'workbench_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'crate', x: 1, y: 5 }
+        - { storey: 0, piece: 'crate', x: 2, y: 5 }
+        - { storey: 0, piece: 'crate', x: 3, y: 5 }
+        - { storey: 0, piece: 'barrel', x: 7, y: 0 }
+        - { storey: 0, piece: 'grindstone', x: 7, y: 2 }
+        - { storey: 0, piece: 'bed_head_y', x: 6, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Mine Head
+
+Mine Head: 8x6 of stone under slate over the shaft's mouth, crates of ore along its walls and the sorting bench by the door.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: one sorting floor. A miner works its sorting bench, by the `works-in-mine-head` tag, and walks out to the stone to dig it.

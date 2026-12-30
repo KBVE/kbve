@@ -5,31 +5,44 @@ sidebar:
     label: 'Pickaxe'
     hidden: true
 description: |
-    A sturdy mining tool with a hardened steel head and a worn wooden haft, built for breaking rock and prying ore free from the seam.
+    A sturdy mining tool with a drawn copper head and a worn wooden haft, built for breaking rock and prying ore free from the seam.
 lore: |
     Every miner's first and last purchase, passed hand to hand through shaft crews until the head is reforged more times than anyone can count. A good pickaxe outlasts the vein it was bought to work.
 ref: 'pickaxe'
 key: 634
 id: '01M0EMJV9MKKVHF6SACYE2Y9GH'
+reviewed: '2024-01-01'
 name: 'Pickaxe'
 type_flags: 4
 consumable: false
 stackable: false
 max_stack: 1
 rarity: 'common'
-buy_price: 50
-sell_price: 20
+buy_price: 90
+sell_price: 45
 emoji: '⛏️'
 weight: 3.0
 img: '/assets/items/equipment/pickaxe.png'
 action: 'equip'
+tool:
+  bite: 2
+  spares: 0
+wear:
+  life: 400
+  per_use: 1
+  per_day: 0.25
 equipment:
   slot: 'main_hand'
+  garment:
+    slot: 'pick'
+    pick: 1
+    dye: 'wood'
 credits: |
    3D model based on "Pickaxe" (https://sketchfab.com/3d-models/pickaxe-726bd1041790439cba610fd8be337a42) by TediumInteractive (https://sketchfab.com/tediuminteractive), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
 tags:
   - isometric
   - herbmail
+  - chuckrpg
 grid:
   width: 2
   height: 3

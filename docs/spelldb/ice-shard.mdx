@@ -1,0 +1,44 @@
+---
+title: 'Ice Shard'
+description: |
+    A splinter of ice loosed from a wand the moment it is asked for, which breaks on the first thing it meets.
+ref: 'ice-shard'
+key: 8
+id: '01M4Z22VBMHA2EC1C55A8P3DBX'
+name: 'Ice Shard'
+school: 'ice'
+target: 'projectile'
+effect: 'damage'
+rarity: 'common'
+emoji: '🧊'
+mana_cost: 5
+cooldown_ms: 700
+cast_time_ms: 0
+range: 14
+radius: 1
+power: 4
+duration_ms: 1400
+rehold_ms: 5000
+level_req: 4
+---
+
+Not read off a rune. An [Ice Shard Wand](/itemdb/ice-shard-wand) in the
+sword hand casts it, and the key that would have swung the sword looses it
+instead; nothing is spent but the mana.
+
+`cast_time_ms` is nothing: it leaves the wand on the press, towards the
+cursor, or the way the caster faces when there is no cursor on the world.
+
+`range` is fourteen tiles, well past the [Venom Bolt](/spelldb/venom-bolt)'s
+nine, since a wand is something to open a fight with from afar; `radius` is
+the bolt's one tile. It breaks on the first living thing in its way and
+takes `power` -- four points -- off it, through whatever the body turns
+aside, as a blow would. Past its range it shatters on nothing.
+
+`duration_ms` is how long it is in the air when it flies its whole range:
+fourteen tiles in under a second and a half, twice the bolt's pace, since a
+shard that can be cast this often has to land before its target has walked
+out of the line.
+
+`mana_cost` is five and `cooldown_ms` seven tenths of a second, so the pool
+rather than the wand is what ends a fight.

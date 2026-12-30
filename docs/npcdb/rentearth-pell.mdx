@@ -1,0 +1,43 @@
+---
+title: 'Pell'
+template: splash
+sidebar:
+    label: 'Pell'
+    hidden: true
+drafted: true
+description: |
+    Surveyed Ochre twenty years ago for a letting firm, and lied in the report.
+ref: 'rentearth-pell'
+id: '01M9FNTYB2T3DYRZVXWV0KK33Z'
+name: 'Pell'
+type_flags: 4
+rarity: 'common'
+personality: 'mysterious'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Surveyor, Retired'
+animation_set: 'gideon'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+    - draft
+    - meridian
+extensions:
+    - { key: rentearth.post, string_value: "28 1 179 180" }
+    - { key: rentearth.wears, string_value: "soldier_v1 head=0 hands=0 weapon=0" }
+dialogue_graph_refs:
+    - 'rentearth-pell'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+Draft, for the owner to approve. His post is a window seat in the cantina at Meridian, on the side Ochre shows from. He is exact about distances and careful about everything else.
+
+</NpcLeaf>

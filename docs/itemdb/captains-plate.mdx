@@ -1,0 +1,68 @@
+---
+title: 'Captain''s Plate'
+template: splash
+sidebar:
+    label: 'Captain''s Plate'
+    hidden: true
+description: |
+    Salmon under a soft egg on a bed of wilted greens, plated as though somebody important were watching.
+lore: |
+    Served the night before a landing. Crews remember the landing by what was on the plate.
+ref: 'captains-plate'
+key: 1564
+id: '01M9FM4BCKFJV96MWQ2CZ3AZ7Q'
+reviewed: '2024-01-01'
+name: 'Captain''s Plate'
+type_flags: 8
+img: '/assets/items/food/captains-plate.png'
+rarity: 'rare'
+emoji: '🍽️'
+stackable: true
+max_stack: 10
+buy_price: 60
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 40
+  restore_energy: 60
+  regen_per_second: 2
+  regen_duration: 15
+  duration: 900
+  buff_effects:
+    - type: 'apply_effect'
+      effect_kind_custom: 'max-health'
+      amount: 30
+    - type: 'apply_effect'
+      effect_kind_custom: 'max-stamina'
+      amount: 40
+    - type: 'apply_effect'
+      effect_kind_custom: 'stamina-regen'
+      amount: 50
+tags:
+  - rentearth
+  - meal
+recipes:
+    - skill: 'cooking'
+      skill_level: 4
+      xp_reward: 40
+      output_quantity: 1
+      facility: 'hearth'
+      ingredients:
+          - item_ref: 'salmon'
+            quantity: 1
+          - item_ref: 'egg'
+            quantity: 1
+          - item_ref: 'greens'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Cooked at a ship's galley from [salmon](/itemdb/salmon/), [egg](/itemdb/egg/), [greens](/itemdb/greens/).
+
+</ItemLeaf>

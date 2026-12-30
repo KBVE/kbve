@@ -1,0 +1,109 @@
+---
+title: 'Cheesemonger'
+template: splash
+sidebar:
+    label: 'Cheesemonger'
+    hidden: true
+description: |
+    Keeps a dairy stall on the market square: eggs in straw and cheeses under a damp cloth, sold out by noon on a good day.
+ref: 'cheesemonger'
+id: '01M51TCV93YJEASANP20B8P12R'
+name: 'Cheesemonger'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-stall
+    - sells-egg
+    - sells-cheese
+    - restocks-12
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: teal-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} turns the wheels each morning. I only sell them."
+    - trigger: 'greet'
+      messages:
+          - "Laid this morning, every one."
+          - "That one's aged a year. So have I."
+          - "Mind the wheel, it rolls."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the blue's ready if you're brave."
+          - "Slow morning at the stall."
+          - "The city lot undercut me."
+          - "Fresh in from the boats."
+          - "Watch for pickpockets."
+          - "Market's busy today."
+    - trigger: 'asleep'
+      messages:
+          - "Market's done. Come back at first light."
+          - "The awning's furled and so am I."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps a market stall, one at each pitch that is let, by the `works-at-stall` tag. A pitch with nobody keeping it, or whose keeper is away from it, stands closed. Each `sells-<item>` tag is a ware on the counter, any `docs/itemdb` row, and `restocks-<n>` how many of each are laid out again in a day.
+
+</NpcLeaf>

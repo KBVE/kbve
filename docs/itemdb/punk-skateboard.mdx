@@ -11,6 +11,7 @@ lore: |
 ref: 'punk-skateboard'
 key: 53
 id: '01JWJGBXT7E6VSVV6E6D6N2AT5'
+reviewed: '2024-01-01'
 name: 'Punk Skateboard'
 type_flags: 4096
 img: '/assets/items/skills/crafting/production/punk_skateboard.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 4.2
 effects: 'Increases movement speed. Can be used for combat tricks and distraction.'
 buy_price: 180
-durability: 150
+wear:
+  life: 150
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 3
 cooldown: 10
@@ -84,7 +88,6 @@ The board doesn't just ride, it roars.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/punk_skate.webp"
   defaultId="01HTXYZPUNK001"
   onChoice="trackChoice"
   options={[

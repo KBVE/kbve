@@ -1,0 +1,106 @@
+---
+title: 'Tanner'
+template: splash
+sidebar:
+    label: 'Tanner'
+    hidden: true
+description: |
+    Works the racks and troughs of a town's tannery, and smells of it.
+ref: 'tanner'
+id: '01M53HSF6VCGQYATPPEM9Q7A2F'
+name: 'Tanner'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 34
+    max_hp: 34
+    attack: 2
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 90
+    strength: 9
+    agility: 7
+    intelligence: 6
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - works-at-tanning_rack
+    - makes-leather
+    - makes-leather-boots
+    - makes-leather-gloves
+    - makes-leather-pauldron
+    - makes-8
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ochre-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} makes me wash twice before supper."
+    - trigger: 'greet'
+      messages:
+          - "Stand upwind if you're staying."
+          - "Every boot in this town started on my racks."
+          - "Hides don't cure themselves."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, stand upwind of me today."
+          - "The lime pit wants topping up."
+          - "The cobbler owes me for three hides."
+          - "They built the tannery at the edge of town for a reason."
+    - trigger: 'asleep'
+      messages:
+          - "The racks will keep till morning."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the tanning racks of whichever building has them, by the `works-at-` tag.
+
+</NpcLeaf>

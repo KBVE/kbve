@@ -1,0 +1,105 @@
+---
+title: 'Valley Dweller'
+template: splash
+sidebar:
+    label: 'Valley Dweller'
+    hidden: true
+description: |
+    Lives by the road under the barrows, and has decided not to think about it.
+ref: 'valley-dweller'
+id: '01MAJNF571Q7GQGG764QT11GD8'
+name: 'Valley Dweller'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 7
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - chuckrpg
+tags:
+    - villager
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 9.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 12.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 14.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: blue-jacket
+        - slot: legs
+          item_ref: green-trousers
+        - slot: feet
+          item_ref: leather-shoes
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Fine day for it."
+          - "You came up out of there? Well. Sit down a while."
+          - "Mind the step. Everyone minds the step too late."
+    - trigger: 'chatter'
+      messages:
+          - "My grandmother is in the near barrow. I would rather she stayed there."
+          - "The lift clerks never come up for air. Have you noticed?"
+          - "The inn waters the ale. Do not say I said so."
+          - "The wild horses were down by the altar again this morning."
+          - "Wolves took a goat. They keep to the thick trees."
+          - "Somebody lights the lamps by the road. I have never seen who."
+    - trigger: 'asleep'
+      messages:
+          - "It is the middle of the night. Go home."
+          - "Mm. Five more minutes."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Anyone of the village by the barrows with no trade of their own. Their day goes between home, the square and the inn, by each stop's `task`.
+
+</NpcLeaf>

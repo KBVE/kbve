@@ -11,6 +11,7 @@ lore: |
 ref: 'surfer-longboard'
 key: 54
 id: '01JWJGC4NYQ7K4MW6YBVD6GYQ5'
+reviewed: '2024-01-01'
 name: 'Surfer Longboard'
 type_flags: 4096
 img: '/assets/items/skills/crafting/production/surfer_longboard.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 4.0
 effects: 'Boosts mobility and style. Grants temporary water affinity.'
 buy_price: 220
-durability: 180
+wear:
+  life: 180
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 3
 cooldown: 8
@@ -82,7 +86,6 @@ It's more than a ride, it's a rhythm.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/surfer_longboard.webp"
   defaultId="01HTXYZSURF001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,63 @@
+---
+title: 'Counter'
+template: splash
+sidebar:
+    label: 'Counter'
+    hidden: true
+description: |
+    A shop's plank counter at waist height, a jar and a box of wares set out along its top.
+lore: |
+    What is on the counter is for sale and what is behind it is the shopkeeper's, a rule older than coin and kept better than most laws.
+ref: 'counter'
+key: 718
+id: '01M4QHMR9QWSSB5M5KF5H3ZKNW'
+reviewed: '2024-01-01'
+name: 'Counter'
+type_flags: 1048576
+img: '/assets/items/furniture/counter.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 40
+sell_price: 20
+emoji: '🏪'
+weight: 25.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+place:
+  piece: 'counter'
+  mount: 'ground'
+  turned: ['counter_x', 'counter_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.27
+    high_x: 0.5
+    high_y: 0.27
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 18
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -1,0 +1,69 @@
+---
+title: 'Street Lamp'
+template: splash
+sidebar:
+    label: 'Street Lamp'
+    hidden: true
+description: |
+    A city lamp on a cast-iron plinth, its post ringed at the middle and its lantern hung from a scrolled arm so the light falls clear of the post.
+lore: |
+    The city's streets were lit before its walls were finished; the guilds argued the lamps paid for themselves in night trade. The arms all reach the same way along a street, which the lamplighters say is for the ladder and everyone else says is for looks.
+ref: 'street-lamp'
+key: 697
+id: '01M4Q0CH976BXGDX2Z8138AH70'
+reviewed: '2024-01-01'
+name: 'Street Lamp'
+type_flags: 1048576
+img: '/assets/items/furniture/street-lamp.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 120
+sell_price: 60
+emoji: '🏮'
+weight: 14.0
+action: 'deploy'
+light_radius: 4
+light_color: '#ffc861'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - light
+place:
+  piece: 'lamp_post'
+  mount: 'ground'
+  lit: 'clock'
+  footprint:
+    low_x: -0.2
+    low_y: -0.2
+    high_x: 0.2
+    high_y: 0.2
+recipes:
+    - skill: 'crafting'
+      skill_level: 8
+      xp_reward: 40
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'iron-ore'
+            quantity: 4
+          - item_ref: 'raw-glass'
+            quantity: 1
+          - item_ref: 'stone'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

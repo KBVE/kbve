@@ -1,0 +1,45 @@
+---
+id: "01M4PSNZDRAWBR1DGE0000000G"
+ref: "drawbridge"
+drafted: false
+name: "Drawbridge"
+title: "Drawbridge"
+template: splash
+sidebar:
+    label: "Drawbridge"
+    hidden: true
+description: "A timber leaf hinged at a gatehouse and drawn up on chains at nightfall: what a walled town's gate crosses its moat on."
+type: "building"
+sub_kind: "bridge"
+bridge:
+    ways: ['street']
+    max_span: 10
+    deck_rise: 1.5
+    ramp: 1
+    parapet_height: 0.35
+    deck_material: 'timber'
+    side_material: 'timber'
+    deck: 'drawbridge_leaf'
+    side: 'drawbridge_kerb'
+    abutment: 'drawbridge_sill'
+    draw:
+        raised: 80
+        seconds: 12
+        chain: 'drawbridge_chain'
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Drawbridge
+
+A walled town's gate crosses its moat on a leaf of oak planks bound in iron, hinged at the gatehouse's sill and hung on a chain at each corner of its far end. At nightfall the chains are wound in and the leaf stands up against the gate; at dawn it is let down again.
+
+## Game Role
+
+- **Carries** a town's street across its moat, to a gatehouse.
+- **Span** at most 10 tiles of leaf.
+- **Stands** level with the street over a town's sunk moat.
+- **Draws** up to 80 degrees over 12 world seconds from nightfall, and down again from dawn. Raised, it is no ground: nobody steps onto it, and whoever was on it as it began to rise is put off on the nearer bank.
+- **Walked** as the ground is while it is down, its kerbs solid.
+
+<MapDBPanel data={frontmatter} />

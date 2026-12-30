@@ -1,0 +1,62 @@
+---
+title: 'Table'
+template: splash
+sidebar:
+    label: 'Table'
+    hidden: true
+description: |
+    A square table of heavy boards, big enough for a meal for four and a card game after.
+lore: |
+    A household is counted by its table. Moving into a house without one is considered a poor omen, and borrowing one is a promise to return the favour at the next wedding.
+ref: 'table'
+key: 694
+id: '01M4PYP6M45Y16MXKQBZPHWX8G'
+reviewed: '2024-01-01'
+name: 'Table'
+type_flags: 1048576
+img: '/assets/items/furniture/table.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 30
+sell_price: 15
+emoji: '🍽️'
+weight: 10.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - table
+place:
+  piece: 'table'
+  mount: 'ground'
+  footprint:
+    low_x: -0.4
+    low_y: -0.4
+    high_x: 0.4
+    high_y: 0.4
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 10
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

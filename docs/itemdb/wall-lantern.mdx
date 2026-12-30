@@ -1,0 +1,63 @@
+---
+title: 'Wall Lantern'
+template: splash
+sidebar:
+    label: 'Wall Lantern'
+    hidden: true
+description: |
+    A glazed lantern hung from a scrolled iron bracket on a wall plate, set a little over a door's head.
+lore: |
+    An inn hangs one by its door so a traveller can find it after dark, and a house hangs one so a traveller can find the inn instead. The bracket outlasts the lantern; most are on their third or fourth head.
+ref: 'wall-lantern'
+key: 698
+id: '01M4Q0CH97SF6DA5G1XWN8JYGA'
+reviewed: '2024-01-01'
+name: 'Wall Lantern'
+type_flags: 1048576
+img: '/assets/items/furniture/wall-lantern.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 50
+sell_price: 25
+emoji: '🏮'
+weight: 4.0
+action: 'deploy'
+light_radius: 3
+light_color: '#ffc861'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - light
+place:
+  piece: 'wall_lamp'
+  mount: 'wall'
+  lit: 'clock'
+  turned: ['wall_lamp_x', 'wall_lamp_y']
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 15
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'iron-ore'
+            quantity: 2
+          - item_ref: 'raw-glass'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

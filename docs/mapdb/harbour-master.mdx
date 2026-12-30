@@ -1,0 +1,115 @@
+---
+id: "01M54JQY58CKTAH4ZRSW36RW02"
+ref: "harbour-master"
+drafted: false
+name: "Harbour Master's Office"
+title: "Harbour Master's Office"
+template: splash
+sidebar:
+    label: "Harbour Master's Office"
+    hidden: true
+description: "A stone office three storeys high over the basin: a counter room and strong room below, the records room over them, a lookout room above that, and a roof walk where the harbour master watches the berths and the sea beyond."
+type: "building"
+sub_kind: "harbour_master"
+interactable: true
+blocks_movement: true
+footprint_width: 10
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "watch", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'flat'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 6, d: 6, name: "counter room" }
+        - { storey: 0, purpose: 'store', x: 0, y: 6, w: 6, d: 4, name: "strong room" }
+        - { storey: 0, purpose: 'passage', x: 6, y: 0, w: 4, d: 10, name: "stair hall" }
+        - { storey: 1, purpose: 'work', x: 0, y: 0, w: 6, d: 10, name: "records room" }
+        - { storey: 1, purpose: 'passage', x: 6, y: 0, w: 4, d: 10, name: "landing" }
+        - { storey: 2, purpose: 'living', x: 0, y: 0, w: 6, d: 10, name: "lookout room" }
+        - { storey: 2, purpose: 'passage', x: 6, y: 0, w: 4, d: 10, name: "stairhead" }
+        - { storey: 3, purpose: 'walk', x: 0, y: 0, w: 10, d: 10 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 5, y: 3, side: 'east', gap: 'door' }
+        - { storey: 0, x: 6, y: 8, side: 'west', gap: 'door' }
+        - { storey: 0, x: 0, y: 8, side: 'west', gap: 'slit' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 9, y: 6, side: 'east', gap: 'window' }
+        - { storey: 0, x: 7, y: 9, side: 'north', gap: 'door' }
+        - { storey: 1, x: 5, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 6, side: 'west', gap: 'window' }
+        - { storey: 1, x: 7, y: 9, side: 'north', gap: 'window' }
+        - { storey: 1, x: 9, y: 9, side: 'east', gap: 'window' }
+        - { storey: 2, x: 5, y: 5, side: 'east', gap: 'door' }
+        - { storey: 2, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 2, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 2, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 2, x: 1, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 3, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 5, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 7, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 9, y: 6, side: 'east', gap: 'window' }
+    stairs:
+        - { from: 0, x: 8, y: 1, climbs: 'north', wide: 2 }
+        - { from: 1, x: 8, y: 5, climbs: 'north', wide: 2 }
+        - { from: 2, x: 8, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 3, y: 3 }
+        - { storey: 0, piece: 'shelf_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'chest', x: 0, y: 5 }
+        - { storey: 0, piece: 'bench_y', x: 0, y: 1 }
+        - { storey: 0, piece: 'chest', x: 0, y: 9 }
+        - { storey: 0, piece: 'chest', x: 1, y: 9 }
+        - { storey: 0, piece: 'crate', x: 5, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 6 }
+        - { storey: 1, piece: 'shelf_x', x: 0, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 1, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 2, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 3, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 4, y: 9 }
+        - { storey: 1, piece: 'ltable_x', x: 2, y: 5 }
+        - { storey: 1, piece: 'ltable_x', x: 3, y: 5 }
+        - { storey: 1, piece: 'bench_x', x: 2, y: 4 }
+        - { storey: 1, piece: 'bench_x', x: 3, y: 4 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'chest', x: 5, y: 0 }
+        - { storey: 1, piece: 'candles', x: 0, y: 4 }
+        - { storey: 2, piece: 'ltable_x', x: 2, y: 6 }
+        - { storey: 2, piece: 'ltable_x', x: 3, y: 6 }
+        - { storey: 2, piece: 'bench_x', x: 2, y: 5 }
+        - { storey: 2, piece: 'bench_x', x: 3, y: 5 }
+        - { storey: 2, piece: 'table', x: 2, y: 2 }
+        - { storey: 2, piece: 'stool', x: 3, y: 2 }
+        - { storey: 2, piece: 'chest', x: 0, y: 0 }
+        - { storey: 2, piece: 'lantern', x: 0, y: 9 }
+    outside:
+        - { kind: 'ornament', piece: 'flag_pole', x: 1.5, y: 8.5, z: 9.0 }
+        - { kind: 'ornament', piece: 'beacon', x: 8.5, y: 8.5, z: 9.0 }
+        - { kind: 'sign', piece: 'sign_harbour_x', x: 4.0, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Harbour Master's Office
+
+A stone office three storeys high over the basin: a counter room and strong room below, the records room over them, a lookout room above that, and a roof walk where the harbour master watches the berths and the sea beyond.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 10 by 10 tiles, 3 storeys and a roof walk. Its stair hall climbs the east side, one flight to a storey, and its door at the back opens onto the quay; the walk is its town's watch.

@@ -1,0 +1,81 @@
+---
+title: Camp Guard
+template: splash
+sidebar:
+  label: Camp Guard
+  hidden: true
+description: >
+  The bandit leader's own guard: shield up, keeps out of sight by the tents
+  until the chief calls, then comes running.
+ref: camp-guard
+id: 01MA3Z6H4ZH1WSXY7HV4NPKY1B
+name: Camp Guard
+type_flags: 1
+rarity: common
+personality: aggressive
+rank: normal
+family: humanoid
+level: 2
+stats:
+  hp: 74
+  max_hp: 74
+  attack: 5
+  defense: 2
+  speed: 4
+  armor: 2
+  strength: 11
+  agility: 9
+  intelligence: 7
+  will: 9
+  move_speed: 0.6
+behavior:
+  movement_type: patrol
+  first_strike: true
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The camp guard drives its shield into {target}! {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The camp guard falls behind its shield.'
+loot:
+  entries:
+    - item_ref: 'rations'
+      drop_rate: 0.3
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'bandage'
+      drop_rate: 0.3
+      min_quantity: 1
+      max_quantity: 2
+  max_drops: 2
+  gold_min: 18
+  gold_max: 46
+abilities:
+  - id: attack
+    name: Shield Bash
+    damage: 5
+equipment:
+  equipped:
+    - slot: head
+      item_ref: hood
+    - slot: main_hand
+      item_ref: iron-sword
+    - slot: off_hand
+      item_ref: wooden-shield
+extensions:
+  - { key: chuckrpg.title, string_value: 'Sworn to the Chief' }
+faction:
+  faction_id: hostile
+name_key: creature.camp-guard
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The bandit leader's guard. It does not wander the camp with the others: it
+waits out of sight until the leader shouts for it, then comes with its shield
+up. Slower to put down than a common bandit.
+
+</NpcLeaf>

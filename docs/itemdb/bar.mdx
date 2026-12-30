@@ -1,0 +1,63 @@
+---
+title: 'Bar'
+template: splash
+sidebar:
+    label: 'Bar'
+    hidden: true
+description: |
+    An inn's long bar of dark planks, a tile of it at a time, laid end to end as far as the room needs.
+lore: |
+    The innkeeper stands behind it and everyone else leans on it. A bar is built for leaning before it is built for serving, and a good one has a brass rail worn bright at the height of a tired elbow.
+ref: 'bar'
+key: 721
+id: '01M4QHMR9QXQG1W0JBTAWKMVJN'
+reviewed: '2024-01-01'
+name: 'Bar'
+type_flags: 1048576
+img: '/assets/items/furniture/bar.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🍺'
+weight: 35.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+place:
+  piece: 'bar'
+  mount: 'ground'
+  turned: ['bar_x', 'bar_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.28
+    high_x: 0.5
+    high_y: 0.28
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 22
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 5
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

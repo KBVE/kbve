@@ -1,0 +1,48 @@
+---
+title: 'Pear'
+template: splash
+sidebar:
+    label: 'Pear'
+    hidden: true
+description: |
+    A green-gold pear gone soft at the shoulder, sweet enough at the core that the juice runs to the wrist.
+lore: |
+    The pear tree outlives the hand that planted it, and the house it was planted for, and gives its best year to whoever happens to be living there.
+ref: 'pear'
+key: 1678
+id: '01MAJGTW8A089Z6KP48HBN56QY'
+reviewed: '2024-01-01'
+name: 'Pear'
+type_flags: 72
+img: '/assets/items/food/pear.png'
+rarity: 'common'
+emoji: '🍐'
+stackable: true
+max_stack: 30
+buy_price: 3
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 8
+tags:
+  - crated
+  - barrelled
+  - chuckrpg
+wear:
+  life: 14
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+</ItemLeaf>

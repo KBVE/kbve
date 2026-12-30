@@ -1,0 +1,50 @@
+---
+id: "01M9FNTYB5WJFQJPBQD3JR3A30"
+ref: "rentearth-available"
+drafted: true
+title: "Available Immediately"
+description: "Something on Ochre is still showing the place to people. Nobody has come."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "explore"
+  - "draft"
+hidden: false
+repeatable: false
+giver_npc_refs:
+  - "rentearth-pell"
+turn_in_npc_refs:
+  - "rentearth-pell"
+dialogue_hooks:
+  accept_ref: "rentearth-available"
+  turn_in_ref: "rentearth-available-done"
+steps:
+  - id: "step-viewing"
+    title: "View Ochre"
+    dialogue_hooks:
+      in_progress_ref: "rentearth-available-viewing"
+    objectives:
+      - id: "obj-viewing"
+        description: "Find the listing post on Ochre"
+        type: "interact"
+        target_refs:
+          - "rentearth-listing-post"
+        required_amount: 1
+rewards:
+  currency: 1500
+  xp: 300
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+From Meridian out to Ochre and back, the longest errand of them. What the listing post is told
+changes what Pell says, and not what he pays.

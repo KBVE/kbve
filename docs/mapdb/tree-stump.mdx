@@ -1,0 +1,37 @@
+---
+id: "01MA3699M4MQ7RGPQQX7G03HZV"
+ref: "tree-stump"
+drafted: false
+name: "Tree Stump"
+title: "Tree Stump"
+template: splash
+sidebar:
+    label: "Tree Stump"
+    hidden: true
+description: "What is left after a woodcutter: a sawn stump, its rings bare to the sky."
+type: "resource_node"
+sub_kind: "stump"
+interactable: true
+destructible: true
+harvest_yield: 1
+max_amount: 20
+initial_amount: 20
+harvest_time_ms: 1500
+harvest_weight: 75
+spawn_weight: 0.25
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+collision_radius: 0.4
+collision_height: 0.6
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Tree Stump
+
+Count the rings and you know how long the tree stood. Count the stumps and you know how long the woodcutters have been coming.
+
+<MapDBPanel data={frontmatter} />

@@ -1,0 +1,60 @@
+---
+title: 'Shrimp Skillet'
+template: splash
+sidebar:
+    label: 'Shrimp Skillet'
+    hidden: true
+description: |
+    Shrimp tossed over crumbled ration bar, the hardtack gone soft and gold in the fat.
+lore: |
+    Somebody's answer to the question of what rations are for, and the best one so far.
+ref: 'shrimp-skillet'
+key: 1562
+id: '01M9FM4B9VCXMYD520MQ0VY8BJ'
+reviewed: '2024-01-01'
+name: 'Shrimp Skillet'
+type_flags: 8
+img: '/assets/items/food/shrimp-skillet.png'
+rarity: 'common'
+emoji: '🍤'
+stackable: true
+max_stack: 10
+buy_price: 22
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 12
+  restore_energy: 30
+  regen_per_second: 1
+  regen_duration: 20
+  duration: 480
+  buff_effects:
+    - type: 'apply_effect'
+      effect_kind_custom: 'stamina-regen'
+      amount: 50
+tags:
+  - rentearth
+  - meal
+recipes:
+    - skill: 'cooking'
+      skill_level: 1
+      xp_reward: 18
+      output_quantity: 1
+      facility: 'hearth'
+      ingredients:
+          - item_ref: 'raw-shrimp'
+            quantity: 2
+          - item_ref: 'rations'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Cooked at a ship's galley from [raw shrimp](/itemdb/raw-shrimp/), [rations](/itemdb/rations/).
+
+</ItemLeaf>

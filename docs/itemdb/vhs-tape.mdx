@@ -11,6 +11,7 @@ lore: |
 ref: 'vhs-tape'
 key: 26
 id: '01JWCWCH9FEJXHMW48JYJ94Q8F'
+reviewed: '2024-01-01'
 name: 'VHS Tape'
 type_flags: 414
 img: '/assets/items/set/data/vhs_tape.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 0.5
 effects: 'Can be played on analog equipment. May contain lore, static, or psychological interference.'
 buy_price: 30
-durability: 150
+wear:
+  life: 150
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 0
@@ -85,7 +89,6 @@ Collectors say the static carries emotion. Archivists say don't play the ones th
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/vhs_static_watch.webp"
   defaultId="01HTXYZVHS001"
   onChoice="trackChoice"
   options={[

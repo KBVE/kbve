@@ -1,0 +1,40 @@
+---
+id: "01M80V5SR3053HE74KRY7BWQ3Q"
+ref: "war-field"
+drafted: false
+name: "The War Field"
+title: "The War Field"
+template: splash
+sidebar:
+    label: "The War Field"
+    hidden: true
+description: "Where War Sim's two armies meet: a stretch of open country west of the spawn, a shallow ford down its middle and a wood at either end of it."
+type: "field"
+field_layout:
+    x: -198
+    y: -140
+    width: 60
+    depth: 40
+    lines:
+        - { side: 0, x: 18, y: 20 }
+        - { side: 1, x: 42, y: 20 }
+    fords:
+        - { x: 30, y: 10, w: 4, d: 20 }
+    woods:
+        - { x: 20, y: 0, w: 20, d: 10 }
+        - { x: 20, y: 30, w: 20, d: 10 }
+    terraces:
+        - { x: 6, y: 4, w: 24, d: 24, level: 4 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# The War Field
+
+Where War Sim's two armies meet: a stretch of open country west of the spawn, a shallow ford down its middle and a wood at either end of it.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Sixty tiles by forty, laid on ground the world already leaves open. Each side forms its line twelve tiles from the middle. Between them the ford is the short way across and slows everyone in it; the woods at either end are the long way round, and hide whoever goes through them. The field grows no tree outside its woods, so the rest of it stays open. The west line stands on a rise a level above the rest of the field, twenty-four tiles square, its east face between the two lines.

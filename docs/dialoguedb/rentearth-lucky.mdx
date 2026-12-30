@@ -1,0 +1,107 @@
+---
+title: "Lucky — Dialogue"
+template: splash
+sidebar:
+  label: "Lucky"
+  hidden: true
+description: "What Lucky says in a bubble over her head when she has no scene to play."
+ref: "rentearth-lucky"
+id: "01M8HTX3JDCP9T57RR49Z7WA33"
+name: "Lucky"
+default_speaker_ref: "01M858H23AMH9KXHYG36PD8WDN"
+i18n:
+  es:
+    nodes:
+      greet:
+        texts:
+          - "Aquí sigo. Y con suerte."
+          - "¿Necesitas algo, jefe?"
+          - "Los sensores, en calma. De momento."
+          - "Yo te cubro. Casi siempre."
+      more:
+        texts:
+          - "Si el alquiler vence a medianoche, yo el mío no lo pago."
+          - "Ese dron tuyo no deja de mirarme raro."
+          - "Las luces del perímetro parpadean cuando anda cerca. No las pierdas de vista."
+          - "Mataría por un café que no sea reciclado."
+          - "Me hablas más que la radio."
+          - "Tú camina. Yo te sigo el paso."
+  pt:
+    nodes:
+      greet:
+        texts:
+          - "Ainda aqui. Ainda com sorte."
+          - "Precisa de algo, chefe?"
+          - "Sensores quietos. Por enquanto."
+          - "Eu te dou cobertura. Quase sempre."
+      more:
+        texts:
+          - "Se o aluguel vence à meia-noite, o meu eu não pago."
+          - "Esse seu drone não para de me olhar torto."
+          - "As luzes do perímetro piscam quando ele tá perto. Fica de olho."
+          - "Eu mataria por um café que não fosse reciclado."
+          - "Você fala mais comigo do que o rádio."
+          - "Vai andando. Eu acompanho."
+  hi:
+    nodes:
+      greet:
+        texts:
+          - "अब भी यहीं हूँ। अब भी लकी।"
+          - "कुछ चाहिए, बॉस?"
+          - "सेंसर शांत हैं। फ़िलहाल।"
+          - "तुम्हारी हिफ़ाज़त मेरे ज़िम्मे। ज़्यादातर।"
+      more:
+        texts:
+          - "किराया आधी रात को देना है? मैं तो नहीं दे रही।"
+          - "तुम्हारा वह ड्रोन मुझे अजीब नज़रों से देखता रहता है।"
+          - "वह पास हो तो पेरिमीटर की बत्तियाँ टिमटिमाती हैं। नज़र रखना।"
+          - "असली कॉफ़ी के लिए तो मैं जान ले लूँ। रीसाइकल वाली नहीं।"
+          - "रेडियो से ज़्यादा तो तुम मुझसे बात करते हो।"
+          - "चलते रहो। मैं साथ रहूँगी।"
+  ja:
+    nodes:
+      greet:
+        texts:
+          - "まだここにいるよ。ラッキーなままでね。"
+          - "何か用、ボス？"
+          - "センサーに反応なし。今のところはね。"
+          - "背中は任せて。だいたいはね。"
+      more:
+        texts:
+          - "家賃の期限が真夜中でも、あたしは払わないからね。"
+          - "あんたのドローン、さっきから変な目で見てくるんだけど。"
+          - "あいつが近づくと、外周の明かりがちらつくの。よく見てて。"
+          - "再生品じゃないコーヒーが飲めるなら、何だってするのに。"
+          - "無線よりあんたのほうがよくしゃべるね。"
+          - "そのまま歩いて。ちゃんとついてくから。"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Still here. Still lucky."
+    - "Need something, boss?"
+    - "Sensors are quiet. For now."
+    - "I've got your back. Mostly."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "If the rent's due at midnight, I'm not paying mine."
+    - "That drone of yours keeps looking at me funny."
+    - "The perimeter lights flicker when he's close. Watch them."
+    - "I'd kill for a coffee that isn't recycled."
+    - "You talk to me more than the radio does."
+    - "Keep walking. I'll keep up."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What Lucky says when the player talks to her with no quest of hers to give or take in: a greeting first, then a line of chatter each time after. Her scenes are cued by the quests she gives, never by this graph.
+
+</DialogueLeaf>

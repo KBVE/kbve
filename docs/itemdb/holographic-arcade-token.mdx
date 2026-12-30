@@ -11,6 +11,7 @@ lore: |
 ref: 'holographic-arcade-token'
 key: 65
 id: '01JX5617TYSVQC68T3R8ZA91ND'
+reviewed: '2024-01-01'
 name: 'Holographic Arcade Token'
 type_flags: 420
 img: '/assets/items/set/data/arcade_token.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 0.1
 effects: 'Activates secret features in vintage arcade machines.'
 buy_price: 120
-durability: 100
+wear:
+  life: 100
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 0
@@ -67,7 +71,6 @@ The **Holographic Arcade Token** pulses with retro energy. Drop it into a functi
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/arcade_token.webp"
   defaultId="01HTXYZARC001"
   onChoice="trackChoice"
   options={[

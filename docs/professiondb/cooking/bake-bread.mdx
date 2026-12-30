@@ -1,20 +1,24 @@
 ---
 title: 'Bake Bread'
 kind: 'action'
-drafted: true
 profession: 'cooking'
 ref: 'bake-bread'
 key: 12
 name: 'Bake Bread'
 required_level: 5
 xp_reward: 18
+outgrown_level: 16
+haste_per_level: 0.01
+spare_per_level: 0.005
 duration_ms: 3000
+facility_refs:
+    - 'oven'
 inputs:
-    - item_ref: 'wheat'
-      quantity: 2
+    - item_ref: 'flour'
+      quantity: 1
 outputs:
     - item_ref: 'bread'
       quantity: 1
 ---
 
-Mill wheat and bake it into a loaf of bread.
+Bake flour into a loaf of bread.

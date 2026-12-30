@@ -1,0 +1,134 @@
+---
+title: Volcanic Slime
+template: splash
+sidebar:
+  label: Volcanic Slime
+  hidden: true
+description: >
+  Roaming gel beast with a crust of cooled rock and a fire inside it. The top
+  rung of the slime ladder: the slowest of the three and the one that makes
+  standing in front of it a decision.
+ref: volcanic-slime
+id: 01M3W2P9PFF5PQJCFGGBK22T1R
+name: Volcanic Slime
+type_flags: 1
+rarity: uncommon
+personality: 'aggressive'
+rank: normal
+family: 'elemental'
+level: 6
+tags:
+  - splits
+stats:
+  hp: 26
+  max_hp: 26
+  attack: 7
+  defense: 1
+  speed: 3
+  armor: 1
+  mp: 5
+  max_mp: 5
+  ep: 60
+  max_ep: 60
+  strength: 11
+  agility: 4
+  intelligence: 2
+  will: 3
+  move_speed: 0.4
+  rage: 0
+  max_rage: 30
+behavior:
+  movement_type: 'random_wander'
+  first_strike: true
+  aggro_range: 130
+  leash_distance: 230
+  reach: 22
+  attack_every: 1.1
+  chase_speed: 46
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The slime heaves itself onto {target} — {dmg} damage, and the grass smokes!'
+      - 'Molten gel breaks over {target} for {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The crust cracks, the fire goes out, and two cinders crawl away from it.'
+abilities:
+  - id: attack
+    name: Molten Heave
+    damage: 7
+faction:
+  faction_id: hostile
+name_key: creature.volcanic_slime
+unit_type: 42
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: slime/volcanic
+    frame_width: 64
+    frame_height: 64
+    # Every kind shares one atlas, as wide as the longest clip: the demonic
+    # slime's eleven-frame attack.
+    columns: 11
+    ground_row: 40
+    facings:
+      - facing: south
+        row: 0
+      - facing: north
+        row: 1
+      - facing: west
+        row: 2
+      - facing: east
+        row: 3
+    clips:
+      - motion: idle
+        file: idle.png
+        frames: 6
+        hold_secs: 0.14
+        play: loop
+      - motion: walk
+        file: walk.png
+        frames: 8
+        hold_secs: 0.11
+        play: loop
+      - motion: run
+        file: run.png
+        frames: 8
+        hold_secs: 0.07
+        play: loop
+      # Read off the art: a clip claiming more frames than were drawn plays
+      # clear cells mid-swing.
+      - motion: attack
+        file: attack.png
+        frames: 9
+        hold_secs: 0.07
+        play: once
+        lands: 4
+      - motion: hurt
+        file: hurt.png
+        frames: 5
+        hold_secs: 0.08
+        play: once
+      # Slower on purpose: a death is played once and looked at, and at the
+      # cycle rate it was over in under a second.
+      - motion: death
+        file: death.png
+        frames: 10
+        hold_secs: 0.15
+        play: once
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The top rung. Seven damage is a seventh of a player's health for every blow it
+lands, and twenty-six health behind a point of armour is seven swings back.
+
+It is also the slowest of the three, and that is the trade: it will always
+catch a player who stands and fights, and never one who does not.
+
+The two it dies into hit for five apiece, which is still more than a poison
+slime at full size.
+
+</NpcLeaf>

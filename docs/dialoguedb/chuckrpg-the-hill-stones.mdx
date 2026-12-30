@@ -1,0 +1,37 @@
+---
+title: "The Hill Stones — Dialogue"
+template: splash
+sidebar:
+  label: "The Hill Stones"
+  hidden: true
+description: "What Edda Pell says about The Hill Stones: the offer, the reminder and the thanks."
+ref: "chuckrpg-the-hill-stones"
+id: "01MA3DX8A825V5AQZ7ZQ6JQHNE"
+name: "The Hill Stones"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "North and west of here, past the brook, there's a ring of old stones round a shrine nobody remembers building. My mother left a loaf there every harvest. I've not been up in years. Go and tell me it's still standing."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "Follow the brook north until you see the stones against the sky. Mind the woods beyond; that's wolf country."
+- id: "done"
+  kind: "end"
+  texts:
+    - "Still standing. Good. Then something's still watching over us, whatever it is. You saw the wolves past it, I suppose?"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

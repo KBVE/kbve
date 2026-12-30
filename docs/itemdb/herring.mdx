@@ -1,0 +1,47 @@
+---
+title: 'Herring'
+template: splash
+sidebar:
+    label: 'Herring'
+    hidden: true
+description: |
+    A herring salted and smoked gold, stiff as a board and strong enough to smell through the cloth it is wrapped in.
+lore: |
+    Caught by the boatload in the run of the year and hung in the smokehouse by the thousand, the herring is what the coast eats and what it sells to everyone inland.
+ref: 'herring'
+key: 1680
+id: '01MAJGTW93EZ4J5RREVP6H2P8S'
+reviewed: '2024-01-01'
+name: 'Herring'
+type_flags: 8
+img: '/assets/items/food/herring.png'
+rarity: 'common'
+emoji: '🐟'
+stackable: true
+max_stack: 30
+buy_price: 3
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 9
+tags:
+  - barrelled
+  - chuckrpg
+wear:
+  life: 30
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+</ItemLeaf>

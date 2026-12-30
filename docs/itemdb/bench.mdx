@@ -1,0 +1,64 @@
+---
+title: 'Bench'
+template: splash
+sidebar:
+    label: 'Bench'
+    hidden: true
+description: |
+    A plain plank bench on two splayed legs, long enough for two and worn smooth along its middle where most of them sat.
+lore: |
+    Every square in the old towns has a few, set where the afternoon sun lands. Nobody remembers ordering them; a carpenter with spare boards and a slow week is reason enough, and a bench once placed is rarely moved again.
+ref: 'bench'
+key: 691
+id: '01M4PYP6M4E9CM7N9RZN3TS62H'
+reviewed: '2024-01-01'
+name: 'Bench'
+type_flags: 1048576
+img: '/assets/items/furniture/bench.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 40
+sell_price: 20
+emoji: '🪑'
+weight: 12.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - seat
+place:
+  piece: 'bench'
+  mount: 'ground'
+  seat: 'across'
+  turned: ['bench_x', 'bench_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.15
+    high_x: 0.5
+    high_y: 0.15
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 15
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

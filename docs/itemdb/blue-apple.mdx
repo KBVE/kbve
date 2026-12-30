@@ -1,0 +1,71 @@
+---
+title: 'Blue Apple'
+template: splash
+sidebar:
+    label: 'Blue Apple'
+    hidden: true
+description: |
+    A blue apple, cold in the hand, that leaves the tongue tingling and the head clear.
+lore: |
+    It grows where a spell was once spilled on the roots. Apprentices eat them before lessons, and their masters pretend not to have noticed.
+ref: 'blue-apple'
+key: 1686
+id: '01MANT5XZHMSGQ37XF6VT32B9Q'
+reviewed: '2026-12-24'
+name: 'Blue Apple'
+type_flags: 72
+img: '/assets/items/food/blue-apple.png'
+rarity: 'common'
+emoji: '🔵'
+stackable: true
+max_stack: 30
+buy_price: 8
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 3
+  restore_mana: 8
+related_item_refs:
+  - 'apple'
+  - 'green-apple'
+  - 'golden-apple'
+variant:
+  of_ref: 'apple'
+  recolours:
+    - { from: '#2a0710', to: '#0c1230' }
+    - { from: '#540a18', to: '#182458' }
+    - { from: '#83101c', to: '#243c86' }
+    - { from: '#ab1620', to: '#2f58b4' }
+    - { from: '#cf2424', to: '#4078d8' }
+    - { from: '#e8432f', to: '#5c9cf0' }
+    - { from: '#f57a52', to: '#8cc0fc' }
+    - { from: '#ffc89a', to: '#c4e4ff' }
+    - { from: '#fff1dc', to: '#f0faff' }
+credits: |
+    Pixel artwork by KBVE Pixel Workshop. 3D model based on "Apples - Green, Red and Golden" (https://sketchfab.com/3d-models/apples-green-red-and-golden-f4f9274382904f4fbf69c61c5cbdf989) by Trace of Humanity (https://sketchfab.com/trace-of-humanity), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
+tags:
+  - crated
+  - barrelled
+  - chuckrpg
+wear:
+  life: 14
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+## Credit
+
+{frontmatter.credits}
+
+</ItemLeaf>

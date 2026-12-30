@@ -1,0 +1,65 @@
+---
+title: 'Post Box'
+template: splash
+sidebar:
+    label: 'Post Box'
+    hidden: true
+description: |
+    A red-painted box on an oak post under a little slate roof, its letter slot to the street and a brass plate on its side. Letters are read and sent here.
+lore: |
+    The post riders empty it at dawn and fill it at dusk, and a town is counted as one once it has a box of its own. Hamlets send their letters with whoever is walking to market.
+ref: 'post-box'
+key: 751
+id: '01M53DJATC49H618M1GHS0SQ6D'
+reviewed: '2024-01-01'
+name: 'Post Box'
+type_flags: 1048576
+img: '/assets/items/furniture/post-box.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '📮'
+weight: 30.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - outdoor
+  - post
+place:
+  piece: 'post_box'
+  mount: 'ground'
+  footprint:
+    low_x: -0.25
+    low_y: -0.2
+    high_x: 0.25
+    high_y: 0.2
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'bone'
 key: 13
 id: '01JW9Z6VRWVN2RXGWNEVVG9RTJ'
+reviewed: '2024-01-01'
 name: 'Bone'
 type_flags: 401
 img: '/assets/items/set/bones/bone.png'
@@ -23,7 +24,10 @@ rarity: 'common'
 weight: 0.5
 effects: 'Used in alchemy or pet enrichment. May occasionally harbor residual spirit echoes.'
 buy_price: 30
-durability: 120
+wear:
+  life: 120
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 0
@@ -87,7 +91,6 @@ Most commonly found in:
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/bone_field.webp"
   defaultId="01HTXYZBONE001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,107 @@
+---
+title: "Available Immediately, Turned In — Dialogue"
+template: splash
+sidebar:
+  label: "Available Immediately, Turned In"
+  hidden: true
+drafted: true
+description: "Pell hears what became of his lie."
+ref: "rentearth-available-done"
+id: "01M9FNTYB33E9XNPDHKSM399T9"
+name: "Available Immediately, Turned In"
+default_speaker_ref: "01M9FNTYB2T3DYRZVXWV0KK33Z"
+entries:
+- node_id: "talking"
+  condition:
+    required_flags:
+      - "rentearth_ochre_taken"
+  priority: 10
+- node_id: "talking_still"
+  priority: 0
+nodes:
+- id: "talking"
+  kind: "line"
+  texts:
+    - "And? Is it still talking?"
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "told_taken"
+- id: "told_taken"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "I told it the place was taken."
+  presentation:
+    expression: "smirk"
+  next_node_id: "by_whom"
+- id: "by_whom"
+  kind: "line"
+  texts:
+    - "By whom?"
+  presentation:
+    layout: "box"
+  next_node_id: "didnt_ask"
+- id: "didnt_ask"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "It didn't ask."
+  presentation:
+    expression: "neutral"
+  next_node_id: "letting"
+- id: "letting"
+  kind: "end"
+  texts:
+    - "Then it's learned the trade. Fifteen silver."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+- id: "talking_still"
+  kind: "line"
+  texts:
+    - "And? Is it still talking?"
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "nobody"
+- id: "nobody"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "It thinks nobody came."
+  presentation:
+    expression: "neutral"
+  next_node_id: "same"
+- id: "same"
+  kind: "end"
+  texts:
+    - "That's what I told them, too. Fifteen silver. Seeing nothing paid less in my day."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Pell hears what became of his lie.
+
+</DialogueLeaf>

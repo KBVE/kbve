@@ -11,6 +11,7 @@ lore: |
 ref: 'data-cd'
 key: 27
 id: '01JWCWVCGTZRJQ3FD5Z0MVS5XH'
+reviewed: '2024-01-01'
 name: 'Data CD'
 type_flags: 415
 img: '/assets/items/set/data/data-cd.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 0.1
 effects: 'Holds infinite digital data. Compatible with quantum and legacy disc readers.'
 buy_price: 777
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 0
@@ -85,7 +89,6 @@ Especially if you stare at the disc too long.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/data_cd_layered.webp"
   defaultId="01HTXYZCDC001"
   onChoice="trackChoice"
   options={[

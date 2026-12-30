@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A fortified hall with timber-framed upper story, tiled roof, and a heraldic insignia over the door. Recruits soldiers, crafts arrows, heals the wounded."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "barracks"
 interactable: true
 destructible: true
@@ -34,7 +36,7 @@ services:
   - { kind: "food",    priority: 1, capacity: 0 }
 recipes:
   - inputs:
-      - { item_ref: "wood-log",     amount: 1 }
+      - { item_ref: "log",     amount: 1 }
       - { item_ref: "cacti-needle", amount: 1 }
       - { item_ref: "stone",        amount: 1 }
     outputs:
@@ -71,6 +73,69 @@ sorting_layer: "Foreground"
 sorting_index: 0
 static_sorting: true
 wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone', 'stone']
+    forecourt: 'granite'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 9, d: 8, name: "mess hall" }
+        - { storey: 0, purpose: 'work', x: 9, y: 0, w: 5, d: 8, name: "armoury" }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 9, d: 8, name: "dormitory" }
+        - { storey: 1, purpose: 'bedroom', x: 9, y: 0, w: 5, d: 8, name: "infirmary" }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 8, y: 4, side: 'east', gap: 'door' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 13, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 4, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 12, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 13, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 13, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 8, y: 4, side: 'east', gap: 'door' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'window' }
+    stairs:
+        - { from: 0, x: 1, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 4, y: 7 }
+        - { storey: 0, piece: 'ltable_x', x: 4, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 6, y: 3 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 5, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 6, y: 2 }
+        - { storey: 0, piece: 'barrel', x: 8, y: 7 }
+        - { storey: 0, piece: 'barrel', x: 7, y: 7 }
+        - { storey: 0, piece: 'chest', x: 8, y: 0 }
+        - { storey: 0, piece: 'workbench_y', x: 9, y: 2 }
+        - { storey: 0, piece: 'shelf_x', x: 10, y: 7 }
+        - { storey: 0, piece: 'shelf_x', x: 11, y: 7 }
+        - { storey: 0, piece: 'shelf_x', x: 12, y: 7 }
+        - { storey: 0, piece: 'chest', x: 13, y: 0 }
+        - { storey: 0, piece: 'crate', x: 13, y: 7 }
+        - { storey: 0, piece: 'grindstone', x: 11, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 3, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 5, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 7, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 10, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 12, y: 7 }
+        - { storey: 1, piece: 'chest', x: 3, y: 0 }
+        - { storey: 1, piece: 'chest', x: 5, y: 0 }
+        - { storey: 1, piece: 'chest', x: 7, y: 0 }
+        - { storey: 1, piece: 'shelf_x', x: 11, y: 7 }
+        - { storey: 1, piece: 'table', x: 12, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 0, y: 7 }
+    outside:
+        - { kind: 'sign', piece: 'sign_arms_x', x: 4.0, y: 0.0 }
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
@@ -93,3 +158,7 @@ Rough stone base, timber-framed plaster panels above, multi-peak tiled roof, and
 ## Lore
 
 Every Barracks in the kingdom traces its drill patterns back to a single manual, bound in cracked leather and copied by hand in every generation. Veterans argue over the correct grip for a spear, the right count for a shield-wall step, the phrasing of the morning oath — and they all cite the same book while disagreeing.
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 14 by 8 tiles, 2 storeys. Barracks: 14x8, mess hall and armoury below, a dormitory of twelve beds above.

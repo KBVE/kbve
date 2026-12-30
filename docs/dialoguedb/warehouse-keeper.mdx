@@ -1,0 +1,97 @@
+---
+title: "Warehouse Keeper — Dialogue"
+template: splash
+sidebar:
+  label: "Warehouse Keeper"
+  hidden: true
+description: "Conversation graph for the keeper of a dockside warehouse."
+ref: "warehouse-keeper"
+id: "01M80GM5Y0549DW80SH586KPX1"
+name: "Warehouse Keeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Manifest first, then the crate."
+    - "Mind the hoist."
+    - "That one's spoken for. So's that one. What are you after?"
+    - "If you're customs, the count's on the desk. If you're not, why are you here?"
+    - "Stand clear of the door, there's a load coming down."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Make it quick."
+  choices:
+    - id: "ask_work"
+      label: "What does a warehouse keeper do?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_manifest"
+      label: "What's a manifest, then?"
+      next_node_id: "manifest"
+      order: 1
+    - id: "ask_cargo"
+      label: "What comes through here?"
+      next_node_id: "cargo"
+      order: 2
+    - id: "ask_news"
+      label: "What's the word from the docks?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Get clear of the hoist.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Know which crate is whose. Harder than it sounds when half of them have no mark."
+    - "Take it off the dock, stack it, keep it dry, and give it to the right person. Usually in that order."
+    - "Match the crate to the manifest. When they don't match, believe the crate."
+    - "Mind the hoist, mind the loft, mind the people who say they're collecting for a friend."
+    - "Paper, mostly. The crates are the easy part."
+  next_node_id: "menu"
+- id: "manifest"
+  kind: "random_line"
+  texts:
+    - "A list of what's in the crate. Written by whoever packed it, who had reasons."
+    - "It says 'linen'. The crate weighs like iron. I write both down."
+    - "It's what customs reads. What's in the crate is what customs should read."
+    - "A promise on paper. I keep the paper. I open the promise if it rattles."
+    - "Every crate has one. Some have two. The second one's always more interesting."
+  next_node_id: "menu"
+- id: "cargo"
+  kind: "random_line"
+  texts:
+    - "Salt, flour, cloth, iron, and things nobody will say. Most of it bound for the capital."
+    - "Whatever the ships bring and the carts can't take yet."
+    - "Too much. The loft's full to the beams."
+    - "Grain going out, tools coming in. And this week, a crate that hums. I've put it by the door."
+    - "Anything you'd sell. Some things you wouldn't."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "The hold came up wet. Somebody will be paying for a lot of flour that's now paste."
+    - "Customs wants a count again. Second this month. Someone's worried about something."
+    - "Another crate with no mark. I've named it. Don't ask what."
+    - "Somebody stacked the salt on the flour. I'd like a word with them."
+    - "More goods going up by airship now. Faster, they say. Dearer, I say."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the hoist on your way."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Warehouse Keeper's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every warehouse keeper in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

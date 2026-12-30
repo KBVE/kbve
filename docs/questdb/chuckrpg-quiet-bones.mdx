@@ -1,0 +1,37 @@
+---
+id: "01MARQ2KB9M3X5Z7A1S4D6F8GJ"
+ref: "chuckrpg-quiet-bones"
+drafted: false
+title: "Quiet Bones"
+description: "They walk in the dark under the hill and will not lie down. Have them lie down."
+category: "bounty"
+bounty_term: "dead"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "marque"
+hidden: false
+repeatable: true
+recommended_level: 0
+steps:
+  - id: "step-hunt"
+    title: "Put skeletons to rest"
+    objectives:
+      - id: "obj-hunt"
+        description: "Put skeletons to rest"
+        type: "kill"
+        target_refs:
+          - "skeleton"
+        required_amount: 5
+rewards:
+  currency: 35
+  xp: 20
+  xp_skill_ref: "shadowcraft"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A marque off the board at the inn in ChuckRPG, for a [Mercenary](/professiondb/shadowcraft) of level 0 or over.
+</Aside>

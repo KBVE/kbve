@@ -1,0 +1,107 @@
+---
+title: 'Outfitter'
+template: splash
+sidebar:
+    label: 'Outfitter'
+    hidden: true
+description: |
+    Keeps a pitch on the market square hung with boots, gloves and pauldrons from the tannery, every pair smelling of the vats, and a few raw pelts the hunters bring down from the passes.
+ref: 'outfitter'
+id: '01M58H0X2YWDRTQ4626P1KKQYC'
+name: 'Outfitter'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-stall
+    - sells-leather-boots
+    - sells-leather-gloves
+    - sells-leather-pauldron
+    - sells-wolf-pelt
+    - restocks-4
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ash-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} wears my seconds and makes them look like firsts."
+    - trigger: 'greet'
+      messages:
+          - "Stitched in the tannery up the way. Try them on."
+          - "Good leather breaks in. Cheap leather breaks."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, that coat wants letting out."
+          - "Hides are dear this week."
+          - "The tanner's behind again."
+          - "Mind the mud on those."
+    - trigger: 'asleep'
+      messages:
+          - "Packed away. The boots will keep till morning."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps a market stall of the tanner's leather goods. Every pair on the counter was stitched from leather tanned from a herder's hides and carried over by a porter; under it are the wolf pelts the upland hunters sell on, for whoever would scrape their own.
+
+</NpcLeaf>

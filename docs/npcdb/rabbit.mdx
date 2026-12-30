@@ -1,0 +1,65 @@
+---
+title: Rabbit
+template: splash
+sidebar:
+  label: Rabbit
+  hidden: true
+description: >
+  Brown rabbit nibbling across the Meadow. Darts off when anyone comes near.
+ref: rabbit
+id: 01MA38XMKJHQH1H44NVB1TSTZG
+name: Rabbit
+type_flags: 1
+rarity: common
+personality: fearful
+rank: normal
+family: beast
+level: 1
+tags:
+  - chuckrpg
+stats:
+  hp: 6
+  max_hp: 6
+  attack: 0
+  defense: 0
+  speed: 6
+  armor: 0
+  strength: 1
+  agility: 16
+  intelligence: 1
+  will: 1
+  move_speed: 0.85
+behavior:
+  movement_type: random_wander
+  first_strike: false
+  can_flee: true
+  aggro_range: 6.0
+  wander_radius: 6.0
+  leash_distance: 40.0
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The rabbit kicks once and goes limp.'
+loot:
+  entries:
+    - item_ref: 'meat'
+      drop_rate: 0.35
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'hide'
+      drop_rate: 0.2
+      min_quantity: 1
+      max_quantity: 1
+  max_drops: 2
+faction:
+  faction_id: wildlife
+name_key: creature.rabbit
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Brown rabbit of the Meadow. Darts off when anyone comes near.
+
+</NpcLeaf>

@@ -5,8 +5,11 @@ drafted: false
 title: "The King's Demise"
 description: "The Shattered King rules the deepest level of the dungeon. End his reign of terror."
 category: "main"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "combat"
   - "boss"
   - "endgame"
@@ -59,7 +62,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside type="danger">
 The Shattered King is the ultimate challenge. His AOE attacks devastate entire
@@ -92,4 +95,4 @@ parties. Only the most prepared adventurers should attempt this quest.
    Defeat the Shattered King. Bring potions, gear, and allies.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

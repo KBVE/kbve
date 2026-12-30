@@ -11,8 +11,10 @@ lore: |
 ref: 'cooked-chicken'
 key: 524
 id: '01KPTSDW06FBW33WZW4G3K7EJ6'
+reviewed: '2024-01-01'
 name: 'Cooked Chicken'
 type_flags: 8
+img: '/assets/items/food/cooked-chicken.png'
 rarity: 'common'
 emoji: '🍗'
 stackable: true
@@ -22,9 +24,14 @@ consumable: true
 action: 'consume'
 pool_group: 'food'
 food:
+  heals: 10
   restore_energy: 20
-  perishable: true
-  shelf_life_seconds: 259200
+tags:
+  - meal
+  - chuckrpg
+wear:
+  life: 3
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

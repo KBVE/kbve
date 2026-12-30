@@ -1,0 +1,37 @@
+---
+id: "01MARQ3TW6R8Y0P2Q4N1M5B7VC"
+ref: "chuckrpg-the-long-winter"
+drafted: false
+title: "The Long Winter"
+description: "The herders have lost more than they can bear. They will pay well for a quiet season."
+category: "bounty"
+bounty_term: "dead"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "marque"
+hidden: false
+repeatable: true
+recommended_level: 20
+steps:
+  - id: "step-hunt"
+    title: "Kill timber wolves"
+    objectives:
+      - id: "obj-hunt"
+        description: "Kill timber wolves"
+        type: "kill"
+        target_refs:
+          - "timber-wolf"
+        required_amount: 8
+rewards:
+  currency: 95
+  xp: 60
+  xp_skill_ref: "shadowcraft"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A marque off the board at the inn in ChuckRPG, for a [Mercenary](/professiondb/shadowcraft) of level 20 or over.
+</Aside>

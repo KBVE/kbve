@@ -1,0 +1,65 @@
+---
+title: 'Well'
+template: splash
+sidebar:
+    label: 'Well'
+    hidden: true
+description: |
+    A stone ring a metre across with water in it, two posts carrying a windlass and a small roof over the bucket.
+lore: |
+    A village is sited by its well before anything else, and its squabbles are mostly about who draws first in a dry summer.
+ref: 'well'
+key: 727
+id: '01M4QHMR9RBP5NGCD01ZG0XWW5'
+reviewed: '2024-01-01'
+name: 'Well'
+type_flags: 1048576
+img: '/assets/items/furniture/well.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 150
+sell_price: 75
+emoji: '🪣'
+weight: 200.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - water
+  - outdoor
+place:
+  piece: 'well'
+  mount: 'ground'
+  footprint:
+    low_x: -0.48
+    low_y: -0.48
+    high_x: 0.48
+    high_y: 0.48
+recipes:
+    - skill: 'crafting'
+      skill_level: 10
+      xp_reward: 60
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 20
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

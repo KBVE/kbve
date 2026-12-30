@@ -1,0 +1,60 @@
+---
+title: 'Sigil of Crossed Blades'
+template: splash
+sidebar:
+    label: 'Sigil of Crossed Blades'
+    hidden: true
+description: |
+    A diamond chip pinned under two blades of ruby-stained ash, crossed so neither lies on top.
+lore: |
+    Two cuts drawn at once, one with each hand. Scribes who can do it do not teach it, and scribes who cannot have drawn a great many single blades.
+ref: 'sigil-of-crossed-blades'
+key: 944
+id: '01M7RTE85SB7CW75N9V8TEQT39'
+reviewed: '2024-01-01'
+name: 'Sigil of Crossed Blades'
+type_flags: 384
+img: '/assets/items/relics/sigil-of-crossed-blades.png'
+consumable: false
+stackable: true
+max_stack: 16
+rarity: 'epic'
+buy_price: 900
+sell_price: 360
+emoji: '⚔️'
+icon: 'sword-cross/mdi'
+weight: 0.2
+tags:
+  - rareicon
+  - isometric
+  - sigil
+  - relic
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 4
+relic:
+    ramp_ref: 'diamond'
+    found_key: 'relic.found.scribed'
+    verdict: 'eligible'
+    # Painted, the blade passing under falls apart from the one over it, so the
+    # sprite is relic-art's hand override: this glyph with the crossing joined.
+    credit:
+        license: 'apache_2'
+        license_url: 'https://www.apache.org/licenses/LICENSE-2.0'
+        author: 'Pictogrammers contributors'
+        source_url: 'https://pictogrammers.com/library/mdi/icon/sword-cross'
+        attribution_line: 'Material Design Icons (https://pictogrammers.com/library/mdi/) — Apache 2.0'
+        modified: true
+    description: 'Sigil of Crossed Blades, painted from the Material Design Icons sword-cross glyph.'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Bound to the sword in the hand at a lectern, it adds more to every blow than an edge does. A relic, whose picture is painted down from the icon catalog.
+
+</ItemLeaf>

@@ -1,0 +1,93 @@
+---
+title: "Herder — Dialogue"
+template: splash
+sidebar:
+  label: "Herder"
+  hidden: true
+description: "Conversation graph for any herder minding the byre and the pasture."
+ref: "herder"
+id: "01M80GM5NMDEWXA5RXRJ5QVH01"
+name: "Herder"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the cows. They won't mind you."
+    - "Morning, {{player}}. Mind where you step, they've been through here."
+    - "Hello. Don't stand behind that one, she kicks."
+    - "You've caught me between counting them. Go on."
+    - "Fine day for grass. What can I do for you?"
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Quick, before they wander."
+  choices:
+    - id: "ask_beasts"
+      label: "How are the beasts?"
+      next_node_id: "beasts"
+      order: 0
+    - id: "ask_pasture"
+      label: "Where do you take them?"
+      next_node_id: "pasture"
+      order: 1
+    - id: "ask_hides"
+      label: "Who gets the hides and wool?"
+      next_node_id: "hides"
+      order: 2
+    - id: "ask_news"
+      label: "Anything from out in the fields?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the herd.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "beasts"
+  kind: "random_line"
+  texts:
+    - "Fat and stupid and content. Which is all you want from a cow."
+    - "One's lame in the hind foot. She'll mend. They mostly mend if you let them."
+    - "The ewes are heavy with wool. Shearing soon, and then they'll sulk for a week."
+    - "Counted them out at dawn, counted them in at dusk. Same number. Good day, then."
+  next_node_id: "menu"
+- id: "pasture"
+  kind: "random_line"
+  texts:
+    - "Out past the last fence at first light, back in before dark. Dark is when things come sniffing."
+    - "Wherever the grass is longest. They'd tell you themselves if they could, and they nearly can."
+    - "Not near the far road. Goblins like mutton as well as anybody."
+    - "Down by the water when it's dry. Up the slope when it's wet. They know the way better than me."
+  next_node_id: "menu"
+- id: "hides"
+  kind: "random_line"
+  texts:
+    - "Hides go to the tannery, wool to the weaver. I just grow it on legs."
+    - "The tanner takes the hides and complains about every nick. As if I hold the knife."
+    - "Fleece goes off in bundles. Comes back as somebody's coat I couldn't afford."
+    - "Town pays my wage, so the wool's the town's. I just keep it warm till it's wanted."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Airships go over low some mornings. Puts the whole herd off their milk."
+    - "Fox tracks by the byre. Or something bigger. I've stopped measuring."
+    - "Watch came through chasing some purse-lifter. Ran him right into the muck. Best thing I've seen all week."
+    - "Nothing, which out here is good news. News in a field is usually teeth."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Shut the gate behind you."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any herder says between the byre and the pasture. It keeps no memory of the player: one graph is shared by every herder, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

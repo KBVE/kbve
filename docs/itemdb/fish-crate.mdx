@@ -1,0 +1,62 @@
+---
+title: 'Fish Crate'
+template: splash
+sidebar:
+    label: 'Fish Crate'
+    hidden: true
+description: |
+    A shallow box of slats on a slatted floor, packed with ice and the morning's catch heaped over its brim.
+lore: |
+    The boats land before dawn and the boxes go straight up the quay to the slabs. A fishmonger counts a box by its smell before the lid is off.
+ref: 'fish-crate'
+key: 760
+id: '01M54QTEG630D3ZZWFBX61BDKE'
+reviewed: '2024-01-01'
+name: 'Fish Crate'
+type_flags: 1048576
+img: '/assets/items/furniture/fish-crate.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 12
+sell_price: 6
+emoji: '🐟'
+weight: 6.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+place:
+  piece: 'fish_crate'
+  mount: 'ground'
+  footprint:
+    low_x: -0.3
+    low_y: -0.25
+    high_x: 0.3
+    high_y: 0.25
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 6
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "Standalone defensive spire with stone shaft, parapet, crenellations, and a lit torch crown — scout vision and ranged deterrent."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "tower"
 interactable: true
 destructible: true
@@ -39,6 +41,52 @@ sorting_layer: "Foreground"
 sorting_index: 0
 static_sorting: true
 wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'flat'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 2, purpose: 'living', x: 0, y: 0, w: 6, d: 6, lore: 'a watch tower floor is a landing round its stair' }
+        - { storey: 3, purpose: 'walk', x: 0, y: 0, w: 6, d: 6 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 0, x: 0, y: 4, side: 'west', gap: 'slit' }
+        - { storey: 0, x: 5, y: 4, side: 'east', gap: 'slit' }
+        - { storey: 1, x: 2, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 1, x: 1, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 4, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 5, y: 4, side: 'east', gap: 'slit' }
+        - { storey: 1, x: 0, y: 0, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 5, y: 0, side: 'east', gap: 'slit' }
+        - { storey: 2, x: 0, y: 2, side: 'west', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 5, y: 2, side: 'east', gap: 'door', onto_walk: true }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 2, x: 2, y: 5, side: 'north', gap: 'slit' }
+        - { storey: 2, x: 0, y: 4, side: 'west', gap: 'slit' }
+        - { storey: 2, x: 5, y: 4, side: 'east', gap: 'slit' }
+    stairs:
+        - { from: 0, x: 4, y: 1, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+        - { from: 1, x: 1, y: 1, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+        - { from: 2, x: 4, y: 1, climbs: 'north', wide: 1, lore: 'a watch tower stair, cut for one guard at a time' }
+    furnish:
+        - { storey: 0, piece: 'table', x: 2, y: 3 }
+        - { storey: 0, piece: 'stool', x: 1, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 5 }
+        - { storey: 0, piece: 'crate', x: 5, y: 5 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'table', x: 3, y: 3 }
+        - { storey: 1, piece: 'stool', x: 3, y: 2 }
+        - { storey: 1, piece: 'barrel', x: 5, y: 5 }
+        - { storey: 1, piece: 'crate', x: 0, y: 5 }
+        - { storey: 2, piece: 'crate', x: 1, y: 5 }
+        - { storey: 2, piece: 'barrel', x: 2, y: 5 }
+    outside:
+        - { kind: 'ornament', piece: 'flag_pole', x: 2.5, y: 4.5, z: 9.0 }
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
@@ -60,3 +108,7 @@ Single-hex spire. The base flares for stability, the shaft rises in stone course
 ## Lore
 
 A Tower is a silhouette argument. Raised on the right ridge, it tells every traveller whose border they just crossed before they meet a single guard. Empires measure their confidence in how many Towers they can afford to leave un-manned — the structure alone doing diplomatic work the garrison never needs to.
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 6 by 6 tiles, 4 storeys. Wall tower: 6x6, three storeys and a roof walk, doors onto the curtain wall's walk either side.

@@ -1,0 +1,60 @@
+---
+id: "01M4MNGNWZMQ7R3KX2D9VB5TA8"
+ref: "mill"
+drafted: false
+name: "Mill"
+title: "Mill"
+template: splash
+sidebar:
+    label: "Mill"
+    hidden: true
+description: "Mill: 10x6 of stone under thatch, set by the water where a place has some, two millstones on its floor, the sacks of grain and flour stacked along its walls and the miller's two beds against the back."
+type: "building"
+sub_kind: "mill"
+interactable: true
+blocks_movement: true
+footprint_width: 10
+footprint_height: 6
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'thatch'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'work', x: 0, y: 0, w: 10, d: 6, name: "milling floor" }
+    openings:
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 9, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'grindstone', x: 2, y: 4 }
+        - { storey: 0, piece: 'grindstone', x: 7, y: 4 }
+        - { storey: 0, piece: 'sack', x: 0, y: 5 }
+        - { storey: 0, piece: 'sack', x: 1, y: 5 }
+        - { storey: 0, piece: 'sack', x: 9, y: 5 }
+        - { storey: 0, piece: 'sack', x: 8, y: 5 }
+        - { storey: 0, piece: 'sack', x: 0, y: 0 }
+        - { storey: 0, piece: 'sack', x: 9, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 1 }
+        - { storey: 0, piece: 'crate', x: 9, y: 1 }
+        - { storey: 0, piece: 'bed_head_y', x: 4, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 5, y: 5 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Mill
+
+Mill: 10x6 of stone under thatch, set by the water where a place has some, two millstones on its floor, the sacks of grain and flour stacked along its walls and the miller's two beds against the back.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: one milling floor. A miller works its millstones, by the `works-at-grindstone` and `works-in-mill` tags, and a mill keeper its sacks; a place lays one off its high street, on a lane.

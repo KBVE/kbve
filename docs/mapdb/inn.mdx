@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A half-timbered tavern with warm-glow windows and a tiled roof. Feeds travellers, houses the weary, keeps the fire going no matter the hour."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "inn"
 interactable: true
 destructible: true
@@ -41,6 +43,84 @@ sorting_layer: "Foreground"
 sorting_index: 0
 static_sorting: true
 wrap_mode: "Clamp"
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 8, d: 8 }
+        - { storey: 0, purpose: 'kitchen', x: 8, y: 0, w: 4, d: 8 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 5, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 4, w: 5, d: 4 }
+        - { storey: 1, purpose: 'passage', x: 5, y: 0, w: 3, d: 8 }
+        - { storey: 1, purpose: 'bedroom', x: 8, y: 0, w: 4, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 8, y: 4, w: 4, d: 4 }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 0, x: 6, y: 7, side: 'north', gap: 'window' }
+        - { storey: 0, x: 7, y: 6, side: 'east', gap: 'door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 0, x: 11, y: 5, side: 'east', gap: 'window' }
+        - { storey: 0, x: 10, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 4, y: 1, side: 'east', gap: 'door' }
+        - { storey: 1, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 1, x: 1, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 4, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'east', gap: 'door' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 7, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 11, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 10, y: 7, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 6, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 4, y: 7 }
+        - { storey: 0, piece: 'ltable_x', x: 1, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 4, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 5, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 0, piece: 'bar_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 3, y: 5 }
+        - { storey: 0, piece: 'cask_s', x: 1, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 2, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 3, y: 7 }
+        - { storey: 0, piece: 'hearth', x: 9, y: 7 }
+        - { storey: 0, piece: 'table', x: 9, y: 3 }
+        - { storey: 0, piece: 'stool', x: 10, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 1 }
+        - { storey: 0, piece: 'chest', x: 11, y: 4 }
+        - { storey: 1, piece: 'bed_head_y', x: 0, y: 3 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'table', x: 3, y: 3 }
+        - { storey: 1, piece: 'stool', x: 2, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 2, y: 7 }
+        - { storey: 1, piece: 'chest', x: 0, y: 4 }
+        - { storey: 1, piece: 'bed_head_y', x: 11, y: 3 }
+        - { storey: 1, piece: 'chest', x: 8, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 11, y: 7 }
+        - { storey: 1, piece: 'chest', x: 8, y: 7 }
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

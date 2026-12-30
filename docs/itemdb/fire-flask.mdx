@@ -11,8 +11,10 @@ lore: |
 ref: 'fire-flask'
 key: 80
 id: '01KKR7QNRC7V62X0C8J3ZX22DA'
+reviewed: '2024-01-01'
 name: 'Fire Flask'
 type_flags: 8704
+img: '/assets/items/potion/fire-flask.png'
 consumable: true
 stackable: true
 max_stack: 3
@@ -20,8 +22,13 @@ rarity: 'uncommon'
 buy_price: 65
 emoji: '🔥'
 action: 'consume'
+cooldown: 3
+bonuses:
+    health: 0
+    energy: 0
 tags:
   - discordsh
+  - rareicon
 use_effects:
   - { type: 'damage_and_apply', amount: 8, status_effect: 'burning', stacks: 2, turns: 3 }
 recipes:

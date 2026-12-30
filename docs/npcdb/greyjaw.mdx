@@ -1,0 +1,102 @@
+---
+title: Greyjaw
+template: splash
+sidebar:
+  label: Greyjaw
+  hidden: true
+description: >
+  The old grey wolf the Meadow's packs answer to. Lies up in the den under the
+  rocks south of the birch grove, and comes out for whoever walks into it.
+ref: greyjaw
+id: 01MA3ZABE6G07Z3W93J7HRT87D
+name: Greyjaw
+type_flags: 1
+rarity: rare
+personality: aggressive
+rank: elite
+family: beast
+level: 4
+tags:
+  - chuckrpg
+stats:
+  hp: 230
+  max_hp: 230
+  attack: 3
+  defense: 1
+  speed: 5
+  armor: 1
+  strength: 13
+  agility: 14
+  intelligence: 4
+  will: 10
+  move_speed: 0.7
+behavior:
+  movement_type: random_wander
+  first_strike: true
+  aggro_range: 9.0
+  call_for_help_radius: 18.0
+  wander_radius: 3.0
+  leash_distance: 30.0
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'Greyjaw tears at {target}! {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'Greyjaw lets out one last low breath and lies still.'
+  - trigger: enrage
+    messages:
+      - 'Greyjaw bares every tooth in his head.'
+abilities:
+  - id: attack
+    name: Maul
+    damage: 11
+  - id: howl
+    name: Howl
+  - id: enrage
+    name: Blood Up
+intent_weights:
+  - ability_id: enrage
+    weight: 1
+    hp_threshold: 0.4
+spawn_rules:
+  - zone: meadow
+    spawn_weight: 1.0
+    max_active: 1
+    respawn_time_secs: 90
+loot:
+  entries:
+    - item_ref: 'greyjaws-pelt'
+      drop_rate: 1.0
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'wolf-fang'
+      drop_rate: 0.8
+      min_quantity: 1
+      max_quantity: 3
+    - item_ref: 'meat'
+      drop_rate: 0.6
+      min_quantity: 1
+      max_quantity: 2
+  guaranteed_drops: 1
+  max_drops: 3
+  gold_min: 40
+  gold_max: 90
+  xp_reward: 260
+extensions:
+  - { key: chuckrpg.title, string_value: 'Pack Leader' }
+faction:
+  faction_id: beast
+name_key: creature.greyjaw
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The grey wolf at the head of the Meadow's packs, a rare elite of level four. He
+keeps to the den under the rocks south of the birch grove with a few of his
+pack and the year's pups, howls when he is pulled, and once he is bloodied his
+bites leave you bleeding. He always leaves his pelt.
+
+</NpcLeaf>

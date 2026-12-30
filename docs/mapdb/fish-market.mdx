@@ -1,0 +1,120 @@
+---
+id: "01M54JQY5D2Z6WEA846GAWNMYQ"
+ref: "fish-market"
+drafted: false
+name: "Fish Market"
+title: "Fish Market"
+template: splash
+sidebar:
+    label: "Fish Market"
+    hidden: true
+description: "An open stone hall on the quay, arcaded to the street, to the water and down its end: trestles and fish tubs in rows under a slate roof, a counting room and a salt store behind."
+type: "building"
+sub_kind: "fish_market"
+interactable: true
+blocks_movement: true
+footprint_width: 15
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "merchant", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    forecourt: 'granite'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 9, d: 10, name: "fish hall" }
+        - { storey: 0, purpose: 'work', x: 9, y: 0, w: 6, d: 6, name: "counting room" }
+        - { storey: 0, purpose: 'store', x: 9, y: 6, w: 6, d: 4, name: "salt store" }
+    openings:
+        - { storey: 0, x: 0, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 7, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'arch' }
+        - { storey: 0, x: 0, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 1, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 2, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 3, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 4, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 5, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 6, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 7, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 8, y: 9, side: 'north', gap: 'arch' }
+        - { storey: 0, x: 0, y: 6, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 0, y: 7, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 0, y: 8, side: 'west', gap: 'arch' }
+        - { storey: 0, x: 0, y: 1, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 0, x: 8, y: 2, side: 'east', gap: 'door' }
+        - { storey: 0, x: 8, y: 7, side: 'east', gap: 'door' }
+        - { storey: 0, x: 12, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 14, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 14, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 13, y: 9, side: 'north', gap: 'door' }
+        - { storey: 0, x: 14, y: 8, side: 'east', gap: 'window' }
+        - { storey: 0, x: 10, y: 9, side: 'north', gap: 'window' }
+    furnish:
+        - { storey: 0, piece: 'ltable_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 3, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 6, y: 3 }
+        - { storey: 0, piece: 'ltable_x', x: 2, y: 6 }
+        - { storey: 0, piece: 'ltable_x', x: 3, y: 6 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 6 }
+        - { storey: 0, piece: 'ltable_x', x: 6, y: 6 }
+        - { storey: 0, piece: 'trough_x', x: 2, y: 4 }
+        - { storey: 0, piece: 'trough_x', x: 3, y: 4 }
+        - { storey: 0, piece: 'trough_x', x: 5, y: 4 }
+        - { storey: 0, piece: 'trough_x', x: 6, y: 4 }
+        - { storey: 0, piece: 'barrel', x: 1, y: 1 }
+        - { storey: 0, piece: 'barrel', x: 1, y: 8 }
+        - { storey: 0, piece: 'crate', x: 7, y: 1 }
+        - { storey: 0, piece: 'crate', x: 7, y: 8 }
+        - { storey: 0, piece: 'sack', x: 8, y: 5 }
+        - { storey: 0, piece: 'hearth', x: 10, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 12, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 13, y: 5 }
+        - { storey: 0, piece: 'chest', x: 14, y: 5 }
+        - { storey: 0, piece: 'table', x: 11, y: 2 }
+        - { storey: 0, piece: 'stool', x: 11, y: 1 }
+        - { storey: 0, piece: 'stool', x: 12, y: 2 }
+        - { storey: 0, piece: 'chest', x: 14, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 9, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 10, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 11, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 14, y: 9 }
+        - { storey: 0, piece: 'sack', x: 14, y: 6 }
+        - { storey: 0, piece: 'sack', x: 14, y: 7 }
+        - { storey: 0, piece: 'crate', x: 9, y: 6 }
+        - { storey: 0, piece: 'crate', x: 11, y: 6 }
+        - { storey: 0, piece: 'fish_counter_x', x: 3, y: 1 }
+        - { storey: 0, piece: 'fish_counter_x', x: 4, y: 1 }
+        - { storey: 0, piece: 'fish_counter_x', x: 5, y: 1 }
+        - { storey: 0, piece: 'fish_crate', x: 2, y: 8 }
+        - { storey: 0, piece: 'fish_crate', x: 3, y: 8 }
+        - { storey: 0, piece: 'fish_crate', x: 5, y: 8 }
+        - { storey: 0, piece: 'fish_crate', x: 6, y: 8 }
+    outside:
+        - { kind: 'sign', piece: 'sign_fish_x', x: 11.0, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Fish Market
+
+An open stone hall on the quay, arcaded to the street, to the water and down its end: trestles and fish tubs in rows under a slate roof, a counting room and a salt store behind.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 15 by 10 tiles, 1 storey. The hall's arches run in threes, nine to the street and nine to the quay where the boats land their catch, and three down its open end.

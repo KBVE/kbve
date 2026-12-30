@@ -1,0 +1,111 @@
+---
+title: 'Marlow Fordham'
+template: splash
+sidebar:
+    label: 'Marlow Fordham'
+    hidden: true
+description: |
+    Keeper of the river crossing in Friendslop. Asks a toll for the bridge rather than for himself, watches the mechs come down to the shallows, and knows which plank to mind.
+ref: 'marlow-fordham'
+id: '01KSAVZ0006AWP30FJEBNGEBKV'
+name: 'Marlow Fordham'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Bridge Keeper'
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - friendslop
+    - character
+    - bridge
+    - talker
+    - villager
+    - works-at-bridge
+    - town-pays
+    - wage-6
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 10.0
+          offset_x: 0.0
+          offset_z: 6.0
+          task: work
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 19.0
+          offset_x: 1.4
+          offset_z: -4.0
+          task: work
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Wren's on the far end. Married the river before she married me."
+          - "Mind the third plank."
+          - "The bridge keeps standing. I keep it company."
+          - "Careful on the bank, the reeds give way."
+    - trigger: 'asleep'
+      messages:
+          - "Crossing's still there. Go on."
+          - "Pay in the morning."
+person:
+    given: 'Marlow'
+    family: 'Fordham'
+    home_ref: 'rareford'
+    kinship:
+        - ref: 'wren-reedley'
+          relation: spouse
+dialogue_graph_refs:
+    - 'marlow'
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<Card title="Marlow" icon="star">
+	Keeper of the river crossing. He asks a toll for the bridge rather than for
+	himself, and gives it up the moment you pay — after that he will talk about
+	the mechs that come down from the ridge to stand in the shallows.
+</Card>
+
+<CardGrid>
+	<Card title="Where" icon="map">
+		Beside the bridge in Friendslop, at the bank end of the span, facing the
+		deck.
+	</Card>
+	<Card title="Flags" icon="setting">
+		`marlow_toll_paid` opens the question about the mechs and changes his
+		farewell. `marlow_knows_river` is set once he has talked about the water.
+	</Card>
+	<Card title="Standing" icon="approve-check">
+		He greets a stranger, a regular and a nuisance differently — `respect>=2`
+		for the warm one, `pestered>=2` for the short one. Both are counted by the
+		journal rather than set by the conversation: talks that go somewhere earn
+		standing, talks that go over old ground cost it.
+	</Card>
+</CardGrid>

@@ -1,0 +1,27 @@
+[package]
+name = "mcp"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.4"
+edition = "2021"
+rust-version.workspace = true
+publish = false
+description = "MCP — one KBVE MCP server over the KBVE service APIs, mail first"
+
+[dependencies]
+tokio = { workspace = true, features = ["default", "full", "rt-multi-thread"] }
+axum = { workspace = true, features = ["default"] }
+http = { workspace = true }
+kbve-proto = { path = "../../crates/kbve-proto" }
+rmcp = { workspace = true, features = ["server", "macros", "transport-streamable-http-server"] }
+
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+reqwest = { workspace = true, features = ["json", "query"] }
+
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter", "json"] }
+
+anyhow = { workspace = true }
+
+[dev-dependencies]
+tower = { workspace = true, features = ["util"] }

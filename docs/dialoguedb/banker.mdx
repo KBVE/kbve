@@ -1,0 +1,92 @@
+---
+title: "Banker — Dialogue"
+template: splash
+sidebar:
+  label: "Banker"
+  hidden: true
+description: "Conversation graph for whoever keeps the counter at the bank."
+ref: "banker"
+id: "01M80GM5GMXHJQH8J1SQ7B4EY4"
+name: "Banker"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Good day. Deposit, withdrawal, or are you here to be weighed up?"
+    - "Step up. The counter's for business, but I'll allow a little conversation."
+    - "Ah. A new face. New faces are either very good for business or very bad."
+    - "Afternoon. Keep your hands where the clerk can see them. Habit, nothing personal."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What brings you to the counter?"
+  choices:
+    - id: "ask_interest"
+      label: "What do you charge on a loan?"
+      next_node_id: "interest"
+      order: 0
+    - id: "ask_good_for"
+      label: "Who's good for a loan around here?"
+      next_node_id: "good_for"
+      order: 1
+    - id: "ask_vault"
+      label: "Is my money safe here?"
+      next_node_id: "vault"
+      order: 2
+    - id: "ask_trade"
+      label: "How's trade, from where you sit?"
+      next_node_id: "trade"
+      order: 3
+    - id: "leave"
+      label: "(Step away from the counter.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "interest"
+  kind: "random_line"
+  texts:
+    - "A tenth by the season, for a face I know. Yours I don't know yet."
+    - "Depends what you're good for. Rates are cheap. Trust is the expensive part."
+    - "Less than the moneylender by the gate. More than your mother would. Fair, I think."
+    - "Whatever the town allows, and not a copper more. Officially."
+  next_node_id: "menu"
+- id: "good_for"
+  kind: "random_line"
+  texts:
+    - "The miller. Grain always sells. Bad harvest, the price goes up. Good harvest, more of it goes out."
+    - "Anyone with a roof and a trade. Nobody with a cart and a plan."
+    - "The tanner pays early. Nobody wants to visit the tanner to collect."
+    - "Not the ones who ask that question at the counter, usually."
+  next_node_id: "menu"
+- id: "vault"
+  kind: "random_line"
+  texts:
+    - "Safer than under your floor. The watch walks past my door every hour. Not yours."
+    - "Thick walls, two locks, one key I keep and one I won't tell you about."
+    - "Nobody's robbed this bank. Plenty have thought about it. Thinking is free."
+    - "Safe as the town. If the town falls, we've larger problems than your deposit."
+  next_node_id: "menu"
+- id: "trade"
+  kind: "random_line"
+  texts:
+    - "The airships bring buyers from the capital. Buyers bring silver. I count it. That's the view from here."
+    - "Goblins on the far road means fewer carts, which means more loans. I don't celebrate. I do notice."
+    - "Wages went out on time this week. The town's solvent. Write that down, it doesn't always happen."
+    - "Everybody's borrowing against the next harvest. I'd prefer they borrowed against this one."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back when you've something to deposit."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a banker says over the counter. It keeps no memory of the player: every banker shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

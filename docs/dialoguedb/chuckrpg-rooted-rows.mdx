@@ -1,0 +1,37 @@
+---
+title: "Rooted Rows — Dialogue"
+template: splash
+sidebar:
+  label: "Rooted Rows"
+  hidden: true
+description: "What Edda Pell says about Rooted Rows: the offer, the reminder and the thanks."
+ref: "chuckrpg-rooted-rows"
+id: "01MA3DMT5GEEF0NEN28TXMG160"
+name: "Rooted Rows"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "Every morning the same: rows dug up, seed gone, hoofprints to the knee. The boars come off the west slope, past the brook. Thin them out for me, four will do, and they'll learn this field costs more than it's worth."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "West of the arrival stones, where the ground climbs. You'll hear them before you see them."
+- id: "done"
+  kind: "end"
+  texts:
+    - "Four! They'll be telling the others. Here, take some cheese for the road, it's the good wheel."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

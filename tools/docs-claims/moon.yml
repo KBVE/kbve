@@ -1,0 +1,64 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Resolves the repo paths, moon targets and old-repo links that docs pages name
+# against the tracked tree. Every task reads the live tree, so none is cached.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+fileGroups:
+    sources:
+        - 'claims.py'
+    tests:
+        - 'tests/**/*'
+
+tasks:
+    test:
+        command: 'uv run --no-project python -m unittest discover -s tools/docs-claims/tests'
+        toolchain: 'system'
+        inputs: ['@group(sources)', '@group(tests)']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Every claim in the hand-written sections of docs/, one line each.
+    report:
+        command: 'uv run --no-project python tools/docs-claims/claims.py report'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # docs/plans/docs-refresh/census.md: claims per section and each stale page.
+    census:
+        command: 'uv run --no-project python tools/docs-claims/claims.py census'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # `-- --page <file> [--base <rev>]`: red on an unresolved claim, or on
+    # frontmatter that differs from the base. Not called `check`: the CI plan
+    # runs every task of that name, and this one needs a page to run on.
+    page:
+        command: 'uv run --no-project python tools/docs-claims/claims.py check'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # `-- --base <rev>`: red on an unresolved claim, unless the page had it stale at the base.
+    changed:
+        command: 'uv run --no-project python tools/docs-claims/claims.py changed'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

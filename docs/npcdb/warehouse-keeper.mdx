@@ -1,0 +1,100 @@
+---
+title: 'Warehouse Keeper'
+template: splash
+sidebar:
+    label: 'Warehouse Keeper'
+    hidden: true
+description: |
+    Knows which crate in the warehouse is whose, and what it says on the manifest, which is not always what is in it.
+ref: 'warehouse-keeper'
+id: '01M4MNGNWZTNMYGB2METSYH4PY'
+name: 'Warehouse Keeper'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - town-pays
+    - works-at-crate
+    - works-in-warehouse
+routine:
+    stops:
+        - hour: 5.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.8
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} says our house is the one place I don't count things."
+    - trigger: 'greet'
+      messages:
+          - "Manifest first, then the crate."
+          - "Mind the hoist."
+          - "That one's spoken for."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I counted your barrels twice."
+          - "The hold came up wet."
+          - "Another crate with no mark."
+          - "The loft's full to the beams."
+          - "Customs wants a count again."
+          - "Somebody stacked the salt on the flour."
+    - trigger: 'asleep'
+      messages:
+          - "Doors are barred till dawn."
+          - "Nothing comes off the loft at night."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the crates of the warehouse, by the `works-in-warehouse` tag, beside the dockhand at its sacks.
+
+</NpcLeaf>

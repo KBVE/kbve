@@ -1,0 +1,152 @@
+---
+title: Box Turtle
+template: splash
+sidebar:
+  label: Box Turtle
+  hidden: true
+description: >
+  Armoured wildlife, and neutral. Wanders a few paces from where it hatched,
+  stops to eat, and shuts itself into its shell when anything comes near. It
+  snaps only at whoever has hit it. Killed for the meat. Rare Icon overworld
+  wildlife.
+ref: box-turtle
+id: 01M3W2P9P5HMQ3WBDB7ME6CAFP
+name: Box Turtle
+type_flags: 1
+rarity: common
+personality: passive
+rank: normal
+family: beast
+level: 2
+tags:
+  - shell
+stats:
+  hp: 16
+  max_hp: 16
+  attack: 1
+  defense: 1
+  speed: 1
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 25
+  max_ep: 25
+  strength: 4
+  agility: 1
+  intelligence: 2
+  will: 5
+  charisma: 5
+  move_speed: 0.2
+  rage: 0
+  max_rage: 10
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+  aggro_range: 52
+  leash_distance: 88
+  reach: 20
+  attack_every: 1.6
+  riled_for: 8
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The turtle snaps at {target} — {dmg} damage!'
+      - 'A beak closes on {target}. {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The turtle pulls itself in one last time and stays there.'
+abilities:
+  - id: attack
+    name: Snap
+    damage: 1
+    # Retaliation only. See the overview: nothing makes a turtle open its
+    # mouth but being hit.
+faction:
+  faction_id: wildlife
+name_key: creature.box_turtle
+unit_type: 26
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: turtle
+    file: turtle.png
+    frame_width: 32
+    frame_height: 32
+    columns: 4
+    rows: 12
+    # The ground under the body; the two rows below it are a foot and a head
+    # the art draws past the body's floor.
+    ground_row: 30
+    facings:
+      - facing: south
+        row: 0
+      - facing: west
+        row: 1
+      - facing: east
+        row: 2
+      - facing: north
+        row: 3
+    clips:
+      # There is no idle row: it stands on the walk's first frame.
+      - motion: idle
+        row: 0
+        frames: 1
+        hold_secs: 0.2
+        play: once
+      - motion: walk
+        row: 0
+        frames: 4
+        hold_secs: 0.2
+        play: loop
+      # Shutting is the one thing a turtle does quickly.
+      - motion: hide
+        row: 4
+        frames: 4
+        hold_secs: 0.08
+        play: once
+      - motion: eat
+        row: 8
+        frames: 4
+        hold_secs: 0.1
+        play: once
+        lands: 2
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Armoured wildlife, and the first creature in Rare Icon whose defence is a
+pose rather than a number on a sheet.
+
+It never chases anything and it never starts anything. Come within a few
+tiles and it shuts — head, legs and tail in — and stays shut for as long as
+you are there. Stand on top of one all afternoon and it will do nothing
+about it.
+
+Hit it and that changes. A blow riles it for eight seconds, and a riled
+turtle snaps at whoever is still standing over it, once every second and a
+half, for a point. Walk away and it forgets; a turtle holds no grudge. So
+the only fight one is ever in is a fight somebody else started, and a player
+who leaves them alone never learns they have a beak.
+
+Left to itself it grazes, which is the same four frames as the snap. That
+is not a saving on art — a box turtle bites the way it eats, with the same
+jaw, at something that happens to be closer than it was.
+
+Sixteen health is the most of anything in the overworld that is not a
+fight, and it wears no armour at all on this sheet. That is not an omission.
+The shell is worn rather than carried: two points, lent to the body for
+exactly as long as it is tucked in and gone the moment its head is out.
+
+So a shut turtle turns aside three of a five-point swing and an open one
+turns aside one. Catching it crossing the grass, or with its head out in
+the four frames of a snap, is worth four times as much as hitting the
+shell, and that gap is the creature. A bare hand gets one point a swing
+either way, which is the usual argument for carrying something.
+
+It is the slowest thing alive in the overworld, at a fifth of a player's
+walk. That is not a handicap. A creature that could run would not need a
+shell.
+
+</NpcLeaf>

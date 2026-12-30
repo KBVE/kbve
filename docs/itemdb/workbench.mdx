@@ -1,0 +1,65 @@
+---
+title: 'Workbench'
+template: splash
+sidebar:
+    label: 'Workbench'
+    hidden: true
+description: |
+    A heavy plank bench backed against a wall, its top scarred with saw cuts and its tools hung on the wall above.
+lore: |
+    A joiner builds their own bench before they build anything for anyone else, and builds it badly, and keeps it anyway. The first bench is the one that teaches what a bench is for.
+ref: 'workbench'
+key: 716
+id: '01M4QHMR9QR30S07VT34JWPJMH'
+reviewed: '2024-01-01'
+name: 'Workbench'
+type_flags: 1048576
+img: '/assets/items/furniture/workbench.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 50
+sell_price: 25
+emoji: '🪚'
+weight: 25.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - crafting
+place:
+  piece: 'workbench'
+  mount: 'against'
+  turned: ['workbench_x', 'workbench_e', 'workbench_s', 'workbench_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.05
+    high_x: 0.5
+    high_y: 0.48
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

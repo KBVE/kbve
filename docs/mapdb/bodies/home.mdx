@@ -1,0 +1,39 @@
+---
+ref: "home"
+name: "Replica Gaia"
+title: "Replica Gaia"
+template: splash
+sidebar:
+    label: "Replica Gaia"
+    hidden: true
+description: "The home planet: open seas, white cloud and a blue air, its land the map's own."
+kind: "planet"
+parent_ref: "sun"
+home: true
+radius_m: 6371000
+gravity: 9.81
+landable: true
+spin:
+    day_seconds: 1200
+    tilt_deg: 0
+look:
+    mapped: true
+    seas: true
+    deep: "#01060e"
+    shallows: "#082933"
+    ice: "#d9e3ed"
+    ice_from: 0.82
+    air: "#4785ff"
+    air_glow: 1.0
+    dusk: "#ff7333"
+    cloud: "#ebedf2"
+    cloud_above: 0.5
+---
+
+# Replica Gaia
+
+The planet the game starts on, at the middle of the system's axes. Its ground
+is the map's land, so `look.mapped` draws it from out of the air from the same
+picture the ground is laid from.
+
+`spin.day_seconds` is how long one of its days lasts in play: twenty minutes.

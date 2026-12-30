@@ -11,8 +11,10 @@ lore: |
 ref: 'chanterelle'
 key: 116
 id: '01KMVPV9ZJF97SBP3WTVTPV93C'
+reviewed: '2024-01-01'
 name: 'Chanterelle'
 type_flags: 136
+img: '/assets/items/materials/chanterelle.png'
 consumable: true
 stackable: true
 max_stack: 32
@@ -24,11 +26,13 @@ weight: 0.15
 food:
   heals: 4
   doses: 1
-  perishable: true
-  shelf_life_seconds: 259200
-  spoils_into_ref: 'rotten-food'
 tags:
   - isometric
+  - crated
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

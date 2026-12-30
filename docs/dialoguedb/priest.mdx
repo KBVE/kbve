@@ -1,0 +1,97 @@
+---
+title: "Priest — Dialogue"
+template: splash
+sidebar:
+  label: "Priest"
+  hidden: true
+description: "Conversation graph for a village chapel's priest."
+ref: "priest"
+id: "01M80GM5V252NPC2C4JEZWVNA6"
+name: "Priest"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Peace be with you. The chapel door is never locked, and neither am I."
+    - "Rest a while. The road will wait, whatever it tells you."
+    - "Ah. Come in out of the wind, {{player}}."
+    - "You look like someone with a question. Most people who stop here are."
+    - "Good day. Mind the third pew, it rocks."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I do for you?"
+  choices:
+    - id: "ask_work"
+      label: "What does keeping a chapel take?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_prayers"
+      label: "Who comes to prayers?"
+      next_node_id: "prayers"
+      order: 1
+    - id: "ask_healing"
+      label: "Can you mend a wound?"
+      next_node_id: "healing"
+      order: 2
+    - id: "ask_town"
+      label: "How is the village keeping?"
+      next_node_id: "town"
+      order: 3
+    - id: "leave"
+      label: "(Let them get back to the lectern.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Reading at the lectern, sweeping after, and listening. Mostly listening."
+    - "Candles, mostly. People light them faster than the chandler makes them."
+    - "Prayers at dawn, an hour on the square after, then whoever comes through the door."
+    - "The town pays my wage. In return I keep the bell rung and the dead remembered."
+    - "Less preaching than people think. More mending of roofs and quarrels."
+  next_node_id: "menu"
+- id: "prayers"
+  kind: "random_line"
+  texts:
+    - "Fewer than used to. The ones who come, come early, and mean it."
+    - "Fishermen before the tide. Mothers after. The miller, when the wheel's been bad."
+    - "Whoever's frightened, mostly. A goblin on the road fills a pew faster than any sermon."
+    - "The old, faithfully. The young, at weddings and funerals, and they look at the door."
+    - "Anyone is welcome. Even the one who keeps taking the candle stubs. I know it's you, by the way."
+  next_node_id: "menu"
+- id: "healing"
+  kind: "random_line"
+  texts:
+    - "By hand, a little. Clean cuts and bruises. I can't put back what's been lost."
+    - "Sit still and stop telling me how it happened. It helps neither of us."
+    - "The hands do some, rest does the rest. Most people only want the first half."
+    - "I'll do what I can. If it's worse than that, you want the tower, and their prices."
+    - "Bleeding stops for prayer about as often as it stops for bandage. I use both."
+  next_node_id: "menu"
+- id: "town"
+  kind: "random_line"
+  texts:
+    - "Well enough. Bread's dear, tempers are short, and the bell still needs mending."
+    - "A purse lifted on the square last week. The watch ran; I prayed. Neither of us caught him."
+    - "More airships overhead than when I came. People look up during the readings now."
+    - "Quiet. I bury fewer than I marry this year, and that's a good year."
+    - "Folk worry about the far roads. I tell them to travel in daylight and in company."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Go in peace. And close the door, the draught gets the candles."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Priest's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every priest in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

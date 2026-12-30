@@ -11,6 +11,7 @@ lore: |
 ref: 'garlic-bread'
 key: 59
 id: '01JX11B4TZ6BN2WB3DBVETSZYW'
+reviewed: '2024-01-01'
 name: 'Garlic Bread'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/garlic_bread.png'
@@ -23,7 +24,6 @@ rarity: 'uncommon'
 weight: 0.3
 effects: 'Restores health and briefly improves morale.'
 buy_price: 40
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 20
@@ -49,6 +49,10 @@ recipes:
             quantity: 2
           - item_ref: 'butter'
             quantity: 1
+wear:
+  life: 5
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

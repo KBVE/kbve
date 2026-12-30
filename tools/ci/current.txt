@@ -6,13 +6,16 @@ packages/kbve-py
 schemas/
 services/cdn
 services/functions/deno
+services/graph
 services/iot
 services/kilobase
 services/kubectl
+services/mcp
 services/postgres-meta
 services/windmill
 tools/ci
 tools/commit
+tools/docs-claims
 tools/labels
 # An old copy that has had a version.toml all along. Drop this line when it moves.
 !crates/q

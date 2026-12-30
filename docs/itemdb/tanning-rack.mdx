@@ -1,0 +1,62 @@
+---
+title: 'Tanning Rack'
+template: splash
+sidebar:
+    label: 'Tanning Rack'
+    hidden: true
+description: |
+    Two braced posts on a frame with a hide laced between them, and beside it a cog wheel with a crank that winds the lacing tighter as the hide dries.
+lore: |
+    A tannery is smelt before it is seen, which is why it stands at the edge of town downwind of everything else. The rack is the part that can be moved; the smell is not.
+ref: 'tanning-rack'
+key: 733
+id: '01M4QPM5YPW1QNH1CS7BE137VC'
+reviewed: '2024-01-01'
+name: 'Tanning Rack'
+type_flags: 1048576
+img: '/assets/items/furniture/tanning-rack.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🦌'
+weight: 30.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - leatherworking
+place:
+  piece: 'tanning_rack'
+  mount: 'ground'
+  footprint:
+    low_x: -0.6
+    low_y: -0.4
+    high_x: 0.45
+    high_y: 0.62
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 5
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

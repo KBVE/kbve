@@ -1,5 +1,6 @@
 ---
 title: "Knight — Dialogue"
+template: splash
 sidebar:
   label: "Knight"
   hidden: true
@@ -89,4 +90,10 @@ nodes:
     - "Cross in daylight."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Knight's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

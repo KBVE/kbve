@@ -1,0 +1,34 @@
+---
+title: "Edda Pell — Dialogue"
+template: splash
+sidebar:
+  label: "Edda Pell"
+  hidden: true
+description: "What the Meadow's farmer says before the work is talked about."
+ref: "meadow-farmer"
+id: "01MA3DYRPSTKZSWSG5ARY7M8RC"
+name: "Edda Pell"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind where you put your feet. Those are turnips, not weeds."
+    - "You've the look of someone with time on their hands. I've a use for that."
+    - "Hale keeps the Meadow. I keep this patch of it, and it's harder work."
+  next_node_id: "farewell"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Shut the gate behind you."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The farmer's greeting, shown over the list of quests she gives.
+
+</DialogueLeaf>

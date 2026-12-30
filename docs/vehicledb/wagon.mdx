@@ -1,0 +1,84 @@
+---
+title: 'Wagon'
+template: splash
+sidebar:
+    label: 'Wagon'
+    hidden: true
+description: |
+    A four-wheeled wagon with a covered box and a door at the back, drawn by its long shafts, with room inside for two to ride.
+ref: 'wagon'
+id: '01M9XZRJWZHXZ7YEX8QGC8Q42G'
+name: 'Wagon'
+medium: 'land'
+games:
+    - 'rareicon'
+item: 'wagon'
+art: 'cart/wagon'
+stats:
+    - stat: 'seats'
+      value: 2
+# In tiles about the axle, the middle of its four wheels, x toward the shafts
+# and y to its left: the scale is a tile's world units. Its wheels stand a
+# door's height to its eave.
+hull:
+    scale: 16
+    facings: 16
+    wheel: 1.17
+    shafts: 7.37
+    deck:
+        - x: -4.05
+          y: -2.21
+        - x: 4.05
+          y: -2.21
+        - x: 4.05
+          y: 2.21
+        - x: -4.05
+          y: 2.21
+    # The box and its floor, and each wheel: a body walks up to its side
+    # between the wheels.
+    blocked:
+        - low:
+              x: -3.0
+              y: -1.42
+          high:
+              x: 3.05
+              y: 1.45
+        - low:
+              x: 1.69
+              y: 1.6
+          high:
+              x: 4.04
+              y: 2.21
+        - low:
+              x: 1.69
+              y: -2.21
+          high:
+              x: 4.04
+              y: -1.6
+        - low:
+              x: -4.04
+              y: 1.6
+          high:
+              x: -1.69
+              y: 2.21
+        - low:
+              x: -4.04
+              y: -2.21
+          high:
+              x: -1.69
+              y: -1.6
+bays:
+    - id: 'bed'
+      width: 6
+      depth: 6
+      takes:
+          - 'cargo'
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+The one thing a village clubs together to buy. Its box holds thirty-six squares of goods and two riders, who climb in by the door on its left. It goes at the pace of whoever holds its shafts.
+
+</VehicleLeaf>

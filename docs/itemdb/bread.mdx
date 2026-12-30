@@ -1,0 +1,43 @@
+---
+title: 'Bread'
+template: splash
+sidebar:
+    label: 'Bread'
+    hidden: true
+description: |
+    A round loaf with a split crust, still giving off warmth and the smell of the oven.
+lore: |
+    Bread is the measure of a town: when it is cheap the streets are quiet, and when it is dear the guilds start meeting at night.
+ref: 'bread'
+key: 756
+id: '01M54KY3M8VBK9VZZ3FDMZZN6X'
+reviewed: '2024-01-01'
+name: 'Bread'
+type_flags: 8
+img: '/assets/items/food/bread.png'
+rarity: 'common'
+emoji: '🍞'
+stackable: true
+max_stack: 20
+buy_price: 6
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 16
+tags:
+  - meal
+  - crated
+wear:
+  life: 5
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

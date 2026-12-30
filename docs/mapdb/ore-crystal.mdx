@@ -10,12 +10,15 @@ sidebar:
     hidden: true
 description: "A vein of crystal-flecked ore that glitters faintly when struck, prized by enchanters and smiths alike."
 type: "resource_node"
+tags:
+    - dungeon
 sub_kind: "crystal_ore"
 interactable: true
 destructible: true
 harvest_yield: 1
 max_amount: 50
 initial_amount: 50
+respawn_time_secs: 180
 harvest_time_ms: 5000
 harvest_weight: 50
 spawn_weight: 0.3
@@ -25,6 +28,8 @@ pivot_x: 0.5
 pivot_y: 0.5
 sorting_layer: "Foreground"
 profession_action_ref: "gather-crystal-ore"
+collision_radius: 0.7
+collision_height: 1.4
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

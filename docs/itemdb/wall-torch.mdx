@@ -1,0 +1,66 @@
+---
+title: 'Wall Torch'
+template: splash
+sidebar:
+    label: 'Wall Torch'
+    hidden: true
+description: |
+    A pitch-soaked torch leant out of an iron sconce on a wall, its head bound in iron where the rag meets the shaft.
+lore: |
+    Cheaper than a lantern and brighter for an hour, then smokier for the rest. Cellars, gatehouses and the deep places keep them burning day and night, because daylight never reaches far enough to be worth putting them out.
+ref: 'wall-torch'
+key: 699
+id: '01M4Q0CH97R2FDEER18NQSQJX1'
+reviewed: '2024-01-01'
+name: 'Wall Torch'
+type_flags: 1048576
+img: '/assets/items/furniture/wall-torch.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 12
+sell_price: 6
+emoji: '🔥'
+weight: 1.5
+action: 'deploy'
+light_radius: 3
+light_color: '#ff9a3c'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - light
+  - chuckrpg
+place:
+  piece: 'torch'
+  mount: 'wall'
+  lit: 'always'
+  turned: ['torch_x', 'torch_y']
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 8
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 1
+          - item_ref: 'iron-ore'
+            quantity: 1
+          - item_ref: 'oil'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

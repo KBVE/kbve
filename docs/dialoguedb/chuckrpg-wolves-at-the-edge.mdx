@@ -1,0 +1,37 @@
+---
+title: "Wolves at the Edge — Dialogue"
+template: splash
+sidebar:
+  label: "Wolves at the Edge"
+  hidden: true
+description: "What Warden Hale says about Wolves at the Edge: the offer, the reminder and the thanks."
+ref: "chuckrpg-wolves-at-the-edge"
+id: "01MA3CQ1X1A2V8N4K6P0RT3WYZ"
+name: "Wolves at the Edge"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "The wolves in the north wood have grown bold. They took two of the deer by the stream last week and they'll take a traveller next. Thin the packs out: six of them should teach the rest some manners."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "The packs are up past the spruce, north and west of here. Go in loaded and don't let them circle you."
+- id: "done"
+  kind: "end"
+  texts:
+    - "Six? Good. The wood will be quieter tonight. Here, you've earned this."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

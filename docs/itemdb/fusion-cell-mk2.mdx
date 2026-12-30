@@ -1,0 +1,63 @@
+---
+title: 'Fusion Cell Mk II'
+template: splash
+sidebar:
+    label: 'Fusion Cell Mk II'
+    hidden: true
+description: |
+    A fusion cell wound with a storm cell's coil: twice the power in the same single cell of core.
+lore: |
+    It runs warm. Do not lean on it.
+ref: 'fusion-cell-mk2'
+key: 1505
+id: '01M817ZTRN8Y358J7SQY5MJH56'
+reviewed: '2024-01-01'
+name: 'Fusion Cell Mk II'
+type_flags: 65536
+img: '/assets/items/ship/fusion-cell-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 2400
+sell_price: 1200
+emoji: '🔋'
+weight: 7.0
+tags:
+  - rentearth
+  - ship-module
+module:
+    kind: 'reactor'
+    stats:
+        - stat: 'power'
+          add: 20
+        - stat: 'mass'
+          add: 3
+recipes:
+    - skill: 'engineering'
+      skill_level: 40
+      xp_reward: 160
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'fusion-cell'
+            quantity: 1
+          - item_ref: 'storm-cell'
+            quantity: 1
+          - item_ref: 'crystal-bar'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

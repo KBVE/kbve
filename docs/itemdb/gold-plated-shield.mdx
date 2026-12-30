@@ -11,13 +11,36 @@ lore: |
 ref: 'gold-plated-shield'
 key: 560
 id: '01KTVTRAB166HPW2YGC5G7CPER'
+reviewed: '2024-01-01'
 name: 'Gold-Plated Shield'
 type_flags: 514
+img: '/assets/items/misc/gold-plated-shield.png'
 rarity: 'rare'
 stackable: false
 max_stack: 1
 buy_price: 250
 equipped: true
+tags:
+  - chuckrpg
+wear:
+  life: 360
+  per_use: 1
+  per_day: 0.5
+shield:
+  guard: 150
+  mends_per_second: 22
+  cover: 0.2
+  raise_seconds: 0.16
+  parry_seconds: 0.16
+  pace: 0.75
+  shove_seconds: 0.54
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 4
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

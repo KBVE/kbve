@@ -1,0 +1,56 @@
+---
+title: 'Crystal Pickaxe'
+template: splash
+sidebar:
+    label: 'Crystal Pickaxe'
+    hidden: true
+description: |
+    A pick of crystal bar with a sapphire set at the root of the head, where the strain goes.
+lore: |
+    It hums in the hand against iron ore. Nobody who owns one will say whether that is the crystal or the wrist.
+ref: 'crystal-pickaxe'
+key: 906
+id: '01M9NGJX6GYR2E2HWDVQCVZTZW'
+reviewed: '2024-01-01'
+name: 'Crystal Pickaxe'
+type_flags: 4
+img: '/assets/items/tools/crystal-pickaxe.png'
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1400
+sell_price: 650
+emoji: '⛏️'
+equipped: true
+tool:
+  bite: 4
+  spares: 3
+wear:
+  life: 1400
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 3
+  garment:
+    slot: 'pick'
+    pick: 1
+    dye: 'crystal'
+tags:
+  - rareicon
+  - isometric
+grid:
+  width: 2
+  height: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Three points of bite. The sapphire is what keeps the head on.
+
+</ItemLeaf>

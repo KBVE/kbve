@@ -11,6 +11,7 @@ lore: |
 ref: 'texas-bbq-brisket'
 key: 34
 id: '01JWG0HJSK6K77SAKSRC31VH4T'
+reviewed: '2024-01-01'
 name: 'Texas BBQ Brisket'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/texas_bbq_brisket.png'
@@ -23,7 +24,6 @@ rarity: 'rare'
 weight: 1.3
 effects: 'Restores major health and briefly boosts strength and morale.'
 buy_price: 160
-durability: 1
 equipped: false
 level_requirement: 2
 cooldown: 90
@@ -42,8 +42,10 @@ scripts:
             moraleBoost: 5
             duration: 180
 food:
-  perishable: true
-  shelf_life_seconds: 172800
+  doses: 1
+wear:
+  life: 2
+  per_day: 1
   spoils_into_ref: 'rotten-food'
 ---
 
@@ -91,7 +93,6 @@ Smoke rings tell the truth.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/brisket_miracle.webp"
   defaultId="01HTXYZBBQ001"
   onChoice="trackChoice"
   options={[

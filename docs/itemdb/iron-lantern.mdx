@@ -1,0 +1,69 @@
+---
+title: 'Iron Lantern'
+template: splash
+sidebar:
+    label: 'Iron Lantern'
+    hidden: true
+description: |
+    A six-sided glazed lantern on an iron post as tall as a door, its amber panes set between iron ribs under a flared roof and a brass finial.
+lore: |
+    A village lights its square before it paves it. The lantern is the cheaper of the two and the one people notice, and a lamplighter who walks the round at dusk is often the first paid post a village keeps.
+ref: 'iron-lantern'
+key: 696
+id: '01M4Q0CH96TDKWCVCK9B1ZBACW'
+reviewed: '2024-01-01'
+name: 'Iron Lantern'
+type_flags: 1048576
+img: '/assets/items/furniture/iron-lantern.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🏮'
+weight: 6.0
+action: 'deploy'
+light_radius: 3
+light_color: '#ffc861'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - light
+place:
+  piece: 'lantern'
+  mount: 'ground'
+  lit: 'clock'
+  footprint:
+    low_x: -0.14
+    low_y: -0.14
+    high_x: 0.14
+    high_y: 0.14
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'iron-ore'
+            quantity: 2
+          - item_ref: 'raw-glass'
+            quantity: 1
+          - item_ref: 'stone'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

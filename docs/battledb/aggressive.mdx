@@ -1,0 +1,26 @@
+---
+title: 'Aggressive'
+sidebar:
+    label: 'Aggressive'
+    hidden: true
+description: |
+    A squad that goes for whatever comes near, chases it far, and stands where it won.
+ref: 'aggressive'
+id: '01M7NZQGEQWBCY4R8P2E2B6N3Q'
+name: 'Aggressive'
+row: 'stance'
+kind: 'aggressive'
+notice: 256
+leash: 480
+lets_go: 48
+tends: true
+returns: false
+---
+
+A squad's first stance in a war. It takes up any foe that comes within
+`notice` of it, sixteen tiles, and follows one up to `leash` from where
+it was sent, so a line pressed from the side turns and answers.
+
+`returns: false` is what makes it hold ground: once the fight is over it
+stands where it won rather than walking back, and the next order starts
+from there.

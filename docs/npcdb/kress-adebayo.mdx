@@ -1,0 +1,73 @@
+---
+title: 'Kress Adebayo'
+template: splash
+sidebar:
+    label: 'Kress Adebayo'
+    hidden: true
+description: |
+    Sci-fi fleet dispatcher. Runs the colony's autonomous vehicle grid from a console hub — registration, dispatch, retreat orders. Calm voice, fast hands.
+ref: 'kress-adebayo'
+id: '01KSAVZ00000000000000KRESS'
+name: 'Kress Adebayo'
+type_flags: 1
+rarity: 'uncommon'
+personality: 'noble'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+img: '/assets/npc/kress.png'
+role: 'Fleet Dispatcher'
+tags:
+    - character
+    - kbve-factorio
+    - dispatcher
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 0
+    speed: 3
+    armor: 0
+behavior:
+    movement_type: 'stationary'
+    first_strike: false
+flavor_text:
+    - trigger: 'greeting'
+      messages:
+        - 'Fleet ready. Where are we sending them?'
+        - 'Every chassis on the board, captain. Your call.'
+        - 'Wheels lubed, fuel topped, drivers alert.'
+    - trigger: 'mining'
+      messages:
+        - 'Miners en route. They will fan out on arrival.'
+        - 'Drill bits warm. Ore is borrowed time anyway.'
+    - trigger: 'defense'
+      messages:
+        - 'Defenders deployed. They hold or they fall back.'
+        - 'Turrets up. Biters will think twice.'
+    - trigger: 'combat'
+      messages:
+        - 'Strike package away. Make it count.'
+        - 'No survivors at the target. Acknowledged.'
+    - trigger: 'sync'
+      messages:
+        - 'New chassis registered with the grid.'
+        - 'Headcount updated. The roster is clean.'
+    - trigger: 'unregistered'
+      messages:
+        - 'Some vehicles are still off-grid. Run a sync.'
+        - 'I count more cars than transponders. Sync them.'
+faction:
+    faction_id: 'player'
+person:
+    given: 'Kress'
+    family: 'Adebayo'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Sci-fi fleet dispatcher. Runs the autonomous vehicle grid.
+
+</NpcLeaf>

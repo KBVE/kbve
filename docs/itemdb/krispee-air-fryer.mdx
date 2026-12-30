@@ -11,6 +11,7 @@ lore: |
 ref: 'krispee-air-fryer'
 key: 12
 id: '01JW9Y29NQCWSS8B2ET09YZ6T7'
+reviewed: '2024-01-01'
 name: 'Krispee Air Fryer'
 type_flags: 400
 img: '/assets/items/skills/cooking/krispee_air_fryer.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 4.2
 effects: 'Cooks food faster with enhanced stats. May trigger food-based buffs.'
 buy_price: 1250
-durability: 500
+wear:
+  life: 500
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 5
 cooldown: 60
@@ -86,7 +90,6 @@ None have succeeded.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/airfryer_warmglow.webp"
   defaultId="01HTXYZFRY001"
   onChoice="trackChoice"
   options={[

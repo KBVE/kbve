@@ -1,0 +1,34 @@
+---
+title: "Warden Hale — Dialogue"
+template: splash
+sidebar:
+  label: "Warden Hale"
+  hidden: true
+description: "What the Meadow's warden says before the work is talked about."
+ref: "meadow-warden"
+id: "01MA3CPMGY2FWYB758S09Q347C"
+name: "Warden Hale"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "New to the Meadow? There's always something wants doing."
+    - "Mind the north wood after dark. Mind it before dark, too."
+    - "Coin for work, work for coin. That's the whole of the arrangement."
+  next_node_id: "farewell"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Off you go, then."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The warden's greeting, shown over the list of quests the warden gives.
+
+</DialogueLeaf>

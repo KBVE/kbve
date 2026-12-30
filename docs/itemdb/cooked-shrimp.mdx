@@ -1,0 +1,47 @@
+---
+title: 'Cooked Shrimp'
+template: splash
+sidebar:
+    label: 'Cooked Shrimp'
+    hidden: true
+description: |
+    Pink shrimp in their shells, salted hard.
+lore: |
+    Sold by the twist of paper at every quay, and eaten walking.
+ref: 'cooked-shrimp'
+key: 1403
+id: '01M7PHQ2EEWMCGS5BNXZ66KWJY'
+reviewed: '2024-01-01'
+name: 'Cooked Shrimp'
+type_flags: 8
+img: '/assets/items/food/cooked-shrimp.png'
+rarity: 'common'
+emoji: '🦐'
+stackable: true
+max_stack: 20
+buy_price: 8
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 12
+  restore_energy: 8
+  regen_per_second: 1
+  regen_duration: 6
+tags:
+  - rareicon
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Boiled at a hearth from [raw shrimp](/itemdb/raw-shrimp/).
+
+</ItemLeaf>

@@ -1,0 +1,71 @@
+---
+title: 'Green Apple'
+template: splash
+sidebar:
+    label: 'Green Apple'
+    hidden: true
+description: |
+    A green apple, hard and pale-fleshed, sour enough to shut one eye.
+lore: |
+    Cooks swear by them and children dare each other to finish one. They are the last off the tree and the last left in the barrel come spring.
+ref: 'green-apple'
+key: 1684
+id: '01MANHXQTDE1TEBQRWVG8Z6YVA'
+reviewed: '2026-12-24'
+name: 'Green Apple'
+type_flags: 72
+img: '/assets/items/food/green-apple.png'
+rarity: 'common'
+emoji: '🍏'
+stackable: true
+max_stack: 30
+buy_price: 5
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 3
+  restore_energy: 30
+related_item_refs:
+  - 'apple'
+  - 'golden-apple'
+  - 'blue-apple'
+variant:
+  of_ref: 'apple'
+  recolours:
+    - { from: '#2a0710', to: '#0f2414' }
+    - { from: '#540a18', to: '#1f4420' }
+    - { from: '#83101c', to: '#30662a' }
+    - { from: '#ab1620', to: '#47862f' }
+    - { from: '#cf2424', to: '#66a838' }
+    - { from: '#e8432f', to: '#8cc84a' }
+    - { from: '#f57a52', to: '#b4de6c' }
+    - { from: '#ffc89a', to: '#dcf2a4' }
+    - { from: '#fff1dc', to: '#f8ffe0' }
+credits: |
+    Pixel artwork by KBVE Pixel Workshop. 3D model based on "Apples - Green, Red and Golden" (https://sketchfab.com/3d-models/apples-green-red-and-golden-f4f9274382904f4fbf69c61c5cbdf989) by Trace of Humanity (https://sketchfab.com/trace-of-humanity), licensed under CC-BY-4.0 (https://kbve.com/legal/cc-by-4/).
+tags:
+  - crated
+  - barrelled
+  - chuckrpg
+wear:
+  life: 14
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+## Spoilage
+
+Left too long, it spoils into [Rotten Food](/itemdb/rotten-food/).
+
+## Credit
+
+{frontmatter.credits}
+
+</ItemLeaf>

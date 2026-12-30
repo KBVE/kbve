@@ -1,0 +1,53 @@
+---
+id: "01MA3D5XSH6QNE859DB43KWEHW"
+ref: "chuckrpg-the-glade-pack"
+drafted: false
+title: "The Glade Pack"
+description: "A wolf pack has taken the glade beyond the hill stones, and the sheep know it."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 2
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-the-hill-stones"
+dialogue_hooks:
+  accept_ref: "chuckrpg-the-glade-pack"
+  in_progress_ref: "chuckrpg-the-glade-pack"
+  turn_in_ref: "chuckrpg-the-glade-pack"
+steps:
+  - id: "step-1"
+    title: "Kill timber wolves in the glade"
+    objectives:
+      - id: "obj-1"
+        description: "Kill timber wolves in the glade"
+        type: "kill"
+        target_refs:
+          - "timber-wolf"
+        required_amount: 5
+rewards:
+  items:
+    - item_ref: "leather-boots"
+      amount: 1
+  currency: 100
+  xp: 180
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm north of the Meadow's spawn in ChuckRPG, one of the chain that ends at the bandit camp.
+</Aside>

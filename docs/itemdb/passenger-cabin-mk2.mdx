@@ -1,0 +1,68 @@
+---
+title: 'Passenger Cabin Mk II'
+template: splash
+sidebar:
+    label: 'Passenger Cabin Mk II'
+    hidden: true
+description: |
+    The same cabin refitted with folding bunks: four seats where there were two.
+lore: |
+    Folding bunks fold both ways, as anyone who has slept in one will tell you.
+ref: 'passenger-cabin-mk2'
+key: 1509
+id: '01M817ZTSDCXD1T794TA8Q1QK3'
+reviewed: '2024-01-01'
+name: 'Passenger Cabin Mk II'
+type_flags: 65536
+img: '/assets/items/ship/passenger-cabin-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 2000
+sell_price: 1000
+emoji: '🛏️'
+weight: 22.0
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 2
+module:
+    kind: 'cabin'
+    stats:
+        - stat: 'seats'
+          add: 4
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 5
+recipes:
+    - skill: 'engineering'
+      skill_level: 35
+      xp_reward: 140
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'passenger-cabin'
+            quantity: 1
+          - item_ref: 'scrap-metal'
+            quantity: 4
+          - item_ref: 'iron-bar'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

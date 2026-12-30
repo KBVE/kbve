@@ -1,0 +1,56 @@
+---
+title: 'Outrider'
+sidebar:
+    label: 'Outrider'
+    hidden: true
+description: |
+    The squads a side sends ahead to look: they see further and ride faster than a soldier, fall sooner, tell their commander what they find, and never start a fight.
+ref: 'outrider'
+id: '01M7RQB3XW74V2WNGNFGFB1XFH'
+name: 'Outrider'
+row: 'outrider'
+squads: 1
+reach: 480
+pace: 1.5
+health: 0.5
+tells_every: 10
+heard_for: 20
+outnumbers: 2
+weakened: 0.5
+struck_for: 3
+---
+
+A side's last `squads` squads ride out as outriders. Each sees `reach`
+world pixels, thirty tiles where a soldier sees twenty, and goes at `pace`
+times a soldier's walk, so a march of nothing but outriders outruns the
+army. They carry `health` of a soldier's, and fall first in any fight.
+
+Outriders are scouts and never start a fight. One in reach of the enemy
+keeps riding: it keeps its order or its march, and a march of outriders
+alone is not stopped by what it meets. One struck fights back for
+`struck_for` seconds after the blow while it cannot get away, standing
+where it was put or stuck on its way. They take a fight of their own
+only when the odds are clearly theirs: at least `outnumbers` outriders
+to every foe within `reach` of them, and that foe a lone one, or all of
+them down to `weakened` of their health or less. Told by their commander
+to attack, they do.
+
+A march of outriders alone rides out and back: it turns for where it set
+out the moment one of its squads sees the enemy, or once it reaches the
+last spot it was sent to, and rides home past whatever it meets. A march
+with the line in it, or one walking a round, stays where it was sent.
+
+When outriders see the enemy, their commander is told how many and about
+where, once as they first come in sight and again no sooner than every
+`tells_every` seconds while more come into it. The report stays on the
+commander's screen for `heard_for` seconds, pinned where the foes were
+seen. What they see is sent only to their own side, and only what their
+side can see.
+
+A report reaches the commander as the outriders see, not when they ride
+back in: carried reports were weighed (#58) and left out, since a scout
+already turns home on its first sighting and a report held the length of
+the ride back told a commander only where the enemy had been. A side
+nobody commands reads the same reports: under the fog its marshal marches
+on the last place its outriders told of, though none of its own can see
+it.

@@ -1,0 +1,54 @@
+---
+id: "01M9FNTYB4NPM8S6N8C5ZNZ4PM"
+ref: "rentearth-quiet-perimeter"
+drafted: true
+title: "A Quiet Perimeter"
+description: "Something ate Lucky's north sensor. There were four of them."
+category: "side"
+games:
+  - "rentearth"
+tags:
+  - "rentearth"
+  - "hunt"
+  - "draft"
+hidden: false
+repeatable: false
+giver_npc_refs:
+  - "rentearth-lucky"
+turn_in_npc_refs:
+  - "rentearth-lucky"
+prerequisites:
+  quest_refs:
+    - "rentearth-zero-hour"
+dialogue_hooks:
+  accept_ref: "rentearth-quiet-perimeter"
+  turn_in_ref: "rentearth-quiet-perimeter-done"
+steps:
+  - id: "step-brutes"
+    title: "Hunt the Pack"
+    objectives:
+      - id: "obj-brutes"
+        description: "Kill cyber brutes on the island"
+        type: "kill"
+        target_refs:
+          - "cyber-brute"
+        required_amount: 4
+rewards:
+  currency: 300
+  xp: 200
+  items:
+    - item_ref: "medkit"
+      amount: 2
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A draft, for the owner to approve: no game offers it until `drafted` comes off this row,
+its scenes and the people in them.
+</Aside>
+
+## Quest Overview
+
+Lucky's own errand, once Zero Hour is handed in. She pays what a friend can, and a pack of
+brutes sheds more than she does.

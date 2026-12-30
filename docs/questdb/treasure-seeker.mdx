@@ -5,8 +5,11 @@ drafted: false
 title: "Treasure Seeker"
 description: "The dungeon is filled with hidden riches. Collect gold from treasure rooms and enemy loot."
 category: "side"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "loot"
   - "beginner"
 hidden: false
@@ -39,7 +42,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside>
 Gold is power in the dungeon. Loot chests, sell unwanted gear, and defeat
@@ -69,4 +72,4 @@ enemies to fill your coffers.
    Completes automatically when your gold earned reaches 100.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

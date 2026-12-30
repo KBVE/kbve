@@ -1,0 +1,92 @@
+---
+title: "Fishmonger — Dialogue"
+template: splash
+sidebar:
+  label: "Fishmonger"
+  hidden: true
+description: "Conversation graph for whoever sells across the fish market's counter."
+ref: "fishmonger"
+id: "01M80GM5K650G5QBJ25M6Z479B"
+name: "Fishmonger"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Morning. All of it's off the boats this morning. Mostly all of it."
+    - "Hello, {{player}}. Salmon, trout, or something with legs?"
+    - "Step up. Don't mind the ice, it's meant to be on the floor."
+    - "You've a good nose if you found me. Everyone does, mind."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What'll it be?"
+  choices:
+    - id: "ask_fresh"
+      label: "What's freshest?"
+      next_node_id: "fresh"
+      order: 0
+    - id: "ask_afternoon"
+      label: "Why is it cheaper in the afternoon?"
+      next_node_id: "afternoon"
+      order: 1
+    - id: "ask_fishers"
+      label: "Who brings the catch in?"
+      next_node_id: "fishers"
+      order: 2
+    - id: "ask_harbour"
+      label: "What's the harbour talk?"
+      next_node_id: "harbour"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the counter.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "fresh"
+  kind: "random_line"
+  texts:
+    - "The trout. Look at the eye. Clear eye, good fish. Cloudy eye, afternoon price."
+    - "The shrimp came in last. They're the liveliest thing in the market."
+    - "Salmon. It's dear, but you'll not say a word against it once it's cooked."
+    - "Ask me before noon and the answer's all of it. After noon, I'm honest."
+  next_node_id: "menu"
+- id: "afternoon"
+  kind: "random_line"
+  texts:
+    - "Because by afternoon it's been looking at me for six hours, and I've been looking back."
+    - "Fish doesn't keep. Better it goes cheap than it goes off."
+    - "The careful shop early. The clever shop late. I like both sorts."
+    - "Afternoon price is still fair. The morning price is just ambitious."
+  next_node_id: "menu"
+- id: "fishers"
+  kind: "random_line"
+  texts:
+    - "The fishers go out before light. They don't talk much. The fish do the talking."
+    - "Boats at the harbour. They sort into crates, I sell from the crates. Simple, until it rains."
+    - "Same few families as always. They know the water like I know the counter."
+    - "Whoever comes back. That's not a joke. Weather's turned twice this month."
+  next_node_id: "menu"
+- id: "harbour"
+  kind: "random_line"
+  texts:
+    - "Someone saw something big out past the point. Probably a log. It's always a log."
+    - "The watch chased a lad through here with somebody's purse. He went over a crate of shrimp. Cost me more than him."
+    - "Airships coming in over the water now. The gulls hate them."
+    - "Prices are up in the capital, so the capital buyers are here. Good for me."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back before noon for the good ones."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a fishmonger says across the counter. It keeps no memory of the player: every fishmonger shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

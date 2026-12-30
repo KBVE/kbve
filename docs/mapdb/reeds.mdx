@@ -1,0 +1,38 @@
+---
+id: "01MA3699M5GSV6XA3WA7735ZZ7"
+ref: "reeds"
+drafted: false
+name: "Reeds"
+title: "Reeds"
+template: splash
+sidebar:
+    label: "Reeds"
+    hidden: true
+description: "A stand of tall reeds and cattails at the water's edge."
+type: "resource_node"
+sub_kind: "reeds"
+interactable: true
+destructible: true
+harvest_yield: 2
+max_amount: 40
+initial_amount: 40
+harvest_time_ms: 800
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+collision_radius: 0.5
+collision_height: 1.5
+blocks_movement: false
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Reeds
+
+Reeds mark where the ground turns to water long before your boots do. Dried and bundled they thatch a roof; the cattail heads burn like candles.
+
+<MapDBPanel data={frontmatter} />

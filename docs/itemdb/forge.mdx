@@ -1,0 +1,69 @@
+---
+title: 'Forge'
+template: splash
+sidebar:
+    label: 'Forge'
+    hidden: true
+description: |
+    A smith's forge against a wall: a raised stone hearth with a coal bed, a hood over it and a flue carried up with the chimney.
+lore: |
+    A forge is never quite let go out. The smith banks it at night under ash and wakes it with the bellows before the street is up, and a forge that has gone cold is the surest sign a smithy has changed hands.
+ref: 'forge'
+key: 711
+id: '01M4QHMR9MVM6ZBN619B7ES84Q'
+reviewed: '2024-01-01'
+name: 'Forge'
+type_flags: 1048576
+img: '/assets/items/furniture/forge.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 160
+sell_price: 80
+emoji: '⚒️'
+weight: 150.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - fire
+  - smithing
+place:
+  piece: 'forge'
+  mount: 'against'
+  turned: ['forge', 'forge_e', 'forge_s', 'forge_w']
+  flue: true
+  footprint:
+    low_x: -0.48
+    low_y: -0.42
+    high_x: 0.48
+    high_y: 0.5
+recipes:
+    - skill: 'crafting'
+      skill_level: 10
+      xp_reward: 70
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 14
+          - item_ref: 'iron-ore'
+            quantity: 2
+          - item_ref: 'coal'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

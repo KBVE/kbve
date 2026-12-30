@@ -16,8 +16,29 @@ personality: 'stoic'
 rank: 'normal'
 family: 'humanoid'
 level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
 role: 'Dockhand'
+games:
+    - rareicon
 tags:
+    - villager
+    - wage-8
+    - town-pays
+    - works-at-sack
+    - works-in-warehouse
     - friendslop
     - harbour
     - talker
@@ -26,24 +47,49 @@ routine:
         - hour: 5.0
           offset_x: 0.0
           offset_z: 0.0
+          task: work
         - hour: 10.0
           offset_x: 0.0
           offset_z: -4.0
+          task: work
         - hour: 15.0
           offset_x: 2.5
           offset_z: 0.0
+          task: square
         - hour: 20.0
           offset_x: 0.0
           offset_z: 0.0
+          task: sleep
     walk_speed: 1.0
 dialogue_graph_refs:
     - 'dockhand'
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} packs my bread. The gulls get half."
+    - trigger: 'greet'
+      messages:
+          - "Mind your feet on the quay."
+          - "Hoist's coming down!"
+          - "Another hold to empty."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, there's a crate with your name on it. Nearly."
+          - "The river brought nothing good today."
+          - "That crate's leaking something."
+          - "Tide's late."
+          - "Lost a sack off the hoist."
+          - "The galley's sitting low."
+    - trigger: 'asleep'
+      messages:
+          - "Off the quay, friend. I'm off the clock."
+          - "Mm... heave... and set..."
 ---
 
 import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
 
 <NpcLeaf data={frontmatter}>
 
-Stands on the quay between the warehouses, facing the water. The world places two per harbour.
+Shifts the sacks of the warehouse, under its hoist, by the `works-in-warehouse` tag, and stands on the quay between the warehouses, facing the water, wherever else the world places a harbour's two.
 
 </NpcLeaf>

@@ -1,0 +1,34 @@
+---
+title: 'Party'
+template: splash
+sidebar:
+    label: 'Party'
+    hidden: true
+description: |
+    How a player's companions go about a fight: how far they go after a foe, come to help, and let one go.
+ref: 'party'
+id: '01M7PT7SS9C68421CFX8FPXJZN'
+name: 'Party'
+row: 'party'
+joins_in: 96
+answers_to: 192
+lets_go: 48
+assists_within: 240
+stands_down: 2
+---
+
+A companion on the aggressive stance goes after a foe that comes within
+`joins_in` of its place in the line, six tiles. One that is on one of the
+party it answers out to `answers_to`, since a companion at work is
+already further out than that.
+
+It comes to the help of somebody else in a fight within
+`assists_within`, fifteen tiles, though the foe is still held to
+`answers_to` of its place, so a party does not string out after one. A
+fight already joined is let go only `lets_go` further out, so a foe on
+the edge is not taken up and dropped every tick.
+
+`stands_down` is the seconds a companion stays on its guard after its
+last blow or chase before it takes up work again: without it a foe that
+stepped past the leash and back sent its party to the trees and back
+between every swing.

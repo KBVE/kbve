@@ -10,7 +10,11 @@ sidebar:
     hidden: true
 description: "A compressed seam of coal embedded within stratified shale"
 type: "resource_node"
+tags:
+    - dungeon
+    - rentearth
 sub_kind: "coal"
+profession_action_ref: "gather-coal"
 img: "/assets/mapdb/stone/coal/coal_vein.png"
 interactable: true
 destructible: true
@@ -21,6 +25,16 @@ harvest_time_ms: 3500
 harvest_weight: 75
 spawn_weight: 0.35
 spawn_count: 18
+respawn_time_secs: 1800
+respawn_variance: 300
+extensions:
+    - { key: habit, string_value: "nugget" }
+    - { key: ore_colour, string_value: "#0d0d0f" }
+    - { key: fleck_colour, string_value: "#1c1c21" }
+    - { key: ochre_share, float_value: 0.4 }
+    - { key: home_share, float_value: 0.3 }
+    - { key: over_metres, float_value: 0.0 }
+    - { key: glow, float_value: 0.0 }
 pixels_per_unit: 64
 pivot: "Center"
 pivot_x: 0.5
