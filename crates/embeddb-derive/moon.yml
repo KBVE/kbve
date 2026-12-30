@@ -1,18 +1,14 @@
-# The derive half of `embeddb`. Separate because a proc-macro crate can export
-# macros and nothing else -- the same split holy and holy-derive use.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Proc-macro half of `embeddb`: the FromEmbedRow derive.
 #
-# Depend on `embeddb` with its `derive` feature, not on this directly.
+# Used through embeddb's `derive` feature, never directly -- the code it emits
+# names embeddb's traits.
 layer: 'library'
+language: 'rust'
 stack: 'systems'
-toolchains:
-    default: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
 
 tags: ['crates']
