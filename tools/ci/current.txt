@@ -2,6 +2,7 @@
 # do not belong here. CI always checks a moved folder when a change reaches it, and
 # an old copy only when its own folder or a moved one it directly uses changes.
 docker/
+packages/kbve-py
 schemas/
 services/postgres-meta
 tools/ci

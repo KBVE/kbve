@@ -162,7 +162,8 @@ projects:
         # crates/kbve owns 'kbve' in the graph, and two projects cannot share
         # an id. Only the graph cares -- the directory, the distribution and
         # `pip install kbve` all stay kbve.
-        kbve-py: 'packages/python/kbve'
+        kbve-py: 'packages/kbve-py'
+        old-kbve-py: 'packages/python/kbve'
 
         # services/api: APIs that belong to no one product and are called by
         # several. The gate is the first; the axum services under apps/ stay
