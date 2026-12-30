@@ -40,7 +40,7 @@ pub struct IrcConfig {
     /// If true, the client skips sending `PASS`/`NICK`/`USER` after connect
     /// and only sends `JOIN` for configured channels. Used by the
     /// `wss://chat.kbve.com` gateway which pre-registers the user with Ergo
-    /// from the JWT-authenticated identity carried in the WS upgrade query.
+    /// from the JWT-authenticated identity carried in the WS upgrade.
     #[serde(default)]
     pub skip_registration: bool,
 }

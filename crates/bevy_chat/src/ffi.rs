@@ -31,6 +31,7 @@
 //! | `-3`   | Send/connect failed (transport error) |
 //! | `-4`   | Runtime error (tokio could not be started) |
 
+use crate::client_native::NICK_IN_USE;
 use crate::{ChatClient, ChatMessage, IrcConfig, MessageKind};
 use std::ffi::{CStr, c_char};
 use std::sync::Arc;
@@ -84,7 +85,8 @@ unsafe fn cstr_to_str<'a>(ptr: *const c_char) -> Option<&'a str> {
 ///
 /// # Returns
 ///
-/// - [`OK`] on success (handle written to `out_handle`)
+/// - [`OK`] on success (handle written to `out_handle`), or while the nick is
+///   still held by another session: poll [`kbve_chat_is_connected`]
 /// - [`ERR_INVALID`] if any required pointer is null or not UTF-8
 /// - [`ERR_RUNTIME`] if the tokio runtime failed to start
 /// - [`ERR_TRANSPORT`] if the connection/registration failed
@@ -159,8 +161,11 @@ pub unsafe extern "C" fn kbve_chat_connect(
 
     // Build + connect the client on the runtime.
     let mut client = ChatClient::new(config);
-    if rt.block_on(client.connect()).is_err() {
-        return ERR_TRANSPORT;
+    match rt.block_on(client.connect()) {
+        Ok(()) => {}
+        // A restart can meet its own ghost; the supervisor below outwaits it.
+        Err(e) if e.starts_with(NICK_IN_USE) => {}
+        Err(_) => return ERR_TRANSPORT,
     }
 
     // Pump broadcast subscribers into a lock-guarded Vec that poll() drains.
