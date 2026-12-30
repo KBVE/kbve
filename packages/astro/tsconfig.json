@@ -1,0 +1,17 @@
+{
+	"extends": "../../tsconfig.workspace.json",
+	"compilerOptions": {
+		"declaration": true,
+		"declarationMap": true,
+		"jsx": "react-jsx",
+
+		// Off, as it was in the tree this came from. chat and droid both set it;
+		// this package never did, and its components read
+		// `style.container`, `user_metadata.avatar_url` and similar off index
+		// signatures in 36 places. Turning it on here is a refactor of working
+		// code, not a migration, and it would land as noise in the diff against
+		// the source tree.
+		"noPropertyAccessFromIndexSignature": false
+	},
+	"include": ["src"]
+}

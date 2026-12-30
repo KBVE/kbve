@@ -1,0 +1,77 @@
+/* A site restyles motion through these, never by forking the module. */
+:root {
+	--kb-motion-ease: cubic-bezier(0.65, 0, 0.35, 1);
+	--kb-motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--kb-motion-dur: 600ms;
+	--kb-motion-step: 110ms;
+}
+
+/* With the script running, what is still to play waits unseen rather than flashing whole first. */
+@media (prefers-reduced-motion: no-preference) {
+	[data-motion-js] [data-reveal]:not([data-revealed]) [data-motion]:not([data-motion~='pulse']) { visibility: hidden; }
+}
+
+[data-revealed] [data-motion],
+[data-revealed][data-motion] {
+	animation-duration: var(--kb-motion-dur);
+	animation-timing-function: var(--kb-motion-ease);
+	animation-delay: calc(var(--kb-delay, 0ms) + var(--kb-i, 0) * var(--kb-motion-step));
+	animation-fill-mode: both;
+}
+
+/* An SVG path with pathLength="1". */
+[data-revealed] [data-motion~='draw'] { stroke-dasharray: 1; animation-name: kb-draw; }
+[data-revealed] [data-motion~='grow-x'] { transform-origin: left; animation-name: kb-grow-x; animation-timing-function: var(--kb-motion-ease-out); }
+[data-revealed] [data-motion~='grow-y'] { transform-origin: top; animation-name: kb-grow-y; animation-timing-function: var(--kb-motion-ease-out); }
+[data-revealed] [data-motion~='fade'] { animation-name: kb-fade; animation-timing-function: var(--kb-motion-ease-out); }
+[data-revealed] [data-motion~='set'] { animation-name: kb-set; animation-timing-function: var(--kb-motion-ease-out); }
+[data-revealed] [data-motion~='pulse'] { animation-name: kb-pulse; animation-duration: 2.4s; animation-iteration-count: infinite; animation-fill-mode: none; }
+
+@keyframes kb-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes kb-grow-x { from { transform: scaleX(0); } }
+@keyframes kb-grow-y { from { transform: scaleY(0); } }
+@keyframes kb-fade { from { opacity: 0; } }
+@keyframes kb-set { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes kb-pulse { 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+	[data-revealed] [data-motion],
+	[data-revealed][data-motion] { animation: none !important; }
+}
+
+[data-replay][aria-busy='true'] { cursor: progress; }
+
+/* Flow.astro */
+:root {
+	--kb-flow-ink: currentColor;
+	--kb-flow-muted: color-mix(in srgb, currentColor 60%, transparent);
+	--kb-flow-card: Canvas;
+	--kb-flow-edge: color-mix(in srgb, currentColor 35%, transparent);
+	--kb-flow-line: color-mix(in srgb, currentColor 45%, transparent);
+	--kb-flow-accent: currentColor;
+	--kb-flow-token: var(--kb-flow-accent);
+	--kb-flow-radius: 8px;
+	--kb-flow-font: inherit;
+	--kb-flow-trip: 1.6s;
+}
+
+.kb-flow { margin: 0; container-type: inline-size; }
+.kb-flow__svg { display: block; width: 100%; height: auto; overflow: visible; font-family: var(--kb-flow-font); }
+.kb-flow__svg--narrow { display: none; }
+@container (max-width: 40rem) {
+	.kb-flow__svg--wide:has(+ .kb-flow__svg--narrow) { display: none; }
+	.kb-flow__svg--narrow { display: block; }
+}
+.kb-flow__link { fill: none; stroke: var(--kb-flow-line); stroke-width: 1.5; }
+.kb-flow__card { fill: var(--kb-flow-card); stroke: var(--kb-flow-edge); stroke-width: 1; rx: var(--kb-flow-radius); }
+.kb-flow__node[data-accent] .kb-flow__card { stroke: var(--kb-flow-accent); stroke-width: 2; }
+.kb-flow__tile { fill: none; stroke: var(--kb-flow-edge); rx: calc(var(--kb-flow-radius) * 0.6); }
+.kb-flow__glyph { fill: none; stroke: var(--kb-flow-ink); stroke-width: 1.75; stroke-linecap: square; stroke-linejoin: miter; }
+.kb-flow__node[data-accent] .kb-flow__glyph { stroke: var(--kb-flow-accent); }
+.kb-flow__label { fill: var(--kb-flow-ink); font-size: 15px; font-weight: 600; }
+.kb-flow__meta { fill: var(--kb-flow-muted); font-size: 11.5px; }
+.kb-flow__token { fill: var(--kb-flow-token); offset-rotate: 0deg; opacity: 0; }
+[data-revealed] .kb-flow__token { animation: kb-flow-travel var(--kb-flow-trip) linear calc(1.2s + var(--kb-flow-at) * var(--kb-flow-trip)) infinite; }
+.kb-flow__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes kb-flow-travel { 0% { offset-distance: 0%; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .kb-flow__token { display: none; } }

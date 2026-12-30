@@ -1,0 +1,112 @@
+---
+// A workflow drawn as cards and curved links in SVG: links draw in when it comes
+// into view, then tokens travel along them. Styled by --kb-flow-*; see motion.css.
+export interface FlowNode {
+	id: string;
+	label: string;
+	meta?: string;
+	/** An SVG path in a 24×24 box, stroked. */
+	glyph?: string;
+	accent?: boolean;
+}
+
+export interface FlowLayout {
+	width: number;
+	height: number;
+	at: Record<string, { x: number; y: number }>;
+}
+
+interface Props {
+	label: string;
+	nodes: FlowNode[];
+	links: [string, string][];
+	wide: FlowLayout;
+	/** Used below 40rem of the flow's own width. */
+	narrow?: FlowLayout;
+	/** In the layout's units; every card is this wide. */
+	cardWidth?: number;
+	class?: string;
+}
+
+const { label, nodes, links, wide, narrow, cardWidth = 200, class: className } = Astro.props;
+const W = cardWidth;
+const H = 60;
+
+const depth = new Map<string, number>();
+const of = (id: string): number => {
+	if (depth.has(id)) return depth.get(id)!;
+	depth.set(id, 0);
+	const into = links.filter(([, to]) => to === id).map(([from]) => of(from) + 1);
+	const d = into.length ? Math.max(...into) : 0;
+	depth.set(id, d);
+	return d;
+};
+nodes.forEach((n) => of(n.id));
+
+function path(layout: FlowLayout, from: string, to: string): string {
+	const a = layout.at[from];
+	const b = layout.at[to];
+	if (!a || !b) throw new Error(`Flow: no place for ${a ? to : from}`);
+	// Down when the target sits below; otherwise across, whichever way it lies.
+	if (b.y < a.y + H) {
+		const right = b.x >= a.x;
+		const [x1, y1, x2, y2] = [right ? a.x + W : a.x, a.y + H / 2, right ? b.x : b.x + W, b.y + H / 2];
+		const mid = (x1 + x2) / 2;
+		return `M${x1} ${y1} C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`;
+	}
+	const [x1, y1, x2, y2] = [a.x + W / 2, a.y + H, b.x + W / 2, b.y];
+	const mid = (y1 + y2) / 2;
+	return `M${x1} ${y1} C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
+}
+
+const layouts = narrow ? ([['wide', wide], ['narrow', narrow]] as const) : ([['wide', wide]] as const);
+---
+
+<figure class:list={['kb-flow', className]} data-reveal aria-label={label}>
+	{
+		layouts.map(([name, layout]) => (
+			<svg class={`kb-flow__svg kb-flow__svg--${name}`} viewBox={`-4 -4 ${layout.width + 8} ${layout.height + 8}`} aria-hidden="true" focusable="false">
+				{links.map(([from, to]) => (
+					<path class="kb-flow__link" d={path(layout, from, to)} pathLength="1" data-motion="draw" style={`--kb-i: ${of(from) * 3 + 2}`} />
+				))}
+				{links.map(([from, to]) => (
+					<rect class="kb-flow__token" x="-4" y="-4" width="8" height="8" style={`offset-path: path('${path(layout, from, to)}'); --kb-flow-at: ${of(from)}`} />
+				))}
+				{nodes.map((n) => {
+					const p = layout.at[n.id]!;
+					return (
+						<g class="kb-flow__node" data-accent={n.accent ? '' : undefined} transform={`translate(${p.x} ${p.y})`}>
+							{/* Safari lets an animated CSS transform replace the position above, so the motion is a group of its own. */}
+							<g data-motion="set" style={`--kb-i: ${of(n.id) * 3}`}>
+							<rect class="kb-flow__card" width={W} height={H} />
+							{n.glyph && (
+								<g transform="translate(12 14)">
+									<rect class="kb-flow__tile" width="32" height="32" />
+									<path class="kb-flow__glyph" d={n.glyph} transform="translate(4 4)" />
+								</g>
+							)}
+							<text class="kb-flow__label" x={n.glyph ? 56 : 14} y={n.meta ? 27 : 35}>
+								{n.label}
+							</text>
+							{n.meta && (
+								<text class="kb-flow__meta" x={n.glyph ? 56 : 14} y="45">
+									{n.meta}
+								</text>
+							)}
+							</g>
+						</g>
+					);
+				})}
+			</svg>
+		))
+	}
+	<ol class="kb-flow__text">
+		{nodes.map((n) => <li>{n.label}{n.meta ? `: ${n.meta}` : ''}</li>)}
+	</ol>
+</figure>
+
+<script>
+	import { revealOnView } from './index';
+
+	revealOnView(document, '.kb-flow');
+</script>

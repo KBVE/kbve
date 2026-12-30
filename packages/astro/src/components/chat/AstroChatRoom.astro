@@ -1,0 +1,55 @@
+---
+import { chatRoomMarkup } from './view/markup';
+
+interface Props {
+	wsUrl?: string;
+}
+
+const { wsUrl = 'wss://chat.kbve.com/ws' } = Astro.props;
+---
+
+<Fragment set:html={chatRoomMarkup(wsUrl)} />
+
+<script is:inline>
+	(() => {
+		const root = document.getElementById('kbve-chat-root');
+		if (!root) return;
+		const read = (key) => {
+			try {
+				return JSON.parse(localStorage.getItem(key) || 'null');
+			} catch {
+				return null;
+			}
+		};
+		const layout = read('kbve-chat:layout') || {};
+		for (const side of ['rail', 'users']) {
+			if (layout[side] === 'closed') root.dataset[side] = 'closed';
+		}
+		const me = read('kbve-chat:me');
+		if (!me || !me.nick) return;
+		root.dataset.auth = 'auth';
+		for (const name of ['me-nick']) {
+			const el = root.querySelector(`[data-chat="${name}"]`);
+			if (el) el.textContent = me.nick;
+		}
+		for (const name of ['me-avatar', 'me-panel-avatar', 'composer-avatar']) {
+			const el = root.querySelector(`[data-chat="${name}"]`);
+			if (!el) continue;
+			if (me.avatar) {
+				const img = document.createElement('img');
+				img.src = me.avatar;
+				img.alt = '';
+				el.replaceChildren(img);
+			} else {
+				el.textContent = me.nick.charAt(0).toUpperCase();
+			}
+		}
+	})();
+</script>
+
+<script>
+	import { mountChatRoom } from './view/room';
+
+	const root = document.getElementById('kbve-chat-root');
+	if (root) mountChatRoom(root);
+</script>
