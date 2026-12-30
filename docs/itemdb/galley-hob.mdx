@@ -1,0 +1,62 @@
+---
+title: 'Galley Hob'
+template: splash
+sidebar:
+    label: 'Galley Hob'
+    hidden: true
+description: |
+    A ship's galley counter with a cooking plate let into its top, drawing on the core for its heat.
+lore: |
+    The galley is where a crew learns who is on board: who cooks, who eats, and who washes up.
+ref: 'galley-hob'
+key: 1524
+id: '01M8H9NPSFN23H13ZQWPGHWBBS'
+reviewed: '2024-01-01'
+name: 'Galley Hob'
+type_flags: 65536
+img: '/assets/items/ship/galley-hob.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 400
+sell_price: 200
+emoji: '🍳'
+weight: 14.0
+model_ref: 'kitchen__sm_kitchen_01'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 3
+    height: 2
+module:
+    kind: 'utility'
+    facility: 'hearth'
+    stats:
+        - stat: 'power'
+          add: -1
+        - stat: 'mass'
+          add: 1
+recipes:
+    - skill: 'engineering'
+      skill_level: 2
+      xp_reward: 40
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 4
+          - item_ref: 'spare-battery'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the place it stands at in the kit's own layout.
+
+</ItemLeaf>

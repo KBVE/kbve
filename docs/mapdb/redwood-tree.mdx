@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A massive ancient redwood tree that provides abundant wood"
 type: "resource_node"
+tags:
+    - dungeon
 sub_kind: "redwood"
 img: "/assets/mapdb/tree/redwood/redwood_tree.png"
 interactable: true
@@ -25,6 +27,8 @@ pixels_per_unit: 25
 pivot_x: 0.5
 pivot_y: 0.5
 sorting_layer: "Foreground"
+collision_radius: 0.75
+collision_height: 15.0
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

@@ -1,0 +1,51 @@
+---
+title: Barrow Skeleton
+template: splash
+sidebar:
+  label: Barrow Skeleton
+  hidden: true
+description: >
+  The old dead of the barrows under ChuckRPG's valley, up again and still in
+  a piece of what they were buried in. Half of them have a few coins left.
+ref: barrow-skeleton
+id: 01MANTDTEEY7JYCZA2FZACX2A7
+name: Barrow Skeleton
+type_flags: 1
+rarity: common
+personality: stoic
+rank: normal
+family: undead
+level: 1
+games:
+  - chuckrpg
+tags:
+  - chuckrpg
+stats:
+  hp: 35
+  max_hp: 35
+  attack: 5
+  defense: 1
+  speed: 2
+  armor: 0
+behavior:
+  movement_type: patrol
+  first_strike: true
+loot:
+  entries:
+    - item_ref: 'coin'
+      drop_rate: 0.5
+      min_quantity: 1
+      max_quantity: 4
+faction:
+  faction_id: hostile
+name_key: creature.barrow-skeleton
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The skeleton of ChuckRPG's barrows. It strikes as hard as the bandits it shares
+them with.
+
+</NpcLeaf>

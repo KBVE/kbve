@@ -1,0 +1,152 @@
+---
+title: Minion
+template: splash
+sidebar:
+  label: Minion
+  hidden: true
+description: >
+  A small golem raised from the ground underfoot by Summon Minion. It follows
+  whoever raised it for an hour and shoves what threatens them. Rare Icon
+  summon.
+ref: minion
+id: 01M3W304M2FZVB5R5Y8CVX4H2M
+name: Minion
+type_flags: 128
+rarity: common
+personality: stoic
+rank: minion
+family: construct
+level: 1
+stats:
+  hp: 10
+  max_hp: 10
+  attack: 0
+  defense: 2
+  speed: 3
+  max_ep: 80
+behavior:
+  movement_type: 'scripted'
+  first_strike: false
+abilities: []
+faction:
+  faction_id: party
+sprites:
+  - folder: golem
+    frame_width: 32
+    frame_height: 32
+    columns: 4
+    ground_row: 23
+    facings:
+      - facing: south
+        row: 0
+      # The pack's middle row faces east. The art gives no cue, and guessing
+      # west once had minions walk backwards.
+      - facing: east
+        row: 1
+      - facing: west
+        of: east
+        mirror: true
+      - facing: north
+        row: 2
+    clips:
+      # Two-frame idles bounce: looped, they snap back every cycle.
+      - motion: idle
+        file: idle.png
+        frames: 2
+        hold_secs: 0.42
+        play: bounce
+      - motion: walk
+        file: walk.png
+        frames: 4
+        hold_secs: 0.16
+        play: loop
+      - motion: hurt
+        file: hurt.png
+        frames: 2
+        hold_secs: 0.09
+        play: once
+      - motion: death
+        file: death.png
+        frames: 3
+        hold_secs: 0.2
+        play: once
+      - motion: water_idle
+        file: water_idle.png
+        frames: 2
+        hold_secs: 0.42
+        play: bounce
+      - motion: swim
+        file: water_swim.png
+        frames: 4
+        hold_secs: 0.16
+        play: loop
+      - motion: water_death
+        file: water_sink.png
+        frames: 3
+        hold_secs: 0.2
+        play: once
+      - motion: water_hurt
+        file: water_hurt.png
+        frames: 2
+        hold_secs: 0.09
+        play: once
+  - form: risen
+    folder: eris
+    frame_width: 64
+    frame_height: 64
+    columns: 10
+    ground_row: 48
+    facings:
+      - facing: south
+        row: 0
+      - facing: east
+        row: 1
+      - facing: north
+        row: 2
+      - facing: west
+        row: 3
+    clips:
+      - motion: idle
+        file: Idle.png
+        frames: 5
+        hold_secs: 0.2
+        play: loop
+      - motion: walk
+        file: Walk.png
+        frames: 4
+        hold_secs: 0.12
+        play: loop
+      - motion: attack
+        file: Attack.png
+        frames: 10
+        hold_secs: 0.06
+        play: once
+      - motion: hurt
+        file: Hurt.png
+        frames: 5
+        hold_secs: 0.07
+        play: once
+      - motion: death
+        file: Death.png
+        frames: 6
+        hold_secs: 0.16
+        play: once
+      - motion: chop
+        file: Tools-Axe.png
+        frames: 5
+        hold_secs: 0.11
+        play: once
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A small golem raised from the ground underfoot. What it is made of is
+whatever its summoner stood on -- grass, sand, wet shore -- and it is named
+for it.
+
+It hits for the power of the spell that raised it rather than for its own
+attack, which is why its attack is nought.
+
+</NpcLeaf>

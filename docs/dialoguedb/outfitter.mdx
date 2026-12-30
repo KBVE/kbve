@@ -1,0 +1,92 @@
+---
+title: "Outfitter — Dialogue"
+template: splash
+sidebar:
+  label: "Outfitter"
+  hidden: true
+description: "Conversation graph for anyone keeping a leather-goods pitch on the market square."
+ref: "outfitter"
+id: "01M80GM5SJ48R45YWEQ8V25HTT"
+name: "Outfitter"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Stitched in the tannery up the way. Try them on."
+    - "Hello, {{player}}. Those boots of yours have seen things. Want some that haven't?"
+    - "Morning. Don't mind the smell, it means it's real leather."
+    - "Come and have a feel. Soft as you like, tough where it counts."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What needs covering?"
+  choices:
+    - id: "ask_boots"
+      label: "Will these boots last?"
+      next_node_id: "boots"
+      order: 0
+    - id: "ask_smell"
+      label: "What's that smell?"
+      next_node_id: "smell"
+      order: 1
+    - id: "ask_armour"
+      label: "Is leather enough on the road?"
+      next_node_id: "armour"
+      order: 2
+    - id: "ask_news"
+      label: "What do your customers say?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the pitch.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "boots"
+  kind: "random_line"
+  texts:
+    - "Longer than your feet will. Break them in a week and they'll be yours for years."
+    - "Double-stitched at the heel. That's where everyone's boots go, and nobody looks till it's gone."
+    - "They're stiff for a fortnight. After that they're the best friend you've got."
+    - "If they split in a season, bring them back. I'll be very surprised and very sorry."
+  next_node_id: "menu"
+- id: "smell"
+  kind: "random_line"
+  texts:
+    - "The vats. Every pair comes out of the tannery smelling of it. Wears off. Mostly."
+    - "That's the honest smell of hide. You'd worry if it smelled of roses."
+    - "Air them a week by the window. Or don't, and keep folk at a polite distance."
+    - "I don't smell it anymore. My family assures me I do."
+  next_node_id: "menu"
+- id: "armour"
+  kind: "random_line"
+  texts:
+    - "Pauldrons turn a branch, a knife, a bad day. Not a sword. Don't go looking for swords."
+    - "Gloves for the work, pauldrons for the walk. Goblins aren't fussy what they bite."
+    - "Iron's heavy and it rusts. Leather lets you run. Running is underrated."
+    - "Enough for the village roads. For the far roads, take a friend as well."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Herders want gloves, miners want boots, the watch want anything they don't pay for."
+    - "Somebody came back from the far road with one glove. Didn't say what had the other."
+    - "The tannery's short of hides this month. Ask the herders why. I'm sure it's a story."
+    - "Airship crews buy gloves by the dozen. Rope's hard on the hands up there."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind you break them in slow."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What anyone with a leather-goods pitch on the square says across the counter. It keeps no memory of the player: one graph is shared by every outfitter, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

@@ -17,6 +17,7 @@ type_flags: 0
 rarity: 'common'
 key: 0
 pixel_density: 64
+drafted: true
 tags:
     - games
     - itemdb
@@ -43,9 +44,7 @@ jsonld:
 ---
 
 import BentoShell from '@/components/hero/BentoShell.astro';
-import ItemRarityDirectory from '@/components/itemdb/ItemRarityDirectory.astro';
-
-export const backdrop = 'https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2400&auto=format&fit=crop';
+import ItemCatalog from '@/components/itemdb/ItemCatalog.astro';
 
 export const faqs = [
 	{ q: 'What is the KBVE item database?', a: 'A shared, versioned catalog of every item across our games — weapons, armor, consumables, materials, tools, and artifacts — with stats, rarities, prices, and lore. It is generated from MDX source in the monorepo and served both as pages and as a JSON API.' },
@@ -60,57 +59,28 @@ export const related = [
 	{ href: '/api/itemdb.json', title: 'JSON API', copy: 'The full catalog as machine-readable JSON, keyed by id, ref, name, and key.', icon: 'M16 18l6-6-6-6M8 6l-6 6 6 6' },
 ];
 
-<div class="item-hub" style={`--bento-hero-bg: url('${backdrop}')`}>
+<div class="item-hub">
 
-<section class="bento-hero bento-section not-content" aria-label="KBVE item database">
-	<div class="bento-hero__bg" aria-hidden="true"></div>
-	<div class="bento-hero__frame bento-frame">
-		<div class="bento-board bento-board--hero">
-			<div class="bento-cell bento-hero-copy bento-card bento-card--glass">
-				<span class="bento-badge bento-chip">
-					<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
-					<span>kbve itemdb · shared catalog</span>
-				</span>
-				<h1 class="bento-title">
-					The KBVE
-					<span class="bento-title__accent">Item Database.</span>
-				</h1>
-				<p class="bento-lede">
-					Every weapon, material, consumable, and artifact across our
-					games — one versioned catalog with stats, rarities, prices,
-					and lore, served as pages and a JSON API.
-				</p>
-				<div class="bento-cta">
-					<a class="bento-btn bento-btn--primary" href="#directory">
-						Browse the catalog
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
-					</a>
-					<a class="bento-btn bento-btn--ghost" href="/api/itemdb.json">JSON API</a>
-					<a class="bento-btn bento-btn--ghost" href="#faq">FAQ</a>
-				</div>
-			</div>
-
-			<div class="bento-cell bento-card bento-card--glass item-hub__intro">
-				<h2 class="bento-rulecard__title">Grouped by rarity</h2>
-				<p class="bento-rulecard__desc">
-					Items are organized by rarity tier — common through mythic.
-					Use the sidebar to jump to any item, or scroll the directory
-					below to browse a whole tier at once.
-				</p>
-			</div>
+<section class="bento-section not-content item-hub__top" aria-label="KBVE item database">
+	<div class="bento-frame item-hub__frame">
+		<header class="item-hub__head">
+			<h1 class="item-hub__title">The KBVE Item Database</h1>
+			<p class="item-hub__lede">
+				Every weapon, material, consumable, and artifact across our
+				games — one versioned catalog with stats, rarities, prices,
+				and lore, served as pages and a JSON API.
+			</p>
+			<nav class="item-hub__links" aria-label="On this page">
+				<a href="/api/itemdb.json">JSON API</a>
+				<a href="#faq">FAQ</a>
+				<a href="#related">Related databases</a>
+			</nav>
+		</header>
+		<div id="directory">
+			<ItemCatalog />
 		</div>
-
-		<nav class="bento-jump" aria-label="On this page">
-			<a class="bento-chip" href="#directory">Directory</a>
-			<a class="bento-chip" href="#faq">FAQ</a>
-			<a class="bento-chip" href="#related">Related</a>
-		</nav>
 	</div>
 </section>
-
-<BentoShell id="directory" eyebrow="Every item" heading="Browse by rarity">
-	<ItemRarityDirectory />
-</BentoShell>
 
 <BentoShell id="faq" eyebrow="FAQ" heading="Frequently asked questions">
 	<div class="bento-faq">
@@ -155,6 +125,52 @@ export const related = [
 	.item-hub {
 		--bento-accent: #f59e0b;
 		--bento-accent-2: #fbbf24;
+	}
+	.item-hub .item-hub__frame {
+		padding: 2rem 1.25rem 2.5rem;
+	}
+	@media (min-width: 640px) {
+		.item-hub .item-hub__frame { padding-inline: 1.75rem; }
+	}
+	.item-hub .item-hub__head {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		margin-bottom: 1.25rem;
+	}
+	.item-hub .item-hub__title {
+		margin: 0;
+		font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+		font-weight: 650;
+		line-height: 1.1;
+		letter-spacing: -0.015em;
+		color: var(--sl-color-white);
+	}
+	.item-hub .item-hub__lede {
+		max-width: 46rem;
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		color: var(--sl-color-gray-3);
+	}
+	.item-hub .item-hub__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.25rem;
+		font-size: 0.875rem;
+	}
+	.item-hub .item-hub__links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2rem;
+		color: var(--sl-color-accent-high);
+		text-decoration: none;
+	}
+	.item-hub .item-hub__links a:hover { text-decoration: underline; }
+	.item-hub .item-hub__links a:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+		border-radius: 0.25rem;
 	}
 	.item-hub .item-hub__intro {
 		display: flex;

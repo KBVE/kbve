@@ -11,13 +11,36 @@ lore: |
 ref: 'wooden-shield'
 key: 558
 id: '01KTVTRAB1652PDW4G4SV4PB2P'
+reviewed: '2024-01-01'
 name: 'Wooden Shield'
 type_flags: 514
+img: '/assets/items/misc/wooden-shield.png'
 rarity: 'common'
 stackable: false
 max_stack: 1
 buy_price: 18
 equipped: true
+tags:
+  - chuckrpg
+wear:
+  life: 260
+  per_use: 1
+  per_day: 0.5
+shield:
+  guard: 100
+  mends_per_second: 36
+  cover: 0.25
+  raise_seconds: 0.12
+  parry_seconds: 0.19
+  pace: 0.85
+  shove_seconds: 0.48
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 2
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

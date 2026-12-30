@@ -1,0 +1,105 @@
+---
+title: 'Fisher'
+template: splash
+sidebar:
+    label: 'Fisher'
+    hidden: true
+description: |
+    Out before the light with the nets, and back to sort the catch into the fish market's crates.
+ref: 'fisher'
+id: '01M4MNGNWZR1XC97GVH0TSYYKA'
+name: 'Fisher'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - town-pays
+    - works-at-fish_crate
+    - works-in-fish-market
+    - fishes
+routine:
+    stops:
+        - hour: 4.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 11.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 16.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} mends the nets I tear."
+    - trigger: 'greet'
+      messages:
+          - "Mind the nets."
+          - "Good catch today, or near enough."
+          - "Salt on everything, me included."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the river's low. Don't tell anyone where I go."
+          - "The wind's backing west."
+          - "Nets torn again."
+          - "Seals had half the haul."
+          - "Fog on the bar this morning."
+          - "The tide turned early."
+    - trigger: 'asleep'
+      messages:
+          - "Up at four. Let me be."
+          - "Mm... the tide... the nets..."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Sorts the catch into the crates of the fish market, by the `works-in-fish-market` tag, until the boats are worked.
+
+</NpcLeaf>

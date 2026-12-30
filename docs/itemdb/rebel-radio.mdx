@@ -11,6 +11,7 @@ lore: |
 ref: 'rebel-radio'
 key: 28
 id: '01JWCX61HFPET0VWXTZFDG4D06'
+reviewed: '2024-01-01'
 name: 'Rebel Radio'
 type_flags: 416
 img: '/assets/items/set/data/rebel-radio.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 1.2
 effects: 'Used to contact rebel factions, call support, or jam surveillance signals.'
 buy_price: 975
-durability: 800
+wear:
+  life: 800
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 5
 cooldown: 180
@@ -91,7 +95,6 @@ But it does blink... sometimes.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/rebel_radio_field.webp"
   defaultId="01HTXYZREB001"
   onChoice="trackChoice"
   options={[

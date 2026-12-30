@@ -1,0 +1,83 @@
+---
+id: "01M4Q2EBG9B9YNPMP9VKWVHF3W"
+ref: "dock-tower-16x16"
+drafted: false
+name: "Dock Tower (16x16)"
+title: "Dock Tower (16x16)"
+template: splash
+sidebar:
+    label: "Dock Tower (16x16)"
+    hidden: true
+description: "Airship dock tower: 16x16, four storeys up a stair at a time, its flights by turns on either side to a deck on top, open to its two lift cars on the east and to its two gangways, the north's at its east end and the west's at its south."
+type: "building"
+sub_kind: "tower"
+interactable: true
+blocks_movement: true
+footprint_width: 16
+footprint_height: 16
+footprint_shape: "rectangular"
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'flat'
+    rooms:
+        - { storey: 0, purpose: 'passage', x: 0, y: 0, w: 16, d: 16, name: "stair hall" }
+        - { storey: 1, purpose: 'passage', x: 0, y: 0, w: 16, d: 16, name: "stair hall" }
+        - { storey: 2, purpose: 'passage', x: 0, y: 0, w: 16, d: 16, name: "stair hall" }
+        - { storey: 3, purpose: 'passage', x: 0, y: 0, w: 16, d: 16, name: "stair hall" }
+        - { storey: 4, purpose: 'walk', x: 0, y: 0, w: 16, d: 16 }
+    openings:
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 0, y: 6, side: 'west', gap: 'door' }
+        - { storey: 0, x: 7, y: 15, side: 'north', gap: 'door' }
+        - { storey: 1, x: 0, y: 9, side: 'west', gap: 'slit' }
+        - { storey: 1, x: 9, y: 15, side: 'north', gap: 'slit' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 2, x: 0, y: 8, side: 'west', gap: 'slit' }
+        - { storey: 2, x: 7, y: 15, side: 'north', gap: 'slit' }
+        - { storey: 2, x: 1, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 3, x: 0, y: 9, side: 'west', gap: 'slit' }
+        - { storey: 3, x: 9, y: 15, side: 'north', gap: 'slit' }
+        - { storey: 3, x: 3, y: 0, side: 'south', gap: 'slit' }
+        - { storey: 4, x: 15, y: 1, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 2, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 3, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 4, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 5, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 6, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 7, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 8, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 9, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 10, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 11, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 12, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 13, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 15, y: 14, side: 'east', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 14, y: 15, side: 'north', gap: 'open_bay', onto_dock: true }
+        - { storey: 4, x: 0, y: 1, side: 'west', gap: 'open_bay', onto_dock: true }
+    stairs:
+        - { from: 0, x: 12, y: 1, climbs: 'north', wide: 2 }
+        - { from: 1, x: 1, y: 11, climbs: 'north', wide: 2 }
+        - { from: 2, x: 12, y: 1, climbs: 'north', wide: 2 }
+        - { from: 3, x: 1, y: 14, climbs: 'south', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'crate', x: 15, y: 15 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 0 }
+        - { storey: 1, piece: 'crate', x: 15, y: 15 }
+        - { storey: 2, piece: 'barrel', x: 0, y: 0 }
+        - { storey: 3, piece: 'crate', x: 15, y: 15 }
+    outside:
+        - { kind: 'ornament', piece: 'mast', x: 0.5, y: 15.5, z: 12.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Dock Tower (16x16)
+
+Airship dock tower: 16x16, four storeys up a stair at a time, its flights by turns on either side to a deck on top, open to its two lift cars on the east and to its two gangways, the north's at its east end and the west's at its south.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 16 by 16 tiles, four storeys and a deck. The deck is the top walk, at the height an airship ties up; its gaps marked `onto_dock` open onto the lift's cars and the gangways, which the tower's own rules walk. Its gangways stand at opposite ends of the north and west faces, so the two ships tied up there lie a whole core apart and each comes in and goes out clear of the other.

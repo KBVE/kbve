@@ -11,8 +11,10 @@ lore: |
 ref: 'crystal-armor'
 key: 95
 id: '01KKR7QNRC18GWKPEPKM2VDYWM'
+reviewed: '2024-01-01'
 name: 'Crystal Armor'
 type_flags: 514
+img: '/assets/items/equipment/crystal-armor.png'
 consumable: false
 stackable: false
 rarity: 'epic'
@@ -21,11 +23,23 @@ emoji: '💎'
 action: 'equip'
 tags:
   - discordsh
+  - rareicon
+wear:
+  life: 600
+  per_day: 0.5
+  worn_per_day: 20
 equipment:
   slot: 'chest'
   bonuses:
     armor: 6
     health: 10
+  garment:
+    slot: 'jacket'
+    pick: 3
+    dye: 'crystal'
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

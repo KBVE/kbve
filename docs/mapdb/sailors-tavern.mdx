@@ -1,0 +1,119 @@
+---
+id: "01M54JQY5FYHMKHM74NWQRDBFG"
+ref: "sailors-tavern"
+drafted: false
+name: "Sailors' Tavern"
+title: "Sailors' Tavern"
+template: splash
+sidebar:
+    label: "Sailors' Tavern"
+    hidden: true
+description: "A low stone tavern on the quay, timber above under slate: a taproom with its bar and casks and a door out to the berths, a kitchen behind, and two bunk rooms upstairs for crews ashore."
+type: "building"
+sub_kind: "tavern"
+interactable: true
+blocks_movement: true
+footprint_width: 13
+footprint_height: 8
+footprint_shape: "rectangular"
+services:
+    - { kind: "food", priority: 1, capacity: 0 }
+    - { kind: "sleep", priority: 0, capacity: 5 }
+building_layout:
+    walls: ['stone', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 8, d: 8, name: "taproom" }
+        - { storey: 0, purpose: 'kitchen', x: 8, y: 0, w: 5, d: 8 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 5, d: 8, name: "west bunk room" }
+        - { storey: 1, purpose: 'passage', x: 5, y: 0, w: 3, d: 8, name: "landing" }
+        - { storey: 1, purpose: 'bedroom', x: 8, y: 0, w: 5, d: 8, name: "east bunk room" }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 0, x: 6, y: 7, side: 'north', gap: 'door' }
+        - { storey: 0, x: 7, y: 6, side: 'east', gap: 'door' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 12, y: 2, side: 'east', gap: 'window' }
+        - { storey: 0, x: 12, y: 5, side: 'east', gap: 'window' }
+        - { storey: 0, x: 12, y: 7, side: 'north', gap: 'door' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 5, side: 'west', gap: 'window' }
+        - { storey: 1, x: 1, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 3, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 5, y: 5, side: 'west', gap: 'door' }
+        - { storey: 1, x: 7, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 9, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 12, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 12, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 9, y: 7, side: 'north', gap: 'window' }
+        - { storey: 1, x: 11, y: 7, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 6, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 5, y: 7 }
+        - { storey: 0, piece: 'ltable_x', x: 1, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 4, y: 2 }
+        - { storey: 0, piece: 'ltable_x', x: 5, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 1, y: 3 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 3 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 5, y: 1 }
+        - { storey: 0, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 0, piece: 'bar_x', x: 1, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 2, y: 5 }
+        - { storey: 0, piece: 'bar_x', x: 3, y: 5 }
+        - { storey: 0, piece: 'cask_s', x: 1, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 2, y: 7 }
+        - { storey: 0, piece: 'cask_s', x: 3, y: 7 }
+        - { storey: 0, piece: 'hearth', x: 8, y: 7 }
+        - { storey: 0, piece: 'table', x: 10, y: 3 }
+        - { storey: 0, piece: 'stool', x: 11, y: 3 }
+        - { storey: 0, piece: 'barrel', x: 12, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 12, y: 1 }
+        - { storey: 0, piece: 'chest', x: 8, y: 0 }
+        - { storey: 0, piece: 'sack', x: 11, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 0, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 2, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 4, y: 7 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'chest', x: 4, y: 0 }
+        - { storey: 1, piece: 'table', x: 2, y: 3 }
+        - { storey: 1, piece: 'stool', x: 3, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 10, y: 7 }
+        - { storey: 1, piece: 'bed_head_y', x: 12, y: 7 }
+        - { storey: 1, piece: 'chest', x: 8, y: 0 }
+        - { storey: 1, piece: 'chest', x: 12, y: 0 }
+        - { storey: 1, piece: 'table', x: 10, y: 3 }
+        - { storey: 1, piece: 'stool', x: 11, y: 3 }
+        - { storey: 1, piece: 'bunk_head_x', x: 0, y: 4 }
+        - { storey: 1, piece: 'bunk_head_e', x: 12, y: 4 }
+    outside:
+        - { kind: 'sign', piece: 'sign_inn_x', x: 5.0, y: 0.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Sailors' Tavern
+
+A low stone tavern on the quay, timber above under slate: a taproom with its bar and casks and a door out to the berths, a kitchen behind, and two bunk rooms upstairs for crews ashore.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 13 by 8 tiles, 2 storeys. The taproom opens both to the street and, at the back, to the quay; upstairs a landing parts the two bunk rooms, three beds in one and two in the other beside the kitchen chimney.

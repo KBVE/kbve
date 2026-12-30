@@ -1,0 +1,45 @@
+---
+title: 'Roast Meat'
+template: splash
+sidebar:
+    label: 'Roast Meat'
+    hidden: true
+description: |
+    A cut of meat browned over the coals, the fat run clear and the outside gone to crust.
+lore: |
+    What a traveller eats at a stranger's hearth, and what a stranger expects to be paid for.
+ref: 'roast-meat'
+key: 800
+id: '01M6896TAVKAXMBA1KHN3Z4YBY'
+reviewed: '2024-01-01'
+name: 'Roast Meat'
+type_flags: 8
+img: '/assets/items/food/roast-meat.png'
+rarity: 'common'
+emoji: '🍖'
+stackable: true
+max_stack: 20
+buy_price: 10
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 8
+  restore_energy: 24
+tags:
+  - rareicon
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Roasted at a hearth from [meat](/itemdb/meat/), which it outlasts and outfeeds.
+
+</ItemLeaf>

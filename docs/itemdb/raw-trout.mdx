@@ -1,0 +1,46 @@
+---
+title: 'Raw Trout'
+template: splash
+sidebar:
+    label: 'Raw Trout'
+    hidden: true
+description: |
+    A speckled river trout, cold and heavy for its length.
+lore: |
+    The river families call a trout a salmon that stayed home, and throw back the small ones out of pity.
+ref: 'raw-trout'
+key: 1400
+id: '01M7AMPFVR4RF0TME2C7YV9D0K'
+reviewed: '2024-01-01'
+name: 'Raw Trout'
+type_flags: 392
+img: '/assets/items/food/raw-trout.png'
+rarity: 'uncommon'
+emoji: '🐟'
+stackable: true
+max_stack: 20
+buy_price: 9
+consumable: true
+action: 'consume'
+pool_group: 'food'
+bonuses:
+    health: 20
+food:
+  doses: 1
+tags:
+  - rareicon
+wear:
+  life: 1
+  per_day: 1
+  spoils_into_ref: 'rotten-meat'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Comes up on the line with the salmon, less often. Grilled at a hearth into [grilled trout](/itemdb/grilled-trout/).
+
+</ItemLeaf>

@@ -1,5 +1,6 @@
 ---
 title: "Merchant — Dialogue"
+template: splash
 sidebar:
   label: "Merchant"
   hidden: true
@@ -98,4 +99,10 @@ nodes:
     - "If you are crossing, tell him the cart is still waiting."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Merchant's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

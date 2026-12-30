@@ -1,0 +1,121 @@
+---
+id: '01MARME2D1BN2F8ZZ1G2FD8VWB'
+ref: 'barrow-valley'
+name: 'Barrow Valley'
+title: 'Barrow Valley'
+sidebar:
+    label: 'Barrow Valley'
+    hidden: true
+description: 'Two valleys and the high pass between them, with a village by the barrows and another by the lake.'
+type: 'overworld'
+biome: 'mountain'
+tags:
+    - chuckrpg
+pois:
+    - ref: 'green'
+      name: 'The green'
+      type: 'village'
+      position:
+          x: -10
+          y: 0.0
+          z: 15
+      radius: 9
+    - ref: 'lakeside'
+      name: 'Lakeside'
+      type: 'village'
+      position:
+          x: -78
+          y: 0.0
+          z: -668
+      radius: 8
+objects:
+    - object_def_ref: 'peasants-house-large-b'
+      position:
+          x: -35
+          y: 0.0
+          z: 14
+      rotation_y: 2.865
+    - object_def_ref: 'peasants-house-large-a'
+      position:
+          x: -26
+          y: 0.0
+          z: -4
+      rotation_y: 208.557
+    - object_def_ref: 'peasants-house-medium-b'
+      position:
+          x: -8.5
+          y: 0.0
+          z: -2
+      rotation_y: 159.855
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -27
+          y: 0.0
+          z: -21
+      rotation_y: 5.73
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -12
+          y: 0.0
+          z: -19
+      rotation_y: -17.189
+    - object_def_ref: 'viking-medium-house-a'
+      position:
+          x: -96
+          y: 0.0
+          z: -653
+      rotation_y: -162
+    - object_def_ref: 'peasants-house-large-b'
+      position:
+          x: -53
+          y: 0.0
+          z: -656
+      rotation_y: 154.4
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -54
+          y: 0.0
+          z: -673
+      rotation_y: -78.2
+    - object_def_ref: 'peasants-house-medium-b'
+      position:
+          x: -63
+          y: 0.0
+          z: -690
+      rotation_y: 145.7
+    - object_def_ref: 'peasants-house-large-a'
+      position:
+          x: -82
+          y: 0.0
+          z: -692
+      rotation_y: -170.5
+    - object_def_ref: 'peasant-house-small-a'
+      position:
+          x: -82
+          y: 0.0
+          z: -650
+      rotation_y: -12.5
+    - object_def_ref: 'viking-small-house-a'
+      position:
+          x: -99
+          y: 0.0
+          z: -687
+      rotation_y: 69.9
+extensions:
+    - { key: paths, string_value: '16 17 8 16 -1 15 | -19 14.4 -26 14.4 | -13.5 6.3 -16 -4 -16 -12 | -16 22 -28 34 -31 50 -28 56 -17.5 56.6 1.5 59 16 58 | -112 -668 -98 -669 -86 -668 | -74 -661 -72 -650 -69 -640 -69 -632 | -70.5 -664.5 -66 -660 | -70 -669 -63 -671.5 | -75 -675.5 -69 -683 -67 -684.5 | -79 -676 -81 -685 | -84 -662.5 -92 -657 | -86 -671 -92 -679' }
+---
+
+The valley `apps/chuckrpg/game` is played in. Its ground is made from the game's
+own seed; this row says what is built on it. Each of `objects` is a house: the
+middle of all it covers, and which way it is turned. Each `village` of `pois` is
+a green its people meet on, as wide as its `radius`, and `paths` are lanes, as
+the Meadow has them.
+
+Saves and the zone know a house by its kind and its `z` to the metre, so one
+that stands is not moved, two of a kind never share a `z`, and new ones go last.
+The nearer a house is turned to a multiple of 90 degrees the better: allies find no
+way through a narrow door that lies aslant (`src/hamlet-ways.test.ts` walks them all). Lanes keep two metres from the four
+lamps of a green (`LAMPS` in `src/valley.ts`).
+
+After an edit: `moon run kbve-registry:generate proto-zod:rows`, then in the game
+`node bake/valley.mjs` and `node bake/rules.mjs`, as trees and stones give way.

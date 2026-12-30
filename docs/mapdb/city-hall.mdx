@@ -1,0 +1,127 @@
+---
+id: "01M4QZ0P91EC9BCKS3PFK19J8Y"
+ref: "city-hall"
+drafted: false
+name: "City Hall"
+title: "City Hall"
+template: splash
+sidebar:
+    label: "City Hall"
+    hidden: true
+description: "City hall: 12x10 in stone under slate, a great hall behind double doors with the records behind it, the council chamber above and the mayor's rooms at the top."
+type: "building"
+sub_kind: "city_hall"
+interactable: true
+blocks_movement: true
+footprint_width: 12
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "banker", priority: 3, capacity: 0 }
+building_layout:
+    walls: ['stone', 'stone', 'stone']
+    forecourt: 'marble'
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 12, d: 6, name: "the great hall" }
+        - { storey: 0, purpose: 'store', x: 0, y: 6, w: 12, d: 4, name: "the records" }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 12, d: 10, name: "the council chamber" }
+        - { storey: 2, purpose: 'work', x: 0, y: 0, w: 6, d: 10, name: "the mayor's office" }
+        - { storey: 2, purpose: 'bedroom', x: 6, y: 0, w: 6, d: 5 }
+        - { storey: 2, purpose: 'bedroom', x: 6, y: 5, w: 6, d: 5 }
+    openings:
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'double_door' }
+        - { storey: 0, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 10, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'window' }
+        - { storey: 0, x: 11, y: 3, side: 'east', gap: 'window' }
+        - { storey: 0, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 0, x: 11, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 11, y: 5, side: 'east', gap: 'window' }
+        - { storey: 1, x: 11, y: 8, side: 'east', gap: 'window' }
+        - { storey: 1, x: 0, y: 4, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 8, side: 'west', gap: 'window' }
+        - { storey: 1, x: 6, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 5, y: 2, side: 'east', gap: 'door' }
+        - { storey: 2, x: 5, y: 7, side: 'east', gap: 'door' }
+        - { storey: 2, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 11, y: 2, side: 'east', gap: 'window' }
+        - { storey: 2, x: 11, y: 7, side: 'east', gap: 'window' }
+        - { storey: 2, x: 0, y: 4, side: 'west', gap: 'window' }
+    stairs:
+        - { from: 0, x: 9, y: 6, climbs: 'west', wide: 2 }
+        - { from: 1, x: 1, y: 5, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'bench_x', x: 1, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 2, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 9, y: 2 }
+        - { storey: 0, piece: 'bench_x', x: 10, y: 2 }
+        - { storey: 0, piece: 'candles', x: 0, y: 5 }
+        - { storey: 0, piece: 'candles', x: 11, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 0, y: 9 }
+        - { storey: 0, piece: 'shelf_x', x: 1, y: 9 }
+        - { storey: 0, piece: 'shelf_x', x: 2, y: 9 }
+        - { storey: 0, piece: 'shelf_x', x: 3, y: 9 }
+        - { storey: 0, piece: 'chest', x: 5, y: 9 }
+        - { storey: 0, piece: 'table', x: 3, y: 7 }
+        - { storey: 0, piece: 'stool', x: 4, y: 7 }
+        - { storey: 1, piece: 'hearth', x: 6, y: 9 }
+        - { storey: 1, piece: 'ltable_x', x: 3, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 4, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 5, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 6, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 7, y: 4 }
+        - { storey: 1, piece: 'ltable_x', x: 8, y: 4 }
+        - { storey: 1, piece: 'bench_x', x: 3, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 4, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 5, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 6, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 7, y: 3 }
+        - { storey: 1, piece: 'bench_x', x: 8, y: 3 }
+        - { storey: 1, piece: 'chest', x: 11, y: 9 }
+        - { storey: 1, piece: 'candles', x: 4, y: 9 }
+        - { storey: 1, piece: 'candles', x: 8, y: 9 }
+        - { storey: 1, piece: 'shelf_x', x: 10, y: 9 }
+        - { storey: 2, piece: 'table', x: 3, y: 3 }
+        - { storey: 2, piece: 'stool', x: 3, y: 2 }
+        - { storey: 2, piece: 'chest', x: 0, y: 0 }
+        - { storey: 2, piece: 'shelf_x', x: 2, y: 9 }
+        - { storey: 2, piece: 'shelf_x', x: 3, y: 9 }
+        - { storey: 2, piece: 'shelf_x', x: 4, y: 9 }
+        - { storey: 2, piece: 'bed_head_y', x: 11, y: 4 }
+        - { storey: 2, piece: 'chest', x: 8, y: 0 }
+        - { storey: 2, piece: 'bed_head_y', x: 11, y: 9 }
+        - { storey: 2, piece: 'chest', x: 8, y: 9 }
+    outside:
+        - { kind: 'sign', piece: 'sign_arms_x', x: 11.5, y: 0.0, z: 3.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 3.0, y: 0.0, z: 6.0 }
+        - { kind: 'ornament', piece: 'banner_x', x: 9.0, y: 0.0, z: 6.0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# City Hall
+
+Where the city governs itself. The great hall below is open to anyone with business before the council; the records are kept behind it. The council sits in the chamber above, at one long table, and the mayor keeps the top floor.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 12 by 10 tiles, 3 storeys. Its forecourt is laid in marble, the town's paving giving way to it at its doors.

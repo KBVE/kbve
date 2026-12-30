@@ -1,0 +1,37 @@
+---
+id: "01MARQ1VPT4N8W2C6D0E5F7G9H"
+ref: "chuckrpg-thin-the-pack"
+drafted: false
+title: "Thin the Pack"
+description: "Wolves have been at the sheep again. Whoever brings the pack down is paid for it."
+category: "bounty"
+bounty_term: "dead"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "marque"
+hidden: false
+repeatable: true
+recommended_level: 0
+steps:
+  - id: "step-hunt"
+    title: "Kill timber wolves"
+    objectives:
+      - id: "obj-hunt"
+        description: "Kill timber wolves"
+        type: "kill"
+        target_refs:
+          - "timber-wolf"
+        required_amount: 4
+rewards:
+  currency: 35
+  xp: 20
+  xp_skill_ref: "shadowcraft"
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+A marque off the board at the inn in ChuckRPG, for a [Mercenary](/professiondb/shadowcraft) of level 0 or over.
+</Aside>

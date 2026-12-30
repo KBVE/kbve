@@ -11,6 +11,7 @@ lore: |
 ref: 'rubber-tire'
 key: 24
 id: '01JWCCEP0B8M6NPSXCW8XQPW6G'
+reviewed: '2024-01-01'
 name: 'Rubber Tire'
 type_flags: 412
 img: '/assets/items/skills/technology/materials/rubber_tire.png'
@@ -23,7 +24,10 @@ rarity: 'common'
 weight: 7.2
 effects: 'Used in crafting vehicles, playgrounds, traps, or bonfires.'
 buy_price: 90
-durability: 600
+wear:
+  life: 600
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 1
 cooldown: 2
@@ -86,7 +90,6 @@ In others, they use them to fuel the fire that burns those cultists out.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/tire_fire.webp"
   defaultId="01HTXYZTIR001"
   onChoice="trackChoice"
   options={[

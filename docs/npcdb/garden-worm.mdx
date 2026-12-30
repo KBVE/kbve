@@ -1,0 +1,131 @@
+---
+title: Garden Worm
+template: splash
+sidebar:
+  label: Garden Worm
+  hidden: true
+description: >
+  Burrowing soil beast. Rises from its own mound when something walks close,
+  bites, and goes back down. Venomous at the bottom rung — the bite is a
+  nuisance and the venom is the reason to step away. Rare Icon overworld
+  wildlife.
+ref: garden-worm
+id: 01M3100SKGE33Y7N5BG0X6SJ34
+name: Garden Worm
+type_flags: 1
+rarity: common
+personality: feral
+rank: normal
+family: beast
+level: 1
+tags:
+  - burrows
+stats:
+  hp: 8
+  max_hp: 8
+  attack: 2
+  defense: 0
+  speed: 2
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 20
+  max_ep: 20
+  strength: 3
+  agility: 4
+  intelligence: 1
+  will: 2
+  charisma: 1
+  move_speed: 0.25
+  rage: 0
+  max_rage: 20
+behavior:
+  movement_type: 'stationary'
+  first_strike: true
+  aggro_range: 56
+  leash_distance: 84
+  reach: 26
+  attack_every: 0.81
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The worm lunges from its mound and fastens onto {target}! {dmg} damage!'
+      - 'Soil sprays as the worm strikes — {target} takes {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The worm goes limp and slides back into its hole.'
+abilities:
+  - id: attack
+    name: Bite
+    damage: 2
+    status_effect: 'poison'
+    status_chance: 1.0
+    status_power: 2
+faction:
+  faction_id: hostile
+name_key: creature.garden_worm
+unit_type: 25
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: worm
+    file: worm.png
+    frame_width: 32
+    frame_height: 32
+    columns: 8
+    rows: 3
+    ground_row: 30
+    facings:
+      - facing: east
+        row: 0
+      - facing: west
+        of: east
+        mirror: true
+      # Turned square on, a worm keeps whichever side it was showing.
+      - facing: south
+        of: east
+      - facing: north
+        of: east
+    clips:
+      - motion: rise
+        row: 0
+        frames: 8
+        hold_secs: 0.07
+        play: once
+      # The last two cells of the attack row are empty.
+      - motion: attack
+        row: 1
+        frames: 6
+        hold_secs: 0.06
+        play: once
+        lands: 3
+      - motion: sink
+        row: 2
+        frames: 8
+        hold_secs: 0.07
+        play: once
+      # The last three cells of the rise and the first three of the attack,
+      # which the art draws as one sway across the row join.
+      - motion: idle
+        row: 0
+        column: 5
+        frames: 6
+        hold_secs: 0.24
+        play: bounce
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Burrowing soil beast, and the first thing in Rare Icon that fights back.
+
+Stationary by nature: it lives in one mound, rises when something comes near
+enough, and goes back down when it does not. The bite is small — two points —
+and the venom is what a player actually feels, six ticks at level two. Both
+wear off on their own, which is the point of a bottom rung.
+
+Eight health is two swings from an armed level-one player and six from a bare
+hand. That gap is deliberate; it is what drawing a weapon is for.
+
+</NpcLeaf>

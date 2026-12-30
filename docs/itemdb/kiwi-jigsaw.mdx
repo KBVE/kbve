@@ -11,6 +11,7 @@ lore: |
 ref: 'kiwi-jigsaw'
 key: 23
 id: '01JWB04MV4JB6P79G5ZF3XQ122'
+reviewed: '2024-01-01'
 name: 'Kiwi Jigsaw'
 type_flags: 411
 img: '/assets/items/set/memes/kbve/kiwi_jigsaw.png'
@@ -23,7 +24,10 @@ rarity: 'mythic'
 weight: 1.4
 effects: 'Emits a faint presence. May trigger fear or laughter depending on who is looking.'
 buy_price: 666
-durability: 999
+wear:
+  life: 999
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 0
 cooldown: 42069
@@ -89,7 +93,6 @@ No one's been able to remove the kiwi without breaking something important. Some
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/kiwi_jigsaw_shadow.webp"
   defaultId="01HTXYZKIW001"
   onChoice="trackChoice"
   options={[

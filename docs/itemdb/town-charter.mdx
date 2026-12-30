@@ -1,0 +1,58 @@
+---
+title: 'Town Charter'
+template: splash
+sidebar:
+    label: 'Town Charter'
+    hidden: true
+description: |
+    A long roll of parchment on two turned spindles, the town's name lettered in red at its head and the faction's seal hanging from it on a cord of its colours.
+lore: |
+    A faction that would rather be paid for a town than fight for it sells the charter: the right to hold the place, its lanes and its houses, under the faction's banner. The clerks price a charter by the houses standing in the town, and a charter sold back is bought again at a little less.
+ref: 'town-charter'
+key: 759
+id: '01M54JSB30YSPWCFFBARRDZKNZ'
+reviewed: '2024-01-01'
+name: 'Town Charter'
+type_flags: 4096
+img: '/assets/items/misc/town-charter.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 25000
+sell_price: 18000
+tradeable: false
+emoji: '📜'
+tags:
+  - rareicon
+  - treasury-150
+  - levy-2
+  - rent-5
+  - rent-keeps-100
+  - fine-10
+  - leaves-after-3
+  - stands-empty-1
+  - resettled-after-3
+  - takes-in-food-1
+  - takes-in-coins-30
+  - grows-after-5
+  - shrinks-after-10
+  - raided-every-2
+  - raiders-5
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+What a town for sale costs, by its houses: its `buy_price` is the faction's rate for one house standing in the town, and a town's price is that times every one. Its `sell_price` is what the faction gives back a house when the charter is sold to it again.
+
+Its `treasury-` tag is the copper a town's treasury holds at the start of the world for every house standing in it, which every till in the town draws its float from; its `levy-` tag the copper a day the treasury takes from each household that has it; its `rent-` tag the copper a day it pays whoever holds the deed to a house standing in the town; its `rent-keeps-` tag the copper of rent it keeps waiting for a holder who is away, past which it pays them no more until they come for it; its `fine-` tag the copper its watch takes from a thief felt at a commoner's purse, a merchant's three times that and a noble's eight, climbing with each offence.
+
+A town's people come and go by its charter too: a household that has gone `leaves-after-` days without food leaves its house, and a house left stands `stands-empty-` days before another household comes to it, which a town draws only while nobody in it is going without, its households hold `takes-in-food-` days of food and `takes-in-coins-` copper each, one with another. A town everybody has left is settled again from outside once a house has stood empty `resettled-after-` days. A place with every house lived in that would take another household in, and has done so for `grows-after-` days without a break, grows: a hamlet into a village, a village into a town, where it has room. A place that grew, and has had more of its houses standing empty than lived in for `shrinks-after-` days without a break, shrinks back a tier, never below the tier it was first laid out at.
+
+The realm's enemies come for its towns too: every `raided-every-` days, at noon, a band of `raiders-` sets out for one town that keeps a watch, fights whoever stands up to it there, and goes back the way it came if it is not beaten first.
+
+</ItemLeaf>

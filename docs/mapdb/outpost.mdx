@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A stone watchtower with a crenellated parapet, heraldic banner, and an arrow volley pool in the cellar. Anchors empire territory outside the Capital's radius."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "outpost"
 interactable: true
 destructible: true
@@ -21,7 +23,8 @@ footprint_height: 1
 footprint_shape: "rectangular"
 construction_time_secs: 30
 spawns_fully_built: false
-requires_in_territory: false  # Outpost anchors new territory — doesn't need existing
+# Outpost anchors new territory — doesn't need existing
+requires_in_territory: false
 cost_source: "faction_treasury"
 build_costs:
   - resource_type: "timber"

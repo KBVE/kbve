@@ -1,0 +1,102 @@
+---
+title: 'Ambrose Coldridge'
+template: splash
+sidebar:
+    label: 'Ambrose Coldridge'
+    hidden: true
+description: |
+    A mage on the far bank of the Friendslop crossing who has spent four years measuring where the mechs stand in the shallows, and has given up asking what they are.
+ref: 'ambrose-coldridge'
+id: '01M9S9STEF1H3Y5DVKBHC9G8H5'
+name: 'Ambrose Coldridge'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+level: 4
+role: 'Mage'
+stats:
+    hp: 35
+    max_hp: 35
+    attack: 2
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 90
+    strength: 5
+    agility: 8
+    intelligence: 15
+    will: 13
+    move_speed: 0.7
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - friendslop
+    - character
+    - bridge
+    - talker
+    - villager
+    - works-at-bridge
+    - along-the-bank
+    - town-pays
+    - wage-8
+    - far-bank
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 11.0
+          offset_x: 2.0
+          offset_z: 2.0
+          task: work
+        - hour: 16.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 23.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Mind the marks in the mud."
+          - "Same three feet of river. Every day."
+          - "You are standing in my light."
+    - trigger: 'asleep'
+      messages:
+          - "The water keeps its own count at night."
+person:
+    given: 'Ambrose'
+    family: 'Coldridge'
+    home_ref: 'rareford'
+dialogue_graph_refs:
+    - 'mage'
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<Card title="Ambrose" icon="star">
+	A mage who measures where the mechs stand in the shallows rather than what
+	they are. He will weigh Tam's guess about what they are waiting for, and
+	admit the boy is not wrong.
+</Card>
+
+<CardGrid>
+	<Card title="Where" icon="map">
+		The far bank of the Friendslop crossing, along from Wren's end of the
+		span.
+	</Card>
+	<Card title="Flags" icon="setting">
+		Reads `tam_guessed_the_mechs` to hear the guess, and sets
+		`mage_weighed_the_guess`, which finishes *What the Mechs Are Waiting For*.
+	</Card>
+</CardGrid>

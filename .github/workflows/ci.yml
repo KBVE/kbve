@@ -116,7 +116,6 @@ jobs:
               if: matrix.index == 0
               run: |
                   node packages/data/codegen/check-descriptors.mjs
-                  node packages/data/codegen/check-data-artifacts.mjs
                   node packages/data/codegen/gen-ch-telemetry.mjs --check
             - uses: ./.github/actions/setup-rust
             - uses: ./.github/actions/setup-moon

@@ -1,0 +1,53 @@
+---
+title: 'Arcane Counter'
+template: splash
+sidebar:
+    label: 'Arcane Counter'
+    hidden: true
+description: |
+    A wizard tower's counter, its top scored by a century of wands laid down to be looked at and never quite cleaned of chalk.
+lore: |
+    The chandler behind it sells the chapel's linen and the tower's wands to anyone with the coin, on the understanding that buying the hat does not make the wearer a mage.
+ref: 'arcane-counter'
+key: 750
+id: '01M53BEMQRFY7A645VYK87K49B'
+reviewed: '2024-01-01'
+name: 'Arcane Counter'
+type_flags: 1048576
+img: '/assets/items/furniture/arcane-counter.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 60
+sell_price: 30
+emoji: '🔮'
+weight: 25.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+place:
+  piece: 'stall_arcana'
+  mount: 'ground'
+  turned: ['stall_arcana_s', 'stall_arcana_e']
+  footprint:
+    low_x: -0.5
+    low_y: -0.27
+    high_x: 0.5
+    high_y: 0.27
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The counter a wizard tower's chandler keeps, and sells from: a stall indoors,
+by its `stall_` piece, so it is worked by the one row whose trade names it.
+Drawn as a shop's counter.
+
+</ItemLeaf>

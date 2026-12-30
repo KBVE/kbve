@@ -1,0 +1,39 @@
+---
+title: "Quist — Dialogue"
+template: splash
+sidebar:
+  label: "Quist"
+  hidden: true
+description: "What Quist says in a bubble when there is no errand to speak of."
+ref: "rentearth-quist"
+id: "01M9FNTYB03NFXNYX5RDNHSEEE"
+name: "Quist"
+default_speaker_ref: "01M9FNTYAXPFJWW63JE516Z5R5"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Quist, Concourse Mutual. Are you claiming or causing?"
+    - "Stand on the left, please. The right is under dispute."
+    - "If it's about the lift, the lift was found to be at fault."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "I don't post bounties. I post savings."
+    - "Everyone in Cirrus is insured against falling. Nobody has ever filed twice."
+    - "You carry a rifle and no policy number. I noticed."
+    - "There's a form for that. I wrote it angry, so it's short."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+A greeting first, then a line each time after.
+
+</DialogueLeaf>

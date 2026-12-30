@@ -11,8 +11,10 @@ lore: |
 ref: 'raw-beef'
 key: 522
 id: '01KPTSDW056ZG78N01E5NACTZ0'
+reviewed: '2024-01-01'
 name: 'Raw Beef'
 type_flags: 72
+img: '/assets/items/food/raw-beef.png'
 rarity: 'common'
 stackable: true
 max_stack: 20
@@ -20,8 +22,9 @@ buy_price: 18
 pool_group: 'food'
 food:
   restore_energy: 25
-  perishable: true
-  shelf_life_seconds: 86400
+wear:
+  life: 1
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

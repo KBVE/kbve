@@ -11,8 +11,10 @@ lore: |
 ref: 'cooked-egg'
 key: 528
 id: '01KPTSDW06HW10Z3RFW1K6XSW0'
+reviewed: '2024-01-01'
 name: 'Cooked Egg'
 type_flags: 8
+img: '/assets/items/food/cooked-egg.png'
 rarity: 'common'
 stackable: true
 max_stack: 24
@@ -22,8 +24,11 @@ action: 'consume'
 pool_group: 'food'
 food:
   restore_energy: 14
-  perishable: true
-  shelf_life_seconds: 259200
+tags:
+  - meal
+wear:
+  life: 3
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

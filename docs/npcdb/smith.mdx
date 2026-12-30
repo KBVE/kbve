@@ -1,0 +1,121 @@
+---
+title: 'Smith'
+template: splash
+sidebar:
+    label: 'Smith'
+    hidden: true
+description: |
+    Works a village forge at the anvil through the day, and takes the evening air on the square.
+ref: 'smith'
+id: '01M4MNGNWZAQBE3P72WAMQ0YHV'
+name: 'Smith'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+    - chuckrpg
+tags:
+    - villager
+    - wage-12
+    - works-at-anvil
+    - makes-iron-bar
+    - makes-copper-bar
+    - makes-pickaxe
+    - makes-felling-axe
+    - makes-hoe
+    - makes-iron-sword
+    - makes-fishing-rod
+    - makes-6
+    - uses-iron-ore
+routine:
+    days_on: 5
+    days_off: 1
+    stops:
+        - hour: 6.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-storage
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: hands
+          item_ref: leather-gloves
+        - slot: waist
+          item_ref: leather-belt
+        - slot: feet
+          item_ref: leather-boots
+extensions:
+  - { key: chuckrpg.buys, string_value: 'stone | copper-ore | tin-ore | coal | iron-ore | copper-bar | bronze-bar | iron-bar | iron-bolts | bronze-bolts | pickaxe | bronze-pickaxe | iron-pickaxe | felling-axe | hoe | fishing-rod | crude-lockpick | iron-lockpick | bronze-sword | iron-sword | iron-gauntlets | chain-mail | emerald | sapphire' }
+  - { key: chuckrpg.wares, string_value: 'arrow 10 | log 4 | vanguard-helm | vanguard-breastplate | vanguard-greaves | vanguard-gauntlets | vanguard-sabatons | chain-coif | chain-mail | chain-leggings | chain-gauntlets | chain-boots | kite-shield | iron-bolts 4 | rope' }
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} can't sleep for the hammer. Neither can I."
+    - trigger: 'greet'
+      messages:
+          - "Stand back from the forge."
+          - "Bring me iron and I'll make you something worth carrying."
+          - "An edge is only as good as the arm behind it."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, that hinge you wanted is done."
+          - "The forge needs new bellows."
+          - "Iron's dear since the mine flooded."
+          - "Three blades left to finish."
+          - "Horseshoes, always horseshoes."
+          - "That sword wasn't mine."
+    - trigger: 'asleep'
+      messages:
+          - "Hammer's down till morning."
+          - "Go away. Anvil's cold."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the anvil of whichever village building has one, by the `works-at-` tag; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`.
+
+</NpcLeaf>

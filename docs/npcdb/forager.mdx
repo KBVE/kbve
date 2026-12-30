@@ -1,0 +1,110 @@
+---
+title: 'Forager'
+template: splash
+sidebar:
+    label: 'Forager'
+    hidden: true
+description: |
+    Out along the hedges and the wood's edge from first light, back with a basket of whatever was ripe.
+ref: 'forager'
+id: '01M4MNGNWZ2AWN9B114S3319AV'
+name: 'Forager'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-hearth
+    - works-in-bothy
+    - makes-berry
+    - makes-mushroom
+    - makes-herb
+    - makes-apple
+    - makes-daisy
+    - makes-cornflower
+    - makes-16
+routine:
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: foresters-tunic
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} taught me which mushrooms kill you. Mostly by telling me."
+    - trigger: 'greet'
+      messages:
+          - "Mind the basket, the berries bruise."
+          - "Mushrooms are up after the rain."
+          - "There's sorrel by the ford, if you look."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I found your mushrooms. Don't eat the red ones."
+          - "The brambles are heavy this year."
+          - "Somebody's picked the chanterelles."
+          - "The herbs want drying."
+          - "Sloes aren't ready yet."
+          - "Boar in the beech wood again."
+    - trigger: 'asleep'
+      messages:
+          - "Up before the dew's off. Let me be."
+          - "Mm... the hedge... the far hedge..."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the hearth of a bothy, by the `works-in-bothy` tag, and forages the hedges and the wood's edge for it.
+
+</NpcLeaf>

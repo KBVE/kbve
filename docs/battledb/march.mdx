@@ -1,0 +1,39 @@
+---
+title: 'March'
+sidebar:
+    label: 'March'
+    hidden: true
+description: |
+    How an army on the march keeps together: one point walks for every squad of an order, and each soldier keeps its place round it.
+ref: 'march'
+id: '01M7P130XZP7QQ7P3RB4WGZYND'
+name: 'March'
+row: 'march'
+pace: 0.8
+ready: 0.6
+waits: 8
+near: 32
+shortest: 96
+queue: 8
+---
+
+An order to march does not send every soldier straight to its spot. The
+squads it names form up round the middle of the army, facing where they
+are going, and one point walks there for them at `pace`, four fifths of a
+body's walk. Each soldier is sent on to its place round that point as it
+goes, so the army arrives as the line it set out as rather than in a
+string of bodies each taking its own way.
+
+The point waits whenever fewer than `ready` of the soldiers it leads are
+within `near` of their places. A soldier fighting, down, or given up on
+its way is not counted, so one stuck behind a rock does not hold an army.
+After `waits` seconds of waiting, the march gives up on its shape and
+sends every soldier straight to its spot.
+
+A march shorter than `shortest` has no shape to keep, and goes straight.
+It still holds its army until its soldiers are there, so a march given
+after it waits its turn rather than going at once.
+
+A commander can give a march after the one an army is on, and it walks
+on from the first goal to the next. It holds up to `queue` of them; one
+more is refused.

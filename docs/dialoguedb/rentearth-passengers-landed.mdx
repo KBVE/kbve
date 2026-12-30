@@ -1,0 +1,71 @@
+---
+title: "Forty Thousand Passengers, Landed — Dialogue"
+template: splash
+sidebar:
+  label: "Forty Thousand Passengers, Landed"
+  hidden: true
+drafted: true
+description: "Halloran takes in the crate at Meridian."
+ref: "rentearth-passengers-landed"
+id: "01M9FNTYB208NW8C7SCJ35B8K8"
+name: "Forty Thousand Passengers, Landed"
+default_speaker_ref: "01M9FNTYB23CV70YQN57CCB8BK"
+entries:
+- node_id: "noise"
+  priority: 0
+nodes:
+- id: "noise"
+  kind: "line"
+  texts:
+    - "Is that my crate, or do you come with a noise?"
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "says"
+- id: "says"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Forty thousand, Okafor says."
+  presentation:
+    expression: "neutral"
+  next_node_id: "counted"
+- id: "counted"
+  kind: "line"
+  texts:
+    - "He'll have counted them. He counts things instead of visiting."
+  presentation:
+    layout: "box"
+  next_node_id: "bar"
+- id: "bar"
+  kind: "line"
+  texts:
+    - "The crate goes under the bar. After a moment the bar begins to hum."
+  presentation:
+    bubble: "narration"
+    layout: "box"
+  next_node_id: "owes"
+- id: "owes"
+  kind: "end"
+  texts:
+    - "Tell him they're in. And tell him he still owes me."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Halloran takes in the crate at Meridian.
+
+</DialogueLeaf>

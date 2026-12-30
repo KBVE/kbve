@@ -18,8 +18,8 @@ rank: normal
 family: humanoid
 level: 2
 stats:
-  hp: 55
-  max_hp: 55
+  hp: 60
+  max_hp: 60
   attack: 5
   defense: 2
   speed: 4
@@ -42,10 +42,34 @@ flavor_text:
   - trigger: death
     messages:
       - 'The bandit drops their club and crumples, coin spilling from their belt.'
+loot:
+  entries:
+    - item_ref: 'rations'
+      drop_rate: 0.3
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'bandage'
+      drop_rate: 0.25
+      min_quantity: 1
+      max_quantity: 2
+    - item_ref: 'bread'
+      drop_rate: 0.2
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'leather-gloves'
+      drop_rate: 0.04
+      min_quantity: 1
+      max_quantity: 1
+  max_drops: 2
+  gold_min: 14
+  gold_max: 42
 abilities:
   - id: attack
     name: Heavy Club
-    damage: 5
+    damage: 6
+  - id: shoot
+    name: Shortbow
+    damage: 6
 faction:
   faction_id: hostile
 equipment:

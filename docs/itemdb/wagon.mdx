@@ -1,0 +1,67 @@
+---
+title: 'Wagon'
+template: splash
+sidebar:
+    label: 'Wagon'
+    hidden: true
+description: |
+    A four-wheeled wagon with a covered box and a door at the back, drawn by its long shafts.
+lore: |
+    A wagon is the one thing a village will club together to buy. It goes to market full and comes back with whatever the market would not take.
+ref: 'wagon'
+key: 744
+id: '01M511CYK85ASNDYKXFF7XY8EX'
+reviewed: '2024-01-01'
+name: 'Wagon'
+type_flags: 1048576
+img: '/assets/items/furniture/wagon.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 180
+sell_price: 90
+emoji: '🛒'
+weight: 140.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - outdoor
+place:
+  piece: 'wagon'
+  mount: 'ground'
+  turned: ['wagon_x', 'wagon_y']
+  footprint:
+    low_x: -1.35
+    low_y: -0.75
+    high_x: 1.35
+    high_y: 0.75
+container:
+  storage_slots: 36
+recipes:
+    - skill: 'crafting'
+      skill_level: 15
+      xp_reward: 80
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 12
+          - item_ref: 'iron-ore'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

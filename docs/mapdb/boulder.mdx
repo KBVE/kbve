@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "A hefty chunk of quarried stone, the backbone of any mason's stockpile."
 type: "resource_node"
+tags:
+    - dungeon
 sub_kind: "stone"
 interactable: true
 destructible: true
@@ -25,6 +27,8 @@ pivot_x: 0.5
 pivot_y: 0.5
 sorting_layer: "Foreground"
 profession_action_ref: "gather-stone"
+collision_radius: 0.8
+collision_height: 1.0
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

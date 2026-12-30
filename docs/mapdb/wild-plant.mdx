@@ -1,0 +1,27 @@
+---
+id: "01MANYC9AV5ZXSE3G14QHV5V15"
+ref: "wild-plant"
+drafted: false
+name: "Wild Plant"
+title: "Wild Plant"
+template: splash
+sidebar:
+    label: "Wild Plant"
+    hidden: true
+description: "A flower, a mushroom, a bush of berries or a cactus of ChuckRPG's valley, picked by the stem and back again within the day."
+type: "resource_node"
+tags:
+    - chuckrpg
+sub_kind: "wild_plant"
+interactable: true
+destructible: true
+respawn_time_secs: 1200
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Wild Plant
+
+Whatever was picked, its root is left in the ground, and puts up another once nobody is by.
+
+<MapDBPanel data={frontmatter} />

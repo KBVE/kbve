@@ -1,0 +1,111 @@
+---
+title: 'Villager'
+template: splash
+sidebar:
+    label: 'Villager'
+    hidden: true
+description: |
+    Lives in a village house: out on the square whenever there is something to be out for, and home between.
+ref: 'villager'
+id: '01M4MNGNWZ6ZCKVSSAHHCVJP9M'
+name: 'Villager'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-6
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 9.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-merchant
+        - hour: 10.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 15.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.2
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "Ask {kin} at home, if you want the gossip."
+          - "{kin} keeps our hearth. I keep out of the way."
+    - trigger: 'greet'
+      messages:
+          - "Fine day for it."
+          - "Have you been up the Long Field yet?"
+          - "The baker's buns are worth the walk."
+    - trigger: 'chatter'
+      messages:
+          - "Morning, {them}."
+          - "{them}, is that rain coming or not?"
+          - "You'd know, {them}. You always know."
+          - "Did you hear the airship come in?"
+          - "Slimes by the creek again."
+          - "My hens stopped laying."
+          - "Rain by evening, mark me."
+          - "The baker's out of rye."
+          - "Who's the stranger with the sword?"
+    - trigger: 'asleep'
+      messages:
+          - "Who's there? Go home, it's the middle of the night."
+          - "Mmh... five more minutes..."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+One to each village house with a bed and nobody working in it; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`. Its `wage-` tag is the copper a day the town's treasury pays it for a day's labour, when the treasury has it.
+
+</NpcLeaf>

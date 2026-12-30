@@ -1,0 +1,64 @@
+---
+title: 'Aeris Drone'
+template: splash
+sidebar:
+    label: 'Aeris Drone'
+    hidden: true
+description: |
+    A combat drone folded flat into its carry case: four rotor arms tucked under the hull and a gun arm locked away beneath the lid. Use it and it unfolds, spins up and takes station at your shoulder as an Aeris Drone; recall it and it folds back into the case in your pack.
+lore: |
+    Sold to couriers and claim-walkers who cannot afford a second pair of eyes that eats. The case is the drone: there is nothing else in it but foam and the smell of new solder. It wakes keyed to whoever opens it, and it is not shy about what it will shoot for them.
+ref: 'aeris-drone-kit'
+key: 1510
+id: '01M81NAS4XMSDJYKDWEJDA6MM4'
+reviewed: '2024-01-01'
+name: 'Aeris Drone'
+type_flags: 8704
+img: '/assets/items/ship/aeris-drone-kit.png'
+consumable: true
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 2400
+sell_price: 1200
+emoji: '🛸'
+weight: 3.0
+action: 'consume'
+tags:
+  - rentearth
+  - companion
+  - drone
+use_effects:
+  - type: 'summon'
+    summon_ref: 'aeris-drone'
+recipes:
+    - skill: 'crafting'
+      skill_level: 20
+      xp_reward: 120
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'microchip-motherboard'
+            quantity: 1
+          - item_ref: 'spare-battery'
+            quantity: 2
+          - item_ref: 'scrap-metal'
+            quantity: 6
+credits: |
+    Aeris drone model from "Advanced Companion Drone System" by Kozak Interactive (Fab, Standard License).
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The carried form of the [Aeris Drone](/docs/npcdb/aeris-drone/), and its
+controller: from the case in the pack the drone is sent out and recalled, is
+repaired while it lies folded inside, and is fitted. Its
+[frame](/docs/vehicledb/aeris-drone/) has a mount on its back for a
+[Shield Emitter](/docs/itemdb/shield-emitter/) and a core two cells square for
+a [Micro Cell](/docs/itemdb/micro-cell/) and
+[Shield Capacitors](/docs/itemdb/shield-capacitor/). One drone out at a time.
+
+</ItemLeaf>

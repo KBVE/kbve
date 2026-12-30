@@ -11,8 +11,10 @@ lore: |
 ref: 'leather-vest'
 key: 92
 id: '01KKR7QNRC3B4Y2629KQY1YDB6'
+reviewed: '2024-01-01'
 name: 'Leather Vest'
 type_flags: 514
+img: '/assets/items/equipment/leather-vest.png'
 consumable: false
 stackable: false
 rarity: 'common'
@@ -21,20 +23,26 @@ emoji: '🥋'
 action: 'equip'
 tags:
   - discordsh
+  - chuckrpg
 equipment:
   slot: 'chest'
   bonuses:
     armor: 2
 recipes:
-    - skill: 'smithing'
+    - skill: 'leatherworking'
       skill_level: 1
       xp_reward: 15
       output_quantity: 1
       ingredients:
-          - item_ref: 'bone'
-            quantity: 2
-          - item_ref: 'log'
-            quantity: 2
+          - item_ref: 'leather'
+            quantity: 3
+grid:
+  width: 2
+  height: 3
+wear:
+  life: 150
+  per_day: 0.5
+  worn_per_day: 30
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

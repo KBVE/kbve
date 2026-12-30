@@ -1,0 +1,97 @@
+---
+title: "Storehouse Keeper — Dialogue"
+template: splash
+sidebar:
+  label: "Storehouse Keeper"
+  hidden: true
+description: "Conversation graph for the keeper of the town storehouse."
+ref: "storehouse-keeper"
+id: "01M80GM5X0QSXATFBSNZDJSHWW"
+name: "Storehouse Keeper"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Sign the tally if you're taking anything."
+    - "Sacks on the left, barrels on the right. You on the outside."
+    - "It's all counted, mind."
+    - "Hm. Not on my list. What do you want?"
+    - "Wipe your feet. Mud gets in the grain."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Say it quick, I'm mid-count."
+  choices:
+    - id: "ask_work"
+      label: "What does a storehouse keeper do?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_stores"
+      label: "What's kept in here?"
+      next_node_id: "stores"
+      order: 1
+    - id: "ask_key"
+      label: "Who gets to take things out?"
+      next_node_id: "key"
+      order: 2
+    - id: "ask_news"
+      label: "How's the harvest looking?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Let them get back to counting.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Count it in. Count it out. Count it again when the two don't match."
+    - "Keep the town's grain and salt dry, whole and where the tally says it is."
+    - "Hold the key. Hold the tally. Hold my temper."
+    - "The town pays me to say no to people. I'm good at it."
+    - "Watch the damp, watch the rats, watch anyone who says they were only looking."
+  next_node_id: "menu"
+- id: "stores"
+  kind: "random_line"
+  texts:
+    - "Grain, salt, oats, dried peas. Enough to see the village through a bad winter, if it's only one."
+    - "What the fields send in and what the town says we'll need. Those aren't always the same."
+    - "Sacks, barrels, crates, and the smell of all three."
+    - "Salt, mostly damp. The roof and I are discussing it."
+    - "More than you'd think, less than the tally says. Working on that."
+  next_node_id: "menu"
+- id: "key"
+  kind: "random_line"
+  texts:
+    - "Whoever the town says, with a mark on the tally. Nobody else."
+    - "The key's on this cord round my neck. It doesn't come off for anyone."
+    - "The mill, the bakers, the inn on a good week. You, never."
+    - "Ask the town for a chit. Bring me the chit. Then we'll talk."
+    - "Two crates went short and nobody knows a thing. So now nobody takes anything without me watching."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "The carts were late from the field. Rain, they say. Excuses, I say."
+    - "Somebody's been at the oats. Somebody small. Possibly a rat. Possibly not."
+    - "Fair. Enough to fill the left side. The right side's waiting on the barrels."
+    - "Rats in the far corner again. The cat's on strike."
+    - "The capital's taking a bigger share this year. They didn't ask; they wrote."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Don't take anything. I'll know."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Storehouse Keeper's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every storehouse keeper in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

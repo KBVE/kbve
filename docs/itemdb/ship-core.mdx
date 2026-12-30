@@ -1,0 +1,63 @@
+---
+title: 'Ship Core'
+template: splash
+sidebar:
+    label: 'Ship Core'
+    hidden: true
+description: |
+    The reactor in a hauler's engine room: one cabinet humming behind its panels, and every light, hob and drive aboard drawing on it.
+lore: |
+    A core that is not humming is the loudest thing on a ship.
+ref: 'ship-core'
+key: 1522
+id: '01M8H9NPSFTMR66C2YD8TQ86XC'
+reviewed: '2024-01-01'
+name: 'Ship Core'
+type_flags: 65536
+img: '/assets/items/ship/ship-core.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 3000
+sell_price: 1500
+emoji: '⚛️'
+weight: 30.0
+model_ref: 'ship_computer__sm_computer_06'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 3
+module:
+    kind: 'reactor'
+    stats:
+        - stat: 'power'
+          add: 30
+        - stat: 'mass'
+          add: 6
+recipes:
+    - skill: 'engineering'
+      skill_level: 5
+      xp_reward: 100
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'spare-battery'
+            quantity: 6
+          - item_ref: 'crystal-bar'
+            quantity: 1
+          - item_ref: 'scrap-metal'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the place it stands at in the kit's own layout.
+
+</ItemLeaf>

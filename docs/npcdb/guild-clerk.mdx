@@ -1,0 +1,109 @@
+---
+title: 'Guild Clerk'
+template: splash
+sidebar:
+    label: 'Guild Clerk'
+    hidden: true
+description: |
+    Writes up the merchants' guild's contracts and dues, and remembers every member who is behind on both.
+ref: 'guild-clerk'
+id: '01M4MNGNWZVQ0GA2JTXDERVK9R'
+name: 'Guild Clerk'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - mark-noble
+    - wage-12
+    - town-pays
+    - works-at-counter_x
+    - works-in-merchants-guild
+routine:
+    stops:
+        - hour: 7.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-banker
+        - hour: 8.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 22.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.7
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: green-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} says I talk in ledgers at supper."
+    - trigger: 'greet'
+      messages:
+          - "Dues are payable at the counter."
+          - "Members only past the rail."
+          - "Have you a contract to file?"
+    - trigger: 'chatter'
+      messages:
+          - "{them}, your dues are late. I'm only saying."
+          - "Three members behind on dues."
+          - "The charter wants renewing."
+          - "A caravan came in short."
+          - "The warehouse rents went up."
+          - "Ink's dear this year."
+    - trigger: 'asleep'
+      messages:
+          - "The guild sits again at eight."
+          - "Contracts keep till morning."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the counter of the merchants' guild, by the `works-in-merchants-guild` tag, before the shopkeeper a counter would otherwise have.
+
+</NpcLeaf>

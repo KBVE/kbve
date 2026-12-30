@@ -1,0 +1,40 @@
+---
+id: "01M315GS14VWMB2ENKRZJZ79QT"
+ref: "flower-poppy"
+drafted: false
+name: "Field Poppy"
+title: "Field Poppy"
+template: splash
+sidebar:
+    label: "Field Poppy"
+    hidden: true
+description: "Tall red cup on a hairy stem, thin enough that the sun comes through the petals and stains the ground beneath."
+type: "resource_node"
+sub_kind: "poppy"
+interactable: true
+destructible: true
+harvest_yield: 1
+max_amount: 50
+initial_amount: 50
+respawn_time_secs: 60
+harvest_time_ms: 500
+harvest_weight: 75
+spawn_weight: 0.3
+spawn_count: 20
+pixels_per_unit: 25
+pivot_x: 0.5
+pivot_y: 0.5
+sorting_layer: "Foreground"
+profession_action_ref: "gather-poppy"
+collision_radius: 0.3
+collision_height: 0.02
+blocks_movement: false
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Field Poppy
+
+Comes up in turned ground and nowhere else, so a stand of them says somebody dug here once. Shakes its seed out at a touch.
+
+<MapDBPanel data={frontmatter} />

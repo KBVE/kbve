@@ -1,0 +1,107 @@
+---
+title: 'Farmer'
+template: splash
+sidebar:
+    label: 'Farmer'
+    hidden: true
+description: |
+    Out to the fields at first light, in for the heat of the day, out again until the light goes, and early to bed.
+ref: 'farmer'
+id: '01M4Y5R269RZT2AQXPHJ1Q2917'
+name: 'Farmer'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 34
+    max_hp: 34
+    attack: 2
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 90
+    strength: 9
+    agility: 7
+    intelligence: 6
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - works-at-plough
+    - works-in-farmhouse
+    - grows-wheat
+    - grows-greens
+    - grows-carrot
+routine:
+    stops:
+        - hour: 5.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 13.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 19.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 2.0
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} minds the house while I mind the field."
+          - "{kin} says the rain will come. {kin} is usually right."
+    - trigger: 'greet'
+      messages:
+          - "Mind the furrows."
+          - "Rain by evening, if my knee's right."
+          - "Barley's coming up thin this year."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, your fence is down again."
+          - "Field's too wet to till."
+          - "Crows took half the seed."
+          - "We need rain, not this."
+          - "The cart axle's cracked again."
+          - "Turnips are coming on."
+    - trigger: 'asleep'
+      messages:
+          - "Mm... the north field... after the frost..."
+          - "Up before the cock. Go away."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works at the plough of every farmhouse that has one, by the `works-at-` and `works-in-farmhouse` tags; each stop's `task` says what the hours after it are for: `work`, `square`, `home` or `sleep`.
+
+</NpcLeaf>

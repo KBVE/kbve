@@ -1,0 +1,92 @@
+---
+title: "Physician — Dialogue"
+template: splash
+sidebar:
+  label: "Physician"
+  hidden: true
+description: "Conversation graph for whoever tends the sick at the infirmary."
+ref: "physician"
+id: "01M80GM5N5RMD7MMDQVTWB53RF"
+name: "Physician"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Sit, if you are hurt. Lie down, if you are worse."
+    - "Good day. You look well. That is rarer here than you would think."
+    - "Come in. Wash your hands first. Everyone does, here."
+    - "Hello. If it is not urgent, you will forgive me finishing this."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "How may I help you?"
+  choices:
+    - id: "ask_beds"
+      label: "Do the beds really help?"
+      next_node_id: "beds"
+      order: 0
+    - id: "ask_physick"
+      label: "What do you make at the table?"
+      next_node_id: "physick"
+      order: 1
+    - id: "ask_ailments"
+      label: "What brings most people in?"
+      next_node_id: "ailments"
+      order: 2
+    - id: "ask_town"
+      label: "How does the town keep, from here?"
+      next_node_id: "town"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to their work.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "beds"
+  kind: "random_line"
+  texts:
+    - "Rest and clean linen do more than most physick. The beds give both."
+    - "A body mends when it is still. The beds keep people still, which is the hard part."
+    - "Yes. Not by magic. By keeping you off your feet and out of the mud."
+    - "The wounded mend faster here. Mostly because I won't let them leave."
+  next_node_id: "menu"
+- id: "physick"
+  kind: "random_line"
+  texts:
+    - "Draughts for pain, antidotes for the careless, and a tonic the town insists I keep making."
+    - "Potions, mostly. Herbs from the foragers, boiled long and strained twice."
+    - "Antidotes. Somebody always eats the wrong mushroom."
+    - "Whatever the season calls for. Fevers in winter, cuts at harvest."
+  next_node_id: "menu"
+- id: "ailments"
+  kind: "random_line"
+  texts:
+    - "Cuts from the fields and burns from the bakery. Honest injuries."
+    - "The tannery men, for their hands. The wizard's students, for reasons they won't explain."
+    - "Falls. People do not look where they put their feet."
+    - "Goblin wounds, lately. From the far road. Fewer than the rumours say."
+  next_node_id: "menu"
+- id: "town"
+  kind: "random_line"
+  texts:
+    - "Healthy enough. The wells are clean. I would like it noted that I asked for that."
+    - "The watch brings me what they catch, now and then. Purse-lifters bruise as easily as anyone."
+    - "More travellers off the airships. More strange coughs. I keep the linen boiling."
+    - "Well. Wages are paid and people eat. Most of my trade begins when one of those fails."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Keep your cuts clean. I mean it."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a physician says at the physick table. It keeps no memory of the player: every physician shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

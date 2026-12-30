@@ -1,0 +1,66 @@
+---
+title: 'Ion Thruster'
+template: splash
+sidebar:
+    label: 'Ion Thruster'
+    hidden: true
+description: |
+    A small ion engine for a fighter's tail: a steady blue push that sips power rather than gulping it.
+lore: |
+    Every pilot's first engine, and the one they curse when something faster is behind them.
+ref: 'ion-thruster'
+key: 1500
+id: '01M817ZTR2998W8SJWS2M2X6JC'
+reviewed: '2024-01-01'
+name: 'Ion Thruster'
+type_flags: 65536
+img: '/assets/items/ship/ion-thruster.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'uncommon'
+buy_price: 600
+sell_price: 300
+emoji: '🔥'
+weight: 8.0
+tags:
+  - rentearth
+  - ship-module
+module:
+    kind: 'engine'
+    size: 'small'
+    stats:
+        - stat: 'speed'
+          add: 60
+        - stat: 'acceleration'
+          add: 40
+        - stat: 'power'
+          add: -3
+        - stat: 'mass'
+          add: 2
+recipes:
+    - skill: 'engineering'
+      skill_level: 20
+      xp_reward: 80
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 4
+          - item_ref: 'spare-battery'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

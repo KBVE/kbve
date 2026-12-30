@@ -2,20 +2,23 @@
 id: "01M0EMJVBA44C5P86VYYWW35DT"
 ref: "flower-daisy"
 drafted: false
-name: "Daisy"
-title: "Daisy"
+name: "Oxeye Daisy"
+title: "Oxeye Daisy"
 template: splash
 sidebar:
-    label: "Daisy"
+    label: "Oxeye Daisy"
     hidden: true
 description: "A cheerful white-and-yellow bloom that grows wherever the sun reaches bare soil."
 type: "resource_node"
+tags:
+    - dungeon
 sub_kind: "daisy"
 interactable: true
 destructible: true
 harvest_yield: 1
 max_amount: 50
 initial_amount: 50
+respawn_time_secs: 60
 harvest_time_ms: 500
 harvest_weight: 100
 spawn_weight: 0.3
@@ -25,11 +28,14 @@ pivot_x: 0.5
 pivot_y: 0.5
 sorting_layer: "Foreground"
 profession_action_ref: "gather-daisy"
+collision_radius: 0.3
+collision_height: 0.02
+blocks_movement: false
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
 
-# Daisy
+# Oxeye Daisy
 
 Simple and abundant, daisies are the first flower most children learn to pick without bruising the petals.
 

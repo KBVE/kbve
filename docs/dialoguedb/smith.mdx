@@ -1,0 +1,92 @@
+---
+title: "Smith — Dialogue"
+template: splash
+sidebar:
+  label: "Smith"
+  hidden: true
+description: "Conversation graph for any smith at a village forge."
+ref: "smith"
+id: "01M80GM5QK5026NB3ZWF27G4PS"
+name: "Smith"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Stand back from the forge."
+    - "Speak up. Anvil's louder than you."
+    - "Hm. What do you need?"
+    - "Make it quick. Iron cools."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well?"
+  choices:
+    - id: "ask_work"
+      label: "What are you making?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_iron"
+      label: "Where does the iron come from?"
+      next_node_id: "iron"
+      order: 1
+    - id: "ask_buy"
+      label: "Can I buy something?"
+      next_node_id: "buy"
+      order: 2
+    - id: "ask_news"
+      label: "Anything doing in town?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the anvil.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Pick heads. The mine eats them faster than I can draw them."
+    - "Hoes and axes. Whatever breaks, comes back, and goes out again."
+    - "A sword, now and then. Mostly a hoe. Hoes feed more people."
+    - "Bar stock. Iron and copper. Somebody else makes it into something."
+  next_node_id: "menu"
+- id: "iron"
+  kind: "random_line"
+  texts:
+    - "Out of the mine as ore, through the bench, into my fire. Then out as something useful."
+    - "Miners dig it, I melt it. Neither of us gets thanked."
+    - "Copper's easier. Iron's honest. I'll take honest."
+    - "Ore's been dirty lately. More slag than bar. I tell the miners. They shrug."
+  next_node_id: "menu"
+- id: "buy"
+  kind: "random_line"
+  texts:
+    - "Not from me. The ironmonger on the square sells what I make. I'd rather hit things than haggle."
+    - "Ask at the market. Everything there was here first."
+    - "I make it, someone else sells it. Keeps my hands black and my temper even."
+    - "If it's on the square, it's mine. If it's broken, bring it here."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Watch wants new blades. Means they think they'll need them."
+    - "Mine's going deeper. More picks. Same pay."
+    - "I take the air on the square of an evening. Most news finds me there. Most of it's wrong."
+    - "Goblins on the far road. Folk want axes that'll do for trees and other things."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the sparks."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any smith says over the anvil. It keeps no memory of the player: one graph is shared by every smith, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

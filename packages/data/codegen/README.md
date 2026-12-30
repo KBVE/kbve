@@ -2,6 +2,13 @@
 
 This directory contains **code generation tooling** that reads proto definitions and compiled descriptors to produce typed schemas for downstream applications.
 
+## The content tables are frozen here
+
+`gen-<table>-data.mjs` for itemdb, npcdb, mapdb, questdb, spelldb, dialoguedb and
+professiondb no longer runs: the rows under `docs/` follow `schemas/proto`, and
+`crates/kbve-registry` encodes them. The files those scripts wrote are kept as they
+were, because the older games still load them. Do not edit or regenerate them.
+
 ## Structure
 
 | File / Directory | Purpose |

@@ -1,0 +1,47 @@
+---
+title: 'Ice Shard Wand'
+template: splash
+sidebar:
+    label: 'Ice Shard Wand'
+    hidden: true
+description: |
+    A rod of pale ash with a splinter of blue ice bound to its tip that never quite melts.
+lore: |
+    Apprentices are handed one before they are trusted with a tome: it casts one spell, it casts it the moment it is asked, and it cannot be talked into anything else.
+ref: 'ice-shard-wand'
+key: 743
+id: '01M4Z22VBMA005MP70JNQ3RKEH'
+reviewed: '2024-01-01'
+name: 'Ice Shard Wand'
+type_flags: 513
+img: '/assets/items/tools/ice-shard-wand.png'
+rarity: 'common'
+stackable: false
+max_stack: 1
+buy_price: 9
+equipped: true
+tags:
+  - rareicon
+wear:
+  life: 300
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  garment:
+    slot: 'sword'
+    pick: 3
+    dye: 'wood'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Held in the sword hand, in the sword's place. With it drawn, the slash key
+looses an [Ice Shard](/spelldb/ice-shard) rather than swinging, for five
+mana a shard.
+
+</ItemLeaf>

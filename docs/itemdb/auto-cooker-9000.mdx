@@ -11,6 +11,7 @@ lore: |
 ref: 'auto-cooker-9000'
 key: 55
 id: '01JWN7TN1P44J963328VP0YNFF'
+reviewed: '2024-01-01'
 name: 'Auto Cooker 9000'
 type_flags: 4096
 img: '/assets/items/skills/cooking/structures/auto_cooker_9000.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 12.5
 effects: 'Can be deployed to automate cooking, enhance food quality, and reveal hidden recipe traits.'
 buy_price: 850
-durability: 500
+wear:
+  life: 500
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 6
 cooldown: 120
@@ -87,7 +91,6 @@ They say it once cooked a five course meal using only steam, quantum noise, and 
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/auto_cooker_9000.webp"
   defaultId="01HTXYZCOOK001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,24 @@
+---
+title: 'Army'
+sidebar:
+    label: 'Army'
+    hidden: true
+description: |
+    How a side is raised: its squads, and the generals who share them out.
+ref: 'army'
+id: '01M7RZ3SS1TQDV825WVB5FG4ZW'
+name: 'Army'
+row: 'army'
+squads: 6
+generals: 3
+---
+
+Each side of a war musters `squads` squads and `generals` generals, who
+lead an equal share of them each: the first general the first share, and
+so on. The table refuses an army whose squads do not share out evenly
+among its generals, or one with none of either.
+
+A general answers to the number after the last squad's, so an order can
+name a general as it names a squad. Squads, generals and both sides'
+soldiers are numbered in a byte on the wire, and the table refuses an
+army too large to number.

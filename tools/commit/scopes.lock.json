@@ -243,6 +243,7 @@
 		"kbve-proto",
 		"kbve-py",
 		"kbve-react-native",
+		"kbve-registry",
 		"kbve-spider",
 		"kbve-tauri",
 		"kbve-wgpu",

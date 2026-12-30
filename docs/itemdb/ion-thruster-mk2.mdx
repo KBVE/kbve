@@ -1,0 +1,70 @@
+---
+title: 'Ion Thruster Mk II'
+template: splash
+sidebar:
+    label: 'Ion Thruster Mk II'
+    hidden: true
+description: |
+    The ion thruster rebuilt around a bigger chamber: twice the push, a sharper turn, and twice the power it draws.
+lore: |
+    Nobody makes a Mk II from scratch. You fly the first one until you can afford to take it apart.
+ref: 'ion-thruster-mk2'
+key: 1501
+id: '01M817ZTR6T4RWADAZNWNW4SBW'
+reviewed: '2024-01-01'
+name: 'Ion Thruster Mk II'
+type_flags: 65536
+img: '/assets/items/ship/ion-thruster-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1800
+sell_price: 900
+emoji: '🔥'
+weight: 10.0
+tags:
+  - rentearth
+  - ship-module
+module:
+    kind: 'engine'
+    size: 'medium'
+    stats:
+        - stat: 'speed'
+          add: 120
+        - stat: 'acceleration'
+          add: 80
+        - stat: 'turn'
+          mul: 1.1
+        - stat: 'power'
+          add: -6
+        - stat: 'mass'
+          add: 3
+recipes:
+    - skill: 'engineering'
+      skill_level: 35
+      xp_reward: 140
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'ion-thruster'
+            quantity: 1
+          - item_ref: 'iron-bar'
+            quantity: 4
+          - item_ref: 'spare-battery'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

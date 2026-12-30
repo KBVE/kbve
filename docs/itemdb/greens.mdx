@@ -1,0 +1,51 @@
+---
+title: 'Greens'
+template: splash
+sidebar:
+    label: 'Greens'
+    hidden: true
+description: |
+    A bunch of cabbage leaves and kale tied with twine, still beaded with the morning's dew.
+lore: |
+    Cheap, plentiful and unloved, greens fill the pot when the meat runs out, which in most houses is most days.
+ref: 'greens'
+key: 758
+id: '01M54KY3MZRDEYTQ63MJJJM90Q'
+reviewed: '2024-01-01'
+name: 'Greens'
+type_flags: 72
+img: '/assets/items/food/greens.png'
+rarity: 'common'
+emoji: '🥬'
+stackable: true
+max_stack: 30
+buy_price: 3
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  restore_energy: 6
+tags:
+  - crated
+crop:
+  seed_ref: 'greens'
+  yield_ref: 'greens'
+  yield_per_tile: 4
+  grow_days: 2.0
+  sow_from: 0
+  sow_until: 6
+  stages: ['crop_wheat_sown', 'crop_greens_young', 'crop_greens_ripe']
+  stubble: 'crop_fallow'
+wear:
+  life: 5
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

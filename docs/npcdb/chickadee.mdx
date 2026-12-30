@@ -1,0 +1,109 @@
+---
+title: Chickadee
+template: splash
+sidebar:
+  label: Chickadee
+  hidden: true
+description: >
+  Small woodland songbird. The garden's middle bird in every respect. Cannot attack. Rare Icon overworld wildlife; one of twelve garden
+  bird species sharing a sprite sheet and a behaviour, differing in size,
+  quickness and wit.
+ref: chickadee
+id: 01M3107ERJDBMD5SNWJ8R47NA0
+name: Chickadee
+type_flags: 1
+rarity: common
+personality: cheerful
+rank: normal
+family: beast
+level: 1
+tags:
+  - flies
+stats:
+  hp: 4
+  max_hp: 4
+  attack: 0
+  defense: 0
+  speed: 8
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 50
+  max_ep: 50
+  strength: 1
+  agility: 14
+  intelligence: 3
+  will: 3
+  move_speed: 1.1
+  rage: 0
+  max_rage: 5
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The chickadee drops out of the air and does not get up.'
+abilities: []
+faction:
+  faction_id: wildlife
+name_key: creature.chickadee
+unit_type: 30
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: gardenbirds
+    file: birds.png
+    frame_width: 16
+    frame_height: 16
+    columns: 16
+    rows: 16
+    ground_row: 16
+    origin_column: 12
+    origin_row: 0
+    facings:
+      - facing: west
+        row: 0
+      - facing: east
+        of: west
+        mirror: true
+      - facing: south
+        of: west
+      - facing: north
+        of: west
+    clips:
+      - motion: fly
+        row: 0
+        frames: 4
+        hold_secs: 0.07
+        play: loop
+      - motion: hurt
+        row: 1
+        frames: 4
+        hold_secs: 0.09
+        play: once
+      - motion: sit
+        row: 2
+        frames: 4
+        hold_secs: 0.16
+        play: once
+      - motion: walk
+        row: 3
+        frames: 4
+        hold_secs: 0.13
+        play: loop
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Small woodland songbird. The garden's middle bird in every respect.
+
+Fearless out of all proportion to its size. Will scold a hawk from four feet away and consider the matter settled.
+
+No attack, like every garden bird: startled, it flinches and leaves. The
+energy is the one number anything leans on -- a flight spends a point of it
+and a bird on the grass earns it back.
+
+</NpcLeaf>

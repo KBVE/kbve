@@ -1,0 +1,65 @@
+---
+title: 'Fish Counter'
+template: splash
+sidebar:
+    label: 'Fish Counter'
+    hidden: true
+description: |
+    A fishmonger's slab: a boarded trestle under a stone top tilted to the buyer, fish laid across it in a row and a cleaver at its end.
+lore: |
+    Stone stays cold and wood keeps the smell, so a fishmonger's slab is both, and is scrubbed down with seawater twice a day whether it needs it or not.
+ref: 'fish-counter'
+key: 761
+id: '01M54QTEG97VRAGWM4CXBTCRJW'
+reviewed: '2024-01-01'
+name: 'Fish Counter'
+type_flags: 1048576
+img: '/assets/items/furniture/fish-counter.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 45
+sell_price: 22
+emoji: '🐠'
+weight: 30.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+place:
+  piece: 'fish_counter'
+  mount: 'ground'
+  turned: ['fish_counter_x', 'fish_counter_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.3
+    high_x: 0.5
+    high_y: 0.27
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 18
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+          - item_ref: 'stone'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

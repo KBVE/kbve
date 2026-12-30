@@ -1,0 +1,64 @@
+---
+title: 'Bread Shelf'
+template: splash
+sidebar:
+    label: 'Bread Shelf'
+    hidden: true
+description: |
+    A baker's rack backed against a wall, its three shelves laid with the morning's loaves.
+lore: |
+    By noon the top shelf is empty and by dusk the bottom one is sold at half price to whoever comes late. Yesterday's bread goes to the pigs or the poor, depending on the baker.
+ref: 'bread-shelf'
+key: 720
+id: '01M4QHMR9QA9BBB6XMRK7R6X5V'
+reviewed: '2024-01-01'
+name: 'Bread Shelf'
+type_flags: 1048576
+img: '/assets/items/furniture/bread-shelf.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 30
+sell_price: 15
+emoji: '🍞'
+weight: 18.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+  - storage
+place:
+  piece: 'bread'
+  mount: 'against'
+  turned: ['bread_x', 'bread_e', 'bread_s', 'bread_y']
+  footprint:
+    low_x: -0.46
+    low_y: -0.05
+    high_x: 0.46
+    high_y: 0.46
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 12
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

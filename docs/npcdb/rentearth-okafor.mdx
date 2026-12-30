@@ -1,0 +1,41 @@
+---
+title: 'Okafor'
+template: splash
+sidebar:
+    label: 'Okafor'
+    hidden: true
+description: |
+    Dispatches every ship off the High Pads, on time, and has not boarded one in nine years.
+ref: 'rentearth-okafor'
+id: '01M9FNTYB1HQ37QFNNVFF8DD00'
+name: 'Okafor'
+type_flags: 2052
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Broker, High Pads Dispatch'
+animation_set: 'gideon'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+    - cirrus-high-pads
+extensions:
+    - { key: rentearth.post, string_value: "537 1 -279 180" }
+    - { key: rentearth.wears, string_value: "soldier_v1 head=0 weapon=0" }
+dialogue_graph_refs:
+    - 'rentearth-okafor'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+His post is the dispatch line on the High Pads. He talks in short sentences with one eye on a board of departures, and is kinder about cargo than about people.
+
+</NpcLeaf>

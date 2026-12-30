@@ -1,0 +1,92 @@
+---
+title: "Collier — Dialogue"
+template: splash
+sidebar:
+  label: "Collier"
+  hidden: true
+description: "Conversation graph for whoever tends the charcoal heaps behind the lodge."
+ref: "collier"
+id: "01M80GM5J4RRXAV6FFAXTXQZWN"
+name: "Collier"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Stand upwind."
+    - "Hm. You can talk. Don't step on the turf."
+    - "Smoke's grey. That's fine. What do you want?"
+    - "Not much to see. That's how it should be."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well?"
+  choices:
+    - id: "ask_heap"
+      label: "How does the heap work?"
+      next_node_id: "heap"
+      order: 0
+    - id: "ask_smoke"
+      label: "What are you watching for?"
+      next_node_id: "smoke"
+      order: 1
+    - id: "ask_buyers"
+      label: "Who buys the coal?"
+      next_node_id: "buyers"
+      order: 2
+    - id: "ask_woods"
+      label: "Anything in the woods lately?"
+      next_node_id: "woods"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to it.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "heap"
+  kind: "random_line"
+  texts:
+    - "Logs stacked tight, turf over. Burn it slow, no air. Too much air and you get ash."
+    - "You're not burning the wood. You're starving it. There's a difference."
+    - "Days, it takes. Days of watching nothing happen."
+    - "Light it from the middle. Close every hole. Then wait."
+  next_node_id: "menu"
+- id: "smoke"
+  kind: "random_line"
+  texts:
+    - "The colour. White is wet wood. Grey is working. Blue means done."
+    - "A gap in the turf. You see a flame, you've lost the heap."
+    - "The wind. It shifts, the heap breathes. I don't let it."
+    - "Smoke going thin. That's the end of it."
+  next_node_id: "menu"
+- id: "buyers"
+  kind: "random_line"
+  texts:
+    - "The smith. Hotter than wood, cleaner too."
+    - "The bakers, some. The physician, for the stills. Anyone who needs heat without flame."
+    - "The town buys most. I don't ask what for."
+    - "Two logs go in, one coal comes out. Whoever pays for both gets it."
+  next_node_id: "menu"
+- id: "woods"
+  kind: "random_line"
+  texts:
+    - "Woodcutters say tracks past the far stand. Not deer."
+    - "Quiet. Too quiet, maybe. I don't go past the lodge at night."
+    - "Goblins on the far road. They don't come near the smoke. Smart of them."
+    - "Fewer trees. More heaps. That's the news."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the turf."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a collier says over a smouldering heap. It keeps no memory of the player: every collier shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

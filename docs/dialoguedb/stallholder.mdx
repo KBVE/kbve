@@ -1,0 +1,93 @@
+---
+title: "Stallholder — Dialogue"
+template: splash
+sidebar:
+  label: "Stallholder"
+  hidden: true
+description: "Conversation graph for anyone keeping a produce pitch on the market square."
+ref: "stallholder"
+id: "01M80GM5R3DDBHH91SY28MHQSJ"
+name: "Stallholder"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Fresh this morning. Most of it."
+    - "Hello, {{player}}. Have a look, touching's free, squeezing isn't."
+    - "Morning! Bread's still warm if you're quick."
+    - "Step in out of the crowd. Mind the apples, they roll."
+    - "There you are. I was hoping someone would come and stop me eating the berries."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What are you after?"
+  choices:
+    - id: "ask_fresh"
+      label: "What's freshest?"
+      next_node_id: "fresh"
+      order: 0
+    - id: "ask_square"
+      label: "What's the square like?"
+      next_node_id: "square"
+      order: 1
+    - id: "ask_supply"
+      label: "Where does it all come from?"
+      next_node_id: "supply"
+      order: 2
+    - id: "ask_news"
+      label: "Heard anything on the square?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the stall.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "fresh"
+  kind: "random_line"
+  texts:
+    - "The greens. Picked at dawn, and you can tell, they still look surprised."
+    - "Bread came out of the oven before the bell. After that, I make no promises."
+    - "Mushrooms are from this morning. The carrots are from this week. I'm honest about it."
+    - "Berries. Get them today. Tomorrow they're jam whether you like it or not."
+  next_node_id: "menu"
+- id: "square"
+  kind: "random_line"
+  texts:
+    - "Busy at the bell, dead by noon, busy again for an hour before dusk. Like breathing."
+    - "Awning up at dawn, counter laid by the bell, packed away before dark. Every day. I love it, mostly."
+    - "Everyone shouts. You learn to shout in a nice voice."
+    - "Best seat in the village. Everybody walks past me sooner or later."
+  next_node_id: "menu"
+- id: "supply"
+  kind: "random_line"
+  texts:
+    - "The fields round the village and the woods past them. The herbs I pick myself, so don't ask where."
+    - "Farmers sell to me, I sell to you. I'm the bit in the middle that smiles."
+    - "Bread's from the oven by the mill. Flour's from the mill. It's all one long chain of people being tired."
+    - "Whatever came in this morning. I restock at noon if the carts are kind."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Somebody's been lifting purses near the stalls. The watch chased one right through my apples."
+    - "Airships are bringing in fruit from somewhere warm. Dear as gold. Lovely, though."
+    - "The smith bought a carrot yesterday. Just one. I've been thinking about it ever since."
+    - "Talk of goblins on the far road. Bad for carts, bad for me. Eat local, I say."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back before I pack up."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What anyone with a produce pitch on the square says across the counter. It keeps no memory of the player: one graph is shared by every stallholder, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

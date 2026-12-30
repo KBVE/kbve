@@ -1,0 +1,66 @@
+---
+title: 'Rogue Drone'
+template: splash
+sidebar:
+    label: 'Rogue Drone'
+    hidden: true
+description: |
+    A quad-rotor drone gone feral: it holds station over open ground with its red eye on whatever flies near, and closes on anything that does.
+ref: 'rogue-drone'
+id: '01M81P98ME09DDT3MJV16C6R2M'
+name: 'Rogue Drone'
+type_flags: 136
+rarity: 'common'
+personality: 'aggressive'
+rank: 'minion'
+family: 'mechanical'
+element: 'fire'
+level: 8
+stats:
+    hp: 60
+    max_hp: 60
+    attack: 5
+    defense: 8
+    speed: 12
+    special_attack: 6
+    special_defense: 6
+    accuracy: 90
+    evasion: 105
+    crit_rate: 3
+    crit_damage: 1.5
+behavior:
+    movement_type: 'scripted'
+    first_strike: true
+    aggro_range: 60.0
+    can_flee: false
+flavor_text:
+    - trigger: 'near_death'
+      messages:
+        - "*The Rogue Drone's eye stutters and it drops a metre before it catches itself.*"
+spatial:
+    walk_speed: 5.0
+    run_speed: 8.0
+    can_fly: true
+    can_swim: false
+interaction:
+    is_interactable: false
+    is_attackable: true
+    is_targetable: true
+loot:
+    entries:
+        - item_ref: 'scrap-metal'
+          drop_rate: 0.9
+          min_quantity: 1
+          max_quantity: 4
+    max_drops: 1
+lore: |
+    Nobody owns them any more. They hang over open country in loose rings, sixty metres apart, and turn their single red eye on anything that flies inside it; a pilot learns their range before they learn to land.
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A quad-rotor drone gone feral: it holds station over open ground with its red eye on whatever flies near, and closes on anything that does.
+
+</NpcLeaf>

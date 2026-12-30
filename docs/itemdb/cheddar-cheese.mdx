@@ -11,6 +11,7 @@ lore: |
 ref: 'cheddar-cheese'
 key: 38
 id: '01JWG4CAABY3EHB65EBTG77J5A'
+reviewed: '2024-01-01'
 name: 'Cheddar Cheese'
 type_flags: 392
 img: '/assets/items/skills/cooking/materials/cheddar_cheese.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 0.6
 effects: 'Restores health and stamina. Increases charm with food-based NPCs.'
 buy_price: 60
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 35
@@ -41,6 +41,10 @@ scripts:
             staminaBoost: 8
             charmModifier: 1
             duration: 120
+wear:
+  life: 30
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -87,7 +91,6 @@ Its reign continues, unchallenged and glorious.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/cheddar_pride.webp"
   defaultId="01HTXYZCHED001"
   onChoice="trackChoice"
   options={[

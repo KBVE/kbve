@@ -1,0 +1,37 @@
+---
+title: "Greyjaw — Dialogue"
+template: splash
+sidebar:
+  label: "Greyjaw"
+  hidden: true
+description: "What Edda Pell says about Greyjaw: the offer, the reminder and the thanks."
+ref: "chuckrpg-greyjaw"
+id: "01MA3ZABE6QS1162V24NGBPP01"
+name: "Greyjaw"
+entries:
+- node_id: "offer"
+  priority: 0
+nodes:
+- id: "offer"
+  kind: "end"
+  texts:
+    - "The glade's quiet, but that pack had a leader. Big grey dog-wolf, jaw gone white; Hale calls him Greyjaw. He's dug in under the rocks south of the birch grove with what's left of them and this year's pups. Put him down and bring me his pelt, and you'll not be cold this winter."
+- id: "progress"
+  kind: "end"
+  texts:
+    - "Follow the path south past the signpost and on through the birches. The den's under the rocks at the far side. He howls before he comes, and once he's bleeding he bites deeper. Leave the pups be."
+- id: "done"
+  kind: "end"
+  texts:
+    - "That's him. That's the one that walked past my dog. Here, I sewed this out of the best of the glade pelts while I waited. It's warmer than it looks."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+The quest's `dialogue_hooks` name this graph for each of its hooks; the game shows its
+`offer` node when the quest is offered, `progress` while it is under way and `done` when it is
+handed in.
+
+</DialogueLeaf>

@@ -1,0 +1,142 @@
+---
+title: Bandit Leader
+template: splash
+sidebar:
+  label: Bandit Leader
+  hidden: true
+description: >
+  Holds the Meadow's bandit camp by being harder to put down than anyone in
+  it. Keeps by the fires and comes for whoever walks in.
+ref: bandit-leader
+id: 01MA3CPMGYK14A5JY63XKW0GPV
+name: Bandit Leader
+type_flags: 1
+rarity: uncommon
+personality: aggressive
+rank: elite
+family: humanoid
+level: 4
+tags:
+  - chuckrpg
+stats:
+  hp: 173
+  max_hp: 173
+  attack: 3
+  defense: 1
+  speed: 4
+  armor: 1
+  strength: 15
+  agility: 10
+  intelligence: 8
+  will: 12
+  move_speed: 0.62
+behavior:
+  movement_type: random_wander
+  first_strike: true
+  aggro_range: 10.0
+  wander_radius: 4.0
+  leash_distance: 26.0
+  enrage_multiplier: 2.5
+flavor_text:
+  - trigger: attack
+    messages:
+      - 'The bandit leader brings the cudgel down on {target}! {dmg} damage!'
+  - trigger: death
+    messages:
+      - 'The bandit leader drops to one knee, then the other.'
+  - trigger: rally
+    messages:
+      - 'To me! All of you, to me!'
+  - trigger: enrage
+    messages:
+      - 'The bandit leader roars, blood in its eyes.'
+  - trigger: frenzy
+    messages:
+      - 'Enough running! The bandit leader swings with everything it has.'
+abilities:
+  - id: attack
+    name: Cudgel
+    damage: 5
+  - id: cleave
+    name: Cleave
+  - id: charge
+    name: Charge
+    damage: 6
+  - id: rally
+    name: Rally the Camp
+  - id: enrage
+    name: Bloodrage
+  - id: whirlwind
+    name: Whirlwind
+intent_weights:
+  - ability_id: cleave
+    weight: 1
+    hp_threshold: 1.0
+  - ability_id: charge
+    weight: 1
+    hp_threshold: 1.0
+  - ability_id: rally
+    weight: 1
+    hp_threshold: 0.6
+  - ability_id: enrage
+    weight: 1
+    hp_threshold: 0.6
+  - ability_id: cleave
+    weight: 0.4
+    hp_threshold: 0.6
+  - ability_id: whirlwind
+    weight: 1
+    hp_threshold: 0.3
+  - ability_id: enrage
+    weight: 1
+    hp_threshold: 0.3
+spawn_rules:
+  - zone: meadow
+    spawn_weight: 1.0
+    max_active: 1
+    respawn_time_secs: 120
+loot:
+  entries:
+    - item_ref: 'chain-mail'
+      drop_rate: 0.4
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'iron-sword'
+      drop_rate: 0.4
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'leather-gloves'
+      drop_rate: 0.5
+      min_quantity: 1
+      max_quantity: 1
+    - item_ref: 'bandage'
+      drop_rate: 0.6
+      min_quantity: 2
+      max_quantity: 4
+  guaranteed_drops: 2
+  max_drops: 3
+  gold_min: 150
+  gold_max: 300
+  xp_reward: 350
+extensions:
+  - { key: chuckrpg.adds, string_value: camp-guard }
+  - { key: chuckrpg.fury_secs, int_value: 180 }
+  - { key: chuckrpg.title, string_value: 'Chief of the Camp' }
+faction:
+  faction_id: hostile
+name_key: creature.bandit-leader
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+The one the Meadow's bandits answer to, and the Meadow's first boss, fought in
+three phases. At first it cleaves the ground around it (step out of the ring)
+and charges from afar. At sixty percent it shouts for its camp guard, and from
+then on every blow it lands bleeds, with only the odd cleave. At thirty percent
+it stops cleaving and whirls instead. Three minutes into a fight it hits far
+harder, so it cannot be kited forever. Run past the camp and it gives up and
+heals.
+
+</NpcLeaf>

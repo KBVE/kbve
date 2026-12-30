@@ -1,0 +1,53 @@
+---
+id: "01MA3CQ1X0FZ2H9W3R6PJ8KA1T"
+ref: "chuckrpg-meadow-posies"
+drafted: false
+title: "Meadow Posies"
+description: "The physician wants flowers from the open grass, and nobody else will bend down for them."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-warden"
+turn_in_npc_refs:
+  - "meadow-warden"
+dialogue_hooks:
+  accept_ref: "chuckrpg-meadow-posies"
+  in_progress_ref: "chuckrpg-meadow-posies"
+  turn_in_ref: "chuckrpg-meadow-posies"
+steps:
+  - id: "step-collect"
+    title: "Pick meadow flowers"
+    objectives:
+      - id: "obj-collect"
+        description: "Pick meadow flowers"
+        type: "collect"
+        target_refs:
+          - "daisy"
+          - "field-poppy"
+          - "buttercup"
+          - "cornflower"
+          - "lavender"
+          - "wildflower"
+        required_amount: 8
+rewards:
+  currency: 30
+  xp: 40
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Warden Hale at the Meadow's spawn in ChuckRPG, and ticked by the zone server as it
+is done. A collect objective counts what the player carries; handing it in takes them.
+</Aside>

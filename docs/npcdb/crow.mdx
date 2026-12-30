@@ -1,0 +1,109 @@
+---
+title: Crow
+template: splash
+sidebar:
+  label: Crow
+  hidden: true
+description: >
+  Large corvid. Slow off the ground, and the cleverest thing in the garden. Cannot attack. Rare Icon overworld wildlife; one of twelve garden
+  bird species sharing a sprite sheet and a behaviour, differing in size,
+  quickness and wit.
+ref: crow
+id: 01M3107ERJTF7QKRK1C5N4P3SE
+name: Crow
+type_flags: 1
+rarity: common
+personality: cunning
+rank: normal
+family: beast
+level: 1
+tags:
+  - flies
+stats:
+  hp: 6
+  max_hp: 6
+  attack: 0
+  defense: 0
+  speed: 6
+  armor: 0
+  mp: 5
+  max_mp: 5
+  ep: 70
+  max_ep: 70
+  strength: 3
+  agility: 10
+  intelligence: 9
+  will: 6
+  move_speed: 0.9
+  rage: 0
+  max_rage: 5
+behavior:
+  movement_type: 'random_wander'
+  first_strike: false
+flavor_text:
+  - trigger: death
+    messages:
+      - 'The crow drops out of the air and does not get up.'
+abilities: []
+faction:
+  faction_id: wildlife
+name_key: creature.crow
+unit_type: 31
+default_weapon: 0
+dialogue_tree_id: 0
+sprites:
+  - folder: gardenbirds
+    file: birds.png
+    frame_width: 16
+    frame_height: 16
+    columns: 16
+    rows: 16
+    ground_row: 16
+    origin_column: 0
+    origin_row: 4
+    facings:
+      - facing: west
+        row: 0
+      - facing: east
+        of: west
+        mirror: true
+      - facing: south
+        of: west
+      - facing: north
+        of: west
+    clips:
+      - motion: fly
+        row: 0
+        frames: 4
+        hold_secs: 0.07
+        play: loop
+      - motion: hurt
+        row: 1
+        frames: 4
+        hold_secs: 0.09
+        play: once
+      - motion: sit
+        row: 2
+        frames: 4
+        hold_secs: 0.16
+        play: once
+      - motion: walk
+        row: 3
+        frames: 4
+        hold_secs: 0.13
+        play: loop
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Large corvid. Slow off the ground, and the cleverest thing in the garden.
+
+Remembers faces, and holds grudges against them for years. The tools are the part people find unsettling; the funerals are worse.
+
+No attack, like every garden bird: startled, it flinches and leaves. The
+energy is the one number anything leans on -- a flight spends a point of it
+and a bird on the grass earns it back.
+
+</NpcLeaf>

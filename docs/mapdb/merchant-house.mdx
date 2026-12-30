@@ -1,0 +1,83 @@
+---
+id: "01M4XZE5NCBDMMAYS80CRDQHAR"
+ref: "merchant-house"
+drafted: false
+name: "Merchant House"
+title: "Merchant House"
+template: splash
+sidebar:
+    label: "Merchant House"
+    hidden: true
+description: "Narrow to the street and deep behind it, stone below and timber above: a front room and a kitchen at the back downstairs, two bedrooms of two beds upstairs off a landing."
+type: "building"
+sub_kind: "townhouse"
+interactable: true
+blocks_movement: true
+footprint_width: 9
+footprint_height: 9
+footprint_shape: "rectangular"
+services:
+    - { kind: "sleep", priority: 0, capacity: 4 }
+building_layout:
+    walls: ['stone', 'timber_frame']
+    forecourt: 'brick'
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'y'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 9, d: 5 }
+        - { storey: 0, purpose: 'kitchen', x: 0, y: 5, w: 9, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 6, d: 4 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 4, w: 6, d: 5 }
+        - { storey: 1, purpose: 'passage', x: 6, y: 0, w: 3, d: 9 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 0, y: 6, side: 'west', gap: 'window' }
+        - { storey: 0, x: 2, y: 4, side: 'north', gap: 'door' }
+        - { storey: 0, x: 8, y: 6, side: 'east', gap: 'window' }
+        - { storey: 0, x: 2, y: 8, side: 'north', gap: 'window' }
+        - { storey: 0, x: 6, y: 8, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 7, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 0, y: 6, side: 'west', gap: 'window' }
+        - { storey: 1, x: 8, y: 6, side: 'east', gap: 'window' }
+        - { storey: 1, x: 2, y: 8, side: 'north', gap: 'window' }
+        - { storey: 1, x: 5, y: 8, side: 'north', gap: 'window' }
+        - { storey: 1, x: 5, y: 1, side: 'east', gap: 'door' }
+        - { storey: 1, x: 5, y: 6, side: 'east', gap: 'door' }
+    stairs:
+        - { from: 0, x: 7, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 5, y: 4 }
+        - { storey: 0, piece: 'table', x: 2, y: 2 }
+        - { storey: 0, piece: 'stool', x: 1, y: 2 }
+        - { storey: 0, piece: 'stool', x: 3, y: 2 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 0, piece: 'hearth', x: 1, y: 8 }
+        - { storey: 0, piece: 'table', x: 5, y: 6 }
+        - { storey: 0, piece: 'stool', x: 4, y: 6 }
+        - { storey: 0, piece: 'barrel', x: 8, y: 8 }
+        - { storey: 1, piece: 'bed_head_y', x: 1, y: 3 }
+        - { storey: 1, piece: 'bed_head_y', x: 3, y: 3 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'bed_head_y', x: 1, y: 8 }
+        - { storey: 1, piece: 'bed_head_y', x: 3, y: 8 }
+        - { storey: 1, piece: 'chest', x: 0, y: 4 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Merchant House
+
+Narrow to the street and deep behind it, stone below and timber above: a front room and a kitchen at the back downstairs, two bedrooms of two beds upstairs off a landing.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 9 by 9 tiles, 2 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

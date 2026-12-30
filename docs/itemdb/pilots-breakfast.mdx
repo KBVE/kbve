@@ -1,0 +1,63 @@
+---
+title: 'Pilot''s Breakfast'
+template: splash
+sidebar:
+    label: 'Pilot''s Breakfast'
+    hidden: true
+description: |
+    Two eggs, a cut of meat and fried hardtack, squared up on the plate like a docking bay.
+lore: |
+    Eaten an hour out, every time, by pilots who say they are not superstitious.
+ref: 'pilots-breakfast'
+key: 1563
+id: '01M9FM4B92BD70M3KX4HYV7GNK'
+reviewed: '2024-01-01'
+name: 'Pilot''s Breakfast'
+type_flags: 8
+img: '/assets/items/food/pilots-breakfast.png'
+rarity: 'uncommon'
+emoji: '🥓'
+stackable: true
+max_stack: 10
+buy_price: 34
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 20
+  restore_energy: 50
+  duration: 600
+  buff_effects:
+    - type: 'apply_effect'
+      effect_kind_custom: 'max-health'
+      amount: 20
+    - type: 'apply_effect'
+      effect_kind_custom: 'max-stamina'
+      amount: 15
+tags:
+  - rentearth
+  - meal
+recipes:
+    - skill: 'cooking'
+      skill_level: 2
+      xp_reward: 26
+      output_quantity: 1
+      facility: 'hearth'
+      ingredients:
+          - item_ref: 'egg'
+            quantity: 2
+          - item_ref: 'meat'
+            quantity: 1
+          - item_ref: 'rations'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Cooked at a ship's galley from [egg](/itemdb/egg/), [meat](/itemdb/meat/), [rations](/itemdb/rations/).
+
+</ItemLeaf>

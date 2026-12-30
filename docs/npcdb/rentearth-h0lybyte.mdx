@@ -1,0 +1,154 @@
+---
+title: 'h0lybyte'
+template: splash
+sidebar:
+    label: 'h0lybyte'
+    hidden: true
+description: |
+    The mark of RentEarth's first bounty: a hacker with a price on him, waiting under a column of his own code out on the rim of the Grand Deck.
+ref: 'rentearth-h0lybyte'
+id: '01M8RSZ0NNZJ7CE3MT9FB6MJE0'
+name: 'h0lybyte'
+type_flags: 33
+rarity: 'epic'
+personality: 'cunning'
+rank: 'rare_elite'
+family: 'humanoid'
+level: 5
+role: 'Bounty Target'
+animation_set: 'twinblast'
+games:
+    - rentearth
+tags:
+    - rentearth
+    - story
+    - bounty
+stats:
+    hp: 2400
+    max_hp: 2400
+    attack: 8
+    defense: 25
+    speed: 7
+abilities:
+    - id: 'packet-burst'
+      name: 'Packet Burst'
+      description: 'Sights down a red line, and sends three packets along it.'
+      power: 55
+    - id: 'null-field'
+      name: 'Null Field'
+      description: 'Marks the floor to be wiped. What stands in a mark when it fills is wiped with it.'
+      power: 140
+      is_aoe: true
+    - id: 'overflow'
+      name: 'Overflow'
+      description: 'A ring runs out from him over the floor. Jump it, or roll through.'
+      power: 120
+      is_aoe: true
+    - id: 'blink'
+      name: 'Blink'
+      description: 'He is not there. He is over there.'
+      power: 0
+intent_weights:
+    - ability_id: 'packet-burst'
+      weight: 3
+    - ability_id: 'null-field'
+      weight: 2
+    - ability_id: 'blink'
+      weight: 1
+    - ability_id: 'overflow'
+      weight: 3
+      hp_threshold: 0.66
+behavior:
+    movement_type: 'aggressive'
+    first_strike: true
+    aggro_range: 15.0
+    leash_distance: 24.0
+    wander_radius: 9.0
+    attack_every: 2.2
+    enrage_threshold: 0.33
+    enrage_multiplier: 1.4
+spatial:
+    walk_speed: 2.0
+    run_speed: 5.0
+extensions:
+    - { key: rentearth.at, string_value: "-60 0.7 165" }
+    - { key: rentearth.wears, string_value: "soldier_v1 head=0 weapon=sidearm_v1" }
+    - { key: rentearth.packet-burst.windup, float_value: 1.0 }
+    - { key: rentearth.packet-burst.speed, float_value: 24.0 }
+    - { key: rentearth.packet-burst.count, int_value: 3 }
+    - { key: rentearth.null-field.windup, float_value: 1.5 }
+    - { key: rentearth.null-field.radius, float_value: 3.2 }
+    - { key: rentearth.null-field.count, int_value: 1 }
+    - { key: rentearth.overflow.windup, float_value: 1.2 }
+    - { key: rentearth.overflow.radius, float_value: 24.0 }
+    - { key: rentearth.overflow.speed, float_value: 11.0 }
+    - { key: rentearth.blink.windup, float_value: 0.35 }
+flavor_text:
+    - trigger: 'engage'
+      messages:
+          - 'You took the contract. Did you read it?'
+    - trigger: 'stage'
+      messages:
+          - 'Backup restored. Again.'
+          - 'Enough. Purging you.'
+    - trigger: 'felled'
+      messages:
+          - 'You cannot... delete...'
+i18n:
+    es:
+        abilities:
+            packet-burst:
+                name: 'Ráfaga de Paquetes'
+            null-field:
+                name: 'Campo Nulo'
+            overflow:
+                name: 'Desbordamiento'
+            blink:
+                name: 'Parpadeo'
+        flavor_text:
+            engage:
+                - 'Aceptaste el contrato. ¿Lo leíste?'
+            stage:
+                - 'Copia restaurada. Otra vez.'
+                - 'Basta. Te voy a purgar.'
+            felled:
+                - 'No puedes... borrar...'
+    pt:
+        abilities:
+            packet-burst:
+                name: 'Rajada de Pacotes'
+            null-field:
+                name: 'Campo Nulo'
+            overflow:
+                name: 'Transbordamento'
+            blink:
+                name: 'Piscar'
+        flavor_text:
+            engage:
+                - 'Você aceitou o contrato. Chegou a ler?'
+            stage:
+                - 'Backup restaurado. De novo.'
+                - 'Chega. Vou te expurgar.'
+            felled:
+                - 'Você não pode... apagar...'
+loot:
+    entries:
+        - item_ref: 'datamind-matrix'
+          drop_rate: 1.0
+          min_quantity: 1
+          max_quantity: 1
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+## Overview
+
+The bounty the broker posts in Zero Hour is on h0lybyte, and killing him is the quest's last step. Once it is taken he waits where the first strip found his signal: out at the perimeter, on the open floor at the Grand Deck's rim, with nothing behind him but the drop. A column of scrolling green glyphs stands over him, to be seen from across the deck.
+
+Come near him or shoot at him and a wall of glyphs goes up round the fight. Whatever he is about to do shows in red first: the line **Packet Burst** will go down, the floor **Null Field** will wipe, and, once he is hurt, the ring **Overflow** sends out, to be jumped or rolled through. He **blinks** away from whoever corners him. Twice he goes down on his knees and restores himself, and nothing hurts him until he stands; the second time the wall turns red, and he is quicker. Fall, or leave, and he is whole again.
+
+He drops his [datamind matrix](/itemdb/datamind-matrix/).
+
+</NpcLeaf>

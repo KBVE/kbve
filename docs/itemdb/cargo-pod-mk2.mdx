@@ -1,0 +1,62 @@
+---
+title: 'Cargo Pod Mk II'
+template: splash
+sidebar:
+    label: 'Cargo Pod Mk II'
+    hidden: true
+description: |
+    A square pod twice the size of the first, braced so it weighs barely more.
+lore: |
+    The braces are the expensive part. The box is just a box.
+ref: 'cargo-pod-mk2'
+key: 1507
+id: '01M817ZTS3RMV8RV5FWRSGDKTS'
+reviewed: '2024-01-01'
+name: 'Cargo Pod Mk II'
+type_flags: 65536
+img: '/assets/items/ship/cargo-pod-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1200
+sell_price: 600
+emoji: '📦'
+weight: 12.0
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 2
+module:
+    kind: 'cargo'
+    stats:
+        - stat: 'mass'
+          add: 3
+recipes:
+    - skill: 'engineering'
+      skill_level: 30
+      xp_reward: 120
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'cargo-pod'
+            quantity: 1
+          - item_ref: 'iron-bar'
+            quantity: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

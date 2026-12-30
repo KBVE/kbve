@@ -1,0 +1,40 @@
+---
+title: 'Lavender Oil'
+template: splash
+sidebar:
+    label: 'Lavender Oil'
+    hidden: true
+description: |
+    A thumb-high vial of violet oil that takes the sting out of a bruise.
+lore: |
+    Two drops on a pillow are said to keep off bad dreams. The whole vial keeps off company.
+ref: 'lavender-oil'
+key: 1732
+id: '01MAR5C8E4Y0Z7N2J6PKWT3VGA'
+reviewed: '2026-12-25'
+name: 'Lavender Oil'
+img: '/assets/items/potion/lavender-oil.png'
+rarity: 'common'
+emoji: '🪻'
+type_flags: 8
+stackable: true
+max_stack: 20
+buy_price: 22
+consumable: true
+action: 'consume'
+use_effects:
+  - { type: 'heal', amount: 14 }
+cooldown: 20
+tags:
+  - chuckrpg
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Run through a still from [lavender](/itemdb/lavender/).
+
+</ItemLeaf>

@@ -1,0 +1,67 @@
+---
+title: 'Chest'
+template: splash
+sidebar:
+    label: 'Chest'
+    hidden: true
+description: |
+    A plank chest with an iron-banded lid, set at the foot of a bed or against a wall for clothes and keepsakes.
+lore: |
+    Everything a household cannot carry on its back goes in the chest, and the chest goes on the cart first. Its lock is more for the look of the thing; a chest is guarded by being heavy.
+ref: 'chest'
+key: 707
+id: '01M4QBDSYT1GBHSKH5XT0XS8VV'
+reviewed: '2024-01-01'
+name: 'Chest'
+type_flags: 1048576
+img: '/assets/items/furniture/chest.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 35
+sell_price: 17
+emoji: '🧰'
+weight: 15.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+  - holds-chested
+container:
+  storage_slots: 16
+place:
+  piece: 'chest'
+  mount: 'ground'
+  footprint:
+    low_x: -0.36
+    low_y: -0.24
+    high_x: 0.36
+    high_y: 0.24
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 15
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 3
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

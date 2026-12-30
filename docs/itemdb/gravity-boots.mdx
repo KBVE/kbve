@@ -11,6 +11,7 @@ lore: |
 ref: 'gravity-boots'
 key: 62
 id: '01JX55ZPSYC91ERYPHP47FPQAN'
+reviewed: '2024-01-01'
 name: 'Gravity Boots'
 type_flags: 419
 img: '/assets/items/equipment/gravity_boots.png'
@@ -23,7 +24,10 @@ rarity: 'epic'
 weight: 4.2
 effects: 'Enables ceiling walks and high leaps.'
 buy_price: 1800
-durability: 600
+wear:
+  life: 600
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 6
 cooldown: 60
@@ -81,7 +85,6 @@ Once reserved for elite zero-gravity units, surplus pairs now circulate among sm
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/gravity_boots.webp"
   defaultId="01HTXYZBOOT001"
   onChoice="trackChoice"
   options={[

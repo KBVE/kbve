@@ -5,8 +5,11 @@ drafted: false
 title: "Shadow Hunter"
 description: "A powerful shadow wraith has been sighted in the deeper levels. Track it down and destroy it."
 category: "main"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "combat"
   - "boss"
 hidden: false
@@ -51,7 +54,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside type="caution">
 The Shadow Wraith is a formidable foe. Make sure you are well-equipped before
@@ -84,4 +87,4 @@ attempting this quest. A party is recommended.
    Use your best gear and consumables. Watch out for its Heavy Attack.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

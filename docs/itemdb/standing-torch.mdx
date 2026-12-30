@@ -1,0 +1,69 @@
+---
+title: 'Standing Torch'
+template: splash
+sidebar:
+    label: 'Standing Torch'
+    hidden: true
+description: |
+    A torch standing in the cup of an iron post on three splayed feet, tall enough to light a camp or a crossing.
+lore: |
+    Carried out to wherever the work is after dark and stood up in the mud. Quarrymen and night watches favour them; a standing torch can be moved without a ladder, which a lantern on a post cannot.
+ref: 'standing-torch'
+key: 700
+id: '01M4Q0CH97WFBWQ6QER6RCW0QA'
+reviewed: '2024-01-01'
+name: 'Standing Torch'
+type_flags: 1048576
+img: '/assets/items/furniture/standing-torch.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 20
+sell_price: 10
+emoji: '🔥'
+weight: 4.0
+action: 'deploy'
+light_radius: 3
+light_color: '#ff9a3c'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - light
+place:
+  piece: 'torch_stand'
+  mount: 'ground'
+  lit: 'always'
+  footprint:
+    low_x: -0.2
+    low_y: -0.2
+    high_x: 0.2
+    high_y: 0.2
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 12
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 1
+          - item_ref: 'iron-ore'
+            quantity: 2
+          - item_ref: 'oil'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -17,6 +17,9 @@ personality: aggressive
 rank: normal
 family: beast
 level: 2
+tags:
+  - routs
+  - packs
 stats:
   hp: 35
   max_hp: 35
@@ -27,11 +30,16 @@ stats:
   strength: 9
   agility: 14
   intelligence: 3
-  will: 6
+  will: 4
   move_speed: 0.65
 behavior:
   movement_type: random_wander
   first_strike: true
+  aggro_range: 110
+  leash_distance: 220
+  reach: 22
+  attack_every: 1.0
+  chase_speed: 58
 flavor_text:
   - trigger: attack
     messages:

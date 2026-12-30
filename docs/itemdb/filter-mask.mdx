@@ -11,6 +11,7 @@ lore: |
 ref: 'filter-mask'
 key: 617
 id: '01KXFBEGM2H82QW7QX3GBXGV0V'
+reviewed: '2024-01-01'
 name: 'Filter Mask'
 type_flags: 514
 consumable: false
@@ -45,9 +46,17 @@ sources:
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import { Aside } from '@astrojs/starlight/components';
 
 <ItemLeaf data={frontmatter}>
 
 ## Overview
+
+<Aside type="caution" title="Deprecated">
+This piece belonged to herbmail-game's SIDEKICK outfits, which no game in
+this workspace reads any more. Its `model` is kept so the row still decodes,
+and no new item is given one.
+</Aside>
+
 
 </ItemLeaf>

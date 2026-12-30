@@ -10,6 +10,9 @@ sidebar:
     hidden: true
 description: "A dense iron ore deposit with rich metallic veins running through granite"
 type: "resource_node"
+tags:
+    - dungeon
+    - rentearth
 sub_kind: "iron_ore"
 profession_action_ref: "gather-iron-ore"
 img: "/assets/mapdb/metal/iron/iron_vein.png"
@@ -22,6 +25,16 @@ harvest_time_ms: 6000
 harvest_weight: 50
 spawn_weight: 0.15
 spawn_count: 8
+respawn_time_secs: 3600
+respawn_variance: 600
+extensions:
+    - { key: habit, string_value: "nugget" }
+    - { key: ore_colour, string_value: "#998f8a" }
+    - { key: fleck_colour, string_value: "#80381f" }
+    - { key: ochre_share, float_value: 1.0 }
+    - { key: home_share, float_value: 0.1 }
+    - { key: over_metres, float_value: 0.0 }
+    - { key: glow, float_value: 0.0 }
 pixels_per_unit: 64
 pivot: "Center"
 pivot_x: 0.5

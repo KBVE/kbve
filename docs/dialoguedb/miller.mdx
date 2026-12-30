@@ -1,0 +1,92 @@
+---
+title: "Miller — Dialogue"
+template: splash
+sidebar:
+  label: "Miller"
+  hidden: true
+description: "Conversation graph for any miller minding the stones."
+ref: "miller"
+id: "01M80GM5S2T51J0R8FPSJDJQNB"
+name: "Miller"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the stones, they don't stop for fingers."
+    - "Shout. I can't hear you over the wheel."
+    - "Yes. What."
+    - "Stand by the door. Flour gets in everything."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Go on."
+  choices:
+    - id: "ask_stones"
+      label: "How do the stones work?"
+      next_node_id: "stones"
+      order: 0
+    - id: "ask_toll"
+      label: "What's the toll?"
+      next_node_id: "toll"
+      order: 1
+    - id: "ask_river"
+      label: "What about the river?"
+      next_node_id: "river"
+      order: 2
+    - id: "ask_news"
+      label: "What's new?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the stones.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "stones"
+  kind: "random_line"
+  texts:
+    - "Top one turns, bottom one doesn't. Grain goes between. Don't put anything else between."
+    - "They need dressing every few weeks. Cut the grooves fresh, or you get dust instead of flour."
+    - "Heavy enough to grind a hand. I've seen it. Once is enough."
+    - "Listen to them. A good stone hums. A bad one tells you before it breaks."
+  next_node_id: "menu"
+- id: "toll"
+  kind: "random_line"
+  texts:
+    - "The mill's share of every sack. The town takes it, the town pays me. I don't see a grain of it."
+    - "Fair. Nobody thinks so. That's how you know it's fair."
+    - "Ask the keeper. They weigh it and write it. I grind it."
+    - "Without the toll there's no mill. Without the mill there's no bread. People forget the middle step."
+  next_node_id: "menu"
+- id: "river"
+  kind: "random_line"
+  texts:
+    - "Turns the wheel when it's high. Sulks when it's low. Floods when it's angry."
+    - "Dry summer last year. Ground by hand for a week. Never again."
+    - "It's moved, a little. The race had to follow it. Rivers don't ask permission."
+    - "The wheel's older than me. The river's older than the wheel. I just keep them introduced."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "More grain coming in than last year. More mouths too, I expect."
+    - "The inn wants more flour for its bread and more barley for its beer. Same week, always."
+    - "Nothing. Wheel turns. That's news enough."
+    - "I go to the square of an evening. Then I come home and wash off the square."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Shut the door. Keeps the flour in."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What any miller says over the noise of the stones. It keeps no memory of the player: one graph is shared by every miller, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

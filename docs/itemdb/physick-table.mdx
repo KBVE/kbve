@@ -1,0 +1,62 @@
+---
+title: 'Physick Table'
+template: splash
+sidebar:
+    label: 'Physick Table'
+    hidden: true
+description: |
+    A table laid for tending the sick: a linen cloth, a stone mortar, stoppered vials and a rolled bandage.
+lore: |
+    Whoever keeps an infirmary keeps its table, and the sick are mended faster for someone standing at it.
+ref: 'physick-table'
+key: 742
+id: '01M4Z9WV08CJ31HM7CBBB60Z1K'
+reviewed: '2024-01-01'
+name: 'Physick Table'
+type_flags: 1048576
+img: '/assets/items/furniture/physick-table.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 45
+sell_price: 22
+emoji: '⚕️'
+weight: 12.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - church
+place:
+  piece: 'physick_table'
+  mount: 'ground'
+  footprint:
+    low_x: -0.4
+    low_y: -0.4
+    high_x: 0.4
+    high_y: 0.4
+recipes:
+    - skill: 'crafting'
+      skill_level: 3
+      xp_reward: 15
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

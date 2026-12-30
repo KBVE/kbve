@@ -1,5 +1,6 @@
 ---
 title: "Mage — Dialogue"
+template: splash
 sidebar:
   label: "Mage"
   hidden: true
@@ -86,4 +87,10 @@ nodes:
     - "Go on. You are standing in my light."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Mage's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

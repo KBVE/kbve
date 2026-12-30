@@ -1,0 +1,104 @@
+---
+title: 'Miner'
+template: splash
+sidebar:
+    label: 'Miner'
+    hidden: true
+description: |
+    Down the shaft before the light and up again grey with dust, sorting the day's ore at the bench by the door.
+ref: 'miner'
+id: '01M4MNGNWZQ3PHX3WPZ1DPZGGD'
+name: 'Miner'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-10
+    - works-at-workbench_y
+    - works-in-mine-head
+    - mines
+routine:
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 20.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.7
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: peasant-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} lights a candle till I'm up out of the dark."
+    - trigger: 'greet'
+      messages:
+          - "Mind the shaft."
+          - "Good seam today."
+          - "Dust in everything, me included."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, I swear the deep seam's talking back."
+          - "The lamp oil's low."
+          - "Water in the lower gallery."
+          - "Struck a vein of iron."
+          - "The windlass rope's fraying."
+          - "Pick wants a new edge."
+    - trigger: 'asleep'
+      messages:
+          - "Off shift. Come back at five."
+          - "Mm... the seam... the seam..."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Works the sorting bench of a mine head, by the `works-in-mine-head` tag.
+
+</NpcLeaf>

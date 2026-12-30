@@ -5,8 +5,11 @@ drafted: false
 title: "Survivor"
 description: "The dungeon is merciless. Prove you can endure by clearing rooms without falling in battle."
 category: "challenge"
+games:
+  - "discordsh"
 tags:
   - "discordsh"
+  - "dungeon"
   - "survival"
   - "challenge"
 hidden: false
@@ -39,7 +42,7 @@ import {
   CardGrid,
 } from '@astrojs/starlight/components';
 
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <Aside type="tip">
 Stay topped up on health. Use rest shrines and potions wisely — one death resets
@@ -68,4 +71,4 @@ your progress on this quest.
    The quest completes after clearing 3 combat rooms with no casualties.
 </Steps>
 
-<Giscus />
+<ForumDiscuss />

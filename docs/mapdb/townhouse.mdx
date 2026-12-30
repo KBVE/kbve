@@ -1,0 +1,85 @@
+---
+id: "01M4MCSMXJEXRTWGMMFBGHZAQ7"
+ref: "townhouse"
+drafted: false
+name: "Townhouse"
+title: "Townhouse"
+template: splash
+sidebar:
+    label: "Townhouse"
+    hidden: true
+description: "Two storeys, stone below and timber above: a living room and kitchen downstairs, two bedrooms off a landing upstairs."
+type: "building"
+sub_kind: "townhouse"
+interactable: true
+blocks_movement: true
+footprint_width: 11
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "sleep", priority: 0, capacity: 2 }
+building_layout:
+    walls: ['stone', 'timber_frame']
+    forecourt: 'brick'
+    roof:
+        shape: 'gable'
+        material: 'clay'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'living', x: 0, y: 0, w: 7, d: 6 }
+        - { storey: 0, purpose: 'kitchen', x: 7, y: 0, w: 4, d: 6 }
+        - { storey: 1, purpose: 'bedroom', x: 0, y: 0, w: 5, d: 6 }
+        - { storey: 1, purpose: 'passage', x: 5, y: 0, w: 2, d: 6 }
+        - { storey: 1, purpose: 'bedroom', x: 7, y: 0, w: 4, d: 6 }
+    openings:
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 0, x: 4, y: 5, side: 'north', gap: 'window' }
+        - { storey: 0, x: 6, y: 4, side: 'east', gap: 'door' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'window' }
+        - { storey: 0, x: 10, y: 2, side: 'east', gap: 'window' }
+        - { storey: 0, x: 9, y: 5, side: 'north', gap: 'window' }
+        - { storey: 1, x: 1, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 2, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 0, y: 2, side: 'west', gap: 'window' }
+        - { storey: 1, x: 2, y: 5, side: 'north', gap: 'window' }
+        - { storey: 1, x: 4, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 4, y: 0, side: 'east', gap: 'door' }
+        - { storey: 1, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 6, y: 5, side: 'east', gap: 'door' }
+        - { storey: 1, x: 8, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 9, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 10, y: 2, side: 'east', gap: 'window' }
+        - { storey: 1, x: 9, y: 5, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 5, y: 1, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'hearth', x: 1, y: 5 }
+        - { storey: 0, piece: 'table', x: 2, y: 2 }
+        - { storey: 0, piece: 'stool', x: 1, y: 2 }
+        - { storey: 0, piece: 'stool', x: 4, y: 2 }
+        - { storey: 0, piece: 'chest', x: 0, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 5, y: 5 }
+        - { storey: 0, piece: 'hearth', x: 8, y: 5 }
+        - { storey: 0, piece: 'table', x: 9, y: 2 }
+        - { storey: 0, piece: 'stool', x: 8, y: 2 }
+        - { storey: 0, piece: 'barrel', x: 10, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 10, y: 1 }
+        - { storey: 1, piece: 'bed_head_y', x: 2, y: 5 }
+        - { storey: 1, piece: 'chest', x: 0, y: 0 }
+        - { storey: 1, piece: 'bed_head_y', x: 10, y: 5 }
+        - { storey: 1, piece: 'chest', x: 10, y: 0 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Townhouse
+
+Two storeys, stone below and timber above: a living room and kitchen downstairs, two bedrooms off a landing upstairs.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 11 by 6 tiles, 2 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

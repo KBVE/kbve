@@ -1,0 +1,30 @@
+---
+title: 'Outpost'
+sidebar:
+    label: 'Outpost'
+    hidden: true
+description: |
+    The outposts each side holds from the muster: stops a route can name, which the enemy takes by standing in one with none of its holders there.
+ref: 'outpost'
+id: '01M7V990TQY9BA6BM1DD9N3WZE'
+name: 'Outpost'
+row: 'outpost'
+count: 3
+radius: 96
+takes: 10
+---
+
+Each side starts a war holding `count` outposts, placed at the muster on
+its own half of the field, behind its line. Nobody builds them; they are
+there from the start.
+
+A body on its feet within `radius` world pixels of an outpost is in it.
+The enemy takes an outpost by having somebody in it for `takes` seconds
+with none of the side that holds it there. One with both sides in it is
+contested, and a contested outpost is not taken: the time the enemy has
+held it starts again once its holders are gone from it.
+
+A route can name a side's own outposts as stops. When one of them is lost,
+the squads on the route go past it and their commander is told. A route
+left with fewer than three stops its side still holds is no round: its
+squads hold where they stand until one is taken back, and then go on.

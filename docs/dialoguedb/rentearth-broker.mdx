@@ -1,0 +1,97 @@
+---
+title: "Mott — Dialogue"
+template: splash
+sidebar:
+  label: "Mott"
+  hidden: true
+description: "What Mott, the bounty broker at the landing, says in a bubble over his head."
+ref: "rentearth-broker"
+id: "01M8HVRS61TQZ44QZ5SPGAYZ2D"
+name: "Mott"
+default_speaker_ref: "01M8HVRS55N0BCPN3K4PR09CMX"
+i18n:
+  es:
+    nodes:
+      greet:
+        texts:
+          - "Mott. Yo las cuelgo, tú las traes. h0lybyte encabeza el tablón."
+          - "¿Buscas trabajo? h0lybyte vale más que tu alquiler."
+          - "Habla con tu compañera. Lleva rato vigilando el perímetro."
+      more:
+        texts:
+          - "Se paga con pruebas. Sin pruebas, no hay créditos."
+          - "Han visto a h0lybyte más allá del perímetro. Ve a mirar."
+          - "Yo no pregunto cómo. Pregunto cuándo."
+          - "Todos los cazadores de la Explanada quieren esa recompensa. Adelántate."
+          - "Okafor en las Plataformas Altas, Quist en la Mutua, Sublet en la Fila de Módulos. Mismo tablón, otra comisión."
+  pt:
+    nodes:
+      greet:
+        texts:
+          - "Mott. Eu penduro, você traz. h0lybyte está no topo do mural."
+          - "Quer trabalho? O h0lybyte vale mais que o seu aluguel."
+          - "Fala com a sua parceira. Ela anda vigiando o perímetro."
+      more:
+        texts:
+          - "Pagamento com prova. Sem prova, sem créditos."
+          - "Viram o h0lybyte pra lá do perímetro. Vai ver."
+          - "Não pergunto como. Pergunto quando."
+          - "Todo caçador da Esplanada quer essa recompensa. Chega primeiro."
+          - "Okafor nas Plataformas Altas, Quist na Mútua, Sublet na Fileira de Módulos. Mesmo mural, outra comissão."
+  hi:
+    nodes:
+      greet:
+        texts:
+          - "मॉट। मैं इनाम लगाता हूँ, तुम शिकार लाते हो। सबसे ऊपर h0lybyte है।"
+          - "काम चाहिए? h0lybyte की क़ीमत तुम्हारे किराए से ज़्यादा है।"
+          - "अपनी साथी से बात करो। वह पेरिमीटर पर नज़र रखे हुए है।"
+      more:
+        texts:
+          - "सबूत लाओ, पैसा पाओ। सबूत नहीं तो क्रेडिट नहीं।"
+          - "h0lybyte पेरिमीटर के पार दिखा है। जाकर देखो।"
+          - "मुझे “कैसे” से मतलब नहीं। बस “कब” से।"
+          - "कॉनकोर्स का हर शिकारी यह इनाम चाहता है। सबसे पहले पहुँचो।"
+          - "हाई पैड्स पर ओकाफ़ोर, म्यूचुअल में क्विस्ट, मॉड्यूल रो में सबलेट। बोर्ड एक, कमीशन अलग।"
+  ja:
+    nodes:
+      greet:
+        texts:
+          - "モットだ。手配はおれが出す、獲物はあんたが持ってくる。いちばん上はh0lybyteだ。"
+          - "仕事が欲しいか？h0lybyteの首は、あんたの家賃より高いぞ。"
+          - "相棒と話してこい。ずっと外周を見張ってるぞ。"
+      more:
+        texts:
+          - "証拠と引き換えだ。証拠がなければ、クレジットもない。"
+          - "h0lybyteが外周の向こうで目撃された。見てこい。"
+          - "やり方は聞かない。聞くのは、いつやるかだ。"
+          - "コンコース中のハンターが狙ってる獲物だ。先を越されるなよ。"
+          - "ハイパッドにオカフォー、ミューチュアルにクイスト、モジュール・ロウにサブレット。手配書は同じ、もうけがちがう。"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mott. I post them, you bring them in. h0lybyte's at the top."
+    - "You want work? h0lybyte's worth more than your rent."
+    - "Talk to your partner. She's been watching the perimeter."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "Payment on proof. No proof, no credits."
+    - "h0lybyte's been seen past the perimeter. Go look."
+    - "I don't ask how. I ask when."
+    - "Every hunter on the Concourse wants that bounty. Be first."
+    - "Okafor on the High Pads, Quist at Mutual, Sublet on Module Row. Same board, different cut."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What Mott says when the player talks to him: a greeting about the bounty first, then a line each time after. The bounty is taken on and handed in by talking to him, or to any other broker; handing in Zero Hour plays its own scene, `zero-hour-turn-in`.
+
+</DialogueLeaf>

@@ -1,0 +1,68 @@
+---
+id: "01M636JD9JN43FKE814NYSVX1Z"
+ref: "tier-city"
+drafted: false
+name: "City Plan"
+title: "City Plan"
+template: splash
+sidebar:
+    label: "City Plan"
+    hidden: true
+description: "A town grown a ring of wide streets: how a city is laid out from its node."
+type: "settlement"
+sub_kind: "tier"
+place_tier:
+    reach: 70
+    square_across: 19
+    square_deep: 14
+    main_street: 'main-street'
+    lane: 'street'
+    block: 35
+    through: true
+    crosses: 2
+    parallels: 2
+    one_side: false
+    ring: 2
+    gap: 2
+    houses_least: 40
+    houses_most: 64
+    gardens: 1
+    wants:
+        - { role: 'inn', count: 2 }
+        - { role: 'coaching-inn', count: 1 }
+        - { role: 'market', count: 1 }
+        - { role: 'bank', count: 1 }
+        - { role: 'storehouse', count: 1 }
+        - { role: 'guild', count: 1 }
+        - { role: 'store', count: 3 }
+        - { role: 'bakery', count: 3 }
+        - { role: 'barracks', count: 1 }
+        - { role: 'chapel', count: 2 }
+        - { role: 'smithy', count: 3 }
+        - { role: 'wizard-tower', count: 1 }
+        - { role: 'tannery', count: 1 }
+        - { role: 'friary', count: 1 }
+        - { role: 'mill', count: 1 }
+        - { role: 'lodge', count: 1 }
+        - { role: 'mine-head', count: 1 }
+        - { role: 'weavery', count: 1 }
+    dense: 5
+    loose: 1
+    fields: 18
+    by_beds: true
+    commute_share: 0
+    commute_reach: 0
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# City Plan
+
+A city is a town grown out a second block each way, its second grid line laid as wide as the main street for a ring, with a bank, a storehouse, a guild hall and a friary besides, and a wider belt of fields.
+
+## Game Role
+
+- **Reaches** 70 tiles from its node to the edge of its streets, and 18 more of fields.
+- **Houses** 40 to 64.
+
+<MapDBPanel data={frontmatter} />

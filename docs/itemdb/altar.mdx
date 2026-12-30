@@ -1,0 +1,63 @@
+---
+title: 'Altar'
+template: splash
+sidebar:
+    label: 'Altar'
+    hidden: true
+description: |
+    A stone altar backed against a church's east wall, a cloth laid over its slab and steps worn before it.
+lore: |
+    An altar is set before the church is roofed, so the builders work under it. When a church is pulled down the altar is the last stone moved, and often it is not moved at all and a new church goes up round it.
+ref: 'altar'
+key: 725
+id: '01M4QHMR9RJY83RGJJTAYJ27H3'
+reviewed: '2024-01-01'
+name: 'Altar'
+type_flags: 1048576
+img: '/assets/items/furniture/altar.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 200
+sell_price: 100
+emoji: '⛪'
+weight: 120.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - church
+place:
+  piece: 'altar'
+  mount: 'against'
+  turned: ['altar_x', 'altar_e', 'altar_s', 'altar_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.15
+    high_x: 0.5
+    high_y: 0.45
+recipes:
+    - skill: 'crafting'
+      skill_level: 12
+      xp_reward: 80
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 10
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

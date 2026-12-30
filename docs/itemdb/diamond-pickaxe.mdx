@@ -1,0 +1,56 @@
+---
+title: 'Diamond Pickaxe'
+template: splash
+sidebar:
+    label: 'Diamond Pickaxe'
+    hidden: true
+description: |
+    A crystal pick tipped with a whole diamond, bedded in the point and bound in with the bar itself.
+lore: |
+    It takes a smith a season to dare it. A vein that would have been a morning's work is gone before the kettle boils.
+ref: 'diamond-pickaxe'
+key: 907
+id: '01M9MC44ZG3H8STA9VJEX9S8VH'
+reviewed: '2024-01-01'
+name: 'Diamond Pickaxe'
+type_flags: 4
+img: '/assets/items/tools/diamond-pickaxe.png'
+stackable: false
+max_stack: 1
+rarity: 'epic'
+buy_price: 4200
+sell_price: 1900
+emoji: '💠'
+equipped: true
+tool:
+  bite: 5
+  spares: 4
+wear:
+  life: 2000
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 4
+  garment:
+    slot: 'pick'
+    pick: 1
+    dye: 'diamond'
+tags:
+  - rareicon
+  - isometric
+grid:
+  width: 2
+  height: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Four points of bite, half the blows of a common pickaxe.
+
+</ItemLeaf>

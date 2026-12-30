@@ -1,0 +1,64 @@
+---
+title: 'Pew'
+template: splash
+sidebar:
+    label: 'Pew'
+    hidden: true
+description: |
+    A long bench with a tall back and boarded ends, built to keep a congregation upright and facing the front.
+lore: |
+    Cathedral pews are made to one pattern and sat on facing one way. The backs are carved with the initials of the families who paid for them, and the oldest are worn through where generations of hands gripped them to stand.
+ref: 'pew'
+key: 693
+id: '01M4PYP6M4KE4MFXM0F42B65MF'
+reviewed: '2024-01-01'
+name: 'Pew'
+type_flags: 1048576
+img: '/assets/items/furniture/pew.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 60
+sell_price: 30
+emoji: '🪑'
+weight: 18.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - seat
+place:
+  piece: 'pew'
+  mount: 'against'
+  seat: 'backed'
+  turned: ['pew_x', 'pew_e', 'pew_s', 'pew_y']
+  footprint:
+    low_x: -0.5
+    low_y: -0.22
+    high_x: 0.5
+    high_y: 0.25
+recipes:
+    - skill: 'crafting'
+      skill_level: 1
+      xp_reward: 20
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

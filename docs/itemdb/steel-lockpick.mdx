@@ -1,0 +1,44 @@
+---
+title: 'Steel Lockpick'
+template: splash
+sidebar:
+    label: 'Steel Lockpick'
+    hidden: true
+description: |
+    A slender steel pick blued from the forge, its tip ground fine enough to feel a single pin set, its grip wrapped in waxed cord. Springs back true after a bend that would have finished an iron one.
+lore: |
+    Made by a handful of locksmiths who also make the masterwork locks it is meant for, and who consider that the joke is on whoever buys both. They are sold one at a time, never by the bundle, and the seller remembers the face. A steel pick kept in a boot is supposed to be bad luck; most thieves keep one there anyway, because a boot is the last place anyone searches.
+ref: 'steel-lockpick'
+key: 706
+id: '01M4Q4GECCHDQ1E8VXF669AD0N'
+reviewed: '2024-01-01'
+name: 'Steel Lockpick'
+type_flags: 16644
+img: '/assets/items/tools/steel-lockpick.png'
+rarity: 'rare'
+emoji: '🪝'
+stackable: true
+max_stack: 10
+level_requirement: 50
+buy_price: 120
+sell_price: 30
+weight: 0.05
+related_item_refs:
+  - 'crude-lockpick'
+  - 'iron-lockpick'
+sources:
+  - source_type: 'vendor'
+    source_name: 'Locksmith, under the counter'
+  - source_type: 'craft'
+    source_name: 'forge-steel-lockpick'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The Steel Lockpick opens every lock there is, masterwork included. It rarely snaps, which is the whole of its price.
+
+</ItemLeaf>

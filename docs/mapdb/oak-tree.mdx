@@ -10,12 +10,14 @@ sidebar:
     hidden: true
 description: "A sturdy oak tree that provides wood when harvested"
 type: "resource_node"
+tags:
+    - dungeon
 sub_kind: "oak"
 profession_action_ref: "gather-log"
 img: "/assets/mapdb/tree/oak/oak_tree.png"
 interactable: true
 destructible: true
-harvest_yield: 5
+harvest_yield: 6
 max_amount: 100
 initial_amount: 100
 harvest_time_ms: 2500
@@ -26,6 +28,8 @@ pixels_per_unit: 25
 pivot_x: 0.5
 pivot_y: 0.5
 sorting_layer: "Foreground"
+collision_radius: 0.45
+collision_height: 7.0
 ---
 
 import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';

@@ -11,15 +11,27 @@ name: 'Cooking'
 category: 'production'
 emoji: '🍳'
 max_level: 99
+trade_level: 5
 experience_curve:
   kind: 'polynomial'
   base_xp: 40
   growth_factor: 1.5
   max_level: 99
 unlocks:
+  - level: 1
+    action_ref: 'cook-salmon'
+    description: 'A fresh salmon can be grilled at any hearth.'
+  - level: 3
+    action_ref: 'smoke-salmon'
+    description: 'Smoking over bark makes a fish that keeps.'
   - level: 5
     action_ref: 'bake-bread'
     description: 'Baking unlocks with a mill and oven.'
+  - level: 8
+    action_ref: 'simmer-stew'
+    description: 'Stew, the best thing a hearth makes.'
+tags:
+  - agility
 ---
 
 Cooking turns raw ingredients into restorative food, consuming fishing and farming output.

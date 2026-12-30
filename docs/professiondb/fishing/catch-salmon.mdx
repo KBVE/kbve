@@ -1,0 +1,26 @@
+---
+title: 'Catch Salmon'
+kind: 'action'
+profession: 'fishing'
+ref: 'catch-salmon'
+key: 87
+name: 'Catch Salmon'
+required_level: 0
+xp_reward: 10
+spare_per_level: 0.005
+care_per_level: 0.01
+duration_ms: 4000
+resource_node_ref: 'water'
+tool_refs: ['fishing-rod']
+outputs:
+    - item_ref: 'salmon'
+      quantity: 1
+    - item_ref: 'raw-trout'
+      quantity: 1
+      chance: 0.2
+    - item_ref: 'raw-shrimp'
+      quantity: 1
+      chance: 0.35
+---
+
+Cast into deep water with a rod and land a salmon.

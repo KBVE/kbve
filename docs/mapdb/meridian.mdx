@@ -1,0 +1,37 @@
+---
+id: "01MB3QXK7RZ4N8V2HDJ5TW6P9C"
+ref: "meridian"
+drafted: false
+name: "Meridian Station"
+title: "Meridian Station"
+template: splash
+sidebar:
+    label: "Meridian Station"
+    hidden: true
+description: "A station out in the dark midway between Replica Gaia and Ochre, a cantina at its heart and landing pads strung out from it on bridges, where ships on the long run between the two set down."
+type: "settlement"
+sub_kind: "space_station"
+model_ref: "stations/space_cantina"
+tags:
+    - rentearth
+    - space-station
+lore: |
+    Meridian keeps its place in the dark midway between Replica Gaia and Ochre, two hundred thousand kilometres from each and a little off the straight run, so its lights stand apart from either world's. It began as one deck and a cantina, a place for crews to stop on the long run between the two, and it has grown the only way such a place can, outward. Bridges run from the hub to the first pads, and from those to newer pads, each a step lower than the one before.
+
+    Nothing about Meridian is quiet. Ships come in on long curves from every quarter, slow over a free pad, settle, and are gone again within the hour. The cantina at its middle never closes.
+credits: |
+    Station model and layout: "Modular Space Cantina - Exterior / Interior" by Laya Design (Fab, Standard License).
+extensions:
+    - { key: between_share, float_value: 0.5 }
+    - { key: between_aside, float_value: 60000000.0 }
+    - { key: anchor_frame, string_value: "between" }
+    - { key: scene, string_value: "stations/space_cantina/scene.json" }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+<MapDBPanel data={frontmatter} />
+
+Meridian keeps its place in the dark midway between Replica Gaia and Ochre, two hundred thousand kilometres from each and a little off the straight run, so its lights stand apart from either world's. It began as one deck and a cantina, a place for crews to stop on the long run between the two, and it has grown the only way such a place can, outward. Bridges run from the hub to the first pads, and from those to newer pads, each a step lower than the one before.
+
+Nothing about Meridian is quiet. Ships come in on long curves from every quarter, slow over a free pad, settle, and are gone again within the hour. The cantina at its middle never closes.

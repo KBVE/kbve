@@ -1,0 +1,85 @@
+---
+id: "01M95006SBAPSJAC3R9Q83DMYG"
+ref: "rareicon-first-steps"
+drafted: false
+title: "First Steps"
+description: "The kit on your back does more than it looks. Pick, chop, make, sell, and spend: the whole of a day's living, once through."
+category: "tutorial"
+games:
+  - "rareicon"
+tags:
+  - "rareicon"
+  - "tutorial"
+hidden: false
+repeatable: false
+auto_accept: true
+tracked: true
+steps:
+  - id: "step-pick-a-flower"
+    title: "Pick a flower"
+    objectives:
+      - id: "obj-pick-a-flower"
+        description: "Pick a flower from the meadow"
+        type: "collect"
+        target_refs:
+          - "daisy"
+          - "rose"
+          - "tulip"
+          - "bellflower"
+          - "cornflower"
+          - "field-poppy"
+          - "sunflower"
+        required_amount: 1
+  - id: "step-chop-a-tree"
+    title: "Chop a tree"
+    objectives:
+      - id: "obj-chop-a-tree"
+        description: "Take your axe to a tree for a log"
+        type: "collect"
+        target_refs:
+          - "log"
+        required_amount: 1
+  - id: "step-make-something"
+    title: "Make something"
+    objectives:
+      - id: "obj-make-something"
+        description: "Make anything at a workbench or station"
+        type: "craft"
+        target_refs:
+          - "any"
+        required_amount: 1
+  - id: "step-sell-it"
+    title: "Sell at a stall"
+    objectives:
+      - id: "obj-sell-it"
+        description: "Sell something at a market stall"
+        type: "custom"
+        target_refs:
+          - "sell:any"
+        required_amount: 1
+  - id: "step-spend-it"
+    title: "Spend the coin"
+    objectives:
+      - id: "obj-spend-it"
+        description: "Buy something from a shop"
+        type: "custom"
+        target_refs:
+          - "buy:any"
+        required_amount: 1
+rewards:
+  currency: 50
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given to every new player as they arrive, and ticked by the server as each
+thing is done: a picked flower and a chopped log by the gathering pay, a
+making by the station's answer, a sale and a purchase by the shop's.
+</Aside>
+
+## Quest Overview
+
+Five steps, each one thing the starting kit can already do, ending with coin
+earned and spent. Fifty copper at the end, so the first purchase is not the
+last.

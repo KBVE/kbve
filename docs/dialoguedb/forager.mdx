@@ -1,0 +1,92 @@
+---
+title: "Forager — Dialogue"
+template: splash
+sidebar:
+  label: "Forager"
+  hidden: true
+description: "Conversation graph for whoever works the hedges and the wood's edge."
+ref: "forager"
+id: "01M80GM5KP50XHBZXJKKF5R51Y"
+name: "Forager"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the basket. The berries bruise if you look at them."
+    - "Oh, hello. I've been out since the light. Talking to people is a nice change."
+    - "Hello, {{player}}. Mushrooms are up. It rained, you might have noticed."
+    - "Careful where you step. There's a patch of something good right by your boot."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What did you want to know?"
+  choices:
+    - id: "ask_basket"
+      label: "What's in the basket today?"
+      next_node_id: "basket"
+      order: 0
+    - id: "ask_mushrooms"
+      label: "How do you know a mushroom's safe?"
+      next_node_id: "mushrooms"
+      order: 1
+    - id: "ask_where"
+      label: "Where do you find it all?"
+      next_node_id: "where"
+      order: 2
+    - id: "ask_edge"
+      label: "Seen anything out at the wood's edge?"
+      next_node_id: "edge"
+      order: 3
+    - id: "leave"
+      label: "(Let them sort the basket.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "basket"
+  kind: "random_line"
+  texts:
+    - "Berries, a fistful of mushrooms, some herbs for the physician, and a daisy I couldn't leave."
+    - "Apples off the old tree by the wall. Nobody owns it. I've decided that's true."
+    - "Herbs, mostly. They pay best and they don't bruise."
+    - "Not as much as I'd like. The birds got to the hedge first."
+  next_node_id: "menu"
+- id: "mushrooms"
+  kind: "random_line"
+  texts:
+    - "You learn from someone who's still alive. That's the whole method."
+    - "Gills, ring, the smell, where it grows. Then you still don't eat it until you're sure."
+    - "If you have to ask, don't pick it. Buy mine."
+    - "The physician can tell. I take the odd one to the infirmary and get a sigh for it."
+  next_node_id: "menu"
+- id: "where"
+  kind: "random_line"
+  texts:
+    - "Hedges first, then the wood's edge. I don't go further in than I can see the sky."
+    - "That's the one thing I won't tell you. Nicely, though."
+    - "Along the old walls. Things grow where people stopped looking."
+    - "Wherever it rained last. You follow the weather."
+  next_node_id: "menu"
+- id: "edge"
+  kind: "random_line"
+  texts:
+    - "Tracks I didn't like, past the far stand. I came home a different way."
+    - "The collier's smoke, and deer, and once a goblin hat. Just the hat. I left it."
+    - "An airship going over low. Scared every bird out of the hedge. Lovely, actually."
+    - "Nothing but bees. Which is how I like it."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Mind the berries on your way."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a forager says over the basket. It keeps no memory of the player: every forager shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

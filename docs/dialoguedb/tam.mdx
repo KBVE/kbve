@@ -1,5 +1,6 @@
 ---
 title: "Tam — Dialogue"
+template: splash
 sidebar:
   label: "Tam"
   hidden: true
@@ -113,4 +114,10 @@ nodes:
     - "If you see one move, come and tell me. I'll be here."
 ---
 
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
 Tam's conversation, as a graph. Authored here rather than on the NPC so several NPCs can share one and a quest can drop the player into the middle of it.
+
+</DialogueLeaf>

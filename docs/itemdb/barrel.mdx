@@ -1,0 +1,68 @@
+---
+title: 'Barrel'
+template: splash
+sidebar:
+    label: 'Barrel'
+    hidden: true
+description: |
+    An oak barrel bound in iron hoops, stood on its end in a corner for ale, salt fish or rainwater.
+lore: |
+    Coopers are paid by the barrel and judged by the leak. A good one is used for ale, then salt, then rain, then kindling, and is in a house longer than most of the people who fill it.
+ref: 'barrel'
+key: 710
+id: '01M4QBDSYTNQGYANYV0N2GGHST'
+reviewed: '2024-01-01'
+name: 'Barrel'
+type_flags: 1048576
+img: '/assets/items/furniture/barrel.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 20
+sell_price: 10
+emoji: '🛢️'
+weight: 10.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - storage
+  - holds-barrelled
+container:
+  storage_slots: 12
+  keeps: 0.5
+place:
+  piece: 'barrel'
+  mount: 'ground'
+  footprint:
+    low_x: -0.37
+    low_y: -0.37
+    high_x: 0.37
+    high_y: 0.37
+recipes:
+    - skill: 'crafting'
+      skill_level: 2
+      xp_reward: 12
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 2
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

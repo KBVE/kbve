@@ -1,0 +1,92 @@
+---
+title: "Baker — Dialogue"
+template: splash
+sidebar:
+  label: "Baker"
+  hidden: true
+description: "Conversation graph for whoever fires the oven before the light."
+ref: "baker"
+id: "01M80GM5HM686KT1X8FK9BSSAW"
+name: "Baker"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Morning. You smell that? That's the first batch. Second's not ready, don't ask."
+    - "Hello, {{player}}. Mind the trays, they're still warm."
+    - "You're up early. Or I'm up late. Hard to say at this hour."
+    - "Come round the side, the front's all flour."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I get you?"
+  choices:
+    - id: "ask_oven"
+      label: "When do you light the oven?"
+      next_node_id: "oven"
+      order: 0
+    - id: "ask_buyers"
+      label: "Who buys first?"
+      next_node_id: "buyers"
+      order: 1
+    - id: "ask_flour"
+      label: "Has flour gone up?"
+      next_node_id: "flour"
+      order: 2
+    - id: "ask_news"
+      label: "Heard anything this morning?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Let them get back to the oven.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "oven"
+  kind: "random_line"
+  texts:
+    - "Before the light. The oven takes two hours to come up. People think bread is quick. Bread is not quick."
+    - "Middle of the night, near enough. I sleep in the afternoon like a cat."
+    - "Wood first, then I sweep it out and the heat's in the bricks. That's what bakes it."
+    - "Same hour every day. The oven doesn't care if I had a bad night."
+  next_node_id: "menu"
+- id: "buyers"
+  kind: "random_line"
+  texts:
+    - "The commuters. They're out the door before I've even got the sign up."
+    - "The watch, coming off the night. They want something warm and they don't haggle."
+    - "Farmers. They've already done half a day by the time the loaves are out."
+    - "Whoever's standing there when it cools. First come, first fed."
+  next_node_id: "menu"
+- id: "flour"
+  kind: "random_line"
+  texts:
+    - "Up again. The miller says it's the harvest. The miller always says it's the harvest."
+    - "A copper more a sack this season. I've not put the loaf up yet. Yet."
+    - "Depends on the weather and the mill wheel. Mostly it depends on the miller."
+    - "Don't. It's the one thing I can't talk about without getting flour on someone."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Only that the airship's due. People buy more bread when they're waiting for something."
+    - "Somebody's been lifting purses in the queue. Keep yours inside your coat. The bread doesn't need it."
+    - "The watch says goblins on the far road. I say they'd still have to get past the queue."
+    - "The tannery's working early. You can tell. Ruins the smell of the bread for an hour."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Come back tomorrow. Earlier, if you want it warm."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a baker says between batches. It keeps no memory of the player: every baker shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

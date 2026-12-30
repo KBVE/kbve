@@ -1,0 +1,73 @@
+---
+id: "01M53HSF9Q96G1ZMRAM32745W5"
+ref: "friary"
+drafted: false
+name: "Friary"
+title: "Friary"
+template: splash
+sidebar:
+    label: "Friary"
+    hidden: true
+description: "Friary: 14x6 of stone under slate, a small church for the friars' offices and an infirmary beside it where they tend whoever is carried in."
+type: "building"
+sub_kind: "friary"
+interactable: true
+blocks_movement: true
+footprint_width: 14
+footprint_height: 6
+footprint_shape: "rectangular"
+services:
+    - { kind: "healing", priority: 1, capacity: 0 }
+building_layout:
+    walls: ['stone']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'x'
+    rooms:
+        - { storey: 0, purpose: 'nave', x: 0, y: 0, w: 8, d: 6 }
+        - { storey: 0, purpose: 'bedroom', x: 8, y: 0, w: 6, d: 6, name: "infirmary" }
+    openings:
+        - { storey: 0, x: 6, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 11, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 7, y: 2, side: 'east', gap: 'door' }
+        - { storey: 0, x: 2, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 4, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 9, y: 0, side: 'south', gap: 'lancet' }
+        - { storey: 0, x: 2, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 5, y: 5, side: 'north', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 2, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 0, y: 3, side: 'west', gap: 'lancet' }
+        - { storey: 0, x: 13, y: 2, side: 'east', gap: 'lancet' }
+    furnish:
+        - { storey: 0, piece: 'altar_y', x: 0, y: 2 }
+        - { storey: 0, piece: 'altar_y', x: 0, y: 3 }
+        - { storey: 0, piece: 'candles', x: 0, y: 1 }
+        - { storey: 0, piece: 'candles', x: 0, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 0 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 1 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 3, y: 5 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 1 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 4 }
+        - { storey: 0, piece: 'pew_y', x: 5, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 9, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 11, y: 5 }
+        - { storey: 0, piece: 'bed_head_y', x: 13, y: 5 }
+        - { storey: 0, piece: 'physick_table', x: 13, y: 0 }
+        - { storey: 0, piece: 'chest', x: 8, y: 0 }
+    outside:
+        - { kind: 'bellcote', piece: 'bellcote', x: 4, y: 3 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Friary
+
+Friary: 14x6 of stone under slate, a small church for the friars' offices and an infirmary beside it where they tend whoever is carried in.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: a nave with its altar and pews, and an infirmary whose beds are the sick's, not a household's. A city lays one off its high street, on a lane.

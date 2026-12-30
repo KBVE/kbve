@@ -1,0 +1,63 @@
+---
+title: "Next Time, Landed — Dialogue"
+template: splash
+sidebar:
+  label: "Next Time, Landed"
+  hidden: true
+drafted: true
+description: "Halloran counts what Okafor sent, and will not have it."
+ref: "rentearth-next-time-landed"
+id: "01M9FNTYB3NASVY4KENBRZ9Z3N"
+name: "Next Time, Landed"
+default_speaker_ref: "01M9FNTYB23CV70YQN57CCB8BK"
+entries:
+- node_id: "bread"
+  priority: 0
+nodes:
+- id: "bread"
+  kind: "line"
+  texts:
+    - "Two hundred and twelve. He's even added the bread."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "paid_up"
+- id: "paid_up"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Then he's paid up."
+  presentation:
+    expression: "neutral"
+  next_node_id: "no"
+- id: "no"
+  kind: "line"
+  texts:
+    - "And a man who's paid up has no reason to come."
+  presentation:
+    layout: "box"
+  next_node_id: "home"
+- id: "home"
+  kind: "end"
+  texts:
+    - "Take it home to him. Say the table's laid, and the price has gone up."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Halloran counts what Okafor sent, and will not have it.
+
+</DialogueLeaf>

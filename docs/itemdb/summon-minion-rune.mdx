@@ -1,0 +1,39 @@
+---
+title: 'Summon Minion Rune'
+template: splash
+sidebar:
+    label: 'Summon Minion Rune'
+    hidden: true
+description: |
+    A squat tome in boards of unplaned pine, its front pressed with a thumb of unfired clay and engraved with a single seam. The clay is still soft enough to take a thumbprint and never quite dries out, and the book is heavier than one that size has any business being.
+lore: |
+    Sold by the crate at every quarry gate, because a tome that raises a labourer out of the spoil heap pays for itself before noon. What comes out is only ever as good as what it came out of, which is why quarrymen argue about where to stand and hedge-witches do not.
+ref: 'summon-minion-rune'
+key: 686
+id: '01M31SZA7YZDEJ9D2R4N36GYTG'
+reviewed: '2024-01-01'
+name: 'Summon Minion Rune'
+type_flags: 10752
+img: '/assets/items/potion/summon-minion-rune.png'
+consumable: true
+stackable: true
+max_stack: 10
+rarity: 'common'
+buy_price: 20
+emoji: '🗿'
+action: 'consume'
+spell:
+  spell_ref: 'summon-minion'
+  mana_cost: 15
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+One reading of [Summon Minion](/spelldb/summon-minion), and the engraving
+goes with it. What it raises is whatever the caster was standing on.
+
+</ItemLeaf>

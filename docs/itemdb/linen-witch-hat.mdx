@@ -1,0 +1,48 @@
+---
+title: 'Linen Witch Hat'
+template: splash
+sidebar:
+  label: 'Linen Witch Hat'
+  hidden: true
+description: |
+  A tall peaked hat of woad-dyed linen, stiffened at the brim and left to slump at the point.
+lore: |
+  The chapel issues the hat before anything else. A mage is told it keeps the head clear for casting; the watch says it is so the scouts know whom not to stand in front of.
+ref: 'linen-witch-hat'
+key: 745
+id: '01M5226GS63T1ET345KGV0DRQ4'
+reviewed: '2024-01-01'
+name: 'Linen Witch Hat'
+type_flags: 514
+img: '/assets/items/equipment/linen-witch-hat.png'
+rarity: 'uncommon'
+stackable: false
+max_stack: 1
+buy_price: 12
+equipped: true
+tags:
+  - rareicon
+wear:
+  life: 100
+  per_day: 1
+  worn_per_day: 50
+equipment:
+  slot: 'head'
+  garment:
+    slot: 'hat'
+    pick: 12
+    dye: 'woad'
+  bonuses:
+    mana: 40
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+The mage's hat, and most of what makes one: forty mana while it is worn,
+twice what either half of the vestment adds.
+
+</ItemLeaf>

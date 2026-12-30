@@ -1,0 +1,47 @@
+---
+title: 'Grilled Trout'
+template: splash
+sidebar:
+    label: 'Grilled Trout'
+    hidden: true
+description: |
+    A whole trout split along the back and laid over the coals.
+lore: |
+    A meal that goes on working after the plate is cleared, which is why the drovers pay over the odds for it.
+ref: 'grilled-trout'
+key: 1402
+id: '01M7WFX991AGQHPKRA56JYV1GH'
+reviewed: '2024-01-01'
+name: 'Grilled Trout'
+type_flags: 8
+img: '/assets/items/food/grilled-trout.png'
+rarity: 'uncommon'
+emoji: '🐟'
+stackable: true
+max_stack: 20
+buy_price: 20
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 34
+  restore_energy: 14
+  regen_per_second: 2
+  regen_duration: 10
+tags:
+  - rareicon
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Grilled at a hearth from a [raw trout](/itemdb/raw-trout/). Goes on mending for a while after it is eaten.
+
+</ItemLeaf>

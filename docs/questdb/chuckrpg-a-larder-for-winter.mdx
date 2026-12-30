@@ -1,0 +1,59 @@
+---
+id: "01MA3D3R5MW3WXW5Y2V6YKG72D"
+ref: "chuckrpg-a-larder-for-winter"
+drafted: false
+title: "A Larder for Winter"
+description: "Edda's smokehouse stands empty and the nights are drawing in."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-farmer"
+turn_in_npc_refs:
+  - "meadow-farmer"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-rooted-rows"
+dialogue_hooks:
+  accept_ref: "chuckrpg-a-larder-for-winter"
+  in_progress_ref: "chuckrpg-a-larder-for-winter"
+  turn_in_ref: "chuckrpg-a-larder-for-winter"
+steps:
+  - id: "step-1"
+    title: "Bring meat"
+    objectives:
+      - id: "obj-1"
+        description: "Bring meat"
+        type: "collect"
+        target_refs:
+          - "meat"
+        required_amount: 4
+      - id: "obj-2"
+        description: "Bring hides"
+        type: "collect"
+        target_refs:
+          - "hide"
+        required_amount: 2
+rewards:
+  items:
+    - item_ref: "leather-belt"
+      amount: 1
+  currency: 80
+  xp: 140
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Edda Pell at the farm north of the Meadow's spawn in ChuckRPG, one of the chain that ends at the bandit camp.
+</Aside>

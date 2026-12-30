@@ -11,6 +11,7 @@ lore: |
 ref: 'blue-shark'
 key: 2
 id: '01J263S362R0Q3TV8T4DFMR8Z5'
+reviewed: '2024-01-01'
 name: 'Blue Shark'
 type_flags: 392
 img: '/assets/items/food/blue_shark.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 10
 effects: 'Heals 50 health and increases mana by 25 for 10 minutes.'
 buy_price: 500
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 120
@@ -41,8 +41,10 @@ scripts:
           duration: 600
           tickRate: 5
 food:
-  perishable: true
-  shelf_life_seconds: 86400
+  doses: 1
+wear:
+  life: 1
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

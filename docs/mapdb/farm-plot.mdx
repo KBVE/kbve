@@ -1,0 +1,29 @@
+---
+id: "01MA3CVA5KD4K8KTZA3T1QK311"
+ref: "farm-plot"
+drafted: false
+name: "Farm Plot"
+title: "Farm Plot"
+template: splash
+sidebar:
+    label: "Farm Plot"
+    hidden: true
+description: "Tilled rows of cabbages and wheat inside a wattle fence."
+type: "prop"
+tags:
+    - chuckrpg
+sub_kind: "farm_plot"
+interactable: false
+destructible: false
+blocks_movement: true
+collision_radius: 4.2
+collision_height: 1.1
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Farm Plot
+
+Someone has dug this patch over every spring for years, and fenced it against every rabbit in the meadow.
+
+<MapDBPanel data={frontmatter} />

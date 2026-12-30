@@ -11,6 +11,7 @@ lore: |
 ref: 'tex-mex-pizza'
 key: 33
 id: '01JWFZW7DF410GYBT5202S753D'
+reviewed: '2024-01-01'
 name: 'Tex-Mex Pizza'
 type_flags: 392
 img: '/assets/items/skills/cooking/dish/tex_mex_pizza.png'
@@ -23,7 +24,6 @@ rarity: 'uncommon'
 weight: 0.7
 effects: 'Restores health and grants a temporary speed burst.'
 buy_price: 110
-durability: 1
 equipped: false
 level_requirement: 1
 cooldown: 75
@@ -39,6 +39,10 @@ scripts:
             healAmount: 30
             speedBoost: 6
             duration: 150
+wear:
+  life: 3
+  per_day: 1
+  spoils_into_ref: 'rotten-food'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -82,7 +86,6 @@ And that is why it is the best.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/texmex_pizza.webp"
   defaultId="01HTXYZTMP001"
   onChoice="trackChoice"
   options={[

@@ -1,0 +1,75 @@
+---
+title: 'Market Stall'
+template: splash
+sidebar:
+    label: 'Market Stall'
+    hidden: true
+description: |
+    A trestle stall under a striped awning, its front board laid with wares for a market day.
+lore: |
+    Put up at dawn, taken down at dusk, and argued over the whole day between. A stall's pitch is inherited, sold, gambled and fought for, and almost never simply given.
+ref: 'market-stall'
+key: 728
+id: '01M4QHMR9SVWYQAPZ4GZ26A6HR'
+reviewed: '2024-01-01'
+name: 'Market Stall'
+type_flags: 1048576
+img: '/assets/items/furniture/market-stall.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 70
+sell_price: 35
+emoji: '⛺'
+weight: 30.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - shop
+  - outdoor
+  - asks-80
+  - buys-1
+  - takings-keep-200
+container:
+  storage_slots: 12
+place:
+  piece: 'stall'
+  mount: 'ground'
+  turned: ['stall_s', 'stall_e']
+  footprint:
+    low_x: -0.48
+    low_y: -0.48
+    high_x: 0.48
+    high_y: 0.48
+recipes:
+    - skill: 'crafting'
+      skill_level: 4
+      xp_reward: 25
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'log'
+            quantity: 4
+          - item_ref: 'leather'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Set down in a house its owner holds and stocked by them, it sells for them each game day, whether they are about or not: the households and workshops of the town come for what they eat and what their trades use, and pay out of their own purses.
+
+Its `asks-` tag is the share of a ware's `buy_price` it asks, in hundredths, below what any shop does, so nothing bought in a shop is sold here for gain; its `buys-` tag how many things one house of the town buys in a day; its `takings-keep-` tag the copper of takings kept waiting for an owner who is away, past which it sells nothing more until they come for it.
+
+</ItemLeaf>

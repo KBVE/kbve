@@ -1,0 +1,57 @@
+---
+title: 'Aeris Drone'
+template: splash
+sidebar:
+    label: 'Aeris Drone'
+    hidden: true
+description: |
+    A quad-rotor companion drone as a frame: one small mount on its back for a shield emitter, and a core two cells square for what feeds and deepens it.
+ref: 'aeris-drone'
+id: '01M86DVKET12JPB9XTEBK1QB47'
+name: 'Aeris Drone'
+medium: 'air'
+games:
+    - 'rentearth'
+item: 'aeris-drone-kit'
+art: 'aeris'
+hull:
+    scale: 1.0
+    facings: 32
+# Before anything is fitted: its hull is its npcdb row's health, its shield
+# the little its own cell throws, and power enough for one emitter.
+stats:
+    - stat: 'speed'
+      value: 90
+    - stat: 'hull'
+      value: 40
+    - stat: 'shield'
+      value: 20
+    - stat: 'power'
+      value: 2
+    - stat: 'mass'
+      value: 1
+mounts:
+    - id: 'dorsal'
+      at:
+          x: 0
+          y: 0.1
+          z: 0
+      size: 'small'
+      takes:
+          - 'shield'
+bays:
+    - id: 'core'
+      width: 2
+      depth: 2
+      takes:
+          - 'reactor'
+          - 'utility'
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+The [Aeris Drone](/npcdb/aeris-drone/) as what is fitted to it. Its case, the [Aeris Drone kit](/itemdb/aeris-drone-kit/), is where its parts are changed: an emitter on its back, and cells and capacitors in its core, as far as its power lasts.
+
+</VehicleLeaf>

@@ -1,0 +1,68 @@
+---
+title: 'Hauler Drive'
+template: splash
+sidebar:
+    label: 'Hauler Drive'
+    hidden: true
+description: |
+    One of a hauler's two great reactor nacelles: the engine slung beside its hull that every metre of its going comes from.
+lore: |
+    A hauler's drives are tuned as a pair. Run on one and the ship crabs across the sky like a dog with a thorn in its paw.
+ref: 'hauler-drive'
+key: 1519
+id: '01M8H9NPSF051VH41P47P10Y90'
+reviewed: '2024-01-01'
+name: 'Hauler Drive'
+type_flags: 65536
+img: '/assets/items/ship/hauler-drive.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 4200
+sell_price: 2100
+emoji: '🚀'
+weight: 40.0
+model_ref: 'ship_parts__sm_reactor_left__vcabc62'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 3
+    height: 4
+module:
+    kind: 'engine'
+    size: 'large'
+    stats:
+        - stat: 'speed'
+          add: 380
+        - stat: 'acceleration'
+          add: 150
+        - stat: 'power'
+          add: -8
+        - stat: 'mass'
+          add: 10
+recipes:
+    - skill: 'engineering'
+      skill_level: 6
+      xp_reward: 120
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'iron-bar'
+            quantity: 12
+          - item_ref: 'spare-battery'
+            quantity: 4
+          - item_ref: 'scrap-metal'
+            quantity: 8
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the mount it stands at in the kit's own layout.
+
+</ItemLeaf>

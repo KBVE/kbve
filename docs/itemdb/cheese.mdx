@@ -11,8 +11,10 @@ lore: |
 ref: 'cheese'
 key: 529
 id: '01KPTSDW065HD5K0FP6QWA0GX0'
+reviewed: '2024-01-01'
 name: 'Cheese'
 type_flags: 8
+img: '/assets/items/food/cheese.png'
 rarity: 'common'
 emoji: '🧀'
 stackable: true
@@ -23,8 +25,12 @@ action: 'consume'
 pool_group: 'food'
 food:
   restore_energy: 22
-  perishable: true
-  shelf_life_seconds: 1814400
+tags:
+  - meal
+  - barrelled
+wear:
+  life: 21
+  per_day: 1
   spoils_into_ref: 'rotten-food'
 ---
 

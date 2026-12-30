@@ -10,6 +10,8 @@ sidebar:
     hidden: true
 description: "Wooden pilings rising from the river, planked deck, fisherman's shack with a lantern. River-only — passive fishing plus boat construction when a Craftsman is on duty."
 type: "building"
+tags:
+    - dungeon
 sub_kind: "dock"
 interactable: true
 destructible: true
@@ -21,9 +23,11 @@ footprint_height: 1
 footprint_shape: "rectangular"
 construction_time_secs: 20
 spawns_fully_built: false
-requires_in_territory: false  # Dock anchors water territory
+# Dock anchors water territory
+requires_in_territory: false
 cost_source: "faction_treasury"
-allowed_biomes: [17]  # BIOME_RIVER
+# BIOME_RIVER
+allowed_biomes: [17]
 build_costs:
   - resource_type: "timber"
     amount: 2
@@ -32,7 +36,8 @@ services:
 tender:
   profession_ref: "craftsman"
   footprint_radius: 0
-  required: false  # Tender only accelerates boat-build cadence, doesn't gate fishing
+  # Tender only accelerates boat-build cadence, doesn't gate fishing
+  required: false
 passive_production:
   output_item_ref: "meat"
   output_amount: 2

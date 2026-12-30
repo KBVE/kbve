@@ -1,0 +1,49 @@
+---
+id: "01MA3CQ1X0M8R3T6V1XC5GZP7Q"
+ref: "chuckrpg-the-redwood-grove"
+drafted: false
+title: "The Redwood Grove"
+description: "Somewhere west of the spawn stands a grove of redwoods older than anyone's memory of it."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 1
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-warden"
+turn_in_npc_refs:
+  - "meadow-warden"
+dialogue_hooks:
+  accept_ref: "chuckrpg-the-redwood-grove"
+  in_progress_ref: "chuckrpg-the-redwood-grove"
+  turn_in_ref: "chuckrpg-the-redwood-grove"
+steps:
+  - id: "step-explore"
+    title: "Find the redwood grove"
+    objectives:
+      - id: "obj-explore"
+        description: "Find the redwood grove"
+        type: "explore"
+        target_refs:
+          - "redwoods"
+        required_amount: 1
+        zone_ref: "meadow"
+rewards:
+  currency: 20
+  xp: 30
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Warden Hale at the Meadow's spawn in ChuckRPG, and ticked by the zone server as it
+is done. An explore objective names a spawn point of its zone row: reaching inside half its radius counts.
+</Aside>

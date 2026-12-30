@@ -11,15 +11,30 @@ name: 'Smithing'
 category: 'production'
 emoji: '🔨'
 max_level: 99
+trade_level: 14
 experience_curve:
   kind: 'polynomial'
   base_xp: 60
   growth_factor: 1.7
   max_level: 99
 unlocks:
-  - level: 4
-    action_ref: 'forge-bronze-dagger'
+  - level: 3
+    action_ref: 'smelt-bronze-bar'
+    description: 'Copper and tin pour into bronze.'
+  - level: 5
+    action_ref: 'forge-bronze-sword'
     description: 'Bronze weaponry becomes forgeable.'
+  - level: 10
+    action_ref: 'smelt-iron-bar'
+    description: 'Iron gives up to the forge, for those with coal.'
+  - level: 25
+    action_ref: 'smelt-crystal-bar'
+    description: 'Crystal ore runs through molten iron.'
+  - level: 50
+    action_ref: 'forge-diamond-pickaxe'
+    description: 'A whole diamond is worth bedding in a pick.'
+tags:
+  - strength
 ---
 
 Smithing smelts ore into bars and forges bars into gear, consuming mining output.

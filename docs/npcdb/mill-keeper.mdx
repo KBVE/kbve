@@ -1,0 +1,100 @@
+---
+title: 'Mill Keeper'
+template: splash
+sidebar:
+    label: 'Mill Keeper'
+    hidden: true
+description: |
+    Weighs what comes in to the mill and what goes out of it, and writes both in a book nobody else can read.
+ref: 'mill-keeper'
+id: '01M4MNGNWZFYREEH8ANXS9ACRK'
+name: 'Mill Keeper'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - town-pays
+    - works-at-sack
+    - works-in-mill
+routine:
+    stops:
+        - hour: 6.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 12.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 18.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: ochre-linen-shirt
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: feet
+          item_ref: leather-boots
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} can hear when the wheel's wrong before I can."
+    - trigger: 'greet'
+      messages:
+          - "Sacks to the left for grinding, right for collecting."
+          - "Name on the tally, please."
+          - "That's two and a half bushels, near enough."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the wheel's singing today."
+          - "The scales stick in the damp."
+          - "Three sacks with no name on."
+          - "The bakery's late collecting."
+          - "Grain's dear since the rain."
+          - "The cart axle's cracked."
+    - trigger: 'asleep'
+      messages:
+          - "Mill's shut. The sacks will keep."
+          - "Come back in the morning, friend."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the sacks of a mill, by the `works-in-mill` tag, weighing grain in and flour out.
+
+</NpcLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'fresh-milk'
 key: 35
 id: '01JWG25PJN79DJP822GGKN8B1R'
+reviewed: '2024-01-01'
 name: 'Fresh Milk'
 type_flags: 393
 img: '/assets/items/materials/fresh_milk.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 0.6
 effects: 'Restores minor health and improves bone-based effects.'
 buy_price: 45
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 45
@@ -44,11 +44,12 @@ scripts:
 pool_group: 'food'
 food:
   restore_energy: 10
-  perishable: true
-  shelf_life_seconds: 172800
-  spoils_into_ref: 'rotten-milk'
 stacking:
   pack_max: 50
+wear:
+  life: 2
+  per_day: 1
+  spoils_into_ref: 'rotten-milk'
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
@@ -96,7 +97,6 @@ That belief stuck. Somehow, it still works.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/fresh_milk_shrine.webp"
   defaultId="01HTXYZMLK001"
   onChoice="trackChoice"
   options={[

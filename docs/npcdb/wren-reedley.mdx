@@ -1,0 +1,111 @@
+---
+title: 'Wren Reedley'
+template: splash
+sidebar:
+    label: 'Wren Reedley'
+    hidden: true
+description: |
+    Forager working the far bank of the Friendslop crossing. Reads the river by what grows beside it, and will say what is in the deep bend if you have already heard Marlow wonder about it.
+ref: 'wren-reedley'
+id: '01KSAVZ000000000000000WREN'
+name: 'Wren Reedley'
+type_flags: 1
+rarity: 'common'
+personality: 'cheerful'
+rank: 'normal'
+family: 'humanoid'
+level: 1
+role: 'Forager'
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 6
+    agility: 8
+    intelligence: 8
+    will: 8
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - friendslop
+    - character
+    - bridge
+    - talker
+    - villager
+    - works-at-bridge
+    - far-bank
+    - town-pays
+    - wage-6
+routine:
+    stops:
+        - hour: 5.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 8.0
+          offset_x: -2.5
+          offset_z: 5.0
+          task: work
+          yield_item: 'herb'
+          yield_minutes: 45.0
+        - hour: 12.0
+          offset_x: -5.0
+          offset_z: 11.0
+          task: work
+          yield_item: 'bellflower'
+          yield_minutes: 60.0
+        - hour: 17.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: square
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.15
+flavor_text:
+    - trigger: 'greet'
+      messages:
+          - "Marlow keeps the bridge. I keep Marlow."
+          - "Mind where you put your feet."
+          - "Half of what grows here is worth more than the bridge."
+          - "The light goes early down here."
+    - trigger: 'asleep'
+      messages:
+          - "The bank'll keep till morning."
+          - "Mm. Bitterroot. Tomorrow."
+person:
+    given: 'Wren'
+    family: 'Reedley'
+    home_ref: 'rareford'
+    kinship:
+        - ref: 'marlow-fordham'
+          relation: spouse
+dialogue_graph_refs:
+    - 'wren'
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<Card title="Wren" icon="star">
+	A forager working the far bank, reading the river by what grows beside it.
+	She will name the thing in the deep bend — but only once Marlow has wondered
+	about it aloud, so the two of them have to be talked to in order.
+</Card>
+
+<CardGrid>
+	<Card title="Where" icon="map">
+		The far side of the Friendslop crossing, downstream of the span.
+	</Card>
+	<Card title="Flags" icon="setting">
+		Reads `marlow_knows_river` to open the question about the deep bend, and
+		`marlow_toll_paid` to change what she says about the keeper. Sets
+		`wren_taught_bitterroot` and `wren_named_the_bend`.
+	</Card>
+</CardGrid>

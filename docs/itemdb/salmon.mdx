@@ -11,6 +11,7 @@ lore: |
 ref: 'salmon'
 key: 1
 id: '01JW0R6C62QK3WVJHR05XZ5K1T'
+reviewed: '2024-01-01'
 name: 'Salmon'
 type_flags: 392
 img: '/assets/items/food/salmon.png'
@@ -23,7 +24,6 @@ rarity: 'common'
 weight: 0.4
 effects: 'Restores 15 health over 5 seconds.'
 buy_price: 6
-durability: 1
 equipped: false
 level_requirement: 0
 cooldown: 5
@@ -38,9 +38,13 @@ scripts:
           health: 15
           duration: 5
           tickRate: 1
+tags:
+    - barrelled
 food:
-  perishable: true
-  shelf_life_seconds: 86400
+  doses: 1
+wear:
+  life: 1
+  per_day: 1
   spoils_into_ref: 'rotten-meat'
 ---
 

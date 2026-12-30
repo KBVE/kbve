@@ -1,0 +1,1338 @@
+---
+id: '01MA0G3RZFAY535FPMY5290DGH'
+ref: 'meadow'
+name: 'The Meadow'
+title: 'The Meadow'
+sidebar:
+    label: 'The Meadow'
+    hidden: true
+description: 'Rolling grass hills half a kilometre across, where ChuckRPG players first walk and a crowd of strangers wanders.'
+type: 'overworld'
+biome: 'grassland'
+tags:
+    - chuckrpg
+max_players: 400
+terrain:
+    seed: 385
+    noise_scale: 0.012
+    octaves: 3
+    max_height: 9.0
+    persistence: 0.4
+    lacunarity: 2.1
+water:
+    base_color: '#6b6a3e'
+    deep_color: '#173c3f'
+    ripple_speed: 0.6
+    ripple_scale: 0.35
+    highlight_strength: 0.8
+    foam_intensity: 0.5
+    swimmable: true
+extensions:
+    - { key: ponds, int_value: 3 }
+    - { key: stream, bool_value: true }
+    - { key: paths, string_value: '-3 4 4 1 13 -1.5 23 -1 31 0.3 37 0 44 0.5 49 0.5 | -3 4 -4 -6 -3.5 -14 -3 -20 | -4 -6 -12 -14 -24 -20 -36 -24.5 -44 -36 -50 -52 -56 -62 -62 -64 -65.4 -66.5 -64.4 -71 | -61.6 -84.2 -61.2 -86.5 -59.5 -92 -57 -100 | -36 -24.5 -50 -34 -62 -44 -72 -50 | -3 4 -6 14 -10 24 -11.5 31.5 -16 45 | -16 45 -17 62 -13 84 -6 106 2 128 8 148 14 168 22 184 27 198 23 207' }
+spawn_points:
+    - id: 'crowd'
+      category: 'npc'
+      entity_ref: 'rentearth-lucky'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 220.0
+      max_active: 2000
+    - id: 'bandits'
+      category: 'npc'
+      entity_ref: 'bandit'
+      position:
+          x: 50.0
+          y: 0.0
+          z: 0.0
+      radius: 11.0
+      max_active: 12
+    - id: 'quest-giver'
+      category: 'npc'
+      entity_ref: 'meadow-warden'
+      position:
+          x: -4.0
+          y: 0.0
+          z: 6.0
+      max_active: 1
+    - id: 'farm-giver'
+      category: 'npc'
+      entity_ref: 'meadow-farmer'
+      position:
+          x: 2.5
+          y: 0.0
+          z: -22.0
+      max_active: 1
+    - id: 'farm-vendor'
+      category: 'npc'
+      entity_ref: 'meadow-provisioner'
+      position:
+          x: 9.0
+          y: 0.0
+          z: -17.0
+      max_active: 1
+    - id: 'bandit-leader'
+      category: 'npc'
+      entity_ref: 'bandit-leader'
+      position:
+          x: 50.0
+          y: 0.0
+          z: 0.0
+      radius: 3.0
+      max_active: 1
+    - id: 'wolf-pack-north'
+      category: 'npc'
+      entity_ref: 'timber-wolf'
+      position:
+          x: -170.0
+          y: 0.0
+          z: -72.0
+      radius: 5.0
+      max_active: 3
+    - id: 'wolf-pack-east'
+      category: 'npc'
+      entity_ref: 'timber-wolf'
+      position:
+          x: -132.0
+          y: 0.0
+          z: -98.0
+      radius: 5.0
+      max_active: 2
+    - id: 'wolf-pack-glade'
+      category: 'npc'
+      entity_ref: 'timber-wolf'
+      position:
+          x: -152.0
+          y: 0.0
+          z: -40.0
+      radius: 5.0
+      max_active: 3
+    - id: 'den-greyjaw'
+      category: 'npc'
+      entity_ref: 'greyjaw'
+      position:
+          x: 19.0
+          y: 0.0
+          z: 204.6
+      radius: 1.5
+      max_active: 1
+    - id: 'den-pack'
+      category: 'npc'
+      entity_ref: 'timber-wolf'
+      position:
+          x: 17.6
+          y: 0.0
+          z: 202.5
+      radius: 10.0
+      max_active: 3
+    - id: 'den-pups'
+      category: 'npc'
+      entity_ref: 'wolf-pup'
+      position:
+          x: 19.6
+          y: 0.0
+          z: 205.5
+      radius: 3.0
+      max_active: 3
+    - id: 'west-slope-boars'
+      category: 'npc'
+      entity_ref: 'wild-boar'
+      position:
+          x: -55.0
+          y: 0.0
+          z: 30.0
+      radius: 28.0
+      max_active: 5
+    - id: 'south-pond-deer'
+      category: 'npc'
+      entity_ref: 'red-deer'
+      position:
+          x: 4.0
+          y: 0.0
+          z: -150.0
+      radius: 28.0
+      max_active: 4
+    - id: 'stream-deer'
+      category: 'npc'
+      entity_ref: 'red-deer'
+      position:
+          x: -43.0
+          y: 0.0
+          z: -112.0
+      radius: 30.0
+      max_active: 3
+    - id: 'rabbits'
+      category: 'npc'
+      entity_ref: 'rabbit'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 200.0
+      max_active: 14
+    - id: 'meadow-rabbits'
+      category: 'npc'
+      entity_ref: 'rabbit'
+      position:
+          x: 35.0
+          y: 0.0
+          z: 30.0
+      radius: 25.0
+      max_active: 4
+    - id: 'oaks'
+      category: 'resource'
+      entity_ref: 'oak-tree'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 160
+    - id: 'elms'
+      category: 'resource'
+      entity_ref: 'elm-tree'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 120
+    - id: 'mossy-rocks'
+      category: 'resource'
+      entity_ref: 'mossy-rock'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 140
+    - id: 'boulders'
+      category: 'resource'
+      entity_ref: 'boulder'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 60
+    - id: 'redwoods'
+      category: 'resource'
+      entity_ref: 'redwood-tree'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 45.0
+      max_active: 28
+    - id: 'saplings'
+      category: 'resource'
+      entity_ref: 'sapling'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 50
+    - id: 'birches'
+      category: 'resource'
+      entity_ref: 'birch-tree'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 30
+    - id: 'birch-grove-south'
+      category: 'resource'
+      entity_ref: 'birch-tree'
+      position:
+          x: 10.0
+          y: 0.0
+          z: 165.0
+      radius: 32.0
+      max_active: 24
+    - id: 'west-slope-oaks'
+      category: 'resource'
+      entity_ref: 'oak-tree'
+      position:
+          x: -55.0
+          y: 0.0
+          z: 30.0
+      radius: 26.0
+      max_active: 12
+    - id: 'west-slope-birches'
+      category: 'resource'
+      entity_ref: 'birch-tree'
+      position:
+          x: -55.0
+          y: 0.0
+          z: 30.0
+      radius: 30.0
+      max_active: 14
+    - id: 'west-slope-hazels'
+      category: 'resource'
+      entity_ref: 'hazel-bush'
+      position:
+          x: -55.0
+          y: 0.0
+          z: 30.0
+      radius: 38.0
+      max_active: 16
+    - id: 'north-spruce-wood'
+      category: 'resource'
+      entity_ref: 'spruce-tree'
+      position:
+          x: -150.0
+          y: 0.0
+          z: -80.0
+      radius: 45.0
+      max_active: 40
+    - id: 'north-pines'
+      category: 'resource'
+      entity_ref: 'pine-tree'
+      position:
+          x: -150.0
+          y: 0.0
+          z: -80.0
+      radius: 52.0
+      max_active: 14
+    - id: 'north-wood-hazels'
+      category: 'resource'
+      entity_ref: 'hazel-bush'
+      position:
+          x: -150.0
+          y: 0.0
+          z: -80.0
+      radius: 58.0
+      max_active: 14
+    - id: 'north-wood-logs'
+      category: 'resource'
+      entity_ref: 'fallen-log'
+      position:
+          x: -150.0
+          y: 0.0
+          z: -80.0
+      radius: 45.0
+      max_active: 8
+    - id: 'north-wood-stumps'
+      category: 'resource'
+      entity_ref: 'tree-stump'
+      position:
+          x: -150.0
+          y: 0.0
+          z: -80.0
+      radius: 50.0
+      max_active: 6
+    - id: 'redwood-spruces'
+      category: 'resource'
+      entity_ref: 'spruce-tree'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 50.0
+      max_active: 12
+    - id: 'redwood-hazels'
+      category: 'resource'
+      entity_ref: 'hazel-bush'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 58.0
+      max_active: 10
+    - id: 'redwood-logs'
+      category: 'resource'
+      entity_ref: 'fallen-log'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 45.0
+      max_active: 6
+    - id: 'east-pines'
+      category: 'resource'
+      entity_ref: 'pine-tree'
+      position:
+          x: 160.0
+          y: 0.0
+          z: -225.0
+      radius: 25.0
+      max_active: 16
+    - id: 'pines'
+      category: 'resource'
+      entity_ref: 'pine-tree'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 12
+    - id: 'logs'
+      category: 'resource'
+      entity_ref: 'fallen-log'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 10
+    - id: 'bandit-stumps'
+      category: 'resource'
+      entity_ref: 'tree-stump'
+      position:
+          x: 60.0
+          y: 0.0
+          z: 0.0
+      radius: 30.0
+      max_active: 8
+    - id: 'stumps'
+      category: 'resource'
+      entity_ref: 'tree-stump'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 4
+    - id: 'south-swale-brambles'
+      category: 'resource'
+      entity_ref: 'bramble'
+      position:
+          x: -72.0
+          y: 0.0
+          z: -176.0
+      radius: 25.0
+      max_active: 14
+    - id: 'south-swale-hazels'
+      category: 'resource'
+      entity_ref: 'hazel-bush'
+      position:
+          x: -72.0
+          y: 0.0
+          z: -176.0
+      radius: 30.0
+      max_active: 8
+    - id: 'west-swale-brambles'
+      category: 'resource'
+      entity_ref: 'bramble'
+      position:
+          x: -235.0
+          y: 0.0
+          z: 220.0
+      radius: 18.0
+      max_active: 10
+    - id: 'east-swale-brambles'
+      category: 'resource'
+      entity_ref: 'bramble'
+      position:
+          x: 176.0
+          y: 0.0
+          z: -150.0
+      radius: 20.0
+      max_active: 10
+    - id: 'brambles'
+      category: 'resource'
+      entity_ref: 'bramble'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 10
+    - id: 'bandit-fires'
+      category: 'object'
+      entity_ref: 'campfire'
+      position:
+          x: 50.0
+          y: 0.0
+          z: 0.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-spit-fire'
+      category: 'object'
+      entity_ref: 'campfire'
+      position:
+          x: 44.0
+          y: 0.0
+          z: 4.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-spit'
+      category: 'object'
+      entity_ref: 'cooking-spit'
+      position:
+          x: 44.0
+          y: 0.0
+          z: 4.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-bell-tent-1'
+      category: 'object'
+      entity_ref: 'bell-tent'
+      position:
+          x: 55.0
+          y: 0.0
+          z: -6.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-bell-tent-2'
+      category: 'object'
+      entity_ref: 'bell-tent'
+      position:
+          x: 55.5
+          y: 0.0
+          z: 4.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-tent-1'
+      category: 'object'
+      entity_ref: 'canvas-tent'
+      position:
+          x: 45.5
+          y: 0.0
+          z: -8.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-tent-2'
+      category: 'object'
+      entity_ref: 'canvas-tent'
+      position:
+          x: 51.0
+          y: 0.0
+          z: 9.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-watchtower'
+      category: 'object'
+      entity_ref: 'watchtower'
+      position:
+          x: 41.0
+          y: 0.0
+          z: -7.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-banner'
+      category: 'object'
+      entity_ref: 'bandit-banner'
+      position:
+          x: 38.5
+          y: 0.0
+          z: 4.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-weapon-rack'
+      category: 'object'
+      entity_ref: 'weapon-rack'
+      position:
+          x: 47.5
+          y: 0.0
+          z: 5.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-crates-1'
+      category: 'object'
+      entity_ref: 'supply-crates'
+      position:
+          x: 55.5
+          y: 0.0
+          z: -10.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-crates-2'
+      category: 'object'
+      entity_ref: 'supply-crates'
+      position:
+          x: 41.5
+          y: 0.0
+          z: 7.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-barrels-1'
+      category: 'object'
+      entity_ref: 'barrels'
+      position:
+          x: 56.5
+          y: 0.0
+          z: 9.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-barrels-2'
+      category: 'object'
+      entity_ref: 'barrels'
+      position:
+          x: 43.5
+          y: 0.0
+          z: -3.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-1'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 58.0
+          y: 0.0
+          z: 11.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-2'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 56.8
+          y: 0.0
+          z: 12.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-3'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 55.5
+          y: 0.0
+          z: 12.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-4'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 54.1
+          y: 0.0
+          z: 13.4
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-5'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 52.7
+          y: 0.0
+          z: 13.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-6'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 51.2
+          y: 0.0
+          z: 13.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-7'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 49.8
+          y: 0.0
+          z: 14.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-8'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 48.3
+          y: 0.0
+          z: 13.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-9'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 46.9
+          y: 0.0
+          z: 13.6
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-10'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 45.4
+          y: 0.0
+          z: 13.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-11'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 44.1
+          y: 0.0
+          z: 12.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-12'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 42.8
+          y: 0.0
+          z: 12.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-13'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 41.6
+          y: 0.0
+          z: 11.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-14'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 40.5
+          y: 0.0
+          z: 10.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-15'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 39.4
+          y: 0.0
+          z: 9.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-16'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 38.5
+          y: 0.0
+          z: 8.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-17'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 37.8
+          y: 0.0
+          z: 6.8
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-18'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 37.1
+          y: 0.0
+          z: 5.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-19'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 36.6
+          y: 0.0
+          z: 4.1
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-20'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 36.3
+          y: 0.0
+          z: 2.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-21'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 36.3
+          y: 0.0
+          z: -2.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-22'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 36.6
+          y: 0.0
+          z: -4.1
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-23'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 37.1
+          y: 0.0
+          z: -5.5
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-24'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 37.8
+          y: 0.0
+          z: -6.8
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-25'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 38.5
+          y: 0.0
+          z: -8.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-26'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 39.4
+          y: 0.0
+          z: -9.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-27'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 40.5
+          y: 0.0
+          z: -10.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-28'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 41.6
+          y: 0.0
+          z: -11.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-29'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 42.8
+          y: 0.0
+          z: -12.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-30'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 44.1
+          y: 0.0
+          z: -12.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-31'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 45.4
+          y: 0.0
+          z: -13.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-32'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 46.9
+          y: 0.0
+          z: -13.6
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-33'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 48.3
+          y: 0.0
+          z: -13.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-34'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 49.8
+          y: 0.0
+          z: -14.0
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-35'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 51.2
+          y: 0.0
+          z: -13.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-36'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 52.7
+          y: 0.0
+          z: -13.7
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-37'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 54.1
+          y: 0.0
+          z: -13.4
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-38'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 55.5
+          y: 0.0
+          z: -12.9
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-39'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 56.8
+          y: 0.0
+          z: -12.2
+      radius: 0.0
+      max_active: 1
+    - id: 'bandit-palisade-40'
+      category: 'object'
+      entity_ref: 'palisade'
+      position:
+          x: 58.0
+          y: 0.0
+          z: -11.5
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-shrine'
+      category: 'object'
+      entity_ref: 'ruined-shrine'
+      position:
+          x: -80.0
+          y: 0.0
+          z: -55.0
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-1'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -73.4
+          y: 0.0
+          z: -53.6
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-2'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -75.4
+          y: 0.0
+          z: -49.2
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-3'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -80.2
+          y: 0.0
+          z: -48.3
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-4'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -85.0
+          y: 0.0
+          z: -49.5
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-5'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -86.6
+          y: 0.0
+          z: -54.1
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-6'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -86.3
+          y: 0.0
+          z: -58.9
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-8'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -77.2
+          y: 0.0
+          z: -61.9
+      radius: 0.0
+      max_active: 1
+    - id: 'hill-stone-9'
+      category: 'object'
+      entity_ref: 'standing-stone'
+      position:
+          x: -74.1
+          y: 0.0
+          z: -58.1
+      radius: 0.0
+      max_active: 1
+    - id: 'brook-footbridge'
+      category: 'object'
+      entity_ref: 'footbridge'
+      position:
+          x: -61.0
+          y: 0.0
+          z: -87.0
+      radius: 0.0
+      max_active: 1
+    - id: 'spawn-farm'
+      category: 'object'
+      entity_ref: 'farm-plot'
+      position:
+          x: -3.0
+          y: 0.0
+          z: -26.0
+      radius: 0.0
+      max_active: 1
+    - id: 'spawn-scarecrow'
+      category: 'object'
+      entity_ref: 'scarecrow'
+      position:
+          x: -1.5
+          y: 0.0
+          z: -25.0
+      radius: 0.0
+      max_active: 1
+    - id: 'signpost-1'
+      category: 'object'
+      entity_ref: 'signpost'
+      position:
+          x: 23.0
+          y: 0.0
+          z: -3.0
+      radius: 0.0
+      max_active: 1
+    - id: 'signpost-2'
+      category: 'object'
+      entity_ref: 'signpost'
+      position:
+          x: -58.5
+          y: 0.0
+          z: -88.5
+      radius: 0.0
+      max_active: 1
+    - id: 'signpost-3'
+      category: 'object'
+      entity_ref: 'signpost'
+      position:
+          x: -38.0
+          y: 0.0
+          z: -26.0
+      radius: 0.0
+      max_active: 1
+    - id: 'signpost-4'
+      category: 'object'
+      entity_ref: 'signpost'
+      position:
+          x: -13.0
+          y: 0.0
+          z: 33.0
+      radius: 0.0
+      max_active: 1
+    - id: 'crystal-outcrop'
+      category: 'resource'
+      entity_ref: 'ore-crystal'
+      position:
+          x: 130.0
+          y: 0.0
+          z: -140.0
+      radius: 25.0
+      max_active: 10
+    - id: 'daisies-near'
+      category: 'resource'
+      entity_ref: 'flower-daisy'
+      position:
+          x: 30.0
+          y: 0.0
+          z: 8.0
+      radius: 8.0
+      max_active: 30
+    - id: 'daisies-south'
+      category: 'resource'
+      entity_ref: 'flower-daisy'
+      position:
+          x: -25.0
+          y: 0.0
+          z: -45.0
+      radius: 9.0
+      max_active: 32
+    - id: 'daisies-far'
+      category: 'resource'
+      entity_ref: 'flower-daisy'
+      position:
+          x: 90.0
+          y: 0.0
+          z: 70.0
+      radius: 9.0
+      max_active: 30
+    - id: 'poppies-near'
+      category: 'resource'
+      entity_ref: 'flower-poppy'
+      position:
+          x: -28.0
+          y: 0.0
+          z: 22.0
+      radius: 7.0
+      max_active: 28
+    - id: 'poppies-far'
+      category: 'resource'
+      entity_ref: 'flower-poppy'
+      position:
+          x: 60.0
+          y: 0.0
+          z: -95.0
+      radius: 8.0
+      max_active: 28
+    - id: 'buttercups-near'
+      category: 'resource'
+      entity_ref: 'flower-buttercup'
+      position:
+          x: 8.0
+          y: 0.0
+          z: -32.0
+      radius: 8.0
+      max_active: 30
+    - id: 'buttercups-far'
+      category: 'resource'
+      entity_ref: 'flower-buttercup'
+      position:
+          x: -95.0
+          y: 0.0
+          z: -10.0
+      radius: 9.0
+      max_active: 30
+    - id: 'cornflowers-near'
+      category: 'resource'
+      entity_ref: 'flower-cornflower'
+      position:
+          x: 22.0
+          y: 0.0
+          z: 40.0
+      radius: 7.0
+      max_active: 25
+    - id: 'cornflowers-far'
+      category: 'resource'
+      entity_ref: 'flower-cornflower'
+      position:
+          x: -60.0
+          y: 0.0
+          z: 90.0
+      radius: 8.0
+      max_active: 25
+    - id: 'lavender-near'
+      category: 'resource'
+      entity_ref: 'flower-lavender'
+      position:
+          x: -38.0
+          y: 0.0
+          z: -12.0
+      radius: 6.0
+      max_active: 28
+    - id: 'lavender-far'
+      category: 'resource'
+      entity_ref: 'flower-lavender'
+      position:
+          x: 110.0
+          y: 0.0
+          z: -30.0
+      radius: 7.0
+      max_active: 28
+    - id: 'wildflowers'
+      category: 'resource'
+      entity_ref: 'flower-wildflower'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 120
+    - id: 'fly-agarics'
+      category: 'resource'
+      entity_ref: 'mushroom-fly-agaric'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 40.0
+      max_active: 25
+    - id: 'chanterelles'
+      category: 'resource'
+      entity_ref: 'mushroom-chanterelle'
+      position:
+          x: -150.0
+          y: 0.0
+          z: 110.0
+      radius: 40.0
+      max_active: 20
+    - id: 'porcini'
+      category: 'resource'
+      entity_ref: 'mushroom-porcini'
+      position:
+          x: 0.0
+          y: 0.0
+          z: 0.0
+      radius: 240.0
+      max_active: 30
+    - id: 'camp-pond-reeds'
+      category: 'resource'
+      entity_ref: 'reeds'
+      position:
+          x: 75.0
+          y: 0.0
+          z: 3.0
+      radius: 30.0
+      max_active: 12
+    - id: 'east-pond-reeds'
+      category: 'resource'
+      entity_ref: 'reeds'
+      position:
+          x: 186.0
+          y: 0.0
+          z: -147.0
+      radius: 45.0
+      max_active: 18
+    - id: 'south-pond-reeds'
+      category: 'resource'
+      entity_ref: 'reeds'
+      position:
+          x: 4.0
+          y: 0.0
+          z: -162.0
+      radius: 35.0
+      max_active: 14
+    - id: 'stream-reeds'
+      category: 'resource'
+      entity_ref: 'reeds'
+      position:
+          x: -43.0
+          y: 0.0
+          z: -112.0
+      radius: 50.0
+      max_active: 16
+    - id: 'camp-pond-lilies'
+      category: 'resource'
+      entity_ref: 'lily-pads'
+      position:
+          x: 75.0
+          y: 0.0
+          z: 3.0
+      radius: 16.0
+      max_active: 5
+    - id: 'east-pond-lilies'
+      category: 'resource'
+      entity_ref: 'lily-pads'
+      position:
+          x: 186.0
+          y: 0.0
+          z: -147.0
+      radius: 40.0
+      max_active: 8
+    - id: 'south-pond-lilies'
+      category: 'resource'
+      entity_ref: 'lily-pads'
+      position:
+          x: 4.0
+          y: 0.0
+          z: -162.0
+      radius: 24.0
+      max_active: 7
+    - id: 'wolf-den'
+      category: 'object'
+      entity_ref: 'wolf-den'
+      position:
+          x: 16.0
+          y: 0.0
+          z: 200.0
+      radius: 0.0
+      max_active: 1
+    - id: 'den-carcass'
+      category: 'object'
+      entity_ref: 'gnawed-carcass'
+      position:
+          x: 22.1
+          y: 0.0
+          z: 205.6
+      radius: 0.0
+      max_active: 1
+    - id: 'den-bones'
+      category: 'object'
+      entity_ref: 'bone-pile'
+      position:
+          x: 19.9
+          y: 0.0
+          z: 205.9
+      radius: 5.0
+      max_active: 4
+    - id: 'den-boulders'
+      category: 'resource'
+      entity_ref: 'boulder'
+      position:
+          x: 14.9
+          y: 0.0
+          z: 198.3
+      radius: 8.0
+      max_active: 5
+    - id: 'den-rocks'
+      category: 'resource'
+      entity_ref: 'mossy-rock'
+      position:
+          x: 16.0
+          y: 0.0
+          z: 200.0
+      radius: 12.0
+      max_active: 6
+---
+
+The first zone of the retired ChuckRPG client: one heightfield 512 m a side,
+which its zone server ran. That game and its server are gone; the game at
+`chuckrpg.com/play` is `apps/chuckrpg/game`, whose valley is made from its own
+seed and reads no zone row. `terrain:` was the ground both the zone server and
+the browser built, and the `crowd` spawn point is how many strangers walk it
+and how far from the middle they keep. Every other `npc` spawn point stands
+`max_active` mobs of its npcdb row to fight. Each `resource` spawn point strews that
+many of its object over the ground, sized by the object row's `collision_radius`
+and `collision_height`, clear of where players arrive.

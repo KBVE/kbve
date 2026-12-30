@@ -1,0 +1,53 @@
+---
+title: 'Rime Staff'
+template: splash
+sidebar:
+    label: 'Rime Staff'
+    hidden: true
+description: |
+    A staff of bleached wood with a long splinter of blue ice in its head, and frost in the leather.
+lore: |
+    Left leaning in a corner over winter, it will have grown by the spring.
+ref: 'rime-staff'
+key: 1688
+id: '01MANY1BKHYP0NQJ78A9JACZVG'
+reviewed: '2024-01-01'
+name: 'Rime Staff'
+type_flags: 513
+img: '/assets/items/weapons/rime-staff.png'
+rarity: 'uncommon'
+stackable: false
+max_stack: 1
+buy_price: 620
+emoji: '🪄'
+equipped: true
+tags:
+  - chuckrpg
+wear:
+  life: 700
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 2
+    mana: 15
+    extra:
+      spell_power: 0.15
+affinities:
+  - element: 'ice'
+    magnitude: 0.35
+grid:
+  width: 1
+  height: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Every spell is a little stronger from it, and cold a good deal stronger.
+
+</ItemLeaf>

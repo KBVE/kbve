@@ -1,0 +1,38 @@
+---
+title: 'Warden Hale'
+template: splash
+sidebar:
+    label: 'Warden Hale'
+    hidden: true
+description: |
+    Keeps the Meadow for whoever walks it next. Stands by where newcomers arrive
+    with a list of what wants doing and coin to pay for it.
+ref: 'meadow-warden'
+id: '01MA3CPMGYR2XAZ73M91DPBNTD'
+name: 'Warden Hale'
+type_flags: 1
+rarity: 'common'
+personality: 'stoic'
+rank: 'normal'
+family: 'humanoid'
+level: 10
+role: 'Warden'
+games:
+    - chuckrpg
+tags:
+    - chuckrpg
+    - quest-giver
+behavior:
+    movement_type: stationary
+dialogue_graph_refs:
+    - 'meadow-warden'
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Stands at the Meadow's spawn and gives its quests: the wolves of the north wood, the
+flowers of the open grass, the bandits' leader and the redwood grove.
+
+</NpcLeaf>

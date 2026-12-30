@@ -1,33 +1,23 @@
 ---
 id: '01KSAVZ000T23Q3PFSY3N4TCTW'
 ref: 'friendslop-third-plank'
-drafted: false
 title: 'Mind the Third Plank'
 description: 'Marlow keeps the river crossing and asks a toll for the bridge rather than for himself. Pay it, and the crossing is yours.'
 category: 'tutorial'
+games:
+    - 'rareicon'
 tags:
     - 'friendslop'
     - 'bridge'
-    - 'marlow'
+    - 'marlow-fordham'
 hidden: false
 repeatable: false
 recommended_level: 1
 giver_npc_refs:
-    - 'marlow'
+    - 'marlow-fordham'
 turn_in_npc_refs:
-    - 'marlow'
+    - 'marlow-fordham'
 steps:
-    - id: 'step-hear-him-out'
-      title: 'Hear the keeper out'
-      description: 'Marlow stands at the bank end of the span. He will tell you about the toll if you ask.'
-      objectives:
-          - id: 'obj-talk-to-marlow'
-            description: 'Talk to Marlow at the crossing'
-            type: 'interact'
-            target_refs:
-                - 'marlow'
-            required_amount: 1
-      next_step_id: 'step-pay-the-toll'
     - id: 'step-pay-the-toll'
       title: 'Pay the toll'
       description: 'Not for him. For the bridge, which keeps standing as long as somebody still pays it something.'
@@ -39,9 +29,9 @@ steps:
                 - 'flag:marlow_toll_paid'
             required_amount: 1
 rewards:
+    currency: 20
     xp: 40
-    reputation_amount: 2
-    reputation_faction: 'marlow'
+    xp_skill_ref: 'foraging'
 next_quest_ref: null
 ---
 
@@ -60,17 +50,16 @@ import { Aside, Steps, Card, CardGrid } from '@astrojs/starlight/components';
 		Marlow, the bridge keeper, at the bank end of the span.
 	</Card>
 	<Card title="Reward" icon="star">
-		40 experience, and two points of standing with Marlow — enough that he
-		greets you as a regular afterwards.
+		Twenty copper back from the bridge fund, and 40 foraging experience for
+		the walk along the bank.
 	</Card>
 </CardGrid>
 
 ## Steps to Completion
 
 <Steps>
-1. **Talk to Marlow**
-   He is beside the crossing, facing the deck.
-2. **Ask about the toll, and pay it**
-   Paying sets `marlow_toll_paid`, which is also what opens his question about
-   the mechs that come down from the ridge.
+1. **Ask Marlow about the toll, and pay it**
+   He is beside the crossing, facing the deck. Paying sets `marlow_toll_paid`,
+   which is also what opens his question about the mechs that come down from
+   the ridge. A toll already paid counts as soon as the quest is taken.
 </Steps>

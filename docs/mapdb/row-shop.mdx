@@ -1,0 +1,85 @@
+---
+id: "01M4MNHDTHY3YGKW8Q4KEXZKE3"
+ref: "row-shop"
+drafted: false
+name: "Row Shop"
+title: "Row Shop"
+template: splash
+sidebar:
+    label: "Row Shop"
+    hidden: true
+description: "Terraced shop-house: 9-wide plot, three storeys, shop and store below, living above, bedrooms at the top."
+type: "building"
+sub_kind: "shop"
+interactable: true
+blocks_movement: true
+footprint_width: 9
+footprint_height: 10
+footprint_shape: "rectangular"
+services:
+    - { kind: "merchant", priority: 1, capacity: 0 }
+    - { kind: "sleep", priority: 0, capacity: 2 }
+building_layout:
+    walls: ['stone', 'timber_frame', 'timber_frame']
+    roof:
+        shape: 'gable'
+        material: 'slate'
+        ridge: 'y'
+    rooms:
+        - { storey: 0, purpose: 'shop', x: 0, y: 0, w: 9, d: 6 }
+        - { storey: 0, purpose: 'store', x: 0, y: 6, w: 9, d: 4 }
+        - { storey: 1, purpose: 'living', x: 0, y: 0, w: 9, d: 6 }
+        - { storey: 1, purpose: 'kitchen', x: 0, y: 6, w: 9, d: 4 }
+        - { storey: 2, purpose: 'bedroom', x: 0, y: 0, w: 9, d: 6 }
+        - { storey: 2, purpose: 'bedroom', x: 0, y: 6, w: 9, d: 4 }
+    openings:
+        - { storey: 0, x: 3, y: 0, side: 'south', gap: 'door' }
+        - { storey: 0, x: 5, y: 0, side: 'south', gap: 'shop_window' }
+        - { storey: 0, x: 3, y: 5, side: 'north', gap: 'door' }
+        - { storey: 0, x: 5, y: 9, side: 'north', gap: 'door' }
+        - { storey: 1, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 1, x: 4, y: 5, side: 'north', gap: 'door' }
+        - { storey: 1, x: 5, y: 9, side: 'north', gap: 'window' }
+        - { storey: 2, x: 3, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 5, y: 0, side: 'south', gap: 'window' }
+        - { storey: 2, x: 4, y: 5, side: 'north', gap: 'door' }
+        - { storey: 2, x: 5, y: 9, side: 'north', gap: 'window' }
+    stairs:
+        - { from: 0, x: 7, y: 2, climbs: 'north', wide: 2 }
+        - { from: 1, x: 0, y: 2, climbs: 'north', wide: 2 }
+    furnish:
+        - { storey: 0, piece: 'counter_x', x: 0, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 3, y: 3 }
+        - { storey: 0, piece: 'counter_x', x: 4, y: 3 }
+        - { storey: 0, piece: 'shelf_x', x: 0, y: 5 }
+        - { storey: 0, piece: 'shelf_x', x: 4, y: 5 }
+        - { storey: 0, piece: 'crate', x: 0, y: 0 }
+        - { storey: 0, piece: 'barrel', x: 0, y: 9 }
+        - { storey: 0, piece: 'barrel', x: 3, y: 9 }
+        - { storey: 0, piece: 'sack', x: 8, y: 9 }
+        - { storey: 0, piece: 'crate', x: 8, y: 6 }
+        - { storey: 1, piece: 'table', x: 4, y: 2 }
+        - { storey: 1, piece: 'stool', x: 4, y: 1 }
+        - { storey: 1, piece: 'stool', x: 4, y: 3 }
+        - { storey: 1, piece: 'chest', x: 8, y: 0 }
+        - { storey: 1, piece: 'hearth', x: 3, y: 9 }
+        - { storey: 1, piece: 'ltable_x', x: 8, y: 7 }
+        - { storey: 1, piece: 'barrel', x: 0, y: 9 }
+        - { storey: 2, piece: 'bed_head_y', x: 8, y: 5 }
+        - { storey: 2, piece: 'chest', x: 4, y: 0 }
+        - { storey: 2, piece: 'bed_head_y', x: 8, y: 9 }
+        - { storey: 2, piece: 'chest', x: 0, y: 9 }
+---
+
+import MapDBPanel from '@/components/mapdb/MapDBPanel.astro';
+
+# Row Shop
+
+Terraced shop-house: 9-wide plot, three storeys, shop and store below, living above, bedrooms at the top.
+
+<MapDBPanel data={frontmatter} />
+
+## Layout
+
+Raised tile by tile from its `building_layout` block: 9 by 10 tiles, 3 storeys. The rooms, the gaps in their walls, the stairs, the roof and what stands inside are all written above; which edges are walls is worked out from them by the game.

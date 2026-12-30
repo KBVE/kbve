@@ -1,0 +1,127 @@
+---
+title: "Arrears, Unit 412 — Dialogue"
+template: splash
+sidebar:
+  label: "Arrears, Unit 412"
+  hidden: true
+drafted: true
+description: "Lucky explains her position on rent."
+ref: "rentearth-arrears-lucky"
+id: "01M9FNTYB37MAXRXE1H9MCYPRE"
+name: "Arrears, Unit 412"
+default_speaker_ref: "01M858H23AMH9KXHYG36PD8WDN"
+entries:
+- node_id: "face"
+  priority: 0
+nodes:
+- id: "face"
+  kind: "line"
+  texts:
+    - "You've got the landlord's face on."
+  presentation:
+    expression: "skeptical"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        slot: "right"
+        shot: "bust"
+        expression: "skeptical"
+        enter: "slide_right"
+        transform: "breathe"
+  next_node_id: "three"
+- id: "three"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Three silver. Unit 412."
+  presentation:
+    expression: "neutral"
+  next_node_id: "heating"
+- id: "heating"
+  kind: "line"
+  texts:
+    - "The heating's been off since spring. I'm withholding it on principle."
+  presentation:
+    expression: "annoyed"
+  next_node_id: "also"
+- id: "also"
+  kind: "line"
+  texts:
+    - "Also, I don't have it."
+  presentation:
+    bubble: "whisper"
+    expression: "embarrassed"
+  next_node_id: "telling"
+- id: "telling"
+  kind: "choice"
+  texts:
+    - "So. What are you telling it?"
+  presentation:
+    expression: "skeptical"
+  choices:
+    - id: "cover"
+      label: "I'll cover it."
+      next_node_id: "cover"
+      order: 0
+    - id: "heat"
+      label: "That your heating's broken."
+      next_node_id: "heat"
+      order: 1
+    - id: "lost"
+      label: "That I couldn't find you."
+      next_node_id: "lost"
+      order: 2
+- id: "cover"
+  kind: "end"
+  texts:
+    - "That's disgusting. Thank you."
+  presentation:
+    bubble: "whisper"
+    expression: "embarrassed"
+    stage:
+      - is_player: true
+        exit: "fade"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        exit: "fade"
+  on_enter:
+    - kind: "set_flag"
+      flag: "rentearth_arrears_covered"
+- id: "heat"
+  kind: "end"
+  texts:
+    - "Say 'uninhabitable'. It hates that word."
+  presentation:
+    expression: "grin"
+    stage:
+      - is_player: true
+        exit: "fade"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        exit: "fade"
+  on_enter:
+    - kind: "set_flag"
+      flag: "rentearth_arrears_heating"
+- id: "lost"
+  kind: "end"
+  texts:
+    - "I'm two steps behind you. I'm always two steps behind you."
+  presentation:
+    expression: "smirk"
+    stage:
+      - is_player: true
+        exit: "fade"
+      - actor_ref: "01M858H23AMH9KXHYG36PD8WDN"
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Lucky explains her position on rent.
+
+</DialogueLeaf>

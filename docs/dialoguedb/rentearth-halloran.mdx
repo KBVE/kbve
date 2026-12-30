@@ -1,0 +1,40 @@
+---
+title: "Halloran — Dialogue"
+template: splash
+sidebar:
+  label: "Halloran"
+  hidden: true
+drafted: true
+description: "What Halloran says in a bubble when there is no errand to speak of."
+ref: "rentearth-halloran"
+id: "01M9FNTYB2X23YGZGE8ZNNKZM0"
+name: "Halloran"
+default_speaker_ref: "01M9FNTYB23CV70YQN57CCB8BK"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Sit anywhere that isn't moving."
+    - "You've the look of somebody who ate standing up."
+    - "Kitchen's open. It was a mistake, but it's open."
+  next_node_id: "more"
+- id: "more"
+  kind: "random_line"
+  texts:
+    - "Soup's today's. Which day that is out here, nobody's settled."
+    - "I don't do advice. I do soup, and people draw their own conclusions."
+    - "Nobody fights in here. It's a small room and I own all the knives."
+    - "Two hundred thousand kilometres from anywhere, and they ask for a window seat."
+  next_node_id: "more"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. A greeting first, then a line each time after.
+
+</DialogueLeaf>

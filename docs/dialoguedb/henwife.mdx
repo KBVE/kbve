@@ -1,0 +1,92 @@
+---
+title: "Henwife — Dialogue"
+template: splash
+sidebar:
+  label: "Henwife"
+  hidden: true
+description: "Conversation graph for whoever keeps the farm's hens and dairy."
+ref: "henwife"
+id: "01M80GM5M6YEWRHT4BR8F858F6"
+name: "Henwife"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Mind the hens. They've opinions about strangers."
+    - "Hello, {{player}}. The eggs are still warm, if you're asking."
+    - "Come in, shut the gate. One of them is always plotting."
+    - "Morning. I've counted them twice and I'm one short. Never mind. She'll turn up."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "What can I do for you?"
+  choices:
+    - id: "ask_hens"
+      label: "Do they really all have names?"
+      next_node_id: "hens"
+      order: 0
+    - id: "ask_cheese"
+      label: "How old should a cheese be?"
+      next_node_id: "cheese"
+      order: 1
+    - id: "ask_eggs"
+      label: "How many eggs a day?"
+      next_node_id: "eggs"
+      order: 2
+    - id: "ask_farm"
+      label: "What's going on at the farm?"
+      next_node_id: "farm"
+      order: 3
+    - id: "leave"
+      label: "(Leave them to the yard.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "hens"
+  kind: "random_line"
+  texts:
+    - "Every one. The brown with the bad temper is the one who lays best. There's a lesson there."
+    - "Of course. You can't tell a hen off properly if you don't know her name."
+    - "Names, ages, and which ones I'd trust with a secret. Not many."
+    - "Yes, and they come when called. Mostly. When they feel like it."
+  next_node_id: "menu"
+- id: "cheese"
+  kind: "random_line"
+  texts:
+    - "Older than you think and younger than you'd like. A year for the hard ones."
+    - "Soft ones in a week. Hard ones you forget about, then you remember, then they're ready."
+    - "Ask the cheese. Press the rind. It tells you."
+    - "The stall gets the young ones. I keep the old ones back. Don't tell the cheesemonger."
+  next_node_id: "menu"
+- id: "eggs"
+  kind: "random_line"
+  texts:
+    - "A dozen on a good day. Fewer if it's cold, or if they're sulking."
+    - "Enough for the stall and a few for the house. The rest is luck."
+    - "Depends whether the fox has been round. He hasn't. Yet."
+    - "They lay more when I talk to them. People laugh. People don't have hens."
+  next_node_id: "menu"
+- id: "farm"
+  kind: "random_line"
+  texts:
+    - "The farmer's watching the sky like it owes money."
+    - "Something's been at the fence at night. Fox, I'd say. The watch says goblins. The watch says that about everything."
+    - "Harvest is coming. Everyone's short-tempered, even the hens."
+    - "An airship went over and stopped the laying for a day. I'm writing to someone about it."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Shut the gate on your way out."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What a henwife says in the yard. It keeps no memory of the player: every henwife shares this one graph, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

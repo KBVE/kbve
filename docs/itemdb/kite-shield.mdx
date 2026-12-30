@@ -11,13 +11,36 @@ lore: |
 ref: 'kite-shield'
 key: 559
 id: '01KTVTRAB1KGBEGF5AZT3DQXTV'
+reviewed: '2024-01-01'
 name: 'Kite Shield'
 type_flags: 514
+img: '/assets/items/misc/kite-shield.png'
 rarity: 'uncommon'
 stackable: false
 max_stack: 1
 buy_price: 55
 equipped: true
+shield:
+  guard: 140
+  mends_per_second: 38
+  cover: 0.05
+  raise_seconds: 0.22
+  parry_seconds: 0.14
+  pace: 0.6
+  shove_seconds: 0.62
+equipment:
+  slot: 'off_hand'
+  bonuses:
+    armor: 3
+tags:
+  - chuckrpg
+wear:
+  life: 500
+  per_use: 1
+  per_day: 0.5
+grid:
+  width: 2
+  height: 2
 ---
 
 import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';

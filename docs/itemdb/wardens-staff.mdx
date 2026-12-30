@@ -1,0 +1,55 @@
+---
+title: 'Warden''s Staff'
+template: splash
+sidebar:
+    label: 'Warden''s Staff'
+    hidden: true
+description: |
+    A dark staff ringed with gold. Its crystal is cut like a lantern and gives a steady gold light.
+lore: |
+    The wardens carried them down to where lamps go out. The staffs came back more often than the wardens did.
+ref: 'wardens-staff'
+key: 1689
+id: '01MANY1BKHD0QXS4RGCRNPZ1R0'
+reviewed: '2024-01-01'
+name: 'Warden''s Staff'
+type_flags: 513
+img: '/assets/items/weapons/wardens-staff.png'
+rarity: 'rare'
+stackable: false
+max_stack: 1
+buy_price: 1500
+emoji: '🪄'
+equipped: true
+tags:
+  - chuckrpg
+wear:
+  life: 1000
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 2
+    mana: 30
+    extra:
+      spell_power: 0.25
+affinities:
+  - element: 'holy'
+    magnitude: 0.25
+  - element: 'arcane'
+    magnitude: 0.25
+grid:
+  width: 1
+  height: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+A quarter more on every spell, and as much again on what mends or wards.
+
+</ItemLeaf>

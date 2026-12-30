@@ -1,0 +1,97 @@
+---
+title: "Wandwright — Dialogue"
+template: splash
+sidebar:
+  label: "Wandwright"
+  hidden: true
+description: "Conversation graph for the wandwright at the wizard tower's long table."
+ref: "wandwright"
+id: "01M80GM5W1Q52T57T8G8FKW8SS"
+name: "Wandwright"
+entries:
+- node_id: "greet"
+  priority: 0
+nodes:
+- id: "greet"
+  kind: "random_line"
+  texts:
+    - "Don't touch the shavings. Any of them."
+    - "Holly, yew, or something stranger? Just asking. I'm not selling."
+    - "A visitor. At the long table. How unusual. Hands where I can see them."
+    - "Come to watch? It's mostly sanding. The magi never mention the sanding."
+    - "Careful. That one's drying, and it knows you're there."
+  next_node_id: "menu"
+- id: "menu"
+  kind: "choice"
+  texts:
+    - "Well?"
+  choices:
+    - id: "ask_work"
+      label: "How do you make a wand?"
+      next_node_id: "work"
+      order: 0
+    - id: "ask_wood"
+      label: "Where does the wood come from?"
+      next_node_id: "wood"
+      order: 1
+    - id: "ask_tower"
+      label: "What's it like working in the tower?"
+      next_node_id: "tower"
+      order: 2
+    - id: "ask_news"
+      label: "Heard anything round the tower?"
+      next_node_id: "news"
+      order: 3
+    - id: "leave"
+      label: "(Leave the shavings alone.)"
+      next_node_id: "farewell"
+      order: 4
+- id: "work"
+  kind: "random_line"
+  texts:
+    - "Pick the stave, dry it, shape it, sand it, wait. The waiting is the part that matters."
+    - "Mostly by knife. The magi do the clever part after. I make sure there's something to be clever with."
+    - "Ice shard wands, this month. Straight grain, no knots. A knot is where the cold escapes."
+    - "Slowly. A rushed wand cracks in the drying, and then it's kindling with a grudge."
+    - "Like a spoon, but with more shouting from upstairs."
+  next_node_id: "menu"
+- id: "wood"
+  kind: "random_line"
+  texts:
+    - "Logs, like anyone's. Where the logs come from, the magi won't say. I've stopped asking."
+    - "Some from the woodcutters. Some arrives in the night with frost on it in midsummer."
+    - "Yew, when I can get it. The stock's run out, so this week, something I can't name."
+    - "A wand chooses, they say. I say it's the grain. The grain is chosen by whoever sold it."
+    - "Better you don't know. Better I don't, frankly."
+  next_node_id: "menu"
+- id: "tower"
+  kind: "random_line"
+  texts:
+    - "Warm in winter. Loud at odd hours. Things fall upward on the third floor."
+    - "The magi want ten by midsummer. They wanted ten last midsummer. I made eight. They didn't notice."
+    - "The town pays my wage, the tower pays my nerves. Ask which runs out first."
+    - "Nobody knocks. They just appear in the doorway looking disappointed."
+    - "Interesting. In the way a bridge with a crack in it is interesting."
+  next_node_id: "menu"
+- id: "news"
+  kind: "random_line"
+  texts:
+    - "Something went bang on the stair. They called it a result."
+    - "One cracked in the drying. I'm told it was an omen. I think it was damp."
+    - "The magi have been watching the airships. With instruments. Draw your own conclusions; I have."
+    - "Somebody wants a wand that works on goblins. Every wand works on goblins if you throw it hard enough."
+    - "Nothing. Which in the tower means somebody's planning something."
+  next_node_id: "menu"
+- id: "farewell"
+  kind: "end"
+  texts:
+    - "Don't brush the bench on the way out."
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Wandwright's conversation, shared by everyone who keeps that trade. It keeps no memory of the player: one graph is spoken by every wandwright in every village, so anything it remembered would be remembered by all of them at once.
+
+</DialogueLeaf>

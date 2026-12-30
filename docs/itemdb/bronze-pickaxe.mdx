@@ -1,0 +1,56 @@
+---
+title: 'Bronze Pickaxe'
+template: splash
+sidebar:
+    label: 'Bronze Pickaxe'
+    hidden: true
+description: |
+    A pick with a cast bronze head, heavier at the point than the common kind.
+lore: |
+    It does not last as iron does, but it breaks stone in fewer blows than anything a stall sells.
+ref: 'bronze-pickaxe'
+key: 904
+id: '01M9R2ZQ35BBN2NTKPGH8KFA7K'
+reviewed: '2024-01-01'
+name: 'Bronze Pickaxe'
+type_flags: 4
+img: '/assets/items/tools/bronze-pickaxe.png'
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 150
+sell_price: 75
+emoji: '⛏️'
+equipped: true
+tool:
+  bite: 2
+  spares: 1
+wear:
+  life: 600
+  per_use: 1
+  per_day: 0.25
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 1
+  garment:
+    slot: 'pick'
+    pick: 1
+    dye: 'bronze'
+grid:
+  width: 2
+  height: 3
+tags:
+  - rareicon
+  - isometric
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Bites one point deeper than a common pickaxe, so a stone takes fewer blows.
+
+</ItemLeaf>

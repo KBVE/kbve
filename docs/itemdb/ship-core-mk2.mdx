@@ -1,0 +1,63 @@
+---
+title: 'Ship Core Mk II'
+template: splash
+sidebar:
+    label: 'Ship Core Mk II'
+    hidden: true
+description: |
+    A ship core with its cells doubled and its shielding thickened, warm to the touch through the cabinet.
+lore: |
+    Fit one and the lights stop dimming when the drives spool up, which the crew notice before the captain does.
+ref: 'ship-core-mk2'
+key: 1523
+id: '01M8H9NPSFC24A5MW7EFBNPDTJ'
+reviewed: '2024-01-01'
+name: 'Ship Core Mk II'
+type_flags: 65536
+img: '/assets/items/ship/ship-core-mk2.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'epic'
+buy_price: 5600
+sell_price: 2800
+emoji: '⚛️'
+weight: 32.0
+model_ref: 'ship_computer__sm_computer_06'
+tags:
+  - rentearth
+  - ship-module
+grid:
+    width: 2
+    height: 3
+module:
+    kind: 'reactor'
+    stats:
+        - stat: 'power'
+          add: 40
+        - stat: 'mass'
+          add: 7
+recipes:
+    - skill: 'engineering'
+      skill_level: 10
+      xp_reward: 200
+      output_quantity: 1
+      facility: 'workbench'
+      ingredients:
+          - item_ref: 'ship-core'
+            quantity: 1
+          - item_ref: 'spare-battery'
+            quantity: 4
+          - item_ref: 'crystal-bar'
+            quantity: 2
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Fitted aboard the starship, at the place it stands at in the kit's own layout.
+
+</ItemLeaf>

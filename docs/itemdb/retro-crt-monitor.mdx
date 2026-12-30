@@ -11,6 +11,7 @@ lore: |
 ref: 'retro-crt-monitor'
 key: 36
 id: '01J2GHZQ9CXY89NB7NS5Q2DRRC'
+reviewed: '2024-01-01'
 name: 'Retro CRT Monitor'
 type_flags: 410
 img: '/assets/items/tools/retro_crt_monitor.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 4.8
 effects: 'Enables access to classic shell terminals and renders retro data feeds.'
 buy_price: 200
-durability: 750
+wear:
+  life: 750
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 3
 cooldown: 0
@@ -90,7 +94,6 @@ That the last message always waits to be read in 8-bit purgatory.
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/crt_static.webp"
   defaultId="01HTXYZCRT001"
   onChoice="trackChoice"
   options={[

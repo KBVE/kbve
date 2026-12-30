@@ -1,0 +1,109 @@
+---
+title: 'Tower Chandler'
+template: splash
+sidebar:
+    label: 'Tower Chandler'
+    hidden: true
+description: |
+    Keeps the wizard tower's counter: the chapel's woad linen and the tower's ice wands, sold to anyone with the coin.
+ref: 'tower-chandler'
+id: '01M53BFSKBH4P4A449RJ6BJW1E'
+name: 'Tower Chandler'
+type_flags: 1
+rarity: 'common'
+personality: 'cunning'
+rank: 'normal'
+family: 'humanoid'
+kin: 'goblin'
+level: 1
+stats:
+    hp: 30
+    max_hp: 30
+    attack: 1
+    defense: 1
+    speed: 4
+    armor: 0
+    max_ep: 80
+    strength: 5
+    agility: 8
+    intelligence: 14
+    will: 9
+    move_speed: 0.8
+    ep_regen: 4
+games:
+    - rareicon
+tags:
+    - villager
+    - wage-8
+    - works-at-stall_arcana
+    - works-in-wizard-tower
+    - sells-linen-witch-hat
+    - sells-linen-vestment-top
+    - sells-linen-vestment-bottom
+    - sells-ice-shard-wand
+    - restocks-4
+routine:
+    stops:
+        - hour: 7.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 8.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 13.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: errand-food
+        - hour: 14.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: work
+        - hour: 19.5
+          offset_x: 0.0
+          offset_z: 0.0
+          task: home
+        - hour: 21.0
+          offset_x: 0.0
+          offset_z: 0.0
+          task: sleep
+    walk_speed: 1.9
+equipment:
+    equipped:
+        - slot: chest
+          item_ref: linen-vestment-top
+        - slot: legs
+          item_ref: peasant-trousers
+        - slot: waist
+          item_ref: leather-belt
+flavor_text:
+    - trigger: 'kin'
+      messages:
+          - "{kin} can't sleep for the wax smell. I can't sleep without it."
+    - trigger: 'greet'
+      messages:
+          - "Hats on the left, wands behind the counter. Mind the chalk."
+          - "The chapel's linen. Woad that doesn't wash out."
+          - "Buying the hat won't make you a mage. It does help."
+    - trigger: 'chatter'
+      messages:
+          - "{them}, the airship's late. They're always late."
+          - "The observatory clock is running fast again."
+          - "Somebody set the library on fire. Small fire."
+          - "The magi came back short a wand."
+    - trigger: 'asleep'
+      messages:
+          - "Counter's shut. The wands aren't going anywhere."
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+Keeps the arcane counter in a wizard tower's library wing, by the
+`works-at-stall_arcana` tag: a stall by name, so one row works it, and the
+counter the tower's own. Each `sells-<item>` tag is a ware on it, and
+`restocks-<n>` how many of each come back in a day.
+
+</NpcLeaf>

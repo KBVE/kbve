@@ -1,0 +1,58 @@
+---
+title: 'Spacer''s Hash'
+template: splash
+sidebar:
+    label: 'Spacer''s Hash'
+    hidden: true
+description: |
+    Chopped meat and egg fried hard in one pan until the edges catch.
+lore: |
+    The first thing every crew learns to cook, because it is the only thing that survives a burn at full throttle.
+ref: 'spacers-hash'
+key: 1561
+id: '01M9FM4B26F0ZKF901N24Q81R9'
+reviewed: '2024-01-01'
+name: 'Spacer''s Hash'
+type_flags: 8
+img: '/assets/items/food/spacers-hash.png'
+rarity: 'common'
+emoji: '🍳'
+stackable: true
+max_stack: 10
+buy_price: 18
+consumable: true
+action: 'consume'
+pool_group: 'food'
+food:
+  heals: 10
+  restore_energy: 40
+  duration: 480
+  buff_effects:
+    - type: 'apply_effect'
+      effect_kind_custom: 'max-stamina'
+      amount: 25
+tags:
+  - rentearth
+  - meal
+recipes:
+    - skill: 'cooking'
+      skill_level: 0
+      xp_reward: 14
+      output_quantity: 1
+      facility: 'hearth'
+      ingredients:
+          - item_ref: 'meat'
+            quantity: 1
+          - item_ref: 'egg'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Cooked at a ship's galley from [meat](/itemdb/meat/), [egg](/itemdb/egg/).
+
+</ItemLeaf>

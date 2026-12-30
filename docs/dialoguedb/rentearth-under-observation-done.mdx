@@ -1,0 +1,59 @@
+---
+title: "Under Observation, Turned In — Dialogue"
+template: splash
+sidebar:
+  label: "Under Observation, Turned In"
+  hidden: true
+drafted: true
+description: "Quist pays for the drones."
+ref: "rentearth-under-observation-done"
+id: "01M9FNTYB2W1HV7B09RQBERVK1"
+name: "Under Observation, Turned In"
+default_speaker_ref: "01M9FNTYAXPFJWW63JE516Z5R5"
+entries:
+- node_id: "no_claims"
+  priority: 0
+nodes:
+- id: "no_claims"
+  kind: "line"
+  texts:
+    - "An hour without a claim. I almost went home."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+  next_node_id: "come_back"
+  on_enter:
+    - kind: "set_flag"
+      flag: "rentearth_drones_paid"
+- id: "come_back"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "They come back, you know."
+  presentation:
+    expression: "smirk"
+  next_node_id: "so_do_pilots"
+- id: "so_do_pilots"
+  kind: "end"
+  texts:
+    - "So do pilots. See me when they do."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+Draft, for the owner to approve. Quist pays for the drones.
+
+</DialogueLeaf>

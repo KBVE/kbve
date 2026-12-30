@@ -1,0 +1,160 @@
+---
+title: "Zero Hour, Turned In — Dialogue"
+template: splash
+sidebar:
+  label: "Zero Hour, Turned In"
+  hidden: true
+description: "The broker pays the bounty on h0lybyte. A placeholder, until it is written."
+ref: "zero-hour-turn-in"
+id: "01M9FM0KBQF9HNAVMX8QP82PCD"
+name: "Zero Hour, Turned In"
+default_speaker_ref: "01M8HVRS55N0BCPN3K4PR09CMX"
+i18n:
+  es:
+    nodes:
+      gone:
+        texts: "La noticia llegó antes que tú. h0lybyte ya no está en el tablón."
+      when:
+        texts: "Nunca preguntas cómo. Pregúntame cuándo."
+      fine:
+        texts: "Vale. ¿Cuándo?"
+      midnight:
+        texts: "Antes de medianoche. Me vence el alquiler."
+      proof:
+        texts: "Se paga con pruebas. Y eso es una prueba."
+      paid:
+        texts: "RECOMPENSA PAGADA: h0lybyte."
+      off_you_go:
+        texts: "Ahora paga tu alquiler. Vuelve cuando estés sin blanca."
+  pt:
+    nodes:
+      gone:
+        texts: "A notícia chegou antes de você. h0lybyte saiu do mural."
+      when:
+        texts: "Você nunca pergunta como. Pergunte quando."
+      fine:
+        texts: "Tá. Quando?"
+      midnight:
+        texts: "Antes da meia-noite. Meu aluguel vence."
+      proof:
+        texts: "Pagamento com prova. E isso é prova."
+      paid:
+        texts: "RECOMPENSA PAGA: h0lybyte."
+      off_you_go:
+        texts: "Agora pague o aluguel. Volte quando estiver sem dinheiro."
+  hi:
+    nodes:
+      gone:
+        texts: "ख़बर तुमसे पहले पहुँच गई। h0lybyte अब बोर्ड पर नहीं है।"
+      when:
+        texts: "तुम कभी नहीं पूछते कैसे। पूछो कब।"
+      fine:
+        texts: "ठीक है। कब?"
+      midnight:
+        texts: "आधी रात से पहले। मेरा किराया बाक़ी है।"
+      proof:
+        texts: "सबूत पर भुगतान। और यह सबूत है।"
+      paid:
+        texts: "इनाम चुकाया गया: h0lybyte।"
+      off_you_go:
+        texts: "अब जाओ, अपना किराया भरो। पैसे ख़त्म हों तो लौट आना।"
+  ja:
+    nodes:
+      gone:
+        texts: "うわさのほうが速かったな。h0lybyteはもういない。"
+      when:
+        texts: "どうやったかは言わなくていいんだろ。いつかをきいてくれ。"
+      fine:
+        texts: "わかった。いつだ？"
+      midnight:
+        texts: "まよなかの前だ。やちんがあるからな。"
+      proof:
+        texts: "しはらいはしょうこしだい。これならいい。"
+      paid:
+        texts: "ほうしゅうをうけとった：h0lybyte。"
+      off_you_go:
+        texts: "さあ、やちんをはらってこい。金がなくなったらまたこい。"
+entries:
+- node_id: "gone"
+  priority: 0
+nodes:
+- id: "gone"
+  kind: "line"
+  texts:
+    - "Word beat you here. h0lybyte's off the board."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        slot: "left"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_left"
+        transform: "breathe"
+      - actor_ref: "01M8HVRS55N0BCPN3K4PR09CMX"
+        slot: "right"
+        shot: "bust"
+        expression: "neutral"
+        enter: "slide_right"
+        transform: "breathe"
+  next_node_id: "when"
+- id: "when"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "You never ask how. Ask me when."
+  presentation:
+    expression: "smirk"
+  next_node_id: "fine"
+- id: "fine"
+  kind: "line"
+  texts:
+    - "Fine. When?"
+  presentation:
+    layout: "box"
+  next_node_id: "midnight"
+- id: "midnight"
+  kind: "line"
+  speaker_ref: "01M858H23AX7E1Q0W830MPZK3E"
+  texts:
+    - "Before midnight. My rent's due."
+  presentation:
+    expression: "grin"
+  next_node_id: "proof"
+- id: "proof"
+  kind: "line"
+  texts:
+    - "Payment on proof. And that's proof."
+  presentation:
+    layout: "box"
+    expression: "smirk"
+  next_node_id: "paid"
+- id: "paid"
+  kind: "line"
+  texts:
+    - "BOUNTY PAID: h0lybyte."
+  presentation:
+    layout: "box"
+    bubble: "system"
+    effects:
+      - "flash"
+  next_node_id: "off_you_go"
+- id: "off_you_go"
+  kind: "end"
+  texts:
+    - "Now go pay your rent. Come back when you're broke."
+  presentation:
+    layout: "box"
+    stage:
+      - is_player: true
+        exit: "fade"
+---
+
+import DialogueLeaf from '@/components/dialoguedb/DialogueLeaf.astro';
+
+<DialogueLeaf data={frontmatter}>
+
+What the broker says as Zero Hour is handed in. The broker has no sprites yet, so is
+heard from a box rather than seen.
+
+</DialogueLeaf>

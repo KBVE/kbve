@@ -1,0 +1,54 @@
+---
+title: 'Mercenary'
+kind: 'profession'
+description: |
+    Take paid work: the wanted found and brought in, what preys on people hunted
+    down, and what the wanted knew sold on.
+ref: 'shadowcraft'
+key: 13
+id: '01M8HJ7X7X7JFN8KJ9J8GJVTR3'
+name: 'Mercenary'
+category: 'support'
+emoji: '🕶️'
+tags:
+  - agility
+  - rentearth
+  - chuckrpg
+  - bounty
+  - information
+max_level: 99
+trade_level: 0
+experience_curve:
+  kind: 'polynomial'
+  base_xp: 45
+  growth_factor: 1.55
+  max_level: 99
+unlocks:
+  - level: 0
+    action_ref: 'track-bounty'
+    description: 'A posted name, and the trail it left.'
+  - level: 0
+    action_ref: 'bring-in-dead'
+    description: 'A datamind matrix handed over the board that posted it.'
+  - level: 10
+    action_ref: 'bring-in-alive'
+    description: 'A target taken whole and walked back to the board.'
+  - level: 20
+    reward_ref: 'harder-bounties'
+    description: 'Bounties posted for level 20 and over.'
+  - level: 30
+    reward_ref: 'tracked-bounty'
+    description: 'A second bounty tracked at once.'
+  - level: 60
+    reward_ref: 'tracked-bounty'
+    description: 'A third bounty tracked at once.'
+---
+
+A mercenary takes paid work. Bounties and hunting contracts come first;
+gathering, carrying and selling information follow. In ChuckRPG the paper a job
+is taken on is a marque.
+
+A bounty asks the Mercenary level its `recommended_level` names, and one posted
+alive asks the level that brings a target in alive. One bounty is tracked at a
+time, and one more for each `tracked-bounty` unlock reached. Bringing a bounty in
+pays the experience of tracking it and of bringing it in as it came.

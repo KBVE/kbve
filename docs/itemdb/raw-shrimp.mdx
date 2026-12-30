@@ -1,0 +1,46 @@
+---
+title: 'Raw Shrimp'
+template: splash
+sidebar:
+    label: 'Raw Shrimp'
+    hidden: true
+description: |
+    A handful of grey shrimp, still flicking.
+lore: |
+    They come up tangled in the line more than they are ever caught, and nobody has yet been proud of one.
+ref: 'raw-shrimp'
+key: 1401
+id: '01M7H3GWJZW67GHRR92FJ5QSPP'
+reviewed: '2024-01-01'
+name: 'Raw Shrimp'
+type_flags: 392
+img: '/assets/items/food/raw-shrimp.png'
+rarity: 'common'
+emoji: '🦐'
+stackable: true
+max_stack: 20
+buy_price: 4
+consumable: true
+action: 'consume'
+pool_group: 'food'
+bonuses:
+    health: 8
+food:
+  doses: 1
+tags:
+  - rareicon
+wear:
+  life: 1
+  per_day: 1
+  spoils_into_ref: 'rotten-meat'
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Comes up on the line beside the catch. Boiled at a hearth into [cooked shrimp](/itemdb/cooked-shrimp/).
+
+</ItemLeaf>

@@ -1,0 +1,60 @@
+---
+id: "01MA3CQ1X04SBK7N5D2YQ9WE3H"
+ref: "chuckrpg-the-bandit-leader"
+drafted: false
+title: "The Bandit Leader"
+description: "Edda Pell has counted the camp east of the spawn. Break it, and put an end to the one it answers to."
+category: "side"
+games:
+  - "chuckrpg"
+tags:
+  - "chuckrpg"
+  - "meadow"
+hidden: false
+repeatable: false
+abandonable: true
+tracked: true
+recommended_level: 3
+zone_refs:
+  - "meadow"
+giver_npc_refs:
+  - "meadow-warden"
+turn_in_npc_refs:
+  - "meadow-warden"
+prerequisites:
+  quest_refs:
+    - "chuckrpg-eyes-on-the-camp"
+dialogue_hooks:
+  accept_ref: "chuckrpg-the-bandit-leader"
+  in_progress_ref: "chuckrpg-the-bandit-leader"
+  turn_in_ref: "chuckrpg-the-bandit-leader"
+steps:
+  - id: "step-kill"
+    title: "Break the bandit camp"
+    objectives:
+      - id: "obj-bandits"
+        description: "Cut down bandits in the camp"
+        type: "kill"
+        target_refs:
+          - "bandit"
+        required_amount: 6
+      - id: "obj-kill"
+        description: "Defeat the bandit leader"
+        type: "kill"
+        target_refs:
+          - "bandit-leader"
+        required_amount: 1
+rewards:
+  items:
+    - item_ref: "long-cloak"
+      amount: 1
+  currency: 500
+  xp: 400
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="note">
+Given by Warden Hale at the Meadow's spawn in ChuckRPG, and ticked by the zone server as it
+is done. 
+</Aside>

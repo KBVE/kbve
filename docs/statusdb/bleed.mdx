@@ -1,0 +1,27 @@
+---
+title: 'Bleed'
+sidebar:
+    label: 'Bleed'
+    hidden: true
+description: |
+    An open wound: half a point a level every two world minutes, deepening with every cut, until it closes or a bandage closes it.
+ref: 'bleed'
+id: '01M4SR1YY244AV675KT177JAFX'
+name: 'Bleed'
+kind: 'bleed'
+every_world_minutes: 2
+ticks: 5
+stacking: 'deepen'
+deepest: 6
+hurt_tenths_per_level: 5
+---
+
+Ticks three times to a poison's once, so a wound is felt while the fight is
+still on, and stops five ticks after the last cut.
+
+`stacking: deepen` is the difference from venom: every cut that lands adds
+its level to the one already running, to no deeper than six, and starts
+the count again. Two shallow cuts are one wound twice as deep.
+
+Half a point a level a tick, which is five of the tenths health is counted
+in. A [Bandage](/itemdb/bandage) takes it off.

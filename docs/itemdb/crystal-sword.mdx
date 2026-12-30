@@ -1,0 +1,53 @@
+---
+title: 'Crystal Sword'
+template: splash
+sidebar:
+    label: 'Crystal Sword'
+    hidden: true
+description: |
+    A blade of crystal bar with a ruby let into the guard. The edge is the colour of cold water.
+lore: |
+    Forged for the sort of fight its owner plans to win quickly, because the bar is too dear to be chipped twice.
+ref: 'crystal-sword'
+key: 908
+id: '01M9E4GXPXEK6QY37E23ACSK04'
+reviewed: '2024-01-01'
+name: 'Crystal Sword'
+type_flags: 513
+img: '/assets/items/weapons/crystal-sword.png'
+stackable: false
+max_stack: 1
+rarity: 'rare'
+buy_price: 1600
+sell_price: 720
+emoji: '⚔️'
+equipped: true
+wear:
+  life: 1000
+  per_use: 1
+  per_day: 0.5
+equipment:
+  slot: 'main_hand'
+  bonuses:
+    attack: 5
+  garment:
+    slot: 'sword'
+    pick: 2
+    dye: 'crystal'
+tags:
+  - rareicon
+  - chuckrpg
+grid:
+  width: 1
+  height: 3
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+Five points of attack, the best a forge makes.
+
+</ItemLeaf>

@@ -1,0 +1,100 @@
+---
+title: 'Transport'
+template: splash
+sidebar:
+    label: 'Transport'
+    hidden: true
+description: |
+    A slow, heavy hauler with a long cargo hold, passenger quarters and two engines, and one turret to see off whatever follows it.
+ref: 'transport'
+id: '01M817GWNH0GQKWA8DSTRFFXYT'
+name: 'Transport'
+medium: 'space'
+class: 'transport'
+games:
+    - 'rentearth'
+hull:
+    scale: 1.0
+    facings: 32
+# Before anything is fitted: a crew of two, a heavy hull, and no power of
+# its own -- every transport flies on the reactors in its engineering bay.
+stats:
+    - stat: 'speed'
+      value: 200
+    - stat: 'acceleration'
+      value: 60
+    - stat: 'turn'
+      value: 0.8
+    - stat: 'hull'
+      value: 600
+    - stat: 'shield'
+      value: 0
+    - stat: 'power'
+      value: 0
+    - stat: 'mass'
+      value: 120
+    - stat: 'seats'
+      value: 2
+mounts:
+    - id: 'engine-port'
+      at:
+          x: -70
+          y: 18
+          z: 0
+      facing: 3.1415927
+      size: 'large'
+      takes:
+          - 'engine'
+    - id: 'engine-starboard'
+      at:
+          x: -70
+          y: -18
+          z: 0
+      facing: 3.1415927
+      size: 'large'
+      takes:
+          - 'engine'
+    - id: 'turret'
+      at:
+          x: 10
+          y: 0
+          z: 12
+      arc: 3.1415927
+      size: 'medium'
+      takes:
+          - 'weapon'
+    - id: 'mast'
+      at:
+          x: 40
+          y: 0
+          z: 14
+      size: 'medium'
+      takes:
+          - 'sensor'
+          - 'shield'
+bays:
+    - id: 'hold'
+      width: 6
+      depth: 8
+      takes:
+          - 'cargo'
+    - id: 'quarters'
+      width: 4
+      depth: 4
+      takes:
+          - 'cabin'
+    - id: 'engineering'
+      width: 3
+      depth: 3
+      takes:
+          - 'reactor'
+          - 'utility'
+---
+
+import VehicleLeaf from '@/components/vehicledb/VehicleLeaf.astro';
+
+<VehicleLeaf data={frontmatter}>
+
+What moves goods and people between stations. It is mostly hold: forty-eight cells of cargo behind sixteen of quarters, each cabin fitted there a few more seats. Two large engines push it, slowly, and the turret on its back turns all the way round, since a transport cannot turn to face what is chasing it.
+
+</VehicleLeaf>

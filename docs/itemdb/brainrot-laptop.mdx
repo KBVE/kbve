@@ -11,6 +11,7 @@ lore: |
 ref: 'brainrot-laptop'
 key: 61
 id: '01JX4H5YJKEBYQT4QZ2PHTYMY5'
+reviewed: '2024-01-01'
 name: 'Brainrot Laptop'
 type_flags: 411
 img: '/assets/items/tools/brainrot_laptop.png'
@@ -23,7 +24,10 @@ rarity: 'rare'
 weight: 3.2
 effects: 'Causes random glitches and nostalgic pop-ups.'
 buy_price: 550
-durability: 250
+wear:
+  life: 250
+  per_use: 1
+  per_day: 0.25
 equipped: false
 level_requirement: 3
 cooldown: 60
@@ -92,7 +96,6 @@ sudo brainrot --purge-cache
 ```
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/keyboard_warfare.webp"
   defaultId="01HTXYZBRN001"
   onChoice="trackChoice"
   options={[

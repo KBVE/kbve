@@ -1,0 +1,66 @@
+---
+title: 'Oven'
+template: splash
+sidebar:
+    label: 'Oven'
+    hidden: true
+description: |
+    A domed brick oven against a wall, its mouth arched over a stone sill and its flue carried up with the chimney.
+lore: |
+    A baker fires the oven once before dawn and bakes by the falling heat all morning, bread first, then pies, then whatever the street brings in to be baked for a coin. The last of the warmth dries the next day's kindling.
+ref: 'oven'
+key: 709
+id: '01M4QBDSYTDFQSDQFBRC4DNBGC'
+reviewed: '2024-01-01'
+name: 'Oven'
+type_flags: 1048576
+img: '/assets/items/furniture/oven.png'
+consumable: false
+stackable: false
+max_stack: 1
+rarity: 'common'
+buy_price: 110
+sell_price: 55
+emoji: '🍞'
+weight: 120.0
+action: 'deploy'
+tags:
+  - rareicon
+  - isometric
+  - furniture
+  - fire
+place:
+  piece: 'oven'
+  mount: 'against'
+  turned: ['oven', 'oven_e', 'oven_s', 'oven_w']
+  flue: true
+  footprint:
+    low_x: -0.48
+    low_y: -0.42
+    high_x: 0.48
+    high_y: 0.5
+recipes:
+    - skill: 'crafting'
+      skill_level: 8
+      xp_reward: 55
+      output_quantity: 1
+      ingredients:
+          - item_ref: 'stone'
+            quantity: 16
+          - item_ref: 'iron-ore'
+            quantity: 1
+---
+
+import ItemLeaf from '@/components/itemdb/ItemLeaf.astro';
+import {
+	Aside,
+	Steps,
+	Card,
+	CardGrid,
+} from '@astrojs/starlight/components';
+
+<ItemLeaf data={frontmatter}>
+
+## Overview
+
+</ItemLeaf>

@@ -11,6 +11,7 @@ lore: |
 ref: 'spooky-skull-candle'
 key: 14
 id: '01J2GHZQ9CXY89NB7NS5Q2DRSC'
+reviewed: '2024-01-01'
 name: 'Spooky Skull Candle'
 type_flags: 402
 img: '/assets/items/utility/necro/spooky_skull_candle.png'
@@ -23,7 +24,10 @@ rarity: 'uncommon'
 weight: 1.1
 effects: 'Provides soft ambient light and detects lesser evil spirits.'
 buy_price: 275
-durability: 240
+wear:
+  life: 240
+  per_use: 1
+  per_day: 0.25
 equipped: true
 level_requirement: 3
 cooldown: 30
@@ -88,7 +92,6 @@ When the candle flickers twice and the flame leans sideways, you're not alone. W
 {frontmatter.credits}
 
 <VisualNovelPanel
-  sideImage="/assets/images/brand/rareicon/spirit_warning.webp"
   defaultId="01HTXYZSKC001"
   onChoice="trackChoice"
   options={[

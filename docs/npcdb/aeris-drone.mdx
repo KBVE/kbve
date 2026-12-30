@@ -1,0 +1,97 @@
+---
+title: 'Aeris Drone'
+template: splash
+sidebar:
+    label: 'Aeris Drone'
+    hidden: true
+description: |
+    A quad-rotor combat drone that hovers at its owner's shoulder, folds a gun arm down from its belly and holds a targeting laser on whatever it means to shoot.
+ref: 'aeris-drone'
+id: '01M81NAS4XCKE1Y5NFCYRTVR9B'
+name: 'Aeris Drone'
+type_flags: 136
+rarity: 'rare'
+personality: 'stoic'
+rank: 'minion'
+family: 'mechanical'
+element: 'fire'
+level: 10
+stats:
+    hp: 40
+    max_hp: 40
+    attack: 6
+    defense: 12
+    speed: 14
+    special_attack: 10
+    special_defense: 8
+    accuracy: 100
+    evasion: 110
+    crit_rate: 5
+    crit_damage: 1.5
+abilities:
+    - id: 'target-lock'
+      name: 'Target Lock'
+      description: 'Holds the targeting laser on a foe, steadying every shot that follows.'
+      category: 'status'
+      target: 'enemy'
+      pp: 20
+      max_pp: 20
+      hit_chance: 1.0
+      stat_changes:
+        - stat: 'accuracy'
+          stages: 1
+          target: 'self'
+    - id: 'laser-burst'
+      name: 'Laser Burst'
+      description: 'Six to fourteen bolts from the gun arm, a twelfth of a second apart.'
+      element: 'fire'
+      category: 'special'
+      target: 'enemy'
+      power: 4
+      damage: 4
+      pp: 30
+      max_pp: 30
+      hit_chance: 0.9
+      priority: 0
+behavior:
+    movement_type: 'scripted'
+    first_strike: false
+    aggro_range: 20.0
+    can_flee: false
+flavor_text:
+    - trigger: 'attack'
+      messages:
+        - "The Aeris Drone's gun arm stutters — {target} takes {dmg} damage!"
+        - "A burst of orange bolts stitches across {target} for {dmg} damage!"
+    - trigger: 'near_death'
+      messages:
+        - "*The Aeris Drone's lights flicker and one rotor coughs.*"
+spatial:
+    walk_speed: 6.0
+    run_speed: 9.0
+    can_fly: true
+    can_swim: false
+interaction:
+    is_interactable: true
+    is_attackable: true
+    is_targetable: true
+loot:
+    entries:
+        - item_ref: 'scrap-metal'
+          drop_rate: 0.8
+          min_quantity: 1
+          max_quantity: 3
+    max_drops: 1
+lore: |
+    It senses at twenty metres, closes to eight before it fires, and will not stray more than ten from the one who opened its case. Recalled, it folds into the [Aeris Drone](/docs/itemdb/aeris-drone-kit/) case it came out of; shot down, it leaves scrap.
+credits: |
+    Model and animation from "Advanced Companion Drone System" by Kozak Interactive (Fab, Standard License).
+---
+
+import NpcLeaf from '@/components/npcdb/NpcLeaf.astro';
+
+<NpcLeaf data={frontmatter}>
+
+A quad-rotor combat drone that hovers at its owner's shoulder, folds a gun arm down from its belly and holds a targeting laser on whatever it means to shoot.
+
+</NpcLeaf>

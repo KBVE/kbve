@@ -10,7 +10,11 @@ sidebar:
     hidden: true
 description: "A rare cobalt ore vein threaded with luminescent blue crystals"
 type: "resource_node"
+tags:
+    - dungeon
+    - rentearth
 sub_kind: "cobalt_ore"
+profession_action_ref: "gather-cobalt-ore"
 img: "/assets/mapdb/metal/cobalt/cobalt_vein.png"
 interactable: true
 destructible: true
@@ -21,6 +25,16 @@ harvest_time_ms: 5500
 harvest_weight: 50
 spawn_weight: 0.12
 spawn_count: 6
+respawn_time_secs: 5400
+respawn_variance: 900
+extensions:
+    - { key: habit, string_value: "crystal" }
+    - { key: ore_colour, string_value: "#1a4df2" }
+    - { key: fleck_colour, string_value: "#4d99ff" }
+    - { key: ochre_share, float_value: 1.0 }
+    - { key: home_share, float_value: 0.05 }
+    - { key: over_metres, float_value: 60.0 }
+    - { key: glow, float_value: 1.4 }
 pixels_per_unit: 64
 pivot: "Center"
 pivot_x: 0.5
