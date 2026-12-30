@@ -8,14 +8,18 @@ import init, { start, probe, worker_count } from './threaded.js';
 
 const result = document.querySelector('#result');
 const mode = location.search.slice(1) || 'normal';
-const expectWorker = mode === 'normal';
-let worker;
+const two = mode === 'two';
+const expectWorker = mode === 'normal' || two;
+const workers = [];
+const entered = new Set();
+const seen = new Set();
 let finished = false;
+let dispatched = false;
 function finish(message) {
     if (finished) return;
     finished = true;
     result.textContent = message;
-    worker?.terminate();
+    for (const worker of workers) worker.terminate();
 }
 function check(condition, label) {
     if (!condition) {
@@ -26,36 +30,71 @@ function check(condition, label) {
 setTimeout(() => finish('FAIL ' + mode + ': timeout'), 10000);
 check(crossOriginIsolated, 'missing isolation headers');
 if (mode === 'fallback') Object.defineProperty(Atomics, 'waitAsync', {value: undefined});
-const seen = new Set();
-globalThis.report = (label, onWorker) => {
-    check(onWorker === (label !== 'resumed' && expectWorker), label + ' on wrong thread');
-    check(!seen.has(label), 'duplicate ' + label);
+
+// A null route means either worker. Identify senders by their Worker handles.
+const normal = expectWorker ? 1 : 0;
+const routes = new Map([['normal', normal], ['quick', two ? null : normal], ['wake', normal], ['resumed', 0]]);
+if (two) {
+    routes.set('owner_pending', 1);
+    routes.set('owner_wake', 2);
+    routes.set('owner_resumed', 1);
+}
+function record(label, onWorker, sender) {
+    check(dispatched, 'report before dispatch');
+    check(routes.has(label) && !seen.has(label), 'unexpected or duplicate ' + label);
+    check(onWorker === (sender !== 0), label + ' wrong thread flag');
+    const route = routes.get(label);
+    check(route === null ? entered.has(sender) : route === sender, label + ' on wrong thread');
     seen.add(label);
-    if (seen.size === 4) finish('PASS ' + mode);
-};
-let entered;
-const ready = new Promise(resolve => { entered = resolve; });
+    if (label === 'owner_pending') workers[1].postMessage('wake');
+    if (label === 'owner_resumed') check(seen.has('owner_pending'), 'resume before pending');
+    if (seen.size === routes.size) finish('PASS ' + mode);
+}
+globalThis.report = (label, onWorker) => record(label, onWorker, 0);
+let releaseSecond;
+let ready;
+const allEntered = new Promise(resolve => { ready = resolve; });
 globalThis.Worker = class extends Worker {
     constructor(...args) {
         super(...args);
-        worker = this;
+        const id = workers.push(this);
         this.onmessage = ({data}) => {
-            if (data === 'ready') entered();
-            else report(...data);
+            if (data !== 'ready') return record(data[0], data[1], id);
+            check(!entered.has(id), 'duplicate ready');
+            entered.add(id);
+            check(worker_count() === entered.size, 'wrong entry count');
+            if (two && id === 1) {
+                check(!dispatched && seen.size === 0, 'early dispatch');
+                releaseSecond();
+            } else {
+                ready();
+            }
         };
+    }
+    postMessage(...args) {
+        // Delay only the second bootstrap so the quick-only worker has a known identity.
+        if (two && this === workers[1] && !releaseSecond) {
+            releaseSecond = () => super.postMessage(...args);
+        } else {
+            super.postMessage(...args);
+        }
     }
 };
 await init();
-const count = start(new URL('worker.js', location.href).href, new URL('threaded.js', location.href).href);
+const requested = two ? 2 : 1;
+const count = start(new URL('worker.js', location.href).href, new URL('threaded.js', location.href).href, requested);
 if (mode === 'fallback') {
-    check(count === 0 && worker_count() === 0, 'started without waitAsync');
+    check(count === 0 && worker_count() === 0 && workers.length === 0, 'started without waitAsync');
 } else {
-    await ready;
-    check(count === 1 && worker_count() === 1, 'worker never entered');
+    check(count === requested && workers.length === requested, 'wrong worker count');
+    await allEntered;
+    check(entered.size === requested && worker_count() === requested, 'worker never entered');
     if (mode === 'error' || mode === 'messageerror') {
-        worker.terminate();
-        worker.dispatchEvent(new Event(mode));
+        workers[0].terminate();
+        workers[0].dispatchEvent(new Event(mode));
     }
 }
+dispatched = true;
 probe();
+if (two) workers[0].postMessage('owner');
 </script>
