@@ -1,0 +1,10 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'javascript'
+
+tasks:
+    test:
+        command: 'node scripts/check-themes.mjs'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'scripts/**/*']

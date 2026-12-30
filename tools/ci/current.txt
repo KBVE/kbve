@@ -8,8 +8,12 @@ docker/
 crates/holy
 packages/astro
 packages/chat
+packages/core
 packages/droid
+packages/fx
+packages/observ
 packages/proto-zod
+packages/ui
 schemas/
 tools/ci
 tools/commit

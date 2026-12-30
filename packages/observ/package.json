@@ -1,0 +1,32 @@
+{
+	"name": "@kbve/observ",
+	"version": "0.0.1",
+	"description": "Framework-agnostic client telemetry SDK for KBVE — captures JS errors/rejections and ships batched events to the in-house metrics ingest (ClickHouse).",
+	"keywords": [
+		"kbve",
+		"observability",
+		"telemetry",
+		"errors",
+		"rum"
+	],
+	"homepage": "https://kbve.com/application/javascript/",
+	"author": "KBVE <hello@kbve.com>",
+	"license": "MIT",
+	"type": "module",
+	"main": "./src/index.ts",
+	"module": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

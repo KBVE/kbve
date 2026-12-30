@@ -3,8 +3,12 @@
 packages:
     - 'packages/astro'
     - 'packages/chat'
+    - 'packages/core'
     - 'packages/droid'
+    - 'packages/fx'
+    - 'packages/observ'
     - 'packages/proto-zod'
+    - 'packages/ui'
 
 # Versions the members share: a member writes `"zod": "catalog:"`. Add an entry
 # when a member needs it, at the version GitLab has. react and vite are also in
@@ -35,6 +39,7 @@ catalog:
     react: 19.3.1
     react-dom: 19.3.1
     tailwind-merge: ^3.6.0
+    typegpu: 0.12.8
     typescript: 6.0.3
     vite: 8.4.6
     vitest: 5.0.5

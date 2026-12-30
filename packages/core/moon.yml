@@ -1,0 +1,24 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The framework-agnostic half of @kbve/rn: agent protocol, reducer, store, and
+# the typed API client. React-free, so a web app and the Expo app share it.
+#
+# src/api/schema.ts stays committed as generated: the openapi it came from was
+# emitted by axum-kbve, which did not come over, so there is nothing here to
+# regenerate it from.
+layer: 'library'
+language: 'typescript'
+tags: ['vitest']
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/proto-zod/package.json', '/packages/proto-zod/src/**/*']
+
+tasks:
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.lib.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', 'tsconfig.lib.json', '/tsconfig.workspace.json', '/pnpm-lock.yaml', '@group(packages)']
+
+    test:
+        inputs: ['/pnpm-lock.yaml', '@group(packages)']
