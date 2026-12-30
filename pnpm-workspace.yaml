@@ -71,6 +71,7 @@ autoInstallPeers: true
 strictPeerDependencies: false
 enablePrePostScripts: true
 overrides:
+    '@astrojs/starlight>@astrojs/mdx': 8.1.6
     '@xmldom/xmldom@<0.8.13': '>=0.8.13'
     '@expo/plist>@xmldom/xmldom': ^0.8.13
     react: 19.3.1
