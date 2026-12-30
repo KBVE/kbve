@@ -98,6 +98,7 @@
 		"bevy",
 		"bevy_battle",
 		"bevy_behavior",
+		"bevy_bvh",
 		"bevy_cam",
 		"bevy_chat",
 		"bevy_db",

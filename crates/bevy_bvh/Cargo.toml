@@ -1,0 +1,25 @@
+[package]
+name = "bevy_bvh"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Rays against what is drawn, over trees built off the frame: one tree per mesh, one over the placed things, on obvhs."
+homepage = "https://kbve.com/"
+repository.workspace = true
+readme = "README.md"
+publish = false
+
+[dependencies]
+# Without multi_threaded, bevy runs its async compute pool on the main thread.
+bevy = { workspace = true, features = ["bevy_asset", "bevy_log", "bevy_mesh", "multi_threaded"] }
+# The version avian3d asks for, so one copy is built.
+obvhs = "0.4"
+
+[dev-dependencies]
+criterion = { workspace = true, features = ["cargo_bench_support"] }
+
+[[bench]]
+name = "rays"
+harness = false

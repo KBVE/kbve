@@ -1,0 +1,12 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Rays for picking, sight and baking. Physics keeps avian's.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'
+
+tasks:
+    check-wasm:
+        command: 'cargo check -p bevy_bvh --target wasm32-unknown-unknown'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
