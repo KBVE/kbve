@@ -1,6 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.112.1";
-import { jwtVerify } from "https://deno.land/x/jose@v4.14.4/index.ts";
 import { corsHeaders, preflight, withCors } from "../_shared/cors.ts";
 import { logError } from "../_shared/logging.ts";
 import { rateLimit, rateLimitKey } from "../_shared/ratelimit.ts";
@@ -15,11 +14,12 @@ import {
   rejectIllegalChars,
   requireJsonContentType,
 } from "../_shared/validators.ts";
+import { authorizeServiceRole } from "./auth.ts";
 
 // ---------------------------------------------------------------------------
 // Vault Reader Edge Function — read/write Supabase Vault secrets
 //
-// Auth: service_role only (verified against JWT_SECRET)
+// Auth: service_role only (ES256 by JWKS, HS256 by JWT_SECRET)
 //
 // POST /vault-reader  { command, ... }
 //   get           — fetch a decrypted secret by UUID
@@ -33,7 +33,7 @@ const env = loadEnv([
   "SUPABASE_SERVICE_ROLE_KEY",
   "JWT_SECRET",
 ]);
-const JWT_SECRET = validateJwtSecret(env.JWT_SECRET);
+validateJwtSecret(env.JWT_SECRET);
 
 const supabase = createClient(
   env.SUPABASE_URL,
@@ -73,40 +73,11 @@ async function handle(req: Request): Promise<Response> {
       );
     }
 
-    const authHeader = req.headers.get("authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return new Response(
-        JSON.stringify({ error: "Authorization header required" }),
-        { status: 401, headers: JSON_HEADERS },
-      );
-    }
-
-    const token = authHeader.replace("Bearer ", "");
-
-    let claims: { role?: string; sub?: string };
-    try {
-      const key = new TextEncoder().encode(JWT_SECRET);
-      const { payload } = await jwtVerify(token, key, {
-        algorithms: ["HS256"],
-      });
-      claims = payload as { role?: string; sub?: string };
-
-      if (claims.role !== "service_role") {
-        return new Response(
-          JSON.stringify({ error: "Access denied: Service role required" }),
-          { status: 403, headers: JSON_HEADERS },
-        );
-      }
-    } catch (jwtError) {
-      logError("vault-reader", jwtError);
-      return new Response(
-        JSON.stringify({ error: "Invalid or expired token" }),
-        { status: 401, headers: JSON_HEADERS },
-      );
-    }
+    const claims = await authorizeServiceRole(req);
+    if (claims instanceof Response) return claims;
 
     const rl = rateLimit(
-      rateLimitKey("vault-reader", req, claims.sub as string | undefined),
+      rateLimitKey("vault-reader", req, claims.sub),
       { limit: 60, windowMs: 60_000 },
     );
     if (rl) return rl;

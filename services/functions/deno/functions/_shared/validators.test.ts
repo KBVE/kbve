@@ -144,8 +144,28 @@ Deno.test("validateSafeUrl rejects an over-length URL before parsing it", () => 
 // safeRpcError — the shared leak sink
 // ---------------------------------------------------------------------------
 
+/** Calls safeRpcError with console.error captured, and asserts the one line it logs. */
+function loggedRpcError(...args: Parameters<typeof safeRpcError>): Response {
+  const printed = console.error;
+  const lines: string[] = [];
+  console.error = (line: unknown) => void lines.push(String(line));
+  let res: Response;
+  try {
+    res = safeRpcError(...args);
+  } finally {
+    console.error = printed;
+  }
+  const [{ message, ...fields }, context] = args;
+  assertEquals(
+    lines.join("\n"),
+    JSON.stringify({ level: "error", context, ...fields, error: { message } }),
+    "logged line",
+  );
+  return res;
+}
+
 Deno.test("safeRpcError withholds the driver message, code, hint and details", async () => {
-  const res = safeRpcError(
+  const res = loggedRpcError(
     {
       message: 'relation "meme.private_table" does not exist',
       code: "42P01",
@@ -180,9 +200,9 @@ Deno.test("safeRpcError withholds the driver message, code, hint and details", a
 });
 
 Deno.test("safeRpcError defaults to 400 and honours an override", () => {
-  assertEquals(safeRpcError({ message: "x" }, "ctx").status, 400, "default");
+  assertEquals(loggedRpcError({ message: "x" }, "ctx").status, 400, "default");
   assertEquals(
-    safeRpcError({ message: "x" }, "ctx", 500).status,
+    loggedRpcError({ message: "x" }, "ctx", 500).status,
     500,
     "override",
   );
@@ -190,7 +210,7 @@ Deno.test("safeRpcError defaults to 400 and honours an override", () => {
 
 Deno.test("safeRpcError copes with an error carrying only a message", async () => {
   // supabase-js does not guarantee code/hint/details are present.
-  const res = safeRpcError({ message: "boom" }, "ctx");
+  const res = loggedRpcError({ message: "boom" }, "ctx");
   const body = await bodyOf(res);
   assert(!JSON.stringify(body).includes("boom"), "message withheld");
 });

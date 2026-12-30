@@ -7,16 +7,12 @@ import {
   requireJsonContentType,
 } from "../_shared/validators.ts";
 import { extractToken, jsonResponse, parseJwt } from "./_shared.ts";
-import { handleVote, VOTE_ACTIONS } from "./vote.ts";
-import { handleServer, SERVER_ACTIONS } from "./server.ts";
 import { handleList, LIST_ACTIONS } from "./list.ts";
 
 // ---------------------------------------------------------------------------
 // Discordsh Edge Function — Unified Router
 //
 // Command format: "module.action"
-//   vote:    cast
-//   server:  submit
 //   list:    servers  (public — no auth required)
 // ---------------------------------------------------------------------------
 
@@ -30,8 +26,6 @@ const MODULES: Record<
     public?: boolean;
   }
 > = {
-  vote: { handler: handleVote, actions: VOTE_ACTIONS },
-  server: { handler: handleServer, actions: SERVER_ACTIONS },
   list: { handler: handleList, actions: LIST_ACTIONS, public: true },
 };
 

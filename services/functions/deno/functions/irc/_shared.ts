@@ -1,11 +1,10 @@
-import { logError } from "../_shared/logging.ts";
 import {
   createServiceClient,
   extractToken,
   jsonResponse,
   type JwtClaims,
   parseJwt,
-  requireServiceRole,
+  requireStaffOrServiceRole,
 } from "../_shared/supabase.ts";
 
 export { createServiceClient, extractToken, jsonResponse, parseJwt };
@@ -21,34 +20,12 @@ export interface IrcRequest {
   action: string;
 }
 
-/** Require service_role OR staff permissions via Supabase RPC. */
-export async function requireStaffOrAdmin(
+/** Require service_role OR staff permissions, resolved as the caller. */
+export function requireStaffOrAdmin(
   claims: JwtClaims,
   token: string,
 ): Promise<Response | null> {
-  // service_role passes immediately
-  if (claims.role === "service_role") return null;
-
-  // Authenticated users: check staff_permissions RPC
-  if (!claims.sub) {
-    return jsonResponse({ error: "Access denied" }, 403);
-  }
-
-  try {
-    const sb = createServiceClient();
-    const { data, error } = await sb.rpc("staff_permissions", {
-      target_user_id: claims.sub,
-    });
-    if (error) throw error;
-    // staff_permissions returns an integer bitmask; non-zero = staff
-    if (typeof data === "number" && data > 0) return null;
-  } catch (err) {
-    logError("irc", err, { step: "staff check" });
-  }
-
-  return jsonResponse({
-    error: "Access denied: staff or service_role required",
-  }, 403);
+  return requireStaffOrServiceRole(token, claims);
 }
 
 // ---------------------------------------------------------------------------
@@ -60,6 +37,8 @@ const ERGO_HOST = Deno.env.get("ERGO_IRC_HOST") ??
 const ERGO_PORT = parseInt(Deno.env.get("ERGO_IRC_PORT") ?? "6667", 10);
 
 const IRC_NICK = "edge-bot";
+/** Two calls at once cannot share a nick; the later one takes a suffix. */
+const NICK_ATTEMPTS = 3;
 const IRC_USER = "edge-bot 0 * :KBVE Edge Function";
 
 /** Max time to wait for IRC responses (ms). */
@@ -143,10 +122,19 @@ export async function withIrcConnection<T>(
     await irc.send(`NICK ${IRC_NICK}`);
     await irc.send(`USER ${IRC_USER}`);
 
-    // Wait for welcome (001) or error
-    await irc.readUntil(
-      (line) => line.includes(" 001 ") || line.includes(" 433 "),
-    );
+    // An unregistered connection stays open, and all it sends is lost.
+    let registered = false;
+    for (let tries = 0; tries < NICK_ATTEMPTS && !registered; tries++) {
+      const replies = await irc.readUntil((line) =>
+        /^(@\S+ )?:\S+ (001|433) /.test(line)
+      );
+      const last = replies.at(-1) ?? "";
+      registered = / 001 /.test(last);
+      if (registered) break;
+      if (!/ 433 /.test(last)) break;
+      await irc.send(`NICK ${IRC_NICK}-${crypto.randomUUID().slice(0, 6)}`);
+    }
+    if (!registered) throw new Error("Ergo did not register the edge bot");
 
     return await fn(irc);
   } finally {
