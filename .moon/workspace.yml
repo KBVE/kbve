@@ -86,6 +86,9 @@ projects:
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
 
+        # The pictures of items, exported from their Aseprite sources.
+        item-art: 'tools/item-art'
+
         # Checks the repo paths, moon targets and old-repo links that docs
         # pages name against the tracked tree.
         docs-claims: 'tools/docs-claims'

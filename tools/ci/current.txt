@@ -27,4 +27,5 @@ services/workflows
 tools/ci
 tools/commit
 tools/docs-claims
+tools/item-art
 tools/labels
