@@ -95,6 +95,7 @@ futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
 http = "1.4.0"
 http-body-util = "0.1"
+jiff = { version = "1", default-features = false }
 jni = "0.21"
 js-sys = { version = "0.3", default-features = false }
 jsonwebtoken = { version = "11.0.0", default-features = false, features = ["rust_crypto"] }

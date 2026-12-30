@@ -1,0 +1,6 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Cron as GitLab reads it, shared by tools/backup and services/metrics.
+layer: 'library'
+language: 'rust'
+stack: 'backend'
