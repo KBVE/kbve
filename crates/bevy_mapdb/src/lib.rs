@@ -2,29 +2,24 @@
 //!
 //! Proto-driven map definitions for Bevy games.
 //!
-//! This crate compiles `mapdb.proto` into typed Rust structs via `prost` and
-//! wraps them in a searchable [`MapDb`] Bevy resource. It is game-agnostic —
-//! any game can load the same proto map registry and query zones, regions,
-//! and world object definitions by slug, ULID, biome, or type.
+//! The map types come from [`kbve_proto`]. [`MapDb`] indexes zones, regions
+//! and world object definitions with or without Bevy.
 //!
-//! ## Loading from JSON
+//! ## Loading the registry
 //!
-//! ```rust,ignore
-//! use bevy::prelude::*;
-//! use bevy_mapdb::{BevyMapDbPlugin, MapDb};
+//! Pass the encoded `mapdb.binpb` registry to [`MapDb::from_bytes`]. The
+//! site also serves individual rows as JSON for search.
+//! With Bevy enabled, insert the decoded database as a resource at startup.
 //!
-//! fn load_maps(mut commands: Commands) {
-//!     let json = include_str!("path/to/mapdb.json");
-//!     let db = MapDb::from_json(json).expect("Failed to parse map JSON");
-//!     commands.insert_resource(db);
-//! }
 //! ```
+//! use bevy_mapdb::MapDb;
 //!
-//! ## Loading from proto binary
-//!
-//! ```rust,ignore
-//! let bytes = include_bytes!("path/to/maps.binpb");
-//! let db = MapDb::from_bytes(bytes).expect("Failed to decode map registry");
+//! // A small MapRegistry with one zone whose ref is "grove".
+//! let bytes = b"\x1a\x07\x12\x05grove";
+//! let db = MapDb::from_bytes(bytes).expect("the map registry decodes");
+//! assert_eq!(db.zone_count(), 1);
+//! assert!(db.get_zone_by_ref("grove").is_some());
+//! assert!(MapDb::from_bytes(&bytes[..bytes.len() - 1]).is_err());
 //! ```
 
 mod proto;
