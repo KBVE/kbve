@@ -9,8 +9,8 @@ stack: 'infrastructure'
 tasks:
     # Logs steamcmd in on this machine and gives CI that login. The account is
     # `-- <account>` or STEAM_BUILDER_USER; there is no default. The secret goes
-    # to the origin repository unless STEAM_SECRET_REPO or STEAM_SECRET_ENV (an
-    # environment's secret) say otherwise; login.sh has the reasons.
+    # to the environment named by STEAM_SECRET_ENV, which must have a protected
+    # deployment branch rule. STEAM_SECRET_REPO overrides the origin repository.
     login:
         command: 'bash tools/steam/login.sh'
         type: 'run'

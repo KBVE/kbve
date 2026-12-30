@@ -8,10 +8,8 @@
 # `--check` tests the login already saved here and changes nothing. No value is
 # ever printed: gh reads it from stdin and encrypts it before it leaves here.
 #
-# The secret is a repository secret, which is how packages/docker/steamcmd-ubuntu
-# documents it. A repository secret is masked in logs but readable by a workflow
-# on any branch; what "protected" did on GitLab is an environment secret behind
-# a deployment branch rule, so STEAM_SECRET_ENV=<environment> sets that one.
+# STEAM_SECRET_ENV names the GitHub environment receiving the secret. Configure
+# its deployment branch rule to restrict access to the protected branch first.
 # The repository is STEAM_SECRET_REPO=<owner/name>, else the origin remote's.
 set -euo pipefail
 
@@ -22,6 +20,8 @@ check=
 account=${1:-${STEAM_BUILDER_USER:-}}
 [ -n "$account" ] || die "no account; pass it as an argument or set STEAM_BUILDER_USER"
 if [ -z "$check" ]; then
+    [ -n "${STEAM_SECRET_ENV:-}" ] ||
+        die "set STEAM_SECRET_ENV to an environment with a protected deployment branch rule"
     command -v gh >/dev/null || die "gh is not installed, and it sets the secret"
     repo=${STEAM_SECRET_REPO:-}
     [ -n "$repo" ] ||
@@ -109,8 +109,7 @@ HOME=$tmp steamcmd +@ShutdownOnFailedCommand 1 +@NoPromptForPassword 1 +login "$
 grep -iE 'logging in user|expires' "$tmp/log" || true
 [ -z "$check" ] || { echo "==> login works; CI is unchanged (--check)"; exit 0; }
 
-args=(secret set STEAM_CONFIG_VDF --repo "$repo")
-[ -z "${STEAM_SECRET_ENV:-}" ] || args+=(--env "$STEAM_SECRET_ENV")
+args=(secret set STEAM_CONFIG_VDF --repo "$repo" --env "$STEAM_SECRET_ENV")
 gh "${args[@]}" < "$tmp/value" > "$tmp/answer" 2>&1 ||
     { echo "login.sh: GitHub refused the update" >&2; cat "$tmp/answer" >&2; exit 1; }
 echo "==> STEAM_CONFIG_VDF set on $repo${STEAM_SECRET_ENV:+, environment $STEAM_SECRET_ENV}"

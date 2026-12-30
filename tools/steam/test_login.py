@@ -65,6 +65,7 @@ class Login(unittest.TestCase):
                 "HOME": str(home),
                 "FAKE_OUT": str(out),
                 "FAKE_DATA": DATA,
+                "STEAM_SECRET_ENV": "release",
                 **env,
             }
             run = subprocess.run(["bash", str(script), *args], env=full, capture_output=True, text=True, stdin=subprocess.DEVNULL)
@@ -82,7 +83,7 @@ class Login(unittest.TestCase):
         self.assertIsNone(run.calls)
 
     def test_check_logs_in_and_changes_nothing(self):
-        run = self.login("--check", "builder")
+        run = self.login("--check", "builder", STEAM_SECRET_ENV="")
         self.assertEqual(run.code, 0, run.out)
         self.assertIn("login works", run.out)
         self.assertEqual(len(run.calls.splitlines()), 1)
@@ -91,7 +92,7 @@ class Login(unittest.TestCase):
     def test_only_that_accounts_login_goes_to_the_secret_and_is_not_printed(self):
         run = self.login("builder", STEAM_SECRET_REPO="example/repo")
         self.assertEqual(run.code, 0, run.out)
-        self.assertEqual(run.gh_args.split(), ["secret", "set", "STEAM_CONFIG_VDF", "--repo", "example/repo"])
+        self.assertEqual(run.gh_args.split(), ["secret", "set", "STEAM_CONFIG_VDF", "--repo", "example/repo", "--env", "release"])
         self.assertNotIn("\n", run.gh_stdin)
         sent = base64.b64decode(run.gh_stdin).decode()
         self.assertEqual(sent, run.trimmed)
@@ -105,6 +106,13 @@ class Login(unittest.TestCase):
         run = self.login("builder", STEAM_SECRET_REPO="example/repo", STEAM_SECRET_ENV="release")
         self.assertEqual(run.code, 0, run.out)
         self.assertEqual(run.gh_args.split()[-2:], ["--env", "release"])
+
+    def test_missing_environment_refuses_before_login_or_secret_write(self):
+        run = self.login("builder", STEAM_SECRET_REPO="example/repo", STEAM_SECRET_ENV="")
+        self.assertEqual(run.code, 1)
+        self.assertIn("set STEAM_SECRET_ENV", run.out)
+        self.assertIsNone(run.calls)
+        self.assertIsNone(run.gh_args)
 
     def test_the_repository_is_the_origin_remote(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -120,7 +128,7 @@ class Login(unittest.TestCase):
             )
             run = self.login("builder", script=copy)
         self.assertEqual(run.code, 0, run.out)
-        self.assertEqual(run.gh_args.split()[-2:], ["--repo", "example/steam-test"])
+        self.assertEqual(run.gh_args.split()[-4:], ["--repo", "example/steam-test", "--env", "release"])
 
     def test_a_refused_trimmed_login_leaves_the_secret_alone(self):
         run = self.login("builder", STEAM_SECRET_REPO="example/repo", FAKE_STEAMCMD_EXIT="5")
