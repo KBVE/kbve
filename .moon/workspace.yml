@@ -107,7 +107,7 @@ projects:
         unreal-rareicon: 'apps/rareicon/unreal'
 
         # Sites
-        astro-chuckrpg: 'apps/chuckrpg/web'
+        chuckrpg-web: 'apps/chuckrpg/web'
         astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
         discordsh-web: 'apps/discordsh/web'
@@ -180,7 +180,6 @@ projects:
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/agones/arpg/server'
-        axum-chuckrpg: 'apps/chuckrpg/api'
         axum-cryptothrone: 'apps/cryptothrone/api'
         discordsh-api: 'apps/discordsh/api'
         axum-kbve: 'apps/kbve/axum-kbve'
@@ -254,7 +253,6 @@ projects:
         mail-e2e: 'services/mail/e2e'
         arpg-e2e: 'apps/agones/arpg/arpg-e2e'
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
-        axum-chuckrpg-e2e: 'apps/chuckrpg/api/e2e'
         discordsh-api-e2e: 'apps/discordsh/api/e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         axum-rareicon-e2e: 'apps/rareicon/api/e2e'

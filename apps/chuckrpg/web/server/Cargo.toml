@@ -1,0 +1,21 @@
+[package]
+name = "chuckrpg-web"
+description = "Serves chuckrpg.com: the Astro build, and the itch.io downloads beside it."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.10"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+jedi = { path = "../../../../crates/jedi", features = ["itch"] }
+anyhow = { workspace = true }
+askama = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+tower = { workspace = true, features = ["util", "timeout"] }
+tower-http = { workspace = true, features = ["compression-full", "cors", "trace", "fs", "set-header"] }
+axum = { workspace = true, features = ["default", "macros"] }
+tokio = { workspace = true, features = ["default", "full"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }

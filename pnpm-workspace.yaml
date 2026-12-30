@@ -2,6 +2,7 @@
 # old copy that installs from the root package.json.
 packages:
     - 'apps/arcade'
+    - 'apps/chuckrpg/web'
     - 'apps/cityvote'
     - 'apps/herbmail'
     - 'apps/jobboard'

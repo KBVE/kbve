@@ -8,12 +8,7 @@ language: 'typescript'
 # this root contains the cleanroom's multi-GB LFS working copy.
 tasks:
     e2e:
-        deps: ['axum-chuckrpg:test', 'axum-chuckrpg-e2e:e2e']
-        inputs: []
-        options:
-            cache: false
-    container:
-        deps: ['axum-chuckrpg:container']
+        deps: ['chuckrpg-web:test']
         inputs: []
         options:
             cache: false

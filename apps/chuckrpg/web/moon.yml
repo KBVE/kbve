@@ -1,14 +1,101 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# chuckrpg — chuckrpg.com, recovered from the KBVE tree's apps/chuckrpg.
+#
+#   astro/   Astro/Starlight site, builds static to astro/dist
+#   server/  axum that serves astro/dist and the itch.io downloads beside it
 layer: 'application'
 language: 'typescript'
 stack: 'frontend'
-tags: ['astro']
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*',
+        ]
 
 tasks:
-    # /downloads and /downloads/<platform> are axum routes, not pages in the
-    # Astro output -- the site is served by axum-chuckrpg with the build as its
-    # fallback, so these resolve in production but not in dist/.
-    check-links:
-        args: ['--allow', '/downloads']
+    build:
+        command: 'astro build --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/public/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['astro/dist']
 
+    # Writes web/.astro/types.d.ts, which the Starlight virtual modules need;
+    # `build` does this itself, `check` does not.
+    sync:
+        command: 'astro sync --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                '@group(packages)',
+            ]
+        outputs: ['astro/.astro']
+
+    check:
+        command: 'astro check --root astro'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                'astro/.astro/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+
+    lint:
+        command: 'cargo clippy -p chuckrpg-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/templates/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    test:
+        command: 'cargo test -p chuckrpg-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/templates/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # Without ITCH_API and ITCH_GAME_ID the server turns /downloads off.
+    server-dev:
+        command: 'cargo run -p chuckrpg-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/chuckrpg/web/astro/dist'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

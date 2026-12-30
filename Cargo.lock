@@ -2260,23 +2260,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "axum-chuckrpg"
-version = "0.1.10"
-dependencies = [
- "anyhow",
- "askama",
- "axum 0.8.9",
- "jedi",
- "serde",
- "serde_json",
- "tokio",
- "tower 0.5.3",
- "tower-http 0.7.0",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "axum-core"
 version = "0.4.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5316,6 +5299,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "chuckrpg-web"
+version = "0.1.10"
+dependencies = [
+ "anyhow",
+ "askama",
+ "axum 0.8.9",
+ "jedi",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "ciborium"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5358,6 +5358,23 @@ name = "cityhash-rs"
 version = "1.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93a719913643003b84bd13022b4b7e703c09342cd03b679c4641c7d2e50dc34d"
+
+[[package]]
+name = "cityvote-web"
+version = "1.0.4"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "num_cpus",
+ "socket2 0.6.5",
+ "tempfile",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "clang-sys"
