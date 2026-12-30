@@ -19,15 +19,23 @@ use chrono::{Duration, Utc};
 
 const TEST_URL_ENV: &str = "WALLET_TEST_DATABASE_URL";
 
-async fn client() -> Option<WalletClient> {
+fn test_database_url() -> Option<String> {
     let url = env::var(TEST_URL_ENV).ok()?;
-    unsafe { env::set_var("WALLET_DATABASE_URL", &url) };
-    Some(WalletClient::from_env().await.expect("client from_env"))
+    assert!(!url.trim().is_empty(), "{TEST_URL_ENV} must not be blank");
+    Some(url)
+}
+
+async fn client() -> Option<WalletClient> {
+    let pool = super::client::build_pool(test_database_url()?)
+        .await
+        .expect("wallet test pool");
+    Some(WalletClient::new(pool, None))
 }
 
 async fn admin_conn() -> Option<AsyncPgConnection> {
-    let url = env::var(TEST_URL_ENV).ok()?;
-    AsyncPgConnection::establish(&url).await.ok()
+    AsyncPgConnection::establish(&test_database_url()?)
+        .await
+        .ok()
 }
 
 async fn fixture_account() -> Option<(Uuid, Uuid)> {
@@ -67,6 +75,33 @@ fn req_credit(account: Uuid, amount: i64, key: Uuid) -> CreditRequest {
         ref_id: None,
         idempotency_key: key,
     }
+}
+
+#[tokio::test]
+#[serial]
+async fn test_client_reads_its_own_writes() {
+    let Some(client) = client().await else {
+        return;
+    };
+    let (_, account) = fixture_account().await.expect("fixture");
+    let id = client
+        .credit(req_credit(account, 37, Uuid::new_v4()))
+        .await
+        .unwrap();
+
+    #[derive(QueryableByName)]
+    struct Entry {
+        #[diesel(sql_type = diesel::sql_types::BigInt)]
+        delta: i64,
+    }
+    let mut reader = client.read().await.unwrap();
+    let entry = sql_query("SELECT delta FROM wallet.ledger WHERE account_id = $1 AND id = $2")
+        .bind::<diesel::sql_types::Uuid, _>(account)
+        .bind::<diesel::sql_types::BigInt, _>(id)
+        .get_result::<Entry>(&mut *reader)
+        .await
+        .unwrap();
+    assert_eq!(entry.delta, 37);
 }
 
 #[tokio::test]
