@@ -1,0 +1,40 @@
+[package]
+name = "lpc"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Liberated Pixel Cup spritesheets: the frame layout, the pack manifest, and the ingest that builds one."
+publish = false
+
+# The library is what the game links: the animation layout table and the
+# manifest types, and nothing that touches a filesystem. `ingest` is behind a
+# feature so a game build does not pull in an image decoder or a directory
+# walker it will never call.
+[lib]
+name = "lpc"
+path = "src/lib.rs"
+
+[[bin]]
+name = "lpc-ingest"
+path = "src/bin/lpc-ingest.rs"
+required-features = ["ingest"]
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+postcard = { workspace = true, features = ["alloc"] }
+
+# Only for the readable manifest dump the ingest can write alongside the
+# binary one; the game never parses ron.
+ron = { workspace = true, optional = true }
+
+anyhow = { workspace = true, optional = true }
+image = { version = "0.25.9", default-features = false, features = ["png"], optional = true }
+serde_json = { workspace = true, optional = true }
+walkdir = { version = "2.5", optional = true }
+
+[features]
+default = []
+ingest = ["dep:anyhow", "dep:image", "dep:ron", "dep:serde_json", "dep:walkdir"]

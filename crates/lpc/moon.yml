@@ -1,0 +1,9 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Liberated Pixel Cup spritesheets: the frame layout and pack manifest the game
+# links, plus the one-shot ingest that builds a pack from an upstream checkout.
+# The ingest half is behind a feature, so a game build takes neither an image
+# decoder nor a directory walker.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'

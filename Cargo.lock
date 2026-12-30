@@ -12283,6 +12283,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "lpc"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "image",
+ "postcard",
+ "ron",
+ "serde",
+ "serde_json",
+ "walkdir",
+]
+
+[[package]]
 name = "lru"
 version = "0.16.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
