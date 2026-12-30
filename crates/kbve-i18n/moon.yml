@@ -1,0 +1,12 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Reads schemas/i18n. The catalogs stay plain JSON there so TypeScript and
+# Godot read them too; this is only the Rust reader, and owns no strings.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tags: ['crates']
