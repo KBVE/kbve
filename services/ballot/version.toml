@@ -1,0 +1,4 @@
+version = "0.1.15"
+image = "kbve-ballot"
+context = "."
+publish = true

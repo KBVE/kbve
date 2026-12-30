@@ -1,0 +1,33 @@
+[package]
+name = "kbve-workflows"
+description = "Our own workflows: steps that run on Windmill, edge functions and firecracker, defined in docs/workflowdb."
+version = "0.1.0"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+hex = { workspace = true }
+hmac = "0.13"
+jedi = { path = "../../crates/jedi" }
+jiff = { workspace = true, features = ["std", "serde"] }
+reqwest = { workspace = true, features = ["json", "rustls"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+serde_norway = "0.9"
+sha2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net", "time", "sync"] }
+tower-http = { workspace = true, features = ["trace", "limit"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+uuid = { workspace = true, features = ["v4", "serde"] }
+
+[dev-dependencies]
+http-body-util = { workspace = true }
+tower = { workspace = true, features = ["util"] }
