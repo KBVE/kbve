@@ -74,6 +74,10 @@ projects:
         codex: 'tools/codex'
         openrouter: 'tools/openrouter'
 
+        # Frees the disk parallel sessions fill: backup branches and worktrees whose
+        # work has landed on dev, and the cargo target dirs they built in.
+        reclaim: 'tools/reclaim'
+
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
 
