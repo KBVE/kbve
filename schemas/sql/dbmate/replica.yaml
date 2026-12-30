@@ -1,0 +1,72 @@
+# How the database cluster configures Postgres, so that a test replica behaves the same.
+# A copy: change it when the cluster's own settings change.
+parameters:
+    cron.database_name: supabase
+    pg_net.database_name: supabase
+    pg_durable.database: supabase
+    kilobase.database: supabase
+    pg_durable.worker_role: supabase_admin
+    pg_durable.enable_superuser_instances: 'on'
+    vault.getkey_script: /projected/postgresql-custom/pgsodium_getkey.sh
+    pgsodium.getkey_script: /projected/postgresql-custom/pgsodium_getkey.sh
+    max_connections: '200'
+    archive_timeout: 5min
+    max_slot_wal_keep_size: 10GB
+    output_plugin_libraries: pgoutput,test_decoding,wal2json
+    wal_compression: lz4
+    auto_explain.log_min_duration: 10s
+    supautils.extensions_parameter_overrides: '{"pg_cron":{"schema":"pg_catalog"}}'
+    supautils.policy_grants: '{"postgres":["auth.audit_log_entries","auth.identities","auth.refresh_tokens","auth.sessions","auth.users","realtime.messages","storage.buckets","storage.migrations","storage.objects","storage.s3_multipart_uploads","storage.s3_multipart_uploads_parts"]}'
+    supautils.drop_trigger_grants: '{"postgres":["auth.audit_log_entries","auth.identities","auth.refresh_tokens","auth.sessions","auth.users","realtime.messages","storage.buckets","storage.migrations","storage.objects","storage.s3_multipart_uploads","storage.s3_multipart_uploads_parts"]}'
+    supautils.privileged_extensions: ''
+    supautils.privileged_extensions_custom_scripts_path: /etc/postgresql-custom/extension-custom-scripts
+    supautils.privileged_extensions_superuser: supabase_admin
+    supautils.privileged_role: postgres
+    supautils.privileged_role_allowed_configs: auto_explain.*, log_lock_waits, log_min_duration_statement, log_min_messages, log_replication_commands, log_statement, log_temp_files, pg_net.batch_size, pg_net.ttl, pg_stat_statements.*, pgaudit.log, pgaudit.log_catalog, pgaudit.log_client, pgaudit.log_level, pgaudit.log_relation, pgaudit.log_rows, pgaudit.log_statement, pgaudit.log_statement_once, pgaudit.role, pgrst.*, plan_filter.*, safeupdate.enabled, session_replication_role, track_io_timing, wal_compression
+    supautils.reserved_memberships: pg_read_server_files, pg_write_server_files, pg_execute_server_program, supabase_admin, supabase_auth_admin, supabase_storage_admin, supabase_read_only_user, supabase_realtime_admin, supabase_replication_admin, dashboard_user, pgbouncer, authenticator
+    supautils.reserved_roles: supabase_admin, supabase_auth_admin, supabase_storage_admin, supabase_read_only_user, supabase_realtime_admin, supabase_replication_admin, dashboard_user, pgbouncer, service_role*, authenticator*, authenticated*, anon*, ows
+shared_preload_libraries:
+- pg_stat_statements
+- pg_stat_monitor
+- pgaudit
+- plpgsql
+- plpgsql_check
+- pg_cron
+- pg_net
+- auto_explain
+- pg_tle
+- supautils
+- pgsodium
+- supabase_vault
+- plan_filter
+- kilobase
+- pg_failover_slots
+- pg_durable
+- vchord
+pg_hba:
+- local all  supabase_admin       scram-sha-256
+- local all  all                  peer map=supabase_map
+- host  all  all  127.0.0.1/32    trust
+- host  all  all  ::1/128         trust
+- host  all  all  10.0.0.0/8      scram-sha-256
+- host  all  all  172.16.0.0/12   scram-sha-256
+- host  all  all  192.168.0.0/16  scram-sha-256
+- host  all  all  0.0.0.0/0       scram-sha-256
+- host  all  all  ::0/0           scram-sha-256
+pg_ident:
+- supabase_map  postgres   postgres
+- supabase_map  gotrue     supabase_auth_admin
+- supabase_map  postgrest  authenticator
+- supabase_map  adminapi   postgres
+- local         postgres   supabase_admin
+pgsodium_getkey: |
+    #!/bin/bash
+
+    set -euo pipefail
+
+    KEY_FILE=/projected/postgresql-custom/pgsodium_root.key
+    if [[ ! -f "${KEY_FILE}" ]]; then
+        echo "Key file ${KEY_FILE} does not exist." >&2
+        exit 1
+    fi
+    cat $KEY_FILE

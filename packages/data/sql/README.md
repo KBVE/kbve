@@ -1,3 +1,6 @@
+> An old copy, kept for the compose files of `apps/jobboard` and `apps/kbve/axum-kbve`.
+> The database's schema lives in [`schemas/sql`](../../../schemas/sql/README.md).
+
 # `packages/data/sql` — PostgreSQL Schemas, Migrations, and Compose Stacks
 
 PostgreSQL state for the KBVE Supabase cluster (`supabase-cluster` in the `kilobase` namespace) plus the local docker-compose stacks used to validate it.

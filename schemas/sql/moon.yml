@@ -1,0 +1,42 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+stack: 'systems'
+tags: ['sql', 'contract']
+
+# These need docker, dbmate and psql. CI runs the same tests in its own job, Migrations.
+tasks:
+    # Every migration this checkout adds or edits, then the mirrors. Run it before a pull request.
+    test-changed:
+        command: 'bash schemas/sql/dbmate/test-changed.sh --base origin/dev'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # One migration and its test: -- <name>
+    test-migration:
+        command: 'bash schemas/sql/dbmate/test-migration.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    mirror-check:
+        command: 'bash schemas/sql/dbmate/mirror-check.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # Every migration from nothing, then the newest down and up again.
+    smoke:
+        command: 'bash schemas/sql/dbmate/smoke.sh --rollback'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # The same, left running on localhost:54322.
+    smoke-keep:
+        command: 'bash schemas/sql/dbmate/smoke.sh --keep'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    smoke-seed:
+        command: 'bash schemas/sql/dbmate/seed-smoke.sh'
+        toolchains: ['system']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
