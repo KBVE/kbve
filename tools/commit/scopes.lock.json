@@ -263,6 +263,7 @@
 		"lfs",
 		"lfs-tools",
 		"lint",
+		"lpc",
 		"mail",
 		"mail-e2e",
 		"manaseed",
