@@ -1,20 +1,14 @@
-# Spells.
-#
-# Migrated from the legacy Nx workspace at KBVE/kbve packages/rust/bevy.
-# Flattened into crates/ rather than kept under crates/bevy/: the group's
-# dependencies on each other are all sibling paths (../bevy_items), so a flat
-# layout keeps them resolving unchanged and needs no new glob.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Spell definitions and casting rules.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
 
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
-
 tags: ['crates']
+
+dependsOn:
+    - 'kbve-proto'
