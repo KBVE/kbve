@@ -17962,6 +17962,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "spritepack"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "image",
+ "postcard",
+ "serde",
+ "thiserror 2.0.19",
+ "walkdir",
+]
+
+[[package]]
 name = "sqlformat"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
