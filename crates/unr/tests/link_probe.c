@@ -6,6 +6,14 @@
 #include <string.h>
 
 int main(void) {
+	if (unr_abi_version() != UNR_ABI_VERSION) {
+		fprintf(stderr, "unr header and library disagree about the ABI\n");
+		return 1;
+	}
+	if (unr_chunk_samples() != UNR_CHUNK_SAMPLES) {
+		fprintf(stderr, "unr chunk sample count differs from the header\n");
+		return 1;
+	}
 	if (unr_add(2, 40) != 42) {
 		fprintf(stderr, "unr_add wrong\n");
 		return 1;
