@@ -10755,6 +10755,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-cdn"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "reqwest 0.13.4",
+ "tempfile",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "kbve-cron"
 version = "0.1.0"
 dependencies = [

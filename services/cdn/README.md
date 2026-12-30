@@ -24,7 +24,7 @@ names move together, and a pinned SHA would strand every image the first time
 one is replaced.
 
 When a real origin lands (`cdn.kbve.com`, an R2 bucket, an nginx pod in
-`apps/kube/`), it fronts this same tree and the swap is one base URL across the
+`kube/`), it fronts this same tree and the swap is one base URL across the
 consumers listed below. Do not reshuffle the directory layout before then --
 the paths under `assets/` are the contract.
 

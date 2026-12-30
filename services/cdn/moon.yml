@@ -1,11 +1,10 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
-# Shared static assets. No build and no deploy: the tree is served off the
-# repository over raw HTTPS until a real origin exists, so the only task worth
-# having is the guard that keeps it servable.
-layer: 'library'
-language: 'bash'
-tags: ['assets']
+# The kbve-cdn service, and the shared assets tree it serves. The guard below
+# still keeps the tree servable off the repository over raw HTTPS, which the
+# README and social cards use until they move to cdn.kbve.com.
+layer: 'application'
+language: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
@@ -26,8 +25,3 @@ tasks:
             - 'guard.sh'
         options:
             runFromWorkspaceRoot: false
-
-    # ci.yml runs `moon ci ':lint' ':test'`, so the guard has to be named lint
-    # to be reached. It is the same task.
-    lint:
-        deps: ['~:check']

@@ -4,6 +4,7 @@
 docker/
 packages/kbve-py
 schemas/
+services/cdn
 services/functions/deno
 services/iot
 services/kubectl
