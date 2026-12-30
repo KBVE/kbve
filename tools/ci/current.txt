@@ -34,3 +34,4 @@ tools/kit
 tools/labels
 tools/release-watch
 tools/steam
+tools/version-sync

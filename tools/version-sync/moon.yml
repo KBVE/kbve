@@ -1,0 +1,123 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Propagates a published image version into the manifests that deploy it, using
+# docs/project/*.mdx frontmatter as the index of where those manifests are.
+#
+# Lives in tools/ rather than beside the CI config because the same operation is
+# needed by hand -- repointing a manifest after a registry move, or checking
+# what a sync would write before it runs in a pipeline.
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    # Takes the verb and the app as arguments, e.g.
+    #   moon run version-sync:sync -- bump discordsh-bot 0.1.36
+    #   moon run version-sync:sync -- deploy discordsh-bot
+    sync:
+        command: 'sh tools/version-sync/sync.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # What CI runs for this project is whatever is named `check` and `test`, so
+    # these two gather the rest. The GitLab job version-sync-check-drift ran
+    # check-drift.sh, test-check-drift.sh and test-pinned.sh; each is a task of
+    # its own below, so it can also be run by hand.
+    check:
+        deps: ['~:check-drift']
+
+    # Verifies the toolchain pins that live in more than one file agree -- the
+    # guard the .prototools header points at. Reads files and runs nothing, so
+    # it is safe in CI; fails naming any pair that drifted. A pin whose other
+    # file is not in this repository (services/functions/deno/ci.yml, the
+    # kubectl pin, the buildkit pair) is reported as n/a rather than failed.
+    check-drift:
+        command: 'sh tools/version-sync/check-drift.sh'
+        inputs:
+            - '/.prototools'
+            - '/.moon/toolchains.yml'
+            - '/package.json'
+            - '/rust-toolchain.toml'
+            - '/uv.toml'
+            - '/docker/base/Dockerfile'
+            - '/services/functions/deno/ci.yml'
+            - '/services/kubectl/Dockerfile'
+            - '/kube/buildkit/manifests/buildkitd.yaml'
+            - '/.gitlab/ci/templates.yml'
+            - 'check-drift.sh'
+        options:
+            runFromWorkspaceRoot: true
+
+    # Also runs test-pinned and test-manifests, which are hermetic: they build
+    # scratch trees and never read the manifests this repository lacks.
+    test:
+        command: 'sh tools/version-sync/test-check-drift.sh'
+        deps: ['~:test-pinned', '~:test-manifests']
+        inputs:
+            - '/.prototools'
+            - '/.moon/toolchains.yml'
+            - '/package.json'
+            - '/rust-toolchain.toml'
+            - '/uv.toml'
+            - '/docker/base/Dockerfile'
+            - '/services/functions/deno/ci.yml'
+            - '/services/kubectl/Dockerfile'
+            - '/kube/buildkit/manifests/buildkitd.yaml'
+            - '/.gitlab/ci/templates.yml'
+            - 'check-drift.sh'
+            - 'test-check-drift.sh'
+        options:
+            runFromWorkspaceRoot: true
+
+    test-pinned:
+        command: 'sh tools/version-sync/test-pinned.sh'
+        inputs:
+            - 'pinned.sh'
+            - 'test-pinned.sh'
+        options:
+            runFromWorkspaceRoot: true
+
+    # Carries the kubectl and talosctl pins to proto's global config, so a
+    # shell outside the repo runs the cluster's versions too. Run after either
+    # pin moves; it touches only this machine.
+    #
+    # Needs .prototools to pin kubectl and talosctl and to name their plugin
+    # files, which this repository's does not yet; until it does the script
+    # stops with "no pin or plugin for kubectl".
+    pin-global:
+        command: 'sh tools/version-sync/pin-global.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Verifies the Services and deployments match the ports and SSH host key
+    # each project doc declares. Reads files and runs nothing, like
+    # check-drift; fails naming the project and what drifted.
+    #
+    # Not part of `check`. The docs name manifests under kube/ and version files
+    # under services/ and apps/ that are not all in this repository, so on this
+    # tree it would fail once for each of them. Without kube/ it says so and
+    # stops; the GitLab job version-sync-check-manifests ran it where they are.
+    check-manifests:
+        script: >-
+            [ -d kube ] || { echo 'check-manifests: no kube/ in this tree, so the manifests the project docs point at are not here to compare'; exit 0; };
+            sh tools/version-sync/check-manifests.sh
+        inputs:
+            - '/docs/project/*.mdx'
+            - '/kube/**/*.yaml'
+            - '/**/version.toml'
+            - 'check-manifests.sh'
+        options:
+            runFromWorkspaceRoot: true
+
+    test-manifests:
+        command: 'sh tools/version-sync/test-check-manifests.sh'
+        inputs:
+            - '/docs/project/*.mdx'
+            - '/kube/**/*.yaml'
+            - '/**/version.toml'
+            - 'check-manifests.sh'
+            - 'test-check-manifests.sh'
+        options:
+            runFromWorkspaceRoot: true
