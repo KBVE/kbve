@@ -31,3 +31,4 @@ tools/docs-claims
 tools/errors
 tools/kit
 tools/labels
+tools/release-watch
