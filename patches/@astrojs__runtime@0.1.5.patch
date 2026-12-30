@@ -1,0 +1,26 @@
+diff --git a/dist/internal/server/jsx.js b/dist/internal/server/jsx.js
+index 8b6eda164fffd05d3a3044820045029aace050ad..0e998bfaa39a7b64c5d476375d9744e4789a6dd4 100644
+--- a/dist/internal/server/jsx.js
++++ b/dist/internal/server/jsx.js
+@@ -40,7 +40,7 @@ export async function renderJSX(result, vnode) {
+ 				if (item instanceof SlotString) {
+ 					instructions = mergeSlotInstructions(instructions, item);
+ 					if (item.chunks.length) {
+-						chunks.push(...item.chunks);
++						for (const chunk of item.chunks) chunks.push(chunk);
+ 						hasUnresolvedChunks ||= item.chunks.some((part) => typeof part !== "string");
+ 						continue;
+ 					}
+diff --git a/dist/internal/server/render/slot.js b/dist/internal/server/render/slot.js
+index c6fa154cc0aebe34a252ddbab41ba4f9c4ee731c..8b8a8db62da593ebe93b5cdfc5a117cee77242ed 100644
+--- a/dist/internal/server/render/slot.js
++++ b/dist/internal/server/render/slot.js
+@@ -69,7 +69,7 @@ export async function renderSlotToString(result, slotted, fallback) {
+ 			content += chunk;
+ 			// Preserve nested content (including its scripts) in order.
+ 			if (chunk.chunks.length) {
+-				chunks.push(...chunk.chunks);
++				for (const part of chunk.chunks) chunks.push(part);
+ 			}
+ 			instructions = mergeSlotInstructions(instructions, chunk);
+ 		} else if (chunk instanceof Response) return;

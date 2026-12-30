@@ -1,0 +1,26 @@
+---
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	title?: string;
+	facts: Record<string, string>;
+	/** Plays in when it comes into view; see @kbve/astro/motion. */
+	motion?: boolean;
+}
+
+const { title = t(langOf(Astro), 'box.key_facts'), facts, motion = false } = Astro.props;
+---
+
+<aside class="box" aria-label={title} data-reveal={motion ? '' : undefined}>
+	<p class="box__head">{title}</p>
+	<dl class="facts">
+		{
+			Object.entries(facts).map(([name, value], i) => (
+				<div data-motion={motion ? 'fade' : undefined} style={motion ? `--kb-i: ${i * 2}` : undefined}>
+					<dt>{name}</dt>
+					<dd>{value}</dd>
+				</div>
+			))
+		}
+	</dl>
+</aside>

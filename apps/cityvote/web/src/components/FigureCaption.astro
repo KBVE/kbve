@@ -1,0 +1,28 @@
+---
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	caption?: string;
+	credit?: string;
+	creditUrl?: string;
+	license?: string;
+}
+
+const { caption, credit, creditUrl, license } = Astro.props;
+const l = langOf(Astro);
+const body = Astro.slots.has('default') ? (await Astro.slots.render('default')).trim() : '';
+---
+
+{
+	(body || caption || credit) && (
+		<figcaption>
+			{body ? <div set:html={body} /> : caption && <p>{caption}</p>}
+			{credit && (
+				<small>
+					{t(l, 'story.photograph')} {creditUrl ? <a href={creditUrl} rel="nofollow noopener noreferrer external">{credit}</a> : credit}
+					{license && ` (${license})`}
+				</small>
+			)}
+		</figcaption>
+	)
+}

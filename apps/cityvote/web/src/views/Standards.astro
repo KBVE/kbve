@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LANGS, langOf, localPath, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const GROUPS: [string, string[]][] = [
+	['own_head', ['owner', 'money', 'independence']],
+	['ai_head', ['ai_does', 'ai_never', 'ai_label']],
+	['rules_head', ['sources', 'unnamed', 'labels', 'corrections', 'translations']],
+];
+const LINKS: [string, string][] = [
+	['people', localPath(l, '/people/')],
+	['corrections', localPath(l, '/corrections/')],
+	['about', localPath(l, '/about/#made')],
+	['support', localPath(l, '/support/#fix')],
+];
+const versions = LANGS.map((x) => ({ lang: x, path: localPath(x, '/standards/') }));
+---
+
+<Layout title={t(l, 'policy.title')} description={t(l, 'policy.description')} versions={versions}>
+	<section class="policy" aria-labelledby="policy-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="policy-head">{t(l, 'policy.head')}</h1>
+				<p class="standfirst">{t(l, 'policy.standfirst')}</p>
+			</div>
+			{
+				GROUPS.map(([head, keys]) => (
+					<section class="policy__group" aria-labelledby={`policy-${head}`}>
+						<h2 id={`policy-${head}`} class="opens">{t(l, `policy.${head}`)}</h2>
+						<dl class="policy__list">
+							{keys.map((k) => (
+								<div class="policy__item" id={k}>
+									<dt>{t(l, `policy.items.${k}.name`)}</dt>
+									<dd>{t(l, `policy.items.${k}.what`)}</dd>
+								</div>
+							))}
+						</dl>
+					</section>
+				))
+			}
+			<nav class="policy__links" aria-label={t(l, 'policy.head')}>
+				{LINKS.map(([k, href]) => <a href={href}>{t(l, `policy.links.${k}`)}</a>)}
+			</nav>
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.policy { padding-block: var(--space-2xl) var(--space-4xl); }
+	.policy__group { margin-top: var(--space-2xl); }
+	.policy__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-xl) var(--space-lg); margin: var(--space-md) 0 0; }
+	.policy__item { display: grid; gap: var(--space-xs); align-content: start; border-top: var(--rule-hair) solid var(--color-rule-2); padding-top: var(--space-sm); scroll-margin-top: var(--space-xl); }
+	.policy__item dt { font: 600 var(--text-title)/1.2 var(--font-display); }
+	.policy__item dd { margin: 0; color: var(--color-muted); }
+	.policy__links { display: flex; flex-wrap: wrap; gap: var(--space-sm) var(--space-lg); margin-top: var(--space-2xl); font: 500 var(--text-sm)/1.4 var(--font-display); }
+</style>

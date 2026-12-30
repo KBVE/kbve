@@ -1,0 +1,68 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { LANGS, langOf, localPath, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const HELP: [string, string][] = [
+	['fix', 'https://kbve.com/forum/'],
+	['tip', 'https://kbve.com/forum/'],
+	['site', 'https://kbve.com/discord/'],
+	['order', 'https://kbve.com/store/'],
+	['privacy', 'https://kbve.com/legal/privacy/'],
+];
+const BACK: [string, string | undefined][] = [
+	['shop', localPath(l, '/shop/')],
+	['donate', 'https://kbve.com/donate/'],
+	['share', undefined],
+];
+const versions = LANGS.map((x) => ({ lang: x, path: localPath(x, '/support/') }));
+---
+
+<Layout title={t(l, 'support.title')} description={t(l, 'support.description')} versions={versions}>
+	<section class="support" aria-labelledby="support-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="support-head">{t(l, 'support.head')}</h1>
+				<p class="standfirst">{t(l, 'support.standfirst')}</p>
+			</div>
+
+			<h2 id="help-head" class="opens support__head">{t(l, 'support.help_head')}</h2>
+			<ul class="support__list" role="list" aria-labelledby="help-head">
+				{
+					HELP.map(([k, href]) => (
+						<li class="support__item" id={k}>
+							<h3 class="support__name">{t(l, `support.help.${k}.name`)}</h3>
+							<p class="support__what">{t(l, `support.help.${k}.what`)}</p>
+							<a class="support__link" href={href}>{t(l, `support.help.${k}.link`)}</a>
+						</li>
+					))
+				}
+			</ul>
+
+			<h2 id="back-head" class="opens support__head">{t(l, 'support.back_head')}</h2>
+			<p class="support__lead">{t(l, 'support.back_lead')}</p>
+			<ul class="support__list" role="list" aria-labelledby="back-head">
+				{
+					BACK.map(([k, href]) => (
+						<li class="support__item">
+							<h3 class="support__name">{t(l, `support.back.${k}.name`)}</h3>
+							<p class="support__what">{t(l, `support.back.${k}.what`)}</p>
+							{href && <a class="support__link" href={href}>{t(l, `support.back.${k}.link`)}</a>}
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.support { padding-block: var(--space-2xl) var(--space-4xl); }
+	.support__head { margin: var(--space-2xl) 0 var(--space-md); }
+	.support__lead { margin: 0 0 var(--space-md); color: var(--color-muted); max-width: 60ch; }
+	.support__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-xl) var(--space-lg); margin: 0; padding: 0; list-style: none; }
+	.support__item { display: grid; gap: var(--space-xs); align-content: start; border-top: var(--rule-hair) solid var(--color-rule-2); padding-top: var(--space-sm); scroll-margin-top: var(--space-xl); }
+	.support__name { margin: 0; font: 600 var(--text-title)/1.2 var(--font-display); }
+	.support__what { margin: 0; color: var(--color-muted); }
+	.support__link { justify-self: start; font: 500 var(--text-sm)/1.4 var(--font-display); }
+</style>

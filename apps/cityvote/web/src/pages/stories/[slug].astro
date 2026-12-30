@@ -1,0 +1,12 @@
+---
+import StoryView from '../../views/Story.astro';
+import { publishedStories, storySlug, type Story } from '../../lib/stories';
+
+export async function getStaticPaths() {
+	return (await publishedStories('en')).map((story) => ({ params: { slug: storySlug(story) }, props: { story } }));
+}
+
+const { story } = Astro.props as { story: Story };
+---
+
+<StoryView story={story} />

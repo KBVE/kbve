@@ -1,0 +1,65 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopicGlyph from '../components/TopicGlyph.astro';
+import StoryRows from '../components/StoryRows.astro';
+import { topicBySlug, topics } from '../lib/topics';
+import { publishedStories, notSatire, storyPath } from '../lib/stories';
+import { SITE_NAME, seoFor } from '../lib/seo';
+import { LANGS, langOf, localPath, t } from '../lib/i18n';
+
+interface Props {
+	slug: string;
+}
+
+const l = langOf(Astro);
+const topic = topicBySlug(Astro.props.slug, l)!;
+const inTopic = async (x: typeof l) => (await publishedStories(x)).filter(notSatire).filter((s) => s.data.topics.includes(topic.slug));
+const stories = await inTopic(l);
+const others = topics(l).filter((x) => x.slug !== topic.slug);
+const lower = topic.name.toLowerCase();
+const description = t(l, 'topic.description', { lower, line: topic.line });
+const path = localPath(l, `/topics/${topic.slug}/`);
+const seo = seoFor(l);
+const graph = seo.page({
+	pathname: path,
+	title: topic.name,
+	description,
+	breadcrumb: [[SITE_NAME, localPath(l, '/')], [topic.name, path]],
+	extra: stories.length
+		? [seo.itemList(stories.map((s) => ({ name: s.data.title, description: s.data.summary ?? s.data.description, url: storyPath(s) })), { name: t(l, 'topic.list_name', { name: topic.name }) })]
+		: [],
+});
+// English topic pages stand on their own; a translated one only once it has a story.
+const versions = [];
+for (const x of LANGS) if (x === 'en' || (await inTopic(x)).length) versions.push({ lang: x, path: localPath(x, `/topics/${topic.slug}/`) });
+---
+
+<Layout title={t(l, 'topic.title', { name: topic.name })} description={description} graph={graph} versions={versions} noindex={l !== 'en' && stories.length === 0}>
+	<section class="topic" aria-labelledby="topic-head">
+		<div class="container">
+			<div class="index__head opens">
+				<div class="topic__title">
+					<h1 id="topic-head" style={`view-transition-name: topic-${topic.slug}`}>{topic.name}</h1>
+					<TopicGlyph slug={topic.slug} size="head" />
+				</div>
+				<p class="standfirst">{topic.line}</p>
+			</div>
+			{stories.length > 0 && <StoryRows stories={stories} topics={false} />}
+		</div>
+	</section>
+
+	<section class="others" aria-labelledby="others-head">
+		<div class="container">
+			<h2 id="others-head" class="opens">{stories.length > 0 ? t(l, 'topic.others') : t(l, 'topic.nothing', { lower })}</h2>
+			{stories.length === 0 && <p class="others__lead">{t(l, 'topic.first')}</p>}
+			<ol class="grid-topics" role="list">
+				{others.map((x) => (
+					<li class="row" data-topic={x.slug}>
+						<a class="row__title row__title--glyph" href={localPath(l, `/topics/${x.slug}/`)} style={`view-transition-name: topic-${x.slug}`}><TopicGlyph slug={x.slug} /><span>{x.name}</span></a>
+						<p class="row__line">{x.line}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+</Layout>

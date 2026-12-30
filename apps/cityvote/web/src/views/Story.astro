@@ -1,0 +1,218 @@
+---
+import { render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import KindLabel from '../components/KindLabel.astro';
+import Person from '../components/Person.astro';
+import StoryUpdates from '../components/StoryUpdates.astro';
+import StoryRows from '../components/StoryRows.astro';
+import StoryDate from '../components/StoryDate.astro';
+import { storyComponents } from '../components/story';
+import { topicBySlug } from '../lib/topics';
+import { publishedStories, lastChanged, notSatire, originalOf, storyDate, storyPath, storySlug, versionsOf, type Story } from '../lib/stories';
+import { articleHead, articleImage, byline } from '@kbve/astro/seo';
+import Discuss from '@kbve/astro/forum/Discuss.astro';
+import { seoFor, storyPlace } from '../lib/seo';
+import { langOf, localPath, pieces, t } from '../lib/i18n';
+
+interface Props {
+	story: Story;
+}
+
+const { story } = Astro.props;
+const l = langOf(Astro);
+const { Content, headings } = await render(story);
+const contents = headings.filter((h) => h.depth === 2);
+const changed = lastChanged(story);
+const d = { ...story.data, updated: changed };
+const root = await originalOf(story);
+const thread = root.data.forum && root.data.ulid ? root.data.ulid : undefined;
+const pic = d.image ? articleImage(d.image) : null;
+const place = storyPlace(story);
+const head = articleHead(d, { section: place.section, tags: place.tags });
+const graph = seoFor(l).page({ pathname: Astro.url.pathname, title: d.title, article: d, section: place.section, keywords: place.tags, breadcrumb: place.crumbs });
+const lead = topicBySlug(d.topics[0]!, l);
+const same = await publishedStories(l);
+const more = d.kind === 'satire' ? [] : same.filter(notSatire).filter((s) => s.id !== story.id && s.data.topics.includes(d.topics[0]!)).slice(0, 3);
+const latest = same.filter((s) => s.id !== story.id && !more.includes(s) && (d.kind === 'satire' || notSatire(s))).slice(0, 4);
+const versions = await versionsOf(story);
+const madeKey = story.data.original ? 'translated' : d.made === 'ai-reviewed' ? 'made_ai' : 'made_person';
+const madeText = d.reviewed_by && madeKey !== 'made_person' ? pieces(l, `story.${madeKey}_by`) : pieces(l, `story.${madeKey}`);
+---
+
+<Layout
+	title={`${head.title} | CityVote`}
+	description={head.description}
+	article={head}
+	graph={graph}
+	versions={versions}
+	authors={d.authors.map((a) => byline(a.name, a.url).url).filter((u): u is string => !!u)}
+>
+	<article class="story" aria-labelledby="story-head" data-story={storySlug(story)}>
+		<header class:list={['lede', { 'lede--image': pic, 'lede--shadow': d.image?.text_shadow }]}>
+			{
+				pic && d.image && (
+					<div class="lede__image" data-slot="lede" data-kind="photo" data-alt={d.image.alt}>
+						<img
+							src={pic.src}
+							srcset={pic.srcset}
+							sizes="100vw"
+							alt={d.image.alt}
+							fetchpriority="high"
+							style={d.image.position ? `object-position: ${d.image.position}` : undefined}
+						/>
+					</div>
+				)
+			}
+			<div class="container lede__text">
+				<p class="story__topics">
+					{d.topics.map((x, i) => (
+						<>
+							{i > 0 && ', '}
+							<a href={localPath(l, `/topics/${x}/`)} data-topic={x}>{topicBySlug(x, l)?.name}</a>
+						</>
+					))}
+				</p>
+				<KindLabel kind={d.kind} />
+				{d.developing && <p class="kind kind--developing">{t(l, 'story.developing')}</p>}
+				<h1 id="story-head" style={`view-transition-name: story-${storySlug(story)}`}>{d.title}</h1>
+				<p class="standfirst">{d.description}</p>
+				<div class="lede__meta">
+					<p class="story__by">
+						<span>{d.authors.map((a, i) => <>{i > 0 && ', '}<Person name={a.name} url={a.url} rel="author" /></>)}</span>
+						<br />
+						<time datetime={d.published.toISOString()}>{storyDate(d.published, l)}</time>
+						{changed && (
+							<>
+								<br />
+								{t(l, 'story.updated')} <time datetime={changed.toISOString()}>{storyDate(changed, l)}</time>
+							</>
+						)}
+					</p>
+				</div>
+			</div>
+			{
+				d.image?.credit && (
+					<p class="lede__credit">
+						<small>
+							{t(l, 'story.photograph')} {d.image.credit.url ? <a href={d.image.credit.url} rel="nofollow noopener noreferrer external">{d.image.credit.name}</a> : d.image.credit.name}
+							{d.image.credit.license && ` (${d.image.credit.license})`}
+						</small>
+					</p>
+				)
+			}
+		</header>
+
+		<div class="container story__grid">
+			<div class="story__body" data-read={story.id}>
+				<StoryUpdates story={story} />
+				<Content components={storyComponents} />
+				<aside class="made-note" aria-label={t(l, 'story.made_label')}>
+					<p>
+						{madeText.map((p) => (typeof p === 'string' ? p : <Person name={d.reviewed_by!} />))}{' '}
+						{story.data.original && <><a href={storyPath(root)} hreflang="en">{t(l, 'story.original')}</a>{' · '}</>}
+						<a href={localPath(l, '/about/#made')}>{t(l, 'story.how')}</a>
+					</p>
+				</aside>
+			</div>
+			{
+				(thread || d.sources.length > 0 || contents.length > 1 || latest.length > 0) && (
+					<aside class="story__rail" aria-label={t(l, 'story.rail')}>
+						{
+							thread && (
+								<Discuss id={thread} text={t(l, 'story.discuss')} label={t(l, 'story.discussion')} closed={t(l, 'story.closed')} class="discuss" linkClass="discuss__link" />
+							)
+						}
+						{
+							d.sources.length > 0 && (
+								<section class="sources" aria-labelledby="sources-head">
+									<h2 id="sources-head">{t(l, 'story.sources')}</h2>
+									<ol>
+										{d.sources.map((s) => (
+											<li>
+												<a href={s.url} rel="nofollow noopener noreferrer external">{s.title}</a>
+											</li>
+										))}
+									</ol>
+								</section>
+							)
+						}
+						<div class="story__follow">
+							{
+								contents.length > 1 && (
+									<nav class="toc" aria-labelledby="toc-head">
+										<h2 id="toc-head">{t(l, 'story.contents')}</h2>
+										<ol>
+											{contents.map((h) => (
+												<li>
+													<a href={`#${h.slug}`}>{h.text}</a>
+												</li>
+											))}
+										</ol>
+									</nav>
+								)
+							}
+							{
+								latest.length > 0 && (
+									<section class="rail-latest" aria-labelledby="rail-latest-head">
+										<h2 id="rail-latest-head">{t(l, 'story.latest')}</h2>
+										<ol>
+											{latest.map((s) => (
+												<li data-story={storySlug(s)}>
+													<a href={storyPath(s)}>{s.data.title}</a>
+													<StoryDate story={s} />
+												</li>
+											))}
+										</ol>
+									</section>
+								)
+							}
+							{thread && <Discuss id={thread} text={t(l, 'story.discuss_short')} label={t(l, 'story.discussion')} closed={t(l, 'story.closed')} class="follow__discuss" />}
+						</div>
+					</aside>
+				)
+			}
+		</div>
+	</article>
+
+	{
+		more.length > 0 && lead && (
+			<section class="more" aria-labelledby="more-head">
+				<div class="container">
+					<h2 id="more-head" class="opens">{t(l, 'story.more', { lower: lead.name.toLowerCase() })}</h2>
+					<StoryRows stories={more} topics={false} />
+				</div>
+			</section>
+		)
+	}
+</Layout>
+
+<script>
+	for (const box of document.querySelectorAll<HTMLElement>('[data-updates]')) {
+		const key = `cv-read:${box.dataset.updates}`;
+		const steps = [...box.querySelectorAll<HTMLElement>('[data-at]')];
+		try {
+			const read = localStorage.getItem(key);
+			if (read) for (const s of steps) if (s.dataset.at! > read) s.querySelector<HTMLElement>('.updates__new')!.hidden = false;
+		} catch {}
+	}
+
+	const body = document.querySelector<HTMLElement>('[data-read]');
+	if (body) addEventListener('pagehide', () => {
+		try {
+			localStorage.setItem(`cv-read:${body.dataset.read}`, new Date().toISOString());
+		} catch {}
+	});
+
+	// The section being read is the last heading above the top of the screen.
+	const toc = document.querySelector<HTMLElement>('.toc');
+	if (toc) {
+		const links = new Map([...toc.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+		const heads = [...links.keys()].map((id) => document.getElementById(id)).filter((h): h is HTMLElement => h !== null);
+		const mark = () => {
+			const at = heads.filter((h) => h.getBoundingClientRect().top < innerHeight * 0.3).pop();
+			for (const [id, a] of links) a.toggleAttribute('aria-current', id === at?.id);
+		};
+		addEventListener('scroll', mark, { passive: true });
+		mark();
+	}
+</script>

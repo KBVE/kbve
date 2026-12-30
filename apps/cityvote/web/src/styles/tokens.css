@@ -1,0 +1,32 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(97% 0.007 86); --color-paper-2: oklch(94% 0.010 86); --color-paper-3: oklch(91% 0.012 84);
+  --color-ink: oklch(16% 0.012 280); --color-ink-2: oklch(29% 0.011 280); --color-muted: oklch(48% 0.010 75);
+  --color-rule: oklch(85% 0.009 85); --color-rule-2: oklch(64% 0.010 80);
+  --color-accent: oklch(49% 0.130 152); --color-accent-ink: oklch(98% 0.005 88); --color-focus: oklch(52% 0.135 152);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --rule-heavy: 4px; --shadow-card: none;
+  --tracking-display: -0.012em; --display-weight: 800;
+  /* A photograph is tinted toward black in either mode, so what sits on it is always light. */
+  --color-scrim: oklch(9% 0.008 280); --color-on-image: oklch(97% 0.006 86); --color-on-image-2: oklch(86% 0.008 86);
+}
+
+/* Dark is the default (set on <html>); light is the reader's choice. Each token
+   re-derived for a dark ground, the hues unmoved. */
+[data-mode="dark"] {
+  color-scheme: dark;
+  --color-paper: oklch(16% 0.010 86); --color-paper-2: oklch(19% 0.011 86); --color-paper-3: oklch(22% 0.012 84);
+  --color-ink: oklch(94% 0.008 280); --color-ink-2: oklch(82% 0.009 280); --color-muted: oklch(68% 0.010 75);
+  --color-rule: oklch(30% 0.009 85); --color-rule-2: oklch(50% 0.010 80);
+  --color-accent: oklch(68% 0.110 152); --color-accent-ink: oklch(16% 0.020 152); --color-focus: oklch(72% 0.110 152);
+  --color-logo-plate: transparent; --body-weight: 350;
+}
+[data-mode="light"] { color-scheme: light; --color-logo-plate: var(--color-ink); --body-weight: 400; }
