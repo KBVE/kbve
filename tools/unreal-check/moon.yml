@@ -1,0 +1,31 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Holds every plugin under one folder to one license, version and URL baseline. `check`
+# and `test` are what the GitLab unreal-check job ran. See README.md.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # Skips, and says so, while unreal/ is not in the checkout, which is the case here:
+    # the plugins are in packages/unreal. To hold them to the baseline now:
+    #   moon run unreal-check:check -- --root packages/unreal
+    # The plugin folders are not inputs for as long as the default is unreal/.
+    check:
+        command: 'uv run --no-project python tools/unreal-check/check.py'
+        toolchain: 'system'
+        inputs:
+            - '**/*'
+            - '/tools/git-mirror/public.toml'
+            - '/tools/git-mirror/licenses/SUL.txt'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Plugin trees made in a temp folder, so it reads nothing of this repository.
+    test:
+        command: 'uv run --no-project python -m unittest discover -s tools/unreal-check -p test_*.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false

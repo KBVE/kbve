@@ -38,4 +38,5 @@ tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
 tools/release-watch
 tools/steam
+tools/unreal-check
 tools/version-sync

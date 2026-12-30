@@ -63,6 +63,9 @@ projects:
         # Writes the KBVERegistry plugin's USTRUCTs and decoders from kbve-proto's descriptor set.
         protoc-gen-kbve-ue: 'tools/protoc-gen-kbve-ue'
 
+        # Holds the Unreal plugins to one license, version and URL baseline.
+        unreal-check: 'tools/unreal-check'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
