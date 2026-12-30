@@ -1,0 +1,148 @@
+# Which metrics projects the triage loop may fix, by the slug their client posts.
+# checks are moon targets and allow is what `--allow` adds to the agent's shell.
+# paths is what a fix may touch: drawing, interface and simulation, never sign-in,
+# tokens, saves, money or what a client is trusted with. A `*` stays in its
+# directory, so a new directory is out until it is listed; a directory that mixes
+# the two is listed file by file. guard.py's deny list reads every path after it.
+
+[rareicon]
+checks = ["rareicon:game-test", "rareicon:server-test"]
+allow = []
+
+[[rareicon.suites]]
+runner = "cargo"
+paths = [
+    "apps/rareicon/game/src/actor/*.rs",
+    "apps/rareicon/game/src/actor/fauna/*.rs",
+    "apps/rareicon/game/src/actor/fauna/dragon/*.rs",
+    "apps/rareicon/game/src/actor/memao/*.rs",
+    "apps/rareicon/game/src/iso/*.rs",
+    "apps/rareicon/game/src/museum/wing/*.rs",
+    "apps/rareicon/game/src/scenery/*.rs",
+    "apps/rareicon/game/src/scenery/built/*.rs",
+    "apps/rareicon/game/src/transport/*.rs",
+    "apps/rareicon/game/src/world/*.rs",
+    "apps/rareicon/game/src/beat.rs",
+    "apps/rareicon/game/src/flyover.rs",
+    "apps/rareicon/game/src/i18n.rs",
+    "apps/rareicon/game/src/input.rs",
+    "apps/rareicon/game/src/rehearse.rs",
+    "apps/rareicon/game/src/touch.rs",
+    "apps/rareicon/game/src/museum/camera.rs",
+    "apps/rareicon/game/src/museum/panel.rs",
+    "apps/rareicon/game/src/net/beasts.rs",
+    "apps/rareicon/game/src/net/felt.rs",
+    "apps/rareicon/game/src/net/talk.rs",
+    "apps/rareicon/game/src/net/venom.rs",
+    "apps/rareicon/game/src/net/war_marks.rs",
+    "apps/rareicon/game/src/net/windup.rs",
+    "apps/rareicon/game/src/net/war/badges.rs",
+    "apps/rareicon/game/src/net/war/banners.rs",
+    "apps/rareicon/game/src/net/war/emerge.rs",
+    "apps/rareicon/game/src/net/war/glyphs.rs",
+    "apps/rareicon/game/src/net/war/hover.rs",
+    "apps/rareicon/game/src/net/war/idle.rs",
+    "apps/rareicon/game/src/net/war/kin.rs",
+    "apps/rareicon/game/src/net/war/loading.rs",
+    "apps/rareicon/game/src/net/war/minimap.rs",
+    "apps/rareicon/game/src/net/war/panel.rs",
+    "apps/rareicon/game/src/net/war/preview.rs",
+    "apps/rareicon/game/src/net/war/reports.rs",
+    "apps/rareicon/game/src/ui/almanac.rs",
+    "apps/rareicon/game/src/ui/bag.rs",
+    "apps/rareicon/game/src/ui/bed.rs",
+    "apps/rareicon/game/src/ui/character.rs",
+    "apps/rareicon/game/src/ui/craft.rs",
+    "apps/rareicon/game/src/ui/dice.rs",
+    "apps/rareicon/game/src/ui/drag.rs",
+    "apps/rareicon/game/src/ui/floater.rs",
+    "apps/rareicon/game/src/ui/hand.rs",
+    "apps/rareicon/game/src/ui/hotbar.rs",
+    "apps/rareicon/game/src/ui/hud.rs",
+    "apps/rareicon/game/src/ui/icons.rs",
+    "apps/rareicon/game/src/ui/interact.rs",
+    "apps/rareicon/game/src/ui/inventory.rs",
+    "apps/rareicon/game/src/ui/lift.rs",
+    "apps/rareicon/game/src/ui/map.rs",
+    "apps/rareicon/game/src/ui/party.rs",
+    "apps/rareicon/game/src/ui/pins.rs",
+    "apps/rareicon/game/src/ui/pointed.rs",
+    "apps/rareicon/game/src/ui/readout.rs",
+    "apps/rareicon/game/src/ui/shut.rs",
+    "apps/rareicon/game/src/ui/skills.rs",
+    "apps/rareicon/game/src/ui/theme.rs",
+    "apps/rareicon/game/src/ui/widget.rs",
+]
+command = ["cargo", "test", "--no-fail-fast", "-p", "rareicon"]
+
+[[rareicon.suites]]
+runner = "cargo"
+paths = [
+    "apps/rareicon/server/src/airdrop.rs",
+    "apps/rareicon/server/src/band.rs",
+    "apps/rareicon/server/src/bear.rs",
+    "apps/rareicon/server/src/beasts.rs",
+    "apps/rareicon/server/src/caravans.rs",
+    "apps/rareicon/server/src/commuters.rs",
+    "apps/rareicon/server/src/crew.rs",
+    "apps/rareicon/server/src/crowd.rs",
+    "apps/rareicon/server/src/dormant.rs",
+    "apps/rareicon/server/src/downed.rs",
+    "apps/rareicon/server/src/hours.rs",
+    "apps/rareicon/server/src/jitter.rs",
+    "apps/rareicon/server/src/lungs.rs",
+    "apps/rareicon/server/src/navigate.rs",
+    "apps/rareicon/server/src/near.rs",
+    "apps/rareicon/server/src/route.rs",
+    "apps/rareicon/server/src/squads.rs",
+    "apps/rareicon/server/src/tend.rs",
+    "apps/rareicon/server/src/terrain.rs",
+    "apps/rareicon/server/src/trips.rs",
+    "apps/rareicon/server/src/villagers.rs",
+    "apps/rareicon/server/src/walk.rs",
+    "apps/rareicon/server/src/wardens.rs",
+    "apps/rareicon/server/src/watch.rs",
+    "apps/rareicon/server/src/conduct/*.rs",
+    "apps/rareicon/server/src/war/outposts.rs",
+]
+command = ["cargo", "test", "--no-fail-fast", "-p", "rareicon-server"]
+
+[astro-kbve]
+checks = ["kbve-web:check"]
+allow = []
+
+[[astro-kbve.suites]]
+runner = "vitest"
+paths = [
+    "apps/kbve/web/src/components/blender/*",
+    "apps/kbve/web/src/components/dialoguedb/*",
+    "apps/kbve/web/src/components/hero/flow/steps.ts",
+    "apps/kbve/web/src/components/itemdb/*",
+    "apps/kbve/web/src/components/mapdb/*",
+    "apps/kbve/web/src/components/mcdb/*",
+    "apps/kbve/web/src/components/npcdb/*",
+    "apps/kbve/web/src/components/osrs/*",
+    "apps/kbve/web/src/components/palworld/*",
+    "apps/kbve/web/src/components/project/*",
+    "apps/kbve/web/src/components/stock/*",
+    "apps/kbve/web/src/components/vehicledb/*",
+    "apps/kbve/web/src/components/jukebox/ambient.ts",
+    "apps/kbve/web/src/components/jukebox/deck.ts",
+    "apps/kbve/web/src/components/jukebox/genres.ts",
+    "apps/kbve/web/src/components/jukebox/mixer.ts",
+    "apps/kbve/web/src/components/jukebox/mixer.test.ts",
+    "apps/kbve/web/src/components/jukebox/order.ts",
+    "apps/kbve/web/src/components/jukebox/order.test.ts",
+    "apps/kbve/web/src/components/jukebox/queue.ts",
+    "apps/kbve/web/src/components/jukebox/queue.test.ts",
+    "apps/kbve/web/src/components/jukebox/switch.ts",
+    "apps/kbve/web/src/components/jukebox/switch.test.ts",
+    "apps/kbve/web/src/components/graph/GraphHub.tsx",
+    "apps/kbve/web/src/components/graph/GraphNeighborhood.tsx",
+    "apps/kbve/web/src/data/osrs/*",
+    "apps/kbve/web/src/lib/graph/*",
+    "apps/kbve/web/src/lib/sitegraph/*",
+    "apps/kbve/web/src/lib/forum-time.ts",
+]
+setup = ["pnpm", "install", "--frozen-lockfile", "--prefer-offline", "--filter", "@kbve/kbve-web..."]
+command = ["pnpm", "--dir", "apps/kbve/web", "exec", "vitest", "run"]

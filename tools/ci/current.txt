@@ -24,7 +24,12 @@ services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
+tools/agentic
+tools/agy
 tools/ci
+tools/claude
+tools/codex
 tools/commit
 tools/docs-claims
 tools/labels
+tools/openrouter
