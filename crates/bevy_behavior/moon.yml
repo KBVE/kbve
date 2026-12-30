@@ -1,20 +1,14 @@
-# Behaviour trees.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Behaviour trees: the tick, the node types, and the blackboard they read.
 #
-# Migrated from the legacy Nx workspace at KBVE/kbve packages/rust/bevy.
-# Flattened into crates/ rather than kept under crates/bevy/: the group's
-# dependencies on each other are all sibling paths (../bevy_items), so a flat
-# layout keeps them resolving unchanged and needs no new glob.
+# bevy is optional, so the tree can be evaluated by a headless server that
+# never links an engine. bevy_battle and mmorpg_ai are what drive it.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
 
 tags: ['crates']
