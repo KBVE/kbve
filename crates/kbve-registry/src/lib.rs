@@ -654,7 +654,15 @@ mod tests {
         };
         let root = docs.join("..");
         let catalog = root.join(ICON_CATALOG);
+        // A crate-only checkout can omit the site. Once the Astro project
+        // is present, a moved catalog must not silently skip this check.
         if !catalog.is_dir() {
+            assert!(
+                !root
+                    .join("apps/rareicon/web/astro/astro.config.mjs")
+                    .is_file(),
+                "RareIcon Astro project present but icon catalog missing at {ICON_CATALOG}"
+            );
             return;
         }
         let items = itemdb::read(&docs.join("itemdb")).expect("the item table reads");
