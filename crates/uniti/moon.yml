@@ -55,4 +55,4 @@ tasks:
 
     build-release-linux:
         command: 'cargo build -p uniti --release --target x86_64-unknown-linux-gnu'
-        outputs: ['/target/x86_64-unknown-linux-gnu/release/libuniti.so']
+        outputs: ['/dist/target/x86_64-unknown-linux-gnu/release/libuniti.so']
