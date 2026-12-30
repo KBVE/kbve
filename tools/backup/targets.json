@@ -1,0 +1,239 @@
+{
+	"targets": [
+		{
+			"name": "appdb-postgres",
+			"description": "appdb-cluster base backups and WAL, by the barman-cloud plugin",
+			"project": "appdb",
+			"cluster": "admin@example-cluster",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+			"schedule": { "cron": "0 2 * * *", "continuous": true, "max_lag_seconds": 1800 },
+			"verification": { "drill_interval_days": 90 },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+					"object_store": {
+						"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+						"bucket": "example-appdb-backups",
+						"prefix": "barman/backup",
+						"access_key_id": {
+							"kind": "CREDENTIAL_KIND_SECRET",
+							"secret": { "namespace": "appdb", "name": "appdb-s3-secret", "key": "keyId" }
+						},
+						"secret_access_key": {
+							"kind": "CREDENTIAL_KIND_SECRET",
+							"secret": { "namespace": "appdb", "name": "appdb-s3-secret", "key": "accessKey" }
+						},
+						"configured_by": {
+							"api_version": "barmancloud.cnpg.io/v1",
+							"kind": "ObjectStore",
+							"namespace": "appdb",
+							"name": "appdb-backup-store"
+						}
+					},
+					"retention": { "kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW", "recovery_window_days": 7 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "postgresql.cnpg.io/v1", "kind": "Cluster", "namespace": "appdb", "name": "appdb-cluster" },
+				{ "api_version": "postgresql.cnpg.io/v1", "kind": "ScheduledBackup", "namespace": "appdb", "name": "appdb-cluster-backup" }
+			],
+			"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+			"postgres": {
+				"namespace": "appdb",
+				"cluster": "appdb-cluster",
+				"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+				"server_name": "appdb-postgres-backup",
+				"wal_compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD" }
+			}
+		},
+		{
+			"name": "game-alpha-world",
+			"description": "The alpha game server's /data: world, mods, player data and config",
+			"project": "games",
+			"cluster": "admin@example-cluster",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_HOST",
+			"schedule": { "cron": "30 9 * * *" },
+			"access": {
+				"service_account_namespace": "games",
+				"service_account": "host-copier",
+				"rules": [
+					{ "namespace": "games", "api_groups": [""], "resources": ["pods"], "verbs": ["get"], "resource_names": ["backup-reader-alpha-0"] },
+					{ "namespace": "games", "api_groups": [""], "resources": ["pods/exec"], "verbs": ["create"], "resource_names": ["backup-reader-alpha-0"] }
+				],
+				"token": {
+					"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+					"ci_variable": { "name": "EXAMPLE_HOST_KUBECONFIG", "protected": true, "masked": true, "file": true }
+				}
+			},
+			"verification": { "expect": ["data/world/level.dat"], "drill_interval_days": 90 },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_HOST",
+					"host": { "host": "host-a", "path": "/Users/example/backups", "runner_tags": ["macos", "arm64"] },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 3, "weekly": 4, "monthly": 3 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD", "level": 6 },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				},
+				{
+					"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+					"drive": { "drive": "usb-drive-1", "path": "backup" },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 3, "weekly": 4, "monthly": 12 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD", "level": 6 },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "v1", "kind": "PersistentVolumeClaim", "namespace": "games", "name": "alpha-world-data" }
+			],
+			"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+			"pod_exec": {
+				"namespace": "games",
+				"selector": "app=backup-reader-alpha",
+				"container": "reader",
+				"paths": ["/data"],
+				"exclude": ["backups", "crash-reports", "libraries", "versions", "cache", "logs", ".cache"],
+				"pre": [{ "argv": ["python3", "/scripts/save.py", "game-alpha", "hold"], "timeout_seconds": 120 }],
+				"post": [{ "argv": ["python3", "/scripts/save.py", "game-alpha", "release"], "timeout_seconds": 30 }]
+			}
+		},
+		{
+			"name": "game-beta-world",
+			"description": "The beta game server's /data: the built world, plugins and config",
+			"project": "games",
+			"cluster": "admin@example-cluster",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_HOST",
+			"schedule": { "cron": "45 9 * * *" },
+			"access": {
+				"service_account_namespace": "games",
+				"service_account": "host-copier",
+				"rules": [
+					{ "namespace": "games", "api_groups": [""], "resources": ["pods"], "verbs": ["get"], "resource_names": ["backup-reader-beta-0"] },
+					{ "namespace": "games", "api_groups": [""], "resources": ["pods/exec"], "verbs": ["create"], "resource_names": ["backup-reader-beta-0"] }
+				],
+				"token": {
+					"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+					"ci_variable": { "name": "EXAMPLE_HOST_KUBECONFIG", "protected": true, "masked": true, "file": true }
+				}
+			},
+			"verification": { "expect": ["data/world/level.dat"], "drill_interval_days": 90 },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_HOST",
+					"host": { "host": "host-a", "path": "/Users/example/backups", "runner_tags": ["macos", "arm64"] },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 3, "weekly": 4, "monthly": 3 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD", "level": 6 },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				},
+				{
+					"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+					"drive": { "drive": "usb-drive-1", "path": "backup" },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 3, "weekly": 4, "monthly": 12 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD", "level": 6 },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "v1", "kind": "PersistentVolumeClaim", "namespace": "games", "name": "beta-world-data" }
+			],
+			"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+			"pod_exec": {
+				"namespace": "games",
+				"selector": "app=backup-reader-beta",
+				"container": "reader",
+				"paths": ["/data"],
+				"exclude": ["libraries", "versions", "cache", "logs"],
+				"pre": [{ "argv": ["python3", "/scripts/save.py", "game-beta", "hold"], "timeout_seconds": 120 }],
+				"post": [{ "argv": ["python3", "/scripts/save.py", "game-beta", "release"], "timeout_seconds": 30 }]
+			}
+		},
+		{
+			"name": "gitsrv-lfs",
+			"description": "The git server's /data/lfs: the only shared copy of its LFS objects",
+			"project": "gitsrv",
+			"cluster": "admin@example-cluster",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_HOST",
+			"schedule": { "cron": "0 10 * * *" },
+			"access": {
+				"service_account_namespace": "games",
+				"service_account": "host-copier",
+				"rules": [
+					{ "namespace": "gitsrv", "api_groups": [""], "resources": ["pods"], "verbs": ["get"], "resource_names": ["backup-reader-0"] },
+					{ "namespace": "gitsrv", "api_groups": [""], "resources": ["pods/exec"], "verbs": ["create"], "resource_names": ["backup-reader-0"] }
+				],
+				"token": {
+					"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+					"ci_variable": { "name": "EXAMPLE_HOST_KUBECONFIG", "protected": true, "masked": true, "file": true }
+				}
+			},
+			"verification": {
+				"expect": ["data/lfs/01/23/456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"],
+				"drill_interval_days": 90,
+				"lfs_pointers": true
+			},
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_HOST",
+					"host": { "host": "host-a", "path": "/Users/example/backups", "runner_tags": ["macos", "arm64"] },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_ADDITIVE" },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				},
+				{
+					"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+					"drive": { "drive": "usb-drive-1", "path": "backup" },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_ADDITIVE" },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "v1", "kind": "PersistentVolumeClaim", "namespace": "gitsrv", "name": "gitsrv-shared-storage" }
+			],
+			"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+			"pod_exec": {
+				"namespace": "gitsrv",
+				"selector": "app=backup-reader",
+				"container": "reader",
+				"paths": ["/data/lfs"]
+			}
+		},
+		{
+			"name": "member-secrets",
+			"description": "Each member's SSH keys, kube configs and CLI logins, sealed on a backup drive",
+			"project": "backup",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_MEMBER",
+			"schedule": { "cron": "0 12 * * 0" },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+					"drive": { "drive": "usb-drive-1", "path": "backup" },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 7, "weekly": 4, "monthly": 12 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES" }
+				},
+				{
+					"kind": "BACKUP_DESTINATION_KIND_HOST",
+					"host": { "host": "host-a", "path": "/Users/example/backups" },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 7, "weekly": 4, "monthly": 12 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES" }
+				}
+			],
+			"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+			"local_files": {
+				"paths": [".ssh"],
+				"optional_paths": [".kube/config", ".docker/config.json", ".config/gh", ".config/kbve", "projects/app/.env", "projects/app/.env.worker", "secrets"],
+				"exclude": [".ssh/agent", ".kube/cache"],
+				"members": ["host-b", "host-c", "host-d", "host-a"],
+				"member_only": [".config/kbve/wg", "secrets"]
+			}
+		}
+	]
+}
