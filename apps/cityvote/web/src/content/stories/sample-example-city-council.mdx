@@ -1,0 +1,88 @@
+---
+ulid: '01a20e661e4b0b9625d0ca8963b86543'
+title: Example City's council delays its parking vote
+description: A sample story, to show how a CityVote story reads. Example City is not a real place.
+topics: [government, cities]
+published: 2026-11-21
+updated: 2026-11-22
+authors:
+    - name: CityVote sample
+made: ai-reviewed
+reviewed_by: CityVote sample editor
+sources:
+    - title: Example City council agenda (sample)
+      url: https://example.com/agenda
+image:
+    src: https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Holmens_Kanal_Cyclists_%2815325678721%29.jpg/1280px-Holmens_Kanal_Cyclists_%2815325678721%29.jpg
+    alt: Commuters cycling across a wide city junction with a blue bike lane
+    credit:
+        name: Tony Webster
+        url: https://commons.wikimedia.org/wiki/File:Holmens_Kanal_Cyclists_(15325678721).jpg
+        license: CC BY 2.0
+    text_shadow: true
+forum:
+    space: civics
+sample: true
+---
+
+import Figure from '@/components/Figure.astro';
+
+This is a sample. Nothing in it happened.
+
+Example City's council was due to vote on parking rules for the east side. The
+item was moved to the next meeting after two members asked for the traffic study
+first.
+
+:::figure{align=right width=2276 height=3264 credit="Sarah Clark" creditUrl="https://commons.wikimedia.org/wiki/File:Crest_kitchenette_motel_stairwell.jpg" license="CC BY-SA 4.0"}
+![A lit concrete stairwell inside a dark building at night](https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Crest_kitchenette_motel_stairwell.jpg/1280px-Crest_kitchenette_motel_stairwell.jpg)
+
+A right-aligned figure floats in the text, and stacks on a phone.
+:::
+
+The traffic study was commissioned last spring. A sample paragraph runs on here so
+the floated figure has text to sit beside, the way a longer story would wrap its
+lines around a portrait or a document.
+
+Members who asked for the delay said the study would answer how many spaces the
+east side loses. Those who wanted the vote said the rules had waited long enough.
+
+<Figure
+	align="full"
+	src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Kowloon_Waterfront%2C_Hong_Kong%2C_2013-08-09%2C_DD_05.jpg/1280px-Kowloon_Waterfront%2C_Hong_Kong%2C_2013-08-09%2C_DD_05.jpg"
+	alt="A rank of red taxis waiting in front of tall towers"
+	caption="A full figure runs edge to edge. Wide holds to the page's container; inline, the default, keeps to the text."
+	credit="Diego Delso"
+	creditUrl="https://commons.wikimedia.org/wiki/File:Kowloon_Waterfront,_Hong_Kong,_2013-08-09,_DD_05.jpg"
+	license="CC BY-SA 3.0"
+	width={5261}
+	height={3446}
+/>
+
+A real story here would name the meeting, link the agenda and the study, and say
+who asked for the delay and why.
+
+<VoteResult
+	body="Example City Council"
+	date="2026-11-21"
+	on="Move the parking rules to the next meeting"
+	outcome="Delayed"
+	yes={['Sample Member One', 'Sample Member Two', 'Sample Member Three']}
+	no={['Sample Member Four', 'Sample Member Five']}
+	absent={1}
+/>
+
+<KeyFacts facts={{ Decided: 'The vote is delayed', Why: 'Two members want the traffic study first', Next: 'The item returns at the next meeting' }} />
+
+<PullQuote by="Sample Member One" role="Example City Council">A pull quote lifts one line out of the text.</PullQuote>
+
+<Timeline
+	events={[
+		{ when: 'Last spring', what: 'The traffic study is commissioned' },
+		{ when: 'November 21', what: 'The vote is delayed' },
+		{ when: 'Next meeting', what: 'The item returns', next: true },
+	]}
+/>
+
+<Document kind="Agenda" href="https://example.com/agenda" title="Example City council agenda" from="Example City (sample)" />
+
+<Correction date="2026-11-22">A correction says what was wrong and what is right.</Correction>

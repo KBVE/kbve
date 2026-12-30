@@ -1,0 +1,15 @@
+---
+import { lastNews, storyDate, type Story } from '../lib/stories';
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	story: Story;
+}
+
+const { story } = Astro.props;
+const news = lastNews(story);
+const added = news > story.data.published;
+const l = langOf(Astro);
+---
+
+{added && `${t(l, 'story.updated')} `}<time datetime={news.toISOString()}>{storyDate(news, l)}</time>

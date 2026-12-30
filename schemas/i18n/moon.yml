@@ -1,0 +1,32 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Translation catalogs. Canonical source, and only canonical source.
+#
+# Plain JSON rather than a library's format, because the consumers are in
+# different languages and none of them should have to read another's runtime:
+# the Godot autoload parses it, a TypeScript surface would import it, and a
+# Rust one would serde it.
+#
+# `locales/en` is authoritative -- a key exists when English has it -- and an
+# incomplete locale falls back rather than rendering blank.
+#
+# No sync task: copying catalogs into a consumer's tree is the consumer's task.
+layer: 'library'
+language: 'unknown'
+stack: 'systems'
+tags: ['i18n', 'contract']
+
+tasks:
+    check:
+        command: 'python3 schemas/i18n/check.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    test:
+        command: 'python3 -m unittest discover -s schemas/i18n -p test_*.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false

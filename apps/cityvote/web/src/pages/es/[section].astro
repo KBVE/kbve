@@ -1,0 +1,11 @@
+---
+import Section from '../../views/Section.astro';
+
+export function getStaticPaths() {
+	return (['opinion', 'satire'] as const).map((kind) => ({ params: { section: kind }, props: { kind } }));
+}
+
+const { kind } = Astro.props;
+---
+
+<Section kind={kind} />

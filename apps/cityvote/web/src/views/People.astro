@@ -1,0 +1,51 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { people } from '../lib/people';
+import { publishedStories } from '../lib/stories';
+import { LANGS, langOf, localPath, t, tn } from '../lib/i18n';
+
+const l = langOf(Astro);
+const everyone = await people(l);
+const versions = [];
+for (const x of LANGS) if (x === 'en' || (await publishedStories(x)).length) versions.push({ lang: x, path: localPath(x, '/people/') });
+---
+
+<Layout title={t(l, 'people.title')} description={t(l, 'people.description')} versions={versions}>
+	<section class="people" aria-labelledby="people-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="people-head">{t(l, 'people.head')}</h1>
+				<p class="standfirst">{t(l, 'people.standfirst')}</p>
+			</div>
+			<ul class="people__list" role="list">
+				{
+					everyone.map((p) => (
+						<li class="people__item" data-person={p.handle}>
+							<h2 class="people__name"><a href={localPath(l, `/people/${p.handle}/`)}>{p.handle}</a></h2>
+							<p class="people__what">
+								{[p.wrote.length && tn(l, 'people.wrote', p.wrote.length), p.reviewed.length && tn(l, 'people.reviewed', p.reviewed.length)].filter(Boolean).join(' · ')}
+							</p>
+							<a class="people__profile" href={p.url} rel="me">{t(l, 'people.profile')}</a>
+						</li>
+					))
+				}
+				<li class="people__item people__item--desk">
+					<h2 class="people__name">{t(l, 'people.desk')}</h2>
+					<p class="people__what">{t(l, 'people.desk_line')}</p>
+					<a class="people__profile" href={localPath(l, '/about/#made')}>{t(l, 'story.how')}</a>
+				</li>
+			</ul>
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.people { padding-block: var(--space-2xl) var(--space-4xl); }
+	.people__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--space-xl) var(--space-lg); margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
+	.people__item { display: grid; gap: var(--space-xs); align-content: start; border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-sm); }
+	.people__item--desk { border-top-color: var(--color-rule-2); border-top-width: var(--rule-hair); }
+	.people__name { margin: 0; font: 600 var(--text-title)/1.2 var(--font-display); }
+	.people__name a { color: inherit; }
+	.people__what { margin: 0; color: var(--color-muted); }
+	.people__profile { justify-self: start; font: 500 var(--text-sm)/1.4 var(--font-display); }
+</style>

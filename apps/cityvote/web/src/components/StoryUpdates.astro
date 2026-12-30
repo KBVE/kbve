@@ -1,0 +1,31 @@
+---
+import { storyDate, storyUpdates, type Story } from '../lib/stories';
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	story: Story;
+}
+
+const { story } = Astro.props;
+const updates = storyUpdates(story);
+const l = langOf(Astro);
+---
+
+{
+	updates.length > 0 && (
+		<section class="box updates" aria-labelledby="updates-head" data-updates={story.id}>
+			<h2 id="updates-head" class="box__head">{t(l, 'updates.head')}</h2>
+			<ol class="line" role="list">
+				{updates.map((u) => (
+					<li class="line__step" id={u.id} data-at={u.date.toISOString()}>
+						<a class="line__when" href={`#${u.id}`}><time datetime={u.date.toISOString()}>{storyDate(u.date, l)}</time></a>
+						<span>
+							<span class="tag updates__new" hidden>{t(l, 'updates.new')}</span> {u.text}
+							{u.source && <> <a href={u.source} rel="nofollow noopener noreferrer external">{t(l, 'updates.source')}</a></>}
+						</span>
+					</li>
+				))}
+			</ol>
+		</section>
+	)
+}

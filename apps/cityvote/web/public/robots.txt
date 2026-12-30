@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://cityvote.com/sitemap-index.xml
+Sitemap: https://cityvote.com/news-sitemap.xml

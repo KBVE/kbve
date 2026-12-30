@@ -1,0 +1,42 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# cityvote — cityvote.com, civic news by topic.
+#
+#   web/      Astro site, builds static to web/dist; stories are markdown in
+#             web/src/content/stories (a `sample: true` story builds in dev only)
+#   server/   its version; the axum that serves web/dist has not moved yet
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{astro,chat,droid,proto-zod}/package.json', '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*']
+
+tasks:
+    # sync, build and check each write Astro's content store, so they run in turn.
+    build:
+        command: 'astro build --root web'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs: ['web/src/**/*', 'web/public/**/*', 'web/astro.config.mjs', 'web/tsconfig.json', 'server/version.toml', '/schemas/i18n/locales/**/*', '/pnpm-lock.yaml', '@group(packages)']
+        outputs: ['web/dist']
+
+    # Writes web/.astro/types.d.ts, where the content collection's types come
+    # from; `build` does this itself, `check` does not.
+    sync:
+        command: 'astro sync --root web'
+        toolchains: ['node']
+        inputs: ['web/src/**/*', 'web/astro.config.mjs', 'web/tsconfig.json', '/pnpm-lock.yaml', '@group(packages)']
+        outputs: ['web/.astro']
+
+    check:
+        command: 'astro check --root web'
+        toolchains: ['node']
+        deps: ['~:build']
+        inputs: ['web/src/**/*', 'web/astro.config.mjs', 'web/tsconfig.json', 'web/.astro/**/*', 'server/version.toml', '/schemas/i18n/locales/**/*', '/pnpm-lock.yaml', '@group(packages)']
+
+    test:
+        command: 'node --test web/src/lib/story-files.test.ts web/src/lib/translation.test.ts web/src/lib/catalog.test.ts web/src/lib/corrections.test.ts web/src/lib/video.test.ts'
+        toolchains: ['node']
+        inputs: ['web/src/lib/*.ts', '/schemas/i18n/locales/*/web.cityvote.json']

@@ -1,0 +1,14 @@
+---
+import { byline } from '@kbve/astro/seo';
+
+interface Props {
+	name: string;
+	url?: string;
+	rel?: string;
+}
+
+const { rel } = Astro.props;
+const p = byline(Astro.props.name, Astro.props.url);
+---
+
+{p.url ? <a href={p.url} rel={rel}>{p.name}</a> : p.name}

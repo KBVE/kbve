@@ -1,0 +1,63 @@
+---
+import { articleImage } from '@kbve/astro/seo';
+import KindLabel from './KindLabel.astro';
+import StoryDate from './StoryDate.astro';
+import { topicBySlug } from '../lib/topics';
+import { storyPath, storySlug, type Story } from '../lib/stories';
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	/** The lead first; the bento lays out up to six. */
+	stories: Story[];
+}
+
+const { stories } = Astro.props;
+const l = langOf(Astro);
+---
+
+<section class="front" aria-labelledby="front-head">
+	<div class="container">
+		<h2 id="front-head" class="visually-hidden">{t(l, 'home.top')}</h2>
+		<ol class="bento" role="list">
+			{
+				stories.map((s, i) => {
+					const d = s.data;
+					const pic = d.image ? articleImage(d.image) : null;
+					const lead = i === 0;
+					const head = (
+						<div class="tile__head">
+							<p class="story__topics">{d.topics.map((x) => topicBySlug(x, l)?.name).join(', ')}</p>
+							{d.developing ? <p class="kind kind--developing">{t(l, 'story.developing')}</p> : <KindLabel kind={d.kind} />}
+							<h3 class="tile__title">
+								<a href={storyPath(s)} style={`view-transition-name: story-${storySlug(s)}`}>{d.title}</a>
+							</h3>
+						</div>
+					);
+					return (
+						<li class:list={['tile', { 'tile--lead': lead, 'tile--image': pic }]} data-story={storySlug(s)}>
+							{pic && (
+								<div class="tile__image">
+									<img
+										src={pic.src}
+										srcset={pic.srcset}
+										sizes={lead ? '(max-width: 60rem) 100vw, 60rem' : '(max-width: 60rem) 100vw, 30rem'}
+										alt=""
+										fetchpriority={lead ? 'high' : undefined}
+										loading={lead ? undefined : 'lazy'}
+										style={d.image?.position ? `object-position: ${d.image.position}` : undefined}
+									/>
+									{head}
+								</div>
+							)}
+							<div class="tile__text">
+								{!pic && head}
+								<p class="standfirst">{d.description}</p>
+								<p class="story__by"><StoryDate story={s} /></p>
+							</div>
+						</li>
+					);
+				})
+			}
+		</ol>
+	</div>
+</section>

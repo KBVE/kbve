@@ -1,0 +1,111 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Flow from '@kbve/astro/motion/Flow.astro';
+import { LANGS, langOf, localPath, pieces, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const LADDER = ['records', 'data', 'research', 'reporting', 'people'].map((k) => [t(l, `about.ladder.${k}.name`), t(l, `about.ladder.${k}.what`)]);
+const STANDARDS = ['sources', 'bias', 'sides', 'labels', 'corrections', 'readers', 'translated'].map((k) => [t(l, `about.standards.${k}.name`), t(l, `about.standards.${k}.what`)]);
+const node = (id: string) => ({ id, label: t(l, `about.flow.${id}.label`), meta: t(l, `about.flow.${id}.meta`) });
+const LINKS: Record<string, string> = { kbve: 'https://kbve.com/', forum: 'https://kbve.com/forum/' };
+const versions = LANGS.map((x) => ({ lang: x, path: localPath(x, '/about/') }));
+---
+
+<Layout title={t(l, 'about.title')} description={t(l, 'about.description')} versions={versions}>
+	<section class="made" id="made" aria-labelledby="made-head">
+		<div class="container made__grid">
+			<h1 id="made-head" class="made__head opens">{t(l, 'about.head')}</h1>
+			<p class="made__lead">{t(l, 'about.lead')}</p>
+			<Flow
+				class="made__flow"
+				cardWidth={232}
+				label={t(l, 'about.flow_label')}
+				nodes={[
+					{ ...node('sources'), glyph: 'M3 2h11v5H3z M3 9.5h14v5H3z M3 17h9v5H3z' },
+					{ ...node('writes'), glyph: 'M3 21l2-6L17 3l4 4L9 19z' },
+					{ ...node('agents'), glyph: 'M2 2h7v7H2z M15 2h7v7h-7z M2 15h7v7H2z M15 15h7v7h-7z' },
+					{ ...node('editor'), glyph: 'M8 2h8v8H8z M3 22v-7h18v7' },
+					{ ...node('runs'), glyph: 'M5 2h14v20H5z M8 7h8 M8 11h8 M8 15h5', accent: true },
+					{ ...node('forum'), glyph: 'M2 4h20v12H9l-5 4v-4H2z' },
+					{ ...node('feeds'), glyph: 'M4 20h2v-2H4z M4 11a9 9 0 0 1 9 9 M4 3a17 17 0 0 1 17 17' },
+					{ ...node('updates'), glyph: 'M12 3v9l6 4 M3 12a9 9 0 1 0 3-6.7 M3 3v5h5' },
+				]}
+				links={[
+					['sources', 'writes'],
+					['writes', 'agents'],
+					['agents', 'editor'],
+					['editor', 'runs'],
+					['runs', 'forum'],
+					['runs', 'feeds'],
+					['runs', 'updates'],
+				]}
+				wide={{
+					width: 1132,
+					height: 360,
+					at: {
+						sources: { x: 0, y: 0 }, writes: { x: 300, y: 0 }, agents: { x: 600, y: 0 }, editor: { x: 900, y: 0 },
+						runs: { x: 900, y: 150 },
+						forum: { x: 300, y: 300 }, feeds: { x: 600, y: 300 }, updates: { x: 900, y: 300 },
+					},
+				}}
+				narrow={{
+					width: 300,
+					height: 900,
+					at: {
+						sources: { x: 34, y: 0 }, writes: { x: 34, y: 120 }, agents: { x: 34, y: 240 }, editor: { x: 34, y: 360 },
+						runs: { x: 34, y: 480 },
+						forum: { x: 34, y: 600 }, feeds: { x: 34, y: 720 }, updates: { x: 34, y: 840 },
+					},
+				}}
+			/>
+		</div>
+	</section>
+
+	<section class="evidence" aria-labelledby="evidence-head" data-reveal>
+		<div class="container evidence__grid">
+			<h2 id="evidence-head" class="opens">{t(l, 'about.evidence_head')}</h2>
+			<p class="evidence__lead">{t(l, 'about.evidence_lead')}</p>
+			<ol class="ladder" role="list">
+				{
+					LADDER.map(([name, what], i) => (
+						<li class="ladder__step" style={`--w: ${100 - i * 14}%`}>
+							<span class="ladder__bar" data-motion="grow-x" style={`--kb-i: ${i}`} aria-hidden="true" />
+							<span class="ladder__name">{name}</span>
+							<span class="ladder__what">{what}</span>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="standards" aria-labelledby="standards-head" data-reveal>
+		<div class="container">
+			<h2 id="standards-head" class="opens">{t(l, 'about.standards_head')}</h2>
+			<ol class="standards__list" role="list">
+				{
+					STANDARDS.map(([name, what], i) => (
+						<li class="standard" data-motion="set" style={`--kb-i: ${i}`}>
+							<span class="standard__n">{String(i + 1).padStart(2, '0')}</span>
+							<h3 class="standard__name">{name}</h3>
+							<p class="standard__what">{what}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	<section class="publisher" aria-labelledby="publisher-head">
+		<div class="container publisher__grid">
+			<h2 id="publisher-head" class="opens">{t(l, 'about.publisher_head')}</h2>
+			<p class="publisher__lead">{pieces(l, 'about.publisher_lead').map((p) => (typeof p === 'string' ? p : <a href={LINKS[p.slot]}>{t(l, `about.${p.slot}`)}</a>))}</p>
+		</div>
+	</section>
+</Layout>
+
+<script>
+	import { revealOnView } from '@kbve/astro/motion';
+
+	revealOnView();
+</script>

@@ -1,0 +1,19 @@
+---
+interface Props {
+	/** Who said it, and where: "Jared Kushner, on X". */
+	by: string;
+	/** Whose reporting carries it: "CNN, October 6, 2026". */
+	via?: string;
+	source?: string;
+}
+
+const { by, via, source } = Astro.props;
+if (!by) throw new Error('Quote: say who said it with by');
+---
+
+<q class="quote" cite={source} data-tip={by} data-tip-sub={via} tabindex="0"><slot /></q>
+
+<script>
+	import { bindTips } from '@kbve/astro/tooltip/tip';
+	bindTips(document, { side: 'top' }, 'q[data-tip]');
+</script>

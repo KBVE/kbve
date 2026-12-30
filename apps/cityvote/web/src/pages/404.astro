@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopicGlyph from '../components/TopicGlyph.astro';
+import { TOPICS } from '../lib/topics';
+---
+
+<Layout title="Page not found | CityVote" description="This page is not on CityVote." noindex>
+	<section class="topic" aria-labelledby="missing-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="missing-head">Page not found.</h1>
+				<p class="standfirst">The address may be wrong, or the page has moved. <a href="/">The front page</a> has the latest.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="others" aria-labelledby="others-head">
+		<div class="container">
+			<h2 id="others-head" class="opens">Topics</h2>
+			<ol class="grid-topics grid-topics--below" role="list">
+				{TOPICS.map((t) => (
+					<li class="row" data-topic={t.slug}>
+						<a class="row__title row__title--glyph" href={`/topics/${t.slug}/`}><TopicGlyph slug={t.slug} /><span>{t.name}</span></a>
+						<p class="row__line">{t.line}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+</Layout>

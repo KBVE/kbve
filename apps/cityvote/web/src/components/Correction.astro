@@ -1,0 +1,18 @@
+---
+import { langOf, longDate, t } from '../lib/i18n';
+interface Props {
+	date: string;
+	kind?: 'Correction' | 'Update' | 'Clarification';
+}
+
+const { date, kind = 'Correction' } = Astro.props;
+const l = langOf(Astro);
+const name = t(l, `box.${kind.toLowerCase()}`);
+const day = new Date(date);
+if (Number.isNaN(day.getTime())) throw new Error(`Correction: "${date}" is not a date`);
+---
+
+<aside class="box fix" aria-label={name}>
+	<p class="box__head">{name}, <time datetime={date}>{longDate(day, l)}</time></p>
+	<div><slot /></div>
+</aside>

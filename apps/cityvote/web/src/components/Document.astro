@@ -1,0 +1,19 @@
+---
+import { langOf, t } from '../lib/i18n';
+
+interface Props {
+	href: string;
+	title: string;
+	from?: string;
+	kind?: string;
+}
+
+const l = langOf(Astro);
+const { href, title, from, kind = t(l, 'box.document') } = Astro.props;
+---
+
+<aside class="box doc" aria-label={title}>
+	<p class="box__head">{kind}</p>
+	<p class="doc__title"><a href={href} rel="nofollow noopener noreferrer external">{title}</a></p>
+	{from && <p class="box__source">{from}</p>}
+</aside>

@@ -281,6 +281,7 @@ projects:
         rn-tauri: 'packages/npm/rn-tauri'
 
         # Umbrellas: a site, its service and its suite behind one id
+        cityvote: 'apps/cityvote'
         chuckrpg: 'apps/chuckrpg'
         cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
