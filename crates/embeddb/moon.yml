@@ -17,3 +17,9 @@ tags: ['crates']
 
 dependsOn:
     - 'embeddb-derive'
+
+tasks:
+    test:
+        # Keep analytics and FTS, add the loopback API and vector suites,
+        # then cover the missing-FTS path without default features.
+        script: 'cargo test --locked --features embed-api && cargo test --locked --no-default-features --lib'
