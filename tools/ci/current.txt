@@ -31,5 +31,6 @@ tools/claude
 tools/codex
 tools/commit
 tools/docs-claims
+tools/hooks
 tools/labels
 tools/openrouter
