@@ -30,7 +30,7 @@ change affects — you rarely need to know more than `moon run <project>:<task>`
 
 Requires Linux, macOS or WSL. Direct Windows is not supported.
 
-Toolchain versions are pinned in [`.prototools`](./.prototools) — Node 24, pnpm 11, moon 2.5, Rust 1.98, uv 0.11.
+Toolchain versions are pinned in [`.prototools`](./.prototools) — Node 24, pnpm 12, moon 2.5, Rust 1.98, uv 0.11.
 [proto](https://moonrepo.dev/proto) installs all of them for you.
 
 ```bash
@@ -50,7 +50,7 @@ moon run root:stats            # line counts across the tree
 moon query projects            # what is in the graph
 ```
 
-> CI runs `moon ci ':lint' ':test'` — never a bare `moon ci`. See [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
+> Pull requests lint and test what they change. See [`.github/workflows/ci.yml`](./.github/workflows/ci.yml).
 
 ---
 
@@ -64,7 +64,7 @@ moon query projects            # what is in the graph
 | `packages/unreal/` | Unreal Engine plugins (`KBVE*`)                                             |
 | `packages/unity/`  | Unity packages — `kilonet`, `mmextensions`, `ssdb`                          |
 | `packages/python/` | Python packages — `kbve`, `fudster`, `graphify-wrapper`                     |
-| `packages/proto/`  | Protobuf schemas shared across languages                                    |
+| `schemas/proto/`   | Protobuf schemas shared across languages                                    |
 | `apps/kube/`       | ArgoCD app-of-apps — the whole cluster, declaratively                       |
 | `services/`        | Edge functions and Windmill scripts                                         |
 | `tools/`           | Repo tooling: CI guards, release resolution, commit validation, LFS, deploy |
@@ -138,9 +138,9 @@ All work happens in an isolated git worktree branched from `dev`. Nothing is com
 ```
 
 Then commit with [conventional commits](https://www.conventionalcommits.org/) and open a PR against `dev`.
-Versions are never bumped by hand — releases are cut from git tags shaped `<moon-project-id>@<semver>`.
+The repo is [moving back from GitLab](https://github.com/KBVE/kbve/issues/17559), so check which folders are current first.
 
-Full workflow, commit scopes and release rules: [`AGENTS.md`](./AGENTS.md).
+What is current, full workflow and commit rules: [`AGENTS.md`](./AGENTS.md).
 WSL setup instructions: [`CONTRIBUTE.md`](./CONTRIBUTE.md).
 Getting-started docs: [kbve.com/guides](https://kbve.com/guides/getting-started/).
 
