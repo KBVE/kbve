@@ -80,7 +80,7 @@ bevy = { workspace = true, features = [
 ] }
 mmorpg_world = { path = "../../../crates/mmorpg_world" }
 # Terrain chunks are built on a worker rather than in the streaming system.
-# bevy's own AsyncComputeTaskPool is not an option: bevy 0.19 gates
+# bevy's own AsyncComputeTaskPool is not an option: bevy gates
 # `multi_threaded` off on wasm, so the browser would silently fall back to
 # doing the work inline. This dispatches to web workers over the shared memory
 # the `build-web` lane already links with.
@@ -121,7 +121,6 @@ bevy_egui = { workspace = true, features = ["render", "default_fonts"] }
 bevy_gltf = { workspace = true }
 avian3d = { workspace = true, features = [
 	"3d",
-	"f32",
 	"parry-f32",
 	"debug-plugin",
 	"collider-from-mesh",
