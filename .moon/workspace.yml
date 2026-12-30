@@ -83,6 +83,10 @@ projects:
         # Azure DevOps checkout, for the projects hosted outside GitHub.
         azure-tools: 'tools/azure'
 
+        # The shared development Postgres (kilobase) and Redis that every
+        # project's local stack builds on.
+        devstack: 'tools/devstack'
+
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
 
