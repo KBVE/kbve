@@ -80,6 +80,9 @@ projects:
         # LFS materialization, shared by every engine lane.
         lfs-tools: 'tools/lfs'
 
+        # The biggest errors in the cluster's pod logs and client reports.
+        errors: 'tools/errors'
+
         # Azure DevOps checkout, for the projects hosted outside GitHub.
         azure-tools: 'tools/azure'
 
