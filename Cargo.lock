@@ -16086,6 +16086,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "rareicon_world"
+version = "0.1.0"
+dependencies = [
+ "bevy_app",
+ "bevy_ecs",
+ "bevy_math",
+ "bevy_reflect",
+ "bevy_skills",
+ "dashmap 6.2.1",
+ "glam 0.33.12",
+ "kbve-proto",
+ "kbve-registry",
+ "log",
+ "once_cell",
+ "prost 0.14.4",
+ "prost-types 0.14.4",
+ "serde",
+]
+
+[[package]]
 name = "raw-cpuid"
 version = "11.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
