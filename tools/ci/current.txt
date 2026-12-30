@@ -24,6 +24,7 @@ services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
+tools/backup
 tools/ci
 tools/commit
 tools/docs-claims
