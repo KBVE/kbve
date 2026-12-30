@@ -74,7 +74,11 @@ impl Practice {
 
     /// The chance a body of `level` gets one more of what is paid first.
     pub fn spare_chance(&self, level: u32) -> f32 {
-        self.past(level) * self.spare
+        let chance = self.past(level) * self.spare;
+        if chance.is_nan() {
+            return 0.0;
+        }
+        chance.clamp(0.0, 1.0)
     }
 
     /// The chance a use by a body of `level` leaves its tool unworn.
@@ -165,6 +169,23 @@ mod tests {
         assert_eq!(ROW.care_chance(10), 0.0);
         assert_eq!(ROW.care_chance(99), 0.9);
     }
+
+    #[test]
+    fn spare_chance_stays_a_probability_at_high_levels() {
+        let practice = Practice {
+            spare: 0.125,
+            ..ROW
+        };
+        assert_eq!(practice.spare_chance(9), 0.0);
+        assert_eq!(practice.spare_chance(17), 0.875);
+        assert_eq!(practice.spare_chance(18), 1.0);
+        assert_eq!(practice.spare_chance(19), 1.0);
+        assert_eq!(practice.spare_chance(u32::MAX), 1.0);
+        for spare in [-0.25, f32::NAN] {
+            assert_eq!(Practice { spare, ..ROW }.spare_chance(19), 0.0);
+        }
+    }
+
     #[test]
     fn large_rewards_fade_without_overflow_at_the_last_level() {
         let practice = Practice {

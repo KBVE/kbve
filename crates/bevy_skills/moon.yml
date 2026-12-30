@@ -13,3 +13,9 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    test:
+        command: 'cargo test --all-features'
+        options:
+            mergeArgs: 'replace'
