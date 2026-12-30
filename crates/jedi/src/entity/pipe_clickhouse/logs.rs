@@ -114,7 +114,11 @@ const NOT_HEARTBEAT: &str = "lower(level) != 'heartbeat'";
 /// An exact window from two unix-second bounds, its span capped at
 /// `MAX_MINUTES`. Numbers only, so nothing reaches the SQL as text.
 fn exact_window(from: u64, to: u64) -> String {
-    let to = to.max(from + 1);
+    // ClickHouse toDateTime uses UInt32 seconds. Reserve one second for the
+    // exclusive upper bound even when both inputs exceed that range.
+    let max_end = u64::from(u32::MAX);
+    let from = from.min(max_end - 1);
+    let to = to.clamp(from + 1, max_end);
     let from = from.max(to.saturating_sub(u64::from(MAX_MINUTES) * 60));
     format!("timestamp >= toDateTime({from}) AND timestamp < toDateTime({to})")
 }
@@ -868,6 +872,28 @@ mod tests {
         .sql;
         let floor = 10_000_000 - u64::from(MAX_MINUTES) * 60;
         assert!(huge.contains(&format!("toDateTime({floor})")));
+    }
+
+    #[test]
+    fn query_keeps_exact_windows_nonempty_within_clickhouse_datetime_range() {
+        let end = u64::from(u32::MAX);
+        let week = u64::from(MAX_MINUTES) * 60;
+        for (from, to, start) in [
+            (u64::MAX, u64::MAX, end - 1),
+            (u64::MAX, 0, end - 1),
+            (end, end, end - 1),
+            (end - 2, end, end - 2),
+            (0, u64::MAX, end - week),
+        ] {
+            let query = build_query_sql_window(&LogsQueryWindow {
+                from_ts: Some(from),
+                to_ts: Some(to),
+                ..Default::default()
+            });
+            assert!(query.sql.contains(&format!(
+                "timestamp >= toDateTime({start}) AND timestamp < toDateTime({end})"
+            )));
+        }
     }
 
     #[test]
