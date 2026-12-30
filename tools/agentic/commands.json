@@ -1,0 +1,41 @@
+{
+  "allow": [
+    "cargo check",
+    "cargo test",
+    "cargo clippy",
+    "cargo fmt",
+    "cargo build",
+    "moon check",
+    "git diff",
+    "git log",
+    "git show",
+    "git blame",
+    "git grep",
+    "git ls-files",
+    "git rev-parse",
+    "git status",
+    "rg",
+    "grep",
+    "ls",
+    "cat"
+  ],
+  "deny": [
+    "git push",
+    "git commit",
+    "git reset",
+    "git checkout",
+    "git rebase",
+    "git worktree",
+    "moon run",
+    "moon sync",
+    "rm",
+    "curl",
+    "wget",
+    "gh",
+    "glab",
+    "kubectl",
+    "talosctl",
+    "buildctl",
+    "docker"
+  ]
+}
