@@ -258,7 +258,7 @@ pub struct PendingDespawn;
 pub const HANDSHAKE_TIMEOUT_SECS: f64 = 10.0;
 
 /// Linking started.
-pub fn on_linking(trigger: On<Add, Linking>) {
+pub fn on_linking(trigger: On<Add<Linking>>) {
     info!(
         "[net][link] LINKING — entity {:?} transport connection starting",
         trigger.entity
@@ -267,14 +267,14 @@ pub fn on_linking(trigger: On<Add, Linking>) {
 
 /// Connection established — mark entity so we can distinguish real
 /// disconnects from the initial Disconnected state.
-pub fn on_connected(trigger: On<Add, Connected>, mut commands: Commands) {
+pub fn on_connected(trigger: On<Add<Connected>>, mut commands: Commands) {
     let entity = trigger.entity;
     commands.entity(entity).insert(WasConnected);
     info!("[net][lifecycle] CONNECTED — entity {entity:?} fully connected!");
 }
 
 /// Connecting started — record attempt time for handshake timeout.
-pub fn on_connecting(trigger: On<Add, Connecting>, mut commands: Commands, time: Res<Time>) {
+pub fn on_connecting(trigger: On<Add<Connecting>>, mut commands: Commands, time: Res<Time>) {
     let entity = trigger.entity;
     commands.entity(entity).insert((
         ConnectionAttempted,
@@ -284,7 +284,7 @@ pub fn on_connecting(trigger: On<Add, Connecting>, mut commands: Commands, time:
 }
 
 /// Link layer failed or closed.
-pub fn on_unlinked(trigger: On<Add, Unlinked>) {
+pub fn on_unlinked(trigger: On<Add<Unlinked>>) {
     warn!(
         "[net][link] UNLINKED — entity {:?} transport failed or closed",
         trigger.entity

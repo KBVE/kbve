@@ -53,12 +53,12 @@ lru = { workspace = true }
 
 # Game server (headless Bevy + avian3d + lightyear)
 bevy = { workspace = true, features = ["bevy_state", "bevy_render", "bevy_asset"] }
-avian3d = { workspace = true, features = ["3d", "f32", "parry-f32", "serialize"] }
+avian3d = { workspace = true, features = ["3d", "parry-f32", "serialize"] }
 lightyear = { workspace = true, features = ["server", "replication", "prediction", "interpolation", "input_native", "websocket", "websocket_self_signed", "netcode", "webtransport", "webtransport_self_signed", "avian3d"] }
 base64 = { workspace = true }
 rand = { workspace = true }
-lightyear_avian3d = { version = "0.29", default-features = false, features = ["3d"] }
-lightyear_replication = { version = "0.29", default-features = false, features = ["server"] }
+lightyear_avian3d = { version = "0.31", default-features = false, features = ["3d"] }
+lightyear_replication = { version = "0.31", default-features = false, features = ["server"] }
 bevy_kbve_net = { path = "../../../crates/bevy_kbve_net", features = ["npcdb", "creatures"] }
 bevy_inventory = { path = "../../../crates/bevy_inventory" }
 bevy_items = { path = "../../../crates/bevy_items", features = ["inventory"] }

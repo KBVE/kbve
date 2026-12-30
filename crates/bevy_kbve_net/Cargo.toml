@@ -21,13 +21,13 @@ creatures = ["npcdb", "dep:bevy_tasker", "dep:crossbeam-channel", "dep:dashmap"]
 [dependencies]
 bevy = { workspace = true, features = ["bevy_state", "bevy_render"] }
 lightyear = { workspace = true, features = ["replication", "prediction", "interpolation", "input_native", "netcode"] }
-avian3d = { workspace = true, features = ["3d", "f32", "parry-f32", "serialize"] }
+avian3d = { workspace = true, features = ["3d", "parry-f32", "serialize"] }
 serde = { workspace = true, features = ["derive"] }
 base64 = { workspace = true }
 hex = { workspace = true }
 bevy_npc = { version = "0.1", path = "../bevy_npc", optional = true }
-aeronet_webtransport = { version = "0.21", optional = true }
-lightyear_aeronet = { version = "0.29", optional = true }
+aeronet_webtransport = { version = "0.22.0-rc.1", optional = true }
+lightyear_aeronet = { version = "0.31", optional = true }
 bevy_tasker = { version = "0.1", path = "../bevy_tasker", optional = true }
 crossbeam-channel = { workspace = true, optional = true }
 dashmap = { workspace = true, optional = true }

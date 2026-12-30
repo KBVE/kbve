@@ -414,10 +414,6 @@ pub struct ProtocolPlugin;
 
 impl Plugin for ProtocolPlugin {
     fn build(&self, app: &mut App) {
-        // Lightyear 0.29 SharedPlugins installs connection topology without
-        // initializing the peer map. Keep it available on both endpoints.
-        app.init_resource::<PeerMetadata>();
-
         app.add_plugins(lightyear::input::native::prelude::InputPlugin::<PlayerInput>::default());
 
         app.add_channel::<GameChannel>(ChannelSettings {
