@@ -61,6 +61,10 @@ projects:
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
+        # Regenerates the public dashboard feeds (deps, releases, security,
+        # kanban, platform) into the site's data directory.
+        dashboard-feeds: 'tools/dashboard-feeds'
+
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
