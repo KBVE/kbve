@@ -8,6 +8,13 @@ language: 'rust'
 # addons/ directory, so those stay local.
 tags: ['rust', 'crates']
 tasks:
+    test:
+        deps: ['~:test-chat']
+
+    test-chat:
+        command: 'cargo test --locked --lib --no-default-features --features net-ws net::chat::'
+        inputs: ['@group(sources)', '@group(manifests)']
+
     # Nightly and build-std: the extension is built with panic_abort against a
     # rebuilt std, which stable cargo cannot do.
     build-mac:
