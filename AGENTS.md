@@ -15,6 +15,7 @@ live. Nothing in this repo deploys to production yet.
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 | `crates/kbve-proto` | |
 | `crates/embeddb-derive` | |
+| `packages/droid`, `packages/chat` | `packages/npm/droid`, `packages/npm/chat` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
 
