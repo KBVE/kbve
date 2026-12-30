@@ -1,20 +1,10 @@
-# Folders that have moved here from GitLab. CI always checks these when a change
-# reaches them. Any other project is an old copy, checked only when its own folder
-# changes, or one of these that it directly uses. Keep in step with AGENTS.md.
-crates/holy-derive
-crates/kbve-proto
-crates/embeddb-derive
+# Moved folders that current.mjs cannot work out by itself. Crates and npm packages
+# do not belong here. CI always checks a moved folder when a change reaches it, and
+# an old copy only when its own folder or a moved one it directly uses changes.
 docker/
-crates/holy
-packages/astro
-packages/chat
-packages/core
-packages/droid
-packages/fx
-packages/observ
-packages/proto-zod
-packages/ui
 schemas/
 tools/ci
 tools/commit
 tools/labels
+# An old copy that has had a version.toml all along. Drop this line when it moves.
+!crates/q
