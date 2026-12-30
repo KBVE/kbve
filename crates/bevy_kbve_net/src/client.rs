@@ -406,3 +406,56 @@ impl Plugin for GameClientPlugin {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::Duration;
+
+    #[test]
+    fn handshake_timeout_starts_at_connecting_and_cleanup_is_deferred() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_observer(on_connecting)
+            .add_systems(Update, check_handshake_timeout);
+        let world = app.world_mut();
+        world
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs(42));
+        let client = world.spawn(Connecting).id();
+        world.flush();
+        assert!(world.entity(client).contains::<ConnectionAttempted>());
+        let timeout = Duration::from_secs_f64(HANDSHAKE_TIMEOUT_SECS);
+        let tick = Duration::from_millis(1);
+        world.resource_mut::<Time>().advance_by(timeout - tick);
+        app.update();
+        assert!(!app.world().entity(client).contains::<PendingDespawn>());
+        app.world_mut().resource_mut::<Time>().advance_by(tick);
+        app.update();
+        assert!(app.world().entity(client).contains::<PendingDespawn>());
+        app.add_systems(PreUpdate, cleanup_pending_despawn);
+        app.update();
+        assert!(app.world().get_entity(client).is_err());
+    }
+
+    #[test]
+    fn connected_peer_is_not_cleaned_up_after_its_handshake_deadline() {
+        let mut app = App::new();
+        app.init_resource::<Time>()
+            .add_observer(on_connecting)
+            .add_observer(on_connected)
+            .add_systems(Update, check_handshake_timeout);
+        let world = app.world_mut();
+        let client = world.spawn((RemoteId(PeerId::Local(7)), Connecting)).id();
+        world.flush();
+        world.entity_mut(client).insert(Connected);
+        world.flush();
+        world
+            .resource_mut::<Time>()
+            .advance_by(Duration::from_secs_f64(HANDSHAKE_TIMEOUT_SECS + 1.0));
+        app.update();
+        let peer = app.world().entity(client);
+        assert!(peer.contains::<WasConnected>());
+        assert!(!peer.contains::<PendingDespawn>());
+    }
+}
