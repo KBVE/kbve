@@ -295,3 +295,38 @@ fn both_conventions_agree_about_halves() {
         );
     }
 }
+
+#[test]
+fn an_incomplete_chain_never_borrows_a_joint_from_the_other_side() {
+    let mut skeleton = Skeleton::new();
+    assert_eq!(
+        skeleton.learn([
+            (1, "upperarm_l"),
+            (2, "lowerarm_r"),
+            (3, "hand_l"),
+            (4, "lowerarm_twist_01_l"),
+        ]),
+        3
+    );
+    assert_eq!(skeleton.chain(arm(Side::Left)), None);
+    assert_eq!(skeleton.chain(arm(Side::Right)), None);
+    skeleton.set(Bone::LowerArm(Side::Left), 5);
+    assert_eq!(skeleton.chain(arm(Side::Left)), Some([1, 5, 3]));
+    assert_eq!(skeleton.get(Bone::LowerArm(Side::Right)), Some(2));
+}
+
+#[test]
+fn unknown_unicode_and_oversized_spine_indices_leave_the_rig_unchanged() {
+    let mut skeleton = Skeleton::new();
+    skeleton.set(Bone::Spine(0), 3);
+    assert_eq!(
+        skeleton.learn([
+            (4, "mixamorigé:Spine"),
+            (5, "Left肩"),
+            (6, "Spine256"),
+            (7, "spine_9999"),
+        ]),
+        0
+    );
+    assert_eq!(skeleton.chest(), Some(3));
+}
