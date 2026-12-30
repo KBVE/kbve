@@ -15,10 +15,9 @@ pak=${1:?usage: assert-spritepack.sh <file>}
 
 magic=$(dd if="$pak" bs=1 count=4 2>/dev/null || true)
 if [ "$magic" != "SPAK" ]; then
-    echo "assert-spritepack: $pak does not start with SPAK." >&2
-    echo "  It is $(wc -c < "$pak" | tr -d ' ') bytes beginning:" >&2
-    head -c 200 "$pak" >&2 2>/dev/null || true
-    echo "" >&2
+    # The size and the failed check, never the bytes: what a failed download returned can carry
+    # a URL or a credential, and this runs in public job logs.
+    echo "assert-spritepack: $pak does not start with SPAK ($(wc -c < "$pak" | tr -d ' ') bytes)." >&2
     exit 1
 fi
 
