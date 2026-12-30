@@ -624,13 +624,22 @@ mod wire_tests {
         );
     }
 
-    /// A connect to a black hole hangs until the OS gives up, which is far longer
-    /// than anyone waits to close a game.
     #[test]
     fn dropping_a_session_does_not_wait_on_a_connect() {
-        let session = ChatSession::spawn(config("ws://10.255.255.1:81/gamechat".into()));
+        let (started, request) = channel();
+        let (url, _rt) = serve(Router::new().route(
+            "/gamechat",
+            get(move |_: WebSocketUpgrade| async move {
+                started.send(()).unwrap();
+                // Withhold the upgrade response until the client cancels.
+                std::future::pending::<axum::http::StatusCode>().await
+            }),
+        ));
+        let session = ChatSession::spawn(config(url));
         session.start("token", "me");
-        thread::sleep(Duration::from_millis(200));
+        request
+            .recv_timeout(Duration::from_secs(3))
+            .expect("the gateway never received the upgrade request");
         let start = Instant::now();
         drop(session);
         assert!(
