@@ -39,6 +39,7 @@ jobs:
             contents: read
         outputs:
             shards: ${{ steps.plan.outputs.shards }}
+            images: ${{ steps.images.outputs.images }}
         steps:
             - uses: actions/checkout@v7
               with:
@@ -53,6 +54,13 @@ jobs:
               run: node tools/moon/ci-plan.mjs
               env:
                   EVENT: ${{ github.event_name }}
+                  BASE_REF: ${{ github.base_ref }}
+            - id: images
+              run: |
+                  images=$(node tools/ci/images.mjs --changed "origin/$BASE_REF")
+                  echo "$images"
+                  echo "images=$images" >> "$GITHUB_OUTPUT"
+              env:
                   BASE_REF: ${{ github.base_ref }}
 
     check:
@@ -111,21 +119,46 @@ jobs:
               env:
                   TARGETS: ${{ matrix.targets }}
 
+    image:
+        name: Image ${{ matrix.name }}
+        needs: plan
+        if: needs.plan.outputs.images != '[]'
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        permissions:
+            contents: read
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.plan.outputs.images) }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: sh tools/ci/build-image.sh "$FOLDER" "$CONTEXT" "$NAME:test"
+              env:
+                  FOLDER: ${{ matrix.folder }}
+                  CONTEXT: ${{ matrix.context }}
+                  NAME: ${{ matrix.name }}
+
     # The one check branch protection needs to name.
     passed:
         name: All passed
         if: always()
-        needs: [title, plan, check]
+        needs: [title, plan, check, image]
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
             - run: |
-                  echo "title=$TITLE plan=$PLAN check=$CHECK"
+                  echo "title=$TITLE plan=$PLAN check=$CHECK image=$IMAGE"
                   [ "$TITLE" = success ]
                   [ "$PLAN" = success ]
                   [ "$CHECK" = success ] || { [ "$CHECK" = skipped ] && [ "$SHARDS" = '[]' ]; }
+                  [ "$IMAGE" = success ] || { [ "$IMAGE" = skipped ] && [ "$IMAGES" = '[]' ]; }
               env:
                   TITLE: ${{ needs.title.result }}
                   PLAN: ${{ needs.plan.result }}
                   CHECK: ${{ needs.check.result }}
                   SHARDS: ${{ needs.plan.outputs.shards }}
+                  IMAGE: ${{ needs.image.result }}
+                  IMAGES: ${{ needs.plan.outputs.images }}
