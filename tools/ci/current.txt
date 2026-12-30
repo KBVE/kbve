@@ -34,3 +34,4 @@ tools/errors
 tools/git-mirror
 tools/labels
 tools/protoc-gen-prost
+tools/release-watch
