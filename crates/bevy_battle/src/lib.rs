@@ -9,7 +9,18 @@
 //!
 //! # Quick Start
 //!
-//! ```rust,no_run
+//! Core effects are available without the default features.
+//!
+//! ```rust
+//! use bevy_battle::EffectKind;
+//! assert_eq!(EffectKind::Poison.dot_per_stack(), 2);
+//! ```
+//!
+//! With the default Bevy integration, register the battle plugin.
+//!
+//! ```rust
+//! # #[cfg(feature = "bevy")]
+//! # {
 //! use bevy::prelude::*;
 //! use bevy_battle::BevyBattlePlugin;
 //!
@@ -17,6 +28,7 @@
 //! app.add_plugins(MinimalPlugins);
 //! app.add_plugins(BevyBattlePlugin);
 //! // Spawn player/enemy entities, send events, call app.update()
+//! # }
 //! ```
 
 // Pure type/enum surface — always available, no bevy dependency.
@@ -326,6 +338,49 @@ mod tests {
             .iter()
             .any(|e| matches!(e, CombatOutcome::FleeResult { .. }));
         assert!(has_flee, "Should have FleeResult outcome");
+    }
+
+    #[test]
+    fn policy_sets_the_next_intent_after_the_announced_attack() {
+        use bevy_behavior::{BehaviorContext, BehaviorNode, NodeStatus};
+        struct Guard;
+        impl BehaviorNode<CombatObservation, Intent> for Guard {
+            fn evaluate(
+                &self,
+                seen: &CombatObservation,
+                _: &mut BehaviorContext<'_>,
+            ) -> (NodeStatus, Vec<Intent>) {
+                (
+                    NodeStatus::Success,
+                    vec![Intent::Defend {
+                        armor: 100 + i32::from(seen.level),
+                    }],
+                )
+            }
+        }
+
+        let mut app = test_app(42);
+        let player = spawn_player(&mut app, "Hero", 50, 5);
+        let enemy = spawn_enemy(&mut app, "Guard", 30, 2, 2, Intent::Attack { dmg: 10 });
+        app.world_mut()
+            .entity_mut(enemy)
+            .insert(BehaviorPolicy(Box::new(Guard)));
+        app.update();
+        app.world_mut().write_message(EnemyTurnRequest);
+        app.update();
+        let remaining = app.world().get::<Health>(player).unwrap().current;
+        assert!(remaining < 50);
+        assert_eq!(
+            app.world().get::<CurrentIntent>(enemy).unwrap().0,
+            Intent::Defend { armor: 102 }
+        );
+        app.world_mut().write_message(EnemyTurnRequest);
+        app.update();
+        assert_eq!(
+            app.world().get::<Health>(player).unwrap().current,
+            remaining
+        );
+        assert!(app.world().get::<Armor>(enemy).unwrap().value >= 102);
     }
 
     #[test]
