@@ -5,13 +5,20 @@
 //! Godot read the same files. English is authoritative: any other locale may
 //! be incomplete, and a key it lacks falls back to English.
 //!
-//! ```rust,ignore
-//! let en = Catalog::from_json(include_str!(".../locales/en/game.rareicon.json"))?;
+//! ```rust
+//! use kbve_i18n::{Catalog, I18n};
+//!
+//! let en = Catalog::from_json(r#"{
+//!     "help": {"run": "Run"},
+//!     "craft": {"done": "{{what}} done."},
+//!     "bag": {"matches_one": "One match", "matches_other": "{{count}} matches"}
+//! }"#)?;
 //! let mut i18n = I18n::new(en);
-//! i18n.get(keys::help::RUN);
-//! i18n.fmt(keys::craft::DONE, &[("what", &"Bread")]);
-//! // `bag.matches_one` or `bag.matches_other`, by the locale's plural rules
-//! i18n.count(keys::bag::MATCHES, 3, &[]);
+//! i18n.switch("es", Catalog::from_json(r#"{"help":{"run":"Correr"}}"#)?);
+//! assert_eq!(i18n.get("help.run"), "Correr");
+//! assert_eq!(i18n.fmt("craft.done", &[("what", &"Bread")]), "Bread done.");
+//! assert_eq!(i18n.count("bag.matches", 3, &[]), "3 matches");
+//! # Ok::<(), kbve_i18n::Fault>(())
 //! ```
 //!
 //! With the `bevy` feature, [`I18n`] is a resource.

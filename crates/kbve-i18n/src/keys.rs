@@ -1,13 +1,17 @@
 //! Key constants for a build script, so a key English lacks fails to compile
 //! rather than showing itself on screen.
 //!
-//! ```rust,ignore
-//! // build.rs
-//! kbve_i18n::keys::generate(&["../../../schemas/i18n/locales/en/game.rareicon.json"], "i18n_keys.rs").unwrap();
-//! // src/i18n.rs
-//! include!(concat!(env!("OUT_DIR"), "/i18n_keys.rs"));
-//! // keys::help::RUN == "help.run"
+//! ```rust
+//! use kbve_i18n::{keys, Catalog};
+//!
+//! let english = Catalog::from_json(r#"{"action": {"play": "Play"}}"#)?;
+//! let source = keys::module(&english)?;
+//! assert!(source.contains(r#"pub const PLAY: &str = "action.play";"#));
+//! # Ok::<(), kbve_i18n::Fault>(())
 //! ```
+//!
+//! In a build script, pass the English files to [`generate`] and include the
+//! resulting file from `OUT_DIR` in your crate.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -32,13 +36,17 @@ pub fn module(english: &Catalog) -> Result<String, Fault> {
         let key = Plural::split(key).map_or(key, |(family, _)| family);
         let mut segments: Vec<&str> = key.split('.').collect();
         for segment in &segments {
-            if !named(segment) {
+            if *segment == "_" || !named(segment) {
                 return Err(Fault::Name(key.to_string()));
             }
         }
         let leaf = segments.pop().unwrap_or_default();
         let mut group = &mut root;
         for segment in segments {
+            // These path keywords cannot be raw module identifiers.
+            if matches!(segment, "self" | "super" | "crate") {
+                return Err(Fault::Name(key.to_string()));
+            }
             group = group.groups.entry(segment.to_string()).or_default();
         }
         group
@@ -125,5 +133,23 @@ mod tests {
     fn a_key_that_cannot_be_named_is_refused() {
         let en = Catalog::from_json(r#"{"help": {"Run-fast": "run"}}"#).unwrap();
         assert_eq!(module(&en), Err(Fault::Name("help.Run-fast".into())));
+    }
+
+    #[test]
+    fn unnameable_groups_and_anonymous_constants_are_refused() {
+        for key in ["self.run", "super.run", "crate.run", "_.run", "help._"] {
+            let mut en = Catalog::default();
+            en.insert(key, "run").unwrap();
+            assert_eq!(module(&en), Err(Fault::Name(key.into())), "{key}");
+        }
+    }
+
+    #[test]
+    fn rust_keywords_still_work_as_raw_groups_and_uppercase_leaves() {
+        let mut en = Catalog::default();
+        en.insert("type.self", "example").unwrap();
+        let out = module(&en).unwrap();
+        assert!(out.contains("pub mod r#type {"));
+        assert!(out.contains("pub const SELF:"));
     }
 }

@@ -77,11 +77,7 @@ impl Catalog {
 
     fn walk(&mut self, key: String, value: Value) -> Result<(), Fault> {
         match value {
-            Value::String(text) if text.is_empty() => Err(Fault::Blank(key)),
-            Value::String(text) => {
-                self.strings.insert(key, text);
-                Ok(())
-            }
+            Value::String(text) => self.insert(key, text),
             Value::Object(group) => {
                 for (name, value) in group {
                     self.walk(format!("{key}.{name}"), value)?;
@@ -306,6 +302,15 @@ mod tests {
         assert_eq!(
             en.check_plurals(),
             vec![Fault::NoOther("b".into()), Fault::Both("c".into())]
+        );
+    }
+
+    #[test]
+    fn nested_and_dotted_keys_cannot_overwrite_each_other() {
+        let source = r#"{"help":{"run":"Run"},"help.run":"Sprint"}"#;
+        assert_eq!(
+            Catalog::from_json(source),
+            Err(Fault::Twice("help.run".into()))
         );
     }
 }
