@@ -17,6 +17,7 @@ live. Nothing in this repo deploys to production yet.
 | `packages/droid`, `packages/chat` | `packages/npm/droid`, `packages/npm/chat` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
+| `crates/bevy_inventory` | |
 
 Anything not listed as current will be replaced by its GitLab version, so a fix
 to it is lost. If you need one, say so on #17559 first. A PR that moves a piece

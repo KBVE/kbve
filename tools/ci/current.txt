@@ -7,6 +7,7 @@ packages/chat
 packages/droid
 packages/proto-zod
 schemas/
+crates/bevy_inventory
 tools/ci
 tools/commit
 tools/labels
