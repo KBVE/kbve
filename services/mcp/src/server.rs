@@ -3,12 +3,12 @@
 use std::sync::Arc;
 
 use axum::{
+    Json, Router,
     extract::Request,
-    http::{header, StatusCode},
+    http::{StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::get,
-    Json, Router,
 };
 use http::request::Parts;
 use kbve_proto::kbve::ci::v1 as ci;
@@ -16,13 +16,13 @@ use kbve_proto::kbve::clickhouse::v1 as ops;
 use kbve_proto::kbve::mail::v1 as wire;
 use kbve_proto::kbve::platform::v1 as cluster;
 use rmcp::{
+    ErrorData, ServerHandler,
     handler::server::{router::tool::ToolRouter, tool::Extension, wrapper::Parameters},
     model::{CallToolResult, ContentBlock, Implementation, ServerCapabilities, ServerConfig},
     tool, tool_handler, tool_router,
     transport::streamable_http_server::{
-        session::never::NeverSessionManager, StreamableHttpServerConfig, StreamableHttpService,
+        StreamableHttpServerConfig, StreamableHttpService, session::never::NeverSessionManager,
     },
-    ErrorData, ServerHandler,
 };
 use serde::Serialize;
 use serde_json::json;
@@ -511,7 +511,7 @@ pub fn router(mail: Api, dashboard: Api, metrics: Api, allowed_hosts: Vec<String
 mod tests {
     use std::sync::Mutex;
 
-    use axum::{extract::Path, routing::post, Json};
+    use axum::{Json, extract::Path, routing::post};
     use serde_json::Value;
 
     use super::*;
