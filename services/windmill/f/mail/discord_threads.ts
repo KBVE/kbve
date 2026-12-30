@@ -4,7 +4,6 @@
 // The worker env carries MAIL_DISCORD_SECRET (kube/windmill), so the bearer
 // never sits in a Windmill variable or in this tree.
 
-const DEFAULT_BASE = 'http://mail-service.mail.svc.cluster.local:5600';
 const SNOWFLAKE = /^[0-9]{15,25}$/;
 
 export type Thread = {
@@ -32,9 +31,13 @@ export async function main(discord_id: string, limit: number = 10): Promise<Disc
 	if (!secret) {
 		throw new Error('MAIL_DISCORD_SECRET is not exposed to this worker');
 	}
+	const base = process.env.MAIL_BASE_URL;
+	if (!base) {
+		throw new Error('MAIL_BASE_URL is not configured');
+	}
 
 	const fetchAt = (path: string) => {
-		const url = new URL(path, process.env.MAIL_BASE_URL ?? DEFAULT_BASE);
+		const url = new URL(path, base);
 		url.searchParams.set('discord_id', discord_id);
 		url.searchParams.set('limit', String(Math.min(Math.max(Math.trunc(limit), 1), 25)));
 		return fetch(url, { headers: { Authorization: `Bearer ${secret}` } });
