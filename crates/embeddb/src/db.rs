@@ -246,20 +246,6 @@ impl EmbedDb {
 mod tests {
     use super::*;
 
-    #[cfg(not(feature = "full-text"))]
-    #[tokio::test]
-    async fn missing_full_text_feature_leaves_no_database() {
-        let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("missing-feature.db");
-        let config = crate::EmbedConfig {
-            full_text: true,
-            ..Default::default()
-        };
-        let result = EmbedDb::open_with(&file, config).await;
-        assert!(matches!(result, Err(crate::EmbedError::FullTextMissing)));
-        assert!(!file.try_exists().unwrap());
-    }
-
     #[cfg(unix)]
     #[tokio::test]
     async fn open_non_utf8_path_errors() {
@@ -1340,6 +1326,20 @@ mod tests {
 #[cfg(test)]
 mod core_tests {
     use super::*;
+
+    #[cfg(not(feature = "full-text"))]
+    #[tokio::test]
+    async fn missing_full_text_feature_leaves_no_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("missing-feature.db");
+        let config = crate::EmbedConfig {
+            full_text: true,
+            ..Default::default()
+        };
+        let result = EmbedDb::open_with(&file, config).await;
+        assert!(matches!(result, Err(crate::EmbedError::FullTextMissing)));
+        assert!(!file.try_exists().unwrap());
+    }
 
     async fn open(name: &str) -> (tempfile::TempDir, EmbedDb) {
         let dir = tempfile::tempdir().unwrap();
