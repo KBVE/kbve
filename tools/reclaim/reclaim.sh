@@ -34,6 +34,10 @@ all_landed() {
 	while IFS= read -r subject; do
 		grep -qxF -- "$subject" "$landed" || return 1
 	done < <(git -C "$1" log --format=%s "origin/dev..$2")
+	# Two changes can share a subject, so the patch has to be on dev as well.
+	local patches
+	patches=$(git -C "$1" cherry origin/dev "$2") || return 1
+	! grep -q '^+' <<<"$patches"
 }
 
 claims() { python3 "$root/tools/agentic/claims.py" "$@"; }
