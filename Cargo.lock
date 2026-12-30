@@ -18523,6 +18523,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
 
 [[package]]
+name = "steam_webapi"
+version = "0.1.0"
+dependencies = [
+ "reqwest 0.13.4",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "steamworks"
 version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
