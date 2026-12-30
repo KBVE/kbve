@@ -127,7 +127,8 @@ mod tests {
                 exp: 4_102_444_800,
                 kbve_username: "h0lybyte".to_owned(),
             },
-            &jsonwebtoken::EncodingKey::from_secret(SECRET),
+            &jsonwebtoken::EncodingKey::from_secret(SECRET)
+                .expect("failed to make a test encoding key"),
         )
         .expect("failed to mint a test token")
     }
