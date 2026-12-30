@@ -49,6 +49,35 @@ impl Default for XpCurve {
     }
 }
 
+#[cfg(feature = "professions")]
+impl XpCurve {
+    /// A profession's authored curve, where it is one this crate can count.
+    pub fn of(curve: &bevy_items::profession::ProfessionCurve) -> Option<Self> {
+        match curve.kind.as_str() {
+            "polynomial" => Some(XpCurve::Polynomial {
+                base_xp: curve.base_xp,
+                growth_factor: curve.growth_factor,
+                max_level: curve.max_level,
+            }),
+            _ => None,
+        }
+    }
+}
+
+/// The level `xp` comes to in the profession `skill`, by its own curve in
+/// `db`, or the default curve where it has none.
+///
+/// One rule for every end that asks, so a gate a client shows and the one a
+/// server enforces are the same gate.
+#[cfg(feature = "professions")]
+pub fn level_in(db: &bevy_items::profession::ProfessionDb, skill: &str, xp: u64) -> u32 {
+    db.profession(skill)
+        .and_then(|profession| profession.curve.as_ref())
+        .and_then(XpCurve::of)
+        .unwrap_or_default()
+        .level_for_xp(xp)
+}
+
 impl XpCurve {
     /// Maximum level this curve allows.
     pub fn max_level(&self) -> u32 {
@@ -202,5 +231,29 @@ mod tests {
         let level = c.level_for_xp(xp);
         assert_eq!(level, 7);
         assert!(level <= c.max_level());
+    }
+}
+
+#[cfg(all(test, feature = "professions"))]
+mod professions {
+    use super::*;
+
+    #[test]
+    fn a_level_is_counted_by_its_professions_own_curve() {
+        let db = bevy_items::profession::ProfessionDb::from_json(
+            r#"{"professions": [{"ref": "mining", "experienceCurve":
+                {"kind": "CURVE_KIND_POLYNOMIAL", "baseXp": 50, "growthFactor": 1.6, "maxLevel": 99}}]}"#,
+        )
+        .unwrap();
+        assert_eq!(level_in(&db, "mining", 49), 0);
+        assert_eq!(level_in(&db, "mining", 50), 1);
+        let fifteen = XpCurve::Polynomial {
+            base_xp: 50,
+            growth_factor: 1.6,
+            max_level: 99,
+        }
+        .xp_for_level(15);
+        assert_eq!(level_in(&db, "mining", fifteen - 1), 14);
+        assert_eq!(level_in(&db, "mining", fifteen), 15);
     }
 }
