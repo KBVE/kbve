@@ -6,169 +6,221 @@ pub struct DiscordServer {
     /// Discord snowflake. Text rather than uint64 because the column is TEXT:
     /// a snowflake exceeds what JSON and some clients carry as a number.
     /// Matches `^\d{17,20}$`.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub server_id: ::prost::alloc::string::String,
     /// `auth.users` UUID.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub owner_id: ::prost::alloc::string::String,
     /// One to a hundred characters, and checked against
     /// `discordsh.is_safe_text`.
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
     /// One to two hundred characters, same safety check.
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub summary: ::prost::alloc::string::String,
     /// Up to two thousand characters.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub icon_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub banner_url: ::core::option::Option<::prost::alloc::string::String>,
     /// Matches `^\[a-zA-Z0-9_-\]{2,32}$`.
-    #[prost(string, tag="8")]
+    #[prost(string, tag = "8")]
     pub invite_code: ::prost::alloc::string::String,
     /// At most three.
-    #[prost(enumeration="ServerCategory", repeated, tag="9")]
+    #[prost(enumeration = "ServerCategory", repeated, tag = "9")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
     /// At most ten, each one to fifty characters.
-    #[prost(string, repeated, tag="10")]
+    #[prost(string, repeated, tag = "10")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Maintained by triggers and not writable by a client.
-    #[prost(int64, tag="11")]
+    #[prost(int64, tag = "11")]
     pub vote_count: i64,
-    #[prost(int64, tag="12")]
+    #[prost(int64, tag = "12")]
     pub member_count: i64,
-    #[prost(bool, tag="13")]
+    #[prost(bool, tag = "13")]
     pub is_online: bool,
-    #[prost(enumeration="ServerStatus", tag="14")]
+    #[prost(enumeration = "ServerStatus", tag = "14")]
     pub status: i32,
     /// RFC 3339. This surface carries timestamps as text.
-    #[prost(string, tag="15")]
+    #[prost(string, tag = "15")]
     pub created_at: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="16")]
+    #[prost(string, optional, tag = "16")]
     pub updated_at: ::core::option::Option<::prost::alloc::string::String>,
     /// Null until the owner first bumps the listing.
-    #[prost(string, optional, tag="17")]
+    #[prost(string, optional, tag = "17")]
     pub bumped_at: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for DiscordServer {
+const NAME: &'static str = "DiscordServer";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.DiscordServer".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.DiscordServer".into() }}
 /// One user's vote for one server. Unique on the pair.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerVote {
     /// ULID.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub id: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub server_id: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub user_id: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ServerVote {
+const NAME: &'static str = "ServerVote";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ServerVote".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ServerVote".into() }}
 /// A tag and how many listings carry it, for the tag cloud.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerTag {
     /// Lowercase slug, one to fifty characters.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub tag: ::prost::alloc::string::String,
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub usage_count: i64,
 }
+impl ::prost::Name for ServerTag {
+const NAME: &'static str = "ServerTag";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ServerTag".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ServerTag".into() }}
 /// Browse the directory. `limit` is 1..50 and defaults to 24; `page` is
 /// one-based.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListServersRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub limit: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub page: i32,
-    #[prost(enumeration="ServerSort", tag="3")]
+    #[prost(enumeration = "ServerSort", tag = "3")]
     pub sort: i32,
-    #[prost(enumeration="ServerCategory", optional, tag="4")]
+    #[prost(enumeration = "ServerCategory", optional, tag = "4")]
     pub category: ::core::option::Option<i32>,
     /// Full-text search over name and summary.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub search: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListServersRequest {
+const NAME: &'static str = "ListServersRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ListServersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ListServersRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListServersResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub servers: ::prost::alloc::vec::Vec<DiscordServer>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub total: i32,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListServersResponse {
+const NAME: &'static str = "ListServersResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ListServersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ListServersResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub server_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for GetServerRequest {
+const NAME: &'static str = "GetServerRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.GetServerRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.GetServerRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub server: ::core::option::Option<DiscordServer>,
 }
+impl ::prost::Name for GetServerResponse {
+const NAME: &'static str = "GetServerResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.GetServerResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.GetServerResponse".into() }}
 /// Add a listing. It enters the directory as PENDING.
 ///
 /// `owner_id` is absent on purpose: the caller is the owner, and the RPC takes
 /// it from the session rather than from the body.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubmitServerRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub server_id: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub summary: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub icon_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub banner_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub invite_code: ::prost::alloc::string::String,
-    #[prost(enumeration="ServerCategory", repeated, tag="8")]
+    #[prost(enumeration = "ServerCategory", repeated, tag = "8")]
     pub categories: ::prost::alloc::vec::Vec<i32>,
-    #[prost(string, repeated, tag="9")]
+    #[prost(string, repeated, tag = "9")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(int64, tag="10")]
+    #[prost(int64, tag = "10")]
     pub member_count: i64,
 }
+impl ::prost::Name for SubmitServerRequest {
+const NAME: &'static str = "SubmitServerRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.SubmitServerRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.SubmitServerRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SubmitServerResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub server: ::core::option::Option<DiscordServer>,
 }
+impl ::prost::Name for SubmitServerResponse {
+const NAME: &'static str = "SubmitServerResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.SubmitServerResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.SubmitServerResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VoteServerRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub server_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for VoteServerRequest {
+const NAME: &'static str = "VoteServerRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.VoteServerRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.VoteServerRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct VoteServerResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub vote: ::core::option::Option<ServerVote>,
 }
+impl ::prost::Name for VoteServerResponse {
+const NAME: &'static str = "VoteServerResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.VoteServerResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.VoteServerResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BumpServerRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub server_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for BumpServerRequest {
+const NAME: &'static str = "BumpServerRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.BumpServerRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.BumpServerRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BumpServerResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub bumped_at: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for BumpServerResponse {
+const NAME: &'static str = "BumpServerResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.BumpServerResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.BumpServerResponse".into() }}
 // The Discord server directory: the listings, the votes on them, and the
 // browse surface over both.
 //
@@ -328,28 +380,32 @@ impl ServerSort {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GuildConfig {
     /// The repository commands act on when none is named.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub default_repo: ::core::option::Option<::prost::alloc::string::String>,
     /// Where issue claims are announced.
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub claim_channel_id: ::core::option::Option<::prost::alloc::string::String>,
     /// The forum channel whose threads mirror issues.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub forum_channel_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub noticeboard_channel_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub taskboard_channel_id: ::core::option::Option<::prost::alloc::string::String>,
     /// How many people may hold one issue at once.
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub max_assignees: ::core::option::Option<i32>,
     /// Whether pull events are reflected as well as issue events.
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub mirror_pr_events: ::core::option::Option<bool>,
     /// Whether the integration runs at all. Absent is not active.
-    #[prost(bool, optional, tag="8")]
+    #[prost(bool, optional, tag = "8")]
     pub active: ::core::option::Option<bool>,
 }
+impl ::prost::Name for GuildConfig {
+const NAME: &'static str = "GuildConfig";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.GuildConfig".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.GuildConfig".into() }}
 /// The repositories a guild's bot may act on.
 ///
 /// Kept as a message around one list rather than flattened: it is the whole
@@ -357,9 +413,13 @@ pub struct GuildConfig {
 /// a source.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RepoAllowlist {
-    #[prost(string, repeated, tag="1")]
+    #[prost(string, repeated, tag = "1")]
     pub repos: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for RepoAllowlist {
+const NAME: &'static str = "RepoAllowlist";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.RepoAllowlist".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.RepoAllowlist".into() }}
 /// One inventory slot.
 ///
 /// Persisted inside the `inventory` JSONB array, whose shape
@@ -369,11 +429,15 @@ pub struct RepoAllowlist {
 /// rename.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DungeonInventorySlot {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub item_id: ::prost::alloc::string::String,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub qty: i32,
 }
+impl ::prost::Name for DungeonInventorySlot {
+const NAME: &'static str = "DungeonInventorySlot";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.DungeonInventorySlot".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.DungeonInventorySlot".into() }}
 /// Who holds a profile, and since when.
 ///
 /// Split out of Profile because it is a lease rather than player state: the
@@ -381,65 +445,69 @@ pub struct DungeonInventorySlot {
 /// minutes is stale and overridable by the next claimant.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ModeLock {
-    #[prost(enumeration="PlayMode", tag="1")]
+    #[prost(enumeration = "PlayMode", tag = "1")]
     pub mode: i32,
     /// Opaque, owned by the claiming client. Release verifies the caller still
     /// holds the lock before dropping it.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub session_id: ::prost::alloc::string::String,
     /// RFC 3339.
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub started_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ModeLock {
+const NAME: &'static str = "ModeLock";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ModeLock".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ModeLock".into() }}
 /// A player's persistent state. One row per Discord user.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Profile {
     /// Discord snowflake.
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub discord_id: i64,
     /// Display name as of the last save. One to a hundred characters.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub discord_name: ::prost::alloc::string::String,
-    #[prost(enumeration="DungeonClass", tag="21")]
+    #[prost(enumeration = "DungeonClass", tag = "21")]
     pub class_id: i32,
     /// One or more.
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub level: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub xp: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub xp_to_next: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub gold: i32,
     /// Monotonic. The leaderboards rank on these.
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub lifetime_kills: i32,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub lifetime_gold_earned: i32,
-    #[prost(int32, tag="10")]
+    #[prost(int32, tag = "10")]
     pub lifetime_rooms_cleared: i32,
-    #[prost(int32, tag="11")]
+    #[prost(int32, tag = "11")]
     pub lifetime_bosses_defeated: i32,
-    #[prost(int32, tag="12")]
+    #[prost(int32, tag = "12")]
     pub lifetime_deaths: i32,
-    #[prost(int32, tag="13")]
+    #[prost(int32, tag = "13")]
     pub lifetime_victories: i32,
-    #[prost(int32, tag="14")]
+    #[prost(int32, tag = "14")]
     pub lifetime_escapes: i32,
     /// Gear ids, one to a hundred characters. Absent means the slot is empty.
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub weapon: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="16")]
+    #[prost(string, optional, tag = "16")]
     pub armor_gear: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="17")]
+    #[prost(message, repeated, tag = "17")]
     pub inventory: ::prost::alloc::vec::Vec<DungeonInventorySlot>,
     /// Quest ref slugs.
-    #[prost(string, repeated, tag="18")]
+    #[prost(string, repeated, tag = "18")]
     pub completed_quests: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// RFC 3339.
-    #[prost(string, optional, tag="19")]
+    #[prost(string, optional, tag = "19")]
     pub created_at: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="20")]
+    #[prost(string, optional, tag = "20")]
     pub updated_at: ::core::option::Option<::prost::alloc::string::String>,
     // Everything below is authored on the live table and was absent from the
     // frozen schema, which is why the bot carries its own struct rather than a
@@ -448,136 +516,188 @@ pub struct Profile {
     /// A serialized `bevy_skills::SkillProfile`, shared with the isometric game.
     /// Opaque here on purpose: a message would claim a shape the isometric side
     /// has not settled, and the column is JSONB precisely because it moves.
-    #[prost(message, optional, tag="22")]
+    #[prost(message, optional, tag = "22")]
     pub skills: ::core::option::Option<::prost_types::Struct>,
     /// Faction reputation by slug, as `{"crystal-order": 25, "shadow-court": -10}`.
     /// Standing is signed: a faction can dislike you.
-    #[prost(map="string, int32", tag="23")]
+    #[prost(map = "string, int32", tag = "23")]
     pub faction_standing: ::std::collections::HashMap<::prost::alloc::string::String, i32>,
     /// `auth.users` UUID. Set once a Discord player links an account, which is
     /// what lets the isometric game load this profile from a JWT.
-    #[prost(string, optional, tag="24")]
+    #[prost(string, optional, tag = "24")]
     pub auth_user_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Absent when no client holds the profile.
-    #[prost(message, optional, tag="25")]
+    #[prost(message, optional, tag = "25")]
     pub mode_lock: ::core::option::Option<ModeLock>,
 }
+impl ::prost::Name for Profile {
+const NAME: &'static str = "Profile";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.Profile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.Profile".into() }}
 /// One completed run. Append-only: the table blocks UPDATE and DELETE.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Run {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub id: i64,
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub discord_id: i64,
-    #[prost(enumeration="DungeonOutcome", tag="3")]
+    #[prost(enumeration = "DungeonOutcome", tag = "3")]
     pub outcome: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub rooms_cleared: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub kills: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub gold_earned: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub gold_lost: i32,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub bosses_defeated: i32,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub xp_earned: i32,
-    #[prost(int32, tag="10")]
+    #[prost(int32, tag = "10")]
     pub level_at_end: i32,
     /// Wall time of the session. Absent when the session was not timed.
-    #[prost(int32, optional, tag="11")]
+    #[prost(int32, optional, tag = "11")]
     pub duration_secs: ::core::option::Option<i32>,
     /// RFC 3339.
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub ended_at: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Run {
+const NAME: &'static str = "Run";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.Run".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.Run".into() }}
 /// One row of a leaderboard.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LeaderboardEntry {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub rank: i64,
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub discord_id: i64,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub discord_name: ::prost::alloc::string::String,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub level: i32,
     /// The value of whichever counter the request ranked by.
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub value: i64,
 }
+impl ::prost::Name for LeaderboardEntry {
+const NAME: &'static str = "LeaderboardEntry";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.LeaderboardEntry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.LeaderboardEntry".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoadProfileRequest {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub discord_id: i64,
 }
+impl ::prost::Name for LoadProfileRequest {
+const NAME: &'static str = "LoadProfileRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.LoadProfileRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.LoadProfileRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LoadProfileResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub profile: ::core::option::Option<Profile>,
 }
+impl ::prost::Name for LoadProfileResponse {
+const NAME: &'static str = "LoadProfileResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.LoadProfileResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.LoadProfileResponse".into() }}
 /// Persist a profile and log the run that produced it. One call, because a run
 /// that is recorded without the profile it advanced leaves the two disagreeing.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SaveProfileRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub profile: ::core::option::Option<Profile>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub run: ::core::option::Option<Run>,
 }
+impl ::prost::Name for SaveProfileRequest {
+const NAME: &'static str = "SaveProfileRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.SaveProfileRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.SaveProfileRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SaveProfileResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for SaveProfileResponse {
+const NAME: &'static str = "SaveProfileResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.SaveProfileResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.SaveProfileResponse".into() }}
 /// `limit` is 1..50 and defaults to 10.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetLeaderboardRequest {
-    #[prost(enumeration="LeaderboardCategory", tag="1")]
+    #[prost(enumeration = "LeaderboardCategory", tag = "1")]
     pub category: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
 }
+impl ::prost::Name for GetLeaderboardRequest {
+const NAME: &'static str = "GetLeaderboardRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.GetLeaderboardRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.GetLeaderboardRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetLeaderboardResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub entries: ::prost::alloc::vec::Vec<LeaderboardEntry>,
 }
+impl ::prost::Name for GetLeaderboardResponse {
+const NAME: &'static str = "GetLeaderboardResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.GetLeaderboardResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.GetLeaderboardResponse".into() }}
 /// Take the lock for a client. Succeeds when the profile is unheld, when the
 /// caller already holds it, or when the existing claim is stale.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimModeRequest {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub discord_id: i64,
-    #[prost(enumeration="PlayMode", tag="2")]
+    #[prost(enumeration = "PlayMode", tag = "2")]
     pub mode: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub session_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ClaimModeRequest {
+const NAME: &'static str = "ClaimModeRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ClaimModeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ClaimModeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClaimModeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
     /// Who holds it now, whether or not that is the caller.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub lock: ::core::option::Option<ModeLock>,
 }
+impl ::prost::Name for ClaimModeResponse {
+const NAME: &'static str = "ClaimModeResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ClaimModeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ClaimModeResponse".into() }}
 /// Drop the lock. A caller that no longer holds it changes nothing.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseModeRequest {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub discord_id: i64,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub session_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ReleaseModeRequest {
+const NAME: &'static str = "ReleaseModeRequest";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ReleaseModeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ReleaseModeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReleaseModeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for ReleaseModeResponse {
+const NAME: &'static str = "ReleaseModeResponse";
+const PACKAGE: &'static str = "kbve.discordsh.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.discordsh.v1.ReleaseModeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.discordsh.v1.ReleaseModeResponse".into() }}
 // The dungeon: the persistent player profile behind the Discord bot's game,
 // the run history, and the leaderboards over both.
 //

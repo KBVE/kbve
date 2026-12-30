@@ -1,0 +1,103 @@
+{
+	"targets": [
+		{
+			"name": "example-postgres",
+			"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+			"project": "exampledb",
+			"cluster": "admin@example",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+			"schedule": { "cron": "0 2 * * *", "continuous": true, "max_lag_seconds": 1800 },
+			"verification": { "drill_interval_days": 90 },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+					"object_store": {
+						"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+						"bucket": "exampledb",
+						"prefix": "barman/backup",
+						"access_key_id": {
+							"kind": "CREDENTIAL_KIND_SECRET",
+							"secret": { "namespace": "exampledb", "name": "example-s3-secret", "key": "keyId" }
+						},
+						"secret_access_key": {
+							"kind": "CREDENTIAL_KIND_SECRET",
+							"secret": { "namespace": "exampledb", "name": "example-s3-secret", "key": "accessKey" }
+						},
+						"configured_by": {
+							"api_version": "barmancloud.cnpg.io/v1",
+							"kind": "ObjectStore",
+							"namespace": "exampledb",
+							"name": "example-store"
+						}
+					},
+					"retention": { "kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW", "recovery_window_days": 7 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE" },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "postgresql.cnpg.io/v1", "kind": "Cluster", "namespace": "exampledb", "name": "example-cluster" },
+				{ "api_version": "postgresql.cnpg.io/v1", "kind": "ScheduledBackup", "namespace": "exampledb", "name": "example-cluster-backup" }
+			],
+			"issues": [104],
+			"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+			"postgres": {
+				"namespace": "exampledb",
+				"cluster": "example-cluster",
+				"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+				"server_name": "example-postgres-backup",
+				"wal_compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD" }
+			}
+		},
+		{
+			"name": "game-world",
+			"description": "The Fabric server's /data: world, mods, player data and config",
+			"project": "mc",
+			"cluster": "admin@example",
+			"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+			"runner": "BACKUP_RUNNER_HOST",
+			"schedule": { "cron": "30 9 * * *" },
+			"access": {
+				"service_account_namespace": "example-games",
+				"service_account": "backup-host",
+				"rules": [
+					{ "namespace": "example-games", "api_groups": [""], "resources": ["pods"], "verbs": ["get", "list"] },
+					{ "namespace": "example-games", "api_groups": [""], "resources": ["pods/exec"], "verbs": ["create"] }
+				],
+				"token": {
+					"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+					"ci_variable": { "name": "EXAMPLE_KUBECONFIG", "protected": true, "file": true }
+				}
+			},
+			"verification": { "expect": ["data/world/level.dat"], "drill_interval_days": 90 },
+			"destinations": [
+				{
+					"kind": "BACKUP_DESTINATION_KIND_HOST",
+					"host": { "host": "examplehost", "path": "/Users/example/example-backups", "runner_tags": ["macos", "arm64"] },
+					"retention": { "kind": "BACKUP_RETENTION_KIND_GFS", "daily": 3, "weekly": 4, "monthly": 3 },
+					"compression": { "algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD", "level": 6 },
+					"encryption": { "mode": "BACKUP_ENCRYPTION_MODE_NONE" }
+				}
+			],
+			"resources": [
+				{ "api_version": "v1", "kind": "PersistentVolumeClaim", "namespace": "example-games", "name": "world-data" }
+			],
+			"issues": [82, 104],
+			"docs": ["docs/example.md"],
+			"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+			"pod_exec": {
+				"namespace": "example-games",
+				"selector": "app=game-server",
+				"container": "mc-server",
+				"paths": ["/data"],
+				"exclude": ["backups", "crash-reports", "libraries", "versions", "cache", "logs", ".fabric", ".cache"],
+				"pre": [
+					{ "argv": ["rcon-cli", "save-off"], "timeout_seconds": 30 },
+					{ "argv": ["rcon-cli", "save-all", "flush"], "timeout_seconds": 120 }
+				],
+				"post": [{ "argv": ["rcon-cli", "save-on"], "timeout_seconds": 30 }]
+			}
+		}
+	]
+}

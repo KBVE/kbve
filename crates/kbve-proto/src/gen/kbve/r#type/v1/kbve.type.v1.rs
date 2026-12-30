@@ -13,24 +13,30 @@
 
 /// ULID - 128-bit lexicographically sortable identifier.
 /// Textual form is 26 characters of Crockford Base32: \[0-9A-HJKMNP-TV-Z\]{26}
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
-#[serde(from = "crate::UlidText")]
-#[serde(into = "crate::UlidText")]
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[serde(from="crate::UlidText")]
+#[serde(into="crate::UlidText")]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Ulid {
     /// Exactly 16 bytes: 48-bit timestamp followed by 80 bits of randomness.
-    #[prost(bytes="vec", tag="1")]
+    #[prost(bytes = "vec", tag = "1")]
     pub value: ::prost::alloc::vec::Vec<u8>,
 }
+impl ::prost::Name for Ulid {
+const NAME: &'static str = "Ulid";
+const PACKAGE: &'static str = "kbve.type.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.type.v1.Ulid".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.type.v1.Ulid".into() }}
 /// UUID - 128-bit identifier as defined by RFC 4122.
 /// Textual form is 36 characters including dashes.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Uuid {
     /// Exactly 16 bytes, big-endian.
-    #[prost(bytes="vec", tag="1")]
+    #[prost(bytes = "vec", tag = "1")]
     pub value: ::prost::alloc::vec::Vec<u8>,
 }
+impl ::prost::Name for Uuid {
+const NAME: &'static str = "Uuid";
+const PACKAGE: &'static str = "kbve.type.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.type.v1.Uuid".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.type.v1.Uuid".into() }}
 // @@protoc_insertion_point(module)

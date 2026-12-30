@@ -8,14 +8,18 @@
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GdExtensionConfig {
     /// Cargo package to build: `cargo build --release -p <package>`.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub package: ::prost::alloc::string::String,
     /// Addon directory holding the .gdextension file, relative to
     /// `GameEngineConfig.project_path`. CI writes the built libraries to
     /// `<addon_path>/<platform>/`.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub addon_path: ::prost::alloc::string::String,
 }
+impl ::prost::Name for GdExtensionConfig {
+const NAME: &'static str = "GdExtensionConfig";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.GdExtensionConfig".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.GdExtensionConfig".into() }}
 /// Engine configuration for the five game pipelines.
 ///
 /// One shared message rather than per-engine fields, so `CiProject` stays flat
@@ -26,76 +30,80 @@ pub struct GdExtensionConfig {
 pub struct GameEngineConfig {
     /// Engine version pin: Unity "6000.0.30f1", UE "5.4.4", Godot "4.3-stable",
     /// Bevy the crate version.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub version: ::prost::alloc::string::String,
     /// Engine project root, relative to the repository root. The directory
     /// holding Assets/ and ProjectSettings/, or the .uproject, or project.godot,
     /// or the game crate's Cargo.toml.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub project_path: ::prost::alloc::string::String,
     /// Targets, export presets or cargo profiles to fan out into a matrix.
-    #[prost(string, repeated, tag="3")]
+    #[prost(string, repeated, tag = "3")]
     pub build_targets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration="UnityLicenseMethod", tag="17")]
+    #[prost(enumeration = "UnityLicenseMethod", tag = "17")]
     pub license_method: i32,
     /// Godot: the project uses the .NET build rather than GDScript.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub dotnet_enabled: ::core::option::Option<bool>,
     /// Extra arguments forwarded to the engine's test runner.
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub test_args: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Engine or cargo features to enable per build.
-    #[prost(string, repeated, tag="7")]
+    #[prost(string, repeated, tag = "7")]
     pub features: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Set when the game lives outside this monorepo, e.g. a private Unity
     /// project that ships public artifacts.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub external_repo_url: ::core::option::Option<::prost::alloc::string::String>,
     /// Branch or ref to clone from it. Empty is the repository default.
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub external_repo_ref: ::core::option::Option<::prost::alloc::string::String>,
     /// UE server target, e.g. chuckServerDev. Drives -target and the PVC
     /// artifact directory. Empty falls back to build.toml.
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub server_target: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="UnrealBuildConfig", tag="18")]
+    #[prost(enumeration = "UnrealBuildConfig", tag = "18")]
     pub server_config: i32,
-    #[prost(enumeration="UnrealBuildConfig", tag="19")]
+    #[prost(enumeration = "UnrealBuildConfig", tag = "19")]
     pub client_config: i32,
     /// Maps to cook. Empty means -allmaps.
-    #[prost(string, repeated, tag="13")]
+    #[prost(string, repeated, tag = "13")]
     pub maps: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Server launch game mode for the Agones fleet, e.g.
     /// /Script/Chuck.ChuckGameMode.
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub game_mode: ::core::option::Option<::prost::alloc::string::String>,
     /// UE -CustomConfig client cook layer, e.g. Beta. Empty means none.
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub custom_config: ::core::option::Option<::prost::alloc::string::String>,
     /// Unset means the project has no native library and CI skips the
     /// cross-build entirely.
-    #[prost(message, optional, tag="16")]
+    #[prost(message, optional, tag = "16")]
     pub gdextension: ::core::option::Option<GdExtensionConfig>,
     // The three below are authored on project pages and were absent from the
     // frozen schema, so every schema between the page and the workflow dropped
     // them. utils-unreal-build.yml declares all three as inputs.
 
     /// Keep UE_LOG output in a Shipping build.
-    #[prost(enumeration="UnrealToggle", tag="20")]
+    #[prost(enumeration = "UnrealToggle", tag = "20")]
     pub use_logging_in_shipping: i32,
     /// Emit debug symbols alongside the build. When on, SYMBOL_ARCHIVE_PASSWORD
     /// must be set: this repository is public and symbols are never uploaded in
     /// the clear.
-    #[prost(enumeration="UnrealToggle", tag="21")]
+    #[prost(enumeration = "UnrealToggle", tag = "21")]
     pub debug_symbols: i32,
     /// Assert after cook that the baked custom config is the one that was asked
     /// for. Gates three steps of utils-unreal-build.yml.
     ///
     /// A bool rather than an UnrealToggle because the workflow compares this
     /// input against the literal 'true' while the other two compare against '1'.
-    #[prost(bool, optional, tag="22")]
+    #[prost(bool, optional, tag = "22")]
     pub verify_baked_config: ::core::option::Option<bool>,
 }
+impl ::prost::Name for GameEngineConfig {
+const NAME: &'static str = "GameEngineConfig";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.GameEngineConfig".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.GameEngineConfig".into() }}
 /// One Steam application.
 ///
 /// Demos, the main game and DLC each get an entry sharing one CI project. The
@@ -104,21 +112,25 @@ pub struct GameEngineConfig {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SteamApp {
     /// Steamworks numeric app id, as a string for proto stability.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub app_id: ::prost::alloc::string::String,
     /// "main", "demo", "dlc-foo".
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub label: ::core::option::Option<::prost::alloc::string::String>,
     /// Inline depot override. Depots usually live in the VDF files instead.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub depot_id: ::core::option::Option<::prost::alloc::string::String>,
     /// default, beta or preview. Empty is the default branch.
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub branch: ::core::option::Option<::prost::alloc::string::String>,
     /// Branch to flip live after upload. Empty means no auto-promote.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub promote_to_branch: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for SteamApp {
+const NAME: &'static str = "SteamApp";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.SteamApp".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.SteamApp".into() }}
 /// One Factorio mod.
 ///
 /// A single CI project can publish several: agones-factorio ships both the
@@ -126,12 +138,38 @@ pub struct SteamApp {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FactorioMod {
     /// Portal slug. Must match info.json's `name` and the mods.factorio.com URL.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
     /// Repository-relative path to the folder holding info.json.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub source_path: ::prost::alloc::string::String,
 }
+impl ::prost::Name for FactorioMod {
+const NAME: &'static str = "FactorioMod";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.FactorioMod".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.FactorioMod".into() }}
+/// One port a deployment exposes through its Service, as the project doc
+/// declares it. The Service in `CiProject.service_yaml` must list exactly these,
+/// and the deployment must open every `target_port`; version-sync's
+/// check-manifests fails CI when either drifts from the doc.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServicePort {
+    /// The Service port's `name`, e.g. "bbs-ssh".
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// The port callers reach.
+    #[prost(uint32, tag = "2")]
+    pub port: u32,
+    /// The container port it lands on.
+    #[prost(uint32, tag = "3")]
+    pub target_port: u32,
+    #[prost(enumeration = "TransportProtocol", tag = "4")]
+    pub protocol: i32,
+}
+impl ::prost::Name for ServicePort {
+const NAME: &'static str = "ServicePort";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ServicePort".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ServicePort".into() }}
 /// Kubernetes deployment metadata, which drives label generation for pods,
 /// services and Argo Applications, plus graph visualisation and monitoring tag
 /// extraction.
@@ -141,25 +179,29 @@ pub struct FactorioMod {
 /// pipeline, owner from `CiProject.author`, part_of from `CiProject.key`.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct KubeMetadata {
-    #[prost(enumeration="KubeStack", tag="8")]
+    #[prost(enumeration = "KubeStack", tag = "8")]
     pub stack: i32,
-    #[prost(enumeration="KubeEnvironment", tag="9")]
+    #[prost(enumeration = "KubeEnvironment", tag = "9")]
     pub environment: i32,
-    #[prost(enumeration="KubeTier", tag="10")]
+    #[prost(enumeration = "KubeTier", tag = "10")]
     pub tier: i32,
-    #[prost(enumeration="KubeCriticality", tag="11")]
+    #[prost(enumeration = "KubeCriticality", tag = "11")]
     pub criticality: i32,
     /// Team or maintainer, as `kbve.com/owner`. Free-form: it is a GitHub login
     /// or a team name.
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub owner: ::core::option::Option<::prost::alloc::string::String>,
     /// Sub-component, as `app.kubernetes.io/component`, e.g. rcon, vnc-auth.
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub component: ::core::option::Option<::prost::alloc::string::String>,
     /// Parent application, as `app.kubernetes.io/part-of`. Defaults to the key.
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub part_of: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for KubeMetadata {
+const NAME: &'static str = "KubeMetadata";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.KubeMetadata".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.KubeMetadata".into() }}
 /// Storefronts, mod platforms and package indexes outside GitHub, GHCR and
 /// PyPI. Consumed by `utils-external-publish.yml` after a successful build.
 ///
@@ -167,180 +209,283 @@ pub struct KubeMetadata {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ExternalPublish {
     /// Modrinth project id for the mod, with a loader such as fabric or forge.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub modrinth_mod_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Modrinth project id for the modpack, with the mrpack loader.
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub modrinth_pack_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="ReleaseChannel", tag="9")]
+    #[prost(enumeration = "ReleaseChannel", tag = "9")]
     pub modrinth_version_type: i32,
-    #[prost(string, repeated, tag="63")]
+    #[prost(string, repeated, tag = "63")]
     pub modrinth_game_versions: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="64")]
+    #[prost(string, repeated, tag = "64")]
     pub modrinth_loaders: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Newest versions to keep; older ones are pruned. Unset means three.
-    #[prost(uint32, optional, tag="6")]
+    #[prost(uint32, optional, tag = "6")]
     pub modrinth_retain_count: ::core::option::Option<u32>,
     /// When set, CI keeps one featured slot per project and replaces its file
     /// every publish, then patches the slot's version_number to the current
     /// semver. The version_id stays stable, so Modrinth Servers and Pyro linkage
     /// never break while the displayed version stays current. Disables
     /// per-publish version creation and the retain-and-prune above.
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub modrinth_rolling_version: ::core::option::Option<::prost::alloc::string::String>,
     /// For Modrinth `minecraft_java_server` projects. When set, CI posts a
     /// version per release and patches the v3 server listing to point at the
     /// latest mrpack, preserving the address across publishes. Needs the
     /// MODRINTH_SESSION secret: a PAT cannot edit v3 server listings.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub modrinth_server_address: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub itch_user: ::core::option::Option<::prost::alloc::string::String>,
     /// Preferred over the legacy CiProject.itch_game_id.
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub itch_game: ::core::option::Option<::prost::alloc::string::String>,
     /// butler channel, e.g. "html5" or "win64".
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub itch_channel: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="23")]
+    #[prost(message, repeated, tag = "23")]
     pub steam_apps: ::prost::alloc::vec::Vec<SteamApp>,
     /// Bundle identifier, e.g. com.kbve.foo.
-    #[prost(string, optional, tag="30")]
+    #[prost(string, optional, tag = "30")]
     pub apple_bundle_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Numeric App Store id.
-    #[prost(string, optional, tag="31")]
+    #[prost(string, optional, tag = "31")]
     pub apple_app_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="32")]
+    #[prost(string, optional, tag = "32")]
     pub apple_team_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Package name, e.g. com.kbve.foo.
-    #[prost(string, optional, tag="40")]
+    #[prost(string, optional, tag = "40")]
     pub google_play_package: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="GooglePlayTrack", tag="65")]
+    #[prost(enumeration = "GooglePlayTrack", tag = "65")]
     pub google_play_track: i32,
-    #[prost(string, optional, tag="50")]
+    #[prost(string, optional, tag = "50")]
     pub curseforge_project_id: ::core::option::Option<::prost::alloc::string::String>,
     /// Separate modpack project id, when the pack is its own project.
-    #[prost(string, optional, tag="51")]
+    #[prost(string, optional, tag = "51")]
     pub curseforge_pack_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="ReleaseChannel", tag="66")]
+    #[prost(enumeration = "ReleaseChannel", tag = "66")]
     pub curseforge_release_type: i32,
-    #[prost(message, repeated, tag="62")]
+    #[prost(message, repeated, tag = "62")]
     pub factorio_mods: ::prost::alloc::vec::Vec<FactorioMod>,
 }
+impl ::prost::Name for ExternalPublish {
+const NAME: &'static str = "ExternalPublish";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ExternalPublish".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ExternalPublish".into() }}
+/// One more thing a project page releases on its own: an image, a game build, a
+/// mobile app, a package. Field numbers match CiProject's.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ReleasePart {
+    #[prost(string, tag = "1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(enumeration = "DispatchPipeline", tag = "3")]
+    pub pipeline: i32,
+    #[prost(string, optional, tag = "4")]
+    pub app_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "5")]
+    pub package_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "6")]
+    pub pypi_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "7")]
+    pub plugin_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "8")]
+    pub plugin_path: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "9")]
+    pub dependency_plugins: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "11")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "13")]
+    pub source_path: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "14")]
+    pub version_toml: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "15")]
+    pub version: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "33")]
+    pub version_source: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(enumeration = "ProjectStatus", tag = "39")]
+    pub status: i32,
+    #[prost(string, optional, tag = "21")]
+    pub min_engine_version: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "22")]
+    pub supported_platforms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "23")]
+    pub runner: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "24")]
+    pub image: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "25")]
+    pub e2e_name: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "26")]
+    pub deployment_yaml: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, repeated, tag = "36")]
+    pub deployment_yamls: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "27")]
+    pub version_target: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag = "28")]
+    pub has_test: ::core::option::Option<bool>,
+    #[prost(string, optional, tag = "29")]
+    pub target: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(enumeration = "TestFramework", tag = "31")]
+    pub test_framework: i32,
+    #[prost(string, optional, tag = "32")]
+    pub shell_path: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag = "34")]
+    pub external_publish: ::core::option::Option<ExternalPublish>,
+    #[prost(message, optional, tag = "35")]
+    pub engine: ::core::option::Option<GameEngineConfig>,
+    #[prost(message, optional, tag = "37")]
+    pub kube: ::core::option::Option<KubeMetadata>,
+    #[prost(string, optional, tag = "40")]
+    pub service_yaml: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, repeated, tag = "41")]
+    pub ports: ::prost::alloc::vec::Vec<ServicePort>,
+    #[prost(string, optional, tag = "42")]
+    pub ssh_host_key: ::core::option::Option<::prost::alloc::string::String>,
+}
+impl ::prost::Name for ReleasePart {
+const NAME: &'static str = "ReleasePart";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ReleasePart".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ReleasePart".into() }}
 /// A tracked item. One entry is one fan-out dispatch from `ci-main.yml`.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CiProject {
     /// Alteration output key, e.g. "droid", "ue_kbvezstd".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(enumeration="DispatchPipeline", tag="3")]
+    #[prost(enumeration = "DispatchPipeline", tag = "3")]
     pub pipeline: i32,
     /// At least one identifier per pipeline kind.
     /// Docker app name.
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub app_name: ::core::option::Option<::prost::alloc::string::String>,
     /// Package or project name for an npm, crates or python publish.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub package_name: ::core::option::Option<::prost::alloc::string::String>,
     /// PyPI distribution name.
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub pypi_name: ::core::option::Option<::prost::alloc::string::String>,
     /// UE plugin name, matching the .uplugin filename.
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub plugin_name: ::core::option::Option<::prost::alloc::string::String>,
     /// Plugin directory, relative to the repository root.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub plugin_path: ::core::option::Option<::prost::alloc::string::String>,
     /// Space-separated dependency plugin paths.
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub dependency_plugins: ::core::option::Option<::prost::alloc::string::String>,
     /// Legacy itch.io game id. ExternalPublish.itch_game supersedes it.
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub itch_game_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="12")]
+    #[prost(string, repeated, tag = "12")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Source directory, relative to the repository root.
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub source_path: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub version_toml: ::core::option::Option<::prost::alloc::string::String>,
     /// Release version, semver.
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub version: ::core::option::Option<::prost::alloc::string::String>,
     /// Version source file -- Cargo.toml, package.json -- when the project sits
     /// outside the default path convention.
-    #[prost(string, optional, tag="33")]
+    #[prost(string, optional, tag = "33")]
     pub version_source: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="16")]
+    #[prost(string, optional, tag = "16")]
     pub author: ::core::option::Option<::prost::alloc::string::String>,
     /// SPDX identifier, or KBVE for the proprietary licence.
-    #[prost(string, optional, tag="17")]
+    #[prost(string, optional, tag = "17")]
     pub license: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="18")]
+    #[prost(string, optional, tag = "18")]
     pub repository_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="19")]
+    #[prost(string, optional, tag = "19")]
     pub homepage_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="ProjectStatus", tag="39")]
+    #[prost(enumeration = "ProjectStatus", tag = "39")]
     pub status: i32,
     /// Minimum UE version, e.g. "5.4".
-    #[prost(string, optional, tag="21")]
+    #[prost(string, optional, tag = "21")]
     pub min_engine_version: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="22")]
+    #[prost(string, repeated, tag = "22")]
     pub supported_platforms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// CI runner label, e.g. "ubuntu-latest", "arc-runner-set".
-    #[prost(string, optional, tag="23")]
+    #[prost(string, optional, tag = "23")]
     pub runner: ::core::option::Option<::prost::alloc::string::String>,
     /// Docker image name without the registry, e.g. "kbve/edge".
-    #[prost(string, optional, tag="24")]
+    #[prost(string, optional, tag = "24")]
     pub image: ::core::option::Option<::prost::alloc::string::String>,
     /// E2E project name, e.g. "edge-e2e".
-    #[prost(string, optional, tag="25")]
+    #[prost(string, optional, tag = "25")]
     pub e2e_name: ::core::option::Option<::prost::alloc::string::String>,
     /// Kube deployment manifest, relative to the repository root.
-    #[prost(string, optional, tag="26")]
+    #[prost(string, optional, tag = "26")]
     pub deployment_yaml: ::core::option::Option<::prost::alloc::string::String>,
     /// Multi-pin variant: manifests sharing one image tag, such as arc-runner
     /// Helm values.
-    #[prost(string, repeated, tag="36")]
+    #[prost(string, repeated, tag = "36")]
     pub deployment_yamls: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Build manifest to sync the version into: Cargo.toml, deno.json.
-    #[prost(string, optional, tag="27")]
+    #[prost(string, optional, tag = "27")]
     pub version_target: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="28")]
+    #[prost(bool, optional, tag = "28")]
     pub has_test: ::core::option::Option<bool>,
     /// Build target override. Default is "build".
-    #[prost(string, optional, tag="29")]
+    #[prost(string, optional, tag = "29")]
     pub target: ::core::option::Option<::prost::alloc::string::String>,
     /// Project name when it differs from the key.
-    #[prost(string, optional, tag="30")]
+    #[prost(string, optional, tag = "30")]
     pub nx_project: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="TestFramework", tag="31")]
+    #[prost(enumeration = "TestFramework", tag = "31")]
     pub test_framework: i32,
     /// Monorepo shell project path for the ue5_server pipeline, e.g.
     /// "apps/chuckrpg/unreal".
-    #[prost(string, optional, tag="32")]
+    #[prost(string, optional, tag = "32")]
     pub shell_path: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="34")]
+    #[prost(message, optional, tag = "34")]
     pub external_publish: ::core::option::Option<ExternalPublish>,
     /// Required when the pipeline is one of the five game-engine pipelines.
-    #[prost(message, optional, tag="35")]
+    #[prost(message, optional, tag = "35")]
     pub engine: ::core::option::Option<GameEngineConfig>,
-    #[prost(message, optional, tag="37")]
+    #[prost(message, optional, tag = "37")]
     pub kube: ::core::option::Option<KubeMetadata>,
     /// Page presentation. Read only by BentoDoc.astro; CI dispatch ignores it.
-    #[prost(message, optional, tag="38")]
+    #[prost(message, optional, tag = "38")]
     pub bento: ::core::option::Option<super::super::bento::v1::BentoDoc>,
+    /// Service manifest holding the ports below, relative to the repository root.
+    #[prost(string, optional, tag = "40")]
+    pub service_yaml: ::core::option::Option<::prost::alloc::string::String>,
+    /// Every port the Service exposes. The doc is the record: the manifests are
+    /// checked against it, not the other way round.
+    #[prost(message, repeated, tag = "41")]
+    pub ports: ::prost::alloc::vec::Vec<ServicePort>,
+    /// Public fingerprint of the SSH host key the deployment serves, as
+    /// `ssh-keygen -l` prints it: "SHA256:...". The key itself is sealed; the
+    /// deployment passes this to the process as SSH_HOST_KEY_FINGERPRINT, which
+    /// refuses to serve a key that does not match.
+    #[prost(string, optional, tag = "42")]
+    pub ssh_host_key: ::core::option::Option<::prost::alloc::string::String>,
+    /// Releases beside this page's own, each dispatched as its own entry.
+    #[prost(message, repeated, tag = "43")]
+    pub parts: ::prost::alloc::vec::Vec<ReleasePart>,
 }
+impl ::prost::Name for CiProject {
+const NAME: &'static str = "CiProject";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.CiProject".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.CiProject".into() }}
 /// The whole registry, flat.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CiRegistry {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub projects: ::prost::alloc::vec::Vec<CiProject>,
 }
+impl ::prost::Name for CiRegistry {
+const NAME: &'static str = "CiRegistry";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.CiRegistry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.CiRegistry".into() }}
 // The CI dispatch registry: every monorepo project that fans out of
 // `ci-main.yml`, and what each pipeline needs to know about it.
 //
@@ -371,6 +516,8 @@ pub enum DispatchPipeline {
     BevyGame = 10,
     /// Vite web game bundle, to itch.io as html5.
     ViteGame = 11,
+    /// React Native app, to the App Store and Google Play.
+    Mobile = 12,
 }
 impl DispatchPipeline {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -391,6 +538,7 @@ impl DispatchPipeline {
             Self::UnrealGame => "DISPATCH_PIPELINE_UNREAL_GAME",
             Self::BevyGame => "DISPATCH_PIPELINE_BEVY_GAME",
             Self::ViteGame => "DISPATCH_PIPELINE_VITE_GAME",
+            Self::Mobile => "DISPATCH_PIPELINE_MOBILE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -408,6 +556,7 @@ impl DispatchPipeline {
             "DISPATCH_PIPELINE_UNREAL_GAME" => Some(Self::UnrealGame),
             "DISPATCH_PIPELINE_BEVY_GAME" => Some(Self::BevyGame),
             "DISPATCH_PIPELINE_VITE_GAME" => Some(Self::ViteGame),
+            "DISPATCH_PIPELINE_MOBILE" => Some(Self::Mobile),
             _ => None,
         }
     }
@@ -473,7 +622,8 @@ impl TestFramework {
         }
     }
 }
-/// Where a project is in its life. 90 pages are active and 22 beta.
+/// Where a project is in its life. Alpha was appended rather than placed before
+/// beta, so the numbers already on the wire keep their meaning.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ProjectStatus {
@@ -482,6 +632,7 @@ pub enum ProjectStatus {
     Beta = 2,
     Deprecated = 3,
     Archived = 4,
+    Alpha = 5,
 }
 impl ProjectStatus {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -495,6 +646,7 @@ impl ProjectStatus {
             Self::Beta => "PROJECT_STATUS_BETA",
             Self::Deprecated => "PROJECT_STATUS_DEPRECATED",
             Self::Archived => "PROJECT_STATUS_ARCHIVED",
+            Self::Alpha => "PROJECT_STATUS_ALPHA",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -505,6 +657,7 @@ impl ProjectStatus {
             "PROJECT_STATUS_BETA" => Some(Self::Beta),
             "PROJECT_STATUS_DEPRECATED" => Some(Self::Deprecated),
             "PROJECT_STATUS_ARCHIVED" => Some(Self::Archived),
+            "PROJECT_STATUS_ALPHA" => Some(Self::Alpha),
             _ => None,
         }
     }
@@ -519,6 +672,8 @@ pub enum KubeStack {
     Application = 3,
     Data = 4,
     Tooling = 5,
+    /// The platform's own front door: kube/kbve's Application carries it.
+    Core = 6,
 }
 impl KubeStack {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -533,6 +688,7 @@ impl KubeStack {
             Self::Application => "KUBE_STACK_APPLICATION",
             Self::Data => "KUBE_STACK_DATA",
             Self::Tooling => "KUBE_STACK_TOOLING",
+            Self::Core => "KUBE_STACK_CORE",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -544,6 +700,37 @@ impl KubeStack {
             "KUBE_STACK_APPLICATION" => Some(Self::Application),
             "KUBE_STACK_DATA" => Some(Self::Data),
             "KUBE_STACK_TOOLING" => Some(Self::Tooling),
+            "KUBE_STACK_CORE" => Some(Self::Core),
+            _ => None,
+        }
+    }
+}
+/// Transport of a port a deployment exposes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum TransportProtocol {
+    Unspecified = 0,
+    Tcp = 1,
+    Udp = 2,
+}
+impl TransportProtocol {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "TRANSPORT_PROTOCOL_UNSPECIFIED",
+            Self::Tcp => "TRANSPORT_PROTOCOL_TCP",
+            Self::Udp => "TRANSPORT_PROTOCOL_UDP",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "TRANSPORT_PROTOCOL_UNSPECIFIED" => Some(Self::Unspecified),
+            "TRANSPORT_PROTOCOL_TCP" => Some(Self::Tcp),
+            "TRANSPORT_PROTOCOL_UDP" => Some(Self::Udp),
             _ => None,
         }
     }
@@ -842,4 +1029,195 @@ impl UnrealToggle {
         }
     }
 }
+// The workspace project's GitLab runners and the jobs on and waiting for them,
+// read by services/dashboard-proxy:
+//    POST /dashboard/ci/runners/list  ListRunnersRequest -> ListRunnersResponse
+// Needs DASHBOARD_VIEW or a key with ops:read. gitlab.com's own shared runners
+// are left out.
+//
+// Proto3 JSON with the proto's field names.
+
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListRunnersRequest {
+}
+impl ::prost::Name for ListRunnersRequest {
+const NAME: &'static str = "ListRunnersRequest";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ListRunnersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ListRunnersRequest".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListRunnersResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub runners: ::prost::alloc::vec::Vec<CiRunner>,
+    /// Oldest first.
+    #[prost(message, repeated, tag = "2")]
+    pub running: ::prost::alloc::vec::Vec<CiRunnerJob>,
+    /// Pending jobs, oldest first.
+    #[prost(message, repeated, tag = "3")]
+    pub waiting: ::prost::alloc::vec::Vec<CiRunnerJob>,
+    /// GitLab held more running or waiting jobs than the one page read.
+    #[prost(bool, tag = "4")]
+    pub truncated: bool,
+}
+impl ::prost::Name for ListRunnersResponse {
+const NAME: &'static str = "ListRunnersResponse";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ListRunnersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ListRunnersResponse".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiRunner {
+    #[prost(int64, tag = "1")]
+    pub id: i64,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// GitLab's runner status: online, offline, stale or never_contacted.
+    #[prost(string, tag = "3")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(bool, tag = "4")]
+    pub paused: bool,
+    /// Unset when GitLab would not give the runner's details.
+    #[prost(message, optional, tag = "5")]
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub detail: ::core::option::Option<CiRunnerDetail>,
+}
+impl ::prost::Name for CiRunner {
+const NAME: &'static str = "CiRunner";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.CiRunner".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.CiRunner".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiRunnerDetail {
+    #[prost(string, repeated, tag = "1")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// RFC 3339, as GitLab gives it; empty when it has never called in.
+    #[prost(string, tag = "2")]
+    pub contacted_at: ::prost::alloc::string::String,
+}
+impl ::prost::Name for CiRunnerDetail {
+const NAME: &'static str = "CiRunnerDetail";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.CiRunnerDetail".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.CiRunnerDetail".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CiRunnerJob {
+    #[prost(int64, tag = "1")]
+    pub id: i64,
+    #[prost(string, tag = "2")]
+    pub name: ::prost::alloc::string::String,
+    /// A branch or tag, or refs/merge-requests/<iid>/head.
+    #[prost(string, tag = "3")]
+    pub r#ref: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub web_url: ::prost::alloc::string::String,
+    /// What a runner must carry to take the job; empty for any.
+    #[prost(string, repeated, tag = "5")]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// RFC 3339: when it started, or was created while it waits.
+    #[prost(string, tag = "6")]
+    pub since: ::prost::alloc::string::String,
+    /// Unset while it waits.
+    #[prost(int64, optional, tag = "7")]
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub runner_id: ::core::option::Option<i64>,
+}
+impl ::prost::Name for CiRunnerJob {
+const NAME: &'static str = "CiRunnerJob";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.CiRunnerJob".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.CiRunnerJob".into() }}
+// GitLab pipeline schedules that services/dashboard-proxy may play on demand,
+// each known by an allowlisted name, never by id:
+//    POST /dashboard/ci/schedules/list  ListSchedulesRequest -> ListSchedulesResponse
+//    POST /dashboard/ci/schedules/run   RunScheduleRequest   -> RunScheduleResponse
+// List needs DASHBOARD_VIEW or a key with ops:read; run needs DASHBOARD_MANAGE
+// or a key with ops:run.
+//
+// Proto3 JSON with the proto's field names.
+
+#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSchedulesRequest {
+}
+impl ::prost::Name for ListSchedulesRequest {
+const NAME: &'static str = "ListSchedulesRequest";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ListSchedulesRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ListSchedulesRequest".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSchedulesResponse {
+    #[prost(message, repeated, tag = "1")]
+    pub schedules: ::prost::alloc::vec::Vec<Schedule>,
+}
+impl ::prost::Name for ListSchedulesResponse {
+const NAME: &'static str = "ListSchedulesResponse";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.ListSchedulesResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.ListSchedulesResponse".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Schedule {
+    /// The allowlist name, e.g. dashboard-feeds.
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub description: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub cron: ::prost::alloc::string::String,
+    #[prost(string, tag = "4")]
+    pub cron_timezone: ::prost::alloc::string::String,
+    #[prost(bool, tag = "5")]
+    pub active: bool,
+    /// RFC 3339, as GitLab gives it; empty when unknown.
+    #[prost(string, tag = "6")]
+    pub next_run_at: ::prost::alloc::string::String,
+    /// Unset until the schedule has run once.
+    #[prost(message, optional, tag = "7")]
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub last_pipeline: ::core::option::Option<SchedulePipeline>,
+}
+impl ::prost::Name for Schedule {
+const NAME: &'static str = "Schedule";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.Schedule".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.Schedule".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SchedulePipeline {
+    #[prost(int64, tag = "1")]
+    pub id: i64,
+    /// GitLab's pipeline status: created, pending, running, success, failed, ...
+    #[prost(string, tag = "2")]
+    pub status: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub web_url: ::prost::alloc::string::String,
+}
+impl ::prost::Name for SchedulePipeline {
+const NAME: &'static str = "SchedulePipeline";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.SchedulePipeline".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.SchedulePipeline".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RunScheduleRequest {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+}
+impl ::prost::Name for RunScheduleRequest {
+const NAME: &'static str = "RunScheduleRequest";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.RunScheduleRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.RunScheduleRequest".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RunScheduleResponse {
+    #[prost(string, tag = "1")]
+    pub name: ::prost::alloc::string::String,
+    /// The pipeline the play started, once GitLab names it; unset if it had not
+    /// within the wait, when the schedule's pipelines page is the place to look.
+    #[prost(message, optional, tag = "2")]
+    #[serde(skip_serializing_if="Option::is_none")]
+    pub pipeline: ::core::option::Option<SchedulePipeline>,
+    #[prost(string, tag = "3")]
+    pub pipelines_url: ::prost::alloc::string::String,
+}
+impl ::prost::Name for RunScheduleResponse {
+const NAME: &'static str = "RunScheduleResponse";
+const PACKAGE: &'static str = "kbve.ci.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.ci.v1.RunScheduleResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.ci.v1.RunScheduleResponse".into() }}
 // @@protoc_insertion_point(module)

@@ -5,73 +5,156 @@
 /// The MDX frontmatter under docs/spelldb/*.mdx is the
 /// source of truth; this message is the wire and codegen shape every consumer
 /// decodes.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
-#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Spell {
     /// Stable identity. `id` is the canonical machine identifier; `ref` is the
     /// human-authored slug that matches the MDX filename; `key` is the dense
     /// index used by client-side lookup tables.
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub r#ref: ::prost::alloc::string::String,
-    #[prost(uint32, tag="3")]
+    #[prost(uint32, tag = "3")]
     pub key: u32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
     /// The school a spell draws from is an elemental affinity, so it uses the
     /// shared Element rather than a spell-local copy of the same list.
-    #[prost(enumeration="super::super::common::v1::Element", tag="6")]
+    #[prost(enumeration = "super::super::common::v1::Element", tag = "6")]
     pub school: i32,
-    #[prost(enumeration="SpellTarget", tag="7")]
+    #[prost(enumeration = "SpellTarget", tag = "7")]
     pub target: i32,
-    #[prost(enumeration="SpellEffect", tag="8")]
+    #[prost(enumeration = "SpellEffect", tag = "8")]
     pub effect: i32,
-    #[prost(enumeration="super::super::common::v1::Rarity", tag="9")]
+    #[prost(enumeration = "super::super::common::v1::Rarity", tag = "9")]
     pub rarity: i32,
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub emoji: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub img: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(uint32, optional, tag="12")]
+    #[prost(uint32, optional, tag = "12")]
     pub mana_cost: ::core::option::Option<u32>,
-    #[prost(uint32, optional, tag="13")]
+    #[prost(uint32, optional, tag = "13")]
     pub cooldown_ms: ::core::option::Option<u32>,
-    #[prost(uint32, optional, tag="14")]
+    #[prost(uint32, optional, tag = "14")]
     pub cast_time_ms: ::core::option::Option<u32>,
-    #[prost(uint32, optional, tag="15")]
+    #[prost(uint32, optional, tag = "15")]
     pub range: ::core::option::Option<u32>,
-    #[prost(uint32, optional, tag="16")]
+    #[prost(uint32, optional, tag = "16")]
     pub radius: ::core::option::Option<u32>,
-    #[prost(int32, optional, tag="17")]
+    #[prost(int32, optional, tag = "17")]
     pub power: ::core::option::Option<i32>,
-    #[prost(uint32, optional, tag="18")]
+    /// World time for a spell that stays on a body or raises one, so a minute here
+    /// is a minute on the world's clock; how long it flies its whole range for a
+    /// projectile that hurts; real time for the rest.
+    #[prost(uint32, optional, tag = "18")]
     pub duration_ms: ::core::option::Option<u32>,
-    #[prost(uint32, optional, tag="19")]
+    #[prost(uint32, optional, tag = "19")]
     pub level_req: ::core::option::Option<u32>,
     /// Status effect this spell applies, by ref. Empty when effect is not
     /// SPELL_EFFECT_STATUS.
-    #[prost(string, optional, tag="20")]
+    #[prost(string, optional, tag = "20")]
     pub status_ref: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="21")]
+    #[prost(bool, optional, tag = "21")]
     pub drafted: ::core::option::Option<bool>,
+    /// Health put back on the body it lands on, in whole points, for a spell
+    /// whose `power` already means something else.
+    #[prost(uint32, optional, tag = "22")]
+    pub mend: ::core::option::Option<u32>,
+    /// What it does beside whoever it meets.
+    #[prost(message, optional, tag = "23")]
+    pub splash: ::core::option::Option<SpellSplash>,
+    /// How a thrown one goes on through whoever it meets.
+    #[prost(message, optional, tag = "24")]
+    pub pierce: ::core::option::Option<SpellPierce>,
+    /// For a spell that comes down as many bolts.
+    #[prost(message, optional, tag = "25")]
+    pub storm: ::core::option::Option<SpellStorm>,
+    /// How long a whole cast sets who it meets alight, in real time.
+    #[prost(uint32, optional, tag = "26")]
+    pub burn_ms: ::core::option::Option<u32>,
+    /// How long after one hold the same body can be held again, in real time.
+    #[prost(uint32, optional, tag = "27")]
+    pub rehold_ms: ::core::option::Option<u32>,
+    /// How often a channel strikes, in real time.
+    #[prost(uint32, optional, tag = "28")]
+    pub every_ms: ::core::option::Option<u32>,
 }
+impl ::prost::Name for Spell {
+const NAME: &'static str = "Spell";
+const PACKAGE: &'static str = "kbve.spell.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.spell.v1.Spell".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.spell.v1.Spell".into() }}
+/// What a spell does to those near where it lands.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct SpellSplash {
+    /// How far it reaches, in the unit of `range`. The spell's `radius` if unset.
+    #[prost(float, optional, tag = "1")]
+    pub radius: ::core::option::Option<f32>,
+    /// What it does beside, as a share of what it does to whom it meets.
+    #[prost(float, optional, tag = "2")]
+    pub share: ::core::option::Option<f32>,
+    /// What is left of that at the edge, from nought to one.
+    #[prost(float, optional, tag = "3")]
+    pub edge: ::core::option::Option<f32>,
+    /// How long those beside burn, as a share of `burn_ms`.
+    #[prost(float, optional, tag = "4")]
+    pub burn_share: ::core::option::Option<f32>,
+}
+impl ::prost::Name for SpellSplash {
+const NAME: &'static str = "SpellSplash";
+const PACKAGE: &'static str = "kbve.spell.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.spell.v1.SpellSplash".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.spell.v1.SpellSplash".into() }}
+/// How a thrown spell goes through bodies.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct SpellPierce {
+    /// How many it can meet, the first included.
+    #[prost(uint32, tag = "1")]
+    pub bodies: u32,
+    /// What each leaves of what it does to the next, from nought to one.
+    #[prost(float, tag = "2")]
+    pub keeps: f32,
+}
+impl ::prost::Name for SpellPierce {
+const NAME: &'static str = "SpellPierce";
+const PACKAGE: &'static str = "kbve.spell.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.spell.v1.SpellPierce".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.spell.v1.SpellPierce".into() }}
+/// A spell of many bolts.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, Copy, PartialEq, ::prost::Message)]
+pub struct SpellStorm {
+    #[prost(uint32, tag = "1")]
+    pub bolts: u32,
+    /// How many of them go for somebody, as a share.
+    #[prost(float, tag = "2")]
+    pub aimed: f32,
+    /// How many of one storm's bolts the same body feels.
+    #[prost(uint32, tag = "3")]
+    pub per_body: u32,
+}
+impl ::prost::Name for SpellStorm {
+const NAME: &'static str = "SpellStorm";
+const PACKAGE: &'static str = "kbve.spell.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.spell.v1.SpellStorm".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.spell.v1.SpellStorm".into() }}
 /// Every spell, as shipped to clients.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SpellRegistry {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meta: ::core::option::Option<super::super::common::v1::RegistryMeta>,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub spells: ::prost::alloc::vec::Vec<Spell>,
 }
+impl ::prost::Name for SpellRegistry {
+const NAME: &'static str = "SpellRegistry";
+const PACKAGE: &'static str = "kbve.spell.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.spell.v1.SpellRegistry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.spell.v1.SpellRegistry".into() }}
 /// How the spell selects what it hits.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum SpellTarget {
@@ -117,8 +200,7 @@ impl SpellTarget {
     }
 }
 /// Primary outcome the spell resolves to on the server.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum SpellEffect {

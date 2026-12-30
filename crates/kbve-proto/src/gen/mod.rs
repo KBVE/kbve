@@ -1,10 +1,31 @@
 // @generated
 pub mod kbve {
+    pub mod agent {
+        // @@protoc_insertion_point(attribute:kbve.agent.v1)
+        pub mod v1 {
+            include!("kbve/agent/v1/kbve.agent.v1.rs");
+            // @@protoc_insertion_point(kbve.agent.v1)
+        }
+    }
+    pub mod article {
+        // @@protoc_insertion_point(attribute:kbve.article.v1)
+        pub mod v1 {
+            include!("kbve/article/v1/kbve.article.v1.rs");
+            // @@protoc_insertion_point(kbve.article.v1)
+        }
+    }
     pub mod asset {
         // @@protoc_insertion_point(attribute:kbve.asset.v1)
         pub mod v1 {
             include!("kbve/asset/v1/kbve.asset.v1.rs");
             // @@protoc_insertion_point(kbve.asset.v1)
+        }
+    }
+    pub mod battle {
+        // @@protoc_insertion_point(attribute:kbve.battle.v1)
+        pub mod v1 {
+            include!("kbve/battle/v1/kbve.battle.v1.rs");
+            // @@protoc_insertion_point(kbve.battle.v1)
         }
     }
     pub mod bento {
@@ -14,11 +35,32 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.bento.v1)
         }
     }
+    pub mod bones {
+        // @@protoc_insertion_point(attribute:kbve.bones.v1)
+        pub mod v1 {
+            include!("kbve/bones/v1/kbve.bones.v1.rs");
+            // @@protoc_insertion_point(kbve.bones.v1)
+        }
+    }
+    pub mod calling {
+        // @@protoc_insertion_point(attribute:kbve.calling.v1)
+        pub mod v1 {
+            include!("kbve/calling/v1/kbve.calling.v1.rs");
+            // @@protoc_insertion_point(kbve.calling.v1)
+        }
+    }
     pub mod chat {
         // @@protoc_insertion_point(attribute:kbve.chat.v1)
         pub mod v1 {
             include!("kbve/chat/v1/kbve.chat.v1.rs");
             // @@protoc_insertion_point(kbve.chat.v1)
+        }
+    }
+    pub mod chuckrpg {
+        // @@protoc_insertion_point(attribute:kbve.chuckrpg.v1)
+        pub mod v1 {
+            include!("kbve/chuckrpg/v1/kbve.chuckrpg.v1.rs");
+            // @@protoc_insertion_point(kbve.chuckrpg.v1)
         }
     }
     pub mod ci {
@@ -61,6 +103,13 @@ pub mod kbve {
         pub mod v1 {
             include!("kbve/empire/v1/kbve.empire.v1.rs");
             // @@protoc_insertion_point(kbve.empire.v1)
+        }
+    }
+    pub mod feeds {
+        // @@protoc_insertion_point(attribute:kbve.feeds.v1)
+        pub mod v1 {
+            include!("kbve/feeds/v1/kbve.feeds.v1.rs");
+            // @@protoc_insertion_point(kbve.feeds.v1)
         }
     }
     pub mod forum {
@@ -112,6 +161,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.jobboard.v1)
         }
     }
+    pub mod mail {
+        // @@protoc_insertion_point(attribute:kbve.mail.v1)
+        pub mod v1 {
+            include!("kbve/mail/v1/kbve.mail.v1.rs");
+            // @@protoc_insertion_point(kbve.mail.v1)
+        }
+    }
     pub mod map {
         // @@protoc_insertion_point(attribute:kbve.map.v1)
         pub mod v1 {
@@ -133,11 +189,25 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.mc.v1)
         }
     }
+    pub mod media {
+        // @@protoc_insertion_point(attribute:kbve.media.v1)
+        pub mod v1 {
+            include!("kbve/media/v1/kbve.media.v1.rs");
+            // @@protoc_insertion_point(kbve.media.v1)
+        }
+    }
     pub mod meme {
         // @@protoc_insertion_point(attribute:kbve.meme.v1)
         pub mod v1 {
             include!("kbve/meme/v1/kbve.meme.v1.rs");
             // @@protoc_insertion_point(kbve.meme.v1)
+        }
+    }
+    pub mod memory {
+        // @@protoc_insertion_point(attribute:kbve.memory.v1)
+        pub mod v1 {
+            include!("kbve/memory/v1/kbve.memory.v1.rs");
+            // @@protoc_insertion_point(kbve.memory.v1)
         }
     }
     pub mod npc {
@@ -154,6 +224,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.osrs.v1)
         }
     }
+    pub mod platform {
+        // @@protoc_insertion_point(attribute:kbve.platform.v1)
+        pub mod v1 {
+            include!("kbve/platform/v1/kbve.platform.v1.rs");
+            // @@protoc_insertion_point(kbve.platform.v1)
+        }
+    }
     pub mod portfolio {
         // @@protoc_insertion_point(attribute:kbve.portfolio.v1)
         pub mod v1 {
@@ -166,6 +243,13 @@ pub mod kbve {
         pub mod v1 {
             include!("kbve/profession/v1/kbve.profession.v1.rs");
             // @@protoc_insertion_point(kbve.profession.v1)
+        }
+    }
+    pub mod profile {
+        // @@protoc_insertion_point(attribute:kbve.profile.v1)
+        pub mod v1 {
+            include!("kbve/profile/v1/kbve.profile.v1.rs");
+            // @@protoc_insertion_point(kbve.profile.v1)
         }
     }
     pub mod quest {
@@ -182,6 +266,13 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.type.v1)
         }
     }
+    pub mod rareicon {
+        // @@protoc_insertion_point(attribute:kbve.rareicon.v1)
+        pub mod v1 {
+            include!("kbve/rareicon/v1/kbve.rareicon.v1.rs");
+            // @@protoc_insertion_point(kbve.rareicon.v1)
+        }
+    }
     pub mod redis {
         // @@protoc_insertion_point(attribute:kbve.redis.v1)
         pub mod v1 {
@@ -194,6 +285,13 @@ pub mod kbve {
         pub mod v1 {
             include!("kbve/rows/v1/kbve.rows.v1.rs");
             // @@protoc_insertion_point(kbve.rows.v1)
+        }
+    }
+    pub mod rule {
+        // @@protoc_insertion_point(attribute:kbve.rule.v1)
+        pub mod v1 {
+            include!("kbve/rule/v1/kbve.rule.v1.rs");
+            // @@protoc_insertion_point(kbve.rule.v1)
         }
     }
     pub mod spell {
@@ -210,11 +308,25 @@ pub mod kbve {
             // @@protoc_insertion_point(kbve.staff.v1)
         }
     }
+    pub mod status {
+        // @@protoc_insertion_point(attribute:kbve.status.v1)
+        pub mod v1 {
+            include!("kbve/status/v1/kbve.status.v1.rs");
+            // @@protoc_insertion_point(kbve.status.v1)
+        }
+    }
     pub mod twitch {
         // @@protoc_insertion_point(attribute:kbve.twitch.v1)
         pub mod v1 {
             include!("kbve/twitch/v1/kbve.twitch.v1.rs");
             // @@protoc_insertion_point(kbve.twitch.v1)
+        }
+    }
+    pub mod vehicle {
+        // @@protoc_insertion_point(attribute:kbve.vehicle.v1)
+        pub mod v1 {
+            include!("kbve/vehicle/v1/kbve.vehicle.v1.rs");
+            // @@protoc_insertion_point(kbve.vehicle.v1)
         }
     }
     pub mod vm {

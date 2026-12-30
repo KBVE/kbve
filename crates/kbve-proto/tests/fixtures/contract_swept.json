@@ -1,0 +1,93 @@
+{
+	"events": [
+		{
+			"at": "2026-12-24T03:47:55.771037+00:00",
+			"kind": "proposed",
+			"actor_id": "ee8251b6-6a88-4d48-9139-7614fcb15342",
+			"event_id": 44,
+			"actor_role": "poster",
+			"terms_version": 1
+		},
+		{
+			"at": "2026-12-24T03:47:55.796386+00:00",
+			"kind": "accepted",
+			"actor_id": "aa41e1d8-baff-4a2e-a825-a89c4b11a080",
+			"event_id": 46,
+			"actor_role": "taker",
+			"terms_version": 1
+		},
+		{
+			"at": "2026-12-24T03:47:55.803824+00:00",
+			"kind": "accepted",
+			"actor_id": "0d9ca7fa-2372-4070-9f1b-52fd3ccc0e91",
+			"event_id": 48,
+			"actor_role": "arbiter",
+			"terms_version": 1
+		},
+		{
+			"at": "2026-12-24T03:47:55.803824+00:00",
+			"kind": "activated",
+			"actor_id": "0d9ca7fa-2372-4070-9f1b-52fd3ccc0e91",
+			"event_id": 52,
+			"ledger_id": 38,
+			"actor_role": "arbiter",
+			"terms_version": 1
+		},
+		{
+			"at": "2026-12-24T03:47:55.837681+00:00",
+			"kind": "dispute_opened",
+			"reason": "unpaid",
+			"actor_id": "aa41e1d8-baff-4a2e-a825-a89c4b11a080",
+			"event_id": 56,
+			"actor_role": "taker",
+			"terms_version": 1
+		},
+		{
+			"at": "2026-12-24T03:47:56.000709+00:00",
+			"kind": "escalated",
+			"reason": "dispute_deadline passed",
+			"event_id": 67,
+			"terms_version": 1
+		}
+	],
+	"contract": {
+		"total": 300,
+		"status": "completed",
+		"currency": "credits",
+		"taker_id": "aa41e1d8-baff-4a2e-a825-a89c4b11a080",
+		"escalated": true,
+		"poster_id": "ee8251b6-6a88-4d48-9139-7614fcb15342",
+		"arbiter_id": "0d9ca7fa-2372-4070-9f1b-52fd3ccc0e91",
+		"created_at": "2026-12-24T03:47:55.771037+00:00",
+		"milestones": [
+			{
+				"seq": 1,
+				"title": "sketch",
+				"amount": 100,
+				"status": "released",
+				"to_taker": 100,
+				"to_poster": 0,
+				"settled_at": "2026-12-24T03:47:56.062364+00:00"
+			},
+			{
+				"seq": 2,
+				"title": "final",
+				"amount": 200,
+				"status": "released",
+				"to_taker": 200,
+				"to_poster": 0,
+				"settled_at": "2026-12-24T03:47:56.075928+00:00"
+			}
+		],
+		"updated_at": "2026-12-24T03:47:56.075928+00:00",
+		"arbiter_fee": 30,
+		"contract_id": "01a2a629-a105-e22a-4588-b19a7e95136e",
+		"activated_at": "2026-12-24T03:47:55.803824+00:00",
+		"terms_version": 1,
+		"dispute_deadline": "2026-12-24T03:47:55.936562+00:00",
+		"dispute_opened_at": "2026-12-24T03:47:55.837681+00:00",
+		"taker_accepted_at": "2026-12-24T03:47:55.796386+00:00",
+		"poster_accepted_at": "2026-12-24T03:47:55.771037+00:00",
+		"arbiter_accepted_at": "2026-12-24T03:47:55.803824+00:00"
+	}
+}

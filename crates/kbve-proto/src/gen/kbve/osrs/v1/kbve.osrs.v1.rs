@@ -8,33 +8,45 @@
 /// `kbve.common.v1.ItemAmount` carries one.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ItemRef {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub id: i64,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub slug: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ItemRef {
+const NAME: &'static str = "ItemRef";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.ItemRef".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.ItemRef".into() }}
 /// One skill level an item or action requires.
 ///
 /// Replaces a 23-field message with one `optional int32` per skill, where adding
 /// a skill was a schema change and nothing could iterate the requirements.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SkillRequirement {
-    #[prost(enumeration="Skill", tag="1")]
+    #[prost(enumeration = "Skill", tag = "1")]
     pub skill: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub level: i32,
 }
+impl ::prost::Name for SkillRequirement {
+const NAME: &'static str = "SkillRequirement";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.SkillRequirement".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.SkillRequirement".into() }}
 /// What an item or action requires before it can be used.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Requirements {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub skills: ::prost::alloc::vec::Vec<SkillRequirement>,
     /// Quest that must be complete, by name.
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub quest: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Requirements {
+const NAME: &'static str = "Requirements";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Requirements".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Requirements".into() }}
 // Old School RuneScape item catalogue.
 //
 // Migrated from `packages/data/proto/kbve/osrs.proto`, where it was one
@@ -203,103 +215,151 @@ impl Facility {
 /// Another item worth linking to from this one.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RelatedItem {
-    #[prost(int64, optional, tag="1")]
+    #[prost(int64, optional, tag = "1")]
     pub item_id: ::core::option::Option<i64>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub item_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="Relationship", tag="3")]
+    #[prost(enumeration = "Relationship", tag = "3")]
     pub relationship: i32,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub slug: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for RelatedItem {
+const NAME: &'static str = "RelatedItem";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.RelatedItem".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.RelatedItem".into() }}
 /// A prose section of an item page, indexable on its own.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ContentSection {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub heading: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub body: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub anchor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ContentSection {
+const NAME: &'static str = "ContentSection";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.ContentSection".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.ContentSection".into() }}
 /// The written description of an item.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct About {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub text: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub sections: ::prost::alloc::vec::Vec<ContentSection>,
 }
+impl ::prost::Name for About {
+const NAME: &'static str = "About";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.About".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.About".into() }}
 /// One question and answer, for the page accordion and its JSON-LD.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FaqEntry {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub question: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub answer: ::prost::alloc::string::String,
 }
+impl ::prost::Name for FaqEntry {
+const NAME: &'static str = "FaqEntry";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.FaqEntry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.FaqEntry".into() }}
 /// Page metadata.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Meta {
     /// Around 160 characters.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="2")]
+    #[prost(string, repeated, tag = "2")]
     pub keywords: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub og_image: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub canonical: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Meta {
+const NAME: &'static str = "Meta";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Meta".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Meta".into() }}
 /// The back-reference every member of a family carries.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FamilyRef {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub family_slug: ::prost::alloc::string::String,
-    #[prost(enumeration="FamilyRole", tag="2")]
+    #[prost(enumeration = "FamilyRole", tag = "2")]
     pub role: i32,
     /// Which dose, when the role is DOSE.
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub dose: ::core::option::Option<i32>,
 }
+impl ::prost::Name for FamilyRef {
+const NAME: &'static str = "FamilyRef";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.FamilyRef".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.FamilyRef".into() }}
 /// One member, as listed on the family page.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FamilyMember {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub id: i64,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub icon: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="FamilyRole", tag="5")]
+    #[prost(enumeration = "FamilyRole", tag = "5")]
     pub role: i32,
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub dose: ::core::option::Option<i32>,
     /// Coins. int64 because OSRS's own cash cap is int32 max, so any total of
     /// these overflows a 32-bit field.
-    #[prost(int64, optional, tag="7")]
+    #[prost(int64, optional, tag = "7")]
     pub value: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub lowalch: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub highalch: ::core::option::Option<i64>,
 }
+impl ::prost::Name for FamilyMember {
+const NAME: &'static str = "FamilyMember";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.FamilyMember".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.FamilyMember".into() }}
 /// The roster, carried by the canonical family page.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Family {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(enumeration="FamilyType", tag="3")]
+    #[prost(enumeration = "FamilyType", tag = "3")]
     pub r#type: i32,
-    #[prost(int64, optional, tag="4")]
+    #[prost(int64, optional, tag = "4")]
     pub canonical_id: ::core::option::Option<i64>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub members: ::prost::alloc::vec::Vec<FamilyMember>,
 }
+impl ::prost::Name for Family {
+const NAME: &'static str = "Family";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Family".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Family".into() }}
+/// The OSRS Wiki page an item's text was adapted from, for the CC BY-NC-SA
+/// credit the page has to carry.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct WikiSource {
+    #[prost(string, tag = "1")]
+    pub wiki_url: ::prost::alloc::string::String,
+    #[prost(string, optional, tag = "2")]
+    pub license: ::core::option::Option<::prost::alloc::string::String>,
+    /// The day the text was taken, as YYYY-MM-DD.
+    #[prost(string, optional, tag = "3")]
+    pub wiki_fetched_at: ::core::option::Option<::prost::alloc::string::String>,
+}
+impl ::prost::Name for WikiSource {
+const NAME: &'static str = "WikiSource";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.WikiSource".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.WikiSource".into() }}
 /// How one item relates to another.
 ///
 /// The enum existed in the frozen schema and was never used: RelatedItem carried
@@ -426,131 +486,155 @@ impl FamilyType {
 /// decided by the field that holds it.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CombatBonus {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub stab: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub slash: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub crush: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub magic: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub ranged: ::core::option::Option<i32>,
 }
+impl ::prost::Name for CombatBonus {
+const NAME: &'static str = "CombatBonus";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.CombatBonus".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.CombatBonus".into() }}
 /// Bonuses that are not per-style.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct OtherBonus {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub melee_strength: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub ranged_strength: ::core::option::Option<i32>,
     /// Percentage, so 5 means +5%.
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub magic_damage: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub prayer: ::core::option::Option<i32>,
 }
+impl ::prost::Name for OtherBonus {
+const NAME: &'static str = "OtherBonus";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.OtherBonus".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.OtherBonus".into() }}
 /// Stats for an item that can be worn or wielded.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Equipment {
-    #[prost(enumeration="Slot", tag="1")]
+    #[prost(enumeration = "Slot", tag = "1")]
     pub slot: i32,
-    #[prost(enumeration="WeaponType", tag="2")]
+    #[prost(enumeration = "WeaponType", tag = "2")]
     pub weapon_type: i32,
     /// Kilograms.
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub weight: ::core::option::Option<f32>,
     /// Game ticks between attacks, 1-10.
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub attack_speed: ::core::option::Option<i32>,
     /// Tiles, 1-10.
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub attack_range: ::core::option::Option<i32>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub tradeable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub degradable: ::core::option::Option<bool>,
     /// Hours of combat before it degrades.
-    #[prost(float, optional, tag="8")]
+    #[prost(float, optional, tag = "8")]
     pub degrade_hours: ::core::option::Option<f32>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub requirements: ::core::option::Option<Requirements>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub attack_bonus: ::core::option::Option<CombatBonus>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub defence_bonus: ::core::option::Option<CombatBonus>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub other_bonus: ::core::option::Option<OtherBonus>,
 }
+impl ::prost::Name for Equipment {
+const NAME: &'static str = "Equipment";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Equipment".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Equipment".into() }}
 /// A weapon's special attack.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SpecialAttack {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
     /// Percentage of the special attack bar, 0-100.
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub energy: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
     /// Multiplier, so 2 is double accuracy.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub accuracy_modifier: ::core::option::Option<f32>,
     /// Multiplier, so 1.25 is +25% damage.
-    #[prost(float, optional, tag="5")]
+    #[prost(float, optional, tag = "5")]
     pub damage_modifier: ::core::option::Option<f32>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub heals: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub drains_defence: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="8")]
+    #[prost(bool, optional, tag = "8")]
     pub drains_stats: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="9")]
+    #[prost(bool, optional, tag = "9")]
     pub freezes: ::core::option::Option<bool>,
     /// Ticks.
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub freeze_duration: ::core::option::Option<i32>,
 }
+impl ::prost::Name for SpecialAttack {
+const NAME: &'static str = "SpecialAttack";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.SpecialAttack".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.SpecialAttack".into() }}
 /// What wearing several pieces of one set gives.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SetBonus {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub set_name: ::core::option::Option<::prost::alloc::string::String>,
     /// 2-5.
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub pieces_required: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub pieces: ::prost::alloc::vec::Vec<ItemRef>,
 }
+impl ::prost::Name for SetBonus {
+const NAME: &'static str = "SetBonus";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.SetBonus".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.SetBonus".into() }}
 /// Arrows, bolts, darts and thrown weapons.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Ammunition {
-    #[prost(enumeration="AmmunitionType", tag="1")]
+    #[prost(enumeration = "AmmunitionType", tag = "1")]
     pub r#type: i32,
-    #[prost(enumeration="MaterialTier", tag="2")]
+    #[prost(enumeration = "MaterialTier", tag = "2")]
     pub tier: i32,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub ranged_strength: ::core::option::Option<i32>,
     /// Gem enchantment, as on ruby bolts (e).
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub enchanted: ::core::option::Option<bool>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub enchant_effect: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub enchant_description: ::core::option::Option<::prost::alloc::string::String>,
     /// Proc chance, zero to one.
-    #[prost(float, optional, tag="7")]
+    #[prost(float, optional, tag = "7")]
     pub proc_rate_pvm: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="8")]
+    #[prost(float, optional, tag = "8")]
     pub proc_rate_pvp: ::core::option::Option<f32>,
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub enchant_magic_level: ::core::option::Option<i32>,
-    #[prost(string, repeated, tag="11")]
+    #[prost(string, repeated, tag = "11")]
     pub enchant_runes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="9")]
+    #[prost(string, repeated, tag = "9")]
     pub compatible_weapons: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Ammunition {
+const NAME: &'static str = "Ammunition";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Ammunition".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Ammunition".into() }}
 /// What an item is worn or wielded in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -804,119 +888,147 @@ impl MaterialTier {
 /// consumer does not have to parse prose to sort or total a drop table.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DropQuantity {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub text: ::prost::alloc::string::String,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub min: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub max: ::core::option::Option<i32>,
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub noted: ::core::option::Option<bool>,
 }
+impl ::prost::Name for DropQuantity {
+const NAME: &'static str = "DropQuantity";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.DropQuantity".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.DropQuantity".into() }}
 /// How likely a drop is.
 ///
 /// "1/128" as written, plus the fraction it denotes. A rate the wiki gives only
 /// in words leaves the numbers unset.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DropRate {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub text: ::prost::alloc::string::String,
-    #[prost(int64, optional, tag="2")]
+    #[prost(int64, optional, tag = "2")]
     pub numerator: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="3")]
+    #[prost(int64, optional, tag = "3")]
     pub denominator: ::core::option::Option<i64>,
 }
+impl ::prost::Name for DropRate {
+const NAME: &'static str = "DropRate";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.DropRate".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.DropRate".into() }}
 /// One monster or NPC that drops an item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DropSource {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub source: ::prost::alloc::string::String,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub combat_level: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub quantity: ::core::option::Option<DropQuantity>,
-    #[prost(enumeration="DropRarity", tag="4")]
+    #[prost(enumeration = "DropRarity", tag = "4")]
     pub rarity: i32,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub rate: ::core::option::Option<DropRate>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub members_only: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub wilderness: ::core::option::Option<bool>,
 }
+impl ::prost::Name for DropSource {
+const NAME: &'static str = "DropSource";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.DropSource".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.DropSource".into() }}
 /// One shop that sells an item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShopSource {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub shop_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub location: ::core::option::Option<::prost::alloc::string::String>,
     /// As written, because it is not always a number: a shop can sell something
     /// for "Free".
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub price_text: ::core::option::Option<::prost::alloc::string::String>,
     /// The numeric price, when there is one.
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub price: ::core::option::Option<i64>,
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub stock: ::core::option::Option<i32>,
     /// "coins", "tokkul", and so on.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub currency: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ShopSource {
+const NAME: &'static str = "ShopSource";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.ShopSource".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.ShopSource".into() }}
 /// Gathering an item from the world rather than buying or killing for it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SkillingSource {
-    #[prost(enumeration="Skill", optional, tag="1")]
+    #[prost(enumeration = "Skill", optional, tag = "1")]
     pub skill: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub level: ::core::option::Option<i32>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub xp: ::core::option::Option<f32>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub location: ::core::option::Option<::prost::alloc::string::String>,
     /// e.g. "Net fishing", "Barb-tail harpoon".
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub method: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="6")]
+    #[prost(float, optional, tag = "6")]
     pub catch_rate: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="7")]
+    #[prost(float, optional, tag = "7")]
     pub success_rate: ::core::option::Option<f32>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub tool: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub bait: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="10")]
+    #[prost(bool, optional, tag = "10")]
     pub members_only: ::core::option::Option<bool>,
 }
+impl ::prost::Name for SkillingSource {
+const NAME: &'static str = "SkillingSource";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.SkillingSource".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.SkillingSource".into() }}
 /// What an item has to do with clue scrolls.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TreasureTrail {
-    #[prost(enumeration="TreasureTrailTier", tag="1")]
+    #[prost(enumeration = "TreasureTrailTier", tag = "1")]
     pub tier: i32,
-    #[prost(string, repeated, tag="2")]
+    #[prost(string, repeated, tag = "2")]
     pub emotes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub stash_location: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="4")]
+    #[prost(string, repeated, tag = "4")]
     pub required_items: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Whether the item is a reward rather than a requirement.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub is_reward: ::core::option::Option<bool>,
-    #[prost(enumeration="TreasureTrailTier", repeated, tag="6")]
+    #[prost(enumeration = "TreasureTrailTier", repeated, tag = "6")]
     pub reward_tiers: ::prost::alloc::vec::Vec<i32>,
 }
+impl ::prost::Name for TreasureTrail {
+const NAME: &'static str = "TreasureTrail";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.TreasureTrail".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.TreasureTrail".into() }}
 /// One ingredient a recipe consumes or keeps.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RecipeMaterial {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub item: ::core::option::Option<ItemRef>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub quantity: i32,
     /// Whether making the item uses this up. A hammer is not consumed.
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub consumed: bool,
 }
+impl ::prost::Name for RecipeMaterial {
+const NAME: &'static str = "RecipeMaterial";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.RecipeMaterial".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.RecipeMaterial".into() }}
 /// How an item is made.
 ///
 /// Kept in the osrs domain rather than folded into item.CraftingRecipe or
@@ -927,21 +1039,25 @@ pub struct RecipeMaterial {
 /// decisions neither has made yet.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Recipe {
-    #[prost(enumeration="Skill", optional, tag="1")]
+    #[prost(enumeration = "Skill", optional, tag = "1")]
     pub skill: ::core::option::Option<i32>,
     /// 0-99.
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub level: ::core::option::Option<i32>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub xp: ::core::option::Option<f32>,
-    #[prost(enumeration="Facility", optional, tag="4")]
+    #[prost(enumeration = "Facility", optional, tag = "4")]
     pub facility: ::core::option::Option<i32>,
     /// Game ticks per action.
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub ticks: ::core::option::Option<i32>,
-    #[prost(message, repeated, tag="6")]
+    #[prost(message, repeated, tag = "6")]
     pub materials: ::prost::alloc::vec::Vec<RecipeMaterial>,
 }
+impl ::prost::Name for Recipe {
+const NAME: &'static str = "Recipe";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Recipe".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Recipe".into() }}
 /// How often a monster drops something.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -1029,19 +1145,23 @@ impl TreasureTrailTier {
 /// What one dose of a potion does.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Effect {
-    #[prost(enumeration="Skill", optional, tag="1")]
+    #[prost(enumeration = "Skill", optional, tag = "1")]
     pub stat: ::core::option::Option<i32>,
-    #[prost(enumeration="BoostType", tag="2")]
+    #[prost(enumeration = "BoostType", tag = "2")]
     pub boost_type: i32,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub boost_value: ::core::option::Option<i32>,
     /// e.g. "floor(level * 0.15) + 2".
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub boost_formula: ::core::option::Option<::prost::alloc::string::String>,
     /// Ticks.
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub duration: ::core::option::Option<i32>,
 }
+impl ::prost::Name for Effect {
+const NAME: &'static str = "Effect";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Effect".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Effect".into() }}
 /// Anything that can be eaten or drunk.
 ///
 /// One message rather than three. OSRSConsumable and OSRSFood both carried
@@ -1052,172 +1172,208 @@ pub struct Effect {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Consumable {
     /// Hitpoints restored.
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub heals: ::core::option::Option<i32>,
     /// e.g. "floor(max_hp * 0.06)".
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub heals_formula: ::core::option::Option<::prost::alloc::string::String>,
     /// Whether it can take you above your maximum, as an anglerfish does.
-    #[prost(bool, optional, tag="3")]
+    #[prost(bool, optional, tag = "3")]
     pub overheal: ::core::option::Option<bool>,
     /// Potion doses, 0-4.
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub doses: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub herblore_level: ::core::option::Option<i32>,
-    #[prost(message, repeated, tag="6")]
+    #[prost(message, repeated, tag = "6")]
     pub effects: ::prost::alloc::vec::Vec<Effect>,
 }
+impl ::prost::Name for Consumable {
+const NAME: &'static str = "Consumable";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Consumable".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Consumable".into() }}
 /// The chance of burning at one level.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct CookingBurnRate {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub level: i32,
     /// Success rate on a fire, zero to one.
-    #[prost(float, optional, tag="2")]
+    #[prost(float, optional, tag = "2")]
     pub fire_rate: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub range_rate: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub gauntlets_rate: ::core::option::Option<f32>,
 }
+impl ::prost::Name for CookingBurnRate {
+const NAME: &'static str = "CookingBurnRate";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.CookingBurnRate".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.CookingBurnRate".into() }}
 /// What it takes to cook something, and what happens when it goes wrong.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Cooking {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub level: ::core::option::Option<i32>,
-    #[prost(float, optional, tag="2")]
+    #[prost(float, optional, tag = "2")]
     pub xp: ::core::option::Option<f32>,
     /// The level at which you stop burning it on a fire.
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub stop_burn_level: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub stop_burn_level_gauntlets: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub stop_burn_level_hosidius: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub raw_item: ::core::option::Option<ItemRef>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub burnt_item: ::core::option::Option<ItemRef>,
     /// Game ticks per cook.
-    #[prost(int32, optional, tag="8")]
+    #[prost(int32, optional, tag = "8")]
     pub ticks: ::core::option::Option<i32>,
-    #[prost(message, repeated, tag="9")]
+    #[prost(message, repeated, tag = "9")]
     pub burn_rates: ::prost::alloc::vec::Vec<CookingBurnRate>,
 }
+impl ::prost::Name for Cooking {
+const NAME: &'static str = "Cooking";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Cooking".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Cooking".into() }}
 /// Prayer experience for bones and ashes, by where they are offered.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Prayer {
-    #[prost(float, optional, tag="1")]
+    #[prost(float, optional, tag = "1")]
     pub xp_bury: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="2")]
+    #[prost(float, optional, tag = "2")]
     pub xp_gilded_altar: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub xp_chaos_altar: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub xp_ectofuntus: ::core::option::Option<f32>,
 }
+impl ::prost::Name for Prayer {
+const NAME: &'static str = "Prayer";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Prayer".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Prayer".into() }}
 /// Getting an item out of the world with a gathering skill.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Gathering {
-    #[prost(enumeration="Skill", tag="1")]
+    #[prost(enumeration = "Skill", tag = "1")]
     pub skill: i32,
     /// 1-99.
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub level: i32,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub xp: ::core::option::Option<f32>,
-    #[prost(string, repeated, tag="4")]
+    #[prost(string, repeated, tag = "4")]
     pub locations: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub tool: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub members_only: ::core::option::Option<bool>,
 }
+impl ::prost::Name for Gathering {
+const NAME: &'static str = "Gathering";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Gathering".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Gathering".into() }}
 /// Growing something, from either end: the seed or what it produces.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Farming {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub level: ::core::option::Option<i32>,
-    #[prost(float, optional, tag="2")]
+    #[prost(float, optional, tag = "2")]
     pub plant_xp: ::core::option::Option<f32>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub harvest_xp: ::core::option::Option<f32>,
     /// Trees give experience for checking their health.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub check_health_xp: ::core::option::Option<f32>,
-    #[prost(enumeration="PatchType", tag="5")]
+    #[prost(enumeration = "PatchType", tag = "5")]
     pub patch_type: i32,
     /// Minutes to fully grow.
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub growth_time: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="15")]
+    #[prost(int32, optional, tag = "15")]
     pub growth_cycles: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="16")]
+    #[prost(int32, optional, tag = "16")]
     pub cycle_minutes: ::core::option::Option<i32>,
     /// What the farmer wants to watch it, e.g. "1 basket of apples".
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub payment: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub payment_item: ::core::option::Option<ItemRef>,
     /// Set on the produce, naming its seed; and on the seed, naming its produce.
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub seed: ::core::option::Option<ItemRef>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub produce: ::core::option::Option<ItemRef>,
-    #[prost(int32, optional, tag="12")]
+    #[prost(int32, optional, tag = "12")]
     pub min_yield: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="13")]
+    #[prost(int32, optional, tag = "13")]
     pub max_yield: ::core::option::Option<i32>,
-    #[prost(enumeration="CompostType", tag="14")]
+    #[prost(enumeration = "CompostType", tag = "14")]
     pub compost_type: i32,
     /// Immune to disease, as the Hespori is.
-    #[prost(bool, optional, tag="18")]
+    #[prost(bool, optional, tag = "18")]
     pub disease_free: ::core::option::Option<bool>,
 }
+impl ::prost::Name for Farming {
+const NAME: &'static str = "Farming";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Farming".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Farming".into() }}
 /// What Slayer has to do with an item.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Slayer {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub level: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub master: ::core::option::Option<::prost::alloc::string::String>,
     /// Weighting in the master's assignment table.
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub task_weight: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub category: ::core::option::Option<::prost::alloc::string::String>,
     /// Whether you must be on the task to obtain or use it.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub requires_task: ::core::option::Option<bool>,
 }
+impl ::prost::Name for Slayer {
+const NAME: &'static str = "Slayer";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Slayer".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Slayer".into() }}
 /// Building something in a player-owned house.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Construction {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub level: ::core::option::Option<i32>,
-    #[prost(float, optional, tag="2")]
+    #[prost(float, optional, tag = "2")]
     pub xp: ::core::option::Option<f32>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub room: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub hotspot: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub flatpack: ::core::option::Option<bool>,
     /// The furniture this flatpack becomes.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub built_item: ::core::option::Option<ItemRef>,
 }
+impl ::prost::Name for Construction {
+const NAME: &'static str = "Construction";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Construction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Construction".into() }}
 /// What an item is made of, for the resource items that are a material.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Material {
     /// e.g. "log", "ore", "bone", "hide".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub r#type: ::prost::alloc::string::String,
     /// e.g. "low", "mid", "mid-high", "high".
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub tier: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Material {
+const NAME: &'static str = "Material";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Material".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Material".into() }}
 /// How a boost is worked out.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -1360,138 +1516,162 @@ impl CompostType {
 /// Somewhere an item can take you.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TeleportDestination {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub location: ::core::option::Option<::prost::alloc::string::String>,
     /// e.g. "Completion of Desert Treasure".
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub requirements: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub members_only: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub wilderness: ::core::option::Option<bool>,
 }
+impl ::prost::Name for TeleportDestination {
+const NAME: &'static str = "TeleportDestination";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.TeleportDestination".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.TeleportDestination".into() }}
 /// An item's teleports.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Teleport {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub destinations: ::prost::alloc::vec::Vec<TeleportDestination>,
     /// Zero means unlimited.
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub charges: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub recharge_method: ::core::option::Option<::prost::alloc::string::String>,
     /// Coins.
-    #[prost(int64, optional, tag="4")]
+    #[prost(int64, optional, tag = "4")]
     pub recharge_cost: ::core::option::Option<i64>,
-    #[prost(enumeration="TeleportType", tag="5")]
+    #[prost(enumeration = "TeleportType", tag = "5")]
     pub r#type: i32,
     /// Spell teleports only.
-    #[prost(enumeration="Spellbook", tag="6")]
+    #[prost(enumeration = "Spellbook", tag = "6")]
     pub spellbook: i32,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub magic_level: ::core::option::Option<i32>,
-    #[prost(string, repeated, tag="8")]
+    #[prost(string, repeated, tag = "8")]
     pub runes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="9")]
+    #[prost(float, optional, tag = "9")]
     pub magic_xp: ::core::option::Option<f32>,
 }
+impl ::prost::Name for Teleport {
+const NAME: &'static str = "Teleport";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Teleport".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Teleport".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct QuestRequirement {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub quest_name: ::prost::alloc::string::String,
-    #[prost(enumeration="QuestRole", tag="2")]
+    #[prost(enumeration = "QuestRole", tag = "2")]
     pub role: i32,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub quantity: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub notes: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for QuestRequirement {
+const NAME: &'static str = "QuestRequirement";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.QuestRequirement".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.QuestRequirement".into() }}
 /// Something an item does on its own, as distinct from a special attack.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PassiveEffect {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="PassiveTrigger", tag="3")]
+    #[prost(enumeration = "PassiveTrigger", tag = "3")]
     pub trigger: i32,
     /// Zero to one, when the trigger is CHANCE.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub chance: ::core::option::Option<f32>,
-    #[prost(enumeration="Skill", optional, tag="5")]
+    #[prost(enumeration = "Skill", optional, tag = "5")]
     pub affected_skill: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub boost_value: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub boost_formula: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for PassiveEffect {
+const NAME: &'static str = "PassiveEffect";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.PassiveEffect".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.PassiveEffect".into() }}
 /// How an item wears out, and what it costs to keep it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Charges {
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub max_charges: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub charge_cost_item: ::core::option::Option<ItemRef>,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub charges_per_item: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub degrade_to: ::core::option::Option<ItemRef>,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub repairable: ::core::option::Option<bool>,
     /// Coins.
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub repair_cost: ::core::option::Option<i64>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub repair_npc: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="8")]
+    #[prost(float, optional, tag = "8")]
     pub combat_hours: ::core::option::Option<f32>,
 }
+impl ::prost::Name for Charges {
+const NAME: &'static str = "Charges";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Charges".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Charges".into() }}
 /// The wiki infobox.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ItemProperties {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub release_date: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub update: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="3")]
+    #[prost(bool, optional, tag = "3")]
     pub tradeable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub tradeable_ge: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub stackable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub noteable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub equipable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="8")]
+    #[prost(bool, optional, tag = "8")]
     pub edible: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="9")]
+    #[prost(bool, optional, tag = "9")]
     pub quest_item: ::core::option::Option<bool>,
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub quest: ::core::option::Option<::prost::alloc::string::String>,
     /// Right-click options in the inventory.
-    #[prost(string, repeated, tag="11")]
+    #[prost(string, repeated, tag = "11")]
     pub options: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="12")]
+    #[prost(bool, optional, tag = "12")]
     pub bankable: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="13")]
+    #[prost(bool, optional, tag = "13")]
     pub placeholder: ::core::option::Option<bool>,
     /// Kilograms, for items that are not equipment.
-    #[prost(float, optional, tag="14")]
+    #[prost(float, optional, tag = "14")]
     pub weight: ::core::option::Option<f32>,
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub destroy: ::core::option::Option<::prost::alloc::string::String>,
     /// Ground respawn, in ticks.
-    #[prost(int32, optional, tag="16")]
+    #[prost(int32, optional, tag = "16")]
     pub respawn: ::core::option::Option<i32>,
-    #[prost(string, repeated, tag="17")]
+    #[prost(string, repeated, tag = "17")]
     pub worn_options: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Not everything can be alchemised.
-    #[prost(bool, optional, tag="18")]
+    #[prost(bool, optional, tag = "18")]
     pub alchable: ::core::option::Option<bool>,
 }
+impl ::prost::Name for ItemProperties {
+const NAME: &'static str = "ItemProperties";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.ItemProperties".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.ItemProperties".into() }}
 /// One item.
 ///
 /// Still one message with every subsystem hanging off it, as in the frozen
@@ -1501,114 +1681,124 @@ pub struct ItemProperties {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Item {
     /// The game's own id.
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub id: i64,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub examine: ::prost::alloc::string::String,
-    #[prost(bool, tag="5")]
+    #[prost(bool, tag = "5")]
     pub members: bool,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub icon: ::prost::alloc::string::String,
     /// Coins. int64 throughout: OSRS's cash cap is int32 max, so any aggregate of
     /// these -- a stack, an inventory, a family roster total -- overflows a 32-bit
     /// field at exactly the point the game stops counting.
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub value: i64,
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub lowalch: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub highalch: ::core::option::Option<i64>,
-    #[prost(message, optional, tag="48")]
+    #[prost(message, optional, tag = "48")]
     pub trading_rules: ::core::option::Option<super::super::asset::v1::TradingRules>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub equipment: ::core::option::Option<Equipment>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub special_attack: ::core::option::Option<SpecialAttack>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub set_bonus: ::core::option::Option<SetBonus>,
     /// Renamed from drop_sources: the downstream Zod config was already renaming
     /// it to drop_table on the way out.
-    #[prost(message, repeated, tag="14")]
+    #[prost(message, repeated, tag = "14")]
     pub drop_table: ::prost::alloc::vec::Vec<DropSource>,
-    #[prost(message, repeated, tag="15")]
+    #[prost(message, repeated, tag = "15")]
     pub shops: ::prost::alloc::vec::Vec<ShopSource>,
-    #[prost(message, repeated, tag="16")]
+    #[prost(message, repeated, tag = "16")]
     pub skilling_sources: ::prost::alloc::vec::Vec<SkillingSource>,
-    #[prost(message, repeated, tag="17")]
+    #[prost(message, repeated, tag = "17")]
     pub recipes: ::prost::alloc::vec::Vec<Recipe>,
-    #[prost(message, optional, tag="49")]
+    #[prost(message, optional, tag = "49")]
     pub potion: ::core::option::Option<Consumable>,
-    #[prost(message, optional, tag="20")]
+    #[prost(message, optional, tag = "20")]
     pub cooking: ::core::option::Option<Cooking>,
-    #[prost(message, repeated, tag="21")]
+    #[prost(message, repeated, tag = "21")]
     pub related_items: ::prost::alloc::vec::Vec<RelatedItem>,
-    #[prost(message, optional, tag="22")]
+    #[prost(message, optional, tag = "22")]
     pub treasure_trail: ::core::option::Option<TreasureTrail>,
-    #[prost(message, optional, tag="23")]
+    #[prost(message, optional, tag = "23")]
     pub properties: ::core::option::Option<ItemProperties>,
-    #[prost(message, optional, tag="24")]
+    #[prost(message, optional, tag = "24")]
     pub meta: ::core::option::Option<Meta>,
-    #[prost(message, optional, tag="50")]
+    #[prost(message, optional, tag = "50")]
     pub quote: ::core::option::Option<super::super::market::v1::Quote>,
-    #[prost(message, optional, tag="51")]
+    #[prost(message, optional, tag = "51")]
     pub strategy: ::core::option::Option<super::super::market::v1::Strategy>,
-    #[prost(message, optional, tag="26")]
+    #[prost(message, optional, tag = "26")]
     pub about: ::core::option::Option<About>,
-    #[prost(string, repeated, tag="28")]
+    #[prost(string, repeated, tag = "28")]
     pub trading_tips: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="29")]
+    #[prost(message, optional, tag = "29")]
     pub material: ::core::option::Option<Material>,
-    #[prost(message, optional, tag="30")]
+    #[prost(message, optional, tag = "30")]
     pub prayer: ::core::option::Option<Prayer>,
-    #[prost(message, optional, tag="31")]
+    #[prost(message, optional, tag = "31")]
     pub gathering: ::core::option::Option<Gathering>,
-    #[prost(message, optional, tag="32")]
+    #[prost(message, optional, tag = "32")]
     pub teleport: ::core::option::Option<Teleport>,
-    #[prost(message, repeated, tag="52")]
+    #[prost(message, repeated, tag = "52")]
     pub quests: ::prost::alloc::vec::Vec<QuestRequirement>,
-    #[prost(message, optional, tag="34")]
+    #[prost(message, optional, tag = "34")]
     pub farming: ::core::option::Option<Farming>,
-    #[prost(message, optional, tag="35")]
+    #[prost(message, optional, tag = "35")]
     pub charges: ::core::option::Option<Charges>,
-    #[prost(message, optional, tag="36")]
+    #[prost(message, optional, tag = "36")]
     pub slayer: ::core::option::Option<Slayer>,
-    #[prost(message, optional, tag="37")]
+    #[prost(message, optional, tag = "37")]
     pub construction: ::core::option::Option<Construction>,
-    #[prost(message, repeated, tag="38")]
+    #[prost(message, repeated, tag = "38")]
     pub passive_effects: ::prost::alloc::vec::Vec<PassiveEffect>,
-    #[prost(message, optional, tag="39")]
+    #[prost(message, optional, tag = "39")]
     pub ammunition: ::core::option::Option<Ammunition>,
-    #[prost(int32, optional, tag="40")]
+    #[prost(int32, optional, tag = "40")]
     pub mdx_version: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="53")]
+    #[prost(message, optional, tag = "53")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, repeated, tag="42")]
+    #[prost(message, repeated, tag = "42")]
     pub faq: ::prost::alloc::vec::Vec<FaqEntry>,
-    #[prost(string, repeated, tag="43")]
+    #[prost(string, repeated, tag = "43")]
     pub trivia: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// This page.
-    #[prost(string, optional, tag="44")]
+    #[prost(string, optional, tag = "44")]
     pub url: ::core::option::Option<::prost::alloc::string::String>,
     /// Where a variant or dose page points instead.
-    #[prost(string, optional, tag="45")]
+    #[prost(string, optional, tag = "45")]
     pub canonical: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="46")]
+    #[prost(message, optional, tag = "46")]
     pub family_ref: ::core::option::Option<FamilyRef>,
-    #[prost(message, optional, tag="47")]
+    #[prost(message, optional, tag = "47")]
     pub family: ::core::option::Option<Family>,
+    #[prost(message, optional, tag = "54")]
+    pub source: ::core::option::Option<WikiSource>,
 }
+impl ::prost::Name for Item {
+const NAME: &'static str = "Item";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.Item".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.Item".into() }}
 /// Every item, as shipped to clients.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ItemRegistry {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meta: ::core::option::Option<super::super::common::v1::RegistryMeta>,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub items: ::prost::alloc::vec::Vec<Item>,
 }
+impl ::prost::Name for ItemRegistry {
+const NAME: &'static str = "ItemRegistry";
+const PACKAGE: &'static str = "kbve.osrs.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.osrs.v1.ItemRegistry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.osrs.v1.ItemRegistry".into() }}
 /// Which spellbook a teleport spell is on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

@@ -23,49 +23,57 @@
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StaffMember {
     /// UUID from Supabase auth
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub user_id: ::prost::alloc::string::String,
     /// Bitwise OR of StaffPermission flags
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub permissions: i32,
     /// ISO 8601 timestamp
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub created_at: ::prost::alloc::string::String,
     /// ISO 8601 timestamp
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub updated_at: ::prost::alloc::string::String,
     /// UUID of the actor who last granted permissions
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub last_granted_by: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for StaffMember {
+const NAME: &'static str = "StaffMember";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.StaffMember".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.StaffMember".into() }}
 /// Audit log entry for permission changes
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StaffAuditEntry {
     /// ULID
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub id: ::prost::alloc::string::String,
     /// UUID of the affected user
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub target_id: ::prost::alloc::string::String,
     /// UUID of who made the change
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub actor_id: ::prost::alloc::string::String,
     /// "grant", "revoke", "remove", "create"
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub action: ::prost::alloc::string::String,
     /// Mask the actor attempted to grant/revoke
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub requested_perms: i32,
     /// Permissions before the change
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub old_perms: i32,
     /// Permissions after the change
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub new_perms: i32,
     /// ISO 8601 timestamp
-    #[prost(string, tag="8")]
+    #[prost(string, tag = "8")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for StaffAuditEntry {
+const NAME: &'static str = "StaffAuditEntry";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.StaffAuditEntry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.StaffAuditEntry".into() }}
 // =============================================================================
 // Staff RPC Messages
 // =============================================================================
@@ -74,61 +82,93 @@ pub struct StaffAuditEntry {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CheckPermissionRequest {
     /// Single flag or OR'd combination to check
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub required_permission: i32,
 }
+impl ::prost::Name for CheckPermissionRequest {
+const NAME: &'static str = "CheckPermissionRequest";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.CheckPermissionRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.CheckPermissionRequest".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CheckPermissionResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub has_permission: bool,
     /// Caller's full permission mask
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub permissions: i32,
 }
+impl ::prost::Name for CheckPermissionResponse {
+const NAME: &'static str = "CheckPermissionResponse";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.CheckPermissionResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.CheckPermissionResponse".into() }}
 /// Check if the calling user is staff (any permission set)
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CheckStaffRequest {
 }
+impl ::prost::Name for CheckStaffRequest {
+const NAME: &'static str = "CheckStaffRequest";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.CheckStaffRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.CheckStaffRequest".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CheckStaffResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub is_staff: bool,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub permissions: i32,
 }
+impl ::prost::Name for CheckStaffResponse {
+const NAME: &'static str = "CheckStaffResponse";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.CheckStaffResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.CheckStaffResponse".into() }}
 /// Grant permissions to a user (requires STAFF_GRANT or SUPERADMIN)
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GrantPermissionsRequest {
     /// UUID of target user
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub user_id: ::prost::alloc::string::String,
     /// Flags to add (OR'd into existing)
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub permissions: i32,
 }
+impl ::prost::Name for GrantPermissionsRequest {
+const NAME: &'static str = "GrantPermissionsRequest";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.GrantPermissionsRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.GrantPermissionsRequest".into() }}
 /// Revoke permissions from a user (requires STAFF_REVOKE or SUPERADMIN)
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RevokePermissionsRequest {
     /// UUID of target user
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub user_id: ::prost::alloc::string::String,
     /// Flags to remove (AND NOT'd from existing)
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub permissions: i32,
 }
+impl ::prost::Name for RevokePermissionsRequest {
+const NAME: &'static str = "RevokePermissionsRequest";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.RevokePermissionsRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.RevokePermissionsRequest".into() }}
 /// Remove a staff member entirely (requires STAFF_REVOKE or SUPERADMIN)
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoveStaffMemberRequest {
     /// UUID
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub user_id: ::prost::alloc::string::String,
 }
+impl ::prost::Name for RemoveStaffMemberRequest {
+const NAME: &'static str = "RemoveStaffMemberRequest";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.RemoveStaffMemberRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.RemoveStaffMemberRequest".into() }}
 /// List all staff members (requires STAFF_GRANT or SUPERADMIN)
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListStaffResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub members: ::prost::alloc::vec::Vec<StaffMember>,
 }
+impl ::prost::Name for ListStaffResponse {
+const NAME: &'static str = "ListStaffResponse";
+const PACKAGE: &'static str = "kbve.staff.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.staff.v1.ListStaffResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.staff.v1.ListStaffResponse".into() }}
 // =============================================================================
 // Staff — Bitwise permission system for staff access control
 //

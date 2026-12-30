@@ -3,52 +3,64 @@
 /// Active tribute drip when a city-state is a vassal.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Tribute {
-    #[prost(uint32, tag="1")]
+    #[prost(uint32, tag = "1")]
     pub coin_per_turn: u32,
-    #[prost(uint32, tag="2")]
+    #[prost(uint32, tag = "2")]
     pub food_per_turn: u32,
-    #[prost(uint32, tag="3")]
+    #[prost(uint32, tag = "3")]
     pub cadence_turns: u32,
-    #[prost(uint32, tag="4")]
+    #[prost(uint32, tag = "4")]
     pub next_turn: u32,
 }
+impl ::prost::Name for Tribute {
+const NAME: &'static str = "Tribute";
+const PACKAGE: &'static str = "kbve.empire.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.empire.v1.Tribute".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.empire.v1.Tribute".into() }}
 /// One city-state record. Locked to a hex coordinate so the Rust
 /// off-region ticker can reason about distance + chunk membership
 /// without dragging Unity transform data across the FFI.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CityStateRecord {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub root_hex: ::core::option::Option<super::super::common::v1::Vec2I>,
-    #[prost(enumeration="CityStateStatus", tag="3")]
+    #[prost(enumeration = "CityStateStatus", tag = "3")]
     pub status: i32,
-    #[prost(uint32, tag="4")]
+    #[prost(uint32, tag = "4")]
     pub mood: u32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub drift_per_cadence: i32,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub tribute: ::core::option::Option<Tribute>,
     /// 0 = independent, 1 = player, 2 = hostile, etc
-    #[prost(uint32, tag="7")]
+    #[prost(uint32, tag = "7")]
     pub owner_faction: u32,
-    #[prost(string, tag="8")]
+    #[prost(string, tag = "8")]
     pub display_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for CityStateRecord {
+const NAME: &'static str = "CityStateRecord";
+const PACKAGE: &'static str = "kbve.empire.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.empire.v1.CityStateRecord".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.empire.v1.CityStateRecord".into() }}
 /// Aggregate strategic snapshot. Phase 1 mirrors Unity ECS state into
 /// this; Phase 2 lets the Rust uniti tokio task own ticking + persistence
 /// for cities outside the active chunk window.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct EmpireSnapshot {
     /// monotonically incremented per emit
-    #[prost(uint64, tag="1")]
+    #[prost(uint64, tag = "1")]
     pub generation: u64,
     /// WorldClock.TurnIndex at capture
-    #[prost(uint32, tag="2")]
+    #[prost(uint32, tag = "2")]
     pub turn_index: u32,
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub cities: ::prost::alloc::vec::Vec<CityStateRecord>,
 }
+impl ::prost::Name for EmpireSnapshot {
+const NAME: &'static str = "EmpireSnapshot";
+const PACKAGE: &'static str = "kbve.empire.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.empire.v1.EmpireSnapshot".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.empire.v1.EmpireSnapshot".into() }}
 /// City-state lifecycle status.
 ///
 /// Hostile is zero because a city-state that has never been spoken to is

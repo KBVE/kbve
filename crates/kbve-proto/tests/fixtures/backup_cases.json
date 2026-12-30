@@ -1,0 +1,7086 @@
+{
+	"cases": [
+		{
+			"name": "the fabric world holds",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "the fabric world mirrored to a drive holds",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					},
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 12
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "the barman backup holds",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "an enum by short name",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "an enum by number",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": 1,
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a lowerCamelCase key",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				},
+				"sourceKind": "BACKUP_SOURCE_KIND_POD_EXEC"
+			},
+			"refused": true
+		},
+		{
+			"name": "an integer as a string",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": "3",
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a negative uint32",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": -1,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a fractional integer",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 1.5,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a uint32 out of range",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 5000000000,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "an unknown key",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				},
+				"retension": {}
+			},
+			"refused": true
+		},
+		{
+			"name": "an unknown nested key",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1,
+							"daly": 3
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "an inherited property name as a key",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1,
+							"constructor": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a null element in a list",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						null
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"refused": true
+		},
+		{
+			"name": "a null reads as the default",
+			"row": {
+				"name": "game-world",
+				"description": null,
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "a second source beside the kind",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				},
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"source: postgres is set but the kind is BACKUP_SOURCE_KIND_POD_EXEC",
+				"HOST does not run BARMAN_CLOUD"
+			]
+		},
+		{
+			"name": "no source kind",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"source: kind is unspecified",
+				"source: pod_exec is set but the kind is BACKUP_SOURCE_KIND_UNSPECIFIED"
+			]
+		},
+		{
+			"name": "GFS with no counts",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS"
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].retention: GFS keeps nothing"
+			]
+		},
+		{
+			"name": "GFS with zero counts",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 0,
+							"weekly": 0,
+							"monthly": 0
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].retention: GFS keeps nothing"
+			]
+		},
+		{
+			"name": "a recovery window with GFS counts",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7,
+							"daily": 3
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"destinations[0].retention: RECOVERY_WINDOW has GFS counts"
+			]
+		},
+		{
+			"name": "an additive store holds",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_ADDITIVE"
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "an additive store with a count",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_ADDITIVE",
+							"daily": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].retention: ADDITIVE removes nothing, so takes no counts or window"
+			]
+		},
+		{
+			"name": "a wildcard verb",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"*"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access rule in example-games: * is refused"
+			]
+		},
+		{
+			"name": "an escalate verb",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create",
+								"escalate"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access rule in example-games: verb escalate is refused"
+			]
+		},
+		{
+			"name": "access to secrets",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods",
+								"secrets"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access rule in example-games: secrets are refused"
+			]
+		},
+		{
+			"name": "a rule with no namespace",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access rule: namespace is empty"
+			]
+		},
+		{
+			"name": "a relative host path",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "~/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].host.path is not absolute"
+			]
+		},
+		{
+			"name": "a host path that climbs",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/../../etc",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].host.path climbs with .."
+			]
+		},
+		{
+			"name": "a name that climbs",
+			"row": {
+				"name": "../../etc",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"name is not 1-63 of [a-z0-9-] starting with [a-z0-9]"
+			]
+		},
+		{
+			"name": "six-field cron",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "0 30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"schedule.cron is not five ASCII fields"
+			]
+		},
+		{
+			"name": "cron with a non-ASCII space",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"schedule.cron is not five ASCII fields"
+			]
+		},
+		{
+			"name": "cron with a byte order mark",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30﻿9 * * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"schedule.cron is not five ASCII fields"
+			]
+		},
+		{
+			"name": "no schedule",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"no schedule"
+			]
+		},
+		{
+			"name": "a lag bound without continuous",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *",
+					"max_lag_seconds": 60
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"schedule.max_lag_seconds needs continuous"
+			]
+		},
+		{
+			"name": "encryption with no mode",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].encryption.mode is unspecified"
+			]
+		},
+		{
+			"name": "age with no key or identity",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_AGE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].encryption: AGE needs key_id",
+				"destinations[0].encryption: AGE needs decrypt_identity"
+			]
+		},
+		{
+			"name": "server-side encryption on a host",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].encryption: SSE is for object stores"
+			]
+		},
+		{
+			"name": "compression with no algorithm",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].compression.algorithm is unspecified"
+			]
+		},
+		{
+			"name": "an S3-compatible store with no endpoint",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_S3_COMPATIBLE",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"destinations[0].object_store: S3_COMPATIBLE needs endpoint_url"
+			]
+		},
+		{
+			"name": "barman with pg_dump fields",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					},
+					"dump_format": "PG_DUMP_FORMAT_CUSTOM"
+				}
+			},
+			"problems": [
+				"postgres: dump_format, databases, globals and login are for PG_DUMP"
+			]
+		},
+		{
+			"name": "pg_dump under the barman runner",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_PG_DUMP",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"postgres: server_name and wal_compression are for BARMAN_CLOUD",
+				"postgres.dump_format is unspecified",
+				"CNPG_BARMAN needs a BARMAN_CLOUD postgres source"
+			]
+		},
+		{
+			"name": "barman to two stores",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					},
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"CNPG_BARMAN needs exactly one OBJECT_STORE destination"
+			]
+		},
+		{
+			"name": "the Air writing to S3",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "keyId"
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"HOST writes only to HOST and DRIVE destinations"
+			]
+		},
+		{
+			"name": "an unprotected CI variable",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": false,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access.token.ci_variable is not protected"
+			]
+		},
+		{
+			"name": "a secret with no key",
+			"row": {
+				"name": "example-postgres",
+				"description": "example-cluster base backups and WAL, by the barman-cloud plugin",
+				"project": "exampledb",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_CNPG_BARMAN",
+				"schedule": {
+					"cron": "0 2 * * *",
+					"continuous": true,
+					"max_lag_seconds": 1800
+				},
+				"verification": {
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "exampledb",
+							"prefix": "barman/backup",
+							"access_key_id": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": ""
+								}
+							},
+							"secret_access_key": {
+								"kind": "CREDENTIAL_KIND_SECRET",
+								"secret": {
+									"namespace": "exampledb",
+									"name": "example-s3-secret",
+									"key": "accessKey"
+								}
+							},
+							"configured_by": {
+								"api_version": "barmancloud.cnpg.io/v1",
+								"kind": "ObjectStore",
+								"namespace": "exampledb",
+								"name": "example-store"
+							}
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_RECOVERY_WINDOW",
+							"recovery_window_days": 7
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_NONE"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "Cluster",
+						"namespace": "exampledb",
+						"name": "example-cluster"
+					},
+					{
+						"api_version": "postgresql.cnpg.io/v1",
+						"kind": "ScheduledBackup",
+						"namespace": "exampledb",
+						"name": "example-cluster-backup"
+					}
+				],
+				"issues": [
+					104
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POSTGRES",
+				"postgres": {
+					"namespace": "exampledb",
+					"cluster": "example-cluster",
+					"method": "POSTGRES_BACKUP_METHOD_BARMAN_CLOUD",
+					"server_name": "example-postgres-backup",
+					"wal_compression": {
+						"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD"
+					}
+				}
+			},
+			"problems": [
+				"destinations[0].object_store.access_key_id.secret has an empty namespace, name or key"
+			]
+		},
+		{
+			"name": "a credential whose kind names the other field",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_SECRET",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"access.token: kind CREDENTIAL_KIND_SECRET has no secret",
+				"access.token: ci_variable is set but the kind is CREDENTIAL_KIND_SECRET"
+			]
+		},
+		{
+			"name": "a hook with no argv",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"pod_exec.pre[0].argv is empty"
+			]
+		},
+		{
+			"name": "a pod path that climbs",
+			"row": {
+				"name": "game-world",
+				"description": "The Fabric server's /data: world, player data and config",
+				"project": "mc",
+				"cluster": "admin@example",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "30 9 * * *"
+				},
+				"access": {
+					"service_account_namespace": "example-games",
+					"service_account": "backup-host",
+					"rules": [
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods"
+							],
+							"verbs": [
+								"get",
+								"list"
+							]
+						},
+						{
+							"namespace": "example-games",
+							"api_groups": [
+								""
+							],
+							"resources": [
+								"pods/exec"
+							],
+							"verbs": [
+								"create"
+							]
+						}
+					],
+					"token": {
+						"kind": "CREDENTIAL_KIND_CI_VARIABLE",
+						"ci_variable": {
+							"name": "EXAMPLE_KUBECONFIG",
+							"protected": true,
+							"file": true
+						}
+					}
+				},
+				"verification": {
+					"expect": [
+						"data/world/level.dat"
+					],
+					"drill_interval_days": 90
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_HOST",
+						"host": {
+							"host": "examplehost",
+							"path": "/Users/example/example-backups",
+							"runner_tags": [
+								"macos",
+								"arm64"
+							]
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 1,
+							"monthly": 1
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_ZSTD",
+							"level": 6
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_NONE"
+						}
+					}
+				],
+				"resources": [
+					{
+						"api_version": "v1",
+						"kind": "PersistentVolumeClaim",
+						"namespace": "example-games",
+						"name": "world-data"
+					}
+				],
+				"issues": [
+					82,
+					104
+				],
+				"docs": [
+					"docs/example.md"
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_POD_EXEC",
+				"pod_exec": {
+					"namespace": "example-games",
+					"selector": "agones.dev/fleet=game",
+					"container": "mc-server",
+					"paths": [
+						"/data/../etc"
+					],
+					"exclude": [
+						"libraries",
+						"versions",
+						"cache",
+						"logs"
+					],
+					"pre": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-off"
+							],
+							"timeout_seconds": 30
+						},
+						{
+							"argv": [
+								"rcon-cli",
+								"save-all",
+								"flush"
+							],
+							"timeout_seconds": 120
+						}
+					],
+					"post": [
+						{
+							"argv": [
+								"rcon-cli",
+								"save-on"
+							],
+							"timeout_seconds": 30
+						}
+					]
+				}
+			},
+			"problems": [
+				"pod_exec.paths[0] climbs with .."
+			]
+		},
+		{
+			"name": "a member's own files to a drive holds",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": []
+		},
+		{
+			"name": "a drive with no name and an absolute path that climbs",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "",
+							"path": "/backup/../x"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].drive.drive is not a drive name",
+				"destinations[0].drive.path[0] is not relative",
+				"destinations[0].drive.path[0] climbs with .."
+			]
+		},
+		{
+			"name": "local files with no paths, a backslash and a bad member",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"exclude": [
+						"C:\\Users\\x"
+					],
+					"members": [
+						"Mbp"
+					]
+				}
+			},
+			"problems": [
+				"local_files has no paths",
+				"local_files.exclude[0] uses \\ rather than /",
+				"local_files.members[0] is not an inventory name"
+			]
+		},
+		{
+			"name": "a sevenzip passphrase with a key id",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES",
+							"key_id": "k"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].encryption: SEVENZIP_AES takes a typed passphrase, no key_id or decrypt_identity"
+			]
+		},
+		{
+			"name": "store encryption on a drive",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SSE_STORE"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": [
+				"destinations[0].encryption: SSE is for object stores"
+			]
+		},
+		{
+			"name": "local files under the Air runner",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_HOST",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": [
+				"LOCAL_FILES needs the MEMBER runner"
+			]
+		},
+		{
+			"name": "a member copying a volume to a store",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					},
+					{
+						"kind": "BACKUP_DESTINATION_KIND_OBJECT_STORE",
+						"object_store": {
+							"provider": "OBJECT_STORE_PROVIDER_AWS_S3",
+							"bucket": "b"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 1
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LONGHORN_CLONE",
+				"longhorn_clone": {
+					"namespace": "n",
+					"pvc": "p"
+				}
+			},
+			"problems": [
+				"destinations[1].encryption: SEVENZIP_AES is not for object stores",
+				"MEMBER copies only a LOCAL_FILES source",
+				"MEMBER writes only to DRIVE and HOST destinations"
+			]
+		},
+		{
+			"name": "a drive destination carrying a host",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						},
+						"host": {
+							"host": "examplehost",
+							"path": "/x"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh",
+						".talos"
+					],
+					"optional_paths": [
+						".config/gh"
+					],
+					"exclude": [
+						".ssh/agent"
+					],
+					"members": [
+						"mbp",
+						"win",
+						"winhost"
+					]
+				}
+			},
+			"problems": [
+				"destinations[0]: host is set but the kind is BACKUP_DESTINATION_KIND_DRIVE"
+			]
+		},
+		{
+			"name": "a member_only path outside what is taken",
+			"row": {
+				"name": "member-secrets",
+				"description": "keys and cluster configs of each member",
+				"project": "backup",
+				"durability": "BACKUP_DURABILITY_IRREPLACEABLE",
+				"runner": "BACKUP_RUNNER_MEMBER",
+				"schedule": {
+					"cron": "0 12 * * 0"
+				},
+				"destinations": [
+					{
+						"kind": "BACKUP_DESTINATION_KIND_DRIVE",
+						"drive": {
+							"drive": "example-drive-1",
+							"path": "backup"
+						},
+						"retention": {
+							"kind": "BACKUP_RETENTION_KIND_GFS",
+							"daily": 3,
+							"weekly": 4,
+							"monthly": 6
+						},
+						"compression": {
+							"algorithm": "BACKUP_COMPRESSION_ALGORITHM_LZMA2"
+						},
+						"encryption": {
+							"mode": "BACKUP_ENCRYPTION_MODE_SEVENZIP_AES"
+						}
+					}
+				],
+				"source_kind": "BACKUP_SOURCE_KIND_LOCAL_FILES",
+				"local_files": {
+					"paths": [
+						".ssh"
+					],
+					"optional_paths": [
+						".config/example"
+					],
+					"member_only": [
+						".config/examplewg",
+						".config\\example\\wg",
+						".config/example/wg/"
+					],
+					"members": [
+						"mbp"
+					]
+				}
+			},
+			"problems": [
+				"local_files.member_only[1] uses \\ rather than /",
+				"local_files.member_only[0] is not under paths or optional_paths",
+				"local_files.member_only[1] is not under paths or optional_paths"
+			]
+		}
+	]
+}
