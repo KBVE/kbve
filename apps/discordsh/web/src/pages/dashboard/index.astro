@@ -1,0 +1,37 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ReactDashboard } from '../../components/dashboard/ReactDashboard';
+import { DbSkeleton } from '../../components/dashboard/DbSkeleton';
+import '../../components/dashboard/dashboard.css';
+---
+
+<Layout
+	title="Dashboard | Discord.sh"
+	noindex
+	runtime={false}
+	description="Manage the servers you have listed on Discord.sh.">
+	<main class="db-main">
+		<header class="db-head">
+			<div>
+				<p class="db-kicker">
+					<span class="db-prompt">$</span> discordsh dashboard
+				</p>
+				<h1 class="db-title">Your listings</h1>
+				<p class="db-lede">
+					Edit what people see on your cards, verify the servers you
+					own for the Verified badge, and see how they are doing.
+				</p>
+			</div>
+			<div class="db-head-actions">
+				<span data-db-staff-slot></span>
+				<a class="db-btn" href="/bots/submit/">+ List a bot</a>
+				<a class="db-btn db-btn-primary" href="/servers/submit/">
+					+ List a server
+				</a>
+			</div>
+		</header>
+		<ReactDashboard client:only="react">
+			<DbSkeleton slot="fallback" />
+		</ReactDashboard>
+	</main>
+</Layout>

@@ -1,0 +1,229 @@
+---
+/*
+	The mobile drawer, rendered as a sibling of the header rather than inside it.
+
+	Inside was the bug: on a docs page Astro nests this site's header within
+	Starlight's own `<header class="header">`, which carries `z-index: 10` and so
+	opens a stacking context. Every z-index in here was then scoped to that
+	context, Starlight's overlays painted above the whole drawer, and a tap meant
+	for the close button landed on one of them -- `closest('label')` at those
+	coordinates was null. It looked like an animation problem for as long as
+	nobody asked what was actually on top.
+
+	It is still driven by the checkbox in NavBar.astro, which is why there is no
+	script here: `:has()` reads the toggle wherever it lives.
+*/
+import { NAV_ITEMS, isActive } from '@/lib/nav';
+import NavIcon from './NavIcon.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<label class="drawer-scrim" for="nav-drawer" aria-hidden="true"></label>
+
+<div class="drawer" id="nav-drawer-panel">
+	<div class="drawer-head">
+		<span class="drawer-title">Discord.sh</span>
+		<label class="drawer-close" for="nav-drawer" title="Close menu">
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<line x1="18" y1="6" x2="6" y2="18"></line>
+				<line x1="6" y1="6" x2="18" y2="18"></line>
+			</svg>
+		</label>
+	</div>
+
+	<div class="drawer-links">
+		{
+			NAV_ITEMS.map((item) => (
+				<a
+					href={item.href}
+					class:list={[
+						'drawer-link',
+						{ active: isActive(item, currentPath) },
+					]}
+					aria-current={
+						isActive(item, currentPath) ? 'page' : undefined
+					}>
+					<NavIcon name={item.icon} class="drawer-icon" />
+					{item.label}
+				</a>
+			))
+		}
+		<a href="/discord/" class="drawer-link">
+			<span class="drawer-prompt">$</span> add bot
+		</a>
+	</div>
+
+	<div class="drawer-foot">
+		<div id="nav-auth-drawer"></div>
+		<button type="button" class="drawer-link" data-nav-auth>
+			<svg
+				class="drawer-icon"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+				<polyline points="10 17 15 12 10 7"></polyline>
+				<line x1="15" y1="12" x2="3" y2="12"></line>
+			</svg>
+			Sign in
+		</button>
+	</div>
+</div>
+
+<style>
+	.drawer-scrim {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		/* No backdrop-filter: a blur over the whole viewport keeps the
+		   compositor working for as long as the drawer is open, on the class of
+		   device most likely to open it, and buys a scrim that is already
+		   opaque enough to read as one. */
+		background: rgba(0, 0, 0, 0.6);
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 300ms ease;
+	}
+
+	.drawer {
+		position: fixed;
+		top: 0;
+		right: 0;
+		z-index: 101;
+		display: flex;
+		flex-direction: column;
+		width: 18rem;
+		max-width: 85vw;
+		height: 100%;
+		background: var(--sl-color-bg-nav, #18181b);
+		border-left: 1px solid var(--sl-color-hairline, #27272a);
+		box-shadow: -12px 0 32px rgba(0, 0, 0, 0.45);
+		translate: 100% 0;
+		transition: translate 300ms ease;
+		visibility: hidden;
+	}
+
+	:root:has(#nav-drawer:checked) .drawer-scrim {
+		opacity: 1;
+		pointer-events: auto;
+	}
+	:root:has(#nav-drawer:checked) .drawer {
+		translate: 0 0;
+		visibility: visible;
+	}
+
+	.drawer-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--sl-color-hairline, #27272a);
+	}
+	.drawer-title {
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: var(--sl-color-white, #e2e8f0);
+	}
+	.drawer-close {
+		display: inline-flex;
+		width: 2rem;
+		height: 2rem;
+		align-items: center;
+		justify-content: center;
+		border-radius: 0.375rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		cursor: pointer;
+		/* Named rather than inherited: the cascade here hands labels
+		   `transition: all`, which animates the geometry of anything that
+		   happens to change and makes the element never read as settled. */
+		transition: color 150ms ease;
+	}
+	.drawer-close svg {
+		width: 1rem;
+		height: 1rem;
+	}
+	.drawer-close:hover {
+		color: var(--sl-color-white, #e2e8f0);
+	}
+
+	.drawer-links {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		overflow-y: auto;
+		padding: 0.5rem 0;
+	}
+
+	.drawer-link {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		width: 100%;
+		padding: 0.75rem 1rem;
+		border: none;
+		background: none;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 500;
+		text-align: left;
+		text-decoration: none;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		cursor: pointer;
+		transition: color 150ms ease;
+	}
+	.drawer-link:hover {
+		color: var(--sl-color-white, #e2e8f0);
+	}
+	.drawer-link,
+	.hamburger-btn {
+		transition: color 150ms ease;
+	}
+	.drawer-link.active {
+		color: var(--sl-color-accent);
+	}
+	.drawer-icon {
+		width: 1rem;
+		height: 1rem;
+		flex-shrink: 0;
+	}
+	.drawer-prompt {
+		color: var(--sl-color-accent);
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+	}
+
+	.drawer-foot {
+		padding: 0.5rem 0;
+		border-top: 1px solid var(--sl-color-hairline, #27272a);
+	}
+	.drawer-foot:has([data-auth-drawer]) > [data-nav-auth] {
+		display: none;
+	}
+
+	/* Someone who has asked the system for less motion gets a drawer that is
+	   simply there or not, rather than one that slides. */
+	@media (prefers-reduced-motion: reduce) {
+		.drawer,
+		.drawer-scrim {
+			transition: none;
+		}
+	}
+
+	@media (min-width: 50em) {
+		.drawer,
+		.drawer-scrim {
+			display: none;
+		}
+	}
+</style>

@@ -110,13 +110,11 @@ projects:
         chuckrpg-web: 'apps/chuckrpg/web'
         astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
-        discordsh-web: 'apps/discordsh/web'
         astro-rareicon: 'apps/rareicon/web'
 
         # Browser suites for those sites
         astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
         astro-rareicon-e2e: 'apps/rareicon/web/e2e'
-        discordsh-web-e2e: 'apps/discordsh/web/e2e'
         irc-e2e: 'services/chat/e2e'
 
         # A site and its own suite in one project
@@ -181,7 +179,6 @@ projects:
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/agones/arpg/server'
         axum-cryptothrone: 'apps/cryptothrone/api'
-        discordsh-api: 'apps/discordsh/api'
         axum-kbve: 'apps/kbve/axum-kbve'
         axum-rareicon: 'apps/rareicon/api'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
@@ -253,7 +250,6 @@ projects:
         mail-e2e: 'services/mail/e2e'
         arpg-e2e: 'apps/agones/arpg/arpg-e2e'
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
-        discordsh-api-e2e: 'apps/discordsh/api/e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         axum-rareicon-e2e: 'apps/rareicon/api/e2e'
         devops-e2e: 'packages/npm/devops-e2e'

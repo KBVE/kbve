@@ -6820,34 +6820,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "discordsh-api"
-version = "0.1.46"
-dependencies = [
- "anyhow",
- "askama",
- "axum 0.8.9",
- "axum-extra",
- "dotenvy",
- "http-body-util",
- "jedi",
- "kbve",
- "num_cpus",
- "reqwest 0.13.4",
- "serde",
- "serde_json",
- "serial_test",
- "socket2 0.6.5",
- "sysinfo 0.38.4",
- "thiserror 2.0.27",
- "tikv-jemallocator",
- "tokio",
- "tower 0.5.3",
- "tower-http 0.7.0",
- "tracing",
- "tracing-subscriber",
-]
-
-[[package]]
 name = "discordsh-bot"
 version = "0.1.35"
 dependencies = [
@@ -6890,6 +6862,23 @@ dependencies = [
  "tracing-subscriber",
  "uuid",
  "wiremock",
+]
+
+[[package]]
+name = "discordsh-web"
+version = "0.1.46"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "num_cpus",
+ "reqwest 0.13.4",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

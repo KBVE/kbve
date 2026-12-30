@@ -1,0 +1,11 @@
+---
+/*
+	Dark, always. The palette in global.css is written for a dark page -- it sets
+	--sl-color-white, which Starlight's light theme reads as its text colour -- so
+	a visitor whose system asked for light got near-white headings on white.
+*/
+---
+
+<script is:inline>
+	document.documentElement.dataset.theme = 'dark';
+</script>

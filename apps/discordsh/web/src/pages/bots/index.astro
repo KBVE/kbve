@@ -1,0 +1,84 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AstroServerGrid from '../../components/servers/AstroServerGrid.astro';
+
+const DESCRIPTION = 'Browse Discord bots ranked by the people who use them.';
+const structured = {
+	'@context': 'https://schema.org',
+	'@type': 'CollectionPage',
+	name: 'Discord Bots',
+	url: 'https://discord.sh/bots/',
+	description: DESCRIPTION,
+	isPartOf: {
+		'@type': 'WebSite',
+		name: 'Discord.sh',
+		url: 'https://discord.sh/',
+	},
+};
+---
+
+<Layout
+	title="Discord Bots | Discord.sh"
+	description={DESCRIPTION}
+	structured={structured}>
+	<main class="dsb-main">
+		<header class="dsb-head">
+			<div>
+				<h1><span class="dsb-hash">#</span> discord bots</h1>
+				<p>
+					Bots ranked by votes. Search, filter by category, and invite
+					in one click.
+				</p>
+			</div>
+			<a class="dsb-btn" href="/bots/submit/">+ List your bot</a>
+		</header>
+		<section id="directory">
+			<AstroServerGrid kind="bot" />
+		</section>
+	</main>
+</Layout>
+
+<style>
+	.dsb-main {
+		max-width: 76rem;
+		margin: 0 auto;
+		padding: 4rem 1.25rem 5rem;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.dsb-head {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+		margin-bottom: 2rem;
+	}
+	.dsb-head h1 {
+		margin: 0 0 0.4rem;
+		font-size: clamp(1.75rem, 4vw, 2.4rem);
+		letter-spacing: -0.02em;
+	}
+	.dsb-head p {
+		margin: 0;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.dsb-hash {
+		color: var(--sl-color-accent, #8b5cf6);
+		font-family: var(--dsh-font-mono);
+	}
+	.dsb-btn {
+		display: inline-flex;
+		align-items: center;
+		height: 2.5rem;
+		padding: 0 1.1rem;
+		border-radius: var(--dsh-radius-md);
+		background: var(--sl-color-accent, #8b5cf6);
+		color: #fff;
+		font-family: var(--dsh-font-mono);
+		font-weight: 600;
+		text-decoration: none;
+	}
+	#directory {
+		scroll-margin-top: 5rem;
+	}
+</style>

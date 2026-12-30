@@ -1,19 +1,33 @@
 ---
+import BrandMark from '../brand/BrandMark.astro';
+import PrivacyNotice from '../privacy/PrivacyNotice.astro';
 import NavBar from '../navigation/NavBar.astro';
+import NavDrawer from '../navigation/NavDrawer.astro';
 ---
 
 <header class="dsh-header">
 	<a href="/" class="dsh-brand" data-astro-prefetch>
-		<img
-			src="/images/discord-sh-text.webp"
-			alt="Discord.sh"
-			class="dsh-logo"
-		/>
+		<BrandMark eager />
 	</a>
 	<div class="dsh-nav">
 		<NavBar />
 	</div>
 </header>
+
+<!-- Outside the header on purpose -- see NavDrawer.astro. -->
+<NavDrawer />
+<PrivacyNotice />
+
+<script>
+	import { mountToaster } from '@/lib/toaster';
+
+	mountToaster();
+	if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+		addEventListener('load', () => {
+			navigator.serviceWorker.register('/sw.js').catch(() => {});
+		});
+	}
+</script>
 
 <style>
 	.dsh-header {
@@ -22,7 +36,7 @@ import NavBar from '../navigation/NavBar.astro';
 		justify-content: space-between;
 		gap: var(--sl-nav-gap);
 		height: 3.5rem;
-		padding: 0 var(--sl-nav-pad-x);
+		padding: 0 max(var(--sl-nav-pad-x), calc((100% - 80rem) / 2));
 		background: color-mix(in srgb, var(--sl-color-bg-nav) 72%, transparent);
 		backdrop-filter: blur(12px) saturate(1.4);
 		-webkit-backdrop-filter: blur(12px) saturate(1.4);
@@ -56,13 +70,9 @@ import NavBar from '../navigation/NavBar.astro';
 		align-items: center;
 		text-decoration: none;
 	}
-	.dsh-logo {
-		height: 1.75rem;
-		width: auto;
-		object-fit: contain;
-	}
 	.dsh-nav {
 		display: flex;
+		flex: 1;
 		align-items: center;
 	}
 </style>

@@ -1,0 +1,71 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { ReactBotForm } from '../../../components/dashboard/ReactBotForm';
+---
+
+<Layout
+	title="List a bot | Discord.sh"
+	runtime={false}
+	description="Add your Discord bot to the Discord.sh directory.">
+	<main class="bs-main">
+		<header class="bs-head">
+			<p class="bs-kicker">
+				<span class="bs-prompt">$</span> discordsh bots submit
+			</p>
+			<h1 class="bs-title">List your bot</h1>
+			<p class="bs-lede">
+				Give its ID and the rest comes from Discord. Staff review every
+				bot before it goes live; you can follow and edit it from your
+				<a href="/dashboard/">dashboard</a>. How votes, webhooks and
+				server counts work is in <a href="/servers/webhooks/">
+					the docs
+				</a>.
+			</p>
+		</header>
+		<div class="bs-form">
+			<ReactBotForm client:only="react" />
+		</div>
+		<noscript>
+			<p class="bs-lede">JavaScript is required to submit a bot.</p>
+		</noscript>
+	</main>
+</Layout>
+
+<style>
+	.bs-main {
+		max-width: 40rem;
+		margin: 0 auto;
+		padding: 4rem 1.25rem 6rem;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.bs-head {
+		margin-bottom: 2rem;
+	}
+	.bs-kicker {
+		margin: 0 0 0.75rem;
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.bs-prompt {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.bs-title {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.75rem, 4vw, 2.25rem);
+	}
+	.bs-lede {
+		margin: 0;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		line-height: 1.7;
+	}
+	.bs-lede a {
+		color: var(--sl-color-accent-high, #c4b5fd);
+	}
+	.bs-form {
+		padding: 1.5rem;
+		border-radius: 0.75rem;
+		border: 1px solid var(--sl-color-gray-5, #374151);
+		background: var(--sl-color-gray-7, #1f2937);
+	}
+</style>

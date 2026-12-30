@@ -3,7 +3,7 @@
  * Signs out via authBridge, clears all local auth state, and redirects home.
  */
 
-import { authBridge } from '../supa';
+import { authBridge } from '../authBridge';
 
 export async function handleLogout() {
 	// Each step is independent — failures must not block subsequent cleanup.

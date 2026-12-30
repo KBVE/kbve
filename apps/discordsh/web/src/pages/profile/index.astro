@@ -1,0 +1,782 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import '@kbve/astro/components/profile/profile-card.css';
+---
+
+<Layout
+	title="Profile | Discord.sh"
+	noindex
+	runtime={false}
+	description="Your Discord.sh profile.">
+	<main class="pf-main">
+		<header class="pf-head">
+			<p class="pf-kicker">
+				<span class="pf-prompt">$</span> discordsh whoami
+			</p>
+			<h1 class="pf-title">Your profile</h1>
+			<p class="pf-lede">
+				One account for discord.sh and kbve.com: the name you claim here
+				is the one you have there, and it is what your votes and
+				listings are signed with.
+			</p>
+		</header>
+
+		<section class="pf-panel" data-pf="loading" aria-busy="true">
+			<div class="pf-shimmer"></div>
+			<div class="pf-shimmer pf-shimmer-short"></div>
+		</section>
+
+		<section class="pf-panel" data-pf="anon" hidden>
+			<h2 class="pf-panel-title">You are not signed in</h2>
+			<p class="pf-panel-text">
+				Sign in with Discord, Google, GitHub or Twitch to see your
+				profile. You will come straight back here.
+			</p>
+			<button type="button" class="pf-btn" data-nav-auth>Sign in</button>
+		</section>
+
+		<section data-pf="claim" hidden></section>
+
+		<section class="pf-card" data-pf="card" hidden></section>
+
+		<section
+			class="pf-wallet"
+			data-pf-wallet
+			hidden
+			aria-labelledby="pf-wallet-title">
+			<div class="pf-wallet-head">
+				<h2 class="pf-block-title" id="pf-wallet-title">Your wallet</h2>
+				<a
+					class="pf-wallet-link"
+					data-pf-wallet-link
+					href="https://kbve.com/">
+					Coupons and history on kbve.com
+				</a>
+			</div>
+			<dl class="pf-wallet-stats">
+				<div>
+					<dt>Credits</dt>
+					<dd data-pf-credits>0</dd>
+				</div>
+				<div>
+					<dt>KHash</dt>
+					<dd data-pf-khash>0</dd>
+				</div>
+			</dl>
+			<p class="pf-empty" data-pf-wallet-off hidden>
+				Your wallet cannot be shown right now.
+			</p>
+		</section>
+
+		<section class="pf-activity" data-pf-activity hidden>
+			<div class="pf-block">
+				<h2 class="pf-block-title">Your listings</h2>
+				<ul class="pf-list" data-pf-listings></ul>
+				<p class="pf-empty" data-pf-listings-empty hidden>
+					Nothing listed yet. <a href="/servers/submit/">
+						Submit a server
+					</a>
+				</p>
+			</div>
+			<div class="pf-block">
+				<h2 class="pf-block-title">Your votes</h2>
+				<p class="pf-block-sub" data-pf-votes-day></p>
+				<ul class="pf-list" data-pf-votes></ul>
+				<p class="pf-empty" data-pf-votes-empty hidden>
+					No votes yet. <a href="/#directory">Browse servers</a>
+				</p>
+			</div>
+			<div class="pf-block" data-pf-favorites hidden>
+				<h2 class="pf-block-title">Your favorites</h2>
+				<ul class="pf-list" data-pf-favorites-list></ul>
+				<p class="pf-empty" data-pf-favorites-empty hidden>
+					Nothing saved yet. <a href="/#directory">Browse servers</a>
+				</p>
+			</div>
+			<p class="pf-empty" data-pf-activity-off hidden>
+				Your listings and votes cannot be shown right now.
+			</p>
+		</section>
+
+		<section class="pf-panel" data-pf="error" hidden>
+			<h2 class="pf-panel-title">Your profile did not load</h2>
+			<p class="pf-panel-text" data-pf-reason></p>
+			<button type="button" class="pf-btn" data-pf-retry>
+				Try again
+			</button>
+		</section>
+	</main>
+</Layout>
+
+<script>
+	import { authBridge } from '@/lib/authBridge';
+	import {
+		renderProfileCard,
+		type Profile,
+	} from '@kbve/astro/components/profile';
+	import {
+		listingHref,
+		loadFavorites,
+		setFavorite,
+		type Favorite,
+	} from '@/lib/servers/ownerApi';
+	import { toast } from '@/lib/toast';
+
+	// The profile lives in kbve-profile, which kbve.com fronts and which answers
+	// any origin; discord.sh keeps no copy of its own.
+	const PROFILE_API = 'https://kbve.com';
+
+	type Phase = 'loading' | 'anon' | 'claim' | 'card' | 'error';
+
+	interface Me extends Partial<Profile> {
+		profile_exists?: boolean;
+	}
+
+	function show(phase: Phase): HTMLElement {
+		let shown: HTMLElement | null = null;
+		for (const el of document.querySelectorAll<HTMLElement>('[data-pf]')) {
+			const on = el.dataset.pf === phase;
+			el.hidden = !on;
+			if (on) shown = el;
+		}
+		return shown!;
+	}
+
+	function fail(reason: string): void {
+		const panel = show('error');
+		panel.querySelector('[data-pf-reason]')!.textContent = reason;
+	}
+
+	async function claim(token: string): Promise<void> {
+		const slot = show('claim');
+		// React and the form arrive only for the visitor who has a name to pick.
+		const [{ createRoot }, { createElement }, { KbveUsernameSetup }] =
+			await Promise.all([
+				import('react-dom/client'),
+				import('react'),
+				import('@kbve/astro'),
+			]);
+		const root = createRoot(slot);
+		root.render(
+			createElement(KbveUsernameSetup, {
+				accessToken: token,
+				apiBaseUrl: PROFILE_API,
+				onComplete: () => {
+					root.unmount();
+					void load();
+				},
+			}),
+		);
+	}
+
+	function card(me: Me): void {
+		const slot = show('card');
+		const name = me.username!;
+		slot.replaceChildren(
+			renderProfileCard(
+				{
+					target: { name },
+					profile: me as Profile,
+					state: 'found',
+				},
+				{
+					isSelf: () => true,
+					actions: () => [
+						{ label: 'Sign out', href: '/auth/logout' },
+					],
+				},
+			),
+		);
+	}
+
+	interface MyListing {
+		listing_id: string;
+		kind: string;
+		name: string;
+		icon_url: string | null;
+		vote_count: number;
+		status: number;
+		verified_at: string | null;
+		latest_month: { month: string; votes: number }[];
+	}
+
+	interface MyVote {
+		listing_id: string;
+		created_at: string;
+		listing: { kind: string; name: string; icon_url: string | null } | null;
+	}
+
+	// ServerStatusCodes, written out: the generated module that holds them
+	// imports zod at its top, 88KB for four numbers.
+	const STATUS_LABEL: Record<number, string> = {
+		1: 'Live',
+		2: 'Pending',
+		3: 'Hidden',
+		4: 'Banned',
+	};
+
+	const ago = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+	function since(iso: string): string {
+		const minutes = Math.round((Date.parse(iso) - Date.now()) / 60_000);
+		if (Math.abs(minutes) < 60) return ago.format(minutes, 'minute');
+		const hours = Math.round(minutes / 60);
+		if (Math.abs(hours) < 48) return ago.format(hours, 'hour');
+		return ago.format(Math.round(hours / 24), 'day');
+	}
+
+	function el<K extends keyof HTMLElementTagNameMap>(
+		tag: K,
+		className: string,
+		...children: (Node | string)[]
+	): HTMLElementTagNameMap[K] {
+		const node = document.createElement(tag);
+		node.className = className;
+		node.append(...children);
+		return node;
+	}
+
+	function icon(url: string | null, name: string): HTMLElement {
+		if (url) {
+			const img = el('img', 'pf-icon');
+			img.src = url;
+			img.alt = '';
+			img.loading = 'lazy';
+			return img;
+		}
+		return el(
+			'span',
+			'pf-icon pf-icon-initial',
+			name.charAt(0).toUpperCase(),
+		);
+	}
+
+	function listingRow(l: MyListing): HTMLElement {
+		const thisMonth = new Date().toISOString().slice(0, 7) + '-01';
+		const month = l.latest_month[0];
+		const monthly = month?.month === thisMonth ? month.votes : 0;
+		const status = STATUS_LABEL[l.status] ?? 'Unknown';
+		return el(
+			'li',
+			'pf-row',
+			icon(l.icon_url, l.name),
+			el(
+				'div',
+				'pf-row-main',
+				el('span', 'pf-row-name', l.name),
+				el(
+					'span',
+					'pf-row-meta',
+					`${l.kind} · ${monthly} this month · ${l.vote_count} all time`,
+				),
+			),
+			el(
+				'span',
+				`pf-badge pf-badge-${status.toLowerCase()}`,
+				l.verified_at ? `${status} · verified` : status,
+			),
+		);
+	}
+
+	function voteRow(v: MyVote): HTMLElement {
+		const name = v.listing?.name ?? 'A removed listing';
+		return el(
+			'li',
+			'pf-row',
+			icon(v.listing?.icon_url ?? null, name),
+			el(
+				'div',
+				'pf-row-main',
+				el('span', 'pf-row-name', name),
+				el('span', 'pf-row-meta', since(v.created_at)),
+			),
+		);
+	}
+
+	function favoriteRow(f: Favorite): HTMLElement {
+		const l = f.listings;
+		const name = l?.name ?? 'A removed listing';
+		const link = el('a', 'pf-row-name', name);
+		link.href = listingHref(l ?? f);
+		const off = el('button', 'pf-unfav', 'Remove');
+		off.type = 'button';
+		off.setAttribute('aria-label', `Remove ${name} from favorites`);
+		const row = el(
+			'li',
+			'pf-row',
+			icon(l?.icon_url ?? null, name),
+			el(
+				'div',
+				'pf-row-main',
+				link,
+				el('span', 'pf-row-meta', l?.summary ?? ''),
+			),
+			off,
+		);
+		off.addEventListener('click', async () => {
+			off.disabled = true;
+			const res = await setFavorite(f.listing_id, false);
+			if (!res.success) {
+				off.disabled = false;
+				off.textContent = 'Try again';
+				toast(
+					res.message ?? `${name} could not be removed. Try again.`,
+					'error',
+				);
+				return;
+			}
+			const list = row.parentElement!;
+			row.remove();
+			toast(`Removed ${name} from your favorites.`, 'success');
+			(
+				document.querySelector(
+					'[data-pf-favorites-empty]',
+				) as HTMLElement
+			).hidden = list.children.length > 0;
+		});
+		return row;
+	}
+
+	// Its own request, so a directory without favorites yet costs the page
+	// only this block.
+	async function favorites(): Promise<void> {
+		const block = document.querySelector<HTMLElement>(
+			'[data-pf-favorites]',
+		)!;
+		const rows = await loadFavorites().catch(() => 'unavailable' as const);
+		block.hidden = typeof rows === 'string';
+		if (typeof rows === 'string') return;
+		fill(
+			'[data-pf-favorites-list]',
+			'[data-pf-favorites-empty]',
+			rows.map(favoriteRow),
+		);
+	}
+
+	function fill(list: string, empty: string, rows: HTMLElement[]): void {
+		document.querySelector(list)!.replaceChildren(...rows);
+		(document.querySelector(empty) as HTMLElement).hidden = rows.length > 0;
+	}
+
+	// The wallet is kbve.com's, shared by every site on the account. Like the
+	// activity below, it goes quiet rather than failing the page.
+	async function wallet(token: string, username: string): Promise<void> {
+		const section =
+			document.querySelector<HTMLElement>('[data-pf-wallet]')!;
+		const stats = section.querySelector<HTMLElement>('.pf-wallet-stats')!;
+		const off = section.querySelector<HTMLElement>('[data-pf-wallet-off]')!;
+		section.querySelector<HTMLAnchorElement>(
+			'[data-pf-wallet-link]',
+		)!.href = `${PROFILE_API}/@${encodeURIComponent(username)}`;
+		section.hidden = false;
+
+		let balance: { credits: number; khash: number } | null = null;
+		try {
+			const res = await fetch(`${PROFILE_API}/api/v1/wallet/me/balance`, {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+			if (res.ok) balance = await res.json();
+		} catch {
+			// Shown as unavailable below.
+		}
+		const ok =
+			!!balance &&
+			Number.isFinite(balance.credits) &&
+			Number.isFinite(balance.khash);
+		stats.hidden = !ok;
+		off.hidden = ok;
+		if (!ok) return;
+		section.querySelector('[data-pf-credits]')!.textContent =
+			balance!.credits.toLocaleString('en');
+		section.querySelector('[data-pf-khash]')!.textContent =
+			balance!.khash.toLocaleString('en');
+	}
+
+	// The directory's half of the account, from kbve-ballot on this origin.
+	// It goes quiet rather than failing the page: the profile above is the
+	// part that must load.
+	async function activity(token: string): Promise<void> {
+		const section =
+			document.querySelector<HTMLElement>('[data-pf-activity]')!;
+		const off = section.querySelector<HTMLElement>(
+			'[data-pf-activity-off]',
+		)!;
+		const blocks = section.querySelectorAll<HTMLElement>(
+			'.pf-block:not([data-pf-favorites])',
+		);
+		section.hidden = false;
+
+		let mine: { listings: MyListing[]; votes: MyVote[] } | null = null;
+		try {
+			const res = await fetch('/api/v1/ballot/me', {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+			if (res.ok) mine = await res.json();
+		} catch {
+			// Shown as unavailable below.
+		}
+
+		off.hidden = mine !== null;
+		blocks.forEach((b) => (b.hidden = mine === null));
+		void favorites();
+		if (!mine) return;
+
+		fill(
+			'[data-pf-listings]',
+			'[data-pf-listings-empty]',
+			mine.listings.map(listingRow),
+		);
+		fill(
+			'[data-pf-votes]',
+			'[data-pf-votes-empty]',
+			mine.votes.map(voteRow),
+		);
+
+		const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+		const today = mine.votes.filter(
+			(v) => Date.parse(v.created_at) > dayAgo,
+		).length;
+		section.querySelector('[data-pf-votes-day]')!.textContent =
+			mine.votes.length > 0 ? `${today} in the last 24 hours` : '';
+	}
+
+	async function load(): Promise<void> {
+		show('loading');
+		for (const el of document.querySelectorAll<HTMLElement>(
+			'[data-pf-activity], [data-pf-wallet]',
+		))
+			el.hidden = true;
+
+		const session = await authBridge.getSession().catch(() => null);
+		const token = session?.access_token;
+		if (!token) {
+			show('anon');
+			return;
+		}
+
+		let res: Response;
+		try {
+			res = await fetch(`${PROFILE_API}/api/v1/profile/me`, {
+				headers: { Authorization: `Bearer ${token}` },
+			});
+		} catch {
+			fail('The profile service could not be reached.');
+			return;
+		}
+
+		// A token the service no longer honours is a session that has ended.
+		if (res.status === 401) {
+			show('anon');
+			return;
+		}
+		if (!res.ok) {
+			fail(`The profile service answered ${res.status}.`);
+			return;
+		}
+
+		const me = (await res.json().catch(() => null)) as Me | null;
+		if (!me) {
+			fail('The profile service sent something unreadable.');
+		} else if (!me.profile_exists || !me.username) {
+			await claim(token);
+		} else {
+			card(me);
+			void wallet(token, me.username!);
+			await activity(token);
+		}
+	}
+
+	document
+		.querySelector('[data-pf-retry]')
+		?.addEventListener('click', () => void load());
+	void load();
+</script>
+
+<style>
+	.pf-main {
+		max-width: 34rem;
+		margin: 0 auto;
+		padding: 4rem 1.25rem 6rem;
+	}
+
+	.pf-head {
+		margin-bottom: 2rem;
+	}
+	.pf-kicker {
+		margin: 0 0 0.75rem;
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.pf-prompt {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.pf-title {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.75rem, 4vw, 2.25rem);
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.pf-lede {
+		margin: 0;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		line-height: 1.7;
+	}
+
+	.pf-wallet {
+		margin-top: 1.5rem;
+		padding: 1.25rem 1.5rem;
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		border-radius: var(--dsh-radius-md, 0.75rem);
+		background: rgba(255, 255, 255, 0.02);
+	}
+	.pf-wallet-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0.25rem 1rem;
+		margin-bottom: 1rem;
+	}
+	.pf-wallet-head .pf-block-title {
+		margin: 0;
+	}
+	.pf-wallet-link {
+		font-size: 0.8125rem;
+		color: var(--sl-color-accent-high, #c4b5fd);
+	}
+	.pf-wallet-stats {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+		margin: 0;
+	}
+	.pf-wallet-stats[hidden] {
+		display: none;
+	}
+	.pf-wallet-stats div {
+		padding: 0.75rem 1rem;
+		border-radius: 0.6rem;
+		background: rgba(255, 255, 255, 0.03);
+	}
+	.pf-wallet-stats dt {
+		font-size: 0.75rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3, #a1a1aa);
+	}
+	.pf-wallet-stats dd {
+		margin: 0.25rem 0 0;
+		font-size: 1.5rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+
+	.pf-panel {
+		padding: 1.5rem;
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		border-radius: var(--dsh-radius-md, 0.75rem);
+		background: rgba(255, 255, 255, 0.02);
+	}
+	.pf-panel-title {
+		margin: 0 0 0.35rem;
+		font-size: 1.0625rem;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.pf-panel-text {
+		margin: 0 0 1.25rem;
+		font-size: 0.875rem;
+		line-height: 1.6;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+
+	.pf-btn {
+		display: inline-flex;
+		align-items: center;
+		height: 2.25rem;
+		padding: 0 1rem;
+		border: 0;
+		border-radius: 0.5rem;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
+		color: #fff;
+		background: linear-gradient(
+			120deg,
+			var(--sl-color-accent, #8b5cf6),
+			#7c3aed 70%
+		);
+		cursor: pointer;
+	}
+	.pf-btn:hover {
+		filter: brightness(1.1);
+	}
+	.pf-btn:focus-visible {
+		outline: 2px solid var(--sl-color-accent, #8b5cf6);
+		outline-offset: 2px;
+	}
+
+	.pf-shimmer {
+		height: 1rem;
+		margin-bottom: 0.75rem;
+		border-radius: 0.375rem;
+		background: linear-gradient(
+			90deg,
+			rgba(255, 255, 255, 0.04),
+			rgba(255, 255, 255, 0.09),
+			rgba(255, 255, 255, 0.04)
+		);
+		background-size: 200% 100%;
+		animation: pf-shimmer 1.4s ease-in-out infinite;
+	}
+	.pf-shimmer-short {
+		width: 60%;
+		margin-bottom: 0;
+	}
+	@keyframes pf-shimmer {
+		to {
+			background-position: -200% 0;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pf-shimmer {
+			animation: none;
+		}
+	}
+
+	.pf-activity {
+		display: grid;
+		gap: 1.25rem;
+		margin-top: 1.25rem;
+	}
+	.pf-block {
+		padding: 1.25rem;
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		border-radius: var(--dsh-radius-md, 0.75rem);
+		background: rgba(255, 255, 255, 0.02);
+	}
+	.pf-block-title {
+		margin: 0;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.pf-block-sub {
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.pf-block-sub:empty {
+		display: none;
+	}
+	/* The rows are built by the script, so Astro's scoping never reaches
+	   them; they are styled from the list it did render. */
+	.pf-list {
+		margin: 0.75rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.pf-list :global(.pf-row) {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.6rem 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.05);
+	}
+	.pf-list :global(.pf-row:first-child) {
+		border-top: 0;
+	}
+	.pf-list :global(.pf-icon) {
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		border-radius: 0.5rem;
+		object-fit: cover;
+	}
+	.pf-list :global(.pf-icon-initial) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		font-weight: 700;
+		color: #fff;
+		background: color-mix(
+			in srgb,
+			var(--sl-color-accent, #8b5cf6) 45%,
+			#18181b
+		);
+	}
+	.pf-list :global(.pf-row-main) {
+		display: flex;
+		flex: 1;
+		min-width: 0;
+		flex-direction: column;
+	}
+	.pf-list :global(.pf-row-name) {
+		overflow: hidden;
+		font-size: 0.9375rem;
+		font-weight: 600;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.pf-list :global(.pf-row-meta) {
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.pf-list :global(.pf-badge) {
+		flex-shrink: 0;
+		padding: 0.15rem 0.55rem;
+		border-radius: 9999px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #d4d4d8;
+		background: rgba(255, 255, 255, 0.06);
+	}
+	.pf-list :global(.pf-badge-live) {
+		color: #86efac;
+		background: rgba(34, 197, 94, 0.12);
+	}
+	.pf-list :global(.pf-badge-pending) {
+		color: #fde68a;
+		background: rgba(234, 179, 8, 0.12);
+	}
+	.pf-list :global(.pf-badge-banned) {
+		color: #fca5a5;
+		background: rgba(239, 68, 68, 0.12);
+	}
+	.pf-list :global(a.pf-row-name) {
+		text-decoration: none;
+	}
+	.pf-list :global(a.pf-row-name:hover) {
+		text-decoration: underline;
+	}
+	.pf-list :global(.pf-unfav) {
+		flex-shrink: 0;
+		padding: 0.2rem 0.6rem;
+		border: 1px solid var(--sl-color-gray-5, #3f3f46);
+		border-radius: 0.375rem;
+		background: transparent;
+		font: inherit;
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		cursor: pointer;
+	}
+	.pf-list :global(.pf-unfav:hover) {
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.pf-empty {
+		margin: 0.75rem 0 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.pf-empty a {
+		color: var(--sl-color-text-accent, #a78bfa);
+	}
+
+	/* The shared card is sized for a popover; here it is the page. */
+	.pf-card :global(.kbve-profile-card) {
+		width: 100%;
+		max-width: none;
+	}
+</style>

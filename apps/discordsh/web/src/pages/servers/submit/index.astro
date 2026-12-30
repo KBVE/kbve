@@ -1,0 +1,63 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { ReactGuildPicker } from '../../../components/servers/ReactGuildPicker';
+---
+
+<Layout
+	title="List your server | Discord.sh"
+	runtime={false}
+	description="List your Discord server on Discord.sh: pick a server you own, write your card, and it is in the directory.">
+	<main class="ls-main">
+		<header class="ls-head">
+			<p class="ls-kicker">
+				<span class="ls-prompt">$</span> discordsh servers submit
+			</p>
+			<h1 class="ls-title">List your server</h1>
+			<p class="ls-lede">
+				Pick a server you own, write the line people see on its card,
+				and it is in the directory. Listing a bot instead? <a
+					href="/bots/submit/">
+					List a bot
+				</a>.
+			</p>
+		</header>
+		<ReactGuildPicker client:only="react" />
+		<noscript>
+			<p class="ls-lede">JavaScript is required to list a server.</p>
+		</noscript>
+	</main>
+</Layout>
+
+<style>
+	.ls-main {
+		max-width: 68rem;
+		margin: 0 auto;
+		padding: 4rem 1.25rem 6rem;
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.ls-head {
+		margin-bottom: 2.5rem;
+	}
+	.ls-kicker {
+		margin: 0 0 0.75rem;
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.ls-prompt {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.ls-title {
+		margin: 0 0 0.5rem;
+		font-size: clamp(1.75rem, 4vw, 2.5rem);
+	}
+	.ls-lede {
+		margin: 0;
+		max-width: 40rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		line-height: 1.7;
+	}
+	.ls-lede a {
+		color: var(--sl-color-accent-high, #c4b5fd);
+	}
+</style>

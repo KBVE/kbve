@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ReactStaff } from '../../components/dashboard/ReactStaff';
+import { DbSkeleton } from '../../components/dashboard/DbSkeleton';
+import '../../components/dashboard/dashboard.css';
+---
+
+<Layout
+	title="Staff | Discord.sh"
+	noindex
+	runtime={false}
+	description="Reports and bots waiting on review.">
+	<main class="db-main">
+		<header class="db-head">
+			<div>
+				<p class="db-kicker">
+					<span class="db-prompt">$</span> discordsh staff
+				</p>
+				<h1 class="db-title">Review queue</h1>
+				<p class="db-lede">
+					Reported listings, oldest report first, then bots waiting on
+					approval. Every action is logged.
+				</p>
+			</div>
+			<a class="db-btn" href="/dashboard/">Dashboard</a>
+		</header>
+		<ReactStaff client:only="react">
+			<DbSkeleton slot="fallback" />
+		</ReactStaff>
+	</main>
+</Layout>
+
+<style>
+	.db-main :global(.st-reasons) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.db-main :global(.st-details) {
+		margin: 0;
+		padding-left: 1.1rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.db-main :global(.st-actions) {
+		flex-wrap: wrap;
+	}
+	.db-main :global(.st-danger) {
+		border-color: rgba(248, 113, 113, 0.5);
+		color: #fca5a5;
+	}
+</style>

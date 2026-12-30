@@ -1,10 +1,11 @@
 /**
  * OAuth callback handler — extracted from inline auth/callback.astro script.
  * Handles the OAuth redirect, stores the session via authBridge,
- * and redirects the user home.
+ * and sends the user back to the page they signed in from.
  */
 
-import { authBridge } from '../supa';
+import { authBridge } from '../authBridge';
+import { takeReturn } from './returnTo';
 
 function showError() {
 	const messageEl = document.querySelector('.message');
@@ -29,7 +30,7 @@ export async function handleAuthCallback() {
 		]);
 
 		if (session) {
-			window.location.href = '/';
+			window.location.replace(takeReturn());
 		} else {
 			showError();
 		}

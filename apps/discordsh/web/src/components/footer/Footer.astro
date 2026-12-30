@@ -1,5 +1,9 @@
 ---
-import SocialTooltip from '../tooltip/social/SocialTooltip.astro';
+import SocialTooltip from '@kbve/astro/components/tooltip/social/SocialTooltip.astro';
+import { VERSION } from '@/lib/version';
+import BrandMark from '../brand/BrandMark.astro';
+import FooterNotice from './FooterNotice.astro';
+import { LEGAL_LINKS } from './legal';
 
 const currentYear = new Date().getFullYear();
 ---
@@ -8,11 +12,7 @@ const currentYear = new Date().getFullYear();
 	<div class="footer-main">
 		<div class="footer-brand">
 			<a href="/" class="brand-link" data-astro-prefetch>
-				<img
-					src="/images/discord-sh-text.webp"
-					alt="Discord.sh"
-					class="brand-logo"
-				/>
+				<BrandMark size="footer" />
 			</a>
 			<p class="brand-desc">
 				The Discord bot forged in Rust.<br />
@@ -32,45 +32,30 @@ const currentYear = new Date().getFullYear();
 
 		<nav class="footer-col">
 			<h6 class="footer-title"><span class="hash">#</span> resources</h6>
-			<a href="/docs">Docs</a>
+			<a href="/guides/getting-started/">Docs</a>
 			<a href="https://kbve.com">KBVE.com</a>
-			<a href="https://github.com/kbve/kbve">GitHub</a>
+			<a href="/c/">Categories</a>
 		</nav>
 
 		<nav class="footer-col">
 			<h6 class="footer-title"><span class="hash">#</span> legal</h6>
-			<a href="https://kbve.com/legal/tos/">Terms of Use</a>
-			<a href="https://kbve.com/legal/privacy/">Privacy Policy</a>
-			<a href="https://kbve.com/legal/">Cookie Policy</a>
+			{LEGAL_LINKS.map((l) => <a href={l.href}>{l.label}</a>)}
 		</nav>
 	</div>
 
+	<FooterNotice />
+
 	<div class="footer-bottom">
 		<span>
-			&copy; {currentYear}
+			&copy; {currentYear}{' '}
 			<a href="/">Discord.sh</a> — built with 🦀 by KBVE
+			<span
+				class="footer-version"
+				title="The release this site was built from">
+				v{VERSION}
+			</span>
 		</span>
 		<div class="footer-socials">
-			<SocialTooltip
-				title="GitHub"
-				description="Explore our open-source repositories and contribute to the project."
-				badge="Open Source"
-				direction="top"
-				size="sm"
-				ringColor="#6e5494">
-				<svg
-					slot="icon"
-					viewBox="0 0 24 24"
-					width="20"
-					height="20"
-					fill="currentColor">
-					<path
-						d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z">
-					</path>
-				</svg>
-				<Fragment slot="label">GitHub</Fragment>
-			</SocialTooltip>
-
 			<SocialTooltip
 				title="Discord"
 				description="Join our community server to chat, get support, and stay updated."
@@ -116,6 +101,8 @@ const currentYear = new Date().getFullYear();
 
 <style>
 	.site-footer {
+		/* Closed tooltips past the edge still widened a phone's page. */
+		overflow-x: clip;
 		margin-top: 4rem;
 		padding: 3rem 1.5rem 0;
 		border-top: 1px solid var(--sl-color-hairline, #27272a);
@@ -138,12 +125,6 @@ const currentYear = new Date().getFullYear();
 	.brand-link {
 		display: inline-flex;
 		text-decoration: none;
-	}
-
-	.brand-logo {
-		height: 2rem;
-		width: auto;
-		object-fit: contain;
 	}
 
 	.brand-desc {
@@ -217,6 +198,16 @@ const currentYear = new Date().getFullYear();
 	.footer-bottom span {
 		font-size: var(--dsh-text-sm);
 		color: var(--sl-color-gray-3, #71717a);
+	}
+
+	.footer-version {
+		font-family: var(--dsh-font-mono);
+		font-size: 0.6875rem;
+		color: var(--sl-color-gray-3, #71717a);
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		border-radius: 999px;
+		padding: 0.1rem 0.45rem;
+		margin-left: 0.4rem;
 	}
 
 	.footer-bottom a {

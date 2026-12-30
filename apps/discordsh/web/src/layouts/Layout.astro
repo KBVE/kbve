@@ -11,13 +11,32 @@ interface Props {
 	description?: string;
 	ogImage?: string;
 	ogType?: string;
+	/** Keeps a page out of search results. For pages that are not content. */
+	noindex?: boolean;
+	/** schema.org data for the head. */
+	structured?: object;
+	/**
+	 * Whether the page mounts the client runtime: the droid provider, its three
+	 * workers, and the toast/modal overlays.
+	 *
+	 * On by default because the directory needs it. Off for a page that is text
+	 * and links -- the stubs were each booting a supabase shared worker, a
+	 * supabase db worker and three more besides to say "not shipped yet".
+	 */
+	runtime?: boolean;
 }
 
 const {
 	title,
-	description = 'Discord.sh - Discord Bot & Tools',
-	ogImage = 'https://discord.sh/og/default.png',
+	description = 'Discord servers and bots, ranked by the votes of the people who use them.',
+	// /og.png, which is where public/og.png ships. The default used to name
+	// /og/default.png -- a directory this site has never had -- so every link
+	// shared to Discord, X or Slack previewed with no image at all.
+	ogImage = '/og.png',
 	ogType = 'website',
+	noindex = false,
+	structured,
+	runtime = true,
 } = Astro.props;
 
 const siteUrl = 'https://discord.sh';
@@ -28,14 +47,25 @@ const fullOgImage = ogImage.startsWith('http')
 ---
 
 <!doctype html>
-<html lang="en">
+<!-- Dark, as the docs are (see starlight/ThemeProvider.astro): without it
+     these pages took the light values of the accent tokens on a dark page. -->
+<html lang="en" data-theme="dark">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 		<meta name="description" content={description} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		<link
+			rel="apple-touch-icon"
+			href="/apple-touch-icon.png"
+			sizes="180x180"
+		/>
+		<link rel="manifest" href="/site.webmanifest" />
+		<meta name="theme-color" content="#0a0a0f" />
+		<meta name="apple-mobile-web-app-title" content="Discord.sh" />
 		<link rel="canonical" href={pageUrl} />
+		{noindex && <meta name="robots" content="noindex, follow" />}
 		<title>{title}</title>
 
 		<link rel="preconnect" href="https://hcaptcha.com" />
@@ -52,17 +82,35 @@ const fullOgImage = ogImage.startsWith('http')
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={fullOgImage} />
+		{
+			structured && (
+				<script
+					is:inline
+					type="application/ld+json"
+					set:html={JSON.stringify(structured).replace(
+						/</g,
+						'\\u003c',
+					)}
+				/>
+			)
+		}
 	</head>
 	<body>
 		<Header />
 		<slot />
 		<Footer />
-		<DroidProvider
-			client:only="react"
-			workerURLs={workerURLs}
-			i18nPath="/i18n/db.json"
-			dataPath="/data/servers.json"
-		/>
-		<OverlayShell client:only="react" />
+		{
+			runtime && (
+				<>
+					<DroidProvider
+						client:only="react"
+						workerURLs={workerURLs}
+						i18nPath="/i18n/db.json"
+						dataPath="/data/servers.json"
+					/>
+					<OverlayShell client:only="react" />
+				</>
+			)
+		}
 	</body>
 </html>

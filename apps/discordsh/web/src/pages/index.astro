@@ -1,13 +1,46 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import AstroServerGrid from '../components/servers/AstroServerGrid.astro';
+import { CATEGORY_PAGES } from '../lib/servers/categoryPages';
 
 const BOT_INVITE = '/discord';
+const BOARD_SIZE = 5;
+const DESCRIPTION =
+	'Find Discord servers and bots ranked by member votes. Browse by category, vote every 12 hours, and list your own community.';
 
-const stats = [
-	{ value: '2.5k+', label: 'servers listed' },
-	{ value: '180k+', label: 'members reached' },
-	{ value: '24/7', label: 'bot uptime' },
+const structured = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: 'Discord.sh',
+		url: 'https://discord.sh/',
+		description: DESCRIPTION,
+	},
+	{
+		'@context': 'https://schema.org',
+		'@type': 'Organization',
+		name: 'Discord.sh',
+		url: 'https://discord.sh/',
+		logo: 'https://discord.sh/icon-512.png',
+	},
+];
+
+const steps = [
+	{
+		n: '01',
+		title: 'List it',
+		body: 'Pick a server you own or paste an invite, write a line about your community, choose up to three categories.',
+	},
+	{
+		n: '02',
+		title: 'Verify, if you like',
+		body: 'It is live as soon as you list it. Add the bot and verify for the Verified badge.',
+	},
+	{
+		n: '03',
+		title: 'Climb the board',
+		body: 'Members vote once every 12 hours. The top of the board is the top of this page.',
+	},
 ];
 
 const commands = [
@@ -15,106 +48,155 @@ const commands = [
 		cmd: '/dungeon',
 		args: 'start --class rogue',
 		title: 'Dungeon Crawler',
-		body: 'Raid The Glass Catacombs with your party. Classes, gear, crits, boss enrages — a full RPG living inside Discord.',
+		body: 'Raid The Glass Catacombs with your party. Classes, gear, crits, boss enrages: a full RPG living inside Discord.',
 		tag: 'game',
 	},
 	{
 		cmd: '/github',
 		args: 'issues --repo kbve/kbve',
 		title: 'GitHub Ops',
-		body: 'Issues, PRs and repo intel piped straight into chat. Ship without alt-tabbing.',
+		body: 'Issues, PRs and repo intel piped straight into chat.',
 		tag: 'tools',
 	},
 	{
 		cmd: '/vote',
 		args: 'cast --server pixel-legends',
-		title: 'Topsite Directory',
-		body: 'List your server, climb the vote board, get discovered. The directory is the front page of Discord.',
+		title: 'Vote from chat',
+		body: 'Back your server without leaving it.',
 		tag: 'topsite',
 	},
 ];
 ---
 
-<Layout title="Discord.sh — Discord Bot & Server Directory">
+<Layout
+	title="Discord.sh — Discord Server Directory"
+	description={DESCRIPTION}
+	structured={structured}>
 	<main class="dsh-main">
-		{/* ── HERO ─────────────────────────────────────────── */}
 		<section class="hero">
 			<div class="hero-copy">
 				<span class="hero-eyebrow">
-					<span class="blink">▊</span> rust · discord · topsite
+					<span class="blink">▊</span> discord server directory
 				</span>
 				<h1 class="hero-title">
-					<span class="line">the discord bot,</span>
-					<span class="line">forged in <em>rust</em>.</span>
+					<span class="line">find your next</span>
+					<span class="line"><em>discord server</em>.</span>
 				</h1>
 				<p class="hero-sub">
-					discord.sh is a blazing-fast Discord bot written in Rust —
-					games, tools and a server directory shipped in one binary.
-					Add it to your guild, or list your community and climb the
-					board.
+					Communities ranked by the people in them. Browse by
+					category, vote for the ones you love, or list your own and
+					climb the board.
 				</p>
 				<div class="hero-cta">
-					<a class="btn btn-primary" href={BOT_INVITE}>
-						<span class="btn-prompt">$</span> add the bot
-					</a>
-					<a class="btn btn-ghost" href="#directory">
+					<a class="btn btn-primary" href="#directory">
 						<span class="btn-prompt">&gt;</span> browse servers
 					</a>
+					<a class="btn btn-ghost" href="/servers/submit/">
+						<span class="btn-prompt">+</span> list your server
+					</a>
 				</div>
-				<ul class="hero-stats">
-					{
-						stats.map((s) => (
-							<li>
-								<span class="stat-value">{s.value}</span>
-								<span class="stat-label">{s.label}</span>
-							</li>
-						))
-					}
-				</ul>
+				<p class="hero-count" data-board-count></p>
 			</div>
 
-			{/* Terminal window */}
-			<div class="term" aria-hidden="true">
-				<div class="term-bar">
-					<span class="dot dot-r"></span>
-					<span class="dot dot-y"></span>
-					<span class="dot dot-g"></span>
-					<span class="term-title">discord.sh — zsh</span>
+			<aside class="board" aria-labelledby="board-title">
+				<header class="board-head">
+					<h2 id="board-title">top servers</h2>
+					<span class="board-sub" data-board-sub>by votes</span>
+				</header>
+				<div class="board-body" style={`--rows: ${BOARD_SIZE}`}>
+					<ol class="board-list" data-board data-size={BOARD_SIZE}>
+						{
+							Array.from({ length: BOARD_SIZE }, () => (
+								<li class="board-skel" aria-hidden="true">
+									<span class="skel-rank" />
+									<span class="skel-icon" />
+									<span class="skel-name" />
+								</li>
+							))
+						}
+					</ol>
+					<p class="board-note" data-board-note hidden></p>
 				</div>
-				<div class="term-body">
-					<p class="t-line t1">
-						<span class="t-prompt">➜</span>
-						<span class="t-path">~</span> cargo run --release -p discordsh
-					</p>
-					<p class="t-line t2">
-						<span class="rust">Compiling</span> discordsh
-						<span class="dim">(poise + serenity + axum)</span>
-					</p>
-					<p class="t-line t3">
-						<span class="ok">✔</span> gateway connected
-						<span class="dim">— shards [3/3]</span>
-					</p>
-					<p class="t-line t4">
-						<span class="ok">✔</span> directory synced
-						<span class="dim">— 2,500+ servers</span>
-					</p>
-					<p class="t-line t5">
-						<span class="t-prompt">➜</span>
-						<span class="t-path">~</span> /dungeon start
-					</p>
-					<p class="t-line t6">
-						<span class="accent">⚔</span> party formed. entering room
-						1…<span class="blink">▊</span>
-					</p>
-				</div>
-				<div class="term-glow"></div>
-			</div>
+				<a class="board-more" href="#directory">see the full board →</a>
+			</aside>
 		</section>
 
-		{/* ── COMMANDS ─────────────────────────────────────── */}
-		<section class="commands">
+		<section id="directory" class="directory">
 			<header class="section-head">
-				<h2><span class="hash">#</span> what it does</h2>
+				<h2><span class="hash">#</span> server directory</h2>
+				<p>
+					filter by category, sort by votes or size, and join in one
+					click.
+				</p>
+			</header>
+			<AstroServerGrid tags={false} />
+		</section>
+
+		<section
+			class="dsf-rail"
+			data-featured
+			hidden
+			aria-labelledby="dsf-title">
+			<header class="section-head">
+				<h2 id="dsf-title"><span class="hash">#</span> featured</h2>
+			</header>
+			<ul class="dsf-list" data-featured-list></ul>
+		</section>
+
+		<nav class="dsf-tags" data-tags hidden aria-label="Popular tags">
+			<span class="dsf-tags-label">popular tags</span>
+		</nav>
+
+		<nav class="dsh-cats" aria-labelledby="dsh-cats-title">
+			<header class="section-head">
+				<h2 id="dsh-cats-title">
+					<span class="hash">#</span> browse by category
+				</h2>
+			</header>
+			<ul>
+				{
+					CATEGORY_PAGES.map((c) => (
+						<li>
+							<a href={`/c/${c.id}/`}>{c.heading}</a>
+						</li>
+					))
+				}
+			</ul>
+		</nav>
+
+		<section class="listing">
+			<header class="section-head">
+				<h2><span class="hash">#</span> list your server</h2>
+				<p>free, and it takes about a minute.</p>
+			</header>
+			<ol class="steps">
+				{
+					steps.map((s) => (
+						<li class="step">
+							<span class="step-n">{s.n}</span>
+							<h3>{s.title}</h3>
+							<p>{s.body}</p>
+						</li>
+					))
+				}
+			</ol>
+			<a class="btn btn-primary" href="/servers/submit/">
+				<span class="btn-prompt">+</span> list your server
+			</a>
+		</section>
+
+		<section class="commands">
+			<header class="section-head section-head-row">
+				<div>
+					<h2><span class="hash">#</span> the bot</h2>
+					<p>
+						one Rust binary behind the directory, with a game and
+						tools on the side.
+					</p>
+				</div>
+				<a class="btn btn-ghost" href={BOT_INVITE}>
+					<span class="btn-prompt">$</span> add the bot
+				</a>
 			</header>
 			<div class="command-grid">
 				{
@@ -136,23 +218,224 @@ const commands = [
 				}
 			</div>
 		</section>
-
-		{/* ── DIRECTORY ────────────────────────────────────── */}
-		<section id="directory" class="directory">
-			<header class="section-head">
-				<h2><span class="hash">#</span> server directory</h2>
-				<p>
-					browse live communities — vote for your favorites or&nbsp;<a
-						href="/servers/submit"
-						class="inline-link">
-						list your own
-					</a>.
-				</p>
-			</header>
-			<AstroServerGrid />
-		</section>
 	</main>
 </Layout>
+
+<script>
+	import { CATEGORIES } from '../lib/servers/types';
+
+	type Row = {
+		server_id: string;
+		slug?: string | null;
+		name: string;
+		icon_url: string | null;
+		invite_code: string;
+		categories: number[];
+		vote_count: number;
+		month_votes?: number | null;
+		member_count: number | null;
+	};
+
+	const list = document.querySelector<HTMLOListElement>('[data-board]');
+	const note = document.querySelector<HTMLElement>('[data-board-note]');
+	const sub = document.querySelector<HTMLElement>('[data-board-sub]');
+	const count = document.querySelector<HTMLElement>('[data-board-count]');
+	const compact = new Intl.NumberFormat('en', { notation: 'compact' });
+
+	function el<K extends keyof HTMLElementTagNameMap>(
+		tag: K,
+		cls: string,
+		text?: string,
+	) {
+		const e = document.createElement(tag);
+		e.className = cls;
+		if (text !== undefined) e.textContent = text;
+		return e;
+	}
+
+	function httpsOnly(url: string | null): string | null {
+		if (!url) return null;
+		try {
+			const u = new URL(url);
+			return u.protocol === 'https:' ? u.href : null;
+		} catch {
+			return null;
+		}
+	}
+
+	function row(s: Row, rank: number): HTMLLIElement {
+		const li = el('li', 'board-row');
+		const a = el('a', 'board-link');
+		// The listing's page, not its invite: votes, reviews and the rest are there.
+		a.href = `/s/${encodeURIComponent(s.slug || s.server_id)}`;
+
+		a.append(el('span', 'board-rank', String(rank)));
+		const icon = el('span', 'board-icon');
+		const src = httpsOnly(s.icon_url);
+		if (src) {
+			const img = document.createElement('img');
+			img.src = src;
+			img.alt = '';
+			img.loading = 'lazy';
+			img.decoding = 'async';
+			icon.append(img);
+		} else {
+			icon.textContent = s.name.trim().charAt(0).toUpperCase();
+		}
+		a.append(icon);
+
+		const text = el('span', 'board-text');
+		text.append(el('span', 'board-name', s.name));
+		const meta = [
+			CATEGORIES[(s.categories[0] ?? 0) - 1]?.label,
+			s.member_count ? `${compact.format(s.member_count)} members` : '',
+		].filter(Boolean);
+		text.append(el('span', 'board-meta', meta.join(' · ')));
+		a.append(text);
+
+		a.append(
+			el(
+				'span',
+				'board-votes',
+				compact.format(s.month_votes ?? s.vote_count),
+			),
+		);
+		li.append(a);
+		return li;
+	}
+
+	function say(text: string) {
+		if (!list || !note) return;
+		list.replaceChildren();
+		list.hidden = true;
+		note.textContent = text;
+		note.hidden = false;
+	}
+
+	async function board() {
+		if (!list) return;
+		try {
+			const res = await fetch(
+				`/api/v1/ballot/servers?limit=${list.dataset.size}&sort=votes`,
+			);
+			if (!res.ok) throw new Error(String(res.status));
+			const data = (await res.json()) as {
+				servers: Row[];
+				total: number;
+			};
+			if (data.servers.length === 0) {
+				say(
+					'Nothing listed yet. The first server listed tops the board.',
+				);
+				return;
+			}
+			// Monthly counts arrive with the listings migration; until then
+			// the board is all time and says so by not saying otherwise.
+			if (sub && data.servers.some((s) => s.month_votes != null)) {
+				sub.textContent = 'votes this month';
+			}
+			list.replaceChildren(...data.servers.map((s, i) => row(s, i + 1)));
+			if (count) {
+				count.textContent = `${data.total.toLocaleString('en')} server${data.total === 1 ? '' : 's'} listed`;
+			}
+		} catch {
+			say('The board cannot be reached right now.');
+		}
+	}
+
+	void board();
+
+	type Featured = {
+		listing_id: string;
+		slug: string | null;
+		name: string;
+		summary: string;
+		icon_url: string | null;
+		month_votes: number;
+		member_count: number | null;
+	};
+
+	// Both arrive with the listings migration. Until then, and whenever they
+	// fail, neither is shown: there is nothing to say about an empty rail.
+	async function featured() {
+		const section = document.querySelector<HTMLElement>('[data-featured]');
+		const list = document.querySelector<HTMLElement>(
+			'[data-featured-list]',
+		);
+		if (!section || !list) return;
+		try {
+			const res = await fetch(
+				'/api/v1/ballot/listings?featured=1&limit=6',
+			);
+			if (!res.ok) return;
+			const data = (await res.json()) as { listings?: Featured[] };
+			const rows = data.listings ?? [];
+			if (rows.length === 0) return;
+			list.replaceChildren(
+				...rows.map((f) => {
+					const li = el('li', 'dsf-card');
+					const a = el('a', 'dsf-link');
+					a.href = `/s/${encodeURIComponent(f.slug || f.listing_id)}`;
+					const icon = el('span', 'dsf-icon');
+					const src = httpsOnly(f.icon_url);
+					if (src) {
+						const img = document.createElement('img');
+						img.src = src;
+						img.alt = '';
+						img.loading = 'lazy';
+						icon.append(img);
+					} else {
+						icon.textContent = f.name
+							.trim()
+							.charAt(0)
+							.toUpperCase();
+					}
+					const text = el('span', 'dsf-text');
+					text.append(el('span', 'dsf-name', f.name));
+					text.append(el('span', 'dsf-summary', f.summary));
+					const meta = [
+						`${compact.format(f.month_votes)} votes this month`,
+						f.member_count
+							? `${compact.format(f.member_count)} members`
+							: '',
+					].filter(Boolean);
+					text.append(el('span', 'dsf-meta', meta.join(' · ')));
+					a.append(icon, text);
+					li.append(a);
+					return li;
+				}),
+			);
+			section.hidden = false;
+		} catch {
+			// Left hidden.
+		}
+	}
+
+	async function tags() {
+		const nav = document.querySelector<HTMLElement>('[data-tags]');
+		if (!nav) return;
+		try {
+			const res = await fetch('/api/v1/ballot/tags?kind=server&limit=16');
+			if (!res.ok) return;
+			const data = (await res.json()) as { tags?: { tag: string }[] };
+			const rows = data.tags ?? [];
+			if (rows.length === 0) return;
+			nav.append(
+				...rows.map((t) => {
+					const a = el('a', 'dsf-tag', `#${t.tag}`);
+					a.href = `/?tag=${encodeURIComponent(t.tag)}#directory`;
+					return a;
+				}),
+			);
+			nav.hidden = false;
+		} catch {
+			// Left hidden.
+		}
+	}
+
+	void featured();
+	void tags();
+</script>
 
 <style>
 	.dsh-main {
@@ -165,16 +448,18 @@ const commands = [
 	/* ── Hero ─────────────────────────────────────────────── */
 	.hero {
 		display: grid;
-		grid-template-columns: 1.1fr 1fr;
+		grid-template-columns: 1.15fr 1fr;
 		gap: 3rem;
 		align-items: center;
-		padding: 5.5rem 0 5rem;
-		position: relative;
+		padding: 4.5rem 0 4rem;
 	}
 	@media (max-width: 56rem) {
 		.hero {
 			grid-template-columns: 1fr;
-			padding-top: 3.5rem;
+			gap: 2.5rem;
+			padding-top: 3rem;
+		}
+		.hero-copy {
 			text-align: center;
 		}
 	}
@@ -193,15 +478,15 @@ const commands = [
 		background: color-mix(in srgb, var(--sl-color-accent) 8%, transparent);
 		border-radius: 999px;
 		padding: 0.35rem 0.9rem;
-		margin-bottom: 1.75rem;
+		margin-bottom: 1.5rem;
 	}
 
 	.hero-title {
-		font-size: clamp(2.6rem, 6.5vw, 4.5rem);
+		font-size: clamp(2.5rem, 6vw, 4.25rem);
 		line-height: 1.02;
 		font-weight: 850;
 		letter-spacing: -0.03em;
-		margin: 0 0 1.4rem;
+		margin: 0 0 1.25rem;
 	}
 	.hero-title .line {
 		display: block;
@@ -222,7 +507,7 @@ const commands = [
 		font-size: clamp(1rem, 2vw, 1.15rem);
 		color: var(--sl-color-gray-2, #a1a1aa);
 		max-width: 44ch;
-		margin: 0 0 2.25rem;
+		margin: 0 0 2rem;
 		line-height: 1.6;
 	}
 	@media (max-width: 56rem) {
@@ -241,6 +526,21 @@ const commands = [
 			justify-content: center;
 		}
 	}
+	.hero-count {
+		margin: 1.5rem 0 0;
+		font-family: var(--dsh-font-mono);
+		font-size: var(--dsh-text-sm);
+		letter-spacing: 0.08em;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+
+	/* The line is held for the count before it arrives. */
+	.hero-count:empty {
+		visibility: hidden;
+	}
+	.hero-count:empty::before {
+		content: '\00a0';
+	}
 
 	.btn {
 		display: inline-flex;
@@ -252,17 +552,13 @@ const commands = [
 		padding: 0.8rem 1.6rem;
 		border-radius: var(--dsh-radius-md);
 		text-decoration: none;
+		white-space: nowrap;
 		transition:
 			transform 160ms ease,
-			box-shadow 220ms ease,
-			border-color 160ms ease,
-			background-color 160ms ease;
+			border-color 160ms ease;
 	}
 	.btn:hover {
 		transform: translateY(-2px);
-	}
-	.btn:active {
-		transform: translateY(0);
 	}
 	.btn-prompt {
 		opacity: 0.7;
@@ -280,196 +576,171 @@ const commands = [
 			0 10px 30px
 				color-mix(in srgb, var(--sl-color-accent) 40%, transparent);
 	}
-	.btn-primary:hover {
-		box-shadow:
-			0 0 0 1px var(--sl-color-accent),
-			0 14px 40px
-				color-mix(in srgb, var(--sl-color-accent) 55%, transparent);
-	}
 	.btn-ghost {
 		background: color-mix(in srgb, #fff 4%, transparent);
 		color: var(--sl-color-white, #f4f4f5);
 		border: 1px solid var(--sl-color-gray-5, #3f3f46);
-		backdrop-filter: blur(6px);
 	}
 	.btn-ghost:hover {
 		border-color: #22d3ee;
-		box-shadow: 0 10px 30px color-mix(in srgb, #22d3ee 20%, transparent);
 	}
 
-	.hero-stats {
-		list-style: none;
-		display: flex;
-		gap: 2.75rem;
-		margin: 2.75rem 0 0;
-		padding: 0;
-		flex-wrap: wrap;
-	}
-	@media (max-width: 56rem) {
-		.hero-stats {
-			justify-content: center;
-		}
-	}
-	.stat-value {
-		display: block;
-		font-family: var(--dsh-font-mono);
-		font-size: 1.6rem;
-		font-weight: 800;
-		background: linear-gradient(120deg, #fff, #a5b4fc);
-		-webkit-background-clip: text;
-		background-clip: text;
-		color: transparent;
-	}
-	.stat-label {
-		font-size: var(--dsh-text-sm);
-		letter-spacing: 0.08em;
-		color: var(--sl-color-gray-2, #a1a1aa);
-	}
-
-	/* ── Terminal ─────────────────────────────────────────── */
-	.term {
-		position: relative;
+	/* ── Board ────────────────────────────────────────────── */
+	.board {
 		border-radius: var(--dsh-radius-lg);
 		background: color-mix(in srgb, #0d0d14 92%, var(--sl-color-accent));
 		border: 1px solid
 			color-mix(in srgb, var(--sl-color-accent) 30%, #27272a);
 		box-shadow:
-			0 30px 80px rgba(0, 0, 0, 0.55),
-			0 0 60px color-mix(in srgb, var(--sl-color-accent) 12%, transparent);
-		overflow: hidden;
-		transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
-		transition: transform 400ms ease;
+			0 30px 80px rgba(0, 0, 0, 0.45),
+			0 0 60px color-mix(in srgb, var(--sl-color-accent) 10%, transparent);
+		padding: 1.25rem 1.25rem 1rem;
 	}
-	.term:hover {
-		transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
-	}
-	.term-bar {
+	.board-head {
 		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-		padding: 0.7rem 1rem;
-		background: rgba(255, 255, 255, 0.04);
-		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+		align-items: baseline;
+		justify-content: space-between;
+		margin-bottom: 0.75rem;
+		padding-inline: 0.5rem;
 	}
-	.dot {
-		width: 0.7rem;
-		height: 0.7rem;
-		border-radius: 50%;
-	}
-	.dot-r {
-		background: #ff5f57;
-	}
-	.dot-y {
-		background: #febc2e;
-	}
-	.dot-g {
-		background: #28c840;
-	}
-	.term-title {
-		margin-left: 0.6rem;
-		font-family: var(--dsh-font-mono);
-		font-size: 0.72rem;
-		color: var(--sl-color-gray-2, #a1a1aa);
-	}
-	.term-body {
-		padding: var(--dsh-space-md) 1.4rem 1.6rem;
+	.board-head h2 {
+		margin: 0;
 		font-family: var(--dsh-font-mono);
 		font-size: var(--dsh-text-sm);
-		line-height: 1.9;
-		overflow-x: auto;
-		-webkit-overflow-scrolling: touch;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--sl-color-accent-high, #c4b5fd);
 	}
-	@media (max-width: 26rem) {
-		.term-body {
-			font-size: 0.72rem;
-			padding: var(--dsh-space-sm) var(--dsh-space-md);
-		}
+	.board-sub {
+		font-size: var(--dsh-text-sm);
+		color: var(--sl-color-gray-3, #71717a);
 	}
-	.t-line {
+	/* The height of a full board: a 2.5rem icon and its padding per row. */
+	.board-body {
+		display: flow-root;
+		min-height: calc(var(--rows) * 3.7rem);
+	}
+	.board-list {
+		list-style: none;
 		margin: 0;
+		padding: 0;
+	}
+	.board-list :global(.board-link),
+	.board-skel {
+		display: grid;
+		grid-template-columns: 1.5rem 2.5rem 1fr auto;
+		align-items: center;
+		gap: 0.75rem;
+		padding: 0.6rem 0.5rem;
+		border-radius: var(--dsh-radius-md);
+	}
+	.board-list :global(.board-link) {
+		color: inherit;
+		text-decoration: none;
+		transition: background-color 160ms ease;
+	}
+	.board-list :global(.board-link:hover) {
+		background: color-mix(in srgb, #fff 5%, transparent);
+	}
+	.board-list :global(.board-rank) {
+		font-family: var(--dsh-font-mono);
+		font-weight: 700;
+		color: var(--sl-color-gray-3, #71717a);
+		text-align: center;
+	}
+	.board-list :global(li:first-child .board-rank) {
+		color: #fbbf24;
+	}
+	.board-list :global(.board-icon) {
+		width: 2.5rem;
+		height: 2.5rem;
+		border-radius: 50%;
+		overflow: hidden;
+		display: grid;
+		place-items: center;
+		font-weight: 700;
+		background: var(--sl-color-accent-low, #1e1033);
+		color: var(--sl-color-accent-high, #c4b5fd);
+	}
+	.board-list :global(.board-icon img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.board-list :global(.board-text) {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+	}
+	.board-list :global(.board-name),
+	.board-list :global(.board-meta) {
 		white-space: nowrap;
 		overflow: hidden;
-		opacity: 0;
-		animation: t-reveal 300ms ease forwards;
+		text-overflow: ellipsis;
 	}
-	.t1 {
-		animation-delay: 200ms;
+	.board-list :global(.board-name) {
+		font-weight: 650;
 	}
-	.t2 {
-		animation-delay: 900ms;
+	.board-list :global(.board-meta) {
+		font-size: var(--dsh-text-sm);
+		color: var(--sl-color-gray-3, #71717a);
 	}
-	.t3 {
-		animation-delay: 1400ms;
-	}
-	.t4 {
-		animation-delay: 1900ms;
-	}
-	.t5 {
-		animation-delay: 2700ms;
-	}
-	.t6 {
-		animation-delay: 3400ms;
-	}
-	@keyframes t-reveal {
-		from {
-			opacity: 0;
-			transform: translateY(4px);
-		}
-		to {
-			opacity: 1;
-			transform: translateY(0);
-		}
-	}
-	.t-prompt {
+	.board-list :global(.board-votes) {
+		font-family: var(--dsh-font-mono);
+		font-weight: 700;
 		color: #22d3ee;
-		font-weight: 700;
 	}
-	.t-path {
+	.skel-icon,
+	.skel-name {
+		display: block;
+		background: color-mix(in srgb, #fff 6%, transparent);
+		animation: pulse 1.4s ease-in-out infinite;
+	}
+	.skel-icon {
+		height: 2.5rem;
+		border-radius: 50%;
+	}
+	.skel-name {
+		height: 0.9rem;
+		width: 70%;
+		border-radius: 999px;
+	}
+	@keyframes pulse {
+		50% {
+			opacity: 0.4;
+		}
+	}
+	.board-note {
+		margin: 1rem 0.5rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.board-more {
+		display: block;
+		margin-top: 0.5rem;
+		padding: 0.6rem 0.5rem 0.25rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.06);
+		font-family: var(--dsh-font-mono);
+		font-size: var(--dsh-text-sm);
 		color: var(--sl-color-accent-high, #c4b5fd);
+		text-decoration: none;
 	}
-	.ok {
-		color: #4ade80;
+	.board-more:hover {
+		color: #fff;
 	}
-	.rust {
-		color: #fb923c;
-		font-weight: 700;
-	}
-	.dim {
-		color: var(--sl-color-gray-2, #71717a);
-	}
-	.accent {
-		color: var(--sl-color-accent, #8b5cf6);
-	}
+
 	.blink {
 		animation: blink 1.1s steps(1) infinite;
-		color: var(--sl-color-accent-high, #c4b5fd);
 	}
 	@keyframes blink {
 		50% {
 			opacity: 0;
 		}
 	}
-	.term-glow {
-		position: absolute;
-		inset: auto -20% -50% -20%;
-		height: 60%;
-		background: radial-gradient(
-			50% 100% at 50% 100%,
-			color-mix(in srgb, var(--sl-color-accent) 25%, transparent),
-			transparent 70%
-		);
-		pointer-events: none;
-	}
 	@media (prefers-reduced-motion: reduce) {
-		.t-line {
+		.blink,
+		.skel-icon,
+		.skel-name {
 			animation: none;
-			opacity: 1;
-		}
-		.blink {
-			animation: none;
-		}
-		.term {
-			transform: none;
 		}
 	}
 
@@ -483,26 +754,90 @@ const commands = [
 		letter-spacing: -0.02em;
 		margin: 0 0 0.4rem;
 	}
-	.hash {
-		color: var(--sl-color-accent, #8b5cf6);
-		font-family: var(--dsh-font-mono);
-	}
 	.section-head p {
 		color: var(--sl-color-gray-2, #a1a1aa);
 		margin: 0;
 	}
-	.inline-link {
-		color: var(--sl-color-accent-high, #c4b5fd);
-		text-decoration: underline;
-		text-underline-offset: 3px;
+	.section-head-row {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1.5rem;
+		flex-wrap: wrap;
 	}
-	.inline-link:hover {
-		color: #fff;
+	.hash {
+		color: var(--sl-color-accent, #8b5cf6);
+		font-family: var(--dsh-font-mono);
 	}
 
-	/* ── Command cards ────────────────────────────────────── */
+	.dsh-cats {
+		padding-bottom: 4.5rem;
+	}
+	.dsh-cats ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.dsh-cats a {
+		display: inline-block;
+		padding: 0.4rem 0.8rem;
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		border-radius: 999px;
+		color: var(--sl-color-gray-2, #d4d4d8);
+		font-size: 0.875rem;
+		text-decoration: none;
+	}
+	.dsh-cats a:hover {
+		border-color: var(--sl-color-accent, #8b5cf6);
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.directory {
+		scroll-margin-top: 5rem;
+		padding-bottom: 4.5rem;
+	}
+
+	/* ── Listing steps ────────────────────────────────────── */
+	.listing {
+		padding: 3rem 0 4.5rem;
+		border-top: 1px solid var(--sl-color-hairline, #27272a);
+	}
+	.steps {
+		list-style: none;
+		margin: 0 0 2rem;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+		gap: 1.1rem;
+	}
+	.step {
+		padding: 1.4rem;
+		border-radius: var(--dsh-radius-lg);
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		background: color-mix(in srgb, #fff 2%, transparent);
+	}
+	.step-n {
+		font-family: var(--dsh-font-mono);
+		font-weight: 700;
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.step h3 {
+		margin: 0.5rem 0 0.4rem;
+		font-size: var(--dsh-text-lg);
+	}
+	.step p {
+		margin: 0;
+		font-size: var(--dsh-text-sm);
+		line-height: 1.55;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+
+	/* ── Bot ──────────────────────────────────────────────── */
 	.commands {
-		padding: 2rem 0 4.5rem;
+		padding: 3rem 0 0;
+		border-top: 1px solid var(--sl-color-hairline, #27272a);
 	}
 	.command-grid {
 		display: grid;
@@ -510,9 +845,8 @@ const commands = [
 		gap: 1.1rem;
 	}
 	.cmd-card {
-		position: relative;
 		border-radius: var(--dsh-radius-lg);
-		padding: 1.4rem 1.4rem 1.5rem;
+		padding: 1.4rem;
 		background: linear-gradient(
 			160deg,
 			color-mix(
@@ -523,37 +857,6 @@ const commands = [
 			#101016
 		);
 		border: 1px solid var(--sl-color-hairline, #27272a);
-		transition:
-			transform 220ms ease,
-			border-color 220ms ease,
-			box-shadow 220ms ease;
-		overflow: hidden;
-	}
-	.cmd-card::before {
-		content: '';
-		position: absolute;
-		inset: 0 0 auto;
-		height: 1px;
-		background: linear-gradient(
-			90deg,
-			transparent,
-			color-mix(in srgb, var(--sl-color-accent) 60%, transparent),
-			transparent
-		);
-		opacity: 0;
-		transition: opacity 220ms ease;
-	}
-	.cmd-card:hover {
-		transform: translateY(-4px);
-		border-color: color-mix(
-			in srgb,
-			var(--sl-color-accent) 45%,
-			transparent
-		);
-		box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-	}
-	.cmd-card:hover::before {
-		opacity: 1;
 	}
 	.cmd-top {
 		display: flex;
@@ -614,13 +917,5 @@ const commands = [
 		font-size: var(--dsh-text-sm);
 		line-height: 1.55;
 		color: var(--sl-color-gray-2, #a1a1aa);
-	}
-
-	/* ── Directory ────────────────────────────────────────── */
-	.directory .section-head {
-		text-align: center;
-	}
-	.directory {
-		scroll-margin-top: 5rem;
 	}
 </style>

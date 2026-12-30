@@ -1,0 +1,131 @@
+---
+// A page that is linked from the nav but not built yet. It exists so the link
+// resolves: a 404 from a menu item reads as a broken site, and this reads as a
+// roadmap.
+interface Props {
+	command: string;
+	heading: string;
+	lede: string;
+}
+
+const { command, heading, lede } = Astro.props;
+---
+
+<main class="cs-main">
+	<div class="cs-term" role="presentation">
+		<p class="cs-line">
+			<span class="cs-prompt">➜</span>
+			<span class="cs-path">~</span>
+			{command}
+		</p>
+		<p class="cs-line cs-pending">building… not yet shipped</p>
+	</div>
+
+	<h1 class="cs-heading">{heading}</h1>
+	<p class="cs-lede">{lede}</p>
+
+	<div class="cs-cta">
+		<a class="cs-btn cs-btn-primary" href="/#directory">
+			<span class="cs-btn-prompt">$</span> browse servers
+		</a>
+		<a class="cs-btn cs-btn-ghost" href="/guides/getting-started/">
+			<span class="cs-btn-prompt">&gt;</span> read the docs
+		</a>
+	</div>
+</main>
+
+<style>
+	.cs-main {
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 5rem 1.5rem 6rem;
+		text-align: center;
+	}
+
+	.cs-term {
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		text-align: left;
+		display: inline-block;
+		padding: 0.9rem 1.1rem;
+		border-radius: var(--dsh-radius-sm, 0.5rem);
+		border: 1px solid var(--sl-color-hairline, #27272a);
+		background: rgba(0, 0, 0, 0.35);
+	}
+
+	.cs-line {
+		margin: 0;
+		line-height: 1.7;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.cs-prompt {
+		color: #22d3ee;
+	}
+	.cs-path {
+		color: var(--sl-color-accent, #8b5cf6);
+	}
+	.cs-pending {
+		color: #facc15;
+	}
+
+	.cs-heading {
+		margin: 2rem 0 0.5rem;
+		font-size: clamp(1.75rem, 4vw, 2.5rem);
+		color: var(--sl-color-white, #e2e8f0);
+	}
+
+	.cs-lede {
+		margin: 0 auto;
+		max-width: 34rem;
+		color: var(--sl-color-gray-2, #a1a1aa);
+		line-height: 1.7;
+	}
+
+	.cs-cta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		justify-content: center;
+		margin-top: 2rem;
+	}
+
+	.cs-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-family: var(--dsh-font-mono, ui-monospace, monospace);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		padding: 0.55rem 1rem;
+		border-radius: 0.5rem;
+		text-decoration: none;
+		transition:
+			transform 150ms ease,
+			box-shadow 200ms ease;
+	}
+	.cs-btn:hover {
+		transform: translateY(-1px);
+	}
+	.cs-btn-prompt {
+		opacity: 0.7;
+	}
+
+	.cs-btn-primary {
+		color: #fff;
+		background: linear-gradient(
+			120deg,
+			var(--sl-color-accent, #8b5cf6),
+			#7c3aed 70%
+		);
+		box-shadow: 0 4px 16px
+			color-mix(in srgb, var(--sl-color-accent, #8b5cf6) 35%, transparent);
+	}
+
+	.cs-btn-ghost {
+		color: var(--sl-color-gray-2, #a1a1aa);
+		border: 1px solid var(--sl-color-hairline, #27272a);
+	}
+	.cs-btn-ghost:hover {
+		color: var(--sl-color-white, #e2e8f0);
+	}
+</style>

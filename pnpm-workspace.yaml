@@ -4,6 +4,7 @@ packages:
     - 'apps/arcade'
     - 'apps/chuckrpg/web'
     - 'apps/cityvote'
+    - 'apps/discordsh'
     - 'apps/herbmail'
     - 'apps/jobboard'
     - 'apps/memesh'
