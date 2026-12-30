@@ -30,6 +30,11 @@ if (!distDir) {
 
 const allow = new Set();
 let baselinePath = null;
+
+// `/a/*` allows every path under /a/; anything else is one exact path.
+const allowed = (target) =>
+	allow.has(target) ||
+	[...allow].some((a) => a.endsWith('/*') && target.startsWith(a.slice(0, -1)));
 const write = rest.includes('--write');
 for (let i = 0; i < rest.length; i += 1) {
 	if (rest[i] === '--allow' && rest[i + 1]) allow.add(rest[i + 1]);
@@ -88,7 +93,7 @@ for (const page of pages) {
 		// A href built at runtime -- `/downloads/${platform}` in a client
 		// island -- is a template literal in the output, not a route.
 		if (target.includes('${')) continue;
-		if (allow.has(target) || exists(target)) continue;
+		if (allowed(target) || exists(target)) continue;
 		const from = path.relative(distDir, page);
 		if (!dead.has(target)) dead.set(target, new Set());
 		dead.get(target).add(from);
