@@ -1,0 +1,11 @@
+{
+	"drives": [
+		{
+			"enrolled_at": "2026-01-01T00:00:00.000000Z",
+			"home": "host-b",
+			"id": "00112233445566778899aabbccddeeff",
+			"name": "usb-drive-1",
+			"notes": "Example USB SSD, 1 TB, exFAT"
+		}
+	]
+}

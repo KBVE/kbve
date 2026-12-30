@@ -26,6 +26,7 @@ services/windmill
 services/workflows
 tools/agentic
 tools/agy
+tools/backup
 tools/ci
 tools/claude
 tools/codex
