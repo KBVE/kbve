@@ -14,3 +14,10 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    # Include the offline handshake tests alongside the default protocol suite.
+    test:
+        command: 'cargo test --features client'
+        options:
+            mergeArgs: 'replace'
