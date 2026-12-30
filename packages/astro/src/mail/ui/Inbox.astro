@@ -1,0 +1,230 @@
+---
+import {
+	AlertCircle,
+	ArrowLeft,
+	Bot,
+	CheckCircle2,
+	Copy,
+	Inbox as InboxIcon,
+	LogIn,
+	RefreshCw,
+	Reply,
+	Search,
+	Send,
+} from 'lucide-react';
+import { prepaint } from '../../scope/dom';
+
+/**
+ * The inbox's static markup for any KBVE site. The site mounts its island
+ * (InboxIsland with its own initAuth/getToken) as the default slot, and says
+ * where its sign-in, key management and agent guide live.
+ */
+interface Props {
+	loginHref?: string;
+	keysHref?: string;
+	agentGuideHref?: string;
+}
+const {
+	loginHref = '/login/?next=%2Finbox%2F',
+	keysHref = '/profile/',
+	agentGuideHref = '/guides/agents/',
+} = Astro.props;
+
+const early = prepaint((apply, root) => {
+	let user = null;
+	try {
+		user = localStorage.getItem('hm-username');
+	} catch {}
+	// kbve.com marks a stored session on <html> before paint; herbmail remembers the name.
+	if (!user && document.documentElement.hasAttribute('data-session-hint')) user = 'session';
+	apply(
+		root,
+		user
+			? { state: 'ready', list: 'loading', more: 'no', detail: location.hash.length > 1 ? 'loading' : 'none', compose: 'none', sent: 'none', queued: 'no', quote: 'no', size: 'ok', kept: 'no' }
+			: { state: 'anon' },
+	);
+});
+
+const tabs = [
+	{ value: 'all', label: 'All' },
+	{ value: 'in', label: 'Inbox' },
+	{ value: 'out', label: 'Sent' },
+];
+---
+
+<div class="hm-inbox" data-scope="inbox" data-state="loading" data-detail="none">
+	<slot />
+
+	<div class="hm-shell hm-center" data-when="loading">
+		<div class="hm-spinner" aria-label="Loading"></div>
+	</div>
+
+	<div class="hm-shell hm-center" data-when="anon" hidden>
+		<div class="hm-gate">
+			<InboxIcon size={32} aria-hidden="true" />
+			<h2>Your inbox lives here</h2>
+			<p>Sign in with your KBVE account. Your username becomes your address.</p>
+			<a class="hm-btn hm-btn-accent" href={loginHref}>
+				<LogIn size={16} aria-hidden="true" /> Sign in
+			</a>
+		</div>
+	</div>
+
+	<div class="hm-shell" data-when="ready" hidden>
+		<aside class="hm-list" aria-label="Conversations">
+			<div class="hm-toolbar">
+				<div class="hm-tabs" role="tablist" aria-label="Show">
+					{
+						tabs.map((t, i) => (
+							<button
+								type="button"
+								role="tab"
+								class:list={['hm-tab', { 'is-active': i === 0 }]}
+								aria-selected={i === 0 ? 'true' : 'false'}
+								data-action="filter"
+								data-pick="filter"
+								data-value={t.value}>
+								{t.label}
+							</button>
+						))
+					}
+				</div>
+				<span class="hm-self" data-bind="self"></span>
+				<button type="button" class="hm-icon-btn hm-refresh" data-action="refresh" title="Refresh" aria-label="Refresh">
+					<RefreshCw size={16} aria-hidden="true" />
+				</button>
+			</div>
+
+			<div class="hm-find">
+				<Search size={16} aria-hidden="true" />
+				<label class="sr-only" for="hm-find">Find a conversation</label>
+				<input id="hm-find" type="search" placeholder="Find by name or subject" autocomplete="off" spellcheck="false" data-find />
+				<kbd aria-hidden="true">/</kbd>
+			</div>
+
+			<div class="hm-alert hm-alert-error" role="alert" data-when="list:error" hidden>
+				<AlertCircle size={16} aria-hidden="true" />
+				<span data-bind="list-error"></span>
+			</div>
+
+			<div class="hm-empty" data-when="list:empty" hidden>
+				<p class="hm-empty-title" data-bind="empty-title">Nothing here yet.</p>
+				<p class="hm-muted">Mail sent to your address shows up within seconds.</p>
+			</div>
+
+			<div class="hm-empty" data-when="list:nomatch" hidden>
+				<p class="hm-empty-title">No conversation matches.</p>
+				<p class="hm-muted">Only loaded conversations are searched. Load older ones to look further back.</p>
+			</div>
+
+			<ul class="hm-rows hm-rows--skeleton" data-when="list:loading" aria-label="Loading conversations" hidden>
+				{
+					[0, 1, 2, 3, 4, 5].map(() => (
+						<li class="hm-row" aria-hidden="true">
+							<i class="hm-mono"></i>
+							<span class="hm-row-main">
+								<span class="hm-row-top"><i style="width: 45%"></i><i style="width: 3.5rem"></i></span>
+								<i style="width: 70%"></i>
+								<i style="width: 90%"></i>
+							</span>
+						</li>
+					))
+				}
+			</ul>
+
+			<ul class="hm-rows" data-bind="rows"></ul>
+
+			<button type="button" class="hm-btn hm-btn-ghost hm-more" data-action="more" data-when="more:yes" hidden>
+				Load older
+			</button>
+		</aside>
+
+		<section class="hm-detail" aria-label="Conversation">
+			<div class="hm-welcome" data-when="detail:none list:empty" hidden>
+				<p class="hm-welcome-kicker">Your address</p>
+				<div class="hm-welcome-address">
+					<code data-bind="welcome-address"></code>
+					<button type="button" class="hm-btn hm-btn-ghost" data-action="copy-self">
+						<Copy size={16} aria-hidden="true" />
+						<span aria-live="polite" data-bind="copy-self">Copy</span>
+					</button>
+				</div>
+				<ol class="hm-welcome-steps">
+					<li><strong>Write to it</strong> from any mail app. It lands here within seconds.</li>
+					<li><strong>Reply from here</strong> to anyone who has written to you.</li>
+					<li>
+						<strong>Hand it to an agent</strong> with an API key from <a href={keysHref}>your profile</a>.
+						<a class="hm-link" href={agentGuideHref}><Bot size={14} aria-hidden="true" /> Use herbmail from an agent</a>
+					</li>
+				</ol>
+			</div>
+
+			<div class="hm-center hm-muted hm-detail-empty" data-when="detail:none list:ok list:nomatch">
+				<p>Pick a conversation. <kbd>j</kbd> and <kbd>k</kbd> move through the list, <kbd>r</kbd> replies.</p>
+			</div>
+
+			<div class="hm-center" data-when="detail:loading" hidden>
+				<div class="hm-spinner" aria-label="Loading"></div>
+			</div>
+
+			<div class="hm-center hm-muted" data-when="detail:missing" hidden>Conversation unavailable.</div>
+
+			<article class="hm-message" data-when="detail:open" data-scroll hidden>
+				<button type="button" class="hm-icon-btn hm-back" data-action="back" title="Back" aria-label="Back to the list">
+					<ArrowLeft size={16} aria-hidden="true" />
+				</button>
+				<header class="hm-message-head">
+					<h2 data-bind="subject"></h2>
+					<p class="hm-muted hm-thread-meta" data-bind="meta"></p>
+				</header>
+
+				<ol class="hm-transcript" data-bind="transcript"></ol>
+
+				<div class="hm-alert hm-alert-ok" role="status" data-when="sent:ok" hidden>
+					<CheckCircle2 size={16} aria-hidden="true" />
+					<span data-bind="sent-ok"></span>
+				</div>
+				<div class="hm-alert hm-alert-error" role="alert" data-when="sent:error" hidden>
+					<AlertCircle size={16} aria-hidden="true" />
+					<span data-bind="sent-error"></span>
+				</div>
+
+				<div class="hm-reply-bar" data-when="compose:off" hidden>
+					<button type="button" class="hm-btn hm-btn-accent" data-action="reply">
+						<Reply size={16} aria-hidden="true" /> Reply
+					</button>
+					<span class="hm-muted">to <span data-bind="reply-to"></span></span>
+					<span class="hm-muted hm-hint">or press <kbd>r</kbd></span>
+				</div>
+
+				<p class="hm-reply-bar hm-muted" data-when="compose:none" hidden>
+					Nobody has written to you in this conversation yet, so there is nothing to reply to.
+				</p>
+
+				<form class="hm-compose" data-action="send" data-when="compose:on" hidden>
+					<dl class="hm-compose-meta">
+						<div><dt>To</dt><dd data-bind="compose-to"></dd></div>
+						<div><dt>Subject</dt><dd data-bind="compose-subject"></dd></div>
+					</dl>
+					<label class="sr-only" for="hm-reply-body">Reply</label>
+					<textarea id="hm-reply-body" name="body" rows="8" placeholder="Write your reply…" required data-draft aria-describedby="hm-reply-size"></textarea>
+					<div class="hm-compose-status">
+						<span id="hm-reply-size" class="hm-compose-size" data-bind="draft-size"></span>
+						<span class="hm-muted" data-when="kept:yes" hidden>Draft kept on this tab</span>
+						<button type="button" class="hm-btn hm-btn-ghost hm-btn-tiny" data-action="unquote" data-when="quote:yes" hidden>Remove quoted message</button>
+					</div>
+					<p class="hm-compose-queued" role="status" data-when="queued:yes" hidden>Sending in a moment. Press Undo or <kbd>Esc</kbd> to take it back.</p>
+					<div class="hm-compose-actions">
+						<span class="hm-muted hm-hint"><kbd data-bind="mod">Ctrl</kbd> <kbd>Enter</kbd> sends · <kbd>Esc</kbd> closes</span>
+						<button type="button" class="hm-btn hm-btn-ghost" data-action="cancel" data-when="queued:no">Cancel</button>
+						<button type="submit" class="hm-btn hm-btn-accent" data-send>
+							<Send size={16} aria-hidden="true" />
+							<span data-bind="send-label">Send</span>
+						</button>
+					</div>
+				</form>
+			</article>
+		</section>
+	</div>
+</div>
+<script is:inline set:html={early} />

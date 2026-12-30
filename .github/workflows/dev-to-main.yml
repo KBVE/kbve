@@ -1,0 +1,30 @@
+name: Dev to main
+
+# Keeps one pull request open from dev to main, listing what is waiting. A
+# maintainer reads and merges it, as a merge commit; nothing here can.
+on:
+    push:
+        branches: [dev]
+
+permissions: {}
+
+concurrency:
+    group: dev-to-main
+    cancel-in-progress: true
+
+jobs:
+    open:
+        name: Open or update
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  sparse-checkout: tools/ci
+            - run: node tools/ci/dev-to-main.mjs
+              env:
+                  GH_TOKEN: ${{ github.token }}

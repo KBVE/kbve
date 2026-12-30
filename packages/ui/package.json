@@ -1,0 +1,22 @@
+{
+	"name": "@kbve/ui",
+	"version": "0.0.1",
+	"description": "Framework-free CSS shared by KBVE surfaces: tokens, base rules, primitives and themes (kbve, dark, light).",
+	"license": "MIT",
+	"type": "module",
+	"style": "./src/index.css",
+	"exports": {
+		".": "./src/index.css",
+		"./tokens.css": "./src/tokens.css",
+		"./base.css": "./src/base.css",
+		"./primitives.css": "./src/primitives.css",
+		"./themes/kbve.css": "./src/themes/kbve.css",
+		"./themes/dark.css": "./src/themes/dark.css",
+		"./themes/light.css": "./src/themes/light.css",
+		"./themes.css": "./src/themes.css"
+	},
+	"files": [
+		"src"
+	],
+	"private": true
+}

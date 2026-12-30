@@ -1,0 +1,29 @@
+[data-ui-theme='light'] {
+	color-scheme: light;
+	--ui-paper: #f1f3f5;
+	--ui-paper-2: #ffffff;
+	--ui-paper-3: #ffffff;
+	--ui-paper-hover: #f6f7f8;
+	--ui-paper-active: #e7ebf2;
+	--ui-rule: #dfe3e8;
+	--ui-rule-subtle: #edeff2;
+	--ui-ink: #1b1f26;
+	--ui-ink-2: #344054;
+	--ui-muted: #667085;
+	--ui-accent: #3b6fe0;
+	--ui-accent-hover: #2f5cc4;
+	--ui-accent-ink: #ffffff;
+	--ui-focus: #2f5cc4;
+	--ui-ok: #15803d;
+	--ui-warn: #a15c07;
+	--ui-bad: #c81e1e;
+	--ui-merged: #6d28d9;
+	--ui-idle: #6a7484;
+	--ui-shadow: rgba(0, 0, 0, 0.08);
+	--ui-backdrop: rgba(0, 0, 0, 0.2);
+	--ui-font-display: 'Garamond', 'Georgia', ui-serif, serif;
+	--ui-font-body:
+		'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', ui-sans-serif,
+		system-ui, sans-serif;
+	--ui-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}

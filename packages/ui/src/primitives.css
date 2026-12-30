@@ -1,0 +1,216 @@
+.ui-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--ui-space-xs);
+	min-height: 2.25rem;
+	padding: var(--ui-space-xs) var(--ui-space-sm);
+	border: 1px solid var(--ui-rule);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-paper-3);
+	color: var(--ui-ink);
+	font-size: var(--ui-text-sm);
+	font-weight: 500;
+	line-height: 1.45;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background-color var(--ui-dur-micro) ease,
+		border-color var(--ui-dur-micro) ease,
+		opacity var(--ui-dur-micro) ease;
+}
+
+.ui-btn:hover:not(:disabled) {
+	background: var(--ui-paper-hover);
+}
+
+.ui-btn:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.ui-btn:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 1px;
+}
+
+.ui-btn:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.ui-btn--primary {
+	border-color: var(--ui-accent);
+	background: var(--ui-accent);
+	color: var(--ui-accent-ink);
+}
+
+.ui-btn--primary:hover:not(:disabled) {
+	border-color: var(--ui-accent-hover);
+	background: var(--ui-accent-hover);
+}
+
+.ui-btn--quiet {
+	border-color: transparent;
+	background: transparent;
+	color: var(--ui-muted);
+}
+
+.ui-btn--quiet:hover:not(:disabled) {
+	background: var(--ui-paper-hover);
+	color: var(--ui-ink);
+}
+
+.ui-control {
+	min-height: 2.5rem;
+	padding: var(--ui-space-xs) var(--ui-space-sm);
+	border: 1px solid var(--ui-rule);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-paper-2);
+	color: var(--ui-ink);
+	font-size: var(--ui-text-md);
+	line-height: 1.5;
+	transition: border-color var(--ui-dur-micro) ease;
+}
+
+.ui-control:hover {
+	border-color: var(--ui-muted);
+}
+
+.ui-control:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 1px;
+	border-color: var(--ui-accent);
+}
+
+.ui-control:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.ui-tabs {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--ui-space-2xs);
+	border-bottom: 1px solid var(--ui-rule);
+}
+
+.ui-tab {
+	position: relative;
+	min-height: 2.5rem;
+	padding: var(--ui-space-xs) var(--ui-space-sm);
+	border: 0;
+	border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+	background: transparent;
+	color: var(--ui-muted);
+	font-size: var(--ui-text-md);
+	font-weight: 500;
+	cursor: pointer;
+	transition: color var(--ui-dur-micro) ease;
+}
+
+.ui-tab::after {
+	content: '';
+	position: absolute;
+	left: var(--ui-space-sm);
+	right: var(--ui-space-sm);
+	bottom: -1px;
+	height: 2px;
+	background: var(--ui-accent);
+	transform: scaleX(0);
+	transition: transform var(--ui-dur-short) var(--ui-ease-out);
+}
+
+.ui-tab:hover,
+.ui-tab[aria-selected='true'] {
+	color: var(--ui-ink);
+}
+
+.ui-tab[aria-selected='true']::after {
+	transform: scaleX(1);
+}
+
+.ui-tab:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: -2px;
+}
+
+.ui-meter {
+	height: 4px;
+	overflow: hidden;
+	border-radius: 2px;
+	background: var(--ui-rule);
+}
+
+.ui-meter__fill {
+	height: 100%;
+	background: var(--ui-accent);
+	transform-origin: left center;
+	transition: transform var(--ui-dur-short) var(--ui-ease-out);
+}
+
+.ui-meter__fill--warn {
+	background: var(--ui-warn);
+}
+
+.ui-meter__fill--bad {
+	background: var(--ui-bad);
+}
+
+.ui-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--ui-space-2xs);
+	padding: 2px var(--ui-space-xs);
+	border: 1px solid var(--ui-rule);
+	border-radius: var(--ui-radius-pill);
+	color: var(--ui-ink-2);
+	font-size: var(--ui-text-xs);
+	line-height: 1.5;
+}
+
+.ui-segmented {
+	display: inline-flex;
+	padding: 2px;
+	border: 1px solid var(--ui-rule);
+	border-radius: var(--ui-radius-md);
+	background: var(--ui-paper-2);
+}
+
+.ui-segmented__item {
+	min-height: 1.75rem;
+	padding: 0 var(--ui-space-xs);
+	border: 0;
+	border-radius: var(--ui-radius-sm);
+	background: transparent;
+	color: var(--ui-muted);
+	font-size: var(--ui-text-xs);
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		background-color var(--ui-dur-micro) ease,
+		color var(--ui-dur-micro) ease;
+}
+
+.ui-segmented__item:hover {
+	color: var(--ui-ink);
+}
+
+.ui-segmented__item[aria-pressed='true'] {
+	background: var(--ui-paper-active);
+	color: var(--ui-ink);
+}
+
+.ui-segmented__item:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: 1px;
+}
+
+.ui-btn--danger {
+	border-color: color-mix(in oklab, var(--ui-bad) 40%, transparent);
+	color: var(--ui-bad);
+}
+
+.ui-btn--danger:hover:not(:disabled) {
+	border-color: var(--ui-bad);
+	background: color-mix(in oklab, var(--ui-bad) 12%, transparent);
+}

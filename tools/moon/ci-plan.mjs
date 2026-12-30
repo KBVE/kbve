@@ -33,9 +33,11 @@
 // real break.
 
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-import { parseCurrent, scope } from '../ci/scope.mjs';
+import { currentFolders } from '../ci/current.mjs';
+import { scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
 
 // The static-analysis lane. Everything else -- e2e, container, containerx,
@@ -158,7 +160,7 @@ if (!scoped) {
     }
 }
 
-// Old copies are left out unless this change is about them; see tools/ci/current.txt.
+// Old copies are left out unless this change is about them; see tools/ci/current.mjs.
 // Never on a guess: if git or moon cannot answer, everything affected is checked.
 if (scoped) {
     try {
@@ -174,9 +176,7 @@ if (scoped) {
             changedFiles: run('git', ['diff', '--name-only', '--no-renames', '-z', base, head])
                 .split('\0')
                 .filter(Boolean),
-            current: parseCurrent(
-                readFileSync(new URL('../ci/current.txt', import.meta.url), 'utf8'),
-            ),
+            current: currentFolders(fileURLToPath(new URL('../..', import.meta.url))),
         });
         byProject = Object.fromEntries(keep.map((id) => [id, byProject[id]]));
         if (skipped.length) {

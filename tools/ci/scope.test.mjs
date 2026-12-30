@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parseCurrent, scope } from './scope.mjs';
+import { scope } from './scope.mjs';
 
 const project = (id, source, ...dependencies) => ({ id, source, dependencies });
 const projects = [
@@ -41,8 +41,4 @@ test('what is left out is reported, and an unknown project is checked', () => {
         current: [],
     });
     assert.deepEqual(r, { keep: ['mystery'], skipped: ['game'] });
-});
-
-test('the list ignores comments and blank lines', () => {
-    assert.deepEqual(parseCurrent('# a\n\ndocker/\n crates/x \n'), ['docker/', 'crates/x']);
 });

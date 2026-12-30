@@ -1,0 +1,20 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Browser error and web-vitals capture, batched to the ingest services/metrics
+# serves at metrics.kbve.com. kbve.com initialises it from its <head>.
+#
+# generated/telemetry-schema.ts stays committed as generated: kbve.telemetry
+# never moved onto the versioned proto packages, so proto-zod has no domain to
+# regenerate it from.
+layer: 'library'
+language: 'typescript'
+tags: ['vitest']
+
+tasks:
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.lib.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', 'tsconfig.lib.json', '/tsconfig.workspace.json', '/pnpm-lock.yaml']
+
+    test:
+        inputs: ['/pnpm-lock.yaml']

@@ -144,9 +144,11 @@ projects:
         # lines gave them.
 
         # Published npm packages
-        astro: 'packages/npm/astro'
+        astro: 'packages/astro'
+        npm-astro: 'packages/npm/astro'
         devops: 'packages/npm/devops'
-        droid: 'packages/npm/droid'
+        droid: 'packages/droid'
+        npm-droid: 'packages/npm/droid'
         khashvault: 'packages/npm/khashvault'
         laser: 'packages/npm/laser'
 
@@ -235,8 +237,10 @@ projects:
         esp32c6-display: 'hardware/esp32c6-display'
 
         # Unpublished npm libraries
-        chat: 'packages/npm/chat'
-        fx: 'packages/npm/fx'
+        chat: 'packages/chat'
+        npm-chat: 'packages/npm/chat'
+        fx: 'packages/fx'
+        npm-fx: 'packages/npm/fx'
         rn: 'packages/npm/rn'
 
         # Suites
@@ -263,9 +267,12 @@ projects:
         data-sql: 'packages/data/sql'
 
         # Unpublished npm libraries, continued
-        core: 'packages/npm/core'
+        core: 'packages/core'
+        npm-core: 'packages/npm/core'
         kbve-tauri: 'packages/npm/tauri'
-        observ: 'packages/npm/observ'
+        observ: 'packages/observ'
+        npm-observ: 'packages/npm/observ'
+        ui: 'packages/ui'
         rn-astro: 'packages/npm/rn-astro'
         rn-tauri: 'packages/npm/rn-tauri'
 
