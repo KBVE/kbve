@@ -5,8 +5,3 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 layer: 'library'
 language: 'rust'
 stack: 'frontend'
-
-owners:
-    defaultOwner: '@h0lybyte'
-
-tags: ['crates']

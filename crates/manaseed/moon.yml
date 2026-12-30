@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The Mana Seed sprite systems, as much of them as is not the art: which cells
+# make up which animation, the naming convention the filenames carry, which
+# pages each garment is drawn on, which side of the character a held weapon
+# sorts on, and the palette each sheet is painted in.
+#
+# No ingest, unlike `lpc`, and no image decoder: a sheet is a plain png on a
+# fixed grid that bevy reads directly. Nothing here touches a filesystem, so
+# the crate builds and tests with none of the art present.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'
