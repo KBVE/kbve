@@ -1,0 +1,17 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    dev:
+        command: 'cargo run -p dashboard-proxy'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

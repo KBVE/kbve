@@ -325,6 +325,8 @@ projects:
         cdn: 'services/cdn'
 
         ballot: 'services/ballot'
+        dashboard-proxy: 'services/dashboard-proxy'
+        desktop-proxy: 'services/desktop-proxy'
         firewall: 'services/firewall'
         workflows: 'services/workflows'
 
