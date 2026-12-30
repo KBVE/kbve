@@ -78,6 +78,7 @@ tasks:
         script: >-
             cargo test --lib --features net-godot
             && cargo test --lib --no-default-features --features net-server,net-session
+            && cargo test --lib --no-default-features --features net-server,net-session,supabase-auth
 
     # Kept because rust-test-crate.yml dispatches `<crate>:e2e`.
     e2e:
