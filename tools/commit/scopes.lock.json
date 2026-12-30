@@ -263,6 +263,7 @@
 		"lint",
 		"mail",
 		"mail-e2e",
+		"manaseed",
 		"manifest",
 		"mapdb",
 		"markets",

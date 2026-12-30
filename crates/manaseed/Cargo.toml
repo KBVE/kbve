@@ -1,0 +1,21 @@
+[package]
+name = "manaseed"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Mana Seed Farmer sprite system: the cell layout and the sheet naming convention."
+publish = false
+
+[lib]
+name = "manaseed"
+path = "src/lib.rs"
+
+# Deliberately no ingest feature and no image dependency. A Mana Seed sheet is
+# a plain rgba png on a fixed 16x16 grid of 64x64 cells, identical for every
+# garment, so bevy's own loader reads it and a texture atlas cuts it. The only
+# thing that is not inferable from the art is the cell order, which is a table.
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
