@@ -13,6 +13,7 @@ mod proxy;
 mod windmill;
 
 pub use auth::{AuthError, Authz, Claims, StaffGate, extract_token, validate_token};
+pub use jedi::jwks::HS256_LOG;
 #[cfg(feature = "gate")]
 pub use proxy::{GateConfig, GateState};
 #[cfg(feature = "gate")]
@@ -37,7 +38,8 @@ use std::net::SocketAddr;
 /// - `GATE_COOKIE_DOMAIN`   optional domain scope for the session cookie
 /// - `GATE_EXTERNAL_BASE`   public origin (`https://host`) for the
 ///   `redirect_to` bounce target; set it when a fronting proxy rewrites `Host`
-///   or drops `X-Forwarded-Proto`
+///   or drops `X-Forwarded-Proto`. Also the only `Origin` a cookie write or
+///   websocket may name; unset, that is `https://<Host>`
 /// - `GATE_STAFF_TTL_SECS`  is_staff cache TTL (default 30)
 /// - `GATE_STAFF_SCHEMA`    PostgREST schema for the RPC (default `forum`)
 /// - `GATE_STAFF_RPC`       PostgREST RPC name (default `is_staff`); e.g.

@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 
 pub const SB_ACCESS_TOKEN_COOKIE: &str = "sb-access-token";
 pub const GATE_SESSION_COOKIE: &str = "kbve_gate";
+/// The access token `packages/astro/src/auth/cross-domain.ts` shares across `.kbve.com`.
+pub const SHARED_TOKEN_COOKIE: &str = "kbve_auth_token";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Claims {
@@ -50,7 +52,8 @@ impl std::error::Error for AuthError {}
 
 /// Validate a Supabase HS256 JWT. Issuer pinned when `SUPABASE_JWT_ISSUER` set.
 pub fn validate_token(token: &str, secret: &str) -> Result<TokenData<Claims>, AuthError> {
-    let key = DecodingKey::from_secret(secret.as_bytes());
+    let key = DecodingKey::from_secret(secret.as_bytes())
+        .map_err(|e| AuthError::InvalidToken(e.to_string()))?;
     let mut validation = Validation::new(Algorithm::HS256);
     validation.validate_exp = true;
     validation.validate_aud = false;
@@ -61,10 +64,12 @@ pub fn validate_token(token: &str, secret: &str) -> Result<TokenData<Claims>, Au
         validation.set_issuer(&[issuer]);
     }
 
-    decode::<Claims>(token, &key, &validation).map_err(|e| match e.kind() {
+    let out = decode::<Claims>(token, &key, &validation).map_err(|e| match e.kind() {
         jsonwebtoken::errors::ErrorKind::ExpiredSignature => AuthError::TokenExpired,
         _ => AuthError::InvalidToken(e.to_string()),
-    })
+    });
+    jedi::jwks::record_verify(token, out.is_ok());
+    out
 }
 
 /// Pull a token from `Authorization: Bearer`, then the `sb-access-token` /
@@ -97,8 +102,7 @@ pub fn extract_token(
     }
 
     if let Some(q) = query
-        && let Some(v) = query_param(q, "access_token")
-        && !v.is_empty()
+        && let Some(v) = access_token_in_query(q)
     {
         return Some(v);
     }
@@ -106,10 +110,25 @@ pub fn extract_token(
     None
 }
 
-/// Read the `access_token` query param — the token delivered by the post-login
-/// bounce, which the gate converts into a session cookie.
+/// The post-login `access_token` query param, only when it is shaped like a JWT.
 pub fn access_token_in_query(query: &str) -> Option<String> {
-    query_param(query, "access_token").filter(|v| !v.is_empty())
+    query_param(query, "access_token").filter(|v| is_jwt_shaped(v))
+}
+
+/// Three non-empty base64url segments: nothing that can break out of a cookie value.
+pub fn is_jwt_shaped(token: &str) -> bool {
+    let mut parts = 0;
+    for seg in token.split('.') {
+        parts += 1;
+        if seg.is_empty()
+            || !seg
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+        {
+            return false;
+        }
+    }
+    parts == 3
 }
 
 fn cookie_value<'a>(cookie_header: &'a str, name: &str) -> Option<&'a str> {
@@ -233,12 +252,10 @@ impl StaffGate {
             iat: now,
             exp,
         };
-        let token = encode(
-            &Header::new(Algorithm::HS256),
-            &claims,
-            &EncodingKey::from_secret(self.jwt_secret.as_bytes()),
-        )
-        .map_err(|e| AuthError::Upstream(format!("mint service token: {e}")))?;
+        let key = EncodingKey::from_secret(self.jwt_secret.as_bytes())
+            .map_err(|e| AuthError::Upstream(format!("mint service token: {e}")))?;
+        let token = encode(&Header::new(Algorithm::HS256), &claims, &key)
+            .map_err(|e| AuthError::Upstream(format!("mint service token: {e}")))?;
 
         if let Ok(mut guard) = self.service_token.lock() {
             *guard = Some((token.clone(), exp));
@@ -302,5 +319,33 @@ impl StaffGate {
             .await
             .map_err(|e| (true, AuthError::Upstream(format!("is_staff read: {e}"))))?;
         Ok(text.trim().eq_ignore_ascii_case("true"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_jwt_shaped_query_token_is_taken() {
+        assert_eq!(
+            access_token_in_query("a=1&access_token=aB-_.c9.d_").as_deref(),
+            Some("aB-_.c9.d_")
+        );
+        for bad in [
+            "access_token=",
+            "access_token=garbage",
+            "access_token=a.b",
+            "access_token=a.b.c.d",
+            "access_token=a..c",
+            "access_token=a.b.c;Domain=evil",
+            "access_token=a.b.c,x",
+            "access_token=a.b.c%0D%0ASet-Cookie:x",
+            "access_token=a.b.c d",
+            "access_token=a.b.c\r\n",
+        ] {
+            assert_eq!(access_token_in_query(bad), None, "{bad}");
+            assert_eq!(extract_token(None, None, Some(bad)), None, "{bad}");
+        }
     }
 }

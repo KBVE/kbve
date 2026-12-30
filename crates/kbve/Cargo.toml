@@ -36,6 +36,7 @@ chrono = { workspace = true, features = ["default", "serde"] }
 dashmap = { workspace = true, features = ["serde"] }
 dotenvy = { workspace = true }
 futures-util = { workspace = true, features = ["default"] }
+jiff = { workspace = true, features = ["std", "serde"] }
 jsonwebtoken = { workspace = true, features = ["default", "rust_crypto"] }
 regex = { workspace = true }
 reqwest = { workspace = true, features = ["json", "rustls", "form"] }
