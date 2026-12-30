@@ -31,7 +31,7 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		app_name: 'axum-kbve',
 		test_framework: 'astro',
 		description: 'Main KBVE website (Astro + Axum)',
-		source_path: 'apps/kbve/astro-kbve',
+		source_path: 'apps/kbve/web',
 		author: 'h0lybyte',
 		license: 'KBVE',
 		status: 'active',
