@@ -94,6 +94,10 @@ projects:
         # cannot model.
         ci-tools: 'tools/ci'
 
+        # The WireGuard network's inventory, and the scripts that write the
+        # hub's peer list, tunnel configs and DNS records from it.
+        wg: 'tools/wg'
+
         # Docker publishing helpers, shared by the release lane.
         docker-tools: 'tools/docker'
 
