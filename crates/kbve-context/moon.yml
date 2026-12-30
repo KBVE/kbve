@@ -1,0 +1,24 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Raw tool output kept on the machine: chunked, BM25-searchable, journaled.
+layer: 'library'
+language: 'rust'
+stack: 'systems'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tags: ['crates']
+
+dependsOn:
+    - 'embeddb'
+
+tasks:
+    test:
+        command: 'cargo test --all-features'
+        options:
+            mergeArgs: 'replace'
+    lint:
+        command: 'cargo clippy --all-targets --all-features -- -D warnings'
+        options:
+            mergeArgs: 'replace'

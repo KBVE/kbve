@@ -10847,6 +10847,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-context"
+version = "0.1.0"
+dependencies = [
+ "embeddb",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "kbve-cron"
 version = "0.1.0"
 dependencies = [

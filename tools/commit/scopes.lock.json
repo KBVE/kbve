@@ -237,6 +237,7 @@
 		"kasm-cloakbrowser",
 		"kasm-void",
 		"kbve",
+		"kbve-context",
 		"kbve-cron",
 		"kbve-gate",
 		"kbve-i18n",
