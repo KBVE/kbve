@@ -27,8 +27,8 @@ const DEPLOY_SCOPED: &str = "public, max-age=86400";
 /// An error page must never be the cached answer for a URL.
 const NO_STORE: &str = "no-store";
 
-/// `nosniff`, `DENY` and `strict-origin-when-cross-origin`, overriding
-/// whatever the handler set.
+/// `nosniff`, `DENY`, `strict-origin-when-cross-origin` and a day of HSTS,
+/// overriding whatever the handler set.
 pub async fn security_headers(request: Request, next: Next) -> Response {
     let mut response = next.run(request).await;
     let headers = response.headers_mut();
@@ -41,6 +41,11 @@ pub async fn security_headers(request: Request, next: Next) -> Response {
     headers.insert(
         REFERRER_POLICY,
         HeaderValue::from_static("strict-origin-when-cross-origin"),
+    );
+    // A day, and this host only: a browser keeps a long pin for its full max-age.
+    headers.insert(
+        header::STRICT_TRANSPORT_SECURITY,
+        HeaderValue::from_static("max-age=86400"),
     );
 
     response
@@ -122,6 +127,7 @@ mod tests {
             headers["referrer-policy"],
             "strict-origin-when-cross-origin"
         );
+        assert_eq!(headers["strict-transport-security"], "max-age=86400");
     }
 
     #[tokio::test]

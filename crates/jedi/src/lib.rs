@@ -10,10 +10,14 @@ pub mod observ;
 pub mod proto;
 pub mod rcon;
 pub mod state;
+pub mod supabase;
 pub mod transport;
+pub mod webhook;
 pub mod wrapper;
 
-pub use auth::{jwks, jwt_cache};
+pub use auth::{
+    api_key, client_ip, jwks, jwt_cache, key_auth, key_limits, machine_access, request,
+};
 pub use builder::*;
 pub use entity::*;
 pub use state::*;

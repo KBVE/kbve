@@ -26,6 +26,7 @@
 //!   - `KBVE_PG_APPLICATION_NAME` (default `"kbve"`)
 //!   - `KBVE_PG_<RW|RO|ANY>_MAX_SIZE`
 //!   - `KBVE_PG_<RW|RO|ANY>_CONNECT_TIMEOUT_MS`
+//!   - `KBVE_PG_<RW|RO|ANY>_ACQUIRE_TIMEOUT_MS` (default 3000)
 //!   - `KBVE_PG_<RW|RO|ANY>_IDLE_TIMEOUT_MS` (0 disables)
 //!   - `KBVE_PG_<RW|RO|ANY>_MAX_LIFETIME_S` (0 disables; default 1800)
 //!   - `KBVE_PG_<RW|RO|ANY>_STATEMENT_TIMEOUT_MS` (0 disables)
@@ -86,6 +87,10 @@ pub struct PgPoolConfig {
     pub application_name: String,
     pub search_path: Option<String>,
     pub acquire_retry_max_attempts: u8,
+    /// How long a checkout waits for a pooled connection. Apart from the
+    /// connect timeout, so a saturated pool fails a request quickly instead
+    /// of queueing it for every retry and the `any` fallback in turn.
+    pub acquire_timeout: Duration,
 }
 
 impl PgPoolConfig {
@@ -104,6 +109,7 @@ impl PgPoolConfig {
             application_name,
             search_path: Some("public".into()),
             acquire_retry_max_attempts: 2,
+            acquire_timeout: Duration::from_secs(3),
         }
     }
 }
@@ -201,6 +207,11 @@ fn apply_pool_env(pool: &mut PgPoolConfig, prefix: &str) {
         } else {
             Some(Duration::from_millis(v))
         };
+    }
+    if let Some(v) = parse_env::<u64>(&format!("{prefix}_ACQUIRE_TIMEOUT_MS"))
+        && v > 0
+    {
+        pool.acquire_timeout = Duration::from_millis(v);
     }
     if let Some(v) = parse_env::<u64>(&format!("{prefix}_STATEMENT_TIMEOUT_MS")) {
         pool.statement_timeout_ms = if v == 0 { None } else { Some(v) };
@@ -740,7 +751,10 @@ async fn build_pool(
     let mgr = PostgresConnectionManager::new(pg_cfg, connector);
     let pool = Pool::builder()
         .max_size(cfg.max_size)
-        .connection_timeout(cfg.connect_timeout)
+        .connection_timeout(cfg.acquire_timeout)
+        // A ping before every checkout was a round trip on every query;
+        // broken connections are caught by has_broken and max_lifetime.
+        .test_on_check_out(false)
         .idle_timeout(cfg.idle_timeout)
         .max_lifetime(cfg.max_lifetime)
         .connection_customizer(Box::new(OnAcquire {
@@ -753,7 +767,7 @@ async fn build_pool(
     Ok(pool)
 }
 
-fn make_rustls_connector() -> Result<MakeRustlsConnect, JediError> {
+pub(crate) fn make_rustls_connector() -> Result<MakeRustlsConnect, JediError> {
     let _ = rustls::crypto::ring::default_provider().install_default();
 
     let mut roots = RootCertStore::empty();

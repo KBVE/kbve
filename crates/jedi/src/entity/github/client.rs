@@ -9,6 +9,7 @@
 //! let issues = gh.list_issues("KBVE", "kbve", Some("open"), Some(25)).await?;
 //! ```
 
+use jiff::{SignedDuration, Timestamp};
 use reqwest::{Client, Response, StatusCode};
 use std::borrow::Cow;
 use tracing::warn;
@@ -19,6 +20,14 @@ use crate::entity::error::JediError;
 
 const DEFAULT_BASE_URL: &str = "https://api.github.com";
 const USER_AGENT: &str = "kbve-jedi/1.0";
+
+/// Jiff timestamps take no calendar units, so a day is 24 hours.
+fn days_before_now(days: u64) -> Timestamp {
+    let days = i32::try_from(days).unwrap_or(i32::MAX);
+    Timestamp::now()
+        .checked_sub(SignedDuration::from_hours(24).saturating_mul(days))
+        .unwrap_or(Timestamp::MIN)
+}
 
 #[derive(Clone)]
 pub struct GitHubClient {
@@ -778,11 +787,12 @@ impl GitHubClient {
 
     /// Filter issues that haven't been updated within `threshold_days`.
     pub fn stale_issues(issues: &[GitHubIssue], threshold_days: u64) -> Vec<&GitHubIssue> {
-        let cutoff = chrono::Utc::now() - chrono::Duration::days(threshold_days as i64);
+        let cutoff = days_before_now(threshold_days);
         issues
             .iter()
             .filter(|i| {
-                chrono::DateTime::parse_from_rfc3339(&i.updated_at)
+                i.updated_at
+                    .parse::<Timestamp>()
                     .map(|dt| dt < cutoff)
                     .unwrap_or(false)
             })
@@ -791,11 +801,12 @@ impl GitHubClient {
 
     /// Filter pull requests that haven't been updated within `threshold_days`.
     pub fn stale_pulls(pulls: &[GitHubPull], threshold_days: u64) -> Vec<&GitHubPull> {
-        let cutoff = chrono::Utc::now() - chrono::Duration::days(threshold_days as i64);
+        let cutoff = days_before_now(threshold_days);
         pulls
             .iter()
             .filter(|p| {
-                chrono::DateTime::parse_from_rfc3339(&p.updated_at)
+                p.updated_at
+                    .parse::<Timestamp>()
                     .map(|dt| dt < cutoff)
                     .unwrap_or(false)
             })
@@ -904,9 +915,8 @@ mod tests {
         }
     }
 
-    fn days_ago(days: i64) -> String {
-        (chrono::Utc::now() - chrono::Duration::days(days))
-            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    fn days_ago(days: u64) -> String {
+        format!("{:.0}", days_before_now(days))
     }
 
     // ── Type deserialization ─────────────────────────────────────────
@@ -1027,6 +1037,13 @@ mod tests {
     }
 
     // ── Stale filtering ──────────────────────────────────────────────
+
+    #[test]
+    fn an_extreme_threshold_keeps_recent_issues_and_pulls_fresh() {
+        let date = days_ago(2);
+        assert!(GitHubClient::stale_issues(&[make_issue(1, &date, vec![])], u64::MAX).is_empty());
+        assert!(GitHubClient::stale_pulls(&[make_pull(1, &date, false)], u64::MAX).is_empty());
+    }
 
     #[test]
     fn stale_issues_filters_by_threshold() {

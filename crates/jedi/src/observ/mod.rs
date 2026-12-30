@@ -256,7 +256,11 @@ impl ObservLayer {
 impl<S: tracing::Subscriber> tracing_subscriber::Layer<S> for ObservLayer {
     fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
         let meta = event.metadata();
-        if *meta.level() > tracing::Level::WARN || meta.target().starts_with("jedi::observ") {
+        // An HS256 line is a count, and triage would open an issue for it.
+        if *meta.level() > tracing::Level::WARN
+            || meta.target().starts_with("jedi::observ")
+            || meta.target() == crate::jwks::HS256_TARGET
+        {
             return;
         }
         let verdict = self.throttle.allow(callsite_hash(meta.callsite()));
@@ -377,6 +381,24 @@ mod tests {
         assert_eq!(v["project"], "arpg");
         assert_eq!(v["platform"], "server");
         assert!(v.get("release").is_none());
+    }
+
+    #[test]
+    fn an_hs256_line_is_not_reported_as_an_error() {
+        use tracing_subscriber::prelude::*;
+        let (tx, mut rx) = tokio::sync::mpsc::channel(4);
+        let layer = ObservLayer {
+            cfg: ObservConfig::from_parts(Some("http://127.0.0.1:1/x".into()), None, None, None)
+                .unwrap(),
+            sender: Sender { tx },
+            throttle: Throttle::new(4, Duration::from_secs(60)),
+        };
+        tracing::subscriber::with_default(tracing_subscriber::registry().with(layer), || {
+            tracing::warn!(target: crate::jwks::HS256_TARGET, "legacy jwt verified");
+            tracing::warn!("boom");
+        });
+        assert_eq!(rx.try_recv().unwrap().message, "boom");
+        assert!(rx.try_recv().is_err());
     }
 
     #[tokio::test]
