@@ -11,7 +11,7 @@
 //! wish into a velocity, which the client runs from a keyboard and the server
 //! runs from a packet.
 
-use bevy::math::{IVec2, Vec2, Vec3};
+use glam::{IVec2, Vec2, Vec3};
 
 pub mod movement;
 pub mod river;
@@ -209,6 +209,28 @@ mod tests {
                 let x = center.x + (-half + row as f32 * step);
                 let z = center.y + (-half + col as f32 * step);
                 assert_eq!(*height, height_at(x, z));
+            }
+        }
+    }
+
+    #[test]
+    fn neighboring_chunks_agree_on_every_shared_height() {
+        let last = CHUNK_QUADS as usize;
+        for coord in [IVec2::new(-1, -1), IVec2::new(3, 2)] {
+            let grid = chunk_heights(coord);
+            let east = chunk_heights(coord + IVec2::X);
+            let north = chunk_heights(coord + IVec2::Y);
+            for i in 0..=last {
+                assert_eq!(
+                    grid[last][i].to_bits(),
+                    east[0][i].to_bits(),
+                    "x edge {coord:?} at {i}"
+                );
+                assert_eq!(
+                    grid[i][last].to_bits(),
+                    north[i][0].to_bits(),
+                    "z edge {coord:?} at {i}"
+                );
             }
         }
     }
