@@ -10,6 +10,10 @@ set -eu
 
 HERE=$(dirname "$0")
 INVENTORY=${WG_INVENTORY:-$HERE/inventory.toml}
+if [ -z "${WG_INVENTORY:-}" ]; then
+    echo "wg: set WG_INVENTORY; the example inventory's hub is not a real one" >&2
+    exit 1
+fi
 CONF=${KBVE_WG_CONF:-${KBVE_WG_DIR:-$HOME/.config/kbve/wg}/kbve.conf}
 HUB=$(sh "$HERE/read.sh" "$INVENTORY" | awk -F '\t' '$1 == "hub" { print $3; exit }')
 if [ -z "$HUB" ]; then

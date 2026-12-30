@@ -324,6 +324,7 @@
 		"proto",
 		"proto-zod",
 		"protobuf",
+		"protoc-gen-kbve-ue",
 		"protoc-gen-prost",
 		"publish",
 		"py",

@@ -40,6 +40,7 @@ class Landed(unittest.TestCase):
             ("backup/landed", ["feat(x): add a"]),
             ("backup/unlanded", ["feat(x): add b"]),
             ("backup/several", ["feat(x): add c", "fix(x): follow up c"]),
+            ("backup/same-subject", ["feat(x): add a"]),
         ):
             git(self.repo, "switch", "-qc", branch, "dev")
             for subject in subjects:
@@ -47,14 +48,15 @@ class Landed(unittest.TestCase):
             git(self.repo, "switch", "-q", "dev")
         # Pull request 12 had one commit and keeps its title. 13 had two, and a squash merge
         # titles the one commit it lands after the first.
-        self.commit("feat(x): add a (#12)")
+        self.commit("feat(x): add a (#12)", "f1", "feat(x): add a")
         self.commit("feat(x): add c (#13)")
         git(self.repo, "fetch", "-q", "origin")
 
-    def commit(self, subject):
+    def commit(self, subject, name=None, text=None):
         self.files += 1
-        (self.repo / f"f{self.files}").write_text(subject)
-        git(self.repo, "add", f"f{self.files}")
+        name = name or f"f{self.files}"
+        (self.repo / name).write_text(text or subject)
+        git(self.repo, "add", name)
         git(self.repo, "commit", "-qm", subject)
 
     def branches(self):
@@ -86,12 +88,16 @@ class Landed(unittest.TestCase):
         self.assertIn("  keep backup/unlanded (commits not on origin/dev)\n", out)
         # Its second commit never landed under a subject of its own, so it is kept.
         self.assertIn("  keep backup/several (commits not on origin/dev)\n", out)
-        self.assertEqual(self.branches(), ["backup/landed", "backup/several", "backup/unlanded"])
+        # It shares a subject with what landed, not the change.
+        self.assertIn("  keep backup/same-subject (commits not on origin/dev)\n", out)
+        self.assertEqual(
+            self.branches(), ["backup/landed", "backup/same-subject", "backup/several", "backup/unlanded"]
+        )
 
     @unittest.skipIf(sys.platform == "win32", "needs bash and a POSIX userland")
     def test_a_sweep_drops_only_what_landed(self):
         self.reclaim("--apply")
-        self.assertEqual(self.branches(), ["backup/several", "backup/unlanded"])
+        self.assertEqual(self.branches(), ["backup/same-subject", "backup/several", "backup/unlanded"])
 
     def test_status_reads_a_squash_subject_as_landed(self):
         landed = status.landed_subjects(str(self.repo))

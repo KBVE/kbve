@@ -8,7 +8,7 @@ from a copy refuses visitors; one too many lets others pass as Cloudflare.
 
 The manifests in the kube tree (kube/, or KUBE_POLICY_DIR) are copies too. Without that
 tree only the copies in code are compared, after a SKIP line. KUBE_POLICY_OPEN_HOSTS
-names a file of the hostnames that reach the gateway without Cloudflare, one per line.
+names a file of the hostnames exempt from the limit, one per line.
 """
 import http.client
 import ipaddress
@@ -37,11 +37,11 @@ OPEN_HOSTS = "KUBE_POLICY_OPEN_HOSTS"
 
 
 def open_hosts():
-    """Names whose DNS leads straight to the gateway, one per line of the file OPEN_HOSTS names.
+    """Names exempt from the limit, one per line of the file OPEN_HOSTS names.
 
     Every other name there must be limited; a site whose limit is reverted belongs in
-    the file until it is back. The file is not in the repository: those names say where
-    the gateway can be reached around Cloudflare. Without it, two made-up names stand in.
+    the file until it is back. The file belongs to a deployment, so it is not in the
+    repository. Without it, two made-up names stand in.
     """
     path = os.environ.get(OPEN_HOSTS)
     if not path:
