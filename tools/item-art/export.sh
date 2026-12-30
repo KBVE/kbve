@@ -24,7 +24,10 @@ find "$art" -name '*.aseprite' | LC_ALL=C sort | while read -r from; do
 	aseprite -b "$from" --color-mode rgb --save-as "$to"
 	echo "$to"
 done
-cargo run -q -p kbve-registry --bin registry-gen -- . --recoloured | while IFS='	' read -r to from colours; do
+# A line is the picture's path, the one it is made of, and the colours, by tabs; the
+# last name takes the rest of the line, so every colour reaches recolour.lua.
+tab=$(printf '\t')
+cargo run -q -p kbve-registry --bin registry-gen -- . --recoloured | while IFS=$tab read -r to from colours; do
 	source="$art/${from#/assets/items/}"
 	for shape in "" .pack; do
 		[ -z "$shape" ] || [ -f "${source%.png}$shape.aseprite" ] || continue
