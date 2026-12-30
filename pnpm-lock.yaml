@@ -239,6 +239,9 @@ catalogs:
     fake-indexeddb:
       specifier: ^6.2.6
       version: 6.2.9
+    fast-check:
+      specifier: ^4.9.0
+      version: 4.9.0
     fastnoise-lite:
       specifier: 1.1.1
       version: 1.1.1
@@ -1014,6 +1017,67 @@ importers:
       yaml:
         specifier: ^2.9.0
         version: 2.9.1
+
+  apps/arcade:
+    dependencies:
+      '@kbve/droid':
+        specifier: workspace:*
+        version: link:../../packages/droid
+      '@kbve/laser':
+        specifier: workspace:*
+        version: link:../../packages/laser
+      '@nanostores/react':
+        specifier: 'catalog:'
+        version: 2.0.1(nanostores@1.5.5)(react@19.3.1)
+      '@phaserjs/rapier-connector':
+        specifier: 'catalog:'
+        version: 1.0.2
+      bitecs:
+        specifier: 'catalog:'
+        version: 0.4.0
+      nanostores:
+        specifier: 'catalog:'
+        version: 1.5.5
+      phaser:
+        specifier: 'catalog:'
+        version: 4.2.1
+    devDependencies:
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.9.0
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(happy-dom@20.14.3)(jsdom@30.1.3)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
 
   apps/cityvote:
     dependencies:

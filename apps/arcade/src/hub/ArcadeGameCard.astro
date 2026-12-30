@@ -1,0 +1,216 @@
+---
+export interface Props {
+	title: string;
+	href: string;
+	description: string;
+	tags?: string[];
+	status?: 'live' | 'beta' | 'soon';
+	gradient?: string;
+	icon?: string;
+}
+
+const {
+	title,
+	href,
+	description,
+	tags = [],
+	status = 'live',
+	gradient = 'linear-gradient(135deg, #6d28d9 0%, #1e3a8a 100%)',
+	icon = '◆',
+} = Astro.props;
+
+const statusLabel: Record<NonNullable<Props['status']>, string> = {
+	live: 'Playable',
+	beta: 'In beta',
+	soon: 'Coming soon',
+};
+const isLink = status !== 'soon';
+const Tag = isLink ? 'a' : 'div';
+
+const slug = title
+	.toLowerCase()
+	.replace(/[^a-z0-9]+/g, '-')
+	.replace(/^-|-$/g, '');
+const cardId = `arcade-card-${slug}`;
+const tooltipCta = isLink ? 'Click to play' : 'On the roadmap';
+---
+
+<Tag
+	id={cardId}
+	data-arcade-card
+	data-arcade-status={status}
+	data-arcade-tooltip-title={title}
+	data-arcade-tooltip-status={status}
+	data-arcade-tooltip-desc={description}
+	data-arcade-tooltip-tags={tags.join('|')}
+	data-arcade-tooltip-cta={tooltipCta}
+	{...isLink ? { href } : {}}
+	class="bento-cell bento-linkcard arcade-card">
+	<div
+		class="arcade-card__art"
+		style={`background: ${gradient};`}
+		aria-hidden="true">
+		<div class="arcade-card__fx"></div>
+		<span class="arcade-card__glyph">{icon}</span>
+	</div>
+
+	<div class="arcade-card__body">
+		<div class="arcade-card__head">
+			<span class="bento-linkcard__title">{title}</span>
+			<span class="bento-chip arcade-card__status">
+				{statusLabel[status]}
+			</span>
+		</div>
+
+		<p class="bento-linkcard__copy">{description}</p>
+
+		{
+			tags.length > 0 && (
+				<ul class="arcade-card__tags">
+					{tags.map((t) => (
+						<li class="bento-chip">{t}</li>
+					))}
+				</ul>
+			)
+		}
+
+		<span class="arcade-card__go">
+			<span>{isLink ? 'Play' : 'On the roadmap'}</span>
+			{
+				isLink && (
+					<span class="bento-linkcard__go" aria-hidden="true">
+						<svg
+							viewBox="0 0 24 24"
+							width="16"
+							height="16"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round">
+							<path d="M5 12h14M13 6l6 6-6 6" />
+						</svg>
+					</span>
+				)
+			}
+		</span>
+	</div>
+</Tag>
+
+<style>
+	/* Cell chrome, hover and seams come from .bento-cell/.bento-linkcard —
+	   only the art panel is arcade-specific. */
+	.arcade-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0;
+		padding: 0;
+		text-decoration: none;
+		color: inherit;
+	}
+
+	.arcade-card[data-arcade-status='soon'] {
+		cursor: default;
+		opacity: 0.7;
+	}
+
+	.arcade-card__art {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 16 / 7;
+		overflow: hidden;
+		border-bottom: 1px solid var(--bento-hairline);
+	}
+
+	/* Scanlines and grid share one blended layer — each mix-blend-mode
+	   element forces its own compositing group, and the hub stacks these
+	   across the whole catalog. */
+	.arcade-card__fx {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0.8;
+		mix-blend-mode: overlay;
+		background-image:
+			repeating-linear-gradient(
+				to bottom,
+				rgba(0, 0, 0, 0.3) 0,
+				rgba(0, 0, 0, 0.3) 1px,
+				transparent 1px,
+				transparent 4px
+			),
+			linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+			linear-gradient(
+				90deg,
+				rgba(255, 255, 255, 0.07) 1px,
+				transparent 1px
+			);
+		background-size:
+			auto,
+			22px 22px,
+			22px 22px;
+	}
+
+	.arcade-card__glyph {
+		position: relative;
+		font-size: clamp(2.25rem, 5vw, 3.25rem);
+		line-height: 1;
+		color: rgba(255, 255, 255, 0.95);
+		text-shadow: 0 0 16px rgba(0, 0, 0, 0.45);
+		transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	.arcade-card:hover .arcade-card__glyph {
+		transform: scale(1.08) rotate(-2deg);
+	}
+
+	.arcade-card__body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		flex: 1;
+		padding: 0.9rem 1rem 1rem;
+	}
+
+	.arcade-card__head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.arcade-card__status {
+		flex: none;
+	}
+
+	.arcade-card[data-arcade-status='live'] .arcade-card__status {
+		color: #6ee7b7;
+	}
+
+	.arcade-card[data-arcade-status='beta'] .arcade-card__status {
+		color: #fcd34d;
+	}
+
+	.arcade-card__tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.arcade-card__go {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-top: auto;
+		padding-top: 0.35rem;
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--bento-accent, var(--sl-color-accent-high));
+	}
+</style>

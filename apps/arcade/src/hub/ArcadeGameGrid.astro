@@ -1,0 +1,12 @@
+---
+export interface Props {
+	columns?: number;
+}
+
+const { columns = 2 } = Astro.props;
+const cols = columns >= 4 ? 4 : columns === 3 ? 3 : 2;
+---
+
+<div class:list={['bento-board', `bento-board--cols-${cols}`]}>
+	<slot />
+</div>
