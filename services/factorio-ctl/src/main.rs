@@ -33,7 +33,7 @@ struct AppState {
 }
 
 fn iso8601_now() -> String {
-    chrono::Utc::now().to_rfc3339()
+    jiff::Timestamp::now().to_string()
 }
 
 // ---------------------------------------------------------------------------

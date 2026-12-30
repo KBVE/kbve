@@ -1,0 +1,55 @@
+---
+title: Poem to shout
+description: A Windmill script fetches a poem, a firecracker microVM shouts it back, and an edge health check runs alongside. The first workflow, and the proof that one run can cross all three runtimes.
+sidebar:
+    label: Poem to shout
+    order: 1
+workflow:
+    trigger:
+        manual: true
+    input:
+        author:
+            type: string
+            default: Emily Dickinson
+            description: Whose poem to fetch.
+    steps:
+        - id: poem
+          windmill:
+              path: f/web/poem
+              args:
+                  author: '${input.author}'
+          retries: 1
+        - id: shout
+          firecracker:
+              rootfs: alpine-python
+              timeout_ms: 15000
+              env:
+                  POEM: '${steps.poem.output}'
+              code: |
+                  import json, os
+                  poem = json.loads(os.environ["POEM"])
+                  lines = poem.get("lines") or str(poem).splitlines()
+                  print(json.dumps({
+                      "title": poem.get("title", ""),
+                      "shout": [line.upper() for line in lines],
+                  }))
+        - id: health
+          after: []
+          edge:
+              function: health
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+Three steps, three runtimes:
+
+1. **poem** runs the Windmill script `f/web/poem` with the chosen author.
+2. **shout** starts a Python microVM, hands it the poem through `POEM`, and
+   prints the lines upper-cased as JSON. The engine parses that stdout, so a
+   later step could read `${steps.shout.output.json.shout}`.
+3. **health** calls the `health` edge function. It runs after nothing, so it
+   starts at the same time as `poem`.
+
+Run it from [Workflows](/dashboard/workflows/).
+
+<ForumDiscuss />

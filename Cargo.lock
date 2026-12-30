@@ -7774,13 +7774,13 @@ dependencies = [
 
 [[package]]
 name = "factorio-ctl"
-version = "0.0.1"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum 0.8.9",
- "chrono",
  "http 1.4.2",
  "jedi",
+ "jiff 1.1.1",
  "k8s-openapi",
  "kube",
  "serde",
@@ -10820,6 +10820,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-ballot"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "http-body-util",
+ "jedi",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "kbve-cdn"
 version = "0.1.0"
 dependencies = [
@@ -10840,6 +10859,23 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "jiff 1.1.1",
+]
+
+[[package]]
+name = "kbve-firewall"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "jedi",
+ "kbve-proto",
+ "serde_json",
+ "shieldwall",
+ "thiserror 2.0.19",
+ "tokio",
+ "tokio-postgres",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]
@@ -10975,6 +11011,31 @@ dependencies = [
  "serde",
  "serde_json",
  "ulid",
+]
+
+[[package]]
+name = "kbve-workflows"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum 0.8.9",
+ "hex 0.4.3",
+ "hmac 0.13.0",
+ "http-body-util",
+ "jedi",
+ "jiff 1.1.1",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sha2 0.11.0",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]
@@ -17652,6 +17713,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "serde_norway"
+version = "0.9.42"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e408f29489b5fd500fab51ff1484fc859bb655f32c671f307dcd733b72e8168c"
+dependencies = [
+ "indexmap 2.14.0",
+ "itoa",
+ "ryu",
+ "serde",
+ "unsafe-libyaml-norway",
+]
+
+[[package]]
 name = "serde_path_to_error"
 version = "0.1.20"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -17916,6 +17990,25 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f40ca3c46823713e0d4209592e8d6e826aa57e928f09752619fc696c499637f6"
 dependencies = [
  "lazy_static",
+]
+
+[[package]]
+name = "shieldwall"
+version = "0.1.0"
+dependencies = [
+ "aho-corasick",
+ "base64 0.22.1",
+ "http 1.4.2",
+ "jiff 1.1.1",
+ "kbve-proto",
+ "prost 0.14.4",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "thiserror 2.0.19",
+ "tokio",
+ "unicode-normalization",
 ]
 
 [[package]]
@@ -21069,6 +21162,12 @@ name = "unsafe-libyaml"
 version = "0.2.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "673aac59facbab8a9007c7f6108d11f63b603f7cabff99fabf650fea5c32b861"
+
+[[package]]
+name = "unsafe-libyaml-norway"
+version = "0.2.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b39abd59bf32521c7f2301b52d05a6a2c975b6003521cbd0c6dc1582f0a22104"
 
 [[package]]
 name = "unsynn"
