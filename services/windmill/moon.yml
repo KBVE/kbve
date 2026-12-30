@@ -1,3 +1,5 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
 # One project rather than one per script. The wmill CLI owns the tree under
 # f/: it decides the paths, writes the .script.yaml sidecars, and syncs both
 # directions with the running instance. Splitting it into moon projects would
@@ -5,7 +7,6 @@
 layer: 'application'
 language: 'typescript'
 stack: 'backend'
-tags: ['service', 'windmill']
 
 owners:
     defaultOwner: '@h0lybyte'
@@ -16,29 +17,16 @@ fileGroups:
     config:
         - 'wmill.yaml'
 
-# No task here sets `runInCI: false`. It reads like the right way to keep a
-# task that needs a token out of CI, but it filters `moon run` too -- not just
-# `moon ci` -- so the deploy lane's own `moon run windmill:configure` found no
-# task and failed. What actually keeps these out of CI is that ci.yml runs
-# `moon ci ':lint' ':test'`, and none of them are named lint or test.
-#
-# The CLI is not a repository dependency: kbve installs into one root
-# node_modules, and this version is pinned to the deployed Windmill server
-# image rather than to whatever the lockfile resolved. Bump it alongside the
-# image in apps/kube/windmill.
+# The CLI is not a repository dependency: tools/wmill.mjs runs the version the
+# server says it is, so a server upgrade has no second pin to move.
 env:
-    WMILL_CLI_VERSION: '1.751.0'
     WMILL_WORKSPACE: 'kbve'
-    # The API is ClusterIP-only and windmill.kbve.com sits behind the staff-JWT
-    # gate, so the deploy lane has to run from inside the cluster. Read by
-    # tools/deploy/plan.mjs as the runs-on label.
-    DEPLOY_RUNNER: 'arc-runner-set-kbve'
     WMILL_BASE_URL: 'http://windmill-app.windmill.svc.cluster.local:8000'
 
 tasks:
     # Registers the workspace with the CLI. Split out rather than made a dep of
     # the others: it needs a superadmin token, and a laptop that already ran it
-    # once should not be asked for one on every `moon run windmill:check`. The
+    # once should not be asked for one on every `moon run windmill:diff`. The
     # deploy lane runs it because a fresh runner has no CLI config at all.
     configure:
         script: |
@@ -46,7 +34,7 @@ tasks:
               echo "WMILL_TOKEN is not set. It is the Windmill superadmin token; CI reads it from the WINDMILL_SUPERADMIN_TOKEN secret." >&2
               exit 1
             fi
-            npx --yes "windmill-cli@$WMILL_CLI_VERSION" workspace add \
+            node tools/wmill.mjs workspace add \
               "$WMILL_WORKSPACE" "$WMILL_WORKSPACE" "$WMILL_BASE_URL" --token "$WMILL_TOKEN"
         toolchains: ['node']
         options:
@@ -57,9 +45,8 @@ tasks:
     # would spend a runner minute to produce an empty lock.
     metadata:
         command:
-            - 'npx'
-            - '--yes'
-            - 'windmill-cli@$WMILL_CLI_VERSION'
+            - 'node'
+            - 'tools/wmill.mjs'
             - 'generate-metadata'
             - '--workspace'
             - '$WMILL_WORKSPACE'
@@ -73,15 +60,12 @@ tasks:
 
     # What a push would change, without changing it.
     #
-    # Shares an id with the `check` that every astro site uses for `astro
-    # check`, but this one talks to a live Windmill instance and needs
-    # WMILL_TOKEN, so it stays out of the `moon ci ':check'` sweep the way the
-    # godot suites and kilobase stay out of ':test'.
-    check:
+    # Not `check`: CI runs every task of that name, and this one needs the live
+    # instance and WMILL_TOKEN.
+    diff:
         command:
-            - 'npx'
-            - '--yes'
-            - 'windmill-cli@$WMILL_CLI_VERSION'
+            - 'node'
+            - 'tools/wmill.mjs'
             - 'sync'
             - 'push'
             - '--workspace'
@@ -93,13 +77,17 @@ tasks:
             cache: false
             runInCI: false
 
+    test:
+        command: 'node --test tools/stale.test.mjs f/kilobase/s3_summary.test.ts'
+        toolchains: ['node']
+        inputs: ['tools/stale*.mjs', 'f/kilobase/s3_summary*.ts']
+
     # Pulls the instance into the repo. Run this after anyone edits in the
     # Windmill UI, or the next push overwrites their change.
     pull:
         command:
-            - 'npx'
-            - '--yes'
-            - 'windmill-cli@$WMILL_CLI_VERSION'
+            - 'node'
+            - 'tools/wmill.mjs'
             - 'sync'
             - 'pull'
             - '--workspace'
@@ -121,8 +109,7 @@ tasks:
             - 'tools/drift.mjs'
         options:
             cache: false
-            # Needs a workspace token and an in-cluster route to the API, so it runs
-            # from its own workflow rather than failing `moon ci` for everyone else.
+            # Needs a workspace token and an in-cluster route to the API.
 
     # What the deploy lane runs. `ship` rather than `deploy` because `deploy` is
     # already taken repository-wide for running a container on your laptop.
@@ -132,18 +119,18 @@ tasks:
     # unchanged tree is a no-op.
     #
     # --skip-variables because the workspace variables and secrets are owned by
-    # the ExternalSecret in apps/kube/windmill, not by this tree.
+    # the ExternalSecret in kube/windmill, not by this tree.
     ship:
         deps: ['~:metadata']
         command:
-            - 'npx'
-            - '--yes'
-            - 'windmill-cli@$WMILL_CLI_VERSION'
+            - 'node'
+            - 'tools/wmill.mjs'
             - 'sync'
             - 'push'
             - '--workspace'
             - '$WMILL_WORKSPACE'
             - '--skip-variables'
+            - '--keep-deleted'
             - '--yes'
         toolchains: ['node']
         options:

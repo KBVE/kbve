@@ -1,0 +1,25 @@
+summary: Inbox thread headers for a Discord user, via services/mail
+description: "Resolves a Discord snowflake to its KBVE mailbox through
+  services/mail's /internal/discord/threads and returns {linked, address,
+  threads} -- headers only, no bodies. linked=false means no KBVE account has
+  that Discord identity. Plain data: the bot's /mail command renders it as an
+  ephemeral reply. Lives outside f/discordsh on purpose, so /wm (public replies)
+  cannot reach it. Needs MAIL_DISCORD_SECRET in the worker env (kube/windmill)."
+lock: '!inline f/mail/discord_threads.script.lock'
+kind: script
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order:
+    - discord_id
+    - limit
+  properties:
+    discord_id:
+      type: string
+      description: Discord user snowflake of the caller.
+    limit:
+      type: integer
+      description: Threads to return, 1-25.
+      default: 10
+  required:
+    - discord_id

@@ -61,7 +61,7 @@ cmd_keygen() {
     if command -v wg >/dev/null 2>&1; then
         wg genkey
     elif command -v docker >/dev/null 2>&1; then
-        docker run --rm alpine:3.21 sh -c 'apk add --no-cache wireguard-tools >/dev/null && wg genkey'
+        docker run --rm alpine:3.24 sh -c 'apk add --no-cache wireguard-tools >/dev/null && wg genkey'
     else
         echo "error: need either 'wg' (wireguard-tools) or 'docker' installed" >&2
         exit 1

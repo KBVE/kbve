@@ -19,20 +19,17 @@ import { fileURLToPath } from 'node:url';
 const project = dirname(dirname(fileURLToPath(import.meta.url)));
 const scripts = join(project, 'f');
 
-const version = process.env.WMILL_CLI_VERSION;
 const workspace = process.env.WMILL_WORKSPACE;
 
-if (!version || !workspace) {
-  console.error('WMILL_CLI_VERSION and WMILL_WORKSPACE must be set. Run this through moon.');
+if (!workspace) {
+  console.error('WMILL_WORKSPACE must be set. Run this through moon.');
   process.exit(1);
 }
 
-const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-
 try {
   execFileSync(
-    npx,
-    ['--yes', `windmill-cli@${version}`, 'sync', 'pull', '--workspace', workspace, '--yes'],
+    process.execPath,
+    [join(project, 'tools/wmill.mjs'), 'sync', 'pull', '--workspace', workspace, '--yes'],
     { stdio: 'inherit', cwd: project },
   );
 } catch (error) {
