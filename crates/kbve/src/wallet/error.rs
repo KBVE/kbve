@@ -113,6 +113,27 @@ impl WalletError {
 }
 
 fn classify_message(msg: &str) -> Option<WalletError> {
+    use std::sync::LazyLock;
+
+    // Match wallet_firecracker.sql before an identifier can trigger a generic substring rule.
+    static SHORTFALL: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"\Ainsufficient credits: balance=[0-9]+, active_holds=[0-9]+, needed=[0-9]+\z",
+        )
+        .expect("credit shortfall template")
+    });
+    if msg == "vm_id must be 8-128 chars" {
+        return Some(WalletError::InvalidArgument(msg.into()));
+    }
+    if SHORTFALL.is_match(msg) {
+        return Some(WalletError::InsufficientFunds);
+    }
+    if let Some(suffix) = msg.strip_prefix("firecracker hold not found for vm_id ")
+        && (8..=128).contains(&suffix.chars().count())
+    {
+        return Some(WalletError::NotFound("firecracker hold".into()));
+    }
+
     let m = msg.to_lowercase();
     if m.contains("insufficient funds") {
         return Some(WalletError::InsufficientFunds);
@@ -194,3 +215,65 @@ impl From<diesel_async::pooled_connection::PoolError> for WalletError {
 }
 
 pub type Result<T> = std::result::Result<T, WalletError>;
+
+#[cfg(test)]
+mod tests {
+    use super::{WalletError, classify_message};
+
+    #[test]
+    fn firecracker_invalid_vm_length() {
+        assert!(matches!(
+            classify_message("vm_id must be 8-128 chars"),
+            Some(WalletError::InvalidArgument(_))
+        ));
+    }
+
+    #[test]
+    fn firecracker_credit_shortfall_hides_amounts() {
+        let err = classify_message("insufficient credits: balance=25, active_holds=0, needed=100")
+            .expect("credit shortfall");
+        assert!(matches!(err, WalletError::InsufficientFunds));
+        assert_eq!(err.to_string(), "insufficient funds");
+    }
+
+    #[test]
+    fn firecracker_missing_hold_hides_vm_id_and_precedes_generic_matches() {
+        let longest = "界".repeat(128);
+        for id in [
+            "fc-12345",
+            "fc-overflow",
+            "fc-12345 more",
+            "vm insufficient funds overflow",
+            "界界界界界界界界",
+            longest.as_str(),
+        ] {
+            let err = classify_message(&format!("firecracker hold not found for vm_id {id}"))
+                .expect("missing hold");
+            assert!(matches!(err, WalletError::NotFound(_)));
+            assert_eq!(err.to_string(), "not found: firecracker hold");
+        }
+        for len in [7, 129] {
+            let id = "界".repeat(len);
+            assert!(
+                classify_message(&format!("firecracker hold not found for vm_id {id}")).is_none()
+            );
+        }
+    }
+
+    #[test]
+    fn firecracker_unrelated_messages_stay_unclassified() {
+        for msg in [
+            "other: vm_id must be 8-128 chars",
+            "vm_id must be 8-128 chars here",
+            "other: insufficient credits: balance=25, active_holds=0, needed=100",
+            "insufficient credits: balance=25, active_holds=0, needed=100 more",
+            "insufficient credits: balance=x, active_holds=0, needed=100",
+            "insufficient credits: balance=25, needed=100",
+            "other: firecracker hold not found for vm_id fc-12345",
+            "firecracker hold not found for vm_id ",
+            "firecracker hold not found for vm_id short",
+        ] {
+            assert!(classify_message(msg).is_none(), "{msg}");
+        }
+    }
+}

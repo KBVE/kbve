@@ -14,7 +14,7 @@ use super::error::{Result, WalletError};
 pub type WalletPool = Pool<AsyncPgConnection>;
 pub type WalletConn<'a> = PooledConnection<'a, AsyncPgConnection>;
 
-async fn build_pool(url: String) -> Result<WalletPool> {
+pub(super) async fn build_pool(url: String) -> Result<WalletPool> {
     let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(url);
     Pool::builder()
         .max_size(8)
