@@ -1,6 +1,7 @@
 # Folders that have moved here from GitLab. CI always checks these when a change
 # reaches them. Any other project is an old copy, checked only when its own folder
 # changes, or one of these that it directly uses. Keep in step with AGENTS.md.
+crates/holy-derive
 crates/kbve-proto
 crates/embeddb-derive
 docker/
