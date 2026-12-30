@@ -33,6 +33,11 @@
 #define UNR_CHUNK_CANCELLED 1
 
 /**
+ * Bump on any change to an exported signature, constant or `#[repr(C)]` layout.
+ */
+#define UNR_ABI_VERSION 1
+
+/**
  * One completion record. Plain data by value -- no pointers cross in here, so
  * the host can memcpy an array of these without lifetime questions.
  */
@@ -113,6 +118,11 @@ uint32_t unr_chunk_retained(void);
  * The returned pointer has static lifetime; the caller must NOT free it.
  */
 const char *unr_version(void);
+
+/**
+ * The library's `UNR_ABI_VERSION`, for the host to compare with its header's.
+ */
+uint32_t unr_abi_version(void);
 
 /**
  * Adds two integers. The cheapest possible proof that the symbol resolved

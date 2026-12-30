@@ -1,11 +1,24 @@
 use std::ffi::CStr;
 
-use unr::ffi_probe::{unr_add, unr_runtime_probe, unr_version};
+use unr::ffi_probe::{UNR_ABI_VERSION, unr_abi_version, unr_add, unr_runtime_probe, unr_version};
 
 #[test]
 fn version_is_the_crate_version() {
     let v = unsafe { CStr::from_ptr(unr_version()) };
     assert_eq!(v.to_str().unwrap(), env!("CARGO_PKG_VERSION"));
+}
+
+#[test]
+fn abi_version_is_the_constant() {
+    assert_eq!(unr_abi_version(), UNR_ABI_VERSION);
+}
+
+#[test]
+fn header_declares_the_abi_version() {
+    let header = include_str!("../include/unr.h");
+    let define = format!("#define UNR_ABI_VERSION {UNR_ABI_VERSION}\n");
+    assert!(header.contains(&define), "include/unr.h lacks `{define}`");
+    assert!(header.contains("uint32_t unr_abi_version(void);"));
 }
 
 #[test]

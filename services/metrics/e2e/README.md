@@ -56,7 +56,7 @@ starts metrics, runs the assertions, and tears everything down.
 
 ## Schema source
 
-`packages/data/ch/schemas/telemetry.sql` is the only hand-written copy of the
+`schemas/clickhouse/schema/telemetry.sql` is the only hand-written copy of the
 DDL. `packages/data/codegen/gen-ch-telemetry.mjs` generates the production setup
 job from it, and CI gates drift with `--check`. There is no separate e2e schema
 any more — the harness applies the generated production script.

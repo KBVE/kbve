@@ -149,7 +149,7 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		app_name: 'kilobase',
 		test_framework: 'rust',
 		description: 'Kilobase database service',
-		source_path: 'apps/kbve/kilobase',
+		source_path: 'services/kilobase',
 		author: 'h0lybyte',
 		license: 'KBVE',
 		status: 'active',

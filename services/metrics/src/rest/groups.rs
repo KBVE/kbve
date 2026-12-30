@@ -166,7 +166,7 @@ fn groups_sql(view: &str, where_clause: &str, limit: u32) -> String {
 }
 
 /// The windowed equivalents of the three rollup views. Each mirrors the view in
-/// packages/data/ch/schemas/telemetry.sql; they are kept honest by an e2e case
+/// schemas/clickhouse/schema/telemetry.sql; they are kept honest by an e2e case
 /// that runs both paths over the same rows and compares the answers, so a change
 /// to one that is not made to the other fails rather than silently serving two
 /// different numbers depending on whether a window was asked for.

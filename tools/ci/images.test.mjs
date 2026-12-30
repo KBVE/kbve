@@ -37,3 +37,9 @@ test('only a clear no counts as not published', () => {
     assert.equal(isPublished('r', () => ({ status: 1, output: 'manifest unknown' })), false);
     assert.throws(() => isPublished('r', () => ({ status: 1, output: 'denied' })), /cannot tell/);
 });
+
+test("a rebuild of someone else's release keeps its number", () => {
+    const at = (version) => parseImage('a', `version = "${version}"\nimage = "a"\n`).version;
+    assert.equal(at('17.12.0.001-2'), '17.12.0.001-2');
+    for (const bad of ['17.12', '1.2.3-', '1.2.3.4.5', '1.2.3-rc1']) assert.throws(() => at(bad), /1\.2\.3/);
+});
