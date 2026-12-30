@@ -12,6 +12,12 @@ owners:
 tags: ['crates']
 
 tasks:
+    # Include the gated integration tests in tests/plugin.rs.
+    test:
+        command: 'cargo test --features bevy'
+        options:
+            mergeArgs: 'replace'
+
     check-core:
         command: 'cargo check -p combat --no-default-features'
         toolchains: ['rust']
