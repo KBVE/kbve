@@ -1,0 +1,13 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'application'
+language: 'rust'
+
+tasks:
+    dev:
+        command: 'cargo run -p mcp'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false

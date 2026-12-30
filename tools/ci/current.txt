@@ -10,6 +10,7 @@ services/graph
 services/iot
 services/kilobase
 services/kubectl
+services/mcp
 services/postgres-meta
 services/windmill
 tools/ci

@@ -307,6 +307,7 @@ projects:
         graph: 'services/graph'
         graph-web: 'services/graph/web'
         iot-edge-worker: 'services/iot'
+        mcp: 'services/mcp'
         metrics-e2e: 'services/metrics/e2e'
 
         # Services: deployed infrastructure that is configured here rather than
