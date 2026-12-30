@@ -146,7 +146,8 @@ projects:
         # Published npm packages
         astro: 'packages/npm/astro'
         devops: 'packages/npm/devops'
-        droid: 'packages/npm/droid'
+        droid: 'packages/droid'
+        npm-droid: 'packages/npm/droid'
         khashvault: 'packages/npm/khashvault'
         laser: 'packages/npm/laser'
 
@@ -235,7 +236,8 @@ projects:
         esp32c6-display: 'hardware/esp32c6-display'
 
         # Unpublished npm libraries
-        chat: 'packages/npm/chat'
+        chat: 'packages/chat'
+        npm-chat: 'packages/npm/chat'
         fx: 'packages/npm/fx'
         rn: 'packages/npm/rn'
 

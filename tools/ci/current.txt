@@ -3,6 +3,8 @@
 # changes, or one of these that it directly uses. Keep in step with AGENTS.md.
 crates/kbve-proto
 docker/
+packages/chat
+packages/droid
 packages/proto-zod
 schemas/
 tools/ci
