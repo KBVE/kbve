@@ -13,17 +13,17 @@ tags:
 key: reel
 pipeline: docker
 app_name: reel
-version: "0.1.45"
-source_path: apps/media/reel
-version_toml: apps/media/reel/version.toml
-version_target: apps/media/reel/Cargo.toml
+version: "0.1.51"
+source_path: services/media/reel
+version_toml: services/media/reel/version.toml
+version_target: services/media/reel/Cargo.toml
 runner: ubuntu-latest
 image: kbve/reel
 deployment_yaml: apps/kube/reel/manifest/reel.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
-status: active
+status: beta
 kube:
     stack: application
     environment: prod
@@ -43,19 +43,15 @@ bento:
     lede: >-
         A Rust/Axum service that fetches legal torrents behind a WireGuard VPN,
         holds the content as an ephemeral hot-cache reaped on idle, and
-        progressively streams it to the browser as raw MP4 or live HLS.
+        streams it to the browser as HLS cut on demand from the original.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/media/reel
-          primary: true
-          external: true
         - label: How it works
           href: "#product"
     stats:
         - { label: App, value: reel, icon: server }
         - { label: Stack, value: Rust + Axum, icon: rust }
-        - { label: Delivery, value: MP4 + HLS, icon: activity }
-        - { label: Status, value: active, icon: check }
+        - { label: Delivery, value: HLS on demand, icon: activity }
+        - { label: Status, value: beta, icon: check }
     features:
         - title: VPN-isolated fetch
           icon: shield
@@ -63,18 +59,25 @@ bento:
         - title: Ephemeral hot-cache
           icon: zap
           body: Content is a cache, not a library — a TTL reaper deletes entries after they go idle, freeing disk and stopping seeding through one unified delete path.
-        - title: Progressive delivery
+        - title: Cut on demand
           icon: activity
-          body: ffprobe picks the cheapest correct route per file — raw byte-range MP4 while still downloading, remux-HLS, or transcode-HLS — so anything plays in the browser.
+          body: The whole file is a playlist at once, and each segment is made when it is asked for — skip anywhere, pick a quality, an audio track or subtitles, even while it downloads. The original is never replaced.
         - title: Same-origin player
           icon: server
-          body: An astro-kbve hls.js island streams through the axum-kbve proxy at /api/v1/reel, staff-gated, with the service token injected server-side.
+          body: A kbve.com hls.js island at /media/reel/ streams through dashboard-proxy at /api/v1/reel, gated on DASHBOARD_VIEW, with the service token injected server-side.
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento}>
+
+<BentoProse id="status" eyebrow="Status" heading="Where the code lives">
+
+The source is `services/media/reel`, on librqbit 9.1. A version bump publishes its image.
+
+</BentoProse>
 
 <BentoProse id="product" eyebrow="Overview" heading="What reel does">
 
@@ -85,55 +88,86 @@ idle TTL, not a permanent library), and progressively delivers it to the browser
 ### Pipeline
 
 - **Fetch** — librqbit leeches and seeds behind a Gluetun killswitch; a reaper deletes idle entries.
-- **Transcode** — ffprobe routes each file to remux (faststart MP4) or re-encode.
-- **Stream** — live HLS while still downloading (popcorn); byte-range progressive MP4 for already-playable files; HLS for containers/codecs the browser can't play raw.
-- **Player** — an astro-kbve hls.js island at `/media/reel/`, proxied same-origin through axum-kbve at `/api/v1/reel`, staff-gated.
+- **Stream** — every file as VOD HLS from the original, each segment made when it is asked for, finished or still downloading.
+- **Player** — an hls.js island at `/media/reel/`, proxied same-origin through `services/dashboard-proxy` at `/api/v1/reel`, gated on DASHBOARD_VIEW.
 
-### Live (popcorn) streaming
+### Streaming
 
-Hitting **Play** on a still-downloading torrent no longer waits for the fetch to
-finish. `GET /manifest.m3u8` on a `Leeching` entry starts a **live HLS** job that
-reads directly from librqbit's sequential-priority stream and pipes it through
-ffmpeg (`pipe:0` → `-f hls`, event playlist), so the front of the file is
-watchable within seconds while the tail keeps downloading. h264 video is
-stream-copied (realtime); anything else is re-encoded `libx264 -preset veryfast`;
-audio is always downmixed to stereo aac so it plays with sound. The player
-already polls `202 → 200` and switches to hls.js unchanged. Gated by
-`REEL_LIVE_HLS` (default on); when off, leeching falls back to raw progressive.
-Playback quality tracks download rate — a starved swarm buffers.
+- `GET /torrents/{id}/play` — the files that can be played, episodes in order, with a
+  `key` that stays the same while the torrent downloads and after it lands.
+- `GET /torrents/{id}/play/{key}/master.m3u8` — every rendition. `202` while the
+  torrent has not given up the file's headers yet.
+- `GET /torrents/{id}/play/{key}/{grid}/{rendition}/{n}.ts` — one segment. `grid` names
+  the cuts, so a player holding an older playlist is served by it.
 
-To keep playback smooth, the live job holds back **going Live** until
-`REEL_LIVE_PREBUFFER_SEGMENTS` (default 3, ≈12s at 4s segments) are ready, so a
-brief download dip right after Play doesn't immediately re-buffer, and the player
-(hls.js) is tuned to hold a large forward buffer (up to ~10 min) of the
-downloaded-ahead lead. Because the copy path muxes as fast as pieces arrive, the
-segment head stays ahead of the playhead whenever download rate beats the video
-bitrate — so after the initial prime, buffering only happens on a genuinely slow
-swarm.
+**Renditions.** `source` is the file's own video, untouched, when browsers decode it:
+8-bit 4:2:0 h264. `v1080`, `v720` and `v480` are encodes, never above the source, and
+HDR is brought into range. Each audio track is stereo aac, and each text subtitle track
+WebVTT. Image subtitles (PGS, VobSub) are left out.
 
-**Subtitles.** When the primary file carries a text subtitle track (SubRip/ASS/
-mov_text — image subs like PGS/VobSub are skipped), the live job emits a WebVTT
-subtitle rendition alongside the video: ffmpeg produces a master playlist with an
-`EXT-X-MEDIA` subtitle group (`-c:s webvtt`, `-var_stream_map`), the player marks
-it `DEFAULT=YES`, and hls.js auto-enables it. The manifest served at
-`…/manifest.m3u8` rewrites child-playlist and segment references under `hls/` so
-they resolve against the segment route, while the child playlists are served raw.
+**Subtitle files.** `.srt`, `.vtt`, `.ass` and `.ssa` files a torrent brings are tracks
+too, as soon as the torrent delivers them. A file goes with a video it sits beside and is
+named after, with one whose name is its folder (`Subs/Show.S01E01/2_English.srt`), with
+one of the same episode however it is written, or with the film when there is only one.
+Language, forced and SDH are read from the name, old encodings are recognised, and ASS
+keeps its words. When a download lands, every file is planned and its subtitle files are
+made into tracks, so Play has nothing to wait for.
 
-**Reusing the live stream.** If a live (popcorn) HLS job was watched to
-completion during the download, ffmpeg has already produced a full, playable HLS
-of the whole file — so on completion reel **adopts that HLS as the deliverable
-and skips the VOD re-encode entirely** (a huge win for non-h264 sources that
-would otherwise take hours). The completion watcher waits for the live job to
-finalize (`#EXT-X-ENDLIST`), relocates the directory, marks the entry Ready with
-its HLS, and drops the source video (keeping subtitles/poster). If no live job
-ran, or it didn't finish cleanly, the normal transcode runs as before.
+The player turns subtitles on by itself when what is spoken is not the browser's language,
+and forced ones always. A choice made by hand, off included, is kept. Subtitles that are out of
+step are moved by up to 30 seconds either way, kept for that file and track; each subtitle
+window reaches that far into its neighbours so a skip loses none.
 
-Once a download **completes**, its transcoded `.reel.mp4` no longer carries the
-subtitle streams, so the embedded text subs extracted to sidecar `.srt` files are
-served separately: `GET /torrents/{id}/subtitles` lists them and
-`GET /torrents/{id}/subtitles/{n}` returns each converted to WebVTT on the fly.
-The player attaches them as `<track>` elements (token on the query string, since
-`<track>` can't send headers), so finished reels play with selectable subtitles.
+**Cutting.** All playlists are VOD and cover the whole file. Segments start on keyframes
+at least four seconds apart, read from the mkv cues or the mp4 sample tables without
+reading the media; a container without an index is read through once it has landed. A
+file that cannot be cut that way is encoded on a fixed four-second grid. A file planned
+before its keyframes were in reach is planned again when it lands.
+
+**Making.** A segment nobody has made starts an ffmpeg at that point, which runs about
+twelve segments ahead of its viewer and then waits: reel stops reading its output. Reel
+cuts the MPEG-TS itself by timestamp, so a segment is the same whether it was reached by
+watching or by skipping. `REEL_STREAM_ENCODES` (3) encodes run at once, and viewers past
+that take turns. Copying costs next to nothing and is not counted.
+
+**While downloading.** ffmpeg reads the torrent over a loopback server with ranges, and
+the torrent fetches the pieces under each read first, so skipping ahead works and an mp4
+with its index at the end plays.
+
+**Cache.** Segments are kept under `REEL_CACHE_DIR`, up to `REEL_CACHE_MAX_MIB` (10240),
+least recently used first out, and go with their entry. Nothing is written beside the
+originals, which stay downloadable.
+
+**Safety.** ffmpeg is held to real container formats and to the one protocol its input
+uses, so a torrent file posing as a video cannot name other files or hosts.
+
+### Search
+
+`GET /search?q=&kind=movies|tv|audio` asks every source at once, merges what they have by
+info-hash and answers within 20 seconds with whatever came; a source that is down is
+named, not fatal. Answers are kept five minutes. Results called what was typed come
+first, then the healthiest, then the newest. An empty `q` browses. The shape is
+[torlink](https://github.com/baairon/torlink)'s (MIT).
+
+A source is one implementation of `Source` in `src/search/`, and a line in `sources()`:
+
+- `archive` is the Internet Archive, and only what is marked public domain or Creative
+  Commons **in a collection somebody curates** (Prelinger, NASA, silent films, Computer
+  Chronicles, LibriVox, netlabels, the Live Music Archive). The mark alone is not enough:
+  any uploader can put it on a commercial release, and in the open collections they do.
+- `open-films` is the Blender open films.
+
+`REEL_SEARCH_SOURCES` names the ones to ask, comma separated; unset asks all.
+
+**Web seeds.** Most of these torrents have no peers, but their hosts serve the files over
+HTTPS, which librqbit cannot use. Reel runs a peer on the loopback that answers from there,
+so a fetch, its priorities and its hash checks are the same as any other, through the same
+VPN. It is used only for torrents of `archive.org` and `webtorrent.io`, for hosts of those.
+From such a torrent only what is worth keeping is fetched, and charged: one encode of each
+film and recording, subtitles, and none of the Archive's own records. The Archive edits
+those records after it makes the torrent, so a piece that a file shares with one is hashed
+first, and a file that can no longer be completed is passed over for the next encode.
+The bridge reads up to 8 MiB ahead.
 
 </BentoProse>
 
@@ -144,19 +178,18 @@ where it is — and, when it stops, why.
 
 ### Phases
 
-`resolving-metadata` → `connecting` → `downloading` → `moving` → `ready`, with
-`transcoding` / `streaming-hls` once seeding, and `failed` on any terminal error.
+`resolving-metadata` → `connecting` → `downloading` → `moving` → `ready`, and
+`failed` on any terminal error.
 The phase is derived from persisted state plus the live librqbit snapshot, so a
 torrent stuck at `connecting` (metadata resolved, zero bytes) is distinct from one
 still `resolving-metadata` (no peers responding at all).
 
 ### Status endpoints
 
-- `GET /status` — one call for the whole service: `vpn_ok`, tracker count, counts
+- `GET /status` — one call for the whole service: `vpn_ok`, `vpn_exit`, tracker count, counts
   by state (`leeching`/`seeding`/`failed`), and every torrent as a merged view
   (persisted metadata + derived `phase` + live peers/speed/progress).
 - `GET /torrents/{id}/status` — the same merged view for a single torrent.
-- `GET /stats` — raw librqbit live snapshot (peers seen/live/connecting, mbps).
 - `GET /torrents` · `GET /torrents/{id}` — persisted metadata only.
 
 ### Downloading files
@@ -175,10 +208,18 @@ Once a torrent finishes and moves to the library, its contents are downloadable:
   straight to the response by a blocking task feeding a duplex pipe. Nothing is
   staged on disk and entries are **Stored, never deflated** — FLAC, mp4 and jpeg
   are already compressed, so deflate would cost CPU and save nothing.
+- `GET /torrents/{id}/play/{key}/clip.mp4?from=&to=&audio=` — a span of up to
+  three minutes encoded once to 1080p-or-less H.264 and AAC, marked `kbve` in a
+  corner when ffmpeg has `drawtext`, and sent as fragmented MP4 while it is made.
+  It waits a few seconds for an encoder nobody is using and is otherwise busy: it
+  never stops a viewer's, and only half the encoders are ever cutting clips. A
+  download that stalls for a minute, or an encode that fails, breaks off rather
+  than ending as a short clip. `HEAD` checks the span and that there is a turn,
+  without encoding, so a refusal is not saved as the clip.
 
 Downloads address files **by listing index, never by path**, so no request can
-walk out of the torrent directory. Generated artifacts (`hls/`, the transcoder's
-`*.reel.mp4`) and dotfiles are excluded from the listing. While a torrent is
+walk out of the torrent directory. Dotfiles are excluded
+from the listing. While a torrent is
 still leeching the bytes on disk are sparse, so the routes answer **425 Too
 Early** rather than handing back a silently truncated file; the UI polls through
 that state. Every listing and every download **touches** the entry, so the 6h
@@ -218,21 +259,24 @@ check rather than billing the second account. `added_at` is persisted in
 re-bills a fetch that was already paid for.
 
 **The billing routes are gateway-only.** `/billing/queue` and the settle/refund
-acks are a private channel between reel and axum-kbve — reaching them from the
+acks are a private channel between reel and `services/wallet` — reaching them from the
 edge would let any signed-in user mark their own fetch paid for zero credits. The
 proxy refuses to forward any path containing a `billing` segment (404, so the
 edge does not even confirm the route exists), and a POST to any spelling of the
 add route that misses the billed handler (`torrents/`, `torrents//`) is refused
 the same way. Media tokens are playback credentials that ride in cookies and
-query strings, so they are **read-only**: adding, deleting, transcoding and
+query strings, so they are **read-only**: adding, deleting and
 touching all require a real dashboard session.
+
+Reel's own API takes its service token in the `Authorization` header only; a token
+in the query is refused with a 401.
 
 **Who moves the credits.** Reel never touches the wallet. It records the payer
 and exposes `GET /billing/queue` (what is owed) plus
 `POST /torrents/{id}/billing/settle` and `/billing/refunded` (what was paid).
-axum-kbve owns wallet access: it stamps the caller's account onto the add
-request, then sweeps the queue every `REEL_BILLING_INTERVAL_SECS` (default 20)
-debiting via `wallet.service_debit`. A fetch that fails after being charged is
+dashboard-proxy stamps the caller's wallet account onto the add request, and
+`services/wallet` (`REEL_BILLING_ENABLED`) sweeps the queue every
+`REEL_BILLING_INTERVAL_SECS` (default 20), debiting via `wallet.service_debit`. A fetch that fails after being charged is
 refunded automatically; a reaped fetch is not — expiry is the deal, the bytes
 were delivered. Charges use `source_kind = purchase` and refunds `refund`; there
 is deliberately no reel-specific enum variant, since adding one means an enum
@@ -240,26 +284,43 @@ is deliberately no reel-specific enum variant, since adding one means an enum
 
 ### Error surfacing
 
-Failures no longer collapse to an opaque status code. A `failed` torrent returns
-its stored reason as a JSON body on `/stream` and `/manifest.m3u8`
+A `failed` torrent returns
+its stored reason as a JSON body on `/stream`
 (`{"state":"failed","error":"…"}`), and the reason names the phase it died in —
 `could not resolve torrent metadata within Ns — no peers responded`,
-`no data received for Ns — no seeders`, `move failed`, `ffprobe failed`. HLS
-failures now capture the ffmpeg stderr tail instead of just the exit code.
+`no data received for Ns — no seeders`, `move failed`. A
+stream that cannot be made answers `422` with ffprobe's reason or `502` with ffmpeg's.
 
 ### Structured log events
 
 All lifecycle transitions emit a stable `event=` field (JSON on stdout, tailed by
 Vector into ClickHouse): `torrent_added`, `torrent_completed`, `torrent_failed`
-(with `phase` + `reason`), `probe_decided`, `transcode_started`,
-`transcode_ready`, `transcode_failed`, `hls_started`, `hls_ready`, `hls_failed`,
+(with `phase` + `reason`), `play_planned`, `play_prepared`, `play_failed`, `subtitle_unusable`,
 `stream_served`, `download_served`, `archive_served`, `fetch_billed`,
-`fetch_refunded`, `vpn_leak`, `vpn_restored`, `reaped`. A per-torrent leech
+`fetch_refunded`, `search_source_failed`, `webseed_failed`, `vpn_leak`, `vpn_restored`, `reaped`. A per-torrent leech
 heartbeat logs progress + live peer count each stall-check tick. The default log
 filter is `info` (`reel=debug`) so the happy path is visible without setting
 `RUST_LOG`.
 
+### VPN leak check
+
+Gluetun's firewall is what blocks a leak: everything outbound is dropped unless it
+goes through `tun0`, to the VPN endpoint, or inside the cluster. Gluetun is a native
+sidecar, so reel starts only once that firewall is up and the tunnel answers.
+
+Reel notices a leak. Every `REEL_VPN_WATCHDOG_SECS` (60) it asks the kernel which
+source address internet traffic would leave with, which sends nothing. The pod's own
+address (`REEL_POD_IPS`) means the traffic is not in the tunnel, and every torrent is
+paused. The public IP comes from gluetun's local API (`REEL_GLUETUN_URL`), shown as
+`vpn_exit` on `GET /status`. An outside site is asked at start, after the tunnel comes
+back, and once per `REEL_VPN_IP_CHECK_SECS` (a day), never twice within 15 minutes;
+an answer that is private or the node's own (`REEL_NODE_IPS`) is a leak.
+
 ### VPN port forwarding (inbound peers)
+
+Port forwarding is **off** in the deployment: `VPN_PORT_FORWARDING=off`
+on the gluetun container wins over the `reel-gluetun` secret, and `REEL_BT_PORT_WAIT_SECS`
+is `0`. What follows is how it works when it is turned back on.
 
 Public UDP trackers reject the shared VPN exit IP, and without an open inbound
 port the swarm is outbound-connect only — fine for well-seeded TCP-tracked
@@ -301,10 +362,10 @@ That rebind only makes sense when the port is otherwise **stable**. On the curre
 provider exit it isn't — gluetun's NAT-PMP renewal returns a *new* external port
 roughly every 90s (`requested as N but received M`), so the forwarded port rotates
 continuously and can never match a pinned socket. Chasing it would restart-loop, so
-`REEL_BT_PORT_WATCH_SECS` is set very high to disable the rebind: reel binds its
-startup port once and stays put. The service runs **outbound-only** (fine for
+the watcher only logs the rotation unless `REEL_BT_PORT_WATCH_RESTART=true`: reel binds
+its startup port once and stays put. The service runs **outbound-only** (fine for
 well-seeded torrents; peer stability comes from the VPN watchdog + MTU + encode-cap
-fixes, not inbound PF). If a future exit holds the port, lowering the interval
+fixes, not inbound PF). If a future exit holds the port, `REEL_BT_PORT_WATCH_RESTART=true`
 re-enables live rebind.
 
 Port forwarding uses NAT-PMP against the WireGuard gateway (`10.2.0.1`), so
@@ -314,40 +375,13 @@ Port forwarding uses NAT-PMP against the WireGuard gateway (`10.2.0.1`), so
 the cluster pod + service CIDRs (`10.244.0.0/16`, `10.96.0.0/12`) instead, which
 excludes `10.2.0.0/16` while still letting reel answer in-cluster health probes.
 
-Request-path media scans (`pick_primary_file`) run on a blocking thread pool so a
+Request-path media scans run on a blocking thread pool so a
 large library tree can't stall the async runtime, and the hls.js player carries
 its scoped token in the `Authorization` header rather than the URL query — the
 token never lands in a manifest/segment request URL or a `Referer`.
 
-Transcode jobs report **live progress with an ETA**: ffprobe reads the source
-duration, ffmpeg streams `-progress`, and reel derives `{pct, speed, eta_secs}`
-held in memory (never persisted). `GET /status` surfaces it as
-`transcode_progress`. The staff console renders animated determinate bars for
-both **download** (percent, throughput, peers, ETA) and **transcode** (percent,
-encode speed ×, ETA), plus an indeterminate shimmer while resolving metadata or
-preparing HLS — all theme-aware and reduced-motion friendly.
-
-Routing keys on the **video** codec, not the whole codec pair. Re-encoding h264 with
-libx264 is the slow part (minutes-to-hours on a single core), and it's almost never
-needed: the browser plays h264 directly. So any file whose **video is already h264**
-copies the video stream untouched (`-c:v copy`) and only touches the audio —
-`-c:a copy` when it's already aac, `-c:a aac` when it isn't (ac3/eac3/dts/mp3/opus).
-That makes "hit Play on a finished h264" resolve in seconds regardless of its audio
-or container, instead of kicking off a full re-encode. A true video re-encode
-(`-c:v libx264`) is reserved for genuinely incompatible video — hevc/av1/mpeg2 —
-where there's no way around it. h264+aac in an mp4 still streams raw with no ffmpeg
-at all.
-
-Container edge cases are handled explicitly so odd files don't wedge ffmpeg. Every
-ffmpeg invocation maps exactly the first real video stream and (optionally) the first
-audio stream — `-map 0:V:0 -map 0:a:0?` — which drops subtitle, data, and attachment
-streams. Without that, an MKV or AVI carrying subtitle tracks makes a `-c copy`
-remux fail outright (subrip/ass can't be muxed into MPEG-TS or MP4). The optional
-audio map (`?`) means a video with no audio track transcodes cleanly instead of
-erroring. ffprobe also ignores **attached-picture** streams (embedded cover art,
-reported as an mjpeg/png "video") when detecting the codec, so an h264 file with a
-poster frame routes as h264 rather than being mistaken for an image and sent to a
-full re-encode.
+ffprobe ignores **attached-picture** streams (embedded cover art, reported as an
+mjpeg/png "video"), so an h264 file with a poster frame is not mistaken for an image.
 
 The cache is swept at two levels so nothing is left to sit on disk. The state-aware
 reaper removes tracked entries once they pass their idle TTL (deleting both the state
@@ -356,31 +390,25 @@ deletes anything in the active or library directories that is **not** referenced
 any state entry and is older than the TTL by modification time — orphans left behind
 by a failed delete, an interrupted move, or lost state. Actively tracked downloads
 (and the librqbit `.session` directory) are always skipped, so an in-progress or
-currently-streaming item is never swept mid-use. File deletions that fail are now
-logged rather than silently swallowed, so a leaked file is visible and gets cleaned
+currently-streaming item is never swept mid-use. File deletions that fail are
+logged, so a leaked file is visible and gets cleaned
 on the next sweep instead of accumulating forever.
 
 Adding a torrent is idempotent. A torrent is keyed by its info_hash, so submitting
 the same magnet or `.torrent` while it is already leeching or seeding returns the
-existing id instead of registering it again. Without this guard, a repeated submit
-(a double-click, or a client that retries) spawned a second completion watcher for
-the same info_hash; the duplicate watcher tracked an empty handle, reported zero
-progress and zero peers, and — once its stall timer elapsed — marked the torrent
-failed and deleted it from the session **with its files**, killing the healthy
-download the first watcher was still driving. That presented as the swarm
-"resetting to zero" mid-download and as finished files disappearing. The dedupe
-check removes the duplicate watcher entirely; a genuinely failed torrent can still
-be re-added to retry.
+existing id instead of registering it again. The claim is atomic, and a fetch acts
+only while the entry is still its own: one that was deleted, or deleted and added
+again, stops without touching its successor. Deleting a magnet that is still
+resolving cancels the resolve. A failed torrent can be re-added, and goes on from
+its partial data; if it had been charged, the re-add, a delete and the reaper all
+wait until its refund is settled.
 
 A download that goes quiet is treated as a connection problem before it is treated
 as a missing file. Because there is no forwarded port behind the VPN, the swarm is
 outbound-only: nothing ever dials in, so once the peers Reel dialed out to go silent
 — a stale NAT mapping, a choke, a tunnel blip — nothing replaces them until the
-tracker is announced again, which can be half an hour away. The old watcher only
-looked at whether the byte count moved, waited five minutes, then declared that no
-seeders had the content and deleted the partial download. That verdict was wrong
-whenever the tracker showed a healthy seed count: the content was there, the
-connections were not. Reel now reads the peer counts it was already collecting. With
+tracker is announced again, which can be half an hour away. So a stall is judged by
+peer counts as well as bytes moved. With
 peers still connected the stall budget stretches to fifteen minutes, since a
 connected-but-silent peer is choked rather than gone. When the budget does elapse,
 Reel pauses and unpauses the torrent — tearing down every stale socket and forcing a
@@ -390,28 +418,16 @@ seen, and connecting peer counts) instead of a guess, so re-adding the magnet re
 where it stopped rather than starting over. The idle-TTL reaper still clears the
 leftovers.
 
-Playback is meant to be effortless: download a file and it becomes watchable on its
-own, with no manual transcode step and without keeping two copies. When a download
-finishes, an auto-transcode worker wakes and processes it. If the file is already
-directly playable in the browser — h264 video, aac audio, in an mp4 container — it is
-left untouched and served as-is. Otherwise it is transcoded once to a browser-ready
-mp4 and the original source is deleted, so a 4 GB MKV does not sit on disk next to a
-4 GB mp4. The manifest and the raw stream both resolve to the finished transcode when
-one is ready, so a completed item plays directly instead of being routed back through
-the original (which, for a container like MKV, the browser cannot decode). The result
-is a single playable file per download and a Play button that just works.
-
-Each download lives in its own entry directory, and preparing it avoids storing the
-same video twice without throwing away the useful extras. Audio is normalized for the
-browser: it is stream-copied only when it is already stereo aac, and otherwise
-re-encoded to stereo aac — multichannel (5.1) audio is downmixed, which is why a
-transcoded file plays with sound instead of silent video. Subtitles the source
-carried embedded are extracted to sidecar `.srt` files before the redundant source
-container is removed, so they survive. Poster artwork and existing sidecars are kept.
-The only thing deleted during preparation is the large duplicate source video; when
-the user deletes the entry, the whole directory — video, subtitles, artwork — goes
-with it. The idle-TTL reaper and filesystem sweeper still apply on top.
+Playback needs no preparation and leaves the download as it was: the file is streamed
+from the original, and the original is what is downloaded. When the user deletes the
+entry its directory and its segments go with it.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

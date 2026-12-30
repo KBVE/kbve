@@ -1,0 +1,37 @@
+[package]
+name = "reel"
+description = "Ephemeral torrent fetch and stream: librqbit behind a VPN, served as MP4 or live HLS."
+version = "0.1.45"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["default", "macros", "json"] }
+bytes = { workspace = true }
+chardetng = "1"
+encoding_rs = "0.8"
+# rust-tls keeps OpenSSL out: the default feature hashes pieces through it.
+librqbit = { version = "9.1", default-features = false, features = ["rust-tls"] }
+reqwest = { workspace = true, features = ["rustls"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha1 = "0.11"
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["default", "full", "rt-multi-thread"] }
+tokio-util = { version = "0.7", features = ["io", "io-util"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter", "json"] }
+url = { workspace = true }
+zip = { version = "9", default-features = false }
+
+[dev-dependencies]
+futures-util = { workspace = true, features = ["std"] }
+http-body-util = { workspace = true }
+serial_test = { workspace = true }
+tempfile = { workspace = true }
+tower = { workspace = true, features = ["util"] }

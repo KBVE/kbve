@@ -16,6 +16,7 @@ services/iot
 services/kilobase
 services/kubectl
 services/mcp
+services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
