@@ -120,4 +120,36 @@ mod tests {
             "a dummy should survive four swings"
         );
     }
+
+    #[test]
+    fn starting_abilities_respect_range_and_resource_limits() {
+        use combat::{Aim, Denial, Health, Readiness, Resource, Timer, usable};
+
+        for (slot, ability) in starting_abilities().iter().enumerate() {
+            assert!((0..=RESOURCE).contains(&ability.cost), "slot {slot}");
+            let mut state = Readiness {
+                cooldown: Timer::READY,
+                global_cooldown: Timer::READY,
+                health: Health::new(PLAYER_HEALTH),
+                resource: Resource::new(ability.cost),
+                stunned: false,
+                casting: false,
+            };
+            let edge = Aim::at(ability.range_cm);
+            assert_eq!(usable(ability, &state, edge), Ok(()), "slot {slot}");
+            assert_eq!(
+                usable(ability, &state, Aim::at(ability.range_cm + 1)),
+                Err(Denial::OutOfRange),
+                "slot {slot}"
+            );
+            if ability.cost > 0 {
+                state.resource = Resource::new(ability.cost - 1);
+                assert_eq!(
+                    usable(ability, &state, edge),
+                    Err(Denial::NotEnoughResource),
+                    "slot {slot}"
+                );
+            }
+        }
+    }
 }

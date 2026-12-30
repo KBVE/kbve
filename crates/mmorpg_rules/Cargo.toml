@@ -15,4 +15,4 @@ readme = "README.md"
 [dependencies]
 # Without the `bevy` feature: an ability and a stat block are plain data, and
 # this crate has no ECS to hang them on. The two ends add the components.
-combat = { path = "../combat" }
+combat = { version = "0.1.1", path = "../combat" }
