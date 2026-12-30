@@ -608,11 +608,10 @@ impl QFishField {
                 }
                 let mut ax = (cx - fi.x) * cohesion;
                 let mut az = (cz - fi.z) * cohesion;
-                for j in s..e {
-                    if i == j {
+                for (other, fj) in self.fish[s..e].iter().enumerate() {
+                    if offset == other {
                         continue;
                     }
-                    let fj = &self.fish[j];
                     if !fj.alive {
                         continue;
                     }
