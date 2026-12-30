@@ -86,6 +86,7 @@ test('a local lockfile change follows the crate and what is built on it', () => 
         }).keep;
     assert.deepEqual(run(true, 'Cargo.lock', 'crates/a/src/lib.rs'), ['root', 'a', 'b', 'c']);
     const all = moved.map((p) => p.id);
+    assert.deepEqual(run(true, 'Cargo.lock'), all);
     assert.deepEqual(run(false, 'Cargo.lock', 'crates/a/src/lib.rs'), all);
     assert.deepEqual(run(true, 'Cargo.lock', 'Cargo.toml', 'crates/a/src/lib.rs'), all);
 });
