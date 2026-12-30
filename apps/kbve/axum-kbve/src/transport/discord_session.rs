@@ -427,7 +427,7 @@ fn mint_session_jwt(
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret),
+        &EncodingKey::from_secret(secret)?,
     )
 }
 
@@ -455,7 +455,7 @@ fn mint_admin_jwt(secret: &[u8]) -> Result<String, jsonwebtoken::errors::Error> 
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret),
+        &EncodingKey::from_secret(secret)?,
     )
 }
 
@@ -477,7 +477,7 @@ mod tests {
         use jsonwebtoken::{DecodingKey, Validation, decode};
         let mut v = Validation::new(Algorithm::HS256);
         v.validate_aud = false;
-        decode::<DecodedClaims>(token, &DecodingKey::from_secret(secret), &v)
+        decode::<DecodedClaims>(token, &DecodingKey::from_secret(secret).unwrap(), &v)
             .unwrap()
             .claims
     }
@@ -507,7 +507,7 @@ mod tests {
         }
         let mut v = Validation::new(Algorithm::HS256);
         v.validate_aud = false;
-        let a = decode::<A>(&token, &DecodingKey::from_secret(b"secret"), &v)
+        let a = decode::<A>(&token, &DecodingKey::from_secret(b"secret").unwrap(), &v)
             .unwrap()
             .claims;
         assert_eq!(a.role, "service_role");

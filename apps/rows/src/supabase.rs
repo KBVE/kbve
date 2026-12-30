@@ -103,7 +103,8 @@ pub fn validate_jwt(token: &str, config: &SupabaseConfig) -> Result<ValidatedUse
             // Supabase tokens carry aud="authenticated", but ROWS authorizes on
             // role/customer_guid, not audience — leave aud validation off.
             validation.validate_aud = false;
-            let key = DecodingKey::from_secret(secret.as_bytes());
+            let key = DecodingKey::from_secret(secret.as_bytes())
+                .map_err(|e| JwtError::Invalid(e.to_string()))?;
             jsonwebtoken::decode::<SupabaseClaims>(token, &key, &validation)
                 .map_err(|e| JwtError::Invalid(e.to_string()))?
                 .claims

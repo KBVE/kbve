@@ -13,7 +13,8 @@ pub fn verify_supabase_jwt(token: &str, secret: &[u8]) -> Result<SupabaseClaims,
     }
     let mut validation = Validation::new(jsonwebtoken::Algorithm::HS256);
     validation.validate_aud = false;
-    decode::<SupabaseClaims>(token, &DecodingKey::from_secret(secret), &validation)
+    DecodingKey::from_secret(secret)
+        .and_then(|key| decode::<SupabaseClaims>(token, &key, &validation))
         .map(|d| d.claims)
         .map_err(|e| e.to_string())
 }

@@ -66,7 +66,8 @@ fn decode_supabase_jwt(token: &str, secret: &str) -> Result<Claims, String> {
         return verifier.verify::<Claims>(token).map_err(|e| e.to_string());
     }
 
-    let key = DecodingKey::from_secret(secret.as_bytes());
+    let key =
+        DecodingKey::from_secret(secret.as_bytes()).map_err(|e| format!("JWT key invalid: {e}"))?;
     let mut validation = Validation::new(Algorithm::HS256);
     validation.set_audience(&["authenticated"]);
     validation.leeway = 30;

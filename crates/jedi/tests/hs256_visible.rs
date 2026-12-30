@@ -40,7 +40,7 @@ fn a_verified_hs256_token_is_named_once_in_a_service_that_does_not_list_it() {
             "email": "someone@example.com",
             "exp": jiff::Timestamp::now().as_second() + 3600,
         });
-        let key = EncodingKey::from_secret(key);
+        let key = EncodingKey::from_secret(key).unwrap();
         encode(&Header::new(Algorithm::HS256), &claims, &key).unwrap()
     };
     let read = || String::from_utf8(sink.0.lock().unwrap().clone()).unwrap();
