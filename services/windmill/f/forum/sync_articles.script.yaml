@@ -1,0 +1,14 @@
+summary: Make the forum threads our sites' articles ask for
+description: "POSTs an empty request to services/forum's
+  /internal/articles/sync, which reads each known site's list itself and makes
+  any thread that is missing, once. Returns {sites: {name: {state, posted,
+  there, hidden, refused, left, fresh}}}; fails if a list cannot be read or a
+  thread is refused. Safe to run at any time. Needs no key."
+lock: '!inline f/forum/sync_articles.script.lock'
+kind: script
+schema:
+  $schema: https://json-schema.org/draft/2020-12/schema
+  type: object
+  order: []
+  properties: {}
+  required: []

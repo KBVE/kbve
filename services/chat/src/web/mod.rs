@@ -109,6 +109,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn room_routes_redirect_permanently() {
         for uri in [
             "/",
@@ -124,6 +125,7 @@ mod tests {
     }
 
     #[tokio::test]
+    #[serial]
     async fn the_query_survives_a_redirect() {
         let res = get("/chat?channel=%23general").await;
         assert_eq!(location(&res), "https://kbve.com/chat/?channel=%23general");
@@ -132,6 +134,7 @@ mod tests {
     /// 307 rather than 301: a permanent redirect on an auth route is cached by
     /// the browser for good, and this target is worth being able to repoint.
     #[tokio::test]
+    #[serial]
     async fn auth_routes_redirect_temporarily_and_keep_their_path() {
         for (uri, want) in [
             ("/auth", "https://kbve.com/auth/"),
@@ -148,6 +151,7 @@ mod tests {
     /// An OAuth callback in flight when this shipped arrives with its code in
     /// the query. Dropping it would strand the sign-in.
     #[tokio::test]
+    #[serial]
     async fn an_in_flight_callback_keeps_its_code() {
         let res = get("/auth/callback?code=abc123").await;
         assert_eq!(location(&res), "https://kbve.com/auth/callback?code=abc123");

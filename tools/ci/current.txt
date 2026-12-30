@@ -5,7 +5,10 @@ docker/
 packages/kbve-py
 schemas/
 services/functions/deno
+services/iot
+services/kubectl
 services/postgres-meta
+services/windmill
 tools/ci
 tools/commit
 tools/labels

@@ -1,5 +1,7 @@
 defaultTs: bun
 includes:
     - f/**
-excludes: []
+# Tests sit beside the scripts they test and are not scripts themselves.
+excludes:
+    - '**/*.test.ts'
 codebases: []

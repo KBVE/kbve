@@ -1,0 +1,20 @@
+{
+  "dependencies": {
+    "windmill-client": "latest"
+  }
+}
+//bun.lock
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "windmill-client": "latest",
+      },
+    },
+  },
+  "packages": {
+    "windmill-client": ["windmill-client@1.918.0", "", {}, "sha512-+NslX52OlZYRWJAXcsDW6+4J2b7eFEbnz4vuaYvAwB1xi8hmeTEGsG0MHxwxeCf1ud9XwKXvOlDHKF4Y0WViRQ=="],
+  }
+}

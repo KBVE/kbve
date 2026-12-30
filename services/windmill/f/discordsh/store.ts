@@ -8,13 +8,15 @@ const OK = 0x22c55e;
 
 type Discord = { user_id?: string; username?: string };
 
-type Product = { slug: string; name: string; price: string; blurb: string };
+type Product = { slug: string; name: string; credits: number; blurb: string };
+
+const priceOf = (p: Product) => `${p.credits} credits`;
 
 const PRODUCTS: Product[] = [
 	{
 		slug: 'i-am-an-idiot',
 		name: 'I AM AN IDIOT',
-		price: '10 credits',
+		credits: 10,
 		blurb: 'A WebGL collectible card — hidden until you unlock it. Yours to keep.',
 	},
 ];
@@ -47,7 +49,7 @@ export async function main(args: string[] = [], discord: Discord = {}) {
 function catalogEmbed(discord: Discord) {
 	const fields = PRODUCTS.map((p) => ({
 		name: p.name,
-		value: `${p.blurb}\n**${p.price}** · \`/wm store buy ${p.slug}\``,
+		value: `${p.blurb}\n**${priceOf(p)}** · \`/wm store buy ${p.slug}\``,
 		inline: false,
 	}));
 	return {
@@ -101,6 +103,8 @@ async function buy(rest: string[], discord: Discord) {
 				discord_id: discordId,
 				slug,
 				idempotency_key: crypto.randomUUID(),
+				expected_total: product.credits,
+				expected_currency: 'credits',
 			}),
 		});
 	} catch (_e) {
@@ -119,8 +123,21 @@ async function buy(rest: string[], discord: Discord) {
 	if (resp.status === 402) {
 		return errEmbed(
 			'Not enough credits',
-			`**${product.name}** costs ${product.price}. Top up at [kbve.com](${STORE_URL}) to unlock it.`,
+			`**${product.name}** costs ${priceOf(product)}. Top up at [kbve.com](${STORE_URL}) to unlock it.`,
 		);
+	}
+	if (resp.status === 422) {
+		const now = (await resp.json().catch(() => null)) as {
+			error?: string;
+			total?: number;
+			currency?: string;
+		} | null;
+		if (now?.error === 'price_changed') {
+			return errEmbed(
+				'The price has changed',
+				`**${product.name}** is ${now.total} ${now.currency} now, not ${priceOf(product)}. You were not charged. Buy it at the new price at [kbve.com/store](${STORE_URL}).`,
+			);
+		}
 	}
 	if (!resp.ok) {
 		return errEmbed(
@@ -135,7 +152,7 @@ async function buy(rest: string[], discord: Discord) {
 			url: STORE_URL,
 			description: `It's yours. Reveal your card at [kbve.com/store](${STORE_URL}) — sign in with Discord and it'll be waiting in your collection.`,
 			color: OK,
-			footer: `${product.price} · ${discord.username ?? 'you'}`,
+			footer: `${priceOf(product)} · ${discord.username ?? 'you'}`,
 		},
 	};
 }

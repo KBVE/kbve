@@ -1,0 +1,8 @@
+summary: Every five minutes, the forum threads our sites' articles ask for
+schedule: 0 */5 * * * *
+timezone: UTC
+enabled: true
+script_path: f/forum/sync_articles
+is_flow: false
+args: {}
+no_flow_overlap: true
