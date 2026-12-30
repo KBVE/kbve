@@ -1,5 +1,6 @@
 // Query builders for the gameops.factorio_* Distributed tables, named in full
 // so a query does not depend on the connection's database.
+// See schemas/clickhouse/schema/factorio.sql for the table definitions.
 
 use serde::{Deserialize, Serialize};
 
