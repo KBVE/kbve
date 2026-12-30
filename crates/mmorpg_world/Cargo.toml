@@ -13,8 +13,6 @@ categories = ["game-development"]
 readme = "README.md"
 
 [dependencies]
-# bevy rather than glam directly: the workspace pins glam 0.32 while bevy 0.19
-# resolves 0.33, and a Vec2 from the wrong one is a different type that will
-# not cross the boundary into the client's bevy code. Nothing here renders --
-# `std` is the whole of it.
-bevy = { workspace = true, default-features = false, features = ["std"] }
+# glam itself, the same one bevy's math re-exports, so its vectors cross
+# into either end's bevy code unchanged.
+glam = { workspace = true, features = ["std"] }
