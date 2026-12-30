@@ -101,6 +101,10 @@ projects:
         # Docker publishing helpers, shared by the release lane.
         docker-tools: 'tools/docker'
 
+        # Setup and upkeep for the Windows hosts: the stream host, the machine
+        # check and the agent worker account.
+        windows: 'tools/windows'
+
         # LFS materialization, shared by every engine lane.
         lfs-tools: 'tools/lfs'
 

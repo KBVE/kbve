@@ -41,3 +41,4 @@ tools/steam
 tools/unreal-check
 tools/version-sync
 tools/wg
+tools/windows
