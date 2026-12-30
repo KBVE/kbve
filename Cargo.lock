@@ -2871,6 +2871,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevy_bvh"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "criterion",
+ "obvhs",
+]
+
+[[package]]
 name = "bevy_cam"
 version = "0.1.0"
 dependencies = [
