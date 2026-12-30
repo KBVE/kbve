@@ -41,6 +41,39 @@
 
 extern crate alloc;
 
+// Shared workers favor quick jobs, but a continuously replenished quick
+// queue must leave room for ordinary jobs even on a single-core machine.
+#[cfg(any(not(target_arch = "wasm32"), target_feature = "atomics"))]
+#[derive(Default)]
+struct Priority {
+    quick_streak: u8,
+}
+
+#[cfg(any(not(target_arch = "wasm32"), target_feature = "atomics"))]
+impl Priority {
+    const BURST: u8 = 8;
+
+    fn next<T>(
+        &mut self,
+        quick: impl FnOnce() -> Option<T>,
+        normal: impl FnOnce() -> Option<T>,
+    ) -> Option<T> {
+        if self.quick_streak >= Self::BURST {
+            self.quick_streak = 0;
+            if let Some(job) = normal() {
+                return Some(job);
+            }
+            return quick().inspect(|_| self.quick_streak = 1);
+        }
+        if let Some(job) = quick() {
+            self.quick_streak += 1;
+            return Some(job);
+        }
+        self.quick_streak = 0;
+        normal()
+    }
+}
+
 #[cfg(all(target_arch = "wasm32", target_feature = "atomics"))]
 mod bootstrap;
 #[cfg(target_arch = "wasm32")]
@@ -139,17 +172,17 @@ where
 }
 
 /// [`spawn`] for work something is waiting on: a few milliseconds that a tick
-/// or a frame wants back. Every worker takes it before long work, and some
-/// take nothing else, so it never queues behind a layout that takes seconds.
+/// or a frame wants back. Shared workers check the ordinary queue after
+/// eight quick polls so that sustained quick traffic cannot starve it.
+/// A running job is never preempted.
 /// Long work on this lane takes away what it is for; send that to [`spawn`].
 ///
 /// # Platform behavior
 ///
-/// - **Desktop** — a lane of its own on the same pool: every worker takes
-///   from it first, and one or two (with four cores or more) take only from
-///   it.
-/// - **WASM + atomics** — a queue of its own, taken first by every worker and
-///   alone by the second to start. With no worker yet, the microtask queue,
+/// - **Desktop** — pools with four or more cores reserve one or two workers
+///   for this lane.
+/// - **WASM + atomics** — the second worker takes only quick work.
+///   With no worker yet, use the microtask queue,
 ///   as [`spawn`].
 /// - **WASM (no atomics)** — as [`spawn`]: there is one thread.
 pub fn spawn_quick<F>(future: F) -> Task<F::Output>

@@ -22,9 +22,9 @@ mod wasm_threads {
         /// alone: woken by long work it would not take, it would sleep again
         /// on a notify that was meant for somebody else.
         quick_notify: AtomicI32,
-        /// Number of active workers (for diagnostics).
+        /// Worker entries since startup. A terminated worker cannot decrement this.
         worker_count: AtomicUsize,
-        /// Runnables pushed, popped and completed. Three counters rather than
+        /// Runnables pushed, popped and polled. Three counters rather than
         /// one because they fail apart: work that is queued and never popped is
         /// a pool that is not waking, work popped and never finished is a job
         /// that trapped, and neither looks like the other from outside.
@@ -98,10 +98,10 @@ mod wasm_threads {
 
     /// Try to pop a runnable, the quick lane first; from it alone for the
     /// worker kept for it.
-    fn pop_work(only_quick: bool) -> Option<Runnable> {
+    fn pop_work(only_quick: bool, priority: &mut crate::Priority) -> Option<Runnable> {
         let runnable = match only_quick {
             true => quick().pop(),
-            false => quick().pop().or_else(|| work().pop()),
+            false => priority.next(|| quick().pop(), || work().pop()),
         };
         if runnable.is_some() {
             SHARED.popped.fetch_add(1, Ordering::Relaxed);
@@ -130,7 +130,7 @@ mod wasm_threads {
     /// and the only symptom is that nothing spawned ever finishes.
     #[wasm_bindgen]
     pub fn worker_entry_point() {
-        if ENTERED.with(|entered| entered.replace(true)) {
+        if !crate::can_park() || ENTERED.with(|entered| entered.replace(true)) {
             return;
         }
 
@@ -149,9 +149,10 @@ mod wasm_threads {
         // pushed in between bumps the word past this, so the wait returns at
         // once. Read after, the wait was on the bumped value and that work sat
         // until something else was pushed -- forever, if nothing was.
+        let mut priority = crate::Priority::default();
         let current = loop {
             let current = word.load(Ordering::Acquire);
-            match pop_work(only_quick) {
+            match pop_work(only_quick, &mut priority) {
                 Some(runnable) => {
                     runnable.run();
                     SHARED.finished.fetch_add(1, Ordering::Relaxed);
@@ -182,13 +183,13 @@ mod wasm_threads {
         }
     }
 
-    /// Returns the number of active worker threads.
+    /// Returns the number of workers that entered the queue since startup.
     #[wasm_bindgen]
     pub fn worker_count() -> usize {
         SHARED.worker_count.load(Ordering::Relaxed)
     }
 
-    /// Runnables pushed, popped and run to completion, in that order.
+    /// Counts pushes, pops and returned polls. A pending future can be polled many times.
     ///
     /// Read from any thread; they live in the shared memory every thread
     /// instantiated against, which is also the thing they are here to prove.

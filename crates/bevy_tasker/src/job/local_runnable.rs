@@ -43,7 +43,7 @@ impl LocalRunnable {
     /// Called from the `async-task` schedule function (potentially cross-thread).
     pub(crate) fn schedule(&self, runnable: Runnable) {
         loop {
-            match self.state.swap(LOCKED, Ordering::Relaxed) {
+            match self.state.swap(LOCKED, Ordering::Acquire) {
                 WAITING => break,
                 LOCKED => continue,
                 READY => panic!("tried to schedule already-scheduled task"),
@@ -87,13 +87,18 @@ impl LocalRunnable {
         let slot = unsafe { &mut *this.runnable.get() };
         let runnable = core::mem::take(slot).unwrap();
 
-        let prev = this.state.swap(WAITING, Ordering::Relaxed);
+        let prev = this.state.swap(WAITING, Ordering::Release);
         debug_assert_eq!(prev, LOCKED);
 
         runnable.run();
 
         // If we're the last strong ref, the future was dropped — exit.
         if this_weak.strong_count() == 1 {
+            return;
+        }
+
+        if !crate::can_park() {
+            Self::resume_when_ready(this_weak.clone());
             return;
         }
 
@@ -107,6 +112,21 @@ impl LocalRunnable {
         } else {
             // Already re-scheduled — re-enqueue immediately.
             queue::enqueue(Job::Local(this_weak.clone()));
+        }
+    }
+
+    // An engine without waitAsync cannot park here. The waker may be on
+    // another thread, so only the owning event loop may enqueue this job.
+    // A timer yields to browser events and holds no strong task reference.
+    fn resume_when_ready(weak: Weak<Self>) {
+        let Some(this) = weak.upgrade() else {
+            return;
+        };
+        if this.state.load(Ordering::Acquire) == READY {
+            queue::enqueue(Job::Local(weak));
+        } else {
+            let resume = Closure::once_into_js(move || Self::resume_when_ready(weak));
+            set_timeout(&resume, 16);
         }
     }
 
@@ -126,6 +146,9 @@ impl LocalRunnable {
 
 #[wasm_bindgen]
 extern "C" {
+    #[wasm_bindgen(js_name = setTimeout)]
+    fn set_timeout(callback: &JsValue, delay_ms: u32);
+
     type Atomics;
     type WaitAsyncResult;
 

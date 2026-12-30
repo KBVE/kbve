@@ -64,10 +64,17 @@ fn lanes() -> &'static Lanes {
                         }
                         return;
                     }
+                    let mut priority = crate::Priority::default();
                     loop {
+                        if let Some(job) =
+                            priority.next(|| quick_rx.try_recv().ok(), || long_rx.try_recv().ok())
+                        {
+                            run(job);
+                            continue;
+                        }
                         let next = select_biased! {
-                            recv(quick_rx) -> runnable => runnable,
-                            recv(long_rx) -> runnable => runnable,
+                            recv(quick_rx) -> runnable => { priority.quick_streak = 1; runnable },
+                            recv(long_rx) -> runnable => { priority.quick_streak = 0; runnable },
                         };
                         match next {
                             Ok(runnable) => run(runnable),
@@ -131,6 +138,28 @@ where
 mod tests {
     use super::*;
     use std::time::Duration;
+
+    #[test]
+    fn continuously_ready_quick_work_leaves_room_for_ordinary_jobs() {
+        let mut priority = crate::Priority::default();
+        for _ in 0..3 {
+            for _ in 0..crate::Priority::BURST {
+                assert_eq!(
+                    priority.next(|| Some("quick"), || Some("ordinary")),
+                    Some("quick")
+                );
+            }
+            assert_eq!(
+                priority.next(|| Some("quick"), || Some("ordinary")),
+                Some("ordinary")
+            );
+        }
+        assert_eq!(
+            priority.next(|| None, || Some("ordinary")),
+            Some("ordinary")
+        );
+        assert_eq!(priority.next::<()>(|| None, || None), None);
+    }
 
     #[test]
     fn quick_work_is_not_kept_behind_long_work() {
