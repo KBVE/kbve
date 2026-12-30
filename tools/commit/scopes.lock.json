@@ -253,6 +253,7 @@
 		"kubectl-e2e",
 		"kubectl-rotator",
 		"kubevirt",
+		"labels",
 		"laser",
 		"laser-e2e",
 		"lfs",

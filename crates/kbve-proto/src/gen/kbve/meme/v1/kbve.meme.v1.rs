@@ -4,436 +4,512 @@
 /// survives the image being resized.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MemeCaption {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub text: ::prost::alloc::string::String,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub position_x: f32,
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub position_y: f32,
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub font_size: ::core::option::Option<f32>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub font_family: ::core::option::Option<::prost::alloc::string::String>,
     /// Hex colour, e.g. "#FFFFFF".
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub color: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub stroke_color: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="8")]
+    #[prost(float, optional, tag = "8")]
     pub stroke_width: ::core::option::Option<f32>,
     /// Degrees.
-    #[prost(float, optional, tag="9")]
+    #[prost(float, optional, tag = "9")]
     pub rotation: ::core::option::Option<f32>,
     /// "left", "center" or "right".
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub text_align: ::core::option::Option<::prost::alloc::string::String>,
     /// Fraction of the image width at which text wraps.
-    #[prost(float, optional, tag="11")]
+    #[prost(float, optional, tag = "11")]
     pub max_width: ::core::option::Option<f32>,
 }
+impl ::prost::Name for MemeCaption {
+const NAME: &'static str = "MemeCaption";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeCaption".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeCaption".into() }}
 /// Where a caption goes on a template, before anyone has written one.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TemplateCaptionSlot {
     /// e.g. "top_text".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub label: ::prost::alloc::string::String,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub default_x: f32,
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub default_y: f32,
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub default_font_size: ::core::option::Option<f32>,
     /// Hint shown in the empty field.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub placeholder: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="6")]
+    #[prost(float, optional, tag = "6")]
     pub max_width: ::core::option::Option<f32>,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub max_chars: ::core::option::Option<i32>,
 }
+impl ::prost::Name for TemplateCaptionSlot {
+const NAME: &'static str = "TemplateCaptionSlot";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.TemplateCaptionSlot".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.TemplateCaptionSlot".into() }}
 /// A reusable base image with its caption slots marked out.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MemeTemplate {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// e.g. "Drake Hotline Bling".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub image_url: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub thumbnail_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub width: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub height: i32,
-    #[prost(message, repeated, tag="8")]
+    #[prost(message, repeated, tag = "8")]
     pub slots: ::prost::alloc::vec::Vec<TemplateCaptionSlot>,
     /// Denormalised.
-    #[prost(int64, tag="9")]
+    #[prost(int64, tag = "9")]
     pub usage_count: i64,
-    #[prost(string, repeated, tag="10")]
+    #[prost(string, repeated, tag = "10")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeTemplate {
+const NAME: &'static str = "MemeTemplate";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeTemplate".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeTemplate".into() }}
 /// One ability on a card.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CardAbility {
     /// e.g. "Repost Shield".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub description: ::prost::alloc::string::String,
-    #[prost(enumeration="AbilityTrigger", tag="3")]
+    #[prost(enumeration = "AbilityTrigger", tag = "3")]
     pub trigger: i32,
-    #[prost(enumeration="AbilityEffect", tag="4")]
+    #[prost(enumeration = "AbilityEffect", tag = "4")]
     pub effect: i32,
     /// Magnitude: damage dealt, points healed, and so on.
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub value: i32,
     /// Turns before it may fire again. Zero means every turn.
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub cooldown: ::core::option::Option<i32>,
     /// Turns a buff or debuff lasts.
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub duration: ::core::option::Option<i32>,
 }
+impl ::prost::Name for CardAbility {
+const NAME: &'static str = "CardAbility";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.CardAbility".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.CardAbility".into() }}
 /// What a meme becomes once it is minted as a playable card.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MemeCardStats {
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="super::super::common::v1::Rarity", tag="1")]
+    #[prost(enumeration = "super::super::common::v1::Rarity", tag = "1")]
     pub rarity: i32,
-    #[prost(enumeration="MemeGenre", tag="2")]
+    #[prost(enumeration = "MemeGenre", tag = "2")]
     pub genre: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub attack: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub defense: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub hp: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub energy_cost: i32,
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub abilities: ::prost::alloc::vec::Vec<CardAbility>,
     /// Lore or a joke, printed on the card.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub flavor_text: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub level: i32,
-    #[prost(int64, tag="10")]
+    #[prost(int64, tag = "10")]
     pub xp: i64,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub evolves_from: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub evolves_into: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for MemeCardStats {
+const NAME: &'static str = "MemeCardStats";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeCardStats".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeCardStats".into() }}
 /// One cell of the type chart.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct GenreMatchup {
-    #[prost(enumeration="MemeGenre", tag="1")]
+    #[prost(enumeration = "MemeGenre", tag = "1")]
     pub attacker: i32,
-    #[prost(enumeration="MemeGenre", tag="2")]
+    #[prost(enumeration = "MemeGenre", tag = "2")]
     pub defender: i32,
     /// Below one resists, above one is strong against.
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub damage_multiplier: f32,
 }
+impl ::prost::Name for GenreMatchup {
+const NAME: &'static str = "GenreMatchup";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GenreMatchup".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GenreMatchup".into() }}
 /// A meme.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Meme {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub author_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
     /// Set when the meme was built from a template.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub template_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="MemeFormat", tag="5")]
+    #[prost(enumeration = "MemeFormat", tag = "5")]
     pub format: i32,
-    #[prost(enumeration="MemeStatus", tag="6")]
+    #[prost(enumeration = "MemeStatus", tag = "6")]
     pub status: i32,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub asset_url: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub thumbnail_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="9")]
+    #[prost(int32, optional, tag = "9")]
     pub width: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub height: ::core::option::Option<i32>,
-    #[prost(int64, optional, tag="11")]
+    #[prost(int64, optional, tag = "11")]
     pub file_size: ::core::option::Option<i64>,
     /// Kept after rendering so the meme can be re-rendered and read aloud.
-    #[prost(message, repeated, tag="12")]
+    #[prost(message, repeated, tag = "12")]
     pub captions: ::prost::alloc::vec::Vec<MemeCaption>,
-    #[prost(string, repeated, tag="13")]
+    #[prost(string, repeated, tag = "13")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub source_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub alt_text: ::core::option::Option<::prost::alloc::string::String>,
     /// Denormalised for feed reads.
-    #[prost(int64, tag="16")]
+    #[prost(int64, tag = "16")]
     pub view_count: i64,
-    #[prost(int64, tag="17")]
+    #[prost(int64, tag = "17")]
     pub reaction_count: i64,
-    #[prost(int64, tag="18")]
+    #[prost(int64, tag = "18")]
     pub share_count: i64,
-    #[prost(int64, tag="19")]
+    #[prost(int64, tag = "19")]
     pub comment_count: i64,
-    #[prost(int64, tag="20")]
+    #[prost(int64, tag = "20")]
     pub save_count: i64,
-    #[prost(message, optional, tag="21")]
+    #[prost(message, optional, tag = "21")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="22")]
+    #[prost(message, optional, tag = "22")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="23")]
+    #[prost(message, optional, tag = "23")]
     pub published_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Present once the meme has been minted as a card.
-    #[prost(message, optional, tag="24")]
+    #[prost(message, optional, tag = "24")]
     pub card: ::core::option::Option<MemeCardStats>,
     /// Perceptual hash, for spotting reposts.
-    #[prost(string, optional, tag="25")]
+    #[prost(string, optional, tag = "25")]
     pub content_hash: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Meme {
+const NAME: &'static str = "Meme";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.Meme".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.Meme".into() }}
 /// One reaction to a meme.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeReaction {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="super::super::common::v1::ReactionKind", tag="3")]
+    #[prost(enumeration = "super::super::common::v1::ReactionKind", tag = "3")]
     pub reaction: i32,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeReaction {
+const NAME: &'static str = "MemeReaction";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeReaction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeReaction".into() }}
 /// A comment, nested through parent_id.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeComment {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub author_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub body: ::prost::alloc::string::String,
     /// Absent for a top-level comment.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub parent_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag = "6")]
     pub reaction_count: i64,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub reply_count: i32,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeComment {
+const NAME: &'static str = "MemeComment";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeComment".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeComment".into() }}
 /// A meme somebody kept.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeSave {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// Absent means the default collection.
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub collection_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeSave {
+const NAME: &'static str = "MemeSave";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeSave".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeSave".into() }}
 /// A named group of saved memes.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeCollection {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub cover_meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub is_public: bool,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub meme_count: i32,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeCollection {
+const NAME: &'static str = "MemeCollection";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeCollection".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeCollection".into() }}
 /// How somebody is doing at the card game.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemePlayerStats {
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub total_battles: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub wins: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub losses: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub draws: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub elo_rating: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub cards_owned: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub highest_streak: i32,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub rank_title: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for MemePlayerStats {
+const NAME: &'static str = "MemePlayerStats";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemePlayerStats".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemePlayerStats".into() }}
 /// Aggregate state for one person on the meme feed.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeUserProfile {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub display_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub avatar_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub bio: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub total_memes: i64,
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag = "6")]
     pub total_reactions_received: i64,
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub total_views_received: i64,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub follower_count: i32,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub following_count: i32,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub card_stats: ::core::option::Option<MemePlayerStats>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub joined_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeUserProfile {
+const NAME: &'static str = "MemeUserProfile";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeUserProfile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeUserProfile".into() }}
 /// One person following another.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeFollow {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub follower_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub following_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeFollow {
+const NAME: &'static str = "MemeFollow";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeFollow".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeFollow".into() }}
 /// One card in a deck.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeckCard {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub card_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub position: ::core::option::Option<i32>,
 }
+impl ::prost::Name for DeckCard {
+const NAME: &'static str = "DeckCard";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.DeckCard".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.DeckCard".into() }}
 /// A deck somebody plays with.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MemeDeck {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub cards: ::prost::alloc::vec::Vec<DeckCard>,
     /// Whether this is the deck matchmaking will use.
-    #[prost(bool, tag="5")]
+    #[prost(bool, tag = "5")]
     pub is_active: bool,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeDeck {
+const NAME: &'static str = "MemeDeck";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeDeck".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeDeck".into() }}
 /// One thing that happened during a battle.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BattleAction {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub turn: i32,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub player_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub card_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub target_card_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// Absent for a basic attack.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub ability_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub damage_dealt: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub healing_done: i32,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub effect_applied: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for BattleAction {
+const NAME: &'static str = "BattleAction";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.BattleAction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.BattleAction".into() }}
 /// A battle, and how it went.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BattleResult {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub battle_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub player_a_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub player_b_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="BattleStatus", tag="4")]
+    #[prost(enumeration = "BattleStatus", tag = "4")]
     pub status: i32,
     /// Absent on a draw or an abandonment.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub winner_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub total_turns: i32,
     /// The full log, kept so a battle can be replayed.
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub actions: ::prost::alloc::vec::Vec<BattleAction>,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub elo_delta_a: i32,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub elo_delta_b: i32,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub completed_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for BattleResult {
+const NAME: &'static str = "BattleResult";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.BattleResult".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.BattleResult".into() }}
 /// A report filed against a meme.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MemeReport {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub reporter_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="super::super::common::v1::ReportReason", tag="4")]
+    #[prost(enumeration = "super::super::common::v1::ReportReason", tag = "4")]
     pub reason: i32,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub detail: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub resolved: bool,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub resolved_by: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub resolution_note: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub resolved_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MemeReport {
+const NAME: &'static str = "MemeReport";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MemeReport".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MemeReport".into() }}
 /// How the asset is encoded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -715,441 +791,665 @@ impl BattleStatus {
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetFeedRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub limit: i32,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="FeedSort", tag="3")]
+    #[prost(enumeration = "FeedSort", tag = "3")]
     pub sort: i32,
     /// Required when sorting by top.
-    #[prost(enumeration="FeedTimeWindow", optional, tag="4")]
+    #[prost(enumeration = "FeedTimeWindow", optional, tag = "4")]
     pub time_window: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub tag: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub author_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="MemeGenre", optional, tag="7")]
+    #[prost(enumeration = "MemeGenre", optional, tag = "7")]
     pub genre: ::core::option::Option<i32>,
     /// Only memes that have been minted as cards.
-    #[prost(bool, optional, tag="8")]
+    #[prost(bool, optional, tag = "8")]
     pub cards_only: ::core::option::Option<bool>,
 }
+impl ::prost::Name for GetFeedRequest {
+const NAME: &'static str = "GetFeedRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetFeedRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetFeedRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetFeedResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub memes: ::prost::alloc::vec::Vec<Meme>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for GetFeedResponse {
+const NAME: &'static str = "GetFeedResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetFeedResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetFeedResponse".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmitMemeRequest {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub template_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="MemeFormat", tag="3")]
+    #[prost(enumeration = "MemeFormat", tag = "3")]
     pub format: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub asset_url: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub captions: ::prost::alloc::vec::Vec<MemeCaption>,
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub source_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub alt_text: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for SubmitMemeRequest {
+const NAME: &'static str = "SubmitMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.SubmitMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.SubmitMemeRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmitMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub meme: ::core::option::Option<Meme>,
 }
+impl ::prost::Name for SubmitMemeResponse {
+const NAME: &'static str = "SubmitMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.SubmitMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.SubmitMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for GetMemeRequest {
+const NAME: &'static str = "GetMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetMemeRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetMemeResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub meme: ::core::option::Option<Meme>,
 }
+impl ::prost::Name for GetMemeResponse {
+const NAME: &'static str = "GetMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="3")]
+    #[prost(string, repeated, tag = "3")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub alt_text: ::core::option::Option<::prost::alloc::string::String>,
     /// An author may archive their own meme.
-    #[prost(enumeration="MemeStatus", optional, tag="5")]
+    #[prost(enumeration = "MemeStatus", optional, tag = "5")]
     pub status: ::core::option::Option<i32>,
 }
+impl ::prost::Name for UpdateMemeRequest {
+const NAME: &'static str = "UpdateMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UpdateMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UpdateMemeRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub meme: ::core::option::Option<Meme>,
 }
+impl ::prost::Name for UpdateMemeResponse {
+const NAME: &'static str = "UpdateMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UpdateMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UpdateMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for DeleteMemeRequest {
+const NAME: &'static str = "DeleteMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.DeleteMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.DeleteMemeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DeleteMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for DeleteMemeResponse {
+const NAME: &'static str = "DeleteMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.DeleteMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.DeleteMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReactRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="super::super::common::v1::ReactionKind", tag="2")]
+    #[prost(enumeration = "super::super::common::v1::ReactionKind", tag = "2")]
     pub reaction: i32,
 }
+impl ::prost::Name for ReactRequest {
+const NAME: &'static str = "ReactRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ReactRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ReactRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReactResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for ReactResponse {
+const NAME: &'static str = "ReactResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ReactResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ReactResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddCommentRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub body: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub parent_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for AddCommentRequest {
+const NAME: &'static str = "AddCommentRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.AddCommentRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.AddCommentRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AddCommentResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub comment: ::core::option::Option<MemeComment>,
 }
+impl ::prost::Name for AddCommentResponse {
+const NAME: &'static str = "AddCommentResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.AddCommentResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.AddCommentResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListCommentsRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
     /// Absent lists top-level comments; set lists replies to that comment.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub parent_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for ListCommentsRequest {
+const NAME: &'static str = "ListCommentsRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListCommentsRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListCommentsRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListCommentsResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub comments: ::prost::alloc::vec::Vec<MemeComment>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListCommentsResponse {
+const NAME: &'static str = "ListCommentsResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListCommentsResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListCommentsResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SaveMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// Absent saves to the default collection.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub collection_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for SaveMemeRequest {
+const NAME: &'static str = "SaveMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.SaveMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.SaveMemeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SaveMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for SaveMemeResponse {
+const NAME: &'static str = "SaveMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.SaveMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.SaveMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnsaveMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub collection_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for UnsaveMemeRequest {
+const NAME: &'static str = "UnsaveMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UnsaveMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UnsaveMemeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnsaveMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for UnsaveMemeResponse {
+const NAME: &'static str = "UnsaveMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UnsaveMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UnsaveMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateCollectionRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub is_public: bool,
 }
+impl ::prost::Name for CreateCollectionRequest {
+const NAME: &'static str = "CreateCollectionRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.CreateCollectionRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.CreateCollectionRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateCollectionResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub collection: ::core::option::Option<MemeCollection>,
 }
+impl ::prost::Name for CreateCollectionResponse {
+const NAME: &'static str = "CreateCollectionResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.CreateCollectionResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.CreateCollectionResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListCollectionsRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListCollectionsRequest {
+const NAME: &'static str = "ListCollectionsRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListCollectionsRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListCollectionsRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListCollectionsResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub collections: ::prost::alloc::vec::Vec<MemeCollection>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListCollectionsResponse {
+const NAME: &'static str = "ListCollectionsResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListCollectionsResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListCollectionsResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetCollectionMemesRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub collection_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for GetCollectionMemesRequest {
+const NAME: &'static str = "GetCollectionMemesRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetCollectionMemesRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetCollectionMemesRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetCollectionMemesResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub memes: ::prost::alloc::vec::Vec<Meme>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for GetCollectionMemesResponse {
+const NAME: &'static str = "GetCollectionMemesResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetCollectionMemesResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetCollectionMemesResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReportMemeRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="super::super::common::v1::ReportReason", tag="2")]
+    #[prost(enumeration = "super::super::common::v1::ReportReason", tag = "2")]
     pub reason: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub detail: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ReportMemeRequest {
+const NAME: &'static str = "ReportMemeRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ReportMemeRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ReportMemeRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ReportMemeResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for ReportMemeResponse {
+const NAME: &'static str = "ReportMemeResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ReportMemeResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ReportMemeResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetTemplateRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for GetTemplateRequest {
+const NAME: &'static str = "GetTemplateRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetTemplateRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetTemplateRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetTemplateResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub template: ::core::option::Option<MemeTemplate>,
 }
+impl ::prost::Name for GetTemplateResponse {
+const NAME: &'static str = "GetTemplateResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetTemplateResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetTemplateResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListTemplatesRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub limit: i32,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
     /// Fuzzy match against the template name.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub search: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListTemplatesRequest {
+const NAME: &'static str = "ListTemplatesRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListTemplatesRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListTemplatesRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListTemplatesResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub templates: ::prost::alloc::vec::Vec<MemeTemplate>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListTemplatesResponse {
+const NAME: &'static str = "ListTemplatesResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListTemplatesResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListTemplatesResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetProfileRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for GetProfileRequest {
+const NAME: &'static str = "GetProfileRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetProfileRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetProfileRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetProfileResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub profile: ::core::option::Option<MemeUserProfile>,
 }
+impl ::prost::Name for GetProfileResponse {
+const NAME: &'static str = "GetProfileResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetProfileResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetProfileResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FollowRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub target_user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for FollowRequest {
+const NAME: &'static str = "FollowRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.FollowRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.FollowRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FollowResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for FollowResponse {
+const NAME: &'static str = "FollowResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.FollowResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.FollowResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnfollowRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub target_user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for UnfollowRequest {
+const NAME: &'static str = "UnfollowRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UnfollowRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UnfollowRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UnfollowResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for UnfollowResponse {
+const NAME: &'static str = "UnfollowResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UnfollowResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UnfollowResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListFollowersRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListFollowersRequest {
+const NAME: &'static str = "ListFollowersRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListFollowersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListFollowersRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListFollowersResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub followers: ::prost::alloc::vec::Vec<MemeUserProfile>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListFollowersResponse {
+const NAME: &'static str = "ListFollowersResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListFollowersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListFollowersResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListFollowingRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListFollowingRequest {
+const NAME: &'static str = "ListFollowingRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListFollowingRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListFollowingRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListFollowingResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub following: ::prost::alloc::vec::Vec<MemeUserProfile>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListFollowingResponse {
+const NAME: &'static str = "ListFollowingResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListFollowingResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListFollowingResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MintCardRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub meme_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for MintCardRequest {
+const NAME: &'static str = "MintCardRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MintCardRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MintCardRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MintCardResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
     /// Derived from how the meme has performed.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub card: ::core::option::Option<MemeCardStats>,
 }
+impl ::prost::Name for MintCardResponse {
+const NAME: &'static str = "MintCardResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.MintCardResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.MintCardResponse".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateDeckRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub name: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub card_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for CreateDeckRequest {
+const NAME: &'static str = "CreateDeckRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.CreateDeckRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.CreateDeckRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct CreateDeckResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub deck: ::core::option::Option<MemeDeck>,
 }
+impl ::prost::Name for CreateDeckResponse {
+const NAME: &'static str = "CreateDeckResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.CreateDeckResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.CreateDeckResponse".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateDeckRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub deck_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub card_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Ulid>,
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub is_active: ::core::option::Option<bool>,
 }
+impl ::prost::Name for UpdateDeckRequest {
+const NAME: &'static str = "UpdateDeckRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UpdateDeckRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UpdateDeckRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdateDeckResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub deck: ::core::option::Option<MemeDeck>,
 }
+impl ::prost::Name for UpdateDeckResponse {
+const NAME: &'static str = "UpdateDeckResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.UpdateDeckResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.UpdateDeckResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListDecksRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for ListDecksRequest {
+const NAME: &'static str = "ListDecksRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListDecksRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListDecksRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListDecksResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub decks: ::prost::alloc::vec::Vec<MemeDeck>,
 }
+impl ::prost::Name for ListDecksResponse {
+const NAME: &'static str = "ListDecksResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListDecksResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListDecksResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartBattleRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub deck_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for StartBattleRequest {
+const NAME: &'static str = "StartBattleRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.StartBattleRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.StartBattleRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartBattleResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub battle_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="BattleStatus", optional, tag="3")]
+    #[prost(enumeration = "BattleStatus", optional, tag = "3")]
     pub status: ::core::option::Option<i32>,
 }
+impl ::prost::Name for StartBattleResponse {
+const NAME: &'static str = "StartBattleResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.StartBattleResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.StartBattleResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetBattleRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub battle_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for GetBattleRequest {
+const NAME: &'static str = "GetBattleRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetBattleRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetBattleRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetBattleResponse {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub found: bool,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub battle: ::core::option::Option<BattleResult>,
 }
+impl ::prost::Name for GetBattleResponse {
+const NAME: &'static str = "GetBattleResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.GetBattleResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.GetBattleResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListBattleHistoryRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub limit: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub cursor: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ListBattleHistoryRequest {
+const NAME: &'static str = "ListBattleHistoryRequest";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListBattleHistoryRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListBattleHistoryRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListBattleHistoryResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub battles: ::prost::alloc::vec::Vec<BattleResult>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub next_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub has_more: bool,
 }
+impl ::prost::Name for ListBattleHistoryResponse {
+const NAME: &'static str = "ListBattleHistoryResponse";
+const PACKAGE: &'static str = "kbve.meme.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.meme.v1.ListBattleHistoryResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.meme.v1.ListBattleHistoryResponse".into() }}
 // The meme feed's request and response contracts.
 //
 // Request and response names track their method rather than their subject:

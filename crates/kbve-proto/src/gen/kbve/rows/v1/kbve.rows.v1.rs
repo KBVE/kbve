@@ -12,113 +12,145 @@
 /// is wider than float32 resolves.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Pose {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub position: ::core::option::Option<super::super::common::v1::Vec3D>,
     /// Degrees, applied X then Y then Z.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub rotation_euler: ::core::option::Option<super::super::common::v1::Vec3D>,
 }
+impl ::prost::Name for Pose {
+const NAME: &'static str = "Pose";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Pose".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Pose".into() }}
 /// A tenant. Everything else in the schema hangs off one of these.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Customer {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub email: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub phone: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub stripe_customer_id: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub enable_debug_logging: bool,
-    #[prost(bool, tag="7")]
+    #[prost(bool, tag = "7")]
     pub support_unicode: bool,
-    #[prost(bool, tag="8")]
+    #[prost(bool, tag = "8")]
     pub no_port_forwarding: bool,
-    #[prost(bool, tag="9")]
+    #[prost(bool, tag = "9")]
     pub developer_paid: bool,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub free_trial_started_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Customer {
+const NAME: &'static str = "Customer";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Customer".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Customer".into() }}
 /// An account within a tenant.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct User {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub first_name: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub last_name: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub email: ::prost::alloc::string::String,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub role: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub last_access_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for User {
+const NAME: &'static str = "User";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.User".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.User".into() }}
 /// One login.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UserSession {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub login_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub selected_character_name: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for UserSession {
+const NAME: &'static str = "UserSession";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UserSession".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UserSession".into() }}
 /// A player waiting for a slot.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UserInQueue {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub queue_name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub joined_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub match_making_score: i32,
 }
+impl ::prost::Name for UserInQueue {
+const NAME: &'static str = "UserInQueue";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UserInQueue".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UserInQueue".into() }}
 /// A tenant-scoped key/value setting.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GlobalData {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub key: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub value: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for GlobalData {
+const NAME: &'static str = "GlobalData";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GlobalData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GlobalData".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DebugLog {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub id: i32,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub logged_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for DebugLog {
+const NAME: &'static str = "DebugLog";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.DebugLog".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.DebugLog".into() }}
 /// The database schema version.
 ///
 /// Was OWSVersion, named for the server this one replaces.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SchemaVersion {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub db_version: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for SchemaVersion {
+const NAME: &'static str = "SchemaVersion";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SchemaVersion".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SchemaVersion".into() }}
 // ROWS -- the Rust Open World Server.
 //
 // Migrated from `packages/data/proto/ows/ows.proto` (the entity model, 37
@@ -208,163 +240,199 @@ impl MapMode {
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AbilityType {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub ability_type_id: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for AbilityType {
+const NAME: &'static str = "AbilityType";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.AbilityType".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.AbilityType".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Ability {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub ability_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub ability_type_id: i32,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub icon_texture: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub class_id: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="11")]
+    #[prost(int32, optional, tag = "11")]
     pub race_id: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub custom_json: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub gameplay_ability_class_name: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Ability {
+const NAME: &'static str = "Ability";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Ability".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Ability".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharHasAbility {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub char_has_abilities_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub character_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub ability_id: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub ability_level: i32,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub custom_json: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for CharHasAbility {
+const NAME: &'static str = "CharHasAbility";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharHasAbility".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharHasAbility".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharAbilityBar {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub char_ability_bar_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub character_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub custom_json: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub max_number_of_slots: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub number_of_unlocked_slots: i32,
 }
+impl ::prost::Name for CharAbilityBar {
+const NAME: &'static str = "CharAbilityBar";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharAbilityBar".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharAbilityBar".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharAbilityBarAbility {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub char_ability_bar_ability_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub char_ability_bar_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub char_has_abilities_id: i32,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub custom_json: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub in_slot_number: i32,
 }
+impl ::prost::Name for CharAbilityBarAbility {
+const NAME: &'static str = "CharAbilityBarAbility";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharAbilityBarAbility".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharAbilityBarAbility".into() }}
 // Characters, and the class and race tables they draw from.
 
 /// A character's vital pools.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Vitals {
-    #[prost(double, tag="1")]
+    #[prost(double, tag = "1")]
     pub max_health: f64,
-    #[prost(double, tag="2")]
+    #[prost(double, tag = "2")]
     pub health: f64,
-    #[prost(double, tag="3")]
+    #[prost(double, tag = "3")]
     pub health_regen_rate: f64,
-    #[prost(double, tag="4")]
+    #[prost(double, tag = "4")]
     pub max_mana: f64,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub mana: f64,
-    #[prost(double, tag="6")]
+    #[prost(double, tag = "6")]
     pub mana_regen_rate: f64,
-    #[prost(double, tag="7")]
+    #[prost(double, tag = "7")]
     pub max_energy: f64,
-    #[prost(double, tag="8")]
+    #[prost(double, tag = "8")]
     pub energy: f64,
-    #[prost(double, tag="9")]
+    #[prost(double, tag = "9")]
     pub energy_regen_rate: f64,
-    #[prost(double, tag="10")]
+    #[prost(double, tag = "10")]
     pub max_stamina: f64,
-    #[prost(double, tag="11")]
+    #[prost(double, tag = "11")]
     pub stamina: f64,
-    #[prost(double, tag="12")]
+    #[prost(double, tag = "12")]
     pub stamina_regen_rate: f64,
 }
+impl ::prost::Name for Vitals {
+const NAME: &'static str = "Vitals";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Vitals".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Vitals".into() }}
 /// The six-plus-one attribute block.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Attributes {
-    #[prost(double, tag="1")]
+    #[prost(double, tag = "1")]
     pub strength: f64,
-    #[prost(double, tag="2")]
+    #[prost(double, tag = "2")]
     pub dexterity: f64,
-    #[prost(double, tag="3")]
+    #[prost(double, tag = "3")]
     pub constitution: f64,
-    #[prost(double, tag="4")]
+    #[prost(double, tag = "4")]
     pub intellect: f64,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub wisdom: f64,
-    #[prost(double, tag="6")]
+    #[prost(double, tag = "6")]
     pub charisma: f64,
-    #[prost(double, tag="7")]
+    #[prost(double, tag = "7")]
     pub agility: f64,
 }
+impl ::prost::Name for Attributes {
+const NAME: &'static str = "Attributes";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Attributes".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Attributes".into() }}
 /// Derived combat numbers.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct CombatStats {
-    #[prost(double, tag="1")]
+    #[prost(double, tag = "1")]
     pub base_attack: f64,
-    #[prost(double, tag="2")]
+    #[prost(double, tag = "2")]
     pub base_attack_bonus: f64,
-    #[prost(double, tag="3")]
+    #[prost(double, tag = "3")]
     pub attack_power: f64,
-    #[prost(double, tag="4")]
+    #[prost(double, tag = "4")]
     pub attack_speed: f64,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub crit_chance: f64,
-    #[prost(double, tag="6")]
+    #[prost(double, tag = "6")]
     pub crit_multiplier: f64,
-    #[prost(double, tag="7")]
+    #[prost(double, tag = "7")]
     pub defense: f64,
 }
+impl ::prost::Name for CombatStats {
+const NAME: &'static str = "CombatStats";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CombatStats".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CombatStats".into() }}
 /// Trained, non-combat skills.
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Skills {
-    #[prost(double, tag="1")]
+    #[prost(double, tag = "1")]
     pub perception: f64,
-    #[prost(double, tag="2")]
+    #[prost(double, tag = "2")]
     pub acrobatics: f64,
-    #[prost(double, tag="3")]
+    #[prost(double, tag = "3")]
     pub climb: f64,
-    #[prost(double, tag="4")]
+    #[prost(double, tag = "4")]
     pub stealth: f64,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub spirit: f64,
-    #[prost(double, tag="6")]
+    #[prost(double, tag = "6")]
     pub magic: f64,
 }
+impl ::prost::Name for Skills {
+const NAME: &'static str = "Skills";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Skills".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Skills".into() }}
 /// What a character is carrying, in each currency.
 ///
 /// Every one of these was a `double` while the Postgres columns are integers,
@@ -373,27 +441,35 @@ pub struct Skills {
 /// also what kbve.wallet.v1 counts in.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharacterWallet {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub gold: i64,
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub silver: i64,
-    #[prost(int64, tag="3")]
+    #[prost(int64, tag = "3")]
     pub copper: i64,
-    #[prost(int64, tag="4")]
+    #[prost(int64, tag = "4")]
     pub free_currency: i64,
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub premium_currency: i64,
 }
+impl ::prost::Name for CharacterWallet {
+const NAME: &'static str = "CharacterWallet";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharacterWallet".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharacterWallet".into() }}
 /// Staff and test-account flags.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharacterFlags {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub is_admin: bool,
-    #[prost(bool, tag="2")]
+    #[prost(bool, tag = "2")]
     pub is_moderator: bool,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub is_internal_network_test_user: bool,
 }
+impl ::prost::Name for CharacterFlags {
+const NAME: &'static str = "CharacterFlags";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharacterFlags".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharacterFlags".into() }}
 /// One playable character.
 ///
 /// Was 68 flat fields, which is the table and not a shape anyone could pass
@@ -401,128 +477,148 @@ pub struct CharacterFlags {
 /// The groups are sub-messages; the row is unchanged.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Character {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub character_id: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub email: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub char_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub map_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub pose: ::core::option::Option<Pose>,
     /// Progression. `xp` and `score` were doubles over integer columns, the same
     /// way the currencies were.
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub character_level: i32,
-    #[prost(int64, tag="9")]
+    #[prost(int64, tag = "9")]
     pub xp: i64,
-    #[prost(int64, tag="10")]
+    #[prost(int64, tag = "10")]
     pub score: i64,
-    #[prost(int32, tag="11")]
+    #[prost(int32, tag = "11")]
     pub team_number: i32,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub skills: ::core::option::Option<Skills>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub vitals: ::core::option::Option<Vitals>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub attributes: ::core::option::Option<Attributes>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub combat: ::core::option::Option<CombatStats>,
-    #[prost(message, optional, tag="16")]
+    #[prost(message, optional, tag = "16")]
     pub wallet: ::core::option::Option<CharacterWallet>,
-    #[prost(message, optional, tag="17")]
+    #[prost(message, optional, tag = "17")]
     pub flags: ::core::option::Option<CharacterFlags>,
     /// Body. `size` was a double over a smallint column.
-    #[prost(int32, tag="18")]
+    #[prost(int32, tag = "18")]
     pub gender: i32,
-    #[prost(int32, tag="19")]
+    #[prost(int32, tag = "19")]
     pub size: i32,
-    #[prost(double, tag="20")]
+    #[prost(double, tag = "20")]
     pub weight: f64,
-    #[prost(int32, tag="21")]
+    #[prost(int32, tag = "21")]
     pub hit_die: i32,
-    #[prost(double, tag="22")]
+    #[prost(double, tag = "22")]
     pub wounds: f64,
-    #[prost(double, tag="23")]
+    #[prost(double, tag = "23")]
     pub thirst: f64,
-    #[prost(double, tag="24")]
+    #[prost(double, tag = "24")]
     pub hunger: f64,
-    #[prost(double, tag="25")]
+    #[prost(double, tag = "25")]
     pub fame: f64,
-    #[prost(double, tag="26")]
+    #[prost(double, tag = "26")]
     pub alignment: f64,
     /// Appearance and class binding.
-    #[prost(string, optional, tag="27")]
+    #[prost(string, optional, tag = "27")]
     pub default_pawn_class_path: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="28")]
+    #[prost(string, optional, tag = "28")]
     pub base_mesh: ::core::option::Option<::prost::alloc::string::String>,
     /// 29 was `class_name`, which `apps/rows` filled with a stringified class id
     /// because there was nowhere else to put one. The id is a field now, and the
     /// name is the display name it always claimed to be.
-    #[prost(int32, optional, tag="30")]
+    #[prost(int32, optional, tag = "30")]
     pub class_id: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="29")]
+    #[prost(string, optional, tag = "29")]
     pub class_name: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Character {
+const NAME: &'static str = "Character";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Character".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Character".into() }}
 /// Which instance a character is currently on.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharOnMapInstance {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub character_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub map_instance_id: i32,
 }
+impl ::prost::Name for CharOnMapInstance {
+const NAME: &'static str = "CharOnMapInstance";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharOnMapInstance".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharOnMapInstance".into() }}
 /// A per-character extension field.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CustomCharacterData {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub character_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub field_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub field_value: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for CustomCharacterData {
+const NAME: &'static str = "CustomCharacterData";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CustomCharacterData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CustomCharacterData".into() }}
 /// A starting value applied to new characters.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DefaultCharacterValues {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub set_name: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub character_field: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub field_value: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub start_zone: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for DefaultCharacterValues {
+const NAME: &'static str = "DefaultCharacterValues";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.DefaultCharacterValues".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.DefaultCharacterValues".into() }}
 /// A starting value for a custom field.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DefaultCustomCharacterData {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub default_character_values_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub field_name: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub field_value: ::prost::alloc::string::String,
 }
+impl ::prost::Name for DefaultCustomCharacterData {
+const NAME: &'static str = "DefaultCustomCharacterData";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.DefaultCustomCharacterData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.DefaultCustomCharacterData".into() }}
 /// A character class.
 ///
 /// The frozen message ended with "Class uses same stat block as Character --
@@ -531,34 +627,42 @@ pub struct DefaultCustomCharacterData {
 /// transcription: 6 through 9 are held for it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Class {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub class_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub class_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub default_pawn_class_path: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub skills: ::core::option::Option<Skills>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub vitals: ::core::option::Option<Vitals>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub attributes: ::core::option::Option<Attributes>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub combat: ::core::option::Option<CombatStats>,
 }
+impl ::prost::Name for Class {
+const NAME: &'static str = "Class";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Class".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Class".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Race {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub race_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub race_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Race {
+const NAME: &'static str = "Race";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Race".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Race".into() }}
 // The bags characters and classes keep items in.
 //
 // The item *definition* is not here. `kbve.item.v1.Item` is the one in this
@@ -582,79 +686,95 @@ pub struct Race {
 /// An item a character owns, whether or not it is in a bag.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharHasItem {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub character_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub char_has_item_id: i32,
     /// kbve.item.v1.Item.key.
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub item_key: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub quantity: i32,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub equipped: bool,
 }
+impl ::prost::Name for CharHasItem {
+const NAME: &'static str = "CharHasItem";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharHasItem".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharHasItem".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharInventory {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub character_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub char_inventory_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub size: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub width: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub height: i32,
 }
+impl ::prost::Name for CharInventory {
+const NAME: &'static str = "CharInventory";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharInventory".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharInventory".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CharInventoryItem {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub char_inventory_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub char_inventory_item_id: i32,
     /// kbve.item.v1.Item.key.
-    #[prost(int32, tag="11")]
+    #[prost(int32, tag = "11")]
     pub item_key: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub in_slot_number: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub quantity: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub number_of_uses_left: i32,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub condition: i32,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub char_inventory_item_guid: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub custom_data: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for CharInventoryItem {
+const NAME: &'static str = "CharInventoryItem";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CharInventoryItem".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CharInventoryItem".into() }}
 /// The bag a class starts with.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClassInventory {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub class_inventory_id: i32,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub class_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub size: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub width: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub height: i32,
 }
+impl ::prost::Name for ClassInventory {
+const NAME: &'static str = "ClassInventory";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ClassInventory".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ClassInventory".into() }}
 // The five ROWS gRPC services.
 //
 // Fourteen of the response messages were `bool success` plus an
@@ -672,366 +792,570 @@ pub struct ClassInventory {
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoginRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub email: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub password: ::prost::alloc::string::String,
 }
+impl ::prost::Name for LoginRequest {
+const NAME: &'static str = "LoginRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.LoginRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.LoginRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LoginResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_session_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for LoginResponse {
+const NAME: &'static str = "LoginResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.LoginResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.LoginResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RegisterRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub email: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub password: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub first_name: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub last_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for RegisterRequest {
+const NAME: &'static str = "RegisterRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RegisterRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RegisterRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RegisterResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for RegisterResponse {
+const NAME: &'static str = "RegisterResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RegisterResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RegisterResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetCharactersRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_session_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for GetCharactersRequest {
+const NAME: &'static str = "GetCharactersRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetCharactersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetCharactersRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetCharactersResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub characters: ::prost::alloc::vec::Vec<Character>,
 }
+impl ::prost::Name for GetCharactersResponse {
+const NAME: &'static str = "GetCharactersResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetCharactersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetCharactersResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateCharacterRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_session_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub character_name: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub class_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for CreateCharacterRequest {
+const NAME: &'static str = "CreateCharacterRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CreateCharacterRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CreateCharacterRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CreateCharacterResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for CreateCharacterResponse {
+const NAME: &'static str = "CreateCharacterResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.CreateCharacterResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.CreateCharacterResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoveCharacterRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for RemoveCharacterRequest {
+const NAME: &'static str = "RemoveCharacterRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RemoveCharacterRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RemoveCharacterRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RemoveCharacterResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for RemoveCharacterResponse {
+const NAME: &'static str = "RemoveCharacterResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RemoveCharacterResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RemoveCharacterResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerToConnectToRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub zone_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for GetServerToConnectToRequest {
+const NAME: &'static str = "GetServerToConnectToRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetServerToConnectToRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetServerToConnectToRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerToConnectToResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub server_ip: ::prost::alloc::string::String,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub port: i32,
 }
+impl ::prost::Name for GetServerToConnectToResponse {
+const NAME: &'static str = "GetServerToConnectToResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetServerToConnectToResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetServerToConnectToResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetAllCharactersRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_session_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for GetAllCharactersRequest {
+const NAME: &'static str = "GetAllCharactersRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetAllCharactersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetAllCharactersRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetAllCharactersResponse {
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub characters: ::prost::alloc::vec::Vec<Character>,
 }
+impl ::prost::Name for GetAllCharactersResponse {
+const NAME: &'static str = "GetAllCharactersResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetAllCharactersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetAllCharactersResponse".into() }}
 // ---------- Instance management ----------
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RegisterLauncherRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub launcher_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub server_ip: ::prost::alloc::string::String,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub max_number_of_instances: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub internal_server_ip: ::prost::alloc::string::String,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub starting_instance_port: i32,
 }
+impl ::prost::Name for RegisterLauncherRequest {
+const NAME: &'static str = "RegisterLauncherRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RegisterLauncherRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RegisterLauncherRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RegisterLauncherResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub world_server_id: i32,
 }
+impl ::prost::Name for RegisterLauncherResponse {
+const NAME: &'static str = "RegisterLauncherResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RegisterLauncherResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RegisterLauncherResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartInstanceLauncherRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub world_server_id: i32,
 }
+impl ::prost::Name for StartInstanceLauncherRequest {
+const NAME: &'static str = "StartInstanceLauncherRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.StartInstanceLauncherRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.StartInstanceLauncherRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StartInstanceLauncherResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for StartInstanceLauncherResponse {
+const NAME: &'static str = "StartInstanceLauncherResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.StartInstanceLauncherResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.StartInstanceLauncherResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShutDownInstanceLauncherRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub world_server_id: i32,
 }
+impl ::prost::Name for ShutDownInstanceLauncherRequest {
+const NAME: &'static str = "ShutDownInstanceLauncherRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ShutDownInstanceLauncherRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ShutDownInstanceLauncherRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShutDownInstanceLauncherResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for ShutDownInstanceLauncherResponse {
+const NAME: &'static str = "ShutDownInstanceLauncherResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ShutDownInstanceLauncherResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ShutDownInstanceLauncherResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetZoneInstancesRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub world_server_id: i32,
 }
+impl ::prost::Name for GetZoneInstancesRequest {
+const NAME: &'static str = "GetZoneInstancesRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetZoneInstancesRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetZoneInstancesRequest".into() }}
 /// The frozen response carried a `bool success` and a TODO where the instances
 /// belonged, so the RPC named for reading zone instances returned none.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetZoneInstancesResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub instances: ::prost::alloc::vec::Vec<ZoneInstance>,
 }
+impl ::prost::Name for GetZoneInstancesResponse {
+const NAME: &'static str = "GetZoneInstancesResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetZoneInstancesResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetZoneInstancesResponse".into() }}
 /// One instance as the launcher reports it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ZoneInstance {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub zone_instance_id: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub world_server_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub map_name: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub zone_name: ::prost::alloc::string::String,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub port: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub number_of_players: i32,
     /// Zero means handcrafted, with no procedural generation.
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub seed: i64,
 }
+impl ::prost::Name for ZoneInstance {
+const NAME: &'static str = "ZoneInstance";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ZoneInstance".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ZoneInstance".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetZoneInstanceStatusRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub zone_instance_id: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub instance_status: i32,
 }
+impl ::prost::Name for SetZoneInstanceStatusRequest {
+const NAME: &'static str = "SetZoneInstanceStatusRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SetZoneInstanceStatusRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SetZoneInstanceStatusRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetZoneInstanceStatusResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for SetZoneInstanceStatusResponse {
+const NAME: &'static str = "SetZoneInstanceStatusResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SetZoneInstanceStatusResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SetZoneInstanceStatusResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SpinUpInstanceRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub world_server_id: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub zone_instance_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub zone_name: ::prost::alloc::string::String,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub port: i32,
     /// Zero means handcrafted, with no procedural generation.
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub seed: i64,
 }
+impl ::prost::Name for SpinUpInstanceRequest {
+const NAME: &'static str = "SpinUpInstanceRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SpinUpInstanceRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SpinUpInstanceRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SpinUpInstanceResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for SpinUpInstanceResponse {
+const NAME: &'static str = "SpinUpInstanceResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SpinUpInstanceResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SpinUpInstanceResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShutDownInstanceRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub zone_instance_id: i32,
 }
+impl ::prost::Name for ShutDownInstanceRequest {
+const NAME: &'static str = "ShutDownInstanceRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ShutDownInstanceRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ShutDownInstanceRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ShutDownInstanceResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for ShutDownInstanceResponse {
+const NAME: &'static str = "ShutDownInstanceResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ShutDownInstanceResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ShutDownInstanceResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateNumberOfPlayersRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub zone_instance_id: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub number_of_players: i32,
 }
+impl ::prost::Name for UpdateNumberOfPlayersRequest {
+const NAME: &'static str = "UpdateNumberOfPlayersRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdateNumberOfPlayersRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdateNumberOfPlayersRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateNumberOfPlayersResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for UpdateNumberOfPlayersResponse {
+const NAME: &'static str = "UpdateNumberOfPlayersResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdateNumberOfPlayersResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdateNumberOfPlayersResponse".into() }}
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetZoneAssignmentRequest {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub world_server_id: i32,
 }
+impl ::prost::Name for GetZoneAssignmentRequest {
+const NAME: &'static str = "GetZoneAssignmentRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetZoneAssignmentRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetZoneAssignmentRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetZoneAssignmentResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(bool, tag="2")]
+    #[prost(bool, tag = "2")]
     pub assigned: bool,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub instance: ::core::option::Option<ZoneInstance>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub biome: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for GetZoneAssignmentResponse {
+const NAME: &'static str = "GetZoneAssignmentResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetZoneAssignmentResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetZoneAssignmentResponse".into() }}
 // ---------- Character persistence ----------
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetCharacterByNameRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for GetCharacterByNameRequest {
+const NAME: &'static str = "GetCharacterByNameRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetCharacterByNameRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetCharacterByNameRequest".into() }}
 /// The frozen RPC returned `ows.Character` directly, so it could not report a
 /// miss: a character that does not exist and one with every field defaulted
 /// decode the same.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetCharacterByNameResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub character: ::core::option::Option<Character>,
 }
+impl ::prost::Name for GetCharacterByNameResponse {
+const NAME: &'static str = "GetCharacterByNameResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetCharacterByNameResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetCharacterByNameResponse".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct UpdatePositionRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub pose: ::core::option::Option<Pose>,
 }
+impl ::prost::Name for UpdatePositionRequest {
+const NAME: &'static str = "UpdatePositionRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdatePositionRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdatePositionRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdatePositionResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for UpdatePositionResponse {
+const NAME: &'static str = "UpdatePositionResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdatePositionResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdatePositionResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateStatsRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
     /// Canonical JSON of the fields to change. Text rather than a structure
     /// because the service applies exactly these keys, the way
     /// kbve.wallet.v1.CouponTemplate carries its reward payload.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub update_stats_json: ::prost::alloc::string::String,
 }
+impl ::prost::Name for UpdateStatsRequest {
+const NAME: &'static str = "UpdateStatsRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdateStatsRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdateStatsRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UpdateStatsResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for UpdateStatsResponse {
+const NAME: &'static str = "UpdateStatsResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.UpdateStatsResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.UpdateStatsResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PlayerLogoutRequest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_session_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub character_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for PlayerLogoutRequest {
+const NAME: &'static str = "PlayerLogoutRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.PlayerLogoutRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.PlayerLogoutRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PlayerLogoutResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for PlayerLogoutResponse {
+const NAME: &'static str = "PlayerLogoutResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.PlayerLogoutResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.PlayerLogoutResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JoinMapRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub zone_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for JoinMapRequest {
+const NAME: &'static str = "JoinMapRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.JoinMapRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.JoinMapRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct JoinMapResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub server_ip: ::prost::alloc::string::String,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub port: i32,
 }
+impl ::prost::Name for JoinMapResponse {
+const NAME: &'static str = "JoinMapResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.JoinMapResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.JoinMapResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LeaveMapRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub character_name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for LeaveMapRequest {
+const NAME: &'static str = "LeaveMapRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.LeaveMapRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.LeaveMapRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LeaveMapResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for LeaveMapResponse {
+const NAME: &'static str = "LeaveMapResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.LeaveMapResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.LeaveMapResponse".into() }}
 // ---------- Global data ----------
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetGlobalDataRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
 }
+impl ::prost::Name for GetGlobalDataRequest {
+const NAME: &'static str = "GetGlobalDataRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetGlobalDataRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetGlobalDataRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetGlobalDataResponse {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub value: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for GetGlobalDataResponse {
+const NAME: &'static str = "GetGlobalDataResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.GetGlobalDataResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.GetGlobalDataResponse".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetGlobalDataRequest {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub value: ::prost::alloc::string::String,
 }
+impl ::prost::Name for SetGlobalDataRequest {
+const NAME: &'static str = "SetGlobalDataRequest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SetGlobalDataRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SetGlobalDataRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SetGlobalDataResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for SetGlobalDataResponse {
+const NAME: &'static str = "SetGlobalDataResponse";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.SetGlobalDataResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.SetGlobalDataResponse".into() }}
 // ---------- Game server health ----------
 
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct ServerHeartbeat {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub zone_instance_id: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub number_of_players: i32,
-    #[prost(enumeration="ServerStatus", tag="6")]
+    #[prost(enumeration = "ServerStatus", tag = "6")]
     pub server_status_kind: i32,
-    #[prost(double, tag="4")]
+    #[prost(double, tag = "4")]
     pub cpu_usage: f64,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub memory_usage_mb: f64,
 }
+impl ::prost::Name for ServerHeartbeat {
+const NAME: &'static str = "ServerHeartbeat";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ServerHeartbeat".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ServerHeartbeat".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ServerCommand {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub command: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub payload: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ServerCommand {
+const NAME: &'static str = "ServerCommand";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ServerCommand".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ServerCommand".into() }}
 // Chat groups and player groups.
 //
 // RowsChatMessage rather than ChatMessage: kbve.chat.v1 already has one, and
@@ -1042,195 +1366,243 @@ pub struct ServerCommand {
 
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChatGroup {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub chat_group_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ChatGroup {
+const NAME: &'static str = "ChatGroup";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ChatGroup".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ChatGroup".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ChatGroupUser {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub chat_group_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub character_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub chat_group_user_id: i32,
 }
+impl ::prost::Name for ChatGroupUser {
+const NAME: &'static str = "ChatGroupUser";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.ChatGroupUser".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.ChatGroupUser".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RowsChatMessage {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub chat_message_id: i32,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub chat_group_id: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub sender_char_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub message: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub sent_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for RowsChatMessage {
+const NAME: &'static str = "RowsChatMessage";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.RowsChatMessage".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.RowsChatMessage".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PlayerGroupType {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub player_group_type_id: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for PlayerGroupType {
+const NAME: &'static str = "PlayerGroupType";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.PlayerGroupType".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.PlayerGroupType".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PlayerGroup {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub player_group_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub player_group_type_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub character_id_owner: i32,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub ready_state: i32,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for PlayerGroup {
+const NAME: &'static str = "PlayerGroup";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.PlayerGroup".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.PlayerGroup".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PlayerGroupCharacter {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub player_group_character_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub player_group_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub character_id: i32,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub added_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub team_number: i32,
 }
+impl ::prost::Name for PlayerGroupCharacter {
+const NAME: &'static str = "PlayerGroupCharacter";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.PlayerGroupCharacter".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.PlayerGroupCharacter".into() }}
 /// A machine that hosts map instances.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct WorldServer {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub world_server_id: i32,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub server_ip: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub max_number_of_instances: i32,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub active_start_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub port: i32,
-    #[prost(enumeration="ServerStatus", tag="7")]
+    #[prost(enumeration = "ServerStatus", tag = "7")]
     pub server_status: i32,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub internal_server_ip: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub starting_map_instance_port: i32,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub zone_server_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for WorldServer {
+const NAME: &'static str = "WorldServer";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.WorldServer".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.WorldServer".into() }}
 /// A map definition.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Map {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub map_id: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub map_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub zone_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub width: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub height: ::core::option::Option<i32>,
-    #[prost(enumeration="MapMode", tag="7")]
+    #[prost(enumeration = "MapMode", tag = "7")]
     pub map_mode: i32,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub soft_player_cap: i32,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub hard_player_cap: i32,
-    #[prost(int32, tag="10")]
+    #[prost(int32, tag = "10")]
     pub minutes_to_shutdown_after_empty: i32,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub world_comp_contains_filter: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub world_comp_list_filter: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Map {
+const NAME: &'static str = "Map";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.Map".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.Map".into() }}
 /// A running copy of a map.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MapInstance {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub map_instance_id: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub world_server_id: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub map_id: i32,
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub port: i32,
-    #[prost(enumeration="MapInstanceStatus", tag="11")]
+    #[prost(enumeration = "MapInstanceStatus", tag = "11")]
     pub status: i32,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub number_of_reported_players: i32,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub last_update_from_server_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub last_server_empty_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub map_instance_guid: ::core::option::Option<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for MapInstance {
+const NAME: &'static str = "MapInstance";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.MapInstance".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.MapInstance".into() }}
 /// Tenant-wide world clock settings.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct WorldSettings {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub world_settings_id: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub start_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(double, optional, tag="4")]
+    #[prost(double, optional, tag = "4")]
     pub time_multiplier: ::core::option::Option<f64>,
 }
+impl ::prost::Name for WorldSettings {
+const NAME: &'static str = "WorldSettings";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.WorldSettings".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.WorldSettings".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AreaOfInterestType {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub area_of_interest_type_id: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub description: ::prost::alloc::string::String,
 }
+impl ::prost::Name for AreaOfInterestType {
+const NAME: &'static str = "AreaOfInterestType";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.AreaOfInterestType".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.AreaOfInterestType".into() }}
 /// A trigger volume on a map.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AreaOfInterest {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub customer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub map_zone_id: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
-    #[prost(double, tag="5")]
+    #[prost(double, tag = "5")]
     pub radius: f64,
-    #[prost(int32, tag="14")]
+    #[prost(int32, tag = "14")]
     pub area_of_interest_type_id: i32,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub pose: ::core::option::Option<Pose>,
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub custom_data: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for AreaOfInterest {
+const NAME: &'static str = "AreaOfInterest";
+const PACKAGE: &'static str = "kbve.rows.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.rows.v1.AreaOfInterest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.rows.v1.AreaOfInterest".into() }}
 // World servers, the maps they host, and the instances of those maps.
 
 /// Where a map instance is in its life.

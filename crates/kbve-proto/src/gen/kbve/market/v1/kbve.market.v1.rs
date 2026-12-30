@@ -8,55 +8,67 @@
 /// beats every consumer resolving it again and a few of them getting it wrong.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MarketSession {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub venue: ::prost::alloc::string::String,
-    #[prost(enumeration="SessionKind", tag="2")]
+    #[prost(enumeration = "SessionKind", tag = "2")]
     pub kind: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub opens_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub closes_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MarketSession {
+const NAME: &'static str = "MarketSession";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.MarketSession".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.MarketSession".into() }}
 /// A day the venue does not trade, or trades short.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MarketHoliday {
     /// The calendar date, at the venue's own midnight.
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub date: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
     /// A half day rather than a full closure: the close moves, the open does not.
-    #[prost(bool, optional, tag="3")]
+    #[prost(bool, optional, tag = "3")]
     pub early_close: ::core::option::Option<bool>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub closes_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MarketHoliday {
+const NAME: &'static str = "MarketHoliday";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.MarketHoliday".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.MarketHoliday".into() }}
 /// What a venue's trading week looks like, and the exceptions to it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct TradingCalendar {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub venue: ::prost::alloc::string::String,
     /// IANA zone, e.g. "America/New_York". The zone the venue's own clock keeps,
     /// which is what its holiday and half-day rules are written against.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub timezone: ::prost::alloc::string::String,
     /// Sessions for the period this calendar was generated to cover, expanded
     /// rather than expressed as a recurrence rule.
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub sessions: ::prost::alloc::vec::Vec<MarketSession>,
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub holidays: ::prost::alloc::vec::Vec<MarketHoliday>,
     /// A venue that never closes has no sessions worth expanding. Set this and
     /// leave the list empty rather than generating a continuous span per day.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub continuous: ::core::option::Option<bool>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub generated_at: ::core::option::Option<::prost_types::Timestamp>,
     /// The last moment this calendar describes. A consumer past this date has an
     /// incomplete calendar, not an empty one, and the two must not look alike.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub covers_through: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for TradingCalendar {
+const NAME: &'static str = "TradingCalendar";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.TradingCalendar".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.TradingCalendar".into() }}
 // When a market is open, and whether it is currently trading at all.
 //
 // The Grand Exchange and a crypto exchange never close, and an equity market
@@ -172,80 +184,88 @@ impl TradingStatus {
 /// wrong.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Quote {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
     /// When this quote was assembled.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// The best price a buyer is offering.
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub bid: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub bid_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int64, optional, tag="5")]
+    #[prost(int64, optional, tag = "5")]
     pub bid_size: ::core::option::Option<i64>,
     /// The best price a seller is asking.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub ask: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub ask_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub ask_size: ::core::option::Option<i64>,
     /// The price of the last trade that actually happened.
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub last: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub last_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Units traded over the period the venue reports.
-    #[prost(int64, optional, tag="11")]
+    #[prost(int64, optional, tag = "11")]
     pub volume: ::core::option::Option<i64>,
     /// Who said so. Two vendors disagree about the same instrument at the same
     /// instant more often than they agree exactly, and a series assembled from
     /// both without recording which is which cannot be reconciled afterwards.
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub source: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="QuoteQuality", tag="13")]
+    #[prost(enumeration = "QuoteQuality", tag = "13")]
     pub quality: i32,
     /// How far behind real time this is. Equity data is commonly fifteen minutes
     /// delayed unless licensed otherwise, and presenting that as live is both a
     /// wrong number and a licensing problem.
-    #[prost(int64, optional, tag="14")]
+    #[prost(int64, optional, tag = "14")]
     pub delay_seconds: ::core::option::Option<i64>,
     /// Whether the asset could actually be traded at this moment. A price quoted
     /// during a halt is the last one before the halt, and it is the price least
     /// likely to survive the resumption.
-    #[prost(enumeration="TradingStatus", tag="15")]
+    #[prost(enumeration = "TradingStatus", tag = "15")]
     pub status: i32,
 }
+impl ::prost::Name for Quote {
+const NAME: &'static str = "Quote";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Quote".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Quote".into() }}
 /// Aggregated trading over one interval.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Candle {
     /// The interval this candle opens; it closes one interval later.
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub open_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub open: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub high: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub low: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub close: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub volume: ::core::option::Option<i64>,
     /// How many trades made up the candle.
-    #[prost(int64, optional, tag="7")]
+    #[prost(int64, optional, tag = "7")]
     pub trade_count: ::core::option::Option<i64>,
 }
+impl ::prost::Name for Candle {
+const NAME: &'static str = "Candle";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Candle".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Candle".into() }}
 /// A run of candles for one asset at one interval.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PriceHistory {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="CandleInterval", tag="2")]
+    #[prost(enumeration = "CandleInterval", tag = "2")]
     pub interval: i32,
     /// Ordered oldest first.
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub candles: ::prost::alloc::vec::Vec<Candle>,
     /// Whether the prices have been restated for splits and dividends since they
     /// were quoted.
@@ -256,14 +276,18 @@ pub struct PriceHistory {
     /// happened. A series that does not say which it is cannot be used safely, so
     /// the field is required rather than optional and the zero value means
     /// nobody said.
-    #[prost(enumeration="PriceAdjustment", tag="4")]
+    #[prost(enumeration = "PriceAdjustment", tag = "4")]
     pub adjustment: i32,
     /// The last corporate action folded into these prices, where the series is
     /// adjusted. A series adjusted before a later split is stale, not wrong, and
     /// this is how a consumer can tell.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub adjusted_through: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for PriceHistory {
+const NAME: &'static str = "PriceHistory";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.PriceHistory".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.PriceHistory".into() }}
 /// How close to the market a quote is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -395,41 +419,45 @@ impl PriceAdjustment {
 /// rather than folded silently into the prices.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CorporateAction {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="CorporateActionKind", tag="3")]
+    #[prost(enumeration = "CorporateActionKind", tag = "3")]
     pub kind: i32,
     /// The first day the asset trades without the entitlement. This is the date
     /// that matters for adjusting a series, not the announcement or the payment.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub ex_date: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub announced_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Who holds it on this date is entitled.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub record_date: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub pay_date: ::core::option::Option<::prost_types::Timestamp>,
     /// For splits, as a ratio rather than a decimal: a three-for-two split is
     /// numerator 3 and denominator 2, and writing that as 1.5 loses the fact that
     /// it was a share count.
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub ratio_numerator: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub ratio_denominator: ::core::option::Option<i64>,
     /// For dividends, per share, in the currency below.
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub amount: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub currency: ::core::option::Option<::prost::alloc::string::String>,
     /// What the asset became, for a merger, a spinoff or a rename.
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub resulting_ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub notes: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for CorporateAction {
+const NAME: &'static str = "CorporateAction";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.CorporateAction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.CorporateAction".into() }}
 // Things an issuer did that rewrite what a price series means.
 //
 // Kept beside the prices rather than beside the asset, because adjusting a
@@ -500,16 +528,20 @@ impl CorporateActionKind {
 /// One price level in a book, and the size resting there.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct BookLevel {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub price: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Units offered at this price.
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub size: i64,
     /// How many separate orders make up that size, where the venue says. One
     /// order of a thousand and ten of a hundred behave differently when hit.
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub order_count: ::core::option::Option<i32>,
 }
+impl ::prost::Name for BookLevel {
+const NAME: &'static str = "BookLevel";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.BookLevel".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.BookLevel".into() }}
 /// Resting orders on both sides, deepest information a venue gives.
 ///
 /// Top of book is what Quote carries and it is enough to say what something
@@ -519,100 +551,112 @@ pub struct BookLevel {
 /// crypto pair that difference is most of the trade.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct OrderBook {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// Best first: bids descending, asks ascending.
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub bids: ::prost::alloc::vec::Vec<BookLevel>,
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub asks: ::prost::alloc::vec::Vec<BookLevel>,
     /// Whether these are all the levels the venue has, or the top of a longer
     /// book. Depth truncated at twenty levels and depth that ends at twenty
     /// levels are different markets, and they look identical here without it.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub truncated: ::core::option::Option<bool>,
     /// The venue's own sequence number for this snapshot, where it has one, so
     /// out-of-order delivery can be detected rather than silently applied.
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub sequence: ::core::option::Option<i64>,
 }
+impl ::prost::Name for OrderBook {
+const NAME: &'static str = "OrderBook";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.OrderBook".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.OrderBook".into() }}
 /// One reporting period.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct EarningsReport {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="FiscalPeriod", tag="2")]
+    #[prost(enumeration = "FiscalPeriod", tag = "2")]
     pub period: i32,
     /// The fiscal year the period belongs to, which is not always the calendar
     /// year it ends in.
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub fiscal_year: i32,
-    #[prost(enumeration="FigureBasis", tag="4")]
+    #[prost(enumeration = "FigureBasis", tag = "4")]
     pub basis: i32,
     /// When the period ended, and when the company said so. The gap between them
     /// is weeks, and a figure filed under the wrong one lands in the wrong
     /// quarter.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub period_end: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub reported_at: ::core::option::Option<::prost_types::Timestamp>,
     /// What the figures are denominated in. A foreign listing reports in its own
     /// currency and a ratio that mixes it with a price in another is nonsense.
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub revenue: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub net_income: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Per share, diluted. Signed: a loss is a normal quarter, not a missing one.
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub eps: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub eps_estimate: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub operating_income: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub free_cash_flow: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub total_assets: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub total_debt: ::core::option::Option<super::super::common::v1::Decimal>,
 }
+impl ::prost::Name for EarningsReport {
+const NAME: &'static str = "EarningsReport";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.EarningsReport".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.EarningsReport".into() }}
 /// What a company pays holders, and how reliably.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DividendPolicy {
     /// Payments per year: 4 quarterly, 1 annual, 0 for a company that does not
     /// pay one.
-    #[prost(int32, optional, tag="1")]
+    #[prost(int32, optional, tag = "1")]
     pub frequency: ::core::option::Option<i32>,
     /// Per share, per payment, in the currency below.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub amount_per_share: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub currency: ::core::option::Option<::prost::alloc::string::String>,
     /// Trailing twelve months of payments over the current price, in basis
     /// points. Derived, and stored because it depends on a price that moves: a
     /// yield quoted without saying when is a yield against an unknown price.
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub yield_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub yield_as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// Share of earnings paid out, in basis points. Above ten thousand means the
     /// company is paying more than it earns, which is the number this field
     /// exists to make visible.
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub payout_ratio_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub last_ex_date: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub next_ex_date: ::core::option::Option<::prost_types::Timestamp>,
     /// Consecutive years of increases, which is the whole basis of the
     /// dividend-growth screens.
-    #[prost(int32, optional, tag="9")]
+    #[prost(int32, optional, tag = "9")]
     pub growth_streak_years: ::core::option::Option<i32>,
 }
+impl ::prost::Name for DividendPolicy {
+const NAME: &'static str = "DividendPolicy";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.DividendPolicy".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.DividendPolicy".into() }}
 /// The derived figures a screen actually sorts on.
 ///
 /// Every one is a ratio with a price on one side, so the whole message is only
@@ -621,51 +665,51 @@ pub struct DividendPolicy {
 /// half of one snapshot and half of another is comparing two different days.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Fundamentals {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub currency: ::prost::alloc::string::String,
     /// Price over trailing twelve-month earnings, in basis points to stay exact.
     /// Absent rather than negative for a company that lost money: a negative P/E
     /// sorts as the cheapest stock on the exchange, and it is the opposite.
-    #[prost(int32, optional, tag="4")]
+    #[prost(int32, optional, tag = "4")]
     pub pe_ratio_bps: ::core::option::Option<i32>,
     /// Against forward estimates rather than reported earnings.
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub forward_pe_bps: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub price_to_book_bps: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub price_to_sales_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub eps_ttm: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub revenue_ttm: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub book_value_per_share: ::core::option::Option<super::super::common::v1::Decimal>,
     /// How far the price swings against the market, in basis points: 15000 is a
     /// beta of 1.5.
-    #[prost(int32, optional, tag="11")]
+    #[prost(int32, optional, tag = "11")]
     pub beta_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub market_cap: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub enterprise_value: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub dividend: ::core::option::Option<DividendPolicy>,
     /// When the company next reports. The single most useful date on a screen:
     /// it is when everything above stops being true.
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub next_earnings_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Whether that date is confirmed by the company or estimated from its
     /// history. An estimated date presented as confirmed is how a position gets
     /// held through an earnings print by accident.
-    #[prost(bool, optional, tag="16")]
+    #[prost(bool, optional, tag = "16")]
     pub next_earnings_confirmed: ::core::option::Option<bool>,
     /// Fraction of the float sold short, in basis points.
-    #[prost(int32, optional, tag="17")]
+    #[prost(int32, optional, tag = "17")]
     pub short_interest_bps: ::core::option::Option<i32>,
     /// What a fund's holdings are actually worth per share, and when that was
     /// struck. Absent on anything that is not a fund.
@@ -677,17 +721,21 @@ pub struct Fundamentals {
     /// decision. NAV is struck once a day, so it is stale against an intraday
     /// price by construction -- which is why it carries its own timestamp rather
     /// than sharing as_of above.
-    #[prost(message, optional, tag="18")]
+    #[prost(message, optional, tag = "18")]
     pub nav: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="19")]
+    #[prost(message, optional, tag = "19")]
     pub nav_as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// Price over NAV, in basis points, signed: 200 is a two percent premium,
     /// -1500 a fifteen percent discount. Stored because it is the figure the
     /// screens sort on and recomputing it against a later NAV answers a
     /// different question.
-    #[prost(int32, optional, tag="20")]
+    #[prost(int32, optional, tag = "20")]
     pub premium_to_nav_bps: ::core::option::Option<i32>,
 }
+impl ::prost::Name for Fundamentals {
+const NAME: &'static str = "Fundamentals";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Fundamentals".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Fundamentals".into() }}
 // What a company earns, and what it pays out.
 //
 // Facts about a company, filed under market rather than asset because every
@@ -792,46 +840,50 @@ impl FigureBasis {
 /// answer than the one that was shown when the user acted.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Margin {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// What acquiring a unit costs.
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub buy_price: ::core::option::Option<super::super::common::v1::Decimal>,
     /// What disposing of a unit returns, before fees.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub sell_price: ::core::option::Option<super::super::common::v1::Decimal>,
     /// sell_price - buy_price. Signed: a negative spread is a real and common
     /// state, not an error, and clamping it at zero hides every item whose ends
     /// have crossed.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub spread: ::core::option::Option<super::super::common::v1::Decimal>,
     /// What the venue takes on the sale, under the schedule in force at as_of.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub fee: ::core::option::Option<super::super::common::v1::Decimal>,
     /// spread - fee. The only number here worth acting on.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub net_margin: ::core::option::Option<super::super::common::v1::Decimal>,
     /// net_margin / buy_price, in basis points. Signed. Integer because a
     /// percentage of two exact quantities should not become approximate on the
     /// way to being displayed.
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub roi_bps: i32,
     /// How many units may be acquired inside the venue's buy-limit window.
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub limit_quantity: ::core::option::Option<i64>,
     /// net_margin * limit_quantity: the most this can earn per window.
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub potential_profit: ::core::option::Option<super::super::common::v1::Decimal>,
     /// buy_price * limit_quantity: what it costs to find out.
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub capital_required: ::core::option::Option<super::super::common::v1::Decimal>,
     /// The fee schedule this was computed under, so the arithmetic can be
     /// reproduced after the venue changes its rules.
-    #[prost(int32, optional, tag="12")]
+    #[prost(int32, optional, tag = "12")]
     pub fee_rate_bps: ::core::option::Option<i32>,
 }
+impl ::prost::Name for Margin {
+const NAME: &'static str = "Margin";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Margin".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Margin".into() }}
 /// How much of an asset actually changes hands, and how recently.
 ///
 /// The load-bearing half of a scan. A large margin on an item that trades four
@@ -839,28 +891,28 @@ pub struct Margin {
 /// and the reason the spread is wide is that nobody is trading it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Liquidity {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// The period the counts below cover.
-    #[prost(int64, tag="3")]
+    #[prost(int64, tag = "3")]
     pub window_seconds: i64,
     /// Units that traded at the buying end of the book.
-    #[prost(int64, optional, tag="4")]
+    #[prost(int64, optional, tag = "4")]
     pub buy_volume: ::core::option::Option<i64>,
     /// Units that traded at the selling end.
-    #[prost(int64, optional, tag="5")]
+    #[prost(int64, optional, tag = "5")]
     pub sell_volume: ::core::option::Option<i64>,
     /// Units traded in total. Not necessarily buy + sell: a venue may report an
     /// aggregate it does not break down.
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub total_volume: ::core::option::Option<i64>,
     /// Volume valued at price, which is how items of different unit prices are
     /// compared honestly.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub notional_volume: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub trade_count: ::core::option::Option<i64>,
     /// How stale each end of the quote is, as of as_of.
     ///
@@ -868,11 +920,15 @@ pub struct Liquidity {
     /// window can show healthy volume while the specific price being quoted is
     /// hours old. The Grand Exchange reports the last trade at each end whenever
     /// it happened, so this is routine rather than exceptional.
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub bid_age_seconds: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="10")]
+    #[prost(int64, optional, tag = "10")]
     pub ask_age_seconds: ::core::option::Option<i64>,
 }
+impl ::prost::Name for Liquidity {
+const NAME: &'static str = "Liquidity";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Liquidity".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Liquidity".into() }}
 /// Everything known about one asset at one moment, assembled for display.
 ///
 /// A row in a table. Kept as one message so that what was shown to a user can
@@ -880,34 +936,38 @@ pub struct Liquidity {
 /// that have each moved on.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MarketSnapshot {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
     /// Denormalised so a row renders without a second lookup.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub icon_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub quote: ::core::option::Option<Quote>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub margin: ::core::option::Option<Margin>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub liquidity: ::core::option::Option<Liquidity>,
     /// Where the price sits against its own recent range, in basis points of the
     /// range. Zero is the low, ten thousand is the high. This is what separates
     /// "cheap" from "falling".
-    #[prost(int32, optional, tag="8")]
+    #[prost(int32, optional, tag = "8")]
     pub range_position_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub day_high: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub day_low: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Change against the previous close, in basis points. Signed.
-    #[prost(int32, optional, tag="11")]
+    #[prost(int32, optional, tag = "11")]
     pub change_bps: ::core::option::Option<i32>,
 }
+impl ::prost::Name for MarketSnapshot {
+const NAME: &'static str = "MarketSnapshot";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.MarketSnapshot".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.MarketSnapshot".into() }}
 /// What a scan kept and what it threw away.
 ///
 /// Recorded with its results rather than applied and forgotten. A ranked table
@@ -915,55 +975,63 @@ pub struct MarketSnapshot {
 /// claim about the filter as much as about the market.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ScanFilter {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub min_net_margin: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub min_roi_bps: ::core::option::Option<i32>,
-    #[prost(int64, optional, tag="3")]
+    #[prost(int64, optional, tag = "3")]
     pub min_volume: ::core::option::Option<i64>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub min_buy_price: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub max_buy_price: ::core::option::Option<super::super::common::v1::Decimal>,
     /// The most capital a single position may consume.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub max_capital: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Reject a quote older than this. Without it a scan is ranked partly by how
     /// long ago somebody stopped trading each item.
-    #[prost(int64, optional, tag="7")]
+    #[prost(int64, optional, tag = "7")]
     pub max_quote_age_seconds: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub min_buy_limit: ::core::option::Option<i64>,
-    #[prost(string, repeated, tag="9")]
+    #[prost(string, repeated, tag = "9")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="10")]
+    #[prost(string, repeated, tag = "10")]
     pub venues: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration="super::super::asset::v1::AssetClass", optional, tag="11")]
+    #[prost(enumeration = "super::super::asset::v1::AssetClass", optional, tag = "11")]
     pub asset_class: ::core::option::Option<i32>,
 }
+impl ::prost::Name for ScanFilter {
+const NAME: &'static str = "ScanFilter";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.ScanFilter".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.ScanFilter".into() }}
 /// A ranked set of opportunities.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MarketScan {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub filter: ::core::option::Option<ScanFilter>,
-    #[prost(enumeration="ScanSort", tag="5")]
+    #[prost(enumeration = "ScanSort", tag = "5")]
     pub sort: i32,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub descending: bool,
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub rows: ::prost::alloc::vec::Vec<MarketSnapshot>,
     /// How many assets matched before the rows were truncated. A page of fifty
     /// out of four thousand and a page of fifty out of fifty-one mean different
     /// things, and the row count alone cannot tell them apart.
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub matched_count: ::core::option::Option<i64>,
 }
+impl ::prost::Name for MarketScan {
+const NAME: &'static str = "MarketScan";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.MarketScan".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.MarketScan".into() }}
 /// How a scan is ordered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -1020,36 +1088,44 @@ impl ScanSort {
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StrategyStep {
     /// One-based.
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub order: i32,
     /// What to do, e.g. "Buy yew logs".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub action: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(int64, optional, tag="4")]
+    #[prost(int64, optional, tag = "4")]
     pub quantity: ::core::option::Option<i64>,
 }
+impl ::prost::Name for StrategyStep {
+const NAME: &'static str = "StrategyStep";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.StrategyStep".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.StrategyStep".into() }}
 /// A described way of making money on an asset.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Strategy {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub title: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
     /// The asset the strategy is filed under.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub steps: ::prost::alloc::vec::Vec<StrategyStep>,
     /// How the profit is worked out, as written for a person to read.
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub profit_formulas: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="7")]
+    #[prost(string, repeated, tag = "7")]
     pub notes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Strategy {
+const NAME: &'static str = "Strategy";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Strategy".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Strategy".into() }}
 /// What a venue charges on a trade.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct FeeSchedule {
@@ -1057,57 +1133,65 @@ pub struct FeeSchedule {
     ///
     /// Basis points rather than a decimal because a rate is exact by definition
     /// and a float would make the fee on a large order disagree with itself.
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub rate_bps: i32,
-    #[prost(enumeration="FeeSide", tag="2")]
+    #[prost(enumeration = "FeeSide", tag = "2")]
     pub side: i32,
-    #[prost(enumeration="FeeRounding", tag="3")]
+    #[prost(enumeration = "FeeRounding", tag = "3")]
     pub rounding: i32,
     /// The most the venue will charge on a single trade. The Grand Exchange caps
     /// its tax at five million gp, which means every item above 250m gp has an
     /// effective rate below two percent - and a scan that ignores the cap
     /// understates the margin on exactly the items worth the most.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub cap: ::core::option::Option<super::super::common::v1::Decimal>,
     /// A fee below this is not charged at all.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub minimum: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Trades with a notional below this are not charged.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub exempt_below: ::core::option::Option<super::super::common::v1::Decimal>,
     /// When this schedule took effect. Fee rules change, and a realised profit
     /// computed under today's rate is wrong for a trade closed before it.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub effective_from: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub effective_until: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for FeeSchedule {
+const NAME: &'static str = "FeeSchedule";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.FeeSchedule".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.FeeSchedule".into() }}
 /// A market that quotes assets.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Venue {
     /// Stable slug used as AssetRef.venue, e.g. "osrs-ge", "nasdaq", "coinbase".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub name: ::prost::alloc::string::String,
     /// What prices here are quoted in by default.
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub quote_currency: ::prost::alloc::string::String,
     /// Fee schedules in force. Repeated so a historic schedule can be kept
     /// alongside the current one and a past trade can be priced under the rules
     /// it actually traded under.
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub fees: ::prost::alloc::vec::Vec<FeeSchedule>,
     /// How long a quote from this venue stays meaningful. The Grand Exchange
     /// reports the last trade at each end whenever it happened, so a price can be
     /// hours stale while looking perfectly current.
-    #[prost(int64, optional, tag="5")]
+    #[prost(int64, optional, tag = "5")]
     pub typical_quote_age_seconds: ::core::option::Option<i64>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub timezone: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub url: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Venue {
+const NAME: &'static str = "Venue";
+const PACKAGE: &'static str = "kbve.market.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.market.v1.Venue".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.market.v1.Venue".into() }}
 // Where an asset trades, and what it costs to trade there.
 //
 // Fees are venue policy, not asset policy, so they live on the venue and an

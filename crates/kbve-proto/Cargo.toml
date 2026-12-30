@@ -26,11 +26,16 @@ readme = "README.md"
 [features]
 default = []
 grpc = ["dep:tonic", "dep:tonic-prost"]
+# Canonical proto3 JSON through the descriptor set: enums by name, unknown
+# fields refused. The serde derives keep their own, older dialect.
+json = ["dep:prost-reflect"]
 
 [dependencies]
 bytes = { workspace = true, features = ["serde"] }
 prost.workspace = true
 prost-types.workspace = true
+prost-reflect = { version = "0.16", optional = true, features = ["serde"] }
+schemars.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 tonic = { workspace = true, optional = true }

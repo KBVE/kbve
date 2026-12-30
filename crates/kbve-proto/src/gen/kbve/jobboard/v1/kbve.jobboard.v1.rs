@@ -3,376 +3,444 @@
 /// A file or link hung off a portfolio item or a message.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MediaAttachment {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub url: ::prost::alloc::string::String,
-    #[prost(enumeration="MediaType", tag="4")]
+    #[prost(enumeration = "MediaType", tag = "4")]
     pub media_type: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub caption: ::prost::alloc::string::String,
 }
+impl ::prost::Name for MediaAttachment {
+const NAME: &'static str = "MediaAttachment";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.MediaAttachment".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.MediaAttachment".into() }}
 /// A field of work: the top-level split the whole board hangs off.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Vertical {
-    #[prost(uint64, tag="1")]
+    #[prost(uint64, tag = "1")]
     pub id: u64,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub label: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub description: ::prost::alloc::string::String,
-    #[prost(enumeration="VerticalStatus", tag="7")]
+    #[prost(enumeration = "VerticalStatus", tag = "7")]
     pub status: i32,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub sort_order: i32,
 }
+impl ::prost::Name for Vertical {
+const NAME: &'static str = "Vertical";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Vertical".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Vertical".into() }}
 /// A discipline, a tool or a skill within one vertical.
 ///
 /// One table for the three, because they are the same shape and the same
 /// lifecycle -- `kind` says which.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Taxonomy {
-    #[prost(uint64, tag="1")]
+    #[prost(uint64, tag = "1")]
     pub id: u64,
-    #[prost(uint64, tag="2")]
+    #[prost(uint64, tag = "2")]
     pub vertical_id: u64,
-    #[prost(enumeration="TaxonomyKind", tag="7")]
+    #[prost(enumeration = "TaxonomyKind", tag = "7")]
     pub kind: i32,
-    #[prost(enumeration="TaxonomyStatus", tag="8")]
+    #[prost(enumeration = "TaxonomyStatus", tag = "8")]
     pub status: i32,
     /// Stable identifier, unique within (vertical, kind).
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub name: ::prost::alloc::string::String,
     /// What a person sees.
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub label: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Taxonomy {
+const NAME: &'static str = "Taxonomy";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Taxonomy".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Taxonomy".into() }}
 /// Someone's request to join, and what they are asking to be allowed to do.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct MembershipApplication {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// A Capability bitmask.
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub requested_capabilities: i32,
-    #[prost(uint64, repeated, tag="4")]
+    #[prost(uint64, repeated, tag = "4")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub statement: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub portfolio_links: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration="MembershipStatus", tag="12")]
+    #[prost(enumeration = "MembershipStatus", tag = "12")]
     pub status: i32,
     /// Set together with `reviewed_at` exactly when the status is not PENDING,
     /// which the table enforces.
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub reviewed_by: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// RFC 3339.
-    #[prost(string, tag="9")]
+    #[prost(string, tag = "9")]
     pub reviewed_at: ::prost::alloc::string::String,
-    #[prost(string, tag="10")]
+    #[prost(string, tag = "10")]
     pub review_notes: ::prost::alloc::string::String,
-    #[prost(string, tag="11")]
+    #[prost(string, tag = "11")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for MembershipApplication {
+const NAME: &'static str = "MembershipApplication";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.MembershipApplication".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.MembershipApplication".into() }}
 /// Someone offering work.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TalentProfile {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub headline: ::prost::alloc::string::String,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub years_experience: i32,
-    #[prost(enumeration="Availability", tag="13")]
+    #[prost(enumeration = "Availability", tag = "13")]
     pub availability: i32,
     /// Minor units of `currency`. Both zero means the rate is not published.
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub rate_min: i64,
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag = "6")]
     pub rate_max: i64,
     /// ISO 4217. Not kbve.wallet.v1.CurrencyKind: that counts KBVE's own
     /// balances, and these are what a client pays in.
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(uint64, repeated, tag="8")]
+    #[prost(uint64, repeated, tag = "8")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
     /// Taxonomy ids, each of the matching kind.
-    #[prost(uint64, repeated, tag="9")]
+    #[prost(uint64, repeated, tag = "9")]
     pub discipline_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(uint64, repeated, tag="10")]
+    #[prost(uint64, repeated, tag = "10")]
     pub tool_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(uint64, repeated, tag="11")]
+    #[prost(uint64, repeated, tag = "11")]
     pub skill_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(string, tag="12")]
+    #[prost(string, tag = "12")]
     pub updated_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for TalentProfile {
+const NAME: &'static str = "TalentProfile";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.TalentProfile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.TalentProfile".into() }}
 /// Someone hiring.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ClientProfile {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub org_name: ::prost::alloc::string::String,
     /// Headcount, not a band. The SQL constrains it to non-negative only.
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub company_size: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub website: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub about: ::prost::alloc::string::String,
-    #[prost(uint64, repeated, tag="6")]
+    #[prost(uint64, repeated, tag = "6")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub updated_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ClientProfile {
+const NAME: &'static str = "ClientProfile";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.ClientProfile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.ClientProfile".into() }}
 /// One piece of past work.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PortfolioItem {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(uint64, tag="3")]
+    #[prost(uint64, tag = "3")]
     pub vertical_id: u64,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub title: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub description: ::prost::alloc::string::String,
     /// Where the work was done, e.g. a studio or a client name.
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub source: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub media: ::prost::alloc::vec::Vec<MediaAttachment>,
     /// Taxonomy ids of any kind.
-    #[prost(uint64, repeated, tag="8")]
+    #[prost(uint64, repeated, tag = "8")]
     pub tag_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(int32, tag="9")]
+    #[prost(int32, tag = "9")]
     pub sort_order: i32,
-    #[prost(string, tag="10")]
+    #[prost(string, tag = "10")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for PortfolioItem {
+const NAME: &'static str = "PortfolioItem";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.PortfolioItem".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.PortfolioItem".into() }}
 /// A posted job.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Gig {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub poster_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(uint64, tag="3")]
+    #[prost(uint64, tag = "3")]
     pub vertical_id: u64,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub title: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub summary: ::prost::alloc::string::String,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub description: ::prost::alloc::string::String,
-    #[prost(uint64, repeated, tag="7")]
+    #[prost(uint64, repeated, tag = "7")]
     pub discipline_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(uint64, repeated, tag="8")]
+    #[prost(uint64, repeated, tag = "8")]
     pub tool_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(uint64, repeated, tag="9")]
+    #[prost(uint64, repeated, tag = "9")]
     pub skill_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(enumeration="BudgetType", tag="10")]
+    #[prost(enumeration = "BudgetType", tag = "10")]
     pub budget_type: i32,
     /// Minor units of `currency`. Only `budget_min` is meaningful for a FIXED
     /// budget, and neither for an UNSPECIFIED one.
-    #[prost(int64, tag="11")]
+    #[prost(int64, tag = "11")]
     pub budget_min: i64,
-    #[prost(int64, tag="12")]
+    #[prost(int64, tag = "12")]
     pub budget_max: i64,
-    #[prost(string, tag="13")]
+    #[prost(string, tag = "13")]
     pub currency: ::prost::alloc::string::String,
     /// RFC 3339.
-    #[prost(string, tag="14")]
+    #[prost(string, tag = "14")]
     pub deadline: ::prost::alloc::string::String,
-    #[prost(enumeration="LocationPreference", tag="20")]
+    #[prost(enumeration = "LocationPreference", tag = "20")]
     pub location_pref: i32,
-    #[prost(enumeration="GigStatus", tag="21")]
+    #[prost(enumeration = "GigStatus", tag = "21")]
     pub status: i32,
     /// Set exactly when the status is past PENDING_REVIEW, which the table
     /// enforces.
-    #[prost(string, tag="17")]
+    #[prost(string, tag = "17")]
     pub published_at: ::prost::alloc::string::String,
-    #[prost(string, tag="18")]
+    #[prost(string, tag = "18")]
     pub updated_at: ::prost::alloc::string::String,
-    #[prost(string, tag="19")]
+    #[prost(string, tag = "19")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Gig {
+const NAME: &'static str = "Gig";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Gig".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Gig".into() }}
 /// Someone's answer to a gig.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Application {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub gig_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub applicant_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub cover_message: ::prost::alloc::string::String,
     /// Minor units, read against `proposed_rate_type`.
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub proposed_rate: i64,
-    #[prost(enumeration="BudgetType", tag="6")]
+    #[prost(enumeration = "BudgetType", tag = "6")]
     pub proposed_rate_type: i32,
     /// Work the applicant is pointing at.
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub portfolio_item_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="ApplicationStatus", tag="10")]
+    #[prost(enumeration = "ApplicationStatus", tag = "10")]
     pub status: i32,
-    #[prost(string, tag="9")]
+    #[prost(string, tag = "9")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Application {
+const NAME: &'static str = "Application";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Application".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Application".into() }}
 /// An accepted application, from acceptance to completion.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Engagement {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub gig_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub poster_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub taker_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="EngagementStatus", tag="8")]
+    #[prost(enumeration = "EngagementStatus", tag = "8")]
     pub status: i32,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub started_at: ::prost::alloc::string::String,
     /// Set exactly when the status is COMPLETED, and never before
     /// `started_at` -- both enforced by the table.
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub completed_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Engagement {
+const NAME: &'static str = "Engagement";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Engagement".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Engagement".into() }}
 /// What one side said about the other afterwards.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Review {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub engagement_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub reviewer_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub reviewee_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// One to five.
-    #[prost(int32, tag="5")]
+    #[prost(int32, tag = "5")]
     pub rating: i32,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub body: ::prost::alloc::string::String,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Review {
+const NAME: &'static str = "Review";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Review".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Review".into() }}
 /// The thread attached to a gig.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Conversation {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub gig_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Conversation {
+const NAME: &'static str = "Conversation";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Conversation".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Conversation".into() }}
 /// Someone's membership of a thread.
 ///
 /// Messages are sent by a participant rather than by a user, so a message
 /// keeps its attribution when someone leaves.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ConversationParticipant {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub conversation_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub joined_at: ::prost::alloc::string::String,
     /// Empty while the participant is still in the thread.
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub left_at: ::prost::alloc::string::String,
     /// Drives the unread count.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub last_read_message_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
 }
+impl ::prost::Name for ConversationParticipant {
+const NAME: &'static str = "ConversationParticipant";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.ConversationParticipant".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.ConversationParticipant".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Message {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub conversation_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub sender_participant_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub body: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub attachments: ::prost::alloc::vec::Vec<MediaAttachment>,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Message {
+const NAME: &'static str = "Message";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Message".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Message".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Notification {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="NotificationKind", tag="7")]
+    #[prost(enumeration = "NotificationKind", tag = "7")]
     pub kind: i32,
     /// Kind-specific JSON. Opaque here: every kind carries a different shape and
     /// the column is JSONB for that reason.
-    #[prost(bytes="vec", tag="4")]
+    #[prost(bytes = "vec", tag = "4")]
     pub payload: ::prost::alloc::vec::Vec<u8>,
     /// Empty while unread.
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub read_at: ::prost::alloc::string::String,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Notification {
+const NAME: &'static str = "Notification";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Notification".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Notification".into() }}
 /// A complaint about something on the board.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Report {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub reporter_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="ReportTarget", tag="3")]
+    #[prost(enumeration = "ReportTarget", tag = "3")]
     pub target_kind: i32,
     /// Read against `target_kind`: a ULID for a gig, message or review, and a
     /// user id for a user.
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub target_id: ::prost::alloc::string::String,
     /// Free text, one to two thousand characters. Not
     /// kbve.common.v1.ReportReason: that is a fixed set for one-tap reporting,
     /// and this is what the reporter wrote.
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub reason: ::prost::alloc::string::String,
-    #[prost(enumeration="ReportStatus", tag="6")]
+    #[prost(enumeration = "ReportStatus", tag = "6")]
     pub status: i32,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Report {
+const NAME: &'static str = "Report";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.Report".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.Report".into() }}
 /// A moderation or admin action, kept for the record.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AuditLog {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub actor_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// Verb, e.g. "gig.close" or "membership.decide".
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub action: ::prost::alloc::string::String,
     /// Deliberately not ReportTarget: this covers everything an admin can act
     /// on, and the SQL constrains it to non-negative rather than to a set.
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub target_kind: i32,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub target_id: ::prost::alloc::string::String,
     /// Action-specific JSON.
-    #[prost(bytes="vec", tag="6")]
+    #[prost(bytes = "vec", tag = "6")]
     pub detail: ::prost::alloc::vec::Vec<u8>,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub created_at: ::prost::alloc::string::String,
 }
+impl ::prost::Name for AuditLog {
+const NAME: &'static str = "AuditLog";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.AuditLog".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.AuditLog".into() }}
 // The job board: verticals and their taxonomy, the people on both sides, the
 // gigs between them, and what happens after one is accepted.
 //
@@ -919,137 +987,181 @@ impl MediaType {
 /// Where someone can be found, off the board.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ProfileLink {
-    #[prost(enumeration="ProfileLinkKind", tag="3")]
+    #[prost(enumeration = "ProfileLinkKind", tag = "3")]
     pub kind: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub url: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ProfileLink {
+const NAME: &'static str = "ProfileLink";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.ProfileLink".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.ProfileLink".into() }}
 /// The profile an applicant writes while applying.
 ///
 /// Every field is optional because the form is saved as it is filled in. It
 /// becomes a TalentProfile once the application is approved.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ProfileDraft {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub headline: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub bio: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="3")]
+    #[prost(int32, optional, tag = "3")]
     pub years_experience: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub location: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub links: ::prost::alloc::vec::Vec<ProfileLink>,
     /// Taxonomy ids of kind DISCIPLINE.
-    #[prost(uint64, repeated, tag="6")]
+    #[prost(uint64, repeated, tag = "6")]
     pub discipline_ids: ::prost::alloc::vec::Vec<u64>,
 }
+impl ::prost::Name for ProfileDraft {
+const NAME: &'static str = "ProfileDraft";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.ProfileDraft".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.ProfileDraft".into() }}
 /// An application as its own author sees it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MembershipApplicationView {
     /// ULID, textual.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub id: ::prost::alloc::string::String,
     /// A Capability bitmask.
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub requested_capabilities: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub statement: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="4")]
+    #[prost(string, repeated, tag = "4")]
     pub portfolio_links: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration="MembershipStatus", tag="11")]
+    #[prost(enumeration = "MembershipStatus", tag = "11")]
     pub status: i32,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub review_notes: ::prost::alloc::string::String,
-    #[prost(string, tag="7")]
+    #[prost(string, tag = "7")]
     pub created_at: ::prost::alloc::string::String,
     /// Absent while the application is PENDING.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub reviewed_at: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(uint64, repeated, tag="9")]
+    #[prost(uint64, repeated, tag = "9")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub profile_draft: ::core::option::Option<ProfileDraft>,
 }
+impl ::prost::Name for MembershipApplicationView {
+const NAME: &'static str = "MembershipApplicationView";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.MembershipApplicationView".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.MembershipApplicationView".into() }}
 /// The same application as an admin sees it: carries who wrote it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AdminApplicationView {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub id: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub user_id: ::prost::alloc::string::String,
     /// Absent when the account has no email on file.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub email: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub requested_capabilities: i32,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub statement: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub portfolio_links: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(enumeration="MembershipStatus", tag="11")]
+    #[prost(enumeration = "MembershipStatus", tag = "11")]
     pub status: i32,
-    #[prost(string, tag="8")]
+    #[prost(string, tag = "8")]
     pub created_at: ::prost::alloc::string::String,
-    #[prost(uint64, repeated, tag="9")]
+    #[prost(uint64, repeated, tag = "9")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub profile_draft: ::core::option::Option<ProfileDraft>,
 }
+impl ::prost::Name for AdminApplicationView {
+const NAME: &'static str = "AdminApplicationView";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.AdminApplicationView".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.AdminApplicationView".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmitMembershipRequest {
     /// The Capability bitmask being asked for.
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub requested_capabilities: i32,
-    #[prost(uint64, repeated, tag="2")]
+    #[prost(uint64, repeated, tag = "2")]
     pub vertical_ids: ::prost::alloc::vec::Vec<u64>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub statement: ::prost::alloc::string::String,
-    #[prost(string, repeated, tag="4")]
+    #[prost(string, repeated, tag = "4")]
     pub portfolio_links: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub profile_draft: ::core::option::Option<ProfileDraft>,
 }
+impl ::prost::Name for SubmitMembershipRequest {
+const NAME: &'static str = "SubmitMembershipRequest";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.SubmitMembershipRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.SubmitMembershipRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SubmitMembershipResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub application: ::core::option::Option<MembershipApplicationView>,
 }
+impl ::prost::Name for SubmitMembershipResponse {
+const NAME: &'static str = "SubmitMembershipResponse";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.SubmitMembershipResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.SubmitMembershipResponse".into() }}
 /// An admin's decision on one application.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DecisionInput {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub approve: bool,
     /// The Capability bitmask actually granted, which need not be the one asked
     /// for: an application requesting POSTER and TAKER can be approved for TAKER.
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub grant_capabilities: i32,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub notes: ::prost::alloc::string::String,
 }
+impl ::prost::Name for DecisionInput {
+const NAME: &'static str = "DecisionInput";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.DecisionInput".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.DecisionInput".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DecideMembershipRequest {
     /// ULID, textual.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub application_id: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub input: ::core::option::Option<DecisionInput>,
 }
+impl ::prost::Name for DecideMembershipRequest {
+const NAME: &'static str = "DecideMembershipRequest";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.DecideMembershipRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.DecideMembershipRequest".into() }}
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DecideMembershipResponse {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub result: ::core::option::Option<super::super::common::v1::Result>,
 }
+impl ::prost::Name for DecideMembershipResponse {
+const NAME: &'static str = "DecideMembershipResponse";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.DecideMembershipResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.DecideMembershipResponse".into() }}
 /// Identity comes from the request metadata, so this carries nothing.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetMyMembershipRequest {
 }
+impl ::prost::Name for GetMyMembershipRequest {
+const NAME: &'static str = "GetMyMembershipRequest";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.GetMyMembershipRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.GetMyMembershipRequest".into() }}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct GetMyMembershipResponse {
     /// Absent when the caller has never applied.
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub application: ::core::option::Option<MembershipApplicationView>,
 }
+impl ::prost::Name for GetMyMembershipResponse {
+const NAME: &'static str = "GetMyMembershipResponse";
+const PACKAGE: &'static str = "kbve.jobboard.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.jobboard.v1.GetMyMembershipResponse".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.jobboard.v1.GetMyMembershipResponse".into() }}
 /// The sites a profile link can point at.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

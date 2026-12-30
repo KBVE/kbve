@@ -8,132 +8,148 @@
 /// average silently stops matching it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Fill {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="TradeSide", tag="3")]
+    #[prost(enumeration = "TradeSide", tag = "3")]
     pub side: i32,
-    #[prost(int64, tag="4")]
+    #[prost(int64, tag = "4")]
     pub quantity: i64,
     /// Price per unit, as filled rather than as ordered.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub price: ::core::option::Option<super::super::common::v1::Decimal>,
     /// What the venue took on this fill.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub fee: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub executed_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub note: ::core::option::Option<::prost::alloc::string::String>,
     /// Ties the fill back to the venue's own record where there is one.
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub external_id: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Fill {
+const NAME: &'static str = "Fill";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.Fill".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.Fill".into() }}
 /// A round trip in one asset: acquire, dispose, keep the difference.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Flip {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="FlipState", tag="4")]
+    #[prost(enumeration = "FlipState", tag = "4")]
     pub state: i32,
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub quantity_bought: i64,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub avg_buy_price: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub quantity_sold: i64,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub avg_sell_price: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub fees_paid: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Profit on the quantity actually sold, after fees. Signed, and the sign is
     /// the point: a journal that cannot record a loss is a highlight reel and
     /// will mislead whoever trusts its totals.
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub realized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Profit on what is still held, marked against the current price. Separate
     /// from realised because it is an opinion about the market and realised
     /// profit is a fact about the past.
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub unrealized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub marked_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub opened_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub closed_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, repeated, tag="15")]
+    #[prost(message, repeated, tag = "15")]
     pub fills: ::prost::alloc::vec::Vec<Fill>,
-    #[prost(string, optional, tag="16")]
+    #[prost(string, optional, tag = "16")]
     pub note: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="17")]
+    #[prost(string, repeated, tag = "17")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Flip {
+const NAME: &'static str = "Flip";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.Flip".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.Flip".into() }}
 /// A holding in one asset at one moment.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Position {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub quantity: i64,
     /// What the held units cost, per unit, including the fees paid to get them.
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub avg_cost: ::core::option::Option<super::super::common::v1::Decimal>,
     /// quantity * avg_cost.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub cost_basis: ::core::option::Option<super::super::common::v1::Decimal>,
     /// What the units would fetch now, net of the fee that selling them would
     /// incur. Gross market value overstates every position by the tax.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub market_value: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub unrealized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub unrealized_roi_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub opened_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Position {
+const NAME: &'static str = "Position";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.Position".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.Position".into() }}
 /// Everything one person holds, in one currency.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Portfolio {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
     /// What the totals below are denominated in. A portfolio mixing gp and
     /// dollars has no total, so the currency belongs to the portfolio rather
     /// than to each line.
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub positions: ::prost::alloc::vec::Vec<Position>,
     /// Uninvested balance.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub cash: ::core::option::Option<super::super::common::v1::Decimal>,
     /// cash plus the market value of every position.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub total_value: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Banked, over the portfolio's whole life.
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub realized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub unrealized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub fees_paid: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub as_of: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Portfolio {
+const NAME: &'static str = "Portfolio";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.Portfolio".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.Portfolio".into() }}
 /// Aggregate performance over a period.
 ///
 /// The honest version of "how am I doing". Win rate alone is not it: a strategy
@@ -142,41 +158,45 @@ pub struct Portfolio {
 /// worst trade is carried alongside the average.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PerformanceSummary {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub period_start: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub period_end: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub flips_closed: i64,
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag = "6")]
     pub flips_profitable: i64,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub realized_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub fees_paid: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Capital put at risk, summed across closed flips.
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub volume_traded: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub return_bps: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub best_flip_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub best_flip_ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub worst_flip_profit: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub worst_flip_ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub avg_profit_per_flip: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Typical time from first buy to final sell.
-    #[prost(int64, optional, tag="16")]
+    #[prost(int64, optional, tag = "16")]
     pub avg_hold_seconds: ::core::option::Option<i64>,
 }
+impl ::prost::Name for PerformanceSummary {
+const NAME: &'static str = "PerformanceSummary";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.PerformanceSummary".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.PerformanceSummary".into() }}
 // What somebody actually did, and what it made them.
 //
 // A scan says what was possible. This says what happened, and the two disagree
@@ -263,52 +283,56 @@ impl FlipState {
 /// The test itself.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AlertCondition {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(enumeration="AlertMetric", tag="2")]
+    #[prost(enumeration = "AlertMetric", tag = "2")]
     pub metric: i32,
-    #[prost(enumeration="AlertComparator", tag="3")]
+    #[prost(enumeration = "AlertComparator", tag = "3")]
     pub comparator: i32,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub threshold: ::core::option::Option<super::super::common::v1::Decimal>,
     /// Suppress the alert unless the asset also traded this much inside the
     /// window. A price crossing on two units traded is a crossing that could not
     /// have been acted on.
-    #[prost(int64, optional, tag="5")]
+    #[prost(int64, optional, tag = "5")]
     pub min_volume: ::core::option::Option<i64>,
-    #[prost(int64, optional, tag="6")]
+    #[prost(int64, optional, tag = "6")]
     pub volume_window_seconds: ::core::option::Option<i64>,
     /// Suppress the alert if the quote that satisfied it is older than this.
-    #[prost(int64, optional, tag="7")]
+    #[prost(int64, optional, tag = "7")]
     pub max_quote_age_seconds: ::core::option::Option<i64>,
 }
+impl ::prost::Name for AlertCondition {
+const NAME: &'static str = "AlertCondition";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.AlertCondition".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.AlertCondition".into() }}
 /// A standing request to be told.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PriceAlert {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub label: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub condition: ::core::option::Option<AlertCondition>,
-    #[prost(bool, tag="5")]
+    #[prost(bool, tag = "5")]
     pub enabled: bool,
-    #[prost(enumeration="AlertChannel", repeated, tag="6")]
+    #[prost(enumeration = "AlertChannel", repeated, tag = "6")]
     pub channels: ::prost::alloc::vec::Vec<i32>,
     /// Where a webhook alert is sent.
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub webhook_url: ::core::option::Option<::prost::alloc::string::String>,
     /// The shortest gap between two firings of this alert. A price oscillating
     /// across a threshold will otherwise fire on every crossing in both
     /// directions.
-    #[prost(int64, optional, tag="8")]
+    #[prost(int64, optional, tag = "8")]
     pub cooldown_seconds: ::core::option::Option<i64>,
     /// Stop after the first firing.
-    #[prost(bool, optional, tag="9")]
+    #[prost(bool, optional, tag = "9")]
     pub one_shot: ::core::option::Option<bool>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub last_triggered_at: ::core::option::Option<::prost_types::Timestamp>,
     /// The metric's value at the previous evaluation.
     ///
@@ -316,31 +340,39 @@ pub struct PriceAlert {
     /// crossing is defined by two observations, and an evaluator holding only the
     /// current one cannot tell a crossing from a condition that was already true
     /// when the alert was created.
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub last_observed: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub last_evaluated_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub expires_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for PriceAlert {
+const NAME: &'static str = "PriceAlert";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.PriceAlert".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.PriceAlert".into() }}
 /// One attempt to deliver one firing down one channel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AlertDelivery {
-    #[prost(enumeration="AlertChannel", tag="1")]
+    #[prost(enumeration = "AlertChannel", tag = "1")]
     pub channel: i32,
-    #[prost(enumeration="AlertDeliveryStatus", tag="2")]
+    #[prost(enumeration = "AlertDeliveryStatus", tag = "2")]
     pub status: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub sent_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub error: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="5")]
+    #[prost(int32, optional, tag = "5")]
     pub attempts: ::core::option::Option<i32>,
 }
+impl ::prost::Name for AlertDelivery {
+const NAME: &'static str = "AlertDelivery";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.AlertDelivery".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.AlertDelivery".into() }}
 /// A firing.
 ///
 /// Kept as a record rather than emitted and discarded, because the value that
@@ -348,55 +380,63 @@ pub struct AlertDelivery {
 /// "why did this fire" is unanswerable without it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AlertEvent {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub alert_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub r#ref: ::core::option::Option<super::super::asset::v1::AssetRef>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub triggered_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(enumeration="AlertMetric", tag="5")]
+    #[prost(enumeration = "AlertMetric", tag = "5")]
     pub metric: i32,
     /// What the metric read when it fired.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub observed: ::core::option::Option<super::super::common::v1::Decimal>,
     /// What it read the evaluation before, for the crossing comparators.
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub previous: ::core::option::Option<super::super::common::v1::Decimal>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub threshold: ::core::option::Option<super::super::common::v1::Decimal>,
     /// The state of the market when it fired, so the notification can say
     /// something useful and the firing can be judged afterwards.
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub snapshot: ::core::option::Option<super::super::market::v1::MarketSnapshot>,
-    #[prost(message, repeated, tag="10")]
+    #[prost(message, repeated, tag = "10")]
     pub deliveries: ::prost::alloc::vec::Vec<AlertDelivery>,
 }
+impl ::prost::Name for AlertEvent {
+const NAME: &'static str = "AlertEvent";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.AlertEvent".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.AlertEvent".into() }}
 /// A named set of assets somebody is following.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Watchlist {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub owner_id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub refs: ::prost::alloc::vec::Vec<super::super::asset::v1::AssetRef>,
     /// A saved scan attached to the list, so a watchlist can be a live query
     /// rather than a fixed roster.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub filter: ::core::option::Option<super::super::market::v1::ScanFilter>,
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub public: ::core::option::Option<bool>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Watchlist {
+const NAME: &'static str = "Watchlist";
+const PACKAGE: &'static str = "kbve.portfolio.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.portfolio.v1.Watchlist".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.portfolio.v1.Watchlist".into() }}
 // Telling somebody a price moved.
 //
 // The whole value of an alert is that it arrives once, when the thing actually

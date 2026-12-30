@@ -6,61 +6,69 @@
 /// a label and a colour. That is a message.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SpaceFlair {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub id: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub label: ::prost::alloc::string::String,
     /// Hex colour, e.g. "#3AAED8".
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub color: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for SpaceFlair {
+const NAME: &'static str = "SpaceFlair";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.SpaceFlair".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.SpaceFlair".into() }}
 /// A curated discussion domain, and the source of truth for ownership and
 /// moderation. Spaces may nest for aggregation.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ForumSpace {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// URL-safe identifier, e.g. "unreal".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub parent_space_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub rules: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub icon_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub banner_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="SpaceStatus", tag="9")]
+    #[prost(enumeration = "SpaceStatus", tag = "9")]
     pub status: i32,
     /// Denormalised counts.
-    #[prost(int32, tag="10")]
+    #[prost(int32, tag = "10")]
     pub follower_count: i32,
-    #[prost(int32, tag="11")]
+    #[prost(int32, tag = "11")]
     pub thread_count: i32,
-    #[prost(enumeration="ThreadType", repeated, tag="12")]
+    #[prost(enumeration = "ThreadType", repeated, tag = "12")]
     pub allowed_types: ::prost::alloc::vec::Vec<i32>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Order among siblings; lower sorts earlier.
-    #[prost(int32, tag="15")]
+    #[prost(int32, tag = "15")]
     pub sort_order: i32,
-    #[prost(bool, tag="16")]
+    #[prost(bool, tag = "16")]
     pub nsfw: bool,
-    #[prost(message, repeated, tag="17")]
+    #[prost(message, repeated, tag = "17")]
     pub flair_options: ::prost::alloc::vec::Vec<SpaceFlair>,
-    #[prost(message, repeated, tag="18")]
+    #[prost(message, repeated, tag = "18")]
     pub moderator_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Uuid>,
     /// Denormalised, over a rolling week.
-    #[prost(int64, tag="19")]
+    #[prost(int64, tag = "19")]
     pub active_user_count: i64,
 }
+impl ::prost::Name for ForumSpace {
+const NAME: &'static str = "ForumSpace";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumSpace".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumSpace".into() }}
 /// Descriptive metadata for discovery. Tags never determine ownership.
 ///
 /// The taxonomy is admin-controlled: users pick from the approved pool rather
@@ -74,40 +82,44 @@ pub struct ForumSpace {
 pub struct ForumTag {
     /// Integer rather than a ULID: these sit in a junction table joined on every
     /// feed query, and a narrow key keeps that index small.
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub id: i32,
     /// URL-safe identifier, e.g. "networking".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub slug: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="TagStatus", tag="5")]
+    #[prost(enumeration = "TagStatus", tag = "5")]
     pub status: i32,
     /// The tag this one was merged into, if any.
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub alias_of: ::core::option::Option<i32>,
     /// The end of the alias chain. Read paths aggregate on this.
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub canonical_id: i32,
     /// Denormalised, and held on the canonical tag only.
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub usage_count: i32,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub created_by: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Hierarchy, e.g. gamedev above unity and unreal.
-    #[prost(int32, repeated, tag="11")]
+    #[prost(int32, repeated, tag = "11")]
     pub parent_tag_ids: ::prost::alloc::vec::Vec<i32>,
     /// Hex colour for the display chip.
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub color: ::core::option::Option<::prost::alloc::string::String>,
     /// Reference into the icon library.
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub icon_ref: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for ForumTag {
+const NAME: &'static str = "ForumTag";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumTag".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumTag".into() }}
 // A tag-first, space-driven social platform.
 //
 // Spaces define ownership and moderation and are the source of truth. Tags are
@@ -398,49 +410,258 @@ impl ContentTargetKind {
         }
     }
 }
+// The forum JSON API as services/forum serves it: the space and tag lists, and
+// the writes that open a thread or add a comment. ForumSpace and ForumTag are
+// the stored rows; these are what the API shows of them.
+
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ForumSpaceSummary {
+    #[prost(string, tag = "1")]
+    pub id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, optional, tag = "4")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    /// e.g. active, archived.
+    #[prost(string, tag = "5")]
+    pub status: ::prost::alloc::string::String,
+    /// Thread types it takes, as text; empty takes any.
+    #[prost(string, repeated, tag = "6")]
+    pub allowed_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// open, or staff: threads and listings from staff only.
+    #[prost(string, tag = "7")]
+    pub post_policy: ::prost::alloc::string::String,
+    #[prost(int32, tag = "8")]
+    pub thread_count: i32,
+}
+impl ::prost::Name for ForumSpaceSummary {
+const NAME: &'static str = "ForumSpaceSummary";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumSpaceSummary".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumSpaceSummary".into() }}
+/// GET /api/v1/forum/spaces.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ForumSpaces {
+    #[prost(message, repeated, tag = "1")]
+    pub spaces: ::prost::alloc::vec::Vec<ForumSpaceSummary>,
+    /// How many spaces beyond its home a thread may be listed in. Unset when the
+    /// settings could not be read, so a composer offers no listings.
+    #[prost(int32, optional, tag = "2")]
+    pub max_thread_listings: ::core::option::Option<i32>,
+}
+impl ::prost::Name for ForumSpaces {
+const NAME: &'static str = "ForumSpaces";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumSpaces".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumSpaces".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ForumTagSummary {
+    #[prost(int32, tag = "1")]
+    pub id: i32,
+    #[prost(string, tag = "2")]
+    pub slug: ::prost::alloc::string::String,
+    #[prost(string, tag = "3")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, optional, tag = "4")]
+    pub description: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(int64, tag = "5")]
+    pub thread_count: i64,
+}
+impl ::prost::Name for ForumTagSummary {
+const NAME: &'static str = "ForumTagSummary";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumTagSummary".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumTagSummary".into() }}
+/// GET /api/v1/forum/tags: the 200 most used.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ForumTags {
+    #[prost(message, repeated, tag = "1")]
+    pub tags: ::prost::alloc::vec::Vec<ForumTagSummary>,
+}
+impl ::prost::Name for ForumTags {
+const NAME: &'static str = "ForumTags";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumTags".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumTags".into() }}
+/// POST /api/v1/forum/threads, as the signed-in member.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateThreadRequest {
+    #[prost(string, tag = "1")]
+    pub space_slug: ::prost::alloc::string::String,
+    /// At most 180 characters once trimmed.
+    #[prost(string, tag = "2")]
+    pub title: ::prost::alloc::string::String,
+    /// At most 50000 characters.
+    #[prost(string, tag = "3")]
+    pub body: ::prost::alloc::string::String,
+    /// A thread type as text; discussion when empty.
+    #[prost(string, tag = "4")]
+    #[serde(default)]
+    pub thread_type: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "5")]
+    #[serde(default)]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// Slugs of the spaces to list it in beyond space_slug.
+    #[prost(string, repeated, tag = "6")]
+    #[serde(default)]
+    pub also_in: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+impl ::prost::Name for CreateThreadRequest {
+const NAME: &'static str = "CreateThreadRequest";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.CreateThreadRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.CreateThreadRequest".into() }}
+/// POST /api/v1/forum/service/threads, by a trusted backend posting for
+/// user_id, which it has authenticated some other way.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceCreateThreadRequest {
+    #[prost(string, tag = "1")]
+    pub user_id: ::prost::alloc::string::String,
+    /// One of the two names the space; the id skips a lookup.
+    #[prost(string, optional, tag = "2")]
+    pub space_id: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "3")]
+    pub space: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, tag = "4")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(string, tag = "5")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, tag = "6")]
+    #[serde(default)]
+    pub thread_type: ::prost::alloc::string::String,
+    /// A JSON object, the type's own fields; {} when unset. Any other JSON is
+    /// read and then refused by the thread's validation, field by field.
+    #[prost(string, tag = "7")]
+    #[serde(default)]#[serde(with="crate::jt::value")]
+    pub type_data: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag = "8")]
+    #[serde(default)]
+    pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "9")]
+    pub slug: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(string, optional, tag = "10")]
+    pub locale: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(bool, tag = "11")]
+    #[serde(default)]
+    pub nsfw: bool,
+    /// Each an id or a slug.
+    #[prost(string, repeated, tag = "12")]
+    #[serde(default)]
+    pub also_in: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// 8 to 128 of letters, digits and -_.:. A retry with the same key gets the
+    /// first thread back, answered 200 rather than 201.
+    #[prost(string, optional, tag = "13")]
+    pub idempotency_key: ::core::option::Option<::prost::alloc::string::String>,
+}
+impl ::prost::Name for ServiceCreateThreadRequest {
+const NAME: &'static str = "ServiceCreateThreadRequest";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ServiceCreateThreadRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ServiceCreateThreadRequest".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ThreadCreated {
+    #[prost(string, tag = "1")]
+    pub thread_id: ::prost::alloc::string::String,
+    /// /forum/t/{thread_id}.
+    #[prost(string, tag = "2")]
+    pub url: ::prost::alloc::string::String,
+}
+impl ::prost::Name for ThreadCreated {
+const NAME: &'static str = "ThreadCreated";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ThreadCreated".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ThreadCreated".into() }}
+/// POST /api/v1/forum/t/{slug_or_id}/comments.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateCommentRequest {
+    #[prost(string, tag = "1")]
+    pub body: ::prost::alloc::string::String,
+    #[prost(string, optional, tag = "2")]
+    pub parent_comment_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+impl ::prost::Name for CreateCommentRequest {
+const NAME: &'static str = "CreateCommentRequest";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.CreateCommentRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.CreateCommentRequest".into() }}
+/// POST /api/v1/forum/service/t/{slug_or_id}/comments.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ServiceCreateCommentRequest {
+    #[prost(string, tag = "1")]
+    pub user_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub body: ::prost::alloc::string::String,
+    /// parent_comment_id is read as this too.
+    #[prost(string, optional, tag = "3")]
+    #[serde(default)]#[serde(alias="parent_comment_id")]
+    pub parent_id: ::core::option::Option<::prost::alloc::string::String>,
+}
+impl ::prost::Name for ServiceCreateCommentRequest {
+const NAME: &'static str = "ServiceCreateCommentRequest";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ServiceCreateCommentRequest".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ServiceCreateCommentRequest".into() }}
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CommentCreated {
+    #[prost(string, tag = "1")]
+    pub comment_id: ::prost::alloc::string::String,
+    #[prost(string, tag = "2")]
+    pub thread_id: ::prost::alloc::string::String,
+}
+impl ::prost::Name for CommentCreated {
+const NAME: &'static str = "CommentCreated";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.CommentCreated".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.CommentCreated".into() }}
 /// Something attached to a thread, comment, space or user.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Attachment {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ContentTargetKind", tag="2")]
+    #[prost(enumeration = "ContentTargetKind", tag = "2")]
     pub parent_kind: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub parent_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="AttachmentKind", tag="4")]
+    #[prost(enumeration = "AttachmentKind", tag = "4")]
     pub kind: i32,
     /// Required for a link. For everything else, where the stored asset is
     /// served from.
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub url: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub mime_type: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int64, optional, tag="7")]
+    #[prost(int64, optional, tag = "7")]
     pub size_bytes: ::core::option::Option<i64>,
     /// For images and video.
-    #[prost(int32, optional, tag="8")]
+    #[prost(int32, optional, tag = "8")]
     pub width: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="9")]
+    #[prost(int32, optional, tag = "9")]
     pub height: ::core::option::Option<i32>,
     /// For video and audio.
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub duration_seconds: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub alt_text: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="12")]
+    #[prost(string, optional, tag = "12")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub preview_image_url: ::core::option::Option<::prost::alloc::string::String>,
     /// For a code snippet, e.g. "rust".
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub language: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub uploader_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="16")]
+    #[prost(message, optional, tag = "16")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="17")]
+    #[prost(int32, tag = "17")]
     pub sort_order: i32,
 }
+impl ::prost::Name for Attachment {
+const NAME: &'static str = "Attachment";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.Attachment".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.Attachment".into() }}
 /// What an attachment is, for display purposes. The MIME type is what actually
 /// decides rendering.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
@@ -489,73 +710,85 @@ impl AttachmentKind {
 /// moderation action rather than here.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Report {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub reporter_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ContentTargetKind", tag="3")]
+    #[prost(enumeration = "ContentTargetKind", tag = "3")]
     pub target_kind: i32,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub target_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="super::super::common::v1::ReportReason", tag="5")]
+    #[prost(enumeration = "super::super::common::v1::ReportReason", tag = "5")]
     pub reason: i32,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub reason_detail: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub resolved_by: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub resolved_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub resolution_note: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Report {
+const NAME: &'static str = "Report";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.Report".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.Report".into() }}
 /// One moderator action, appended to an audit log.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ModerationAction {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub moderator_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ModerationActionKind", tag="3")]
+    #[prost(enumeration = "ModerationActionKind", tag = "3")]
     pub kind: i32,
-    #[prost(enumeration="ContentTargetKind", tag="4")]
+    #[prost(enumeration = "ContentTargetKind", tag = "4")]
     pub target_kind: i32,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub target_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub reason: ::core::option::Option<::prost::alloc::string::String>,
     /// Whatever the action needs beyond the above, such as the destination of a
     /// move. Typed key-values rather than a JSON string.
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub metadata: ::prost::alloc::vec::Vec<super::super::common::v1::Extension>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for ModerationAction {
+const NAME: &'static str = "ModerationAction";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ModerationAction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ModerationAction".into() }}
 /// One notification for one user.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Notification {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub recipient_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="NotificationKind", tag="3")]
+    #[prost(enumeration = "NotificationKind", tag = "3")]
     pub kind: i32,
     /// Absent when the system raised it rather than a person.
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub actor_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ContentTargetKind", optional, tag="5")]
+    #[prost(enumeration = "ContentTargetKind", optional, tag = "5")]
     pub target_kind: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub target_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub body: ::core::option::Option<::prost::alloc::string::String>,
     /// Absent while unread.
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub read_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Notification {
+const NAME: &'static str = "Notification";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.Notification".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.Notification".into() }}
 /// What a moderator did. The log of these is append-only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -699,113 +932,133 @@ impl NotificationKind {
 /// providers belong to the profile domain and are deliberately not duplicated.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForumUserProfile {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// Net score across everything they have written.
-    #[prost(int64, tag="2")]
+    #[prost(int64, tag = "2")]
     pub karma: i64,
-    #[prost(int64, tag="3")]
+    #[prost(int64, tag = "3")]
     pub post_count: i64,
-    #[prost(int64, tag="4")]
+    #[prost(int64, tag = "4")]
     pub comment_count: i64,
-    #[prost(int64, tag="5")]
+    #[prost(int64, tag = "5")]
     pub upvotes_given: i64,
-    #[prost(int64, tag="6")]
+    #[prost(int64, tag = "6")]
     pub downvotes_given: i64,
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub upvotes_received: i64,
-    #[prost(int64, tag="8")]
+    #[prost(int64, tag = "8")]
     pub downvotes_received: i64,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub signature: ::core::option::Option<::prost::alloc::string::String>,
     /// Chosen from the flair its space offers.
-    #[prost(int32, optional, tag="10")]
+    #[prost(int32, optional, tag = "10")]
     pub flair_id: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub flair_text: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="12")]
+    #[prost(int32, optional, tag = "12")]
     pub rank_id: ::core::option::Option<i32>,
-    #[prost(int32, repeated, tag="13")]
+    #[prost(int32, repeated, tag = "13")]
     pub badge_ids: ::prost::alloc::vec::Vec<i32>,
     /// When they first opted into the forum, which need not be when they signed
     /// up.
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub joined_forum_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub last_active_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Posting-privilege tier.
-    #[prost(int32, tag="16")]
+    #[prost(int32, tag = "16")]
     pub trust_level: i32,
-    #[prost(bool, tag="17")]
+    #[prost(bool, tag = "17")]
     pub mute_all_notifications: bool,
-    #[prost(bool, tag="18")]
+    #[prost(bool, tag = "18")]
     pub show_nsfw: bool,
-    #[prost(bool, tag="19")]
+    #[prost(bool, tag = "19")]
     pub is_banned: bool,
-    #[prost(string, optional, tag="20")]
+    #[prost(string, optional, tag = "20")]
     pub ban_reason: ::core::option::Option<::prost::alloc::string::String>,
     /// Absent means the ban does not lift.
-    #[prost(message, optional, tag="21")]
+    #[prost(message, optional, tag = "21")]
     pub ban_expires_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for ForumUserProfile {
+const NAME: &'static str = "ForumUserProfile";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumUserProfile".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumUserProfile".into() }}
 /// One vote on a thread, unique per voter.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ThreadVote {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub voter_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="VoteDirection", tag="3")]
+    #[prost(enumeration = "VoteDirection", tag = "3")]
     pub direction: i32,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for ThreadVote {
+const NAME: &'static str = "ThreadVote";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ThreadVote".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ThreadVote".into() }}
 /// One vote on a comment, unique per voter.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CommentVote {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub comment_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub voter_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="VoteDirection", tag="3")]
+    #[prost(enumeration = "VoteDirection", tag = "3")]
     pub direction: i32,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for CommentVote {
+const NAME: &'static str = "CommentVote";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.CommentVote".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.CommentVote".into() }}
 /// One reaction on a thread or comment.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Reaction {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ContentTargetKind", tag="2")]
+    #[prost(enumeration = "ContentTargetKind", tag = "2")]
     pub target_kind: i32,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub target_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="super::super::common::v1::ReactionKind", tag="5")]
+    #[prost(enumeration = "super::super::common::v1::ReactionKind", tag = "5")]
     pub kind: i32,
     /// Set only for REACTION_KIND_CUSTOM.
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub custom_kind: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Reaction {
+const NAME: &'static str = "Reaction";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.Reaction".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.Reaction".into() }}
 /// The association between a thread and a tag.
 ///
 /// The tag here may be one that has since been merged. Read paths resolve it
 /// through ForumTag.canonical_id rather than using it directly.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ThreadTag {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub tag_id: i32,
 }
+impl ::prost::Name for ThreadTag {
+const NAME: &'static str = "ThreadTag";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ThreadTag".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ThreadTag".into() }}
 /// A follow edge. Users follow other users, spaces or tags to shape their feed.
 ///
 /// The target is a oneof rather than a kind and an identifier. The identifier
@@ -813,60 +1066,72 @@ pub struct ThreadTag {
 /// stringified integer for a tag", which is two types wearing one field.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct UserFollow {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub follower_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Whether activity from this target is surfaced as a notification.
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub notifications_enabled: bool,
-    #[prost(oneof="user_follow::Target", tags="2, 3, 4")]
+    #[prost(oneof = "user_follow::Target", tags = "2, 3, 4")]
     pub target: ::core::option::Option<user_follow::Target>,
 }
 /// Nested message and enum types in `UserFollow`.
 pub mod user_follow {
     #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
     pub enum Target {
-        #[prost(message, tag="2")]
+        #[prost(message, tag = "2")]
         UserId(super::super::super::r#type::v1::Uuid),
-        #[prost(message, tag="3")]
+        #[prost(message, tag = "3")]
         SpaceId(super::super::super::r#type::v1::Uuid),
-        #[prost(int32, tag="4")]
+        #[prost(int32, tag = "4")]
         TagId(i32),
     }
 }
+impl ::prost::Name for UserFollow {
+const NAME: &'static str = "UserFollow";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.UserFollow".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.UserFollow".into() }}
 /// A thread a user saved.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Bookmark {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// A bucket the user named.
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub folder: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub note: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for Bookmark {
+const NAME: &'static str = "Bookmark";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.Bookmark".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.Bookmark".into() }}
 /// A subscription to a thread's activity. An author is subscribed to their own
 /// thread by default; everyone else opts in.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ThreadSubscription {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub user_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub email_enabled: bool,
-    #[prost(bool, tag="4")]
+    #[prost(bool, tag = "4")]
     pub push_enabled: bool,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for ThreadSubscription {
+const NAME: &'static str = "ThreadSubscription";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ThreadSubscription".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ThreadSubscription".into() }}
 /// Which way a vote points.
 ///
 /// CLEARED exists rather than deleting the row: a retraction that leaves a
@@ -911,268 +1176,312 @@ impl VoteDirection {
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct DiscussionData {
 }
+impl ::prost::Name for DiscussionData {
+const NAME: &'static str = "DiscussionData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.DiscussionData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.DiscussionData".into() }}
 /// Extras for a question. The accepted answer is a foreign key on the thread
 /// itself rather than a field here.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct QuestionData {
 }
+impl ::prost::Name for QuestionData {
+const NAME: &'static str = "QuestionData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.QuestionData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.QuestionData".into() }}
 /// Extras for an announcement.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AnnouncementData {
     /// Unpinned automatically once this passes.
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub expires_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for AnnouncementData {
+const NAME: &'static str = "AnnouncementData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.AnnouncementData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.AnnouncementData".into() }}
 /// Extras for a listing.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct MarketplaceData {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub item_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub item_description: ::core::option::Option<::prost::alloc::string::String>,
     /// In the smallest unit of the currency below.
-    #[prost(int64, tag="3")]
+    #[prost(int64, tag = "3")]
     pub price: i64,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub condition: ::core::option::Option<::prost::alloc::string::String>,
     /// Set when the listing sells.
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub buyer_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub image_attachment_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Uuid>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub shipping_region: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="9")]
+    #[prost(bool, tag = "9")]
     pub offers_accepted: bool,
-    #[prost(bool, tag="10")]
+    #[prost(bool, tag = "10")]
     pub trade_accepted: bool,
     /// Identifier from whichever payment system settled the sale.
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub payment_ref: ::core::option::Option<::prost::alloc::string::String>,
     /// Absent means the listing is open-ended.
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub expires_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for MarketplaceData {
+const NAME: &'static str = "MarketplaceData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.MarketplaceData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.MarketplaceData".into() }}
 /// Extras for an auction. The current bid and bidder are denormalised from the
 /// bid history.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AuctionData {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub item_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub item_description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int64, tag="3")]
+    #[prost(int64, tag = "3")]
     pub start_price: i64,
-    #[prost(int64, tag="4")]
+    #[prost(int64, tag = "4")]
     pub current_bid: i64,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub current_bidder_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="6")]
+    #[prost(string, tag = "6")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="7")]
+    #[prost(message, optional, tag = "7")]
     pub end_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="8")]
+    #[prost(int32, tag = "8")]
     pub bid_count: i32,
-    #[prost(int64, tag="9")]
+    #[prost(int64, tag = "9")]
     pub min_increment: i64,
     /// Hidden. A sale does not complete below it.
-    #[prost(int64, optional, tag="10")]
+    #[prost(int64, optional, tag = "10")]
     pub reserve_price: ::core::option::Option<i64>,
     /// Whether a late bid pushes the deadline back.
-    #[prost(bool, tag="11")]
+    #[prost(bool, tag = "11")]
     pub anti_snipe_enabled: bool,
-    #[prost(int32, tag="12")]
+    #[prost(int32, tag = "12")]
     pub anti_snipe_extend_seconds: i32,
-    #[prost(message, repeated, tag="13")]
+    #[prost(message, repeated, tag = "13")]
     pub image_attachment_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for AuctionData {
+const NAME: &'static str = "AuctionData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.AuctionData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.AuctionData".into() }}
 /// One bid. Append-only: this is the history, and AuctionData holds its head.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForumAuctionBid {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub bidder_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// In the smallest unit of the currency below.
-    #[prost(int64, tag="4")]
+    #[prost(int64, tag = "4")]
     pub amount: i64,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub currency: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(bool, tag="7")]
+    #[prost(bool, tag = "7")]
     pub retracted: bool,
 }
+impl ::prost::Name for ForumAuctionBid {
+const NAME: &'static str = "ForumAuctionBid";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumAuctionBid".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumAuctionBid".into() }}
 /// Extras for a poll.
 ///
 /// When the poll is anonymous only the tallies are kept. Otherwise each vote is
 /// also recorded individually.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct PollData {
-    #[prost(string, repeated, tag="1")]
+    #[prost(string, repeated, tag = "1")]
     pub options: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Tally per option, parallel to options above.
-    #[prost(int32, repeated, tag="2")]
+    #[prost(int32, repeated, tag = "2")]
     pub votes: ::prost::alloc::vec::Vec<i32>,
-    #[prost(bool, tag="3")]
+    #[prost(bool, tag = "3")]
     pub multiple_choice: bool,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub end_time: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(bool, tag="5")]
+    #[prost(bool, tag = "5")]
     pub anonymous: bool,
     /// Cap on a multiple-choice poll. Zero is uncapped.
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub max_choices: i32,
 }
+impl ::prost::Name for PollData {
+const NAME: &'static str = "PollData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.PollData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.PollData".into() }}
 /// One vote on a poll, kept only when the poll is not anonymous.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForumPollVote {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub voter_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// Indices into PollData.options.
-    #[prost(int32, repeated, tag="4")]
+    #[prost(int32, repeated, tag = "4")]
     pub option_indices: ::prost::alloc::vec::Vec<i32>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
 }
+impl ::prost::Name for ForumPollVote {
+const NAME: &'static str = "ForumPollVote";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumPollVote".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumPollVote".into() }}
 /// Extras for a party looking for members.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LfgData {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub game: ::prost::alloc::string::String,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub slots_total: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub slots_filled: i32,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub requirements: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub scheduled_time: ::core::option::Option<::prost_types::Timestamp>,
     /// e.g. "pc", "ps5", "switch".
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub platforms: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(bool, tag="7")]
+    #[prost(bool, tag = "7")]
     pub voice_required: bool,
     /// Absent means the author leads.
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub leader_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="LfgStatus", tag="9")]
+    #[prost(enumeration = "LfgStatus", tag = "9")]
     pub lfg_status: i32,
-    #[prost(message, repeated, tag="10")]
+    #[prost(message, repeated, tag = "10")]
     pub member_user_ids: ::prost::alloc::vec::Vec<super::super::r#type::v1::Uuid>,
 }
+impl ::prost::Name for LfgData {
+const NAME: &'static str = "LfgData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.LfgData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.LfgData".into() }}
 /// Extras for a shared asset. Unlike a listing, nothing is bought.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AssetData {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub asset_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub asset_description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub download_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub source_url: ::core::option::Option<::prost::alloc::string::String>,
     /// SPDX identifier.
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub license: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub version: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub engine: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="8")]
+    #[prost(string, repeated, tag = "8")]
     pub file_types: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(int64, optional, tag="9")]
+    #[prost(int64, optional, tag = "9")]
     pub file_size_bytes: ::core::option::Option<i64>,
-    #[prost(int32, tag="10")]
+    #[prost(int32, tag = "10")]
     pub download_count: i32,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub repo_url: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for AssetData {
+const NAME: &'static str = "AssetData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.AssetData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.AssetData".into() }}
 /// Extras for a short-form post.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct StatusData {
     /// Shown over the post while it stays blurred.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub content_warning: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for StatusData {
+const NAME: &'static str = "StatusData";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.StatusData".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.StatusData".into() }}
 /// A top-level post. Belongs to exactly one space.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ForumThread {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// May be empty for a short-form post.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub title: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub body: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub author_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub space_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(enumeration="ThreadStatus", tag="7")]
+    #[prost(enumeration = "ThreadStatus", tag = "7")]
     pub status: i32,
-    #[prost(enumeration="ThreadType", tag="8")]
+    #[prost(enumeration = "ThreadType", tag = "8")]
     pub thread_type: i32,
-    #[prost(int32, tag="16")]
+    #[prost(int32, tag = "16")]
     pub comment_count: i32,
     /// Wide enough for a post that gets away from us.
-    #[prost(int64, tag="17")]
+    #[prost(int64, tag = "17")]
     pub view_count: i64,
-    #[prost(string, optional, tag="18")]
+    #[prost(string, optional, tag = "18")]
     pub slug: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, tag="19")]
+    #[prost(bool, tag = "19")]
     pub pinned: bool,
     /// For a question: the answer its author accepted.
-    #[prost(message, optional, tag="20")]
+    #[prost(message, optional, tag = "20")]
     pub accepted_comment_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="21")]
+    #[prost(message, optional, tag = "21")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="22")]
+    #[prost(message, optional, tag = "22")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Absent when the thread has never been edited.
-    #[prost(message, optional, tag="23")]
+    #[prost(message, optional, tag = "23")]
     pub edited_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Sort signals.
-    #[prost(int64, tag="26")]
+    #[prost(int64, tag = "26")]
     pub score: i64,
-    #[prost(int64, tag="27")]
+    #[prost(int64, tag = "27")]
     pub upvote_count: i64,
-    #[prost(int64, tag="28")]
+    #[prost(int64, tag = "28")]
     pub downvote_count: i64,
     /// Moved by a comment, a vote or an edit, and what bump-sorting reads.
-    #[prost(message, optional, tag="29")]
+    #[prost(message, optional, tag = "29")]
     pub last_activity_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(bool, tag="30")]
+    #[prost(bool, tag = "30")]
     pub nsfw: bool,
     /// Implied by status, denormalised so filtering does not have to derive it.
-    #[prost(bool, tag="31")]
+    #[prost(bool, tag = "31")]
     pub locked: bool,
     /// BCP-47, e.g. "en-US".
-    #[prost(string, optional, tag="32")]
+    #[prost(string, optional, tag = "32")]
     pub locale: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="33")]
+    #[prost(message, optional, tag = "33")]
     pub cross_posted_from_thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="34")]
+    #[prost(message, optional, tag = "34")]
     pub quoted_thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// When the thread is scheduled, the time it becomes visible.
-    #[prost(message, optional, tag="35")]
+    #[prost(message, optional, tag = "35")]
     pub scheduled_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int32, tag="36")]
+    #[prost(int32, tag = "36")]
     pub revision_count: i32,
     /// Denormalised; the attachments themselves point back at this thread.
-    #[prost(int32, tag="37")]
+    #[prost(int32, tag = "37")]
     pub attachment_count: i32,
     /// Exactly one branch is set, and which one is determined by thread_type. The
     /// write path enforces the match.
-    #[prost(oneof="forum_thread::TypeData", tags="9, 10, 11, 12, 13, 14, 15, 24, 25")]
+    #[prost(oneof = "forum_thread::TypeData", tags = "9, 10, 11, 12, 13, 14, 15, 24, 25")]
     pub type_data: ::core::option::Option<forum_thread::TypeData>,
 }
 /// Nested message and enum types in `ForumThread`.
@@ -1181,64 +1490,72 @@ pub mod forum_thread {
     /// write path enforces the match.
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum TypeData {
-        #[prost(message, tag="9")]
+        #[prost(message, tag = "9")]
         DiscussionData(super::DiscussionData),
-        #[prost(message, tag="10")]
+        #[prost(message, tag = "10")]
         QuestionData(super::QuestionData),
-        #[prost(message, tag="11")]
+        #[prost(message, tag = "11")]
         AnnouncementData(super::AnnouncementData),
-        #[prost(message, tag="12")]
+        #[prost(message, tag = "12")]
         MarketplaceData(super::MarketplaceData),
-        #[prost(message, tag="13")]
+        #[prost(message, tag = "13")]
         AuctionData(super::AuctionData),
-        #[prost(message, tag="14")]
+        #[prost(message, tag = "14")]
         PollData(super::PollData),
-        #[prost(message, tag="15")]
+        #[prost(message, tag = "15")]
         LfgData(super::LfgData),
-        #[prost(message, tag="24")]
+        #[prost(message, tag = "24")]
         AssetData(super::AssetData),
-        #[prost(message, tag="25")]
+        #[prost(message, tag = "25")]
         StatusData(super::StatusData),
     }
 }
+impl ::prost::Name for ForumThread {
+const NAME: &'static str = "ForumThread";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumThread".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumThread".into() }}
 /// A reply, nested through parent_comment_id.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ForumComment {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub body: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub author_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub thread_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
     /// Absent for a top-level reply.
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub parent_comment_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="6")]
+    #[prost(int32, tag = "6")]
     pub depth: i32,
-    #[prost(enumeration="CommentStatus", tag="7")]
+    #[prost(enumeration = "CommentStatus", tag = "7")]
     pub status: i32,
-    #[prost(bool, tag="8")]
+    #[prost(bool, tag = "8")]
     pub is_accepted: bool,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub edited_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(int64, tag="11")]
+    #[prost(int64, tag = "11")]
     pub score: i64,
-    #[prost(int64, tag="12")]
+    #[prost(int64, tag = "12")]
     pub upvote_count: i64,
-    #[prost(int64, tag="13")]
+    #[prost(int64, tag = "13")]
     pub downvote_count: i64,
     /// Another comment in the same thread, rendered above this one for context.
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub quoted_comment_id: ::core::option::Option<super::super::r#type::v1::Uuid>,
-    #[prost(int32, tag="15")]
+    #[prost(int32, tag = "15")]
     pub revision_count: i32,
-    #[prost(int32, tag="16")]
+    #[prost(int32, tag = "16")]
     pub attachment_count: i32,
 }
+impl ::prost::Name for ForumComment {
+const NAME: &'static str = "ForumComment";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ForumComment".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ForumComment".into() }}
 /// How a party is filling up. Finer-grained than a thread being expired.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
@@ -1284,80 +1601,92 @@ impl LfgStatus {
 /// A thread as it appears in a feed.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct FeedItem {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub thread: ::core::option::Option<ForumThread>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub space: ::core::option::Option<ForumSpace>,
     /// Resolved through ThreadTag, and through the canonical tag beyond that.
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub tags: ::prost::alloc::vec::Vec<ForumTag>,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub author_name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub author_avatar_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(int32, optional, tag="6")]
+    #[prost(int32, optional, tag = "6")]
     pub author_flair_id: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub author_rank_id: ::core::option::Option<i32>,
     /// How the viewer has voted, if they have.
-    #[prost(enumeration="VoteDirection", optional, tag="8")]
+    #[prost(enumeration = "VoteDirection", optional, tag = "8")]
     pub viewer_vote: ::core::option::Option<i32>,
-    #[prost(bool, tag="9")]
+    #[prost(bool, tag = "9")]
     pub viewer_bookmarked: bool,
-    #[prost(bool, tag="10")]
+    #[prost(bool, tag = "10")]
     pub viewer_subscribed: bool,
     /// The first few, for a preview.
-    #[prost(message, repeated, tag="11")]
+    #[prost(message, repeated, tag = "11")]
     pub attachments: ::prost::alloc::vec::Vec<Attachment>,
     /// Across every kind.
-    #[prost(int32, tag="12")]
+    #[prost(int32, tag = "12")]
     pub reaction_total: i32,
 }
+impl ::prost::Name for FeedItem {
+const NAME: &'static str = "FeedItem";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.FeedItem".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.FeedItem".into() }}
 /// A space and what is happening in it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct SpacePage {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub space: ::core::option::Option<ForumSpace>,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub threads: ::prost::alloc::vec::Vec<FeedItem>,
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub popular_tags: ::prost::alloc::vec::Vec<ForumTag>,
-    #[prost(message, repeated, tag="4")]
+    #[prost(message, repeated, tag = "4")]
     pub child_spaces: ::prost::alloc::vec::Vec<ForumSpace>,
-    #[prost(message, optional, tag="5")]
+    #[prost(message, optional, tag = "5")]
     pub parent_space: ::core::option::Option<ForumSpace>,
-    #[prost(bool, tag="6")]
+    #[prost(bool, tag = "6")]
     pub viewer_follows: bool,
-    #[prost(bool, tag="7")]
+    #[prost(bool, tag = "7")]
     pub viewer_is_moderator: bool,
 }
+impl ::prost::Name for SpacePage {
+const NAME: &'static str = "SpacePage";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.SpacePage".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.SpacePage".into() }}
 /// One thread in full, with its first page of comments.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ThreadPage {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub thread: ::core::option::Option<ForumThread>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub space: ::core::option::Option<ForumSpace>,
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub tags: ::prost::alloc::vec::Vec<ForumTag>,
-    #[prost(message, optional, tag="4")]
+    #[prost(message, optional, tag = "4")]
     pub author_forum_profile: ::core::option::Option<ForumUserProfile>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub attachments: ::prost::alloc::vec::Vec<Attachment>,
-    #[prost(message, repeated, tag="6")]
+    #[prost(message, repeated, tag = "6")]
     pub comments: ::prost::alloc::vec::Vec<ForumComment>,
-    #[prost(int32, tag="7")]
+    #[prost(int32, tag = "7")]
     pub comment_page_size: i32,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub next_comment_cursor: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="VoteDirection", optional, tag="9")]
+    #[prost(enumeration = "VoteDirection", optional, tag = "9")]
     pub viewer_vote: ::core::option::Option<i32>,
-    #[prost(bool, tag="10")]
+    #[prost(bool, tag = "10")]
     pub viewer_bookmarked: bool,
-    #[prost(bool, tag="11")]
+    #[prost(bool, tag = "11")]
     pub viewer_subscribed: bool,
     /// Populated for an auction only.
-    #[prost(message, repeated, tag="12")]
+    #[prost(message, repeated, tag = "12")]
     pub recent_bids: ::prost::alloc::vec::Vec<ForumAuctionBid>,
 }
+impl ::prost::Name for ThreadPage {
+const NAME: &'static str = "ThreadPage";
+const PACKAGE: &'static str = "kbve.forum.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.forum.v1.ThreadPage".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.forum.v1.ThreadPage".into() }}
 // @@protoc_insertion_point(module)

@@ -16,150 +16,252 @@
 /// is worth care for tokens quoted at eighteen decimal places: quote those at a
 /// coarser scale, or carry the fractional part in a second field, rather than
 /// letting the value silently wrap.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Decimal {
-    #[prost(int64, tag="1")]
+    #[prost(int64, tag = "1")]
     pub units: i64,
     /// Decimal places. Zero means units is already the whole value.
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub scale: i32,
 }
+impl ::prost::Name for Decimal {
+const NAME: &'static str = "Decimal";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Decimal".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Decimal".into() }}
 /// Provenance shared by every content registry.
 ///
 /// Registries are not forced into a single envelope type: their payloads
 /// genuinely differ, from one repeated field up to fourteen. What they share is
 /// where they came from, so that is what is factored out. Every
 /// `<Domain>Registry` carries this as field 1.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct RegistryMeta {
     /// Build stamp used for server/client parity checks.
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub content_version: ::prost::alloc::string::String,
     /// When the registry was generated.
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     #[serde(skip)]
     pub generated_at: ::core::option::Option<::prost_types::Timestamp>,
     /// Identifier of the pipeline or source tree that produced it.
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub source_ref: ::prost::alloc::string::String,
 }
+impl ::prost::Name for RegistryMeta {
+const NAME: &'static str = "RegistryMeta";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.RegistryMeta".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.RegistryMeta".into() }}
+/// Where a piece of equipment is worn.
+///
+/// Shared because both an item definition and an NPC's loadout describe the
+/// same slots. item.EquipSlot and npc.EquipSlot were the same list, the NPC
+/// copy simply stopping at BACK and omitting the two-handed and ammunition
+/// slots.
+#[derive(crate::Ser)]#[derive(crate::De)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum EquipSlot {
+    Unspecified = 0,
+    Head = 1,
+    Chest = 2,
+    Legs = 3,
+    Feet = 4,
+    Hands = 5,
+    MainHand = 6,
+    OffHand = 7,
+    Neck = 8,
+    Ring = 9,
+    Back = 10,
+    TwoHand = 11,
+    Ammo = 12,
+    Waist = 13,
+}
+impl EquipSlot {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "EQUIP_SLOT_UNSPECIFIED",
+            Self::Head => "EQUIP_SLOT_HEAD",
+            Self::Chest => "EQUIP_SLOT_CHEST",
+            Self::Legs => "EQUIP_SLOT_LEGS",
+            Self::Feet => "EQUIP_SLOT_FEET",
+            Self::Hands => "EQUIP_SLOT_HANDS",
+            Self::MainHand => "EQUIP_SLOT_MAIN_HAND",
+            Self::OffHand => "EQUIP_SLOT_OFF_HAND",
+            Self::Neck => "EQUIP_SLOT_NECK",
+            Self::Ring => "EQUIP_SLOT_RING",
+            Self::Back => "EQUIP_SLOT_BACK",
+            Self::TwoHand => "EQUIP_SLOT_TWO_HAND",
+            Self::Ammo => "EQUIP_SLOT_AMMO",
+            Self::Waist => "EQUIP_SLOT_WAIST",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "EQUIP_SLOT_UNSPECIFIED" => Some(Self::Unspecified),
+            "EQUIP_SLOT_HEAD" => Some(Self::Head),
+            "EQUIP_SLOT_CHEST" => Some(Self::Chest),
+            "EQUIP_SLOT_LEGS" => Some(Self::Legs),
+            "EQUIP_SLOT_FEET" => Some(Self::Feet),
+            "EQUIP_SLOT_HANDS" => Some(Self::Hands),
+            "EQUIP_SLOT_MAIN_HAND" => Some(Self::MainHand),
+            "EQUIP_SLOT_OFF_HAND" => Some(Self::OffHand),
+            "EQUIP_SLOT_NECK" => Some(Self::Neck),
+            "EQUIP_SLOT_RING" => Some(Self::Ring),
+            "EQUIP_SLOT_BACK" => Some(Self::Back),
+            "EQUIP_SLOT_TWO_HAND" => Some(Self::TwoHand),
+            "EQUIP_SLOT_AMMO" => Some(Self::Ammo),
+            "EQUIP_SLOT_WAIST" => Some(Self::Waist),
+            _ => None,
+        }
+    }
+}
 /// 2D vector with integer components, for grid and tile coordinates.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Vec2I {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub x: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub y: i32,
 }
+impl ::prost::Name for Vec2I {
+const NAME: &'static str = "Vec2I";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Vec2I".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Vec2I".into() }}
 /// 2D vector with floating point components.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Vec2F {
-    #[prost(float, tag="1")]
+    #[prost(float, tag = "1")]
     pub x: f32,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub y: f32,
 }
+impl ::prost::Name for Vec2F {
+const NAME: &'static str = "Vec2F";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Vec2F".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Vec2F".into() }}
 /// 3D vector with floating point components.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Vec3F {
-    #[prost(float, tag="1")]
+    #[prost(float, tag = "1")]
     pub x: f32,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub y: f32,
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub z: f32,
 }
+impl ::prost::Name for Vec3F {
+const NAME: &'static str = "Vec3F";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Vec3F".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Vec3F".into() }}
 /// 3D vector with double precision components.
 ///
 /// Vec3F is the default and is what a client renders with. This is for world
 /// space on a map large enough that float32 stops resolving single units --
 /// an open world server keeps its authoritative coordinates here.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Vec3D {
-    #[prost(double, tag="1")]
+    #[prost(double, tag = "1")]
     pub x: f64,
-    #[prost(double, tag="2")]
+    #[prost(double, tag = "2")]
     pub y: f64,
-    #[prost(double, tag="3")]
+    #[prost(double, tag = "3")]
     pub z: f64,
 }
+impl ::prost::Name for Vec3D {
+const NAME: &'static str = "Vec3D";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Vec3D".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Vec3D".into() }}
 /// Rotation expressed as a quaternion.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Quat {
-    #[prost(float, tag="1")]
+    #[prost(float, tag = "1")]
     pub x: f32,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub y: f32,
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub z: f32,
-    #[prost(float, tag="4")]
+    #[prost(float, tag = "4")]
     pub w: f32,
 }
+impl ::prost::Name for Quat {
+const NAME: &'static str = "Quat";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Quat".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Quat".into() }}
 /// Position, rotation and scale of an object in world space.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Transform {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub position: ::core::option::Option<Vec3F>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub rotation: ::core::option::Option<Quat>,
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub scale: ::core::option::Option<Vec3F>,
 }
+impl ::prost::Name for Transform {
+const NAME: &'static str = "Transform";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Transform".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Transform".into() }}
 /// A rectangle on a tile grid, inclusive of its bounds.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Bounds2D {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub min_x: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub min_y: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub max_x: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub max_y: i32,
 }
+impl ::prost::Name for Bounds2D {
+const NAME: &'static str = "Bounds2D";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Bounds2D".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Bounds2D".into() }}
 /// An axis-aligned box in world space.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct BoundsAabb {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub min: ::core::option::Option<Vec3F>,
-    #[prost(message, optional, tag="2")]
+    #[prost(message, optional, tag = "2")]
     pub max: ::core::option::Option<Vec3F>,
 }
+impl ::prost::Name for BoundsAabb {
+const NAME: &'static str = "BoundsAabb";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.BoundsAabb".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.BoundsAabb".into() }}
 /// Colour in linear sRGB, each channel from zero to one.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, PartialEq, ::prost::Message)]
 pub struct Color {
-    #[prost(float, tag="1")]
+    #[prost(float, tag = "1")]
     pub r: f32,
-    #[prost(float, tag="2")]
+    #[prost(float, tag = "2")]
     pub g: f32,
-    #[prost(float, tag="3")]
+    #[prost(float, tag = "3")]
     pub b: f32,
     /// Defaults to fully opaque when unset.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub a: ::core::option::Option<f32>,
 }
+impl ::prost::Name for Color {
+const NAME: &'static str = "Color";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Color".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Color".into() }}
 /// Elemental affinity of damage, resistance or spell school.
 ///
 /// Replaces item.Element, npc.Element and spell.SpellSchool. The npc variant
@@ -169,8 +271,7 @@ pub struct Color {
 /// UNSPECIFIED means the field was never set. NONE is a deliberate statement
 /// that the thing has no elemental affinity - physical damage, for instance -
 /// and the two are not interchangeable.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Element {
@@ -233,73 +334,6 @@ impl Element {
         }
     }
 }
-/// Where a piece of equipment is worn.
-///
-/// Shared because both an item definition and an NPC's loadout describe the
-/// same slots. item.EquipSlot and npc.EquipSlot were the same list, the NPC
-/// copy simply stopping at BACK and omitting the two-handed and ammunition
-/// slots.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum EquipSlot {
-    Unspecified = 0,
-    Head = 1,
-    Chest = 2,
-    Legs = 3,
-    Feet = 4,
-    Hands = 5,
-    MainHand = 6,
-    OffHand = 7,
-    Neck = 8,
-    Ring = 9,
-    Back = 10,
-    TwoHand = 11,
-    Ammo = 12,
-}
-impl EquipSlot {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "EQUIP_SLOT_UNSPECIFIED",
-            Self::Head => "EQUIP_SLOT_HEAD",
-            Self::Chest => "EQUIP_SLOT_CHEST",
-            Self::Legs => "EQUIP_SLOT_LEGS",
-            Self::Feet => "EQUIP_SLOT_FEET",
-            Self::Hands => "EQUIP_SLOT_HANDS",
-            Self::MainHand => "EQUIP_SLOT_MAIN_HAND",
-            Self::OffHand => "EQUIP_SLOT_OFF_HAND",
-            Self::Neck => "EQUIP_SLOT_NECK",
-            Self::Ring => "EQUIP_SLOT_RING",
-            Self::Back => "EQUIP_SLOT_BACK",
-            Self::TwoHand => "EQUIP_SLOT_TWO_HAND",
-            Self::Ammo => "EQUIP_SLOT_AMMO",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "EQUIP_SLOT_UNSPECIFIED" => Some(Self::Unspecified),
-            "EQUIP_SLOT_HEAD" => Some(Self::Head),
-            "EQUIP_SLOT_CHEST" => Some(Self::Chest),
-            "EQUIP_SLOT_LEGS" => Some(Self::Legs),
-            "EQUIP_SLOT_FEET" => Some(Self::Feet),
-            "EQUIP_SLOT_HANDS" => Some(Self::Hands),
-            "EQUIP_SLOT_MAIN_HAND" => Some(Self::MainHand),
-            "EQUIP_SLOT_OFF_HAND" => Some(Self::OffHand),
-            "EQUIP_SLOT_NECK" => Some(Self::Neck),
-            "EQUIP_SLOT_RING" => Some(Self::Ring),
-            "EQUIP_SLOT_BACK" => Some(Self::Back),
-            "EQUIP_SLOT_TWO_HAND" => Some(Self::TwoHand),
-            "EQUIP_SLOT_AMMO" => Some(Self::Ammo),
-            _ => None,
-        }
-    }
-}
 /// Game-specific data that does not belong in a shared schema.
 ///
 /// Six domains had written this same message under six names - ItemExtension,
@@ -310,33 +344,35 @@ impl EquipSlot {
 /// A key is namespaced by the system that owns it, e.g.
 /// "isometric.chunk_load_radius". Anything read by more than one consumer has
 /// outgrown this and wants a real field.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Extension {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
-    #[prost(oneof="extension::Value", tags="2, 3, 4, 5, 6")]
+    #[prost(oneof = "extension::Value", tags = "2, 3, 4, 5, 6")]
     pub value: ::core::option::Option<extension::Value>,
 }
 /// Nested message and enum types in `Extension`.
 pub mod extension {
-    #[derive(serde::Serialize)]
-    #[derive(serde::Deserialize)]
+    #[derive(crate::Ser)]#[derive(crate::De)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Value {
-        #[prost(string, tag="2")]
+        #[prost(string, tag = "2")]
         StringValue(::prost::alloc::string::String),
-        #[prost(int64, tag="3")]
+        #[prost(int64, tag = "3")]
         IntValue(i64),
-        #[prost(double, tag="4")]
+        #[prost(double, tag = "4")]
         FloatValue(f64),
-        #[prost(bool, tag="5")]
+        #[prost(bool, tag = "5")]
         BoolValue(bool),
-        #[prost(bytes, tag="6")]
+        #[prost(bytes, tag = "6")]
         BytesValue(::prost::alloc::vec::Vec<u8>),
     }
 }
+impl ::prost::Name for Extension {
+const NAME: &'static str = "Extension";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Extension".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Extension".into() }}
 /// A quantity of an item.
 ///
 /// item.CraftingIngredient and profession.ResourceAmount were the same message:
@@ -347,61 +383,69 @@ pub mod extension {
 /// The reference is a slug or a ULID depending on how the content was authored.
 /// It stays a string for that reason: promoting it to Ulid would claim a
 /// precision the authored data does not have.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ItemAmount {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub item_ref: ::prost::alloc::string::String,
     /// Denormalised label, informational only.
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub item_name: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(uint32, tag="3")]
+    #[prost(uint32, tag = "3")]
     pub quantity: u32,
     /// Yield probability from zero to one. Absent means certain.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub chance: ::core::option::Option<f32>,
     /// Whether performing the action consumes this. Absent means it does.
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub consumed: ::core::option::Option<bool>,
 }
+impl ::prost::Name for ItemAmount {
+const NAME: &'static str = "ItemAmount";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.ItemAmount".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.ItemAmount".into() }}
 /// Dynamic property attached to an entity whose shape is not known at schema
 /// design time. Prefer a concrete field wherever the set of keys is closed.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct KeyValue {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
-    #[prost(oneof="key_value::Value", tags="2, 3, 4, 5")]
+    #[prost(oneof = "key_value::Value", tags = "2, 3, 4, 5")]
     pub value: ::core::option::Option<key_value::Value>,
 }
 /// Nested message and enum types in `KeyValue`.
 pub mod key_value {
-    #[derive(serde::Serialize)]
-    #[derive(serde::Deserialize)]
+    #[derive(crate::Ser)]#[derive(crate::De)]
     #[derive(Clone, PartialEq, ::prost::Oneof)]
     pub enum Value {
-        #[prost(string, tag="2")]
+        #[prost(string, tag = "2")]
         StringValue(::prost::alloc::string::String),
-        #[prost(int64, tag="3")]
+        #[prost(int64, tag = "3")]
         IntValue(i64),
-        #[prost(double, tag="4")]
+        #[prost(double, tag = "4")]
         FloatValue(f64),
-        #[prost(bool, tag="5")]
+        #[prost(bool, tag = "5")]
         BoolValue(bool),
     }
 }
+impl ::prost::Name for KeyValue {
+const NAME: &'static str = "KeyValue";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.KeyValue".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.KeyValue".into() }}
 /// One translated string, addressed by "<entry ref>.<field path>".
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct LocaleEntry {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub key: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub value: ::prost::alloc::string::String,
 }
+impl ::prost::Name for LocaleEntry {
+const NAME: &'static str = "LocaleEntry";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.LocaleEntry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.LocaleEntry".into() }}
 /// Every translated string for one database in one language, generated from
 /// the i18n block of the MDX entries and shipped beside the canonical
 /// registry. English stays in the registry itself and is the fallback for a
@@ -411,17 +455,20 @@ pub struct LocaleEntry {
 /// ordering is unspecified, and these tables are committed as .binpb, so a map
 /// would rewrite the bytes on every regeneration. Entries are emitted sorted
 /// by key.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LocaleTable {
-    #[prost(enumeration="Locale", tag="1")]
+    #[prost(enumeration = "Locale", tag = "1")]
     pub locale: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub db: ::prost::alloc::string::String,
-    #[prost(message, repeated, tag="3")]
+    #[prost(message, repeated, tag = "3")]
     pub entries: ::prost::alloc::vec::Vec<LocaleEntry>,
 }
+impl ::prost::Name for LocaleTable {
+const NAME: &'static str = "LocaleTable";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.LocaleTable".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.LocaleTable".into() }}
 /// The languages the ecosystem ships.
 ///
 /// Declared here rather than in each consumer so the website, the game clients
@@ -429,8 +476,7 @@ pub struct LocaleTable {
 /// one value; every generated language picks it up on the next build.
 ///
 /// Names follow BCP 47 with the separator upper-cased: pt-BR is LOCALE_PT_BR.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Locale {
@@ -463,8 +509,7 @@ impl Locale {
 /// which line an NPC opens with depends on whether a quest is unstarted,
 /// running or already turned in. The npc domain previously encoded the same
 /// thing as free text, e.g. "active:quest-slug".
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum QuestStatus {
@@ -520,8 +565,7 @@ impl QuestStatus {
 ///
 /// Drop frequency is a different concept and does not belong here. A table that
 /// describes how often something drops wants its own enum in its own domain.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum Rarity {
@@ -574,8 +618,7 @@ impl Rarity {
 /// it offers rather than the whole list.
 ///
 /// CUSTOM carries a slug alongside it, for reactions a space defines itself.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ReactionKind {
@@ -658,8 +701,7 @@ impl ReactionKind {
 ///
 /// A product uses the subset that fits it. Nothing requires every surface to
 /// offer every reason.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
 pub enum ReportReason {
@@ -718,15 +760,18 @@ impl ReportReason {
 }
 /// Outcome of an operation that can fail without being an transport-level
 /// error. Transport failures belong in the RPC status, not here.
-#[derive(serde::Serialize)]
-#[derive(serde::Deserialize)]
+#[derive(crate::Ser)]#[derive(crate::De)]
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Result {
-    #[prost(bool, tag="1")]
+    #[prost(bool, tag = "1")]
     pub success: bool,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub message: ::prost::alloc::string::String,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub code: i32,
 }
+impl ::prost::Name for Result {
+const NAME: &'static str = "Result";
+const PACKAGE: &'static str = "kbve.common.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.common.v1.Result".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.common.v1.Result".into() }}
 // @@protoc_insertion_point(module)

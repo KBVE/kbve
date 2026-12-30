@@ -1,6 +1,6 @@
 //! The generated prost output lives in `src/gen`, written by
-//! `moon run protobuf:build` and committed. It sits inside the package rather
-//! than in `packages/proto/gen` because a path that escapes the package root
+//! `moon run kbve-proto:generate` and committed. It sits inside the package
+//! rather than under `schemas/proto` because a path that escapes the package root
 //! is not carried by `cargo package`: the tarball would build here and fail
 //! for everyone who installed it from the registry.
 #![allow(clippy::all)]
@@ -8,6 +8,12 @@
 include!("gen/mod.rs");
 
 pub use kbve::*;
+
+/// Every schema this crate was generated from, as `buf build` writes a
+/// `FileDescriptorSet`. Committed beside `gen/` and checked by the same
+/// regeneration, so a reader that walks a message by its descriptor sees the
+/// fields the types above have and no others.
+pub const DESCRIPTOR_SET: &[u8] = include_bytes!("descriptor.binpb");
 
 /// A ULID in its textual form, which is how JSON carries one.
 ///
@@ -150,4 +156,422 @@ macro_rules! enum_resolver {
             None
         }
     };
+}
+
+pub mod backup;
+
+/// Short names for buf.gen.yaml, whose plugin options are capped at 8192 bytes.
+#[doc(hidden)]
+pub use serde::{Deserialize as De, Serialize as Ser};
+#[doc(hidden)]
+pub use {enum_text as et, json_text as jt};
+
+/// Enum fields as the lowercase value name without its prefix
+/// (`VM_STATUS_RUNNING` is `"running"`), the spelling proto-zod's const arrays
+/// use. Named in buf.gen.yaml per field, since prost types an enum field `i32`.
+pub mod enum_text {
+    macro_rules! enum_text {
+        ($module:ident, $enum:ty, $prefix:literal) => {
+            pub mod $module {
+                use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+                /// The lowercase name of `value`, if it is one of the enum's.
+                pub fn name(value: i32) -> Option<String> {
+                    let e = <$enum>::try_from(value).ok()?;
+                    Some(
+                        e.as_str_name()
+                            .trim_start_matches($prefix)
+                            .to_ascii_lowercase(),
+                    )
+                }
+
+                /// The value named `name`, if any.
+                pub fn value(name: &str) -> Option<i32> {
+                    let full = format!("{}{}", $prefix, name.to_ascii_uppercase());
+                    <$enum>::from_str_name(&full).map(|e| e as i32)
+                }
+
+                pub fn serialize<S: Serializer>(v: &i32, s: S) -> Result<S::Ok, S::Error> {
+                    match name(*v) {
+                        Some(n) => s.serialize_str(&n),
+                        None => s.serialize_i32(*v),
+                    }
+                }
+
+                pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<i32, D::Error> {
+                    let text = String::deserialize(d)?;
+                    value(&text).ok_or_else(|| {
+                        D::Error::custom(format!("unknown {}: {text:?}", stringify!($module)))
+                    })
+                }
+
+                pub mod option {
+                    use serde::{Deserialize, Deserializer, Serializer};
+
+                    pub fn serialize<S: Serializer>(
+                        v: &Option<i32>,
+                        s: S,
+                    ) -> Result<S::Ok, S::Error> {
+                        match v {
+                            Some(v) => super::serialize(v, s),
+                            None => s.serialize_none(),
+                        }
+                    }
+
+                    pub fn deserialize<'de, D: Deserializer<'de>>(
+                        d: D,
+                    ) -> Result<Option<i32>, D::Error> {
+                        #[derive(Deserialize)]
+                        struct Wrap(#[serde(deserialize_with = "super::deserialize")] i32);
+                        Ok(Option::<Wrap>::deserialize(d)?.map(|w| w.0))
+                    }
+                }
+            }
+        };
+    }
+
+    enum_text!(vm_status, crate::kbve::vm::v1::VmStatus, "VM_STATUS_");
+    enum_text!(vnc_action, crate::kbve::vm::v1::VncAction, "VNC_ACTION_");
+    enum_text!(
+        machine_kind,
+        crate::kbve::vm::v1::MachineKind,
+        "MACHINE_KIND_"
+    );
+    enum_text!(
+        machine_status,
+        crate::kbve::vm::v1::MachineStatus,
+        "MACHINE_STATUS_"
+    );
+    enum_text!(
+        endpoint_status,
+        crate::kbve::vm::v1::EndpointStatus,
+        "ENDPOINT_STATUS_"
+    );
+    enum_text!(
+        endpoint_visibility,
+        crate::kbve::vm::v1::EndpointVisibility,
+        "ENDPOINT_VISIBILITY_"
+    );
+    enum_text!(
+        currency_kind,
+        crate::kbve::wallet::v1::CurrencyKind,
+        "CURRENCY_KIND_"
+    );
+    enum_text!(
+        source_kind,
+        crate::kbve::wallet::v1::SourceKind,
+        "SOURCE_KIND_"
+    );
+    enum_text!(
+        reward_kind,
+        crate::kbve::wallet::v1::RewardKind,
+        "REWARD_KIND_"
+    );
+    enum_text!(
+        coupon_status,
+        crate::kbve::wallet::v1::CouponStatus,
+        "COUPON_STATUS_"
+    );
+    enum_text!(
+        listing_status,
+        crate::kbve::wallet::v1::ListingStatus,
+        "LISTING_STATUS_"
+    );
+    enum_text!(
+        bid_status,
+        crate::kbve::wallet::v1::BidStatus,
+        "BID_STATUS_"
+    );
+    enum_text!(
+        fulfillment,
+        crate::kbve::wallet::v1::Fulfillment,
+        "FULFILLMENT_"
+    );
+    enum_text!(
+        catalog_status,
+        crate::kbve::wallet::v1::CatalogStatus,
+        "CATALOG_STATUS_"
+    );
+    enum_text!(
+        order_status,
+        crate::kbve::wallet::v1::OrderStatus,
+        "ORDER_STATUS_"
+    );
+    enum_text!(
+        purchase_result,
+        crate::kbve::wallet::v1::PurchaseResult,
+        "PURCHASE_RESULT_"
+    );
+    enum_text!(
+        item_state,
+        crate::kbve::wallet::v1::ItemState,
+        "ITEM_STATE_"
+    );
+    enum_text!(
+        contract_status,
+        crate::kbve::wallet::v1::ContractStatus,
+        "CONTRACT_STATUS_"
+    );
+    enum_text!(
+        milestone_status,
+        crate::kbve::wallet::v1::MilestoneStatus,
+        "MILESTONE_STATUS_"
+    );
+    enum_text!(
+        contract_role,
+        crate::kbve::wallet::v1::ContractRole,
+        "CONTRACT_ROLE_"
+    );
+    enum_text!(
+        contract_event_kind,
+        crate::kbve::wallet::v1::ContractEventKind,
+        "CONTRACT_EVENT_KIND_"
+    );
+    enum_text!(
+        upstream_state,
+        crate::kbve::platform::v1::UpstreamState,
+        "UPSTREAM_STATE_"
+    );
+}
+
+/// String fields that carry JSON on the wire, named in buf.gen.yaml per field.
+pub mod json_text {
+    /// The shape [`object`] fields publish in their JSON Schema.
+    pub type Object = serde_json::Map<String, serde_json::Value>;
+
+    /// A string that the JSON may also spell as a number.
+    pub mod text_or_number {
+        use serde::{Deserialize, Deserializer, Serializer, de::Error};
+
+        pub fn serialize<S: Serializer>(v: &str, s: S) -> Result<S::Ok, S::Error> {
+            s.serialize_str(v)
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+            match serde_json::Value::deserialize(d)? {
+                serde_json::Value::String(t) => Ok(t),
+                serde_json::Value::Number(n) => Ok(n.to_string()),
+                other => Err(D::Error::custom(format!(
+                    "expected a string or number, got {other}"
+                ))),
+            }
+        }
+    }
+
+    /// A JSON object's text, written as the object; empty text and null are `{}`.
+    pub mod object {
+        use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error, ser};
+
+        pub fn serialize<S: Serializer>(v: &str, s: S) -> Result<S::Ok, S::Error> {
+            if v.is_empty() {
+                return serde_json::Map::new().serialize(s);
+            }
+            serde_json::from_str::<serde_json::Value>(v)
+                .map_err(ser::Error::custom)?
+                .serialize(s)
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+            match serde_json::Value::deserialize(d)? {
+                serde_json::Value::Null => Ok("{}".into()),
+                v @ serde_json::Value::Object(_) => Ok(v.to_string()),
+                other => Err(D::Error::custom(format!("expected an object, got {other}"))),
+            }
+        }
+    }
+
+    /// Any JSON's text, written as the JSON; empty text and null are `{}`. For a
+    /// field meant to be an object whose service reports a wrong one itself.
+    pub mod value {
+        use serde::{Deserialize, Deserializer, Serializer};
+
+        pub fn serialize<S: Serializer>(v: &str, s: S) -> Result<S::Ok, S::Error> {
+            super::object::serialize(v, s)
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<String, D::Error> {
+            Ok(match serde_json::Value::deserialize(d)? {
+                serde_json::Value::Null => "{}".into(),
+                v => v.to_string(),
+            })
+        }
+    }
+
+    /// JSON text held as a string, written as the JSON itself; null is unset.
+    pub mod option {
+        use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error, ser};
+
+        pub fn serialize<S: Serializer>(v: &Option<String>, s: S) -> Result<S::Ok, S::Error> {
+            match v {
+                Some(text) => serde_json::from_str::<serde_json::Value>(text)
+                    .map_err(ser::Error::custom)?
+                    .serialize(s),
+                None => s.serialize_none(),
+            }
+        }
+
+        pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+            match serde_json::Value::deserialize(d)? {
+                serde_json::Value::Null => Ok(None),
+                v => serde_json::to_string(&v)
+                    .map(Some)
+                    .map_err(D::Error::custom),
+            }
+        }
+    }
+}
+
+/// Canonical proto3 JSON, read and written through [`DESCRIPTOR_SET`].
+///
+/// Only the spelling [`to_value`](json::to_value) writes is read: the proto's
+/// field names, enum value names, integers as numbers. proto3 JSON also allows
+/// lowerCamelCase, enum numbers and quoted integers, which proto-zod refuses,
+/// so this refuses them too. A null reads as the field's default. The serde
+/// derives on the generated types predate this and write enums as numbers.
+#[cfg(feature = "json")]
+pub mod json {
+    use std::sync::OnceLock;
+
+    use prost::{Message, Name};
+    use prost_reflect::{
+        DescriptorPool, DynamicMessage, Kind, MessageDescriptor, SerializeOptions,
+    };
+    use serde_json::Value;
+
+    #[derive(Debug)]
+    pub enum Error {
+        UnknownMessage(String),
+        NotCanonical(String),
+        Json(serde_json::Error),
+        Decode(prost::DecodeError),
+    }
+
+    impl std::fmt::Display for Error {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                Self::UnknownMessage(name) => write!(f, "{name} is not in the descriptor set"),
+                Self::NotCanonical(why) => write!(f, "{why}"),
+                Self::Json(e) => write!(f, "{e}"),
+                Self::Decode(e) => write!(f, "{e}"),
+            }
+        }
+    }
+
+    impl std::error::Error for Error {
+        fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+            match self {
+                Self::UnknownMessage(_) | Self::NotCanonical(_) => None,
+                Self::Json(e) => Some(e),
+                Self::Decode(e) => Some(e),
+            }
+        }
+    }
+
+    pub fn pool() -> &'static DescriptorPool {
+        static POOL: OnceLock<DescriptorPool> = OnceLock::new();
+        POOL.get_or_init(|| {
+            DescriptorPool::decode(super::DESCRIPTOR_SET)
+                .expect("kbve-proto's descriptor set is what buf wrote")
+        })
+    }
+
+    fn descriptor<T: Name>() -> Result<MessageDescriptor, Error> {
+        let name = T::full_name();
+        pool()
+            .get_message_by_name(&name)
+            .ok_or(Error::UnknownMessage(name))
+    }
+
+    fn canonical(desc: &MessageDescriptor, value: &Value, at: &str) -> Result<(), Error> {
+        let Value::Object(fields) = value else {
+            return Err(Error::NotCanonical(format!("{at} is not an object")));
+        };
+        for (key, value) in fields {
+            let here = format!("{at}.{key}");
+            let field = desc
+                .get_field_by_name(key)
+                .ok_or_else(|| Error::NotCanonical(format!("{here} is not a field")))?;
+            match value {
+                Value::Null => {}
+                Value::Array(items) if field.is_list() => {
+                    for (i, item) in items.iter().enumerate() {
+                        one(&field.kind(), item, &format!("{here}[{i}]"))?;
+                    }
+                }
+                Value::Object(entries) if field.is_map() => {
+                    let Kind::Message(entry) = field.kind() else {
+                        unreachable!("a map field's kind is its entry message")
+                    };
+                    let value_kind = entry.map_entry_value_field().kind();
+                    for (k, v) in entries {
+                        one(&value_kind, v, &format!("{here}.{k}"))?;
+                    }
+                }
+                _ if field.is_list() || field.is_map() => {
+                    return Err(Error::NotCanonical(format!("{here} is not a list or map")));
+                }
+                _ => one(&field.kind(), value, &here)?,
+            }
+        }
+        Ok(())
+    }
+
+    fn one(kind: &Kind, value: &Value, at: &str) -> Result<(), Error> {
+        let bad = |what: &str| Err(Error::NotCanonical(format!("{at} is not {what}")));
+        match (kind, value) {
+            (Kind::Message(m), _) => canonical(m, value, at),
+            (Kind::Enum(_), Value::String(_)) => Ok(()),
+            (Kind::Enum(_), _) => bad("an enum value name"),
+            (
+                Kind::Int32
+                | Kind::Sint32
+                | Kind::Sfixed32
+                | Kind::Uint32
+                | Kind::Fixed32
+                | Kind::Int64
+                | Kind::Sint64
+                | Kind::Sfixed64
+                | Kind::Uint64
+                | Kind::Fixed64,
+                Value::Number(_),
+            ) => Ok(()),
+            (
+                Kind::Int32
+                | Kind::Sint32
+                | Kind::Sfixed32
+                | Kind::Uint32
+                | Kind::Fixed32
+                | Kind::Int64
+                | Kind::Sint64
+                | Kind::Sfixed64
+                | Kind::Uint64
+                | Kind::Fixed64,
+                _,
+            ) => bad("a number"),
+            _ => Ok(()),
+        }
+    }
+
+    pub fn from_value<T: Message + Name + Default>(value: serde_json::Value) -> Result<T, Error> {
+        let desc = descriptor::<T>()?;
+        canonical(&desc, &value, "")?;
+        let dynamic = DynamicMessage::deserialize(desc, value).map_err(Error::Json)?;
+        dynamic.transcode_to().map_err(Error::Decode)
+    }
+
+    pub fn from_str<T: Message + Name + Default>(text: &str) -> Result<T, Error> {
+        from_value(serde_json::from_str(text).map_err(Error::Json)?)
+    }
+
+    pub fn to_value<T: Message + Name>(message: &T) -> Result<serde_json::Value, Error> {
+        let mut dynamic = DynamicMessage::new(descriptor::<T>()?);
+        dynamic.transcode_from(message).map_err(Error::Decode)?;
+        let options = SerializeOptions::new()
+            .use_proto_field_name(true)
+            .skip_default_fields(false)
+            .stringify_64_bit_integers(false);
+        dynamic
+            .serialize_with_options(serde_json::value::Serializer, &options)
+            .map_err(Error::Json)
+    }
 }

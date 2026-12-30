@@ -1,0 +1,47 @@
+{
+	"contract": {
+		"arbiter_fee": 30,
+		"contract_id": "01a2a64a-440f-be4a-7335-1da05da3fff0",
+		"created_at": "2026-12-24T04:23:34.660072+00:00",
+		"currency": "credits",
+		"escalated": false,
+		"milestones": [
+			{
+				"amount": 100,
+				"seq": 1,
+				"status": "open",
+				"title": "sketch"
+			},
+			{
+				"amount": 200,
+				"seq": 2,
+				"status": "open",
+				"title": "final"
+			}
+		],
+		"poster_id": "26cfb2c4-410d-4792-ab9d-d9b9039294db",
+		"status": "proposed",
+		"taker_id": "b47f30aa-a696-44a5-89b0-b949bcb29ecd",
+		"terms_version": 2,
+		"total": 300,
+		"updated_at": "2026-12-24T04:23:34.680826+00:00"
+	},
+	"events": [
+		{
+			"actor_id": "26cfb2c4-410d-4792-ab9d-d9b9039294db",
+			"actor_role": "poster",
+			"at": "2026-12-24T04:23:34.660072+00:00",
+			"event_id": 11,
+			"kind": "proposed",
+			"terms_version": 1
+		},
+		{
+			"actor_id": "7dfec97f-9147-4c82-b118-76b2ad6156ed",
+			"actor_role": "arbiter",
+			"at": "2026-12-24T04:23:34.680826+00:00",
+			"event_id": 16,
+			"kind": "arbiter_declined",
+			"terms_version": 2
+		}
+	]
+}
