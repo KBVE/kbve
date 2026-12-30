@@ -29,6 +29,7 @@ tools/commit
 tools/devstack
 tools/docs-claims
 tools/errors
+tools/git-mirror
 tools/item-art
 tools/kit
 tools/labels

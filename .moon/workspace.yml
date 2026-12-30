@@ -58,6 +58,9 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
+        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
+        git-mirror: 'tools/git-mirror'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
