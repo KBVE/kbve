@@ -163,6 +163,19 @@ fn wrong_length_is_rejected_and_retained() {
 }
 
 #[test]
+fn a_rejected_copy_leaves_the_buffer_untouched_and_can_be_released() {
+    let _drain = drain_guard();
+    let t = unr_chunk_submit(19, -2, 8);
+    wait_for(t);
+    let mut small = [42.0f32; 8];
+    assert!(!unsafe { unr_chunk_copy_into(t, small.as_mut_ptr(), small.len() as u32) });
+    assert_eq!(small, [42.0; 8]);
+    unr_chunk_release(t);
+    let mut right = vec![0.0f32; UNR_CHUNK_SAMPLES as usize];
+    assert!(!unsafe { unr_chunk_copy_into(t, right.as_mut_ptr(), right.len() as u32) });
+}
+
+#[test]
 fn release_frees_without_copying() {
     let _drain = drain_guard();
     let t = unr_chunk_submit(17, 6, 6);
