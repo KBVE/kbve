@@ -1,0 +1,61 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel='icon' href='data:,'>
+<title>bevy_tasker threaded smoke test</title>
+<pre id="result">Running</pre>
+<script type="module">
+import init, { start, probe, worker_count } from './threaded.js';
+
+const result = document.querySelector('#result');
+const mode = location.search.slice(1) || 'normal';
+const expectWorker = mode === 'normal';
+let worker;
+let finished = false;
+function finish(message) {
+    if (finished) return;
+    finished = true;
+    result.textContent = message;
+    worker?.terminate();
+}
+function check(condition, label) {
+    if (!condition) {
+        finish('FAIL ' + mode + ': ' + label);
+        throw new Error(label);
+    }
+}
+setTimeout(() => finish('FAIL ' + mode + ': timeout'), 10000);
+check(crossOriginIsolated, 'missing isolation headers');
+if (mode === 'fallback') Object.defineProperty(Atomics, 'waitAsync', {value: undefined});
+const seen = new Set();
+globalThis.report = (label, onWorker) => {
+    check(onWorker === (label !== 'resumed' && expectWorker), label + ' on wrong thread');
+    check(!seen.has(label), 'duplicate ' + label);
+    seen.add(label);
+    if (seen.size === 4) finish('PASS ' + mode);
+};
+let entered;
+const ready = new Promise(resolve => { entered = resolve; });
+globalThis.Worker = class extends Worker {
+    constructor(...args) {
+        super(...args);
+        worker = this;
+        this.onmessage = ({data}) => {
+            if (data === 'ready') entered();
+            else report(...data);
+        };
+    }
+};
+await init();
+const count = start(new URL('worker.js', location.href).href, new URL('threaded.js', location.href).href);
+if (mode === 'fallback') {
+    check(count === 0 && worker_count() === 0, 'started without waitAsync');
+} else {
+    await ready;
+    check(count === 1 && worker_count() === 1, 'worker never entered');
+    if (mode === 'error' || mode === 'messageerror') {
+        worker.terminate();
+        worker.dispatchEvent(new Event(mode));
+    }
+}
+probe();
+</script>

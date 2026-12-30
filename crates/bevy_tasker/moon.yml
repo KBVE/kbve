@@ -1,20 +1,33 @@
-# Task scheduling.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Cross-platform async task spawning: a thread pool on desktop, a microtask
+# queue on wasm.
 #
-# Migrated from the legacy Nx workspace at KBVE/kbve packages/rust/bevy.
-# Flattened into crates/ rather than kept under crates/bevy/: the group's
-# dependencies on each other are all sibling paths (../bevy_items), so a flat
-# layout keeps them resolving unchanged and needs no new glob.
+# Despite the name it does not depend on bevy. It is the shim the bevy crates
+# spawn through, and keeping bevy out of it is what lets the wasm path be
+# tested without a renderer.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
 
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
-
 tags: ['crates']
+
+tasks:
+    # The wasm path is the whole reason this crate exists and nothing else in
+    # the graph compiles it, so it gets checked explicitly rather than by
+    # whatever happens to depend on it.
+    check-wasm:
+        command: 'cargo check -p bevy_tasker --target wasm32-unknown-unknown'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
+
+    # This task requires nightly and rust-src in addition to the stable toolchain.
+    check-threaded:
+        command: 'sh check-threaded.sh'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)', 'check-threaded.sh']
+        options:
+            cache: false
