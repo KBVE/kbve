@@ -11,7 +11,7 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   so a glob there is exact and a new crate needs no edit here.
 #
 #   apps/ and packages/ are not. They nest unevenly -- apps/mc,
-#   apps/kbve/astro-kbve, apps/agones/arpg/server -- so covering them takes
+#   apps/kbve/astro-kbve, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
 #   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
@@ -183,7 +183,7 @@ projects:
         met: 'services/metrics'
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
-        arpg-server: 'apps/agones/arpg/server'
+        arpg-server: 'apps/arpg/server'
         axum-chuckrpg: 'apps/chuckrpg/api'
         axum-cryptothrone: 'apps/cryptothrone/api'
         discordsh-api: 'apps/discordsh/api'

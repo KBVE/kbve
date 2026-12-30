@@ -1,0 +1,21 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# arpg-server: the simgrid world behind arpg.kbve.com. Items, spells, maps and
+# npcs come from kbve_registry, the rows of docs/*db.
+layer: 'application'
+language: 'rust'
+
+tasks:
+    test:
+        inputs: ['/crates/kbve-registry/data/*.binpb']
+
+    # Without SUPABASE_URL or SUPABASE_JWT_SECRET the server accepts any token,
+    # which is for this and nothing else.
+    dev:
+        command: 'cargo run -p arpg-server'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

@@ -1,0 +1,4 @@
+version = "0.1.30"
+image = "arpg-server"
+context = "."
+publish = true

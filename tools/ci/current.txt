@@ -1,6 +1,7 @@
 # Moved folders that current.mjs cannot work out by itself. Crates and npm packages
 # do not belong here. CI always checks a moved folder when a change reaches it, and
 # an old copy only when its own folder or a moved one it directly uses changes.
+apps/arpg/server
 docker/
 packages/kbve-py
 schemas/

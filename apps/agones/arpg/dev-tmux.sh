@@ -76,7 +76,7 @@ WEBP="$(tmux split-window -h -P -F '#{pane_id}' -t "$TOP" -c "$WEB")"
 TCP="$(tmux split-window -h -P -F '#{pane_id}' -t "$BOT" -c "$WEB")"
 
 # Top-left: server (cargo-watch native, frees :7979 from docker).
-tmux send-keys -t "$TOP" "./apps/agones/arpg/server/dev.sh" C-m
+tmux send-keys -t "$TOP" "./apps/arpg/server/dev.sh" C-m
 # Top-right: web client (vite :5402).
 tmux send-keys -t "$WEBP" "npm run dev" C-m
 # Bottom-left: scratch shell (git / nx / logs).
