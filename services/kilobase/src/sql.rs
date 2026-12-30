@@ -370,3 +370,54 @@ extension_sql!(
     name = "health_check",
     requires = ["cleanup_function"]
 );
+
+// On Supabase, CREATE EXTENSION runs as supabase_admin, whose default
+// privileges in public grant anon and authenticated everything. PostgREST
+// serves public with the anon key the web bundle ships, so without this anyone
+// could rewrite or truncate the refresh schedule and call every function on it.
+// Only the background worker, connected as the bootstrap superuser, uses them.
+// Type I/O functions are left alone: Postgres never checks them.
+extension_sql!(
+    r#"
+    DO $$
+    DECLARE
+        r       RECORD;
+        v_roles TEXT := 'PUBLIC' || coalesce((
+            SELECT string_agg(', ' || quote_ident(rolname), '' ORDER BY rolname)
+              FROM pg_roles WHERE rolname IN ('anon', 'authenticated')), '');
+    BEGIN
+        FOR r IN
+            SELECT c.oid::regclass AS rel, c.relkind
+              FROM pg_depend d
+              JOIN pg_extension e ON e.oid = d.refobjid AND e.extname = 'kilobase'
+              JOIN pg_class c ON c.oid = d.objid
+             WHERE d.classid = 'pg_class'::regclass AND d.deptype = 'e'
+               AND c.relkind IN ('r', 'S', 'v', 'm')
+        LOOP
+            IF r.relkind = 'S' THEN
+                EXECUTE format('REVOKE ALL ON SEQUENCE %s FROM %s', r.rel, v_roles);
+            ELSE
+                EXECUTE format('REVOKE ALL ON TABLE %s FROM %s', r.rel, v_roles);
+            END IF;
+            IF r.relkind = 'r' THEN
+                EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', r.rel);
+            END IF;
+        END LOOP;
+
+        FOR r IN
+            SELECT p.oid::regprocedure AS fn
+              FROM pg_depend d
+              JOIN pg_extension e ON e.oid = d.refobjid AND e.extname = 'kilobase'
+              JOIN pg_proc p ON p.oid = d.objid
+             WHERE d.classid = 'pg_proc'::regclass AND d.deptype = 'e'
+               AND NOT EXISTS (SELECT 1 FROM pg_type t
+                                WHERE p.oid IN (t.typinput, t.typoutput, t.typreceive, t.typsend))
+        LOOP
+            EXECUTE format('REVOKE ALL ON FUNCTION %s FROM %s', r.fn, v_roles);
+        END LOOP;
+    END
+    $$;
+    "#,
+    name = "close_to_public",
+    finalize
+);

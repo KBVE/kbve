@@ -4,7 +4,7 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        image: kbve/kilobase:e2e
+        image: ${KILOBASE_IMAGE:-kbve/kilobase:e2e}
         environment:
             POSTGRES_PASSWORD: e2e
         volumes:

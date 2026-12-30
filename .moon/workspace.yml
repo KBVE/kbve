@@ -196,7 +196,7 @@ projects:
         irc-gateway: 'services/chat'
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
-        kilobase: 'apps/kbve/kilobase'
+        kilobase: 'services/kilobase'
         reel: 'apps/media/reel'
         rows: 'apps/rows'
 

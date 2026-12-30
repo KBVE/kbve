@@ -1,0 +1,85 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The Postgres image: supabase/postgres plus the kilobase pgrx extension,
+# pg_failover_slots and pg_durable. CNPG runs it as the supabase-cluster, and
+# schemas/sql smoke-tests its migrations against it.
+#
+# Deliberately NOT a member of the cargo workspace -- see the exclude in the
+# root Cargo.toml. Building this crate needs postgresql-server-dev-17,
+# cargo-pgrx and `cargo pgrx init` first; without them pgrx-bindgen fails with
+# "Unable to generate bindings for pg17", which reads as a broken crate rather
+# than a missing toolchain. Keeping it out is what lets `cargo check
+# --workspace` stay runnable on a laptop with no Postgres headers. The image
+# build installs that toolchain itself, so nothing is lost.
+layer: 'application'
+language: 'rust'
+stack: 'systems'
+
+# The inherited build, test and lint need that toolchain; the image build compiles
+# the extension instead.
+workspace:
+    inheritedTasks:
+        exclude: ['build', 'test', 'lint']
+
+tasks:
+    # Packages the extension into dist/ for local inspection.
+    local:
+        script: "cargo pgrx package --features pg17 --out-dir='../../dist/target/kilobase'"
+        options: { cache: false, runInCI: false }
+
+    pgrx:
+        script: 'cargo pgrx run'
+        options: { cache: false, runInCI: false }
+
+    container:
+        script: 'docker build --platform linux/amd64 -t kbve/kilobase:local .'
+        options: { cache: false, runInCI: false }
+
+    container-test:
+        script: >-
+            docker buildx build --load
+            -f services/kilobase/Dockerfile.test
+            -t kilobase-test:latest
+            services/kilobase
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    # The extension's own pg_test suite, inside the built image.
+    e2e:
+        script: 'bash kilobase_dev.sh e2e'
+        deps: ['~:container-test']
+        inputs: ['src/**/*.rs', 'Cargo.toml', 'Dockerfile.test', 'kilobase_dev.sh']
+        outputs: ['test-results/test-results.json']
+        options: { runInCI: false }
+
+    # Runs the built image through the supabase entrypoint and asserts the
+    # extensions load and pg_durable runs.
+    image-e2e:
+        script: 'bash image_e2e.sh'
+        options: { cache: false, runInCI: false }
+
+    # Starts the built image the way CNPG does -- uid 101, read-only root, the
+    # cluster's shared_preload_libraries, no entrypoint. This is the check that
+    # caught the base moving postgres to uid 100 and pg_failover_slots losing
+    # libpq, both of which image-e2e passed. Run before any publish.
+    check-cnpg-shape:
+        script: 'bash scripts/cnpg_shape_check.sh'
+        options: { cache: false, runInCI: false }
+
+    dev-test:
+        script: 'bash kilobase_dev.sh test'
+        options: { cache: false, runInCI: false }
+
+    dev-unit:
+        script: 'bash kilobase_dev.sh unit'
+        options: { cache: false, runInCI: false }
+
+    dev-results:
+        script: 'bash kilobase_dev.sh results'
+        options: { cache: false, runInCI: false }
+
+    dev-clean:
+        script: 'bash kilobase_dev.sh clean'
+        options: { cache: false, runInCI: false }

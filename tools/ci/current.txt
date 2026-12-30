@@ -6,6 +6,7 @@ packages/kbve-py
 schemas/
 services/functions/deno
 services/iot
+services/kilobase
 services/kubectl
 services/postgres-meta
 services/windmill

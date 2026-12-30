@@ -1,0 +1,12 @@
+.DS_Store
+.idea/
+/target
+*.iml
+**/*.rs.bk
+Cargo.lock
+/volumes
+/test-results
+
+# The root .gitignore excludes *.test for Go test binaries, which also catches
+# this Dockerfile. It is a build input, not an artifact.
+!Dockerfile.test

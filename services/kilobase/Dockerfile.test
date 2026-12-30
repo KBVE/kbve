@@ -1,76 +1,101 @@
 ####################
 # Kilobase Test Runner
-# Builds the extension, installs into PostgreSQL 17, and runs SQL-based e2e tests
+# Builds the extension, installs it into PostgreSQL (PG_MAJOR), and runs the
+# SQL-based e2e tests
 #
-# Usage (via Nx):
-#   nx run kilobase:container-test   # build
-#   nx run kilobase:e2e              # build + test
+# Usage:
+#   moon run kilobase:container-test   # build
+#   moon run kilobase:e2e              # build + test
 ####################
 
 ####################
 # Stage 0: Build kilobase extension (mirrors production Stage 0)
 ####################
-FROM rust:bookworm AS builder
+# PG_MAJOR mirrors the image Dockerfile: the harness is only useful if it tests
+# the same major the image ships.
+ARG PG_MAJOR=17
+# Kept equal to the image Dockerfile's RUST_BASE.
+ARG RUST_BASE=rust:1.100.0-bookworm@sha256:ade39a710ef85f3506cffcfec3e8a24ba090badef1dff2fb798f71d878833fea
+# Moves with PG_MAJOR; `17-bookworm` alone moves across minors under the test.
+ARG PG_BASE=postgres:17.12-bookworm@sha256:837bed18782820fe967067cb5328b02b0d9992c1be9a37ee0c9c492cfc03af3b
+
+FROM ${RUST_BASE} AS builder
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PG_MAJOR
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl gnupg2 lsb-release ca-certificates \
     libclang-dev pkg-config libssl-dev && \
     echo "deb http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
-    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg && \
-    apt-get update && apt-get install -y --no-install-recommends postgresql-server-dev-17 && \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /tmp/pgdg.asc && \
+    pgdg_fpr="$(gpg --show-keys --with-colons /tmp/pgdg.asc | awk -F: '$1 == "pub" { want = 1; next } want && $1 == "fpr" { print $10; want = 0 }')" && \
+    { [ "$pgdg_fpr" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ] || { echo "pgdg key fingerprint '$pgdg_fpr' unexpected" >&2; exit 1; }; } && \
+    gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg /tmp/pgdg.asc && \
+    rm /tmp/pgdg.asc && \
+    apt-get update && apt-get install -y --no-install-recommends "postgresql-server-dev-${PG_MAJOR}" && \
     rm -rf /var/lib/apt/lists/*
 
 RUN cargo install cargo-pgrx --version "=0.19.2" --locked
-RUN cargo pgrx init --pg17=/usr/bin/pg_config
+RUN cargo pgrx init "--pg${PG_MAJOR}=/usr/bin/pg_config"
 
 WORKDIR /build
 COPY . .
 
 # Build the extension package
-RUN cargo pgrx package --pg-config /usr/bin/pg_config --features pg17
+RUN cargo pgrx package --pg-config /usr/bin/pg_config --features "pg${PG_MAJOR}"
 
 # Also run unit tests during build
-RUN cargo test --lib --features pg17
+RUN cargo test --lib --features "pg${PG_MAJOR}"
 
 ####################
 # Stage 0b: pg_durable (mirrors production Stage 0b)
 ####################
-FROM rust:bookworm AS pgdurable
+FROM ${RUST_BASE} AS pgdurable
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PG_MAJOR
 
-ARG PG_DURABLE_VERSION=v0.2.5
+ARG PG_DURABLE_VERSION=v0.2.8
+ARG PG_DURABLE_COMMIT=5bbbe46216f9cf1a20a4a14fd16eb9a5b8723656
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl gnupg2 lsb-release ca-certificates git \
     libclang-dev clang pkg-config libssl-dev && \
     echo "deb http://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
-    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg && \
-    apt-get update && apt-get install -y --no-install-recommends postgresql-server-dev-17 && \
+    curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /tmp/pgdg.asc && \
+    pgdg_fpr="$(gpg --show-keys --with-colons /tmp/pgdg.asc | awk -F: '$1 == "pub" { want = 1; next } want && $1 == "fpr" { print $10; want = 0 }')" && \
+    { [ "$pgdg_fpr" = B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 ] || { echo "pgdg key fingerprint '$pgdg_fpr' unexpected" >&2; exit 1; }; } && \
+    gpg --dearmor -o /etc/apt/trusted.gpg.d/pgdg.gpg /tmp/pgdg.asc && \
+    rm /tmp/pgdg.asc && \
+    apt-get update && apt-get install -y --no-install-recommends "postgresql-server-dev-${PG_MAJOR}" && \
     rm -rf /var/lib/apt/lists/*
 
 RUN cargo install cargo-pgrx --version "=0.16.1" --locked
-RUN cargo pgrx init --pg17=/usr/bin/pg_config
+RUN cargo pgrx init "--pg${PG_MAJOR}=/usr/bin/pg_config"
 
 RUN git clone --depth 1 --branch "${PG_DURABLE_VERSION}" \
-        https://github.com/microsoft/pg_durable.git /pgdurable
+        https://github.com/microsoft/pg_durable.git /pgdurable && \
+    test "$(git -C /pgdurable rev-parse HEAD)" = "${PG_DURABLE_COMMIT}"
 
 WORKDIR /pgdurable
 
 RUN cargo pgrx package --pg-config /usr/bin/pg_config
 
 ####################
-# Stage 1: Test image — PostgreSQL 17 + kilobase .so + test runner
+# Stage 1: Test image — PostgreSQL (PG_MAJOR) + kilobase .so + test runner
 ####################
-FROM postgres:17-bookworm
+FROM ${PG_BASE}
+ARG DEBIAN_FRONTEND=noninteractive
+ARG PG_MAJOR
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libssl3 ca-certificates && rm -rf /var/lib/apt/lists/*
 
 # Copy built extension artifacts from builder
-COPY --from=builder /build/target/release/kilobase-pg17/usr/share/postgresql/17/extension/kilobase* /usr/share/postgresql/17/extension/
-COPY --from=builder /build/target/release/kilobase-pg17/usr/lib/postgresql/17/lib/kilobase.so /usr/lib/postgresql/17/lib/kilobase.so
+COPY --from=builder /build/target/release/kilobase-pg${PG_MAJOR}/usr/share/postgresql/${PG_MAJOR}/extension/kilobase* /usr/share/postgresql/${PG_MAJOR}/extension/
+COPY --from=builder /build/target/release/kilobase-pg${PG_MAJOR}/usr/lib/postgresql/${PG_MAJOR}/lib/kilobase.so /usr/lib/postgresql/${PG_MAJOR}/lib/kilobase.so
 
-COPY --from=pgdurable /pgdurable/target/release/pg_durable-pg17/usr/share/postgresql/17/extension/ /usr/share/postgresql/17/extension/
-COPY --from=pgdurable /pgdurable/target/release/pg_durable-pg17/usr/lib/postgresql/17/lib/ /usr/lib/postgresql/17/lib/
+COPY --from=pgdurable /pgdurable/target/release/pg_durable-pg${PG_MAJOR}/usr/share/postgresql/${PG_MAJOR}/extension/ /usr/share/postgresql/${PG_MAJOR}/extension/
+COPY --from=pgdurable /pgdurable/target/release/pg_durable-pg${PG_MAJOR}/usr/lib/postgresql/${PG_MAJOR}/lib/ /usr/lib/postgresql/${PG_MAJOR}/lib/
 
 # Copy the SQL test script to /tests/ (NOT initdb.d — avoid double execution)
 COPY sql/test_kilobase.sql /tests/test_kilobase.sql
