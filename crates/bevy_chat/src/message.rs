@@ -117,6 +117,17 @@ fn kind_from_wire(tag: &str) -> Option<MessageKind> {
     ChatKind::from_str_name(&format!("CHAT_KIND_{tag}")).map(MessageKind::from)
 }
 
+/// The payload is the trailing ` {...}` that parses as a whole JSON object; a brace
+/// that does not start one is part of what was said.
+fn split_payload(rest: &str) -> (String, Option<serde_json::Value>) {
+    for (idx, _) in rest.match_indices(" {") {
+        if let Ok(value @ serde_json::Value::Object(_)) = serde_json::from_str(&rest[idx + 1..]) {
+            return (rest[..idx].to_owned(), Some(value));
+        }
+    }
+    (rest.to_owned(), None)
+}
+
 fn platform_to_proto(platform: &str) -> Platform {
     Platform::from_str_name(&format!("PLATFORM_{}", platform.to_uppercase()))
         .unwrap_or(Platform::Unspecified)
@@ -273,13 +284,7 @@ impl ChatMessage {
 
         let kind = kind_from_wire(kind_str)?;
 
-        let (content, payload) = if let Some(idx) = rest.find(" {") {
-            let (c, j) = rest.split_at(idx);
-            let payload = serde_json::from_str(j.trim()).ok();
-            (c.to_owned(), payload)
-        } else {
-            (rest.to_owned(), None)
-        };
+        let (content, payload) = split_payload(rest);
 
         Some(Self {
             kind,
@@ -423,6 +428,23 @@ mod tests {
         let parsed = ChatMessage::from_irc_privmsg("#world-events", text).unwrap();
         assert_eq!(parsed.kind, MessageKind::Kill);
         assert!(parsed.payload.is_some());
+    }
+
+    #[test]
+    fn a_brace_in_chat_is_not_a_payload() {
+        let parsed =
+            ChatMessage::from_irc_privmsg("#general", "[CHAT] Ana@discord: hi {friend} ok")
+                .unwrap();
+        assert_eq!(parsed.content, "hi {friend} ok");
+        assert!(parsed.payload.is_none());
+
+        let parsed = ChatMessage::from_irc_privmsg(
+            "#general",
+            r#"[EVENT:KILL] Hero@mc: {braces} too {"xp": {"n": 1}}"#,
+        )
+        .unwrap();
+        assert_eq!(parsed.content, "{braces} too");
+        assert_eq!(parsed.payload, Some(serde_json::json!({"xp": {"n": 1}})));
     }
 
     #[test]

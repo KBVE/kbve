@@ -1,13 +1,19 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader, Lines, ReadHalf, WriteHalf};
 use tokio::net::TcpStream;
 use tokio::sync::{Mutex, broadcast, mpsc};
+use tokio::task::JoinHandle;
 
 use crate::config::{IrcConfig, IrcTransport};
 use crate::message::ChatMessage;
 
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
+const DISCONNECT_TIMEOUT: Duration = Duration::from_secs(2);
+const QUIT: &str = "QUIT :bevy_chat disconnecting";
+
+/// Prefix of the error [`ChatClient::connect`] gives when the server answers `433`.
+pub(crate) const NICK_IN_USE: &str = "IRC nick in use";
 
 /// Gateways and upstream Ergo reset silent WebSocket links after roughly
 /// 60-120 seconds, so keepalive `PING`s go out well inside that floor.
@@ -27,10 +33,15 @@ pub struct ChatClient {
     tx: broadcast::Sender<ChatMessage>,
     writer: Arc<Mutex<Option<Writer>>>,
     last_line: Arc<std::sync::Mutex<Instant>>,
+    reader: Arc<std::sync::Mutex<Option<JoinHandle<()>>>>,
+    connect_timeout: Duration,
 }
 
+type TcpLines = Lines<BufReader<ReadHalf<TcpStream>>>;
+type TcpWriter = WriteHalf<TcpStream>;
+
 enum Writer {
-    Tcp(tokio::io::WriteHalf<TcpStream>),
+    Tcp(TcpWriter),
     Ws(mpsc::UnboundedSender<String>),
 }
 
@@ -43,6 +54,8 @@ impl ChatClient {
             tx,
             writer: Arc::new(Mutex::new(None)),
             last_line: Arc::new(std::sync::Mutex::new(Instant::now())),
+            reader: Arc::new(std::sync::Mutex::new(None)),
+            connect_timeout: CONNECT_TIMEOUT,
         }
     }
 
@@ -94,8 +107,10 @@ impl ChatClient {
     /// Connect to the IRC server, register, and join configured channels.
     /// Branches on `IrcConfig.transport` so the same `ChatClient` API works
     /// for both raw-TCP IRC servers (bot, lightyear) and WebSocket
-    /// gateways (`wss://chat.kbve.com`).
+    /// gateways (`wss://chat.kbve.com`). Over TCP it returns only once the
+    /// server has accepted the nick.
     pub async fn connect(&mut self) -> Result<(), String> {
+        self.disconnect().await;
         match self.config.transport {
             IrcTransport::Tcp => self.connect_tcp().await,
             IrcTransport::WebSocket => self.connect_ws().await,
@@ -106,32 +121,18 @@ impl ChatClient {
         let addr = format!("{}:{}", self.config.host, self.config.port);
         tracing::info!("IRC connecting to {} (tcp)", addr);
 
-        let stream = tokio::time::timeout(CONNECT_TIMEOUT, TcpStream::connect(&addr))
-            .await
-            .map_err(|_| {
-                format!(
-                    "IRC connect timed out after {:?}: {}",
-                    CONNECT_TIMEOUT, addr
-                )
-            })?
-            .map_err(|e| format!("IRC connect failed: {}", e))?;
-
-        let (reader, writer) = tokio::io::split(stream);
-
-        {
-            let mut w = self.writer.lock().await;
-            *w = Some(Writer::Tcp(writer));
-        }
-
-        if let Some(ref pass) = self.config.password {
-            self.send_raw(&format!("PASS {}", pass)).await?;
-        }
-        self.send_raw(&format!("NICK {}", self.config.nick)).await?;
-        self.send_raw(&format!("USER {} 0 * :bevy_chat client", self.config.nick))
-            .await?;
+        let (mut lines, mut writer) =
+            tokio::time::timeout(self.connect_timeout, self.register_tcp(&addr))
+                .await
+                .map_err(|_| {
+                    format!(
+                        "IRC connect timed out after {:?}: {}",
+                        self.connect_timeout, addr
+                    )
+                })??;
 
         for channel in &self.config.channels {
-            self.send_raw(&format!("JOIN {}", channel)).await?;
+            write_line(&mut writer, &format!("JOIN {}", channel)).await?;
         }
 
         tracing::info!(
@@ -140,13 +141,14 @@ impl ChatClient {
             self.config.channels.len()
         );
 
+        *self.writer.lock().await = Some(Writer::Tcp(writer));
+
         let tx = self.tx.clone();
         let nick = self.config.nick.clone();
         let writer_clone = self.writer.clone();
         let last_line = self.last_line.clone();
         Self::touch(&last_line);
-        tokio::spawn(async move {
-            let mut lines = BufReader::new(reader).lines();
+        let task = tokio::spawn(async move {
             while let Ok(Some(line)) = lines.next_line().await {
                 Self::touch(&last_line);
                 if line.starts_with("PING") {
@@ -163,8 +165,61 @@ impl ChatClient {
             tracing::warn!("IRC read loop ended (tcp)");
             Self::clear_writer(&writer_clone).await;
         });
+        self.keep_reader(task);
 
         Ok(())
+    }
+
+    /// Open the socket and register, returning once the server sends `001`.
+    async fn register_tcp(&self, addr: &str) -> Result<(TcpLines, TcpWriter), String> {
+        let stream = TcpStream::connect(addr)
+            .await
+            .map_err(|e| format!("IRC connect failed: {}", e))?;
+        let (reader, mut writer) = tokio::io::split(stream);
+        let mut lines = BufReader::new(reader).lines();
+
+        if let Some(ref pass) = self.config.password {
+            write_line(&mut writer, &format!("PASS {}", pass)).await?;
+        }
+        write_line(&mut writer, &format!("NICK {}", self.config.nick)).await?;
+        write_line(
+            &mut writer,
+            &format!("USER {} 0 * :bevy_chat client", self.config.nick),
+        )
+        .await?;
+
+        loop {
+            let line = lines
+                .next_line()
+                .await
+                .map_err(|e| format!("IRC registration read failed: {}", e))?
+                .ok_or_else(|| "IRC server closed the link before registering".to_owned())?;
+            match registration_reply(&line) {
+                Registration::Welcome => return Ok((lines, writer)),
+                Registration::NickInUse => return Err(format!("{NICK_IN_USE}: {line}")),
+                Registration::Refused => return Err(format!("IRC registration refused: {line}")),
+                Registration::Ping(params) => {
+                    write_line(&mut writer, &format!("PONG{params}")).await?
+                }
+                Registration::Pending => {}
+            }
+        }
+    }
+
+    fn keep_reader(&self, task: JoinHandle<()>) {
+        if let Ok(mut slot) = self.reader.lock() {
+            *slot = Some(task);
+        }
+    }
+
+    /// Abort the read task and wait it out, so it cannot clear a later
+    /// connection's writer.
+    async fn stop_reader(&self) {
+        let task = self.reader.lock().ok().and_then(|mut slot| slot.take());
+        if let Some(task) = task {
+            task.abort();
+            let _ = task.await;
+        }
     }
 
     /// Connect over the WebSocket gateway.
@@ -263,7 +318,7 @@ impl ChatClient {
         let writer_clone = self.writer.clone();
         let last_line = self.last_line.clone();
         Self::touch(&last_line);
-        tokio::spawn(async move {
+        let task = tokio::spawn(async move {
             while let Some(item) = stream.next().await {
                 Self::touch(&last_line);
                 let payload = match item {
@@ -311,6 +366,7 @@ impl ChatClient {
             tracing::warn!("IRC read loop ended (websocket)");
             Self::clear_writer(&writer_clone).await;
         });
+        self.keep_reader(task);
 
         Ok(())
     }
@@ -390,20 +446,62 @@ impl ChatClient {
         }))
     }
 
-    /// Disconnect from the IRC server.
+    /// Disconnect from the IRC server and end the read task.
+    ///
+    /// Bounded, since a send stalled on a dead socket holds the writer lock.
     pub async fn disconnect(&self) {
-        let mut w = self.writer.lock().await;
-        if let Some(writer) = w.as_mut() {
-            match writer {
-                Writer::Tcp(stream) => {
-                    let _ = stream.write_all(b"QUIT :bevy_chat disconnecting\r\n").await;
+        self.stop_reader().await;
+        let quit = async {
+            match self.writer.lock().await.take() {
+                Some(Writer::Tcp(mut stream)) => {
+                    let _ = write_line(&mut stream, QUIT).await;
                 }
-                Writer::Ws(tx) => {
-                    let _ = tx.send("QUIT :bevy_chat disconnecting\r\n".to_owned());
+                Some(Writer::Ws(tx)) => {
+                    let _ = tx.send(format!("{QUIT}\r\n"));
                 }
+                None => {}
             }
+        };
+        let _ = tokio::time::timeout(DISCONNECT_TIMEOUT, quit).await;
+    }
+}
+
+async fn write_line(writer: &mut TcpWriter, line: &str) -> Result<(), String> {
+    writer
+        .write_all(format!("{line}\r\n").as_bytes())
+        .await
+        .map_err(|e| format!("IRC send failed: {}", e))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Registration<'a> {
+    Pending,
+    Ping(&'a str),
+    Welcome,
+    NickInUse,
+    Refused,
+}
+
+fn registration_reply(line: &str) -> Registration<'_> {
+    // Only the command and its parameters belong in a PONG. Tags and
+    // a server prefix may themselves contain the word PING.
+    let mut body = line;
+    for prefix in ['@', ':'] {
+        if body.starts_with(prefix) {
+            let Some((_, rest)) = body.split_once(' ') else {
+                return Registration::Pending;
+            };
+            body = rest.trim_start_matches(' ');
         }
-        *w = None;
+    }
+    let command = body.split(' ').next().unwrap_or_default();
+    match command {
+        "001" => Registration::Welcome,
+        "PING" => Registration::Ping(&body[command.len()..]),
+        "433" => Registration::NickInUse,
+        // Bad nick, nick collision, bad password, banned.
+        "432" | "436" | "464" | "465" | "ERROR" => Registration::Refused,
+        _ => Registration::Pending,
     }
 }
 
@@ -426,8 +524,162 @@ fn parse_privmsg(line: &str, own_nick: &str) -> Option<ChatMessage> {
 mod tests {
     use super::*;
     use crate::message::MessageKind;
-    use tokio::io::AsyncReadExt;
     use tokio::net::TcpListener;
+
+    type Served = BufReader<TcpStream>;
+
+    async fn read_until(sock: &mut Served, prefix: &str) {
+        let mut line = String::new();
+        while !line.starts_with(prefix) {
+            line.clear();
+            assert_ne!(sock.read_line(&mut line).await.expect("read"), 0, "eof");
+        }
+    }
+
+    async fn answer(listener: &TcpListener, reply: &str) -> Served {
+        let (sock, _) = listener.accept().await.expect("accept");
+        let mut sock = BufReader::new(sock);
+        read_until(&mut sock, "USER").await;
+        sock.write_all(reply.as_bytes()).await.expect("reply");
+        sock
+    }
+
+    async fn welcome(listener: &TcpListener) -> Served {
+        let mut sock = answer(listener, ":ergo 001 probe :Welcome\r\n").await;
+        read_until(&mut sock, "JOIN").await;
+        sock
+    }
+
+    async fn probe() -> (TcpListener, ChatClient) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.expect("bind");
+        let client = ChatClient::new(IrcConfig {
+            host: "127.0.0.1".to_owned(),
+            port: listener.local_addr().expect("addr").port(),
+            nick: "probe".to_owned(),
+            ..IrcConfig::default()
+        });
+        (listener, client)
+    }
+
+    #[test]
+    fn tagged_replies_use_the_command_after_the_server_prefix() {
+        assert_eq!(
+            registration_reply("@time=123 :server 001 probe :Welcome"),
+            Registration::Welcome
+        );
+        assert_eq!(
+            registration_reply("@id=PING :server  PING :cookie PING"),
+            Registration::Ping(" :cookie PING")
+        );
+        assert_eq!(
+            registration_reply("@id=123 :server 433 * probe :In use"),
+            Registration::NickInUse
+        );
+        for line in ["@id=001", ":server", ":server NOTICE probe :001", "PINGING"] {
+            assert_eq!(registration_reply(line), Registration::Pending);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_refused_registration_is_an_error() {
+        for (reply, expected) in [
+            (
+                ":ergo 433 * probe :Nickname is already in use\r\n",
+                NICK_IN_USE,
+            ),
+            ("ERROR :Closing link\r\n", "refused"),
+        ] {
+            let (listener, mut client) = probe().await;
+            let (result, _sock) = tokio::join!(client.connect(), answer(&listener, reply));
+
+            let error = result.expect_err("refused");
+            assert!(error.contains(expected), "got {error}");
+            assert!(!client.is_connected().await);
+        }
+    }
+
+    #[tokio::test]
+    async fn a_silent_server_times_out() {
+        let (listener, mut client) = probe().await;
+        client.connect_timeout = Duration::from_millis(300);
+        let silent = async { listener.accept().await.expect("accept") };
+        let (result, _sock) = tokio::join!(client.connect(), silent);
+
+        let error = result.expect_err("no welcome");
+        assert!(error.contains("timed out"), "got {error}");
+        assert!(!client.is_connected().await);
+    }
+
+    #[tokio::test]
+    async fn a_ping_before_the_welcome_is_answered() {
+        for (ping, welcome) in [
+            ("PING :cookie\r\n", ":ergo 001 probe :Welcome\r\n"),
+            (
+                "@id=PING :server PING :cookie\r\n",
+                "@time=123 :ergo 001 probe :Welcome\r\n",
+            ),
+        ] {
+            let (listener, mut client) = probe().await;
+            let server = async {
+                let mut sock = answer(&listener, ping).await;
+                let mut reply = String::new();
+                sock.read_line(&mut reply).await.expect("pong");
+                assert_eq!(reply, "PONG :cookie\r\n");
+                sock.write_all(welcome.as_bytes()).await.expect("welcome");
+                sock
+            };
+            let (result, _sock) = tokio::join!(client.connect(), server);
+            result.expect("connect");
+            assert!(client.is_connected().await);
+            client.disconnect().await;
+        }
+    }
+
+    #[tokio::test]
+    async fn disconnect_closes_the_socket() {
+        let (listener, mut client) = probe().await;
+        let (result, mut sock) = tokio::join!(client.connect(), welcome(&listener));
+        result.expect("connect");
+
+        client.disconnect().await;
+
+        let mut rest = String::new();
+        tokio::time::timeout(Duration::from_secs(5), async {
+            while sock.read_line(&mut rest).await.expect("read") > 0 {}
+        })
+        .await
+        .expect("socket closed");
+        assert!(rest.contains("QUIT"), "got {rest:?}");
+        assert!(!client.is_connected().await);
+    }
+
+    #[tokio::test]
+    async fn a_refused_reconnect_lets_go_of_the_old_link() {
+        let (listener, mut client) = probe().await;
+        let (result, _first) = tokio::join!(client.connect(), welcome(&listener));
+        result.expect("connect");
+
+        let refusal = answer(
+            &listener,
+            ":ergo 433 * probe :Nickname is already in use\r\n",
+        );
+        let (result, _second) = tokio::join!(client.connect(), refusal);
+
+        result.expect_err("refused");
+        assert!(!client.is_connected().await);
+    }
+
+    #[tokio::test]
+    async fn disconnect_is_not_held_up_by_a_stalled_send() {
+        let (listener, mut client) = probe().await;
+        let (result, _sock) = tokio::join!(client.connect(), welcome(&listener));
+        result.expect("connect");
+        let _stalled = client.writer.clone().lock_owned().await;
+
+        tokio::time::timeout(Duration::from_secs(10), client.disconnect())
+            .await
+            .expect("bounded");
+    }
 
     /// A quiet channel is not a dead link. Subscribers only ever see
     /// `PRIVMSG`s, so anything judging health by the message stream tears
@@ -438,7 +690,7 @@ mod tests {
         let addr = listener.local_addr().expect("addr");
 
         let server = tokio::spawn(async move {
-            let (mut sock, _) = listener.accept().await.expect("accept");
+            let mut sock = welcome(&listener).await;
             tokio::time::sleep(Duration::from_millis(400)).await;
             sock.write_all(b"PING :hello\r\n").await.expect("ping");
             sock
@@ -484,8 +736,7 @@ mod tests {
         let addr = listener.local_addr().expect("addr");
 
         tokio::spawn(async move {
-            let (sock, _) = listener.accept().await.expect("accept");
-            drop(sock);
+            drop(welcome(&listener).await);
         });
 
         let mut client = ChatClient::new(IrcConfig {
@@ -526,12 +777,9 @@ mod tests {
         let addr = listener.local_addr().expect("addr");
 
         let server = tokio::spawn(async move {
-            let (first, _) = listener.accept().await.expect("first accept");
-            drop(first);
+            drop(welcome(&listener).await);
 
-            let (mut second, _) = listener.accept().await.expect("second accept");
-            let mut discard = vec![0u8; 512];
-            let _ = second.read(&mut discard).await;
+            let mut second = welcome(&listener).await;
             second
                 .write_all(b":ergo!u@h PRIVMSG #general :[CHAT] bob@discord: after reconnect\r\n")
                 .await
