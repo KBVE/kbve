@@ -25,6 +25,10 @@ out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 python3 tools/kube-policy/render.py "$out" "$@"
 if [ -z "$(ls "$out")" ]; then
+    if [ "$1" = --all ]; then
+        echo "check.sh: no app rendered; does KUBE_POLICY_REPO match the Applications' repoURL?" >&2
+        exit 1
+    fi
     echo "no app reached by this change"
     exit 0
 fi

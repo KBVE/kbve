@@ -107,7 +107,7 @@ tasks:
 
     # Every copy of Cloudflare's address ranges equals cloudflare-ranges.txt: the manifests
     # of the kube tree, when there is one, and the copies in code. KUBE_POLICY_OPEN_HOSTS
-    # names a file of the hostnames that reach the gateway without Cloudflare.
+    # names a file of the hostnames exempt from the limit.
     cloudflare-ranges-check:
         command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py'
         toolchain: 'system'

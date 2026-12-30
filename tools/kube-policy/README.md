@@ -53,7 +53,7 @@ GitHub.
 ## Environment
 
 - `KUBE_POLICY_DIR`: the kube tree, relative to the repository root. Default `kube`.
-- `KUBE_POLICY_OPEN_HOSTS`: a file of the hostnames whose DNS leads straight to the gateway, around Cloudflare: one per line, `#` starts a comment. Every other name on the gateway must be limited to Cloudflare. The file is not in the repository, since those names must not be public. Without it two made-up names stand in, so a tree that has such hosts reports them until the file is given.
+- `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. It is part of a deployment's own settings, so it is not in the repository. Without it two made-up names stand in.
 - `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that.
 - `KUBE_POLICY_TOOLS`: the directory `install-tools.sh` puts helm, kustomize and kyverno in. Default a new temporary one.
 
