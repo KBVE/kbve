@@ -1,0 +1,67 @@
+name: Images
+
+# Publishes each container image whose version is not on ghcr.io yet. main only
+# gets what passed on dev, where a pull request built and tried the image.
+# docker/base has its own workflow, as it makes two images for two CPU types.
+on:
+    push:
+        branches: [main]
+
+permissions: {}
+
+# Runs wait for each other, so two never publish one version.
+concurrency:
+    group: images
+
+jobs:
+    find:
+        name: Find new versions
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            packages: read
+        outputs:
+            images: ${{ steps.find.outputs.images }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            - id: find
+              run: |
+                  images=$(node tools/ci/images.mjs --unpublished)
+                  echo "$images"
+                  echo "images=$images" >> "$GITHUB_OUTPUT"
+
+    publish:
+        name: Publish ${{ matrix.name }} ${{ matrix.version }}
+        needs: find
+        if: needs.find.outputs.images != '[]'
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            fail-fast: false
+            matrix:
+                include: ${{ fromJSON(needs.find.outputs.images) }}
+        env:
+            IMAGE: ghcr.io/kbve/kbve/${{ matrix.name }}:${{ matrix.version }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: sh tools/ci/build-image.sh "$FOLDER" "$CONTEXT" "$IMAGE"
+              env:
+                  FOLDER: ${{ matrix.folder }}
+                  CONTEXT: ${{ matrix.context }}
+            - name: Log in to ghcr.io
+              env:
+                  TOKEN: ${{ github.token }}
+              run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            - run: docker push "$IMAGE"

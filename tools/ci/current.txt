@@ -3,6 +3,7 @@
 # an old copy only when its own folder or a moved one it directly uses changes.
 docker/
 schemas/
+services/postgres-meta
 tools/ci
 tools/commit
 tools/labels

@@ -282,6 +282,7 @@ projects:
 
         # Umbrellas: a site, its service and its suite behind one id
         cityvote: 'apps/cityvote'
+        postgres-meta: 'services/postgres-meta'
         chuckrpg: 'apps/chuckrpg'
         cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
