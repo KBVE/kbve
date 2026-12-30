@@ -1,8 +1,8 @@
 //! Desktop async runtime — lightweight thread pool backed by crossbeam.
 //!
 //! Spawns one worker thread per CPU core. Tasks are distributed via a
-//! crossbeam unbounded channel. `spawn_local()` uses `spawn_unchecked`
-//! since the pool threads have no special thread-affinity requirements.
+//! pair of crossbeam channels. Both the future and its output cross thread
+//! boundaries and must be Send.
 //!
 //! A panicking task must not take its worker with it: unwinding out of the
 //! receive loop retires that thread for good, and once every thread has gone
@@ -116,22 +116,6 @@ where
     F::Output: Send + 'static,
 {
     spawn_on(&lanes().quick, future)
-}
-
-pub(crate) fn spawn_local<F>(future: F) -> Task<F::Output>
-where
-    F: std::future::Future + 'static,
-    F::Output: 'static,
-{
-    let lane = &lanes().long;
-    let schedule = move |runnable| {
-        let _ = lane.send(runnable);
-    };
-    // SAFETY: The thread pool workers have no thread-local state that the
-    // future could depend on. The future may run on any pool thread.
-    let (runnable, task) = unsafe { async_task::spawn_unchecked(future, schedule) };
-    runnable.schedule();
-    task
 }
 
 #[cfg(test)]

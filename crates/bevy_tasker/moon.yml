@@ -23,3 +23,11 @@ tasks:
         command: 'cargo check -p bevy_tasker --target wasm32-unknown-unknown'
         toolchains: ['rust']
         inputs: ['@group(sources)', '@group(manifests)']
+
+    # This task requires nightly and rust-src in addition to the stable toolchain.
+    check-threaded:
+        command: 'sh check-threaded.sh'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)', 'check-threaded.sh']
+        options:
+            cache: false

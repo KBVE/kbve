@@ -31,7 +31,7 @@
 //! // let result = task.await;
 //! ```
 //!
-//! For futures that aren't `Send` (e.g. ones holding `Rc` or
+//! On WASM, for futures that aren't `Send` (e.g. ones holding `Rc` or
 //! `RefCell`), use [`spawn_local`].
 
 #![cfg_attr(
@@ -142,7 +142,7 @@ where
             // Checked per spawn rather than once: the pool fills asynchronously
             // after `start_workers`, so early work takes this path and later
             // work takes the queue.
-            if worker::worker_count() == 0 {
+            if !bootstrap::can_dispatch() {
                 let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
                 let (runnable, task) = async_task::spawn(future, schedule);
                 runnable.schedule();
@@ -194,7 +194,7 @@ where
     {
         #[cfg(target_feature = "atomics")]
         {
-            if worker::worker_count() == 0 {
+            if !bootstrap::can_dispatch() {
                 let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
                 let (runnable, task) = async_task::spawn(future, schedule);
                 runnable.schedule();
@@ -219,76 +219,62 @@ where
     }
 }
 
-/// Spawn a `!Send` future pinned to the calling thread.
+/// On desktop this is an alias for [`spawn`]. The pool can resume a future
+/// on any worker, so both the future and its output must be `Send`.
 ///
-/// Use when the future captures non-`Send` state (`Rc`, `RefCell`,
-/// `*const T`, etc.) but still needs to interoperate with the runtime.
+/// ```compile_fail,E0277
+/// let data = std::rc::Rc::new(5);
+/// bevy_tasker::spawn_local(async move { *data });
+/// ```
 ///
-/// # Returns
-///
-/// An [`async_task::Task`] handle. The output type only requires
-/// `'static` — no `Send` bound on the output either.
-///
-/// # Platform behavior
-///
-/// - **Desktop** — runs on the same thread pool as [`spawn`]. The pool
-///   threads have no thread-local state the future could depend on so
-///   this is effectively `spawn` minus the `Send` bound.
-/// - **WASM + atomics** — uses `LocalRunnable` + `Atomics.waitAsync`
-///   so the future executes on its owning thread while still allowing
-///   cross-thread waking.
-/// - **WASM (no atomics)** — single-threaded; identical to [`spawn`]
-///   since `Send` is trivially satisfied.
-///
-/// # Safety
-///
-/// Internally calls `async_task::spawn_unchecked`. The unsafety is
-/// upheld by each platform's scheduler:
-///
-/// - the desktop pool has no thread-affinity requirements,
-/// - the WASM `LocalRunnable` pins to the owning thread,
-/// - single-threaded WASM has only one thread.
+/// ```compile_fail,E0277
+/// bevy_tasker::spawn_local(async { std::rc::Rc::new(5) });
+/// ```
+#[cfg(not(target_arch = "wasm32"))]
+pub fn spawn_local<F>(future: F) -> Task<F::Output>
+where
+    F: Future + Send + 'static,
+    F::Output: Send + 'static,
+{
+    spawn(future)
+}
+
+/// Run a future on the owning WASM thread. Both the future and its output
+/// may be `!Send`. A wake from a worker signals the owning event loop.
+#[cfg(target_arch = "wasm32")]
 pub fn spawn_local<F>(future: F) -> Task<F::Output>
 where
     F: Future + 'static,
     F::Output: 'static,
 {
-    #[cfg(target_arch = "wasm32")]
+    #[cfg(target_feature = "atomics")]
     {
-        #[cfg(target_feature = "atomics")]
-        {
-            use alloc::sync::Arc;
-            use job::{Job, LocalRunnable};
+        use alloc::sync::Arc;
+        use job::{Job, LocalRunnable};
 
-            let local_runnable = LocalRunnable::new();
+        let local_runnable = LocalRunnable::new();
 
-            let schedule = {
-                let lr = local_runnable.clone();
-                move |runnable| lr.schedule(runnable)
-            };
+        let schedule = {
+            let lr = local_runnable.clone();
+            move |runnable| lr.schedule(runnable)
+        };
 
-            // SAFETY: LocalRunnable ensures the runnable only executes on the
-            // owning thread.
-            let (runnable, task) = unsafe { async_task::spawn_unchecked(future, schedule) };
-            runnable.schedule();
-            queue::enqueue(Job::Local(Arc::downgrade(&local_runnable)));
-            task
-        }
-
-        #[cfg(not(target_feature = "atomics"))]
-        {
-            // Single-threaded WASM — no threading concerns, treat as send.
-            let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
-
-            // SAFETY: single-threaded — Send bound is trivially satisfied.
-            let (runnable, task) = unsafe { async_task::spawn_unchecked(future, schedule) };
-            runnable.schedule();
-            task
-        }
+        // SAFETY: LocalRunnable ensures the runnable only executes on the
+        // owning thread.
+        let (runnable, task) = unsafe { async_task::spawn_unchecked(future, schedule) };
+        runnable.schedule();
+        queue::enqueue(Job::Local(Arc::downgrade(&local_runnable)));
+        task
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(not(target_feature = "atomics"))]
     {
-        desktop::spawn_local(future)
+        // Single-threaded WASM — no threading concerns, treat as send.
+        let schedule = |runnable| queue::enqueue(job::Job::Send(runnable));
+
+        // SAFETY: single-threaded — Send bound is trivially satisfied.
+        let (runnable, task) = unsafe { async_task::spawn_unchecked(future, schedule) };
+        runnable.schedule();
+        task
     }
 }

@@ -9,11 +9,16 @@ use wasm_bindgen::JsValue;
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(inline_js = r#"
-    export function bevy_tasker_spawn_worker(worker_url, bundle_url, module, memory) {
+    export function bevy_tasker_spawn_worker(worker_url, bundle_url, module, memory, failedIndex) {
         // `type: 'module'` so the worker can import() the glue, which is an
         // ES module. Cloning a SharedArrayBuffer-backed Memory shares it
         // rather than copying -- that sharing is the whole mechanism.
         const worker = new Worker(worker_url, { type: 'module' });
+        // Recreate the view after memory growth. The flag is shared by every
+        // instance, including workers that spawn work themselves.
+        const failed = () => Atomics.store(new Int32Array(memory.buffer), failedIndex, 1);
+        worker.addEventListener('error', failed);
+        worker.addEventListener('messageerror', failed);
         worker.postMessage({ bundle: bundle_url, module, memory });
         return worker;
     }
@@ -46,6 +51,7 @@ extern "C" {
         bundle_url: &str,
         module: JsValue,
         memory: JsValue,
+        failed_index: u32,
     ) -> JsValue;
 
     fn bevy_tasker_hardware_concurrency() -> usize;
@@ -101,6 +107,14 @@ pub fn default_worker_count() -> usize {
     bevy_tasker_hardware_concurrency().saturating_sub(1).max(1)
 }
 
+// A worker can fail after it increments the entry counter. Once the host
+// reports a failure, keep new work off the shared queues for this instance.
+static FAILED: core::sync::atomic::AtomicI32 = core::sync::atomic::AtomicI32::new(0);
+
+pub(crate) fn can_dispatch() -> bool {
+    crate::worker_count() != 0 && FAILED.load(core::sync::atomic::Ordering::Acquire) == 0
+}
+
 /// Starts the worker pool. Call before `App::run`.
 ///
 /// `bundle_url` is passed rather than guessed because a project may ship
@@ -111,9 +125,7 @@ pub fn default_worker_count() -> usize {
 /// constructor, so a worker that dies later reports on the console.
 pub fn start_workers(worker_url: &str, bundle_url: &str, count: Option<usize>) -> usize {
     if !is_isolated() {
-        // Not a panic: a single-threaded run beats no run. Tasks handed to
-        // `spawn` will queue with nothing to service them, so a caller that
-        // depends on the pool should test this itself.
+        // Without shared memory, new tasks use the caller's event loop.
         web_sys_console_error(
             "bevy_tasker: this page is not cross-origin isolated, so no workers \
              can be started. Serve it with Cross-Origin-Opener-Policy: same-origin \
@@ -140,7 +152,13 @@ pub fn start_workers(worker_url: &str, bundle_url: &str, count: Option<usize>) -
     for _ in 0..count {
         // Dropped on purpose: a worker lives as long as the page, so keeping
         // the handle would mean owning a shutdown path that has no shutdown.
-        let _ = bevy_tasker_spawn_worker(worker_url, bundle_url, module.clone(), memory.clone());
+        let _ = bevy_tasker_spawn_worker(
+            worker_url,
+            bundle_url,
+            module.clone(),
+            memory.clone(),
+            FAILED.as_ptr() as u32 / 4,
+        );
     }
 
     count

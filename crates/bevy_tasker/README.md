@@ -10,7 +10,7 @@ Bevy ships its own task pools, but they assume desktop threading semantics that 
 - **WASM (no atomics)** → browser microtask queue (`queueMicrotask`); single-threaded but cooperative.
 - **WASM (atomics)** → web worker pool (`Send` futures dispatch via shared work queue) + `Atomics.waitAsync`-pinned `!Send` futures.
 
-Same [`spawn`] / [`spawn_local`] surface across all three. Returns an [`async_task::Task`] you can `await`, drop, or `cancel`.
+On desktop, [`spawn_local`] now requires a `Send` future and output, like [`spawn`]. Keep thread-bound desktop work on a local executor. Returns an [`async_task::Task`] you can `await`, drop, or `cancel`.
 
 ## Quick start
 
@@ -30,6 +30,7 @@ let local_task = spawn_local(async {
 
 # async fn _example() {
 let result = send_task.await;
+#[cfg(target_arch = "wasm32")]
 let local_result = local_task.await;
 # }
 ```
@@ -39,15 +40,15 @@ let local_result = local_task.await;
 | Item                                       | Purpose                                                                           |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
 | [`spawn`]                                  | Spawn a `Send + 'static` future. Output requires `Send + 'static`.                |
-| [`spawn_local`]                            | Spawn a `!Send` future pinned to the calling thread. Output only needs `'static`. |
-| [`worker_count`] (WASM atomics only)       | Reports active web worker count for diagnostics                                   |
+| [`spawn_local`]                            | Owner-thread execution on WASM. Desktop requires Send. |
+| [`worker_count`] (WASM atomics only)       | Reports worker entries since startup                                   |
 | [`worker_entry_point`] (WASM atomics only) | JS-side entry point for spawned web workers                                       |
 
 ## Platform matrix
 
 | Target            | `spawn()`                             | `spawn_local()`                                         |
 | ----------------- | ------------------------------------- | ------------------------------------------------------- |
-| Desktop           | Thread pool (crossbeam)               | Same pool, no thread affinity required                  |
+| Desktop           | Thread pool (crossbeam)               | Same pool, Send future and output required                  |
 | WASM (no atomics) | Microtask queue                       | Microtask queue (Send is trivially satisfied)           |
 | WASM (atomics)    | Web worker pool via shared work queue | Owning thread via `LocalRunnable` + `Atomics.waitAsync` |
 
@@ -63,3 +64,37 @@ MIT
 [`spawn_local`]: https://docs.rs/bevy_tasker/latest/bevy_tasker/fn.spawn_local.html
 [`worker_count`]: https://docs.rs/bevy_tasker/latest/bevy_tasker/fn.worker_count.html
 [`worker_entry_point`]: https://docs.rs/bevy_tasker/latest/bevy_tasker/fn.worker_entry_point.html
+
+## Threaded WebAssembly
+
+Install the pinned compiler with `rustup toolchain install nightly-2026-10-01 --profile minimal --component rust-src`.
+Run `moon run bevy_tasker:check-threaded` to compile the shared queues and notifications.
+The separate `check-wasm` task covers single-threaded builds.
+
+When a worker started by `start_workers` emits an error or messageerror,
+new calls to `spawn` and `spawn_quick` use the caller's event loop for the
+rest of that module's lifetime. The entry counter cannot detect silent
+termination. Previously queued jobs may remain pending. They are never
+replayed automatically because work may have had side effects. Applications
+that terminate workers themselves must also dispose of the pool and bound
+how long they await outstanding tasks.
+
+### Browser smoke test
+
+Use wasm-bindgen-cli 0.2.126 and the same nightly toolchain as the threaded
+check. From this crate run `sh tests/browser/build.sh`. Serve the printed
+directory on localhost with these response headers.
+
+```http
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+```
+
+In a browser with Atomics.waitAsync, load each URL below. Each page prints
+PASS and the scenario name when the normal and quick jobs run on the expected
+thread and a pending local future resumes on its owner.
+
+- `/?normal` starts one worker and wakes the local future from it.
+- `/?fallback` disables waitAsync before startup.
+- `/?error` and `/?messageerror` terminate the worker after entry and dispatch
+  the corresponding event before submitting new work.
