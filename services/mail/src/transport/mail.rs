@@ -1109,7 +1109,7 @@ mod tests {
             "body": "hello",
             "headers": [["Received", "from inside"]],
             "mime_prologue": "x",
-            "error": "send: 550 relay refused at 10.0.0.5",
+            "error": "send: 550 relay refused at 192.0.2.5",
         }) else {
             unreachable!()
         };
