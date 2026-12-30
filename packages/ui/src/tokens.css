@@ -1,0 +1,37 @@
+:root {
+	--ui-space-3xs: 2px;
+	--ui-space-2xs: 4px;
+	--ui-space-xs: 8px;
+	--ui-space-sm: 12px;
+	--ui-space-md: 16px;
+	--ui-space-lg: 24px;
+	--ui-space-xl: 40px;
+	--ui-space-2xl: 64px;
+	--ui-space-3xl: 96px;
+
+	--ui-radius-sm: 4px;
+	--ui-radius-md: 6px;
+	--ui-radius-card: 10px;
+	--ui-radius-pill: 999px;
+
+	--ui-text-xs: 0.75rem;
+	--ui-text-sm: 0.857rem;
+	--ui-text-md: 1rem;
+	--ui-text-lg: 1.143rem;
+	--ui-text-section: 1.357rem;
+	--ui-text-title: 1.857rem;
+
+	--ui-dur-micro: 120ms;
+	--ui-dur-short: 220ms;
+	--ui-dur-long: 420ms;
+	--ui-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+	--ui-ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+	--ui-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+	--ui-z-raised: 10;
+	--ui-z-dropdown: 100;
+	--ui-z-sticky: 200;
+	--ui-z-modal: 400;
+	--ui-z-toast: 500;
+	--ui-z-tooltip: 600;
+}

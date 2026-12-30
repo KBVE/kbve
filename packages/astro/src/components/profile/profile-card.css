@@ -1,0 +1,512 @@
+/*
+ * One profile card for the site: chat opens it from a nick, the hover card
+ * shows its compact form on /@name links. Inside chat it takes chat's
+ * tokens; anywhere else it falls back to the site theme.
+ *
+ *   import '@kbve/astro/components/profile/profile-card.css';
+ */
+
+.kbve-profile-card,
+.kbve-profile-card__backdrop {
+  --profile-radius: var(--chat-radius, 14px);
+  --profile-on-accent: var(--chat-on-accent, #ffffff);
+  --profile-shadow: var(
+    --chat-shadow,
+    0 16px 48px -12px
+      color-mix(in srgb, var(--sl-color-black, #000000) 60%, transparent)
+  );
+  --profile-elev-1: var(
+    --chat-elev-1,
+    color-mix(
+      in srgb,
+      var(--sl-color-text, #e7e9ee) 3%,
+      var(--sl-color-bg, #0d0e12)
+    )
+  );
+  --profile-elev-2: var(
+    --chat-elev-2,
+    color-mix(
+      in srgb,
+      var(--sl-color-text, #e7e9ee) 7%,
+      var(--sl-color-bg, #0d0e12)
+    )
+  );
+  --profile-hover: var(
+    --chat-hover,
+    color-mix(in srgb, var(--sl-color-text, #e7e9ee) 5%, transparent)
+  );
+  --profile-line: var(
+    --chat-line,
+    color-mix(in srgb, var(--sl-color-text, #e7e9ee) 10%, transparent)
+  );
+  --profile-line-accent: var(
+    --chat-line-accent,
+    color-mix(in srgb, var(--sl-color-accent, #6366f1) 45%, transparent)
+  );
+}
+
+.kbve-profile-card,
+.kbve-profile-card *,
+.kbve-profile-card__backdrop {
+  box-sizing: border-box;
+}
+
+.kbve-profile-card__backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--sl-color-bg, #0d0e12) 70%, transparent);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  padding: 24px;
+  animation: kbve-profile-fade 0.15s ease;
+}
+
+@keyframes kbve-profile-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.kbve-profile-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  border-radius: var(--profile-radius);
+  background: var(--profile-elev-1);
+  border: 1px solid var(--profile-line-accent);
+  box-shadow: var(--profile-shadow);
+  max-height: calc(100dvh - 48px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  animation: kbve-profile-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes kbve-profile-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.kbve-profile-card__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+  background: color-mix(
+    in srgb,
+    var(--sl-color-black, #000000) 35%,
+    transparent
+  );
+  color: var(--sl-color-white, #ffffff);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.kbve-profile-card__close:hover {
+  background: color-mix(
+    in srgb,
+    var(--sl-color-black, #000000) 55%,
+    transparent
+  );
+}
+
+.kbve-profile-card__banner {
+  height: 72px;
+  opacity: 0.85;
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, currentColor 80%, transparent) 0%,
+    color-mix(in srgb, currentColor 40%, transparent) 100%
+  );
+}
+
+.kbve-profile-card__body {
+  padding: 0 24px 24px;
+  text-align: center;
+  margin-top: -32px;
+  position: relative;
+}
+
+.kbve-profile-card__avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid var(--profile-elev-1);
+  background: var(--profile-elev-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--sl-color-white, #ffffff);
+  box-shadow: 0 8px 24px
+    color-mix(in srgb, var(--sl-color-black, #000000) 40%, transparent);
+}
+
+.kbve-profile-card__nick {
+  margin-top: 12px;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.kbve-profile-card__tag {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--profile-elev-2);
+  color: var(--sl-color-gray-3, #9aa0ad);
+}
+
+.kbve-profile-card__handle {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--sl-color-gray-3, #9aa0ad);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.kbve-profile-card__actions {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kbve-profile-card__avatar-wrap {
+  position: relative;
+  display: inline-block;
+}
+
+.kbve-profile-card__live {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  transform: translateX(-50%);
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e91916;
+  color: var(--profile-on-accent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 2px solid var(--profile-elev-1);
+}
+
+.kbve-profile-card__section {
+  margin-top: 16px;
+  text-align: left;
+}
+
+.kbve-profile-card__label {
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--sl-color-gray-3, #9aa0ad);
+}
+
+.kbve-profile-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kbve-profile-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--sl-color-gray-5, #3f4450);
+  background: var(--profile-elev-2);
+  color: var(--sl-color-text, #e7e9ee);
+  font-size: 12px;
+  text-decoration: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kbve-profile-card__chip b {
+  color: var(--sl-color-gray-3, #9aa0ad);
+  font-weight: 600;
+}
+
+a.kbve-profile-card__chip:hover {
+  border-color: var(--sl-color-accent, #6366f1);
+}
+
+.kbve-profile-card__chip--role {
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--sl-color-text-accent, #a5b4fc);
+}
+
+.kbve-profile-card__character {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--sl-color-text, #e7e9ee);
+}
+
+.kbve-profile-card__level {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--sl-color-accent, #6366f1);
+  color: var(--profile-on-accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kbve-profile-card__note {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--sl-color-gray-3, #9aa0ad);
+}
+
+.kbve-profile-card__retry {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--sl-color-text-accent, #a5b4fc);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.kbve-profile-card__shimmer {
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--profile-elev-2) 0%,
+    var(--profile-hover) 50%,
+    var(--profile-elev-2) 100%
+  );
+  background-size: 200% 100%;
+  animation: kbve-profile-shimmer 1.2s linear infinite;
+}
+
+.kbve-profile-card__shimmer--short {
+  width: 60%;
+}
+
+@keyframes kbve-profile-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kbve-profile-card__shimmer {
+    animation: none;
+  }
+}
+
+.kbve-profile-card__btn {
+  width: auto;
+  padding: 10px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .kbve-chat__signin {
+    padding: 0 12px 12px;
+  }
+
+  .kbve-chat__signin .kbve-chat__overlay-card {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .kbve-chat__signin .kbve-chat__overlay-actions {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 10px;
+  }
+
+  .kbve-chat__signin .kbve-profile-card__btn {
+    flex: 1;
+    padding: 10px 6px;
+  }
+
+  .kbve-chat__signin .kbve-profile-card__btn-lead {
+    display: none;
+  }
+}
+
+.kbve-chat__overlay-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+  color: var(--sl-color-text, #e7e9ee);
+}
+
+.kbve-chat__overlay-text {
+  color: var(--sl-color-gray-3, #9aa0ad);
+  font-size: 14px;
+  margin: 0 0 24px;
+  line-height: 1.5;
+}
+
+.kbve-chat__overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kbve-profile-card__btn {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--profile-line);
+  background: var(--profile-elev-2);
+  color: var(--sl-color-text, #e7e9ee);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.kbve-profile-card__btn:hover {
+  background: var(--profile-hover);
+  border-color: var(--sl-color-gray-5, #3f4450);
+}
+
+.kbve-profile-card__btn--primary {
+  background: linear-gradient(
+    135deg,
+    var(--sl-color-accent, #6366f1) 0%,
+    var(--sl-color-text-accent, #818cf8) 100%
+  );
+  border-color: var(--sl-color-accent, #6366f1);
+  color: var(--profile-on-accent);
+  box-shadow: 0 4px 12px
+    color-mix(in srgb, var(--sl-color-accent, #6366f1) 35%, transparent);
+}
+
+.kbve-profile-card--compact {
+  width: auto;
+  max-width: 18rem;
+  padding: 0.75rem 0.85rem;
+  overflow: visible;
+  animation: none;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--sl-color-text, #e7e9ee);
+}
+
+.kbve-profile-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.kbve-profile-card__names {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kbve-profile-card--compact .kbve-profile-card__avatar {
+  width: 40px;
+  height: 40px;
+  border-width: 0;
+  border-radius: 0.6rem;
+  font-size: 16px;
+  box-shadow: none;
+}
+
+.kbve-profile-card--compact .kbve-profile-card__live {
+  bottom: -6px;
+  padding: 0 5px;
+  font-size: 8px;
+  border-width: 1px;
+}
+
+.kbve-profile-card--compact .kbve-profile-card__nick {
+  margin-top: 0;
+  justify-content: flex-start;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kbve-profile-card--compact .kbve-profile-card__handle {
+  font-size: 12px;
+}
+
+.kbve-profile-card--compact .kbve-profile-card__chips {
+  margin-top: 0.55rem;
+}
+
+/* The single node the hover card shows in beside a /@name link. */
+.kbve-profile-hover {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 0.12s ease,
+    transform 0.12s ease;
+}
+
+.kbve-profile-hover[data-open="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kbve-profile-hover {
+    transition: none;
+    transform: none;
+  }
+}

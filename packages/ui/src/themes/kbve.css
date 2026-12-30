@@ -1,0 +1,30 @@
+[data-ui-theme='kbve'] {
+	color-scheme: dark;
+	--ui-paper: #121312;
+	--ui-paper-2: #0b0c0b;
+	--ui-paper-3: #1a1a1a;
+	--ui-paper-hover: #222120;
+	--ui-paper-active: #2a2622;
+	--ui-rule: #33291f;
+	--ui-rule-subtle: #241f1a;
+	--ui-ink: #f0f2f0;
+	--ui-ink-2: #f5ecd8;
+	--ui-muted: #a39b8b;
+	--ui-accent: #c9a56a;
+	--ui-accent-hover: #d9bb87;
+	--ui-accent-ink: #121312;
+	--ui-focus: #c9a56a;
+	--ui-ok: #34d399;
+	--ui-warn: #fbbf24;
+	--ui-bad: #f87171;
+	--ui-merged: #c084fc;
+	--ui-idle: #94a3b8;
+	--ui-shadow: rgba(0, 0, 0, 0.45);
+	--ui-backdrop: rgba(0, 0, 0, 0.55);
+	--ui-font-display:
+		var(--kbve-font-display-face, 'Playfair Display'), 'Georgia', ui-serif,
+		serif;
+	--ui-font-body:
+		var(--kbve-font-body-face, 'Lora'), 'Georgia', ui-serif, serif;
+	--ui-font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
