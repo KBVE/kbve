@@ -1,0 +1,19 @@
+<article class="forum-feed__item" data-key="{{ id }}" data-replies="{{ comment_count }}" data-created="{{ created_at_iso }}">
+  <div class="forum-feed__main">
+    <a class="forum-feed__item-title" href="/forum/t/{{ thread_path }}">
+      {%- if pinned %}<span class="forum-feed__pin"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>Pinned</span>{% endif -%}
+      <span>{{ title }}</span>
+    </a>
+    <p class="forum-feed__item-body">{{ body_excerpt_html|safe }}</p>
+    <p class="forum-feed__item-meta">
+      <a class="forum-feed__space" href="/forum/s/{{ space_slug }}">{{ space_name }}</a>
+      <a class="forum-feed__author" href="/@{{ author_username }}">{% if author_avatar_url.is_empty() %}<span class="fo-face" aria-hidden="true">{{ author_letter }}</span>{% else %}<img class="fo-face" src="{{ author_avatar_url }}" alt="" width="22" height="22" loading="lazy" decoding="async" referrerpolicy="no-referrer">{% endif %}@{{ author_username }}</a>
+      <time datetime="{{ created_at_iso }}">{{ created_at_human }}</time>
+    </p>
+  </div>
+  <p class="forum-feed__stat">
+    <span class="forum-feed__replies">{{ comment_count }}</span>
+    <span class="forum-feed__replies-label">{% if comment_count == 1 %}reply{% else %}replies{% endif %}</span>
+    {% if comment_count > 0 && !last_activity_iso.is_empty() %}<span class="forum-feed__latest">latest <time datetime="{{ last_activity_iso }}">{{ last_activity_human }}</time></span>{% endif %}
+  </p>
+</article>

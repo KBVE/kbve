@@ -10,18 +10,25 @@ members = [
 	'services/ballot',
 	'services/cdn',
 	'services/chat',
+	'services/chat/irc-relay',
 	'apps/agones/shim',
 	'apps/discordsh/bot',
 	'apps/discordsh/web/server',
 	'apps/kbve/axum-kbve',
 	'apps/kbve/web/server',
+	'services/agent',
 	'services/api/gate',
+	'services/api/mc',
+	'services/api/osrs',
+	'services/api/profile',
+	'services/forum',
+	'services/wallet',
 	'apps/chuckrpg/web/server',
 	'apps/cityvote/server',
 	'apps/rentearth/axum-rentearth',
 	'apps/rareicon/web/server',
 	'apps/cryptothrone/api',
-	'apps/rows',
+	'services/rows',
 	'apps/jobboard/server',
 	'services/dashboard-proxy',
 	'services/desktop-proxy',
@@ -109,6 +116,7 @@ futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
 http = "1.4.0"
 http-body-util = "0.1"
+image = { version = "0.25.9", default-features = false, features = ["png"] }
 jiff = { version = "1", default-features = false }
 jni = "0.21"
 js-sys = { version = "0.3", default-features = false }

@@ -187,6 +187,13 @@ projects:
         # where they are until each is shown to be shared rather than a
         # product's own backend.
         kbve-gate: 'services/api/gate'
+        kbve-mc: 'services/api/mc'
+        kbve-osrs: 'services/api/osrs'
+        kbve-profile: 'services/api/profile'
+        agent: 'services/agent'
+        forum: 'services/forum'
+        wallet: 'services/wallet'
+        irc-relay: 'services/chat/irc-relay'
 
         # Rust services still under apps/; the libraries moved to crates/.
         agones-shim: 'apps/agones/shim'
@@ -211,7 +218,7 @@ projects:
         kbve-kubectl: 'services/kubectl'
         kilobase: 'services/kilobase'
         reel: 'services/media/reel'
-        rows: 'apps/rows'
+        rows: 'services/rows'
 
         # Godot
         godot-friendslop: 'apps/friendslop/godot-friendslop'

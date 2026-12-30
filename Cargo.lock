@@ -500,7 +500,7 @@ dependencies = [
  "thiserror 1.0.69",
  "tokio",
  "tonic 0.12.3",
- "tonic-build 0.12.3",
+ "tonic-build",
 ]
 
 [[package]]
@@ -1408,34 +1408,6 @@ dependencies = [
  "event-listener",
  "event-listener-strategy",
  "pin-project-lite",
-]
-
-[[package]]
-name = "async-nats"
-version = "0.50.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d83a251fa1a4c9d0fe6e816b7acd60549e473e08d14f27a1d992c2675abff05f"
-dependencies = [
- "bytes",
- "futures-util",
- "memchr",
- "pin-project",
- "portable-atomic",
- "rand 0.10.2",
- "regex",
- "rustls-native-certs",
- "rustls-pki-types",
- "rustls-webpki 0.103.13",
- "serde",
- "serde_json",
- "serde_repr",
- "thiserror 2.0.27",
- "tokio",
- "tokio-rustls 0.26.4",
- "tokio-stream",
- "tokio-util",
- "tracing",
- "url",
 ]
 
 [[package]]
@@ -8026,6 +7998,7 @@ dependencies = [
  "diesel-async",
  "http-body-util",
  "kbve",
+ "kbve-proto",
  "libc",
  "reqwest 0.13.4",
  "serde",
@@ -10282,12 +10255,12 @@ dependencies = [
 
 [[package]]
 name = "irc-gateway"
-version = "0.1.32"
+version = "0.1.33"
 dependencies = [
  "anyhow",
- "async-nats",
  "axum 0.8.9",
  "axum-extra",
+ "base64 0.22.1",
  "bevy_chat",
  "dotenvy",
  "futures-util",
@@ -10295,10 +10268,12 @@ dependencies = [
  "jedi",
  "jsonwebtoken",
  "kbve",
+ "kbve-proto",
  "num_cpus",
  "serde",
  "serde_json",
  "serial_test",
+ "shieldwall",
  "socket2 0.6.5",
  "tempfile",
  "thiserror 2.0.27",
@@ -10309,6 +10284,24 @@ dependencies = [
  "tower-http 0.7.0",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "irc-relay"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "bevy_chat",
+ "jedi",
+ "kbve-proto",
+ "rustls 0.23.42",
+ "shieldwall",
+ "tokio",
+ "tokio-rustls 0.26.4",
+ "tracing",
+ "tracing-subscriber",
+ "webpki-roots 1.0.9",
 ]
 
 [[package]]
@@ -10904,6 +10897,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-agent"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "embeddb",
+ "hex",
+ "jedi",
+ "jsonwebtoken",
+ "k8s-openapi",
+ "kbve",
+ "kbve-proto",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tempfile",
+ "tokio",
+ "tower 0.5.3",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
 name = "kbve-ballot"
 version = "0.1.0"
 dependencies = [
@@ -10972,6 +10990,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-forum"
+version = "0.1.5"
+dependencies = [
+ "anyhow",
+ "askama",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "futures-util",
+ "hex",
+ "holy",
+ "http-body-util",
+ "jedi",
+ "jsonwebtoken",
+ "kbve",
+ "kbve-proto",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "kbve-gate"
 version = "0.1.9"
 dependencies = [
@@ -11002,6 +11047,31 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+]
+
+[[package]]
+name = "kbve-mc"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "dashmap 6.2.1",
+ "futures-util",
+ "http-body-util",
+ "jedi",
+ "jiff 1.1.1",
+ "kbve",
+ "kbve-proto",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]
@@ -11066,6 +11136,50 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-osrs"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "kbve-profile"
+version = "0.1.1"
+dependencies = [
+ "ab_glyph",
+ "anyhow",
+ "askama",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "dashmap 6.2.1",
+ "http-body-util",
+ "image",
+ "jedi",
+ "jsonwebtoken",
+ "kbve",
+ "kbve-proto",
+ "regex",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "kbve-proto"
 version = "0.1.0"
 dependencies = [
@@ -11104,6 +11218,35 @@ dependencies = [
  "serde",
  "serde_json",
  "ulid",
+]
+
+[[package]]
+name = "kbve-wallet"
+version = "0.1.3"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "base64 0.22.1",
+ "bytes",
+ "diesel",
+ "diesel-async",
+ "hmac 0.13.0",
+ "http-body-util",
+ "jedi",
+ "jiff 1.1.1",
+ "jsonwebtoken",
+ "kbve",
+ "kbve-proto",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.11.0",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
 ]
 
 [[package]]
@@ -13138,7 +13281,7 @@ dependencies = [
 
 [[package]]
 name = "met"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ahash 0.8.12",
  "anyhow",
@@ -13146,9 +13289,15 @@ dependencies = [
  "dotenvy",
  "hex",
  "jedi",
+ "jiff 1.1.1",
+ "jsonwebtoken",
  "kbve",
+ "kbve-cron",
+ "kbve-proto",
  "metrics",
  "parking_lot",
+ "regex",
+ "reqwest 0.13.4",
  "serde",
  "serde_json",
  "sha2 0.11.0",
@@ -15739,13 +15888,9 @@ dependencies = [
  "log",
  "multimap",
  "petgraph 0.8.3",
- "prettyplease",
  "prost 0.14.4",
  "prost-types 0.14.4",
- "pulldown-cmark 0.13.4",
- "pulldown-cmark-to-cmark",
  "regex",
- "syn 2.0.119",
  "tempfile",
 ]
 
@@ -15867,15 +16012,6 @@ name = "pulldown-cmark-escape"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "007d8adb5ddab6f8e3f491ac63566a7d5002cc7ed73901f72057943fa71ae1ae"
-
-[[package]]
-name = "pulldown-cmark-to-cmark"
-version = "22.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50793def1b900256624a709439404384204a5dc3a6ec580281bfaac35e882e90"
-dependencies = [
- "pulldown-cmark 0.13.4",
-]
 
 [[package]]
 name = "pxfm"
@@ -16987,7 +17123,7 @@ dependencies = [
 
 [[package]]
 name = "rows"
-version = "0.1.39"
+version = "0.1.40"
 dependencies = [
  "anyhow",
  "argon2",
@@ -17008,11 +17144,13 @@ dependencies = [
  "kbve",
  "kube",
  "lapin",
+ "metrics",
  "prost 0.14.4",
  "prost-types 0.14.4",
  "rustls 0.23.42",
  "serde",
  "serde_json",
+ "sha2 0.11.0",
  "sqlx",
  "thiserror 2.0.27",
  "tikv-jemallocator",
@@ -17020,7 +17158,6 @@ dependencies = [
  "tokio-stream",
  "tonic 0.14.6",
  "tonic-prost",
- "tonic-prost-build",
  "tower 0.5.3",
  "tower-http 0.7.0",
  "tracing",
@@ -20345,18 +20482,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tonic-build"
-version = "0.14.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c68f61875ac5293cf72e6c8cf0158086428c82c37229e98c840878f1706b0322"
-dependencies = [
- "prettyplease",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "tonic-health"
 version = "0.14.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -20378,22 +20503,6 @@ dependencies = [
  "bytes",
  "prost 0.14.4",
  "tonic 0.14.6",
-]
-
-[[package]]
-name = "tonic-prost-build"
-version = "0.14.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "654e5643eff75d7f8c99197ce1440ed19a3474eada74c12bbac488b2cafdae27"
-dependencies = [
- "prettyplease",
- "proc-macro2",
- "prost-build 0.14.4",
- "prost-types 0.14.4",
- "quote",
- "syn 2.0.119",
- "tempfile",
- "tonic-build 0.14.6",
 ]
 
 [[package]]
@@ -21489,15 +21598,8 @@ dependencies = [
  "serde_json",
  "url",
  "utoipa",
- "utoipa-swagger-ui-vendored",
  "zip 9.10.1",
 ]
-
-[[package]]
-name = "utoipa-swagger-ui-vendored"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "552a64d6a0d251ae28bc021838800943cce60c9ec2e60ff331f54e79f696268f"
 
 [[package]]
 name = "uuid"

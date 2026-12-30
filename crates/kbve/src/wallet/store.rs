@@ -9,17 +9,58 @@
 //! pool so the lazy-provision trigger fires, mirroring market.rs. The buy
 //! write mints an inventory.item after an authoritative credit debit.
 
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{Ts, to_pg};
 use diesel::OptionalExtension;
 use diesel::QueryableByName;
 use diesel::sql_query;
 use diesel::sql_types::{Jsonb, Nullable, Text, Timestamptz};
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::client::{WalletClient, set_user_claims};
 use super::error::{Result, WalletError};
 use super::types::*;
+
+/// What the running transaction has just charged for order `$1`. A replayed key
+/// answers with an older order, which has no row here. `now()` is the
+/// transaction's own time, so the cursor starts at the new row.
+const NEW_ORDER_CHARGE: &str = "SELECT unit_price, credits_amount AS total, currency \
+     FROM public.proxy_store_my_orders_readonly(1, now(), $1 + 1) \
+     WHERE order_id = $1 AND created_at = now()";
+
+/// The same for the item `$1`; one already owned is not charged for.
+const NEW_PURCHASE_CHARGE: &str = "SELECT price AS unit_price, price AS total, currency \
+     FROM public.proxy_store_my_purchases_readonly(100, now(), 9223372036854775807) \
+     WHERE item_id = $1 AND created_at = now() AND result_kind = 'minted'";
+
+#[derive(QueryableByName)]
+struct ChargeDb {
+    #[diesel(sql_type = diesel::sql_types::BigInt)]
+    unit_price: i64,
+    #[diesel(sql_type = diesel::sql_types::BigInt)]
+    total: i64,
+    #[diesel(sql_type = Text)]
+    currency: String,
+}
+
+/// An error here rolls the charge back.
+fn as_shown(charge: Option<ChargeDb>, expected: Option<StoreTotal>) -> Result<()> {
+    let Some(c) = charge else { return Ok(()) };
+    let now = StoreTotal {
+        total: c.total,
+        currency: CurrencyKind::from_pg(&c.currency).ok_or_else(|| {
+            WalletError::InvalidArgument(format!("unknown currency: {}", c.currency))
+        })?,
+    };
+    if expected == Some(now) {
+        return Ok(());
+    }
+    Err(WalletError::PriceChanged {
+        unit_price: c.unit_price,
+        now,
+    })
+}
 
 #[derive(QueryableByName)]
 struct ProductRowDb {
@@ -41,8 +82,8 @@ struct ProductRowDb {
     asset_ref: serde_json::Value,
     #[diesel(sql_type = diesel::sql_types::BigInt)]
     variant_count: i64,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -63,8 +104,8 @@ struct ProductDetailRowDb {
     fulfillment: String,
     #[diesel(sql_type = Jsonb)]
     asset_ref: serde_json::Value,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
     #[diesel(sql_type = Jsonb)]
     variants: serde_json::Value,
 }
@@ -79,8 +120,8 @@ struct EntitlementRowDb {
     product_id: Uuid,
     #[diesel(sql_type = Nullable<Text>)]
     title: Option<String>,
-    #[diesel(sql_type = Timestamptz)]
-    granted_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    granted_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -129,10 +170,10 @@ struct OrderRowDb {
     status: String,
     #[diesel(sql_type = Jsonb)]
     tracking: serde_json::Value,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -155,10 +196,10 @@ struct OrderStaffRowDb {
     shipping_address: serde_json::Value,
     #[diesel(sql_type = Jsonb)]
     tracking: serde_json::Value,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
 }
 
 fn map_order(r: OrderRowDb) -> Result<StoreOrderRow> {
@@ -186,7 +227,7 @@ fn map_order(r: OrderRowDb) -> Result<StoreOrderRow> {
 async fn my_orders_async(
     conn: &mut AsyncPgConnection,
     limit: i32,
-    before_created_at: Option<DateTime<Utc>>,
+    before_created_at: Option<Timestamp>,
     before_id: Option<i64>,
 ) -> Result<Vec<StoreOrderRow>> {
     let rows: Vec<OrderRowDb> = sql_query(
@@ -197,7 +238,7 @@ async fn my_orders_async(
          FROM public.proxy_store_my_orders_readonly($1, $2, $3)",
     )
     .bind::<diesel::sql_types::Integer, _>(limit)
-    .bind::<Nullable<Timestamptz>, _>(before_created_at)
+    .bind::<Nullable<Timestamptz>, _>(before_created_at.map(to_pg))
     .bind::<Nullable<diesel::sql_types::BigInt>, _>(before_id)
     .get_results(conn)
     .await
@@ -225,8 +266,8 @@ struct PurchaseRowDb {
     result_kind: String,
     #[diesel(sql_type = Nullable<diesel::sql_types::BigInt>)]
     ledger_id: Option<i64>,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
 }
 
 fn map_purchase(r: PurchaseRowDb) -> Result<StorePurchaseRow> {
@@ -249,7 +290,7 @@ fn map_purchase(r: PurchaseRowDb) -> Result<StorePurchaseRow> {
 async fn my_purchases_async(
     conn: &mut AsyncPgConnection,
     limit: i32,
-    before_created_at: Option<DateTime<Utc>>,
+    before_created_at: Option<Timestamp>,
     before_id: Option<i64>,
 ) -> Result<Vec<StorePurchaseRow>> {
     let rows: Vec<PurchaseRowDb> = sql_query(
@@ -258,7 +299,7 @@ async fn my_purchases_async(
          FROM public.proxy_store_my_purchases_readonly($1, $2, $3)",
     )
     .bind::<diesel::sql_types::Integer, _>(limit)
-    .bind::<Nullable<Timestamptz>, _>(before_created_at)
+    .bind::<Nullable<Timestamptz>, _>(before_created_at.map(to_pg))
     .bind::<Nullable<diesel::sql_types::BigInt>, _>(before_id)
     .get_results(conn)
     .await
@@ -280,14 +321,14 @@ struct InventoryItemRowDb {
     nbt: serde_json::Value,
     #[diesel(sql_type = Text)]
     state: String,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
 }
 
 async fn my_inventory_async(
     conn: &mut AsyncPgConnection,
     limit: i32,
-    before_created_at: Option<DateTime<Utc>>,
+    before_created_at: Option<Timestamp>,
     before_id: Option<Uuid>,
 ) -> Result<Vec<InventoryItemRow>> {
     let rows: Vec<InventoryItemRowDb> = sql_query(
@@ -295,7 +336,7 @@ async fn my_inventory_async(
          FROM public.proxy_inventory_list_held($1, $2, $3)",
     )
     .bind::<diesel::sql_types::Integer, _>(limit)
-    .bind::<Nullable<Timestamptz>, _>(before_created_at)
+    .bind::<Nullable<Timestamptz>, _>(before_created_at.map(to_pg))
     .bind::<Nullable<diesel::sql_types::Uuid>, _>(before_id)
     .get_results(conn)
     .await
@@ -485,6 +526,13 @@ impl WalletClient {
                         .get_result(conn)
                         .await
                         .map_err(WalletError::from_diesel)?;
+                let charge = sql_query(NEW_ORDER_CHARGE)
+                    .bind::<diesel::sql_types::BigInt, _>(row.value)
+                    .get_result(conn)
+                    .await
+                    .optional()
+                    .map_err(WalletError::from_diesel)?;
+                as_shown(charge, req.expected)?;
                 Ok(row.value)
             })
             .await
@@ -494,7 +542,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StoreOrderRow>> {
         match self
@@ -514,7 +562,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StoreOrderRow>> {
         let mut conn = self.read().await?;
@@ -531,7 +579,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StoreOrderRow>> {
         let mut conn = self.write().await?;
@@ -548,7 +596,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StorePurchaseRow>> {
         match self
@@ -568,7 +616,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StorePurchaseRow>> {
         let mut conn = self.read().await?;
@@ -585,7 +633,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<StorePurchaseRow>> {
         let mut conn = self.write().await?;
@@ -602,7 +650,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<Uuid>,
     ) -> Result<Vec<InventoryItemRow>> {
         match self
@@ -622,7 +670,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<Uuid>,
     ) -> Result<Vec<InventoryItemRow>> {
         let mut conn = self.read().await?;
@@ -639,7 +687,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<Uuid>,
     ) -> Result<Vec<InventoryItemRow>> {
         let mut conn = self.write().await?;
@@ -882,6 +930,13 @@ impl WalletClient {
                     .get_result(conn)
                     .await
                     .map_err(WalletError::from_diesel)?;
+                let charge = sql_query(NEW_PURCHASE_CHARGE)
+                    .bind::<diesel::sql_types::Uuid, _>(row.value)
+                    .get_result(conn)
+                    .await
+                    .optional()
+                    .map_err(WalletError::from_diesel)?;
+                as_shown(charge, req.expected)?;
                 Ok(row.value)
             })
             .await

@@ -1,10 +1,9 @@
 pub mod ergo;
-pub mod filter;
+pub mod firewall;
 pub mod history;
 pub mod irc;
 pub mod kv;
 pub mod minechat;
-pub mod ratelimit;
 pub mod rest;
+pub mod sasl;
 pub mod websocket;
-pub mod wowchat;

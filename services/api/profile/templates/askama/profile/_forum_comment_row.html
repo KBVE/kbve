@@ -1,0 +1,7 @@
+<a class="profile-forum__row" href="/forum/t/{{ thread_id }}#c{{ id }}">
+  <span class="profile-forum__row-title">{{ excerpt }}</span>
+  <span class="profile-forum__row-meta">
+    <time datetime="{{ created_at }}">{{ created_at_human }}</time>
+    <span>{{ score }} {% if score == 1 %}point{% else %}points{% endif %}</span>
+  </span>
+</a>

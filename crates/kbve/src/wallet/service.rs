@@ -1,9 +1,10 @@
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{NullableTs, Ts};
 use diesel::QueryableByName;
 use diesel::result::OptionalExtension;
 use diesel::sql_query;
 use diesel::sql_types::{BigInt, Bool, Integer, Jsonb, Nullable, SmallInt, Text, Timestamptz};
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::client::{WalletClient, set_user_claims};
@@ -349,10 +350,10 @@ struct FirecrackerHoldRowDb {
     amount: i64,
     #[diesel(sql_type = BigInt)]
     watermark: i64,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
 }
 
 impl From<FirecrackerHoldRowDb> for FirecrackerHoldRow {
@@ -485,10 +486,10 @@ struct FirecrackerDeploymentRowDb {
     idle_ttl_secs: i32,
     #[diesel(sql_type = Jsonb)]
     spec: serde_json::Value,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    destroyed_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    destroyed_at: Option<Timestamp>,
     #[diesel(sql_type = Nullable<Text>)]
     destroy_reason: Option<String>,
     #[diesel(sql_type = Nullable<BigInt>)]
@@ -614,10 +615,10 @@ struct FirecrackerDeploymentStatsDb {
     live_deployments: i64,
     #[diesel(sql_type = BigInt)]
     total_credits_spent: i64,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    earliest_deployment_at: Option<DateTime<Utc>>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    latest_deployment_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    earliest_deployment_at: Option<Timestamp>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    latest_deployment_at: Option<Timestamp>,
 }
 
 async fn firecracker_deployment_stats_async(

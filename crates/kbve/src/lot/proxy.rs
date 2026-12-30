@@ -5,7 +5,6 @@
 //! `request.jwt.claims` set so RLS / auth.uid()-based ownership checks
 //! succeed.
 
-use chrono::{DateTime, Utc};
 use diesel::QueryableByName;
 use diesel::sql_query;
 use diesel::sql_types::{BigInt, Bool, Integer, Nullable, SmallInt, Text, Timestamptz};
@@ -325,6 +324,7 @@ impl LotClient {
         user_id: Uuid,
         lot_id: String,
         idempotency_key: Uuid,
+        expected: ShownPrice,
     ) -> Result<String> {
         let mut conn = self.inner.write().await.map_err(LotError::Wallet)?;
         let inner: &mut AsyncPgConnection = &mut conn;
@@ -334,9 +334,11 @@ impl LotClient {
                     .await
                     .map_err(LotError::Wallet)?;
                 let r: PurchaseLotRowDb =
-                    sql_query("SELECT public.proxy_purchase_lot($1, $2) AS purchase_id")
+                    sql_query("SELECT public.proxy_purchase_lot($1, $2, $3, $4) AS purchase_id")
                         .bind::<Text, _>(lot_id)
                         .bind::<diesel::sql_types::Uuid, _>(idempotency_key)
+                        .bind::<Nullable<BigInt>, _>(expected.credits)
+                        .bind::<Nullable<BigInt>, _>(expected.khash)
                         .get_result(c)
                         .await
                         .map_err(LotError::from_diesel)?;
@@ -638,11 +640,6 @@ async fn list_viewport_async(
             })
         })
         .collect()
-}
-
-#[allow(dead_code)]
-fn ts_to_string(ts: DateTime<Utc>) -> String {
-    ts.to_rfc3339()
 }
 
 #[cfg(test)]

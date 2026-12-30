@@ -1,0 +1,29 @@
+# check=skip=FromPlatformFlagConstDisallowed
+# kbve-mc: /api/v1/mc for kbve.com. Context is the workspace root, because
+# cargo loads every member's manifest to build one of them.
+
+FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS builder
+
+WORKDIR /app
+
+COPY . .
+
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=kbve-mc-cargo-registry \
+    --mount=type=cache,target=/usr/local/cargo/git,id=kbve-mc-cargo-git \
+    --mount=type=cache,target=/usr/local/sccache,id=kbve-mc-sccache \
+    --mount=type=cache,target=/app/target,id=kbve-mc-target \
+    cargo build --release -p kbve-mc && \
+    strip target/release/kbve-mc && \
+    cp target/release/kbve-mc /app/kbve-mc
+
+FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-runtime:0.2.8 AS runtime
+
+COPY --from=builder --chown=10001:10001 /app/kbve-mc /app/kbve-mc
+
+ENV HTTP_HOST=0.0.0.0 \
+    PORT=8080 \
+    RUST_LOG=info
+
+EXPOSE 8080
+
+ENTRYPOINT ["/app/kbve-mc"]

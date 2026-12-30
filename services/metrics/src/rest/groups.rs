@@ -4,25 +4,15 @@ use axum::Json;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
+use jedi::api_key::ApiKeyError;
 use kbve::gate::AuthError;
-use serde::Deserialize;
+use kbve_proto::kbve::clickhouse::v1 as wire;
+use serde::Serialize;
+use serde::de::DeserializeOwned;
 use serde_json::json;
 
+use crate::auth::ReadDenied;
 use crate::state::AppState;
-
-#[derive(Deserialize)]
-pub struct GroupsParams {
-    project: Option<String>,
-    limit: Option<u32>,
-    since_hours: Option<u32>,
-}
-
-#[derive(Deserialize)]
-pub struct EventsParams {
-    fingerprint: String,
-    project: Option<String>,
-    limit: Option<u32>,
-}
 
 fn quote(value: &str) -> String {
     format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'"))
@@ -42,7 +32,7 @@ fn clamp(limit: Option<u32>, fallback: u32) -> u32 {
 /// rows while implying it read more.
 const MAX_SINCE_HOURS: u32 = 24 * 30;
 
-fn window_predicate(since_hours: Option<u32>) -> Option<String> {
+pub(crate) fn window_predicate(since_hours: Option<u32>) -> Option<String> {
     let hours = since_hours?.clamp(1, MAX_SINCE_HOURS);
     Some(format!("timestamp >= now() - INTERVAL {hours} HOUR"))
 }
@@ -55,7 +45,7 @@ fn cap_project(project: Option<String>) -> Option<String> {
 
 /// Fingerprints are server-generated hex (see telemetry::fingerprint); reject
 /// anything that isn't, so the read path can't be probed with arbitrary input.
-fn valid_fingerprint(fp: &str) -> bool {
+pub(crate) fn valid_fingerprint(fp: &str) -> bool {
     !fp.is_empty() && fp.len() <= 64 && fp.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
@@ -63,7 +53,7 @@ fn bad_request(msg: &str) -> Response {
     (StatusCode::BAD_REQUEST, Json(json!({ "error": msg }))).into_response()
 }
 
-fn auth_status(err: &AuthError) -> StatusCode {
+fn session_status(err: &AuthError) -> StatusCode {
     match err {
         AuthError::MissingToken | AuthError::InvalidToken(_) | AuthError::TokenExpired => {
             StatusCode::UNAUTHORIZED
@@ -80,8 +70,29 @@ fn auth_status(err: &AuthError) -> StatusCode {
 #[allow(clippy::result_large_err)]
 async fn authorize(app: &AppState, headers: &HeaderMap) -> Result<(), Response> {
     match &app.auth {
-        Some(auth) => auth.require_staff(headers).await.map(|_| ()).map_err(|e| {
-            (auth_status(&e), Json(json!({ "error": e.to_string() }))).into_response()
+        Some(auth) => auth.require_reader(headers).await.map_err(|denied| {
+            let (status, error) = match denied {
+                ReadDenied::Session(e) => (session_status(&e), e.to_string()),
+                ReadDenied::Key(ApiKeyError::Invalid) => {
+                    (StatusCode::UNAUTHORIZED, "invalid api key".into())
+                }
+                ReadDenied::Key(ApiKeyError::MissingScope(scope)) => (
+                    StatusCode::FORBIDDEN,
+                    format!("api key lacks scope {scope}"),
+                ),
+                ReadDenied::Key(ApiKeyError::Unavailable(why)) => {
+                    tracing::warn!(error = %why, "api key resolution failed");
+                    (
+                        StatusCode::SERVICE_UNAVAILABLE,
+                        "authentication unavailable".into(),
+                    )
+                }
+                ReadDenied::KeysOff => (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "api keys not configured".into(),
+                ),
+            };
+            (status, Json(json!({ "error": error }))).into_response()
         }),
         None => Err((
             StatusCode::SERVICE_UNAVAILABLE,
@@ -91,15 +102,27 @@ async fn authorize(app: &AppState, headers: &HeaderMap) -> Result<(), Response> 
     }
 }
 
-const QUERY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
+pub(crate) const QUERY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 
-async fn query(app: &AppState, sql: String, key: &str) -> Response {
+/// Rows that do not fit the kbve.clickhouse.v1 message are a 502, not a
+/// reshaped answer.
+async fn query<Row, Body>(app: &AppState, sql: String, into: fn(Vec<Row>) -> Body) -> Response
+where
+    Row: DeserializeOwned,
+    Body: Serialize,
+{
     match tokio::time::timeout(QUERY_TIMEOUT, app.ch.execute_select(&sql)).await {
-        Ok(Ok(rows)) => {
-            let mut body = serde_json::Map::new();
-            body.insert(key.to_string(), json!(rows));
-            (StatusCode::OK, Json(serde_json::Value::Object(body))).into_response()
-        }
+        Ok(Ok(rows)) => match serde_json::from_value::<Vec<Row>>(serde_json::Value::Array(rows)) {
+            Ok(rows) => (StatusCode::OK, Json(into(rows))).into_response(),
+            Err(e) => {
+                tracing::error!(error = %e, "telemetry rows do not fit the contract");
+                (
+                    StatusCode::BAD_GATEWAY,
+                    Json(json!({ "error": "unreadable rows" })),
+                )
+                    .into_response()
+            }
+        },
         Ok(Err(e)) => {
             tracing::error!(error = %e, "telemetry query failed");
             (
@@ -125,7 +148,7 @@ async fn query(app: &AppState, sql: String, key: &str) -> Response {
 pub async fn groups(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Query(p): Query<GroupsParams>,
+    Query(p): Query<wire::ClientErrorGroupsRequest>,
 ) -> Response {
     if let Err(resp) = authorize(&app, &headers).await {
         return resp;
@@ -148,7 +171,10 @@ pub async fn groups(
             groups_sql(&app.cfg.groups_view, &where_clause, limit)
         }
     };
-    query(&app, sql, "groups").await
+    query(&app, sql, |groups| wire::ClientErrorGroupsResponse {
+        groups,
+    })
+    .await
 }
 
 /// Ordered inside, stringified outside. ClickHouse resolves ORDER BY against the
@@ -166,11 +192,11 @@ fn groups_sql(view: &str, where_clause: &str, limit: u32) -> String {
 }
 
 /// The windowed equivalents of the three rollup views. Each mirrors the view in
-/// schemas/clickhouse/schema/telemetry.sql; they are kept honest by an e2e case
+/// packages/data/ch/schemas/telemetry.sql; they are kept honest by an e2e case
 /// that runs both paths over the same rows and compares the answers, so a change
 /// to one that is not made to the other fails rather than silently serving two
 /// different numbers depending on whether a window was asked for.
-fn groups_window_sql(table: &str, conds: &str, limit: u32) -> String {
+pub(crate) fn groups_window_sql(table: &str, conds: &str, limit: u32) -> String {
     format!(
         "SELECT project, fingerprint, error_type, sample_message, \
          toString(events) AS events, toString(sessions) AS sessions, \
@@ -180,6 +206,39 @@ fn groups_window_sql(table: &str, conds: &str, limit: u32) -> String {
          uniq(session_id) AS sessions, min(timestamp) AS first_seen, \
          max(timestamp) AS last_seen FROM {table} WHERE {conds} \
          GROUP BY project, fingerprint ORDER BY last_seen DESC LIMIT {limit})"
+    )
+}
+
+/// The perf rollup split by the renderer named in each sample's extra; only
+/// samples that name one are counted, so the split never invents a bucket.
+fn perf_by_renderer_sql(table: &str, conds: &str, limit: u32) -> String {
+    format!(
+        "SELECT project, metric, renderer, \
+         toString(samples) AS samples, toString(sessions) AS sessions, \
+         toString(p50) AS p50, toString(p75) AS p75, toString(p95) AS p95, \
+         toString(first_seen) AS first_seen, toString(last_seen) AS last_seen \
+         FROM (SELECT project, metric, JSONExtractString(extra, 'renderer') AS renderer, \
+         count() AS samples, uniq(session_id) AS sessions, \
+         quantile(0.50)(value) AS p50, quantile(0.75)(value) AS p75, \
+         quantile(0.95)(value) AS p95, \
+         min(timestamp) AS first_seen, max(timestamp) AS last_seen \
+         FROM {table} WHERE {conds} AND renderer != '' \
+         GROUP BY project, metric, renderer ORDER BY samples DESC LIMIT {limit})"
+    )
+}
+
+/// The newest raw product events for one project: what a count of stalls or
+/// failed loads cannot say, such as where and why.
+fn recent_sql(table: &str, conds: &str, limit: u32) -> String {
+    // The window and order run inside on the DateTime column; only the outer
+    // projection renders it as text. Aliasing toString(timestamp) AS timestamp
+    // in the same SELECT made the WHERE compare the text alias to a DateTime.
+    format!(
+        "SELECT toString(timestamp) AS timestamp, project, platform, release, \
+         environment, name, url, session_id, extra \
+         FROM (SELECT timestamp, project, platform, release, environment, name, \
+         url, session_id, extra FROM {table} WHERE {conds} \
+         ORDER BY timestamp DESC LIMIT {limit})"
     )
 }
 
@@ -218,7 +277,7 @@ fn events_sql(table: &str, conds: &str, limit: u32) -> String {
     format!(
         "SELECT toString(timestamp) AS timestamp, \
          project, platform, release, environment, error_type, message, \
-         stack, url, user_id, session_id, handled, extra \
+         stack, url, user_id, session_id, user_agent, handled, extra \
          FROM {table} WHERE {conds} ORDER BY timestamp DESC LIMIT {limit}"
     )
 }
@@ -226,7 +285,7 @@ fn events_sql(table: &str, conds: &str, limit: u32) -> String {
 pub async fn events(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Query(p): Query<EventsParams>,
+    Query(p): Query<wire::ClientErrorEventsRequest>,
 ) -> Response {
     if let Err(resp) = authorize(&app, &headers).await {
         return resp;
@@ -243,14 +302,10 @@ pub async fn events(
         &conds.join(" AND "),
         clamp(p.limit, 50),
     );
-    query(&app, sql, "events").await
-}
-
-#[derive(Deserialize)]
-pub struct LensParams {
-    project: Option<String>,
-    limit: Option<u32>,
-    since_hours: Option<u32>,
+    query(&app, sql, |events| wire::ClientErrorEventsResponse {
+        events,
+    })
+    .await
 }
 
 /// Every count and quantile is stringified in the projection for the same
@@ -281,7 +336,7 @@ fn product_sql(view: &str, where_clause: &str, limit: u32) -> String {
 pub async fn perf(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Query(p): Query<LensParams>,
+    Query(p): Query<wire::ClientPerfRequest>,
 ) -> Response {
     if let Err(resp) = authorize(&app, &headers).await {
         return resp;
@@ -294,7 +349,11 @@ pub async fn perf(
             if let Some(pr) = project.as_deref() {
                 conds.push(format!("project = {}", quote(pr)));
             }
-            perf_window_sql(&app.cfg.perf_table, &conds.join(" AND "), limit)
+            if p.by.as_deref() == Some("renderer") {
+                perf_by_renderer_sql(&app.cfg.perf_table, &conds.join(" AND "), limit)
+            } else {
+                perf_window_sql(&app.cfg.perf_table, &conds.join(" AND "), limit)
+            }
         }
         None => {
             let where_clause = project
@@ -304,14 +363,14 @@ pub async fn perf(
             perf_sql(&app.cfg.perf_view, &where_clause, limit)
         }
     };
-    query(&app, sql, "perf").await
+    query(&app, sql, |perf| wire::ClientPerfResponse { perf }).await
 }
 
 /// Named product events per (project, name).
 pub async fn product(
     State(app): State<Arc<AppState>>,
     headers: HeaderMap,
-    Query(p): Query<LensParams>,
+    Query(p): Query<wire::ClientProductRequest>,
 ) -> Response {
     if let Err(resp) = authorize(&app, &headers).await {
         return resp;
@@ -334,12 +393,77 @@ pub async fn product(
             product_sql(&app.cfg.events_view, &where_clause, limit)
         }
     };
-    query(&app, sql, "product").await
+    query(&app, sql, |product| wire::ClientProductResponse { product }).await
+}
+
+pub async fn product_recent(
+    State(app): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Query(p): Query<wire::ClientRecentRequest>,
+) -> Response {
+    if let Err(resp) = authorize(&app, &headers).await {
+        return resp;
+    }
+    let Some(project) = cap_project(Some(p.project)).filter(|s| !s.trim().is_empty()) else {
+        return bad_request("project is required");
+    };
+    // A window keeps the scan to recent parts; a week when none is asked for.
+    let window = window_predicate(p.since_hours.or(Some(168))).unwrap_or_default();
+    let mut conds = vec![window, format!("project = {}", quote(&project))];
+    if let Some(name) = p.name.filter(|n| !n.is_empty()) {
+        let name: String = name.chars().take(128).collect();
+        conds.push(format!("name = {}", quote(&name)));
+    }
+    let sql = recent_sql(
+        &app.cfg.events_table,
+        &conds.join(" AND "),
+        clamp(p.limit, 50),
+    );
+    query(&app, sql, |recent| wire::ClientRecentResponse { recent }).await
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A ClickHouse row for `sql`: every column it selects, as JSONEachRow
+    /// renders it.
+    fn row(sql: &str) -> serde_json::Value {
+        let outer = sql
+            .split(" FROM ")
+            .next()
+            .unwrap()
+            .trim_start_matches("SELECT ");
+        let cols = outer
+            .split(", ")
+            .map(|c| c.rsplit(' ').next().unwrap().trim());
+        serde_json::Value::Object(
+            cols.map(|c| {
+                let v = if c == "handled" { json!(1) } else { json!("x") };
+                (c.to_string(), v)
+            })
+            .collect(),
+        )
+    }
+
+    fn fits<T: DeserializeOwned>(sql: String) {
+        if let Err(e) = serde_json::from_value::<T>(row(&sql)) {
+            panic!("{e}: {sql}");
+        }
+    }
+
+    #[test]
+    fn every_read_selects_what_the_contract_names() {
+        fits::<wire::ClientErrorGroup>(groups_sql("v", "", 1));
+        fits::<wire::ClientErrorGroup>(groups_window_sql("t", "1", 1));
+        fits::<wire::ClientErrorEvent>(events_sql("t", "1", 1));
+        fits::<wire::ClientPerfRow>(perf_sql("v", "", 1));
+        fits::<wire::ClientPerfRow>(perf_window_sql("t", "1", 1));
+        fits::<wire::ClientPerfRow>(perf_by_renderer_sql("t", "1", 1));
+        fits::<wire::ClientProductRow>(product_sql("v", "", 1));
+        fits::<wire::ClientProductRow>(product_window_sql("t", "1", 1));
+        fits::<wire::ClientRecentEvent>(recent_sql("t", "1", 1));
+    }
 
     #[test]
     fn groups_orders_by_the_timestamp_not_its_text() {
@@ -375,6 +499,47 @@ mod tests {
         assert!(
             sql.contains("toString(timestamp) AS timestamp"),
             "a list of errors with no time on any of them is not much of a list"
+        );
+    }
+
+    #[test]
+    fn recent_reads_one_projects_newest_events_with_their_detail() {
+        let sql = recent_sql(
+            "events_distributed",
+            "timestamp >= now() - INTERVAL 168 HOUR AND project = 'rareicon' AND name = 'walker_halted'",
+            50,
+        );
+        assert!(sql.contains("FROM events_distributed"));
+        assert!(sql.contains("ORDER BY timestamp DESC LIMIT 50"));
+        // The window must filter the DateTime column, not the text alias the
+        // outer projection gives it: ClickHouse resolves a WHERE against a
+        // same-level alias and fails with NO_COMMON_TYPE.
+        let inner = sql.split("FROM (").nth(1).expect("a subquery");
+        assert!(inner.contains("WHERE timestamp >= now()"));
+        assert!(!inner.contains("toString(timestamp)"));
+        let outer = sql.split("FROM (").next().unwrap();
+        assert!(!outer.contains("WHERE"));
+        assert!(
+            sql.contains("extra"),
+            "a stall without where it happened is just a count"
+        );
+        assert!(sql.contains("toString(timestamp) AS timestamp"));
+    }
+
+    #[test]
+    fn perf_by_renderer_counts_only_samples_that_name_one() {
+        let sql = perf_by_renderer_sql("perf_distributed", "project = 'rareicon'", 100);
+        assert!(sql.contains("JSONExtractString(extra, 'renderer') AS renderer"));
+        assert!(sql.contains("AND renderer != ''"));
+        assert!(sql.contains("GROUP BY project, metric, renderer"));
+    }
+
+    #[test]
+    fn events_say_which_browser_each_error_came_from() {
+        let sql = events_sql("errors_distributed", "fingerprint = 'ab'", 50);
+        assert!(
+            sql.contains("user_agent"),
+            "an issue that only breaks one browser cannot be told apart without it"
         );
     }
 

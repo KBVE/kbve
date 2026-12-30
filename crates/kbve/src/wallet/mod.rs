@@ -28,10 +28,12 @@
 //! ```
 
 pub mod client;
+pub mod contract;
 pub mod error;
 pub mod market;
 pub mod proxy;
 pub mod service;
+mod sqlstate;
 pub mod store;
 pub mod types;
 
@@ -39,6 +41,7 @@ pub mod types;
 mod tests;
 
 pub use client::WalletClient;
+pub use contract::{ContractListFilter, ContractProposal, ContractTermsChange};
 pub use error::WalletError;
 pub use types::*;
 // `service` and `proxy` extend WalletClient via `impl` blocks; their methods

@@ -1,27 +1,23 @@
 use axum::{
     extract::Request,
-    http::{StatusCode, header},
+    http::{header, StatusCode},
     middleware::Next,
     response::IntoResponse,
 };
-use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode};
+use jsonwebtoken::{decode, Algorithm, DecodingKey, Validation};
 use serde::{Deserialize, Serialize};
-use std::sync::OnceLock;
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    OnceLock,
+};
 
 pub const SUPABASE_AUDIENCE: &str = "authenticated";
-pub const MAX_NICK_LEN: usize = 16;
+// ergo's limits.nicklen in kube/irc/manifests/ergo-configmap.yaml.
+pub const MAX_NICK_LEN: usize = 32;
 
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct UserMetadata {
-    #[serde(default)]
-    pub preferred_username: Option<String>,
-    #[serde(default)]
-    pub user_name: Option<String>,
-    #[serde(default)]
-    pub nickname: Option<String>,
-    #[serde(default)]
-    pub name: Option<String>,
-}
+/// The subprotocol a chat client asks for; a browser offers its access token
+/// beside it, since it cannot set headers on a WebSocket. Only this is echoed.
+pub const PROTOCOL: &str = "kbve.chat";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Claims {
@@ -34,26 +30,19 @@ pub struct Claims {
     pub aud: Option<String>,
     #[serde(default)]
     pub kbve_username: Option<String>,
-    #[serde(default)]
-    pub user_metadata: UserMetadata,
     pub exp: u64,
     pub iat: u64,
 }
 
 impl Claims {
+    // user_metadata is writable by its own user (auth.updateUser) and ergo
+    // accounts are keyed by nick, so only the hook-set kbve_username may name
+    // one. A name that would need rewriting is refused, not rewritten, so two
+    // usernames never land on one nick.
     pub fn irc_nick(&self) -> Option<String> {
-        let candidates = [
-            self.kbve_username.as_deref(),
-            self.user_metadata.preferred_username.as_deref(),
-            self.user_metadata.user_name.as_deref(),
-            self.user_metadata.nickname.as_deref(),
-        ];
-
-        candidates
-            .into_iter()
-            .flatten()
-            .map(sanitize_nick)
-            .find(|n| !n.is_empty())
+        let name = self.kbve_username.as_deref()?;
+        (!name.is_empty() && sanitize_nick(name) == name && !is_service_nick(name))
+            .then(|| name.to_string())
     }
 
     /// Staff/elevated identities allowed to run moderation actions.
@@ -63,6 +52,25 @@ impl Claims {
             Some("service_role") | Some("supabase_admin")
         )
     }
+}
+
+/// Nicks our own services join on (`IRC_NICK` and its kin under `kube/`). An
+/// account under one would lock its service out and speak as it.
+const SERVICE_NICKS: &[&str] = &[
+    "bbs-bot",
+    "discordsh-bot",
+    "edge-bot",
+    "factorio-bot",
+    "kbvebot",
+    "mc-server",
+    "mc-velocity",
+    "palworld-bot",
+];
+const SERVICE_PREFIXES: &[&str] = &["edge-bot-", "guest-", "hist-", "mod-"];
+
+fn is_service_nick(name: &str) -> bool {
+    let name = name.to_ascii_lowercase();
+    SERVICE_NICKS.contains(&name.as_str()) || SERVICE_PREFIXES.iter().any(|p| name.starts_with(p))
 }
 
 fn sanitize_nick(raw: &str) -> String {
@@ -78,17 +86,59 @@ fn sanitize_nick(raw: &str) -> String {
     nick
 }
 
-/// Extract JWT from Authorization header or query param
+/// The access token offered beside [`PROTOCOL`] among the upgrade's subprotocols.
+fn offered_token(headers: &header::HeaderMap) -> Option<&str> {
+    let offers = || {
+        headers
+            .get_all(header::SEC_WEBSOCKET_PROTOCOL)
+            .iter()
+            .filter_map(|v| v.to_str().ok())
+            .flat_map(|v| v.split(','))
+            .map(str::trim)
+            .filter(|p| !p.is_empty())
+    };
+    offers()
+        .any(|p| p == PROTOCOL)
+        .then(|| offers().find(|p| *p != PROTOCOL))
+        .flatten()
+}
+
+const COUNTED_ROUTES: [&str; 5] = ["/ws", "/webirc", "/minechat", "/gamechat", "other"];
+static URL_TOKENS: [AtomicU64; COUNTED_ROUTES.len()] =
+    [const { AtomicU64::new(0) }; COUNTED_ROUTES.len()];
+
+fn count_url_token(path: &str) {
+    let route = COUNTED_ROUTES
+        .iter()
+        .position(|r| *r == path)
+        .unwrap_or(COUNTED_ROUTES.len() - 1);
+    URL_TOKENS[route].fetch_add(1, Ordering::Relaxed);
+}
+
+/// Requests still signed in through the URL, by route; the form can go at zero.
+pub fn metrics() -> String {
+    let mut out = String::from("# TYPE irc_gateway_url_token_requests_total counter\n");
+    for (route, count) in COUNTED_ROUTES.iter().zip(&URL_TOKENS) {
+        let count = count.load(Ordering::Relaxed);
+        out.push_str(&format!(
+            "irc_gateway_url_token_requests_total{{route=\"{route}\"}} {count}\n"
+        ));
+    }
+    out
+}
+
+/// The JWT from the Authorization header, the offered subprotocols, or `?token=`.
 pub fn extract_token(req: &Request) -> Option<String> {
     // Try Authorization: Bearer <token>
     req.headers()
         .get(header::AUTHORIZATION)
         .and_then(|v| v.to_str().ok())
         .and_then(|v| v.strip_prefix("Bearer "))
+        .or_else(|| offered_token(req.headers()))
         .map(String::from)
         .or_else(|| {
-            // Try ?token= query param (for WebSocket upgrades)
-            req.uri().query().and_then(|q| {
+            // Installed clients still send it this way.
+            let token = req.uri().query().and_then(|q| {
                 q.split('&').find_map(|pair| {
                     let (key, value) = pair.split_once('=')?;
                     if key == "token" {
@@ -97,7 +147,11 @@ pub fn extract_token(req: &Request) -> Option<String> {
                         None
                     }
                 })
-            })
+            });
+            if token.is_some() {
+                count_url_token(req.uri().path());
+            }
+            token
         })
 }
 
@@ -156,9 +210,10 @@ pub fn validate_token(token: &str) -> Result<Claims, StatusCode> {
     validation.set_required_spec_claims(&["sub", "exp", "iat", "aud"]);
     validation.set_audience(&[SUPABASE_AUDIENCE]);
 
-    let key = DecodingKey::from_secret(secret.as_bytes()).map_err(|_| StatusCode::UNAUTHORIZED)?;
-    decode::<Claims>(token, &key, &validation)
-        .map(|data| data.claims)
+    let out = DecodingKey::from_secret(secret.as_bytes())
+        .and_then(|key| decode::<Claims>(token, &key, &validation));
+    jedi::jwks::record_verify(token, out.is_ok());
+    out.map(|data| data.claims)
         .map_err(|_| StatusCode::UNAUTHORIZED)
 }
 
@@ -181,7 +236,7 @@ pub async fn require_auth(mut req: Request, next: Next) -> impl IntoResponse {
 mod tests {
     use super::*;
     use axum::body::Body;
-    use jsonwebtoken::{EncodingKey, Header, encode};
+    use jsonwebtoken::{encode, EncodingKey, Header};
     use serial_test::serial;
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -194,7 +249,6 @@ mod tests {
             role: role.map(str::to_string),
             aud: None,
             kbve_username: None,
-            user_metadata: UserMetadata::default(),
             exp: 0,
             iat: 0,
         }
@@ -228,7 +282,6 @@ mod tests {
             role: Some("authenticated".to_string()),
             aud: aud.map(String::from),
             kbve_username: None,
-            user_metadata: UserMetadata::default(),
             exp,
             iat,
         };
@@ -275,6 +328,37 @@ mod tests {
             .body(Body::empty())
             .expect("build request");
         assert_eq!(extract_token(&req).as_deref(), Some("fromheader"));
+    }
+
+    fn req_offering(protocols: &[&str], query: &str) -> Request {
+        let mut req = Request::builder().uri(format!("https://chat.kbve.com/ws?{query}"));
+        for p in protocols {
+            req = req.header(header::SEC_WEBSOCKET_PROTOCOL, *p);
+        }
+        req.body(Body::empty()).expect("build request")
+    }
+
+    #[test]
+    fn extract_token_from_the_offered_subprotocols() {
+        for offer in [
+            &["kbve.chat, abc.def.ghi"][..],
+            &["abc.def.ghi,kbve.chat"],
+            &["kbve.chat", "abc.def.ghi"],
+        ] {
+            let req = req_offering(offer, "token=fromquery");
+            assert_eq!(extract_token(&req).as_deref(), Some("abc.def.ghi"));
+        }
+    }
+
+    #[test]
+    fn extract_token_leaves_other_subprotocols_alone() {
+        for offer in [
+            "kbve.chat",
+            "text.ircv3.net",
+            "text.ircv3.net, binary.ircv3.net",
+        ] {
+            assert_eq!(extract_token(&req_offering(&[offer], "")), None, "{offer}");
+        }
     }
 
     #[test]
@@ -387,141 +471,92 @@ mod tests {
         std::env::remove_var("JWT_SECRET");
     }
 
-    fn claims_with_metadata(sub: &str, email: Option<&str>, meta: UserMetadata) -> Claims {
-        Claims {
-            sub: sub.to_string(),
-            email: email.map(String::from),
-            role: Some("authenticated".to_string()),
-            aud: Some(SUPABASE_AUDIENCE.to_string()),
-            kbve_username: None,
-            user_metadata: meta,
-            exp: 0,
-            iat: 0,
+    fn claims_from(json: serde_json::Value) -> Claims {
+        let mut base = serde_json::json!({
+            "sub": "uuid-1",
+            "role": "authenticated",
+            "aud": SUPABASE_AUDIENCE,
+            "exp": 0,
+            "iat": 0,
+        });
+        base.as_object_mut()
+            .expect("object")
+            .extend(json.as_object().expect("object").clone());
+        serde_json::from_value(base).expect("claims")
+    }
+
+    fn with_username(name: &str) -> Claims {
+        claims_from(serde_json::json!({ "kbve_username": name }))
+    }
+
+    #[test]
+    fn irc_nick_is_the_kbve_username() {
+        assert_eq!(
+            with_username("h0lybyte").irc_nick().as_deref(),
+            Some("h0lybyte")
+        );
+    }
+
+    #[test]
+    fn irc_nick_refuses_a_name_our_services_join_on() {
+        for name in ["kbvebot", "MC-Server", "hist-general", "mod-ann"] {
+            assert_eq!(with_username(name).irc_nick(), None, "{name}");
+        }
+        for name in ["modern", "mc-ann", "history", "kbvebot2"] {
+            assert_eq!(with_username(name).irc_nick().as_deref(), Some(name));
         }
     }
 
     #[test]
-    fn irc_nick_prefers_kbve_username() {
-        let mut c = claims_with_metadata(
-            "uuid-kbve",
-            Some("admin@kbve.com"),
-            UserMetadata {
-                preferred_username: Some("provider_name".to_string()),
-                user_name: Some("provider_alt".to_string()),
-                ..Default::default()
-            },
+    fn irc_nick_ignores_user_metadata() {
+        let c = claims_from(serde_json::json!({
+            "user_metadata": {
+                "preferred_username": "h0lybyte",
+                "user_name": "h0lybyte",
+                "nickname": "h0lybyte",
+                "name": "h0lybyte",
+            }
+        }));
+        assert_eq!(c.irc_nick(), None);
+    }
+
+    #[test]
+    fn irc_nick_takes_kbve_username_over_user_metadata() {
+        let c = claims_from(serde_json::json!({
+            "kbve_username": "fudster",
+            "user_metadata": { "preferred_username": "h0lybyte" }
+        }));
+        assert_eq!(c.irc_nick().as_deref(), Some("fudster"));
+    }
+
+    #[test]
+    fn irc_nick_is_none_without_kbve_username() {
+        assert_eq!(claims_from(serde_json::json!({})).irc_nick(), None);
+        assert_eq!(with_username("").irc_nick(), None);
+    }
+
+    #[test]
+    fn irc_nick_refuses_a_username_sanitizing_would_change() {
+        for name in ["h0ly!byte", "h0ly byte", "0xcafe", "héllo", "!!!"] {
+            assert_eq!(with_username(name).irc_nick(), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn irc_nick_refuses_a_username_truncation_would_collide() {
+        let base = "a".repeat(MAX_NICK_LEN);
+        assert_eq!(
+            with_username(&base).irc_nick().as_deref(),
+            Some(base.as_str())
         );
-        c.kbve_username = Some("h0lybyte".to_string());
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte"));
+        assert_eq!(with_username(&format!("{base}x")).irc_nick(), None);
+        assert_eq!(with_username(&format!("{base}y")).irc_nick(), None);
     }
 
     #[test]
-    fn irc_nick_skips_empty_kbve_username() {
-        let mut c = claims_with_metadata(
-            "uuid-kbve-empty",
-            None,
-            UserMetadata {
-                preferred_username: Some("h0lybyte".to_string()),
-                ..Default::default()
-            },
-        );
-        c.kbve_username = Some("!!!".to_string());
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte"));
-    }
-
-    #[test]
-    fn irc_nick_prefers_preferred_username() {
-        let meta = UserMetadata {
-            preferred_username: Some("h0lybyte".to_string()),
-            user_name: Some("ignored".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-1", Some("admin@kbve.com"), meta);
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte"));
-    }
-
-    #[test]
-    fn irc_nick_falls_back_to_user_name() {
-        let meta = UserMetadata {
-            user_name: Some("h0lybyte".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-2", Some("admin@kbve.com"), meta);
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte"));
-    }
-
-    #[test]
-    fn irc_nick_falls_back_to_nickname() {
-        let meta = UserMetadata {
-            nickname: Some("KBVE".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-3", Some("admin@kbve.com"), meta);
-        assert_eq!(c.irc_nick().as_deref(), Some("KBVE"));
-    }
-
-    #[test]
-    fn irc_nick_returns_none_when_no_provider_username() {
-        let c = claims_with_metadata("uuid-4", Some("admin@kbve.com"), UserMetadata::default());
-        assert_eq!(c.irc_nick(), None);
-    }
-
-    #[test]
-    fn irc_nick_returns_none_when_email_only() {
-        let c = claims_with_metadata("uuid-5", Some("admin@kbve.com"), UserMetadata::default());
-        assert_eq!(c.irc_nick(), None);
-    }
-
-    #[test]
-    fn irc_nick_strips_disallowed_chars() {
-        let meta = UserMetadata {
-            preferred_username: Some("h0ly!byte@123".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-6", None, meta);
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte123"));
-    }
-
-    #[test]
-    fn irc_nick_truncates_to_max_len() {
-        let meta = UserMetadata {
-            preferred_username: Some("a".repeat(64)),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-7", None, meta);
-        assert_eq!(c.irc_nick().unwrap().len(), MAX_NICK_LEN);
-    }
-
-    #[test]
-    fn irc_nick_prefixes_leading_digit() {
-        let meta = UserMetadata {
-            preferred_username: Some("0xCafe".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-8", None, meta);
-        assert!(c.irc_nick().unwrap().starts_with('_'));
-    }
-
-    #[test]
-    fn irc_nick_skips_empty_candidates() {
-        let meta = UserMetadata {
-            preferred_username: Some("!!!".to_string()),
-            user_name: Some("h0lybyte".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-9", None, meta);
-        assert_eq!(c.irc_nick().as_deref(), Some("h0lybyte"));
-    }
-
-    #[test]
-    fn irc_nick_returns_none_when_all_candidates_sanitize_empty() {
-        let meta = UserMetadata {
-            preferred_username: Some("!!!".to_string()),
-            user_name: Some("@@@".to_string()),
-            nickname: Some("###".to_string()),
-            ..Default::default()
-        };
-        let c = claims_with_metadata("uuid-10", Some("admin@kbve.com"), meta);
-        assert_eq!(c.irc_nick(), None);
+    fn irc_nick_keeps_the_rest_of_the_username_charset() {
+        for name in ["kbve_h0ly", "h0ly-byte", "_0xcafe"] {
+            assert_eq!(with_username(name).irc_nick().as_deref(), Some(name));
+        }
     }
 }

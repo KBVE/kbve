@@ -1,16 +1,16 @@
 use axum::{
-    Extension, Json, Router,
     extract::Query,
     http::StatusCode,
     middleware,
     response::IntoResponse,
     routing::{get, post},
+    Extension, Json, Router,
 };
 use bevy_chat::{ChatMessage, MessageKind};
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::auth::jwt::{Claims, require_auth};
+use crate::auth::jwt::{require_auth, Claims};
 use crate::gateway::{ergo, history};
 
 const DEFAULT_USERNAME_SETUP_URL: &str = "https://kbve.com/askama/profile";

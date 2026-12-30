@@ -41,8 +41,8 @@
 //!   IRC commands from this endpoint. If you want raw IRC, use `/ws`.
 
 use axum::{
-    extract::Request,
     extract::ws::{Message, WebSocket, WebSocketUpgrade},
+    extract::Request,
     http::StatusCode,
     response::IntoResponse,
 };
@@ -60,6 +60,7 @@ const WS_READ_DEADLINE: Duration = Duration::from_secs(90);
 
 use crate::auth::jwt;
 use crate::gateway::ergo;
+use crate::gateway::sasl;
 
 /// Handle to the ergo writer, shared between the two session tasks so
 /// either one can emit a line (PONG replies, publishes, etc.) without
@@ -91,17 +92,19 @@ pub async fn ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoResponse
 
     // Prefer the real KBVE username (same as /gamechat); fall back to a
     // stable sub-derived handle so the player is never anonymous-but-spoofable.
-    let nick = claims
-        .irc_nick()
-        .unwrap_or_else(|| format!("mc-{}", sanitize_sub(&claims.sub, 8)));
+    let account = claims.irc_nick();
+    let has_account = account.is_some();
+    let nick = account.unwrap_or_else(|| format!("mc-{}", sanitize_sub(&claims.sub, 8)));
 
     info!(user = %nick, "minechat upgrade accepted");
-    ws.max_frame_size(16 * 1024)
+    ws.protocols([jwt::PROTOCOL])
+        .max_frame_size(16 * 1024)
         .max_message_size(64 * 1024)
         .on_upgrade(move |socket| {
             session(
                 socket,
                 nick,
+                has_account,
                 ALLOWED_CHANNELS.iter().map(|c| c.to_string()).collect(),
                 PLATFORM.to_string(),
             )
@@ -114,9 +117,11 @@ pub async fn ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoResponse
 /// negotiate their way into arbitrary channels.
 const GAME_PROFILES: &[(&str, &str, &str)] = &[
     // (game key, channel, platform)
-    ("cryptothrone", "#general", "cryptothrone"),
     ("arpg", "#general", "arpg"),
     ("friendslop", "#general", "friendslop"),
+    ("chuckrpg", "#general", "chuckrpg"),
+    // The key its pages came with first.
+    ("psx", "#general", "chuckrpg"),
 ];
 
 fn game_profile(game: &str) -> Option<(&'static str, &'static str)> {
@@ -137,7 +142,8 @@ fn query_param(req: &Request, key: &str) -> Option<String> {
 
 /// `/gamechat` — JSON-framed game chat that reuses the minechat session loop
 /// but identifies players by their real KBVE username and routes each game to
-/// its own channel. Pick the game with `?game=<key>`; auth with `?token=`.
+/// its own channel. Pick the game with `?game=<key>`; [`jwt::extract_token`] says how
+/// it signs in.
 pub async fn game_ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoResponse {
     let token = match jwt::extract_token(&req) {
         Some(t) => t,
@@ -156,17 +162,19 @@ pub async fn game_ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoRes
 
     // Real username when present, otherwise a stable game-prefixed fallback
     // so the player is never anonymous-but-spoofable.
-    let nick = claims
-        .irc_nick()
-        .unwrap_or_else(|| format!("{game}-{}", sanitize_sub(&claims.sub, 8)));
+    let account = claims.irc_nick();
+    let has_account = account.is_some();
+    let nick = account.unwrap_or_else(|| format!("{game}-{}", sanitize_sub(&claims.sub, 8)));
 
     info!(user = %nick, game = %game, channel = %channel, "gamechat upgrade accepted");
-    ws.max_frame_size(16 * 1024)
+    ws.protocols([jwt::PROTOCOL])
+        .max_frame_size(16 * 1024)
         .max_message_size(64 * 1024)
         .on_upgrade(move |socket| {
             session(
                 socket,
                 nick,
+                has_account,
                 vec![channel.to_string()],
                 platform.to_string(),
             )
@@ -177,7 +185,13 @@ pub async fn game_ws_handler(ws: WebSocketUpgrade, req: Request) -> impl IntoRes
 /// Per-connection state machine. Runs until the WebSocket closes or ergo
 /// drops the IRC connection. Two independent futures fan JSON↔IRC in each
 /// direction; either one returning ends the session via `tokio::select!`.
-async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, platform: String) {
+async fn session(
+    client_ws: WebSocket,
+    nick: String,
+    has_account: bool,
+    channels: Vec<String>,
+    platform: String,
+) {
     let ergo = match ergo::connect_irc().await {
         Ok(s) => s,
         Err(e) => {
@@ -186,21 +200,28 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
         }
     };
 
-    let (ergo_r, ergo_w_raw) = ergo.into_split();
+    let (ergo_r, mut ergo_w_raw) = ergo.into_split();
     let mut ergo_reader = BufReader::new(ergo_r);
-    let ergo_w: ErgoWriter = Arc::new(Mutex::new(ergo_w_raw));
 
-    // Register with ergo: NICK + USER + auto-join each allowed channel.
-    // We send these before splitting into tasks so the client sees a
-    // ready session once JOIN replies arrive.
-    if let Err(e) = write_irc_line(&ergo_w, &format!("NICK {nick}")).await {
-        error!(user = %nick, "NICK write failed: {e}");
+    // The account is the one the web chat logs into: ergo lets its sessions
+    // share a nick, and refuses that nick to a session outside it.
+    let token = has_account
+        .then(sasl::key)
+        .flatten()
+        .and_then(|k| sasl::token(&k, &nick));
+    if let Err(e) = sasl::register(
+        &mut ergo_reader,
+        &mut ergo_w_raw,
+        &nick,
+        "minechat gateway",
+        token.as_deref(),
+    )
+    .await
+    {
+        error!(user = %nick, "failed to register with ergo: {e}");
         return;
     }
-    if let Err(e) = write_irc_line(&ergo_w, &format!("USER {nick} 0 * :minechat gateway")).await {
-        error!(user = %nick, "USER write failed: {e}");
-        return;
-    }
+    let ergo_w: ErgoWriter = Arc::new(Mutex::new(ergo_w_raw));
     for ch in &channels {
         if let Err(e) = write_irc_line(&ergo_w, &format!("JOIN {ch}")).await {
             warn!(user = %nick, channel = ch, "JOIN write failed: {e}");
@@ -265,9 +286,11 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
             // Anti-spam — keyed by the authenticated nick. Over-limit messages
             // are dropped before they reach ergo (so the relay never floods and
             // gets banned); a sustained flood disconnects the session.
-            match crate::gateway::ratelimit::verdict(&nick_c2i).await {
-                crate::gateway::ratelimit::Verdict::Allow => {}
-                crate::gateway::ratelimit::Verdict::Throttle => {
+            // Repeats are judged for chat only: a game sends the same event twice.
+            let repeat = matches!(parsed.kind, MessageKind::Chat);
+            match crate::gateway::firewall::gate(&nick_c2i, &parsed.content, repeat).await {
+                crate::gateway::firewall::Gate::Forward => {}
+                crate::gateway::firewall::Gate::Block("rate limit") => {
                     debug!(user = %nick_c2i, "rate-limited; dropping message");
                     let _ = notice_tx_c2i.send(gateway_notice(
                         &parsed.channel,
@@ -275,25 +298,17 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
                     ));
                     continue;
                 }
-                crate::gateway::ratelimit::Verdict::Kick => {
-                    warn!(user = %nick_c2i, "flood detected; disconnecting session");
-                    break;
-                }
-            }
-
-            // Content filter — drop links/blocked words/repeat-floods before
-            // they reach ergo (so they never broadcast or land in history) and
-            // tell the sender why.
-            if matches!(parsed.kind, MessageKind::Chat) {
-                if let crate::gateway::filter::Decision::Block(reason) =
-                    crate::gateway::filter::check(&nick_c2i, &parsed.content)
-                {
-                    debug!(user = %nick_c2i, reason, "message blocked by content filter");
+                crate::gateway::firewall::Gate::Block(reason) => {
+                    debug!(user = %nick_c2i, reason, "message blocked by the firewall");
                     let _ = notice_tx_c2i.send(gateway_notice(
                         &parsed.channel,
                         &format!("message blocked: {reason}"),
                     ));
                     continue;
+                }
+                crate::gateway::firewall::Gate::Kick => {
+                    warn!(user = %nick_c2i, "flood detected; disconnecting session");
+                    break;
                 }
             }
 
@@ -318,8 +333,7 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
             // a channel cleanly (sender is carried by the IRC prefix). Only
             // structured game events keep the [KIND] sender@platform wrapper.
             let line = if matches!(parsed.kind, MessageKind::Chat) {
-                let content = parsed.content.replace(['\r', '\n'], " ");
-                format!("PRIVMSG {} :{content}", parsed.channel)
+                format!("PRIVMSG {} :{}", parsed.channel, parsed.content)
             } else {
                 parsed.to_irc_privmsg()
             };
@@ -353,7 +367,15 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
                     // Nothing else reads a numeric, so an ignored 433 leaves this
                     // session registered under no nick at all: joined to nothing,
                     // heard by nobody, with the socket still open.
-                    if nick_in_use(&raw) {
+                    if ergo::nick_in_use(&raw) {
+                        if has_account {
+                            warn!(user = %nick_i2c, "account nick is held; closing");
+                            for ch in &channels_i2c {
+                                let _ = send_json(&mut client_tx, &gateway_notice(ch, ergo::NAME_HELD_MSG)).await;
+                            }
+                            tokio::time::sleep(ergo::NAME_HELD_PAUSE).await;
+                            break;
+                        }
                         taken += 1;
                         if taken > MAX_NICK_ATTEMPTS {
                             warn!(user = %nick_i2c, "nick taken and no alternative left");
@@ -382,8 +404,12 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
                     if let Some((sender, channel, payload)) =
                         ergo::parse_privmsg(&raw)
                     {
+                        // An account hears its DMs and every channel its other sessions joined.
+                        if !channels_i2c.iter().any(|c| c.eq_ignore_ascii_case(channel)) {
+                            continue;
+                        }
                         let mut msg =
-                            ChatMessage::from_irc_or_plain(&channel, &sender, &payload);
+                            ChatMessage::from_irc_or_plain(channel, sender, payload);
                         if msg.platform.is_empty() {
                             msg.platform = "irc".into();
                         }
@@ -426,6 +452,7 @@ async fn session(client_ws: WebSocket, nick: String, channels: Vec<String>, plat
 /// the writer mutex briefly — both session tasks share the same TCP
 /// writer half, so this is how they cooperate.
 async fn write_irc_line(w: &ErgoWriter, line: &str) -> std::io::Result<()> {
+    let line = crate::gateway::ergo::irc_safe(line);
     let mut guard = w.lock().await;
     guard.write_all(line.as_bytes()).await?;
     guard.write_all(b"\r\n").await?;
@@ -453,15 +480,7 @@ fn sanitize_sub(sub: &str, max_len: usize) -> String {
 /// How many alternatives to try before giving up on registering at all.
 const MAX_NICK_ATTEMPTS: u32 = 3;
 
-/// True for `ERR_NICKNAMEINUSE`, the reply that says somebody already has this name.
-fn nick_in_use(line: &str) -> bool {
-    let body = line.strip_prefix(':').map_or(line, |rest| {
-        rest.split_once(' ').map_or(rest, |(_, after)| after)
-    });
-    body.split(' ').next() == Some("433")
-}
-
-/// `bob` -> `bob2`, staying inside what ergo accepts for a nick.
+/// `mc-1a2b` -> `mc-1a2b2`, for a guest only: a username is never altered.
 fn alternative_nick(nick: &str, attempt: u32) -> String {
     let suffix = (attempt + 1).to_string();
     let room = 30usize.saturating_sub(suffix.len());
@@ -491,13 +510,15 @@ mod tests {
     /// sees it. The sender's client shows it locally the moment they hit enter, which
     /// without a notice leaves them believing they said something they did not.
     #[test]
-    fn a_taken_nick_is_recognised_however_the_server_phrases_it() {
-        assert!(nick_in_use(
-            ":irc.example.net 433 * bob :Nickname is already in use"
-        ));
-        assert!(nick_in_use("433 * bob :Nickname is already in use"));
-        assert!(!nick_in_use(":irc.example.net 001 bob :Welcome"));
-        assert!(!nick_in_use(":bob!u@h PRIVMSG #general :433 is a number"));
+    fn a_game_event_cannot_smuggle_an_irc_command() {
+        let mut msg = ChatMessage::chat("mc-abcd", "minecraft", "#general", "gg");
+        msg.kind = MessageKind::Custom("death".into());
+        msg.content = "fell\r\nJOIN #staff\r\nPRIVMSG #staff :hi\0".into();
+
+        let line = crate::gateway::ergo::irc_safe(&msg.to_irc_privmsg());
+
+        assert!(!line.contains(['\r', '\n', '\0']), "got {line:?}");
+        assert!(line.starts_with("PRIVMSG #general :"));
     }
 
     #[test]
@@ -521,7 +542,7 @@ mod tests {
 
     #[test]
     fn every_shipping_game_has_a_chat_profile() {
-        for game in ["cryptothrone", "arpg", "friendslop"] {
+        for game in ["arpg", "friendslop", "chuckrpg", "psx"] {
             let profile = game_profile(game);
             assert!(profile.is_some(), "{game} would be refused at the upgrade");
             let (channel, platform) = profile.unwrap();

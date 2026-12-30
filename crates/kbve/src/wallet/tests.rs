@@ -15,7 +15,7 @@ use super::{
     MarketBuyNowRequest, MarketCancelListingRequest, MarketCreateListingRequest,
     MarketPlaceBidRequest, RewardKind, SourceKind, TransferRequest, WalletClient, WalletError,
 };
-use chrono::{Duration, Utc};
+use jiff::{SignedDuration, Timestamp};
 
 const TEST_URL_ENV: &str = "WALLET_TEST_DATABASE_URL";
 
@@ -450,7 +450,7 @@ async fn market_create_listing_replay_returns_same_id() {
         qty: None,
         buy_now_price: Some(500),
         min_bid: Some(100),
-        expires_at: Utc::now() + Duration::hours(2),
+        expires_at: Timestamp::now() + SignedDuration::from_hours(2),
         idempotency_key: key,
     };
     let id1 = client
@@ -477,7 +477,7 @@ async fn market_my_listings_and_browse_include_new_listing() {
         qty: None,
         buy_now_price: Some(750),
         min_bid: Some(50),
-        expires_at: Utc::now() + Duration::hours(2),
+        expires_at: Timestamp::now() + SignedDuration::from_hours(2),
         idempotency_key: Uuid::new_v4(),
     };
     let listing_id = client
@@ -530,7 +530,7 @@ async fn market_create_listing_partial_split_qty() {
         qty: Some(16),
         buy_now_price: Some(500),
         min_bid: None,
-        expires_at: Utc::now() + Duration::hours(2),
+        expires_at: Timestamp::now() + SignedDuration::from_hours(2),
         idempotency_key: Uuid::new_v4(),
     };
     let listing_id = client
@@ -592,7 +592,7 @@ async fn market_place_bid_outbid_refunds_previous_bidder() {
                 qty: None,
                 buy_now_price: Some(10_000),
                 min_bid: Some(100),
-                expires_at: Utc::now() + Duration::hours(2),
+                expires_at: Timestamp::now() + SignedDuration::from_hours(2),
                 idempotency_key: Uuid::new_v4(),
             },
         )
@@ -665,7 +665,7 @@ async fn market_buy_now_pays_seller_minus_fee() {
                 qty: None,
                 buy_now_price: Some(1_000),
                 min_bid: Some(50),
-                expires_at: Utc::now() + Duration::hours(2),
+                expires_at: Timestamp::now() + SignedDuration::from_hours(2),
                 idempotency_key: Uuid::new_v4(),
             },
         )
@@ -716,7 +716,7 @@ async fn market_cancel_listing_refunds_active_bidder() {
                 qty: None,
                 buy_now_price: Some(10_000),
                 min_bid: Some(100),
-                expires_at: Utc::now() + Duration::hours(2),
+                expires_at: Timestamp::now() + SignedDuration::from_hours(2),
                 idempotency_key: Uuid::new_v4(),
             },
         )
