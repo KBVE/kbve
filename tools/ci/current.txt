@@ -3,6 +3,7 @@
 # changes, or one of these that it directly uses. Keep in step with AGENTS.md.
 crates/holy-derive
 crates/kbve-proto
+crates/embeddb-derive
 docker/
 packages/chat
 packages/droid
