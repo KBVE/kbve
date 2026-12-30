@@ -1,0 +1,20 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# One file holding many sprite sheets. The reader is what the game links; the
+# pack tool that builds a container is behind a feature, so a game build takes
+# neither a directory walker nor a PNG decoder.
+layer: 'library'
+language: 'rust'
+stack: 'frontend'
+
+tasks:
+    # The writer and every test are behind `pack`.
+    test:
+        command: 'cargo test --features pack'
+        options:
+            mergeArgs: 'replace'
+
+    lint:
+        command: 'cargo clippy --all-targets --features pack -- -D warnings'
+        options:
+            mergeArgs: 'replace'
