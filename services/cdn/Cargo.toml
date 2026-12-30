@@ -1,0 +1,23 @@
+[package]
+name = "kbve-cdn"
+description = "cdn.kbve.com and kbve.com/_kbve: content-hashed site bundles kept for good, and the shared assets tree."
+version = "0.1.0"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+reqwest = { workspace = true, features = ["rustls"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net", "time", "fs", "sync"] }
+tower = { workspace = true, features = ["util"] }
+tower-http = { workspace = true, features = ["fs", "trace", "set-header"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+
+[dev-dependencies]
+tempfile = { workspace = true }
