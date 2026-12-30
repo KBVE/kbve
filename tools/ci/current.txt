@@ -28,6 +28,7 @@ tools/backup
 tools/ci
 tools/commit
 tools/dashboard-feeds
+tools/devstack
 tools/docs-claims
 tools/errors
 tools/git-mirror
