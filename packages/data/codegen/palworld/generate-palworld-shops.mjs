@@ -3,11 +3,11 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const PROJECT_ROOT = resolve(__dirname, '..');
-const PALSHOP_DIR = join(PROJECT_ROOT, '../../../docs/palworld/palshop');
+const REPO_ROOT = resolve(__dirname, '../../../..');
+const PALSHOP_DIR = join(REPO_ROOT, 'docs/palworld/palshop');
 const OUTPUT = resolve(
-	PROJECT_ROOT,
-	'../../agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
+	REPO_ROOT,
+	'apps/agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
 );
 
 export const KNOWN_SHOPS = [

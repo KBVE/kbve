@@ -266,6 +266,7 @@ projects:
         laser-e2e: 'packages/npm/laser-e2e'
 
         # Shared data and schemas
+        data-codegen: 'packages/data/codegen'
         data-i18n: 'packages/data/i18n'
         data-proto: 'packages/data/proto'
         data-sql: 'packages/data/sql'

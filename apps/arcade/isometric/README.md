@@ -97,7 +97,6 @@ All commands run from the monorepo root:
 | `nx run isometric:dev`         | WASM build (debug) + vite dev server on :1420                      |
 | `nx run isometric:quick`       | WASM (dev) + axum gameserver + vite dev (full local stack)         |
 | `nx run isometric:build`       | Release WASM build + tsc + vite production build                   |
-| `nx run isometric:deploy`      | Build then copy `dist/` → `apps/kbve/astro-kbve/public/isometric/` |
 | `nx run isometric:build:tauri` | Tauri desktop build                                                |
 
 ### Environment Variables
