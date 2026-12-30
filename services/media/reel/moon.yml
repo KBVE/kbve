@@ -1,0 +1,26 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    dev:
+        command: 'cargo run -p reel'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The tests that drive a real ffmpeg, and a fetch from a local seeder. The
+    # REEL_TEST_MAGNET ones join a live swarm, so they stay out.
+    test-local:
+        command: 'cargo test -p reel --test loopback --test play --test play_leeching -- --ignored'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            runInCI: false

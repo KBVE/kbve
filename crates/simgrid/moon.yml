@@ -1,6 +1,21 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# Grid simulation with an axum websocket server in front of it: the authoritative
+# tick clients subscribe to.
 layer: 'library'
+language: 'rust'
 stack: 'systems'
-toolchains:
-  default: 'rust'
+
+dependsOn:
+    - 'bevy_spells'
+    - 'kbve-proto'
+    - 'kbve-registry'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    test:
+        inputs:
+            - '/crates/kbve-registry/data/npcdb.binpb'
+            - '/crates/kbve-registry/data/itemdb.binpb'

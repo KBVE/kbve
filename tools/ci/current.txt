@@ -1,6 +1,7 @@
 # Moved folders that current.mjs cannot work out by itself. Crates and npm packages
 # do not belong here. CI always checks a moved folder when a change reaches it, and
 # an old copy only when its own folder or a moved one it directly uses changes.
+# A folder ending in a slash also stands for the projects below it.
 docker/
 packages/kbve-py
 schemas/
@@ -11,11 +12,12 @@ services/desktop-proxy
 services/factorio-ctl
 services/firewall
 services/functions/deno
-services/graph
+services/graph/
 services/iot
 services/kilobase
-services/kubectl
+services/kubectl/
 services/mcp
+services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows

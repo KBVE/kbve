@@ -1,0 +1,14 @@
+# The browser runs this crate on the frame and on web workers sharing one memory, and a
+# browser's main thread throws rather than waits on a contended lock: Chromium as
+# "Atomics.wait cannot be called in this context", WebKit as an out of bounds access.
+disallowed-methods = [
+    { path = "std::sync::Mutex::lock", reason = "the frame cannot wait; use try_lock, a thread_local, or a race" },
+    { path = "std::sync::RwLock::read", reason = "the frame cannot wait; use try_read, a thread_local, or a race" },
+    { path = "std::sync::RwLock::write", reason = "the frame cannot wait; use try_write, a thread_local, or a race" },
+]
+disallowed-types = [
+    { path = "std::sync::OnceLock", reason = "a second caller waits on the first; use once_cell::race::OnceBox" },
+    { path = "std::sync::LazyLock", reason = "a second caller waits on the first; use once_cell::race::OnceBox" },
+    { path = "std::sync::Condvar", reason = "the frame cannot wait" },
+    { path = "std::sync::Barrier", reason = "the frame cannot wait" },
+]

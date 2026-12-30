@@ -41,7 +41,7 @@ members = [
 	'apps/agones/herbmail/server',
 	'apps/agones/friendslop/server',
 	'apps/arcade/kbve-mmorpg/server',
-	'apps/media/reel',
+	'services/media/reel',
 	'apps/arcade/colony',
 	'apps/arcade/kbve-mmorpg',
 ]

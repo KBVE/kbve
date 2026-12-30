@@ -1,10 +1,12 @@
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use rapier3d::control::{CharacterAutostep, CharacterLength, KinematicCharacterController};
-use rapier3d::parry::query::DefaultQueryDispatcher;
+use rapier3d::parry::query::{DefaultQueryDispatcher, contact};
 use rapier3d::prelude::*;
 
 use crate::config::{SimbodyConfig, WorldConfig};
+use crate::slide::Slide;
 use crate::tiles::{SectorTiles, TileMask};
 
 /// Static colliders for one block of tiles.
@@ -69,11 +71,20 @@ pub struct CharacterHandle {
     pub body: RigidBodyHandle,
     pub collider: ColliderHandle,
     grounded: bool,
+    /// The static world's generation, the step's and the foot's bits where a
+    /// grounded sweep wanting no move last left it in place.
+    rest: Option<(u32, u32, [u32; 3])>,
 }
 
 impl CharacterHandle {
     pub fn grounded(&self) -> bool {
         self.grounded
+    }
+
+    /// Restores the grounded flag along with a teleport, so a replayed step
+    /// starts from the same contact the original did.
+    pub fn set_grounded(&mut self, grounded: bool) {
+        self.grounded = grounded;
     }
 }
 
@@ -94,6 +105,10 @@ pub struct PhysicsWorld {
     dispatcher: DefaultQueryDispatcher,
     controller: KinematicCharacterController,
     sectors: HashMap<(i32, i32), RigidBodyHandle>,
+    /// Bumped whenever static colliders come or go.
+    generation: u32,
+    casts: AtomicUsize,
+    given_up: AtomicUsize,
 }
 
 impl PhysicsWorld {
@@ -125,6 +140,9 @@ impl PhysicsWorld {
             dispatcher: DefaultQueryDispatcher,
             controller,
             sectors: HashMap::new(),
+            generation: 0,
+            casts: AtomicUsize::new(0),
+            given_up: AtomicUsize::new(0),
         }
     }
 
@@ -136,12 +154,22 @@ impl PhysicsWorld {
         if self.sectors.contains_key(&key) {
             return;
         }
+        let colliders = sector_colliders(d, &self.config.world, &self.config.mask);
+        self.add_colliders(key, colliders);
+    }
+
+    /// A sector of static colliders from any source, such as baked terrain.
+    pub fn add_colliders(&mut self, key: (i32, i32), colliders: Vec<Collider>) {
+        if self.sectors.contains_key(&key) {
+            return;
+        }
         let body = self.bodies.insert(RigidBodyBuilder::fixed().build());
-        for collider in sector_colliders(d, &self.config.world, &self.config.mask) {
+        for collider in colliders {
             self.colliders
                 .insert_with_parent(collider, body, &mut self.bodies);
         }
         self.sectors.insert(key, body);
+        self.generation = self.generation.wrapping_add(1);
         self.settle();
     }
 
@@ -157,6 +185,7 @@ impl PhysicsWorld {
             &mut self.multibody_joints,
             true,
         );
+        self.generation = self.generation.wrapping_add(1);
         self.settle();
     }
 
@@ -164,20 +193,59 @@ impl PhysicsWorld {
         self.colliders.len()
     }
 
+    /// How many colliders all sweeps have cast a shape at, which is what they cost.
+    pub fn casts(&self) -> usize {
+        self.casts.load(Ordering::Relaxed)
+    }
+
+    /// How many sweeps were given up as going in circles.
+    pub fn given_up(&self) -> usize {
+        self.given_up.load(Ordering::Relaxed)
+    }
+
+    /// How far a sweep gets by rapier's own controller, and whether it is on the
+    /// ground there: what this crate's sweeps are held to.
+    pub fn as_rapier_goes(
+        &self,
+        ch: &CharacterHandle,
+        foot: Vector,
+        wanted: Vector,
+    ) -> (Vector, bool) {
+        let queries = self.broad_phase.as_query_pipeline(
+            &self.dispatcher,
+            &self.bodies,
+            &self.colliders,
+            QueryFilter::exclude_kinematic(),
+        );
+        let up = self.config.character.centre_offset();
+        let went = self.controller.move_shape(
+            1.0,
+            &queries,
+            self.colliders[ch.collider].shape(),
+            &Pose::from_translation(foot + Vector::new(0.0, up, 0.0)),
+            wanted,
+            |_| {},
+        );
+        (went.translation, went.grounded)
+    }
+
     pub fn sector_count(&self) -> usize {
         self.sectors.len()
     }
 
-    /// Spawns a character capsule with its feet at `foot`.
+    /// Spawns a character capsule with its feet at `foot`. The body sits at the
+    /// feet, so a foot read back and teleported to keeps its bits.
     pub fn spawn_character(&mut self, foot: Vector) -> CharacterHandle {
         let ch = &self.config.character;
         let body = self.bodies.insert(
             RigidBodyBuilder::kinematic_position_based()
-                .translation(Vector::new(foot.x, foot.y + ch.centre_offset(), foot.z))
+                .translation(foot)
                 .build(),
         );
         let collider = self.colliders.insert_with_parent(
-            ColliderBuilder::capsule_y(ch.half_height, ch.radius).build(),
+            ColliderBuilder::capsule_y(ch.half_height, ch.radius)
+                .translation(Vector::new(0.0, ch.centre_offset(), 0.0))
+                .build(),
             body,
             &mut self.bodies,
         );
@@ -186,7 +254,21 @@ impl PhysicsWorld {
             body,
             collider,
             grounded: false,
+            rest: None,
         }
+    }
+
+    /// Removes a character's body and capsule.
+    pub fn remove_character(&mut self, ch: &CharacterHandle) {
+        self.bodies.remove(
+            ch.body,
+            &mut self.islands,
+            &mut self.colliders,
+            &mut self.impulse_joints,
+            &mut self.multibody_joints,
+            true,
+        );
+        self.settle();
     }
 
     /// One substep of character movement. `desired_x`/`desired_z` are horizontal
@@ -199,12 +281,64 @@ impl PhysicsWorld {
         desired_z: f32,
         dt: f32,
     ) {
-        let translation = self.bodies[ch.body].translation();
-        let wanted = Vector::new(
-            desired_x * dt,
-            -self.config.character.gravity * dt,
-            desired_z * dt,
+        // Grounded, snap-to-ground holds the capsule down; full gravity on a
+        // slope would be resolved into a slide that cancels walking uphill.
+        let fall = if ch.grounded {
+            0.0
+        } else {
+            self.config.character.gravity * dt
+        };
+        self.sweep_character(ch, Vector::new(desired_x * dt, -fall, desired_z * dt), dt);
+    }
+
+    /// One substep moving by `velocity` as given, gravity left to the caller,
+    /// as for a jump. Returns how far the capsule actually moved.
+    pub fn step_character_free(
+        &mut self,
+        ch: &mut CharacterHandle,
+        velocity: Vector,
+        dt: f32,
+    ) -> Vector {
+        self.sweep_character(ch, velocity * dt, dt)
+    }
+
+    fn sweep_character(&mut self, ch: &mut CharacterHandle, wanted: Vector, dt: f32) -> Vector {
+        let foot = self.bodies[ch.body].translation();
+        let Some(moved) = self.sweep_from(ch, foot, wanted, dt) else {
+            return Vector::ZERO;
+        };
+        // Teleport rather than setting a next kinematic target: the target only
+        // lands on the next physics step, so a second substep in the same step
+        // would read the same stale translation and overwrite the first's
+        // result instead of accumulating it, silently halving the speed.
+        // No settle: sweeps exclude kinematic bodies, and one per move is quadratic.
+        self.bodies[ch.body].set_translation(foot + moved, true);
+        moved
+    }
+
+    /// A character's sweep from `foot`, reading the world only; `None` when it
+    /// rests where an earlier sweep left it.
+    fn sweep_from(
+        &self,
+        ch: &mut CharacterHandle,
+        foot: Vector,
+        wanted: Vector,
+        dt: f32,
+    ) -> Option<Vector> {
+        // A sweep that wants no move is a pure function of the foot and the
+        // static world, as kinematic bodies are filtered out: once it has left a
+        // grounded character in place, it would again.
+        let still = rapier3d::utils::try_normalize_and_get_length(wanted, 1.0e-5).is_none();
+        let here = (
+            self.generation,
+            dt.to_bits(),
+            foot.to_array().map(f32::to_bits),
         );
+        if still && ch.grounded && ch.rest == Some(here) {
+            return None;
+        }
+        let was_grounded = ch.grounded;
+        let centre = foot + Vector::new(0.0, self.config.character.centre_offset(), 0.0);
         let shape = self.colliders[ch.collider].shared_shape().clone();
 
         let queries = self.broad_phase.as_query_pipeline(
@@ -214,33 +348,133 @@ impl PhysicsWorld {
             QueryFilter::exclude_kinematic(),
         );
 
+        if !still {
+            let ch_config = &self.config.character;
+            let slide = Slide::new(&self.controller, ch_config, queries, shape.as_ref(), centre);
+            let (moved, grounded) = slide.run(wanted);
+            self.casts.fetch_add(slide.casts.get(), Ordering::Relaxed);
+            self.given_up
+                .fetch_add(usize::from(slide.given_up.get()), Ordering::Relaxed);
+            ch.grounded = grounded;
+            return Some(moved);
+        }
+
         let movement = self.controller.move_shape(
             dt,
             &queries,
             shape.as_ref(),
-            &Pose::from_translation(translation),
+            &Pose::from_translation(centre),
             wanted,
             |_| {},
         );
 
         ch.grounded = movement.grounded;
-        // Teleport rather than setting a next kinematic target: the target only
-        // lands on the next physics step, so a second substep in the same step
-        // would read the same stale translation and overwrite the first's
-        // result instead of accumulating it, silently halving the speed.
-        self.bodies[ch.body].set_translation(translation + movement.translation, true);
-        self.settle();
+        if was_grounded && movement.grounded && movement.translation == Vector::ZERO {
+            ch.rest = Some(here);
+        }
+        Some(movement.translation)
+    }
+
+    /// Starts sweeping `ch` apart from the world, from where it stands.
+    pub fn sweep<'a>(&'a self, ch: &CharacterHandle) -> Sweep<'a> {
+        Sweep {
+            world: self,
+            foot: self.foot_position(ch),
+        }
+    }
+
+    /// Sets the feet a [`Sweep`] left a character at.
+    pub fn land(&mut self, ch: &CharacterHandle, sweep_foot: Vector) {
+        if self.bodies[ch.body].translation() != sweep_foot {
+            self.bodies[ch.body].set_translation(sweep_foot, true);
+        }
     }
 
     /// Foot position of a character.
     pub fn foot_position(&self, ch: &CharacterHandle) -> Vector {
-        let t = self.bodies[ch.body].translation();
-        Vector::new(t.x, t.y - self.config.character.centre_offset(), t.z)
+        self.bodies[ch.body].translation()
+    }
+
+    /// Sets a character's feet at `foot` without settling the broad phase, which
+    /// sweeps never ask about characters.
+    pub fn place_character(&mut self, ch: &mut CharacterHandle, foot: Vector, grounded: bool) {
+        self.bodies[ch.body].set_translation(foot, true);
+        ch.grounded = grounded;
+    }
+
+    /// Whether a place is within anything of the static world.
+    pub fn within(&self, at: Vector) -> bool {
+        self.broad_phase
+            .as_query_pipeline(
+                &self.dispatcher,
+                &self.bodies,
+                &self.colliders,
+                QueryFilter::exclude_kinematic(),
+            )
+            .intersect_point(at)
+            .next()
+            .is_some()
+    }
+
+    /// Whether a character with its feet at `foot` is `clear` metres off all of
+    /// the static world.
+    pub fn roomy(&self, foot: Vector, clear: f32) -> bool {
+        let ch = &self.config.character;
+        let at = Pose::from_translation(foot + Vector::new(0.0, ch.centre_offset(), 0.0));
+        let shape = Capsule::new_y(ch.half_height, ch.radius + clear);
+        self.broad_phase
+            .as_query_pipeline(
+                &self.dispatcher,
+                &self.bodies,
+                &self.colliders,
+                QueryFilter::exclude_kinematic(),
+            )
+            .intersect_shape(at, &shape)
+            .next()
+            .is_none()
+    }
+
+    /// The way off whatever of the static world is nearest a character with its
+    /// feet at `foot`, if anything is within `reach` metres of it.
+    pub fn off_nearest(&self, foot: Vector, reach: f32) -> Option<Vector> {
+        let ch = &self.config.character;
+        let at = Pose::from_translation(foot + Vector::new(0.0, ch.centre_offset(), 0.0));
+        let shape = Capsule::new_y(ch.half_height, ch.radius + reach);
+        self.broad_phase
+            .as_query_pipeline(
+                &self.dispatcher,
+                &self.bodies,
+                &self.colliders,
+                QueryFilter::exclude_kinematic(),
+            )
+            .intersect_shape(at, &shape)
+            .filter_map(|(_, c)| contact(c.position(), c.shape(), &at, &shape, 0.0).ok()?)
+            .min_by(|a, b| a.dist.total_cmp(&b.dist))
+            .map(|hit| hit.normal1)
+    }
+
+    /// The foot height a character at `(x, z)` would rest at on the static
+    /// world within `reach` below `top`: held off it by the controller's
+    /// offset, and on a slope by where its round bottom touches.
+    pub fn rest_height(&self, x: f32, z: f32, top: f32, reach: f32) -> Option<f32> {
+        let ch = &self.config.character;
+        let from = Vector::new(x, top, z);
+        // Nobody stands on what the ray would begin within.
+        let outside = |_, c: &Collider| !c.shape().contains_point(c.position(), from);
+        let queries = self.broad_phase.as_query_pipeline(
+            &self.dispatcher,
+            &self.bodies,
+            &self.colliders,
+            QueryFilter::exclude_kinematic().predicate(&outside),
+        );
+        let ray = Ray::new(from, Vector::NEG_Y);
+        let (_, hit) = queries.cast_ray_and_get_normal(&ray, reach, true)?;
+        let up = hit.normal.y.max(0.2);
+        Some(top - hit.time_of_impact + ch.offset + ch.radius * (1.0 / up - 1.0))
     }
 
     pub fn teleport_character(&mut self, ch: &CharacterHandle, foot: Vector) {
-        let centre = self.config.character.centre_offset();
-        self.bodies[ch.body].set_translation(Vector::new(foot.x, foot.y + centre, foot.z), true);
+        self.bodies[ch.body].set_translation(foot, true);
         self.settle();
     }
 
@@ -263,6 +497,54 @@ impl PhysicsWorld {
             &(),
             &(),
         );
+    }
+}
+
+/// One character's substeps against a world it only reads, so characters on
+/// other threads can step at the same time; [`PhysicsWorld::land`] writes the
+/// foot back. Steps exactly as the world's own methods do.
+pub struct Sweep<'a> {
+    world: &'a PhysicsWorld,
+    pub foot: Vector,
+}
+
+impl Sweep<'_> {
+    pub fn config(&self) -> &SimbodyConfig {
+        &self.world.config
+    }
+
+    /// As [`PhysicsWorld::step_character`].
+    pub fn step_character(
+        &mut self,
+        ch: &mut CharacterHandle,
+        desired_x: f32,
+        desired_z: f32,
+        dt: f32,
+    ) {
+        let fall = if ch.grounded {
+            0.0
+        } else {
+            self.world.config.character.gravity * dt
+        };
+        self.sweep_by(ch, Vector::new(desired_x * dt, -fall, desired_z * dt), dt);
+    }
+
+    /// As [`PhysicsWorld::step_character_free`].
+    pub fn step_character_free(
+        &mut self,
+        ch: &mut CharacterHandle,
+        velocity: Vector,
+        dt: f32,
+    ) -> Vector {
+        self.sweep_by(ch, velocity * dt, dt)
+    }
+
+    fn sweep_by(&mut self, ch: &mut CharacterHandle, wanted: Vector, dt: f32) -> Vector {
+        let Some(moved) = self.world.sweep_from(ch, self.foot, wanted, dt) else {
+            return Vector::ZERO;
+        };
+        self.foot += moved;
+        moved
     }
 }
 
@@ -297,6 +579,141 @@ mod tests {
                 world.step_character(ch, vel.0, vel.1, dt);
             });
         }
+    }
+
+    #[test]
+    fn a_sweep_steps_a_character_exactly_as_the_world_does() {
+        let mut w = world();
+        let angle = 20f32.to_radians();
+        let ramp = ColliderBuilder::cuboid(50.0, 0.5, 50.0)
+            .rotation(Vector::new(0.0, 0.0, angle))
+            .build();
+        w.add_colliders((0, 0), vec![ramp]);
+        let start = Vector::new(0.0, 0.5 / angle.cos() + 0.3, 0.0);
+        let (mut a, mut b) = (w.spawn_character(start), w.spawn_character(start));
+        let dt = 1.0 / 120.0;
+        for i in 0..240 {
+            let (x, z) = if i % 60 < 45 { (3.0, 1.0) } else { (0.0, 0.0) };
+            w.step_character(&mut a, x, z, dt);
+            let mut sweep = w.sweep(&b);
+            sweep.step_character(&mut b, x, z, dt);
+            if i % 50 == 0 {
+                sweep.step_character_free(&mut b, Vector::new(x, 4.0, z), dt);
+                w.land(&b, sweep.foot);
+                w.step_character_free(&mut a, Vector::new(x, 4.0, z), dt);
+            } else {
+                w.land(&b, sweep.foot);
+            }
+            assert_eq!(w.foot_position(&a), w.foot_position(&b), "step {i}");
+            assert_eq!(a.grounded(), b.grounded(), "step {i}");
+        }
+    }
+
+    /// Whole numbers under `n`, the same each time.
+    fn dice() -> impl FnMut(u64) -> f32 {
+        let mut own = 7u64;
+        move |n| {
+            own = own * 16_807 % 2_147_483_647;
+            (own % n) as f32
+        }
+    }
+
+    /// How far one got, and whether it is on the ground there.
+    type Went = (Vector, bool);
+
+    /// A character of `config`'s among `colliders`, as rapier's own controller
+    /// and as this crate moves it, and how many casts that took.
+    fn both(
+        config: SimbodyConfig,
+        colliders: Vec<Collider>,
+        sweeps: &[(Vector, Vector)],
+    ) -> Vec<(Went, Went, usize)> {
+        let mut w = PhysicsWorld::new(config);
+        w.add_colliders((0, 0), colliders);
+        let mut ch = w.spawn_character(Vector::ZERO);
+        sweeps
+            .iter()
+            .map(|&(foot, wanted)| {
+                let theirs = w.as_rapier_goes(&ch, foot, wanted);
+                let before = w.casts();
+                let ours = w.sweep_from(&mut ch, foot, wanted, 1.0).unwrap();
+                (theirs, (ours, ch.grounded), w.casts() - before)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_character_goes_exactly_as_rapiers_own_controller_has_it() {
+        let mut level = herbmail();
+        level.character.autostep_max_height = 0.0;
+        level.character.autostep_min_width = 1.0;
+        level.character.snap_to_ground = None;
+        for config in [herbmail(), level] {
+            let mut d = dice();
+            let mut within = |a: f32, b: f32| a + (b - a) * d(10_000) / 10_000.0;
+            let solids = (0..220)
+                .map(|i| {
+                    let half = [within(0.05, 1.0), within(0.05, 0.6), within(0.05, 1.0)];
+                    let at = [within(-4.0, 4.0), within(-0.5, 2.0), within(-4.0, 4.0)];
+                    let solid = if i % 4 == 0 {
+                        ColliderBuilder::cylinder(half[1] * 3.0, half[0])
+                    } else {
+                        ColliderBuilder::cuboid(half[0], half[1], half[2])
+                    };
+                    solid
+                        .rotation(Vector::new(within(-0.3, 0.3), within(0.0, 3.0), 0.0))
+                        .translation(at.into())
+                        .build()
+                })
+                .collect();
+            let sweeps: Vec<_> = (0..4000)
+                .map(|_| {
+                    let foot = [within(-4.0, 4.0), within(-0.5, 2.5), within(-4.0, 4.0)];
+                    let way = [within(-0.1, 0.1), within(-0.1, 0.05), within(-0.1, 0.1)];
+                    (foot.into(), way.into())
+                })
+                .collect();
+            for (i, (theirs, ours, _)) in both(config, solids, &sweeps).into_iter().enumerate() {
+                assert_eq!(theirs, ours, "sweep {i}: {:?}", sweeps[i]);
+            }
+        }
+    }
+
+    #[test]
+    fn a_character_held_between_two_that_overlap_is_soon_given_up() {
+        let slab = |x: f32| {
+            ColliderBuilder::cuboid(0.5, 5.0, 5.0)
+                .translation(Vector::new(x, 0.0, 0.0))
+                .build()
+        };
+        let slabs = vec![slab(-0.55), slab(0.55)];
+        let sweeps = [(Vector::ZERO, Vector::new(0.02, 0.0, 0.03))];
+        let (theirs, ours, casts) = both(herbmail(), slabs, &sweeps)[0];
+        assert_eq!(theirs, ours);
+        assert_eq!(ours.0, Vector::ZERO);
+        assert!(casts <= 28, "{casts} casts");
+    }
+
+    #[test]
+    fn a_grounded_capsule_walks_up_a_slope() {
+        let mut w = world();
+        let angle = 25f32.to_radians();
+        let ramp = ColliderBuilder::cuboid(50.0, 0.5, 50.0)
+            .rotation(Vector::new(0.0, 0.0, angle))
+            .build();
+        w.add_colliders((0, 0), vec![ramp]);
+        let top = 0.5 / angle.cos();
+        let mut ch = w.spawn_character(Vector::new(0.0, top + 0.05, 0.0));
+        let speed = w.config().character.walk_speed;
+        walk(&mut w, &mut ch, speed, 0.0, 2.0);
+        let f = w.foot_position(&ch);
+        assert!(ch.grounded());
+        assert!(
+            f.x > speed * 2.0 * angle.cos() * 0.8,
+            "only reached x = {}",
+            f.x
+        );
+        assert!(f.y > top + f.x * angle.tan() - 0.2, "sank to y = {}", f.y);
     }
 
     #[test]
@@ -356,6 +773,38 @@ mod tests {
             .filter(|c| c.translation().y > 0.0)
             .count();
         assert_eq!(walls, 1);
+    }
+
+    #[test]
+    fn removing_a_sector_invalidates_a_stationary_characters_floor() {
+        let mut w = world();
+        w.add_sector((0, 0), &open_sector());
+        let mut ch = w.spawn_character(Vector::new(4.5, 0.0, 4.5));
+        walk(&mut w, &mut ch, 0.0, 0.0, 1.0);
+        assert!(ch.grounded() && ch.rest.is_some());
+
+        w.remove_sector((0, 0));
+        walk(&mut w, &mut ch, 0.0, 0.0, 0.25);
+        assert!(!ch.grounded());
+        assert!(w.foot_position(&ch).y < -1.0);
+    }
+
+    #[test]
+    fn replaying_above_a_pit_does_not_reuse_the_previous_floor() {
+        let mut w = world();
+        let mut tiles = open_sector();
+        tiles.set(3, 3, PIT);
+        w.add_sector((0, 0), &tiles);
+        let mut ch = w.spawn_character(Vector::new(4.5, 0.0, 4.5));
+        walk(&mut w, &mut ch, 0.0, 0.0, 1.0);
+        assert!(ch.grounded() && ch.rest.is_some());
+
+        let tile = w.config().world.tile;
+        let above_pit = Vector::new(3.5 * tile, w.foot_position(&ch).y, 3.5 * tile);
+        w.place_character(&mut ch, above_pit, true);
+        walk(&mut w, &mut ch, 0.0, 0.0, 0.25);
+        assert!(!ch.grounded());
+        assert!(w.foot_position(&ch).y < -1.0);
     }
 
     #[test]
@@ -446,6 +895,16 @@ mod tests {
         w.remove_sector((1, 0));
         assert_eq!(w.collider_count(), with_one);
         assert_eq!(w.sector_count(), 1);
+    }
+
+    #[test]
+    fn a_removed_character_takes_its_capsule_with_it() {
+        let mut w = world();
+        let before = w.collider_count();
+        let ch = w.spawn_character(Vector::new(0.0, 1.0, 0.0));
+        assert_eq!(w.collider_count(), before + 1);
+        w.remove_character(&ch);
+        assert_eq!(w.collider_count(), before);
     }
 
     #[test]

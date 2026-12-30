@@ -34,6 +34,12 @@ test('a file belongs to the deepest project, and a folder name is matched whole'
     assert.deepEqual(keep('apps/game-extra/a.ts'), ['root', 'moved']);
 });
 
+test('an old project inside a moved folder is still old, unless the folder ends in a slash', () => {
+    const pick = (current) => scope({ affected, projects, changedFiles: ['Cargo.lock'], current }).keep;
+    assert.deepEqual(pick(['apps/game']), ['root', 'game']);
+    assert.deepEqual(pick(['apps/game/']), ['root', 'game', 'game-web']);
+});
+
 test('what is left out is reported, and an unknown project is checked', () => {
     const r = scope({
         affected: ['game', 'mystery'],
@@ -81,7 +87,7 @@ test('a local lockfile change follows the crate and what is built on it', () => 
             affected: moved.map((p) => p.id),
             projects: moved,
             changedFiles,
-            current: ['crates', 'packages'],
+            current: ['crates/', 'packages/'],
             lockIsLocal,
         }).keep;
     assert.deepEqual(run(true, 'Cargo.lock', 'crates/a/src/lib.rs'), ['root', 'a', 'b', 'c']);

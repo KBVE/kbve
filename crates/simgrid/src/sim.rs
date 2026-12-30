@@ -789,8 +789,7 @@ impl ItemBank<'_, '_> {
         if stack.count == 0 {
             return;
         }
-        for i in 0..inv.slots.len() {
-            let e = inv.slots[i];
+        for &e in &inv.slots {
             if let Some((r, c)) = self.read(e)
                 && r == stack.item_ref
             {
@@ -811,8 +810,7 @@ impl ItemBank<'_, '_> {
         let Some((item_ref, count)) = self.read(item_entity) else {
             return;
         };
-        for i in 0..inv.slots.len() {
-            let e = inv.slots[i];
+        for &e in &inv.slots {
             if let Some((r, c)) = self.read(e)
                 && r == item_ref
             {
