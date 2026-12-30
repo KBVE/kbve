@@ -1,0 +1,68 @@
+{
+	"name": "@kbve/droid",
+	"version": "0.1.2",
+	"description": "A manager for web, shared and service workers, aimming to make it as modular and upgradable.",
+	"keywords": [
+		"workers",
+		"management"
+	],
+	"homepage": "https://kbve.com/application/javascript/",
+	"bugs": {
+		"url": "https://github.com/KBVE/kbve/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/KBVE/kbve.git"
+	},
+	"author": "KBVE <hello@kbve.com>",
+	"license": "MIT",
+	"type": "module",
+	"main": "./src/index.ts",
+	"module": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./storage": "./src/lib/storage.ts",
+		"./session-ended": "./src/lib/session-ended.ts",
+		"./held-keys": "./src/lib/held-keys.ts",
+		"./state/tooltip": "./src/lib/state/tooltip.ts",
+		"./state/toasts": "./src/lib/state/toasts.ts",
+		"./state/auth": "./src/lib/state/auth.ts",
+		"./state/staff": "./src/lib/state/staff.ts",
+		"./state/bento": "./src/lib/state/bento.ts",
+		"./lib/workers/canvas-worker": "./src/lib/workers/canvas-worker.ts",
+		"./lib/workers/db-worker": "./src/lib/workers/db-worker.ts",
+		"./lib/workers/ws-worker": "./src/lib/workers/ws-worker.ts",
+		"./lib/workers/supabase-shared-worker": "./src/lib/workers/supabase-shared-worker.ts",
+		"./lib/workers/supabase-db-worker": "./src/lib/workers/supabase-db-worker.ts"
+	},
+	"dependencies": {
+		"comlink": "catalog:",
+		"nanostores": "catalog:",
+		"@nanostores/persistent": "catalog:",
+		"dexie": "catalog:",
+		"zod": "catalog:",
+		"flatbuffers": "catalog:"
+	},
+	"peerDependencies": {
+		"@supabase/supabase-js": ">=2"
+	},
+	"peerDependenciesMeta": {
+		"@supabase/supabase-js": {
+			"optional": true
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"devDependencies": {
+		"@supabase/supabase-js": "catalog:",
+		"@types/node": "catalog:",
+		"@vitest/web-worker": "catalog:",
+		"fake-indexeddb": "catalog:",
+		"jsdom": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}
