@@ -26,6 +26,7 @@ services/windmill
 services/workflows
 tools/ci
 tools/commit
+tools/dashboard-feeds
 tools/docs-claims
 tools/git-mirror
 tools/labels
