@@ -316,6 +316,7 @@
 		"proto",
 		"proto-zod",
 		"protobuf",
+		"protoc-gen-prost",
 		"publish",
 		"py",
 		"python",

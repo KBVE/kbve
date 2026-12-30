@@ -33,6 +33,7 @@ tools/git-mirror
 tools/item-art
 tools/kit
 tools/labels
+tools/protoc-gen-prost
 tools/release-watch
 tools/steam
 tools/version-sync
