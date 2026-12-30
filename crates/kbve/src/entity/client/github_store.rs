@@ -81,11 +81,10 @@ impl CachedIssue {
     }
 
     pub fn is_stale(&self, max_age: Duration) -> bool {
-        match chrono::DateTime::parse_from_rfc3339(&self.synced_at) {
+        match self.synced_at.parse::<jiff::Timestamp>() {
             Ok(synced) => {
-                let now = chrono::Utc::now();
-                let age = now.signed_duration_since(synced.with_timezone(&chrono::Utc));
-                age.to_std().map(|d| d > max_age).unwrap_or(false)
+                let age = jiff::Timestamp::now().duration_since(synced);
+                Duration::try_from(age).is_ok_and(|d| d > max_age)
             }
             Err(_) => true,
         }
@@ -326,19 +325,27 @@ impl GithubStore {
         Ok(rows)
     }
 
-    /// Closed issues that still carry a `discord_thread_id`, for the one-shot
-    /// reverse-sync backfill (archive/lock threads whose issues closed before
-    /// VS6 thread-lifecycle shipped). Not cached — a startup sweep, not a
-    /// hot path.
+    /// The first page, compatible with the original single-parameter RPC.
     pub async fn list_closed_issue_threads(
         &self,
         limit: u32,
+    ) -> Result<Vec<CachedIssue>, GithubStoreError> {
+        self.list_closed_issue_threads_page(limit, 0).await
+    }
+
+    /// One page of closed issues that still carry a `discord_thread_id`, most
+    /// recently closed first, for the startup backfill that archives their
+    /// threads. Not cached: a startup sweep, not a hot path.
+    pub async fn list_closed_issue_threads_page(
+        &self,
+        limit: u32,
+        offset: u32,
     ) -> Result<Vec<CachedIssue>, GithubStoreError> {
         let Some(client) = self.client.as_ref() else {
             return Err(GithubStoreError::NotConfigured);
         };
 
-        let params = serde_json::json!({ "p_limit": limit });
+        let params = closed_thread_params(limit, offset);
         let resp = client
             .rpc_schema("list_closed_issue_threads", params, SCHEMA)
             .await?;
@@ -351,7 +358,7 @@ impl GithubStore {
         }
 
         let rows: Vec<CachedIssue> = serde_json::from_str(&text)?;
-        info!(count = rows.len(), "gh.list_closed_issue_threads");
+        info!(offset, count = rows.len(), "gh.list_closed_issue_threads");
         Ok(rows)
     }
 
@@ -393,6 +400,37 @@ impl GithubStore {
             owner,
             repo, number, thread_id, "Discord thread linked to gh.issue"
         );
+        Ok(())
+    }
+
+    /// Unlink an issue's thread, so its next activity opens a fresh one.
+    pub async fn clear_discord_thread(
+        &self,
+        owner: &str,
+        repo: &str,
+        number: u32,
+    ) -> Result<(), GithubStoreError> {
+        let Some(client) = self.client.as_ref() else {
+            return Err(GithubStoreError::NotConfigured);
+        };
+        let params = serde_json::json!({
+            "p_owner": owner,
+            "p_repo": repo,
+            "p_number": number,
+            "p_guild_id": null,
+            "p_channel_id": null,
+            "p_thread_id": null,
+        });
+        let resp = client
+            .rpc_schema("set_discord_thread", params, SCHEMA)
+            .await?;
+        let status = resp.status();
+        let text = resp.text().await?;
+        if !status.is_success() {
+            warn!(%status, body = %text, owner, repo, number, "gh.set_discord_thread (clear) HTTP error");
+            return Err(GithubStoreError::Http { status, body: text });
+        }
+        self.invalidate(owner, repo, number);
         Ok(())
     }
 
@@ -441,10 +479,8 @@ impl GithubStore {
     }
 
     /// Idempotency claim for reverse sync. Returns `true` when the caller now
-    /// owns posting the GitHub comment for this Discord message (fresh row, or
-    /// a prior placeholder that was never finalized). Returns `false` once the
-    /// mapping already carries a `github_comment_id`, so replayed deliveries
-    /// post exactly one comment.
+    /// owns posting the GitHub comment for this Discord message, and `false` on
+    /// every later call, so a replayed delivery never posts twice.
     #[allow(clippy::too_many_arguments)]
     pub async fn claim_comment_mirror(
         &self,
@@ -580,6 +616,33 @@ impl GithubStore {
             return Err(GithubStoreError::Http { status, body: text });
         }
 
+        parse_bool_body(&text)
+    }
+
+    /// The echo guard per repo: GitLab note ids and GitHub comment ids overlap.
+    pub async fn is_comment_mirrored(
+        &self,
+        owner: &str,
+        repo: &str,
+        comment_id: i64,
+    ) -> Result<bool, GithubStoreError> {
+        let Some(client) = self.client.as_ref() else {
+            return Err(GithubStoreError::NotConfigured);
+        };
+        let params = serde_json::json!({
+            "p_owner": owner,
+            "p_repo": repo,
+            "p_comment_id": comment_id,
+        });
+        let resp = client
+            .rpc_schema("is_comment_mirrored", params, SCHEMA)
+            .await?;
+        let status = resp.status();
+        let text = resp.text().await?;
+        if !status.is_success() {
+            warn!(%status, body = %text, comment_id, "gh.is_comment_mirrored HTTP error");
+            return Err(GithubStoreError::Http { status, body: text });
+        }
         parse_bool_body(&text)
     }
 
@@ -741,6 +804,14 @@ fn parse_delivery_state_body(text: &str) -> Result<DeliveryState, GithubStoreErr
     })
 }
 
+fn closed_thread_params(limit: u32, offset: u32) -> serde_json::Value {
+    let mut params = serde_json::json!({ "p_limit": limit });
+    if offset != 0 {
+        params["p_offset"] = offset.into();
+    }
+    params
+}
+
 fn parse_optional_row<T>(text: &str) -> Result<Option<T>, GithubStoreError>
 where
     T: for<'de> Deserialize<'de>,
@@ -750,17 +821,34 @@ where
         return Ok(None);
     }
 
-    if let Ok(row) = serde_json::from_str::<T>(trimmed) {
-        return Ok(Some(row));
+    // A function `RETURNS <composite>` that matches nothing comes back from
+    // PostgREST as an object of all-null columns rather than null or [].
+    match serde_json::from_str::<serde_json::Value>(trimmed)? {
+        serde_json::Value::Null => Ok(None),
+        serde_json::Value::Object(map) if map.values().all(serde_json::Value::is_null) => Ok(None),
+        serde_json::Value::Array(rows) => match rows.into_iter().next() {
+            Some(row) => Ok(Some(serde_json::from_value(row)?)),
+            None => Ok(None),
+        },
+        row => Ok(Some(serde_json::from_value(row)?)),
     }
-
-    let rows: Vec<T> = serde_json::from_str(trimmed)?;
-    Ok(rows.into_iter().next())
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn closed_thread_params_keep_the_original_first_page_signature() {
+        assert_eq!(
+            closed_thread_params(25, 0),
+            serde_json::json!({"p_limit": 25})
+        );
+        assert_eq!(
+            closed_thread_params(25, 50),
+            serde_json::json!({"p_limit": 25, "p_offset": 50})
+        );
+    }
 
     #[test]
     fn cached_issue_extracts_logins_and_labels() {
@@ -814,6 +902,25 @@ mod tests {
         assert!(none.is_none());
         let none: Option<CachedIssue> = parse_optional_row("null").unwrap();
         assert!(none.is_none());
+    }
+
+    #[test]
+    fn parse_optional_row_treats_all_null_composite_as_none() {
+        let body = r#"{"owner":null,"repo":null,"number":null,"title":null,"state":null,"html_url":null,"github_created_at":null,"github_updated_at":null,"synced_at":null,"discord_thread_id":null}"#;
+        let none: Option<CachedIssue> = parse_optional_row(body).unwrap();
+        assert!(none.is_none());
+        let body = r#"{"discord_message_id":null,"discord_channel_id":null,"github_comment_id":null,"owner":null,"repo":null,"number":null,"direction":null,"author":null,"created_at":null,"updated_at":null,"deleted_at":null}"#;
+        let none: Option<CommentMirror> = parse_optional_row(body).unwrap();
+        assert!(none.is_none());
+    }
+
+    #[test]
+    fn parse_optional_row_reads_object_and_array() {
+        let row = r#"{"discord_message_id":1,"discord_channel_id":2,"owner":"KBVE","repo":"kbve","number":3,"direction":"discord_to_github","created_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:00:00Z"}"#;
+        let one: Option<CommentMirror> = parse_optional_row(row).unwrap();
+        assert_eq!(one.unwrap().number, 3);
+        let many: Option<CommentMirror> = parse_optional_row(&format!("[{row}]")).unwrap();
+        assert_eq!(many.unwrap().discord_channel_id, 2);
     }
 
     #[test]
