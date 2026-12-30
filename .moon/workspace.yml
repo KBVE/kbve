@@ -201,7 +201,7 @@ projects:
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
         kilobase: 'services/kilobase'
-        reel: 'apps/media/reel'
+        reel: 'services/media/reel'
         rows: 'apps/rows'
 
         # Godot
