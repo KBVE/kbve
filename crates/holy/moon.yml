@@ -1,22 +1,19 @@
-# Struct-level text cleaning, migrated from the legacy Nx workspace at
-# KBVE/kbve packages/rust/holy and since split into a facade over holy-derive.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Struct-level text cleaning: sanitise and validate fields where they are
+# declared, rather than at every call site that touches them.
 #
-# This is the crate to depend on. holy-derive carries the macros alone, because
-# a proc-macro crate cannot export anything else.
+# The trybuild suite under tests/ holds the .stderr files the derives are
+# expected to produce, so a compiler message change is a test change here. The
+# inherited `tests` file group already covers them.
 layer: 'library'
+language: 'rust'
 stack: 'systems'
-toolchains:
-    default: 'rust'
 
 dependsOn:
     - 'holy-derive'
 
 owners:
     defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
 
 tags: ['crates']

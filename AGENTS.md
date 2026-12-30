@@ -15,6 +15,7 @@ live. Nothing in this repo deploys to production yet.
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 | `crates/kbve-proto` | |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
+| `crates/holy` | |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
 
 Anything not listed as current will be replaced by its GitLab version, so a fix

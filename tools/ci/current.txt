@@ -3,6 +3,7 @@
 # changes, or one of these that it directly uses. Keep in step with AGENTS.md.
 crates/kbve-proto
 docker/
+crates/holy
 packages/proto-zod
 schemas/
 tools/ci
