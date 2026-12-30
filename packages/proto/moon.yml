@@ -73,19 +73,7 @@ tasks:
     # source this module has never contained. What it does catch is reshaping a
     # domain already landed here, which is exactly the change that should cost a
     # deliberate decision.
-    #
-    # The ref resolves from the repository root with the module as a subdir; the
-    # bare '.git' form works only when the module is its own repository, which it
-    # stopped being when it moved into the monorepo. It needs the full clone that
-    # protobuf-ci.yml already checks out with fetch-depth: 0.
     breaking:
-        command: 'buf breaking --against ../../.git#branch=origin/dev,subdir=packages/proto'
+        command: 'bash tools/breaking.sh'
         toolchains: ['node']
-        # buf clones the repository to read the comparison ref, and a plain clone
-        # runs the LFS smudge filter over every pointer in it. That fails on game
-        # assets this check has no interest in -- a 404 on an unreal .umap took the
-        # whole task down with `exit status 128`, which reads as a schema failure
-        # and is not one. Pointers are all the comparison needs.
-        env:
-            GIT_LFS_SKIP_SMUDGE: 'true'
-        inputs: ['kbve/**/*.proto', 'buf.yaml']
+        inputs: ['kbve/**/*.proto', 'buf.yaml', 'tools/breaking.sh']

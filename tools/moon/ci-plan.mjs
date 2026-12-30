@@ -33,8 +33,9 @@
 // real break.
 
 import { execFileSync } from 'node:child_process';
-import { appendFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 
+import { parseCurrent, scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
 
 // The static-analysis lane. Everything else -- e2e, container, containerx,
@@ -154,6 +155,35 @@ if (!scoped) {
     if (!byProject) {
         console.error('::error::moon query tasks failed; cannot decide what CI runs');
         process.exit(1);
+    }
+}
+
+// Old copies are left out unless this change is about them; see tools/ci/current.txt.
+// Never on a guess: if git or moon cannot answer, everything affected is checked.
+if (scoped) {
+    try {
+        const run = (cmd, args) =>
+            execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+        const { keep, skipped } = scope({
+            affected: Object.keys(byProject),
+            projects: JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
+                id: p.id,
+                source: p.source,
+                dependencies: (p.dependencies ?? []).map((d) => d.id),
+            })),
+            changedFiles: run('git', ['diff', '--name-only', '--no-renames', '-z', base, head])
+                .split('\0')
+                .filter(Boolean),
+            current: parseCurrent(
+                readFileSync(new URL('../ci/current.txt', import.meta.url), 'utf8'),
+            ),
+        });
+        byProject = Object.fromEntries(keep.map((id) => [id, byProject[id]]));
+        if (skipped.length) {
+            console.log(`${skipped.length} old project(s) affected but not checked: ${skipped.join(', ')}`);
+        }
+    } catch (error) {
+        console.log(`::warning::could not narrow the plan, checking everything: ${error.message}`);
     }
 }
 
