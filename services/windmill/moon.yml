@@ -21,7 +21,6 @@ fileGroups:
 # server says it is, so a server upgrade has no second pin to move.
 env:
     WMILL_WORKSPACE: 'kbve'
-    WMILL_BASE_URL: 'http://windmill-app.windmill.svc.cluster.local:8000'
 
 tasks:
     # Registers the workspace with the CLI. Split out rather than made a dep of
@@ -32,6 +31,10 @@ tasks:
         script: |
             if [ -z "${WMILL_TOKEN:-}" ]; then
               echo "WMILL_TOKEN is not set. It is the Windmill superadmin token; CI reads it from the WINDMILL_SUPERADMIN_TOKEN secret." >&2
+              exit 1
+            fi
+            if [ -z "${WMILL_BASE_URL:-}" ]; then
+              echo "WMILL_BASE_URL is not set." >&2
               exit 1
             fi
             node tools/wmill.mjs workspace add \

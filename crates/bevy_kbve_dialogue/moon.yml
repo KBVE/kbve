@@ -1,17 +1,18 @@
-# Conversation graphs.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Dialogue trees: nodes, conditions and the runner that walks them.
 #
-# The registry half of kbve.dialogue.v1: which node a conversation opens on,
-# which choices are offered, and what each one writes back. The schema is in
-# packages/proto; nothing is generated here.
+# The schema types are loaded from hand-written JSON as well as from the wire,
+# which is why kbve-proto derives serde(default) over this package -- a line
+# that says nothing about a field takes the zero value rather than failing.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-  default: 'rust'
+
+dependsOn:
+    - 'kbve-proto'
 
 owners:
-  defaultOwner: '@h0lybyte'
+    defaultOwner: '@h0lybyte'
 
-# `crates` is the release lane: a `bevy_kbve_dialogue@<semver>` tag publishes
-# this to crates.io. The plain `bevy_dialogue` name on the registry belongs to
-# an unrelated project, which is why this carries the kbve prefix.
 tags: ['crates']

@@ -1,12 +1,13 @@
 //! The conversation types, re-exported under the names this crate uses.
 //!
-//! Everything comes from `packages/proto` via `kbve-proto`. Nothing is
+//! Everything comes from `schemas/proto` via `kbve-proto`. Nothing is
 //! generated here and there is no build script.
 
 pub use kbve_proto::kbve::dialogue::v1 as dialogue;
 pub use kbve_proto::kbve::dialogue::v1::{
-    DialogueChoice, DialogueCondition, DialogueEffect, DialogueEffectKind, DialogueEntry,
-    DialogueGraph, DialogueNode, DialogueNodeKind, DialogueRegistry, QuestCondition,
+    DialogueChoice, DialogueCondition, DialogueCount, DialogueEffect, DialogueEffectKind,
+    DialogueEntry, DialogueGraph, DialogueKept, DialogueNode, DialogueNodeKind, DialogueProgress,
+    DialogueRegistry, QuestCondition,
 };
 
 /// Re-exported so callers resolving `dialogue_graph_refs` need not depend on

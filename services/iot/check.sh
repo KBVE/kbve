@@ -9,8 +9,8 @@ rendered=$(mktemp)
 join=$(mktemp)
 trap 'rm -f "$rendered" "$join"' EXIT
 
-sh bootstrap.sh render --name n --wg-private-key k --wg-address 10.0.0.2/32 \
-    --wg-peer-pubkey p --wg-endpoint h:1 --wg-allowed-ips 10.0.0.0/8 \
+sh bootstrap.sh render --name n --wg-private-key k --wg-address 192.0.2.2/32 \
+    --wg-peer-pubkey p --wg-endpoint h:1 --wg-allowed-ips 192.0.2.0/24 \
     --apiserver https://h:6443 --token t --ca-hash sha256:0 --k8s-version 1.33 \
     >"$rendered"
 

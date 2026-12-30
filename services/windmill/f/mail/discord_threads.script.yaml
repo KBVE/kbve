@@ -4,7 +4,8 @@ description: "Resolves a Discord snowflake to its KBVE mailbox through
   threads} -- headers only, no bodies. linked=false means no KBVE account has
   that Discord identity. Plain data: the bot's /mail command renders it as an
   ephemeral reply. Lives outside f/discordsh on purpose, so /wm (public replies)
-  cannot reach it. Needs MAIL_DISCORD_SECRET in the worker env (kube/windmill)."
+  cannot reach it. Needs MAIL_DISCORD_SECRET and MAIL_BASE_URL in the worker env
+  (kube/windmill)."
 lock: '!inline f/mail/discord_threads.script.lock'
 kind: script
 schema:

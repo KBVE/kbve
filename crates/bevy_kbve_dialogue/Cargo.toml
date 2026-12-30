@@ -13,11 +13,19 @@ categories = ["game-development", "game-engines"]
 readme = "README.md"
 
 [dependencies]
-bevy = { workspace = true, features = ["bevy_state"] }
+bevy = { workspace = true, features = ["bevy_state"], optional = true }
 kbve-proto = { path = "../kbve-proto", version = "0.1.0" }
 prost = { workspace = true, features = ["derive"] }
-serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
+serde = { workspace = true, features = ["derive"], optional = true }
+serde_json = { workspace = true, optional = true }
+
+[features]
+# The string-keyed DialogueDb and DialogueContext, as Bevy resources, and JSON
+# loading. Off, what is left is the Book and its walk, which need no engine:
+# a server or a shared world crate takes that without bevy's rendering stack.
+default = ["bevy"]
+bevy = ["dep:bevy", "dep:serde", "dep:serde_json"]
+serde = ["dep:serde"]
 
 [dev-dependencies]
 ulid = { workspace = true, default-features = false }

@@ -8,7 +8,19 @@ line depending on what the player has done. Graphs are addressed by reference,
 so several NPCs can share one and a quest choice can drop the player into the
 middle of one.
 
-## What is here
+## Core conversation API
+
+With default features disabled, use `Book::from_bytes` to load an encoded
+`DialogueRegistry`, or `Book::compile` for in-memory graphs. Supply game state
+through `Facts`, open a graph with `Book::open`, then use `offered`, `take`
+and `go_on` to advance the conversation.
+
+The caller owns the presentation loop. `Memory` records local flags, counters,
+visits and choices. Game effects such as granting an item go to a callback.
+Save `Memory::kept` and use `Memory::restored` to resolve saved names against
+a new book. Enable the `serde` feature for serialization derives.
+
+## Default Bevy integration
 
 - `DialogueDb` — every graph, by ref and by the ULID an NPC points at.
 - `DialogueContext` — the player state a condition is asked about: flags,
@@ -19,16 +31,6 @@ middle of one.
 - `choices` — the options to show, in display order, with the ones that fail
   their condition either hidden or marked unavailable.
 - `next_node` — where a node leads, absent a choice.
-
-## What is not
-
-Running the conversation. That loop belongs to the game, because what a line
-does on screen is a game's own business. This crate answers questions about a
-graph; it does not own the state machine.
-
-Effects are returned, not applied. `DialogueEffect` reaches systems this crate
-knows nothing about — inventories, shops, quest journals — so the caller
-applies them.
 
 ## Content
 
