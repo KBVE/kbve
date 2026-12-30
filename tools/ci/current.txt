@@ -29,4 +29,5 @@ tools/commit
 tools/devstack
 tools/docs-claims
 tools/errors
+tools/kit
 tools/labels
