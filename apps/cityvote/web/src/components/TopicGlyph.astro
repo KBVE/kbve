@@ -1,0 +1,68 @@
+---
+interface Props {
+	slug: string;
+	size?: 'row' | 'head';
+}
+
+const { slug, size = 'row' } = Astro.props;
+
+// Drawn in the story path's own grammar: square nodes, hair and heavy rules,
+// every mark standing on one base rule, so the marks read as this paper's.
+type Stroke = 'hair' | 'heavy' | 'node' | 'open';
+const sq = (x: number, y: number, s = 4) => `M${x} ${y} h${s} v${s} h-${s} Z`;
+
+const MARKS: Record<string, [Stroke, string][]> = {
+	government: [
+		['node', sq(4, 36.5, 6)], ['node', sq(9, 24.5, 6)], ['node', sq(21, 19.5, 6)], ['node', sq(33, 24.5, 6)], ['node', sq(38, 36.5, 6)],
+		['open', sq(12, 36.5, 6)], ['open', sq(21, 27.5, 6)], ['open', sq(30, 36.5, 6)],
+	],
+	elections: [
+		['open', sq(5, 9, 6)], ['hair', 'M16 12 H43'],
+		['node', sq(5, 21, 6)], ['hair', 'M16 24 H43'],
+		['open', sq(5, 33, 6)], ['hair', 'M16 36 H35'],
+	],
+	economy: [
+		['heavy', 'M3 12 H45'], ['hair', 'M15 12 V30'], ['hair', 'M33 12 V30'],
+		['heavy', 'M3 32 H15'], ['heavy', 'M17 32 H33'], ['heavy', 'M35 32 H45'],
+		['node', sq(13, 10)], ['node', sq(31, 10)],
+	],
+	cities: [
+		['open', sq(4, 36.5, 9)], ['open', 'M17 45 V18 H29 V45'], ['hair', 'M33 45 V39'], ['hair', 'M45 45 V39'], ['hair', 'M33 42 H45'],
+	],
+	education: [
+		['heavy', 'M10 8 H38'],
+		['open', sq(8, 18, 6)], ['open', sq(21, 18, 6)], ['open', sq(34, 18, 6)],
+		['open', sq(8, 31, 6)], ['open', sq(21, 31, 6)], ['open', sq(34, 31, 6)],
+	],
+	justice: [
+		['heavy', 'M6 12 H42'], ['hair', 'M24 12 V45'], ['hair', 'M9 12 V26'], ['hair', 'M39 12 V26'],
+		['open', sq(4, 26, 10)], ['open', sq(34, 26, 10)], ['node', sq(21, 7, 6)],
+	],
+	health: [
+		['node', sq(21, 9, 6)], ['node', sq(12, 18, 6)], ['open', sq(21, 18, 6)], ['node', sq(30, 18, 6)], ['node', sq(21, 27, 6)],
+	],
+	science: [
+		['node', sq(32, 6, 7)],
+		['hair', 'M3 26 q5 -4 10 0 t10 0 t10 0 t10 0'], ['hair', 'M3 35 q5 -4 10 0 t10 0 t10 0 t10 0'],
+	],
+	world: [
+		['open', sq(5, 5, 36)], ['hair', 'M5 23 H41'], ['hair', 'M23 5 V41'], ['node', sq(28, 11, 6)],
+	],
+};
+
+const marks: [Stroke, string][] = [['heavy', 'M1 45.5 H47'], ...(MARKS[slug] ?? [])];
+const tide = `glyph-tide-${slug}-${size}`;
+const wave = `M-48 0 q6 -3 12 0${' t12 0'.repeat(11)} V200 H-48 Z`;
+---
+
+<svg class={`glyph glyph--${size}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+	<defs>
+		<mask id={tide} class="glyph__mask" maskUnits="userSpaceOnUse" x="-8" y="-8" width="64" height="64">
+			<g class="glyph__tide"><path class="glyph__wave" d={wave} /></g>
+		</mask>
+	</defs>
+	{marks.map(([kind, d], i) => <path class={`glyph__${kind}`} d={d} pathLength="1" style={`--i: ${i}`} />)}
+	<g class="glyph__liquid" mask={`url(#${tide})`}>
+		{marks.map(([kind, d]) => <path class={`glyph__${kind}`} d={d} />)}
+	</g>
+</svg>

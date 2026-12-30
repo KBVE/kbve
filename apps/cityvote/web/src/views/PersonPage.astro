@@ -1,0 +1,44 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StoryRows from '../components/StoryRows.astro';
+import { people } from '../lib/people';
+import { SITE_NAME, seoFor } from '../lib/seo';
+import { LANGS, langOf, localPath, t, tn } from '../lib/i18n';
+
+interface Props {
+	handle: string;
+}
+
+const l = langOf(Astro);
+const { handle } = Astro.props;
+const p = (await people(l)).find((x) => x.handle === handle)!;
+const path = localPath(l, `/people/${handle}/`);
+const description = t(l, 'people.person_description', { name: handle });
+const graph = seoFor(l).page({
+	pathname: path,
+	title: handle,
+	description,
+	breadcrumb: [[SITE_NAME, localPath(l, '/')], [t(l, 'people.head'), localPath(l, '/people/')], [handle, path]],
+	extra: [{ '@type': 'Person', '@id': `${new URL(path, Astro.site).href}#person`, name: handle, url: p.url }],
+});
+const versions = [];
+for (const x of LANGS) if ((await people(x)).some((y) => y.handle === handle)) versions.push({ lang: x, path: localPath(x, `/people/${handle}/`) });
+const stories = [...new Set([...p.wrote, ...p.reviewed])];
+---
+
+<Layout title={t(l, 'people.person_title', { name: handle })} description={description} graph={graph} versions={versions}>
+	<section class="topic" aria-labelledby="person-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="person-head">{handle}</h1>
+				<p class="standfirst">
+					{[p.wrote.length && tn(l, 'people.wrote', p.wrote.length), p.reviewed.length && tn(l, 'people.reviewed', p.reviewed.length)].filter(Boolean).join(' · ')}
+					<br />
+					<a href={p.url} rel="me">{t(l, 'people.profile')}</a>
+				</p>
+			</div>
+			<h2 class="opens">{t(l, 'people.stories')}</h2>
+			<StoryRows stories={stories} />
+		</div>
+	</section>
+</Layout>

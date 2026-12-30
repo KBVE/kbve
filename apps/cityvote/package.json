@@ -1,0 +1,19 @@
+{
+	"name": "@kbve/cityvote",
+	"version": "1.0.4",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/mdx": "catalog:",
+		"@astrojs/rss": "catalog:",
+		"@astrojs/sitemap": "catalog:",
+		"@kbve/astro": "workspace:*",
+		"@kbve/proto": "workspace:*",
+		"astro": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@types/node": "catalog:",
+		"typescript": "catalog:"
+	}
+}

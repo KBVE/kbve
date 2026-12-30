@@ -1,0 +1,50 @@
+---
+import { langOf, longDate, t } from '../lib/i18n';
+import { SIDES, tally, type Cast } from '../lib/vote';
+
+interface Props {
+	body: string;
+	on: string;
+	date: string;
+	outcome: string;
+	yes: Cast;
+	no: Cast;
+	abstain?: Cast;
+	absent?: Cast;
+	source?: string;
+	/** Plays in when it comes into view; see @kbve/astro/motion. */
+	motion?: boolean;
+}
+
+const { body, on, date, outcome, yes, no, abstain, absent, source, motion = false } = Astro.props;
+const cast = { yes, no, abstain, absent };
+const l = langOf(Astro);
+const n = tally(cast);
+const day = new Date(date);
+if (Number.isNaN(day.getTime())) throw new Error(`VoteResult: "${date}" is not a date`);
+const sides = SIDES.filter((s) => n[s.key] > 0 || s.key === 'yes' || s.key === 'no');
+const said = sides.map((s) => `${n[s.key]} ${t(l, `vote.${s.key}`).toLowerCase()}`).join(', ');
+---
+
+<section class="box vote" aria-label={t(l, 'vote.label', { body, on })} data-reveal={motion ? '' : undefined}>
+	<p class="box__head">{body}, <time datetime={date}>{longDate(day, l)}</time></p>
+	<p class="vote__on">{on}</p>
+	<p class="vote__score"><span class="tag">{outcome}</span> <strong data-motion={motion ? 'fade' : undefined} style={motion ? '--kb-i: 4' : undefined}>{n.yes}–{n.no}</strong></p>
+	<div class="vote__bar" role="img" aria-label={said}>
+		{sides.filter((s) => n[s.key] > 0).map((s, i) => <span class={`vote__part vote__part--${s.key}`} style={`flex-grow: ${n[s.key]}; --kb-i: ${i}`} data-motion={motion ? 'grow-x' : undefined} />)}
+	</div>
+	<dl class="vote__sides">
+		{
+			sides.map((s) => {
+				const c = cast[s.key];
+				return (
+					<div class={`vote__side vote__side--${s.key}`}>
+						<dt>{t(l, `vote.${s.key}`)} <span class="num">{n[s.key]}</span></dt>
+						{Array.isArray(c) && c.length > 0 && <dd>{c.join(', ')}</dd>}
+					</div>
+				);
+			})
+		}
+	</dl>
+	{source && <p class="box__source"><a href={source} rel="nofollow noopener noreferrer external">{t(l, 'vote.record')}</a></p>}
+</section>

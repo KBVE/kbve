@@ -1,0 +1,132 @@
+---
+// CityVote's shelf of the KBVE store; noindex until the first product is on it.
+import Layout from '../layouts/Layout.astro';
+import { STORE_PAGE } from '@kbve/astro/store';
+import { langOf, pieces, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+---
+
+<Layout title={t(l, 'shop.title')} description={t(l, 'shop.description')} noindex>
+	<section class="shop" aria-labelledby="shop-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="shop-head">{t(l, 'shop.head')}</h1>
+				<p class="standfirst">{t(l, 'shop.standfirst')}</p>
+			</div>
+
+			<p
+				class="shop__state"
+				data-shop-state
+				data-down={JSON.stringify(pieces(l, 'shop.down'))}
+				data-down-store={t(l, 'shop.down_store')}
+				data-empty={t(l, 'shop.empty')}
+				data-shipped={t(l, 'shop.shipped')}
+				data-digital={t(l, 'shop.digital')}
+				data-credit-one={t(l, 'shop.credits_one', { count: '#' })}
+				data-credit-other={t(l, 'shop.credits_other', { count: '#' })}
+				aria-live="polite"
+			>
+				{t(l, 'shop.opening')}
+			</p>
+			<ul class="shop__grid" data-shop role="list" hidden></ul>
+			<template data-shop-blank>
+				<div class="shop__art shop__art--blank" aria-hidden="true">
+					<svg viewBox="0 0 32 32"><path d="M0 29.5 H32" class="shop__base" /><path d="M9 21.5l4.5 4.5L23 9" class="shop__tick" /></svg>
+				</div>
+			</template>
+
+			<p class="shop__note">{pieces(l, 'shop.note').map((p) => (typeof p === 'string' ? p : <a href={STORE_PAGE}>{t(l, 'shop.note_store')}</a>))}</p>
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.shop { padding-block: var(--space-2xl) var(--space-4xl); }
+	.shop__state { margin: var(--space-xl) 0; color: var(--color-muted); max-width: 52ch; }
+	.shop__state a, .shop__note a { color: inherit; }
+	.shop__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-xl) var(--space-lg); margin: var(--space-xl) 0 0; padding: 0; list-style: none; }
+	.shop__item { display: grid; gap: var(--space-xs); align-content: start; border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-sm); }
+	.shop__art { aspect-ratio: 1; width: 100%; object-fit: cover; background: var(--color-paper-2); }
+	.shop__art--blank { display: grid; place-items: center; }
+	.shop__art--blank svg { width: 30%; overflow: visible; fill: none; stroke-linecap: square; }
+	.shop__base { stroke: var(--color-rule-2); stroke-width: 2; }
+	.shop__tick { stroke: var(--color-accent); stroke-width: 2.4; }
+	.shop__title { margin: 0; font: 600 var(--text-title)/1.2 var(--font-display); }
+	.shop__title a { color: inherit; text-decoration: none; }
+	.shop__title a::after { content: ''; position: absolute; inset: 0; }
+	.shop__item { position: relative; }
+	.shop__item:hover .shop__title a, .shop__title a:focus-visible { text-decoration: underline; }
+	.shop__line { margin: 0; color: var(--color-muted); }
+	.shop__price { margin: 0; font: 600 var(--text-sm)/1.4 var(--font-display); }
+	.shop__kind { color: var(--color-muted); font-weight: 400; }
+	.shop__note { margin-top: var(--space-2xl); color: var(--color-muted); font-size: var(--text-sm); }
+</style>
+
+<script>
+	import { STORE_PAGE, loadShelf, type ShelfItem } from '@kbve/astro/store';
+
+	const state = document.querySelector<HTMLElement>('[data-shop-state]')!;
+	const grid = document.querySelector<HTMLUListElement>('[data-shop]')!;
+	const blank = document.querySelector<HTMLTemplateElement>('[data-shop-blank]')!;
+	const words = state.dataset;
+
+	const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text?: string) => {
+		const node = document.createElement(tag);
+		node.className = cls;
+		if (text) node.textContent = text;
+		return node;
+	};
+
+	const lang = document.documentElement.lang;
+	function costOf(item: ShelfItem): string {
+		if (item.currency !== 'credits') return item.price;
+		const form = new Intl.PluralRules(lang).select(item.amount) === 'one' ? words.creditOne! : words.creditOther!;
+		return form.replace('#', item.amount.toLocaleString(lang));
+	}
+
+	function card(item: ShelfItem): HTMLLIElement {
+		const li = el('li', 'shop__item');
+		li.dataset.item = item.slug;
+		if (item.image) {
+			const img = el('img', 'shop__art');
+			img.src = item.image;
+			img.alt = '';
+			img.loading = 'lazy';
+			img.decoding = 'async';
+			li.append(img);
+		} else li.append(blank.content.cloneNode(true));
+		const title = el('h2', 'shop__title');
+		const link = el('a', '', item.title);
+		link.href = item.href;
+		title.append(link);
+		li.append(title);
+		if (item.description) li.append(el('p', 'shop__line', item.description));
+		const cost = el('p', 'shop__price', costOf(item));
+		cost.append(' ', el('span', 'shop__kind', `· ${item.physical ? words.shipped : words.digital}`));
+		li.append(cost);
+		return li;
+	}
+
+	function down() {
+		const parts: (string | { slot: string })[] = JSON.parse(words.down!);
+		state.replaceChildren(
+			...parts.map((p) => {
+				if (typeof p === 'string') return p;
+				const a = el('a', '', words.downStore);
+				a.href = STORE_PAGE;
+				return a;
+			}),
+		);
+	}
+
+	loadShelf('cityvote').then((items) => {
+		if (items === null) down();
+		else if (!items.length) state.textContent = words.empty!;
+		else {
+			grid.replaceChildren(...items.map(card));
+			grid.hidden = false;
+			state.hidden = true;
+		}
+	});
+</script>

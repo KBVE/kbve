@@ -21,6 +21,7 @@ beside the current one:
 | --- | --- |
 | `schemas/proto` | `packages/proto`, `packages/data/proto` |
 | `packages/<name>` | `packages/npm/<name>` |
+| `packages/kbve-py` | `packages/python/kbve` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 
@@ -135,7 +136,11 @@ privately right away; do not open an issue about it.
   never runs PR code.
 - `permissions: {}` at the top; each job asks for only what it needs.
 - `pull_request_target` is blocked on this repository. Do not work around it.
-- Images are published from `main`, once per version in their `version.toml`.
+- An image is a folder with a `Dockerfile` and a `version.toml` that names it:
+  `image = "chat-relay"`. Add `context = "."` if it needs the whole repo, and a
+  `smoke.sh IMAGE` that runs it. No workflow to write.
+- A pull request builds the images it changes. `main` publishes each version once,
+  as `ghcr.io/kbve/kbve/<name>:<version>`, so raise the version to release.
   Refer to an image by version, never `latest`.
 - Nothing publishes crates or npm packages right now, and pushing a git tag
   releases nothing.

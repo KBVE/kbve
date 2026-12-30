@@ -1,0 +1,60 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { publishedStories, storyPath, storySlug, storyUpdates } from '../lib/stories';
+import { fixesIn } from '../lib/corrections';
+import { LANGS, langOf, localPath, longDate, pieces, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const stories = await publishedStories(l);
+const entries = stories
+	.flatMap((s) => [
+		...fixesIn(s.body ?? '').map((f) => ({ ...f, story: s, href: storyPath(s) })),
+		...storyUpdates(s).map((u) => ({ date: u.date.toISOString().slice(0, 10), kind: 'update' as const, text: u.text, story: s, href: `${storyPath(s)}#${u.id}` })),
+	])
+	.sort((a, b) => b.date.localeCompare(a.date) || a.story.data.title.localeCompare(b.story.data.title));
+const versions = [];
+for (const x of LANGS) if (x === 'en' || (await publishedStories(x)).length) versions.push({ lang: x, path: localPath(x, '/corrections/') });
+---
+
+<Layout title={t(l, 'corrections.title')} description={t(l, 'corrections.description')} versions={versions}>
+	<section class="log" aria-labelledby="log-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="log-head">{t(l, 'corrections.head')}</h1>
+				<p class="standfirst">{t(l, 'corrections.standfirst')}</p>
+			</div>
+			{
+				entries.length ? (
+					<ol class="log__list" role="list">
+						{entries.map((e) => (
+							<li class="log__entry" data-story={storySlug(e.story)}>
+								<p class="log__when">
+									<span class="tag">{t(l, `box.${e.kind}`)}</span> <time datetime={e.date}>{longDate(new Date(e.date), l)}</time>
+								</p>
+								<p class="log__story">
+									<a href={e.href}>{t(l, 'corrections.in', { title: e.story.data.title })}</a>
+								</p>
+								<p class="log__text">{e.text}</p>
+							</li>
+						))}
+					</ol>
+				) : (
+					<p class="others__lead">{t(l, 'corrections.empty')}</p>
+				)
+			}
+			<p class="log__report">
+				{pieces(l, 'corrections.report').map((p) => (typeof p === 'string' ? p : <a href={localPath(l, '/support/#fix')}>{t(l, 'corrections.report_link')}</a>))}
+			</p>
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.log { padding-block: var(--space-2xl) var(--space-4xl); }
+	.log__list { display: grid; gap: var(--space-lg); margin: var(--space-xl) 0 0; padding: 0; list-style: none; max-width: 48rem; }
+	.log__entry { display: grid; gap: var(--space-2xs); border-top: var(--rule-hair) solid var(--color-rule-2); padding-top: var(--space-sm); }
+	.log__entry p { margin: 0; }
+	.log__when { font: 500 var(--text-sm)/1.4 var(--font-display); color: var(--color-muted); }
+	.log__story { font: 600 var(--text-md)/1.3 var(--font-display); }
+	.log__report { margin-top: var(--space-2xl); color: var(--color-muted); }
+</style>

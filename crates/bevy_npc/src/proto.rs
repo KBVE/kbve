@@ -1,8 +1,4 @@
-//! The NPC types, from the schema rather than a copy of it.
-//!
-//! These were generated into this crate by a build script and committed, so an
-//! ordinary build needed neither protoc nor the schemas -- and could not tell
-//! when the two drifted. They come from `packages/proto` now.
+//! NPC types come from `kbve-proto`, generated from `schemas/proto`.
 //!
 //! Two things left the NPC package on the way in. Rarity is the same tier an
 //! item or a spell has, so it comes from `kbve.common.v1`. Conversations are no

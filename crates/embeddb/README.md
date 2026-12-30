@@ -35,15 +35,37 @@ When done, call `EmbedDb::close` to drop the connection and release the file.
 | `derive`    | on      | `#[derive(FromEmbedRow)]` proc macro via `embeddb-derive`                            |
 | `analytics` | on      | DuckDB read path: the `analytics_*` methods, the reader pool, and `EmbedError::Duck` |
 | `vector`    | off     | Vector storage and search                                                            |
+| `full-text` | on      | Turso `fts` indexes and `fts_search`                                                 |
+| `mimalloc`  | on      | Makes mimalloc the allocator of the whole binary                                     |
 | `embed-api` | off     | HTTP embedder client (implies `vector`)                                              |
 
 `analytics` pulls in `duckdb` with its `bundled` feature, which compiles DuckDB's C++ engine from source. That is fine on a server but expensive-to-impossible for a game client, an iOS/Android cross-compile, or any target without a C++ toolchain. Turning it off leaves a pure-Rust dependency tree:
 
 ```toml
-embeddb = { version = "0.2", default-features = false, features = ["derive"] }
+embeddb = { version = "0.3", default-features = false, features = ["derive"] }
 ```
 
 In that configuration the write path (`execute`, `execute_batch`, `begin`, `migrate`, `checkpoint`) and the Turso reader (`query`, `query_rows`, `query_one`, `query_as`, `query_for_each`, `query_scalar_*`) are fully available. Only the `analytics_*` methods are gone, and with them the requirement described in the next section.
+
+## In an app: `BackgroundDb`
+
+A game or a UI cannot wait for the disk. `BackgroundDb` owns the file on a thread
+of its own, and needs no async runtime from the caller:
+
+```rust
+let db = BackgroundDb::open(path, &["CREATE TABLE notes (id INTEGER PRIMARY KEY, words TEXT)"])?;
+db.write("INSERT OR REPLACE INTO notes VALUES (?1, ?2)", vec![EmbedValue::Int(1), EmbedValue::Text("hi".into())]);
+db.read("SELECT words FROM notes", vec![], |rows| { /* on the database's thread */ });
+db.flush().recv_timeout(Duration::from_secs(2)); // only where the app may end
+```
+
+Queued writes are saved together. What the disk refuses is kept and tried again,
+and `failed()` says so meanwhile, so a write must be safe to run twice. A broken
+file is moved to `<file>.unreadable`, never written over.
+
+Turso has no `secure_delete`: text that was updated or deleted can stay readable in
+the file. Do not store what must be erased. Keep it in a file of its own through
+`also`, which runs in turn with the writes.
 
 ## Deployment note: DuckDB sqlite extension
 
@@ -53,9 +75,26 @@ In an offline, distroless, or egress-denied deployment — the target environmen
 
 To support that environment, pre-stage `sqlite_scanner.duckdb_extension` (matching the DuckDB version pulled in by this crate) in a directory on the target, and set the `EMBEDDB_DUCKDB_EXTENSION_DIR` environment variable to that directory before calling any `analytics_*` method. When set, `embeddb` runs `SET extension_directory = '<dir>';` on the DuckDB connection before `INSTALL sqlite`, so `INSTALL` resolves from the pre-staged directory instead of the network and becomes a no-op if the extension is already present there. When unset (the default, including in this crate's own test suite), behavior is unchanged from before this note.
 
-## Nx targets
+## Full-text search
 
-This crate is an Nx project (`packages/rust/embeddb/project.json`) with `build`, `test`, `e2e`, and `lint` targets backed by `@monodon/rust`. Run them through Nx rather than calling `cargo` directly:
+Opened with `full_text: true`, a file may hold Turso `USING fts` indexes
+(Tantivy, BM25):
+
+```rust
+let db = EmbedDb::open_with(path, EmbedConfig { full_text: true, ..Default::default() }).await?;
+db.fts_index("chunks", &["title", "body"]).await?;
+let hits = db.fts_search("chunks", &["title", "body"], "panicked at src/lib.rs:42", 5).await?;
+```
+
+`fts_search` quotes each word, so `:`, `(`, `-` and `AND` are searched as text
+rather than parsed, and falls back to a substring match (score 0) when no word
+matches. DuckDB and SQLite cannot parse an fts index, so the `analytics_*`
+methods return `FullTextAnalytics` on such a file: keep full-text tables in a
+file of their own.
+
+## Moon tasks
+
+Run these commands from the workspace root.
 
 ```bash
 moon run embeddb:build
@@ -331,8 +370,4 @@ cargo bench -p embeddb
 
 ## Publishing
 
-The MDX file at `docs/project/embeddb-crate.mdx` (and, for the companion crate, `embeddb-derive-crate.mdx`) is the source of truth for the published version — its `version:` frontmatter field drives what the publish pipeline writes into `Cargo.toml` at release time.
-
-`version.toml` in each crate root carries the last-published marker (seeded at `0.0.1` for both crates) plus a `publish` flag the pipeline reads to decide whether to publish at all.
-
-`embeddb-derive` publishes first (`publish = true`, target `0.1.0`). `embeddb` itself is held (`publish = false`) until `embeddb-derive` is live on crates.io and its path dependency can be replaced with a registry dependency; once that's true, `embeddb`'s `version.toml` is flipped to `publish = true` and it publishes on the next pass.
+The crate’s release metadata lives in `version.toml`. The optional `derive` feature uses `embeddb-derive` from this workspace during development.

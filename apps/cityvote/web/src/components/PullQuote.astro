@@ -1,0 +1,21 @@
+---
+interface Props {
+	by?: string;
+	role?: string;
+	source?: string;
+}
+
+const { by, role, source } = Astro.props;
+---
+
+<figure class="pull">
+	<blockquote cite={source}><slot /></blockquote>
+	{
+		by && (
+			<figcaption>
+				{source ? <a href={source} rel="nofollow noopener noreferrer external">{by}</a> : by}
+				{role && <small>{role}</small>}
+			</figcaption>
+		)
+	}
+</figure>

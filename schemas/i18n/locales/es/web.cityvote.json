@@ -1,0 +1,441 @@
+{
+	"site": {
+		"description": "Noticias cívicas por tema: concejos, votaciones, presupuestos y las decisiones que dan forma a ciudades y países.",
+		"card_alt": "CityVote: noticias cívicas, por tema"
+	},
+	"nav": {
+		"skip": "Saltar al contenido",
+		"sections": "Secciones",
+		"topics": "Temas",
+		"opinion": "Opinión",
+		"satire": "Sátira",
+		"about": "Nosotros",
+		"light": "Claro",
+		"dark": "Oscuro",
+		"to_light": "Cambiar al modo claro",
+		"to_dark": "Cambiar al modo oscuro",
+		"language": "Idioma"
+	},
+	"foot": {
+		"published_by": "CityVote es una publicación de KBVE.",
+		"elsewhere": "Otros enlaces",
+		"shop": "Tienda",
+		"support": "Ayuda",
+		"project": "Página del proyecto",
+		"privacy": "Privacidad",
+		"terms": "Términos",
+		"eula": "EULA",
+		"disclaimer": "Aviso legal",
+		"legal": "Legal",
+		"version": "Sitio v{{version}}",
+		"stories": "Todas las historias",
+		"corrections": "Correcciones",
+		"people": "Personas",
+		"standards": "Normas"
+	},
+	"home": {
+		"title": "CityVote en español",
+		"description": "CityVote son noticias cívicas por tema: concejos, votaciones, presupuestos y las decisiones que dan forma a ciudades y países.",
+		"head": "Noticias cívicas, por tema.",
+		"standfirst": "Cómo deciden las ciudades y los países: concejos, votaciones, presupuestos.",
+		"latest": "Últimas historias",
+		"top": "Historias principales",
+		"more": "Más historias",
+		"list_name": "Lo último en CityVote",
+		"edition": "Elegimos qué historias traducir al español. Todas están en la {{other}}.",
+		"other": "edición en inglés",
+		"all": "Todas las historias"
+	},
+	"topics": {
+		"elections": {
+			"name": "Elecciones",
+			"line": "Campañas, papeletas y lo que significan los resultados."
+		},
+		"government": {
+			"name": "Gobierno",
+			"line": "Legisladores, concejos y quién votó qué."
+		},
+		"economy": {
+			"name": "Economía",
+			"line": "Presupuestos, impuestos, empleo y el costo de vida."
+		},
+		"cities": {
+			"name": "Ciudades",
+			"line": "Vivienda, transporte y qué se construye dónde."
+		},
+		"justice": {
+			"name": "Justicia y derechos",
+			"line": "Tribunales, policía y derechos civiles."
+		},
+		"health": {
+			"name": "Salud",
+			"line": "Salud pública, atención médica y lo que cuesta."
+		},
+		"education": {
+			"name": "Educación",
+			"line": "Escuelas, universidades y las políticas detrás de ellas."
+		},
+		"science": {
+			"name": "Ciencia y medio ambiente",
+			"line": "El espacio y la investigación, el clima y la energía, la tierra y el agua, y los desastres."
+		},
+		"world": {
+			"name": "Mundo",
+			"line": "Diplomacia, conflictos y comercio."
+		}
+	},
+	"topic": {
+		"title": "{{name}} | CityVote",
+		"description": "Historias de CityVote sobre {{lower}}. {{line}}",
+		"list_name": "{{name}} en CityVote",
+		"others": "Otros temas",
+		"nothing": "Aún no hay historias en español sobre {{lower}}",
+		"first": "Elegimos qué historias traducir, y ninguna de este tema lo está todavía. Mientras tanto, los otros temas:"
+	},
+	"sections": {
+		"opinion": {
+			"name": "Opinión",
+			"line": "Argumentos, firmados por quienes los hacen."
+		},
+		"satire": {
+			"name": "Sátira",
+			"line": "Inventado, a propósito. Nada de esto ocurrió."
+		}
+	},
+	"section": {
+		"title": "{{name}} | CityVote",
+		"description": "{{name}} en CityVote. {{line}}",
+		"empty": "Aún no hay {{lower}} en español."
+	},
+	"kind": {
+		"news": "Noticias",
+		"opinion": "Opinión",
+		"satire": "Sátira"
+	},
+	"story": {
+		"developing": "En desarrollo",
+		"updated": "Actualizado",
+		"photograph": "Fotografía:",
+		"made_label": "Cómo se hizo esta historia",
+		"made_ai_by": "Esta historia se redactó con IA a partir de las fuentes que la acompañan, y luego {{person}} la revisó y editó.",
+		"made_ai": "Esta historia se redactó con IA a partir de las fuentes que la acompañan, y luego una persona la revisó y editó.",
+		"made_person": "Esta historia la escribió una persona.",
+		"translated_by": "Traducida del inglés con ayuda de agentes de IA y revisada por {{person}}. Sus fechas, cifras y fuentes coinciden con las del original.",
+		"translated": "Traducida del inglés con ayuda de agentes de IA. Sus fechas, cifras y fuentes coinciden con las del original, que una persona revisó antes de publicarlo.",
+		"original": "Leer el original en inglés",
+		"how": "Cómo funciona CityVote",
+		"rail": "Sobre esta historia",
+		"discuss": "Comenta esta historia en el foro de KBVE",
+		"discuss_short": "Comenta en el foro de KBVE",
+		"discussion": "Conversación",
+		"closed": "La conversación no está abierta",
+		"sources": "Fuentes",
+		"contents": "En esta historia",
+		"latest": "Lo último",
+		"more": "Más sobre {{lower}}"
+	},
+	"updates": {
+		"head": "Qué ha cambiado",
+		"new": "Nuevo",
+		"source": "Fuente"
+	},
+	"box": {
+		"key_facts": "Datos clave",
+		"timeline": "Cómo se llegó aquí",
+		"document": "Documento",
+		"correction": "Corrección",
+		"update": "Actualización",
+		"clarification": "Aclaración"
+	},
+	"video": {
+		"play": "Reproducir el video: {{title}}",
+		"channel": "Video:",
+		"note": "Se reproduce desde YouTube, y nada se carga desde YouTube hasta que pulsas reproducir."
+	},
+	"vote": {
+		"yes": "Sí",
+		"no": "No",
+		"abstain": "Abstenciones",
+		"absent": "Ausentes",
+		"label": "Votación de {{body}}: {{on}}",
+		"record": "Registro de la votación"
+	},
+	"about": {
+		"title": "Quiénes somos | CityVote",
+		"description": "Cómo se hace una historia de CityVote: se redacta a partir de sus fuentes, se coteja con ellas y una persona la aprueba antes de publicarla.",
+		"head": "Cómo se hace una historia",
+		"lead": "Cada historia se redacta a partir de sus fuentes, se coteja con ellas y una persona la aprueba antes de publicarla.",
+		"flow_label": "Diagrama: cómo se hace, se revisa y se publica una historia, y adónde va después",
+		"flow": {
+			"sources": {
+				"label": "Fuentes",
+				"meta": "registros, archivos, prensa"
+			},
+			"writes": {
+				"label": "El borrador",
+				"meta": "escrito desde las fuentes"
+			},
+			"agents": {
+				"label": "Agentes de IA",
+				"meta": "corrección, datos, resumen"
+			},
+			"editor": {
+				"label": "Un editor aprueba",
+				"meta": "o lo devuelve"
+			},
+			"runs": {
+				"label": "Se publica",
+				"meta": "en CityVote"
+			},
+			"forum": {
+				"label": "Hilo del foro",
+				"meta": "la conversación, en KBVE"
+			},
+			"feeds": {
+				"label": "Feeds y búsqueda",
+				"meta": "RSS, sitemap, tarjetas"
+			},
+			"updates": {
+				"label": "Actualizaciones",
+				"meta": "y correcciones, fechadas"
+			}
+		},
+		"evidence_head": "De dónde vienen los datos",
+		"evidence_lead": "Cada afirmación enlaza a su origen. Empezamos por el registro y avanzamos hacia afuera: cuanto más abajo de esta lista está una afirmación, más fuentes necesita y más claro se dice de quién es.",
+		"ladder": {
+			"records": {
+				"name": "Registros públicos",
+				"what": "votaciones, presupuestos, expedientes judiciales y de empresas"
+			},
+			"data": {
+				"name": "Datos oficiales",
+				"what": "estadísticas y agencias del gobierno"
+			},
+			"research": {
+				"name": "Investigación",
+				"what": "trabajo académico y revisado por pares"
+			},
+			"reporting": {
+				"name": "Periodismo",
+				"what": "varias publicaciones, de todo el espectro"
+			},
+			"people": {
+				"name": "Lo que dice la gente",
+				"what": "declaraciones, entrevistas y lectores, atribuidas a quien las dice"
+			}
+		},
+		"standards_head": "Lo que nos exigimos",
+		"standards": {
+			"sources": {
+				"name": "Más de una fuente",
+				"what": "Lo que afirma un solo medio se presenta como afirmación de ese medio. Siempre que podemos, un dato se apoya en dos fuentes independientes, y un registro original vale más que su relato."
+			},
+			"bias": {
+				"name": "Revisado en busca de sesgos",
+				"what": "Cada borrador se lee buscando palabras cargadas, partes que faltan y cifras sin contexto. Los agentes de IA señalan lo que encuentran; un editor decide qué cambia."
+			},
+			"sides": {
+				"name": "Cada parte con sus propias palabras",
+				"what": "Cuando hay desacuerdo, cada postura se expone como la expondrían quienes la defienden, y se les atribuye a ellos."
+			},
+			"labels": {
+				"name": "Etiquetado por lo que es",
+				"what": "Las noticias informan. La opinión argumenta y va firmada. La sátira lo dice arriba y se queda en su propia sección, fuera de todos los temas."
+			},
+			"corrections": {
+				"name": "Corregido a la vista",
+				"what": "Un error se corrige en la propia historia, con la fecha y lo que cambió. Las novedades añadidas después también llevan fecha, para que se vea qué es nuevo."
+			},
+			"readers": {
+				"name": "Lectores, investigadores, funcionarios",
+				"what": "Cada historia tiene un hilo en el foro de KBVE. Allí se leen pistas, fuentes y correcciones de lectores, académicos y funcionarios, y se verifican como cualquier otra cosa."
+			},
+			"translated": {
+				"name": "Traducido, no reescrito",
+				"what": "Algunas historias también se publican en español. Los agentes de IA ayudan a traducirlas del inglés, y el sitio no publica una traducción cuyas fechas, cifras o fuentes difieran de las del original."
+			}
+		},
+		"publisher_head": "Quién publica CityVote",
+		"publisher_lead": "CityVote es una publicación de {{kbve}}. Sus historias se leen gratis. Las preguntas, pistas y correcciones van al hilo de cada historia en el {{forum}}, donde todas las respuestas son públicas.",
+		"kbve": "KBVE",
+		"forum": "foro de KBVE"
+	},
+	"shop": {
+		"title": "Tienda | CityVote",
+		"description": "Láminas y productos de CityVote, a la venta en la tienda de KBVE.",
+		"head": "Tienda",
+		"standfirst": "Láminas y productos de CityVote. La tienda de KBVE se encarga del pago, el envío y los recibos, así que una sola cuenta de KBVE sirve para todo.",
+		"opening": "Abriendo la tienda…",
+		"down": "No pudimos conectar con la tienda. Inténtalo de nuevo o visita {{store}}.",
+		"down_store": "la tienda de KBVE",
+		"empty": "Todavía no hay nada a la venta. Las primeras láminas se están haciendo, y esta página se irá llenando a medida que lleguen.",
+		"note": "Los precios están en créditos de KBVE. {{store}} tiene todo lo que está a la venta en KBVE.",
+		"note_store": "La tienda de KBVE",
+		"shipped": "con envío",
+		"digital": "digital",
+		"credits_one": "{{count}} crédito",
+		"credits_other": "{{count}} créditos"
+	},
+	"feed": {
+		"llms_about": "Cada historia dice quién la escribió y si la redactó la IA; la sátira va etiquetada y en su propia sección. Cada historia enlaza sus fuentes y su hilo de conversación en el foro de KBVE.",
+		"stories": "Historias",
+		"topics": "Temas",
+		"sections": "Secciones",
+		"spanish": "Historias en español",
+		"about": "Quiénes somos",
+		"about_line": "Cómo se hace una historia y quién la revisa",
+		"legal": "Privacidad, términos y otras páginas legales"
+	},
+	"support": {
+		"title": "Ayuda y apoyo | CityVote",
+		"description": "Cómo enviar a CityVote una corrección o una pista, obtener ayuda con un pedido de la tienda y apoyar al periódico.",
+		"head": "Ayuda y apoyo",
+		"standfirst": "Correcciones, pistas, pedidos y preguntas, y cómo ayudar a que CityVote siga adelante.",
+		"help_head": "Obtener ayuda",
+		"help": {
+			"fix": {
+				"name": "Algo en una historia está mal",
+				"what": "Responde en el hilo de la historia en el foro de KBVE con qué está mal y dónde lo viste. La corrección se hace en la propia historia, con fecha.",
+				"link": "El foro de KBVE"
+			},
+			"tip": {
+				"name": "Una pista o una fuente",
+				"what": "Publícala en el hilo de la historia a la que corresponde, o abre uno en el foro. Leemos todas las respuestas y las verificamos como cualquier otra cosa.",
+				"link": "Abrir un hilo"
+			},
+			"site": {
+				"name": "El sitio no funciona",
+				"what": "Cuéntanos en el Discord de KBVE qué página, qué esperabas y qué navegador usabas.",
+				"link": "El Discord de KBVE"
+			},
+			"order": {
+				"name": "Un pedido de la tienda",
+				"what": "Los pedidos, envíos y recibos se guardan en tu cuenta de KBVE, que es donde mirar primero y donde preguntar.",
+				"link": "La tienda de KBVE"
+			},
+			"privacy": {
+				"name": "Tus datos y tu privacidad",
+				"what": "CityVote no tiene cuentas propias. Lo que KBVE guarda sobre ti está en su política de privacidad.",
+				"link": "Política de privacidad"
+			}
+		},
+		"back_head": "Apoya a CityVote",
+		"back_lead": "Todas las historias se leen gratis, y así seguirá. Si quieres ayudar a pagarlas:",
+		"back": {
+			"shop": {
+				"name": "Compra en la tienda",
+				"what": "Láminas y productos, hechos por encargo.",
+				"link": "La tienda"
+			},
+			"donate": {
+				"name": "Dona a KBVE",
+				"what": "KBVE publica CityVote. Una donación, única o mensual, lo mantiene en marcha.",
+				"link": "Formas de donar"
+			},
+			"share": {
+				"name": "Comparte una historia",
+				"what": "Envía una historia a alguien que debería leerla. No cuesta nada, y así crece un periódico."
+			}
+		}
+	},
+	"corrections": {
+		"title": "Correcciones | CityVote",
+		"description": "Cada corrección, aclaración y actualización hecha a una historia de CityVote, de la más reciente a la más antigua.",
+		"head": "Correcciones",
+		"standfirst": "Cada corrección, aclaración y actualización hecha a una historia de CityVote en español, de la más reciente a la más antigua. Cada una figura también, con fecha, en la propia historia.",
+		"empty": "Ninguna historia en español ha necesitado una corrección todavía. Cuando alguna la necesite, aparecerá aquí y en la historia.",
+		"report": "¿Viste algo mal? {{link}}.",
+		"report_link": "Así puedes avisarnos",
+		"in": "En «{{title}}»"
+	},
+	"people": {
+		"title": "Personas | CityVote",
+		"description": "Quién escribe CityVote y quién aprueba cada historia.",
+		"head": "Personas",
+		"standfirst": "Quién escribe CityVote y quién aprueba cada historia. Todas estas personas tienen un perfil en KBVE, que es donde encontrarlas.",
+		"desk": "La firma CityVote",
+		"desk_line": "Una historia firmada por CityVote se redacta a partir de sus fuentes con ayuda de agentes de IA, y luego la revisa y aprueba un editor, cuyo nombre figura en la historia.",
+		"wrote_one": "Escribió {{count}} historia",
+		"wrote_other": "Escribió {{count}} historias",
+		"reviewed_one": "Aprobó {{count}} historia",
+		"reviewed_other": "Aprobó {{count}} historias",
+		"profile": "Perfil en KBVE",
+		"person_title": "{{name}} | CityVote",
+		"person_description": "Historias que {{name}} escribió o aprobó en CityVote.",
+		"stories": "Historias",
+		"wrote": "Escribió",
+		"reviewed": "Aprobó"
+	},
+	"archive": {
+		"title": "Todas las historias | CityVote",
+		"description": "Todo lo que CityVote ha publicado en español, de lo más reciente a lo más antiguo.",
+		"head": "Todas las historias",
+		"standfirst": "Todo lo que CityVote ha publicado en español, de lo más reciente a lo más antiguo. Elegimos qué historias traducir; todas están en la edición en inglés."
+	},
+	"policy": {
+		"title": "Normas y propiedad | CityVote",
+		"description": "Quién es dueño de CityVote y quién lo paga, cómo usa la IA y las reglas que sigue cada historia.",
+		"head": "Normas y propiedad",
+		"standfirst": "Quién es dueño de CityVote y quién lo paga, cómo usa la IA y las reglas que se exigen a cada historia. Cómo se hace una historia, paso a paso, está en la página Nosotros.",
+		"own_head": "Propiedad y dinero",
+		"ai_head": "Cómo se usa la IA",
+		"rules_head": "Las reglas que sigue una historia",
+		"items": {
+			"owner": {
+				"name": "Quién es el dueño",
+				"what": "CityVote es propiedad de KBVE, que lo publica. Sus editores figuran en la página Personas, y cada historia nombra a la persona que la aprobó."
+			},
+			"money": {
+				"name": "Quién lo paga",
+				"what": "KBVE paga CityVote, con su tienda y con las donaciones de los lectores. CityVote no tiene publicidad ni scripts de rastreo, y no acepta dinero por cubrir una historia ni por dejarla fuera."
+			},
+			"independence": {
+				"name": "Cuando KBVE aparece en la historia",
+				"what": "Si una historia tiene que ver con KBVE, o con alguien que trabaja en CityVote, lo dice al principio."
+			},
+			"ai_does": {
+				"name": "Qué hacen los agentes de IA",
+				"what": "Redactan una historia a partir de sus fuentes, la corrigen, señalan afirmaciones y palabras cargadas que hay que verificar, escriben el resumen breve y ayudan a traducirla."
+			},
+			"ai_never": {
+				"name": "Qué no hacen nunca",
+				"what": "No inventan una cita, una fuente ni una cifra, y no deciden qué se publica. Cada historia se coteja con sus fuentes y la aprueba un editor con nombre."
+			},
+			"ai_label": {
+				"name": "Cómo se indica",
+				"what": "Al final de cada historia se dice si la redactó la IA, quién la revisó y si es una traducción."
+			},
+			"sources": {
+				"name": "Fuentes",
+				"what": "Cada historia enumera y enlaza sus fuentes. Lo que afirma un solo medio se presenta como afirmación de ese medio; siempre que se puede, un dato se apoya en dos fuentes independientes, y un registro público vale más que su relato."
+			},
+			"unnamed": {
+				"name": "Fuentes anónimas",
+				"what": "CityVote no usa fuentes anónimas propias. Cuando se citan fuentes anónimas de otro medio, la historia dice qué medio las publicó."
+			},
+			"labels": {
+				"name": "Noticias, opinión y sátira",
+				"what": "Las noticias informan. La opinión argumenta y va firmada por quien la escribe. La sátira va etiquetada arriba y se queda en su propia sección, fuera de todos los temas."
+			},
+			"corrections": {
+				"name": "Correcciones",
+				"what": "Un error se corrige en la propia historia, con fecha, diciendo qué estaba mal y qué es lo correcto. Cada corrección figura también en el registro de correcciones."
+			},
+			"translations": {
+				"name": "Traducciones",
+				"what": "Una traducción conserva sin cambios las fechas, cifras y fuentes del original; el sitio no publica una que difiera. Una corrección al original se aplica a la traducción el mismo día."
+			}
+		},
+		"links": {
+			"people": "Personas",
+			"corrections": "El registro de correcciones",
+			"about": "Cómo se hace una historia",
+			"support": "Enviar una corrección o una pista"
+		}
+	},
+	"offline": {
+		"title": "Sin conexión | CityVote",
+		"head": "Estás sin conexión.",
+		"body": "Esta página no se ha guardado para leerla sin conexión. Las historias que ya abriste siguen abriéndose; esta cargará cuando vuelvas a tener conexión."
+	}
+}

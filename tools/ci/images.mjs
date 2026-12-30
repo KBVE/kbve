@@ -1,0 +1,79 @@
+// The container images this repo builds: every folder whose version.toml names an
+// `image`. The Dockerfile sits beside it, and is given its own folder unless
+// `context = "."` hands it the whole repo.
+//
+//   node tools/ci/images.mjs                   every image, as JSON
+//   node tools/ci/images.mjs --changed <base>  those whose folder changed since <base>
+//   node tools/ci/images.mjs --unpublished     those whose version is not on ghcr.io
+
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const REGISTRY = 'ghcr.io/kbve/kbve';
+
+// What builds and publishes an image. A change here tries one image, not all.
+const MACHINERY = ['tools/ci/images.mjs', 'tools/ci/build-image.sh', '.github/workflows/images.yml'];
+
+export function parseImage(folder, text) {
+    const read = (key) => text.match(new RegExp(`^${key}\\s*=\\s*"([^"]*)"\\s*$`, 'm'))?.[1];
+    if (!/^image\s*=/m.test(text)) return undefined;
+    const name = read('image');
+    const version = read('version');
+    const context = read('context') ?? folder;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name ?? '')) throw new Error(`${folder}: image must be a plain name like "chat-relay"`);
+    if (!/^\d+\.\d+\.\d+$/.test(version ?? '')) throw new Error(`${folder}: version must look like "1.2.3"`);
+    if (context !== folder && context !== '.') throw new Error(`${folder}: context can only be "."`);
+    return { name, version, folder, context };
+}
+
+export function findImages(files, read, exists) {
+    const images = [];
+    for (const file of files) {
+        const image = parseImage(dirname(file), read(file));
+        if (!image) continue;
+        if (!exists(`${image.folder}/Dockerfile`)) throw new Error(`${image.folder}: no Dockerfile beside its version.toml`);
+        const other = images.find((i) => i.name === image.name);
+        if (other) throw new Error(`${other.folder} and ${image.folder} are both the image ${image.name}`);
+        images.push(image);
+    }
+    return images;
+}
+
+export function changedImages(images, changed) {
+    const own = images.filter((i) => changed.some((f) => f.startsWith(`${i.folder}/`)));
+    if (own.length || !changed.some((f) => MACHINERY.includes(f))) return own;
+    return images.slice(0, 1);
+}
+
+// An answer that is neither yes nor no stops the run rather than overwrite a version.
+export function isPublished(ref, inspect) {
+    const { status, output } = inspect(ref);
+    if (status === 0) return true;
+    if (/manifest unknown|name unknown|not found/i.test(output)) return false;
+    throw new Error(`cannot tell whether ${ref} exists: ${output}`);
+}
+
+function run() {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    const images = findImages(
+        git('ls-files', '--', 'version.toml', '*/version.toml'),
+        (f) => readFileSync(join(root, f), 'utf8'),
+        (f) => existsSync(join(root, f)),
+    );
+    const [mode, base] = process.argv.slice(2);
+    if (!mode) return images;
+    if (mode === '--changed' && base) return changedImages(images, git('diff', '--name-only', `${base}...HEAD`));
+    if (mode === '--unpublished') {
+        const inspect = (ref) => {
+            const r = spawnSync('docker', ['manifest', 'inspect', ref], { encoding: 'utf8' });
+            return { status: r.status, output: `${r.stdout}${r.stderr}` };
+        };
+        return images.filter((i) => !isPublished(`${REGISTRY}/${i.name}:${i.version}`, inspect));
+    }
+    throw new Error('usage: images.mjs [--changed <base> | --unpublished]');
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(JSON.stringify(run()));

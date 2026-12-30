@@ -1,0 +1,148 @@
+---
+// Motion proposals for the site, built on @kbve/astro/motion. Not linked and not indexed.
+import Layout from '../../layouts/Layout.astro';
+import VoteResult from '../../components/VoteResult.astro';
+import Timeline from '../../components/Timeline.astro';
+import KeyFacts from '../../components/KeyFacts.astro';
+import TopicGlyph from '../../components/TopicGlyph.astro';
+
+const seats = [...Array(9)].map((_, i) => (i < 5 ? 'yes' : i < 8 ? 'no' : 'absent'));
+const sq = (x: number, y: number, s: number) => `M${x} ${y} h${s} v${s} h-${s} Z`;
+---
+
+<Layout title="Motion lab | CityVote" description="Motion proposals for CityVote." noindex>
+	<section class="lab" aria-labelledby="lab-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="lab-head">Motion lab</h1>
+				<p class="standfirst">Each piece moves once, when it comes into view, and stands still for anyone who asks for less motion.</p>
+			</div>
+
+			<div class="lab__grid">
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>1. The chamber fills</h2><button type="button" class="lab__replay" data-replay>Replay</button></header>
+					<p class="lab__why">A vote is people, not a bar. Seats set one by one in the order they voted, then the bar and the score follow.</p>
+					<div class="lab__stage">
+						<svg class="chamber" viewBox="0 0 120 40" role="img" aria-label="5 yes, 3 no, 1 absent" data-reveal>
+							<path class="chamber__base" d="M0 38.5 H120" pathLength="1" data-motion="draw" />
+							{seats.map((s, i) => <path class={`chamber__seat chamber__seat--${s}`} d={sq(4 + i * 12.6, 22, 9)} data-motion="set" style={`--kb-i: ${i}; --kb-delay: 300ms`} />)}
+						</svg>
+						<div style="--kb-delay: 1300ms">
+							<VoteResult motion body="Example City Council" on="Move the parking rules to the next meeting" date="2026-11-21" outcome="Delayed" yes={5} no={3} absent={1} />
+						</div>
+					</div>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>2. The days set</h2><button type="button" class="lab__replay" data-replay>Replay</button></header>
+					<p class="lab__why">Each day of a timeline sets in turn; what is still ahead stays open.</p>
+					<div class="lab__stage">
+						<Timeline
+							motion
+							title="The days behind and ahead"
+							events={[
+								{ when: 'November 12', what: 'He resigns' },
+								{ when: 'November 17', what: 'The chair says no' },
+								{ when: 'November 22', what: 'The board votes him back' },
+								{ when: 'December 1', what: 'Due before Congress', next: true },
+							]}
+						/>
+					</div>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>3. Facts are set</h2><button type="button" class="lab__replay" data-replay>Replay</button></header>
+					<p class="lab__why">Each fact is set in turn, like type going into a forme.</p>
+					<div class="lab__stage">
+						<KeyFacts motion facts={{ Decided: 'The vote is delayed', Why: 'Two members want the traffic study first', Next: 'The item returns at the next meeting' }} />
+					</div>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>4. The mark is made</h2><button type="button" class="lab__replay" data-replay>Replay</button></header>
+					<p class="lab__why">The masthead's tick, drawn once on a first visit: the paper's one flourish.</p>
+					<div class="lab__stage lab__stage--row">
+						<svg class="mark" viewBox="0 0 32 32" role="img" aria-label="CityVote" data-reveal>
+							<rect width="32" height="32" class="mark__plate" />
+							<path class="mark__base" d="M0 29.5 H32" pathLength="1" data-motion="draw" />
+							<path class="mark__tick" d="M9 21.5l4.5 4.5L23 9" pathLength="1" data-motion="draw" style="--kb-delay: 350ms; --kb-motion-dur: 700ms" />
+						</svg>
+					</div>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>5. Still developing</h2></header>
+					<p class="lab__why">A developing story's rule breathes, slowly, so a reader can tell at a glance that it is not finished. It never stops, so there is nothing to replay.</p>
+					<div class="lab__stage" data-reveal>
+						<p class="kind kind--developing lab__developing"><span class="lab__breath" data-motion="pulse" aria-hidden="true"></span>Developing</p>
+					</div>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>6. How far in</h2></header>
+					<p class="lab__why">The heavy rule under the masthead fills as the story is read, in place of a scrollbar nobody looks at. It is running at the very top of this page: scroll and watch it.</p>
+				</article>
+
+				<article class="lab__card" data-demo>
+					<header class="lab__head"><h2>7. Topics, drawn and filled</h2></header>
+					<p class="lab__why">Already on the site: each topic's glyph draws itself, and fills like a tide when pointed at. Here for comparison.</p>
+					<div class="lab__stage lab__stage--row">
+						{['government', 'economy', 'science', 'world'].map((t) => <a class="row__title row__title--glyph" href={`/topics/${t}/`}><TopicGlyph slug={t} size="head" /></a>)}
+					</div>
+				</article>
+			</div>
+		</div>
+	</section>
+	<span class="read" aria-hidden="true"><span class="read__fill"></span></span>
+</Layout>
+
+<style is:global>
+	.lab { padding-block: var(--space-2xl) var(--section-gap-s); }
+	.lab__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); gap: var(--space-xl) var(--gap-columns); }
+	.lab__card { display: grid; gap: var(--space-sm); align-content: start; border-top: var(--rule-heavy) solid var(--color-ink); padding-top: var(--space-md); }
+	.lab__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); }
+	.lab__head h2 { font-size: var(--text-title); margin: 0; }
+	.lab__why { margin: 0; color: var(--color-muted); max-width: 52ch; }
+	.lab__replay { min-width: 6.5rem; padding: var(--space-2xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-pill); background: none; color: var(--color-ink); font: 500 var(--text-sm)/1 var(--font-display); cursor: pointer; transition: background var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); }
+	.lab__replay:hover { border-color: var(--color-ink); }
+	.lab__replay[aria-busy='true'] { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+	.lab__replay:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+	.lab__stage { display: grid; gap: var(--space-md); padding: var(--space-md) 0; align-content: start; }
+	.lab__stage--row { display: flex; gap: var(--space-lg); align-items: center; }
+
+	.chamber { width: 100%; max-width: 26rem; height: auto; overflow: visible; }
+	.chamber__base { fill: none; stroke: var(--color-ink); stroke-width: 2; }
+	.chamber__seat { stroke: var(--color-ink); stroke-width: 1.5; fill: none; }
+	.chamber__seat--yes { fill: var(--color-accent); stroke: var(--color-accent); }
+	.chamber__seat--absent { stroke-dasharray: 2 1.5; stroke: var(--color-rule-2); }
+
+	.mark { width: 7rem; height: 7rem; }
+	.mark__plate { fill: oklch(96% 0.012 86); }
+	.mark__base { fill: none; stroke: oklch(21% 0.012 280); stroke-width: 5; }
+	.mark__tick { fill: none; stroke: oklch(49% 0.13 152); stroke-width: 3.2; stroke-linecap: square; }
+
+	.lab__developing { position: relative; font: 600 var(--text-md)/1.4 var(--font-display); border-inline-start-color: transparent; }
+	.lab__breath { position: absolute; inset-block: 0; inset-inline-start: calc(-1 * var(--rule-heavy)); width: var(--rule-heavy); background: var(--color-accent); }
+
+	.read { position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--rule-heavy); }
+	.read__fill { position: absolute; inset: 0; background: var(--color-accent); transform-origin: left; transform: scaleX(var(--read, 0)); }
+
+	.kb-tip { --kb-tip-bg: var(--color-ink); --kb-tip-fg: var(--color-paper); --kb-tip-border: var(--color-ink); --kb-tip-radius: 0; --kb-tip-font: var(--font-display); }
+</style>
+
+<script>
+	import { bindReplay, revealOnView } from '@kbve/astro/motion';
+
+	revealOnView();
+	for (const card of document.querySelectorAll<HTMLElement>('[data-demo]')) {
+		const button = card.querySelector<HTMLButtonElement>('[data-replay]');
+		if (button) bindReplay(button, card);
+	}
+	const fill = document.querySelector<HTMLElement>('.read__fill');
+	const read = () => {
+		const max = document.documentElement.scrollHeight - innerHeight;
+		fill?.style.setProperty('--read', String(max > 0 ? Math.min(1, scrollY / max) : 0));
+	};
+	addEventListener('scroll', read, { passive: true });
+	read();
+</script>

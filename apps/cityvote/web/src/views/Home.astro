@@ -1,0 +1,67 @@
+---
+import Layout from '../layouts/Layout.astro';
+import TopicGlyph from '../components/TopicGlyph.astro';
+import FrontStories from '../components/FrontStories.astro';
+import StoryRows from '../components/StoryRows.astro';
+import { topics } from '../lib/topics';
+import { publishedStories, notSatire, storyPath } from '../lib/stories';
+import { seoFor } from '../lib/seo';
+import { LANGS, langOf, localPath, pieces, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const all = (await publishedStories(l)).filter(notSatire);
+const lead = all.find((s) => s.data.kind === 'news');
+const ordered = [lead, ...all.filter((s) => s !== lead)].filter((s) => s !== undefined);
+const front = ordered.slice(0, 6);
+const stories = ordered.slice(6, 12);
+const listed = [...front, ...stories];
+const seo = seoFor(l);
+const graph = seo.graph(
+	...(listed.length ? [seo.itemList(listed.map((s) => ({ name: s.data.title, description: s.data.summary ?? s.data.description, url: storyPath(s) })), { name: t(l, 'home.list_name') })] : []),
+);
+const other = l === 'en' ? 'es' : 'en';
+const versions = LANGS.map((x) => ({ lang: x, path: localPath(x, '/') }));
+---
+
+<Layout title={t(l, 'home.title')} description={t(l, 'home.description')} graph={graph} versions={versions}>
+	{front.length > 0 && <FrontStories stories={front} />}
+
+	<section class="index" id="topics" aria-labelledby="index-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="index-head">{t(l, 'home.head')}</h1>
+				<p class="standfirst">{t(l, 'home.standfirst')}</p>
+			</div>
+			<ol class="rows rows--topics" role="list">
+				{
+					topics(l).map((x) => (
+						<li class="row" data-topic={x.slug}>
+							<a class="row__title row__title--glyph" href={localPath(l, `/topics/${x.slug}/`)} style={`view-transition-name: topic-${x.slug}`}><TopicGlyph slug={x.slug} /><span>{x.name}</span></a>
+							<p class="row__line">{x.line}</p>
+						</li>
+					))
+				}
+			</ol>
+		</div>
+	</section>
+
+	{
+		stories.length > 0 && (
+			<section class="latest" aria-labelledby="latest-head">
+				<div class="container">
+					<h2 id="latest-head" class="opens">{t(l, 'home.more')}</h2>
+					<StoryRows stories={stories} />
+					<p class="latest__all"><a href={localPath(l, '/stories/')}>{t(l, 'home.all')}</a></p>
+				</div>
+			</section>
+		)
+	}
+
+	<section class="edition">
+		<div class="container">
+			<p class="edition__line">
+				{pieces(l, 'home.edition').map((p) => (typeof p === 'string' ? p : <a href={localPath(other, '/')} hreflang={other}>{t(l, 'home.other')}</a>))}
+			</p>
+		</div>
+	</section>
+</Layout>

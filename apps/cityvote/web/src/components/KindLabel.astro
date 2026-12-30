@@ -1,0 +1,13 @@
+---
+import { kindName, type Kind } from '../lib/topics';
+import { langOf } from '../lib/i18n';
+
+interface Props {
+	kind: Kind;
+}
+
+const { kind } = Astro.props;
+const l = langOf(Astro);
+---
+
+{kind !== 'news' && <span class={`kind kind--${kind}`}>{kindName(kind, l)}</span>}

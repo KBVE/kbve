@@ -1,0 +1,10 @@
+---
+import Topic from '../../views/Topic.astro';
+import { TOPIC_SLUGS } from '../../lib/topics';
+
+export function getStaticPaths() {
+	return TOPIC_SLUGS.map((slug) => ({ params: { slug } }));
+}
+---
+
+<Topic slug={Astro.params.slug} />

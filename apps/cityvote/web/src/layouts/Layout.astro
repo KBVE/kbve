@@ -1,0 +1,195 @@
+---
+import '../styles/page.css';
+import { Font } from 'astro:assets';
+import { version } from '../lib/version';
+
+import JsonLd from '@kbve/astro/seo/JsonLd.astro';
+import type { ArticleHead, SchemaNode } from '@kbve/astro/seo';
+import { SITE_NAME, seoFor } from '../lib/seo';
+import { LANGS, REGION, endonym, langOf, localPath, t, type Lang } from '../lib/i18n';
+
+interface Props {
+	title: string;
+	description: string;
+	article?: ArticleHead;
+	/** Profile addresses of the people in the byline. */
+	authors?: string[];
+	graph?: SchemaNode[];
+	noindex?: boolean;
+	/** The page in every language it is published in, itself included. */
+	versions?: { lang: Lang; path: string }[];
+}
+
+const l = langOf(Astro);
+const { title, description, article, authors = [], graph = seoFor(l).graph(), noindex = article?.noindex ?? false, versions = [] } = Astro.props;
+const alternates = noindex || versions.length < 2 ? [] : versions;
+const english = alternates.find((v) => v.lang === 'en');
+const switchTo = LANGS.filter((x) => x !== l).map((x) => ({ lang: x, path: versions.find((v) => v.lang === x)?.path ?? localPath(x, '/') }));
+const here = (path: string) => localPath(l, path);
+// Cards and shares carry the site name on their own line.
+const shareTitle = title.replace(/ \| CityVote$/, '');
+const imageOrigin = article?.image && new URL(article.image).origin !== new URL(Astro.site!).origin ? new URL(article.image).origin : undefined;
+const image = article?.image ?? new URL('/og.png', Astro.site).href;
+const imageAlt = article?.image ? article.imageAlt : t(l, 'site.card_alt');
+const canonical = article?.canonical ?? new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={l} data-mode="dark">
+	<head>
+		<meta charset="utf-8" />
+		<script is:inline>
+			document.documentElement.classList.add('js');
+			try {
+				const m = localStorage.getItem('cv-mode');
+				if (m === 'light' || m === 'dark') document.documentElement.dataset.mode = m;
+			} catch {}
+		</script>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
+		{alternates.map((v) => <link rel="alternate" hreflang={v.lang} href={new URL(v.path, Astro.site)} />)}
+		{english && <link rel="alternate" hreflang="x-default" href={new URL(english.path, Astro.site)} />}
+		<link rel="alternate" type="application/rss+xml" title={SITE_NAME} href={here('/rss.xml')} />
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:locale" content={REGION[l].replace('-', '_')} />
+		{alternates.filter((v) => v.lang !== l).map((v) => <meta property="og:locale:alternate" content={REGION[v.lang].replace('-', '_')} />)}
+		<meta property="og:title" content={shareTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content={article ? 'article' : 'website'} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={image} />
+		{imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+		{
+			!article?.image && (
+				<>
+					<meta property="og:image:width" content="1200" />
+					<meta property="og:image:height" content="630" />
+				</>
+			)
+		}
+		{
+			article && (
+				<>
+					<meta property="article:published_time" content={article.published.toISOString()} />
+					<meta property="article:modified_time" content={(article.modified ?? article.published).toISOString()} />
+					{authors.map((a) => <meta property="article:author" content={a} />)}
+					{article.section && <meta property="article:section" content={article.section} />}
+					{article.tags.map((t) => <meta property="article:tag" content={t} />)}
+				</>
+			)
+		}
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={shareTitle} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
+		<JsonLd graph={graph} />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="manifest" href="/site.webmanifest" />
+		<meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#1d1e24" media="(prefers-color-scheme: dark)" />
+		{imageOrigin && <link rel="preconnect" href={imageOrigin} crossorigin />}
+		<Font cssVariable="--font-display" preload={[{ subset: 'latin' }]} />
+		<Font cssVariable="--font-body" preload={[{ subset: 'latin', style: 'normal' }]} />
+		<style is:global>
+			html,
+			body {
+				overflow-x: clip;
+			}
+		</style>
+	</head>
+	<body>
+		<a class="skip" href="#main">{t(l, 'nav.skip')}</a>
+		<header class="mast">
+			<div class="container mast__inner">
+				<a class="mast__name" href={here('/')}><span class="mast__word">CityVote</span><span class="mast__bar" aria-hidden="true"><span class="mast__fill"></span></span></a>
+				<nav class="mast__nav" aria-label={t(l, 'nav.sections')}>
+					<a href={here('/#topics')}>{t(l, 'nav.topics')}</a>
+					<a href={here('/opinion/')}>{t(l, 'nav.opinion')}</a>
+					<a href={here('/satire/')}>{t(l, 'nav.satire')}</a>
+					<a href={here('/about/')}>{t(l, 'nav.about')}</a>
+					{switchTo.map((v) => <a class="mast__lang" href={v.path} hreflang={v.lang} lang={v.lang} aria-label={`${t(l, 'nav.language')}: ${endonym(v.lang)}`}>{endonym(v.lang)}</a>)}
+					<button
+						type="button"
+						class="mast__mode"
+						data-mode-toggle
+						data-light={t(l, 'nav.light')}
+						data-dark={t(l, 'nav.dark')}
+						data-to-light={t(l, 'nav.to_light')}
+						data-to-dark={t(l, 'nav.to_dark')}
+						aria-label={t(l, 'nav.to_light')}>{t(l, 'nav.light')}</button
+					>
+				</nav>
+			</div>
+		</header>
+		<main id="main" tabindex="-1">
+			<slot />
+		</main>
+		<footer class="foot">
+			<div class="container foot__inner">
+				<div class="foot__sign">
+					<a class="foot__kbve" href="https://kbve.com/"><img src="/kbve.svg" alt="KBVE" width="88" height="29" /></a>
+					<p class="foot__close">{t(l, 'foot.published_by')}</p>
+				</div>
+				<nav class="foot__links" aria-label={t(l, 'foot.elsewhere')}>
+					<a href={here('/stories/')}>{t(l, 'foot.stories')}</a>
+					<a href={here('/corrections/')}>{t(l, 'foot.corrections')}</a>
+					<a href={here('/people/')}>{t(l, 'foot.people')}</a>
+					<a href={here('/standards/')}>{t(l, 'foot.standards')}</a>
+					<a href={here('/shop/')}>{t(l, 'foot.shop')}</a>
+					<a href={here('/support/')}>{t(l, 'foot.support')}</a>
+					<a href="https://kbve.com/project/cityvote/">{t(l, 'foot.project')}</a>
+					<a href="https://kbve.com/legal/privacy/" rel="privacy-policy">{t(l, 'foot.privacy')}</a>
+					<a href="https://kbve.com/legal/tos/" rel="terms-of-service">{t(l, 'foot.terms')}</a>
+					<a href="https://kbve.com/legal/eula/">{t(l, 'foot.eula')}</a>
+					<a href="https://kbve.com/legal/disclaimer/">{t(l, 'foot.disclaimer')}</a>
+					<a href="https://kbve.com/legal/">{t(l, 'foot.legal')}</a>
+				</nav>
+				<p class="foot__meta"><small>{t(l, 'foot.version', { version })}</small></p>
+			</div>
+		</footer>
+		{import.meta.env.PROD && <script is:inline>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>}
+		<script is:inline>
+			(() => {
+				const root = document.documentElement;
+				const leaving = (a) => {
+					if (!a || a.target && a.target !== '_self' || a.hasAttribute('download')) return false;
+					const to = new URL(a.href, location.href);
+					if (to.origin !== location.origin) return false;
+					return !(to.pathname === location.pathname && to.search === location.search);
+				};
+				document.addEventListener('click', (e) => {
+					if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+					if (leaving(e.target.closest('a[href]'))) root.dataset.loading = '';
+				});
+				addEventListener('pageshow', () => delete root.dataset.loading);
+				addEventListener('pagereveal', (e) => {
+					if (!e.viewTransition) return;
+					const nav = window.navigation?.activation;
+					const back = nav?.navigationType === 'traverse' && nav.from && nav.entry.index < nav.from.index;
+					e.viewTransition.types.add(back ? 'back' : 'forward');
+				});
+			})();
+			(() => {
+				const b = document.querySelector('[data-mode-toggle]');
+				if (!b) return;
+				const paint = () => {
+					const dark = document.documentElement.dataset.mode !== 'light';
+					b.textContent = dark ? b.dataset.light : b.dataset.dark;
+					b.setAttribute('aria-label', dark ? b.dataset.toLight : b.dataset.toDark);
+				};
+				paint();
+				b.addEventListener('click', () => {
+					const next = document.documentElement.dataset.mode === 'light' ? 'dark' : 'light';
+					document.documentElement.dataset.mode = next;
+					try { localStorage.setItem('cv-mode', next); } catch {}
+					paint();
+				});
+			})();
+		</script>
+	</body>
+</html>

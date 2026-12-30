@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StoryRows from '../components/StoryRows.astro';
+import { sections, type Section } from '../lib/topics';
+import { publishedStories } from '../lib/stories';
+import { LANGS, langOf, localPath, t } from '../lib/i18n';
+
+interface Props {
+	kind: Section['kind'];
+}
+
+const l = langOf(Astro);
+const section = sections(l).find((s) => s.kind === Astro.props.kind)!;
+const of = async (x: typeof l) => (await publishedStories(x)).filter((s) => s.data.kind === section.kind);
+const stories = await of(l);
+const versions = [];
+for (const x of LANGS) if ((await of(x)).length) versions.push({ lang: x, path: localPath(x, `/${section.kind}/`) });
+---
+
+<Layout
+	title={t(l, 'section.title', { name: section.name })}
+	description={t(l, 'section.description', { name: section.name, line: section.line })}
+	noindex={stories.length === 0}
+	versions={versions}
+>
+	<section class="topic" aria-labelledby="section-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="section-head">{section.name}</h1>
+				<p class="standfirst">{section.line}</p>
+			</div>
+			{stories.length > 0 ? <StoryRows stories={stories} /> : <p class="others__lead">{t(l, 'section.empty', { lower: section.name.toLowerCase() })}</p>}
+		</div>
+	</section>
+</Layout>

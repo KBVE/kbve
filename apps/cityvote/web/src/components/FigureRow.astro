@@ -1,0 +1,21 @@
+---
+import FigureCaption from './FigureCaption.astro';
+import { figureAlign, figureStyle, type Align } from '../lib/figure';
+
+interface Props {
+	align?: Align;
+	ratio?: string;
+	caption?: string;
+	credit?: string;
+	creditUrl?: string;
+	license?: string;
+}
+
+const { ratio, ...credits } = Astro.props;
+const align = figureAlign(Astro.props.align ?? 'wide');
+---
+
+<figure class:list={['fig', `fig--${align}`]} style={figureStyle({ ratio })}>
+	<div class="fig__row"><slot /></div>
+	<FigureCaption caption={credits.caption} credit={credits.credit} creditUrl={credits.creditUrl} license={credits.license} />
+</figure>

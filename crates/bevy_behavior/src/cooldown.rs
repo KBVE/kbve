@@ -59,7 +59,9 @@ impl CooldownState for TickCooldown {
     fn can_fire(&self, current_tick: u64) -> bool {
         match self.last_fired {
             None => true,
-            Some(last) => current_tick >= last + self.interval,
+            Some(last) => current_tick
+                .checked_sub(last)
+                .is_some_and(|elapsed| elapsed >= self.interval),
         }
     }
 
@@ -102,5 +104,23 @@ mod tests {
         cd.mark_fired(10);
         assert!(!cd.can_fire(15));
         assert!(cd.can_fire(20));
+    }
+
+    #[test]
+    fn cooldown_deadline_at_or_beyond_the_last_tick() {
+        let mut cd = TickCooldown::new(5);
+        cd.mark_fired(u64::MAX - 5);
+        assert!(!cd.can_fire(u64::MAX - 1));
+        assert!(cd.can_fire(u64::MAX));
+        cd.mark_fired(u64::MAX - 4);
+        assert!(!cd.can_fire(u64::MAX));
+    }
+
+    #[test]
+    fn zero_interval_allows_another_activation_on_the_same_tick() {
+        let mut cd = TickCooldown::new(0);
+        cd.mark_fired(u64::MAX);
+        assert!(cd.can_fire(u64::MAX));
+        assert!(!cd.can_fire(u64::MAX - 1));
     }
 }

@@ -18,6 +18,7 @@ async-task = { version = "4.7", default-features = false }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = { workspace = true }
 wasm-bindgen = { workspace = true }
+crossbeam-queue = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 crossbeam-channel = { workspace = true }
@@ -26,3 +27,7 @@ crossbeam-channel = { workspace = true }
 all-features = true
 targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 rustdoc-args = ["--cfg", "docsrs"]
+
+[[example]]
+name = "threaded"
+crate-type = ["cdylib"]

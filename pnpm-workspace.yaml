@@ -1,6 +1,7 @@
 # Packages that have moved here from GitLab, one line each. Everything else is an
 # old copy that installs from the root package.json.
 packages:
+    - 'apps/cityvote'
     - 'packages/astro'
     - 'packages/chat'
     - 'packages/core'
@@ -18,6 +19,11 @@ packages:
 # when a member needs it, at the version GitLab has. react and vite are also in
 # `overrides` below, since one node_modules can hold only one of each: change both.
 catalog:
+    '@astrojs/check': ^0.9.12
+    # 8.2 needs a newer markdown-satteri than Starlight takes.
+    '@astrojs/mdx': 8.1.6
+    '@astrojs/rss': ^4.0.20
+    '@astrojs/sitemap': ^3.7.5
     '@bufbuild/protobuf': ^2.16.0
     '@nanostores/persistent': ^1.3.5
     '@nanostores/react': ^2.0.1
@@ -93,3 +99,7 @@ allowBuilds:
     '@bufbuild/buf': false
     unrs-resolver: false
     vue-demi: false
+
+# It spreads a page's chunks into one call, and a very long page overflows the stack.
+patchedDependencies:
+    '@astrojs/runtime@0.1.5': patches/@astrojs__runtime@0.1.5.patch

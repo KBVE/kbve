@@ -1,0 +1,441 @@
+{
+	"site": {
+		"description": "Civic news by topic: councils, ballots, budgets and the decisions that shape cities and countries.",
+		"card_alt": "CityVote: civic news, by topic"
+	},
+	"nav": {
+		"skip": "Skip to content",
+		"sections": "Sections",
+		"topics": "Topics",
+		"opinion": "Opinion",
+		"satire": "Satire",
+		"about": "About",
+		"light": "Light",
+		"dark": "Dark",
+		"to_light": "Switch to light mode",
+		"to_dark": "Switch to dark mode",
+		"language": "Language"
+	},
+	"foot": {
+		"published_by": "CityVote is published by KBVE.",
+		"elsewhere": "Elsewhere",
+		"shop": "Shop",
+		"support": "Help",
+		"project": "Project page",
+		"privacy": "Privacy",
+		"terms": "Terms",
+		"eula": "EULA",
+		"disclaimer": "Disclaimer",
+		"legal": "Legal",
+		"version": "Site v{{version}}",
+		"stories": "All stories",
+		"corrections": "Corrections",
+		"people": "People",
+		"standards": "Standards"
+	},
+	"home": {
+		"title": "CityVote",
+		"description": "CityVote is civic news by topic: councils, ballots, budgets and the decisions that shape cities and countries.",
+		"head": "Civic news, by topic.",
+		"standfirst": "How cities and countries decide: councils, ballots, budgets.",
+		"latest": "Latest stories",
+		"top": "Top stories",
+		"more": "More stories",
+		"list_name": "Latest on CityVote",
+		"edition": "Some stories are also in {{other}}.",
+		"other": "Spanish",
+		"all": "All stories"
+	},
+	"topics": {
+		"elections": {
+			"name": "Elections",
+			"line": "Campaigns, ballots, and what the results mean."
+		},
+		"government": {
+			"name": "Government",
+			"line": "Lawmakers, councils, and who voted which way."
+		},
+		"economy": {
+			"name": "Economy",
+			"line": "Budgets, taxes, jobs, and the cost of living."
+		},
+		"cities": {
+			"name": "Cities",
+			"line": "Housing, transit, and what gets built where."
+		},
+		"justice": {
+			"name": "Justice and rights",
+			"line": "Courts, policing, and civil rights."
+		},
+		"health": {
+			"name": "Health",
+			"line": "Public health, care, and what it costs."
+		},
+		"education": {
+			"name": "Education",
+			"line": "Schools, universities, and the policy behind them."
+		},
+		"science": {
+			"name": "Science and environment",
+			"line": "Space and research, climate and energy, land and water, and disasters."
+		},
+		"world": {
+			"name": "World",
+			"line": "Diplomacy, conflict, and trade."
+		}
+	},
+	"topic": {
+		"title": "{{name}} | CityVote",
+		"description": "CityVote stories on {{lower}}. {{line}}",
+		"list_name": "{{name}} on CityVote",
+		"others": "Other topics",
+		"nothing": "Nothing in {{lower}} yet",
+		"first": "The first stories are being written. Meanwhile, the other topics:"
+	},
+	"sections": {
+		"opinion": {
+			"name": "Opinion",
+			"line": "Arguments, signed by the people making them."
+		},
+		"satire": {
+			"name": "Satire",
+			"line": "Made up, on purpose. None of it happened."
+		}
+	},
+	"section": {
+		"title": "{{name}} | CityVote",
+		"description": "{{name}} on CityVote. {{line}}",
+		"empty": "No {{lower}} yet. The first pieces are being written."
+	},
+	"kind": {
+		"news": "News",
+		"opinion": "Opinion",
+		"satire": "Satire"
+	},
+	"story": {
+		"developing": "Developing",
+		"updated": "Updated",
+		"photograph": "Photograph:",
+		"made_label": "How this story was made",
+		"made_ai_by": "This story was drafted with AI from the sources listed with it, then checked and edited by {{person}}.",
+		"made_ai": "This story was drafted with AI from the sources listed with it, then checked and edited by a person.",
+		"made_person": "This story was written by a person.",
+		"translated_by": "Translated from the English with the help of AI agents, and checked by {{person}}. Its dates, figures and sources match the original's.",
+		"translated": "Translated from the English with the help of AI agents. Its dates, figures and sources match the original's, which a person reviewed before it ran.",
+		"original": "Read the original in English",
+		"how": "How CityVote works",
+		"rail": "About this story",
+		"discuss": "Discuss this story on the KBVE forum",
+		"discuss_short": "Discuss on the KBVE forum",
+		"discussion": "Discussion",
+		"closed": "Discussion is not open",
+		"sources": "Sources",
+		"contents": "In this story",
+		"latest": "Latest",
+		"more": "More in {{lower}}"
+	},
+	"updates": {
+		"head": "What has changed",
+		"new": "New",
+		"source": "Source"
+	},
+	"box": {
+		"key_facts": "Key facts",
+		"timeline": "How it got here",
+		"document": "Document",
+		"correction": "Correction",
+		"update": "Update",
+		"clarification": "Clarification"
+	},
+	"video": {
+		"play": "Play the video: {{title}}",
+		"channel": "Video:",
+		"note": "It plays from YouTube, and nothing loads from YouTube until you press play."
+	},
+	"vote": {
+		"yes": "Yes",
+		"no": "No",
+		"abstain": "Abstained",
+		"absent": "Absent",
+		"label": "{{body}} vote: {{on}}",
+		"record": "Record of the vote"
+	},
+	"about": {
+		"title": "About CityVote",
+		"description": "How a CityVote story is made: drafted from its sources, checked against them, and signed off by a person before it runs.",
+		"head": "How a story is made",
+		"lead": "Every story is drafted from its sources, checked against them, and signed off by a person before it runs.",
+		"flow_label": "Diagram: how a story is made, checked and published, and where it goes from there",
+		"flow": {
+			"sources": {
+				"label": "Sources",
+				"meta": "records, filings, reporting"
+			},
+			"writes": {
+				"label": "The draft",
+				"meta": "written from the sources"
+			},
+			"agents": {
+				"label": "AI agents help",
+				"meta": "proofreading, facts, summary"
+			},
+			"editor": {
+				"label": "An editor signs off",
+				"meta": "or sends it back"
+			},
+			"runs": {
+				"label": "It runs",
+				"meta": "on CityVote"
+			},
+			"forum": {
+				"label": "Forum thread",
+				"meta": "the talk, on KBVE"
+			},
+			"feeds": {
+				"label": "Feeds and search",
+				"meta": "RSS, sitemap, cards"
+			},
+			"updates": {
+				"label": "Updates",
+				"meta": "and corrections, dated"
+			}
+		},
+		"evidence_head": "Where the facts come from",
+		"evidence_lead": "Every claim links to where it came from. We start from the record and work outward: the further down this list a claim sits, the more sources it needs, and the more plainly it is said whose it is.",
+		"ladder": {
+			"records": {
+				"name": "Public records",
+				"what": "votes, budgets, court and company filings"
+			},
+			"data": {
+				"name": "Official data",
+				"what": "government statistics and agencies"
+			},
+			"research": {
+				"name": "Research",
+				"what": "academic and peer-reviewed work"
+			},
+			"reporting": {
+				"name": "Reporting",
+				"what": "several publications, across the spectrum"
+			},
+			"people": {
+				"name": "What people say",
+				"what": "statements, interviews and readers, attributed as theirs"
+			}
+		},
+		"standards_head": "What we hold ourselves to",
+		"standards": {
+			"sources": {
+				"name": "More than one source",
+				"what": "A claim one outlet makes alone is reported as that outlet's. Wherever we can, a fact rests on two independent sources, and a primary record beats a retelling of it."
+			},
+			"bias": {
+				"name": "Checked for bias",
+				"what": "Every draft is read for loaded words, missing sides and numbers without context. AI agents flag what they find; an editor decides what changes."
+			},
+			"sides": {
+				"name": "Each side in its own words",
+				"what": "Where people disagree, each case is put as those who make it would put it, and attributed to them."
+			},
+			"labels": {
+				"name": "Labelled for what it is",
+				"what": "News reports. Opinion argues, and is signed. Satire says so at the top and stays in its own section, out of every topic."
+			},
+			"corrections": {
+				"name": "Corrected in the open",
+				"what": "A mistake is fixed on the story with the date and what changed. News added later is dated too, so a reader can see what is new."
+			},
+			"readers": {
+				"name": "Readers, researchers, officials",
+				"what": "Every story has a thread on the KBVE forum. Tips, sources and corrections from readers, academics and officials are read there, and checked like anything else."
+			},
+			"translated": {
+				"name": "Translated, not rewritten",
+				"what": "Some stories are also published in Spanish. AI agents help translate them from the English, and the site will not publish a translation whose dates, figures or sources differ from the original's."
+			}
+		},
+		"publisher_head": "Who publishes CityVote",
+		"publisher_lead": "CityVote is published by {{kbve}}. Its stories are free to read. Questions, tips and corrections go to a story's thread on the {{forum}}, where every reply is public.",
+		"kbve": "KBVE",
+		"forum": "KBVE forum"
+	},
+	"shop": {
+		"title": "Shop | CityVote",
+		"description": "Prints and goods from CityVote, sold through the KBVE store.",
+		"head": "Shop",
+		"standfirst": "Prints and goods from CityVote. The KBVE store handles checkout, shipping and receipts, so one KBVE account covers all of it.",
+		"opening": "Opening the shop…",
+		"down": "The shop could not be reached just now. Try again, or visit {{store}}.",
+		"down_store": "the KBVE store",
+		"empty": "Nothing is on sale yet. The first prints are being made, and this page fills in as they arrive.",
+		"note": "Prices are in KBVE credits. {{store}} has everything on sale across KBVE.",
+		"note_store": "The KBVE store",
+		"shipped": "shipped",
+		"digital": "digital",
+		"credits_one": "{{count}} credit",
+		"credits_other": "{{count}} credits"
+	},
+	"feed": {
+		"llms_about": "Every story names who wrote it and whether AI drafted it; satire is labelled and kept to its own section. Each story links its sources and its discussion thread on the KBVE forum.",
+		"stories": "Stories",
+		"topics": "Topics",
+		"sections": "Sections",
+		"spanish": "Stories in Spanish",
+		"about": "About CityVote",
+		"about_line": "How a story is made, and who reviews it",
+		"legal": "Privacy, terms and other legal pages"
+	},
+	"support": {
+		"title": "Help and support | CityVote",
+		"description": "How to send CityVote a correction or a tip, get help with a shop order, and support the paper.",
+		"head": "Help and support",
+		"standfirst": "Corrections, tips, orders and questions, and how to help CityVote keep going.",
+		"help_head": "Get help",
+		"help": {
+			"fix": {
+				"name": "Something in a story is wrong",
+				"what": "Reply on the story's thread on the KBVE forum with what is wrong and where you saw it. A fix is made on the story, dated.",
+				"link": "The KBVE forum"
+			},
+			"tip": {
+				"name": "A tip or a source",
+				"what": "Post it on the thread of the story it belongs to, or start one on the forum. We read every reply and check it like anything else.",
+				"link": "Start a thread"
+			},
+			"site": {
+				"name": "The site is not working",
+				"what": "Tell us on the KBVE Discord which page, what you expected, and the browser you were using.",
+				"link": "The KBVE Discord"
+			},
+			"order": {
+				"name": "A shop order",
+				"what": "Orders, shipping and receipts are kept in your KBVE account, which is where to look first and where to ask.",
+				"link": "The KBVE store"
+			},
+			"privacy": {
+				"name": "Your data and privacy",
+				"what": "CityVote has no accounts of its own. What KBVE keeps about you is set out in its privacy policy.",
+				"link": "Privacy policy"
+			}
+		},
+		"back_head": "Support CityVote",
+		"back_lead": "Every story is free to read, and stays that way. If you would like to help pay for it:",
+		"back": {
+			"shop": {
+				"name": "Buy from the shop",
+				"what": "Prints and goods, made to order.",
+				"link": "The shop"
+			},
+			"donate": {
+				"name": "Give to KBVE",
+				"what": "KBVE publishes CityVote. A gift, once or monthly, keeps it running.",
+				"link": "Ways to give"
+			},
+			"share": {
+				"name": "Share a story",
+				"what": "Send a story to someone who should read it. It costs nothing, and it is how a paper grows."
+			}
+		}
+	},
+	"corrections": {
+		"title": "Corrections | CityVote",
+		"description": "Every correction, clarification and update made to a CityVote story, newest first.",
+		"head": "Corrections",
+		"standfirst": "Every correction, clarification and update made to a CityVote story, newest first. Each is also on the story itself, dated.",
+		"empty": "No story has needed a correction yet. When one does, it is listed here and on the story.",
+		"report": "Seen something wrong? {{link}}.",
+		"report_link": "Here is how to tell us",
+		"in": "In “{{title}}”"
+	},
+	"people": {
+		"title": "People | CityVote",
+		"description": "Who writes CityVote, and who signs each story off.",
+		"head": "People",
+		"standfirst": "Who writes CityVote, and who signs each story off. Everyone here has a KBVE profile, which is where to find them.",
+		"desk": "The CityVote byline",
+		"desk_line": "A story bylined CityVote is drafted from its sources with the help of AI agents, then checked and signed off by an editor, who is named on the story.",
+		"wrote_one": "Wrote {{count}} story",
+		"wrote_other": "Wrote {{count}} stories",
+		"reviewed_one": "Signed off {{count}} story",
+		"reviewed_other": "Signed off {{count}} stories",
+		"profile": "KBVE profile",
+		"person_title": "{{name}} | CityVote",
+		"person_description": "Stories {{name}} wrote or signed off on CityVote.",
+		"stories": "Stories",
+		"wrote": "Wrote",
+		"reviewed": "Signed off"
+	},
+	"archive": {
+		"title": "All stories | CityVote",
+		"description": "Everything CityVote has published, newest first.",
+		"head": "All stories",
+		"standfirst": "Everything CityVote has published, newest first. Topics and sections hold the same stories, sorted by what they are about."
+	},
+	"policy": {
+		"title": "Standards and ownership | CityVote",
+		"description": "Who owns CityVote and pays for it, how it uses AI, and the rules every story follows.",
+		"head": "Standards and ownership",
+		"standfirst": "Who owns CityVote and pays for it, how it uses AI, and the rules every story is held to. How a story is made, step by step, is on the about page.",
+		"own_head": "Ownership and money",
+		"ai_head": "How AI is used",
+		"rules_head": "The rules a story follows",
+		"items": {
+			"owner": {
+				"name": "Who owns it",
+				"what": "CityVote is owned and published by KBVE. Its editors are named on the people page, and each story names the person who signed it off."
+			},
+			"money": {
+				"name": "Who pays for it",
+				"what": "KBVE pays for CityVote, from its shop and from readers' gifts. CityVote carries no advertising and no tracking scripts, and it takes no money to cover a story or to leave one out."
+			},
+			"independence": {
+				"name": "When KBVE is in the story",
+				"what": "If a story touches KBVE, or anyone who works on CityVote, it says so near the top."
+			},
+			"ai_does": {
+				"name": "What AI agents do",
+				"what": "They draft a story from its listed sources, proofread it, flag claims and loaded words to check, write the short summary, and help translate it."
+			},
+			"ai_never": {
+				"name": "What they never do",
+				"what": "They do not invent a quote, a source or a figure, and they do not decide what runs. Every story is checked against its sources and signed off by a named editor."
+			},
+			"ai_label": {
+				"name": "How it is labelled",
+				"what": "The end of every story says whether AI drafted it, who reviewed it, and whether it is a translation."
+			},
+			"sources": {
+				"name": "Sources",
+				"what": "Every story lists its sources and links them. A claim made by one outlet alone is reported as that outlet's; where it can, a fact rests on two independent sources, and a public record beats a retelling of it."
+			},
+			"unnamed": {
+				"name": "Unnamed sources",
+				"what": "CityVote does not use unnamed sources of its own. When another outlet's unnamed sources are cited, the story says which outlet reported them."
+			},
+			"labels": {
+				"name": "News, opinion and satire",
+				"what": "News reports. Opinion argues and is signed by its writer. Satire is labelled at the top and kept to its own section, out of every topic."
+			},
+			"corrections": {
+				"name": "Corrections",
+				"what": "A mistake is fixed on the story, dated, saying what was wrong and what is right. Every correction is also listed in the corrections log."
+			},
+			"translations": {
+				"name": "Translations",
+				"what": "A translation carries the original's dates, figures and sources unchanged; the site will not publish one that differs. A correction to the original is owed to the translation the same day."
+			}
+		},
+		"links": {
+			"people": "People",
+			"corrections": "The corrections log",
+			"about": "How a story is made",
+			"support": "Send a correction or a tip"
+		}
+	},
+	"offline": {
+		"title": "Offline | CityVote",
+		"head": "You are offline.",
+		"body": "This page has not been saved for reading offline. Stories you have opened before still open; this one will load once you are back online."
+	}
+}

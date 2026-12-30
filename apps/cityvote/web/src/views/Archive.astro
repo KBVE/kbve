@@ -1,0 +1,45 @@
+---
+import Layout from '../layouts/Layout.astro';
+import StoryRows from '../components/StoryRows.astro';
+import { lastNews, publishedStories, storyPath } from '../lib/stories';
+import { seoFor } from '../lib/seo';
+import { LANGS, REGION, langOf, localPath, t } from '../lib/i18n';
+
+const l = langOf(Astro);
+const stories = await publishedStories(l);
+const month = (d: Date) => d.toLocaleDateString(REGION[l], { year: 'numeric', month: 'long', timeZone: 'UTC' });
+const months: { name: string; stories: typeof stories }[] = [];
+for (const s of stories) {
+	const name = month(lastNews(s));
+	const at = months.at(-1);
+	if (at?.name === name) at.stories.push(s);
+	else months.push({ name, stories: [s] });
+}
+const seo = seoFor(l);
+const graph = seo.graph(seo.itemList(stories.map((s) => ({ name: s.data.title, description: s.data.summary ?? s.data.description, url: storyPath(s) })), { name: t(l, 'archive.head') }));
+const versions = [];
+for (const x of LANGS) if ((await publishedStories(x)).length) versions.push({ lang: x, path: localPath(x, '/stories/') });
+---
+
+<Layout title={t(l, 'archive.title')} description={t(l, 'archive.description')} graph={graph} versions={versions}>
+	<section class="topic" aria-labelledby="archive-head">
+		<div class="container">
+			<div class="index__head opens">
+				<h1 id="archive-head">{t(l, 'archive.head')}</h1>
+				<p class="standfirst">{t(l, 'archive.standfirst')}</p>
+			</div>
+			{
+				months.map((m) => (
+					<section class="archive__month" aria-label={m.name}>
+						<h2 class="opens archive__name">{m.name.replace(/^\p{Ll}/u, (c) => c.toUpperCase())}</h2>
+						<StoryRows stories={m.stories} />
+					</section>
+				))
+			}
+		</div>
+	</section>
+</Layout>
+
+<style is:global>
+	.archive__month { margin-top: var(--space-2xl); }
+</style>

@@ -1,0 +1,13 @@
+[package]
+name = "kbve-cron"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "Reads a cron line as GitLab does and says when it last fired and next fires."
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+jiff = { workspace = true, features = ["std", "tzdb-bundle-always"] }

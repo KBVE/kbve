@@ -1,0 +1,39 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { changedImages, findImages, isPublished, parseImage } from './images.mjs';
+
+const toml = (image, more = '') => `version = "1.2.3"\nimage = "${image}"\n${more}`;
+const find = (files) => findImages(Object.keys(files), (f) => files[f], () => true);
+
+test('a version.toml is an image once it names one', () => {
+    assert.equal(parseImage('crates/a', 'version = "0.1.0"\npublish = true\n'), undefined);
+    assert.deepEqual(parseImage('services/a', toml('a')), { name: 'a', version: '1.2.3', folder: 'services/a', context: 'services/a' });
+    assert.equal(parseImage('services/a', toml('a', 'context = "."\n')).context, '.');
+});
+
+test('a name, version or context it cannot use is refused', () => {
+    for (const bad of ['', 'A', 'a/b', 'a:1', 'a; rm']) assert.throws(() => parseImage('x', toml(bad)), /plain name/, bad);
+    assert.throws(() => parseImage('x', 'version = "latest"\nimage = "a"\n'), /1\.2\.3/);
+    assert.throws(() => parseImage('x', toml('a', 'context = "../b"\n')), /context/);
+});
+
+test('two folders cannot be one image, and each needs a Dockerfile', () => {
+    assert.throws(() => find({ 'a/version.toml': toml('x'), 'b/version.toml': toml('x') }), /both the image x/);
+    assert.throws(() => findImages(['a/version.toml'], () => toml('x'), () => false), /no Dockerfile/);
+});
+
+test('a change builds its own image, and a change to the builder tries one', () => {
+    const images = find({ 'services/a/version.toml': toml('a'), 'services/ab/version.toml': toml('ab') });
+    const names = (...changed) => changedImages(images, changed).map((i) => i.name);
+    assert.deepEqual(names('services/ab/Dockerfile'), ['ab']);
+    assert.deepEqual(names('README.md'), []);
+    assert.deepEqual(names('tools/ci/build-image.sh'), ['a']);
+    assert.deepEqual(names('tools/ci/build-image.sh', 'services/ab/Dockerfile'), ['ab']);
+});
+
+test('only a clear no counts as not published', () => {
+    assert.equal(isPublished('r', () => ({ status: 0, output: '{}' })), true);
+    assert.equal(isPublished('r', () => ({ status: 1, output: 'manifest unknown' })), false);
+    assert.throws(() => isPublished('r', () => ({ status: 1, output: 'denied' })), /cannot tell/);
+});

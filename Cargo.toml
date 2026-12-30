@@ -57,7 +57,7 @@ repository = "https://github.com/KBVE/kbve"
 [workspace.dependencies]
 # embeddb's analytics feature; both arrive with the crates from KBVE/workspace.
 duckdb = { version = "1", features = ["bundled"] }
-turso = "0.7.2"
+turso = { version = "0.7.2", default-features = false }
 agones = "1.57"
 ammonia = "4.1.2"
 anyhow = "1.0"
@@ -87,6 +87,7 @@ cbindgen = "0.29.4"
 chrono = { version = "0.4.44", default-features = false }
 criterion = { version = "0.5", default-features = false }
 crossbeam-channel = "0.5.15"
+crossbeam-queue = "0.3.14"
 dashmap = "6.1.0"
 dirs = "6"
 dotenvy = "0.15"
@@ -95,6 +96,7 @@ futures-util = { version = "0.3", default-features = false }
 hex = "0.4"
 http = "1.4.0"
 http-body-util = "0.1"
+jiff = { version = "1", default-features = false }
 jni = "0.21"
 js-sys = { version = "0.3", default-features = false }
 jsonwebtoken = { version = "11.0.0", default-features = false, features = ["rust_crypto"] }

@@ -12,9 +12,10 @@ pub(crate) async fn run(db: &EmbedDb, migrations: &[&str]) -> Result<()> {
             continue;
         }
         let tx = db.begin().await?;
-        if let Err(e) = tx.execute(sql, ()).await {
+        // `execute` would run only the first of several statements.
+        if let Err(e) = db.conn().execute_batch(sql).await {
             tx.rollback().await.ok();
-            return Err(e);
+            return Err(e.into());
         }
         if let Err(e) = tx
             .execute(
@@ -57,6 +58,17 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(db.max_migration_version().await.unwrap(), 1);
+    }
+
+    #[tokio::test]
+    async fn every_statement_of_a_migration_runs_or_none() {
+        let (_d, db) = open("mig_multi.db").await;
+        let both = "CREATE TABLE a (id INTEGER); CREATE TABLE b (id INTEGER)";
+        db.migrate(&[both]).await.unwrap();
+        db.execute("INSERT INTO b VALUES (1)", ()).await.unwrap();
+        let half = "CREATE TABLE c (id INTEGER); NOT VALID SQL";
+        assert!(db.migrate(&[both, half]).await.is_err());
+        assert!(db.query("SELECT * FROM c", ()).await.is_err());
     }
 
     #[tokio::test]

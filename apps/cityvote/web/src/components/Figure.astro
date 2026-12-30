@@ -1,0 +1,43 @@
+---
+import FigureCaption from './FigureCaption.astro';
+import { figureAlign, figureImage, figureSizes, figureStyle, type Align } from '../lib/figure';
+
+interface Props {
+	src?: string;
+	unsplash?: string;
+	alt: string;
+	caption?: string;
+	credit?: string;
+	creditUrl?: string;
+	license?: string;
+	align?: Align;
+	ratio?: string;
+	position?: string;
+	width?: number;
+	height?: number;
+}
+
+const { src, unsplash, alt, caption, credit, creditUrl, license, ratio, position, width, height } = Astro.props;
+const align = figureAlign(Astro.props.align);
+if (!alt) throw new Error('Figure: alt is missing');
+if (Boolean(src) === Boolean(unsplash)) throw new Error(`Figure "${alt}": give a src or an unsplash id, not both`);
+
+const pic = figureImage(src ?? `unsplash:${unsplash}`);
+const sizes = figureSizes(align);
+const style = figureStyle({ ratio, position });
+---
+
+<figure class:list={["fig", `fig--${align}`, { "fig--crop": ratio }]}>
+	<img
+		src={pic.src}
+		srcset={pic.srcset}
+		sizes={pic.srcset && sizes}
+		alt={alt}
+		width={width}
+		height={height}
+		loading="lazy"
+		decoding="async"
+		style={style}
+	/>
+	<FigureCaption {caption} {credit} {creditUrl} {license}><slot /></FigureCaption>
+</figure>
