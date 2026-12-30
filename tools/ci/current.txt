@@ -2,6 +2,7 @@
 # reaches them. Any other project is an old copy, checked only when its own folder
 # changes, or one of these that it directly uses. Keep in step with AGENTS.md.
 crates/kbve-proto
+crates/embeddb-derive
 docker/
 packages/proto-zod
 schemas/
