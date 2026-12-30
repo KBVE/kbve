@@ -207,9 +207,16 @@ async fn reconnect_flushes_held_lines_in_the_order_they_were_typed() {
     let addr = listener.local_addr().expect("addr");
     let server = tokio::spawn(async move {
         let (sock, _) = listener.accept().await.expect("accept");
-        let mut lines = tokio::io::BufReader::new(sock).lines();
+        let (read, mut write) = sock.into_split();
+        let mut lines = tokio::io::BufReader::new(read).lines();
         let mut privmsgs = Vec::new();
         while let Ok(Some(line)) = lines.next_line().await {
+            if line.starts_with("USER ") {
+                write
+                    .write_all(b":server 001 bbs-bot :Welcome\r\n")
+                    .await
+                    .expect("welcome");
+            }
             if line.starts_with("PRIVMSG") {
                 privmsgs.push(line);
                 if privmsgs.len() == 3 {
