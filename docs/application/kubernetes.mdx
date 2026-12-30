@@ -1047,7 +1047,8 @@ Here is the quick command for encoding a seal.
 
 ```shell
 
-moon run kilobase:seal --namespace=$NAMESPACE --keyName=$KEY --secrets="SECRET="
+kubectl create secret generic $KEY -n $NAMESPACE --from-literal=SECRET="$VALUE" \
+  --dry-run=client -o yaml | kubeseal --format yaml > sealed-secret.yaml
 
 ```
 
