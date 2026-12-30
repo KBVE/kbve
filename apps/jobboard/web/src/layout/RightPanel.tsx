@@ -1,15 +1,6 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import {
-	Stack,
-	Text,
-	Badge,
-	Avatar,
-	PressableSurface,
-	tokens,
-} from '@kbve/rn/ui';
+import { Stack, Text, Badge } from '@kbve/astro/ui';
 import { Skeleton } from '../components/ui';
-import { Phone, Video, MessageSquare } from 'lucide-react';
 import { Panel } from '../ui/Panel';
 import { fetchTaxonomy, type TaxonomyItem, type Vertical } from '../api/client';
 
@@ -38,102 +29,6 @@ function Clock() {
 				{time}
 			</Text>
 		</Panel>
-	);
-}
-
-const CONTACTS = [
-	{ name: 'Garold Feeber', role: 'Recruiter · Acme', note: 'Follow up' },
-	{ name: 'Mario Senjinelli', role: 'Hiring lead · Volt', note: 'Interview' },
-	{ name: 'Jason Musk', role: 'Founder · Nova', note: 'Presentation' },
-	{ name: 'Mabel Pines', role: 'PM · Mystery', note: 'Offer sent' },
-	{ name: 'Todd Hovard', role: 'Designer · Loop', note: 'New match' },
-];
-
-function ActionButton({ children }: { children: React.ReactNode }) {
-	return (
-		<PressableSurface
-			style={{
-				width: 38,
-				height: 38,
-				alignItems: 'center',
-				justifyContent: 'center',
-				borderRadius: tokens.radius.md,
-				backgroundColor: 'rgba(255,255,255,0.18)',
-			}}>
-			{children}
-		</PressableSurface>
-	);
-}
-
-function FeaturedContact() {
-	const c = CONTACTS[2];
-	return (
-		<Panel gradient="hero" glow style={{ gap: tokens.space.md }}>
-			<View
-				style={{
-					flexDirection: 'row',
-					alignItems: 'center',
-					gap: tokens.space.sm,
-				}}>
-				<Avatar name={c.name} size={44} />
-				<Stack gap="xs" style={{ flex: 1 }}>
-					<Text
-						variant="label"
-						weight="bold"
-						style={{ color: '#fff' }}>
-						{c.name}
-					</Text>
-					<Text
-						variant="caption"
-						style={{ color: 'rgba(255,255,255,0.75)' }}>
-						{c.role}
-					</Text>
-				</Stack>
-			</View>
-			<Stack direction="row" gap="sm">
-				<ActionButton>
-					<Phone size={18} color="#fff" />
-				</ActionButton>
-				<ActionButton>
-					<Video size={18} color="#fff" />
-				</ActionButton>
-				<ActionButton>
-					<MessageSquare size={18} color="#fff" />
-				</ActionButton>
-			</Stack>
-		</Panel>
-	);
-}
-
-function ContactList() {
-	return (
-		<Stack gap="md">
-			<Text variant="label" tone="muted">
-				Pipeline
-			</Text>
-			<Stack gap="md">
-				{CONTACTS.map((c) => (
-					<View
-						key={c.name}
-						style={{
-							flexDirection: 'row',
-							alignItems: 'center',
-							gap: tokens.space.sm,
-						}}>
-						<Avatar name={c.name} size={36} />
-						<Stack gap="xs" style={{ flex: 1 }}>
-							<Text variant="label">{c.name}</Text>
-							<Text variant="caption" tone="faint">
-								{c.role}
-							</Text>
-						</Stack>
-						<Text variant="caption" tone="muted">
-							{c.note}
-						</Text>
-					</View>
-				))}
-			</Stack>
-		</Stack>
 	);
 }
 
@@ -178,16 +73,11 @@ function VerticalDetail({ vertical }: { vertical: Vertical }) {
 					No taxonomy yet.
 				</Text>
 			) : (
-				<View
-					style={{
-						flexDirection: 'row',
-						flexWrap: 'wrap',
-						gap: tokens.space.xs,
-					}}>
+				<Stack direction="row" wrap gap="xs">
 					{items.map((t) => (
 						<Badge key={t.id} label={t.label} />
 					))}
-				</View>
+				</Stack>
 			)}
 		</Stack>
 	);
@@ -207,10 +97,6 @@ export function RightPanel({ selection }: { selection: Selection }) {
 	return (
 		<Stack gap="lg" style={{ flex: 1 }}>
 			<Clock />
-			<FeaturedContact />
-			<Panel style={{ flex: 1 }}>
-				<ContactList />
-			</Panel>
 		</Stack>
 	);
 }

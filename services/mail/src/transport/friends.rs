@@ -18,10 +18,13 @@ use axum::{
     response::{IntoResponse, Response},
     routing::get,
 };
-use serde::Deserialize;
-use serde_json::{Value, json};
+use kbve_proto::kbve::mail::v1 as wire;
+use serde_json::json;
 
-use super::supa::{Reject, authenticate, bearer, error, rpc, rpc_as_user, supabase};
+use super::mail::{from_store, is_rfc3339, parse_uuid};
+use super::supa::{
+    Reject, authenticate, authenticate_for, bearer, error, rpc, rpc_as_user, supabase,
+};
 
 /// What `herbmail_friend_act` dispatches on. Checked here so a typo answers
 /// 422 without a round trip, and so the set is visible in the service rather
@@ -29,21 +32,6 @@ use super::supa::{Reject, authenticate, bearer, error, rpc, rpc_as_user, supabas
 const ACTIONS: [&str; 5] = ["request", "respond", "remove", "block", "unblock"];
 
 const MAX_USERNAME: usize = 64;
-
-#[derive(Deserialize)]
-pub struct FriendQuery {
-    pub limit: Option<i64>,
-    pub before: Option<String>,
-    pub before_id: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct ActRequest {
-    pub username: String,
-    pub action: String,
-    #[serde(default)]
-    pub accept: Option<bool>,
-}
 
 pub fn router() -> Router {
     Router::new()
@@ -79,26 +67,9 @@ fn act_status(reason: &str) -> StatusCode {
     }
 }
 
-fn is_rfc3339(value: &str) -> bool {
-    let bytes = value.as_bytes();
-    bytes.len() >= 20
-        && bytes[..10].iter().enumerate().all(|(i, b)| {
-            if matches!(i, 4 | 7) {
-                *b == b'-'
-            } else {
-                b.is_ascii_digit()
-            }
-        })
-        && matches!(bytes[10], b'T' | b't' | b' ')
-}
-
-fn parse_uuid(value: &str) -> Option<uuid::Uuid> {
-    uuid::Uuid::parse_str(value.trim()).ok()
-}
-
 /// Both halves of the keyset cursor travel together or not at all; one on its
 /// own would silently page from the wrong place.
-fn parse_cursor(q: &FriendQuery) -> Result<Option<(String, uuid::Uuid)>, Reject> {
+fn parse_cursor(q: &wire::FriendListRequest) -> Result<Option<(String, uuid::Uuid)>, Reject> {
     let before = q.before.as_deref().map(str::trim).filter(|b| !b.is_empty());
     let before_id = q
         .before_id
@@ -115,8 +86,8 @@ fn parse_cursor(q: &FriendQuery) -> Result<Option<(String, uuid::Uuid)>, Reject>
     }
 }
 
-async fn list(headers: HeaderMap, Query(q): Query<FriendQuery>) -> Response {
-    if let Err(r) = authenticate(&headers).await {
+async fn list(headers: HeaderMap, Query(q): Query<wire::FriendListRequest>) -> Response {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
         return r.into_response();
     }
     let token = match bearer(&headers) {
@@ -127,7 +98,7 @@ async fn list(headers: HeaderMap, Query(q): Query<FriendQuery>) -> Response {
         Ok(db) => db,
         Err(r) => return r.into_response(),
     };
-    let limit = q.limit.unwrap_or(50).clamp(1, 200);
+    let limit = q.limit.unwrap_or(50).clamp(1, 100);
     let cursor = match parse_cursor(&q) {
         Ok(c) => c,
         Err(r) => return r.into_response(),
@@ -148,10 +119,13 @@ async fn list(headers: HeaderMap, Query(q): Query<FriendQuery>) -> Response {
         Err(r) => return r.into_response(),
     };
     let friends = if rows.is_array() { rows } else { json!([]) };
-    (StatusCode::OK, Json(json!({ "friends": friends }))).into_response()
+    match from_store::<Vec<wire::FriendRow>>(friends) {
+        Ok(friends) => (StatusCode::OK, Json(wire::FriendList { friends })).into_response(),
+        Err(r) => r.into_response(),
+    }
 }
 
-async fn act(headers: HeaderMap, Json(req): Json<ActRequest>) -> Response {
+async fn act(headers: HeaderMap, Json(req): Json<wire::FriendActRequest>) -> Response {
     let user = match authenticate(&headers).await {
         Ok(u) => u,
         Err(r) => return r.into_response(),
@@ -192,12 +166,15 @@ async fn act(headers: HeaderMap, Json(req): Json<ActRequest>) -> Response {
         Err(r) => return r.into_response(),
     };
 
-    if result.get("ok").and_then(Value::as_bool) == Some(true) {
-        return (StatusCode::OK, Json(result)).into_response();
+    if result.get("ok").and_then(|ok| ok.as_bool()) == Some(true) {
+        return match from_store::<wire::FriendActResult>(result) {
+            Ok(done) => (StatusCode::OK, Json(done)).into_response(),
+            Err(r) => r.into_response(),
+        };
     }
     let reason = result
         .get("reason")
-        .and_then(Value::as_str)
+        .and_then(|reason| reason.as_str())
         .unwrap_or("friend_action_failed");
     error(act_status(reason), reason).into_response()
 }
@@ -258,6 +235,21 @@ mod tests {
     }
 
     #[test]
+    fn the_stores_answers_fit_the_contract() {
+        let rows = json!([
+            {"user_id": "1", "username": "ann", "state": "accepted", "requested_by": "1",
+             "incoming": false, "created_at": "2026-10-16T10:00:00+00:00"},
+            {"user_id": "2", "username": null, "state": "pending", "requested_by": "2",
+             "incoming": true, "created_at": "2026-10-15T10:00:00+00:00"}
+        ]);
+        let rows: Vec<wire::FriendRow> = from_store(rows).ok().unwrap();
+        assert_eq!(rows[1].username, None);
+        assert!(rows[1].incoming);
+        let done: wire::FriendActResult = from_store(json!({"ok": true})).ok().unwrap();
+        assert_eq!((done.ok, done.state), (true, None));
+    }
+
+    #[test]
     fn every_action_the_rpc_dispatches_on_is_accepted() {
         for action in ["request", "respond", "remove", "block", "unblock"] {
             assert!(ACTIONS.contains(&action), "{action}");
@@ -286,32 +278,39 @@ mod tests {
 
     #[test]
     fn a_cursor_needs_both_halves() {
-        let both = FriendQuery {
+        let both = wire::FriendListRequest {
             limit: None,
             before: Some("2026-09-13T00:00:00Z".into()),
             before_id: Some("0f0b2d1e-3b5f-4b39-9c9d-2b8c8a6f1d2e".into()),
         };
         assert!(parse_cursor(&both).unwrap().is_some());
 
-        let neither = FriendQuery {
+        let neither = wire::FriendListRequest {
             limit: None,
             before: None,
             before_id: None,
         };
         assert!(parse_cursor(&neither).unwrap().is_none());
 
-        let half = FriendQuery {
+        let half = wire::FriendListRequest {
             limit: None,
             before: Some("2026-09-13T00:00:00Z".into()),
             before_id: None,
         };
         assert!(parse_cursor(&half).is_err());
 
-        let bad_id = FriendQuery {
+        let bad_id = wire::FriendListRequest {
             limit: None,
             before: Some("2026-09-13T00:00:00Z".into()),
             before_id: Some("not-a-uuid".into()),
         };
         assert!(parse_cursor(&bad_id).is_err());
+
+        let bad_time = wire::FriendListRequest {
+            limit: None,
+            before: Some("2026-09-13Tjunk-but-long-enough".into()),
+            before_id: Some(uuid::Uuid::new_v4().to_string()),
+        };
+        assert!(parse_cursor(&bad_time).is_err());
     }
 }

@@ -1,8 +1,9 @@
 // Presentation helpers — turn the API's integer enums + minor-unit money into
 // human strings. Pure functions, no React.
 
-import { RANK_ORDER, RANKS } from '../api/client';
+import { RANK_ORDER, RANKS } from './ranks';
 import type {
+	GigApplication,
 	Availability,
 	BudgetType,
 	Gig,
@@ -41,6 +42,13 @@ export function formatMoney(minor: number, currency = 'USD'): string {
 
 export function formatBudget(gig: Gig): string {
 	const { budget_type, budget_min, budget_max, currency } = gig;
+	if (budget_type !== 0 && !budget_max) return 'Budget not named';
+	if (budget_type !== 0 && !budget_min) {
+		const max = formatMoney(budget_max, currency);
+		if (budget_type === 1) return max;
+		const top = `Up to ${max}`;
+		return budget_type === 3 ? `${top}/hr` : top;
+	}
 	const lo = formatMoney(budget_min, currency);
 	const hi = formatMoney(budget_max, currency);
 	switch (budget_type as BudgetType) {
@@ -55,7 +63,54 @@ export function formatBudget(gig: Gig): string {
 	}
 }
 
-export function formatRate(t: TalentProfile): string {
+/** The peg the server proposes contracts at: $1 = 1,000,000 credits. */
+const CREDITS_PER_CENT = 10_000;
+
+/**
+ * What the budget contracts for, or null when no amount in dollars is named.
+ * `compact` is for a card, and gives way to the full figure where it would round.
+ */
+export function formatCredits(
+	gig: Pick<Gig, 'budget_type' | 'budget_min' | 'budget_max' | 'currency'>,
+	compact = false,
+): string | null {
+	const { budget_type, budget_min, budget_max, currency } = gig;
+	if (budget_type === 0 || currency !== 'USD' || !budget_max) return null;
+	const full = new Intl.NumberFormat('en-US');
+	const short = new Intl.NumberFormat('en-US', {
+		notation: 'compact',
+		maximumFractionDigits: 2,
+	});
+	const fits = [budget_min, budget_max].every(
+		(cents) => Number(cents.toPrecision(3)) === cents,
+	);
+	const amount = (cents: number) =>
+		(compact && fits ? short : full).format(cents * CREDITS_PER_CENT);
+	const unit = budget_type === 3 ? 'credits/hr' : 'credits';
+	if (budget_type === 1)
+		return `${amount(budget_min || budget_max)} ${unit}`;
+	if (!budget_min) return `Up to ${amount(budget_max)} ${unit}`;
+	return budget_min === budget_max
+		? `${amount(budget_max)} ${unit}`
+		: `${amount(budget_min)}–${amount(budget_max)} ${unit}`;
+}
+
+export function formatProposal(
+	a: Pick<GigApplication, 'proposed_rate' | 'proposed_rate_type' | 'currency'>,
+): string {
+	if (!a.proposed_rate) return 'No rate named';
+	const rate = formatMoney(a.proposed_rate, a.currency);
+	return a.proposed_rate_type === 3 ? `${rate}/hr` : rate;
+}
+
+export const contractHref = (id: string): string =>
+	`https://kbve.com/market/contracts/view/?id=${encodeURIComponent(id)}`;
+
+export function formatRate(
+	t: Pick<TalentProfile, 'rate_min' | 'rate_max' | 'currency'>,
+): string {
+	if (!t.rate_max) return 'Rate not named';
+	if (!t.rate_min) return `Up to ${formatMoney(t.rate_max, t.currency)}/hr`;
 	const lo = formatMoney(t.rate_min, t.currency);
 	const hi = formatMoney(t.rate_max, t.currency);
 	return t.rate_min === t.rate_max ? `${lo}/hr` : `${lo}–${hi}/hr`;
@@ -64,10 +119,7 @@ export function formatRate(t: TalentProfile): string {
 export function relativeTime(iso: string | null): string {
 	if (!iso) return '';
 	const then = Date.parse(iso);
-	// Mock data is anchored to mid-2026; compare against the freshest fixture date
-	// rather than wall-clock so "posted N days ago" reads sensibly in dev.
-	const ref = Date.parse('2026-06-15T12:00:00Z');
-	const diff = Math.max(0, ref - then);
+	const diff = Math.max(0, Date.now() - then);
 	const day = 86_400_000;
 	if (diff < day) return 'today';
 	const d = Math.round(diff / day);

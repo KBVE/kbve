@@ -1,0 +1,20 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Login from '../components/auth/Login.astro';
+import '@kbve/astro/mail/ui/mail.css';
+import '../styles/app.css';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Sign in',
+    description: 'Sign in to Herbmail with Discord, GitHub, Twitch or email.',
+    template: 'splash',
+    tableOfContents: false,
+    pagefind: false,
+  }}
+>
+  <div class="not-content hm-page hm-app hm-app--login">
+    <Login />
+  </div>
+</StarlightPage>

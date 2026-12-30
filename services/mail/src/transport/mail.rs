@@ -10,15 +10,21 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use jedi::jwt_cache::{JwtCacheError, TokenInfo, get_jwt_cache};
 use mail_builder::MessageBuilder;
 use std::borrow::Cow;
 
+use jedi::jwt_cache::TokenInfo;
+use kbve_proto::kbve::mail::v1 as wire;
 use mail_parser::{MessageParser, MimeHeaders};
 use mail_send::{SmtpClientBuilder, smtp::message::Message};
-use serde::Deserialize;
-use serde_json::{Value, json};
+use serde::de::DeserializeOwned;
+use serde_json::{Map, Value, json};
 use tracing::{info, warn};
+
+use super::supa::{
+    Reject, authenticate_for, authenticate_fresh_for, bearer, error, require_scope, rpc,
+    rpc_as_user, supabase,
+};
 
 const MAX_SUBJECT: usize = 998;
 const MAX_BODY: usize = 64 * 1024;
@@ -45,32 +51,21 @@ fn message_id_token(value: &str) -> Option<String> {
     .then(|| v.to_string())
 }
 
-#[derive(Deserialize)]
-pub struct SendRequest {
-    pub to: String,
-    #[serde(default)]
-    pub subject: String,
-    pub body: String,
-    #[serde(default)]
-    pub in_reply_to: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct InboxQuery {
-    #[serde(default)]
-    pub limit: Option<u32>,
-    #[serde(default)]
-    pub before: Option<String>,
-    #[serde(default)]
-    pub before_id: Option<String>,
-    #[serde(default)]
-    pub direction: Option<String>,
+/// A store row read as its kbve.mail.v1 message; a row that no longer fits the
+/// contract is a 502 here rather than a silently different response.
+pub(super) fn from_store<T: DeserializeOwned>(v: Value) -> Result<T, Reject> {
+    serde_json::from_value(v).map_err(|e| {
+        warn!(error = %e, "mail store row does not fit kbve.mail.v1");
+        error(StatusCode::BAD_GATEWAY, "mail store error")
+    })
 }
 
 pub fn router() -> Router {
     Router::new()
         .route("/mail/send", post(send))
+        .route("/mail/reply", post(reply))
         .route("/mail/inbox", get(inbox))
+        .route("/mail/blocked", get(blocked))
         .route("/mail/threads", get(threads))
         .route("/mail/threads/{id}", get(thread))
         .route("/mail/messages/{id}", get(message))
@@ -88,16 +83,6 @@ pub fn router() -> Router {
                 ))
                 .layer(tower_http::limit::RequestBodyLimitLayer::new(128 * 1024)),
         )
-}
-
-fn http_client() -> &'static reqwest::Client {
-    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-    CLIENT.get_or_init(|| {
-        reqwest::Client::builder()
-            .timeout(Duration::from_secs(10))
-            .build()
-            .expect("reqwest client")
-    })
 }
 
 /// Per-sender fixed window over `/mail/send`.
@@ -180,149 +165,16 @@ fn send_limiter() -> &'static RateLimiter {
     })
 }
 
-struct Reject(StatusCode, String);
-
-impl IntoResponse for Reject {
-    fn into_response(self) -> Response {
-        (self.0, Json(json!({ "error": self.1 }))).into_response()
-    }
-}
-
-fn error(status: StatusCode, reason: &str) -> Reject {
-    Reject(status, reason.to_string())
-}
-
-fn bearer(headers: &HeaderMap) -> Result<String, Reject> {
-    headers
-        .get(header::AUTHORIZATION)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|v| v.strip_prefix("Bearer "))
-        .map(str::trim)
-        .filter(|t| !t.is_empty())
-        .map(str::to_string)
-        .ok_or_else(|| error(StatusCode::UNAUTHORIZED, "missing bearer token"))
-}
-
-async fn authenticate(headers: &HeaderMap) -> Result<std::sync::Arc<TokenInfo>, Reject> {
-    let token = bearer(headers)?;
-    let token = token.as_str();
-    let cache = get_jwt_cache().ok_or_else(|| {
-        warn!("jwt cache not initialized");
-        error(
-            StatusCode::SERVICE_UNAVAILABLE,
-            "authentication unavailable",
-        )
-    })?;
-    cache.verify_and_cache(token).await.map_err(|e| match e {
-        JwtCacheError::TokenExpired => error(StatusCode::UNAUTHORIZED, "token expired"),
-        JwtCacheError::InvalidToken(_) => error(StatusCode::UNAUTHORIZED, "invalid token"),
-        other => {
-            warn!(error = %other, "jwt verification failed");
-            error(StatusCode::UNAUTHORIZED, "authentication failed")
-        }
-    })
-}
-
-struct Supabase {
-    url: String,
-    service_key: String,
-    anon_key: String,
-}
-
-fn supabase() -> Result<Supabase, Reject> {
-    let url = std::env::var("SUPABASE_URL").map_err(|_| {
-        warn!("SUPABASE_URL not configured");
-        error(StatusCode::SERVICE_UNAVAILABLE, "mail store unavailable")
-    })?;
-    let service_key = std::env::var("SUPABASE_SERVICE_ROLE_KEY").map_err(|_| {
-        warn!("SUPABASE_SERVICE_ROLE_KEY not configured");
-        error(StatusCode::SERVICE_UNAVAILABLE, "mail store unavailable")
-    })?;
-    let anon_key = std::env::var("SUPABASE_ANON_KEY").map_err(|_| {
-        warn!("SUPABASE_ANON_KEY not configured");
-        error(StatusCode::SERVICE_UNAVAILABLE, "mail store unavailable")
-    })?;
-    Ok(Supabase {
-        url,
-        service_key,
-        anon_key,
-    })
-}
-
-async fn rpc(db: &Supabase, name: &str, payload: Value) -> Result<Value, Reject> {
-    let result = http_client()
-        .post(format!("{}/rest/v1/rpc/{name}", db.url))
-        .header("apikey", &db.service_key)
-        .bearer_auth(&db.service_key)
-        .json(&payload)
-        .send()
-        .await
-        .and_then(|r| r.error_for_status());
-    let response = match result {
-        Ok(r) => r,
-        Err(e) => {
-            warn!(rpc = name, error = %e, "supabase rpc failed");
-            return Err(error(StatusCode::BAD_GATEWAY, "mail store error"));
-        }
-    };
-    response.json().await.map_err(|e| {
-        warn!(rpc = name, error = %e, "supabase rpc returned invalid json");
-        error(StatusCode::BAD_GATEWAY, "mail store error")
-    })
-}
-
-/// Reads go to PostgREST as the user, never as the service key.
-///
-/// The read functions take no owner parameter: they derive the mailbox from
-/// `auth.uid()`, which is the `sub` of the token PostgREST verified. So there
-/// is no id for this service to derive wrongly, and the service key -- held by
-/// every other workload in the cluster -- cannot call them at all, because it
-/// carries no `sub` to be anyone.
-async fn rpc_as_user(
-    db: &Supabase,
-    name: &str,
-    payload: Value,
-    token: &str,
-) -> Result<Value, Reject> {
-    let response = http_client()
-        .post(format!("{}/rest/v1/rpc/{name}", db.url))
-        .header("apikey", &db.anon_key)
-        .bearer_auth(token)
-        .json(&payload)
-        .send()
-        .await
-        .map_err(|e| {
-            warn!(rpc = name, error = %e, "supabase rpc failed");
-            error(StatusCode::BAD_GATEWAY, "mail store error")
-        })?;
-
-    // A token this service accepted can still be refused downstream -- expiry
-    // between the two checks, or a grant that does not cover the caller. That
-    // is the user's 401, not a bad gateway.
-    let status = response.status();
-    if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
-        warn!(rpc = name, %status, "supabase rejected the caller's token");
-        return Err(error(StatusCode::UNAUTHORIZED, "authentication failed"));
-    }
-    if !status.is_success() {
-        warn!(rpc = name, %status, "supabase rpc returned an error status");
-        return Err(error(StatusCode::BAD_GATEWAY, "mail store error"));
-    }
-
-    response.json().await.map_err(|e| {
-        warn!(rpc = name, error = %e, "supabase rpc returned invalid json");
-        error(StatusCode::BAD_GATEWAY, "mail store error")
-    })
-}
-
-fn relay_target() -> (String, u16) {
+/// `None` until `STALWART_RELAY_HOST` names the mail server.
+pub fn relay_target() -> Option<(String, u16)> {
     let host = std::env::var("STALWART_RELAY_HOST")
-        .unwrap_or_else(|_| "stalwart.stalwart.svc.cluster.local".into());
+        .ok()
+        .filter(|h| !h.trim().is_empty())?;
     let port = std::env::var("STALWART_RELAY_PORT")
         .ok()
         .and_then(|p| p.parse().ok())
         .unwrap_or(2525);
-    (host, port)
+    Some((host, port))
 }
 
 /// Strip the stored `<id@host>` brackets; `mail_builder` writes its own.
@@ -363,19 +215,29 @@ async fn relay(
     in_reply_to: Option<&str>,
 ) -> Result<(), String> {
     let raw = render_mime(from, to, subject, body, message_id, in_reply_to)?;
-    let (host, port) = relay_target();
-    let mut client = SmtpClientBuilder::new(host, port)
-        .map_err(|e| format!("relay target: {e}"))?
-        .helo_host("herbmail-api.herbmail.svc.cluster.local")
-        .timeout(Duration::from_secs(15))
-        .connect_plain()
+    let (host, port) = relay_target().ok_or("STALWART_RELAY_HOST is not set")?;
+    let helo = std::env::var("MAIL_HELO_HOST").unwrap_or_else(|_| "localhost".into());
+    let exchange = async {
+        let mut client = SmtpClientBuilder::new(host, port)
+            .map_err(|e| format!("relay target: {e}"))?
+            .helo_host(helo)
+            .timeout(RELAY_TIMEOUT)
+            .connect_plain()
+            .await
+            .map_err(|e| format!("connect: {e}"))?;
+        client
+            .send(Message::new(from.to_string(), vec![to.to_string()], raw))
+            .await
+            .map_err(|e| format!("send: {e}"))
+    };
+    // mail-send's timeout is per SMTP stage; this caps the whole exchange.
+    tokio::time::timeout(RELAY_TIMEOUT, exchange)
         .await
-        .map_err(|e| format!("connect: {e}"))?;
-    client
-        .send(Message::new(from.to_string(), vec![to.to_string()], raw))
-        .await
-        .map_err(|e| format!("send: {e}"))
+        .map_err(|_| "relay timed out".to_string())?
 }
+
+/// Inside the route's 30s, after the auth and prepare round trips.
+const RELAY_TIMEOUT: Duration = Duration::from_secs(12);
 
 fn policy_status(reason: &str) -> StatusCode {
     match reason {
@@ -389,9 +251,19 @@ fn policy_status(reason: &str) -> StatusCode {
 /// rows hold the plain text the user typed. Either way the client gets
 /// `text` (and `html` when the sender only supplied HTML), never the
 /// undecoded MIME.
-fn render_body(direction: &str, raw: &str, prologue: Option<&str>) -> Value {
+fn plain_body(raw: &str) -> wire::Body {
+    let text = truncate(raw);
+    wire::Body {
+        reply_text: Some(reply_text(&text)),
+        text: Some(text),
+        html: None,
+        attachments: Vec::new(),
+    }
+}
+
+fn render_body(direction: &str, raw: &str, prologue: Option<&str>) -> wire::Body {
     if direction != "in" {
-        return json!({ "text": truncate(raw), "html": Value::Null, "attachments": [] });
+        return plain_body(raw);
     }
     // The stored body starts at the first part delimiter: the Content-Type
     // declaring the boundary is in the headers column, not in the body. Handed
@@ -403,21 +275,19 @@ fn render_body(direction: &str, raw: &str, prologue: Option<&str>) -> Value {
         _ => Cow::Borrowed(raw),
     };
     let Some(parsed) = MessageParser::default().parse(reassembled.as_bytes()) else {
-        return json!({ "text": truncate(raw), "html": Value::Null, "attachments": [] });
+        return plain_body(raw);
     };
     let text = parsed.body_text(0).map(|t| truncate(&t));
     let html = parsed.body_html(0).map(|h| truncate(&h));
-    let attachments: Vec<Value> = parsed
+    let attachments = parsed
         .attachments()
-        .map(|a| {
-            json!({
-                "name": a.attachment_name().map(scrub_header),
-                "content_type": a.content_type().map(|c| match c.subtype() {
-                    Some(sub) => format!("{}/{sub}", c.ctype()),
-                    None => c.ctype().to_string(),
-                }),
-                "size": a.contents().len(),
-            })
+        .map(|a| wire::Attachment {
+            name: a.attachment_name().map(scrub_header),
+            content_type: a.content_type().map(|c| match c.subtype() {
+                Some(sub) => format!("{}/{sub}", c.ctype()),
+                None => c.ctype().to_string(),
+            }),
+            size: a.contents().len() as u64,
         })
         .collect();
     let text = match (text, &html) {
@@ -425,7 +295,63 @@ fn render_body(direction: &str, raw: &str, prologue: Option<&str>) -> Value {
         (_, Some(h)) => Some(truncate(&html_to_text(h))),
         (t, None) => t,
     };
-    json!({ "text": text, "html": html, "attachments": attachments })
+    wire::Body {
+        reply_text: text.as_deref().map(reply_text),
+        text,
+        html,
+        attachments,
+    }
+}
+
+/// The sender's own words: the text before the quoted history and signature
+/// that mail clients append to a reply. Agents read this instead of `text`
+/// so a thread does not repeat itself in every turn. Falls back to the whole
+/// text when cutting would leave nothing.
+fn reply_text(text: &str) -> String {
+    let lines: Vec<&str> = text.lines().collect();
+    let is_attribution = |i: usize| -> bool {
+        let l = lines[i].trim();
+        let lower = l.to_ascii_lowercase();
+        // Gmail, Apple Mail and friends; the line can wrap before "wrote:".
+        (lower.starts_with("on ")
+            && (lower.ends_with("wrote:")
+                || lines
+                    .get(i + 1)
+                    .is_some_and(|n| n.trim().to_ascii_lowercase().ends_with("wrote:"))))
+            // Outlook and older clients.
+            || (lower.starts_with("--") && lower.contains("original message"))
+            || (l.len() >= 8 && l.chars().all(|c| c == '_'))
+            || (lower.starts_with("from: ")
+                && lines[i + 1..]
+                    .iter()
+                    .take(4)
+                    .any(|n| {
+                        let n = n.trim().to_ascii_lowercase();
+                        n.starts_with("sent: ") || n.starts_with("date: ")
+                    }))
+    };
+    let only_quote_after = |i: usize| -> bool {
+        lines[i..]
+            .iter()
+            .filter(|l| !l.trim().is_empty())
+            .all(|l| l.trim_start().starts_with('>'))
+    };
+
+    let cut = (0..lines.len()).find(|&i| {
+        lines[i] == "-- "
+            || is_attribution(i)
+            || (lines[i].trim_start().starts_with('>') && only_quote_after(i))
+    });
+    let mine = match cut {
+        Some(i) => lines[..i].join("\n"),
+        None => return text.trim_end().to_string(),
+    };
+    let mine = mine.trim_end();
+    if mine.trim().is_empty() {
+        text.trim_end().to_string()
+    } else {
+        mine.to_string()
+    }
 }
 
 fn truncate(value: &str) -> String {
@@ -477,7 +403,7 @@ fn html_to_text(html: &str) -> String {
 
 /// Cursor shape: `YYYY-MM-DDTHH:MM:SS[.frac](Z|+HH:MM|-HH:MM)`, at most 40
 /// ASCII bytes, so nothing but a timestamp ever reaches the RPC cast.
-fn is_rfc3339(value: &str) -> bool {
+pub(super) fn is_rfc3339(value: &str) -> bool {
     let b = value.as_bytes();
     if b.len() < 20 || b.len() > 40 || !value.is_ascii() {
         return false;
@@ -519,13 +445,13 @@ fn is_rfc3339(value: &str) -> bool {
     }
 }
 
-fn parse_uuid(value: &str) -> Option<uuid::Uuid> {
+pub(super) fn parse_uuid(value: &str) -> Option<uuid::Uuid> {
     uuid::Uuid::parse_str(value.trim()).ok()
 }
 
 /// Parse the `(before, before_id)` keyset cursor shared by the message and
 /// thread listings; both halves must be present or absent together.
-fn parse_cursor(q: &InboxQuery) -> Result<Option<(String, uuid::Uuid)>, Reject> {
+fn parse_cursor(q: &wire::ListRequest) -> Result<Option<(String, uuid::Uuid)>, Reject> {
     let before = q.before.as_deref().map(str::trim).filter(|b| !b.is_empty());
     let before_id = q
         .before_id
@@ -542,7 +468,7 @@ fn parse_cursor(q: &InboxQuery) -> Result<Option<(String, uuid::Uuid)>, Reject> 
     }
 }
 
-fn parse_direction(q: &InboxQuery) -> Result<Option<&str>, Reject> {
+fn parse_direction(q: &wire::ListRequest) -> Result<Option<&str>, Reject> {
     match q.direction.as_deref().map(str::trim) {
         None | Some("") | Some("all") => Ok(None),
         Some(d @ ("in" | "out")) => Ok(Some(d)),
@@ -550,10 +476,10 @@ fn parse_direction(q: &InboxQuery) -> Result<Option<&str>, Reject> {
     }
 }
 
-async fn inbox(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
+async fn inbox(headers: HeaderMap, Query(q): Query<wire::ListRequest>) -> Response {
     // Verified here as well as by PostgREST: two independent checks of the same
     // token, and a malformed one is refused before it costs a round trip.
-    if let Err(r) = authenticate(&headers).await {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
         return r.into_response();
     }
     let token = match bearer(&headers) {
@@ -589,24 +515,64 @@ async fn inbox(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
-    let messages = if rows.is_array() { rows } else { json!([]) };
-    (StatusCode::OK, Json(json!({ "messages": messages }))).into_response()
+    let rows = if rows.is_array() { rows } else { json!([]) };
+    match from_store::<Vec<wire::InboxRow>>(rows) {
+        Ok(messages) => (StatusCode::OK, Json(wire::InboxList { messages })).into_response(),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn blocked(headers: HeaderMap, Query(q): Query<wire::ListRequest>) -> Response {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
+        Err(r) => return r.into_response(),
+    };
+    let db = match supabase() {
+        Ok(db) => db,
+        Err(r) => return r.into_response(),
+    };
+    let limit = q.limit.unwrap_or(50).clamp(1, 200);
+    let cursor = match parse_cursor(&q) {
+        Ok(c) => c,
+        Err(r) => return r.into_response(),
+    };
+    let rows = match rpc_as_user(
+        &db,
+        "herbmail_blocked_list",
+        json!({
+            "p_limit": limit,
+            "p_before": cursor.as_ref().map(|c| c.0.clone()),
+            "p_before_id": cursor.as_ref().map(|c| c.1),
+        }),
+        &token,
+    )
+    .await
+    {
+        Ok(v) => v,
+        Err(r) => return r.into_response(),
+    };
+    let rows = if rows.is_array() { rows } else { json!([]) };
+    match from_store::<Vec<wire::InboxRow>>(rows) {
+        Ok(messages) => (StatusCode::OK, Json(wire::InboxList { messages })).into_response(),
+        Err(r) => r.into_response(),
+    }
 }
 
 /// Inbound bodies are raw MIME, so a thread preview has to be decoded before it
 /// is truncated; taking the first bytes of the stored body shows headers.
 fn snippet(direction: &str, raw: &str, prologue: Option<&str>) -> String {
-    let rendered = render_body(direction, raw, prologue);
-    let text = rendered
-        .get("text")
-        .and_then(Value::as_str)
+    let text = render_body(direction, raw, prologue)
+        .text
         .unwrap_or_default();
     let flattened = text.split_whitespace().collect::<Vec<_>>().join(" ");
     flattened.chars().take(200).collect()
 }
 
-async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
-    if let Err(r) = authenticate(&headers).await {
+async fn threads(headers: HeaderMap, Query(q): Query<wire::ListRequest>) -> Response {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
         return r.into_response();
     }
     let token = match bearer(&headers) {
@@ -642,34 +608,26 @@ async fn threads(headers: HeaderMap, Query(q): Query<InboxQuery>) -> Response {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
-    let threads: Vec<Value> = rows
-        .as_array()
-        .map(Vec::as_slice)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|t| t.as_object())
-        .map(|t| {
-            let direction = t
-                .get("last_direction")
-                .and_then(Value::as_str)
-                .unwrap_or("in");
-            let raw = t.get("last_body").and_then(Value::as_str).unwrap_or("");
-            let mut out = t.clone();
-            out.remove("last_body");
-            let prologue = t.get("last_mime_prologue").and_then(Value::as_str);
-            out.insert(
-                "last_snippet".into(),
-                json!(snippet(direction, raw, prologue)),
-            );
-            out.remove("last_mime_prologue");
-            Value::Object(out)
-        })
-        .collect();
-    (StatusCode::OK, Json(json!({ "threads": threads }))).into_response()
+    let Value::Array(rows) = rows else {
+        return (StatusCode::OK, Json(wire::ThreadList::default())).into_response();
+    };
+    let mut threads = Vec::with_capacity(rows.len());
+    for row in rows {
+        let Value::Object(mut t) = row else { continue };
+        let raw = take_string(&mut t, "last_body").unwrap_or_default();
+        let prologue = take_string(&mut t, "last_mime_prologue");
+        let mut thread: wire::ThreadRow = match from_store(Value::Object(t)) {
+            Ok(v) => v,
+            Err(r) => return r.into_response(),
+        };
+        thread.last_snippet = Some(snippet(&thread.last_direction, &raw, prologue.as_deref()));
+        threads.push(thread);
+    }
+    (StatusCode::OK, Json(wire::ThreadList { threads })).into_response()
 }
 
 async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
-    if let Err(r) = authenticate(&headers).await {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
         return r.into_response();
     }
     let token = match bearer(&headers) {
@@ -694,46 +652,64 @@ async fn thread(headers: HeaderMap, Path(id): Path<String>) -> Response {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
-    let Some(obj) = row.as_object() else {
+    let Value::Object(mut obj) = row else {
         return error(StatusCode::NOT_FOUND, "not found").into_response();
     };
-    let Some(messages) = obj.get("messages").and_then(Value::as_array) else {
+    let Some(Value::Array(messages)) = obj.remove("messages") else {
         return error(StatusCode::NOT_FOUND, "not found").into_response();
     };
-    let rendered: Vec<Value> = messages
-        .iter()
-        .filter_map(|m| m.as_object())
-        .map(|m| {
-            let direction = m.get("direction").and_then(Value::as_str).unwrap_or("in");
-            let raw = m.get("body").and_then(Value::as_str).unwrap_or("");
-            let prologue = m.get("mime_prologue").and_then(Value::as_str);
-            let body = render_body(direction, raw, prologue);
-            let failed = m
-                .get("error")
-                .and_then(Value::as_str)
-                .is_some_and(|e| !e.is_empty());
-            let mut out = m.clone();
-            out.remove("headers");
-            out.remove("mime_prologue");
-            out.insert(
-                "error".into(),
-                if failed {
-                    json!("delivery failed")
-                } else {
-                    Value::Null
-                },
-            );
-            out.insert("body".into(), body);
-            Value::Object(out)
-        })
-        .collect();
-    let mut out = obj.clone();
-    out.insert("messages".into(), Value::Array(rendered));
-    (StatusCode::OK, Json(Value::Object(out))).into_response()
+    // A thread is up to 100 stored MIME bodies of up to 1 MiB each. Consumed
+    // rather than cloned, so each body is held once, and parsed off the async
+    // workers so one large thread does not stall every other request.
+    let rendered = match tokio::task::spawn_blocking(move || {
+        messages
+            .into_iter()
+            .filter_map(|m| match m {
+                Value::Object(m) => Some(render_message(m)),
+                _ => None,
+            })
+            .collect::<Result<Vec<wire::Message>, Reject>>()
+    })
+    .await
+    {
+        Ok(Ok(v)) => v,
+        Ok(Err(r)) => return r.into_response(),
+        Err(e) => {
+            warn!(error = %e, "thread render panicked");
+            return error(StatusCode::BAD_GATEWAY, "mail store error").into_response();
+        }
+    };
+    obj.insert("messages".into(), json!([]));
+    let mut thread: wire::Thread = match from_store(Value::Object(obj)) {
+        Ok(v) => v,
+        Err(r) => return r.into_response(),
+    };
+    thread.messages = rendered;
+    (StatusCode::OK, Json(thread)).into_response()
+}
+
+fn take_string(m: &mut Map<String, Value>, key: &str) -> Option<String> {
+    match m.remove(key) {
+        Some(Value::String(s)) => Some(s),
+        _ => None,
+    }
+}
+
+/// A stored row as the API serves it: the raw MIME decoded into a body, the
+/// headers dropped, and a relay's failure reason kept private.
+fn render_message(mut m: Map<String, Value>) -> Result<wire::Message, Reject> {
+    let raw = take_string(&mut m, "body").unwrap_or_default();
+    let prologue = take_string(&mut m, "mime_prologue");
+    let failed = take_string(&mut m, "error").is_some_and(|e| !e.is_empty());
+    m.remove("headers");
+    let mut out: wire::Message = from_store(Value::Object(m))?;
+    out.body = Some(render_body(&out.direction, &raw, prologue.as_deref()));
+    out.error = failed.then(|| "delivery failed".to_string());
+    Ok(out)
 }
 
 async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
-    if let Err(r) = authenticate(&headers).await {
+    if let Err(r) = authenticate_for(&headers, "mail:read").await {
         return r.into_response();
     }
     let token = match bearer(&headers) {
@@ -751,37 +727,24 @@ async fn message(headers: HeaderMap, Path(id): Path<String>) -> Response {
         Ok(v) => v,
         Err(r) => return r.into_response(),
     };
-    let Some(row) = row.as_object() else {
+    let Value::Object(row) = row else {
         return error(StatusCode::NOT_FOUND, "not found").into_response();
     };
-    let direction = row.get("direction").and_then(Value::as_str).unwrap_or("in");
-    let raw = row.get("body").and_then(Value::as_str).unwrap_or("");
-    let prologue = row.get("mime_prologue").and_then(Value::as_str);
-    let rendered = render_body(direction, raw, prologue);
-    let mut out = row.clone();
-    out.remove("body");
-    out.remove("headers");
-    out.remove("mime_prologue");
-    let failed = row
-        .get("error")
-        .and_then(Value::as_str)
-        .is_some_and(|e| !e.is_empty());
-    out.insert(
-        "error".into(),
-        if failed {
-            json!("delivery failed")
-        } else {
-            Value::Null
-        },
-    );
-    out.insert("body".into(), rendered);
-    (StatusCode::OK, Json(Value::Object(out))).into_response()
+    // Up to 1 MiB of MIME: parsed off the async workers, as a thread is.
+    match tokio::task::spawn_blocking(move || render_message(row)).await {
+        Ok(Ok(out)) => (StatusCode::OK, Json(out)).into_response(),
+        Ok(Err(r)) => r.into_response(),
+        Err(e) => {
+            warn!(error = %e, "message render panicked");
+            error(StatusCode::BAD_GATEWAY, "mail store error").into_response()
+        }
+    }
 }
 
 async fn me(headers: HeaderMap) -> Response {
     // Still needed here beyond the 401: the response echoes the caller's id and
     // falls back to the username this service resolved.
-    let user = match authenticate(&headers).await {
+    let user = match authenticate_for(&headers, "mail:read").await {
         Ok(u) => u,
         Err(r) => return r.into_response(),
     };
@@ -799,51 +762,179 @@ async fn me(headers: HeaderMap) -> Response {
     };
     let mut out = stats.as_object().cloned().unwrap_or_default();
     out.insert("user_id".into(), json!(user.user_id));
-    if !out.contains_key("username") || out["username"].is_null() {
-        out.insert("username".into(), json!(user.kbve_username));
+    let mut mailbox: wire::Mailbox = match from_store(Value::Object(out)) {
+        Ok(v) => v,
+        Err(r) => return r.into_response(),
+    };
+    // A key resolves to an id, not a name, so it has no username to fall back on.
+    if mailbox.username.is_none() && user.role != "api_key" {
+        mailbox.username = Some(user.kbve_username.clone());
     }
-    (StatusCode::OK, Json(Value::Object(out))).into_response()
+    (StatusCode::OK, Json(mailbox)).into_response()
 }
 
-async fn send(headers: HeaderMap, Json(req): Json<SendRequest>) -> Response {
-    let user = match authenticate(&headers).await {
+async fn send(headers: HeaderMap, Json(req): Json<wire::SendRequest>) -> Response {
+    let user = match authenticate_fresh_for(&headers, "mail:send").await {
         Ok(u) => u,
         Err(r) => return r.into_response(),
     };
+    match deliver(&user, req).await {
+        Ok(sent) => (StatusCode::ACCEPTED, Json(sent)).into_response(),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn reply(headers: HeaderMap, Json(req): Json<wire::ReplyRequest>) -> Response {
+    let user = match authenticate_fresh_for(&headers, "mail:send").await {
+        Ok(u) => u,
+        Err(r) => return r.into_response(),
+    };
+    if let Err(r) = require_scope(&headers, "mail:read").await {
+        return r.into_response();
+    }
+    let token = match bearer(&headers) {
+        Ok(t) => t,
+        Err(r) => return r.into_response(),
+    };
+    let Some(id) = parse_uuid(&req.thread_id) else {
+        return error(StatusCode::NOT_FOUND, "not found").into_response();
+    };
+    let db = match supabase() {
+        Ok(db) => db,
+        Err(r) => return r.into_response(),
+    };
+    let thread = match rpc_as_user(
+        &db,
+        "herbmail_thread_get",
+        json!({ "p_thread_id": id }),
+        &token,
+    )
+    .await
+    {
+        Ok(v) if v.is_object() => v,
+        Ok(_) => return error(StatusCode::NOT_FOUND, "not found").into_response(),
+        Err(r) => return r.into_response(),
+    };
+    let send = match reply_request(&thread, req.body) {
+        Ok(s) => s,
+        Err(why) => return error(StatusCode::UNPROCESSABLE_ENTITY, why).into_response(),
+    };
+    let (to, subject) = (send.to.clone(), send.subject.clone());
+    match deliver(&user, send).await {
+        Ok(mut sent) => {
+            sent.to = Some(to);
+            sent.subject = Some(subject);
+            (StatusCode::ACCEPTED, Json(sent)).into_response()
+        }
+        Err(r) => r.into_response(),
+    }
+}
+
+/// An existing `Re:` is kept; an empty subject is `Re:`.
+fn reply_subject(subject: Option<&str>) -> String {
+    let s = subject.unwrap_or("").trim();
+    if s.is_empty() {
+        "Re:".into()
+    } else if s.get(..3).is_some_and(|p| p.eq_ignore_ascii_case("re:")) {
+        s.into()
+    } else {
+        format!("Re: {s}")
+    }
+}
+
+/// The send a reply to `thread` makes: to the sender of its last inbound message, citing it.
+fn reply_request(thread: &Value, body: String) -> Result<wire::SendRequest, &'static str> {
+    let last_in = thread
+        .get("messages")
+        .and_then(Value::as_array)
+        .and_then(|ms| {
+            ms.iter()
+                .rev()
+                .find(|m| m.get("direction").and_then(Value::as_str) == Some("in"))
+        })
+        .ok_or("nothing_to_answer")?;
+    let to = last_in
+        .get("from_addr")
+        .and_then(Value::as_str)
+        .filter(|a| !a.is_empty())
+        .ok_or("nothing_to_answer")?;
+    Ok(wire::SendRequest {
+        to: to.to_string(),
+        subject: reply_subject(thread.get("subject").and_then(Value::as_str)),
+        body,
+        in_reply_to: last_in
+            .get("message_id")
+            .and_then(Value::as_str)
+            .map(str::to_string),
+    })
+}
+
+enum Refused {
+    Reject(Reject),
+    RateLimited(Duration),
+}
+
+impl From<Reject> for Refused {
+    fn from(r: Reject) -> Self {
+        Refused::Reject(r)
+    }
+}
+
+impl IntoResponse for Refused {
+    fn into_response(self) -> Response {
+        match self {
+            Refused::Reject(r) => r.into_response(),
+            Refused::RateLimited(retry_after) => (
+                StatusCode::TOO_MANY_REQUESTS,
+                [(
+                    header::RETRY_AFTER,
+                    retry_after.as_secs().max(1).to_string(),
+                )],
+                Json(wire::Failure {
+                    error: "rate_limited".into(),
+                }),
+            )
+                .into_response(),
+        }
+    }
+}
+
+/// What `mail.messages.sent_by` records for this caller.
+fn sent_by(user: &TokenInfo) -> &'static str {
+    if user.role == "api_key" {
+        "key"
+    } else {
+        "session"
+    }
+}
+
+async fn deliver(user: &TokenInfo, req: wire::SendRequest) -> Result<wire::SendResult, Refused> {
     // Before `herbmail_outbound_prepare`, which is the only other thing that
     // says no. That one costs a round trip to Postgres to reach the daily cap,
     // so without this a loop is a free amplifier: every rejected attempt still
     // runs the cap query. Refuse the burst here, where it costs a hash lookup.
     if let Err(retry_after) = send_limiter().check(&user.user_id, Instant::now()) {
-        return (
-            StatusCode::TOO_MANY_REQUESTS,
-            [(
-                header::RETRY_AFTER,
-                retry_after.as_secs().max(1).to_string(),
-            )],
-            Json(json!({ "error": "rate_limited" })),
-        )
-            .into_response();
+        return Err(Refused::RateLimited(retry_after));
     }
     if req.subject.len() > MAX_SUBJECT || req.body.len() > MAX_BODY || req.to.len() > MAX_RECIPIENT
     {
-        return error(StatusCode::UNPROCESSABLE_ENTITY, "message too large").into_response();
+        return Err(error(StatusCode::UNPROCESSABLE_ENTITY, "message too large").into());
     }
     if req.body.contains('\0') {
-        return error(StatusCode::UNPROCESSABLE_ENTITY, "bad_body").into_response();
+        return Err(error(StatusCode::UNPROCESSABLE_ENTITY, "bad_body").into());
     }
     let to = req.to.trim().to_ascii_lowercase();
     if to.is_empty()
         || to.chars().any(|c| c.is_whitespace() || c.is_control())
         || to.matches('@').count() != 1
     {
-        return error(StatusCode::UNPROCESSABLE_ENTITY, "bad_recipient").into_response();
+        return Err(error(StatusCode::UNPROCESSABLE_ENTITY, "bad_recipient").into());
     }
     let subject = scrub_header(&req.subject);
     let in_reply_to = req.in_reply_to.as_deref().and_then(message_id_token);
     let db = match supabase() {
         Ok(db) => db,
-        Err(r) => return r.into_response(),
+        Err(r) => return Err(r.into()),
     };
     let prepared = match rpc(
         &db,
@@ -854,16 +945,17 @@ async fn send(headers: HeaderMap, Json(req): Json<SendRequest>) -> Response {
             "p_subject": subject,
             "p_body": req.body,
             "p_in_reply_to": in_reply_to,
+            "p_sent_by": sent_by(user),
         }),
     )
     .await
     {
         Ok(v) => v,
-        Err(r) => return r.into_response(),
+        Err(r) => return Err(r.into()),
     };
     if prepared["ok"].as_bool() != Some(true) {
         let reason = prepared["reason"].as_str().unwrap_or("rejected");
-        return error(policy_status(reason), reason).into_response();
+        return Err(error(policy_status(reason), reason).into());
     }
     let (Some(id), Some(from), Some(to)) = (
         prepared["id"].as_str(),
@@ -871,49 +963,171 @@ async fn send(headers: HeaderMap, Json(req): Json<SendRequest>) -> Response {
         prepared["to"].as_str(),
     ) else {
         warn!("herbmail_outbound_prepare returned an incomplete row");
-        return error(StatusCode::BAD_GATEWAY, "mail store error").into_response();
+        return Err(error(StatusCode::BAD_GATEWAY, "mail store error").into());
     };
     let message_id = format!("<{}@herbmail.com>", uuid::Uuid::new_v4());
-    let outcome = relay(
-        from,
-        to,
-        &subject,
-        &req.body,
-        &message_id,
-        in_reply_to.as_deref(),
-    )
-    .await;
-    let (status, err) = match &outcome {
-        Ok(()) => ("sent", None),
-        Err(e) => ("failed", Some(e.as_str())),
-    };
-    let _ = rpc(
-        &db,
-        "herbmail_outbound_mark",
-        json!({ "p_id": id, "p_status": status, "p_message_id": message_id, "p_error": err }),
-    )
-    .await;
-    match outcome {
-        Ok(()) => {
-            info!(user = %user.kbve_username, to, "outbound mail relayed");
-            (
-                StatusCode::ACCEPTED,
-                Json(json!({ "id": id, "message_id": message_id })),
+    // Relay and mark run detached: a request timeout that fires after the
+    // relay accepted the message would otherwise leave the row queued, the
+    // sweep would mark it failed, and the user's retry would deliver it twice.
+    let (id, from, to) = (id.to_string(), from.to_string(), to.to_string());
+    let task = {
+        let message_id = message_id.clone();
+        let id = id.clone();
+        tokio::spawn(async move {
+            let outcome = relay(
+                &from,
+                &to,
+                &subject,
+                &req.body,
+                &message_id,
+                in_reply_to.as_deref(),
             )
-                .into_response()
+            .await;
+            let (status, err) = match &outcome {
+                Ok(()) => ("sent", None),
+                Err(e) => ("failed", Some(e.as_str())),
+            };
+            if rpc(
+                &db,
+                "herbmail_outbound_mark",
+                json!({ "p_id": id, "p_status": status, "p_message_id": message_id, "p_error": err }),
+            )
+            .await
+            .is_err()
+            {
+                warn!(id = %id, status, "herbmail_outbound_mark failed; the sweep will settle the row");
+            }
+            outcome
+        })
+    };
+    match task.await {
+        Ok(Ok(())) => {
+            info!(user = %user.kbve_username, id = %id, "outbound mail relayed");
+            Ok(wire::SendResult {
+                id,
+                message_id,
+                to: None,
+                subject: None,
+            })
+        }
+        Ok(Err(e)) => {
+            warn!(user = %user.kbve_username, id = %id, error = %e, "outbound relay failed");
+            Err(error(StatusCode::BAD_GATEWAY, "relay failed").into())
         }
         Err(e) => {
-            warn!(user = %user.kbve_username, to, error = %e, "outbound relay failed");
-            error(StatusCode::BAD_GATEWAY, "relay failed").into_response()
+            warn!(id = %id, error = %e, "outbound relay task panicked");
+            Err(error(StatusCode::BAD_GATEWAY, "relay failed").into())
         }
     }
 }
 
+/// rustls has both ring and aws-lc-rs compiled in through other crates and
+/// will not pick between two providers; mail-send builds its TLS config even
+/// for a plain relay, so without this every send panicked before connecting.
+pub fn install_crypto_provider() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
 #[cfg(test)]
 mod tests {
+    fn v<T: serde::Serialize>(t: T) -> Value {
+        serde_json::to_value(t).unwrap()
+    }
+
+    #[test]
+    fn reply_text_keeps_only_the_senders_words() {
+        let cases: &[(&str, &str)] = &[
+            // Gmail
+            (
+                "Sounds good, see you at eight.\n\nOn Sat, Nov 15, 2026 at 9:02 PM Ana <ana@example.com> wrote:\n> Are we still on?\n> Ana",
+                "Sounds good, see you at eight.",
+            ),
+            // Gmail with the attribution wrapped
+            (
+                "Yes.\n\nOn Sat, Nov 15, 2026 at 9:02 PM Ana Lopez <ana.lopez@example.com>\nwrote:\n> Coming?",
+                "Yes.",
+            ),
+            // Outlook header block, no '>' at all
+            (
+                "Thanks, received.\n\n________________________________\nFrom: Ana <ana@example.com>\nSent: Saturday, November 15, 2026 9:02 PM\nTo: me@herbmail.com\nSubject: Keys\n\nCan you bring the keys?",
+                "Thanks, received.",
+            ),
+            (
+                "Done.\n\nFrom: Ana <ana@example.com>\nDate: Sat, 15 Nov 2026\nSubject: Keys\n\nOld text",
+                "Done.",
+            ),
+            (
+                "Will do.\n\n-----Original Message-----\nFrom: Ana\nOld text",
+                "Will do.",
+            ),
+            // Bottom quote with no attribution, and a signature
+            ("Agreed.\n\n> earlier\n> more earlier", "Agreed."),
+            ("Agreed.\n-- \nAna\nSent from my phone", "Agreed."),
+        ];
+        for (input, want) in cases {
+            assert_eq!(reply_text(input), *want, "input: {input:?}");
+        }
+    }
+
+    #[test]
+    fn reply_text_leaves_inline_answers_and_plain_mail_alone() {
+        // Inline replies interleave quote and answer: the tail is not all quote.
+        let inline = "> Can you come?\nYes.\n> At eight?\nMake it nine.";
+        assert_eq!(reply_text(inline), inline);
+        let plain = "Hi,\n\nFrom tomorrow the office opens at nine.\n\nThanks";
+        assert_eq!(reply_text(plain), plain);
+        // A message that is only quote keeps its text rather than going empty.
+        assert_eq!(reply_text("> only quoted"), "> only quoted");
+    }
+
+    #[test]
+    fn rendered_bodies_carry_reply_text() {
+        let out = v(render_body(
+            "out",
+            "Mine.\n\nOn Sat, Ana wrote:\n> theirs",
+            None,
+        ));
+        assert_eq!(out["reply_text"], "Mine.");
+        assert_eq!(out["text"], "Mine.\n\nOn Sat, Ana wrote:\n> theirs");
+    }
     use super::*;
+
+    #[test]
+    fn a_relay_client_can_be_built_once_the_provider_is_installed() {
+        install_crypto_provider();
+        assert!(SmtpClientBuilder::new("mail.example", 2525).is_ok());
+    }
     use axum::body::Body;
     use tower::ServiceExt;
+
+    #[test]
+    fn a_rendered_message_carries_no_headers_and_no_relay_error_text() {
+        let Value::Object(m) = json!({
+            "id": "m1", "status": "failed", "via": "smtp", "from_addr": "me@herbmail.com",
+            "received_at": "2026-11-26T00:00:00Z", "body_truncated": false,
+            "direction": "out",
+            "body": "hello",
+            "headers": [["Received", "from inside"]],
+            "mime_prologue": "x",
+            "error": "send: 550 relay refused at 10.0.0.5",
+        }) else {
+            unreachable!()
+        };
+        let out = v(render_message(m).unwrap());
+        assert!(out.get("headers").is_none());
+        assert!(out.get("mime_prologue").is_none());
+        assert_eq!(out["error"], "delivery failed");
+        assert_eq!(out["body"]["text"], "hello");
+
+        let Value::Object(m) = json!({
+            "id": "m2", "status": "sent", "via": "smtp", "from_addr": "me@herbmail.com",
+            "received_at": "2026-11-26T00:00:00Z", "body_truncated": false,
+            "direction": "out", "body": "ok", "error": "",
+        }) else {
+            unreachable!()
+        };
+        assert_eq!(v(render_message(m).unwrap())["error"], Value::Null);
+    }
 
     #[test]
     fn the_limiter_admits_up_to_the_cap_then_refuses() {
@@ -1015,14 +1229,14 @@ mod tests {
 --BOUND123--\r\n";
         let prologue = "Content-Type: multipart/alternative; boundary=\"BOUND123\"";
 
-        let without = render_body("in", body, None);
+        let without = v(render_body("in", body, None));
         let text = without.get("text").and_then(Value::as_str).unwrap_or("");
         assert!(
             text.contains("BOUND123") || text.contains("Content-Type"),
             "expected the undecoded failure mode, got {text:?}"
         );
 
-        let with = render_body("in", body, Some(prologue));
+        let with = v(render_body("in", body, Some(prologue)));
         let text = with.get("text").and_then(Value::as_str).unwrap_or("");
         assert_eq!(text.trim(), "how ya doing?", "text part not decoded");
         let html = with.get("html").and_then(Value::as_str).unwrap_or("");
@@ -1107,6 +1321,113 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn reply_rejects_without_bearer() {
+        let response = router()
+            .oneshot(
+                axum::extract::Request::builder()
+                    .method("POST")
+                    .uri("/mail/reply")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        r#"{"thread_id":"0f0b2d1e-3b5f-4b39-9c9d-2b8c8a6f1d2e","body":"hi"}"#,
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    }
+
+    fn thread_row() -> Value {
+        json!({
+            "thread_id": "0a1b2c3d-0000-4000-8000-000000000001",
+            "subject": "Lunch",
+            "messages": [
+                { "direction": "in", "from_addr": "ann@example.com", "message_id": "<a@example.com>" },
+                { "direction": "out", "from_addr": "me@herbmail.com", "message_id": "<b@herbmail.com>" },
+                { "direction": "in", "from_addr": "bob@example.com", "message_id": "<c@example.com>" }
+            ]
+        })
+    }
+
+    #[test]
+    fn a_reply_answers_the_last_inbound_message() {
+        let r = reply_request(&thread_row(), "See you".into()).unwrap();
+        assert_eq!(r.to, "bob@example.com");
+        assert_eq!(r.in_reply_to.as_deref(), Some("<c@example.com>"));
+        assert_eq!(r.subject, "Re: Lunch");
+        assert_eq!(r.body, "See you");
+    }
+
+    #[test]
+    fn a_thread_with_nothing_inbound_cannot_be_replied_to() {
+        let t =
+            json!({ "subject": "x", "messages": [{ "direction": "out", "from_addr": "me@x" }] });
+        assert_eq!(
+            reply_request(&t, "hi".into()).unwrap_err(),
+            "nothing_to_answer"
+        );
+        assert!(reply_request(&json!({}), "hi".into()).is_err());
+    }
+
+    #[test]
+    fn a_key_send_is_recorded_as_a_key() {
+        let mut user = TokenInfo {
+            user_id: "u".into(),
+            kbve_username: "ann".into(),
+            email: None,
+            role: "api_key".into(),
+            staff_permissions: 0,
+            expires_at: 0,
+            verified_at: Instant::now(),
+        };
+        assert_eq!(sent_by(&user), "key");
+        user.role = "authenticated".into();
+        assert_eq!(sent_by(&user), "session");
+    }
+
+    #[test]
+    fn reply_subjects_keep_an_existing_re() {
+        assert_eq!(reply_subject(Some("Lunch")), "Re: Lunch");
+        assert_eq!(reply_subject(Some("RE: Lunch")), "RE: Lunch");
+        assert_eq!(reply_subject(Some("  ")), "Re:");
+        assert_eq!(reply_subject(None), "Re:");
+        assert_eq!(reply_subject(Some("éé")), "Re: éé");
+    }
+
+    /// Rows as the mail RPCs build them; a column the proto cannot hold fails here.
+    #[test]
+    fn store_rows_fit_the_contract() {
+        let inbox: Vec<wire::InboxRow> = from_store(json!([{
+            "id": "0f0b2d1e-3b5f-4b39-9c9d-2b8c8a6f1d2e", "direction": "in", "status": "processed",
+            "from_addr": "ann@example.com", "to_addr": null, "subject": null, "message_id": null,
+            "in_reply_to": null, "received_at": "2026-11-26T00:00:00+00:00", "sent_at": null,
+            "from_username": null, "has_body": true
+        }]))
+        .unwrap();
+        assert_eq!(inbox[0].from_addr, "ann@example.com");
+        assert_eq!(inbox[0].sent_by, None);
+
+        let thread: wire::ThreadRow = from_store(json!({
+            "thread_id": "0a1b2c3d-0000-4000-8000-000000000001", "subject": "Lunch",
+            "participants": ["ann@example.com"], "message_count": 3,
+            "last_activity": "2026-11-26T00:00:00+00:00", "last_direction": "in",
+            "last_status": "processed", "has_failure": false
+        }))
+        .unwrap();
+        assert_eq!(thread.message_count, 3);
+
+        let mailbox: wire::Mailbox = from_store(json!({
+            "user_id": "u", "username": null, "address": null, "inbound": 2, "outbound": 1,
+            "sent_24h": 0, "daily_cap": 50, "retention_days": 90
+        }))
+        .unwrap();
+        assert_eq!(mailbox.retention_days, 90);
+
+        assert!(from_store::<wire::Mailbox>(json!({ "user_id": "u" })).is_err());
+    }
+
     #[test]
     fn policy_reasons_map_to_statuses() {
         assert_eq!(policy_status("not_a_reply"), StatusCode::FORBIDDEN);
@@ -1157,10 +1478,8 @@ mod tests {
     }
 
     #[test]
-    fn relay_target_defaults_to_internal_listener() {
-        let (host, port) = relay_target();
-        assert!(host.ends_with("svc.cluster.local"));
-        assert_eq!(port, 2525);
+    fn without_a_mail_server_there_is_no_relay_target() {
+        assert_eq!(relay_target(), None);
     }
 
     #[test]
@@ -1183,7 +1502,7 @@ mod tests {
             "<div>Why do I need to reply?</div>\r\n",
             "--xyz--\r\n",
         );
-        let body = render_body("in", raw, None);
+        let body = v(render_body("in", raw, None));
         assert_eq!(
             body["text"].as_str().unwrap().trim(),
             "Why do I need to reply?"
@@ -1200,7 +1519,7 @@ mod tests {
             "\r\n",
             "<p>Hello &amp; welcome</p><p>Bye</p>\r\n",
         );
-        let body = render_body("in", raw, None);
+        let body = v(render_body("in", raw, None));
         let text = body["text"].as_str().unwrap();
         assert!(text.contains("Hello & welcome"));
         assert!(text.contains("Bye"));
@@ -1208,7 +1527,7 @@ mod tests {
 
     #[test]
     fn outbound_rows_are_plain_text_already() {
-        let body = render_body("out", "typed by the user", None);
+        let body = v(render_body("out", "typed by the user", None));
         assert_eq!(body["text"], "typed by the user");
         assert!(body["html"].is_null());
     }

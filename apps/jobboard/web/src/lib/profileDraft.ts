@@ -35,6 +35,10 @@ export function hostMessage(kind: string): string {
 export function hostOk(kind: string, url: string): boolean {
 	const allowed = ALLOWED_HOSTS[kind as (typeof LINK_KINDS)[number]];
 	if (!allowed) return true;
+	// Same rule as jobboard.link_host_ok: userinfo or a backslash in the
+	// authority lets the shown host differ from where a browser goes.
+	const authority = url.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[/?#]/)[0];
+	if (/[@\\]/.test(authority)) return false;
 	let host: string;
 	try {
 		host = new URL(url).hostname.toLowerCase();

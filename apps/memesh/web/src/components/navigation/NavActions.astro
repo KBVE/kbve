@@ -1,0 +1,145 @@
+---
+// The right-hand cluster: where an action goes.
+//
+// Sign In used to sit in the left cluster, wedged between the destination
+// icons and the wordmark, which read as a fourth navigation item rather than
+// as the one thing the bar wants you to do. Destinations left, actions right.
+//
+// Both children are attachment points for the React nav, which portals into
+// #nav-auth-desktop and listens on #nav-hamburger. It is loaded on demand --
+// see NavBar.astro -- so what is rendered here has to stand on its own.
+---
+
+<div id="nav-auth-desktop" class="auth-slot">
+	<a href="/auth" class="auth-cta" data-astro-prefetch>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+			<polyline points="10 17 15 12 10 7"></polyline>
+			<line x1="15" y1="12" x2="3" y2="12"></line>
+		</svg>
+		<span>Sign in</span>
+	</a>
+</div>
+
+<button id="nav-hamburger" type="button" class="hamburger-btn" aria-label="Open menu" aria-expanded="false">
+	<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<line x1="3" y1="12" x2="21" y2="12"></line>
+		<line x1="3" y1="6" x2="21" y2="6"></line>
+		<line x1="3" y1="18" x2="21" y2="18"></line>
+	</svg>
+</button>
+
+<style>
+	.auth-slot {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: 2rem;
+	}
+
+	/* The one filled control in the bar. Everything else here is quiet, which
+	   is what makes this read as the action rather than as a fifth link. */
+	.auth-cta {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2rem;
+		padding-inline: 0.75rem;
+		border-radius: 999px;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+		font-size: var(--sl-text-xs);
+		font-weight: 600;
+		line-height: 1;
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background 150ms var(--mf-ease, ease-out),
+			transform 150ms var(--mf-ease, ease-out);
+	}
+
+	.auth-cta svg {
+		width: 0.875rem;
+		height: 0.875rem;
+		flex-shrink: 0;
+	}
+
+	.auth-cta:hover {
+		background: var(--sl-color-accent-high);
+	}
+
+	.auth-cta:active {
+		transform: translateY(1px);
+	}
+
+	.auth-cta:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+	}
+
+	/* React mounted and has something truer to say -- a session, or its own
+	   sign-in control. */
+	.auth-slot:has([data-auth-ready]) .auth-cta {
+		display: none;
+	}
+
+	@media (max-width: 29.999rem) {
+		.auth-cta span {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+			white-space: nowrap;
+		}
+
+		.auth-cta {
+			padding-inline: 0.625rem;
+		}
+
+		.auth-cta svg {
+			width: 1rem;
+			height: 1rem;
+		}
+	}
+
+	.hamburger-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 0.5rem;
+		border: 1px solid transparent;
+		background: none;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+		transition:
+			color 150ms ease-out,
+			background 150ms ease-out,
+			border-color 150ms ease-out;
+	}
+
+	.hamburger-btn:hover {
+		color: var(--sl-color-white);
+		background: var(--sl-color-gray-6);
+	}
+
+	.hamburger-btn:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+	}
+
+	.hamburger-btn svg {
+		width: 1.125rem;
+		height: 1.125rem;
+	}
+
+	/* Above the breakpoint the destinations are in the bar, so the drawer has
+	   nothing left to offer. */
+	@media (min-width: 50rem) {
+		.hamburger-btn {
+			display: none;
+		}
+	}
+</style>

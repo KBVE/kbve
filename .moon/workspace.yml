@@ -111,17 +111,13 @@ projects:
         astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
         discordsh-web: 'apps/discordsh/web'
-        herbmail-web: 'apps/herbmail/web'
-        astro-memes: 'apps/memes/astro-memes'
         astro-rareicon: 'apps/rareicon/web'
 
         # Browser suites for those sites
         astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
         astro-rareicon-e2e: 'apps/rareicon/web/e2e'
         discordsh-web-e2e: 'apps/discordsh/web/e2e'
-        herbmail-api-e2e: 'apps/herbmail/api/e2e'
         irc-e2e: 'services/chat/e2e'
-        memes-e2e: 'apps/memes/memes-e2e'
 
         # A site and its own suite in one project
         astro-e2e: 'packages/npm/astro-e2e'
@@ -187,9 +183,7 @@ projects:
         axum-chuckrpg: 'apps/chuckrpg/api'
         axum-cryptothrone: 'apps/cryptothrone/api'
         discordsh-api: 'apps/discordsh/api'
-        herbmail-api: 'apps/herbmail/api'
         axum-kbve: 'apps/kbve/axum-kbve'
-        axum-memes: 'apps/memes/axum-memes'
         axum-rareicon: 'apps/rareicon/api'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'
@@ -294,7 +288,7 @@ projects:
         cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
-        memes: 'apps/memes'
+        memesh: 'apps/memesh'
         rareicon: 'apps/rareicon'
 
         # Game clients and engines

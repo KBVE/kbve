@@ -1,0 +1,35 @@
+{
+	"name": "@kbve/memesh",
+	"version": "0.2.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@astrojs/starlight": "catalog:",
+		"@astrojs/starlight-tailwind": "^5.0.0",
+		"@kbve/astro": "workspace:*",
+		"@kbve/droid": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"@react-spring/web": "^10.1.2",
+		"@tailwindcss/vite": "^4.3.3",
+		"astro": "catalog:",
+		"lucide-react": "catalog:",
+		"nanostores": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.3.3",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@playwright/test": "^1.64.1",
+		"@tailwindcss/postcss": "^4.3.3",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"cssnano": "^9.9.0",
+		"postcss": "^8.5.28",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

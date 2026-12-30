@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import { ogImage } from '@web/lib/seo';
+import { GigBrowser } from '../../islands/GigBrowser';
+---
+
+<Base
+	title="Open gigs — KBVE Jobs"
+	description="Curated game-dev work, both sides vetted. Filter by discipline, engine, skill and location."
+	path="/gigs"
+	image={ogImage('site', 'gigs')}>
+	<GigBrowser client:load />
+</Base>

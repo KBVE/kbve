@@ -1752,25 +1752,37 @@ dependencies = [
 
 [[package]]
 name = "aws-lc-rs"
-version = "1.17.3"
+version = "1.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "00bdb5da18dac48ca2cc7cd4a98e533e8635a58e2361d13a1a4ee3888e0d72f1"
+checksum = "2dbbdc8722ddc7f6da71858a981715a41419aec33c97fee383567cece1b67ba8"
 dependencies = [
- "aws-lc-sys",
+ "aws-lc-sys 0.48.0",
  "untrusted 0.7.1",
  "zeroize",
 ]
 
 [[package]]
 name = "aws-lc-sys"
-version = "0.43.0"
+version = "0.47.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "43103168cc76fe62678a375e722fc9cb3a0146159ac5828bc4f0dfd755c2224c"
+checksum = "8bfbe32ac36b3c428696ce315464181bc4029d689fd58e3f2a4e58c252242f52"
 dependencies = [
  "cc",
  "cmake",
  "dunce",
  "fs_extra",
+ "pkg-config",
+]
+
+[[package]]
+name = "aws-lc-sys"
+version = "0.48.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "82ec955e13eec806cd038e664fd67b891ed5df90d973b525ce6b61464f0e2563"
+dependencies = [
+ "cc",
+ "cmake",
+ "dunce",
  "pkg-config",
 ]
 
@@ -2431,35 +2443,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.119",
-]
-
-[[package]]
-name = "axum-memes"
-version = "0.1.9"
-dependencies = [
- "anyhow",
- "askama",
- "axum 0.8.9",
- "axum-extra",
- "dashmap 6.2.1",
- "dotenvy",
- "http-body-util",
- "jedi",
- "jsonwebtoken",
- "kbve",
- "num_cpus",
- "reqwest 0.13.4",
- "serde",
- "serde_json",
- "serial_test",
- "socket2 0.6.5",
- "thiserror 2.0.27",
- "tikv-jemallocator",
- "tokio",
- "tower 0.5.3",
- "tower-http 0.7.0",
- "tracing",
- "tracing-subscriber",
 ]
 
 [[package]]
@@ -7503,6 +7486,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "encodify"
+version = "1.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f92334f4c594236f80f4f6a59d60d5c800fcac843a74c773602d862fa35d5390"
+dependencies = [
+ "memchr",
+ "simdutf8",
+]
+
+[[package]]
 name = "encoding_rs"
 version = "0.8.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9326,6 +9319,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "hashify"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f1966622962302c79db357eb51f3ef711f31f484722dabda3fb1874d5edd82eb"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.12",
+]
+
+[[package]]
 name = "hashlink"
 version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -9386,37 +9390,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
-name = "herbmail-api"
-version = "0.1.11"
-dependencies = [
- "anyhow",
- "askama",
- "axum 0.8.9",
- "axum-extra",
- "dotenvy",
- "http-body-util",
- "jedi",
- "kbve",
- "mail-builder",
- "mail-parser",
- "mail-send",
- "num_cpus",
- "reqwest 0.13.4",
- "serde",
- "serde_json",
- "serial_test",
- "socket2 0.6.5",
- "thiserror 2.0.27",
- "tikv-jemallocator",
- "tokio",
- "tower 0.5.3",
- "tower-http 0.7.0",
- "tracing",
- "tracing-subscriber",
- "uuid",
-]
-
-[[package]]
 name = "herbmail-server"
 version = "0.0.1"
 dependencies = [
@@ -9428,6 +9401,23 @@ dependencies = [
  "simbody3d",
  "simgrid",
  "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "herbmail-web"
+version = "0.1.4"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "num_cpus",
+ "socket2 0.6.5",
+ "tempfile",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
  "tracing",
  "tracing-subscriber",
 ]
@@ -9466,6 +9456,9 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2295ed2f9c31e471e1428a8f88a3f0e1f4b27c15049592138d1eebe9c35b183"
 dependencies = [
  "async-trait",
+ "aws-lc-rs",
+ "bitflags 2.13.1",
+ "bytes",
  "cfg-if",
  "data-encoding",
  "futures-channel",
@@ -9475,10 +9468,16 @@ dependencies = [
  "idna",
  "ipnet",
  "jni 0.22.4",
+ "lru-cache",
+ "parking_lot",
  "rand 0.10.2",
+ "rustls 0.23.42",
+ "rustls-pki-types",
  "thiserror 2.0.27",
+ "time",
  "tinyvec",
  "tokio",
+ "tokio-rustls 0.26.4",
  "tracing",
  "url",
 ]
@@ -9489,6 +9488,8 @@ version = "0.26.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0bab31817bfb44672a252e97fe81cd0c18d1b2cf892108922f6818820df8c643"
 dependencies = [
+ "aws-lc-rs",
+ "bitflags 2.13.1",
  "data-encoding",
  "idna",
  "ipnet",
@@ -9497,7 +9498,9 @@ dependencies = [
  "prefix-trie",
  "rand 0.10.2",
  "ring",
+ "rustls-pki-types",
  "thiserror 2.0.27",
+ "time",
  "tinyvec",
  "tracing",
  "url",
@@ -9522,10 +9525,12 @@ dependencies = [
  "parking_lot",
  "rand 0.10.2",
  "resolv-conf",
+ "rustls 0.23.42",
  "smallvec",
  "system-configuration",
  "thiserror 2.0.27",
  "tokio",
+ "tokio-rustls 0.26.4",
  "tracing",
 ]
 
@@ -10594,7 +10599,7 @@ dependencies = [
 
 [[package]]
 name = "jobboard"
-version = "0.1.9"
+version = "0.1.10"
 dependencies = [
  "anyhow",
  "axum 0.8.9",
@@ -10604,7 +10609,6 @@ dependencies = [
  "lru 0.18.1",
  "mime_guess",
  "prost 0.14.4",
- "prost-build 0.14.4",
  "prost-types 0.14.4",
  "reqwest 0.13.4",
  "rust-embed",
@@ -10616,7 +10620,6 @@ dependencies = [
  "tokio-postgres",
  "tonic 0.14.6",
  "tonic-prost",
- "tonic-prost-build",
  "tower 0.5.3",
  "tower-http 0.7.0",
  "tracing",
@@ -12557,6 +12560,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4a5ff6bcca6c4867b1c4fd4ef63e4db7436ef363e0ad7531d1558856bae64f4"
 
 [[package]]
+name = "linked-hash-map"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0717cef1bc8b636c6e1c1bbdefc09e6322da8a9321966e8928ef80d20f7f770f"
+
+[[package]]
 name = "linkme"
 version = "0.3.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12698,6 +12707,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lru-cache"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "31e24f1ad8321ca0e8a1e0ac13f23cb668e6f5466c2c57319f6a5cf1cc8e3b1c"
+dependencies = [
+ "linked-hash-map",
+]
+
+[[package]]
 name = "lru-slab"
 version = "0.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -12742,17 +12760,21 @@ checksum = "670fdfda89751bc4a84ac13eaa63e205cf0fd22b4c9a5fbfa085b63c1f1d3a30"
 
 [[package]]
 name = "mail"
-version = "0.1.0"
+version = "0.1.4"
 dependencies = [
  "anyhow",
  "axum 0.8.9",
  "dotenvy",
  "http-body-util",
  "jedi",
+ "jsonwebtoken",
+ "kbve-proto",
+ "mail-auth",
  "mail-builder",
- "mail-parser",
+ "mail-parser 0.11.9",
  "mail-send",
  "reqwest 0.13.4",
+ "rustls 0.23.42",
  "serde",
  "serde_json",
  "serial_test",
@@ -12763,6 +12785,29 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "uuid",
+]
+
+[[package]]
+name = "mail-auth"
+version = "0.16.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0958879a03728fa801c2a391d4c3462ecc11c9eb4e7b45bf93d917ab9e3f2a75"
+dependencies = [
+ "aws-lc-rs",
+ "aws-lc-sys 0.47.0",
+ "encodify",
+ "getrandom 0.2.17",
+ "getrandom 0.4.3",
+ "hashify 0.3.3",
+ "hickory-resolver",
+ "idna",
+ "mail-parser 1.1.2",
+ "memchr",
+ "rustls-pki-types",
+ "serde",
+ "serde_json",
+ "simdutf8",
+ "similar",
 ]
 
 [[package]]
@@ -12781,7 +12826,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4ec00bda90c6e645a54506c630c2820cd6b1890cfd2b0a169b50f74b2b8c7c86"
 dependencies = [
  "encoding_rs",
- "hashify",
+ "hashify 0.2.9",
+]
+
+[[package]]
+name = "mail-parser"
+version = "1.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4829854403a7f51f98df2a6d82eb772f808bb5e47b00bf3d553b2bbe85d76475"
+dependencies = [
+ "encodify",
+ "encoding_rs",
+ "hashify 0.3.3",
+ "memchr",
+ "simdutf8",
 ]
 
 [[package]]
@@ -12929,6 +12987,25 @@ name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+
+[[package]]
+name = "memesh-web"
+version = "0.2.4"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "num_cpus",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "socket2 0.6.5",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
 
 [[package]]
 name = "memmap2"
@@ -18021,6 +18098,15 @@ dependencies = [
  "tokio-tungstenite 0.29.0",
  "tracing",
  "ulid",
+]
+
+[[package]]
+name = "similar"
+version = "3.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2bfe70f49889649adf3570fc2c89c7c8a858f05539d5b5befe3707c66483f24e"
+dependencies = [
+ "bstr",
 ]
 
 [[package]]

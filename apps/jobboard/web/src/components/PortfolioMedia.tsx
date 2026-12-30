@@ -5,13 +5,26 @@
 import { useState } from 'react';
 import type { Media, PortfolioItem } from '../api/types';
 import { TagRow } from './ui';
+import {
+	EMBED_REFERRER_POLICY,
+	ITCH_SANDBOX,
+	YOUTUBE_SANDBOX,
+	itchEmbedUrl,
+	parseHttps,
+	safeAssetUrl,
+	youtubeEmbedUrl,
+} from './portfolioUrl';
 
 function ClickToPlay({
 	media,
 	src,
+	poster,
+	sandbox,
 }: {
 	media: Media;
 	src: string;
+	sandbox: string;
+	poster: string | null;
 }) {
 	const [playing, setPlaying] = useState(false);
 	if (playing) {
@@ -19,6 +32,8 @@ function ClickToPlay({
 			<iframe
 				src={src}
 				title={media.caption}
+				sandbox={sandbox}
+				referrerPolicy={EMBED_REFERRER_POLICY}
 				allow="autoplay; fullscreen; encrypted-media"
 				allowFullScreen
 				className="aspect-video w-full rounded-lg border border-zinc-800"
@@ -30,8 +45,8 @@ function ClickToPlay({
 			type="button"
 			onClick={() => setPlaying(true)}
 			style={
-				media.poster_url
-					? { backgroundImage: `url(${media.poster_url})` }
+				poster
+					? { backgroundImage: `url(${JSON.stringify(poster)})` }
 					: undefined
 			}
 			className="group relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-lg border border-zinc-800 bg-zinc-900 bg-cover bg-center">
@@ -48,41 +63,74 @@ function ClickToPlay({
 	);
 }
 
-function MediaView({ media }: { media: Media }) {
+export function MediaView({ media }: { media: Media }) {
+	const url = safeAssetUrl(media.url);
+	const poster = safeAssetUrl(media.poster_url);
 	switch (media.kind) {
 		case 'image':
+			if (!url) return null;
 			return (
 				<img
-					src={media.url}
+					src={url}
 					alt={media.caption}
 					loading="lazy"
-					className="w-full rounded-lg border border-zinc-800 object-cover"
+					referrerPolicy="no-referrer"
+					className="aspect-video w-full rounded-lg border border-zinc-800 bg-zinc-900 object-cover"
 				/>
 			);
 		case 'video':
+			if (!url) return null;
 			return (
 				<video
 					controls
-					poster={media.poster_url}
-					src={media.url}
+					poster={poster ?? undefined}
+					src={url}
 					className="aspect-video w-full rounded-lg border border-zinc-800 bg-black"
 				/>
 			);
 		case 'audio':
+			if (!url) return null;
 			return (
 				<div className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4">
-					<audio controls src={media.url} className="w-full" />
+					<audio controls src={url} className="w-full" />
 				</div>
 			);
-		case 'youtube':
+		case 'youtube': {
+			const src = youtubeEmbedUrl(media.url);
+			if (!src) return null;
 			return (
 				<ClickToPlay
 					media={media}
-					src={`https://www.youtube-nocookie.com/embed/${media.url}?autoplay=1`}
+					src={src}
+					poster={poster}
+					sandbox={YOUTUBE_SANDBOX}
 				/>
 			);
-		case 'itch':
-			return <ClickToPlay media={media} src={media.url} />;
+		}
+		case 'itch': {
+			const src = itchEmbedUrl(media.url);
+			if (src) {
+				return (
+					<ClickToPlay
+						media={media}
+						src={src}
+						poster={poster}
+						sandbox={ITCH_SANDBOX}
+					/>
+				);
+			}
+			const link = parseHttps(media.url);
+			if (!link) return null;
+			return (
+				<a
+					href={link.href}
+					target="_blank"
+					rel="noopener noreferrer nofollow"
+					className="block rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 text-sm text-quest-400 underline">
+					{media.caption || link.hostname}
+				</a>
+			);
+		}
 		default:
 			return null;
 	}

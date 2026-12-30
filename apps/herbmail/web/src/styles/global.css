@@ -1,33 +1,77 @@
 @layer base, starlight, theme, components, utilities, my-overrides;
 
+@import './tokens.css';
+@import './base.css' layer(base);
 @import '@astrojs/starlight-tailwind';
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 
-:root {
-  --sl-color-accent-low: #f0fdf4;
-  --sl-color-accent: #22c55e;
-  --sl-color-accent-high: #15803d;
-  --sl-color-text-accent: #16a34a;
-  --sl-color-link: #22c55e;
-  --sl-color-link-hover: #4ade80;
-  --sl-color-bg-accent: #dcfce7;
-  --sl-color-code-bg: #052e16;
-  --sl-color-border: #86efac;
-}
-
-:root[data-theme='dark'] {
-  --sl-color-accent-low: #052e16;
-  --sl-color-accent: #22c55e;
-  --sl-color-accent-high: #86efac;
-  --sl-color-text-accent: #4ade80;
-  --sl-color-link: #4ade80;
-  --sl-color-link-hover: #86efac;
-  --sl-color-bg-accent: #14532d;
-  --sl-color-code-bg: #052e16;
-  --sl-color-border: #166534;
+/* docs, search and the inbox read --sl-*; one mapping keeps every route on the tokens */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+  --sl-font: var(--font-body);
+  --sl-font-mono: var(--font-outlier);
+  --sl-color-white: var(--color-ink);
+  --sl-color-gray-1: var(--color-ink-2);
+  --sl-color-gray-2: var(--color-ink-2);
+  --sl-color-gray-3: var(--color-muted);
+  --sl-color-gray-4: var(--color-ink-3);
+  --sl-color-gray-5: var(--color-rule);
+  --sl-color-gray-6: var(--color-paper-3);
+  --sl-color-gray-7: var(--color-paper-2);
+  --sl-color-black: var(--color-paper);
+  --sl-color-accent-low: var(--color-accent-soft);
+  --sl-color-accent: var(--color-accent);
+  --sl-color-accent-high: var(--color-accent-soft-ink);
+  --sl-color-text-accent: var(--color-ink);
+  --sl-color-text-invert: var(--color-accent-ink);
+  --sl-color-bg: var(--color-paper);
+  --sl-color-bg-nav: var(--color-paper);
+  --sl-color-bg-sidebar: var(--color-paper);
+  --sl-color-bg-inline-code: var(--color-paper-3);
+  --sl-color-bg-accent: var(--color-accent-soft);
+  --sl-color-hairline: var(--color-rule);
+  --sl-color-hairline-light: var(--color-rule-2);
+  --sl-color-hairline-shade: var(--color-rule);
+  --sl-color-link: var(--color-ink);
+  --sl-color-link-hover: var(--color-accent);
+  --sl-color-code-bg: var(--color-paper-2);
+  --sl-color-border: var(--color-rule);
+  --sl-nav-height: var(--nav-height);
 }
 
 @layer my-overrides {
+  .sl-markdown-content a {
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.16em;
+  }
+  .sl-markdown-content a:hover {
+    color: var(--color-ink);
+    text-decoration-color: var(--color-accent);
+  }
+}
 
+/* cross-document, not ClientRouter: prepaint scripts and client:only islands rely on a real page load */
+@view-transition {
+  navigation: auto;
+}
+header.header {
+  view-transition-name: hm-header;
+}
+.sidebar-pane {
+  view-transition-name: hm-sidebar;
+}
+::view-transition-group(*) {
+  animation-duration: var(--dur-short);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root) {
+  animation-duration: var(--dur-micro);
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }

@@ -3,6 +3,9 @@
 packages:
     - 'apps/arcade'
     - 'apps/cityvote'
+    - 'apps/herbmail'
+    - 'apps/jobboard'
+    - 'apps/memesh'
     - 'packages/astro'
     - 'packages/chat'
     - 'packages/core'
@@ -23,8 +26,10 @@ catalog:
     '@astrojs/check': ^0.9.12
     # 8.2 needs a newer markdown-satteri than Starlight takes.
     '@astrojs/mdx': 8.1.6
+    '@astrojs/react': ^7.1.11
     '@astrojs/rss': ^4.0.20
     '@astrojs/sitemap': ^3.7.5
+    '@astrojs/starlight': ^0.43.4
     '@bufbuild/protobuf': ^2.16.0
     '@nanostores/persistent': ^1.3.5
     '@nanostores/react': ^2.0.1

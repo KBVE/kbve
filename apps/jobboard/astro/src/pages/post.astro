@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { PostGig } from '../islands/Session';
+---
+
+<Base
+	title="Post a gig — KBVE Jobs"
+	description="Post game-dev work to vetted specialists."
+	path="/post">
+	<PostGig client:only="react">
+		<div slot="fallback" class="mx-auto h-[48rem] max-w-3xl" aria-busy="true">
+		</div>
+	</PostGig>
+</Base>

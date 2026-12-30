@@ -1,0 +1,58 @@
+---
+// One message's route, drawn: the envelope rides offset-path, so the whole
+// scene is CSS on inline SVG with no script and no image to fetch.
+const IN = 'M114 68 C114 110 240 90 240 128 L240 258 L300 286 C300 330 371 310 371 346';
+const OUT = 'M440 346 C478 230 330 40 204 46';
+---
+
+<figure class="hm-scene" role="img" aria-label="A message from ana@example.com passes SPF, DKIM and DMARC, lands in your herbmail inbox, a webhook tells your agent, and your agent replies through the API.">
+  <svg viewBox="0 0 480 410" aria-hidden="true" focusable="false">
+    <g class="hm-scene__rails">
+      <path d="M114 68 C114 110 240 90 240 128" />
+      <path d="M240 172 L240 230" />
+      <path d="M300 286 C300 330 371 310 371 346" />
+      <path class="hm-scene__reply" d={OUT} />
+    </g>
+    <g class="hm-scene__flow">
+      <path d="M114 68 C114 110 240 90 240 128" />
+      <path d="M240 172 L240 230" />
+      <path d="M300 286 C300 330 371 310 371 346" />
+      <path class="hm-scene__reply" d={OUT} />
+    </g>
+
+    <text class="hm-scene__label" x="352" y="312">webhook</text>
+    <text class="hm-scene__label hm-scene__label--accent hm-scene__label--end" x="436" y="208">reply · API</text>
+
+    <g class="hm-scene__env hm-scene__env--in" style={`offset-path: path('${IN}')`}>
+      <rect x="-10" y="-7" width="20" height="14" rx="2" /><path d="M-10 -7 L0 1 L10 -7" />
+    </g>
+    <g class="hm-scene__env hm-scene__env--out" style={`offset-path: path('${OUT}')`}>
+      <rect x="-10" y="-7" width="20" height="14" rx="2" /><path d="M-10 -7 L0 1 L10 -7" />
+    </g>
+
+    <g class="hm-scene__node hm-scene__node--from">
+      <rect x="24" y="24" width="180" height="44" rx="10" />
+      <text x="114" y="51">ana@example.com</text>
+    </g>
+    <g class="hm-scene__node hm-scene__node--check">
+      <rect x="124" y="128" width="232" height="44" rx="10" />
+      <path class="hm-scene__tick" d="M142 150 l6 6 l12 -13" />
+      <text x="252" y="155">SPF · DKIM · DMARC</text>
+    </g>
+    <g class="hm-scene__node hm-scene__node--inbox">
+      <rect class="hm-scene__ring" x="120" y="230" width="240" height="56" rx="14" />
+      <rect x="120" y="230" width="240" height="56" rx="14" />
+      <text x="240" y="263"><tspan data-hm-scene-name>you</tspan>@herbmail.com</text>
+    </g>
+    <g class="hm-scene__node hm-scene__node--agent">
+      <rect x="286" y="346" width="170" height="44" rx="10" />
+      <text x="371" y="373">your agent</text>
+    </g>
+  </svg>
+  <script is:inline>
+    try {
+      const name = localStorage.getItem('hm-username');
+      if (name) document.currentScript.parentElement.querySelector('[data-hm-scene-name]').textContent = name;
+    } catch {}
+  </script>
+</figure>

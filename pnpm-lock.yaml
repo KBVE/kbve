@@ -170,12 +170,18 @@ catalogs:
     '@astrojs/mdx':
       specifier: 8.1.6
       version: 8.1.6
+    '@astrojs/react':
+      specifier: ^7.1.11
+      version: 7.1.11
     '@astrojs/rss':
       specifier: ^4.0.20
       version: 4.0.20
     '@astrojs/sitemap':
       specifier: ^3.7.5
       version: 3.7.8
+    '@astrojs/starlight':
+      specifier: ^0.43.4
+      version: 0.43.4
     '@bufbuild/protobuf':
       specifier: ^2.16.0
       version: 2.17.0
@@ -673,7 +679,7 @@ importers:
         specifier: ^2.1.9
         version: 2.1.9
       '@astrojs/react':
-        specifier: ^7.1.9
+        specifier: ^7.1.11
         version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
       '@astrojs/rss':
         specifier: ^4.0.20
@@ -682,7 +688,7 @@ importers:
         specifier: ^3.7.4
         version: 3.7.8
       '@astrojs/starlight':
-        specifier: ^0.43.2
+        specifier: ^0.43.4
         version: 0.43.4(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
       '@astrojs/starlight-tailwind':
         specifier: ^5.0.0
@@ -1109,6 +1115,264 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
+
+  apps/herbmail:
+    dependencies:
+      '@astrojs/react':
+        specifier: 'catalog:'
+        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/sitemap':
+        specifier: ^3.7.5
+        version: 3.7.8
+      '@astrojs/starlight':
+        specifier: 'catalog:'
+        version: 0.43.4(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+      '@astrojs/starlight-tailwind':
+        specifier: ^5.0.0
+        version: 5.0.0(@astrojs/starlight@0.43.4(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(tailwindcss@4.3.5)
+      '@kbve/astro':
+        specifier: workspace:*
+        version: link:../../packages/astro
+      '@kbve/droid':
+        specifier: workspace:*
+        version: link:../../packages/droid
+      '@nanostores/react':
+        specifier: 'catalog:'
+        version: 2.0.1(nanostores@1.5.5)(react@19.3.1)
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.5(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      dompurify:
+        specifier: ^3.5.1
+        version: 3.5.2
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      nanostores:
+        specifier: 'catalog:'
+        version: 1.5.5
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(prettier-plugin-astro@0.14.1)(prettier@3.10.3)(typescript@6.0.3)
+      '@tailwindcss/postcss':
+        specifier: ^4.3.3
+        version: 4.3.5
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      cssnano:
+        specifier: ^9.9.0
+        version: 9.9.0(postcss@8.5.35)
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3
+      postcss:
+        specifier: ^8.5.28
+        version: 8.5.35
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(happy-dom@20.14.3)(jsdom@30.1.3)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+
+  apps/jobboard:
+    dependencies:
+      '@astrojs/react':
+        specifier: 'catalog:'
+        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      '@hcaptcha/react-hcaptcha':
+        specifier: ^2.0.2
+        version: 2.2.0
+      '@hookform/resolvers':
+        specifier: ^5.9.1
+        version: 5.9.1(@sinclair/typebox@0.27.10)(@standard-schema/spec@1.1.0)(ajv-formats@2.1.1(ajv@8.20.0))(ajv@8.20.0)(joi@17.13.4)(react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1))(typanion@3.14.0)(valibot@1.6.0(typescript@6.0.3))(zod@4.6.7)
+      '@kbve/astro':
+        specifier: workspace:*
+        version: link:../../packages/astro
+      '@kbve/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@kbve/droid':
+        specifier: workspace:*
+        version: link:../../packages/droid
+      '@kbve/fx':
+        specifier: workspace:*
+        version: link:../../packages/fx
+      '@kbve/observ':
+        specifier: workspace:*
+        version: link:../../packages/observ
+      '@kbve/proto':
+        specifier: workspace:*
+        version: link:../../packages/proto-zod
+      '@supabase/supabase-js':
+        specifier: 'catalog:'
+        version: 2.121.0(@opentelemetry/api@1.9.0)
+      '@tanstack/react-query':
+        specifier: ^5.104.3
+        version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
+      '@tanstack/react-query-persist-client':
+        specifier: ^5.104.3
+        version: 5.109.0(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(@types/react@19.3.4)(react@19.3.1)
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      comlink:
+        specifier: 'catalog:'
+        version: 4.4.2
+      dexie:
+        specifier: 'catalog:'
+        version: 4.4.7
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      react-hook-form:
+        specifier: ^7.90.0
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
+      typegpu:
+        specifier: 'catalog:'
+        version: 0.12.8
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.5(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      '@testing-library/react':
+        specifier: 'catalog:'
+        version: 16.3.3(@testing-library/dom@10.4.0)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      '@webgpu/types':
+        specifier: ^0.1.60
+        version: 0.1.74
+      jsdom:
+        specifier: 'catalog:'
+        version: 30.1.3
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vite:
+        specifier: 8.4.6
+        version: 8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(happy-dom@20.14.3)(jsdom@30.1.3)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+
+  apps/memesh:
+    dependencies:
+      '@astrojs/react':
+        specifier: 'catalog:'
+        version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      '@astrojs/starlight':
+        specifier: 'catalog:'
+        version: 0.43.4(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3)
+      '@astrojs/starlight-tailwind':
+        specifier: ^5.0.0
+        version: 5.0.0(@astrojs/starlight@0.43.4(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(astro@7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))(supports-color@10.2.2)(typescript@6.0.3))(tailwindcss@4.3.5)
+      '@kbve/astro':
+        specifier: workspace:*
+        version: link:../../packages/astro
+      '@kbve/droid':
+        specifier: workspace:*
+        version: link:../../packages/droid
+      '@nanostores/react':
+        specifier: 'catalog:'
+        version: 2.0.1(nanostores@1.5.5)(react@19.3.1)
+      '@react-spring/web':
+        specifier: ^10.1.2
+        version: 10.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@tailwindcss/vite':
+        specifier: ^4.3.3
+        version: 4.3.5(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
+      astro:
+        specifier: 'catalog:'
+        version: 7.5.3(@astrojs/markdown-remark@7.4.0(supports-color@10.2.2))(@planetscale/database@1.19.0)(@types/node@24.19.2)(@typescript-eslint/types@8.77.0)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1)
+      lucide-react:
+        specifier: 'catalog:'
+        version: 1.96.0(@types/react@19.3.4)(react@19.3.1)
+      nanostores:
+        specifier: 'catalog:'
+        version: 1.5.5
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      tailwindcss:
+        specifier: ^4.3.3
+        version: 4.3.5
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.12
+        version: 0.9.12(prettier-plugin-astro@0.14.1)(prettier@3.10.3)(typescript@6.0.3)
+      '@playwright/test':
+        specifier: ^1.64.1
+        version: 1.66.1
+      '@tailwindcss/postcss':
+        specifier: ^4.3.3
+        version: 4.3.5
+      '@types/node':
+        specifier: 'catalog:'
+        version: 24.19.2
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.4)
+      cssnano:
+        specifier: ^9.9.0
+        version: 9.9.0(postcss@8.5.35)
+      postcss:
+        specifier: ^8.5.28
+        version: 8.5.35
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.5(@opentelemetry/api@1.9.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(@vitest/ui@5.0.5)(happy-dom@20.14.3)(jsdom@30.1.3)(vite@8.4.6(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(less@4.1.3)(sass-embedded@1.100.0)(sass@1.101.0)(stylus@0.64.0(supports-color@10.2.2))(terser@5.51.4)(yaml@2.9.1))
 
   packages/astro:
     dependencies:
@@ -2362,6 +2626,10 @@ packages:
 
   '@colordx/core@5.8.0':
     resolution: {integrity: sha512-cG0QJAO6VkaRUlIb0zOzX9gfJgs1pjoOL9gZ/PK1kfvBs0GCkADu5oQh6gPxXgQnZ3gV575h+lQRC0NlMDTclA==}
+
+  '@colordx/core@7.6.1':
+    resolution: {integrity: sha512-sp827Ru6AUeNPUvpdxtjONhD+YZxsM1ilwSP4f5rSt6XHMtfOK9OhavfjHik0iwfJKXNRmveEtcbQujA42y07Q==}
+    engines: {node: '>=18'}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -7488,6 +7756,12 @@ packages:
     peerDependencies:
       postcss: ^8.5.26
 
+  cssnano@9.9.0:
+    resolution: {integrity: sha512-JS914Th2NRk2979JHJvbE3UjPtLmyXtPnr23NNul9BOQwEt9r/A2aM1STrKtKHAPc3XRaUDwMoqkXnjEpgHkAw==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.29
+
   csso@5.0.5:
     resolution: {integrity: sha512-0LrrStPOdJj+SPCCrGhzryycLjwcgUSHBtxNA8aIDxf0GLsRh1cKYhB00Gd1lDOS4yGH69+SNn13+TWbVHETFQ==}
     engines: {node: ^10 || ^12.20.0 || ^14.13.0 || >=15.0.0, npm: '>=7.0.0'}
@@ -11073,6 +11347,12 @@ packages:
     peerDependencies:
       postcss: '>=8.5.26'
 
+  postcss-calc@11.3.2:
+    resolution: {integrity: sha512-qwooNFA5aOoBR85H+crJPvY6E0U7e42m9HAPsJdsnbnBtM3lxFb/z2UPR8f/A34Ae7Lvt5pN5N50BZJ3eQIJyQ==}
+    engines: {node: ^22.22.3 || ^24.15 || >=26.0}
+    peerDependencies:
+      postcss: ^8.5.35
+
   postcss-colormin@9.0.1:
     resolution: {integrity: sha512-/8WaNRLUjWK+6HAajWzn3k4jihM/hieGvVMc7DMiwDquXlF2NNxrfP/57PxlZ0dWgYgvs15b+P9gQRIoppGkIg==}
     engines: {node: ^22.22.3 || ^24.15.0 || >=26.0}
@@ -13015,9 +13295,6 @@ packages:
   typed-array-length@1.0.7:
     resolution: {integrity: sha512-3KS2b+kL7fsuk/eJZ7EQdnEmQoaho/r6KUef7hxvltNA5DR8NAUM+8wJMbJyZ4G9/7i3v5zPBIMN5aybAh2/Jg==}
     engines: {node: '>= 0.4'}
-
-  typed-binary@4.3.3:
-    resolution: {integrity: sha512-W2hLsSzt3k/tg38gDE4Fn/QiwcoqGuUHBc2cb3mXuH7KcYxe/GM57vzW14s2/bawB4R5knGgGq8Xb57vsaJ4Sg==}
 
   typed-binary@4.3.5:
     resolution: {integrity: sha512-irziT9zxcyZs8TawuZBab1kQTACM3Q6wGWDh/a5IB2iWbueu+jbkN5ofoSvp28Em1w4ZEa7y44Jx7pHmgBGZdw==}
@@ -15198,6 +15475,8 @@ snapshots:
       w3c-keyname: 2.2.8
 
   '@colordx/core@5.8.0': {}
+
+  '@colordx/core@7.6.1': {}
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -21135,6 +21414,15 @@ snapshots:
       cssnano-preset-default: 9.0.2(postcss@8.5.35)
       postcss: 8.5.35
 
+  cssnano@9.9.0(postcss@8.5.35):
+    dependencies:
+      '@colordx/core': 7.6.1
+      '@csstools/css-tokenizer': 4.0.3
+      browserslist: 4.30.0
+      caniuse-api: 4.0.0
+      postcss: 8.5.35
+      postcss-calc: 11.3.2(postcss@8.5.35)
+
   csso@5.0.5:
     dependencies:
       css-tree: 2.2.1
@@ -25586,6 +25874,11 @@ snapshots:
       '@csstools/css-tokenizer': 4.0.3
       postcss: 8.5.35
 
+  postcss-calc@11.3.2(postcss@8.5.35):
+    dependencies:
+      '@csstools/css-tokenizer': 4.0.3
+      postcss: 8.5.35
+
   postcss-colormin@9.0.1(postcss@8.5.35):
     dependencies:
       '@colordx/core': 5.8.0
@@ -27911,8 +28204,6 @@ snapshots:
       possible-typed-array-names: 1.1.0
       reflect.getprototypeof: 1.0.10
 
-  typed-binary@4.3.3: {}
-
   typed-binary@4.3.5: {}
 
   typegpu@0.12.12:
@@ -27925,7 +28216,7 @@ snapshots:
     dependencies:
       tinyest: 0.3.4
       tsover-runtime: 0.0.7
-      typed-binary: 4.3.3
+      typed-binary: 4.3.5
 
   typesafe-path@0.2.2: {}
 

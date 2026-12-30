@@ -1,11 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { createGig, fetchTaxonomy } from '../api/client';
 import type { BudgetType, CreateGigInput, LocationPref } from '../api/types';
-import { Button, EmptyState } from '../components/ui';
+import {
+	Button,
+	EmptyState,
+	ErrorNote,
+	ListPending,
+	Spinner,
+} from '../components/ui';
 import {
 	fieldCls,
 	labelCls,
@@ -59,11 +64,10 @@ const postGigSchema = z
 type PostGigValues = z.infer<typeof postGigSchema>;
 
 export function PostGigPage() {
-	const { user } = useAuth();
-	const navigate = useNavigate();
+	const { user, loading, error } = useAuth();
 	const queryClient = useQueryClient();
 
-	const { data: taxData } = useQuery({
+	const tags = useQuery({
 		queryKey: ['taxonomy', GAME_DEV_ID],
 		queryFn: () => fetchTaxonomy(GAME_DEV_ID),
 	});
@@ -96,9 +100,11 @@ export function PostGigPage() {
 		mutationFn: (input: CreateGigInput) => createGig(input),
 		onSuccess: (gig) => {
 			queryClient.invalidateQueries({ queryKey: ['gigs'] });
-			navigate({ to: '/gigs/$gigId', params: { gigId: gig.id } });
+			location.assign(`/gigs/${encodeURIComponent(gig.id)}`);
 		},
 	});
+
+	if (loading) return <Spinner label="Loading…" />;
 
 	if (!user) {
 		return (
@@ -108,15 +114,17 @@ export function PostGigPage() {
 					hint="Browsing is open to everyone — sign in when you're ready to hire."
 				/>
 				<div className="text-center">
-					<Link
-						to="/login"
+					<a
+						href="/login"
 						className="inline-block rounded-lg bg-quest-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-quest-400">
 						Log in
-					</Link>
+					</a>
 				</div>
 			</div>
 		);
 	}
+
+	if (error) return <ErrorNote error={error} />;
 
 	if (!user.can_post) {
 		return (
@@ -129,7 +137,7 @@ export function PostGigPage() {
 		);
 	}
 
-	const tax = taxData?.taxonomy ?? [];
+	const tax = tags.data?.taxonomy ?? [];
 	const groups: [string, number][] = [
 		['Discipline', 1],
 		['Engine / Tool', 2],
@@ -139,22 +147,20 @@ export function PostGigPage() {
 	const toggle = (id: number) =>
 		setValue(
 			'tagIds',
-			tagIds.includes(id)
-				? tagIds.filter((x) => x !== id)
-				: [...tagIds, id],
+			tagIds.includes(id) ? tagIds.filter((x) => x !== id) : [...tagIds, id],
 			{ shouldDirty: true },
 		);
 
 	const onSubmit = (v: PostGigValues) => {
+		const cents = (amount: string) =>
+			v.budget_type === 0 ? 0 : Math.round(Number(amount || 0) * 100);
 		mutation.mutate({
 			title: v.title.trim(),
 			summary: v.summary.trim(),
 			description: v.description.trim(),
 			budget_type: v.budget_type as BudgetType,
-			budget_min: Math.round(Number(v.budget_min || 0) * 100),
-			budget_max: Math.round(
-				Number(v.budget_max || v.budget_min || 0) * 100,
-			),
+			budget_min: cents(v.budget_min),
+			budget_max: cents(v.budget_max || v.budget_min),
 			currency: 'USD',
 			location_pref: v.location_pref as LocationPref,
 			deadline: v.deadline ? new Date(v.deadline).toISOString() : null,
@@ -166,8 +172,7 @@ export function PostGigPage() {
 		<div className="mx-auto max-w-2xl">
 			<h1 className="font-display text-2xl font-bold">Post a gig</h1>
 			<p className="mt-1 text-sm text-zinc-400">
-				Describe the work. Vetted talent will apply with their
-				portfolio.
+				Describe the work. Vetted talent will apply with their portfolio.
 			</p>
 
 			<form
@@ -256,14 +261,11 @@ export function PostGigPage() {
 					</div>
 					<div>
 						<label className={labelCls}>Deadline (optional)</label>
-						<input
-							type="date"
-							className={fieldCls}
-							{...register('deadline')}
-						/>
+						<input type="date" className={fieldCls} {...register('deadline')} />
 					</div>
 				</div>
 
+				<ListPending query={tags} what="disciplines, tools and skills" />
 				{groups.map(([title, kind]) => {
 					const items = tax.filter((t) => t.kind === kind);
 					if (!items.length) return null;
@@ -299,11 +301,11 @@ export function PostGigPage() {
 				)}
 
 				<div className="flex items-center gap-3 pt-2">
-					<Button type="submit" disabled={mutation.isPending}>
+					<Button type="submit" disabled={mutation.isPending || !tags.data}>
 						{mutation.isPending ? 'Posting…' : 'Publish gig'}
 					</Button>
 					<span className="text-xs text-zinc-500">
-						Goes live immediately (mock).
+						Goes live immediately.
 					</span>
 				</div>
 			</form>

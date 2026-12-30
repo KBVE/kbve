@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { Dashboard } from '../islands/Session';
+---
+
+<Base
+	title="Dashboard — KBVE Jobs"
+	description="Your gigs, applications and profile on KBVE Jobs."
+	path="/dashboard"
+	noindex
+	bare>
+	<Dashboard client:only="react">
+		<div
+			slot="fallback"
+			class="flex min-h-screen items-center justify-center text-sm text-zinc-500"
+			aria-busy="true">
+			Loading…
+		</div>
+	</Dashboard>
+</Base>

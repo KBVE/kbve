@@ -1,0 +1,430 @@
+---
+// The photo cycle and scroll fade used to be a React island that rendered
+// null -- a component whose whole body was one useEffect, paid for with the
+// framework runtime on the one page a visitor lands on first. It is a module
+// script now; the markup below is what it attaches to.
+const FIRST = 'https://images.unsplash.com/photo-1443890923422-7819ed4101c0?auto=format&fit=crop&w=1400&q=80';
+---
+
+<link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+
+<section
+	id="hero"
+	class="hero-section"
+	style={`background-image: url('${FIRST}');`}>
+	<canvas id="hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+	<div class="hero-overlay" aria-hidden="true"></div>
+	<div class="hero-content">
+		<p class="hero-label hero-animate hero-delay-1">
+			Where memes come to life
+		</p>
+		<h1 class="hero-title hero-animate hero-delay-2">Meme.sh</h1>
+		<p class="hero-tagline hero-animate hero-delay-3">
+			Discover, share, and react to the internet's finest memes
+		</p>
+		<div class="hero-actions hero-animate hero-delay-4">
+			<a href="/feed" class="hero-cta-primary">
+				Browse Feed
+				<svg
+					xmlns="http://www.w3.org/2000/svg"
+					width="18"
+					height="18"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true">
+					<path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path>
+				</svg>
+			</a>
+			<a href="/auth" class="hero-cta-secondary">Sign In</a>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* ── Layout ─────────────────────────────────────── */
+	.hero-section {
+		position: relative;
+		width: 100%;
+		/* svh, not vh: on a phone vh is the viewport with the browser chrome
+		   retracted, so the CTAs sat under the address bar until you scrolled. */
+		height: 100svh;
+		min-height: 34rem;
+		background-position: 50% 50%;
+		background-repeat: no-repeat;
+		background-size: cover;
+		backface-visibility: hidden;
+		overflow: hidden;
+		will-change: opacity;
+	}
+
+	@media (min-width: 640px) {
+		.hero-section {
+			background-position: 50% 0;
+		}
+	}
+
+	.hero-canvas {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		width: 100%;
+		height: 100%;
+		display: none;
+		image-rendering: -moz-crisp-edges;
+		image-rendering: pixelated;
+		image-rendering: crisp-edges;
+		pointer-events: none;
+	}
+
+	.hero-overlay {
+		position: absolute;
+		inset: 0;
+		/* Two layers: the brand wash, and a scrim weighted to where the text
+		   is. The wash alone left white-on-white where the photo blows out --
+		   the city lights behind the CTAs are the usual offender. */
+		background:
+			linear-gradient(
+				to top,
+				rgba(3, 18, 25, 0.85) 0%,
+				rgba(3, 18, 25, 0.35) 45%,
+				rgba(3, 18, 25, 0) 75%
+			),
+			linear-gradient(
+				135deg,
+				rgba(8, 51, 68, 0.75) 0%,
+				rgba(6, 182, 212, 0.25) 50%,
+				rgba(14, 116, 144, 0.6) 100%
+			);
+		z-index: 1;
+	}
+
+	.hero-content {
+		position: relative;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		height: 100%;
+		padding: 2rem 2.5rem 4rem;
+		box-sizing: border-box;
+	}
+
+	@media (min-width: 640px) {
+		.hero-content {
+			justify-content: center;
+			padding: 3rem 4rem;
+		}
+	}
+
+	/* ── Typography ─────────────────────────────────── */
+	.hero-label {
+		color: rgba(255, 255, 255, 0.8);
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.35em;
+		text-transform: uppercase;
+		margin: 0 0 1rem;
+	}
+
+	/* One word, so it may not break: at 390px the old 17vw against a width of
+	   85% broke the brand across two lines as "Meme.s / h". */
+	.hero-title {
+		color: white;
+		font-size: clamp(3rem, 14vw, 10rem);
+		font-weight: 800;
+		letter-spacing: -0.02em;
+		line-height: 1;
+		margin: 0 0 1rem;
+		white-space: nowrap;
+	}
+
+	@media (min-width: 640px) {
+		.hero-title {
+			font-size: clamp(4rem, 10vw, 9rem);
+		}
+	}
+
+	.hero-tagline {
+		color: rgba(255, 255, 255, 0.7);
+		font-size: 1.125rem;
+		line-height: 1.5;
+		margin: 0 0 2rem;
+		max-width: 32rem;
+	}
+
+	/* ── CTAs ────────────────────────────────────────── */
+	.hero-actions {
+		display: flex;
+		gap: 1rem;
+		flex-wrap: wrap;
+	}
+
+	.hero-cta-primary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.875rem 2rem;
+		background: rgba(255, 255, 255, 0.9);
+		color: var(--sl-color-accent-high, #0e7490);
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-decoration: none;
+		border-radius: 0.5rem;
+		transition:
+			background 0.2s,
+			transform 0.2s;
+	}
+
+	.hero-cta-primary:hover {
+		background: white;
+		transform: translateY(-1px);
+	}
+
+	.hero-cta-secondary {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.875rem 2rem;
+		background: rgba(255, 255, 255, 0.12);
+		color: white;
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0.05em;
+		text-transform: uppercase;
+		text-decoration: none;
+		border-radius: 0.5rem;
+		border: 1px solid rgba(255, 255, 255, 0.25);
+		backdrop-filter: blur(4px);
+		transition:
+			background 0.2s,
+			transform 0.2s;
+	}
+
+	.hero-cta-secondary:hover {
+		background: rgba(255, 255, 255, 0.2);
+		transform: translateY(-1px);
+	}
+
+	/* ── Fade-in animations ─────────────────────────── */
+	.hero-animate {
+		opacity: 0;
+		transform: translate3d(-12px, 0, 0);
+		animation: heroFadeInLeft 0.75s cubic-bezier(0.2, 0.3, 0.25, 0.9)
+			forwards;
+	}
+
+	.hero-delay-1 {
+		animation-delay: 0.2s;
+	}
+	.hero-delay-2 {
+		animation-delay: 0.4s;
+	}
+	.hero-delay-3 {
+		animation-delay: 0.6s;
+	}
+	.hero-delay-4 {
+		animation-delay: 0.8s;
+	}
+
+	@keyframes heroFadeInLeft {
+		from {
+			opacity: 0;
+			transform: translate3d(-12px, 0, 0);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	/* Without this the hero is simply invisible to anyone who asked for less
+	   motion: the entrance state is opacity 0 and the animation that undoes it
+	   is what the preference turns off. */
+	@media (prefers-reduced-motion: reduce) {
+		.hero-animate {
+			opacity: 1;
+			transform: none;
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	// Bayer 8x8 ordered dither, normalised to [0,1): a pixel swaps to the
+	// incoming photo once the dissolve passes its threshold.
+	const BAYER = [
+		[0, 32, 8, 40, 2, 34, 10, 42],
+		[48, 16, 56, 24, 50, 18, 58, 26],
+		[12, 44, 4, 36, 14, 46, 6, 38],
+		[60, 28, 52, 20, 62, 30, 54, 22],
+		[3, 35, 11, 43, 1, 33, 9, 41],
+		[51, 19, 59, 27, 49, 17, 57, 25],
+		[15, 47, 7, 39, 13, 45, 5, 37],
+		[63, 31, 55, 23, 61, 29, 53, 21],
+	].map((row) => row.map((v) => v / 64));
+
+	const IDS = [
+		'1443890923422-7819ed4101c0',
+		'1706076463257-20b41d9519f0',
+		'1716045168176-15d310a01dc0',
+		'1600758208050-a22f17dc5bb9',
+	];
+	const url = (id: string) =>
+		`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1400&q=80`;
+
+	const SCALE = 4;
+	const CYCLE_MS = 8000;
+	const DISSOLVE_MS = 2000;
+
+	const hero = document.getElementById('hero');
+	const canvas = document.getElementById('hero-canvas') as HTMLCanvasElement | null;
+	const ctx = canvas?.getContext('2d', { alpha: false }) ?? null;
+
+	const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// Four photos at 1400px wide is most of a megabyte spent on decoration.
+	// Save-Data is the one signal a visitor gives us about that directly.
+	const frugal = (navigator as any).connection?.saveData === true;
+
+	if (hero && canvas && ctx) {
+		const cache = new Map<string, HTMLImageElement>();
+		let idx = 0;
+		let current: HTMLImageElement | null = null;
+		let raf = 0;
+		let timer = 0;
+
+		const load = (src: string) =>
+			new Promise<HTMLImageElement>((resolve, reject) => {
+				const img = new Image();
+				img.crossOrigin = 'anonymous';
+				img.onload = () => resolve(img);
+				img.onerror = reject;
+				img.src = src;
+			});
+
+		async function image(i: number) {
+			const id = IDS[i];
+			let img = cache.get(id);
+			if (!img) {
+				img = await load(url(id));
+				cache.set(id, img);
+			}
+			return img;
+		}
+
+		function resize() {
+			canvas!.width = Math.ceil(hero!.offsetWidth / SCALE);
+			canvas!.height = Math.ceil(hero!.offsetHeight / SCALE);
+		}
+
+		function drawCover(img: HTMLImageElement) {
+			const cw = canvas!.width;
+			const ch = canvas!.height;
+			const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+			const sw = cw / scale;
+			const sh = ch / scale;
+			ctx!.drawImage(
+				img,
+				(img.naturalWidth - sw) / 2,
+				(img.naturalHeight - sh) / 2,
+				sw,
+				sh,
+				0,
+				0,
+				cw,
+				ch,
+			);
+		}
+
+		const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+		function schedule() {
+			if (reduced || frugal || IDS.length < 2) return;
+			timer = window.setTimeout(transition, CYCLE_MS);
+		}
+
+		async function transition() {
+			const next = (idx + 1) % IDS.length;
+			const w = canvas!.width;
+			const h = canvas!.height;
+			const from = new Uint32Array(ctx!.getImageData(0, 0, w, h).data.buffer.slice(0));
+
+			let img: HTMLImageElement;
+			try {
+				img = await image(next);
+			} catch {
+				idx = next;
+				schedule();
+				return;
+			}
+
+			drawCover(img);
+			const to = new Uint32Array(ctx!.getImageData(0, 0, w, h).data.buffer.slice(0));
+			const out = ctx!.createImageData(w, h);
+			const out32 = new Uint32Array(out.data.buffer);
+			const t0 = performance.now();
+
+			const step = (now: number) => {
+				const raw = Math.min(1, (now - t0) / DISSOLVE_MS);
+				const progress = ease(raw);
+				for (let i = 0, len = out32.length; i < len; i++) {
+					out32[i] = progress > BAYER[((i / w) | 0) & 7][i % w & 7] ? to[i] : from[i];
+				}
+				ctx!.putImageData(out, 0, 0);
+				if (raw < 1) {
+					raf = requestAnimationFrame(step);
+				} else {
+					idx = next;
+					current = img;
+					schedule();
+				}
+			};
+			raf = requestAnimationFrame(step);
+		}
+
+		(async () => {
+			resize();
+			try {
+				current = await image(0);
+			} catch {
+				return; // the CSS background-image stays as the fallback
+			}
+			drawCover(current);
+			canvas!.style.display = 'block';
+			hero!.style.backgroundImage = 'none';
+			schedule();
+		})();
+
+		// Only the photo on screen is fetched up front. The old island
+		// preloaded all four before the first dissolve was due eight seconds
+		// later, which is the whole rotation paid for on first paint.
+		window.addEventListener('resize', () => {
+			cancelAnimationFrame(raf);
+			resize();
+			if (current) drawCover(current);
+		});
+
+		if (!reduced) {
+			let ticking = false;
+			window.addEventListener(
+				'scroll',
+				() => {
+					if (ticking) return;
+					ticking = true;
+					requestAnimationFrame(() => {
+						hero!.style.opacity = String(
+							Math.max(0, 1 - window.scrollY / hero!.offsetHeight),
+						);
+						ticking = false;
+					});
+				},
+				{ passive: true },
+			);
+		}
+	}
+</script>

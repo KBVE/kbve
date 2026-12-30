@@ -2,7 +2,6 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 
 layer: 'application'
 language: 'typescript'
-tags: ['vitest']
 
 # These specs only mean anything against the running container the `e2e` task
 # starts. The vitest preset's inherited `test` would run them with nothing

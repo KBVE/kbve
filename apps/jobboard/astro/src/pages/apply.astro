@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { Apply } from '../islands/Session';
+---
+
+<Base
+	title="Apply for membership — KBVE Jobs"
+	description="Both sides are vetted: apply to take or post game-dev work."
+	path="/apply">
+	<Apply client:only="react">
+		<div slot="fallback" class="mx-auto h-[48rem] max-w-3xl" aria-busy="true">
+		</div>
+	</Apply>
+</Base>

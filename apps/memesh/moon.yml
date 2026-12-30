@@ -1,0 +1,195 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# meme.sh — one project, one deployable.
+#
+#   web/      Astro/Starlight front end, builds static
+#   server/   Axum binary that serves web/dist and answers /api/v1
+#   e2e/      Playwright, drives the pair
+#
+# They ship as a single container on one port at one version, which is why they
+# are one project rather than the three the KBVE tree has. See README.md.
+#
+# moon runs tasks from the project root and offers no per-task working
+# directory -- `runFromWorkspaceRoot` is the only lever -- so the tools are
+# pointed at their subdirectory with their own flags instead: `astro --root
+# web`, a config path for vitest, `--config` for playwright.
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*',
+        ]
+
+tasks:
+    # Generates the Zod schemas the content collections validate against, so it
+    # has to run before anything type-checks or builds. Reads the canonical
+    # proto out of schemas/proto rather than carrying its own copy.
+    proto:
+        command: 'node apps/memesh/web/codegen/proto-to-zod.mjs'
+        toolchains: ['node']
+        inputs:
+            - '/schemas/proto/meme/meme.proto'
+            - 'web/codegen/proto-to-zod.mjs'
+        outputs: ['web/src/schemas/generated/meme.zod.ts']
+        options:
+            runFromWorkspaceRoot: true
+
+    build:
+        command: 'astro build --root web'
+        toolchains: ['node']
+        deps: ['~:proto']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/public/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['web/dist']
+
+    # Writes web/.astro/types.d.ts, which is where the `virtual:starlight/*`
+    # module declarations come from. `build` runs this itself; `check` does not,
+    # and without it every Starlight virtual import is an unresolved module.
+    sync:
+        command: 'astro sync --root web'
+        toolchains: ['node']
+        deps: ['~:proto']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                '@group(packages)',
+            ]
+        outputs: ['web/.astro']
+
+    check:
+        command: 'astro check --root web'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'web/.astro/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+
+    test:
+        command: 'vitest run --config web/vitest.config.ts'
+        toolchains: ['node']
+        deps: ['~:server-test']
+        inputs: ['web/src/**/*', 'web/vitest.config.ts', '@group(packages)']
+
+    # `astro check --root web` only sees web/, so the Playwright suite needs its
+    # own typecheck. It had one in the KBVE tree too, as part of being a
+    # separate project; folding it in here would otherwise have quietly dropped
+    # it.
+    check-e2e:
+        command: 'tsc --noEmit -p e2e/tsconfig.json'
+        toolchains: ['node']
+        inputs: ['e2e/**/*.ts', 'e2e/tsconfig.json']
+
+    # Playwright, against this project's own server. The config's webServer
+    # block runs `moon run memesh:server-dev`, which serves web/dist on 4321 and
+    # answers /api/v1.
+    #
+    # The KBVE tree could not express this: astro-memes, axum-memes and
+    # memes-e2e were three projects, axum-memes depended on the suite through
+    # its own e2e task, and the edge back would have closed a cycle that moon
+    # answers by refusing to build the graph at all. One project has no cycle
+    # to dodge. Cannot pass until server/ lands.
+    e2e:
+        command: 'playwright test --config=e2e/playwright.config.ts'
+        toolchains: ['node']
+        inputs: ['e2e/**/*']
+        options:
+            cache: false
+
+    # ── the server ──────────────────────────────────────────────────────────
+    #
+    # The axum that serves web/dist and answers /api/v1. Rust tasks in a project
+    # moon calls typescript, because the deployable is the pair: one image, one
+    # version, one port.
+    #
+    # `-p` and runFromWorkspaceRoot, because cargo must load the whole workspace
+    # to build one member of it.
+    server-check:
+        command: 'cargo check -p memesh-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # `lint`, `test` and `check` are the names CI runs, so the server goes by them too.
+    lint:
+        command: 'cargo clippy -p memesh-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p memesh-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # Serves web/dist on 4321, the port the image exposes and the e2e config
+    # waits on. Depends on the build: the server refuses to start without a dist
+    # to serve, which here catches a forgotten build rather than a mis-built
+    # image.
+    #
+    # No Supabase in the environment, so /api/v1 answers 503 with a sentence
+    # saying so. Export SUPABASE_URL, SUPABASE_ANON_KEY and
+    # SUPABASE_SERVICE_ROLE_KEY to drive the real thing.
+    server-dev:
+        command: 'cargo run -p memesh-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/memesh/web/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The same suite against the published container rather than a dev server.
+    # Reads the image tag out of server/Cargo.toml, so it runs what a release
+    # would actually ship.
+    e2e-docker:
+        command: 'playwright test --config=e2e/playwright.docker.config.ts'
+        toolchains: ['node']
+        inputs: ['e2e/**/*']
+        options:
+            cache: false

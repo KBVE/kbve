@@ -1,0 +1,275 @@
+---
+import { Copy } from 'lucide-react';
+import { MAIL_ENDPOINTS } from '@kbve/astro/mail/client';
+import { AGENT_PROMPT } from '../../lib/agentPrompt';
+// One list for every site's docs and llms.txt; the table keeps the first clause.
+const endpoints = MAIL_ENDPOINTS.map((e) => ({ ...e, purpose: e.summary.split(/[.:] /)[0] }));
+
+const mcpInstall = `claude mcp add --transport http kbve https://herbmail.com/mcp \\
+  --header "Authorization: Bearer $KBVE_KEY"`;
+const subject = 'Saturday raid times';
+const request = `curl https://herbmail.com/mail/inbox \\
+  -H "Authorization: Bearer $KBVE_KEY"`;
+const jsonHead = `{
+  "messages": [
+    {
+      "direction": "in",
+      "from_addr": "ana@example.com",
+      "to_addr": "username@herbmail.com",
+      "subject": "`;
+const jsonTail = `",
+      "received_at": "2026-11-14T08:40:00Z",
+      "has_body": true
+    }
+  ]
+}`;
+---
+
+<section class="hm-api not-content" aria-labelledby="hm-api-head">
+  <div class="hm-container">
+    <div class="hm-api__head">
+      <h2 id="hm-api-head">Your agents get the same API.</h2>
+      <p class="lead">A script or an agent sends an API key from your profile and works the mailbox the way you do, within the scopes you gave it. Revoke it and it stops.</p>
+    </div>
+
+    <div class="hm-split">
+      <figure class="hm-split__side">
+        <figcaption class="hm-split__label">In the browser</figcaption>
+        <div class="hm-mock" role="img" aria-label="One message in the inbox: from ana@example.com, Saturday raid times, In">
+          <div class="hm-mock__bar">
+            <span class="hm-mock__tab is-on">Inbox</span>
+            <span class="hm-mock__tab">Sent</span>
+            <span class="hm-mock__who">username@herbmail.com</span>
+          </div>
+          <ul class="hm-mock__list hm-split__list">
+            <li><b>ana@example.com</b><span><mark class="hm-split__mark">{subject}</mark></span><time>08:40</time><span class="tag tag--in">In</span></li>
+          </ul>
+        </div>
+      </figure>
+
+      <p class="hm-split__join" aria-hidden="true"><span>same message</span></p>
+
+      <figure class="hm-split__side">
+        <figcaption class="hm-split__label">From the API</figcaption>
+        <div class="hm-split__code">
+          <pre class="hm-split__req"><code>{request}</code></pre>
+          <pre class="hm-split__res"><code>{jsonHead}<mark class="hm-split__mark">{subject}</mark>{jsonTail}</code></pre>
+        </div>
+        <p class="hm-split__note">Trimmed to six of the fields each message carries.</p>
+      </figure>
+    </div>
+
+    <table class="hm-api__table">
+      <thead>
+        <tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">What it returns</th></tr>
+      </thead>
+      <tbody>
+        {
+          endpoints.map(({ method, path, purpose }) => (
+            <tr>
+              <td class="hm-api__method">{method}</td>
+              <td><code>{path}</code></td>
+              <td>{purpose}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="hm-api__more"><a href="/guides/agents/">Use herbmail from an agent</a></p>
+
+    <div class="hm-hand">
+      <div class="hm-hand__head">
+        <h3>Or connect over MCP</h3>
+        <p>Claude, Cursor and other MCP clients get your inbox as tools: read a conversation, reply to it. Same key, same scopes.</p>
+      </div>
+      <pre class="hm-hand__prompt" tabindex="0" aria-label="Add the KBVE MCP server"><code>{mcpInstall}</code></pre>
+    </div>
+
+    <div class="hm-hand" data-hand>
+      <div class="hm-hand__head">
+        <h3>Hand this to your agent</h3>
+        <p>Paste it into Claude, Cursor or any coding agent, then give it an API key from your profile.</p>
+        <button type="button" class="hm-hand__copy" data-copy>
+          <Copy size={16} aria-hidden="true" />
+          <span aria-live="polite" data-copy-label>Copy prompt</span>
+        </button>
+      </div>
+      <pre class="hm-hand__prompt" tabindex="0" aria-label="Prompt for your agent"><code>{AGENT_PROMPT}</code></pre>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-hand]').forEach((box) => {
+    const label = box.querySelector<HTMLElement>('[data-copy-label]')!;
+    box.querySelector('[data-copy]')?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(box.querySelector('pre')!.innerText);
+        label.textContent = 'Copied';
+      } catch {
+        label.textContent = 'Select the text to copy';
+      }
+      setTimeout(() => (label.textContent = 'Copy prompt'), 2000);
+    });
+  });
+</script>
+
+<style>
+  /* Hallmark · api: Split (the inbox row and the JSON it came from, side by side) · tie: the subject, one teal underline on both sides · teal otherwise only on the In tag · still, no chrome · stacks under 64rem */
+
+  .hm-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+    margin-top: var(--space-2xl);
+  }
+  .hm-split > * { min-width: 0; }
+
+  .hm-hand {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    margin-top: var(--space-3xl);
+    padding-top: var(--space-xl);
+    border-top: var(--rule-hair) solid var(--color-ink);
+  }
+  .hm-hand > * { min-width: 0; }
+  .hm-hand__head { display: grid; align-content: start; justify-items: start; gap: var(--space-sm); }
+  .hm-hand__head h3 { margin: 0; font: 700 var(--text-xl) / 1.15 var(--font-display); letter-spacing: -0.02em; color: var(--color-ink); }
+  .hm-hand__head p { margin: 0; color: var(--color-ink-2); }
+  .hm-hand__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 2.5rem;
+    margin-top: var(--space-xs);
+    padding: 0 var(--space-md);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: 10px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font: 600 var(--text-sm) / 1 var(--font-body);
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .hm-hand__copy:hover { background: var(--color-paper-2); border-color: var(--color-muted); }
+  .hm-hand__copy:active { background: var(--color-paper-3); }
+  .hm-hand__copy:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .hm-hand__prompt {
+    margin: 0;
+    max-height: 22rem;
+    overflow: auto;
+    padding: var(--space-lg);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    background: var(--color-paper-2);
+    font: 400 var(--text-sm) / 1.6 var(--font-outlier);
+    color: var(--color-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hm-hand__prompt:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  @media (min-width: 64rem) {
+    .hm-hand { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hm-hand__copy { transition: none; }
+  }
+
+  .hm-split__side {
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    margin: 0;
+    min-width: 0;
+  }
+  .hm-split__label {
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .hm-split__list li {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: var(--space-2xs);
+  }
+  .hm-split__list li > span:not(.tag) { grid-column: 1 / -1; grid-row: 2; }
+
+  .hm-split__mark {
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  .hm-split__join {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+    font: 400 var(--text-xs) / 1.2 var(--font-outlier);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .hm-split__join::before,
+  .hm-split__join::after {
+    content: '';
+    flex: 1 1 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
+  }
+
+  .hm-split__code {
+    min-width: 0;
+    background: var(--color-paper-2);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .hm-split__code pre {
+    margin: 0;
+    padding: var(--space-md) var(--space-lg);
+    overflow-x: auto;
+    background: none;
+    border: 0;
+    font: 400 var(--text-sm) / 1.6 var(--font-outlier);
+  }
+  .hm-split__code code { font: inherit; background: none; padding: 0; white-space: pre; }
+  .hm-split__code .hm-split__req {
+    color: var(--color-ink);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+  .hm-split__code .hm-split__res { color: var(--color-ink-2); }
+
+  .hm-split__note {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-muted);
+  }
+
+  .hm-split + .hm-api__table { margin-top: var(--space-2xl); }
+
+  @media (min-width: 64rem) {
+    .hm-split {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-lg);
+    }
+    .hm-split__join {
+      align-self: center;
+      writing-mode: vertical-rl;
+      padding-block: var(--space-md);
+      min-height: 12rem;
+    }
+    .hm-split__join::before,
+    .hm-split__join::after {
+      border-top: 0;
+      border-left: var(--rule-hair) solid var(--color-rule);
+    }
+    .hm-split__code pre { font-size: var(--text-md); }
+  }
+
+  @media (max-width: 40rem) {
+    .hm-split__code pre { padding: var(--space-sm) var(--space-md); }
+  }
+</style>

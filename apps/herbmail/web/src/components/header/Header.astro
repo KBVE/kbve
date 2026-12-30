@@ -7,6 +7,7 @@ import SiteTitle from 'virtual:starlight/components/SiteTitle';
 import SocialIcons from 'virtual:starlight/components/SocialIcons';
 import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
 import NavBar from '../navigation/NavBar.astro';
+import { ChevronDown, User } from 'lucide-react';
 
 const shouldRenderSearch =
   config.pagefind ||
@@ -17,16 +18,45 @@ const shouldRenderSearch =
   <div class="title-wrapper sl-flex">
     <SiteTitle />
   </div>
-  <div class="nav-center">
+  <div class="bar-end">
+    <div class="md:sl-hidden print:hidden"><ThemeSelect /></div>
     <NavBar />
-  </div>
-  <div class="sl-hidden md:sl-flex print:hidden right-group">
-    <div class="sl-flex social-icons">
-      <SocialIcons />
+    <span class="bar-rule" aria-hidden="true"></span>
+    <div class="sl-hidden md:sl-flex print:hidden right-group">
+      <div class="sl-flex social-icons">
+        <SocialIcons />
+      </div>
+      {shouldRenderSearch && <Search />}
+      <ThemeSelect />
+      <LanguageSelect />
     </div>
-    {shouldRenderSearch && <Search />}
-    <ThemeSelect />
-    <LanguageSelect />
+    <div id="nav-auth-desktop" class="desktop-auth print:hidden">
+      <span class="auth-skeleton" aria-hidden="true"><span></span><span></span></span>
+      <template id="nav-auth-ghost">
+        <span class="hm-nav-ctl hm-nav-account auth-ghost" aria-hidden="true">
+          <img alt="" width="24" height="24" class="w-6 h-6 rounded-full" />
+          <span class="w-6 h-6 rounded-full flex items-center justify-center auth-ghost-blank"><User size={16} /></span>
+          <span class="max-w-[5.5rem] truncate"></span>
+          <ChevronDown size={14} />
+        </span>
+      </template>
+    </div>
+    <script is:inline>
+      try {
+        const name = localStorage.getItem('hm-username');
+        const slot = document.getElementById('nav-auth-desktop');
+        if (name) {
+          slot.dataset.wide = '';
+          const ghost = slot.querySelector('#nav-auth-ghost').content.firstElementChild.cloneNode(true);
+          const avatar = localStorage.getItem('hm-avatar');
+          const img = ghost.querySelector('img');
+          if (avatar) { img.src = avatar; ghost.querySelector('.auth-ghost-blank').remove(); } else img.remove();
+          ghost.querySelector('.truncate').textContent = name;
+          slot.querySelector('.auth-skeleton').replaceChildren(ghost);
+          slot.dataset.ghost = '';
+        }
+      } catch {}
+    </script>
   </div>
 </div>
 
@@ -34,7 +64,7 @@ const shouldRenderSearch =
   @layer starlight.core {
     .header {
       display: flex;
-      gap: var(--sl-nav-gap);
+      gap: var(--space-lg);
       justify-content: space-between;
       align-items: center;
       height: 100%;
@@ -42,26 +72,30 @@ const shouldRenderSearch =
 
     .title-wrapper {
       overflow: clip;
-      padding: 0.25rem;
-      margin: -0.25rem;
+      padding: var(--space-2xs);
+      margin: calc(-1 * var(--space-2xs));
       min-width: 0;
     }
 
-    .nav-center {
+    .bar-end {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: var(--space-2xs);
+      min-width: 0;
     }
 
     .right-group,
     .social-icons {
-      gap: 1rem;
+      gap: var(--space-2xs);
       align-items: center;
     }
-    .social-icons::after {
-      content: '';
-      height: 2rem;
-      border-inline-end: 1px solid var(--sl-color-gray-5);
+    .social-icons:empty {
+      display: none;
+    }
+
+    .bar-rule,
+    .desktop-auth {
+      display: none;
     }
 
     @media (min-width: 50rem) {
@@ -71,28 +105,72 @@ const shouldRenderSearch =
       :global(:root:not([data-has-toc])) {
         --__toc-width: 0rem;
       }
-      .header {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        align-content: center;
+      .bar-rule {
+        display: block;
+        width: var(--rule-hair);
+        height: 1.25rem;
+        margin-inline: var(--space-xs);
+        background: var(--color-rule);
       }
-      .title-wrapper {
-        justify-self: start;
+      .desktop-auth {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        min-width: 5.75rem;
+        height: var(--hm-nav-ctl-h);
       }
-      .nav-center {
-        justify-self: center;
-      }
-      .right-group {
-        justify-self: end;
-      }
-      .right-group :global(site-search) {
-        min-width: 14rem;
+      .desktop-auth[data-wide] {
+        width: 9.5rem;
       }
     }
 
-    @media (max-width: 49.99rem) {
-      .nav-center {
-        margin-left: auto;
+    .auth-skeleton {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--space-xs);
+      padding-right: var(--space-sm);
+      transition: opacity var(--dur-short) var(--ease-out);
+      pointer-events: none;
+    }
+    .auth-skeleton > span:not(.auth-ghost) {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--color-paper-3);
+    }
+    .auth-skeleton > span + span {
+      width: 4.5rem;
+      height: 0.75rem;
+      border-radius: 4px;
+    }
+    .desktop-auth:not([data-wide]) .auth-skeleton > span:first-child {
+      display: none;
+    }
+    .desktop-auth:has([data-auth-ready]) .auth-skeleton {
+      opacity: 0;
+    }
+    .desktop-auth[data-ghost] .auth-skeleton {
+      padding-right: 0;
+      transition: none;
+    }
+    .auth-skeleton :global(.auth-ghost) {
+      color: var(--color-ink);
+    }
+    .auth-skeleton :global(.auth-ghost img),
+    .auth-skeleton :global(.auth-ghost-blank) {
+      box-shadow: 0 0 0 1px var(--color-rule);
+      background: var(--color-paper-3);
+    }
+    .auth-skeleton :global(.auth-ghost svg:last-child) {
+      color: var(--color-muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-skeleton {
+        transition: none;
       }
     }
   }

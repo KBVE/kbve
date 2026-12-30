@@ -12,9 +12,9 @@ key: memes
 pipeline: docker
 app_name: memes
 version: "0.1.9"
-source_path: apps/memes
-version_toml: apps/memes/version.toml
-version_target: apps/memes/axum-memes/Cargo.toml
+source_path: apps/memesh
+version_toml: apps/memesh/version.toml
+version_target: apps/memesh/server/Cargo.toml
 runner: ubuntu-latest
 image: kbve/memes
 e2e_name: memes
@@ -38,7 +38,7 @@ next: false
 jsonld:
     faq:
         - question: What is the Memes application?
-          answer: Memes is the KBVE web service serving meme.sh and www.meme.sh. It is built from apps/memes/axum-memes (a Rust backend with Askama templates) plus the apps/memes/astro-memes static frontend, packaged into the kbve/memes image.
+          answer: Memes is the KBVE web service serving meme.sh and www.meme.sh. It is built from apps/memesh: an Astro site in web/ and the axum server in server/ that serves it, packaged into one image.
         - question: How does traffic reach the Memes service?
           answer: Public traffic enters via Cloudflare, CNAMEs to gateway.kbve.com, hits the Cilium gateway LB, then the kbve-gateway https-memes listener (cert memes-tls covering meme.sh and www.meme.sh), routes through memes-route, and lands on memes-service:4321.
         - question: Why should apex and www not be split across gateway listeners?
@@ -53,7 +53,7 @@ bento:
         Cilium gateway on Kubernetes.
     ctas:
         - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/memes
+          href: https://github.com/KBVE/kbve/tree/main/apps/memesh
           primary: true
           external: true
         - label: Routing
@@ -79,10 +79,10 @@ bento:
     features:
         - title: Askama-templated backend
           icon: code
-          body: apps/memes/axum-memes is a Rust backend rendering Askama templates behind the meme.sh origin.
+          body: apps/memesh/server is an axum server that serves the built site and answers /api/v1 on the same origin.
         - title: Astro static frontend
           icon: box
-          body: apps/memes/astro-memes builds the static frontend packaged alongside the backend into the kbve/memes image.
+          body: apps/memesh/web builds the static site packaged alongside the server into one image.
         - title: Cilium gateway routing
           icon: network
           body: Cloudflare → gateway.kbve.com → Cilium LB → kbve-gateway https-memes listener → memes-route → memes-service:4321.
@@ -104,7 +104,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoProse id="overview" eyebrow="What it is" heading="Overview">
 
-Memes application service serving [meme.sh](https://meme.sh) and `www.meme.sh`. Built from `apps/memes/axum-memes` (Rust backend + Askama templates) plus the `apps/memes/astro-memes` static frontend, packaged into the `kbve/memes` image. Deployment lives at [apps/kube/memes/manifest/](apps/kube/memes/manifest/).
+Memes application service serving [meme.sh](https://meme.sh) and `www.meme.sh`. Built from `apps/memesh`: the Astro site in `web/` and the axum server in `server/`, packaged into one image. Deployment lives at [apps/kube/memes/manifest/](apps/kube/memes/manifest/).
 
 </BentoProse>
 

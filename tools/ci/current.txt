@@ -15,6 +15,7 @@ services/graph
 services/iot
 services/kilobase
 services/kubectl
+services/mail
 services/mcp
 services/media/reel
 services/postgres-meta

@@ -1,9 +1,12 @@
 ---
 title: Getting Started
+sidebar:
+  order: 1
 description: How a herbmail address works, what you can send, and what the limits are.
 ---
 
 import { Steps, Aside } from '@astrojs/starlight/components';
+import MailEndpoints from '../../../components/docs/MailEndpoints.astro';
 
 Herbmail gives every KBVE account a mailbox at `username@herbmail.com`. There is no separate signup and no mail client to configure.
 
@@ -11,11 +14,11 @@ Herbmail gives every KBVE account a mailbox at `username@herbmail.com`. There is
 
 <Steps>
 
-1. Sign in on this site with GitHub, Discord or Twitch. It is the same account you use on [kbve.com](https://kbve.com).
+1. [Sign in](/login/) with GitHub, Discord, Twitch, or an email and password. It is the same account you use on [kbve.com](https://kbve.com).
 
-2. Pick a username on your [KBVE profile](https://kbve.com/profile) if you have not already. Usernames are lowercase letters, digits, `_` and `-`, three to sixty-three characters.
+2. If your account has no username yet, [your address page](/profile/) asks for one. Usernames start with a letter, then letters, digits and `_`, three to twenty-four characters, and are stored lowercase. A username is set once, so pick with care.
 
-3. Open [your address page](/profile/). The address shown there is live immediately. Anyone can write to it.
+3. The address on [your address page](/profile/) is live immediately. Anyone can write to it.
 
 </Steps>
 
@@ -35,23 +38,17 @@ You can write to an address only after that address has written to you. Herbmail
 
 Limits on outbound mail:
 
-- **20 replies** per rolling 24 hours per account.
 - **64 KiB** of plain text per message. No attachments, no HTML.
 - The `From` address is always your own. It cannot be changed.
 
 ## Retention
 
-Mail is stored for **90 days** from the day it arrives, then deleted. Sent replies follow the same rule. Download anything you want to keep before then.
+Mail is stored for **90 days** from the day it arrives, then deleted. Sent replies follow the same rule. Copy anything you want to keep before then.
 
 ## For developers
 
-The web client talks to a small HTTP API on this host with your session token. The same endpoints are available to scripts:
+The web client talks to a small HTTP API with your session, and your scripts and agents use the same endpoints with an API key from your address page; [Use herbmail from an agent](/guides/agents/) walks through it. The API answers under `/mail` on herbmail.com and on kbve.com alike; both reach the same mailbox.
 
-| Method | Path                 | Purpose                                |
-| ------ | -------------------- | -------------------------------------- |
-| `GET`  | `/mail/me`           | Address, counts, remaining daily quota |
-| `GET`  | `/mail/inbox`        | Newest first; `?direction=in\|out`, page with `before=<received_at>&before_id=<id>` from the last row |
-| `GET`  | `/mail/messages/:id` | One message, decoded body              |
-| `POST` | `/mail/send`         | `{ to, subject, body, in_reply_to }`   |
+<MailEndpoints />
 
-Send the Supabase access token as `Authorization: Bearer <token>`. Policy refusals come back as `403` (`not_a_reply`, `self`, `no_username`) or `429` (`daily_cap`).
+Send the key as `Authorization: Bearer kbve_…`. Policy refusals come back as `403` (`not_a_reply`, `self`, `no_username`). A `429` means sending is paused for the moment; wait and try again. Every code is listed in [Error codes](/guides/agents/#error-codes).

@@ -13,6 +13,7 @@ export function initJobboardObserv(): void {
 		platform: 'web',
 		environment: import.meta.env.MODE,
 		getUserId: () => currentUserId,
+		captureVitals: true,
 	});
 }
 

@@ -1,0 +1,74 @@
+---
+// The home page's feed, and the machinery it needs, mounted when the reader
+// scrolls toward it.
+//
+// The hero is a full viewport tall, so none of this is on screen when the page
+// loads -- but all of it was fetched there: supabase, the droid workers, the
+// overlay stack and the feed itself, ahead of a hero whose own photo is what
+// the visitor is waiting for.
+//
+// feed.mdx mounts the feed directly. There the feed IS the page, and deferring
+// what someone navigated to is a slower page pretending to be a faster one.
+---
+
+<div id="feed-mount" class="feed-mount"></div>
+
+<style>
+	/* Holds the scroll position steady between the observer firing and React
+	   painting, so the footer does not jump up to meet the hero. */
+	.feed-mount {
+		min-height: 60vh;
+	}
+</style>
+
+<script>
+	import { workerURLs } from '../../lib/workers';
+
+	const host = document.getElementById('feed-mount');
+
+	if (host) {
+		let mounting: Promise<void> | null = null;
+
+		const mount = () => {
+			if (mounting) return mounting;
+			mounting = (async () => {
+				const [{ createRoot }, react, kbve, overlay, feed] = await Promise.all([
+					import('react-dom/client'),
+					import('react'),
+					import('@kbve/astro'),
+					import('../overlay/OverlayShell'),
+					import('./ReactMemeContent'),
+				]);
+				createRoot(host).render(
+					react.createElement(
+						react.Fragment,
+						null,
+						react.createElement(kbve.DroidProvider, { workerURLs }),
+						react.createElement(overlay.OverlayShell),
+						react.createElement(feed.default),
+					),
+				);
+			})();
+			return mounting;
+		};
+
+		// The first scroll, whichever direction and however small. The hero is
+		// exactly one viewport tall, so this panel's top edge sits on the fold
+		// and any rootMargin at all makes an observer fire before the page has
+		// finished painting -- which is the load it was moved off.
+		addEventListener('scroll', () => mount(), { once: true, passive: true });
+
+		// The backstop, for a viewport the hero does not fill: a short window,
+		// a zoomed page, a reader who lands deep-linked further down.
+		const io = new IntersectionObserver(
+			(entries) => {
+				if (entries.some((e) => e.isIntersecting)) {
+					io.disconnect();
+					mount();
+				}
+			},
+			{ rootMargin: '0px' },
+		);
+		io.observe(host);
+	}
+</script>

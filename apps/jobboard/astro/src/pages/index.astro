@@ -1,0 +1,128 @@
+---
+import Base from '../layouts/Base.astro';
+import { ogImage } from '@web/lib/seo';
+import { HowItWorks } from '@web/components/HowItWorks';
+import { DisciplineGrid } from '../islands/DisciplineGrid';
+import { FeaturedGigs, FeaturedTalent } from '../islands/Featured';
+
+const TRUST = [
+	'Both sides vetted',
+	'Game-dev only',
+	'Portfolio-first',
+	'No bidding wars',
+];
+const primary =
+	'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition bg-quest-500 text-white hover:bg-quest-400 shadow-lg shadow-quest-900/40';
+const sections = [
+	{
+		title: 'Fresh gigs',
+		subtitle: 'Newly posted, open to vetted talent',
+		to: '/gigs',
+		cta: 'Browse all gigs',
+	},
+	{
+		title: 'Featured talent',
+		subtitle: 'Hired by their work, not their résumé',
+		to: '/talent',
+		cta: 'Browse all talent',
+	},
+];
+---
+
+<Base
+	title="KBVE Jobs — the quest board for game developers"
+	description="A curated, both-sides-vetted job board for game development. Hire vetted talent, or get hired."
+	path="/"
+	image={ogImage('site', 'home')}>
+	<div class="mx-auto max-w-6xl">
+		<section class="py-14 text-center sm:py-20">
+			<span
+				class="inline-flex items-center gap-2 rounded-full border border-quest-700/60 bg-quest-500/10 px-3 py-1 text-xs font-medium text-quest-200">
+				✦ The quest board for game developers
+			</span>
+			<h1
+				class="mx-auto mt-6 max-w-3xl font-display text-4xl font-bold leading-[1.1] tracking-tight sm:text-6xl">
+				Hire vetted game-dev talent.{' '}
+				<span class="text-quest-400">Or get hired.</span>
+			</h1>
+			<p class="mx-auto mt-5 max-w-xl text-lg text-zinc-400">
+				A curated, both-sides-vetted job board for game development. Quality
+				is the product — not volume.
+			</p>
+
+			<form
+				action="/gigs"
+				method="get"
+				role="search"
+				class="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-zinc-700 bg-zinc-900/70 p-2 shadow-xl shadow-black/30 focus-within:border-quest-500">
+				<svg
+					class="ml-2 h-5 w-5 shrink-0 text-zinc-500"
+					viewBox="0 0 20 20"
+					fill="currentColor"
+					aria-hidden="true">
+					<path
+						fill-rule="evenodd"
+						d="M9 3.5a5.5 5.5 0 1 0 3.36 9.86l3.14 3.14a1 1 0 0 0 1.42-1.42l-3.14-3.14A5.5 5.5 0 0 0 9 3.5ZM5.5 9a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0Z"
+						clip-rule="evenodd"></path>
+				</svg>
+				<input
+					name="q"
+					aria-label="Search gigs"
+					placeholder="Search gigs — pixel art, netcode, FMOD…"
+					class="flex-1 bg-transparent px-1 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none"
+				/>
+				<button type="submit" class={primary}>Search</button>
+			</form>
+
+			<div
+				class="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-zinc-500">
+				{
+					TRUST.map((t) => (
+						<span class="flex items-center gap-1.5">
+							<span class="text-quest-400">✓</span>
+							{t}
+						</span>
+					))
+				}
+			</div>
+		</section>
+
+		<DisciplineGrid client:visible />
+
+		{
+			sections.map((s, i) => (
+				<section class="py-8">
+					<header class="mb-5 flex items-end justify-between">
+						<div>
+							<h2 class="font-display text-2xl font-bold">{s.title}</h2>
+							<p class="text-sm text-zinc-400">{s.subtitle}</p>
+						</div>
+						<a
+							href={s.to}
+							class="shrink-0 text-sm text-quest-300 hover:text-quest-200">
+							{s.cta} →
+						</a>
+					</header>
+					{i === 0 ? (
+						<FeaturedGigs client:visible />
+					) : (
+						<FeaturedTalent client:visible />
+					)}
+				</section>
+			))
+		}
+
+		<HowItWorks client:visible />
+
+		<section
+			class="panel mb-16 flex flex-col items-center justify-between gap-4 bg-linear-to-r from-quest-900/40 to-zinc-900/40 px-8 py-10 text-center sm:flex-row sm:text-left">
+			<div>
+				<h2 class="font-display text-2xl font-bold">Running a studio?</h2>
+				<p class="mt-1 text-zinc-400">
+					Post a gig and reach vetted, portfolio-backed game-dev talent.
+				</p>
+			</div>
+			<a href="/post" class={primary}>Post a gig</a>
+		</section>
+	</div>
+</Base>

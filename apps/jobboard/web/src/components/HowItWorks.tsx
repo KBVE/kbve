@@ -12,7 +12,7 @@ import {
 	TrendingUp,
 	Users,
 } from 'lucide-react';
-import { RANK_ORDER, RANKS } from '../api/client';
+import { RANK_ORDER, RANKS } from '../lib/ranks';
 import { RANK_TONE } from '../lib/format';
 
 type Mode = 'hiring' | 'finding';
@@ -60,7 +60,7 @@ const FLOWS: Record<Mode, Step[]> = {
 		{
 			n: '03',
 			title: 'Hire & ship',
-			body: 'Pick your match and start. Work and payment happen off-platform in v1.',
+			body: 'Accepting your match proposes a contract, paid in credits held in escrow on kbve.com.',
 			Icon: Rocket,
 		},
 	],
