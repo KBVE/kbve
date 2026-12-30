@@ -144,7 +144,8 @@ projects:
         # lines gave them.
 
         # Published npm packages
-        astro: 'packages/npm/astro'
+        astro: 'packages/astro'
+        npm-astro: 'packages/npm/astro'
         devops: 'packages/npm/devops'
         droid: 'packages/droid'
         npm-droid: 'packages/npm/droid'
