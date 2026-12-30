@@ -1,0 +1,67 @@
+{
+	"enums": {
+		"kbve.article.v1.ArticleKind": {
+			"mode": "const_array",
+			"stripPrefix": "ARTICLE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.article.v1.Provenance": {
+			"mode": "const_array",
+			"stripPrefix": "PROVENANCE_",
+			"caseTransform": "kebab-case",
+			"skipUnspecified": true
+		},
+		"kbve.article.v1.FeatureStatus": {
+			"mode": "const_array",
+			"stripPrefix": "FEATURE_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "ArticleKinds",
+			"sourceEnum": "kbve.article.v1.ArticleKind",
+			"typeName": "ArticleKindValue",
+			"zodSchemaName": "ArticleKindSchema"
+		},
+		{
+			"name": "Provenances",
+			"sourceEnum": "kbve.article.v1.Provenance",
+			"typeName": "ProvenanceValue",
+			"zodSchemaName": "ProvenanceSchema"
+		},
+		{
+			"name": "FeatureStatuses",
+			"sourceEnum": "kbve.article.v1.FeatureStatus",
+			"typeName": "FeatureStatusValue",
+			"zodSchemaName": "FeatureStatusSchema"
+		}
+	],
+	"passthrough": [],
+	"nullable": [],
+	"refinements": {
+		"kbve.article.v1.Image.unsplash": ".regex(/^photo-[\\w-]+$/, 'an unsplash id is the photo-… part of an images.unsplash.com address')",
+		"kbve.article.v1.Image.alt": ".min(1)",
+		"kbve.article.v1.Article.title": ".min(1)",
+		"kbve.article.v1.Article.description": ".min(1)",
+		"kbve.article.v1.Measure.unit": ".min(1)",
+		"kbve.article.v1.Feature.ref": ".regex(/^[a-z0-9-]+$/, 'a ref is lower case, with dashes')",
+		"kbve.article.v1.Feature.project": ".min(1)",
+		"kbve.article.v1.Feature.title": ".min(1)",
+		"kbve.article.v1.Feature.line": ".min(1)"
+	},
+	"fieldOverrides": {
+		"kbve.article.v1.Article.kind": "ArticleKindSchema.optional()",
+		"kbve.article.v1.Article.made": "ProvenanceSchema.optional()",
+		"kbve.article.v1.Article.published": "z.coerce.date()",
+		"kbve.article.v1.Article.updated": "z.coerce.date().optional()",
+		"kbve.article.v1.Article.image": "ImageSchema.refine((i) => Boolean(i.unsplash) !== Boolean(i.src), 'an image takes an unsplash id or a src, not both').optional()",
+		"kbve.article.v1.Image.src": "z.url().optional()",
+		"kbve.article.v1.Credit.url": "z.url().optional()",
+		"kbve.article.v1.Byline.url": "z.url().optional()",
+		"kbve.article.v1.Source.url": "z.url()",
+		"kbve.article.v1.Feature.status": "FeatureStatusSchema"
+	}
+}

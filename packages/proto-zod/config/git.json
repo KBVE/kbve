@@ -1,0 +1,31 @@
+{
+	"enums": {
+		"kbve.git.v1.EventDeliveryState": {
+			"mode": "const_array",
+			"stripPrefix": "EVENT_DELIVERY_STATE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "EventDeliveryStates",
+			"sourceEnum": "kbve.git.v1.EventDeliveryState",
+			"typeName": "EventDeliveryStateValue"
+		}
+	],
+
+	"numericEnums": [
+		{
+			"name": "EventDeliveryStateCodes",
+			"sourceEnum": "kbve.git.v1.EventDeliveryState",
+			"typeName": "EventDeliveryStateCode",
+			"zodSchemaName": "EventDeliveryStateCodeSchema"
+		}
+	],
+
+	"fieldOverrides": {
+		"kbve.git.v1.PendingIssueEvent.delivery_state": "EventDeliveryStateCodeSchema"
+	}
+}

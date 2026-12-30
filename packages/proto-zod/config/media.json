@@ -1,0 +1,73 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.Extension",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.RegistryMeta",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+	"enums": {
+		"kbve.media.v1.Weather": {
+			"mode": "const_array",
+			"stripPrefix": "WEATHER_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.media.v1.MediaKind": {
+			"mode": "const_array",
+			"stripPrefix": "MEDIA_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "MediaKinds",
+			"sourceEnum": "kbve.media.v1.MediaKind",
+			"typeName": "MediaKindValue",
+			"zodSchemaName": "MediaKindSchema"
+		},
+		{
+			"name": "Weathers",
+			"sourceEnum": "kbve.media.v1.Weather",
+			"typeName": "WeatherValue",
+			"zodSchemaName": "WeatherSchema"
+		}
+	],
+	"passthrough": [],
+	"nullable": [],
+	"refinements": {
+		"kbve.media.v1.Camera.pitch": ".min(-90).max(90)",
+		"kbve.media.v1.Camera.fov": ".min(1).max(170)",
+		"kbve.media.v1.Moment.hour": ".min(0).lt(24)",
+		"kbve.media.v1.Take.name": ".regex(/^[a-z0-9-]+$/, 'a take is named in lower case, with dashes')",
+		"kbve.media.v1.Take.alt": ".min(1)",
+		"kbve.media.v1.Stand.who": ".min(1)",
+		"kbve.media.v1.Scene.step": ".int().min(0)",
+		"kbve.media.v1.Slot.width": ".int().min(1)",
+		"kbve.media.v1.Slot.height": ".int().min(1)",
+		"kbve.media.v1.Media.ref": ".regex(/^[a-z0-9-]+$/, 'a ref is lower case, with dashes')",
+		"kbve.media.v1.Media.title": ".min(1)",
+		"kbve.media.v1.Media.project": ".min(1)"
+	},
+	"fieldOverrides": {
+		"kbve.media.v1.Moment.weather": "WeatherSchema",
+		"kbve.media.v1.Moment.moon": "z.number().min(0).max(1).optional()",
+		"kbve.media.v1.Camera.from": "Vec3DSchema",
+		"kbve.media.v1.Stand.at": "Vec3DSchema",
+		"kbve.media.v1.Take.moment": "MomentSchema",
+		"kbve.media.v1.Screenshot.camera": "CameraSchema",
+		"kbve.media.v1.Screenshot.takes": "z.array(TakeSchema).min(1)",
+		"kbve.media.v1.Media.kind": "MediaKindSchema"
+	}
+}

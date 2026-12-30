@@ -14,6 +14,7 @@ live. Nothing in this repo deploys to production yet.
 | `schemas/proto` | `packages/proto`, `packages/data/proto` |
 | `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 | `crates/kbve-proto` | |
+| `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
 
 Anything not listed as current will be replaced by its GitLab version, so a fix
@@ -72,7 +73,7 @@ moon run <project>:lint <project>:test
 
 | You changed | Also run |
 | --- | --- |
-| `schemas/proto` | `moon run proto:lint kbve-proto:generate kbve-proto:descriptor`, and commit what it writes |
+| `schemas/proto` | `moon run proto:lint kbve-proto:generate kbve-proto:descriptor proto-zod:generate`, and commit what it writes |
 | `.github/workflows` | `actionlint` |
 | `docker/<image>` | `docker build` it, then its `smoke.sh` |
 | a new or renamed project | `moon run commit:sync`, and commit the scope list |
@@ -80,6 +81,10 @@ moon run <project>:lint <project>:test
 - CI checks the current folders, what directly uses one you changed, and any old
   project whose own folder you changed. The Plan job lists the affected projects
   it leaves out, so run those yourself if your change could break them.
+- A moved JavaScript package is a pnpm workspace member: a line under `packages:`
+  in `pnpm-workspace.yaml`, versions as `"catalog:"`, other members as
+  `"workspace:*"`, and a `tsconfig.json` that extends `tsconfig.workspace.json`.
+  Old packages use the root `package.json` and `tsconfig.base.json`; do not mix them.
 - A folder in `crates/` or `schemas/` is a project automatically. Anywhere else,
   add it to `.moon/workspace.yml`.
 

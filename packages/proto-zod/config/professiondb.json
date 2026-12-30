@@ -1,0 +1,60 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
+	"enums": {
+		"kbve.profession.v1.ProfessionCategory": {
+			"mode": "const_array",
+			"stripPrefix": "PROFESSION_CATEGORY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.profession.v1.CurveKind": {
+			"mode": "const_array",
+			"stripPrefix": "CURVE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "ProfessionCategories",
+			"sourceEnum": "kbve.profession.v1.ProfessionCategory",
+			"typeName": "ProfessionCategoryValue",
+			"zodSchemaName": "ProfessionCategorySchema"
+		},
+		{
+			"name": "CurveKinds",
+			"sourceEnum": "kbve.profession.v1.CurveKind",
+			"typeName": "CurveKindValue",
+			"zodSchemaName": "CurveKindSchema"
+		}
+	],
+
+	"passthrough": [],
+
+	"nullable": [],
+
+	"fieldOverrides": {
+		"kbve.profession.v1.Profession.id": "z.string()"
+	},
+
+	"refinements": {
+		"kbve.profession.v1.Profession.max_level": ".min(0).max(9999)",
+		"kbve.profession.v1.ProfessionAction.required_level": ".min(0).max(9999)"
+	}
+}

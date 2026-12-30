@@ -1,0 +1,40 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.Extension",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+	"enums": {
+		"kbve.common.v1.Element": {
+			"mode": "const_array",
+			"stripPrefix": "ELEMENT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.Rarity": {
+			"mode": "const_array",
+			"stripPrefix": "RARITY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [],
+	"passthrough": [],
+	"nullable": [],
+	"fieldOverrides": {
+		"kbve.rule.v1.WorldRule.id": "z.string()"
+	},
+	"refinements": {}
+}

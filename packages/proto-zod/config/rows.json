@@ -1,0 +1,64 @@
+{
+	"enums": {
+		"kbve.rows.v1.ServerStatus": {
+			"mode": "const_array",
+			"stripPrefix": "SERVER_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.rows.v1.MapMode": {
+			"mode": "const_array",
+			"stripPrefix": "MAP_MODE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.rows.v1.MapInstanceStatus": {
+			"mode": "const_array",
+			"stripPrefix": "MAP_INSTANCE_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "ServerStatuses",
+			"sourceEnum": "kbve.rows.v1.ServerStatus",
+			"typeName": "ServerStatusValue",
+			"zodSchemaName": "ServerStatusSchema"
+		},
+		{
+			"name": "MapModes",
+			"sourceEnum": "kbve.rows.v1.MapMode",
+			"typeName": "MapModeValue",
+			"zodSchemaName": "MapModeSchema"
+		},
+		{
+			"name": "MapInstanceStatuses",
+			"sourceEnum": "kbve.rows.v1.MapInstanceStatus",
+			"typeName": "MapInstanceStatusValue",
+			"zodSchemaName": "MapInstanceStatusSchema"
+		}
+	],
+	"refinements": {
+		"kbve.rows.v1.Customer.email": ".email()",
+		"kbve.rows.v1.Customer.name": ".min(1).max(128)",
+		"kbve.rows.v1.User.email": ".email()",
+		"kbve.rows.v1.User.first_name": ".min(1).max(50)",
+		"kbve.rows.v1.User.last_name": ".min(1).max(50)",
+		"kbve.rows.v1.Character.char_name": ".min(1).max(50)",
+		"kbve.rows.v1.Character.character_level": ".min(0)",
+		"kbve.rows.v1.WorldServer.port": ".min(1).max(65535)",
+		"kbve.rows.v1.WorldServer.starting_map_instance_port": ".min(1).max(65535)",
+		"kbve.rows.v1.WorldServer.max_number_of_instances": ".min(0)",
+		"kbve.rows.v1.Map.map_name": ".min(1).max(50)",
+		"kbve.rows.v1.Map.soft_player_cap": ".min(0)",
+		"kbve.rows.v1.Map.hard_player_cap": ".min(0)",
+		"kbve.rows.v1.MapInstance.port": ".min(1).max(65535)",
+		"kbve.rows.v1.Ability.name": ".min(1).max(50)",
+		"kbve.rows.v1.RowsChatMessage.message": ".max(2000)",
+		"kbve.rows.v1.AreaOfInterest.radius": ".min(0)",
+		"kbve.rows.v1.GlobalData.key": ".min(1).max(50)",
+		"kbve.rows.v1.UserInQueue.queue_name": ".min(1).max(20)",
+		"kbve.rows.v1.ZoneInstance.port": ".min(1).max(65535)"
+	}
+}

@@ -1,0 +1,96 @@
+{
+	"enums": {
+		"kbve.clickhouse.v1.SeverityLevel": {
+			"mode": "const_array",
+			"stripPrefix": "SEVERITY_LEVEL_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "SeverityLevels",
+			"sourceEnum": "kbve.clickhouse.v1.SeverityLevel",
+			"typeName": "SeverityLevelValue",
+			"zodSchemaName": "SeverityLevelSchema"
+		}
+	],
+	"passthrough": [
+		"kbve.clickhouse.v1.KeyValue",
+		"kbve.clickhouse.v1.TimeRange",
+		"kbve.clickhouse.v1.Pagination",
+		"kbve.clickhouse.v1.LogEntry",
+		"kbve.clickhouse.v1.LogStatsBucket"
+	],
+	"nullable": [
+		"kbve.clickhouse.v1.QueryLogsRequest.pod_namespace",
+		"kbve.clickhouse.v1.QueryLogsRequest.service",
+		"kbve.clickhouse.v1.QueryLogsRequest.level",
+		"kbve.clickhouse.v1.QueryLogsRequest.search",
+		"kbve.clickhouse.v1.QueryLogsRequest.time_range",
+		"kbve.clickhouse.v1.QueryLogsRequest.pagination",
+		"kbve.clickhouse.v1.QueryLogStatsRequest.time_range",
+		"kbve.clickhouse.v1.TailLogsRequest.pod_namespace",
+		"kbve.clickhouse.v1.TailLogsRequest.service",
+		"kbve.clickhouse.v1.TailLogsRequest.level",
+		"kbve.clickhouse.v1.TailLogsRequest.search",
+		"kbve.clickhouse.v1.ClientPerfRow.renderer",
+		"kbve.clickhouse.v1.AlertEvent.ends_at",
+		"kbve.clickhouse.v1.FactorioRotation.ended_at",
+		"kbve.clickhouse.v1.FactorioRotation.time_to_peak_s"
+	],
+	"refinements": {
+		"kbve.clickhouse.v1.Pagination.limit": ".min(1).max(500)",
+		"kbve.clickhouse.v1.Pagination.offset": ".min(0)",
+		"kbve.clickhouse.v1.TailLogsRequest.poll_interval_ms": ".min(100).max(30000)"
+	},
+	"required": [
+		"kbve.clickhouse.v1.ErrorGroup.*",
+		"kbve.clickhouse.v1.ErrorGroupsResponse.*",
+		"kbve.clickhouse.v1.LogLine.*",
+		"kbve.clickhouse.v1.RecentLogsResponse.*",
+		"kbve.clickhouse.v1.ClientErrorGroup.*",
+		"kbve.clickhouse.v1.ClientErrorGroupsResponse.*",
+		"kbve.clickhouse.v1.ClientErrorEvent.*",
+		"kbve.clickhouse.v1.ClientErrorEventsResponse.*",
+		"kbve.clickhouse.v1.ClientPerfRow.*",
+		"kbve.clickhouse.v1.ClientPerfResponse.*",
+		"kbve.clickhouse.v1.ClientProductRow.*",
+		"kbve.clickhouse.v1.ClientProductResponse.*",
+		"kbve.clickhouse.v1.ClientRecentEvent.*",
+		"kbve.clickhouse.v1.ClientRecentResponse.*",
+		"kbve.clickhouse.v1.LogStat.*",
+		"kbve.clickhouse.v1.LogStatsResponse.*",
+		"kbve.clickhouse.v1.LogVolumeBucket.*",
+		"kbve.clickhouse.v1.LogVolumeResponse.*",
+		"kbve.clickhouse.v1.AlertEvent.*",
+		"kbve.clickhouse.v1.AlertEventsResponse.*",
+		"kbve.clickhouse.v1.FiringAlert.*",
+		"kbve.clickhouse.v1.FiringAlertsResponse.*",
+		"kbve.clickhouse.v1.AlertSeverityCount.*",
+		"kbve.clickhouse.v1.AlertSeverityResponse.*",
+		"kbve.clickhouse.v1.AlertNameCount.*",
+		"kbve.clickhouse.v1.AlertNamesResponse.*",
+		"kbve.clickhouse.v1.RowsRequestRate.*",
+		"kbve.clickhouse.v1.RowsRequestRateResponse.*",
+		"kbve.clickhouse.v1.RowsStatusCount.*",
+		"kbve.clickhouse.v1.RowsStatusResponse.*",
+		"kbve.clickhouse.v1.RowsEndpoint.*",
+		"kbve.clickhouse.v1.RowsEndpointsResponse.*",
+		"kbve.clickhouse.v1.RowsError.*",
+		"kbve.clickhouse.v1.RowsErrorsResponse.*",
+		"kbve.clickhouse.v1.FactorioServer.*",
+		"kbve.clickhouse.v1.FactorioServersResponse.*",
+		"kbve.clickhouse.v1.FactorioSnapshot.*",
+		"kbve.clickhouse.v1.FactorioSnapshotsResponse.*",
+		"kbve.clickhouse.v1.FactorioPlayerEvent.*",
+		"kbve.clickhouse.v1.FactorioPlayerEventsResponse.*",
+		"kbve.clickhouse.v1.FactorioChatLine.*",
+		"kbve.clickhouse.v1.FactorioChatResponse.*",
+		"kbve.clickhouse.v1.FactorioRotation.*",
+		"kbve.clickhouse.v1.FactorioRotationsResponse.*",
+		"kbve.clickhouse.v1.AdvisorCount.*",
+		"kbve.clickhouse.v1.AdvisorChange.*",
+		"kbve.clickhouse.v1.AdvisorResponse.*"
+	]
+}

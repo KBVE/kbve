@@ -1,0 +1,235 @@
+{
+	"include": [
+		"kbve.type.v1.Uuid",
+		"kbve.vm.v1.VmSpec",
+		"kbve.vm.v1.VmInfo",
+		"kbve.vm.v1.VmResult",
+		"kbve.vm.v1.VmUsageEvent",
+		"kbve.vm.v1.VmRateCard",
+		"kbve.vm.v1.VmChargeAmount",
+		"kbve.vm.v1.VmCharge",
+		"kbve.vm.v1.VmCostBreakdown",
+		"kbve.vm.v1.VmCostQuote",
+		"kbve.vm.v1.PersistentEndpoint",
+		"kbve.vm.v1.FleetStatus",
+		"kbve.vm.v1.SchedulerHint",
+		"kbve.vm.v1.Quota",
+		"kbve.vm.v1.VmWorkflowStep",
+		"kbve.vm.v1.VmWorkflowDefinition",
+		"kbve.vm.v1.VmWorkflowRun",
+		"kbve.vm.v1.DeploymentsRequest",
+		"kbve.vm.v1.Deployment",
+		"kbve.vm.v1.DeploymentsResponse",
+		"kbve.vm.v1.DeploymentStatsRequest",
+		"kbve.vm.v1.DeploymentStats",
+		"kbve.vm.v1.DeploymentStatsResponse",
+		"kbve.vm.v1.VmList",
+		"kbve.vm.v1.VmQuoteRequest",
+		"kbve.vm.v1.EndpointRateLimit",
+		"kbve.vm.v1.EndpointHttpConfig",
+		"kbve.vm.v1.EndpointMetrics",
+		"kbve.vm.v1.DeployEndpointRequest",
+		"kbve.vm.v1.EndpointResponse",
+		"kbve.vm.v1.EndpointList",
+		"kbve.vm.v1.VncViewer",
+		"kbve.vm.v1.VncPending",
+		"kbve.vm.v1.VncSession",
+		"kbve.vm.v1.VncSessions",
+		"kbve.vm.v1.VncControlRequest",
+		"kbve.vm.v1.VncControlResponse",
+		"kbve.vm.v1.Machine",
+		"kbve.vm.v1.MachineCard",
+		"kbve.vm.v1.MachineList"
+	],
+	"enums": {
+		"kbve.vm.v1.VmStatus": {
+			"mode": "const_array",
+			"stripPrefix": "VM_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.VmExitReason": {
+			"mode": "const_array",
+			"stripPrefix": "VM_EXIT_REASON_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.ChargeOutcome": {
+			"mode": "const_array",
+			"stripPrefix": "CHARGE_OUTCOME_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.DeploymentTier": {
+			"mode": "const_array",
+			"stripPrefix": "DEPLOYMENT_TIER_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.EndpointStatus": {
+			"mode": "const_array",
+			"stripPrefix": "ENDPOINT_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.VmWorkflowStatus": {
+			"mode": "const_array",
+			"stripPrefix": "VM_WORKFLOW_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.wallet.v1.CurrencyKind": {
+			"mode": "const_array",
+			"stripPrefix": "CURRENCY_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.EndpointVisibility": {
+			"mode": "const_array",
+			"stripPrefix": "ENDPOINT_VISIBILITY_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vm.v1.VncAction": {
+			"mode": "const_array",
+			"stripPrefix": "VNC_ACTION_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vm.v1.MachineKind": {
+			"mode": "const_array",
+			"stripPrefix": "MACHINE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vm.v1.MachineStatus": {
+			"mode": "const_array",
+			"stripPrefix": "MACHINE_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "VmStatuses",
+			"sourceEnum": "kbve.vm.v1.VmStatus",
+			"typeName": "VmStatusValue",
+			"zodSchemaName": "VmStatusSchema"
+		},
+		{
+			"name": "VmExitReasons",
+			"sourceEnum": "kbve.vm.v1.VmExitReason",
+			"typeName": "VmExitReasonValue",
+			"zodSchemaName": "VmExitReasonSchema"
+		},
+		{
+			"name": "ChargeOutcomes",
+			"sourceEnum": "kbve.vm.v1.ChargeOutcome",
+			"typeName": "ChargeOutcomeValue",
+			"zodSchemaName": "ChargeOutcomeSchema"
+		},
+		{
+			"name": "DeploymentTiers",
+			"sourceEnum": "kbve.vm.v1.DeploymentTier",
+			"typeName": "DeploymentTierValue",
+			"zodSchemaName": "DeploymentTierSchema"
+		},
+		{
+			"name": "EndpointStatuses",
+			"sourceEnum": "kbve.vm.v1.EndpointStatus",
+			"typeName": "EndpointStatusValue",
+			"zodSchemaName": "EndpointStatusSchema"
+		},
+		{
+			"name": "VmWorkflowStatuses",
+			"sourceEnum": "kbve.vm.v1.VmWorkflowStatus",
+			"typeName": "VmWorkflowStatusValue",
+			"zodSchemaName": "VmWorkflowStatusSchema"
+		},
+		{
+			"name": "EndpointVisibilities",
+			"sourceEnum": "kbve.vm.v1.EndpointVisibility",
+			"typeName": "EndpointVisibilityValue",
+			"zodSchemaName": "EndpointVisibilitySchema"
+		},
+		{
+			"name": "VncActions",
+			"sourceEnum": "kbve.vm.v1.VncAction",
+			"typeName": "VncActionValue",
+			"zodSchemaName": "VncActionSchema"
+		},
+		{
+			"name": "MachineKinds",
+			"sourceEnum": "kbve.vm.v1.MachineKind",
+			"typeName": "MachineKindValue",
+			"zodSchemaName": "MachineKindSchema"
+		},
+		{
+			"name": "MachineStatuses",
+			"sourceEnum": "kbve.vm.v1.MachineStatus",
+			"typeName": "MachineStatusValue",
+			"zodSchemaName": "MachineStatusSchema"
+		}
+	],
+	"refinements": {
+		"kbve.vm.v1.VmSpec.rootfs": ".min(1).max(64).regex(/^[A-Za-z0-9_-]+$/, 'letters, digits, - and _ only')",
+		"kbve.vm.v1.VmSpec.entrypoint": ".min(1).regex(/^\\//, 'entrypoint must be an absolute path')",
+		"kbve.vm.v1.VmSpec.vcpu_count": ".min(1).max(8)",
+		"kbve.vm.v1.VmSpec.mem_size_mib": ".min(64).max(8192)",
+		"kbve.vm.v1.VmSpec.timeout_ms": ".min(1000).max(600000)",
+		"kbve.vm.v1.VmRateCard.sku": ".min(1).max(64)",
+		"kbve.vm.v1.PersistentEndpoint.name": ".min(1).regex(/^[A-Za-z0-9_-]+$/, 'letters, digits, - and _ only')",
+		"kbve.vm.v1.PersistentEndpoint.http_port": ".min(1).max(65535)",
+		"kbve.vm.v1.VmWorkflowDefinition.name": ".min(1).max(64)",
+		"kbve.vm.v1.VmWorkflowStep.id": ".min(1).max(64).regex(/^[a-z][a-z0-9_-]*$/)",
+		"kbve.vm.v1.DeployEndpointRequest.name": ".min(1).regex(/^[A-Za-z0-9_-]+$/, 'letters, digits, - and _ only')",
+		"kbve.vm.v1.DeployEndpointRequest.rootfs": ".min(1).max(64).regex(/^[A-Za-z0-9_-]+$/, 'letters, digits, - and _ only')",
+		"kbve.vm.v1.DeployEndpointRequest.entrypoint": ".min(1)",
+		"kbve.vm.v1.DeployEndpointRequest.http_port": ".min(1).max(65535)",
+		"kbve.vm.v1.Machine.slug": ".min(1).max(64).regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, 'lowercase letters, digits and -')",
+		"kbve.vm.v1.MachineCard.slug": ".min(1).max(64).regex(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/, 'lowercase letters, digits and -')"
+	},
+	"fieldOverrides": {
+		"kbve.vm.v1.MachineCard.caps": "z.number().int().min(0).default(0)",
+		"kbve.vm.v1.VmSpec.boot_args": "z.string().max(512).optional()",
+		"kbve.vm.v1.VmSpec.packages": "z.array(z.string().min(1).max(64)).max(50).optional()",
+		"kbve.vm.v1.VmSpec.env": "z.record(z.string().max(64), z.string().max(65536)).optional()",
+		"kbve.vm.v1.VmResult.stdout": "z.string().max(1048576).optional()",
+		"kbve.vm.v1.VmResult.stderr": "z.string().max(1048576).optional()",
+		"kbve.vm.v1.VmWorkflowStep.depends_on": "z.array(z.string().min(1).max(64)).max(50).optional()",
+		"kbve.vm.v1.VmWorkflowStep.input_blob_ref": "z.string().max(256).optional()"
+	},
+	"required": [
+		"kbve.vm.v1.Deployment.*",
+		"kbve.vm.v1.DeploymentsResponse.*",
+		"kbve.vm.v1.DeploymentStats.*",
+		"kbve.vm.v1.DeploymentStatsResponse.*",
+		"kbve.vm.v1.VmInfo.*",
+		"kbve.vm.v1.VmResult.*",
+		"kbve.vm.v1.VmList.*",
+		"kbve.vm.v1.VmCostBreakdown.*",
+		"kbve.vm.v1.PersistentEndpoint.*",
+		"kbve.vm.v1.EndpointMetrics.*",
+		"kbve.vm.v1.EndpointHttpConfig.*",
+		"kbve.vm.v1.EndpointRateLimit.*",
+		"kbve.vm.v1.EndpointResponse.*",
+		"kbve.vm.v1.EndpointList.*",
+		"kbve.vm.v1.VncViewer.*",
+		"kbve.vm.v1.VncPending.*",
+		"kbve.vm.v1.VncSession.*",
+		"kbve.vm.v1.VncSessions.*",
+		"kbve.vm.v1.VncControlRequest.*",
+		"kbve.vm.v1.VncControlResponse.*",
+		"kbve.vm.v1.Machine.*",
+		"kbve.vm.v1.MachineCard.*",
+		"kbve.vm.v1.MachineList.*"
+	],
+	"nullable": [
+		"kbve.vm.v1.Deployment.destroyed_at",
+		"kbve.vm.v1.Deployment.destroy_reason",
+		"kbve.vm.v1.Deployment.credits_spent",
+		"kbve.vm.v1.DeploymentStats.earliest_deployment_at",
+		"kbve.vm.v1.DeploymentStats.latest_deployment_at",
+		"kbve.vm.v1.PersistentEndpoint.pid",
+		"kbve.vm.v1.EndpointMetrics.last_request_age_secs",
+		"kbve.vm.v1.VncSession.controller_viewer_id",
+		"kbve.vm.v1.VncSession.pending",
+		"kbve.vm.v1.Machine.region",
+		"kbve.vm.v1.Machine.detail",
+		"kbve.vm.v1.Machine.notes",
+		"kbve.vm.v1.MachineCard.region",
+		"kbve.vm.v1.MachineCard.detail"
+	]
+}

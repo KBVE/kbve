@@ -299,6 +299,7 @@
 		"pnpm",
 		"professiondb",
 		"proto",
+		"proto-zod",
 		"protobuf",
 		"publish",
 		"py",

@@ -1,0 +1,147 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
+	"enums": {
+		"kbve.quest.v1.QuestCategory": {
+			"mode": "const_array",
+			"stripPrefix": "QUEST_CATEGORY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.quest.v1.ObjectiveType": {
+			"mode": "const_array",
+			"stripPrefix": "OBJECTIVE_TYPE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.QuestStatus": {
+			"mode": "const_array",
+			"stripPrefix": "QUEST_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.quest.v1.FailurePolicy": {
+			"mode": "const_array",
+			"stripPrefix": "FAILURE_POLICY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.quest.v1.RewardPolicy": {
+			"mode": "const_array",
+			"stripPrefix": "REWARD_POLICY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.quest.v1.BountyTerm": {
+			"mode": "const_array",
+			"stripPrefix": "BOUNTY_TERM_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.dialogue.v1.DialogueEffectKind": {
+			"mode": "const_array",
+			"stripPrefix": "DIALOGUE_EFFECT_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.dialogue.v1.DialogueNodeKind": {
+			"mode": "const_array",
+			"stripPrefix": "DIALOGUE_NODE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "QuestCategories",
+			"sourceEnum": "kbve.quest.v1.QuestCategory",
+			"typeName": "QuestCategoryValue",
+			"zodSchemaName": "QuestCategorySchema"
+		},
+		{
+			"name": "ObjectiveTypes",
+			"sourceEnum": "kbve.quest.v1.ObjectiveType",
+			"typeName": "ObjectiveTypeValue",
+			"zodSchemaName": "ObjectiveTypeSchema"
+		},
+		{
+			"name": "QuestStatuses",
+			"sourceEnum": "kbve.common.v1.QuestStatus",
+			"typeName": "QuestStatusValue",
+			"zodSchemaName": "QuestStatusSchema"
+		},
+		{
+			"name": "FailurePolicies",
+			"sourceEnum": "kbve.quest.v1.FailurePolicy",
+			"typeName": "FailurePolicyValue",
+			"zodSchemaName": "FailurePolicySchema"
+		},
+		{
+			"name": "RewardPolicies",
+			"sourceEnum": "kbve.quest.v1.RewardPolicy",
+			"typeName": "RewardPolicyValue",
+			"zodSchemaName": "RewardPolicySchema"
+		},
+		{
+			"name": "BountyTerms",
+			"sourceEnum": "kbve.quest.v1.BountyTerm",
+			"typeName": "BountyTermValue",
+			"zodSchemaName": "BountyTermSchema"
+		},
+		{
+			"name": "DialogueEffectKinds",
+			"sourceEnum": "kbve.dialogue.v1.DialogueEffectKind",
+			"typeName": "DialogueEffectKindValue",
+			"zodSchemaName": "DialogueEffectKindSchema"
+		},
+		{
+			"name": "DialogueNodeKinds",
+			"sourceEnum": "kbve.dialogue.v1.DialogueNodeKind",
+			"typeName": "DialogueNodeKindValue",
+			"zodSchemaName": "DialogueNodeKindSchema"
+		}
+	],
+
+	"passthrough": [
+		"kbve.quest.v1.QuestPrerequisite",
+		"kbve.quest.v1.QuestTimeLimits",
+		"kbve.quest.v1.QuestDialogueHooks",
+		"kbve.quest.v1.AchievementMeta"
+	],
+
+	"nullable": [
+		"kbve.quest.v1.QuestPrerequisite.*",
+		"kbve.quest.v1.QuestTimeLimits.*",
+		"kbve.quest.v1.QuestDialogueHooks.*",
+		"kbve.quest.v1.AchievementMeta.*",
+		"kbve.quest.v1.Quest.next_quest_ref"
+	],
+
+	"fieldOverrides": {
+		"kbve.quest.v1.Quest.id": "z.string()"
+	},
+
+	"refinements": {
+		"kbve.quest.v1.QuestObjective.required_amount": ".min(1)",
+		"kbve.quest.v1.QuestTimeLimits.daily_reset_hour": ".min(0).max(23)",
+		"kbve.quest.v1.AchievementMeta.global_percent": ".min(0).max(100)",
+		"kbve.quest.v1.Quest.recommended_level": ".min(0)",
+		"kbve.quest.v1.Quest.recommended_party_size": ".min(1).max(40)"
+	}
+}

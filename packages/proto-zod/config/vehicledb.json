@@ -1,0 +1,85 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2I"
+	],
+	"enums": {
+		"kbve.vehicle.v1.Medium": {
+			"mode": "const_array",
+			"stripPrefix": "MEDIUM_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.VehicleClass": {
+			"mode": "const_array",
+			"stripPrefix": "VEHICLE_CLASS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.VehicleStat": {
+			"mode": "const_array",
+			"stripPrefix": "VEHICLE_STAT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.ModuleKind": {
+			"mode": "const_array",
+			"stripPrefix": "MODULE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.MountSize": {
+			"mode": "const_array",
+			"stripPrefix": "MOUNT_SIZE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "Mediums",
+			"sourceEnum": "kbve.vehicle.v1.Medium",
+			"typeName": "MediumValue",
+			"zodSchemaName": "MediumSchema"
+		},
+		{
+			"name": "VehicleClasses",
+			"sourceEnum": "kbve.vehicle.v1.VehicleClass",
+			"typeName": "VehicleClassValue",
+			"zodSchemaName": "VehicleClassSchema"
+		},
+		{
+			"name": "VehicleStats",
+			"sourceEnum": "kbve.vehicle.v1.VehicleStat",
+			"typeName": "VehicleStatValue",
+			"zodSchemaName": "VehicleStatSchema"
+		},
+		{
+			"name": "ModuleKinds",
+			"sourceEnum": "kbve.vehicle.v1.ModuleKind",
+			"typeName": "ModuleKindValue",
+			"zodSchemaName": "ModuleKindSchema"
+		},
+		{
+			"name": "MountSizes",
+			"sourceEnum": "kbve.vehicle.v1.MountSize",
+			"typeName": "MountSizeValue",
+			"zodSchemaName": "MountSizeSchema"
+		}
+	],
+	"passthrough": [],
+	"nullable": [],
+	"fieldOverrides": {
+		"kbve.vehicle.v1.Vehicle.id": "z.string()"
+	},
+	"refinements": {}
+}

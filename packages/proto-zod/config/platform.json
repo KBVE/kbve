@@ -1,0 +1,484 @@
+{
+	"enums": {
+		"kbve.platform.v1.UpstreamState": {
+			"mode": "const_array",
+			"stripPrefix": "UPSTREAM_STATE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.platform.v1.PinSource": {
+			"mode": "const_array",
+			"stripPrefix": "PIN_SOURCE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupDurability": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupRunner": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupCompressionAlgorithm": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupEncryptionMode": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.CredentialKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupRetentionKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.PostgresBackupMethod": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.PgDumpFormat": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.PostgresInstance": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupSourceKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.ObjectStoreProvider": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupDestinationKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.BackupOutcome": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallSubjectKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallSurface": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallBanEffect": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallMatchKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallWordCategory": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallWordAction": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallLimitAction": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallLimitKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallVerdict": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallCause": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.FirewallActionKind": {
+			"mode": "enum",
+			"stripPrefix": "",
+			"caseTransform": "none",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.ServiceStatus": {
+			"mode": "const_array",
+			"stripPrefix": "SERVICE_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.AppHealth": {
+			"mode": "const_array",
+			"stripPrefix": "APP_HEALTH_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		},
+		"kbve.platform.v1.AppSync": {
+			"mode": "const_array",
+			"stripPrefix": "APP_SYNC_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		}
+	},
+	"constArrays": [
+		{
+			"name": "UpstreamStates",
+			"sourceEnum": "kbve.platform.v1.UpstreamState",
+			"typeName": "UpstreamStateValue",
+			"zodSchemaName": "UpstreamStateSchema"
+		},
+		{
+			"name": "PinSources",
+			"sourceEnum": "kbve.platform.v1.PinSource",
+			"typeName": "PinSourceValue"
+		},
+		{
+			"name": "BackupDurabilityNames",
+			"sourceEnum": "kbve.platform.v1.BackupDurability",
+			"zodSchemaName": "BackupDurabilitySchema"
+		},
+		{
+			"name": "BackupRunnerNames",
+			"sourceEnum": "kbve.platform.v1.BackupRunner",
+			"zodSchemaName": "BackupRunnerSchema"
+		},
+		{
+			"name": "BackupCompressionAlgorithmNames",
+			"sourceEnum": "kbve.platform.v1.BackupCompressionAlgorithm",
+			"zodSchemaName": "BackupCompressionAlgorithmSchema"
+		},
+		{
+			"name": "BackupEncryptionModeNames",
+			"sourceEnum": "kbve.platform.v1.BackupEncryptionMode",
+			"zodSchemaName": "BackupEncryptionModeSchema"
+		},
+		{
+			"name": "CredentialKindNames",
+			"sourceEnum": "kbve.platform.v1.CredentialKind",
+			"zodSchemaName": "CredentialKindSchema"
+		},
+		{
+			"name": "BackupRetentionKindNames",
+			"sourceEnum": "kbve.platform.v1.BackupRetentionKind",
+			"zodSchemaName": "BackupRetentionKindSchema"
+		},
+		{
+			"name": "PostgresBackupMethodNames",
+			"sourceEnum": "kbve.platform.v1.PostgresBackupMethod",
+			"zodSchemaName": "PostgresBackupMethodSchema"
+		},
+		{
+			"name": "PgDumpFormatNames",
+			"sourceEnum": "kbve.platform.v1.PgDumpFormat",
+			"zodSchemaName": "PgDumpFormatSchema"
+		},
+		{
+			"name": "PostgresInstanceNames",
+			"sourceEnum": "kbve.platform.v1.PostgresInstance",
+			"zodSchemaName": "PostgresInstanceSchema"
+		},
+		{
+			"name": "BackupSourceKindNames",
+			"sourceEnum": "kbve.platform.v1.BackupSourceKind",
+			"zodSchemaName": "BackupSourceKindSchema"
+		},
+		{
+			"name": "ObjectStoreProviderNames",
+			"sourceEnum": "kbve.platform.v1.ObjectStoreProvider",
+			"zodSchemaName": "ObjectStoreProviderSchema"
+		},
+		{
+			"name": "BackupDestinationKindNames",
+			"sourceEnum": "kbve.platform.v1.BackupDestinationKind",
+			"zodSchemaName": "BackupDestinationKindSchema"
+		},
+		{
+			"name": "BackupOutcomeNames",
+			"sourceEnum": "kbve.platform.v1.BackupOutcome",
+			"zodSchemaName": "BackupOutcomeSchema"
+		},
+		{
+			"name": "FirewallSubjectKindNames",
+			"sourceEnum": "kbve.platform.v1.FirewallSubjectKind",
+			"zodSchemaName": "FirewallSubjectKindSchema"
+		},
+		{
+			"name": "FirewallSurfaceNames",
+			"sourceEnum": "kbve.platform.v1.FirewallSurface",
+			"zodSchemaName": "FirewallSurfaceSchema"
+		},
+		{
+			"name": "FirewallBanEffectNames",
+			"sourceEnum": "kbve.platform.v1.FirewallBanEffect",
+			"zodSchemaName": "FirewallBanEffectSchema"
+		},
+		{
+			"name": "FirewallMatchKindNames",
+			"sourceEnum": "kbve.platform.v1.FirewallMatchKind",
+			"zodSchemaName": "FirewallMatchKindSchema"
+		},
+		{
+			"name": "FirewallWordCategoryNames",
+			"sourceEnum": "kbve.platform.v1.FirewallWordCategory",
+			"zodSchemaName": "FirewallWordCategorySchema"
+		},
+		{
+			"name": "FirewallWordActionNames",
+			"sourceEnum": "kbve.platform.v1.FirewallWordAction",
+			"zodSchemaName": "FirewallWordActionSchema"
+		},
+		{
+			"name": "FirewallLimitActionNames",
+			"sourceEnum": "kbve.platform.v1.FirewallLimitAction",
+			"zodSchemaName": "FirewallLimitActionSchema"
+		},
+		{
+			"name": "FirewallLimitKindNames",
+			"sourceEnum": "kbve.platform.v1.FirewallLimitKind",
+			"zodSchemaName": "FirewallLimitKindSchema"
+		},
+		{
+			"name": "FirewallVerdictNames",
+			"sourceEnum": "kbve.platform.v1.FirewallVerdict",
+			"zodSchemaName": "FirewallVerdictSchema"
+		},
+		{
+			"name": "FirewallCauseNames",
+			"sourceEnum": "kbve.platform.v1.FirewallCause",
+			"zodSchemaName": "FirewallCauseSchema"
+		},
+		{
+			"name": "FirewallActionKindNames",
+			"sourceEnum": "kbve.platform.v1.FirewallActionKind",
+			"zodSchemaName": "FirewallActionKindSchema"
+		},
+		{
+			"name": "ServiceStatuses",
+			"sourceEnum": "kbve.platform.v1.ServiceStatus",
+			"typeName": "ServiceStatusValue"
+		},
+		{
+			"name": "AppHealths",
+			"sourceEnum": "kbve.platform.v1.AppHealth",
+			"typeName": "AppHealthValue"
+		},
+		{
+			"name": "AppSyncs",
+			"sourceEnum": "kbve.platform.v1.AppSync",
+			"typeName": "AppSyncValue"
+		}
+	],
+	"numericEnums": [
+		{
+			"name": "PinSourceCodes",
+			"sourceEnum": "kbve.platform.v1.PinSource",
+			"typeName": "PinSourceCode",
+			"zodSchemaName": "PinSourceCodeSchema"
+		},
+		{
+			"name": "ServiceStatusCodes",
+			"sourceEnum": "kbve.platform.v1.ServiceStatus",
+			"typeName": "ServiceStatusCode",
+			"zodSchemaName": "ServiceStatusCodeSchema"
+		},
+		{
+			"name": "AppHealthCodes",
+			"sourceEnum": "kbve.platform.v1.AppHealth",
+			"typeName": "AppHealthCode",
+			"zodSchemaName": "AppHealthCodeSchema"
+		},
+		{
+			"name": "AppSyncCodes",
+			"sourceEnum": "kbve.platform.v1.AppSync",
+			"typeName": "AppSyncCode",
+			"zodSchemaName": "AppSyncCodeSchema"
+		}
+	],
+	"fieldOverrides": {
+		"kbve.platform.v1.PlatformPin.source": "PinSourceCodeSchema",
+		"kbve.platform.v1.Deployments.status": "ServiceStatusCodeSchema",
+		"kbve.platform.v1.DeploymentApp.health": "AppHealthCodeSchema",
+		"kbve.platform.v1.DeploymentApp.sync": "AppSyncCodeSchema"
+	},
+	"postamble": [
+		{
+			"name": "backupTargetProblems",
+			"code": "// The rules of kbve_proto::backup::problems, in the same order and words;\n// crates/kbve-proto/tests/fixtures/backup_cases.json holds both to that.\nconst REFUSED_VERBS = ['escalate', 'bind', 'impersonate'];\nconst NAME = /^[a-z0-9][a-z0-9-]{0,62}$/;\nconst CRON = /^[!-~]+( [!-~]+){4}$/;\n\ntype Problems = string[];\nconst pick = (m: Record<string, string>, k: string | null | undefined): string | undefined => m[k ?? ''];\ntype Maybe<T> = T | null | undefined;\n\nfunction kinds(out: Problems, at: string, kind: Maybe<string>, unspecified: string, want: Maybe<string>, set: Record<string, unknown>) {\n\tconst name = kind ?? unspecified;\n\tif (!want) out.push(`${at}: kind is unspecified`);\n\tfor (const [field, value] of Object.entries(set)) {\n\t\tif (value != null && field !== want) out.push(`${at}: ${field} is set but the kind is ${name}`);\n\t\tif (value == null && field === want) out.push(`${at}: kind ${name} has no ${field}`);\n\t}\n}\n\nconst climbs = (p: string) => p.split('/').includes('..');\n\nfunction paths(out: Problems, at: string, list: Maybe<string[]>, absolute: boolean) {\n\t(list ?? []).forEach((p, i) => {\n\t\tif (absolute && !p.startsWith('/')) out.push(`${at}[${i}] is not absolute`);\n\t\tif (climbs(p)) out.push(`${at}[${i}] climbs with ..`);\n\t});\n}\n\nfunction relative(out: Problems, at: string, list: Maybe<string[]>) {\n\t(list ?? []).forEach((p, i) => {\n\t\tif (!p || p.startsWith('/')) out.push(`${at}[${i}] is not relative`);\n\t\tif (p.includes('\\\\')) out.push(`${at}[${i}] uses \\\\ rather than /`);\n\t\tif (climbs(p)) out.push(`${at}[${i}] climbs with ..`);\n\t});\n}\n\nfunction destination(out: Problems, at: string, d: BackupDestination) {\n\tkinds(out, at, d.kind, 'BACKUP_DESTINATION_KIND_UNSPECIFIED',\n\t\tpick({ BACKUP_DESTINATION_KIND_HOST: 'host', BACKUP_DESTINATION_KIND_OBJECT_STORE: 'object_store', BACKUP_DESTINATION_KIND_DRIVE: 'drive' }, d.kind),\n\t\t{ host: d.host, object_store: d.object_store, drive: d.drive });\n\tif (d.drive) {\n\t\tif (!NAME.test(d.drive.drive ?? '')) out.push(`${at}.drive.drive is not a drive name`);\n\t\trelative(out, `${at}.drive.path`, [d.drive.path ?? '']);\n\t}\n\tif (d.host) {\n\t\tconst p = d.host.path ?? '';\n\t\tif (!p.startsWith('/')) out.push(`${at}.host.path is not absolute`);\n\t\tif (climbs(p)) out.push(`${at}.host.path climbs with ..`);\n\t}\n\tconst s = d.object_store;\n\tif (s) {\n\t\tconst provider = s.provider ?? 'OBJECT_STORE_PROVIDER_UNSPECIFIED';\n\t\tif (provider === 'OBJECT_STORE_PROVIDER_UNSPECIFIED') out.push(`${at}.object_store.provider is unspecified`);\n\t\tif (!s.bucket) out.push(`${at}.object_store.bucket is empty`);\n\t\tif (provider === 'OBJECT_STORE_PROVIDER_S3_COMPATIBLE' && s.endpoint_url == null) out.push(`${at}.object_store: S3_COMPATIBLE needs endpoint_url`);\n\t}\n\tconst r = d.retention;\n\tif (!r) out.push(`${at}: no retention`);\n\telse {\n\t\tconst counts = [r.daily, r.weekly, r.monthly];\n\t\tif (r.kind === 'BACKUP_RETENTION_KIND_GFS') {\n\t\t\tif (counts.reduce<number>((a, c) => a + (c ?? 0), 0) === 0) out.push(`${at}.retention: GFS keeps nothing`);\n\t\t\tif (r.recovery_window_days != null) out.push(`${at}.retention: GFS has recovery_window_days`);\n\t\t} else if (r.kind === 'BACKUP_RETENTION_KIND_RECOVERY_WINDOW') {\n\t\t\tif (!r.recovery_window_days) out.push(`${at}.retention: no recovery_window_days`);\n\t\t\tif (counts.some((c) => c != null)) out.push(`${at}.retention: RECOVERY_WINDOW has GFS counts`);\n\t\t} else if (r.kind === 'BACKUP_RETENTION_KIND_ADDITIVE') {\n\t\t\tif (counts.some((c) => c != null) || r.recovery_window_days != null) out.push(`${at}.retention: ADDITIVE removes nothing, so takes no counts or window`);\n\t\t} else out.push(`${at}.retention: kind is unspecified`);\n\t}\n\tconst c = d.compression;\n\tif (c && (c.algorithm ?? 'BACKUP_COMPRESSION_ALGORITHM_UNSPECIFIED') === 'BACKUP_COMPRESSION_ALGORITHM_UNSPECIFIED') out.push(`${at}.compression.algorithm is unspecified`);\n\tconst e = d.encryption;\n\tif (e) {\n\t\tconst mode = e.mode ?? 'BACKUP_ENCRYPTION_MODE_UNSPECIFIED';\n\t\tif (mode === 'BACKUP_ENCRYPTION_MODE_UNSPECIFIED') out.push(`${at}.encryption.mode is unspecified`);\n\t\telse if (mode === 'BACKUP_ENCRYPTION_MODE_AGE') {\n\t\t\tif (e.key_id == null) out.push(`${at}.encryption: AGE needs key_id`);\n\t\t\tif (e.decrypt_identity == null) out.push(`${at}.encryption: AGE needs decrypt_identity`);\n\t\t} else if (mode === 'BACKUP_ENCRYPTION_MODE_SSE_KMS' || mode === 'BACKUP_ENCRYPTION_MODE_SSE_STORE') {\n\t\t\tif (mode === 'BACKUP_ENCRYPTION_MODE_SSE_KMS' && e.key_id == null) out.push(`${at}.encryption: SSE_KMS needs key_id`);\n\t\t\tif (d.kind !== 'BACKUP_DESTINATION_KIND_OBJECT_STORE') out.push(`${at}.encryption: SSE is for object stores`);\n\t\t} else if (mode === 'BACKUP_ENCRYPTION_MODE_SEVENZIP_AES') {\n\t\t\tif (e.key_id != null || e.decrypt_identity != null) out.push(`${at}.encryption: SEVENZIP_AES takes a typed passphrase, no key_id or decrypt_identity`);\n\t\t\tif (d.kind === 'BACKUP_DESTINATION_KIND_OBJECT_STORE') out.push(`${at}.encryption: SEVENZIP_AES is not for object stores`);\n\t\t}\n\t}\n}\n\nfunction credential(out: Problems, at: string, c: CredentialRef) {\n\tkinds(out, at, c.kind, 'CREDENTIAL_KIND_UNSPECIFIED',\n\t\tpick({ CREDENTIAL_KIND_SECRET: 'secret', CREDENTIAL_KIND_CI_VARIABLE: 'ci_variable' }, c.kind),\n\t\t{ secret: c.secret, ci_variable: c.ci_variable });\n\tconst s = c.secret;\n\tif (s && (!s.namespace || !s.name || !s.key)) out.push(`${at}.secret has an empty namespace, name or key`);\n\tconst v = c.ci_variable;\n\tif (v) {\n\t\tif (!v.name) out.push(`${at}.ci_variable.name is empty`);\n\t\tif (!v.protected) out.push(`${at}.ci_variable is not protected`);\n\t}\n}\n\nexport function backupTargetProblems(t: BackupTarget): string[] {\n\tconst out: Problems = [];\n\tif (!t.name) out.push('name is empty');\n\telse if (!NAME.test(t.name)) out.push('name is not 1-63 of [a-z0-9-] starting with [a-z0-9]');\n\tif ((t.durability ?? 'BACKUP_DURABILITY_UNSPECIFIED') === 'BACKUP_DURABILITY_UNSPECIFIED') out.push('durability is unspecified');\n\tconst runner = t.runner ?? 'BACKUP_RUNNER_UNSPECIFIED';\n\tif (runner === 'BACKUP_RUNNER_UNSPECIFIED') out.push('runner is unspecified');\n\tif (!t.schedule) out.push('no schedule');\n\telse {\n\t\tif (!CRON.test(t.schedule.cron ?? '')) out.push('schedule.cron is not five ASCII fields');\n\t\tif (t.schedule.max_lag_seconds != null && !t.schedule.continuous) out.push('schedule.max_lag_seconds needs continuous');\n\t}\n\n\tconst sourceKind = t.source_kind ?? 'BACKUP_SOURCE_KIND_UNSPECIFIED';\n\tkinds(out, 'source', t.source_kind, 'BACKUP_SOURCE_KIND_UNSPECIFIED',\n\t\tpick({ BACKUP_SOURCE_KIND_POD_EXEC: 'pod_exec', BACKUP_SOURCE_KIND_LONGHORN_CLONE: 'longhorn_clone', BACKUP_SOURCE_KIND_POSTGRES: 'postgres', BACKUP_SOURCE_KIND_LOCAL_FILES: 'local_files' }, sourceKind),\n\t\t{ pod_exec: t.pod_exec, longhorn_clone: t.longhorn_clone, postgres: t.postgres, local_files: t.local_files });\n\tconst lf = t.local_files;\n\tif (lf) {\n\t\tif (!lf.paths?.length && !lf.optional_paths?.length) out.push('local_files has no paths');\n\t\trelative(out, 'local_files.paths', lf.paths);\n\t\trelative(out, 'local_files.optional_paths', lf.optional_paths);\n\t\trelative(out, 'local_files.exclude', lf.exclude);\n\t\trelative(out, 'local_files.member_only', lf.member_only);\n\t\t(lf.member_only ?? []).forEach((m, i) => {\n\t\t\tconst mm = m.replace(/\\/+$/, '');\n\t\t\tconst under = [...(lf.paths ?? []), ...(lf.optional_paths ?? [])].some((p) => {\n\t\t\t\tconst pp = p.replace(/\\/+$/, '');\n\t\t\t\treturn mm === pp || mm.startsWith(pp + '/');\n\t\t\t});\n\t\t\tif (!under) out.push(`local_files.member_only[${i}] is not under paths or optional_paths`);\n\t\t});\n\t\tif (!lf.members?.length) out.push('local_files.members is empty');\n\t\t(lf.members ?? []).forEach((m, i) => {\n\t\t\tif (!NAME.test(m)) out.push(`local_files.members[${i}] is not an inventory name`);\n\t\t});\n\t}\n\tconst pe = t.pod_exec;\n\tif (pe) {\n\t\tif (!pe.selector) out.push('pod_exec.selector is empty');\n\t\tif (!pe.container) out.push('pod_exec.container is empty');\n\t\tif (!pe.paths?.length) out.push('pod_exec.paths is empty');\n\t\tpaths(out, 'pod_exec.paths', pe.paths, true);\n\t\tpaths(out, 'pod_exec.exclude', pe.exclude, false);\n\t\tfor (const [side, hooks] of [['pre', pe.pre], ['post', pe.post]] as const) {\n\t\t\t(hooks ?? []).forEach((h, i) => {\n\t\t\t\tif (!h.argv?.length) out.push(`pod_exec.${side}[${i}].argv is empty`);\n\t\t\t});\n\t\t}\n\t}\n\tconst lc = t.longhorn_clone;\n\tif (lc) {\n\t\tif (!lc.pvc) out.push('longhorn_clone.pvc is empty');\n\t\tpaths(out, 'longhorn_clone.paths', lc.paths, false);\n\t\tpaths(out, 'longhorn_clone.exclude', lc.exclude, false);\n\t}\n\tconst pg = t.postgres;\n\tif (pg) {\n\t\tif (!pg.cluster) out.push('postgres.cluster is empty');\n\t\tconst dumpFormat = pg.dump_format ?? 'PG_DUMP_FORMAT_UNSPECIFIED';\n\t\tconst dumpFields = dumpFormat !== 'PG_DUMP_FORMAT_UNSPECIFIED' || (pg.databases?.length ?? 0) > 0 || !!pg.globals || pg.login != null;\n\t\tconst method = pg.method ?? 'POSTGRES_BACKUP_METHOD_UNSPECIFIED';\n\t\tif (method === 'POSTGRES_BACKUP_METHOD_UNSPECIFIED') out.push('postgres.method is unspecified');\n\t\telse if (method === 'POSTGRES_BACKUP_METHOD_BARMAN_CLOUD') {\n\t\t\tif (dumpFields) out.push('postgres: dump_format, databases, globals and login are for PG_DUMP');\n\t\t} else if (method === 'POSTGRES_BACKUP_METHOD_PG_DUMP') {\n\t\t\tif (pg.server_name != null || pg.wal_compression != null) out.push('postgres: server_name and wal_compression are for BARMAN_CLOUD');\n\t\t\tif (dumpFormat === 'PG_DUMP_FORMAT_UNSPECIFIED') out.push('postgres.dump_format is unspecified');\n\t\t}\n\t}\n\n\tfor (const r of t.access?.rules ?? []) {\n\t\tconst ns = r.namespace ?? '';\n\t\tif (!ns) out.push('access rule: namespace is empty');\n\t\tconst all = [...(r.api_groups ?? []), ...(r.resources ?? []), ...(r.verbs ?? []), ...(r.resource_names ?? [])];\n\t\tif (all.includes('*')) out.push(`access rule in ${ns}: * is refused`);\n\t\tfor (const v of r.verbs ?? []) if (REFUSED_VERBS.includes(v)) out.push(`access rule in ${ns}: verb ${v} is refused`);\n\t\tif ((r.resources ?? []).includes('secrets')) out.push(`access rule in ${ns}: secrets are refused`);\n\t}\n\n\tconst dests = t.destinations ?? [];\n\tif (!dests.length) out.push('no destinations');\n\tdests.forEach((d, i) => destination(out, `destinations[${i}]`, d));\n\n\tconst barman = pg != null && pg.method === 'POSTGRES_BACKUP_METHOD_BARMAN_CLOUD';\n\tif (runner === 'BACKUP_RUNNER_CNPG_BARMAN') {\n\t\tif (sourceKind !== 'BACKUP_SOURCE_KIND_POSTGRES' || !barman) out.push('CNPG_BARMAN needs a BARMAN_CLOUD postgres source');\n\t\tif (!(dests.length === 1 && dests[0].kind === 'BACKUP_DESTINATION_KIND_OBJECT_STORE')) out.push('CNPG_BARMAN needs exactly one OBJECT_STORE destination');\n\t\tif (dests.some((d) => d.retention != null && (d.retention.kind ?? 'BACKUP_RETENTION_KIND_UNSPECIFIED') !== 'BACKUP_RETENTION_KIND_RECOVERY_WINDOW')) out.push('CNPG_BARMAN keeps a RECOVERY_WINDOW');\n\t} else if (runner === 'BACKUP_RUNNER_HOST') {\n\t\tif (dests.some((d) => d.kind !== 'BACKUP_DESTINATION_KIND_HOST' && d.kind !== 'BACKUP_DESTINATION_KIND_DRIVE')) out.push('HOST writes only to HOST and DRIVE destinations');\n\t\tif (barman) out.push('HOST does not run BARMAN_CLOUD');\n\t} else if (runner === 'BACKUP_RUNNER_MEMBER') {\n\t\tif (sourceKind !== 'BACKUP_SOURCE_KIND_LOCAL_FILES') out.push('MEMBER copies only a LOCAL_FILES source');\n\t\tif (dests.some((d) => d.kind !== 'BACKUP_DESTINATION_KIND_DRIVE' && d.kind !== 'BACKUP_DESTINATION_KIND_HOST')) out.push('MEMBER writes only to DRIVE and HOST destinations');\n\t}\n\tif (sourceKind === 'BACKUP_SOURCE_KIND_LOCAL_FILES' && runner !== 'BACKUP_RUNNER_MEMBER') out.push('LOCAL_FILES needs the MEMBER runner');\n\n\tconst creds: [string, CredentialRef][] = [];\n\tif (pg?.login) creds.push(['postgres.login', pg.login]);\n\tif (t.access?.token) creds.push(['access.token', t.access.token]);\n\tdests.forEach((d, i) => {\n\t\tif (d.object_store?.access_key_id) creds.push([`destinations[${i}].object_store.access_key_id`, d.object_store.access_key_id]);\n\t\tif (d.object_store?.secret_access_key) creds.push([`destinations[${i}].object_store.secret_access_key`, d.object_store.secret_access_key]);\n\t\tif (d.encryption?.decrypt_identity) creds.push([`destinations[${i}].encryption.decrypt_identity`, d.encryption.decrypt_identity]);\n\t});\n\tfor (const [at, c] of creds) credential(out, at, c);\n\treturn out;\n}\n\n/** Read one row and apply every rule, as kbve_proto::backup::check does. */\nexport function checkBackupTarget(row: unknown): { target?: BackupTarget; problems: string[] } {\n\tconst r = BackupTargetSchema.safeParse(row);\n\tif (!r.success) {\n\t\tconst i = r.error.issues[0];\n\t\treturn { problems: [`schema: ${i.path.join('.')}: ${i.message}`] };\n\t}\n\tconst problems = backupTargetProblems(r.data);\n\treturn problems.length ? { problems } : { target: r.data, problems };\n}"
+		}
+	],
+	"nullable": [
+		"kbve.platform.v1.BackupCompression.*",
+		"kbve.platform.v1.BackupEncryption.*",
+		"kbve.platform.v1.SecretKeyRef.*",
+		"kbve.platform.v1.CiVariableRef.*",
+		"kbve.platform.v1.CredentialRef.*",
+		"kbve.platform.v1.ResourceRef.*",
+		"kbve.platform.v1.AccessRule.*",
+		"kbve.platform.v1.BackupAccess.*",
+		"kbve.platform.v1.BackupSchedule.*",
+		"kbve.platform.v1.BackupRetention.*",
+		"kbve.platform.v1.BackupHook.*",
+		"kbve.platform.v1.PodExecSource.*",
+		"kbve.platform.v1.LonghornCloneSource.*",
+		"kbve.platform.v1.PostgresSource.*",
+		"kbve.platform.v1.HostDestination.*",
+		"kbve.platform.v1.ObjectStoreDestination.*",
+		"kbve.platform.v1.BackupDestination.*",
+		"kbve.platform.v1.BackupVerification.*",
+		"kbve.platform.v1.BackupTarget.*",
+		"kbve.platform.v1.BackupTargets.*",
+		"kbve.platform.v1.BackupRecord.*",
+		"kbve.platform.v1.BackupDrill.*",
+		"kbve.platform.v1.FirewallSubject.*",
+		"kbve.platform.v1.FirewallBan.*",
+		"kbve.platform.v1.FirewallBanEntry.*",
+		"kbve.platform.v1.FirewallBanNotice.*",
+		"kbve.platform.v1.FirewallWordRule.*",
+		"kbve.platform.v1.FirewallLimitStep.*",
+		"kbve.platform.v1.FirewallLimitRule.*",
+		"kbve.platform.v1.FirewallSnapshot.*",
+		"kbve.platform.v1.FirewallCheckRequest.*",
+		"kbve.platform.v1.FirewallCheckResult.*",
+		"kbve.platform.v1.FirewallBanRequest.*",
+		"kbve.platform.v1.FirewallUnbanRequest.*",
+		"kbve.platform.v1.FirewallAction.*",
+		"kbve.platform.v1.UpstreamProbe.upstream_status",
+		"kbve.platform.v1.UpstreamProbe.latency_ms",
+		"kbve.platform.v1.UpstreamProbe.error",
+		"kbve.platform.v1.UpstreamProbe.stream",
+		"kbve.platform.v1.UpstreamProbe.control",
+		"kbve.platform.v1.UpstreamCheck.down_since",
+		"kbve.platform.v1.UpstreamCheck.upstream_status",
+		"kbve.platform.v1.UpstreamCheck.error"
+	],
+	"omittable": [
+		"kbve.platform.v1.BackupCompression.*",
+		"kbve.platform.v1.BackupEncryption.*",
+		"kbve.platform.v1.SecretKeyRef.*",
+		"kbve.platform.v1.CiVariableRef.*",
+		"kbve.platform.v1.CredentialRef.*",
+		"kbve.platform.v1.ResourceRef.*",
+		"kbve.platform.v1.AccessRule.*",
+		"kbve.platform.v1.BackupAccess.*",
+		"kbve.platform.v1.BackupSchedule.*",
+		"kbve.platform.v1.BackupRetention.*",
+		"kbve.platform.v1.BackupHook.*",
+		"kbve.platform.v1.PodExecSource.*",
+		"kbve.platform.v1.LonghornCloneSource.*",
+		"kbve.platform.v1.PostgresSource.*",
+		"kbve.platform.v1.HostDestination.*",
+		"kbve.platform.v1.ObjectStoreDestination.*",
+		"kbve.platform.v1.BackupDestination.*",
+		"kbve.platform.v1.BackupVerification.*",
+		"kbve.platform.v1.BackupTarget.*",
+		"kbve.platform.v1.BackupTargets.*",
+		"kbve.platform.v1.BackupRecord.*",
+		"kbve.platform.v1.BackupDrill.*",
+		"kbve.platform.v1.FirewallSubject.*",
+		"kbve.platform.v1.FirewallBan.*",
+		"kbve.platform.v1.FirewallBanEntry.*",
+		"kbve.platform.v1.FirewallBanNotice.*",
+		"kbve.platform.v1.FirewallWordRule.*",
+		"kbve.platform.v1.FirewallLimitStep.*",
+		"kbve.platform.v1.FirewallLimitRule.*",
+		"kbve.platform.v1.FirewallSnapshot.*",
+		"kbve.platform.v1.FirewallCheckRequest.*",
+		"kbve.platform.v1.FirewallCheckResult.*",
+		"kbve.platform.v1.FirewallBanRequest.*",
+		"kbve.platform.v1.FirewallUnbanRequest.*",
+		"kbve.platform.v1.FirewallAction.*"
+	],
+	"strict": [
+		"kbve.platform.v1.BackupCompression",
+		"kbve.platform.v1.BackupEncryption",
+		"kbve.platform.v1.SecretKeyRef",
+		"kbve.platform.v1.CiVariableRef",
+		"kbve.platform.v1.CredentialRef",
+		"kbve.platform.v1.ResourceRef",
+		"kbve.platform.v1.AccessRule",
+		"kbve.platform.v1.BackupAccess",
+		"kbve.platform.v1.BackupSchedule",
+		"kbve.platform.v1.BackupRetention",
+		"kbve.platform.v1.BackupHook",
+		"kbve.platform.v1.PodExecSource",
+		"kbve.platform.v1.LonghornCloneSource",
+		"kbve.platform.v1.PostgresSource",
+		"kbve.platform.v1.HostDestination",
+		"kbve.platform.v1.ObjectStoreDestination",
+		"kbve.platform.v1.BackupDestination",
+		"kbve.platform.v1.BackupVerification",
+		"kbve.platform.v1.BackupTarget",
+		"kbve.platform.v1.BackupTargets",
+		"kbve.platform.v1.BackupRecord",
+		"kbve.platform.v1.BackupDrill",
+		"kbve.platform.v1.FirewallSubject",
+		"kbve.platform.v1.FirewallBan",
+		"kbve.platform.v1.FirewallBanEntry",
+		"kbve.platform.v1.FirewallBanNotice",
+		"kbve.platform.v1.FirewallWordRule",
+		"kbve.platform.v1.FirewallLimitStep",
+		"kbve.platform.v1.FirewallLimitRule",
+		"kbve.platform.v1.FirewallSnapshot",
+		"kbve.platform.v1.FirewallCheckRequest",
+		"kbve.platform.v1.FirewallCheckResult",
+		"kbve.platform.v1.FirewallBanRequest",
+		"kbve.platform.v1.FirewallUnbanRequest",
+		"kbve.platform.v1.FirewallAction"
+	],
+	"integerRanges": true
+}

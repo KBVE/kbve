@@ -1,0 +1,45 @@
+{
+	"preamble": [
+		"export const MEMORY_SCOPE = /^[a-z0-9][a-z0-9_.:\\/-]{0,127}$/;\n\n/** memory.notes.content: 1 to 2000 characters as Postgres counts them, and no NUL, which text cannot hold. */\nexport function memoryContentOk(s: string): boolean {\n\tconst n = [...s].length;\n\treturn n >= 1 && n <= 2000 && !s.includes('\\u0000');\n}\n\n/** Bytes of the Postgres numeric that the finite double x parses to. */\nfunction numericSize(x: number): number {\n\tconst [, int, frac = '', exp = '0'] = /^-?(\\d+)(?:\\.(\\d+))?(?:e([+-]?\\d+))?$/.exec(JSON.stringify(x))!;\n\tconst digits = (int + frac).replace(/^0+/, '');\n\tif (!digits) return 6;\n\tconst m = digits.replace(/0+$/, '');\n\tconst low = Number(exp) - frac.length + digits.length - m.length;\n\tconst weight = Math.floor((low + m.length - 1) / 4);\n\tconst dscale = Math.max(0, frac.length - Number(exp));\n\tconst short = dscale <= 63 && weight >= -64 && weight <= 63;\n\treturn 4 + (short ? 2 : 4) + 2 * (weight - Math.floor(low / 4) + 1);\n}\n\n/** jsonb's key order: shorter first, then bytewise. */\nfunction keyOrder(a: Uint8Array, b: Uint8Array): number {\n\tif (a.length !== b.length) return a.length - b.length;\n\tconst i = a.findIndex((c, j) => c !== b[j]);\n\treturn i < 0 ? 0 : a[i] - b[i];\n}\n\nconst LONE_SURROGATE = /[\\uD800-\\uDBFF](?![\\uDC00-\\uDFFF])|(?<![\\uD800-\\uDBFF])[\\uDC00-\\uDFFF]/;\n\nconst isRawJson = (JSON as { isRawJSON?: (v: unknown) => boolean }).isRawJSON ?? (() => false);\n\n/**\n * pg_column_size of the jsonb Postgres 17 makes of the JSON object or array v,\n * laid out as jsonb lays it out, so the 4 KiB check here and memory_note's agree\n * to the byte; memory_note stays the one that enforces it. Undefined unless v is\n * plain JSON data jsonb can hold: plain objects and arrays, strings without NUL,\n * finite numbers, booleans and null, with no cycle, toJSON or JSON.rawJSON.\n * Past limit it stops and returns the size so far, which is over limit.\n */\nexport function jsonbSize(v: unknown, limit = Infinity): number | undefined {\n\tconst enc = new TextEncoder();\n\tconst open = new Set<object>();\n\tlet n = 4;\n\tconst text = (s: string): boolean => {\n\t\tif (n + s.length > limit) {\n\t\t\tn += s.length;\n\t\t\treturn false;\n\t\t}\n\t\tn += enc.encode(s).length;\n\t\treturn n <= limit && !s.includes('\\u0000') && !LONE_SURROGATE.test(s);\n\t};\n\tconst put = (x: unknown): boolean => {\n\t\tif (x === null || typeof x === 'boolean') return true;\n\t\tif (typeof x === 'string') return text(x);\n\t\tn = Math.ceil(n / 4) * 4;\n\t\tif (typeof x === 'number') {\n\t\t\tif (!Number.isFinite(x)) return false;\n\t\t\tn += numericSize(x);\n\t\t\treturn n <= limit;\n\t\t}\n\t\tif (typeof x !== 'object' || open.has(x) || isRawJson(x)) return false;\n\t\tif (typeof (x as { toJSON?: unknown }).toJSON === 'function') return false;\n\t\tconst proto = Object.getPrototypeOf(x);\n\t\topen.add(x);\n\t\tlet ok: boolean;\n\t\tif (Array.isArray(x)) {\n\t\t\tn += 4 + 4 * x.length;\n\t\t\tok = proto === Array.prototype && n <= limit;\n\t\t\tfor (let i = 0; ok && i < x.length; i++) ok = put(x[i]);\n\t\t} else {\n\t\t\tconst entries = Object.entries(x).filter(([, e]) => e !== undefined);\n\t\t\tn += 4 + 8 * entries.length;\n\t\t\tok = (proto === Object.prototype || proto === null) && n <= limit;\n\t\t\tfor (let i = 0; ok && i < entries.length; i++) ok = text(entries[i][0]);\n\t\t\tif (ok) {\n\t\t\t\tconst pairs = entries\n\t\t\t\t\t.map(([k, e]): [Uint8Array, unknown] => [enc.encode(k), e])\n\t\t\t\t\t.sort(([a], [b]) => keyOrder(a, b));\n\t\t\t\tfor (let i = 0; ok && i < pairs.length; i++) ok = put(pairs[i][1]);\n\t\t\t}\n\t\t}\n\t\topen.delete(x);\n\t\treturn ok;\n\t};\n\ttry {\n\t\treturn put(v) || n > limit ? n : undefined;\n\t} catch {\n\t\treturn undefined;\n\t}\n}\n\nexport const MemoryMetadataSchema = z.record(z.string(), z.unknown()).superRefine((m, ctx) => {\n\tconst size = jsonbSize(m, 4096);\n\tif (size === undefined) ctx.addIssue({ code: 'custom', message: 'metadata must be plain JSON data, with no NUL character' });\n\telse if (size > 4096) ctx.addIssue({ code: 'custom', message: 'metadata must be at most 4 KiB as jsonb' });\n});"
+	],
+	"nullable": [
+		"kbve.memory.v1.RecallRequest.limit",
+		"kbve.memory.v1.RecallRequest.max_chars",
+		"kbve.memory.v1.RecallRequest.min_similarity",
+		"kbve.memory.v1.ForgetRequest.id"
+	],
+	"required": [
+		"kbve.memory.v1.NoteRequest.scope",
+		"kbve.memory.v1.NoteRequest.content",
+		"kbve.memory.v1.NoteResponse.*",
+		"kbve.memory.v1.RecallRequest.scope",
+		"kbve.memory.v1.RecallRequest.query",
+		"kbve.memory.v1.RecalledNote.*",
+		"kbve.memory.v1.RecallResponse.*",
+		"kbve.memory.v1.SupersedeRequest.*",
+		"kbve.memory.v1.SupersedeResponse.*",
+		"kbve.memory.v1.ForgetRequest.scope",
+		"kbve.memory.v1.ForgetResponse.*"
+	],
+	"strict": [
+		"kbve.memory.v1.ForgetRequest"
+	],
+	"fieldOverrides": {
+		"kbve.memory.v1.NoteRequest.scope": "z.string().regex(MEMORY_SCOPE)",
+		"kbve.memory.v1.NoteRequest.content": "z.string().refine(memoryContentOk, { message: '1 to 2000 characters, no NUL' })",
+		"kbve.memory.v1.NoteRequest.metadata": "MemoryMetadataSchema.optional()",
+		"kbve.memory.v1.RecallRequest.scope": "z.string().regex(MEMORY_SCOPE)",
+		"kbve.memory.v1.RecallRequest.query": "z.string().min(1)",
+		"kbve.memory.v1.RecallRequest.max_chars": "z.number().int().min(0).max(2147483647).nullable().optional()",
+		"kbve.memory.v1.RecallRequest.limit": "z.number().int().min(1).max(20).nullable().optional()",
+		"kbve.memory.v1.RecallRequest.min_similarity": "z.number().min(-1).max(1).nullable().optional()",
+		"kbve.memory.v1.RecalledNote.metadata": "z.record(z.string(), z.unknown())",
+		"kbve.memory.v1.ForgetRequest.scope": "z.string().regex(MEMORY_SCOPE)",
+		"kbve.memory.v1.SupersedeRequest.old_id": "z.string().uuid()",
+		"kbve.memory.v1.SupersedeRequest.new_id": "z.string().uuid()",
+		"kbve.memory.v1.ForgetRequest.id": "z.string().uuid().nullable().optional()"
+	},
+	"messageRefinements": {
+		"kbve.memory.v1.SupersedeRequest": ".refine((r) => r.old_id.toLowerCase() !== r.new_id.toLowerCase(), { message: 'a note cannot supersede itself', path: ['new_id'] })"
+	}
+}
