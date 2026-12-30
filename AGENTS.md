@@ -9,24 +9,24 @@ KBVE is moving here from a private GitLab repo, one piece at a time
 its copy here is old, and GitLab still builds and deploys everything that is
 live. Nothing in this repo deploys to production yet.
 
-| Current: work here | Old copy: do not build on it |
+```bash
+node tools/ci/current.mjs           # every folder that has moved: work in these
+```
+
+Anything it does not list is an old copy that its GitLab version will replace, so
+a fix to it is lost. If you need one, say so on #17559 first. Some old copies sit
+beside the current one:
+
+| Current | Old copy |
 | --- | --- |
 | `schemas/proto` | `packages/proto`, `packages/data/proto` |
-| `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
-| `crates/holy-derive` | |
-| `crates/kbve-proto` | |
-| `crates/embeddb-derive` | |
-| `packages/astro`, `chat`, `core`, `droid`, `fx`, `observ` | the same names under `packages/npm` |
-| `packages/astro`, `packages/chat`, `packages/droid` | the same names under `packages/npm` |
-| `packages/droid`, `packages/chat` | `packages/npm/droid`, `packages/npm/chat` |
-| `packages/ui` | |
+| `packages/<name>` | `packages/npm/<name>` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
-| `crates/holy` | |
-| `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
+| `docker/base`, `docker/runner` | `packages/docker/chisel-ubuntu-axum`, `packages/docker/arc-runner` |
 
-Anything not listed as current will be replaced by its GitLab version, so a fix
-to it is lost. If you need one, say so on #17559 first. A PR that moves a piece
-updates this table and `tools/ci/current.txt`.
+A move is picked up by itself: a crate by its `version.toml` with a `publish` line,
+an npm package by its line in `pnpm-workspace.yaml`. Only another kind of folder
+needs a line in `tools/ci/current.txt`.
 
 ## Before you start
 

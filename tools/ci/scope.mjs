@@ -1,12 +1,5 @@
 // Which of the affected projects a pull request checks while the repo is moving
-// over from GitLab. See current.txt for the rule.
-
-export function parseCurrent(text) {
-    return text
-        .split('\n')
-        .map((l) => l.trim())
-        .filter((l) => l && !l.startsWith('#'));
-}
+// over from GitLab. current.mjs finds what has moved.
 
 const under = (path, folder) => path === folder || path.startsWith(`${folder.replace(/\/$/, '')}/`);
 
