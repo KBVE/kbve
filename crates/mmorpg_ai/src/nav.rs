@@ -17,10 +17,10 @@
 //! grids. What stays with each end is the ECS glue -- the marker component for
 //! an obstacle, and the resource the built grid is kept in.
 
-use bevy::math::{Quat, Vec2, Vec3};
 use bevy_pathfinder::astar::{astar, smooth};
 use bevy_pathfinder::flow_field::FlowField;
 use bevy_pathfinder::grid::{BlockGrid, CellNav, SurfaceKind};
+use glam::{Quat, Vec2, Vec3};
 
 use crate::steering::planar;
 use crate::tuning::{ROUTES_PER_FRAME, WAYPOINT_REACH};
@@ -322,6 +322,13 @@ pub fn build_grid(origin_x: i32, origin_z: i32, width: u32, depth: u32) -> Block
 mod tests {
     use super::*;
     use bevy_pathfinder::flow_field::FlowField;
+
+    #[test]
+    fn crossing_zero_uses_the_negative_cell_even_at_altitude() {
+        let offset = CELL_SIZE * 0.01;
+        assert_eq!(world_to_cell(Vec3::new(-offset, 900.0, offset)), (-1, 0));
+        assert_eq!(world_to_cell(Vec3::new(0.0, -900.0, -CELL_SIZE)), (0, -1));
+    }
 
     #[test]
     fn a_cell_round_trips_through_world_space() {

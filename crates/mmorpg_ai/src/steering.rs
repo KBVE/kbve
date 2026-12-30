@@ -5,7 +5,7 @@
 //! is shared -- a crowd that spreads one way on the client and another on the
 //! server is a crowd that visibly snaps when the two are reconciled.
 
-use bevy::math::Vec3;
+use glam::Vec3;
 
 use crate::tuning::SEPARATION_RANGE;
 
@@ -95,5 +95,17 @@ mod tests {
             push.y, 0.0,
             "separation pushed a dummy vertically: {push:?}"
         );
+    }
+    #[test]
+    fn self_and_neighbors_at_the_exact_boundary_do_not_move_the_agent() {
+        let crowd = [(7, Vec3::ZERO), (8, Vec3::X * SEPARATION_RANGE)];
+        assert_eq!(separation(7, Vec3::ZERO, &crowd), Vec3::ZERO);
+    }
+
+    #[test]
+    fn equal_and_opposite_pushes_cancel_without_nan() {
+        let offset = Vec3::Z * (SEPARATION_RANGE * 0.25);
+        let crowd = [(1, offset), (2, -offset)];
+        assert_eq!(separation(3, Vec3::ZERO, &crowd), Vec3::ZERO);
     }
 }

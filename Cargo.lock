@@ -12776,9 +12776,9 @@ dependencies = [
 name = "mmorpg_ai"
 version = "0.1.0"
 dependencies = [
- "bevy",
  "bevy_behavior",
  "bevy_pathfinder",
+ "glam 0.32.1",
  "mmorpg_world",
 ]
 
