@@ -46,6 +46,8 @@ projects:
         # a project per game is the wrong place to pay that, so the arcade
         # registers by shape rather than by name.
         - 'apps/arcade/*'
+        # apps/arcade is itself a project, @kbve/arcade, and this is its source.
+        - '!apps/arcade/src'
     sources:
         # The workspace itself: whole-tree tasks that belong to no project.
         root: '.'

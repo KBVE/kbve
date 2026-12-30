@@ -1,0 +1,61 @@
+{
+	"name": "@kbve/arcade",
+	"version": "0.1.0",
+	"description": "KBVE arcade games and hub, shipped as Astro/React source for kbve-web",
+	"private": true,
+	"license": "MIT",
+	"type": "module",
+	"exports": {
+		"./hub": "./src/hub/index.ts",
+		"./hub/arcadeGames": "./src/hub/arcadeGames.ts",
+		"./hub/arcadeNav": "./src/hub/arcadeNav.ts",
+		"./hub/ArcadeHero.astro": "./src/hub/ArcadeHero.astro",
+		"./hub/ArcadeGameCard.astro": "./src/hub/ArcadeGameCard.astro",
+		"./hub/ArcadeGameGrid.astro": "./src/hub/ArcadeGameGrid.astro",
+		"./hub/ArcadeFeatureBoard.astro": "./src/hub/ArcadeFeatureBoard.astro",
+		"./hub/ArcadeJsonLd.astro": "./src/hub/ArcadeJsonLd.astro",
+		"./hub/ArcadeTooltipController": "./src/hub/ArcadeTooltipController.tsx",
+		"./tactics/AstroTactics.astro": "./src/tactics/AstroTactics.astro",
+		"./tactics/ReactTacticsApp": "./src/tactics/ReactTacticsApp.tsx",
+		"./blackjack": "./src/blackjack/index.ts",
+		"./blackjack/AstroBlackjack.astro": "./src/blackjack/AstroBlackjack.astro",
+		"./blackjack/ReactBlackjackApp": "./src/blackjack/ReactBlackjackApp.tsx",
+		"./solitaire": "./src/solitaire/index.ts",
+		"./solitaire/AstroSolitaire.astro": "./src/solitaire/AstroSolitaire.astro",
+		"./solitaire/ReactSolitaireApp": "./src/solitaire/ReactSolitaireApp.tsx",
+		"./towerdefense": "./src/towerdefense/index.ts",
+		"./towerdefense/AstroTowerDefense.astro": "./src/towerdefense/AstroTowerDefense.astro",
+		"./towerdefense/ReactTowerDefenseApp": "./src/towerdefense/ReactTowerDefenseApp.tsx",
+		"./runner/AstroRunner.astro": "./src/runner/AstroRunner.astro",
+		"./runner/ReactRunnerApp": "./src/runner/ReactRunnerApp.tsx",
+		"./arpg/AstroIsoArpg.astro": "./src/arpg/AstroIsoArpg.astro"
+	},
+	"peerDependencies": {
+		"astro": ">=4",
+		"react": ">=18",
+		"react-dom": ">=18"
+	},
+	"dependencies": {
+		"@kbve/droid": "workspace:*",
+		"@kbve/laser": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"@phaserjs/rapier-connector": "catalog:",
+		"bitecs": "catalog:",
+		"nanostores": "catalog:",
+		"phaser": "catalog:"
+	},
+	"devDependencies": {
+		"@testing-library/react": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"astro": "catalog:",
+		"fast-check": "catalog:",
+		"jsdom": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

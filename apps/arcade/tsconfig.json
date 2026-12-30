@@ -1,0 +1,9 @@
+{
+	"extends": "../../tsconfig.workspace.json",
+	"compilerOptions": {
+		"jsx": "react-jsx",
+		"noEmit": true,
+		"types": ["node", "vitest/globals", "vite/client"]
+	},
+	"include": ["src/**/*.ts", "src/**/*.tsx"]
+}

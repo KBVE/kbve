@@ -1,6 +1,7 @@
 # Packages that have moved here from GitLab, one line each. Everything else is an
 # old copy that installs from the root package.json.
 packages:
+    - 'apps/arcade'
     - 'apps/cityvote'
     - 'packages/astro'
     - 'packages/chat'
@@ -45,6 +46,7 @@ catalog:
     d3-force: ^3.0.0
     dexie: ^4.4.5
     fake-indexeddb: ^6.2.6
+    fast-check: ^4.9.0
     fastnoise-lite: 1.1.1
     flatbuffers: ^25.9.23
     gsap: ^3.15.0
