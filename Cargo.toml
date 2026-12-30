@@ -14,7 +14,6 @@ members = [
 	'apps/agones/shim',
 	'apps/discordsh/bot',
 	'apps/discordsh/web/server',
-	'apps/kbve/axum-kbve',
 	'apps/kbve/web/server',
 	'services/agent',
 	'services/api/gate',

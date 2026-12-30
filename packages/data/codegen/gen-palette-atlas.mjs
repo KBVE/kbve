@@ -23,9 +23,9 @@ const app = 'apps/cryptothrone/web';
 const manifestDir = resolve(__dirname, 'palettes');
 const atlasDir = resolve(repoRoot, app, 'public/assets/map/palettes');
 const paletteDir = resolve(repoRoot, app, 'src/components/game/data/palettes');
-// Per-tile sprites are catalog assets served by astro-kbve; image paths in
+// Per-tile sprites are catalog assets served by kbve.com; image paths in
 // tiledb are site-absolute ("/assets/tiledb/<ref>.png").
-const tileAssetRoot = resolve(repoRoot, 'apps/kbve/astro-kbve/public');
+const tileAssetRoot = resolve(repoRoot, 'apps/kbve/web/public');
 
 // TileRole enum — must match packages/data/proto/map/mapdb.proto.
 const ROLE = {

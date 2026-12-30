@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RareIcon
 {
-    /// <summary>One-shot bootstrap that reads <c>StreamingAssets/mapdb.binpb</c> (codegen'd from the shared mdx pool by <c>astro-kbve:sync:mapdb</c>) and populates <see cref="MapdbCache"/>. Runs in <see cref="InitializationSystemGroup"/> before any registry consumer; disables itself after a successful load. Managed SystemBase — proto wire-format parsing + file I/O aren't Burst-safe.</summary>
+    /// <summary>One-shot bootstrap that reads <c>StreamingAssets/mapdb.binpb</c> (codegen'd from the shared mdx pool by <c>data-codegen:sync-mapdb</c>) and populates <see cref="MapdbCache"/>. Runs in <see cref="InitializationSystemGroup"/> before any registry consumer; disables itself after a successful load. Managed SystemBase — proto wire-format parsing + file I/O aren't Burst-safe.</summary>
     [UpdateInGroup(typeof(InitializationSystemGroup), OrderFirst = true)]
     public partial class MapdbLoaderSystem : SystemBase
     {
@@ -24,7 +24,7 @@ namespace RareIcon
             string path = Path.Combine(Application.streamingAssetsPath, "mapdb.binpb");
             if (!File.Exists(path))
             {
-                Debug.LogError($"[MapdbLoader] mapdb.binpb missing at {path}. Run `moon run astro-kbve:sync-mapdb` to regenerate.");
+                Debug.LogError($"[MapdbLoader] mapdb.binpb missing at {path}. Run `moon run data-codegen:sync-mapdb` to regenerate.");
                 return;
             }
 

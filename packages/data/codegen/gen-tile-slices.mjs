@@ -26,8 +26,8 @@ const manifest = JSON.parse(
 );
 
 // Catalog lives in the root docs tree, alongside mapdb/itemdb; the sprites
-// still ship from astro-kbve's public dir.
-const app = 'apps/kbve/astro-kbve';
+// still ship from kbve.com's public dir.
+const app = 'apps/kbve/web';
 const tileImgDir = resolve(repoRoot, app, 'public/assets/tiledb');
 const mdxDir = resolve(repoRoot, 'docs/tiledb');
 

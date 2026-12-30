@@ -9,7 +9,7 @@ const NPCDB_JSON = join(
 	REPO_ROOT,
 	'packages/data/codegen/generated/npcdb-data.json',
 );
-const ASTRO_PUBLIC = join(REPO_ROOT, 'apps/kbve/astro-kbve/public');
+const ASTRO_PUBLIC = join(REPO_ROOT, 'apps/kbve/web/public');
 const MOD_ROOT = join(REPO_ROOT, 'apps/agones/factorio/mods-local/kbve');
 const PORTRAIT_OUT = join(MOD_ROOT, 'graphics/portraits');
 const LUA_OUT = join(MOD_ROOT, 'modules/npcs.lua');

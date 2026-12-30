@@ -103,12 +103,6 @@ export const protoRegistry = [
 		name: 'osrs',
 		protoFile: 'kbve/osrs.proto',
 		package: 'kbve.osrs',
-		vendorTo: [
-			{
-				path: '../../../apps/kbve/astro-kbve/src/data/schema/osrs/generated.ts',
-				astroZod: true,
-			},
-		],
 	},
 	{
 		name: 'agents',

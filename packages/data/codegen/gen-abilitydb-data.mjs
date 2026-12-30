@@ -24,7 +24,7 @@
  * translate the other 38.
  *
  * Inputs:
- *   apps/kbve/astro-kbve/src/content/docs/abilitydb/*.mdx  (shared ability text)
+ *   docs/abilitydb/*.mdx  (shared ability text)
  *   docs/npcdb/*.mdx      (English being asserted)
  *
  * Outputs:
@@ -57,7 +57,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '../../..');
 const abilitydbDir = resolve(
 	repoRoot,
-	'apps/kbve/astro-kbve/src/content/docs/abilitydb',
+	'docs/abilitydb',
 );
 const npcdbDir = resolve(
 	repoRoot,

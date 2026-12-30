@@ -171,7 +171,7 @@ function ensureDir(path) {
 function loadNodeHarvestWeights() {
 	if (!existsSync(mapdbDataPath)) {
 		throw new Error(
-			`professiondb: ${mapdbDataPath} missing — run astro-kbve:sync:mapdb before sync:professiondb`,
+			`professiondb: ${mapdbDataPath} missing — run data-codegen:sync-mapdb before sync:professiondb`,
 		);
 	}
 	const raw = JSON.parse(readFileSync(mapdbDataPath, 'utf8'));

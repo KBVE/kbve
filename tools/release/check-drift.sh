@@ -198,7 +198,6 @@ echo ""
 
 printf "${BOLD}${CYAN}=== Docker Apps (GHCR) ===${RESET}\n"
 #          name            pipeline  source_file                                    type   version_toml                        registry_name  ghcr_image
-check_item "axum-kbve"     docker   "apps/kbve/axum-kbve/Cargo.toml"               cargo  "apps/kbve/axum-kbve/version.toml"  "ghcr"         "kbve/kbve"
 check_item "herbmail"      docker   "apps/herbmail/api/Cargo.toml"        cargo  "apps/herbmail/version.toml"        "ghcr"         "kbve/herbmail"
 check_item "memes"         docker   "apps/memesh/server/Cargo.toml"                cargo  "apps/memesh/version.toml"          "ghcr"         "kbve/memes"
 check_item "irc-gateway"   docker   "services/chat/Cargo.toml"             cargo  "services/chat/version.toml"             "ghcr"         "kbve/irc-gateway"

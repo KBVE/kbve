@@ -55,16 +55,11 @@ uv run --no-project --python 3.13 --with 'networkx==3.4.2' --with 'numpy==2.2.6'
 	"$SCRIPT_DIR/graphify_tiered.py" "$GRAPH" "$TMP"
 
 echo "🔗 [4/4] fusing NX project deps + doc references (unified graph)…"
-# Both docs roots: most sections live at the repository root now, and the ones
-# written by codegen (dashboard, mc, osrs, abilitydb, crypto) are still inside
-# the app. Passing only the app root is how docRefs silently collapsed after the
-# root-docs migration — a node with no `ref` is a node the explorer cannot link
-# to its documentation.
+# A node with no `ref` is a node the explorer cannot link to its documentation.
 uv run --no-project python "$SCRIPT_DIR/enrich_unified.py" "$TMP/overview.json" \
 	--project-graph "$OUT/projects.json" \
 	--docs-index "$OUT/docs.json" \
-	--docs-root "$ROOT/docs" \
-	--docs-root "$ROOT/apps/kbve/astro-kbve/src/content/docs"
+	--docs-root "$ROOT/docs"
 
 # Only the graphify-owned artifacts are replaced. projects.json in the same
 # directory belongs to the daily `graph` route, and a blanket `rm -rf "$OUT"`
