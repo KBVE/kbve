@@ -1,12 +1,14 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# Tile-derived 3D collision and kinematic character movement on rapier3d.
+#
+# Compiles native and wasm from one source, which is what check-wasm holds to.
 layer: 'library'
+language: 'rust'
 stack: 'systems'
-toolchains:
-    default: 'rust'
 
 tasks:
-    # The physics core has to build for the browser too; wasm32 has no threads
-    # and no clock, and a dependency that assumes either fails only here.
     check-wasm:
         command: 'cargo check -p simbody3d --target wasm32-unknown-unknown'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
