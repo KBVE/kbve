@@ -458,7 +458,7 @@ mod tests {
         use jsonwebtoken::{DecodingKey, Validation, decode};
         let mut v = Validation::new(Algorithm::HS256);
         v.validate_aud = false;
-        decode::<DecodedClaims>(token, &DecodingKey::from_secret(secret), &v)
+        decode::<DecodedClaims>(token, &DecodingKey::from_secret(secret).unwrap(), &v)
             .unwrap()
             .claims
     }

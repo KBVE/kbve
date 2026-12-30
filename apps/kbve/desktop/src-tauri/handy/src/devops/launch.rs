@@ -150,7 +150,10 @@ fn run(session: &str, command: &str, patience: &Patience) -> Result<(), String> 
                 // The same prompt again, below something new: the command has ended.
                 let ended = shown != before && shown.last() == before.last();
                 if ran_since.is_some() || ended {
-                    let said = shown.iter().rev().nth(1).cloned().unwrap_or_default();
+                    // GNU env prints a usage hint below its error.
+                    let mut said = shown.iter().rev().skip(1);
+                    let said = said.find(|l| !l.starts_with("env: use -"));
+                    let said = said.cloned().unwrap_or_default();
                     let said: String = said.chars().take(200).collect();
                     return Err(format!("the agent did not stay up in {session}: {said}"));
                 }
