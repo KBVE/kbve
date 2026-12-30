@@ -16,8 +16,10 @@ live. Nothing in this repo deploys to production yet.
 | `crates/holy-derive` | |
 | `crates/kbve-proto` | |
 | `crates/embeddb-derive` | |
+| `packages/astro`, `chat`, `core`, `droid`, `fx`, `observ` | the same names under `packages/npm` |
 | `packages/astro`, `packages/chat`, `packages/droid` | the same names under `packages/npm` |
 | `packages/droid`, `packages/chat` | `packages/npm/droid`, `packages/npm/chat` |
+| `packages/ui` | |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
 | `crates/holy` | |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
