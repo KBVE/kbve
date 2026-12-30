@@ -81,8 +81,11 @@ how long they await outstanding tasks.
 
 ### Browser smoke test
 
-Use wasm-bindgen-cli 0.2.126 and the same nightly toolchain as the threaded
-check. From this crate run `sh tests/browser/build.sh`. Serve the printed
+Use the same nightly toolchain as the threaded check. Match the
+`wasm-bindgen-cli` version to the `wasm-bindgen` entry in the workspace
+`Cargo.lock`. Check the versions with `wasm-bindgen --version` and
+`cargo tree --locked -p bevy_tasker --depth 1 --target wasm32-unknown-unknown`.
+From this crate run `sh tests/browser/build.sh`. Serve the printed
 directory on localhost with these response headers.
 
 ```http
@@ -95,6 +98,9 @@ PASS and the scenario name when the normal and quick jobs run on the expected
 thread and a pending local future resumes on its owner.
 
 - `/?normal` starts one worker and wakes the local future from it.
+- `/?two` starts two workers in order. The first runs ordinary jobs. Either
+  worker can run quick jobs. The second wakes a pending local future on
+  the first, and the test checks that the future resumes on its owner.
 - `/?fallback` disables waitAsync before startup.
 - `/?error` and `/?messageerror` terminate the worker after entry and dispatch
   the corresponding event before submitting new work.

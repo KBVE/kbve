@@ -14,8 +14,8 @@ extern "C" {
 }
 
 #[wasm_bindgen]
-pub fn start(worker: &str, bundle: &str) -> usize {
-    start_workers(worker, bundle, Some(1))
+pub fn start(worker: &str, bundle: &str, count: usize) -> usize {
+    start_workers(worker, bundle, Some(count))
 }
 
 #[wasm_bindgen]
@@ -37,4 +37,30 @@ pub fn probe() {
         Poll::Ready(())
     }))
     .detach();
+}
+
+/// Only the waker crosses threads. The future and its Rc stay on the first worker.
+static OWNER_WAKER: std::sync::Mutex<Option<std::task::Waker>> = std::sync::Mutex::new(None);
+
+#[wasm_bindgen]
+pub fn owner_probe() {
+    let pending = Rc::new(Cell::new(true));
+    spawn_local(poll_fn(move |cx| {
+        if pending.replace(false) {
+            *OWNER_WAKER.lock().unwrap() = Some(cx.waker().clone());
+            report("owner_pending", is_worker());
+            return Poll::Pending;
+        }
+        assert!(OWNER_WAKER.lock().unwrap().is_none());
+        report("owner_resumed", is_worker());
+        Poll::Ready(())
+    }))
+    .detach();
+}
+
+#[wasm_bindgen]
+pub fn wake_owner() {
+    let waker = OWNER_WAKER.lock().unwrap().take().unwrap();
+    report("owner_wake", is_worker());
+    waker.wake();
 }
