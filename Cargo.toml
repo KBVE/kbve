@@ -54,8 +54,7 @@ exclude = [
 # from KBVE/workspace -- they declare `edition.workspace = true` and cargo
 # refuses to load a member whose inherited key the root does not define.
 edition = "2024"
-# Raised from 1.96 with those crates: they were developed against 1.98.
-rust-version = "1.98.0"
+rust-version = "1.101.0"
 license = "MIT"
 repository = "https://github.com/KBVE/kbve"
 
