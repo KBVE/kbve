@@ -11053,6 +11053,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "kbve-web"
+version = "1.0.299"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "http-body-util",
+ "num_cpus",
+ "serde_json",
+ "socket2 0.6.5",
+ "tempfile",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "kbve-workflows"
 version = "0.1.0"
 dependencies = [

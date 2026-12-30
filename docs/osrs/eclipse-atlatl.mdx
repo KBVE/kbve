@@ -1,0 +1,106 @@
+---
+title: Eclipse atlatl | OSRS Price Data
+template: splash
+description: "Eclipse atlatl is a members weapon slot item with +40 melee strength requiring 50 Attack. High alch: 96,000 GP, GE limit: 15."
+osrs:
+  id: 29000
+  name: Eclipse atlatl
+  slug: eclipse-atlatl
+  examine: A powerful thrown weapon forged from an eclipse.
+  members: true
+  icon: Eclipse atlatl.png
+  value: 160000
+  lowalch: 64000
+  highalch: 96000
+  limit: 15
+  material:
+    type: metal
+    tier: high
+  equipment:
+    slot: weapon
+    weapon_type: thrown
+    attack_speed: 4
+    weight: 3.628
+    requirements:
+      ranged: 75
+      attack: 50
+      strength: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 87
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 40
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  special_attack:
+    name: Eclipse
+    energy: 50
+    description: "Requires the full eclipse moon armour set. Performs a magic-based attack at melee range with a 50% accuracy bonus, consuming any remaining burn damage on the target to increase output."
+  drop_table:
+    sources:
+      - source: Lunar Chest
+        quantity: "1"
+        rarity: "1/224"
+  related_items:
+    - name: Eclipse moon helm
+      relationship: set-piece
+    - name: Eclipse moon chestplate
+      relationship: set-piece
+    - name: Eclipse moon tassets
+      relationship: set-piece
+    - name: Atlatl dart
+      relationship: component
+    - name: Blood moon sceptre
+      relationship: alternative
+    - name: Blue moon spear
+      relationship: alternative
+  about: "Eclipse atlatl is a unique two-handed thrown weapon from Neypotzli's Lunar Chest that scales damage from the wielder's melee Strength bonus while using Ranged accuracy. Paired with the full eclipse moon armour set, it gains a burn-on-hit chance and unlocks the Eclipse special attack, making it a powerful hybrid option for setups that already stack melee strength."
+  market_strategy:
+    notes:
+      - "Value is anchored to the eclipse moon set synergy - off-set demand is weak."
+      - "Buy limit of 15 keeps spreads tight, but post-update meta shifts swing price fast."
+  trading_tips:
+    - "Stockpile atlatl darts alongside the weapon - both move together with PvM activity."
+    - "Track Neypotzli completion rates; oversupply after league/event boosts often deflates price."
+  history:
+    - date: "2024-03-20"
+      description: "Released with Varlamore: Part One as the eclipse moon set's signature thrown weapon."
+    - date: "2024-03-27"
+      description: "Equipment requirements adjusted to 75 Ranged, 50 Attack, and 50 Strength."
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2024-03-20"
+    update: "Varlamore: The Final Dawn"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3.628
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,55 @@
+---
+title: Adamant claws | OSRS Price Data
+template: splash
+description: "Adamant claws: A set of fighting claws.. High alch: 720 GP, GE limit: 125."
+osrs:
+  id: 3100
+  name: Adamant claws
+  slug: adamant-claws
+  examine: A set of fighting claws.
+  members: true
+  icon: Adamant claws.png
+  value: 1200
+  lowalch: 480
+  highalch: 720
+  limit: 125
+  about: Adamant claws is a members-only two-handed weapon in Old School RuneScape. It provides +23 slash attack, +24 melee strength.
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+  equipment:
+    slot: 2h
+    attack_speed: 4
+    attack_range: 1
+    attack_bonus:
+      stab: 18
+      slash: 23
+      crush: -4
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 6
+      slash: 12
+      crush: 3
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 24
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    weight: 0.907
+  properties:
+    tradeable: true
+    equipable: true
+    stackable: false
+    noteable: true
+    members: true
+    weight: 0.907
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

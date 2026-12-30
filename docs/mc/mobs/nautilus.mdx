@@ -1,0 +1,86 @@
+---
+title: Nautilus
+template: splash
+description: |
+    Minecraft Nautilus: vanilla 1.21.11 mob record.
+sidebar:
+    label: Nautilus
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 88
+    ref: nautilus
+    slug: nautilus
+    display_name: Nautilus
+    kind: neutral
+    behavior: Neutral (untamed) Passive (tamed)
+    max_health:
+        min: 15
+        max: 15
+    armor: 0
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    movement_speed: 1
+    width: 0.875
+    height: 0.95
+    spawn_biomes:
+        - cold_ocean
+        - deep_cold_ocean
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - ocean
+        - deep_ocean
+        - frozen_ocean
+        - deep_frozen_ocean
+        - warm_ocean
+    spawn_egg: nautilus_spawn_egg
+    drops:
+        -   ref: nautilus_shell
+            condition: 5% chance
+    usable_items:
+        - saddle
+        - lead
+        - shears
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            The nautilus is a shelled sea creature found in every ocean biome, alone or in small groups. It leaves players alone until provoked. Tame one with pufferfish, saddle it, and you can ride it as an underwater mount that pauses your oxygen bar. Wild ones dash at pufferfish and retaliate if attacked, and now and then they drop a nautilus shell.
+        lore: |
+            An old spiral shell, still drifting through young seas.
+    faq:
+        -   question: Where do nautiluses spawn?
+            answer: |
+                In oceans of every kind, from frozen to warm, including the deep variants.
+        -   question: How do I tame a nautilus?
+            answer: |
+                Feed it pufferfish. Each one has a one in three chance to win it over, so you may need a few.
+        -   question: What can I do with a tamed nautilus?
+            answer: |
+                Saddle it and ride it as an underwater mount, and you will not need to surface for air while riding. It can also dash and wear nautilus armor.
+        -   question: What does a nautilus drop?
+            answer: |
+                It has a small chance to drop a nautilus shell, and gives back any saddle or armor it was wearing.
+    wiki:
+        url: https://minecraft.wiki/w/Nautilus?oldid=3308958
+        revision_id: 3308958
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

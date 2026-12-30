@@ -1,0 +1,95 @@
+---
+title: Onion | OSRS Price Data
+template: splash
+description: "Onion: A strong smelling onion.. High alch: 1 GP, GE limit: 13,000."
+osrs:
+  id: 1957
+  name: Onion
+  slug: onion
+  examine: A strong smelling onion.
+  members: false
+  icon: Onion.png
+  value: 3
+  lowalch: 1
+  highalch: 1
+  limit: 13000
+  food:
+    heal_amount: 1
+    edible: true
+  farming:
+    seed_name: Onion seed
+    level: 5
+    xp_plant: 9.5
+    xp_harvest: 10.5
+    growth_time: 40
+    patches: 8
+  shops:
+    - shop_name: Grand Tree Groceries
+      location: Grand Tree
+      price: 3
+      stock: 10
+  recipes:
+    - product: Yellow dye
+      skill: Crafting
+      level: 1
+      xp: 0
+      tools: []
+      materials:
+        - item_name: Onion
+          quantity: 2
+  related_items:
+    - item_id: 5319
+      item_name: Onion seed
+      slug: onion-seed
+      relationship: component
+      description: Planted to grow onions
+    - item_id: 1942
+      item_name: Potato
+      slug: potato
+      relationship: alternative
+      description: Alternative allotment produce
+    - item_id: 1965
+      item_name: Cabbage
+      slug: cabbage
+      relationship: alternative
+      description: Alternative allotment produce
+  about: "Onions are a free-to-play allotment crop grown at 5 Farming, used in cooking recipes, yellow dye, and many quests."
+  market_strategy:
+    notes:
+      - Low-tier crop, very low value
+      - Good early Farming training
+      - Easy to obtain via spawns or shops
+      - Required for several quests
+  trading_tips:
+    - Stock-buyable from grocery shops
+    - Field spawns at Rimmington and Hosidius
+  history:
+    - date: "2001-02-28"
+      description: Item released.
+    - date: "2005-07-11"
+      description: An 'Eat' option was added following the Farming update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2001-02-28"
+    update: Onion (initial release)
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0.15
+    options:
+      - Eat
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

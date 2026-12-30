@@ -1,0 +1,64 @@
+---
+title: Team-45 cape | OSRS Price Data
+template: splash
+description: "Team-45 cape: Ooohhh look at the pretty colours.... High alch: 30 GP, GE limit: 150."
+osrs:
+  id: 4403
+  name: Team-45 cape
+  slug: team-45-cape
+  examine: Ooohhh look at the pretty colours...
+  members: false
+  icon: Team-45 cape.png
+  value: 50
+  lowalch: 20
+  highalch: 30
+  limit: 150
+  material:
+    type: cloth
+    tier: low
+  equipment:
+    slot: cape
+    weight: 0.453
+    requirements: {}
+    attack_bonus: {}
+    defence_bonus:
+      slash: 1
+      crush: 1
+      ranged: 2
+    other_bonus: {}
+  shops:
+    - shop_name: Edward's Wilderness Cape Shop
+      location: Near Rogues' Castle
+      price: 50
+      stock: 100
+      restock: 1 minute
+  about: "Team-45 cape is one of fifty numbered team capes sold at Edward's Wilderness Cape Shop. When two players wear capes with the same team number, teammates appear as blue dots on the minimap and the Attack option is forced to right-click."
+  history:
+    - date: "2005-02-22"
+      description: Added in the Wilderness Capes, and Changes update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-02-22"
+    update: Wilderness Capes, and Changes
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 0.453
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

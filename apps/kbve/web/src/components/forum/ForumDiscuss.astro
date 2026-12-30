@@ -1,0 +1,189 @@
+---
+import {
+	forumTag,
+	getForumThreads,
+	pageTags,
+	relatedThreads,
+	threadHref,
+	threadMeta,
+} from '@/data/forum-threads';
+
+const data = Astro.locals.starlightRoute?.entry.data as
+	| { tags?: string[] }
+	| undefined;
+const tags = pageTags(Astro.url.pathname, data?.tags ?? []);
+const threads = await getForumThreads();
+const related = relatedThreads(threads, tags);
+const browse = forumTag(threads, tags);
+const card = JSON.stringify({
+	tags,
+	threads: related.map((t) => ({
+		id: t.id,
+		slug: t.slug,
+		title: t.title,
+		comment_count: t.comment_count,
+		created_at: t.created_at,
+		last_activity_at: t.last_activity_at,
+		space: { slug: t.space.slug, name: t.space.name },
+		tags: t.tags.map(({ slug, name }) => ({ slug, name })),
+	})),
+});
+---
+
+<section class="forum-discuss not-content" aria-labelledby="forum-discuss-title" data-forum-card={card}>
+	<header class="forum-discuss__head">
+		<h2 id="forum-discuss-title" class="forum-discuss__title">
+			Discuss on the forum
+		</h2>
+		<p class="forum-discuss__hint">
+			Questions, fixes and notes on this page live in the KBVE forum.
+		</p>
+	</header>
+
+	<ul class="forum-discuss__list" data-forum-list hidden={related.length === 0}>
+		{
+			related.map((t) => (
+				<li data-key={t.id}>
+					<a class="forum-discuss__thread" href={threadHref(t)}>
+						<span class="forum-discuss__thread-title">
+							<span data-forum-title>{t.title}</span>
+							<span class="forum-discuss__mark" data-forum-mark />
+						</span>
+						<span class="forum-discuss__meta" data-forum-meta>{threadMeta(t)}</span>
+					</a>
+				</li>
+			))
+		}
+	</ul>
+	<template>
+		<li>
+			<a class="forum-discuss__thread">
+				<span class="forum-discuss__thread-title">
+					<span data-forum-title></span>
+					<span class="forum-discuss__mark" data-forum-mark></span>
+				</span>
+				<span class="forum-discuss__meta" data-forum-meta></span>
+			</a>
+		</li>
+	</template>
+
+	<div class="forum-discuss__actions">
+		<a class="forum-discuss__btn forum-discuss__btn--primary" href={`/forum/compose?tags=${encodeURIComponent(tags[0] ?? '')}`}>
+			Start a thread
+		</a>
+		<a
+			class="forum-discuss__btn"
+			href={browse ? `/forum/tag/${browse}` : '/forum/'}>
+			{browse ? `Browse #${browse}` : 'Visit the forum'}
+		</a>
+	</div>
+</section>
+
+<script>
+	import { hydrateForumCard } from '@/lib/forum-live';
+
+	for (const card of document.querySelectorAll<HTMLElement>('[data-forum-card]'))
+		void hydrateForumCard(card);
+</script>
+
+<style>
+	.forum-discuss {
+		margin-block: 2.5rem 1rem;
+		padding: 1.25rem 1.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.75rem;
+		background: var(--sl-color-bg-nav);
+	}
+	.forum-discuss__title {
+		margin: 0;
+		font-size: var(--sl-text-h4);
+		color: var(--sl-color-white);
+	}
+	.forum-discuss__hint {
+		margin: 0.25rem 0 0;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.forum-discuss__list {
+		list-style: none;
+		margin: 1rem 0 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.forum-discuss__list[hidden] {
+		display: none;
+	}
+	.forum-discuss__thread {
+		position: relative;
+		display: grid;
+		gap: 0.125rem;
+		padding: 0.625rem 0.75rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-gray-6);
+		text-decoration: none;
+	}
+	.forum-discuss__thread:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.forum-discuss__thread-title {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.forum-discuss__meta {
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-gray-3);
+	}
+	.forum-discuss__mark {
+		margin-inline-start: 0.375rem;
+		font-size: var(--sl-text-xs);
+		color: var(--sl-color-accent-high);
+	}
+	[data-fresh] .forum-discuss__thread::after,
+	[data-bumped] .forum-discuss__thread::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--sl-color-accent);
+		opacity: 0;
+		pointer-events: none;
+		animation: forum-discuss-wash 2.4s ease-out;
+	}
+	@keyframes forum-discuss-wash {
+		from {
+			opacity: 0.3;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		[data-fresh] .forum-discuss__thread::after,
+		[data-bumped] .forum-discuss__thread::after {
+			animation: none;
+		}
+	}
+	.forum-discuss__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1rem;
+	}
+	.forum-discuss__btn {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.5rem 0.875rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		font-size: var(--sl-text-sm);
+		font-weight: 600;
+		color: var(--sl-color-white);
+		text-decoration: none;
+	}
+	.forum-discuss__btn:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.forum-discuss__btn--primary {
+		background: var(--sl-color-accent);
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+</style>

@@ -63,12 +63,20 @@ bento:
           copy: A KBVE AI project that trains and serves generative audio models.
           icon: activity
     related_heading: Related
+status: archived
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+Charles was a hardware build plan, not code: nothing of it is in kbve/workspace, and no cluster manifest here refers to it. The page is kept as a record of the build notes.
+
+</BentoProse>
 
 <BentoProse id="hardware" eyebrow="Build notes" heading="Hardware">
 
@@ -147,3 +155,9 @@ This section will be for our gaming section.
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

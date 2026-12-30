@@ -1,0 +1,90 @@
+---
+title: Elysian sigil | OSRS Price Data
+template: splash
+description: "Elysian sigil: A sigil in the shape of an elysian symbol.. High alch: 450,000 GP, GE limit: 5."
+osrs:
+  id: 12819
+  name: Elysian sigil
+  slug: elysian-sigil
+  examine: A sigil in the shape of an elysian symbol.
+  members: true
+  icon: Elysian sigil.png
+  value: 750000
+  lowalch: 300000
+  highalch: 450000
+  limit: 5
+  drop_table:
+    sources:
+      - source: Corporeal Beast
+        combat_level: 785
+        quantity: "1"
+        rarity: 1/4095
+        members_only: true
+  recipes:
+    - skill: smithing
+      level: 85
+      xp: 1800
+      materials:
+        - item_name: Blessed spirit shield
+          item_id: 12831
+          quantity: 1
+        - item_name: Elysian sigil
+          item_id: 12819
+          quantity: 1
+      product: Elysian spirit shield
+      product_id: 12817
+      product_quantity: 1
+      members_only: true
+      notes: Also requires 90 Prayer. Alternative — pay Abbot Langley 1,500,000 coins to assemble.
+  related_items:
+    - item_id: 12817
+      item_name: Elysian spirit shield
+      slug: elysian-spirit-shield
+      relationship: product
+      description: Combine with blessed spirit shield to create
+    - item_id: 12831
+      item_name: Blessed spirit shield
+      slug: blessed-spirit-shield
+      relationship: component
+      description: Base shield required for assembly
+    - item_id: 12821
+      item_name: Spectral sigil
+      slug: spectral-sigil
+      relationship: alternative
+      description: Sister sigil from Corporeal Beast
+    - item_id: 12825
+      item_name: Arcane sigil
+      slug: arcane-sigil
+      relationship: alternative
+      description: Sister sigil from Corporeal Beast
+  market_strategy:
+    notes:
+      - Rarest Corporeal Beast sigil drop
+      - High-end PvM shield investment
+      - Low GE limit constrains flipping
+      - Demand tied to Corp Beast team activity
+  about: Elysian sigil is the rarest sigil dropped by the Corporeal Beast and is combined with a blessed spirit shield to create the Elysian spirit shield.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2014-10-16"
+    update: Corporeal Beast
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,61 @@
+---
+title: Exposed Copper Chest
+template: splash
+description: |
+    Minecraft Exposed Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Exposed Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1080
+    ref: exposed_copper_chest
+    slug: exposed-copper-chest
+    content_rev: 1
+    display_name: Exposed Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: exposed_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Exposed Copper Chest is the first sign of age on a copper chest, with a duller colour and the first green spots showing. It works like a wooden chest, with 27 slots that double to 54 in a large chest. It drops itself only for a stone pickaxe or better. A copper golem made from an exposed copper block gets one of these generated at the block's position.
+        lore: |
+            The first green creeps across the copper.
+    faq:
+        -   question: How do I get an Exposed Copper Chest?
+            answer: |
+                Leave a copper chest unwaxed until it ages to this stage, or make a copper golem from an exposed block of copper, which places a chest at that stage.
+        -   question: Can I take it back to bare copper?
+            answer: |
+                Yes. Lightning or an axe removes oxidation, so scraping returns it toward the unweathered look.
+        -   question: What happens if I place it beside a plain copper chest?
+            answer: |
+                They join into a large chest even though they differ in age. The large chest takes the level of the less oxidized half.
+        -   question: Can pistons move it?
+            answer: |
+                No. In Java, copper chests cannot be moved by pistons at any stage.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

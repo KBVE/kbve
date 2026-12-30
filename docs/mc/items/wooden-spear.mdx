@@ -1,0 +1,60 @@
+---
+title: Wooden Spear
+template: splash
+description: |
+    Minecraft Wooden Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Wooden Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1296
+    ref: wooden_spear
+    slug: wooden-spear
+    content_rev: 1
+    display_name: Wooden Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 59
+    tier: wooden
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The wooden spear is the first spear you can make, crafted from any planks and two sticks. It jabs for 1 damage with the fastest attack speed of any spear, and has 59 durability. When it has outlived its use it doubles as fuel, smelting one item in a furnace, smoker or blast furnace.
+        lore: |
+            Whittled from the nearest tree.
+    faq:
+        -   question: How do I craft a wooden spear?
+            answer: |
+                Place any planks in the top right of the crafting grid, a stick in the middle, and a stick in the bottom left.
+        -   question: Can I burn a wooden spear?
+            answer: |
+                Yes. It works as fuel in a furnace, smoker or blast furnace, smelting one item per spear.
+        -   question: How does it compare with a golden spear?
+            answer: |
+                They deal the same damage, but the wooden spear attacks faster and lasts longer, at 59 durability against 32.
+        -   question: Why use one?
+            answer: |
+                It is cheap, quick to swing and easy to make early on, until you can afford stone or better.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,6 +1,6 @@
 ---
-title: Firecracker Node Web — Fastify-Ready Alpine Node 22 Rootfs
-description: Fastify-ready Alpine 3.21 + Node 22 Firecracker rootfs for long-lived dashboard IDE endpoints, baking fastify, undici, zod, and pino so VMs boot ready.
+title: Firecracker Node Web — Fastify-Ready Alpine Node 24 Rootfs
+description: Fastify-ready Alpine 3.24 + Node 24 Firecracker rootfs for long-lived dashboard IDE endpoints, baking fastify, undici, zod, and pino-pretty so VMs boot ready.
 sem: 1
 sidebar:
     label: FC Node Web
@@ -14,13 +14,13 @@ tags:
 key: firecracker_node_web
 pipeline: docker
 app_name: firecracker-node-web
-version: "0.1.0"
-version_toml: packages/docker/firecracker/node/web/version.toml
-source_path: packages/docker/firecracker/node/web
-runner: ubuntu-latest
-image: kbve/firecracker-node-web
+version: "0.1.2"
+version_toml: services/firecracker/rootfs/node-web/version.toml
+source_path: services/firecracker/rootfs/node-web
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/firecracker-node-web
 deployment_yamls:
-    - apps/kube/firecracker/manifests/firecracker-node-web-rootfs-stage.yaml
+    - kube/firecracker/manifests/firecracker-node-web-rootfs-stage.yaml
 has_test: false
 author: h0lybyte
 license: KBVE
@@ -40,9 +40,9 @@ next: false
 jsonld:
     faq:
         - question: What is the Firecracker Node Web rootfs?
-          answer: It is a Fastify-ready Alpine 3.21 + Node.js 22 LTS rootfs used by the staff-side Firecracker deployment (firecracker-ctl-net). It is built as a multi-stage Docker image whose final layer ships a cp entrypoint so an in-cluster stage Job copies /rootfs.ext4 onto the firecracker rootfs PVC.
+          answer: It is a Fastify-ready Alpine 3.24 + Node.js 24 rootfs used by the staff-side, networked Firecracker deployments. It is built as a multi-stage Docker image whose final busybox layer ships a cp entrypoint so an in-cluster stage Job copies /rootfs.ext4 onto the firecracker rootfs PVC.
         - question: Why bake npm dependencies into the image?
-          answer: This is the long-lived deploy rootfs for Node endpoints submitted through the dashboard IDE, running week-to-month TTL VMs. Paying a build-time npm install is the right tradeoff for instant boot, so fastify, undici, zod, pino, and the @fastify ecosystem ship already resolved into /usr/lib/node_modules.
+          answer: This is the long-lived deploy rootfs for Node endpoints submitted through the dashboard IDE, running week-to-month TTL VMs. Paying a build-time npm install is the right tradeoff for instant boot, so fastify, undici, zod, pino-pretty, and the @fastify ecosystem ship already resolved into /usr/lib/node_modules.
         - question: When should I use alpine-node instead?
           answer: Quick one-shot Node VMs use the smaller alpine-node rootfs plus the shared npm-cache.ext4 drive. Use firecracker-node-web only for long-lived staff endpoints that benefit from pre-baked server libraries.
 bento:
@@ -50,16 +50,13 @@ bento:
     title: Fastify-ready Node rootfs for
     accent: Firecracker
     lede: >-
-        A Fastify-ready Alpine 3.21 + Node.js 22 LTS Firecracker rootfs for
+        A Fastify-ready Alpine 3.24 + Node.js 24 Firecracker rootfs for
         long-lived dashboard-IDE endpoints — baking fastify, undici, zod, and
-        pino so staff VMs boot with the server libraries already on disk.
+        pino-pretty so staff VMs boot with the server libraries already on disk.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/firecracker/node/web
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
+          primary: true
         - label: Build
           href: "#build"
     aside:
@@ -72,26 +69,26 @@ bento:
             boot. Quick one-shot Node VMs keep the smaller <code>alpine-node</code>
             rootfs plus the shared <code>npm-cache.ext4</code> drive.
         points:
-            - <strong>Runtime</strong> — Alpine 3.21 + Node.js 22 LTS + npm.
-            - <strong>Deployment</strong> — staff-side firecracker-ctl-net.
+            - <strong>Runtime</strong> — Alpine 3.24 + Node.js 24 + npm.
+            - <strong>Deployment</strong> — staff-side networked firecracker-ctl.
     stats:
         - { label: Image, value: firecracker-node-web, icon: package }
-        - { label: Runtime, value: 'Node.js 22 LTS', icon: box }
+        - { label: Runtime, value: 'Node.js 24', icon: box }
         - { label: Server lib, value: Fastify, icon: server }
-        - { label: Network, value: TAP/WireGuard, icon: network }
+        - { label: Network, value: TAP, icon: network }
     features:
         - title: Fastify stack baked
           icon: server
-          body: fastify, @fastify/cors, helmet, static, undici, zod, pino, dotenv, nanoid and more resolved into /usr/lib/node_modules.
+          body: fastify, @fastify/cors, helmet, static, undici, zod, pino-pretty, dotenv, nanoid and more resolved into /usr/lib/node_modules.
         - title: Network-ready
           icon: network
-          body: ca-certificates, iproute2, and /etc/resolv.conf pointing at 1.1.1.1 and 8.8.8.8 for TAP networking via Gluetun/WireGuard.
+          body: ca-certificates, iproute2, and /etc/resolv.conf pointing at 1.1.1.1 and 8.8.8.8 for per-VM TAP networking.
         - title: cp-entrypoint stage image
           icon: package
           body: Multi-stage Docker build whose final layer ships a cp entrypoint so an in-cluster stage Job copies /rootfs.ext4 onto the rootfs PVC.
         - title: Boot init
           icon: gears
-          body: /init mounts /proc /sys /dev, brings up lo + eth0, exports NODE_PATH, then exec /entrypoint.
+          body: /init mounts /proc /sys /dev /tmp, brings up lo + eth0, exports NODE_PATH, then runs the fc_entrypoint from the kernel command line.
     related:
         - title: Firecracker CTL
           href: /project/firecracker-ctl/
@@ -106,6 +103,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -113,17 +111,17 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 ## Overview
 
-Fastify-ready Node rootfs used by the **staff-side** Firecracker deployment (`firecracker-ctl-net`). Built as a multi-stage Docker image whose final layer (alpine 3.21 + `/rootfs.ext4`) ships a `cp` entrypoint so the in-cluster stage Job can run the image directly and copy `/rootfs.ext4` onto the firecracker rootfs PVC.
+Fastify-ready Node rootfs used by the **staff-side** networked Firecracker deployments (`firecracker-ctl-direct`, and `firecracker-ctl-net` while it is parked). Built as a multi-stage Docker image whose final layer (busybox + a 224 MB `/rootfs.ext4`) ships a `cp` entrypoint so the in-cluster stage Job can run the image directly and copy `/rootfs.ext4` onto the firecracker rootfs PVC.
 
 This is the **long-lived deploy** rootfs for Node endpoints submitted through the dashboard IDE — week-to-month TTL VMs where paying a build-time `npm install` is the right tradeoff for instant boot. Quick one-shot Node VMs keep the smaller `alpine-node` rootfs plus the shared `npm-cache.ext4` drive.
 
 ## What's baked in
 
-- Alpine 3.21 + Node.js 22 LTS + npm
-- `fastify`, `@fastify/cors`, `@fastify/helmet`, `@fastify/static`, `undici`, `zod`, `pino`, `pino-pretty`, `dotenv`, `nanoid`, `date-fns`, `commander`, `chalk` resolved into `/usr/lib/node_modules`
+- Alpine 3.24 + Node.js 24 (pinned `nodejs` and `brotli-libs`) + npm
+- `fastify`, `@fastify/cors`, `@fastify/helmet`, `@fastify/static`, `undici`, `zod`, `pino-pretty`, `dotenv`, `nanoid`, `date-fns`, `commander`, `chalk` resolved into `/usr/lib/node_modules`
 - `ca-certificates-bundle`, `ca-certificates`, `iproute2`
 - `/etc/resolv.conf` with `1.1.1.1` and `8.8.8.8`
-- `/init` mounts `/proc`, `/sys`, `/dev`, brings up `lo` + `eth0`, exports `NODE_PATH=/usr/lib/node_modules`, then `exec /entrypoint`
+- `/init` mounts `/proc`, `/sys`, `/dev` and a tmpfs `/tmp`, brings up `lo` + `eth0`, exports `NODE_PATH=/usr/lib/node_modules`, copies in extra packages when a packages drive is attached (`/dev/vdc` + `/dev/vdd`), then runs the code on `/dev/vdb` with the `fc_entrypoint=` from the kernel command line
 
 ## Ecosystem
 
@@ -131,9 +129,11 @@ This is the **long-lived deploy** rootfs for Node endpoints submitted through th
 |-------|---------|-----------|---------|------------------|
 | `alpine-python` | Python | `firecracker-ctl` (public quick) | none | no |
 | `alpine-node` | Node | `firecracker-ctl` (public quick) | none | no |
-| `firecracker-python-net` | Python | `firecracker-ctl-net` (staff, short-lived) | TAP via Gluetun/WireGuard | requests/httpx |
-| `firecracker-python-web` | Python | `firecracker-ctl-net` (staff, long-lived) | TAP via Gluetun/WireGuard | FastAPI |
-| `firecracker-node-web` (this) | Node | `firecracker-ctl-net` (staff, long-lived) | TAP via Gluetun/WireGuard | Fastify |
+| `firecracker-python-net` | Python | `firecracker-ctl-direct` (staff, short-lived) | TAP | requests/httpx |
+| `firecracker-python-web` | Python | `firecracker-ctl-direct` (staff, long-lived) | TAP | FastAPI |
+| `firecracker-node-web` (this) | Node | `firecracker-ctl-direct` (staff, long-lived) | TAP | Fastify |
+
+The networked rows also boot on `firecracker-ctl-net` when it is unparked; both stage from the same rootfs PVC.
 
 </BentoProse>
 
@@ -142,20 +142,27 @@ This is the **long-lived deploy** rootfs for Node endpoints submitted through th
 ## Build
 
 ```bash
-moon run firecracker-node-web:container
-moon run firecracker-node-web:extract
+docker build -t firecracker-node-web services/firecracker/rootfs/node-web
+docker run --rm -v "$PWD:/out" firecracker-node-web /rootfs.ext4 /out/node-web.ext4
 ```
 
-Output: `packages/docker/firecracker/node/web/dist/node-web.ext4`.
+The image's entrypoint is `cp`, the same call the stage Job makes.
 
 ## Publish
 
 ```bash
-moon run firecracker-node-web:container-production
+sh tools/version-sync/sync.sh bump firecracker-node-web <version>
 ```
 
-Pushes `ghcr.io/kbve/firecracker-node-web:latest` and `:<version>`.
+CI builds `ghcr.io/kbve/kbve/firecracker-node-web:<version>`
+from the bump, then opens the merge request that repoints the stage Job.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

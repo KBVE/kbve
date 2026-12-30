@@ -1,0 +1,131 @@
+---
+import DashGate from '../dashboard/DashGate.astro';
+import ReactStoreAdminEditor from './ReactStoreAdminEditor';
+import { iconMarkup } from '../icons/Icon';
+import '../dashboard/bentoDash.css';
+import './storeAdmin.css';
+
+const STATS = [
+	['live', 'Live products', 'On sale in the store'],
+	['todo', 'To fulfil', 'Paid or being made'],
+	['shipped', 'Shipped this week', 'Last seven days'],
+	['refunds', 'Refunds', 'Credits given back'],
+] as const;
+
+const FILTERS = [
+	['todo', 'To fulfil'],
+	['shipped', 'On the way'],
+	['all', 'All'],
+] as const;
+---
+
+<div class="bd sa not-content" data-store-admin data-sa-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="sa-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="sa-title">
+						<span class="bd-title__icon" set:html={iconMarkup('briefcase')} />
+						Store Admin
+					</h1>
+					<p class="bento-lede">Orders waiting on staff, and the products on sale.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/store/">View the store</a>
+						<button type="button" class="bento-btn bento-btn--ghost" data-sa-refresh data-sa-only="ready">Reload</button>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card sa-next" data-sa-only="ready">
+					<h2 class="sa-next__head">Next up</h2>
+					<div class="sa-next__body" data-sa-next>
+						<p class="sa-next__line">…</p>
+					</div>
+				</div>
+				<DashGate only="data-sa-only" noun="store admin" refusedBy="The store API" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-sa-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-sa-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-sa-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="sa-queue-title" data-sa-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="sa-queue-title">
+							<span set:html={iconMarkup('package', { size: 18 })} />
+							Fulfilment queue
+						</h2>
+						<p class="bd-head__sub">Physical orders, oldest paid first. A refund gives the buyer their credits back.</p>
+					</div>
+					<div class="bd-seg" role="group" aria-label="Show orders">
+						{
+							FILTERS.map(([k, label], i) => (
+								<button type="button" class="bd-seg__btn" data-sa-filter={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{label}
+									<span class="bd-seg__n" data-sa-count={k} />
+								</button>
+							))
+						}
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-sa-error="queue" hidden>
+					<span data-sa-error-text></span>
+					<button type="button" class="bd-btn" data-sa-retry>Try again</button>
+				</p>
+
+				<ul class="bento-cell bento-card sa-rows" data-sa-orders data-sk></ul>
+
+				<div class="bento-cell bento-card bd-empty" data-sa-orders-empty hidden>
+					<p data-sa-empty-text></p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="sa-products-title" data-sa-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="sa-products-title">
+							<span set:html={iconMarkup('store', { size: 18 })} />
+							Products
+						</h2>
+						<p class="bd-head__sub">
+							The catalog lists live products only. What you hide or retire here stays on this list so it can be brought back.
+						</p>
+					</div>
+					<button type="button" class="bento-btn bento-btn--primary" data-sa-act="new-product" data-sa-id="new">New product</button>
+				</header>
+
+				<ReactStoreAdminEditor client:only="react" />
+
+				<p class="bento-cell bento-card bd-error" role="status" data-sa-error="products" hidden>
+					<span data-sa-error-text></span>
+					<button type="button" class="bd-btn" data-sa-retry>Try again</button>
+				</p>
+
+				<ul class="bento-cell bento-card sa-rows" data-sa-products data-sk></ul>
+
+				<div class="bento-cell bento-card bd-empty" data-sa-products-empty hidden>
+					<p>No live products. New product adds one.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./storeAdminMount');
+</script>

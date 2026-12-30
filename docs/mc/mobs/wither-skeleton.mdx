@@ -1,0 +1,90 @@
+---
+title: Wither Skeleton
+template: splash
+description: |
+    Minecraft Wither Skeleton: vanilla 1.21.11 mob record.
+sidebar:
+    label: Wither Skeleton
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 146
+    ref: wither_skeleton
+    slug: wither-skeleton
+    display_name: Wither Skeleton
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    attacks:
+        -   kind: 'armed: stone sword'
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+        -   kind: unarmed
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+    width: 0.7
+    height: 2.4
+    spawn_egg: wither_skeleton_spawn_egg
+    drops:
+        -   ref: coal
+            count:
+                min: 0
+                max: 1
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+        -   ref: wither_skeleton_skull
+            condition: killed by a player; 2.5% chance
+        -   ref: wither_skeleton_skull
+            condition: Only when killed by a charged creeper
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Wither skeletons are tall, black skeletons found only in nether fortresses. They sprint at players with stone swords, and every hit inflicts the wither effect, which drains health and can be fatal. They also go after iron golems and piglins. They are the only source of wither skeleton skulls, which you need to summon the wither.
+        lore: |
+            Charred, patient and carrying a grudge older than the Nether.
+    faq:
+        -   question: Where do wither skeletons spawn?
+            answer: |
+                Only in nether fortresses, in groups and at low light levels. Inside a fortress piece they can appear on any block, while across the wider fortress area they need nether bricks.
+        -   question: How do I get a wither skeleton skull?
+            answer: |
+                A player kill gives a small chance of a skull, and looting improves it. A skeleton killed by a charged creeper explosion always drops one.
+        -   question: What else do they drop?
+            answer: |
+                Coal and bones, plus a small chance at the stone sword they carry.
+        -   question: How do I handle the wither effect?
+            answer: |
+                Drinking milk clears it. They stand 2.4 blocks tall and cannot fit through a gap two blocks high, so a low tunnel keeps them from reaching you.
+    wiki:
+        url: https://minecraft.wiki/w/Wither_Skeleton?oldid=3309349
+        revision_id: 3309349
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

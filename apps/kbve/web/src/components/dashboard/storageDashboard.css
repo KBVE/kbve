@@ -1,0 +1,240 @@
+/* Storage page. Shares the frame of grafanaDashboard.css; the binder in
+   storageBind.ts fills fixed-height boxes, so nothing moves when data lands. */
+
+.st:not([data-st-view='loading']) [data-st-only='loading'],
+html[data-staff-hint] .st [data-st-only='loading'],
+.st:not([data-st-view='unauthenticated']) [data-st-only='unauthenticated'],
+.st:not([data-st-view='forbidden']) [data-st-only='forbidden'],
+html:not([data-staff-hint])
+	.st:not([data-st-view='ready'])
+	[data-st-only='ready'],
+html[data-staff-hint]
+	.st:not([data-st-view='ready']):not([data-st-view='loading'])
+	[data-st-only='ready'] {
+	display: none;
+}
+
+.st [data-tone='ok'] {
+	--st-tone: var(--kbve-status-healthy);
+}
+
+.st [data-tone='warn'] {
+	--st-tone: var(--kbve-status-warning);
+}
+
+.st [data-tone='crit'] {
+	--st-tone: var(--kbve-status-critical);
+}
+
+.st [data-tone='muted'] {
+	--st-tone: var(--sl-color-gray-3);
+}
+
+.st .gf-badge[data-tone] {
+	--gf-badge: var(--st-tone);
+}
+
+.st__tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+	gap: 0.75rem;
+}
+
+.st-tile {
+	display: grid;
+	grid-template-rows: 1rem 2rem;
+	gap: 0.35rem;
+	height: 5rem;
+	padding: 0.75rem 0.85rem;
+	min-width: 0;
+	border-radius: var(--bento-radius, 0.625rem);
+	border: 1px solid var(--bento-hairline-strong);
+	background: var(--bento-cell-bg, var(--sl-color-black));
+	box-shadow: var(--bento-shadow);
+}
+
+.st-tile__label {
+	display: block;
+	font-size: 0.7rem;
+	line-height: 1rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.st-tile__value {
+	font-size: 1.5rem;
+	line-height: 2rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--sl-color-white);
+}
+
+.st-tile:not([data-tone='muted']) .st-tile__value {
+	color: var(--st-tone);
+}
+
+.st__backups .st-tile__value {
+	font-size: 1.15rem;
+}
+
+.st-search {
+	flex: 1 1 12rem;
+	min-width: 0;
+	max-width: 18rem;
+	padding: 0.3rem 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: var(--sl-color-white);
+	font: inherit;
+	font-size: 0.8rem;
+}
+
+.st-panel {
+	container-type: inline-size;
+}
+
+.st-disks {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	align-content: start;
+	gap: 0.75rem;
+	height: 11rem;
+	margin: 0;
+	padding: 0.75rem 0 0;
+	overflow-y: auto;
+	list-style: none;
+	border-top: 1px solid var(--bento-hairline-strong);
+}
+
+/* Two disks today: one row where both cards fit side by side, two where they
+   stack; more than that scrolls inside the same box. */
+@container (min-width: 41rem) {
+	.st-disks {
+		height: 5.75rem;
+	}
+}
+
+.st-disk {
+	display: grid;
+	gap: 0.35rem;
+	height: 4.75rem;
+	padding: 0.6rem 0.75rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+}
+
+.st-disk__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-size: 0.8rem;
+}
+
+.st-disk__name {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.st-disk__sched {
+	color: var(--st-tone);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.st-disk__bar {
+	height: 0.35rem;
+	border-radius: 999px;
+	background: var(--bento-hairline-strong);
+	overflow: hidden;
+}
+
+.st-disk__bar span {
+	display: block;
+	height: 100%;
+	background: var(--st-tone);
+}
+
+.st-disk__meta,
+.st-vol__meta {
+	margin: 0;
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-3);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.st .st-volumes {
+	height: 32rem;
+}
+
+.st-vol {
+	display: flex;
+	gap: 0.65rem;
+	padding: 0.6rem 0.25rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.st-dot {
+	flex: none;
+	width: 0.6rem;
+	height: 0.6rem;
+	margin-top: 0.35rem;
+	border-radius: 50%;
+	background: var(--st-tone);
+}
+
+.st-vol__body {
+	min-width: 0;
+	flex: 1;
+}
+
+.st-vol__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.st-vol__name {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.st .gf-alerts__title span {
+	color: var(--sl-color-accent-high);
+}
+
+/* A count landing must not re-wrap the chips. */
+.st [data-st-count] {
+	display: inline-block;
+	min-width: 2ch;
+	text-align: center;
+}
+
+.st-disks[data-sk] {
+	--sk-pitch: 5.5rem;
+	--sk-a: 1.4rem;
+	--sk-b: 3.2rem;
+	--sk-w1: 40%;
+	--sk-w2: 70%;
+	--sk-x: 0.75rem;
+	--sk-line: transparent;
+	background-origin: content-box;
+}
+
+.st-host-report {
+	margin-left: auto;
+	color: var(--st-tone);
+}

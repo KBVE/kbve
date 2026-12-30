@@ -1,0 +1,233 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Inventory on the bento board. Gating and the hero come from orders.css
+   and bentoDash.css; this adds the kind mix, the search and the tiles,
+   which sit flush on the board like every other cell. */
+
+.iv {
+	--iv-k0: var(--sl-color-accent-high);
+	--iv-k1: var(--dash-cat-cyan);
+	--iv-k2: var(--dash-cat-violet);
+	--iv-k3: var(--dash-cat-emerald);
+}
+
+.iv [data-i='0'] {
+	--iv-k: var(--iv-k0);
+}
+
+.iv [data-i='1'] {
+	--iv-k: var(--iv-k1);
+}
+
+.iv [data-i='2'] {
+	--iv-k: var(--iv-k2);
+}
+
+.iv [data-i='3'] {
+	--iv-k: var(--iv-k3);
+}
+
+.iv-mix {
+	gap: 1rem;
+}
+
+.iv-mix__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.iv-mix__none {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+.iv-bar {
+	display: flex;
+	gap: 2px;
+	height: 0.85rem;
+	overflow: hidden;
+	border-radius: 999px;
+}
+
+.iv-bar__seg {
+	flex-basis: 0;
+	min-width: 0.4rem;
+	background: var(--iv-k);
+}
+
+.iv-key {
+	display: grid;
+	gap: 0.4rem;
+	margin: 0.9rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.iv-key li {
+	display: flex;
+	align-items: center;
+	gap: 0.55rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.iv-key li::before {
+	content: '';
+	flex: none;
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 0.2rem;
+	background: var(--iv-k);
+}
+
+.iv-key__n {
+	margin-left: auto;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.iv-search {
+	display: block;
+	width: min(100%, 18rem);
+}
+
+.iv-search__label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.iv-search__input {
+	width: 100%;
+	height: 2.3rem;
+	padding: 0 0.85rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: transparent;
+	font: inherit;
+	font-size: 0.88rem;
+	color: var(--sl-color-white);
+}
+
+.iv-search__input::placeholder {
+	color: var(--sl-color-gray-4);
+}
+
+.iv-search__input:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.iv-search__input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.iv-filter-row {
+	align-items: flex-start;
+	padding-block: 0.85rem;
+}
+
+/* The tiles are board cells: the 1px gap over the hairline colour is the
+   seam, and a short last row is filled so the board never shows a hole. */
+.iv-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+	gap: 1px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.iv-grid[data-sk] {
+	height: 12rem;
+	background: var(--bento-cell-bg);
+}
+
+.iv-grid::after {
+	content: '';
+	grid-column: auto / -1;
+	background: var(--bento-cell-bg);
+}
+
+.iv-item {
+	display: grid;
+	grid-template-rows: auto auto auto 1fr;
+	gap: 0.2rem;
+	min-width: 0;
+	min-height: 11rem;
+	padding: 1.25rem;
+	background: var(--bento-cell-bg);
+}
+
+.iv-item[data-listed] {
+	box-shadow: inset 0 3px 0 var(--kbve-status-warning);
+}
+
+.iv-item__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	margin-bottom: 0.6rem;
+}
+
+.iv-item__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.6rem;
+	height: 2.6rem;
+	border-radius: 0.6rem;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 12%, transparent);
+	color: var(--sl-color-accent-high);
+}
+
+.iv-item__qty {
+	font-size: 0.9rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.iv-item__name {
+	overflow-wrap: break-word;
+	font-size: 0.98rem;
+	font-weight: 600;
+	line-height: 1.3;
+	color: var(--sl-color-white);
+}
+
+.iv-item__kind {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.iv-item__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 0.35rem;
+	margin-top: 0.6rem;
+	font-size: 0.76rem;
+	color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 40rem) {
+	.iv-search {
+		width: 100%;
+	}
+
+	.iv-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.iv-item {
+		min-height: 0;
+		padding: 1rem;
+	}
+}

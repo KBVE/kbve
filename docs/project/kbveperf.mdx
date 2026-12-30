@@ -11,10 +11,10 @@ tags:
 key: ue_kbveperf
 pipeline: unreal
 plugin_name: KBVEPerf
-plugin_path: packages/unreal/KBVEPerf
+plugin_path: unreal/KBVEPerf
 version: "0.1.0"
-source_path: packages/unreal/KBVEPerf
-version_toml: packages/unreal/KBVEPerf/version.toml
+source_path: unreal/KBVEPerf
+version_toml: unreal/KBVEPerf/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -36,7 +36,7 @@ jsonld:
         - question: What is the runtime cost of KBVEPerf?
           answer: It compiles out of Shipping builds via KBVEPERF_ENABLED=0. When compiled in but disabled at runtime it costs a single atomic load plus a branch per scope, and it can be toggled live with the kbve.perf CVar.
         - question: How do you read KBVEPerf results externally?
-          answer: Set kbve.perf 1 to enable collection and the HTTP endpoint, then curl http://localhost:8099/perf for a JSON readout of per-op timings (count, last, max, avg, p95) and counter gauges, instead of relaying stat unit numbers by hand.
+          answer: Set kbve.perf 1 to enable collection (and, outside the editor, the HTTP endpoint; in the editor it is always listening), then curl http://127.0.0.1:8099/perf for a JSON readout of per-op timings (count, last, max, avg, p95) and counter gauges, instead of relaying stat unit numbers by hand.
 bento:
     badge: unreal · profiling
     title: Runtime perf instrumentation
@@ -47,12 +47,9 @@ bento:
         — the log, an on-screen overlay, and a live HTTP /perf JSON readout —
         so any KBVE plugin can be profiled by flipping a CVar.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEPerf
-          primary: true
-          external: true
         - label: Macros
           href: "#macros"
+          primary: true
         - label: CVars
           href: "#cvars"
     aside:
@@ -80,7 +77,10 @@ bento:
           body: Aggregates drain to the log, an on-screen overlay, and a live HTTP /perf JSON readout of per-op timings.
         - title: Live HTTP readout
           icon: server
-          body: Enable with kbve.perf 1 and curl localhost:8099/perf for count, last, max, avg, and p95 per op plus counter gauges.
+          body: Enable with kbve.perf 1 and curl 127.0.0.1:8099/perf for frame percentiles, hitch counts, and per-op count, last, max, avg and p95 (whole session and a recent window) plus counter gauges.
+        - title: Lives on the engine
+          icon: gears
+          body: UKBVEPerfSubsystem is an engine subsystem, so the endpoint is up from editor start and survives play sessions; /reset clears the stats so one run can be measured on its own.
         - title: Compiles out of Shipping
           icon: zap
           body: KBVEPERF_ENABLED=0 removes it from Shipping builds; disabled at runtime it is one atomic load plus a branch per scope.
@@ -98,6 +98,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -113,7 +114,9 @@ void UMyThing::HotPath()
 }
 ```
 
-The name prefix before the first `.` is the **category** (`Grass.AddChunk` → `Grass`). Add `KBVEPerf` to your module's `PrivateDependencyModuleNames` and the plugin to your `.uplugin` `Plugins` list.
+The name prefix before the first `.` is the **category** (`Grass.AddChunk` → `Grass`). Names are literals, made into an `FName` once per call site. Add `KBVEPerf` to your module's `PrivateDependencyModuleNames` and the plugin to your `.uplugin` `Plugins` list.
+
+Every `KBVEPERF_SCOPE` is also a CPU event in Unreal Insights, whether or not `kbve.perf` is on.
 
 </BentoProse>
 
@@ -126,11 +129,17 @@ The name prefix before the first `.` is the **category** (`Grass.AddChunk` → `
 | `kbve.perf.port` | `8099` | Port for the HTTP `/perf` endpoint. |
 | `kbve.perf.overlay` | `0` | On-screen overlay of the worst ops this frame. |
 | `kbve.perf.threshold` | `3.0` | Log-sink threshold (ms). |
+| `kbve.perf.window` | `5.0` | Seconds of history the windowed figures are taken over. |
+| `kbve.perf.hitch` | `2.0` | A frame this many times the window median counts as a hitch. |
+| `kbve.perf.hitchFloorMs` | `20.0` | No frame shorter than this counts as a hitch, whatever the median. |
+| `kbve.perf.exec` | `0` | `1` allows `/exec` to run allow-listed console commands (editor builds only). |
 
 ```bash
 kbve.perf 1
-curl http://localhost:8099/perf
+curl http://127.0.0.1:8099/perf
 ```
+
+The readout also carries frame-time percentiles, hitch counts and windowed per-op figures; trimmed here:
 
 ```json
 {
@@ -147,12 +156,26 @@ curl http://localhost:8099/perf
 }
 ```
 
+The server listens on `127.0.0.1` only. Besides `/perf`, it answers `/` (a live page served from the plugin's `Web/index.html`), `POST /reset` (clear the stats) and, in editor builds with `kbve.perf.exec 1`, `POST /exec` with a console command as the body, for commands starting with `kbve.`, `r.`, `stat `, `showflag.`, `t.MaxFPS`, `fx.` or `sg.`.
+
+Both POSTs need the session's token in an `X-KBVEPerf-Token` header. Each start of the server writes a new one to `Saved/KBVEPerf/token-<port>.txt` under the project and removes it on the way out; it is never logged. The page asks for it once per tab.
+
+```bash
+curl -H "X-KBVEPerf-Token: $(cat Saved/KBVEPerf/token-8099.txt)" -d reset http://127.0.0.1:8099/reset
+```
+
 </BentoProse>
 
 <BentoProse id="integration" eyebrow="First consumer" heading="Integration">
 
-`KBVEWorld` (terrain chunks + grass render subsystem) is the first consumer: the bespoke `FKBVEHitchLog` scoped timers were replaced with `KBVEPERF_SCOPE`, and the grass subsystem publishes `KBVEPERF_COUNT` gauges for resident chunks, registered chunks, HISM count, and total instances.
+`KBVEWorld` is the first consumer: its chunk actor, grass render subsystem, road network and instance pool time their work with `KBVEPERF_SCOPE`, and publish `KBVEPERF_COUNT` gauges such as resident and registered grass chunks, HISM count, total instances, and live road chunks.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

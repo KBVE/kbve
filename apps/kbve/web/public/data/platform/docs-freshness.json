@@ -1,0 +1,177 @@
+{
+	"generated_at": "2026-12-28T06:12:57Z",
+	"pages": [
+		{
+			"path": "docs/application/android.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/ansible.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/appwrite.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/argocd.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/authelia.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/blender.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/css.mdx",
+			"last_changed": "2026-11-28"
+		},
+		{
+			"path": "docs/application/cubejs.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/docker.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/flipperzero.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/flutter.mdx",
+			"last_changed": "2026-11-28"
+		},
+		{
+			"path": "docs/application/gcloud.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/git.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/godot.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/index.mdx",
+			"last_changed": "2026-12-08"
+		},
+		{
+			"path": "docs/application/intel-nuc-talos.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/ios.mdx",
+			"last_changed": "2026-12-18"
+		},
+		{
+			"path": "docs/application/javascript.mdx",
+			"last_changed": "2026-11-28"
+		},
+		{
+			"path": "docs/application/kubernetes.mdx",
+			"last_changed": "2026-12-22"
+		},
+		{
+			"path": "docs/application/linux.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/longhorn.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/ml.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/n8n.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/nginx.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/nmap.mdx",
+			"last_changed": "2026-11-18"
+		},
+		{
+			"path": "docs/application/nomad.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/obs.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/php.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/pocketbase.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/portainer.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/proxmox.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/python.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/redis.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/rust.mdx",
+			"last_changed": "2026-12-25"
+		},
+		{
+			"path": "docs/application/sql.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/supabase.mdx",
+			"last_changed": "2026-11-26"
+		},
+		{
+			"path": "docs/application/terraform.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/traefik.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/unity.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/unreal.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/v01d.mdx",
+			"last_changed": "2026-09-17"
+		},
+		{
+			"path": "docs/application/windmill.mdx",
+			"last_changed": "2026-12-10"
+		},
+		{
+			"path": "docs/application/wireguard.mdx",
+			"last_changed": "2026-09-17"
+		}
+	]
+}

@@ -1,0 +1,71 @@
+---
+title: Piscatoris teleport | OSRS Price Data
+template: splash
+description: "Piscatoris teleport: Teleports you to Piscatoris.. High alch: 6 GP, GE limit: 10,000."
+osrs:
+  id: 12408
+  name: Piscatoris teleport
+  slug: piscatoris-teleport
+  examine: Teleports you to Piscatoris.
+  members: true
+  icon: Piscatoris teleport.png
+  value: 10
+  lowalch: 4
+  highalch: 6
+  limit: 10000
+  teleport:
+    destination: Piscatoris Fishing Colony (outside the tunnel entrance)
+    requirements: None
+    consumable: true
+    notes: "Quick access to Monkfish fishing spots, Hunter areas, and Western Provinces Diary tasks."
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - easy
+      - medium
+      - hard
+      - elite
+      - master
+    notes: "Dropped at all clue tiers except Beginner. Master 1/190.6, Elite 1/203, Hard 1/340.5, plus rare Medium/Easy hits."
+  related_items:
+    - item_id: 12409
+      item_name: Tai bwo wannai teleport
+      slug: tai-bwo-wannai-teleport
+      relationship: alternative
+      description: Another clue teleport scroll
+  about: "Stackable, tradeable scroll that teleports the player outside the Piscatoris Fishing Colony tunnel — handy for Monkfish, Hunter, and clue steps."
+  market_strategy:
+    notes:
+      - Demand is driven by Monkfish fishers, Hunter trainers, and clue-step efficiency runners.
+      - Supply is fully clue-scroll driven; price tracks clue-completion volume and reward roll rates.
+  trading_tips:
+    - Stockpile during clue-volume update spikes (HMT / DMM / leagues) when scroll supply increases.
+    - Compare per-cast cost vs alternative spellbook teleports to gauge fair value.
+  history:
+    - date: "2014-06-12"
+      description: Piscatoris teleport scroll added with the Treasure Trail Expansion update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2014-06-12"
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Teleport
+      - Drop
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

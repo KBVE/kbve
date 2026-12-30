@@ -1,6 +1,6 @@
 ---
 title: API Reference
-description: Live OpenAPI 3.1 specifications for the KBVE public API, the staff-only firecracker-ctl service, and the ROWS (ChuckRPG) game-services API.
+description: Live OpenAPI 3.1 specifications for the KBVE public API and, for staff, the firecracker-ctl service and the ROWS (ChuckRPG) game-services API.
 template: splash
 tableOfContents: false
 pagefind: false
@@ -26,8 +26,8 @@ import AstroApiDashboard from '@/components/dashboard/AstroApiDashboard.astro';
         title="KBVE Dashboard APIs"
         sources={[
             { slug: 'kbve', title: 'KBVE Public API', url: '/api/openapi.json', default: true },
-            { slug: 'firecracker', title: 'Firecracker Control', url: '/api/firecracker/openapi.json' },
-            { slug: 'rows', title: 'ROWS (ChuckRPG)', url: '/api/rows/openapi.json' },
+            { slug: 'firecracker', title: 'Firecracker Control', url: '/dashboard/firecracker/proxy/openapi.json', staff: true },
+            { slug: 'rows', title: 'ROWS (ChuckRPG)', url: '/dashboard/chuckrpg/proxy/chuckrpg-beta/api-docs/openapi.json', staff: true, server: '/dashboard/chuckrpg/proxy/chuckrpg-beta' },
         ]}
     />
 </BentoShell>

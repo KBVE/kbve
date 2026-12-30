@@ -1,0 +1,61 @@
+---
+title: Mangrove Shelf
+template: splash
+description: |
+    Minecraft Mangrove Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Mangrove Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 186
+    ref: mangrove_shelf
+    slug: mangrove-shelf
+    content_rev: 1
+    display_name: Mangrove Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: mangrove_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Mangrove Shelf is a decorative block that stores and displays up to three item stacks on its face, like an item frame with slots. Its recipe takes stripped mangrove logs. It breaks by hand, but an axe is fastest, and it can be waterlogged. As an Overworld wood it burns and can fuel a furnace.
+        lore: |
+            Swamp timber that has outlasted every tide.
+    faq:
+        -   question: How do you craft a Mangrove Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with stripped mangrove logs, leaving the middle row empty. That yields six shelves.
+        -   question: How many items can a Mangrove Shelf hold?
+            answer: |
+                Three stacks, one per slot. A slot takes a full stack of a stackable item or a single non-stackable one. Using the shelf swaps your main-hand item with the slot you aimed at.
+        -   question: Can a Mangrove Shelf be waterlogged?
+            answer: |
+                Yes, water can fill it. It is also stackable to 64.
+        -   question: Can a Mangrove Shelf be used as fuel?
+            answer: |
+                Yes. It is an Overworld wood shelf, so it burns and works in a furnace, smelting 1.5 items per shelf.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -1,0 +1,71 @@
+---
+title: Cod
+template: splash
+description: |
+    Minecraft Cod: vanilla 1.21.11 mob record.
+sidebar:
+    label: Cod
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 27
+    ref: cod
+    slug: cod
+    display_name: Cod
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 3
+        max: 3
+    movement_speed: 0.7
+    width: 0.5
+    height: 0.3
+    spawn_biomes:
+        - cold_ocean
+        - deep_cold_ocean
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - ocean
+        - deep_ocean
+    spawn_egg: cod_spawn_egg
+    drops:
+        -   ref: cod
+            condition: not killed while on fire
+        -   ref: cooked_cod
+            condition: killed while on fire
+        -   ref: bone_meal
+            condition: 5% chance
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            The cod is a small, common fish that swims in schools in ocean waters. It is harmless and spawns in regular, cold and lukewarm oceans, including the deep versions. Players catch it for raw cod, which can be cooked, and it is also what tames cats. You can scoop one up with a water bucket and carry it elsewhere.
+        lore: |
+            A flash of silver in the shoals, always one step ahead.
+    faq:
+        -   question: Where do I find cod?
+            answer: |
+                In oceans, including cold and lukewarm oceans and their deep variants.
+        -   question: What does a cod drop?
+            answer: |
+                Raw cod, or cooked cod if it dies on fire. There is also a small chance of bone meal.
+        -   question: What is cod used for?
+            answer: |
+                Eat it cooked for food, or use it to tame and breed cats.
+        -   question: How do I catch a cod?
+            answer: |
+                Use a water bucket on it to get a bucket of cod. A cod placed this way will not despawn.
+    wiki:
+        url: https://minecraft.wiki/w/Cod?oldid=3288000
+        revision_id: 3288000
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

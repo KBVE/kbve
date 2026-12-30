@@ -1,0 +1,52 @@
+---
+title: Golden Nautilus Armor
+template: splash
+description: |
+    Minecraft Golden Nautilus Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Golden Nautilus Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1334
+    ref: golden_nautilus_armor
+    slug: golden-nautilus-armor
+    content_rev: 1
+    display_name: Golden Nautilus Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: golden
+    equipment:
+        slot: ''
+        armor_points: 7
+        toughness: 0
+        knockback_resistance: 0
+    tags: []
+    about:
+        description: |
+            Golden nautilus armor gives a tamed nautilus 7 armor points, which puts it third in strength, above iron and below diamond. It turns up in generated loot, and smelting a piece returns a gold nugget. Piglins are attracted to it and will rush over to inspect any piece lying on the ground.
+        lore: |
+            Gleaming enough to earn a piglin's full attention.
+    faq:
+        -   question: Where do I find golden nautilus armor?
+            answer: |
+                It is found in generated loot rather than crafted.
+        -   question: How do I equip it?
+            answer: |
+                Use it on a tamed nautilus while holding it, or place it in the armor slot after mounting the nautilus. Baby nautiluses cannot wear armor.
+        -   question: Why do piglins keep chasing it?
+            answer: |
+                Piglins like gold. They run to golden nautilus armor on the ground and spend several seconds inspecting it before pocketing it.
+        -   question: Can I get anything back from it?
+            answer: |
+                Smelting the armor in a furnace gives you a gold nugget.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

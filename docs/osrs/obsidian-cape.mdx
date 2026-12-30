@@ -1,0 +1,123 @@
+---
+title: Obsidian cape | OSRS Price Data
+template: splash
+description: "Obsidian cape is a members cape slot item. High alch: 36,000 GP, GE limit: 70."
+osrs:
+  id: 6568
+  name: Obsidian cape
+  slug: obsidian-cape
+  examine: A cape of woven obsidian plates.
+  members: true
+  icon: Obsidian cape.png
+  value: 60000
+  lowalch: 24000
+  highalch: 36000
+  limit: 70
+  equipment:
+    slot: cape
+    weight: 1.814
+    requirements: {}
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 9
+      slash: 9
+      crush: 9
+      magic: 9
+      ranged: 9
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: TzHaar-Ket (149)
+        quantity: "1"
+        rarity: 1/512
+      - source: TzHaar-Ket (221)
+        quantity: "1"
+        rarity: 1/512
+      - source: TzHaar-Xil (133)
+        quantity: "1"
+        rarity: 1/2048
+      - source: TzHaar-Mej (103)
+        quantity: "1"
+        rarity: 1/4096
+  shops:
+    - shop_name: TzHaar-Hur-Tel's Equipment Store
+      location: Mor Ul Rek
+      price: 90000
+      currency: Tokkul
+      discount_price: 78000
+      discount_requirement: Karamja gloves
+    - shop_name: TzHaar-Hur-Zal's Equipment Store
+      location: Mor Ul Rek
+      price: 90000
+      currency: Tokkul
+      discount_price: 78000
+      discount_requirement: Karamja gloves
+  related_items:
+    - item_id: 6570
+      item_name: Fire cape
+      slug: fire-cape
+      relationship: upgrade
+      description: Fight Caves reward with +4 strength
+    - item_id: 21295
+      item_name: Infernal cape
+      slug: infernal-cape
+      relationship: upgrade
+      description: Inferno reward with +8 strength
+    - item_id: 21301
+      item_name: Obsidian platebody
+      slug: obsidian-platebody
+      relationship: set-piece
+      description: Member of the obsidian armour set
+    - item_id: 6524
+      item_name: Toktz-ket-xil
+      slug: toktz-ket-xil
+      relationship: alternative
+      description: Obsidian shield from the same shop
+  about: "Obsidian cape is the unrequired pre-Fire cape defensive cape with +9 to every defence style, sold for 90,000 Tokkul at the TzHaar equipment shops."
+  market_strategy:
+    notes:
+      - Popular for F2P-style and Tokkul farming builds
+      - No skill requirements widens the buyer pool
+      - Supply driven by TzHaar drops and Tokkul exchange
+  trading_tips:
+    - Wear Karamja gloves for the 78,000 Tokkul discount
+    - Cheaper than fire cape but lacks offensive bonus
+  history:
+    - date: "2005-10-04"
+      description: Released with the TzHaar Fight Caves update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-10-04"
+    update: TzHaar Fight Caves
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1.814
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

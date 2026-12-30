@@ -1,0 +1,274 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Staff portal on the bento board. Each rail group is one cell, spanning as
+   many rows as it has links, so the board packs like masonry with the
+   seams unbroken. */
+
+.pt-find {
+	display: grid;
+	gap: 0.35rem;
+	width: min(100%, 30rem);
+	margin-top: 0.5rem;
+}
+
+.pt-find__label {
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pt-find__input {
+	width: 100%;
+	height: 2.75rem;
+	padding: 0 1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: var(--bento-radius);
+	background: var(--bento-glass-bg);
+	font: inherit;
+	font-size: 0.95rem;
+	color: var(--sl-color-white);
+}
+
+.pt-find__input::placeholder {
+	color: var(--sl-color-gray-4);
+}
+
+.pt-find__input:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.pt-find__input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+	border-color: transparent;
+}
+
+.pt__hint {
+	min-height: 1.2rem;
+	margin: 0;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* Recently opened */
+.pt-recent {
+	gap: 0.9rem;
+}
+
+.pt-recent__title {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.pt-recent__title span {
+	display: inline-flex;
+	opacity: 0.6;
+}
+
+.pt-recent__none {
+	margin: 0;
+	max-width: 26rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pt-recent__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pt-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	height: 2.4rem;
+	padding: 0 0.95rem 0 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	background: var(--bento-glass-bg);
+	color: var(--sl-color-white);
+	text-decoration: none;
+	transition: border-color 0.15s ease;
+}
+
+.pt-chip .pt-link__icon {
+	width: auto;
+	height: auto;
+	background: none;
+}
+
+.pt-chip .pt-link__title {
+	font-size: 0.9rem;
+	font-weight: 500;
+}
+
+.pt-chip:hover {
+	border-color: var(--sl-color-accent-high);
+}
+
+/* Groups */
+.pt-board {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-auto-rows: minmax(3.25rem, auto);
+	grid-auto-flow: row dense;
+	gap: 1px;
+	background-color: var(--bento-hairline);
+	border-block: 1px solid var(--bento-hairline);
+}
+
+.pt-group {
+	grid-row: span var(--pt-span, 2);
+	gap: 0.25rem;
+	padding: 1.25rem 0.85rem 0.85rem;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.pt-group__title {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0 0.5rem 0.4rem;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.pt-group__icon {
+	display: inline-flex;
+	opacity: 0.6;
+}
+
+.pt-group__count {
+	margin-left: auto;
+	font-size: 0.82rem;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.pt-group__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pt-group__list li + li {
+	margin-top: 0.125rem;
+}
+
+.pt-link {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	min-height: 3rem;
+	padding: 0.4rem 0.5rem;
+	border-radius: 0.5rem;
+	color: inherit;
+	text-decoration: none;
+	transition: background-color 0.15s ease;
+}
+
+.pt-link:hover {
+	background: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+}
+
+.pt-link:hover .pt-link__title {
+	color: var(--sl-color-accent-high);
+}
+
+.pt-link:focus-visible,
+.pt-chip:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.pt-link:active,
+.pt-chip:active {
+	transform: translateY(1px);
+}
+
+.pt-link__icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 2.1rem;
+	height: 2.1rem;
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 12%, transparent);
+	color: var(--sl-color-accent-high);
+}
+
+.pt-link__text {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+
+.pt-link__title {
+	font-size: 0.92rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+	color: var(--sl-color-white);
+	transition: color 0.15s ease;
+}
+
+.pt-link__copy {
+	overflow: hidden;
+	font-size: 0.8rem;
+	line-height: 1.15rem;
+	color: var(--sl-color-gray-3);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.pt-link__out {
+	display: inline-flex;
+	flex: none;
+	color: var(--sl-color-gray-3);
+}
+
+.pt__none {
+	grid-column: 1 / -1;
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 64rem) {
+	.pt-board {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 40rem) {
+	.pt-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.pt-group {
+		grid-row: auto;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pt-link,
+	.pt-link__title,
+	.pt-chip {
+		transition: none;
+	}
+
+	.pt-link:active,
+	.pt-chip:active {
+		transform: none;
+	}
+}

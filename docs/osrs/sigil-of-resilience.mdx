@@ -1,0 +1,62 @@
+---
+title: Sigil of resilience | OSRS Price Data
+template: splash
+description: "Sigil of resilience is a Deadman Mode exclusive sigil that accelerates HP restoration. High alch: 6,000 GP, GE limit: 10."
+osrs:
+  id: 25991
+  name: Sigil of resilience
+  slug: sigil-of-resilience
+  examine: A power enhancing sigil not yet attuned to you.
+  members: true
+  icon: Sigil of resilience.png
+  value: 10000
+  lowalch: 4000
+  highalch: 6000
+  limit: 10
+  related_items:
+    - item_id: 25985
+      item_name: Elidinis' ward
+      slug: elidinis-ward
+      relationship: alternative
+      description: ToA magic shield
+    - item_id: 12825
+      item_name: Arcane spirit shield
+      slug: arcane-spirit-shield
+      relationship: alternative
+      description: Alternative magic shield
+  about: Sigil of resilience is a Deadman Mode exclusive sigil that accelerates hitpoint restoration depending on the variant (3x Reborn, 10x Apocalypse, 15x Armageddon).
+  market_strategy:
+    notes:
+      - Exclusive to temporary Deadman Mode events
+      - Cannot be obtained in standard live game
+      - Accelerated HP restoration scales by variant
+  history:
+    - date: "2023-08-23"
+      description: Adjusted to provide 10x health restoration rate for Deadman Apocalypse.
+    - date: "2021-08-25"
+      description: Item added with Deadman Reborn update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2021-08-25"
+    update: "Deadman: Reborn"
+    tradeable: false
+    equipable: false
+    stackable: false
+    noteable: false
+    members: true
+    weight: 0.1
+    options:
+      - Attune
+      - Inspect
+      - Destroy
+    alchable: false
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,29 @@
+---
+title: Graph
+description: |
+    Unified, searchable graph of the KBVE monorepo — moon project dependencies,
+    the Graphify semantic code graph, and the docs site graph, cross-linked.
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+next: false
+prev: false
+sidebar:
+    label: Graph
+    order: 99
+---
+
+import GraphStage from '@/components/graph/GraphStage.astro';
+
+<GraphStage
+	label="Unified monorepo graph"
+	title="The whole monorepo,"
+	accent="one living graph."
+	blurb="Graphify code analysis, moon dependencies and the docs, cross-linked. Zoom in to drill from directories to files to symbols."
+	links={[
+		{ href: '/graph/list/', label: 'List view' },
+		{ href: '/git/', label: 'Public repos' },
+		{ href: '/project/graph/', label: 'How it is built' },
+	]}
+/>

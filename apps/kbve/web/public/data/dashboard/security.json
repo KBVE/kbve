@@ -1,0 +1,352 @@
+{
+  "generated_at": "2026-12-28T06:12:13Z",
+  "summary": {
+    "critical": 0,
+    "high": 0,
+    "medium": 8,
+    "low": 1,
+    "info": 26
+  },
+  "ecosystems": {
+    "npm": {
+      "total": 0,
+      "severities": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "advisories": [],
+      "accepted": 1
+    },
+    "cargo": {
+      "total": 35,
+      "severities": {
+        "critical": 0,
+        "high": 0,
+        "medium": 8,
+        "low": 1,
+        "info": 26
+      },
+      "advisories": [
+        {
+          "id": "RUSTSEC-2026-0716",
+          "title": "Incorrect handling of namespaces on `set` tag leads to XSS",
+          "severity": "medium",
+          "package": "ammonia",
+          "url": "https://github.com/rust-ammonia/ammonia/pull/280",
+          "version": "4.2.5",
+          "fix": ">=4.2.7 or >=4.1.11, <4.2.0"
+        },
+        {
+          "id": "RUSTSEC-2026-0346",
+          "title": "`Debug` impls for client session values expose TLS secrets",
+          "severity": "medium",
+          "package": "rustls",
+          "url": "https://github.com/rustls/rustls/pull/3299",
+          "version": "0.22.4",
+          "fix": ">=0.23.46"
+        },
+        {
+          "id": "RUSTSEC-2026-0049",
+          "title": "CRLs not considered authoritative by Distribution Point due to faulty matching logic",
+          "severity": "medium",
+          "package": "rustls-webpki",
+          "version": "0.102.8",
+          "fix": ">=0.103.10",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2026-0098",
+          "title": "Name constraints for URI names were incorrectly accepted",
+          "severity": "medium",
+          "package": "rustls-webpki",
+          "version": "0.102.8",
+          "fix": ">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2026-0099",
+          "title": "Name constraints were accepted for certificates asserting a wildcard name",
+          "severity": "medium",
+          "package": "rustls-webpki",
+          "version": "0.102.8",
+          "fix": ">=0.103.12, <0.104.0-alpha.1 or >=0.104.0-alpha.6",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2026-0104",
+          "title": "Reachable panic in certificate revocation list parsing",
+          "severity": "medium",
+          "package": "rustls-webpki",
+          "version": "0.102.8",
+          "fix": ">=0.103.13, <0.104.0-alpha.1 or >=0.104.0-alpha.7",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2026-0382",
+          "title": "Certificate verification may accept distrusted intermediates",
+          "severity": "medium",
+          "package": "rustls-webpki",
+          "url": "https://github.com/rustls/webpki/pull/546",
+          "version": "0.102.8",
+          "fix": ">=0.103.16, <0.104.0-alpha.1 or >=0.104.0-alpha.8"
+        },
+        {
+          "id": "RUSTSEC-2026-0724",
+          "title": "A message with an unknown header field can cut a program off from D-Bus",
+          "severity": "medium",
+          "package": "zbus",
+          "url": "https://github.com/z-galaxy/zbus/pull/2251",
+          "version": "5.19.0",
+          "fix": ">=6.9.0"
+        },
+        {
+          "id": "RUSTSEC-2026-0349",
+          "title": "Unauthenticated ServerHello can downgrade later connections to classical key exchange",
+          "severity": "low",
+          "package": "rustls",
+          "url": "https://github.com/rustls/rustls/pull/3355",
+          "version": "0.22.4",
+          "fix": ">=0.23.46"
+        },
+        {
+          "id": "yanked:ammonia@4.2.5",
+          "title": "ammonia 4.2.5 is yanked",
+          "severity": "info",
+          "package": "ammonia",
+          "version": "4.2.5",
+          "kind": "yanked",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2026-0374",
+          "title": "`basic-toml` is unmaintained",
+          "severity": "info",
+          "package": "basic-toml",
+          "url": "https://github.com/dtolnay/basic-toml/commit/dd2ea1df197f255a402b8990cb852ade3e37ea34",
+          "version": "0.1.10",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2025-0141",
+          "title": "Bincode is unmaintained",
+          "severity": "info",
+          "package": "bincode",
+          "url": "https://git.sr.ht/~stygianentity/bincode/tree/v3.0/item/README.md",
+          "version": "2.0.1",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2026-0543",
+          "title": "chrono is unmaintained",
+          "severity": "info",
+          "package": "chrono",
+          "url": "https://github.com/chronotope/chrono/issues/1768",
+          "version": "0.4.45",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2024-0388",
+          "title": "`derivative` is unmaintained; consider using an alternative",
+          "severity": "info",
+          "package": "derivative",
+          "url": "https://github.com/mcarton/rust-derivative/issues/117",
+          "version": "2.2.0",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "yanked:field-offset@0.3.6",
+          "title": "field-offset 0.3.6 is yanked",
+          "severity": "info",
+          "package": "field-offset",
+          "version": "0.3.6",
+          "kind": "yanked",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2024-0429",
+          "title": "Unsoundness in `Iterator` and `DoubleEndedIterator` impls for `glib::VariantStrIter`",
+          "severity": "info",
+          "package": "glib",
+          "url": "https://github.com/gtk-rs/gtk-rs-core/pull/1343",
+          "version": "0.18.5",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0574",
+          "title": "`FindMutView::pop` after mutating the value would lead to a use after free",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/pull/710",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0575",
+          "title": "`Spsc::peek` used `Relaxed` ordering where it should have use `Acquire`",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/pull/703",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0576",
+          "title": "`IndexMap::truncate` could lead to an inconsistent state",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/issues/674",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0577",
+          "title": "Panicking `Drop` implementation could lead to UB",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/issues/659",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0578",
+          "title": "`SortedLinkedList::zeroize` lead to an inconsistent state",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/pull/709",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0579",
+          "title": "The `Deque` implementation from `TryFrom` was wrong when the `Deque` ended up full",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/pull/702",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0580",
+          "title": "The treiber stack implementation in heapless had a race condition",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/pull/704",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0581",
+          "title": "`Deque::make_contiguous` could lead to broken invariants",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/issues/694",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0582",
+          "title": "On maps of `u16::MAX` elements, `IndexMap::insert` could lead to a broken invariant",
+          "severity": "info",
+          "package": "heapless",
+          "url": "https://github.com/rust-embedded/heapless/issues/672",
+          "version": "0.8.0",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0253",
+          "title": "Potential use-after-free due to lack of panic safety in `LruCache::pop()`",
+          "severity": "info",
+          "package": "lru",
+          "url": "https://github.com/jeromefroe/lru-rs/pull/238",
+          "version": "0.16.4",
+          "kind": "unsound"
+        },
+        {
+          "id": "RUSTSEC-2026-0186",
+          "title": "Unchecked pointer offset in crate `memmap2`",
+          "severity": "info",
+          "package": "memmap2",
+          "url": "https://github.com/RazrFalcon/memmap2-rs/issues/169",
+          "version": "0.5.10",
+          "kind": "unsound"
+        },
+        {
+          "id": "yanked:owned_ttf_parser@0.25.1",
+          "title": "owned_ttf_parser 0.25.1 is yanked",
+          "severity": "info",
+          "package": "owned_ttf_parser",
+          "version": "0.25.1",
+          "kind": "yanked",
+          "url": ""
+        },
+        {
+          "id": "RUSTSEC-2024-0436",
+          "title": "paste - no longer maintained",
+          "severity": "info",
+          "package": "paste",
+          "url": "https://github.com/dtolnay/paste",
+          "version": "1.0.15",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2024-0370",
+          "title": "proc-macro-error is unmaintained",
+          "severity": "info",
+          "package": "proc-macro-error",
+          "url": "https://gitlab.com/CreepySkeleton/proc-macro-error/-/issues/20",
+          "version": "1.0.4",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2025-0134",
+          "title": "rustls-pemfile is unmaintained",
+          "severity": "info",
+          "package": "rustls-pemfile",
+          "url": "https://github.com/rustls/pemfile/issues/61",
+          "version": "2.2.0",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2026-0192",
+          "title": "`ttf-parser` is unmaintained",
+          "severity": "info",
+          "package": "ttf-parser",
+          "url": "https://github.com/harfbuzz/ttf-parser/issues/217",
+          "version": "0.25.1",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2026-0371",
+          "title": "`zbus_names` is unmaintained",
+          "severity": "info",
+          "package": "zbus_names",
+          "url": "https://github.com/z-galaxy/zbus/issues/2043",
+          "version": "4.3.5",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2026-0370",
+          "title": "`zvariant` is unmaintained",
+          "severity": "info",
+          "package": "zvariant",
+          "url": "https://github.com/z-galaxy/zbus/issues/2043",
+          "version": "5.15.1",
+          "kind": "unmaintained"
+        },
+        {
+          "id": "RUSTSEC-2026-0372",
+          "title": "`zvariant_derive` is unmaintained",
+          "severity": "info",
+          "package": "zvariant_derive",
+          "url": "https://github.com/z-galaxy/zbus/issues/2043",
+          "version": "5.15.1",
+          "kind": "unmaintained"
+        }
+      ],
+      "accepted": 1
+    }
+  }
+}

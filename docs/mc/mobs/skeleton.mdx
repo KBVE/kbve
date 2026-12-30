@@ -1,0 +1,91 @@
+---
+title: Skeleton
+template: splash
+description: |
+    Minecraft Skeleton: vanilla 1.21.11 mob record.
+sidebar:
+    label: Skeleton
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 115
+    ref: skeleton
+    slug: skeleton
+    display_name: Skeleton
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    armor: 0
+    attacks:
+        -   kind: 'ranged: bow'
+            easy:
+                min: 2
+                max: 4
+            normal:
+                min: 3
+                max: 5
+            hard:
+                min: 4
+                max: 8
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.6
+    height: 1.99
+    spawn_biomes:
+        - soul_sand_valley
+    spawn_egg: skeleton_spawn_egg
+    drops:
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+        -   ref: arrow
+            count:
+                min: 0
+                max: 2
+        -   ref: skeleton_skull
+            condition: Only when killed by a charged creeper
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            An undead archer that spawns in the dark in the Overworld, and in the Nether's soul sand valleys and fortresses. It shoots arrows from range and backs away if you get close, so it is best handled by cutting off its line of sight. Skeletons are an important source of bones and arrows, which makes them worth fighting despite the danger. They burn in sunlight unless something shelters them.
+        lore: |
+            A rattle in the dark, and then the whistle of an arrow.
+    faq:
+        -   question: Where do skeletons spawn?
+            answer: |
+                In the Overworld wherever the light level is zero, such as caves and nights on the surface, and in monster rooms. In the Nether they appear in soul sand valleys and fortresses.
+        -   question: What do skeletons drop?
+            answer: |
+                They drop bones and arrows, up to two of each. They can also drop a skeleton skull, but only when killed by a charged creeper.
+        -   question: How do I beat a skeleton safely?
+            answer: |
+                Break their line of sight with blocks or terrain, then close in fast. They retreat when you come within a few blocks, so be ready to chase.
+        -   question: Do skeletons burn in daylight?
+            answer: |
+                Yes. They catch fire in sunlight unless they have a solid roof overhead, a helmet, water or enough shade.
+    wiki:
+        url: https://minecraft.wiki/w/Skeleton?oldid=3299731
+        revision_id: 3299731
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

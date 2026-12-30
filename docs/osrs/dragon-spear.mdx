@@ -1,0 +1,146 @@
+---
+title: Dragon spear | OSRS Price Data
+template: splash
+description: "Dragon spear is a members weapon slot item with +60 melee strength requiring 60 Attack. High alch: 37,440 GP, GE limit: 70."
+osrs:
+  id: 1249
+  name: Dragon spear
+  slug: dragon-spear
+  examine: A dragon tipped spear.
+  members: true
+  icon: Dragon spear.png
+  value: 62400
+  lowalch: 24960
+  highalch: 37440
+  limit: 70
+  family_ref:
+    family_slug: dragon-spear
+    role: base
+  family:
+    slug: dragon-spear
+    name: Dragon spear
+    type: poison
+    canonical_id: 1249
+    members:
+    - id: 1249
+      slug: dragon-spear
+      name: Dragon spear
+      icon: Dragon spear.png
+      role: base
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 1263
+      slug: dragon-spear-p
+      name: Dragon spear(p)
+      icon: Dragon spear(p).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 5716
+      slug: dragon-spear-p-5716
+      name: Dragon spear(p+)
+      icon: Dragon spear(p+).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 5730
+      slug: dragon-spear-p-5730
+      name: Dragon spear(p++)
+      icon: Dragon spear(p++).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: dragon
+    tier: high
+  properties:
+    release_date: "2004-03-29"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 2.267
+    options:
+      - Drop
+    worn_options:
+      - Wield
+    alchable: true
+  equipment:
+    slot: weapon
+    weapon_type: spear
+    attack_speed: 5
+    weight: 2.267
+    requirements:
+      attack: 60
+    attack_bonus:
+      stab: 55
+      slash: 55
+      crush: 55
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 5
+      slash: 5
+      crush: 5
+      magic: 5
+      ranged: 5
+    other_bonus:
+      melee_strength: 60
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  special_attack:
+    name: Shove
+    description: Pushes the target back one tile and stuns them for 5 ticks (3.0 seconds). Cannot be used on already-stunned targets or on large multi-tile NPCs.
+    energy: 25
+  drop_table:
+    sources:
+      - source: Brutal black dragon
+        quantity: "1"
+        rarity: 1/512
+      - source: Gorak (with ring of wealth)
+        quantity: "1"
+        rarity: 1/325
+      - source: Rare drop table
+        quantity: "1"
+        rarity: very rare
+  related_items:
+    - item_name: Zamorakian spear
+      slug: zamorakian-spear
+      relationship: upgrade
+      description: Superior spear dropped by K'ril Tsutsaroth
+    - item_name: Dragon hasta
+      slug: dragon-hasta
+      relationship: variant
+      description: One-handed hasta version of the dragon spear
+    - item_name: Rune spear
+      slug: rune-spear
+      relationship: downgrade
+      description: Lower-tier rune equivalent
+  about: "The dragon spear is a two-handed melee weapon with equal +55 bonuses across stab, slash, and crush attack styles — the only dragon weapon with this property — and +5 across every defence style. Its Shove special attack pushes targets back and stuns them for 3 seconds, making it a notorious multi-PK and Corporeal Beast wall-pin tool. The spear cannot be crafted via Smithing and drops from Goraks, Brutal black dragons, and the rare drop table."
+  market_strategy:
+    notes:
+      - "Rare drop table item — obtainable from many bosses and monsters"
+      - "PvP demand drives price above its alch value"
+      - "Ironmen need two for elite clue emote requirements"
+      - "Used in Corp teams as a wall-pin tool, supporting steady niche demand"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,80 @@
+---
+title: Donkey
+template: splash
+description: |
+    Minecraft Donkey: vanilla 1.21.11 mob record.
+sidebar:
+    label: Donkey
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 36
+    ref: donkey
+    slug: donkey
+    display_name: Donkey
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 15
+        max: 30
+    width: 1.3964844
+    height: 1.5
+    spawn_biomes:
+        - meadow
+        - plains
+        - sunflower_plains
+        - savanna
+        - savanna_plateau
+        - windswept_savanna
+    spawn_egg: donkey_spawn_egg
+    drops:
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - saddle
+        - chest
+        - lead
+        - shears
+        - sugar
+        - wheat
+        - apple
+        - carrot
+        - golden_carrot
+        - golden_apple
+        - enchanted_golden_apple
+        - hay_block
+    tags:
+        - animal
+    about:
+        description: |
+            The donkey is a sturdy pack animal that roams meadows, plains and savannas in small groups. Once you tame it you can saddle it and ride it, and fitting a chest turns it into a hauler that carries your items. It stays passive even when you hit it, and it leaps fences and climbs hills that you cannot. Crossing a donkey with a horse produces a mule.
+        lore: |
+            Slow, stubborn and strong enough to carry your whole workshop.
+    faq:
+        -   question: How do I ride a donkey?
+            answer: |
+                Tame it by climbing onto it with an empty hand again and again until it stops bucking you off and shows hearts. Then fit a saddle, and you can steer it with the movement keys.
+        -   question: How do I give a donkey storage?
+            answer: |
+                Use a chest on a tamed donkey and it gains extra inventory slots you can open to store items. The chest cannot be taken off again except by killing the donkey, which drops it with its contents.
+        -   question: Where do donkeys spawn?
+            answer: |
+                They appear in meadows, plains and sunflower plains, and in savannas along with their plateau and windswept forms. Meadows are the most common place to find them.
+        -   question: How do I breed a donkey?
+            answer: |
+                Tame two donkeys, then feed them golden apples or golden carrots to put them in love mode and produce a foal. Pairing one with a horse gives you a mule instead.
+    wiki:
+        url: https://minecraft.wiki/w/Donkey?oldid=3306135
+        revision_id: 3306135
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,61 @@
+---
+title: Camel
+template: splash
+description: |
+    Minecraft Camel: vanilla 1.21.11 mob record.
+sidebar:
+    label: Camel
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 19
+    ref: camel
+    slug: camel
+    display_name: Camel
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 32
+        max: 32
+    width: 1.7
+    height: 2.375
+    spawn_biomes:
+        - desert
+    spawn_egg: camel_spawn_egg
+    usable_items:
+        - saddle
+        - cactus
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            The camel is a tall, calm desert animal that you can saddle and ride. Two players can sit on it at once, and its height keeps most ground mobs from reaching its riders. It turns slowly, but it can dash forward in a burst and step up onto blocks that would stop a horse. Feed it cactus to breed it, and the baby follows its parents.
+        lore: |
+            A patient ship of the dunes with room for a friend.
+    faq:
+        -   question: Where do I find camels?
+            answer: |
+                A camel is placed in the center of each desert village when the world is generated. Others spawn uncommonly in deserts.
+        -   question: How do I ride a camel?
+            answer: |
+                Put a saddle on an adult camel, then mount it. A second player can sit behind you as a passenger.
+        -   question: How do I breed camels?
+            answer: |
+                Feed two adult camels cactus. They produce a baby, which cannot be saddled or ridden until it grows up.
+        -   question: Can a camel go fast?
+            answer: |
+                Yes. Hold the jump key while riding to charge a dash, then release to launch forward. It can dash again after a short wait.
+    wiki:
+        url: https://minecraft.wiki/w/Camel?oldid=3305194
+        revision_id: 3305194
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

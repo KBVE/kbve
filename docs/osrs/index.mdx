@@ -1,0 +1,48 @@
+---
+title: OSRS Item Database
+description: |
+  Browse all Old School RuneScape items tracked by KBVE — search by name or item id,
+  filter by equipment, food, potions, quest items and more.
+template: splash
+tableOfContents: false
+sidebar:
+  label: OSRS
+  order: 1
+tags:
+  - osrs
+  - gaming
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import BentoShell from '@/components/hero/BentoShell.astro';
+import OSRSDisclaimer from '@/components/osrs/OSRSDisclaimer.astro';
+import OSRSItemGrid from '@/components/osrs/OSRSItemGrid.astro';
+
+<BentoShell
+	eyebrow="Old School RuneScape"
+	heading="Item database"
+	headingLevel="h1">
+
+The KBVE OSRS database tracks every tradeable Old School RuneScape item with
+live Grand Exchange pricing, equipment stats, drop sources, recipes, and more.
+Search or jump to a letter, then click through to an item's full page.
+
+<OSRSItemGrid />
+
+</BentoShell>
+
+<BentoShell id="tips" eyebrow="How to search" heading="Tips">
+
+- Search by **name** (`abyssal whip`) or **item id** (`4151`).
+- Toggle **Members / Free** to limit by world type.
+- Filter by **Equipment**, **Food**, **Potions**, **Quest**, **Drops**, **Farming**,
+  **Gathering**, **Teleport**, **Ammunition**, or **Prayer**.
+- Deep link with `?q=`, `?tag=`, and `?members=` — for example `/osrs/?tag=potion&members=f2p`.
+- Every row shows item id, GE limit, high alch, and base value at a glance.
+
+</BentoShell>
+
+<OSRSDisclaimer />

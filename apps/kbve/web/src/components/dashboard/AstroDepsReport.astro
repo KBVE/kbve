@@ -1,0 +1,145 @@
+---
+import BentoShell from '@/components/hero/BentoShell.astro';
+import {
+	bumpMix,
+	registryUrl,
+	widestBreaking,
+	type Bump,
+	type DepsGroup,
+	type DepsView,
+	type Ecosystem,
+} from './depsView';
+import './depsReport.css';
+
+interface Props {
+	view: DepsView | null;
+}
+
+const { view } = Astro.props;
+
+const BUMPS: Bump[] = ['major', 'minor', 'patch'];
+const day = (iso: string) => (iso ? iso.slice(0, 10) : '—');
+const groups: [Ecosystem, string, DepsGroup][] = view
+	? [
+			['npm', 'npm', view.npm],
+			['cargo', 'cargo', view.cargo],
+		]
+	: [];
+const reach = view ? widestBreaking(view, 8) : [];
+---
+
+{
+	!view ? (
+		<BentoShell id="dependencies" eyebrow="Dependencies" heading="Could not be read" sub="The feed is missing or not in a shape this page knows." />
+	) : (
+		<div class="dp">
+			<BentoShell
+				id="dependencies"
+				eyebrow="Dependencies"
+				heading={`${view.breaking} breaking ${view.breaking === 1 ? 'upgrade' : 'upgrades'} waiting`}
+				sub={`${view.total} direct npm and cargo dependencies are behind. Read ${day(view.generatedAt)}.`}
+			/>
+
+			{reach.length > 0 && (
+				<BentoShell
+					id="reach"
+					eyebrow="Upgrade first"
+					heading="Breaking upgrades with the widest reach"
+					sub="Each one is a single version move that touches every project listed.">
+					<ol class="dp-reach">
+						{reach.map((i) => (
+							<li class="dp-reach__item">
+								<span class="dp-eco" data-eco={i.eco}>{i.eco}</span>
+								<a class="dp-name" href={registryUrl(i.eco, i.name)} rel="noopener">
+									{i.name}
+								</a>
+								<span class="dp-ver">
+									{i.current} → {i.latest}
+								</span>
+								<span class="dp-count">
+									{i.dependents.length} project{i.dependents.length === 1 ? '' : 's'}
+								</span>
+							</li>
+						))}
+					</ol>
+				</BentoShell>
+			)}
+
+			{groups.map(([eco, label, g]) => {
+				const mix = bumpMix(g.items);
+				return (
+					<BentoShell
+						id={`dependencies-${eco}`}
+						eyebrow={`${label} dependencies`}
+						heading={`${g.count} outdated · ${g.breaking} breaking`}>
+						<div class="dp-mix" role="img" aria-label={BUMPS.map((b) => `${mix[b]} ${b}`).join(', ')}>
+							{BUMPS.map((b) =>
+								mix[b] ? (
+									<span class="dp-mix__seg" data-bump={b} style={`flex-grow:${mix[b]}`}>
+										{mix[b]} {b}
+									</span>
+								) : null,
+							)}
+						</div>
+						<details class="dp-all">
+							<summary>All {g.count} {label} {g.count === 1 ? 'dependency' : 'dependencies'}</summary>
+							<div class="dp-table-wrap">
+								<table class="dp-table">
+									<thead>
+										<tr>
+											<th scope="col">{eco === 'npm' ? 'Package' : 'Crate'}</th>
+											<th scope="col">Current</th>
+											<th scope="col">Latest</th>
+											<th scope="col">Bump</th>
+											<th scope="col">Used by</th>
+										</tr>
+									</thead>
+									<tbody>
+										{g.items.map((i) => (
+											<tr data-breaking={String(i.breaking)}>
+												<th scope="row">
+													<a class="dp-name" href={registryUrl(eco, i.name)} rel="noopener">
+														{i.name}
+													</a>
+													{i.deprecated && <span class="dp-flag">deprecated</span>}
+												</th>
+												<td class="dp-ver">{i.current}</td>
+												<td class="dp-ver">{i.latest}</td>
+												<td>
+													{i.bump && (
+														<span class="dp-bump" data-bump={i.bump} data-breaking={String(i.breaking)}>
+															{i.bump}
+															{i.breaking && i.bump !== 'major' ? ' · breaking' : ''}
+														</span>
+													)}
+												</td>
+												<td>
+													{i.dependents.length === 0 ? (
+														<span class="dp-muted">—</span>
+													) : i.dependents.length === 1 ? (
+														<code>{i.dependents[0]}</code>
+													) : (
+														<details class="dp-deps">
+															<summary>{i.dependents.length} projects</summary>
+															<ul>
+																{i.dependents.map((d) => (
+																	<li>
+																		<code>{d}</code>
+																	</li>
+																))}
+															</ul>
+														</details>
+													)}
+												</td>
+											</tr>
+										))}
+									</tbody>
+								</table>
+							</div>
+						</details>
+					</BentoShell>
+				);
+			})}
+		</div>
+	)
+}

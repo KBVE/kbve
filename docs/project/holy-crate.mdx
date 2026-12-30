@@ -1,6 +1,6 @@
 ---
-title: holy — Rust Proc-Macro Derives for Structs
-description: holy is a Rust proc-macro crate with derive macros for getters, setters, observers, fuzz constructors, and input sanitization to end struct boilerplate.
+title: holy — Struct-Level Sanitize and Validate Derives for Rust
+description: holy is a Rust crate of derive macros — Sanitize with field validation, Getters, Setters, Observer and Fuzz — so a cleaning or checking rule lives on the field it applies to.
 sem: 1
 sidebar:
     label: Holy Crate
@@ -12,8 +12,8 @@ key: holy_crate
 pipeline: crates
 package_name: holy
 version: "0.2.2"
-source_path: packages/rust/holy
-version_toml: packages/rust/holy/version.toml
+source_path: crates/holy
+version_toml: crates/holy/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -26,49 +26,59 @@ next: false
 jsonld:
     faq:
         - question: What is the holy crate?
-          answer: holy is a Rust proc-macro library shipping derive macros for everyday struct chores — getters, setters, observers, fuzz constructors, and input sanitization — so consumers avoid hand-rolled boilerplate.
-        - question: Which derive macros does holy provide?
-          answer: Getters, Setters, Observer (change events), Fuzz (random constructors for tests), and Sanitize (.sanitize() plus per-field methods driven by #[holy(sanitize = ...)] rules).
-        - question: What sanitization rules does the Sanitize derive support?
-          answer: String rules like trim, lowercase, uppercase, alphanumeric, escape_html, nul_strip, control_strip, slug, and truncate(N), plus clamp(min, max) for numeric fields; rules run in the order written and Option String fields run only when Some.
+          answer: holy is struct-level text cleaning for Rust. A sanitize or validate rule is declared on the field it applies to, rather than at every call site that happens to remember it. It also ships Getters, Setters, Observer and Fuzz derives for everyday struct chores.
+        - question: Why are there two crates, holy and holy-derive?
+          answer: A proc-macro crate can export macros and nothing else. holy-derive holds the derives; holy is the facade that re-exports them and carries the runtime the generated code calls into — the validate patterns and FieldError — the same split serde and thiserror use.
+        - question: What sanitize rules does the Sanitize derive support?
+          answer: String rules trim, lowercase, uppercase, alphanumeric, escape_html, nul_strip, control_strip, slug and truncate(N), plus clamp(min, max) for numeric fields. Rules run in the order written, and Option<String> fields run only when Some.
+        - question: What does validate add?
+          answer: "#[holy(validate = ...)] rejects a value rather than rewriting it: email, username, ulid, service, captcha_token, url, hex_code, github_url, discord_server, non_empty and no_html. Cleaning runs before checking, and sanitize() returns every failing field as a FieldError at once rather than the first one."
 bento:
     badge: crates · rust
-    title: Derive macros for
+    title: Field-level sanitize & validate with
     accent: holy
     lede: >-
-        A Rust proc-macro crate with derive macros for getters, setters,
-        observers, fuzz constructors, and input sanitization to end struct
-        boilerplate.
+        Derive macros that put cleaning and checking rules on the field they
+        apply to — Sanitize with validation, plus Getters, Setters, Observer
+        and Fuzz to end struct boilerplate.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/holy
+        - label: Reference
+          href: "#faq"
           primary: true
-          external: true
     aside:
         icon: gears
-        title: Derive away the boilerplate
+        title: One place to tighten a rule
         body: >-
-            Ships derive macros for everyday struct chores as a path or
-            crates.io dependency, keeping each consumer free of hand-rolled code
-            and centralizing policy — new sanitize rules, observer hooks — in one
-            crate.
+            The validate patterns used to be duplicated between jedi and the
+            kbve crate. They live here now, so a pattern tightened once applies
+            to the forum service, kbve, jedi and erust alike.
         points:
             - <strong>Sanitize</strong> — trim, lowercase, escape_html, slug, truncate(N), clamp(min, max).
-            - <strong>Fuzz</strong> — random constructors for tests.
+            - <strong>Validate</strong> — email, username, ulid, url, non_empty, no_html and more, reported per field.
     stats:
         - { label: Package, value: holy, icon: package }
-        - { label: Type, value: proc-macro, icon: rust }
+        - { label: Macros, value: holy-derive, icon: rust }
         - { label: Derives, value: 5 macros, icon: gears }
         - { label: License, value: MIT, icon: license }
     related:
-        - title: README
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/holy
-          copy: Full crate reference rendered from the source README.
-          icon: book
-          external: true
-    related_heading: Reference
+        - title: Jedi Crate
+          href: /project/jedi-crate/
+          copy: Uses holy for its field validation.
+          icon: package
+        - title: KBVE Crate
+          href: /project/kbve-crate/
+          copy: Shares the same validate patterns through holy.
+          icon: rust
+    related_heading: Related crates
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

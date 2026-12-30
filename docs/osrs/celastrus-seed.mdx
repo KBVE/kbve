@@ -1,0 +1,79 @@
+---
+title: Celastrus seed | OSRS Price Data
+template: splash
+description: "Celastrus seed: For growing a Celastrus tree. High alch: 324 GP, GE limit: 200."
+osrs:
+  id: 22869
+  name: Celastrus seed
+  slug: celastrus-seed
+  examine: For growing a Celastrus tree.
+  members: true
+  icon: Celastrus seed 5.png
+  value: 540
+  lowalch: 216
+  highalch: 324
+  limit: 200
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: seed
+    tier: high
+  properties:
+    release_date: "2019-01-10"
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Abyssal Sire
+        quantity: "1"
+        rarity: rare
+      - source: Lizardman shaman
+        quantity: "1"
+        rarity: rare
+      - source: Demonic gorilla
+        quantity: "1"
+        rarity: rare
+      - source: Hespori
+        quantity: "1"
+        rarity: common
+      - source: Bird nest
+        quantity: "1"
+        rarity: rare
+      - source: Brimstone chest
+        quantity: "1"
+        rarity: uncommon
+      - source: Larran's chest
+        quantity: "1"
+        rarity: uncommon
+  related_items:
+    - item_name: Battlestaff
+      slug: battlestaff
+      relationship: product
+      description: Crafted from celastrus bark, the harvest product
+    - item_name: Potato cactus
+      slug: potato-cactus
+      relationship: alternative
+      description: Protection payment for celastrus patches
+  about: |-
+    The celastrus seed is planted in the celastrus patch at the Farming Guild, requiring 85 Farming. Growth takes around 13.3 hours. Optional protection costs 8 potato cactus. Planting grants 204 Farming XP and checking health grants 14,130 XP. Harvested celastrus bark is used to craft battlestaves.
+  history:
+    - date: "2019-01-10"
+      description: "Released with the Kebos Lowlands update."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

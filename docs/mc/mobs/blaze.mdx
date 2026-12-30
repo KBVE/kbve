@@ -1,0 +1,82 @@
+---
+title: Blaze
+template: splash
+description: |
+    Minecraft Blaze: vanilla 1.21.11 mob record.
+sidebar:
+    label: Blaze
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 14
+    ref: blaze
+    slug: blaze
+    display_name: Blaze
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    attacks:
+        -   kind: small fireball
+            easy:
+                min: 3.5
+                max: 3.5
+            normal:
+                min: 5
+                max: 5
+            hard:
+                min: 7.5
+                max: 7.5
+        -   kind: contact
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+    width: 0.6
+    height: 1.8
+    spawn_egg: blaze_spawn_egg
+    drops:
+        -   ref: blaze_rod
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player or tamed wolf
+    tags:
+        - monster
+    about:
+        description: |
+            The blaze is a hovering fire elemental found in Nether fortresses. It floats above you and fires volleys of small fireballs from a distance, and it also hits hard if you get into melee range. It is immune to fire and lava, but water hurts it. Defeating one is the only way to get blaze rods.
+        lore: |
+            A spinning crown of embers keeping watch over the fortress.
+    faq:
+        -   question: Where do I find blazes?
+            answer: |
+                They spawn in Nether fortresses, both on their own and from the monster spawners that every fortress has.
+        -   question: What do blazes drop?
+            answer: |
+                Up to one blaze rod, and only when a player or a tamed wolf kills them.
+        -   question: How do I fight a blaze safely?
+            answer: |
+                Stay out of its line of sight when you can, and raise a shield against its fireballs. Snowballs are a handy ranged weapon because they hurt it, and a bow works too.
+        -   question: Does water hurt blazes?
+            answer: |
+                Yes. Snowballs, splash water bottles and even rain damage them, though they make no effort to avoid water.
+    wiki:
+        url: https://minecraft.wiki/w/Blaze?oldid=3301812
+        revision_id: 3301812
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,56 @@
+---
+title: Bandos robe top | OSRS Price Data
+template: splash
+description: "Bandos robe top is a members body slot item. High alch: 4,200 GP, GE limit: 8."
+osrs:
+  id: 12265
+  name: Bandos robe top
+  slug: bandos-robe-top
+  examine: Bandos Vestments.
+  members: true
+  icon: Bandos robe top.png
+  value: 7000
+  lowalch: 2800
+  highalch: 4200
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+  material:
+    type: cloth
+    tier: high
+  equipment:
+    slot: body
+    requirements:
+      prayer: 20
+    other_bonus:
+      prayer: 6
+  related_items:
+    - item_id: 12267
+      item_name: Bandos robe legs
+      slug: bandos-robe-legs
+      relationship: set-piece
+      description: Bandos vestment legs
+    - item_id: 12271
+      item_name: Bandos mitre
+      slug: bandos-mitre
+      relationship: set-piece
+      description: Bandos vestment head
+  about: |-
+    > *"Bandos Vestments."*
+
+    The Bandos robe top is the body piece of the Bandos vestment set. It provides a +6 Prayer bonus and requires 20 Prayer to equip. Counts as a Bandosian item in the God Wars Dungeon.
+  market_strategy:
+    notes:
+      - "Low GE buy limit of 8 keeps supply tight"
+      - "Demand driven by God Wars Dungeon Bandos faction tagging"
+  trading_tips:
+    - "Buy limit 8 per 4 hours"
+    - "Counts as a Bandosian item in the God Wars Dungeon"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

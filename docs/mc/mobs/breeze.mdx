@@ -1,0 +1,72 @@
+---
+title: Breeze
+template: splash
+description: |
+    Minecraft Breeze: vanilla 1.21.11 mob record.
+sidebar:
+    label: Breeze
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 17
+    ref: breeze
+    slug: breeze
+    display_name: Breeze
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 30
+        max: 30
+    attacks:
+        -   kind: wind charge
+            easy:
+                min: 1
+                max: 1
+            normal:
+                min: 1
+                max: 1
+            hard:
+                min: 1.5
+                max: 1.5
+    width: 0.6
+    height: 1.77
+    spawn_egg: breeze_spawn_egg
+    drops:
+        -   ref: breeze_rod
+            count:
+                min: 1
+                max: 2
+            condition: killed by a player or tamed wolf
+    tags:
+        - monster
+    about:
+        description: |
+            The breeze is a swirling wind spirit that appears in trial chambers from certain trial spawners. It leaps great distances around the room and fires wind charges whose burst throws you back instead of doing much direct harm. It also deflects most projectiles that hit it, so arrows are a poor choice. Its drop is the breeze rod.
+        lore: |
+            A gust with a grudge, bouncing through the old stone halls.
+    faq:
+        -   question: Where do breezes spawn?
+            answer: |
+                They come from trial spawners in the combat chambers of trial chambers.
+        -   question: What do breezes drop?
+            answer: |
+                One or two breeze rods when a player or tamed wolf kills them, and they are the only source of that item.
+        -   question: How do I beat a breeze?
+            answer: |
+                Fight it in melee instead of with projectiles, which it bats away. Its wind burst does little damage itself, but the fall it sends you into can hurt.
+        -   question: Can arrows hit a breeze?
+            answer: |
+                Not usefully. It deflects every projectile that strikes it except wind charges, and the deflected shot can hit you or your friends.
+    wiki:
+        url: https://minecraft.wiki/w/Breeze?oldid=3301289
+        revision_id: 3301289
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

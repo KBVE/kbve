@@ -1,0 +1,302 @@
+/* Hallmark · v2.0.0 · redesign: full · scope: app · shape: app screen · theme: kbve.com (brand, kept) · signature: a catalog that answers a search as it is typed, each item tinted by its rarity · built: the project */
+/* critique: 397 name-only cards stacked 26,000px tall with no way to search; now one filter bar over dense tiles that show art, type and price */
+/* waive 64: item names in monogram tiles are glyphs, not labels */
+
+:root {
+	--cat-surface: color-mix(in srgb, var(--sl-color-white) 2.5%, var(--sl-color-black));
+	--cat-raised: color-mix(in srgb, var(--sl-color-white) 5%, var(--sl-color-black));
+	--cat-line: var(--bento-hairline);
+	--cat-edge: var(--bento-hairline-strong);
+	--cat-hover: color-mix(in srgb, var(--sl-color-accent) 6%, transparent);
+	--cat-radius: 0.75rem;
+	--cat-dur: 120ms;
+}
+
+.cat {
+	display: flex;
+	flex-direction: column;
+	gap: 1.5rem;
+}
+
+.cat [hidden] {
+	display: none !important;
+}
+
+.cat-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The filter bar stays in reach while the list scrolls under it. */
+.cat__bar {
+	position: sticky;
+	top: 4.25rem;
+	z-index: 5;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.75rem;
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--cat-edge);
+	border-radius: var(--cat-radius);
+	background: var(--cat-surface);
+}
+
+.cat__search {
+	flex: 1 1 16rem;
+	min-width: 0;
+}
+
+.cat__search input,
+.cat__field select {
+	width: 100%;
+	height: 2.5rem;
+	padding: 0 0.875rem;
+	border: 1px solid var(--cat-edge);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black);
+	font: inherit;
+	font-size: 0.9375rem;
+	color: var(--sl-color-white);
+	transition: border-color var(--cat-dur) ease;
+}
+
+.cat__search input::placeholder {
+	color: var(--sl-color-gray-4);
+}
+
+.cat__search input:hover,
+.cat__field select:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.cat__search input:focus-visible,
+.cat__field select:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 1px;
+	border-color: transparent;
+}
+
+.cat__field {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	flex: 0 1 9.5rem;
+	min-width: 7.5rem;
+}
+
+.cat__field-label {
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cat__count {
+	margin: 0 0 0.625rem auto;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--sl-color-gray-3);
+}
+
+.cat__count span {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.cat__reset {
+	height: 2.5rem;
+	padding: 0 0.875rem;
+	border: 1px solid var(--cat-edge);
+	border-radius: 0.5rem;
+	background: transparent;
+	font: inherit;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	cursor: pointer;
+	transition: border-color var(--cat-dur) ease;
+}
+
+.cat__reset:hover {
+	border-color: var(--sl-color-accent-high);
+}
+
+.cat__reset:active {
+	transform: scale(0.97);
+}
+
+.cat__search input:disabled,
+.cat__field select:disabled,
+.cat__reset:disabled {
+	cursor: not-allowed;
+	background: var(--cat-surface);
+	border-color: var(--cat-line);
+	color: var(--sl-color-gray-4);
+}
+
+.cat__reset:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+}
+
+.cat__none {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 2rem 1rem;
+	border: 1px dashed var(--cat-edge);
+	border-radius: var(--cat-radius);
+	font-size: 0.9375rem;
+	color: var(--sl-color-gray-2);
+}
+
+/* Tiers */
+.cat__tier {
+	scroll-margin-top: 10rem;
+}
+
+.cat__tier-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0 0 0.625rem;
+	margin-bottom: 0.75rem;
+	border-bottom: 2px solid color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+.cat__tier-title {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 650;
+	color: var(--sl-color-white);
+}
+
+.cat__tier-n {
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.cat__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cat__link {
+	display: grid;
+	grid-template-columns: 2.75rem minmax(0, 1fr) auto;
+	grid-template-areas:
+		'art name name'
+		'art type price';
+	align-items: center;
+	gap: 0.125rem 0.75rem;
+	min-height: 4rem;
+	padding: 0.625rem 0.75rem;
+	border: 1px solid var(--cat-line);
+	border-radius: 0.625rem;
+	background: var(--cat-surface);
+	box-shadow: inset 2px 0 0 color-mix(in srgb, var(--acc) 70%, transparent);
+	text-decoration: none;
+	color: inherit;
+	transition:
+		border-color var(--cat-dur) ease,
+		background-color var(--cat-dur) ease;
+}
+
+.cat__link:hover {
+	border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+	background: var(--cat-hover);
+}
+
+.cat__link:active {
+	background: color-mix(in srgb, var(--acc) 10%, var(--cat-surface));
+}
+
+.cat__link:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+}
+
+.cat__art {
+	grid-area: art;
+	width: 2.75rem;
+	height: 2.75rem;
+	border-radius: 0.5rem;
+	object-fit: contain;
+	image-rendering: pixelated;
+	background: color-mix(in srgb, var(--acc) 12%, var(--cat-raised));
+}
+
+.cat__art--mono {
+	display: grid;
+	place-items: center;
+	font-size: 0.9375rem;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--acc2);
+	background: color-mix(in srgb, var(--acc) 16%, var(--cat-raised));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 35%, transparent);
+}
+
+.cat__name {
+	grid-area: name;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.cat__type {
+	grid-area: type;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cat__price {
+	grid-area: price;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+}
+
+@media (max-width: 40rem) {
+	.cat__bar {
+		position: static;
+	}
+
+	.cat__field {
+		flex: 1 1 calc(50% - 0.75rem);
+	}
+
+	.cat__count {
+		margin: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cat__link,
+	.cat__search input,
+	.cat__field select,
+	.cat__reset {
+		transition: none;
+	}
+
+	.cat__reset:active {
+		transform: none;
+	}
+}

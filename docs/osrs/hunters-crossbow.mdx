@@ -1,0 +1,106 @@
+---
+title: Hunters' crossbow | OSRS Price Data
+template: splash
+description: "Hunters' crossbow is a members weapon slot item requiring 50 Ranged. High alch: 780 GP, GE limit: 70."
+osrs:
+  id: 10156
+  name: Hunters' crossbow
+  slug: hunters-crossbow
+  examine: A weapon made of bone and wood.
+  members: true
+  icon: Hunters' crossbow.png
+  value: 1300
+  lowalch: 520
+  highalch: 780
+  limit: 70
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: bone
+    tier: mid
+  properties:
+    release_date: "2006-11-21"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: crossbow
+    attack_speed: 5
+    weight: 5
+    requirements:
+      ranged: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 55
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Leon's Prototype Crossbow shop
+      location: Yanille
+      price: 1300
+      currency: coins
+      stock: 2
+  related_items:
+    - item_name: Kebbit bolts
+      slug: kebbit-bolts
+      relationship: component
+      description: Standard ammunition for this crossbow
+    - item_name: Long kebbit bolts
+      slug: long-kebbit-bolts
+      relationship: component
+      description: Long-range ammunition variant
+    - item_name: Hunters' sunlight crossbow
+      slug: hunters-sunlight-crossbow
+      relationship: upgrade
+      description: Fletching 74 upgrade using a sunlight antelope antler
+    - item_name: Adamant crossbow
+      slug: adamant-crossbow
+      relationship: alternative
+      description: Similar tier crossbow accepting bolts up to adamant
+  about: "The hunters' crossbow is a 50 Ranged crossbow restricted to kebbit bolts and long kebbit bolts. It boasts a +55 Ranged Attack bonus — higher than the rune crossbow's accuracy ceiling against certain targets — but the ammo's low Ranged Strength keeps it a niche Hunter utility. Sold by Leon in Yanille for 1,300 coins; upgrades into the hunters' sunlight crossbow at 74 Fletching."
+  market_strategy:
+    notes:
+      - "Hunter skill training primary use"
+      - "Cheap from Leon's shop floors the GE price"
+      - "Niche PvM use with kebbit bolts"
+      - "Limited ammunition pool drags general combat demand"
+      - "Used as a component in the hunters' sunlight crossbow upgrade"
+  trading_tips:
+    - NPC stock from Leon caps the GE price
+    - Demand spikes during Hunter contracts and bingos
+    - Pair with kebbit bolts for full Hunter loadout
+  history:
+    - date: "2006-11-21"
+      description: "Item added to the game alongside expanded Hunter content."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

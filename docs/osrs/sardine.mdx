@@ -1,0 +1,68 @@
+---
+title: Sardine | OSRS Price Data
+template: splash
+description: "Sardine: Some nicely cooked sardines.. High alch: 6 GP, GE limit: 6,000."
+osrs:
+  id: 325
+  name: Sardine
+  slug: sardine
+  examine: Some nicely cooked sardines.
+  members: false
+  icon: Sardine.png
+  value: 10
+  lowalch: 4
+  highalch: 6
+  limit: 6000
+  material:
+    type: fish
+    tier: low
+  food:
+    heals: 4
+    cooking_level: 1
+    type: fish
+  cooking:
+    level: 1
+    xp: 40
+    stop_burn_level: 38
+    raw_item_id: 327
+    raw_item_name: Raw sardine
+    burnt_item_id: 369
+  recipes:
+    - name: Cook sardine
+      skill: cooking
+      level: 1
+      xp: 40
+      materials:
+        - item_name: Raw sardine
+          item_id: 327
+          quantity: 1
+      product: Sardine
+      product_id: 325
+  related_items:
+    - item_id: 327
+      item_name: Raw sardine
+      slug: raw-sardine
+      relationship: component
+      description: Uncooked version
+    - item_id: 315
+      item_name: Shrimps
+      slug: shrimps
+      relationship: downgrade
+      description: Lower tier cooked fish
+    - item_id: 347
+      item_name: Herring
+      slug: herring
+      relationship: upgrade
+      description: Higher tier cooked fish
+  about: |-
+    Sardine is a free-to-play cooked fish that restores 4 Hitpoints when eaten. It is prepared by cooking a raw sardine on a fire or range at Cooking level 1, granting 40 Cooking experience per successful cook. Players stop burning sardines entirely at Cooking level 38, making it a common early-game food choice alongside shrimps and herring.
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

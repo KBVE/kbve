@@ -1,0 +1,85 @@
+---
+title: Witch
+template: splash
+description: |
+    Minecraft Witch: vanilla 1.21.11 mob record.
+sidebar:
+    label: Witch
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 144
+    ref: witch
+    slug: witch
+    display_name: Witch
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 26
+        max: 26
+    movement_speed: 0.25
+    width: 0.6
+    height: 1.95
+    spawn_egg: witch_spawn_egg
+    drops:
+        -   ref: redstone
+            count:
+                min: 4
+                max: 8
+        -   ref: glass_bottle
+            count:
+                min: 0
+                max: 2
+        -   ref: glowstone_dust
+            count:
+                min: 0
+                max: 2
+        -   ref: gunpowder
+            count:
+                min: 0
+                max: 2
+        -   ref: spider_eye
+            count:
+                min: 0
+                max: 2
+        -   ref: sugar
+            count:
+                min: 0
+                max: 2
+        -   ref: stick
+            count:
+                min: 0
+                max: 2
+    tags:
+        - monster
+    about:
+        description: |
+            Witches are hostile mobs that fight with potions, hurling harmful splash potions at you and drinking their own to heal or protect themselves. They spawn in the dark, always generate in swamp huts, and some join raids. A lightning strike close to a villager can also turn it into one. Killing a witch yields redstone dust and a mix of brewing materials.
+        lore: |
+            She mixes a bubbling threat and a soft chuckle in the same cauldron.
+    faq:
+        -   question: Where do witches spawn?
+            answer: |
+                Swamp huts generate with one that never despawns. Elsewhere they appear in the dark in the overworld, apart from mushroom fields and the deep dark, and some join raids. Lightning striking near a villager can also create one.
+        -   question: What do witches drop?
+            answer: |
+                Always some redstone dust, plus a random assortment of glass bottles, glowstone dust, gunpowder, spider eyes, sugar and sticks. It makes a handy source of brewing supplies.
+        -   question: How do I fight a witch?
+            answer: |
+                She throws slowness from eight to ten blocks away, then poison or harming, so close in or break line of sight. She cannot attack while drinking, and her healing potions keep her going, so keep up steady damage.
+        -   question: Do witches attack villagers?
+            answer: |
+                Not during a raid, where they ignore villagers though a stray potion can hit one. A witch that joins an illager patrol, however, is hostile toward villagers, wandering traders and iron golems.
+    wiki:
+        url: https://minecraft.wiki/w/Witch?oldid=3298987
+        revision_id: 3298987
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

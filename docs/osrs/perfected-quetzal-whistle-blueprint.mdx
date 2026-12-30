@@ -1,0 +1,88 @@
+---
+title: Perfected quetzal whistle blueprint | OSRS Price Data
+template: splash
+description: "Perfected quetzal whistle blueprint: A perfected blueprint for a quetzal whistle.. High alch: 4,500 GP, GE limit: 50."
+osrs:
+  id: 29256
+  name: Perfected quetzal whistle blueprint
+  slug: perfected-quetzal-whistle-blueprint
+  examine: A perfected blueprint for a quetzal whistle.
+  members: true
+  icon: Perfected quetzal whistle blueprint.png
+  value: 7500
+  lowalch: 3000
+  highalch: 4500
+  limit: 50
+  material:
+    type: blueprint
+    tier: mid-high
+  drop_table:
+    sources:
+      - source: Hunters' loot sack
+        quantity: "1"
+        rarity: uncommon
+      - source: 250 Hunters' Rumours completion (untradeable variant)
+        quantity: "1"
+        rarity: guaranteed
+  recipes:
+    - skill: crafting
+      materials:
+        - item_name: Enhanced quetzal whistle
+          quantity: 1
+        - item_name: Redwood logs
+          quantity: 1
+        - item_name: Blueprint (this item)
+          quantity: 1
+      tools:
+        - Knife
+      output_quantity: 1
+      product: Perfected quetzal whistle
+  related_items:
+    - item_id: 29252
+      item_name: Enhanced quetzal whistle
+      slug: enhanced-quetzal-whistle
+      relationship: component
+      description: Required to craft the perfected whistle
+    - item_id: 29258
+      item_name: Perfected quetzal whistle
+      slug: perfected-quetzal-whistle
+      relationship: product
+      description: Final crafted whistle
+  about: "A Varlamore blueprint for crafting the perfected quetzal whistle; obtained from hunters' loot sacks or guaranteed after 250 Hunters' Rumours."
+  market_strategy:
+    notes:
+      - Demand tied to Hunters' Rumours grinders
+      - Untradeable variant exists for completionists
+      - Supply driven by hunter sack drops
+  trading_tips:
+    - Price reflects time saved vs Rumours grind
+    - Pair with enhanced whistle listings for upgraders
+  history:
+    - date: "2024-03-20"
+      description: Item released with Varlamore Part One.
+  properties:
+    release_date: "2024-03-20"
+    update: Varlamore Part One
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.004
+    options:
+      - Check
+      - Craft
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

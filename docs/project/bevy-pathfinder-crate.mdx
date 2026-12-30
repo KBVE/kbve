@@ -14,10 +14,10 @@ key: bevy_pathfinder_crate
 pipeline: crates
 package_name: bevy_pathfinder
 version: "0.1.2"
-source_path: packages/rust/bevy/bevy_pathfinder
+source_path: crates/bevy_pathfinder
 version_source: docs/project/bevy-pathfinder-crate.mdx
-version_target: packages/rust/bevy/bevy_pathfinder/Cargo.toml
-version_toml: packages/rust/bevy/bevy_pathfinder/version.toml
+version_target: crates/bevy_pathfinder/Cargo.toml
+version_toml: crates/bevy_pathfinder/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_pathfinder crate do?
-          answer: It provides grid-based flow-field pathfinding for tile worlds — a walkability grid, BFS-computed direction fields toward shared goals, and a narrow-passage (chokepoint) detector.
+          answer: It provides grid pathfinding for tile worlds — a walkability grid, BFS-computed direction fields toward shared goals, per-agent A* over the same grid, and a narrow-passage (chokepoint) detector. An optional tile-graph feature adds BFS over sparse node-and-edge graphs.
         - question: Why flow fields instead of per-agent A*?
-          answer: When many agents share the same goal, a single BFS builds a direction field once and every agent looks up its next move in O(1), avoiding a separate A* search per agent.
+          answer: Both are there. When many agents share the same goal, a single BFS builds a direction field once and every agent looks up its next move in O(1); when each agent has a destination of its own, the astar module searches per agent. Both step by the same BlockGrid::can_step rule, so they agree on what a legal move is.
         - question: Is Bevy required to use it?
           answer: No. The crate is pure Rust by default; enabling the optional bevy feature adds Resource derives for ECS integration.
 bento:
@@ -40,26 +40,24 @@ bento:
     title: Flow-field navigation for
     accent: bevy_pathfinder
     lede: >-
-        A grid-based flow-field pathfinding crate for Bevy tile worlds — a
-        walkability grid, BFS-computed direction fields toward shared goals, and
-        a narrow-passage detector, on a pure-Rust core.
+        A grid pathfinding crate for Bevy tile worlds — a walkability grid,
+        BFS-computed direction fields toward shared goals, per-agent A*, and a
+        narrow-passage detector, on a pure-Rust core.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_pathfinder
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: arrow
-        title: "Flow fields, not per-agent A*"
+        title: "Flow fields and A*, by goal count"
         body: >-
             When many agents share the same goal, a single BFS builds a
             direction field once and every agent looks up its next move in
-            O(1), avoiding a separate A* search per agent.
+            O(1). When each agent has a destination of its own, A* searches the
+            same grid per agent.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
-        - { label: Version, value: "0.1.1", icon: package }
+        - { label: Version, value: "0.1.2", icon: package }
         - { label: Bevy feature, value: Optional, icon: settings }
         - { label: License, value: MIT, icon: license }
     features:
@@ -72,25 +70,35 @@ bento:
             BFS-computed direction vectors pointing every walkable cell at one
             or more goals. Agents share a goal and look up their next move in
             O(1) instead of running per-agent A*.
+        - title: A* search
+          icon: branch
+          body: Per-agent search over the same BlockGrid for guards, wanderers, and anyone walking somewhere of their own.
         - title: FlowGate
           icon: lock
           body: Narrow-passage detector, useful for ambush AI, territory control, and patrol route generation.
         - title: Pure-Rust core
           icon: rust
-          body: No engine dependency by default; enable the bevy feature for Resource derives and ECS integration.
+          body: No engine dependency by default; the bevy feature adds Resource derives, and tile-graph adds TileGraph / PathField over sparse graphs such as dungeon rooms.
     related:
         - title: Bevy Cam Crate
           href: /project/bevy-cam-crate
-          copy: Isometric camera crate for the same Bevy engine.
+          copy: Isometric camera crate for Bevy.
           icon: video
         - title: Bevy Player Crate
           href: /project/bevy-player-crate
-          copy: Player controller that consumes movement targets.
+          copy: Kinematic character controller for keyboard-driven players.
           icon: gears
     features_heading: Features
     related_heading: Related crates
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

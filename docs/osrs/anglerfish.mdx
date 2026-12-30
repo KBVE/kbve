@@ -1,0 +1,101 @@
+---
+title: Anglerfish | OSRS Price Data
+template: splash
+description: "Anglerfish is a members food item healing 22 HP. High alch: 270 GP, GE limit: 10,000."
+osrs:
+  id: 13441
+  name: Anglerfish
+  slug: anglerfish
+  examine: I hope this tastes better than it looks.
+  members: true
+  icon: Anglerfish.png
+  value: 450
+  lowalch: 180
+  highalch: 270
+  limit: 10000
+  material:
+    type: fish
+    tier: high
+  food:
+    heals: 22
+    cooking_level: 84
+    cooking_xp: 230
+    burn_level: 99
+    special_effect: Can overheal above max HP (outside PvP)
+  recipes:
+    - skill: cooking
+      level: 84
+      xp: 230
+      materials:
+        - item_name: Raw anglerfish
+          item_id: 13439
+          quantity: 1
+      facility: Fire or range
+      ticks: 4
+      members_only: true
+  related_items:
+    - item_id: 13439
+      item_name: Raw anglerfish
+      slug: raw-anglerfish
+      relationship: component
+      description: Uncooked version
+    - item_id: 385
+      item_name: Shark
+      slug: shark
+      relationship: alternative
+      description: Standard high-tier food (20 HP)
+    - item_id: 391
+      item_name: Manta ray
+      slug: manta-ray
+      relationship: alternative
+      description: Alternative (22 HP, no overheal)
+    - item_id: 6685
+      item_name: Saradomin brew(4)
+      slug: saradomin-brew-4
+      relationship: alternative
+      description: Percentage-based healing
+  about: Anglerfish heals up to 22 HP and uniquely overheals above max HP outside PvP, making it a premium pre-fight food for raids, Inferno, and high-end Slayer.
+  market_strategy:
+    notes:
+      - Buy Raw anglerfish, cook, sell
+      - 84+ Cooking required, burns until 99 without gauntlets
+      - Pre-fight overheal for bosses
+      - Inferno attempts
+      - Raids preparation
+      - High-level Slayer
+      - Premium price over sharks
+      - Essential for difficult PvM
+      - Caught at Port Piscarilius (Kourend)
+  history:
+    - date: "2016-01-07"
+      update: Zeah
+      description: Released with Zeah.
+    - date: "2018-11-01"
+      description: Overheal restricted in Wilderness and PvP areas.
+    - date: "2020-09-01"
+      description: Overheal allowed in Target Worlds outside Wilderness.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2016-01-07"
+    update: Zeah
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.4
+    options:
+      - Eat
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,372 @@
+/* Deployments page. Shares the frames of grafanaDashboard.css and
+   storageDashboard.css; the detail opens as a drawer over the page, so
+   opening one never moves the list. */
+
+.ar:not([data-ar-view='loading']) [data-ar-only='loading'],
+html[data-staff-hint] .ar [data-ar-only='loading'],
+.ar:not([data-ar-view='unauthenticated']) [data-ar-only='unauthenticated'],
+.ar:not([data-ar-view='forbidden']) [data-ar-only='forbidden'],
+html:not([data-staff-hint])
+	.ar:not([data-ar-view='ready'])
+	[data-ar-only='ready'],
+html[data-staff-hint]
+	.ar:not([data-ar-view='ready']):not([data-ar-view='loading'])
+	[data-ar-only='ready'] {
+	display: none;
+}
+
+.ar [data-tone='info'] {
+	--st-tone: var(--kbve-status-info, var(--sl-color-accent-high));
+}
+
+.ar [data-ar-count] {
+	display: inline-block;
+	min-width: 2ch;
+	text-align: center;
+}
+
+.ar .ar-apps {
+	height: 36rem;
+}
+
+.ar-apps > li {
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.ar-app {
+	display: flex;
+	gap: 0.65rem;
+	width: 100%;
+	padding: 0.6rem 0.25rem;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.ar-app:hover,
+.ar-app:focus-visible {
+	background: color-mix(in srgb, var(--sl-color-accent-high) 7%, transparent);
+}
+
+.ar-app__body,
+.ar-res__body {
+	display: grid;
+	gap: 0.2rem;
+	min-width: 0;
+	flex: 1;
+}
+
+.ar-app__head,
+.ar-res__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.ar-app__name,
+.ar-res__name {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.ar-res__kind {
+	font-size: 0.72rem;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.ar-app__meta,
+.ar-app__msg {
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-3);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ar-app__msg {
+	color: var(--sl-color-gray-2);
+	white-space: normal;
+}
+
+/* Above the site header (10) and the nav menu's scrim (60/61). */
+.ar-scrim {
+	position: fixed;
+	z-index: 90;
+	inset: 0;
+	background: rgb(0 0 0 / 0.35);
+}
+
+.ar-scrim[hidden] {
+	display: none;
+}
+
+.ar-drawer {
+	position: fixed;
+	z-index: 91;
+	inset: 0 0 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	width: min(100vw, 44rem);
+	padding: 1rem 1.25rem;
+	border-left: 1px solid var(--bento-hairline-strong);
+	background: var(--sl-color-bg, var(--sl-color-black));
+	box-shadow: -12px 0 32px rgb(0 0 0 / 0.25);
+	overflow: hidden;
+}
+
+.ar-drawer__foot {
+	display: flex;
+	justify-content: flex-end;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--bento-hairline-strong);
+}
+
+.ar-drawer[hidden] {
+	display: none;
+}
+
+.ar-drawer__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.ar-drawer__titles {
+	min-width: 0;
+}
+
+.ar-drawer__title {
+	margin: 0;
+	font-size: 1.15rem;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.ar-drawer__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.ar-drawer__actions [data-busy] {
+	opacity: 0.6;
+}
+
+.ar-drawer__msg {
+	font-size: 0.78rem;
+	color: var(--st-tone);
+}
+
+.ar-tabs {
+	display: flex;
+	gap: 0.25rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+	overflow-x: auto;
+}
+
+.ar-tab {
+	padding: 0.45rem 0.7rem;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: transparent;
+	color: var(--sl-color-gray-2);
+	font: inherit;
+	font-size: 0.82rem;
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.ar-tab[aria-selected='true'] {
+	border-bottom-color: var(--sl-color-accent-high);
+	color: var(--sl-color-accent-high);
+	font-weight: 600;
+}
+
+.ar-pane {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+.ar-empty {
+	margin: 2rem 0;
+	text-align: center;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ar-empty[data-tone='crit'] {
+	color: var(--kbve-status-critical);
+}
+
+.ar-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ar-res {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.65rem;
+	padding: 0.55rem 0.1rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.ar-summary {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	gap: 0.5rem 1rem;
+	margin: 0.5rem 0;
+	font-size: 0.82rem;
+}
+
+.ar-summary dt {
+	color: var(--sl-color-gray-3);
+}
+
+.ar-summary dd {
+	margin: 0;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.ar-diff h4 {
+	margin: 1rem 0 0.4rem;
+	font-size: 0.8rem;
+	color: var(--sl-color-white);
+}
+
+.ar-diff pre {
+	margin: 0;
+	padding: 0.6rem;
+	border-radius: 0.4rem;
+	background: color-mix(in srgb, var(--sl-color-gray-6, #000) 60%, transparent);
+	font-size: 0.72rem;
+	line-height: 1.45;
+	overflow-x: auto;
+}
+
+.ar-diff [data-op='add'] {
+	color: var(--kbve-status-healthy);
+}
+
+.ar-diff [data-op='remove'] {
+	color: var(--kbve-status-critical);
+}
+
+.ar [data-ar-rollback][data-tone='crit'] {
+	border-color: var(--kbve-status-critical);
+	color: var(--kbve-status-critical);
+}
+
+/* The drawer is moved to <body>, out of reach of the page-scoped rules. */
+.ar-drawer [hidden] {
+	display: none;
+}
+
+.ar-drawer [data-tone='ok'] {
+	--st-tone: var(--kbve-status-healthy);
+}
+
+.ar-drawer [data-tone='warn'] {
+	--st-tone: var(--kbve-status-warning);
+}
+
+.ar-drawer [data-tone='crit'] {
+	--st-tone: var(--kbve-status-critical);
+}
+
+.ar-drawer [data-tone='muted'] {
+	--st-tone: var(--sl-color-gray-3);
+}
+
+.ar-drawer [data-tone='info'] {
+	--st-tone: var(--kbve-status-info, var(--sl-color-accent-high));
+}
+
+.ar-drawer .gf-badge[data-tone] {
+	--gf-badge: var(--st-tone);
+}
+
+.ar-drawer [data-ar-rollback][data-tone='crit'] {
+	border-color: var(--kbve-status-critical);
+	color: var(--kbve-status-critical);
+}
+
+.ar-drawer .st-dot {
+	flex: none;
+	width: 0.6rem;
+	height: 0.6rem;
+	margin-top: 0.35rem;
+	border-radius: 50%;
+	background: var(--st-tone);
+}
+
+html[data-ar-drawer-open] {
+	overflow: hidden;
+}
+
+/* Cluster basics above the app tiles: one hairline strip, quieter than them. */
+.ar-health {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.ar-health__title {
+	margin: 0;
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.ar-health__tiles {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+	gap: 0.5rem;
+}
+
+.ar .ar-health__tile {
+	grid-template-rows: 1rem 1.5rem;
+	gap: 0.2rem;
+	height: auto;
+	padding: 0.55rem 0.7rem;
+}
+
+.ar .ar-health__tile .st-tile__value {
+	font-size: 1.1rem;
+	line-height: 1.5rem;
+}
+
+.ar-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.75rem 0;
+}
+
+.ar-links a {
+	text-decoration: none;
+}
+
+.ar-log__msg {
+	font-family: var(--sl-font-mono, ui-monospace, monospace);
+	font-size: 0.74rem;
+	line-height: 1.45;
+	color: var(--sl-color-gray-2);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}

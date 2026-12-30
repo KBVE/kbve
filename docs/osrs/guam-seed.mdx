@@ -1,0 +1,83 @@
+---
+title: Guam seed | OSRS Price Data
+template: splash
+description: "Guam seed: A guam seed - plant in a herb patch.. High alch: 1 GP, GE limit: 600."
+osrs:
+  id: 5291
+  name: Guam seed
+  slug: guam-seed
+  examine: A guam seed - plant in a herb patch.
+  members: true
+  icon: Guam seed 5.png
+  value: 1
+  lowalch: null
+  highalch: null
+  limit: 600
+  material:
+    type: herb-seed
+    tier: low
+  farming:
+    level: 9
+    xp_plant: 11
+    xp_harvest: 12.5
+    growth_time: 80
+    patches: 9
+    product_id: 199
+    product_name: Grimy guam leaf
+  related_items:
+    - item_id: 199
+      item_name: Grimy guam leaf
+      slug: grimy-guam-leaf
+      relationship: product
+      description: Harvested grimy herb
+    - item_id: 249
+      item_name: Guam leaf
+      slug: guam-leaf
+      relationship: product
+      description: Cleaned herb after grimy
+    - item_id: 91
+      item_name: Attack potion(4)
+      slug: attack-potion-4
+      relationship: product
+      description: Final Herblore potion using guam
+    - item_id: 5292
+      item_name: Marrentill seed
+      slug: marrentill-seed
+      relationship: upgrade
+      description: Next tier herb seed
+  about: "Entry-tier herb seed planted in herb patches to grow Grimy guam leaf, supporting beginner Farming and low-level Herblore potions."
+  market_strategy:
+    notes:
+      - Beginner herb seed primarily used by new farmers and Ironmen
+      - Magic secateurs and Farming cape boost yield per patch
+      - Demand stays moderate due to abundant seed drops and ~80 minute regrowth
+  trading_tips:
+    - Buy in bulk when Master Farmer thieving output floods supply
+    - Pair with low-tier potion runs to lock in Herblore XP value
+  history:
+    - date: "2005-06-06"
+      description: Added to the game as part of the Farming skill release.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-06-06"
+    update: Farming Skill
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Drop
+    alchable: false
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

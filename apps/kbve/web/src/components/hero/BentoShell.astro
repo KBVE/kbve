@@ -1,0 +1,124 @@
+---
+interface Props {
+	eyebrow?: string;
+	heading?: string;
+	sub?: string;
+	id?: string;
+	headingLevel?: 'h1' | 'h2';
+}
+
+const { eyebrow, heading, sub, id, headingLevel = 'h2' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<section {id} class="bento-shell bento-section not-content">
+	<div class="bento-shell__inner bento-frame">
+		{
+			(eyebrow || heading || sub) && (
+				<header class="bento-shell__header">
+					{eyebrow && <p class="bento-eyebrow">{eyebrow}</p>}
+					{heading && (
+						<Heading
+							id={headingLevel === 'h1' ? '_top' : undefined}
+							class="bento-heading">
+							{heading}
+						</Heading>
+					)}
+					{sub && <p class="bento-shell__sub">{sub}</p>}
+				</header>
+			)
+		}
+		<slot />
+	</div>
+</section>
+
+<style>
+	.bento-shell__header {
+		padding: 3rem 1rem 2rem;
+	}
+
+	.bento-shell__sub {
+		margin-top: 0.75rem;
+		max-width: 44rem;
+		font-size: 1rem;
+		line-height: 1.55;
+		color: var(--sl-color-gray-2);
+	}
+
+	@media (min-width: 640px) {
+		.bento-shell__header {
+			padding-inline: 1.5rem;
+		}
+	}
+</style>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+	import { markOffscreen } from './offscreen';
+
+	onMount(() => {
+		const unmark = markOffscreen(
+			document.querySelectorAll('.bento-section, .bento-hero'),
+		);
+		// The rail spans the page, so its wire is watched rather than the
+		// rail, and with no look-ahead: the rail decides from it whether a
+		// train is drawn or its word handed on unseen.
+		const wire = document.querySelector('[data-meta-wire]');
+		const unmarkWire = wire
+			? markOffscreen([wire], undefined, '0px')
+			: () => {};
+		window.addEventListener(
+			'pagehide',
+			() => {
+				unmark();
+				unmarkWire();
+			},
+			{ once: true },
+		);
+
+		const sections = document.querySelectorAll<HTMLElement>(
+			'.bento-shell, .bento-hero',
+		);
+		if (!sections.length) return;
+
+		const reduced = window.matchMedia(
+			'(prefers-reduced-motion: reduce)',
+		).matches;
+
+		if (reduced) {
+			sections.forEach((s) => s.setAttribute('data-bento-reveal', 'in'));
+			return;
+		}
+
+		// Only what is still below the fold waits for its reveal: a section
+		// already painted on screen would otherwise vanish and slide back in.
+		const fold = window.innerHeight;
+		const below = Array.from(sections).filter(
+			(s) => s.getBoundingClientRect().top >= fold,
+		);
+		sections.forEach((s) =>
+			s.setAttribute('data-bento-reveal', below.includes(s) ? 'pending' : 'in'),
+		);
+
+		const io = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					const el = entry.target as HTMLElement;
+					el.setAttribute('data-bento-reveal', 'in');
+					io.unobserve(el);
+				});
+			},
+			{ threshold: 0, rootMargin: '0px 0px -8% 0px' },
+		);
+
+		below.forEach((s) => io.observe(s));
+		teardownOnLeave(io);
+
+		function teardownOnLeave(observer: IntersectionObserver) {
+			window.addEventListener('pagehide', () => observer.disconnect(), {
+				once: true,
+			});
+		}
+	});
+</script>

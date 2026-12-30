@@ -1,0 +1,187 @@
+---
+import DashGate from '../dashboard/DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { JOBS_URL } from './gigsView';
+import { DURATIONS, KIND_FILTERS } from './marketBrowseView';
+import '../dashboard/bentoDash.css';
+import './market.css';
+
+const STATS = [
+	['live', 'Listed now', 'Active listings'],
+	['buy', 'Buy now', 'Take it at the asking price'],
+	['auction', 'Auctions', 'Open to bids'],
+	['closing', 'Closing soon', 'Within the hour'],
+] as const;
+---
+
+<div class="bd mkt not-content" data-market>
+	<section class="bento-hero bento-section" aria-labelledby="mkt-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="mkt-title">
+						<span class="bd-title__icon" set:html={iconMarkup('cart')} />
+						Marketplace
+					</h1>
+					<p class="bento-lede">Player listings, settled in KHash. Buy at the asking price or bid on an auction.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="#mkt-sell">Sell an item</a>
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/market/">My Marketplace</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card mkt-rules">
+					<h2 class="mkt-rules__title">How a sale settles</h2>
+					<ul class="mkt-rules__list">
+						<li>A 1% KBVE Treasury fee comes off every sale.</li>
+						<li>A bid holds its KHash in escrow until you are outbid or the auction closes.</li>
+					</ul>
+				</div>
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat">
+							<span class="bento-stat__value bd-stat__value" data-mkt-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-mkt-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mkt-gigs-title" data-market-gigs>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mkt-gigs-title">
+							<span set:html={iconMarkup('briefcase', { size: 18 })} />
+							Services
+						</h2>
+						<p class="bd-head__sub">Open gigs on KBVE Jobs, contracted in credits.</p>
+					</div>
+					<div class="mkt-tools">
+						<a class="bd-btn" href={`${JOBS_URL}/gigs`}>Browse all gigs</a>
+						<a class="bd-btn" href={`${JOBS_URL}/post`}>Post a gig</a>
+					</div>
+				</header>
+				<div class="mkt-gigs">
+					<ul class="mkt-gigs__row" data-gigs-list hidden></ul>
+					<div class="mkt-gigs__note" role="status" data-gigs-note>
+						<p data-gigs-text>Loading open gigs…</p>
+						<button type="button" class="bd-btn" data-gigs-retry hidden>Try again</button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mkt-listings-title">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mkt-listings-title">
+							<span set:html={iconMarkup('tag', { size: 18 })} />
+							Active listings
+						</h2>
+						<p class="bd-head__sub" data-mkt-shown></p>
+					</div>
+					<div class="mkt-tools">
+						<div class="bd-seg" role="group" aria-label="Show listings of kind">
+							{
+								KIND_FILTERS.map(([k, label], j) => (
+									<button type="button" class="bd-seg__btn" data-mkt-kind={k} aria-pressed={j === 0 ? 'true' : 'false'}>
+										{label}
+										<span class="bd-seg__n" data-mkt-count={k} />
+									</button>
+								))
+							}
+						</div>
+						<button type="button" class="bd-btn" data-mkt-refresh>Refresh</button>
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-mkt-error hidden>
+					<span data-mkt-error-text></span>
+					<button type="button" class="bd-btn" data-mkt-retry>Try again</button>
+				</p>
+
+				<ul class="mkt-grid" data-mkt-list data-sk></ul>
+				<div class="bento-cell bento-card bd-empty mkt-none" data-mkt-empty hidden>
+					<p data-mkt-empty-text></p>
+				</div>
+				<div class="bento-cell bento-card mkt-more" data-mkt-more-cell hidden>
+					<button type="button" class="bd-btn" data-mkt-more>Load more</button>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" id="mkt-sell" aria-labelledby="mkt-sell-title">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mkt-sell-title">
+							<span set:html={iconMarkup('coins', { size: 18 })} />
+							Sell an item
+						</h2>
+						<p class="bd-head__sub">List something you hold. Set a buy-now price, an opening bid, or both.</p>
+					</div>
+				</header>
+
+				<DashGate
+					only="data-mkt-sell"
+					states={['loading', 'unauthenticated']}
+					initial="loading"
+					noun="the sell form"
+					title="Sign in to sell an item"
+					audience="member"
+				/>
+
+				<form class="bento-cell bento-card mkt-form" data-mkt-form data-mkt-sell="ready" hidden novalidate>
+					<label class="mkt-field mkt-field--wide">
+						<span class="mkt-field__label">Item</span>
+						<select name="item" data-mkt-item disabled>
+							<option value="">Loading your inventory…</option>
+						</select>
+						<input name="item_id" data-mkt-item-id type="text" autocomplete="off" spellcheck="false" placeholder="Inventory item id" hidden />
+						<span class="mkt-field__note" data-mkt-item-note></span>
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Quantity</span>
+						<input name="qty" type="text" inputmode="numeric" autocomplete="off" placeholder="Whole stack" />
+						<span class="mkt-field__note" data-mkt-qty-note>Blank lists the whole stack.</span>
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Runs for</span>
+						<select name="duration">
+							{DURATIONS.map(([k, label]) => <option value={k}>{label}</option>)}
+						</select>
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Buy now, KHash</span>
+						<input name="buy" type="text" inputmode="numeric" autocomplete="off" />
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Opening bid, KHash</span>
+						<input name="min" type="text" inputmode="numeric" autocomplete="off" />
+					</label>
+					<div class="mkt-form__foot">
+						<button type="submit" class="bento-btn bento-btn--primary">List it</button>
+						<span class="mkt-field__note">1% Treasury fee on sale. Listings run 30 days at most.</span>
+					</div>
+					<p class="mkt-msg" role="status" data-mkt-sell-msg hidden></p>
+				</form>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./marketBrowseMount');
+	void import('./gigsMount');
+</script>

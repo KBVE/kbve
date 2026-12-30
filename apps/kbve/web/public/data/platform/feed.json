@@ -1,0 +1,895 @@
+{
+	"generated_at": "2026-12-28T06:12:57Z",
+	"pins": [
+		{
+			"id": "talos",
+			"changes": [
+				{
+					"date": "2026-10-31",
+					"from_version": "1.14.4",
+					"to_version": "1.14.5"
+				},
+				{
+					"date": "2026-10-29",
+					"to_version": "1.14.4"
+				}
+			]
+		},
+		{
+			"id": "kubernetes",
+			"changes": [
+				{
+					"date": "2026-11-19",
+					"from_version": "1.35.9",
+					"to_version": "1.36.6"
+				},
+				{
+					"date": "2026-10-29",
+					"to_version": "1.35.9"
+				}
+			],
+			"support": {
+				"cycle": "1.36",
+				"eol": "2027-06-28",
+				"latest_in_cycle": "1.36.8",
+				"latest_cycle": "1.38",
+				"source": "https://endoflife.date/kubernetes"
+			}
+		},
+		{
+			"id": "firecracker",
+			"changes": [
+				{
+					"date": "2026-11-18",
+					"from_version": "1.17.0",
+					"to_version": "1.18.0"
+				},
+				{
+					"date": "2026-09-17",
+					"to_version": "1.17.0"
+				}
+			]
+		},
+		{
+			"id": "firecracker-ctl",
+			"changes": [
+				{
+					"date": "2026-12-04",
+					"from_version": "0.1.51",
+					"to_version": "0.1.52"
+				},
+				{
+					"date": "2026-11-24",
+					"from_version": "0.1.50",
+					"to_version": "0.1.51"
+				},
+				{
+					"date": "2026-11-19",
+					"from_version": "0.1.49",
+					"to_version": "0.1.50"
+				},
+				{
+					"date": "2026-11-18",
+					"from_version": "0.1.48",
+					"to_version": "0.1.49"
+				},
+				{
+					"date": "2026-10-29",
+					"from_version": "0.1.47",
+					"to_version": "0.1.48"
+				}
+			]
+		},
+		{
+			"id": "argo-cd",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v3.5.8",
+					"to_version": "v3.5.13"
+				},
+				{
+					"date": "2026-11-18",
+					"from_version": "v3.5.5",
+					"to_version": "v3.5.8"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "v3.5.4",
+					"to_version": "v3.5.5"
+				},
+				{
+					"date": "2026-10-06",
+					"to_version": "v3.5.4"
+				}
+			],
+			"support": {
+				"cycle": "3.5",
+				"latest_in_cycle": "3.5.13",
+				"latest_cycle": "3.6",
+				"source": "https://endoflife.date/argo-cd"
+			}
+		},
+		{
+			"id": "cert-manager",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v1.21.2",
+					"to_version": "v1.21.4"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "v1.20.4",
+					"to_version": "v1.21.2"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v1.19.0",
+					"to_version": "v1.20.4"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v1.19.0"
+				}
+			],
+			"support": {
+				"cycle": "1.21",
+				"latest_in_cycle": "1.21.4",
+				"latest_cycle": "1.22",
+				"source": "https://endoflife.date/cert-manager"
+			}
+		},
+		{
+			"id": "cloudnative-pg-operator",
+			"changes": [
+				{
+					"date": "2026-11-19",
+					"from_version": "1.30.1",
+					"to_version": "1.30.2"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.29.1",
+					"to_version": "1.30.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.28.1",
+					"to_version": "1.29.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.28.4",
+					"to_version": "1.28.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.27.4",
+					"to_version": "1.28.4"
+				}
+			]
+		},
+		{
+			"id": "barman-cloud",
+			"changes": [
+				{
+					"date": "2026-11-19",
+					"from_version": "v0.15.1",
+					"to_version": "v0.16.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v0.5.0",
+					"to_version": "v0.15.1"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v0.5.0"
+				}
+			]
+		},
+		{
+			"id": "coredns",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "v1.14.7",
+					"to_version": "v1.15.0"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "v1.12.4",
+					"to_version": "v1.14.7"
+				},
+				{
+					"date": "2026-10-08",
+					"from_version": "v1.12.1",
+					"to_version": "v1.12.4"
+				},
+				{
+					"date": "2026-10-06",
+					"to_version": "v1.12.1"
+				}
+			]
+		},
+		{
+			"id": "multus",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v4.3.1-thick",
+					"to_version": "v4.3.2-thick"
+				},
+				{
+					"date": "2026-10-06",
+					"from_version": "snapshot-thick",
+					"to_version": "v4.3.1-thick"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "snapshot-thick"
+				}
+			]
+		},
+		{
+			"id": "snapshot-controller",
+			"changes": [
+				{
+					"date": "2026-10-17",
+					"from_version": "v8.6.0",
+					"to_version": "v8.7.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v8.2.0",
+					"to_version": "v8.6.0"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v8.2.0"
+				}
+			]
+		},
+		{
+			"id": "kubevirt",
+			"changes": [
+				{
+					"date": "2026-11-19",
+					"from_version": "v1.9.1",
+					"to_version": "v1.10.0"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "v1.8.4",
+					"to_version": "v1.9.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v1.7.4",
+					"to_version": "v1.8.4"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v1.7.2",
+					"to_version": "v1.7.4"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v1.7.2"
+				}
+			]
+		},
+		{
+			"id": "cdi",
+			"changes": [
+				{
+					"date": "2026-10-17",
+					"from_version": "v1.65.0",
+					"to_version": "v1.66.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "v1.64.0",
+					"to_version": "v1.65.0"
+				},
+				{
+					"date": "2026-10-07",
+					"to_version": "v1.64.0"
+				}
+			]
+		},
+		{
+			"id": "rabbitmq-cluster-operator",
+			"changes": [
+				{
+					"date": "2026-11-18",
+					"from_version": "2.23.2",
+					"to_version": "2.23.3"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "2.23.1",
+					"to_version": "2.23.2"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "2.23.0",
+					"to_version": "2.23.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "2.21.1",
+					"to_version": "2.23.0"
+				},
+				{
+					"date": "2026-10-07",
+					"to_version": "2.21.1"
+				}
+			]
+		},
+		{
+			"id": "rabbitmq",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "4.4.1-management",
+					"to_version": "4.4.2-management"
+				},
+				{
+					"date": "2026-11-18",
+					"from_version": "4.3.7-management",
+					"to_version": "4.4.1-management"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "4.2.9-management",
+					"to_version": "4.3.7-management"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "4.1.3-management",
+					"to_version": "4.2.9-management"
+				},
+				{
+					"date": "2026-10-07",
+					"to_version": "4.1.3-management"
+				}
+			],
+			"support": {
+				"cycle": "4.4",
+				"eol": "2027-07-31",
+				"latest_in_cycle": "4.4.2",
+				"latest_cycle": "4.4",
+				"source": "https://endoflife.date/rabbitmq"
+			}
+		},
+		{
+			"id": "agones",
+			"changes": [
+				{
+					"date": "2026-11-24",
+					"from_version": "1.61.0",
+					"to_version": "1.62.0"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "1.58.0",
+					"to_version": "1.61.0"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "1.58.0"
+				}
+			]
+		},
+		{
+			"id": "altinity-clickhouse-operator",
+			"changes": [
+				{
+					"date": "2026-10-07",
+					"from_version": "0.27.1",
+					"to_version": "0.27.4"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "0.27.1"
+				}
+			]
+		},
+		{
+			"id": "cilium",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "1.20.3",
+					"to_version": "1.20.4"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "1.20.2",
+					"to_version": "1.20.3"
+				},
+				{
+					"date": "2026-10-06",
+					"from_version": "1.19.4",
+					"to_version": "1.20.2"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "1.19.4"
+				}
+			],
+			"support": {
+				"cycle": "1.20",
+				"latest_in_cycle": "1.20.6",
+				"latest_cycle": "1.20",
+				"source": "https://endoflife.date/cilium"
+			}
+		},
+		{
+			"id": "cloudnative-pg",
+			"changes": [
+				{
+					"date": "2026-11-19",
+					"from_version": "0.29.1",
+					"to_version": "0.29.2"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.28.3",
+					"to_version": "0.29.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.27.1",
+					"to_version": "0.28.3"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.26.1",
+					"to_version": "0.27.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.25.0",
+					"to_version": "0.26.1"
+				}
+			]
+		},
+		{
+			"id": "crossplane",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "2.4.3",
+					"to_version": "2.4.4"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "2.3.7",
+					"to_version": "2.4.3"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "2.2.6",
+					"to_version": "2.3.7"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "2.2.0",
+					"to_version": "2.2.6"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "2.2.0"
+				}
+			]
+		},
+		{
+			"id": "cube",
+			"changes": [
+				{
+					"date": "2026-09-16",
+					"to_version": "3.3.0"
+				}
+			]
+		},
+		{
+			"id": "cubestore",
+			"changes": [
+				{
+					"date": "2026-09-16",
+					"to_version": "1.2.0"
+				}
+			]
+		},
+		{
+			"id": "external-secrets",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "2.13.0",
+					"to_version": "2.14.0"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "2.12.0",
+					"to_version": "2.13.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.17.0",
+					"to_version": "2.12.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "0.16.2",
+					"to_version": "0.17.0"
+				},
+				{
+					"date": "2026-10-07",
+					"to_version": "0.16.2"
+				}
+			]
+		},
+		{
+			"id": "forgejo",
+			"changes": [
+				{
+					"date": "2026-09-16",
+					"to_version": "13.0.1"
+				}
+			]
+		},
+		{
+			"id": "gateway-api",
+			"changes": [
+				{
+					"date": "2026-10-08",
+					"from_version": "v1.6.1",
+					"to_version": "v1.6.3"
+				},
+				{
+					"date": "2026-10-06",
+					"from_version": "v1.2.0",
+					"to_version": "v1.6.1"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v1.2.0"
+				}
+			]
+		},
+		{
+			"id": "gateway-crds-helm",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v1.9.3",
+					"to_version": "v1.9.5"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "v1.9.2",
+					"to_version": "v1.9.3"
+				},
+				{
+					"date": "2026-10-06",
+					"to_version": "v1.9.2"
+				}
+			]
+		},
+		{
+			"id": "gateway-helm",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v1.9.3",
+					"to_version": "v1.9.5"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "v1.9.2",
+					"to_version": "v1.9.3"
+				},
+				{
+					"date": "2026-10-06",
+					"to_version": "v1.9.2"
+				}
+			]
+		},
+		{
+			"id": "gitlab-runner",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "0.94.2",
+					"to_version": "0.94.6"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "0.94.0",
+					"to_version": "0.94.2"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "0.92.1",
+					"to_version": "0.94.0"
+				},
+				{
+					"date": "2026-10-01",
+					"to_version": "0.92.1"
+				}
+			]
+		},
+		{
+			"id": "gitlab-runner-runners",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "0.94.2",
+					"to_version": "0.94.6"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "0.94.0",
+					"to_version": "0.94.2"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "0.92.1",
+					"to_version": "0.94.0"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "0.92.1"
+				}
+			]
+		},
+		{
+			"id": "headscale-operator",
+			"changes": [
+				{
+					"date": "2026-10-08",
+					"to_version": "0.5.1"
+				}
+			]
+		},
+		{
+			"id": "keda",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "2.21.0",
+					"to_version": "2.21.2"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "2.20.2",
+					"to_version": "2.21.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "2.19.0",
+					"to_version": "2.20.2"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "2.19.0"
+				}
+			],
+			"support": {
+				"cycle": "2.21",
+				"latest_in_cycle": "2.21.2",
+				"latest_cycle": "2.21",
+				"source": "https://endoflife.date/keda"
+			}
+		},
+		{
+			"id": "kube-prometheus-stack",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "92.10.1",
+					"to_version": "92.16.1"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "75.15.2",
+					"to_version": "92.10.1"
+				},
+				{
+					"date": "2026-10-08",
+					"from_version": "75.15.1",
+					"to_version": "75.15.2"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "75.15.1"
+				}
+			]
+		},
+		{
+			"id": "kyverno",
+			"changes": [
+				{
+					"date": "2026-11-18",
+					"from_version": "3.9.2",
+					"to_version": "3.10.0"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "3.9.1",
+					"to_version": "3.9.2"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "3.8.2",
+					"to_version": "3.9.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "3.8.0",
+					"to_version": "3.8.2"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "3.8.0"
+				}
+			]
+		},
+		{
+			"id": "longhorn",
+			"changes": [
+				{
+					"date": "2026-10-07",
+					"from_version": "1.11.3",
+					"to_version": "1.12.1"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.11.2",
+					"to_version": "1.11.3"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "1.10.2",
+					"to_version": "1.11.2"
+				},
+				{
+					"date": "2026-10-06",
+					"from_version": "1.9.2",
+					"to_version": "1.10.2"
+				},
+				{
+					"date": "2026-10-06",
+					"from_version": "1.9.1",
+					"to_version": "1.9.2"
+				}
+			],
+			"support": {
+				"cycle": "1.12",
+				"latest_in_cycle": "1.12.2",
+				"latest_cycle": "1.13",
+				"source": "https://endoflife.date/longhorn"
+			}
+		},
+		{
+			"id": "reloader",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "2.2.19",
+					"to_version": "2.2.21"
+				},
+				{
+					"date": "2026-10-30",
+					"from_version": "2.2.18",
+					"to_version": "2.2.19"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "2.2.11",
+					"to_version": "2.2.18"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "2.2.11"
+				}
+			]
+		},
+		{
+			"id": "sealed-secrets",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "2.20.0",
+					"to_version": "2.22.0"
+				},
+				{
+					"date": "2026-10-07",
+					"from_version": "2.17.3",
+					"to_version": "2.20.0"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "2.17.3"
+				}
+			]
+		},
+		{
+			"id": "security-profiles-operator",
+			"changes": [
+				{
+					"date": "2026-12-21",
+					"from_version": "v1.1.1",
+					"to_version": "v1.1.3"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "v1.0.1",
+					"to_version": "v1.1.1"
+				},
+				{
+					"date": "2026-10-08",
+					"from_version": "v1.0.0",
+					"to_version": "v1.0.1"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "v1.0.0"
+				}
+			]
+		},
+		{
+			"id": "valkey",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "0.12.0",
+					"to_version": "0.12.1"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "0.11.0",
+					"to_version": "0.12.0"
+				},
+				{
+					"date": "2026-09-16",
+					"to_version": "0.11.0"
+				}
+			]
+		},
+		{
+			"id": "windmill",
+			"changes": [
+				{
+					"date": "2026-10-30",
+					"from_version": "4.0.296",
+					"to_version": "4.0.303"
+				},
+				{
+					"date": "2026-10-25",
+					"from_version": "4.0.295",
+					"to_version": "4.0.296"
+				},
+				{
+					"date": "2026-10-24",
+					"from_version": "4.0.286",
+					"to_version": "4.0.295"
+				},
+				{
+					"date": "2026-10-17",
+					"from_version": "4.0.280",
+					"to_version": "4.0.286"
+				},
+				{
+					"date": "2026-10-08",
+					"from_version": "4.0.200",
+					"to_version": "4.0.280"
+				}
+			]
+		}
+	]
+}

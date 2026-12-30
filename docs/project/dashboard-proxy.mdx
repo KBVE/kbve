@@ -1,0 +1,129 @@
+---
+title: Dashboard Proxy — the staff dashboard's upstream proxies for kbve.com
+description: dashboard-proxy forwards the staff dashboard's calls to Windmill, edge, firecracker, ArgoCD, Grafana, ClickHouse, Prometheus, Forgejo, Cube, KubeVirt, ROWS, Vibeshine and reel, holding only the credential each upstream needs.
+sem: 1
+sidebar:
+    label: Dashboard Proxy
+    order: 9
+tags:
+    - docker
+    - api
+key: dashboard_proxy
+pipeline: docker
+app_name: dashboard-proxy
+version: "0.1.23"
+source_path: services/dashboard-proxy
+version_toml: services/dashboard-proxy/version.toml
+version_target: services/dashboard-proxy/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/dashboard-proxy
+deployment_yaml: kube/kbve/manifests/dashboard-proxy-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+The `/dashboard/<svc>/proxy` routes the staff dashboard on kbve.com calls:
+workflows (Windmill), edge, firecracker, firecracker-net, argo, grafana,
+forgejo, cube, vm (KubeVirt, through the pod's service account), chuckrpg (ROWS)
+and vibeshine. Each one checks the caller's
+Supabase session, sent only as `Authorization: Bearer`, against GoTrue's JWKS
+and the staff bits: DASHBOARD_VIEW to read, DASHBOARD_MANAGE to change
+anything.
+
+## What it holds
+
+Only what it forwards: the anon key, ArgoCD's read-and-sync `kbve-dashboard`
+token, the forgejo and Cube API tokens, the ClickHouse login, the ROWS customer
+GUID of each `CHUCKRPG_TENANTS` entry, the Vibeshine tokens, and the reel API
+token with the secret that signs reel media tokens. Windmill and edge get the caller's own session, so it holds no
+Windmill token. It holds no JWT signing secret, no service_role key and no
+database URL. The route table and the reasoning are in
+`docs/plans/dashboard-proxy/README.md`.
+
+## ClickHouse reads
+
+`POST /dashboard/clickhouse/v1/<read>` answers a `kbve.clickhouse.v1` message
+for each read the dashboard and the MCP make: `errors`, `logs`, `stats`,
+`volume`, `alerts/{recent,firing,severity,top}`,
+`rows/{requests,status,endpoints,errors}`,
+`factorio/{current,snapshots,players,chat,rotations}` and `advisor`. The body
+is the read's request message; jedi clamps every bound and builds the SQL. A
+row that does not fit its message is a 502, never passed on. These routes take
+a staff session with DASHBOARD_VIEW or a KBVE key with `ops:read`.
+
+## Cluster reads
+
+`POST /dashboard/cluster/v1/{overview,namespace,workload}` answers a
+`kbve.platform.v1` message from Prometheus (`PROMETHEUS_URL`) with fixed
+queries: nodes, capacity and use for the overview, then pods and their owning
+workloads for a namespace or one workload. A namespace or workload name that
+could not be a Kubernetes name is refused. The same session or `ops:read` key
+as the ClickHouse reads gets in.
+
+## Pipeline schedules
+
+`POST /dashboard/ci/schedules/{list,run}` answers `kbve.ci.v1` messages for the
+GitLab pipeline schedules allowlisted by name in `src/schedules.rs`
+(`dashboard-feeds`, `windmill-watch`); a raw schedule id is never taken. List
+takes DASHBOARD_VIEW or an `ops:read` key; run takes DASHBOARD_MANAGE or an
+`ops:run` key, refuses with 409 while the schedule's last pipeline is
+unfinished or a play from the last two minutes has no pipeline yet, and logs
+the caller, name and the pipeline it started. The GitLab token is
+`GITLAB_SCHEDULES_TOKEN`, sealed by `kube/gitlab/system/seal.sh schedules`;
+without it these routes answer 503.
+
+## GitLab runners
+
+`POST /dashboard/ci/runners/list` answers a `kbve.ci.v1` message: the project's
+own runners, and the jobs running on and waiting for them, for DASHBOARD_VIEW
+or an `ops:read` key. It reads with the schedules' token, and one answer serves
+every caller for ten seconds, because gitlab.com answers a crowd with 429.
+
+## Other routes
+
+| Route | What it does |
+| ----- | ------------ |
+| `/fc/<name>` | A firecracker-ctl-net endpoint by name. Staff need DASHBOARD_MANAGE; `/fc/public/` is anonymous, and ctl-net refuses any endpoint not deployed public |
+| `/api/v1/fc/<rest>` | ctl-net's `/fc/<rest>` with DASHBOARD_MANAGE, billed to the caller's account |
+| `/api/v1/vibeshine/status` | Whether the Vibeshine host can be played on, and since when not, with DASHBOARD_VIEW. Asked of the host once a minute with each token, and again at a read while it cannot, and kept in memory, so a restart forgets since when |
+| `/metrics` | `vibeshine_up`, 1 while a stream can be opened on the host, and `vibeshine_hevc`, 1 while its `serverinfo` (`VIBESHINE_SERVERINFO_URL`, asked once a minute) offers HEVC and absent while it does not answer. In-cluster only, for the alerts in `kube/kbve/manifests/dashboard-proxy-monitoring.yaml` |
+| `/api/v1/vibeshine/webrtc/<rest>` | Vibeshine's WebRTC signalling, with DASHBOARD_VIEW |
+| `/api/v1/reel/*` | reel behind DASHBOARD_VIEW; `media-token` issues the five-minute token playback and downloads carry where a header cannot go |
+
+## Where it came from
+
+Moved out of axum-kbve (GitLab #34), whose image can no longer be rebuilt.
+Paths and JSON stay the same; the rules got stricter. Writes need
+DASHBOARD_MANAGE everywhere, the session cookie and `?access_token=` are no
+longer accepted, and responses can neither set a kbve.com cookie nor run as a
+kbve.com page.
+
+## Releasing
+
+Bump `version:` above. The `dashboard-proxy` job publishes the image and
+`dashboard-proxy-deploy` opens the merge request that repoints
+`dashboard-proxy-deployment.yaml`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

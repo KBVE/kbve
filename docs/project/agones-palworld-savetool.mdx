@@ -16,16 +16,19 @@ pipeline: docker
 app_name: agones-palworld-savetool
 version: "0.0.7"
 source_path: apps/agones/palworld/savetool
-version_toml: apps/agones/palworld/savetool/version.toml
 runner: ubuntu-latest
 image: kbve/agones-palworld-savetool
-deployment_yaml: apps/kube/agones/palworld/manifests/gameserver.yaml
+deployment_yaml: kube/agones/palworld/parked/gameserver.yaml
 has_test: true
 e2e_name: agones-palworld-savetool
 author: h0lybyte
+status: archived
 ---
 
 import { Aside } from '@astrojs/starlight/components';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+> **Archived.** This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
 
 ## Overview
 
@@ -69,3 +72,9 @@ python apps/agones/palworld/savetool/save_intel.py --sav /path/to/Level.sav --ou
 <Aside type="note">
 The parser only reads. It never writes back into the save, and it copies the `.sav` to a temp file before parsing to avoid torn reads during autosave.
 </Aside>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

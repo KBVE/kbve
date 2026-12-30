@@ -13,17 +13,13 @@ key: astro_kbve
 pipeline: docker
 app_name: axum-kbve
 version: "1.0.296"
-source_path: apps/kbve/astro-kbve
-version_toml: apps/kbve/axum-kbve/version.toml
-version_target: apps/kbve/axum-kbve/Cargo.toml
 runner: arc-runner-set
 image: kbve/kbve
 e2e_name: axum-kbve-e2e
-deployment_yaml: apps/kube/kbve/manifest/kbve-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
-status: active
+status: deprecated
 template: splash
 tableOfContents: false
 editUrl: false
@@ -37,7 +33,7 @@ jsonld:
         - question: What technologies power the KBVE API?
           answer: The API is written in Rust (axum-kbve) with Python tooling and a SQL database, and it builds on Supabase, Strapi, and Appwrite as reference frameworks for the multi-tenant surface.
         - question: How is the KBVE API deployed?
-          answer: It runs in production in the kbve namespace as the kbve/kbve image, deployed via apps/kube/kbve/manifest/kbve-deployment.yaml, with an axum-kbve-e2e test suite gating releases.
+          answer: It is not. The service was retired in December 2026, and each of its routes on kbve.com is now served by a service of its own.
 kube:
     stack: application
     environment: prod
@@ -48,6 +44,7 @@ kube:
 
 import BentoShell from '@/components/hero/BentoShell.astro';
 import Adsense from '@/components/ads/Adsense.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 export const backdrop = 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?q=80&w=2400&auto=format&fit=crop';
 
@@ -110,7 +107,7 @@ export const faqs = [
 	},
 	{
 		q: 'How is it deployed?',
-		a: 'In production in the kbve namespace as the kbve/kbve image, deployed via apps/kube/kbve/manifest/kbve-deployment.yaml, with an axum-kbve-e2e suite gating releases.',
+		a: 'It is not. The service was retired in December 2026, and each of its routes on kbve.com is now served by a service of its own.',
 	},
 ];
 
@@ -139,16 +136,10 @@ export const endpoints = [
 
 export const related = [
 	{
-		href: '/docs/project/metrics',
+		href: '/project/metrics/',
 		title: 'Metrics',
 		copy: 'Observability service that captures telemetry across KBVE apps.',
 		icon: 'M3 3v18h18M7 14l4-4 4 4 5-5',
-	},
-	{
-		href: '/docs/project/cryptothrone',
-		title: 'CryptoThrone.com',
-		copy: 'Game backend built on the same axum stack.',
-		icon: 'M6 20h12M6 20l-2-9 5 3 3-7 3 7 5-3-2 9',
 	},
 ];
 
@@ -173,10 +164,6 @@ export const related = [
 					built on Supabase, Strapi, and Appwrite as reference frameworks.
 				</p>
 				<div class="bento-cta">
-					<a class="bento-btn bento-btn--primary" href="https://github.com/kbve/kbve" target="_blank" rel="noopener noreferrer">
-						View on GitHub
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
-					</a>
 					<a class="bento-btn bento-btn--ghost" href="#pillars">Reference</a>
 					<a class="bento-btn bento-btn--ghost" href="#locker">Locker</a>
 				</div>
@@ -212,6 +199,8 @@ export const related = [
 		</nav>
 	</div>
 </section>
+
+> **Deprecated.** This project's code was not carried into kbve/workspace when KBVE moved off GitHub. The service was retired in December 2026, and paths on this page are where it lived.
 
 <BentoShell id="pillars" eyebrow="Reference" heading="Core building blocks">
 	<div class="bento-board bento-board--auto-wide">
@@ -358,3 +347,9 @@ export type kbveLocker = {
 		}
 	}
 `}</style>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

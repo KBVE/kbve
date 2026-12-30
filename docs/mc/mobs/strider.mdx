@@ -1,0 +1,73 @@
+---
+title: Strider
+template: splash
+description: |
+    Minecraft Strider: vanilla 1.21.11 mob record.
+sidebar:
+    label: Strider
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 129
+    ref: strider
+    slug: strider
+    display_name: Strider
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 20
+        max: 20
+    movement_speed: 0.175
+    width: 0.9
+    height: 1.7
+    spawn_biomes:
+        - nether_wastes
+        - crimson_forest
+        - warped_forest
+        - soul_sand_valley
+        - basalt_deltas
+    spawn_egg: strider_spawn_egg
+    drops:
+        -   ref: string
+            count:
+                min: 2
+                max: 5
+    usable_items:
+        - saddle
+        - warped_fungus_on_a_stick
+        - lead
+        - shears
+        - warped_fungus
+    tags:
+        - animal
+    about:
+        description: |
+            A shuffling, lava-loving creature of the Nether. It walks on lava without sinking, and shivers and slows down when it is on land. Striders appear in every Nether biome, and an adult can be ridden once saddled. A warped fungus on a stick steers one, which makes it the way to cross wide lava lakes. Water and rain hurt it.
+        lore: |
+            The only creature that treats a sea of fire as a road.
+    faq:
+        -   question: Where do I find striders?
+            answer: |
+                In the Nether, on lava in nether wastes, crimson and warped forests, soul sand valleys and basalt deltas.
+        -   question: How do I ride a strider?
+            answer: |
+                Put a saddle on an adult, then steer with a warped fungus on a stick. It can carry you across lava.
+        -   question: What do striders drop?
+            answer: |
+                String, between two and five of it. A saddled strider also drops its saddle.
+        -   question: How do I breed them?
+            answer: |
+                Feed warped fungus to two striders.
+    wiki:
+        url: https://minecraft.wiki/w/Strider?oldid=3302245
+        revision_id: 3302245
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

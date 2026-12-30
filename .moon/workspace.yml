@@ -180,6 +180,7 @@ projects:
         arpg-server: 'apps/arpg/server'
         axum-cryptothrone: 'apps/cryptothrone/api'
         axum-kbve: 'apps/kbve/axum-kbve'
+        kbve-web: 'apps/kbve/web'
         axum-rareicon: 'apps/rareicon/api'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'

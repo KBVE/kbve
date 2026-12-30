@@ -1,0 +1,86 @@
+---
+title: Zoglin
+template: splash
+description: |
+    Minecraft Zoglin: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zoglin
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 149
+    ref: zoglin
+    slug: zoglin
+    display_name: Zoglin
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 40
+        max: 40
+    attacks:
+        -   kind: adult
+            easy:
+                min: 2.5
+                max: 5
+            normal:
+                min: 3
+                max: 8
+            hard:
+                min: 4.5
+                max: 12
+        -   kind: baby
+            easy:
+                min: 0.5
+                max: 0.5
+            normal:
+                min: 0.5
+                max: 0.5
+            hard:
+                min: 0.75
+                max: 0.75
+    movement_speed: 0.3
+    knockback_resistance: 0.6
+    width: 1.3964844
+    height: 1.4
+    spawn_egg: zoglin_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 1
+                max: 3
+    usable_items:
+        - lead
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Zoglins are the undead form of hoglins: a hoglin that spends too long outside the Nether turns into one. They never retreat and attack players and almost every other mob, including hoglins and zombified piglins. An adult's hit flings its target into the air, and a shield does not stop it. They are tough, but being undead they are weak to smite.
+        lore: |
+            Once a prized hog, now only an appetite with tusks.
+    faq:
+        -   question: How do zoglins appear?
+            answer: |
+                A hoglin that stays in the overworld or the End for about 15 seconds turns into a zoglin. Keep hoglins away from portals that lead out of the Nether.
+        -   question: What do zoglins drop?
+            answer: |
+                A few pieces of rotten flesh when they die.
+        -   question: How do I deal with a zoglin?
+            answer: |
+                It never flees, so expect a brawl. Use good armor and a strong weapon, ideally with smite, and do not count on a shield to stop its hits.
+        -   question: Do zoglins attack other mobs?
+            answer: |
+                Yes, they attack nearly everything except creepers, ghasts and other zoglins, so hoglins and zombified piglins are fair game. Piglins either flee or fight back, and piglin brutes fight back.
+    wiki:
+        url: https://minecraft.wiki/w/Zoglin?oldid=3298990
+        revision_id: 3298990
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

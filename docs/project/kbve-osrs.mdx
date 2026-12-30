@@ -1,0 +1,70 @@
+---
+title: KBVE OSRS — Grand Exchange prices for kbve.com
+description: KBVE OSRS answers /api/v1/osrs on kbve.com — Old School RuneScape item prices, cached in memory from the OSRS Wiki and refreshed every minute.
+sem: 1
+sidebar:
+    label: KBVE OSRS
+    order: 4
+tags:
+    - docker
+    - api
+key: kbve_osrs
+pipeline: docker
+app_name: kbve-osrs
+version: "0.1.3"
+source_path: services/api/osrs
+version_toml: services/api/osrs/version.toml
+version_target: services/api/osrs/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-osrs
+deployment_yaml: kube/kbve/manifests/kbve-osrs-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: medium
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+`GET /api/v1/osrs/{item}` on kbve.com: the latest Grand Exchange high, low and
+average for one item. `{item}` is a numeric id or a name in any shape a link
+has used — `abyssal-whip`, `Abyssal_whip`, `Abyssal whip` — matched by the
+same slug rule the site builds its `/osrs/` pages under.
+
+The OSRS Wiki's item mapping and latest prices are its only upstream. The
+mapping refreshes every six hours and the prices every minute, each swapped in
+whole, so a request never waits on the wiki. `/health` reports 503 until the
+first mapping has loaded, which keeps the pod out of the Service until it can
+answer.
+
+## Where it came from
+
+The first route moved out of axum-kbve, with the response shape unchanged. The
+item pages' redirects (`/osrs/{id}`, family members) are static data and went
+to kbve-web instead.
+
+## Releasing
+
+Bump `version:` above. The `kbve-osrs` job publishes the image and
+`kbve-osrs-deploy` opens the merge request that repoints
+`kbve-osrs-deployment.yaml`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

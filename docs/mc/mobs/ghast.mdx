@@ -1,0 +1,92 @@
+---
+title: Ghast
+template: splash
+description: |
+    Minecraft Ghast: vanilla 1.21.11 mob record.
+sidebar:
+    label: Ghast
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 57
+    ref: ghast
+    slug: ghast
+    display_name: Ghast
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 10
+        max: 10
+    attacks:
+        -   kind: impact
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+        -   kind: explosion
+            easy:
+                min: 9.5
+                max: 9.5
+            normal:
+                min: 17
+                max: 17
+            hard:
+                min: 25.5
+                max: 25.5
+    movement_speed: 0.7
+    width: 4
+    height: 4
+    spawn_biomes:
+        - nether_wastes
+        - soul_sand_valley
+        - basalt_deltas
+    spawn_egg: ghast_spawn_egg
+    drops:
+        -   ref: ghast_tear
+            count:
+                min: 0
+                max: 1
+        -   ref: gunpowder
+            count:
+                min: 0
+                max: 2
+        -   ref: music_disc_tears
+            condition: Only when killed by a player-deflected fireball
+    tags:
+        - monster
+    about:
+        description: |
+            The ghast is a huge, pale mob that drifts through the Nether, crying and shooting fireballs at players. Each fireball explodes on impact, setting things alight. A fireball can be batted back, and a direct hit kills the ghast outright, which is the classic way to take one down. A ghast may drop a ghast tear and gunpowder.
+        lore: |
+            A tearful, drifting ghost that cries for the world and then burns it.
+    faq:
+        -   question: Where do ghasts spawn?
+            answer: |
+                They spawn in the Nether wastes, soul sand valleys and basalt deltas, wherever there is plenty of open space around a solid floor.
+        -   question: How do I beat a ghast?
+            answer: |
+                Hit its fireball back at it with a swing or a projectile, or shoot it with arrows. Keep your distance, since it will not close in and fires from where it floats.
+        -   question: What do ghasts drop?
+            answer: |
+                A ghast may drop a ghast tear and gunpowder. Ghasts are the only source of ghast tears.
+        -   question: How do I block ghast fireballs?
+            answer: |
+                A ghast needs a clear line of sight to fire, and any solid block in the way stops that, even a transparent one. Stand behind cover and peek out to knock the fireballs back.
+    wiki:
+        url: https://minecraft.wiki/w/Ghast?oldid=3298948
+        revision_id: 3298948
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

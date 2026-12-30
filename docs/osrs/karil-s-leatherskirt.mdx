@@ -1,0 +1,138 @@
+---
+title: Karil's leatherskirt | OSRS Price Data
+template: splash
+description: "Karil's leatherskirt is a members legs slot item requiring 70 Defence. High alch: 28,200 GP, GE limit: 15."
+osrs:
+  id: 4738
+  name: Karil's leatherskirt
+  slug: karil-s-leatherskirt
+  examine: Karil the Tainted's leather skirt.
+  members: true
+  icon: Karil's leatherskirt.png
+  value: 47000
+  lowalch: 18800
+  highalch: 28200
+  limit: 15
+  equipment:
+    slot: legs
+    weight: 5.443
+    requirements:
+      defence: 70
+      ranged: 70
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -10
+      ranged: 17
+    defence_bonus:
+      stab: 26
+      slash: 20
+      crush: 28
+      magic: 35
+      ranged: 33
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Chest (Barrows)
+        quantity: "1"
+        rarity: 7/2448
+        members_only: true
+  related_items:
+    - item_id: 4732
+      item_name: Karil's coif
+      slug: karils-coif
+      relationship: set-piece
+      description: Head slot set piece
+    - item_id: 4736
+      item_name: Karil's leathertop
+      slug: karils-leathertop
+      relationship: set-piece
+      description: Body slot set piece
+    - item_id: 4734
+      item_name: Karil's crossbow
+      slug: karils-crossbow
+      relationship: set-piece
+      description: Weapon set piece
+    - item_id: 11830
+      item_name: Armadyl chainskirt
+      slug: armadyl-chainskirt
+      relationship: upgrade
+      description: Higher-tier ranged leg slot upgrade
+  market_strategy:
+    notes:
+      - Third-highest magic defence in the leg slot at +35
+      - Degrades over 15 hours of combat; repair at Bob in Lumbridge or POH armour stand
+      - Tainted Shot set effect lowers opponent Agility 20% at 25% rate
+      - Amulet of the Damned grants 25% double-hit chance
+      - Supply tied to Barrows runs and Tombs of Amascut alts
+  history:
+    - date: "2015-04-16"
+      description: Added Check option to view durability.
+    - date: "2014-12-10"
+      description: Renamed from earlier Karil's skirt variants.
+    - date: "2005-05-17"
+      description: Name standardized to "Karil's leatherskirt".
+    - date: "2005-05-09"
+      description: Released as part of the Barrows update.
+  about: Karil's leatherskirt is the legs piece of the Karil the Tainted Barrows set, providing top-tier magic defence and a +17 ranged bonus at 70 Defence and Ranged.
+  family_ref:
+    family_slug: karil-s-leatherskirt
+    role: base
+  family:
+    slug: karil-s-leatherskirt
+    name: Karil's leatherskirt
+    type: degraded
+    canonical_id: 4738
+    members:
+    - id: 4738
+      slug: karil-s-leatherskirt
+      name: Karil's leatherskirt
+      icon: Karil's leatherskirt.png
+      role: base
+      dose: null
+      value: 47000
+      lowalch: 18800
+      highalch: 28200
+    - id: 4950
+      slug: karil-s-leatherskirt-0
+      name: Karil's leatherskirt 0
+      icon: Karil's leatherskirt 0.png
+      role: degraded
+      dose: null
+      value: 47000
+      lowalch: 18800
+      highalch: 28200
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-05-09"
+    update: Barrows
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5.443
+    options:
+      - Wear
+      - Check
+      - Drop
+    worn_options:
+      - Check
+      - Remove
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

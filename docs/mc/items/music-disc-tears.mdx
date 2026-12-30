@@ -1,0 +1,46 @@
+---
+title: Music Disc — Tears
+template: splash
+description: |
+    Minecraft Music Disc — Tears: vanilla 1.21.11 item record.
+sidebar:
+    label: Music Disc — Tears
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1329
+    ref: music_disc_tears
+    slug: music-disc-tears
+    content_rev: 1
+    display_name: Music Disc — Tears
+    category: music
+    rarity: uncommon
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            Tears is a music disc by Amos Roddy that plays for about 2 minutes 55 seconds in a jukebox. It does not stack. A ghast killed by a fireball you have deflected back always drops it. While it plays, the jukebox emits a redstone signal.
+        lore: |
+            A ghast's last cry, kept on a disc.
+    faq:
+        -   question: How do I get the Tears disc?
+            answer: |
+                Reflect a ghast's fireball back at it so the fireball kills it. A ghast killed that way always drops Tears.
+        -   question: How do I play it?
+            answer: |
+                Use the disc on a jukebox, or load the jukebox from a hopper or dropper. Use the jukebox again to eject the disc.
+        -   question: Do creepers drop it?
+            answer: |
+                No. Creepers killed by skeletons drop only the older discs such as 13, cat and wait, not Tears.
+        -   question: What does a comparator read from it?
+            answer: |
+                A comparator beside a jukebox holding Tears reads strength 10, the same as the ward disc.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,86 @@
+---
+title: Pufferfish
+template: splash
+description: |
+    Minecraft Pufferfish: vanilla 1.21.11 mob record.
+sidebar:
+    label: Pufferfish
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 107
+    ref: pufferfish
+    slug: pufferfish
+    display_name: Pufferfish
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 3
+        max: 3
+    attacks:
+        -   kind: semi-puffed
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+        -   kind: fully puffed
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    movement_speed: 0.7
+    width: 0.7
+    height: 0.7
+    spawn_biomes:
+        - warm_ocean
+    spawn_egg: pufferfish_spawn_egg
+    drops:
+        -   ref: pufferfish
+        -   ref: bone_meal
+            condition: 5% chance
+    usable_items:
+        - water_bucket
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            Pufferfish are small, spiky fish found in warm oceans. They are neutral and never go looking for a fight, but they swell up when you or other mobs come close, poisoning anything that gets near. They die quickly out of water. You can scoop one up in a water bucket to move it.
+        lore: |
+            Harmless until you come near, then suddenly all spines.
+    faq:
+        -   question: Where do I find pufferfish?
+            answer: |
+                They live in warm oceans. Unlike many fish they swim alone rather than in schools.
+        -   question: What does a pufferfish drop?
+            answer: |
+                A pufferfish drops a pufferfish item when it dies, and occasionally bone meal as well.
+        -   question: How do I catch a pufferfish?
+            answer: |
+                Right-click it with a water bucket to pick it up alive. Fish placed this way do not despawn.
+        -   question: How do I avoid being poisoned by one?
+            answer: |
+                Stay out of its reach, or kill it from a distance. Once it puffs up, getting close or touching it can poison you.
+    wiki:
+        url: https://minecraft.wiki/w/Pufferfish?oldid=3300711
+        revision_id: 3300711
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,645 @@
+---
+// AskamaForumThreadProvider — first-class thread page layout.
+// Served by services/forum at /forum/t/{id}/{slug}.
+//
+// Askama placeholders consumed by kbve-forum's ForumThreadTemplate:
+//   {{ thread_title }}
+//   {{ thread_slug_or_id }}    — the thread id the comment API takes
+//   {{ thread_path }}          — `{id}/{slug}`, the canonical path
+//   {{ space_slug }}, {{ space_name }}
+//   {{ author_username }}, {{ author_avatar_url }}
+//   {{ created_at_human }}, {{ created_at_iso }}
+//   {{ last_activity_human }}, {{ last_activity_iso }}
+//   {{ comment_count }}
+//   {{ thread_body_html }}     — sanitized markdown HTML (kbve::markdown)
+//   {{ thread_meta_description }}
+//   {{ comments_html }}        — server-composed comment tree
+//   {{ tags_html }}            — server-composed tag chips (may be empty)
+//   {{ listed_in_html }}       — links to the other spaces it is listed in (may be empty)
+//
+// thread_body_html, comments_html, tags_html arrive sanitized via
+// `kbve::markdown::render` + `forum_render` partials. Pass them through
+// `set:html`. Plain-text fields auto-escape via askama default.
+import ForumEditor from '@/components/forum/ForumEditor.astro';
+import '@/components/forum/forum.css';
+import '@/components/forum/forumThread.css';
+---
+
+<div class="bd fo not-content">
+	<section class="bento-section" aria-labelledby="thread-title">
+		<div class="bento-frame">
+			<header class="thread__head fo-head">
+				<nav class="fo-crumbs" aria-label="Breadcrumb">
+					<a href="/forum/">Forum</a>
+					<span aria-hidden="true">/</span>
+					<a href={`/forum/s/{{ space_slug }}`}>{`{{ space_name }}`}</a>
+				</nav>
+				<h1 class="thread__title" id="thread-title">{`{{ thread_title }}`}</h1>
+				<div class="thread__byline">
+					<span
+						class="thread__avatar"
+						data-avatar={`{{ author_avatar_url }}`}
+						data-letter={`{{ author_username }}`}>
+					</span>
+					<div class="thread__byline-text">
+						<a class="thread__author" href={`/@{{ author_username }}`}>
+							@{`{{ author_username }}`}
+						</a>
+						<span class="thread__dates">
+							<time datetime={`{{ created_at_iso }}`}>
+								{`{{ created_at_human }}`}
+							</time>
+							<span>
+								active <time datetime={`{{ last_activity_iso }}`}>
+									{`{{ last_activity_human }}`}
+								</time>
+							</span>
+						</span>
+					</div>
+				</div>
+				<div class="thread__tags fo-tags" set:html={`{{ tags_html|safe }}`} />
+				<p class="thread__listed" set:html={`{{ listed_in_html|safe }}`} />
+			</header>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Thread">
+		<div class="bento-frame">
+			<div class="fo-board">
+				<main>
+					<article
+						class="thread__body"
+						set:html={`{{ thread_body_html|safe }}`}
+					/>
+
+			<section class="replies" aria-labelledby="replies-heading">
+				<h2 id="replies-heading" class="replies__title">
+					Replies <span class="replies__count">
+						{`{{ comment_count }}`}
+					</span>
+				</h2>
+
+				<div
+					class="replies__list"
+					data-forum-replies
+					set:html={`{{ comments_html|safe }}`}
+				/>
+				<p class="replies__empty">No replies yet. Start the conversation.</p>
+
+				<div class="reply-gate" data-reply-gate>
+					<p data-gate-lede>Sign in to join the conversation.</p>
+					<a class="bento-btn bento-btn--primary reply-gate__button" data-gate-action href="/login/">Sign in</a>
+				</div>
+
+				<form
+					id="thread-compose-form"
+					class="thread-compose"
+					data-thread-slug={`{{ thread_slug_or_id }}`}
+					hidden
+					novalidate>
+					<div class="thread-compose__head">
+						<span class="thread-compose__avatar" data-author-avatar></span>
+						<p class="thread-compose__who">
+							<span data-reply-as>Replying as <strong data-author-name></strong></span>
+							<span data-reply-to hidden>
+								to <a data-reply-to-link href="#"></a>
+							</span>
+						</p>
+						<button type="button" class="thread-compose__unparent" data-reply-cancel hidden>
+							Reply to thread instead
+						</button>
+					</div>
+					<ForumEditor
+						id="thread-compose-body"
+						label="Your reply"
+						placeholder="Write a reply. Markdown works."
+						rows={5}
+						compact
+					/>
+					<div class="thread-compose__row">
+						<output id="thread-compose-status" class="thread-compose__status" aria-live="polite"></output>
+						<button class="bento-btn bento-btn--primary thread-compose__submit" type="submit">
+							Post reply <kbd>⌘↵</kbd>
+						</button>
+					</div>
+				</form>
+			</section>
+				</main>
+
+				<aside class="fo-side" aria-label="About this thread">
+					<section class="fo-side__cell">
+						<h2 class="fo-side__title">Posted in</h2>
+						<a class="fo-link" href={`/forum/s/{{ space_slug }}`}>
+							{`{{ space_name }}`}
+						</a>
+						<p class="fo-side__text">More threads in the same space.</p>
+					</section>
+					<section class="fo-side__cell">
+						<h2 class="fo-side__title">Have something to say?</h2>
+						<a class="fo-link" href={`/forum/compose?space={{ space_slug }}`}>
+							Start a thread
+						</a>
+					</section>
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<template id="forum-edit-template">
+		<form class="forum-edit" novalidate>
+			<ForumEditor label="Edit reply" rows={5} compact />
+			<label class="forum-edit__reason" data-reason hidden>
+				<span>Reason, kept in the moderation log</span>
+				<input type="text" name="reason" maxlength="500" autocomplete="off" />
+			</label>
+			<div class="thread-compose__row">
+				<output class="thread-compose__status" aria-live="polite"></output>
+				<span class="forum-edit__actions">
+					<button type="button" class="bento-btn bento-btn--ghost" data-edit-cancel>Cancel</button>
+					<button type="submit" class="bento-btn bento-btn--primary thread-compose__submit">Save</button>
+				</span>
+			</div>
+		</form>
+	</template>
+
+	<dialog id="forum-mod-dialog" class="forum-mod-dialog" aria-labelledby="forum-mod-dialog-title">
+		<form class="forum-mod-dialog__form" method="dialog">
+			<header class="forum-mod-dialog__header">
+				<h2 id="forum-mod-dialog-title" class="forum-mod-dialog__title">Remove this reply?</h2>
+				<button type="button" class="forum-mod-dialog__close" data-dialog-close aria-label="Close">
+					<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+				</button>
+			</header>
+			<p class="forum-mod-dialog__text">
+				The reply by <strong data-remove-author></strong> is hidden from the thread and
+				the thread's reply count goes down. This cannot be undone here.
+			</p>
+			<label class="forum-mod-dialog__field">
+				<span class="forum-mod-dialog__label">
+					Reason <span class="forum-mod-dialog__hint">(optional, kept in the moderation log)</span>
+				</span>
+				<input type="text" name="reason" maxlength="500" autocomplete="off" class="forum-mod-dialog__input" />
+			</label>
+			<footer class="forum-mod-dialog__footer">
+				<button type="button" class="bento-btn bento-btn--ghost" data-dialog-close>Cancel</button>
+				<button type="submit" value="confirm" class="bento-btn forum-mod-dialog__btn--danger">Remove reply</button>
+			</footer>
+		</form>
+	</dialog>
+</div>
+
+
+<script>
+	import type { Caller } from '@kbve/proto/profile-schema';
+	import type { CommentCreated, CreateCommentRequest } from '@kbve/proto/forum-schema';
+	import { forumSession, type ForumSession } from '@/lib/forum-auth';
+	import { onForumStaff } from '@/lib/forum-staff';
+	import { addToast } from '@kbve/droid';
+	import { claimOnce, onMount } from '@kbve/astro/utils/clientRouter';
+	import { relativizeTimes } from '@/lib/forum-time';
+	import { onLiveSpaces, syncRailSpaces } from '@/lib/forum-rail';
+	import { hydrateForumThread } from '@/lib/forum-live';
+	import { loginHref } from '@/components/auth/gateBounce';
+	import { EXPIRED, mountForumEditor, writeError } from '@/lib/forum-editor';
+	import { editDraft, replyDraft, replyTarget } from '@/lib/forum-reply';
+
+	type Me = Caller;
+
+	const toast = (
+		message: string,
+		severity: 'success' | 'error' | 'warning' = 'success',
+	) =>
+		addToast({
+			id: `forum-${Date.now()}`,
+			message,
+			severity,
+			duration: severity === 'success' ? 3000 : 6000,
+		});
+
+	const NETWORK = 'Could not reach the forum. Check your connection and try again.';
+
+	const fillAvatar = (el: HTMLElement, url: string | null | undefined, name: string) => {
+		const letter = name.trim().charAt(0).toUpperCase() || '?';
+		if (!url) {
+			el.textContent = letter;
+			return;
+		}
+		const img = document.createElement('img');
+		img.referrerPolicy = 'no-referrer';
+		img.decoding = 'async';
+		// A face that will not load is a letter again.
+		img.onerror = () => {
+			el.textContent = letter;
+		};
+		img.src = url;
+		img.alt = '';
+		img.width = 32;
+		img.height = 32;
+		el.replaceChildren(img);
+	};
+
+	onMount(() => {
+		const form = document.getElementById('thread-compose-form') as HTMLFormElement | null;
+		// Set once the reader is known: what a reply that arrives later shows them.
+		let ready = (_row: HTMLElement) => {};
+		const live = new AbortController();
+		const stop = () => live.abort();
+		void hydrateForumThread((row) => {
+			relativizeTimes(row);
+			const avatar = row.querySelector<HTMLElement>('.forum-comment__avatar');
+			if (avatar)
+				fillAvatar(avatar, avatar.dataset.avatar?.trim(), avatar.dataset.letter ?? '');
+			row.querySelector('.forum-comment__menu')?.removeAttribute('hidden');
+			ready(row);
+		}, live.signal);
+		relativizeTimes();
+		void onLiveSpaces((live) => syncRailSpaces(live));
+		for (const el of document.querySelectorAll<HTMLElement>(
+			'.thread__avatar, .forum-comment__avatar',
+		))
+			fillAvatar(el, el.dataset.avatar?.trim(), el.dataset.letter ?? '');
+
+		const gate = document.querySelector<HTMLElement>('[data-reply-gate]');
+		const rows = () => [
+			...document.querySelectorAll<HTMLElement>('.forum-comment[data-comment-id]'),
+		];
+		// A page restored from the back/forward cache keeps its listeners.
+		if (!form || !claimOnce(form, 'data-forum-ready')) return stop;
+
+		const slug = form.dataset.threadSlug || '';
+		const draft = replyDraft(slug);
+		const target = replyTarget(form);
+		const status = form.querySelector<HTMLOutputElement>('.thread-compose__status')!;
+		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+		const unparent = form.querySelector<HTMLButtonElement>('[data-reply-cancel]')!;
+		let session: ForumSession | null = null;
+
+		const setStatus = (kind: 'idle' | 'busy' | 'error' | 'ok', msg = '') => {
+			status.dataset.kind = kind;
+			status.textContent = msg;
+		};
+		const signInAgain = (out: HTMLElement, commentId = '') => {
+			if (commentId) history.replaceState(history.state, '', `#c${commentId}`);
+			const a = document.createElement('a');
+			a.href = loginHref();
+			a.textContent = 'Sign in';
+			out.append(' ', a);
+		};
+		const freshToken = async () => {
+			session = (await forumSession().catch(() => null)) ?? session;
+			return session?.access_token ?? '';
+		};
+
+		const editor = mountForumEditor(form.querySelector<HTMLElement>('.compose-editor')!, {
+			token: freshToken,
+			onSubmit: () => form.requestSubmit(),
+		});
+		const kept = draft.read();
+		editor.body.value = kept.body;
+		if (kept.to) target.aim(kept.to);
+		editor.refresh();
+		if (editor.body.value) setStatus('idle', 'Draft restored');
+
+		let saveTimer: ReturnType<typeof setTimeout> | undefined;
+		const saveDraft = () => {
+			clearTimeout(saveTimer);
+			saveTimer = undefined;
+			draft.write(editor.body.value, target.to);
+		};
+		editor.body.addEventListener('input', () => {
+			clearTimeout(saveTimer);
+			saveTimer = setTimeout(saveDraft, 500);
+		});
+		// Not on `live`: the page's cleanup also runs on pagehide, and first.
+		window.addEventListener('pagehide', () => saveTimer && saveDraft());
+
+		const replyUnder = (row: HTMLElement) => {
+			target.aim({ id: row.dataset.commentId || '', author: row.dataset.author ?? '' });
+			saveDraft();
+			if (editor.body.hidden) void editor.showTab('write');
+			editor.body.focus();
+			form.scrollIntoView({ block: 'nearest' });
+		};
+		unparent.addEventListener('click', () => {
+			target.aim(null);
+			saveDraft();
+			form.scrollIntoView({ block: 'nearest' });
+			editor.body.focus();
+		});
+
+		const showGate = (lede: string, action: string, href: string) => {
+			if (!gate) return;
+			gate.querySelector('[data-gate-lede]')!.textContent = lede;
+			const a = gate.querySelector<HTMLAnchorElement>('[data-gate-action]')!;
+			a.textContent = action;
+			a.href = href;
+		};
+
+		const rowActions = (row: HTMLElement, myId: string, isStaff: boolean) => {
+			const own = !!myId && row.dataset.authorId === myId;
+			const menu = row.querySelector<HTMLElement>('.forum-comment__menu');
+			const item = (a: string) =>
+				menu?.querySelector<HTMLButtonElement>(`[data-action="${a}"]`);
+			const own_ = item('edit-own');
+			const modEdit = item('mod-edit');
+			const modRemove = item('mod-remove');
+			if (own_) own_.hidden = !own;
+			if (modEdit) modEdit.hidden = !isStaff || own;
+			if (modRemove) modRemove.hidden = !isStaff;
+		};
+		const showActions = (myId: string, isStaff: boolean) => {
+			for (const row of rows()) rowActions(row, myId, isStaff);
+			ready = (row) => {
+				const reply = row.querySelector<HTMLButtonElement>('.forum-comment__reply');
+				if (reply) reply.hidden = false;
+				rowActions(row, myId, isStaff);
+			};
+		};
+
+		for (const row of rows())
+			row.querySelector<HTMLElement>('.forum-comment__menu')?.removeAttribute('hidden');
+
+		(async () => {
+			session = await forumSession().catch(() => null);
+			if (!session) {
+				const back = `${location.pathname}${location.search}${target.to ? `#c${target.to.id}` : location.hash}`;
+				showGate(
+					editor.body.value
+						? 'Sign in to post your reply. Your draft is kept.'
+						: 'Sign in to join the conversation.',
+					'Sign in',
+					loginHref(back),
+				);
+				return;
+			}
+			let me: Me | null = null;
+			try {
+				const res = await fetch('/api/v1/me', {
+					headers: { Authorization: `Bearer ${session.access_token}` },
+				});
+				if (res.ok) me = (await res.json()) as Me;
+			} catch {
+				/* the post itself is refused without a username */
+			}
+			if (me && !me.username) {
+				showGate('Pick a username to reply under.', 'Set username', '/dashboard/account/');
+				return;
+			}
+			if (gate) gate.hidden = true;
+			form.hidden = false;
+			const name = form.querySelector<HTMLElement>('[data-author-name]')!;
+			if (me?.username) {
+				name.textContent = `@${me.username}`;
+				fillAvatar(form.querySelector<HTMLElement>('[data-author-avatar]')!, null, me.username);
+			} else {
+				form.querySelector('[data-reply-as]')!.textContent = 'Write a reply';
+				form.querySelector<HTMLElement>('[data-author-avatar]')!.hidden = true;
+			}
+			for (const b of document.querySelectorAll<HTMLButtonElement>(
+				'.forum-comment__reply',
+			))
+				b.hidden = false;
+			const myId = String(session.user?.id ?? '');
+			showActions(myId, false);
+			void onForumStaff(myId, session.access_token, (staff) => showActions(myId, staff));
+		})();
+
+		form.addEventListener('submit', async (ev) => {
+			ev.preventDefault();
+			const text = editor.body.value;
+			if (!text.trim()) {
+				setStatus('error', 'Write something before posting.');
+				if (editor.body.hidden) await editor.showTab('write');
+				editor.body.focus();
+				return;
+			}
+			saveDraft();
+			const token = await freshToken();
+			if (!token) {
+				setStatus('error', EXPIRED);
+				signInAgain(status, target.to?.id);
+				return;
+			}
+			submit.disabled = true;
+			setStatus('busy', 'Posting…');
+			try {
+				const res = await fetch(`/api/v1/forum/t/${slug}/comments`, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify(
+						(target.to
+							? { body: text, parent_comment_id: target.to.id }
+							: { body: text }) satisfies CreateCommentRequest,
+					),
+				});
+				if (!res.ok) {
+					setStatus('error', await writeError(res));
+					if (res.status === 401) signInAgain(status, target.to?.id);
+					submit.disabled = false;
+					return;
+				}
+				const data = (await res.json().catch(() => ({}))) as Partial<CommentCreated>;
+				clearTimeout(saveTimer);
+				saveTimer = undefined;
+				draft.clear();
+				setStatus('ok', 'Posted');
+				if (data.comment_id) history.replaceState(null, '', `#c${data.comment_id}`);
+				location.reload();
+			} catch {
+				setStatus('error', NETWORK);
+				submit.disabled = false;
+			}
+		});
+
+		const editTemplate = document.getElementById('forum-edit-template') as HTMLTemplateElement;
+		const rawOf = (row: HTMLElement) =>
+			row.querySelector<HTMLTemplateElement>('.forum-comment__raw')?.content.textContent?.trim() ?? '';
+
+		const startEdit = (row: HTMLElement, asStaff: boolean) => {
+			const open = row.querySelector<HTMLFormElement>('.forum-edit');
+			if (open) return open.querySelector('textarea')?.focus();
+			const bodyEl = row.querySelector<HTMLElement>('.forum-comment__body')!;
+			const foot = row.querySelector<HTMLElement>('.forum-comment__foot');
+			const edit = (editTemplate.content.cloneNode(true) as DocumentFragment)
+				.firstElementChild as HTMLFormElement;
+			const reason = edit.querySelector<HTMLElement>('[data-reason]')!;
+			const out = edit.querySelector<HTMLOutputElement>('output')!;
+			const save = edit.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+			reason.hidden = !asStaff;
+			bodyEl.after(edit);
+			bodyEl.hidden = true;
+			if (foot) foot.hidden = true;
+			const current = rawOf(row);
+			const ed = mountForumEditor(edit.querySelector<HTMLElement>('.compose-editor')!, {
+				token: freshToken,
+				onSubmit: () => edit.requestSubmit(),
+			});
+			const unsaved = editDraft(row.dataset.commentId ?? '', current);
+			const kept = unsaved.read();
+			ed.body.value = kept ?? current;
+			if (kept !== null) {
+				out.dataset.kind = 'idle';
+				out.textContent = 'Unsaved edit restored';
+			}
+			ed.refresh();
+			ed.body.focus();
+			ed.body.setSelectionRange(ed.body.value.length, ed.body.value.length);
+			ed.body.addEventListener('input', () => unsaved.write(ed.body.value));
+
+			const close = () => {
+				unsaved.clear();
+				edit.remove();
+				bodyEl.hidden = false;
+				if (foot) foot.hidden = false;
+				row.querySelector<HTMLElement>('.forum-comment__menu summary')?.focus();
+			};
+			edit.querySelector('[data-edit-cancel]')!.addEventListener('click', close);
+			edit.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') {
+					e.preventDefault();
+					close();
+				}
+			});
+			edit.addEventListener('submit', async (e) => {
+				e.preventDefault();
+				const next = ed.body.value.trim();
+				if (!next) {
+					out.dataset.kind = 'error';
+					out.textContent = 'A reply cannot be empty. To take it down, ask a moderator.';
+					return;
+				}
+				if (next === current) return close();
+				const token = await freshToken();
+				save.disabled = true;
+				out.dataset.kind = 'busy';
+				out.textContent = 'Saving…';
+				const id = row.dataset.commentId;
+				try {
+					const res = await fetch(
+						asStaff ? `/api/v1/forum/c/${id}/moderate` : `/api/v1/forum/c/${id}`,
+						{
+							method: 'PATCH',
+							headers: {
+								'Content-Type': 'application/json',
+								Authorization: `Bearer ${token}`,
+							},
+							body: JSON.stringify(
+								asStaff
+									? { body: next, reason: edit.querySelector('input')?.value.trim() || undefined }
+									: { body: next },
+							),
+						},
+					);
+					if (!res.ok) {
+						out.dataset.kind = 'error';
+						out.textContent = await writeError(res);
+						if (res.status === 401) signInAgain(out, id);
+						save.disabled = false;
+						return;
+					}
+					unsaved.clear();
+				} catch {
+					out.dataset.kind = 'error';
+					out.textContent = NETWORK;
+					save.disabled = false;
+					return;
+				}
+				// The page links only hashtags that have a tag page; the preview links all.
+				history.replaceState(null, '', `#c${id}`);
+				location.reload();
+			});
+		};
+
+		const dialog = document.getElementById('forum-mod-dialog') as HTMLDialogElement | null;
+		dialog
+			?.querySelectorAll('[data-dialog-close]')
+			.forEach((b) => b.addEventListener('click', () => dialog.close('cancel')));
+		const confirmRemove = (row: HTMLElement): Promise<string | null> => {
+			if (!dialog) return Promise.resolve(null);
+			const reason = dialog.querySelector<HTMLInputElement>('input[name="reason"]')!;
+			dialog.querySelector('[data-remove-author]')!.textContent = `@${row.dataset.author ?? ''}`;
+			reason.value = '';
+			dialog.returnValue = '';
+			dialog.showModal();
+			reason.focus();
+			return new Promise((resolve) =>
+				dialog.addEventListener(
+					'close',
+					() => resolve(dialog.returnValue === 'confirm' ? reason.value.trim() : null),
+					{ once: true },
+				),
+			);
+		};
+
+		const remove = async (row: HTMLElement) => {
+			const reason = await confirmRemove(row);
+			if (reason === null) return;
+			const token = await freshToken();
+			try {
+				const res = await fetch(`/api/v1/forum/c/${row.dataset.commentId}`, {
+					method: 'DELETE',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ body: '', reason: reason || undefined }),
+				});
+				if (!res.ok) return toast(await writeError(res, false), 'error');
+				history.replaceState(null, '', location.pathname);
+				location.reload();
+			} catch {
+				toast(NETWORK, 'error');
+			}
+		};
+
+		const copyLink = async (row: HTMLElement) => {
+			const url = `${location.origin}${location.pathname}#c${row.dataset.commentId}`;
+			try {
+				await navigator.clipboard.writeText(url);
+				toast('Link copied.');
+			} catch {
+				history.replaceState(null, '', `#c${row.dataset.commentId}`);
+				toast('Link is in the address bar.', 'warning');
+			}
+		};
+
+		const closeMenus = (except?: Element | null) => {
+			for (const m of document.querySelectorAll<HTMLDetailsElement>('.forum-comment__menu[open]'))
+				if (m !== except) m.open = false;
+		};
+
+		document.addEventListener('keydown', (ev) => {
+			if (ev.key !== 'Escape') return;
+			const open = document.querySelector<HTMLDetailsElement>('.forum-comment__menu[open]');
+			if (!open) return;
+			open.open = false;
+			open.querySelector('summary')?.focus();
+		});
+
+		document.addEventListener('click', (ev) => {
+			const target = ev.target as HTMLElement | null;
+			closeMenus(target?.closest('.forum-comment__menu'));
+			const btn = target?.closest<HTMLButtonElement>('[data-action]');
+			const row = btn?.closest<HTMLElement>('.forum-comment[data-comment-id]');
+			if (!btn || !row || btn.closest('.thread-compose, .forum-edit')) return;
+			ev.preventDefault();
+			closeMenus();
+			switch (btn.dataset.action) {
+				case 'reply':
+					return replyUnder(row);
+				case 'copy-link':
+					return void copyLink(row);
+				case 'edit-own':
+					return startEdit(row, false);
+				case 'mod-edit':
+					return startEdit(row, true);
+				case 'mod-remove':
+					return void remove(row);
+			}
+		});
+		return stop;
+	});
+</script>

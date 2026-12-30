@@ -15,15 +15,12 @@ pipeline: docker
 app_name: friendslop-server
 version: "0.0.15"
 source_path: apps/agones/friendslop/server
-version_toml: apps/agones/friendslop/server/version.toml
-version_target: apps/agones/friendslop/server/Cargo.toml
 runner: arc-runner-set
 image: kbve/friendslop-server
-deployment_yaml: apps/kube/agones/friendslop/manifests/fleet.yaml
 has_test: true
 author: h0lybyte
 license: MIT
-status: beta
+status: archived
 kube:
     stack: agones
     environment: dev
@@ -55,10 +52,6 @@ bento:
         the shared q crate on a fixed-tick thread, behind an axum WebSocket
         transport. Clients send intent; the server decides what it means.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/friendslop/server
-          primary: true
-          external: true
         - label: Sim core
           href: "#internals"
         - label: Deployment
@@ -105,8 +98,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="Responsibilities" heading="Overview & layout">
 
@@ -208,16 +208,16 @@ Terrain is never transmitted. Both sides bake heights from the seed via `q::worl
 
 **Transport caveat** — WebSocket rides TCP, so `Delivery::Unreliable` is currently advisory: snapshots are still retransmitted and still head-of-line block. `delivery` is carried through the seam rather than discarded so a UDP side-lane can route on it, with the reliable channel keeping join/welcome traffic. Until that lands, treat WS as correct-but-not-final.
 
-**Deployment** — an Agones `Fleet` (`apps/kube/agones/friendslop/manifests/`) with `replicas: 0` and a buffer autoscaler. The image must land on `ghcr.io/kbve/friendslop-server` before the Fleet can scale up, and the ArgoCD application is not registered yet.
+**Deployment** — none. It ran as a test on an Agones `Fleet` and was taken down on 2026-11-24; its code and image are not in this repository.
 
-The two lanes are exposed differently because UDP cannot traverse an L7 HTTPRoute. The WebSocket goes through the Cilium gateway; the datagram lane gets its own L4 `LoadBalancer` Service (`friendslop-game-udp`). Both use `portPolicy: None`, so no hostPort is involved and the pods stay compatible with baseline PodSecurity — the same shape `arpg` already uses for its WS + UDP split.
-
-The public IP pool is a single `/32`, so every LoadBalancer in the cluster shares `142.132.206.71` via `sharing-key: public-71`. Cilium only permits that when each participant names the others in `sharing-cross-namespace`, so registering this service also required adding `friendslop` to `kbve-gateway` and to `arpg-game-udp`. Port `7981/UDP` is free on that IP.
-
-Because the datagram lane answers on the LoadBalancer IP rather than the gateway hostname the WebSocket uses, the server advertises it explicitly via `FS_UDP_ADVERTISE_HOST` / `FS_UDP_ADVERTISE_PORT`. When Agones does port-map instead (`portPolicy: Dynamic` or `Static`), the server falls back to reading its published address and port from the Agones SDK.
-
-**Status** — Beta, undeployed. Container and e2e green locally; Fleet manifests written but not registered with ArgoCD, and Godot scene wiring outstanding.
+**Status** — Archived.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

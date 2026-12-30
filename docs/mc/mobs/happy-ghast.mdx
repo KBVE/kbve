@@ -1,0 +1,60 @@
+---
+title: Happy Ghast
+template: splash
+description: |
+    Minecraft Happy Ghast: vanilla 1.21.11 mob record.
+sidebar:
+    label: Happy Ghast
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 58
+    ref: happy_ghast
+    slug: happy-ghast
+    display_name: Happy Ghast
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 20
+        max: 20
+    movement_speed: 0.05
+    width: 4
+    height: 4
+    spawn_egg: happy_ghast_spawn_egg
+    usable_items:
+        - snowball
+        - lead
+        - shears
+    tags:
+        - animal
+    about:
+        description: |
+            The happy ghast is a gentle, enormous passive counterpart of the hostile ghast. It floats lazily around its home area, ignores players and mobs, and cannot shoot fireballs. Put a harness on a grown one and up to four players can ride along as a flying mount. A lead can also hang a boat or a large mob beneath it. It begins life as a small ghastling hatched from a dried ghast block.
+        lore: |
+            A cloud with a smile and somewhere to be, slowly.
+    faq:
+        -   question: How do I get a happy ghast?
+            answer: |
+                Soak a dried ghast block in water, for about twenty minutes. It turns into a ghastling that grows into a happy ghast over time.
+        -   question: How do I make a ghastling grow faster?
+            answer: |
+                Feed it snowballs. Each one shortens the time it has left to grow up.
+        -   question: How do I ride a happy ghast?
+            answer: |
+                Fit a harness to a grown happy ghast, then mount it. Up to four players can ride at once, and the first one steers.
+        -   question: Can happy ghasts be bred?
+            answer: |
+                No. The only way to get a new one is by hatching a dried ghast.
+    wiki:
+        url: https://minecraft.wiki/w/Happy_Ghast?oldid=3303349
+        revision_id: 3303349
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

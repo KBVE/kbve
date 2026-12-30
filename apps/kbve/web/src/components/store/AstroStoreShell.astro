@@ -1,0 +1,136 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import '../dashboard/bentoDash.css';
+import './store.css';
+
+const STATS = [
+	['Own it', 'Purchases mint inventory items'],
+	['Trade later', 'List on the marketplace'],
+	['Credits → items', 'Top up with Stripe'],
+] as const;
+---
+
+<div class="bd sf not-content" data-store data-sf-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="sf-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="sf-title">
+						<span class="bd-title__icon" set:html={iconMarkup('store')} />
+						Store
+					</h1>
+					<p class="bento-lede">
+						Buy collectibles and merch with credits. Every purchase mints an inventory item you own, and can later
+						list on the marketplace.
+					</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="#store">Browse the store</a>
+						<a class="bento-btn bento-btn--ghost" href="/market/">Marketplace</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card sf-credits" aria-labelledby="sf-credits-title">
+					<h2 class="sf-credits__title" id="sf-credits-title">
+						<span set:html={iconMarkup('coins', { size: 18 })} />
+						Buy credits
+					</h2>
+					<p class="sf-credits__sub">Top up with Stripe. Credits buy anything in the store.</p>
+					<p class="sf-credits__err" role="alert" data-sf-pack-error hidden></p>
+					<p class="sf-credits__wait" role="status" data-sf-pack-wait hidden>Opening the secure Stripe checkout…</p>
+					<div class="sf-credits__packs" data-sf-packs></div>
+					<p class="sf-credits__sub" data-sf-pack-guest hidden>
+						<a href="/login/">Sign in</a> to buy credits.
+					</p>
+				</div>
+
+				{
+					STATS.map(([v, l]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat">
+							<span class="bento-stat__value bd-stat__value">{v}</span>
+							<span class="bd-stat__label">{l}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" id="store" aria-labelledby="sf-shelf-title">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="sf-shelf-title">
+							<span set:html={iconMarkup('sparkles', { size: 18 })} />
+							Browse
+						</h2>
+						<p class="bd-head__sub">Digital drops unlock at once. Merch ships to the address you give at checkout.</p>
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-sf-error hidden>
+					<span data-sf-error-text></span>
+					<button type="button" class="bd-btn" data-sf-retry>Try again</button>
+				</p>
+
+				<div class="bento-cell bento-card sf-featured" data-sf-featured data-locked hidden>
+					<div class="sf-card" aria-hidden="true">
+						<div class="sf-card__spin">
+							<span class="sf-card__kicker">I AM AN</span>
+							<span class="sf-card__word">IDIOT</span>
+							<span class="sf-card__foot">· KBVE COLLECTIBLE ·</span>
+						</div>
+						<span class="sf-card__lock" set:html={iconMarkup('lock', { size: 34 })} />
+					</div>
+					<div data-sf-featured-product></div>
+				</div>
+
+				<div class="bento-cell bento-card sf-skeleton" data-sf-only="loading" aria-busy="true">
+					<span></span><span></span><span></span>
+				</div>
+
+				<div class="bento-cell bento-card bd-empty" data-sf-empty hidden>
+					<p><strong>The shelves are empty.</strong> No products are listed right now. Check back after the next drop.</p>
+				</div>
+
+				<p class="bento-cell bento-card sf-note" data-sf-solo hidden>
+					This is the only drop live right now — more are on the way.
+				</p>
+
+				<header class="bento-cell bento-card bd-head" data-sf-all-head hidden>
+					<h2 class="bd-head__title">All products</h2>
+				</header>
+			</div>
+			<ul class="bento-board sf-grid" data-sf-products data-sk></ul>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="sf-co-title" data-sf-checkout hidden>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<div class="bento-cell bento-card sf-co" data-sf-co-body></div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" id="orders" aria-labelledby="sf-orders-title" data-sf-orders-section hidden>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="sf-orders-title">
+							<span set:html={iconMarkup('package', { size: 18 })} />
+							Your orders
+						</h2>
+						<p class="bd-head__sub">Shipped orders paid in credits. <a href="/dashboard/orders/">Full history</a></p>
+					</div>
+				</header>
+				<ul class="bento-cell bento-card sf-orders" data-sf-orders></ul>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./storeMount');
+</script>

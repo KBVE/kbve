@@ -22,12 +22,12 @@ tags:
     - webgl
 ogTitle: 'KBVE Arcade — free browser games, no install'
 ogDescription: |
-    Eight browser games built in-house: blackjack, roguelite Klondike, turn-based
-    tactics, tower defense, a WebGL action RPG, a WebGPU isometric prototype and
-    an endless runner. Free, no account required.
+    Browser games built in-house: blackjack, roguelite Klondike, turn-based
+    tactics, tower defense, a WebGL action RPG and an endless runner. Free, no
+    account required.
 twitterTitle: 'KBVE Arcade — free browser games, no install'
 twitterDescription: |
-    Eight browser games built in-house. Free, no account, playable on desktop
+    Browser games built in-house. Free, no account, playable on desktop
     and touch.
 jsonld:
     breadcrumb:
@@ -53,31 +53,28 @@ jsonld:
         - question: Which games are available right now?
           answer: |
               Frontline Grid, Blackjack, Solitaire, Tower Defense and Endless
-              Runner are live. ARPG, RareIcon and the isometric prototype are in
-              beta, and a Ruffle-based Flash player is in progress.
+              Runner are live. ARPG and RareIcon are in beta, and a Ruffle-based
+              Flash player is in progress.
         - question: Is the arcade open source?
           answer: |
               Most of it, yes. The games live in the public KBVE monorepo at
-              github.com/KBVE/kbve, and issues or pull requests are welcome.
+              https://github.com/KBVE/kbve, and issues or merge requests
+              are welcome.
 editUrl: false
 lastUpdated: false
 prev: false
 next: false
 ---
 
-import ArcadeFeatureBoard from '@/components/arcade/ArcadeFeatureBoard.astro';
-import ArcadeJsonLd from '@/components/arcade/ArcadeJsonLd.astro';
+import ArcadeFeatureBoard from '@kbve/arcade/hub/ArcadeFeatureBoard.astro';
+import ArcadeJsonLd from '@kbve/arcade/hub/ArcadeJsonLd.astro';
+import ArcadeHero from '@kbve/arcade/hub/ArcadeHero.astro';
+import ArcadeGameCard from '@kbve/arcade/hub/ArcadeGameCard.astro';
+import ArcadeGameGrid from '@kbve/arcade/hub/ArcadeGameGrid.astro';
+import ArcadeTooltipController from '@kbve/arcade/hub/ArcadeTooltipController';
+import { ARCADE_PLAYABLE, ARCADE_UPCOMING } from '@kbve/arcade/hub/arcadeGames';
 import BentoShell from '@/components/hero/BentoShell.astro';
-import {
-	ArcadeHero,
-	ArcadeGameCard,
-	ArcadeGameGrid,
-	ArcadeTooltipController,
-} from '@/components/arcade';
-import {
-	ARCADE_PLAYABLE,
-	ARCADE_UPCOMING,
-} from '@/components/arcade/arcadeGames';
+import { iconMarkup } from '@/components/icons/Icon';
 
 import Adsense from '@/components/ads/Adsense.astro';
 
@@ -87,10 +84,10 @@ import Adsense from '@/components/ads/Adsense.astro';
 
 <ArcadeHero
 	title="KBVE Arcade"
-	tagline="Browser games we built ourselves — blackjack, Klondike with monsters, a WebGL action-RPG demo, an isometric WebGPU prototype, and an endless runner. Plus a Ruffle integration in the oven for Flash classics."
+	tagline="Browser games we built ourselves — blackjack, Klondike with monsters, a WebGL action-RPG demo, and an endless runner. Plus a Ruffle integration in the oven for Flash classics."
 	stats={[
 		{ value: String(ARCADE_PLAYABLE.length), label: 'Playable now' },
-		{ value: 'WASM', label: 'Phaser · Bevy · R3F' },
+		{ value: 'WASM', label: 'Phaser · React' },
 		{ value: 'Free', label: 'Enjoy the run!' },
 	]}
 />
@@ -130,13 +127,13 @@ fan-favorite classics and grow from there.
 	items={[
 		{
 			title: 'Mobile-friendly',
-			icon: 'gamepad',
+			icon: iconMarkup('gamepad', { size: 18 }),
 			body: 'Every game we ship plays on touch — drag, tap, and gesture support are first-class. Rotate your phone to landscape and the same canvas you play on desktop fits the screen.',
 		},
 		{
 			title: 'Open source',
-			icon: 'gitFork',
-			body: 'Most of the arcade lives in the public KBVE monorepo. PRs and bug reports welcome — see <a href="https://github.com/KBVE/kbve">github.com/KBVE/kbve</a>.',
+			icon: iconMarkup('gitFork', { size: 18 }),
+			body: 'Most of the arcade lives in the public KBVE monorepo. Merge requests and bug reports welcome — see <a href="https://github.com/KBVE/kbve">github.com/KBVE/kbve</a>.',
 		},
 	]}
 />
@@ -150,17 +147,17 @@ fan-favorite classics and grow from there.
 	items={[
 		{
 			title: 'Static Astro site',
-			icon: 'zap',
+			icon: iconMarkup('zap', { size: 18 }),
 			body: 'The arcade is part of <a href="https://kbve.com">kbve.com</a>, a static Astro Starlight site. Every page ships prerendered HTML.',
 		},
 		{
 			title: 'Islands per game',
-			icon: 'layers',
-			body: 'Each game embeds via a <code>client:only</code> island, so the heavy runtime — Phaser, Bevy/WASM, R3F — is only fetched when you open that game. First load pulls the bundle once; later visits reuse it.',
+			icon: iconMarkup('layers', { size: 18 }),
+			body: 'Each game embeds via a <code>client:only</code> island, so the heavy runtime — Phaser and its scenes — is only fetched when you open that game. First load pulls the bundle once; later visits reuse it.',
 		},
 		{
 			title: 'Controls cheatsheet',
-			icon: 'terminal',
+			icon: iconMarkup('terminal', { size: 18 }),
 			body: 'Patterns shared across the arcade:',
 			list: [
 				'<strong>Drag</strong> with mouse or finger to move cards and units.',
@@ -177,12 +174,12 @@ fan-favorite classics and grow from there.
 	items={[
 		{
 			title: 'Spot a bug?',
-			icon: 'warn',
-			body: 'The arcade is under active development. If a game misbehaves, <a href="https://github.com/KBVE/kbve/issues">open an issue</a> with the title and your browser or device — we move fast on player feedback.',
+			icon: iconMarkup('warn', { size: 18 }),
+			body: 'The arcade is under active development. If a game misbehaves, <a href="https://github.com/KBVE/kbve/-/issues">open an issue</a> with the title and your browser or device — we move fast on player feedback.',
 		},
 		{
 			title: 'Free to play',
-			icon: 'sparkles',
+			icon: iconMarkup('sparkles', { size: 18 }),
 			body: 'No account, no install, no paywall. Ads keep the lights on; everything else is on the house.',
 		},
 	]}

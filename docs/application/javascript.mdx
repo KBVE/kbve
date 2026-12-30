@@ -81,10 +81,6 @@ bento:
           href: /application/css/
           copy: TailwindCSS setup, the button gallery, forms, and modern CSS features.
           icon: zap
-        - title: React Native
-          href: /application/rn/
-          copy: JavaScript on mobile — the KBVE React Native and Expo stack.
-          icon: package
         - title: Git
           href: /application/git/
           copy: Version control and the CI/CD pipelines behind every JS project.
@@ -109,7 +105,7 @@ FileTree,
 } from '@astrojs/starlight/components';
 
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -2811,6 +2807,6 @@ Work in Progress Notes
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

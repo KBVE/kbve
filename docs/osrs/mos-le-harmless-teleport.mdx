@@ -1,0 +1,60 @@
+---
+title: Mos le'harmless teleport | OSRS Price Data
+template: splash
+description: "Mos le'harmless teleport: Teleports you to Mos Le'Harmless.. High alch: 6 GP, GE limit: 10,000."
+osrs:
+  id: 12411
+  name: Mos le'harmless teleport
+  slug: mos-le-harmless-teleport
+  examine: Teleports you to Mos Le'Harmless.
+  members: true
+  icon: Mos le'harmless teleport.png
+  value: 10
+  lowalch: 4
+  highalch: 6
+  limit: 10000
+  material:
+    type: scroll
+    tier: low
+  treasure_trail:
+    tier: hard
+  related_items:
+    - item_id: 12642
+      item_name: Lumberyard teleport
+      slug: lumberyard-teleport
+      relationship: alternative
+      description: Another clue teleport scroll
+  about: |-
+    | Property | Value |
+    |----------|-------|
+    | Type | Teleport Scroll |
+    | Destination | Mos Le'Harmless |
+    | Tradeable | Yes |
+    | Stackable | Yes |
+
+    Right-click and select "Teleport" to travel to Mos Le'Harmless.
+
+    Teleport Location:
+    - Mos Le'Harmless island
+    - Near the docks
+    - Close to Trouble Brewing minigame
+
+    - Cave horrors (black mask farming)
+    - Trouble Brewing minigame
+    - Morytania Diary tasks
+    - Clue scroll steps
+  market_strategy:
+    notes:
+      - Essential for black mask farming
+      - Useful for cave horror tasks
+      - Stock up for slayer
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

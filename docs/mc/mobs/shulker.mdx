@@ -1,0 +1,70 @@
+---
+title: Shulker
+template: splash
+description: |
+    Minecraft Shulker: vanilla 1.21.11 mob record.
+sidebar:
+    label: Shulker
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 112
+    ref: shulker
+    slug: shulker
+    display_name: Shulker
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 30
+        max: 30
+    attacks:
+        -   kind: shulker bullet
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+    movement_speed: 0.7
+    width: 1
+    height: 1
+    spawn_egg: shulker_spawn_egg
+    drops:
+        -   ref: shulker_shell
+            condition: 50% chance
+    tags:
+        - monster
+    about:
+        description: |
+            Shulkers are hostile, box-shaped creatures found only in End cities. They sit attached to walls and other surfaces, opening up to fire homing bullets that make you levitate. Their shell is armored and turns away arrows while it is closed, so hit them when it is open. They are the only source of shulker shells, which are used to craft shulker boxes.
+        lore: |
+            A locked box with an eye, and it is always watching the door.
+    faq:
+        -   question: Where do I find shulkers?
+            answer: |
+                They live in End cities on the outer End islands. You will find them clinging to the walls of the city and on End ships.
+        -   question: What does a shulker drop?
+            answer: |
+                A shulker has a chance of dropping a shulker shell, so not every kill pays off. Shells are what you craft shulker boxes from.
+        -   question: How do I avoid their levitation?
+            answer: |
+                Keep moving behind blocks or block the bullets with a shield. Levitation has no effect underwater.
+        -   question: How do I kill a shulker safely?
+            answer: |
+                Wait for the shell to open and hit it up close, or fight from a position where its bullets cannot reach you. Its closed shell shrugs off arrows.
+    wiki:
+        url: https://minecraft.wiki/w/Shulker?oldid=3298973
+        revision_id: 3298973
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

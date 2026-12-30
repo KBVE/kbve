@@ -1,0 +1,214 @@
+---
+import { getCollection } from 'astro:content';
+import Adsense from '@/components/ads/Adsense.astro';
+import ItemDetails from './ItemDetails.astro';
+import { findRelated } from './itemRelated';
+import { IObjectSchema } from '@/data/schema';
+import { GAMES, RARITY_THEME, buildRows, monogram, priceText } from './itemCatalog';
+import { buildBonuses, buildFacts, neighbours, titleCase, typeNames } from './itemFacts';
+import './itemLeaf.css';
+
+const { data } = Astro.props;
+const item = IObjectSchema.parse(data);
+
+const rarityKey = item.rarity ?? 'common';
+const rarity = titleCase(rarityKey);
+const theme = RARITY_THEME[rarityKey] ?? RARITY_THEME.common;
+const types = typeNames(item.type_flags);
+const primary = types.find((t) => t !== 'Combat' && t !== 'Skilling') ?? types[0] ?? 'Item';
+
+const lede =
+	typeof item.description === 'string'
+		? item.description.trim().split('\n\n')[0].replace(/\n/g, ' ')
+		: '';
+
+const games = (item.tags ?? []).filter((t) => t in GAMES).map((t) => GAMES[t]);
+const facts = buildFacts(item);
+if (games.length) facts.splice(2, 0, { label: games.length > 1 ? 'Games' : 'Game', value: games.join(', ') });
+const bonuses = buildBonuses(item);
+const markets = [
+	item.steam_market_url ? { label: 'Steam Market', href: item.steam_market_url } : null,
+	item.exchange_url ? { label: 'Exchange', href: item.exchange_url } : null,
+].filter(Boolean) as { label: string; href: string }[];
+
+const slug = Astro.url.pathname.replace(/\/+$/, '').split('/').pop() ?? '';
+const rows = buildRows(
+	(await getCollection('itemdb')).map((e: { id: string; data: Record<string, unknown> }) => ({ id: e.id, data: e.data })),
+);
+const { prev, next } = neighbours(rows, slug);
+const related = (await findRelated(data as Record<string, unknown>)).filter(
+	(r) => r.href !== `/itemdb/${prev?.slug}/` && r.href !== `/itemdb/${next?.slug}/`,
+);
+
+const hasDetails = Boolean(
+	item.recipes?.length || item.equipment || item.food || item.wear?.life || item.use_effects?.length || item.sources?.length,
+);
+const lore = typeof item.lore === 'string' ? item.lore.trim() : '';
+const credits = typeof item.credits === 'string' ? item.credits.trim() : '';
+const effects = typeof item.effects === 'string' ? item.effects.trim() : '';
+const pixelated = (item.pixel_density ?? 0) > 0 && (item.pixel_density ?? 0) <= 128;
+---
+
+<div class="bento-doc item-leaf il" style={`--acc: ${theme.accent}; --acc2: ${theme.accent2}`}>
+	<section class="bento-section il__section">
+		<div class="bento-frame il__frame">
+			<header class="il__head not-content">
+				{
+					item.img ? (
+						<img
+							class="il__art"
+							src={item.img}
+							alt={item.name}
+							width="120"
+							height="120"
+							fetchpriority="high"
+							data-pixelated={pixelated ? '' : undefined}
+						/>
+					) : (
+						<span class="il__art il__art--mono" aria-hidden="true">
+							{monogram(item.name)}
+						</span>
+					)
+				}
+				<div class="il__intro">
+					<h1 class="il__title">{item.name}</h1>
+					<ul class="il__tags" aria-label="At a glance">
+						<li class="il__rarity"><a href={`/itemdb/?rarity=${rarityKey}`}>{rarity}</a></li>
+						<li>{primary}</li>
+						{item.buy_price !== undefined && <li class="il__num">{priceText(item.buy_price)}</li>}
+					</ul>
+					{lede && <p class="il__lede">{lede}</p>}
+				</div>
+			</header>
+
+			<div class="il__body">
+				<div class="il__main">
+					<div class="il__prose">
+						<slot />
+					</div>
+
+					{
+						effects && (
+							<section class="il__block not-content" aria-labelledby="il-effects">
+								<h2 id="il-effects" class="il__h2">Effects</h2>
+								<p class="il__text">{effects}</p>
+							</section>
+						)
+					}
+
+					{
+						hasDetails && (
+							<section class="il__block not-content" id="details" aria-labelledby="il-details">
+								<h2 id="il-details" class="il__h2">How it works</h2>
+								<ItemDetails data={data} />
+							</section>
+						)
+					}
+
+					{
+						lore && (
+							<section class="il__block not-content" id="lore" aria-labelledby="il-lore">
+								<h2 id="il-lore" class="il__h2">Lore</h2>
+								<blockquote class="il__lore">{lore}</blockquote>
+								{credits && <p class="il__credits">{credits}</p>}
+							</section>
+						)
+					}
+				</div>
+
+				<aside class="il__side not-content" aria-label="Item facts">
+					<table class="il__facts">
+						<caption class="il__h2">Facts</caption>
+						<tbody>
+							{
+								facts.map((f) => (
+									<tr>
+										<th scope="row">{f.label}</th>
+										<td>{f.href ? <a href={f.href}>{f.value}</a> : f.value}</td>
+									</tr>
+								))
+							}
+						</tbody>
+					</table>
+					{
+						bonuses.length > 0 && (
+							<table class="il__facts">
+								<caption class="il__h2">Bonuses</caption>
+								<tbody>
+									{bonuses.map((b) => (
+										<tr>
+											<th scope="row">{b.label}</th>
+											<td class="il__num">{b.value}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						)
+					}
+					{
+						markets.length > 0 && (
+							<p class="il__markets">
+								{markets.map((m) => (
+									<a href={m.href} target="_blank" rel="noopener noreferrer">
+										{m.label}
+									</a>
+								))}
+							</p>
+						)
+					}
+					<p class="il__api">
+						<a href="/api/itemdb.json">This catalog as JSON</a>
+					</p>
+				</aside>
+			</div>
+
+			<nav class="il__walk not-content" aria-label={`${rarity} items`}>
+				{
+					prev ? (
+						<a class="il__step" href={`/itemdb/${prev.slug}/`} rel="prev">
+							<span class="il__step-dir">Previous {rarity.toLowerCase()}</span>
+							<span class="il__step-name">{prev.name}</span>
+						</a>
+					) : (
+						<span />
+					)
+				}
+				<a class="il__all" href={`/itemdb/?rarity=${rarityKey}`}>All {rarity.toLowerCase()} items</a>
+				{
+					next ? (
+						<a class="il__step il__step--next" href={`/itemdb/${next.slug}/`} rel="next">
+							<span class="il__step-dir">Next {rarity.toLowerCase()}</span>
+							<span class="il__step-name">{next.name}</span>
+						</a>
+					) : (
+						<span />
+					)
+				}
+			</nav>
+
+			{
+				related.length > 0 && (
+					<section class="il__block not-content" id="related-items" aria-labelledby="il-related">
+						<h2 id="il-related" class="il__h2">Related items</h2>
+						<ul class="il__related">
+							{related.map((r) => (
+								<li>
+									<a href={r.href}>
+										<span class="il__related-name">{r.label}</span>
+										<span class="il__related-why">{r.reason}</span>
+									</a>
+								</li>
+							))}
+						</ul>
+					</section>
+				)
+			}
+		</div>
+	</section>
+
+	<section class="bento-section not-content">
+		<div class="bento-frame bento-band">
+			<Adsense />
+		</div>
+	</section>
+</div>

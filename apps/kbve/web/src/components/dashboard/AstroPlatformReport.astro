@@ -1,0 +1,50 @@
+---
+import BentoShell from '@/components/hero/BentoShell.astro';
+import type { PlatformView } from './platformView';
+import './depsReport.css';
+
+interface Props {
+	view: PlatformView;
+}
+
+const { view } = Astro.props;
+const waiting = view.behind.major + view.behind.minor + view.behind.patch;
+const assumed = view.items.filter((i) => i.assumed).map((i) => i.name);
+---
+
+<div class="dp">
+	<BentoShell
+		id="platform"
+		eyebrow="Platform"
+		heading={`${waiting} of ${view.total} behind upstream`}
+		sub={`What the cluster runs, against its newest release. Checked ${view.generatedAt.slice(0, 10)}.`}>
+		{view.unread.length > 0 && <p class="dp-muted">Could not be read: {view.unread.join(', ')}.</p>}
+		{assumed.length > 0 && <p class="dp-muted">Taken from the client pinned beside it, not the node: {assumed.join(', ')}.</p>}
+		<div class="dp-table-wrap">
+			<table class="dp-table">
+				<thead>
+					<tr>
+						<th scope="col">Component</th>
+						<th scope="col">Runs</th>
+						<th scope="col">Latest</th>
+						<th scope="col">Behind</th>
+						<th scope="col">Patch in line</th>
+					</tr>
+				</thead>
+				<tbody>
+					{
+						view.items.map((i) => (
+							<tr>
+								<th scope="row">{i.name}</th>
+								<td class="dp-ver">{i.current}</td>
+								<td class="dp-ver">{i.latest}</td>
+								<td>{i.behind ? <span class="dp-bump" data-bump={i.behind}>{i.behind}</span> : <span class="dp-muted">current</span>}</td>
+								<td class="dp-ver">{i.patch ?? <span class="dp-muted">—</span>}</td>
+							</tr>
+						))
+					}
+				</tbody>
+			</table>
+		</div>
+	</BentoShell>
+</div>

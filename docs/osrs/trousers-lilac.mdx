@@ -1,0 +1,79 @@
+---
+title: Trousers (lilac) | OSRS Price Data
+template: splash
+description: "Trousers (lilac): A pair of long dwarven trousers... long for dwarves, of course.. High alch: 420 GP, GE limit: 150."
+osrs:
+  id: 5038
+  name: Trousers (lilac)
+  slug: trousers-lilac
+  examine: A pair of long dwarven trousers... long for dwarves, of course.
+  members: true
+  icon: Trousers (lilac).png
+  value: 700
+  lowalch: 280
+  highalch: 420
+  limit: 150
+  equipment:
+    slot: legs
+    weight: 1
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Agmundi Quality Clothes
+      location: Keldagrim
+      price: 910
+      stock: 3
+      members_only: true
+      currency: coins
+    - shop_name: Miscellanian Clothes Shop
+      location: Miscellania and Etceteria Dungeon
+      price: 700
+      stock: 3
+      members_only: true
+      currency: coins
+  about: Cosmetic dwarven legwear sold by Keldagrim and Miscellania clothing shops.
+  history:
+    - date: "2005-07-26"
+      update: Examine text changed
+      description: Examine text changed from "These look pretty heavy." to current text.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "31 May 2005"
+    update: Keldagrim - The Dwarven City
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

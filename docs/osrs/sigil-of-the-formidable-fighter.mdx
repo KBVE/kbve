@@ -1,0 +1,65 @@
+---
+title: Sigil of the formidable fighter | OSRS Price Data
+template: splash
+description: "Sigil of the formidable fighter: A power enhancing sigil not yet attuned to you.. High alch: 6,000 GP, GE limit: 10."
+osrs:
+  id: 25997
+  name: Sigil of the formidable fighter
+  slug: sigil-of-the-formidable-fighter
+  examine: A power enhancing sigil not yet attuned to you.
+  members: true
+  icon: Sigil of the formidable fighter.png
+  value: 10000
+  lowalch: 4000
+  highalch: 6000
+  limit: 10
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: sigil
+    tier: high
+  properties:
+    release_date: "2021-08-25"
+    tradeable: false
+    stackable: false
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.1
+    options:
+      - Attune
+      - Inspect
+      - Destroy
+    worn_options: []
+    alchable: false
+    destroy: "You must unattune the Sigil before you can destroy it."
+  passive_effects:
+    - name: Formidable accuracy
+      description: "Grants +30 melee accuracy across stab, slash, and crush styles."
+    - name: Formidable strike
+      description: "On a successful melee hit, 30% chance for the next successful strike to deal +10 bonus damage; 10-second cooldown; does not work with special attacks."
+  related_items:
+    - item_name: Deadman's skull
+      slug: deadmans-skull
+      relationship: component
+      description: "Used to sell duplicate sigils back to the skull shop"
+  about: "Sigil of the formidable fighter is a Deadman Mode melee sigil purchased from the skull shop. It boosts melee accuracy and grants a chance-based +10 damage proc on successful strikes."
+  market_strategy:
+    notes:
+      - "Only obtainable during active Deadman Mode events"
+      - "Untradeable through the Grand Exchange"
+      - "Duplicates can be sold back via Deadman's skull for points"
+  history:
+    - date: "2021-08-25"
+      description: "Released for the Deadman: Reborn event."
+    - date: "2026-01-22"
+      description: "Examine text updated to display the full passive effect description."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

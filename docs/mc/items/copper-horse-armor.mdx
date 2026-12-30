@@ -1,0 +1,52 @@
+---
+title: Copper Horse Armor
+template: splash
+description: |
+    Minecraft Copper Horse Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Horse Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1255
+    ref: copper_horse_armor
+    slug: copper-horse-armor
+    content_rev: 1
+    display_name: Copper Horse Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: copper
+    equipment:
+        slot: ''
+        armor_points: 4
+        toughness: 0
+        knockback_resistance: 0
+    tags: []
+    about:
+        description: |
+            Copper horse armor is a piece of barding that gives a horse 4 armor points. It cannot be crafted and turns up only in chests generated in various structures. Adult horses and zombie horses can wear it, while donkeys, mules, skeleton horses and baby horses cannot. Unlike player armor it has no durability, and it also keeps a zombie horse from burning in sunlight.
+        lore: |
+            Even the steed gets a coat of copper.
+    faq:
+        -   question: Can I craft copper horse armor?
+            answer: |
+                No. Unlike most copper items it has no recipe, so you have to find it in a chest generated in a structure.
+        -   question: Which mounts can wear it?
+            answer: |
+                Regular adult horses and zombie horses. Donkeys, mules, skeleton horses and baby horses cannot be armored.
+        -   question: How do I put it on and take it off?
+            answer: |
+                Hold it and use it on the horse, or place it in the armor slot of the horse's inventory. Shears or the same slot take it off again.
+        -   question: Does it wear out, and what happens if the horse dies?
+            answer: |
+                It has no durability, so it lasts until destroyed by other means. If the horse dies, the armor drops along with the saddle. Smelting it can return a copper nugget.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,76 @@
+---
+title: Cow
+template: splash
+description: |
+    Minecraft Cow: vanilla 1.21.11 mob record.
+sidebar:
+    label: Cow
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 30
+    ref: cow
+    slug: cow
+    display_name: Cow
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    movement_speed: 0.2
+    width: 0.9
+    height: 1.4
+    spawn_egg: cow_spawn_egg
+    drops:
+        -   ref: beef
+            count:
+                min: 1
+                max: 3
+            condition: not killed while on fire
+        -   ref: cooked_beef
+            count:
+                min: 1
+                max: 3
+            condition: killed while on fire
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - bucket
+        - wheat
+        - lead
+        - name_tag
+    tags:
+        - animal
+    about:
+        description: |
+            The cow is a placid farm animal found grazing in most grassy lands, usually in small herds. It never fights back and simply ambles away if you hurt it, which makes it one of the easiest mobs to keep in a pen. Cows are a dependable source of beef and leather, and an adult can be milked with a bucket. Hold out wheat and nearby cows will trail after you.
+        lore: |
+            Chewing thoughtfully, it has never once worried about tomorrow.
+    faq:
+        -   question: How do I get milk from a cow?
+            answer: |
+                Use an empty bucket on an adult cow and you get a milk bucket. Baby cows cannot be milked.
+        -   question: What does a cow drop?
+            answer: |
+                A cow drops beef, which comes out cooked as steak if the cow dies while burning, and sometimes leather. Quantities vary from kill to kill, and a baby cow drops nothing.
+        -   question: How do I breed cows?
+            answer: |
+                Feed two adult cows wheat and they will produce a calf. Calves grow up over time, and feeding them wheat speeds that along.
+        -   question: How do I lead a cow somewhere?
+            answer: |
+                Use a lead on it and walk to where you want it. Wheat held in your hand also draws nearby cows after you, which is handy for herding them into a pen.
+    wiki:
+        url: https://minecraft.wiki/w/Cow?oldid=3291259
+        revision_id: 3291259
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

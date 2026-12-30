@@ -1,0 +1,298 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* The Minecraft page on the bento board. The hero
+   aside carries the live status, the stat strip the four figures; below,
+   flush boards hold the server rows, history feeds and the console. */
+
+.gs[data-mc-view]:not([data-mc-view='loading']) [data-mc-only='loading'],
+html[data-staff-hint] .gs [data-mc-only='loading'],
+.gs[data-mc-view]:not([data-mc-view='unauthenticated']) [data-mc-only='unauthenticated'],
+.gs[data-mc-view]:not([data-mc-view='forbidden']) [data-mc-only='forbidden'],
+html:not([data-staff-hint]) .gs[data-mc-view]:not([data-mc-view='ready']) [data-mc-only='ready'],
+html[data-staff-hint] .gs[data-mc-view]:not([data-mc-view='ready']):not([data-mc-view='loading']) [data-mc-only='ready'] {
+	display: none;
+}
+
+/* Hero */
+.gs-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.gs-toolbar__updated {
+	min-width: 6.5rem;
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.gs-aside {
+	align-items: flex-start;
+}
+
+.gs-aside__pill {
+	align-self: flex-start;
+}
+
+.gs-aside__title {
+	margin: 0;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.gs-aside__text {
+	margin: 0;
+	max-width: 34rem;
+	overflow-wrap: anywhere;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.bd .bd-stat .gs-stat[data-tone] {
+	color: var(--bd-tone);
+}
+
+.gs-logs {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.gs-dot {
+	display: inline-block;
+	flex: none;
+	width: 0.6rem;
+	height: 0.6rem;
+	border-radius: 999px;
+	background: var(--bd-tone, var(--sl-color-gray-3));
+}
+
+.gs-empty {
+	margin: 0;
+	padding: 1rem 0;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* Minecraft servers: a board nested in the section board, one cell each */
+.bento-board.gs-servers {
+	margin: 0;
+	padding: 0;
+	border-block: 0;
+	list-style: none;
+}
+
+.gs-servers[data-sk] {
+	min-height: 12rem;
+	background-color: var(--bento-cell-bg);
+}
+
+.gs-server {
+	min-width: 0;
+}
+
+.gs-server__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.gs-server__title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.gs-server__role,
+.gs-server__none {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.gs-server__count {
+	margin: 0.25rem 0 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.gs-server__n {
+	font-size: 1.6rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.gs-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.gs-chip {
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 12%, transparent);
+	font-size: 0.8rem;
+	color: var(--sl-color-accent-high);
+}
+
+/* Console */
+.gs-form,
+.gs-logcell {
+	min-width: 0;
+}
+
+.gs-form {
+	gap: 0.85rem;
+}
+
+.gs-form .bd-seg {
+	align-self: flex-start;
+}
+
+.gs-form__hint {
+	margin: -0.35rem 0 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.gs-fields {
+	display: grid;
+	gap: 0.85rem;
+}
+
+.gs-fields[hidden] {
+	display: none;
+}
+
+.gs-field {
+	display: grid;
+	gap: 0.3rem;
+}
+
+.gs-field__label {
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.gs-input {
+	width: 100%;
+	min-width: 0;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: var(--sl-color-black);
+	font: inherit;
+	font-size: 0.9rem;
+	color: var(--sl-color-white);
+}
+
+.gs-input:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.gs-input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.gs-form__error {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--kbve-status-critical);
+}
+
+.gs-form__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.gs-form__actions .bento-btn:disabled {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+	color: var(--sl-color-gray-3);
+	cursor: progress;
+}
+
+.gs-logs {
+	display: grid;
+	gap: 0.6rem;
+	max-height: 26rem;
+	overflow-y: auto;
+}
+
+.gs-log {
+	display: grid;
+	gap: 0.3rem;
+	padding: 0.6rem 0.75rem;
+	border-left: 2px solid var(--bd-tone, var(--bento-hairline-strong));
+	background: color-mix(in srgb, var(--sl-color-white) 3%, transparent);
+}
+
+.gs-log[data-ok='true'] {
+	--bd-tone: var(--kbve-status-healthy);
+}
+
+.gs-log[data-ok='false'] {
+	--bd-tone: var(--kbve-status-critical);
+}
+
+.gs-log__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.gs-log__cmd {
+	overflow-wrap: anywhere;
+	padding: 0;
+	background: none;
+	font-size: 0.85rem;
+	color: var(--sl-color-white);
+}
+
+.gs-log__meta {
+	margin: 0;
+	font-size: 0.78rem;
+	color: var(--sl-color-gray-3);
+}
+
+.gs-log__out {
+	margin: 0;
+	padding: 0;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+	background: none;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+}
+
+.gs a:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.gs-logs {
+		scroll-behavior: auto;
+	}
+}

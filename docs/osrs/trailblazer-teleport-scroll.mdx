@@ -1,0 +1,69 @@
+---
+title: Trailblazer teleport scroll | OSRS Price Data
+template: splash
+description: "Trailblazer teleport scroll: A scroll which unlocks the Leagues II - Trailblazer home teleport animation.. High alch: 15,000 GP, GE limit: 5."
+osrs:
+  id: 25087
+  name: Trailblazer teleport scroll
+  slug: trailblazer-teleport-scroll
+  examine: A scroll which unlocks the Leagues II - Trailblazer home teleport animation.
+  members: true
+  icon: Trailblazer teleport scroll.png
+  value: 25000
+  lowalch: 10000
+  highalch: 15000
+  limit: 5
+  material:
+    type: cosmetic
+    tier: mid
+  teleport:
+    type: home_teleport_animation
+    destination: Animation override for Home Teleport spell
+    requirements: {}
+  shops:
+    - shop_name: Leagues Reward Shop
+      currency: League points
+      price: 1000
+  related_items:
+    - item_name: Shattered teleport scroll
+      slug: shattered-teleport-scroll
+      relationship: alternative
+    - item_name: Trailblazer reloaded teleport scroll
+      slug: trailblazer-reloaded-teleport-scroll
+      relationship: alternative
+  about: "Cosmetic Leagues II reward scroll that, when read, unlocks the Trailblazer home teleport animation override on the Home Teleport spell."
+  market_strategy:
+    notes:
+      - One-time consumable on read
+      - Cosmetic unlock only
+      - Limited supply from Leagues II rewards
+  history:
+    - date: "2021-01-06"
+      description: Released as Leagues II Trailblazer reward.
+    - date: "2023-11-15"
+      description: Inventory icon rotated horizontally.
+  properties:
+    release_date: "2021-01-06"
+    update: Leagues II - Trailblazer
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.1
+    options:
+      - Read
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

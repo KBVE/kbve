@@ -1,6 +1,6 @@
 ---
 title: KBVEPostShader — Stylized UE5 Post-Process
-description: Stylized Unreal Engine 5 post-process — anisotropic Kuwahara oil-paint smear, cel banding, and depth-driven ink outlines for a Breath of the Wild / Ghibli look.
+description: Stylized Unreal Engine 5 post-process — a watercolor wash, soft cel banding and Sobel ink outlines on stencil-tagged meshes, toward a Breath of the Wild / Ghibli look.
 sem: 1
 sidebar:
     label: KBVEPostShader
@@ -11,10 +11,10 @@ tags:
 key: ue_kbvepostshader
 pipeline: unreal
 plugin_name: KBVEPostShader
-plugin_path: packages/unreal/KBVEPostShader
+plugin_path: unreal/KBVEPostShader
 version: "0.1.0"
-source_path: packages/unreal/KBVEPostShader
-version_toml: packages/unreal/KBVEPostShader/version.toml
+source_path: unreal/KBVEPostShader
+version_toml: unreal/KBVEPostShader/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -32,57 +32,57 @@ next: false
 jsonld:
     faq:
         - question: What look does KBVEPostShader produce?
-          answer: A painterly Breath of the Wild / Studio Ghibli style — anisotropic Kuwahara oil-paint smear, cel luminance banding, and depth-driven ink outlines.
+          answer: A toon look aimed at Breath of the Wild / Studio Ghibli — an anisotropic Kuwahara watercolor wash, soft cel luminance banding with hue preserved, Sobel ink outlines, and a saturation and brightness lift.
         - question: How is the effect rendered?
-          answer: It runs as chained RDG passes from an FSceneViewExtension inserted after the tonemapper, gated by CVars and off by default.
+          answer: It runs as up to three RDG full-screen passes from an FSceneViewExtension inserted after the tonemapper, gated by CVars and off by default. It needs SM5 or up, so mobile and web views are left alone. By default it only touches meshes tagged in the Custom Depth-Stencil buffer.
         - question: How do I enable and tune it?
-          answer: Set r.KBVEPost.Enable to 1 and adjust CVars like r.KBVEPost.Radius and r.KBVEPost.OilStrength; the same defaults are exposed under Project Settings, KBVE, KBVE Post Shader.
+          answer: Set r.KBVEPost.Enable to 1 and tune CVars like r.KBVEPost.Bands, r.KBVEPost.EdgeThreshold and r.KBVEPost.Saturation. r.KBVEPost.Mask 0 applies it to the whole screen; r.KBVEPost.Debug 1 tints tagged pixels red.
 bento:
     badge: unreal · rendering
     title: Stylized post-process
     accent: KBVEPostShader
     lede: >-
-        A stylized post-process pipeline targeting a painterly Breath of the
-        Wild / Studio Ghibli look — anisotropic Kuwahara oil-paint smear, cel
-        luminance banding, and depth-driven ink outlines, run as chained RDG
-        passes after the tonemapper and off by default.
+        A stylized post-process aimed at a Breath of the Wild / Studio Ghibli
+        look — a watercolor wash, soft cel luminance banding and Sobel ink
+        outlines, restricted to stencil-tagged meshes, run as RDG passes after
+        the tonemapper and off by default.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEPostShader
-          primary: true
-          external: true
         - label: Pipeline
           href: "#pipeline"
+          primary: true
         - label: CVars
           href: "#cvars"
     aside:
         icon: render
         title: RDG scene view extension
         body: >-
-            It runs as chained RDG passes from a <code>FSceneViewExtension</code>,
+            It runs as RDG passes from a <code>FSceneViewExtension</code>,
             inserted after the tonemapper, gated by CVars and off by default.
-            Defaults also live under Project Settings → KBVE → KBVE Post Shader.
+            Scene captures, reflection captures and views below SM5 are skipped.
         points:
             - <strong>Enable</strong> — <code>r.KBVEPost.Enable 1</code>.
-            - <strong>Target</strong> — desktop SM5+, BotW-tuned defaults.
+            - <strong>Mask</strong> — Custom Depth-Stencil tagged meshes only, unless <code>r.KBVEPost.Mask 0</code>.
     stats:
         - { label: Plugin, value: KBVEPostShader, icon: render }
         - { label: Min engine, value: UE 5.7, icon: gears }
         - { label: Stage, value: Post-tonemap, icon: camera }
         - { label: License, value: KBVE, icon: license }
     features:
-        - title: Structure tensor flow
-          icon: sensor
-          body: RGB Sobel resolved into a local flow tangent plus anisotropy that orients the smear.
-        - title: Anisotropic Kuwahara
+        - title: Watercolor wash
           icon: render
-          body: An 8-sector generalized Kuwahara over a flow-oriented ellipse produces the oil-paint base.
-        - title: Ink & cel composite
+          body: A structure tensor finds the local flow and an anisotropic Kuwahara filter smooths along it, blended over the original by r.KBVEPost.WatercolorStrength.
+        - title: Soft cel banding
+          icon: render
+          body: Luminance quantized into bands with a smoothstep edge, hue preserved; Sobel-driven detail recovery keeps fine detail like grass out of the bands.
+        - title: Sobel ink outlines
           icon: camera
-          body: Depth-driven ink outlines, cel luminance banding with preserved hue, and warm saturation.
+          body: A luma Sobel gradient past a threshold darkens edges; stencil value 2 gets outlines only, with no banding.
+        - title: Stencil-masked
+          icon: sensor
+          body: By default only Custom Depth-Stencil tagged meshes are styled; a debug CVar tints them red to check the mask.
         - title: CVar-gated, off by default
           icon: settings
-          body: Every knob is a CVar mirrored under Project Settings; the effect ships disabled until enabled.
+          body: Every knob is an r.KBVEPost CVar with a project default in Project Settings; the effect ships disabled until enabled.
     related:
         - title: KBVEWorld
           href: /project/kbveworld/
@@ -90,21 +90,28 @@ bento:
           icon: map
         - title: KBVEEvents
           href: /project/kbveevents/
-          copy: Typed event bus used across KBVE Unreal plugins.
+          copy: Sibling KBVE Unreal plugin, a typed publish/subscribe event bus.
           icon: message
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="pipeline" eyebrow="RDG passes" heading="Pipeline">
 
-1. **Structure tensor** — RGB Sobel resolved into a local flow tangent + anisotropy.
-2. **Anisotropic Kuwahara** — 8-sector generalized Kuwahara over a flow-oriented ellipse → oil-paint base.
-3. **Composite** — ink outlines from scene **depth** + painted-luma discontinuities, cel banding (hue preserved), warm saturation, darkened by the ink mask.
+After the tonemapper, two full-screen passes paint a watercolor wash: a **structure tensor** (`KBVEPostStructureTensor.usf`) finds the local flow direction, and an **anisotropic Kuwahara** filter (`KBVEPostKuwahara.usf`) smooths along it. Both are skipped when `r.KBVEPost.Radius` or `r.KBVEPost.WatercolorStrength` is `0`.
+
+The **composite** pass (`KBVEPostComposite.usf`) then reads scene color, the wash and the custom stencil:
+
+1. **Mask** — pixels without a stencil tag pass through untouched (unless `r.KBVEPost.Mask 0`).
+2. **Ink** — a 3×3 Sobel on the luma of the unwashed image, thresholded and scaled, darkens edges. Stencil value `2` stops here: outlines only.
+3. **Cel** — luminance split into soft bands with hue preserved, blended back toward the original where the Sobel gradient is high so fine detail survives, then saturation, brightness and a slight warm tint.
+
+Tagging needs the project's **Custom Depth-Stencil Pass** set to *Enabled with Stencil*, and **Render CustomDepth Pass** on the mesh.
 
 </BentoProse>
 
@@ -113,26 +120,37 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 | CVar | Default | Purpose |
 |------|---------|---------|
 | `r.KBVEPost.Enable` | `0` | Master on/off. |
-| `r.KBVEPost.Radius` | `6` | Kuwahara sample radius. |
-| `r.KBVEPost.OilStrength` | `0.85` | Blend original → Kuwahara. |
-| `r.KBVEPost.Bands` | `5` | Cel luminance bands. |
-| `r.KBVEPost.EdgeStrength` | `1.4` | Ink outline darkening. |
-| `r.KBVEPost.EdgeThreshold` | `0.15` | Discontinuity threshold. |
-| `r.KBVEPost.Saturation` | `1.15` | Painterly saturation. |
+| `r.KBVEPost.Radius` | `3` | Kuwahara sample radius, 0–16; cost grows with its square. |
+| `r.KBVEPost.WatercolorStrength` | `0.3` | Blend from the original to the wash, 0–1. |
+| `r.KBVEPost.Bands` | `4` | Cel luminance bands. |
+| `r.KBVEPost.BandSoftness` | `0.3` | Softness of band transitions (0 = hard toon step). |
+| `r.KBVEPost.DetailRecover` | `6` | Keeps high-gradient detail out of the bands. |
+| `r.KBVEPost.EdgeStrength` | `3.0` | Ink outline darkening. |
+| `r.KBVEPost.EdgeThreshold` | `0.4` | Sobel threshold; higher keeps silhouettes only. |
+| `r.KBVEPost.Saturation` | `1.25` | Output saturation. |
+| `r.KBVEPost.Brightness` | `1.05` | Output brightness lift. |
+| `r.KBVEPost.Mask` | `1` | `1` = stencil-tagged meshes only, `0` = whole screen. |
+| `r.KBVEPost.Debug` | `0` | Tint stencil-tagged pixels red. |
 
-Defaults also live in **Project Settings → KBVE → KBVE Post Shader**.
+All but `r.KBVEPost.Debug` have a project default on the **Project Settings → KBVE → KBVE Post Shader** page (`UKBVEPostShaderSettings`), saved in `DefaultEngine.ini`. The console and the command line override it.
 
 ```bash
 r.KBVEPost.Enable 1
-r.KBVEPost.Radius 8
+r.KBVEPost.Mask 0
 ```
 
 </BentoProse>
 
 <BentoProse id="status" eyebrow="Roadmap" heading="Status">
 
-P1: the core trio (structure tensor + anisotropic Kuwahara + cel/ink composite), BotW-tuned defaults, desktop SM5+. P2 will add GBuffer-normal outlines, a warm palette LUT, canvas overlay, flow warp, and Ghibli/BotW presets.
+In the plugin: the watercolor wash, the cel/ink composite with stencil masking, and the Project Settings defaults. Planned beyond that: GBuffer-normal outlines, a warm palette LUT, a canvas overlay, flow warp, and Ghibli/BotW presets.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

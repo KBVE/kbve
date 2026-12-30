@@ -15,16 +15,15 @@ pipeline: docker
 app_name: agones-palworld
 version: "0.0.37"
 source_path: apps/agones/palworld
-version_toml: apps/agones/palworld/version.toml
 runner: ubuntu-latest
 image: kbve/agones-palworld
-deployment_yaml: apps/kube/agones/palworld/manifests/gameserver.yaml
+deployment_yaml: kube/agones/palworld/parked/gameserver.yaml
 has_test: true
 e2e_name: agones-palworld
 test_framework: typescript
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: agones
     environment: prod
@@ -55,10 +54,6 @@ bento:
         thijsvanloef/palworld-server-docker base with a REST-poll prestop shim
         for clean shutdowns.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/palworld
-          primary: true
-          external: true
         - label: Features
           href: "#features"
         - label: Runtime knobs
@@ -106,8 +101,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="How it fits together" heading="Overview">
 
@@ -128,8 +130,8 @@ The image is a thin layer on top of `thijsvanloef/palworld-server-docker:latest`
 | Phase | Scope |
 |---|---|
 | 0 | Custom image + REST-poll prestop shim (this entry) |
-| 1 | `apps/kube/agones/palworld/` GameServer + UDP/TCP exposure |
-| 2 | `agones-palworld-relay` sidecar (`apps/agones/palworld/relay/`, Rust) — REST poller + Agones health/ready + ClickHouse gameops telemetry + one-way IRC |
+| 1 | `kube/agones/palworld/` GameServer + UDP/TCP exposure |
+| 2 | `agones-palworld-relay` sidecar ([Agones Palworld Relay](/project/agones-palworld-relay/), Rust) — REST poller + Agones health/ready + ClickHouse gameops telemetry + one-way IRC |
 | 3 | PVC-backed saves + SealedSecret-driven credentials + RCON password |
 | 4 | CI publish — Docker build/push for both containers (this task, #14503) |
 
@@ -137,11 +139,7 @@ The image is a thin layer on top of `thijsvanloef/palworld-server-docker:latest`
 
 <BentoProse id="runtime" eyebrow="Configuration" heading="Container & runtime knobs">
 
-`kbve/agones-palworld` (local) / `ghcr.io/kbve/agones-palworld` (production), built via the standard nx container target:
-
-```bash
-moon run agones-palworld:container
-```
+`kbve/agones-palworld` (local) / `ghcr.io/kbve/kbve/agones-palworld` (the tag `kube/agones/palworld/parked/gameserver.yaml` still names). No moon project builds it in this tree.
 
 | Env | Default | Notes |
 |---|---|---|
@@ -159,3 +157,9 @@ moon run agones-palworld:container
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

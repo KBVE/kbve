@@ -1,0 +1,3 @@
+# kbve-seo-audit over docs/: only the sections kbve.com mounts.
+site = "https://kbve.com"
+sections_from = "../apps/kbve/web/src/lib/external-docs.mjs"

@@ -1,0 +1,68 @@
+---
+title: Netherite Boots
+template: splash
+description: |
+    Minecraft Netherite Boots — vanilla 1.21.5 item record (auto-generated).
+sidebar:
+    label: Netherite Boots
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 919
+    ref: netherite_boots
+    slug: netherite-boots
+    content_rev: 1
+    display_name: Netherite Boots
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 481
+    tier: netherite
+    equipment:
+        slot: feet
+        armor_points: 3
+        toughness: 3
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - blast_protection
+            - depth_strider
+            - feather_falling
+            - fire_protection
+            - frost_walker
+            - projectile_protection
+            - protection
+            - soul_speed
+            - thorns
+            - unbreaking
+            - mending
+            - binding_curse
+            - vanishing_curse
+    tags: []
+    data_version: "1.21.5"
+    about:
+        description: |
+            Netherite boots are the highest-tier footwear in Minecraft, obtained by upgrading diamond boots with a netherite ingot and smithing template at a smithing table. They provide 3 armor points and 3 armor toughness, along with 10% knockback resistance, and are immune to fire and lava damage while worn or dropped. Their higher durability and toughness make them the top choice for late-game survival.
+        lore: |
+            Forged from the rare materials of the Nether, netherite boots let a warrior stride through fire and lava without fear.
+    faq:
+        - question: How do I get Netherite Boots?
+          answer: |
+              Combine diamond boots with a netherite ingot using a netherite upgrade smithing template at a smithing table.
+        - question: What makes them better than diamond boots?
+          answer: |
+              They offer greater armor toughness, higher durability, knockback resistance, and immunity to lava damage while equipped.
+        - question: Can I repair Netherite Boots?
+          answer: |
+              Yes, repair them with netherite ingots at an anvil, or combine two damaged pairs at a grindstone or crafting table for bonus durability.
+        - question: What enchantments work on Netherite Boots?
+          answer: |
+              They accept Protection, Feather Falling, Depth Strider, Frost Walker, Soul Speed, Unbreaking, and Mending, among other protective enchantments.
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

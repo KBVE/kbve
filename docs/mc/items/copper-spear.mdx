@@ -1,0 +1,60 @@
+---
+title: Copper Spear
+template: splash
+description: |
+    Minecraft Copper Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1298
+    ref: copper_spear
+    slug: copper-spear
+    content_rev: 1
+    display_name: Copper Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 190
+    tier: copper
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper spear is crafted from one copper ingot and two sticks, and can also turn up in generated chests. A tap performs a slow jab for 2 damage. Holding the button points it forward for a charge attack whose damage grows with your speed and which dismounts riders. It matches a stone spear for damage but swings slower, and it has 190 durability.
+        lore: |
+            A short copper reach for a quick lunge.
+    faq:
+        -   question: How do I craft a copper spear?
+            answer: |
+                Place a copper ingot in the top right of a crafting table, a stick in the middle, and a stick in the bottom left, forming a diagonal.
+        -   question: How does a copper spear attack?
+            answer: |
+                Use it while standing for a jab, which is followed by a cooldown, or hold the button to lower it forward and hit things at speed. The charge knocks riders off their mounts.
+        -   question: How does it compare with a stone spear?
+            answer: |
+                The damage is the same, but the stone spear has the faster attack speed. Copper has more durability, 190 against 131.
+        -   question: Which enchantments work on a copper spear?
+            answer: |
+                Sharpness, Smite, Bane of Arthropods, Fire Aspect, Knockback, Looting, Lunge, Unbreaking and Mending, plus Curse of Vanishing.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

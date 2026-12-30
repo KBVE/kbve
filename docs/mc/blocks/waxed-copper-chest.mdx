@@ -1,0 +1,61 @@
+---
+title: Waxed Copper Chest
+template: splash
+description: |
+    Minecraft Waxed Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1083
+    ref: waxed_copper_chest
+    slug: waxed-copper-chest
+    content_rev: 1
+    display_name: Waxed Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Copper Chest is a plain copper chest sealed with honeycomb, so it keeps its unweathered look indefinitely. It has 27 slots, or 54 as a large chest, and golems still take items from it. A stone pickaxe or better drops the chest itself; anything weaker drops only what was inside.
+        lore: |
+            Sealed in wax, the copper stays as it was.
+    faq:
+        -   question: How do I make a Waxed Copper Chest?
+            answer: |
+                Combine an unwaxed copper chest with honeycomb in the crafting grid. The two stay matched, so a plain chest gives this one.
+        -   question: Can it ever oxidize?
+            answer: |
+                No. Wax prevents oxidation, so it stays at the plain stage.
+        -   question: What happens if I join it to an unwaxed chest?
+            answer: |
+                They merge into a large chest, and the result is unwaxed because one half is.
+        -   question: Can a copper golem use it?
+            answer: |
+                Yes. Golems visit copper chests whether waxed or not, up to 10 in a trip.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

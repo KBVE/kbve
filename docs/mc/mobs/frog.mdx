@@ -1,0 +1,62 @@
+---
+title: Frog
+template: splash
+description: |
+    Minecraft Frog: vanilla 1.21.11 mob record.
+sidebar:
+    label: Frog
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 55
+    ref: frog
+    slug: frog
+    display_name: Frog
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    movement_speed: 1
+    width: 0.5
+    height: 0.5
+    spawn_biomes:
+        - swamp
+        - mangrove_swamp
+    spawn_egg: frog_spawn_egg
+    usable_items:
+        - slime_ball
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            The frog is a small amphibian found in swamps and mangrove swamps, where it hops and swims. Its colouring depends on the climate where it grew up as a tadpole. It eats small slimes and small magma cubes, and a frog that eats a magma cube leaves a froglight behind. It is harmless to players and fun to keep.
+        lore: |
+            Patient on a lily pad, with a tongue faster than any trap.
+    faq:
+        -   question: Where do frogs live?
+            answer: |
+                They appear in swamps and mangrove swamps, in groups of two to five.
+        -   question: How do I get a froglight?
+            answer: |
+                Let a frog eat a small magma cube. It leaves a froglight whose colour depends on the frog's variety, and you can collect it afterward.
+        -   question: How do I breed frogs?
+            answer: |
+                Feed two adult frogs slimeballs. One of them lays frogspawn in water, which hatches into tadpoles that grow into frogs.
+        -   question: What do frogs eat?
+            answer: |
+                Frogs eat small slimes and small magma cubes, pulling them in with their tongue. A slime they eat vanishes without leaving a slimeball.
+    wiki:
+        url: https://minecraft.wiki/w/Frog?oldid=3305102
+        revision_id: 3305102
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,22 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AstroVibeshinePlayer from '@/components/dashboard/AstroVibeshinePlayer.astro';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'win-2-gmktec',
+		description: 'Play the GMKtec Windows machine in the browser over Vibeshine.',
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<AstroVibeshinePlayer
+		machine="win-2-gmktec"
+		detail="Windows · GMKtec M6 · Vibeshine"
+	/>
+</StarlightPage>

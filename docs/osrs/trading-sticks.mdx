@@ -1,0 +1,77 @@
+---
+title: Trading sticks | OSRS Price Data
+template: splash
+description: "Trading sticks: Karamja currency.. High alch: 1 GP, GE limit: 18,000."
+osrs:
+  id: 6306
+  name: Trading sticks
+  slug: trading-sticks
+  examine: Karamja currency.
+  members: true
+  icon: Trading sticks 10000.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 18000
+  shops:
+    - shop_name: Gabooty's Tai Bwo Wannai Cooperative
+      location: Tai Bwo Wannai
+      price: 1
+      currency: Coins
+  drop_table:
+    sources:
+      - source: Jogre
+        combat_level: 53
+        quantity: "5-15"
+        rarity: common
+        members_only: true
+      - source: Broodoo victim
+        combat_level: 73
+        quantity: "varies"
+        rarity: common
+        members_only: true
+  related_items:
+    - item_id: 995
+      item_name: Coins
+      slug: coins
+      relationship: alternative
+      description: Standard Gielinor currency
+    - item_id: 6571
+      item_name: Uncut opal
+      slug: uncut-opal
+      relationship: alternative
+      description: Tradeable gem sold to Gabooty for sticks
+  market_strategy:
+    notes:
+      - Karamja-region currency, 1 gp value
+      - Bulk demand for Hardwood Grove access
+      - Earnable via Tai Bwo Wannai Cleanup
+      - Brimhaven Dungeon shortcut sink (5,000)
+  history:
+    - date: "2005-08-09"
+      description: Released with the Tai Bwo Wannai Clean-Up minigame.
+  about: The currency of the jungle village of Tai Bwo Wannai on Karamja, used to enter the Hardwood Grove, bank items through Rionasta, and unlock the Brimhaven Dungeon shortcut.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-08-09"
+    update: Tai Bwo Wannai Clean-Up
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Drop
+    alchable: false
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

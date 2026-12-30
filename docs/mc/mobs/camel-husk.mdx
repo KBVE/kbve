@@ -1,0 +1,68 @@
+---
+title: Camel Husk
+template: splash
+description: |
+    Minecraft Camel Husk: vanilla 1.21.11 mob record.
+sidebar:
+    label: Camel Husk
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 20
+    ref: camel_husk
+    slug: camel-husk
+    display_name: Camel Husk
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 32
+        max: 32
+    width: 1.7
+    height: 2.375
+    spawn_biomes:
+        - desert
+    spawn_egg: camel_husk_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 2
+                max: 3
+    usable_items:
+        - saddle
+        - rabbit_foot
+        - lead
+    tags:
+        - undead
+        - monster
+        - animal
+    about:
+        description: |
+            The camel husk is the undead version of the camel, and it does not burn in sunlight. It rarely appears in deserts at night or during thunderstorms, ridden by a husk with a parched behind it. Once both riders are dead or gone, it is passive and can be saddled and ridden like a normal camel. It drops rotten flesh, and a rabbit's foot tempts and heals it.
+        lore: |
+            A dead camel still crossing the dunes, rider or no rider.
+    faq:
+        -   question: Where do camel husks spawn?
+            answer: |
+                In deserts at night or during thunderstorms, rarely, as a husk riding it with a parched passenger.
+        -   question: What does a camel husk drop?
+            answer: |
+                Two or three pieces of rotten flesh. Its riders drop their own items separately.
+        -   question: Can I ride a camel husk?
+            answer: |
+                Yes, once its riders are dead or have dismounted. Saddle it and mount it as you would a camel.
+        -   question: What do I feed a camel husk?
+            answer: |
+                A rabbit's foot tempts and heals it. It cannot be bred.
+    wiki:
+        url: https://minecraft.wiki/w/Camel_Husk?oldid=3308333
+        revision_id: 3308333
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

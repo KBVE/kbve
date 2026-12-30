@@ -1,0 +1,91 @@
+---
+title: Dolphin
+template: splash
+description: |
+    Minecraft Dolphin: vanilla 1.21.11 mob record.
+sidebar:
+    label: Dolphin
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 35
+    ref: dolphin
+    slug: dolphin
+    display_name: Dolphin
+    kind: neutral
+    behavior: Neutral (adult) Passive (baby)
+    max_health:
+        min: 10
+        max: 10
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    movement_speed: 1.2
+    width: 0.9
+    height: 0.6
+    spawn_biomes:
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - ocean
+        - deep_ocean
+        - warm_ocean
+    spawn_egg: dolphin_spawn_egg
+    drops:
+        -   ref: cod
+            count:
+                min: 0
+                max: 1
+            condition: not killed while on fire
+        -   ref: cooked_cod
+            count:
+                min: 0
+                max: 1
+            condition: killed while on fire
+    usable_items:
+        - lead
+        - cod
+        - salmon
+        - tropical_fish
+        - pufferfish
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            The dolphin is a playful sea mob found in warm and temperate oceans, in small pods. It leaps clear of the water, chases boats, and gives you a burst of swimming speed when you sprint-swim near it. It leaves you alone unless you hit it, and then the whole pod turns on you. Feed it raw cod or salmon and it will swim off toward a nearby shipwreck or ocean ruin.
+        lore: |
+            It races your boat for the joy of it and leaves you smiling at the waves.
+    faq:
+        -   question: Where can I find dolphins?
+            answer: |
+                Look in oceans that are not frozen or cold, including the deep and warm variants. They travel in small groups and often come to investigate players swimming or sailing nearby.
+        -   question: How do I use a dolphin to find structures?
+            answer: |
+                Feed it raw cod or salmon and it will swim toward the nearest shipwreck or ocean ruin. Follow it through the water to reach the spot.
+        -   question: Can I breed dolphins?
+            answer: |
+                No. Dolphins cannot be bred, and baby dolphins only turn up when they spawn naturally. You can tow a dolphin with a lead.
+        -   question: What does a dolphin drop?
+            answer: |
+                A dolphin may drop a single cod when it dies, cooked if it was on fire. It is more useful alive as a guide and a swimming companion than killed for food.
+    wiki:
+        url: https://minecraft.wiki/w/Dolphin?oldid=3298123
+        revision_id: 3298123
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

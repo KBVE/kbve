@@ -11,10 +11,10 @@ tags:
 key: ue_kbvegameplay
 pipeline: unreal
 plugin_name: KBVEGameplay
-plugin_path: packages/unreal/KBVEGameplay
+plugin_path: unreal/KBVEGameplay
 version: "0.1.0"
-source_path: packages/unreal/KBVEGameplay
-version_toml: packages/unreal/KBVEGameplay/version.toml
+source_path: unreal/KBVEGameplay
+version_toml: unreal/KBVEGameplay/version.toml
 author: h0lybyte
 license: KBVE
 status: beta
@@ -36,7 +36,7 @@ jsonld:
         - question: How does a game integrate KBVEGameplay?
           answer: A game implements IKBVEStatTarget to map its stats to FName ids and attaches UKBVEEffectComponent; the plugin then owns the effect lifecycle from a data-driven FKBVEEffectSpec.
         - question: Does KBVEGameplay include combat?
-          answer: Yes. It ships an agnostic stat block, a Mass parallel regen processor, combat damageable/attacker interfaces, and a generic UKBVEMeleeComponent sweep with knockback and per-swing dedupe.
+          answer: Yes. The KBVEGameplay module ships an agnostic stat block, a Mass parallel regen processor, combat damageable/attacker interfaces, and a generic UKBVEMeleeComponent sweep with knockback and per-swing dedupe. The same plugin also carries the KBVECombat module for server-authoritative damage, teams and death.
 bento:
     badge: unreal · gameplay
     title: Consumable & effect framework
@@ -48,12 +48,9 @@ bento:
         data-driven FKBVEEffectSpec — restores, over-time regen/DoT, buffs,
         statuses, cooldowns — plus an agnostic stat layer and melee combat.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEGameplay
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: Stats + combat
           href: "#stats-combat"
     aside:
@@ -67,7 +64,7 @@ bento:
             - <strong>Applied through</strong> — IKBVEStatTarget maps stats to FName ids.
             - <strong>Also ships</strong> — a Mass parallel regen processor + a melee sweep component.
     stats:
-        - { label: Version, value: '0.1.0 (beta)', icon: info }
+        - { label: Version, value: "0.1.0 (beta)", icon: info }
         - { label: Engine, value: UE 5.4+, icon: settings }
         - { label: Platforms, value: Win64 · Linux · Mac, icon: server }
         - { label: License, value: KBVE, icon: license }
@@ -81,13 +78,16 @@ bento:
         - title: Auto-disabling tick
           icon: zap
           body: The component stops ticking when no effects or cooldowns are live.
+        - title: Movement seam
+          icon: route
+          body: IKBVEMovementDriver abstracts a pawn's movement backend; UKBVEMovementPolicy picks CMC, Mover or Mass from the spawn situation.
     related:
         - title: KBVECombat
-          href: /project/kbvecombat/
+          href: /project/kbvegameplay/#combat
           copy: Combat systems that pair with these stats.
           icon: combat
         - title: KBVEItemDB
-          href: /project/kbveitemdb/
+          href: /project/kbveregistry/
           copy: Item database that supplies effect data.
           icon: inventory
         - title: KBVEMover
@@ -101,6 +101,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -124,8 +125,8 @@ the shared itemdb; the game builds an `FKBVEEffectSpec` from its item definition
 
 Also holds the agnostic gameplay-stat layer (the effect target it feeds):
 
-- **`FKBVEStatBlock`** — health / mana / stamina with regen rates + stamina
-  thresholds; `HealthFraction` / `ManaFraction` / `StaminaFraction`.
+- **`FKBVEStatBlock`** — health / mana / energy / stamina with regen rates +
+  stamina thresholds; stat ids live in the `KBVEStats` namespace.
 - **`EKBVEMovementState`** — movement flag set (`OnGround`/`Moving`/`Sprinting`/…) +
   `KBVEMove` helpers; gates stamina drain/regen.
 - **`FKBVEStatFragment`** + **`UKBVEStatRegenProcessor`** — Mass fragment + parallel
@@ -137,6 +138,12 @@ Also holds the agnostic gameplay-stat layer (the effect target it feeds):
   mesh socket, hits `IKBVECombatDamageable`, applies damage + knockback/launch
   impulse, fires `OnMeleeHit`; per-swing dedupe (`BeginSwing`/`EndSwing`).
 
+- **`IKBVEMovementDriver`** — seam over a pawn's movement backend (move input,
+  jump, authoritative velocity) so gameplay code does not bind to CMC or Mover.
+- **`UKBVEMovementPolicy`** — data asset that resolves an `EKBVEMovementBackend`
+  (CMC / Mover / Mass) from an `FKBVEMovementContext` (combat, population,
+  distance to viewer).
+
 `UKBVEEffectComponent` applies effects through `IKBVEStatTarget`; a game's stat
 owner maps those onto its `FKBVEStatBlock` / `FKBVEStatFragment`.
 
@@ -146,13 +153,42 @@ owner maps those onto its `FKBVEStatBlock` / `FKBVEStatFragment`.
 
 Shared cross-game vocabulary for stat/combat signals — plain POD structs a game
 and reusable UI agree on: `FKBVEHealthChangedPayload` / `FKBVEManaChangedPayload`
-/ `FKBVEStaminaChangedPayload` (current/max + stamina regen delay),
+/ `FKBVEEnergyChangedPayload` / `FKBVEStaminaChangedPayload` (current/max + stamina regen delay),
 `FKBVEDamageReceivedPayload` (amount + damage-bit), and the Mass-sim
 `FKBVECombatHitPayload` / `FKBVEEntityKilledPayload` (entity handles). Transport
-stays the game's — these are only the contract; chuck pipes them through its own
-`TKBVEChannel` hubs. Game-specific payloads (inventory-dirty, tooltip,
+stays the game's — these are only the contract, and a game can pipe them through
+KBVEEvents `TKBVEChannel` hubs. Game-specific payloads (inventory-dirty, tooltip,
 item-consumed, pickup, auth, chat, ui-flags) stay in the game.
 
 </BentoProse>
 
+<BentoProse id="combat" eyebrow="KBVECombat module" heading="Combat">
+
+`KBVECombat` is the shared combat domain built on the stats and effects above: server-authoritative damage, teams and death. It depends on `KBVEGameplay`, never the reverse, and Mover pawns, CMC characters and Mass NPC proxies all fight through one interface.
+
+- **`UKBVECombatComponent`** — resolves damage against the owner's Health stat via `IKBVEStatTarget`, tracks team and replicated dead state, fires `OnDamaged` / `OnDeath`. Implements `IKBVECombatant` (`GetTeamId` / `IsAlive` / `ApplyDamage`).
+- **`UKBVECombatStatics`** — `ApplyDamage` / `IsAlive` / `GetTeamId` / `AreHostile` on any actor; `ApplyDamageToEntity` / `ApplyDotToEntity` reach Mass entities through the same surface.
+- **`UKBVEAbilityComponent`**, **`UKBVEThreatComponent`**, **`UKBVELootComponent`** — windup and cooldown abilities with line-trace or AoE hits, attackers ranked by damage, a drop table rolled on death.
+- **`UKBVEStatusEffectComponent`** — timed stat modifiers with optional DoT; per-element resistances scale incoming damage.
+- **Mass path** — `FKBVECombatFragment` on entities; `UKBVECombatBatchSubsystem` drains a thread-safe damage queue on the game thread and `UKBVECombatDotProcessor` ticks DoTs in parallel.
+- **`UKBVECombatFeedSubsystem`** — per-world ring buffer of damage, death and ability events, broadcast through `OnCombatEvent` for damage numbers and combat logs.
+
+```cpp
+FKBVEDamageEvent Dmg;
+Dmg.Amount = 25.f;
+Dmg.Element = EKBVEDamageElement::Fire;
+Dmg.Instigator = Attacker;
+UKBVECombatStatics::ApplyDamage(Target, Dmg); // authority-only
+```
+
+Planned: status replication and stacking rules, and a Mass status fragment for non-DoT effects on the swarm.
+
+</BentoProse>
+
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

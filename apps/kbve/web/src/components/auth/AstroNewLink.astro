@@ -1,0 +1,106 @@
+---
+import './newLink.css';
+
+interface Props {
+	/** `reset` mails a link to set a new password, `confirm` one that keeps it. */
+	kind: 'confirm' | 'reset';
+}
+
+const reset = Astro.props.kind === 'reset';
+---
+
+<div
+	class="new-link bento-section not-content"
+	data-new-link={Astro.props.kind}>
+	<div class="bento-frame new-link__frame">
+		<div class="new-link__card bento-card bento-card--glass">
+			<span class="bento-cell-eyebrow">KBVE account</span>
+			<h2>{reset ? 'Set a new password' : 'Confirm your email'}</h2>
+
+			<form class="bento-form" method="post" novalidate>
+				{
+					reset ? (
+						<p>
+							We will mail you a link to set a new password. Using it confirms
+							your email too, and signs you out everywhere else.
+						</p>
+					) : (
+						<>
+							<p>
+								<strong>
+									Only for people who chose their password themselves.
+								</strong>{' '}
+								A confirmation link keeps the password the account has now. Not
+								sure?{' '}
+								<a href="/auth/forgot/" data-new-link-forgot>
+									Set a new password
+								</a>{' '}
+								instead: that confirms your email too.
+							</p>
+							<p>
+								Opened a link before?{' '}
+								<a href="/login/" data-new-link-login>
+									Try signing in
+								</a>{' '}
+								first.
+							</p>
+						</>
+					)
+				}
+				<label class="bento-field">
+					<span class="bento-field__label">Email</span>
+					<input
+						class="bento-input"
+						name="email"
+						type="email"
+						autocomplete="email"
+						placeholder="you@example.com"
+						required
+					/>
+				</label>
+				<div class="new-link__captcha" data-new-link-captcha></div>
+				<div class="bento-form__error" role="alert" data-new-link-error hidden></div>
+				<button type="submit" class="bento-form__submit" disabled>
+					{reset ? 'Send me a link' : 'Send a new link'}
+				</button>
+			</form>
+
+			<div role="status">
+				<div data-new-link-asked hidden>
+					<p>
+						{
+							reset
+								? 'If that address has a KBVE account, a link is on its way.'
+								: 'If that address is waiting to be confirmed, a link is on its way.'
+						}
+						It works once. Check your spam folder too.
+					</p>
+					<p>
+						No mail after a few minutes?{' '}
+						<a href="/login/" data-new-link-login>Sign in</a> with Google,
+						Discord, GitHub or Twitch on the same address. If it was not yet
+						confirmed, that confirms it and your old password stops working.
+					</p>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { mountCaptcha } from './captcha';
+	import { bindNewLink } from './newLinkPage';
+
+	const root = document.querySelector<HTMLElement>('[data-new-link]');
+	if (root)
+		bindNewLink(root, {
+			search: location.search,
+			mountCaptcha,
+			request: async (params) => {
+				const { authBridge } = await import('./AuthBridge');
+				return root.dataset.newLink === 'reset'
+					? authBridge.requestReset(params)
+					: authBridge.requestNewLink(params);
+			},
+		});
+</script>

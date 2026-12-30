@@ -1,0 +1,101 @@
+---
+title: Granite legs | OSRS Price Data
+template: splash
+description: "Granite legs is a members legs slot item requiring 50 Defence and 50 Strength. High alch: 39,600 GP, GE limit: 70."
+osrs:
+  id: 6809
+  name: Granite legs
+  slug: granite-legs
+  examine: These look pretty heavy.
+  members: true
+  icon: Granite legs.png
+  value: 66000
+  lowalch: 26400
+  highalch: 39600
+  limit: 70
+  material:
+    type: granite
+    tier: mid
+  equipment:
+    slot: legs
+    weight: 15.875
+    requirements:
+      defence: 50
+      strength: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -31
+      ranged: -18
+    defence_bonus:
+      stab: 43
+      slash: 45
+      crush: 41
+      magic: -4
+      ranged: 68
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Skeletal Wyvern
+        quantity: "1"
+        rarity: 1/512
+  related_items:
+    - item_id: 10589
+      item_name: Granite helm
+      slug: granite-helm
+      relationship: set-piece
+      description: Granite set helm piece
+    - item_id: 3122
+      item_name: Granite shield
+      slug: granite-shield
+      relationship: set-piece
+      description: Granite set shield piece
+    - item_id: 4087
+      item_name: Dragon platelegs
+      slug: dragon-platelegs
+      relationship: upgrade
+      description: 60 Defence alternative
+  about: "Granite legs are heavy members leg armour from Skeletal Wyverns with class-leading ranged defence at 50 Defence, balanced by a 15.9 kg weight and a steep -31 magic attack penalty."
+  market_strategy:
+    notes:
+      - Only obtainable from Skeletal Wyverns at 72 Slayer
+      - Price hovers near high alch as a borderline alch target
+      - Heavy 15.9 kg weight discourages bulk inventory use
+  trading_tips:
+    - Buy near alch floor and flip into splash-training demand
+    - Monitor Slayer task popularity for supply spikes
+  history:
+    - date: "2005-12-12"
+      description: Released alongside the Champions, Wyverns and Granite update.
+  properties:
+    release_date: "2005-12-12"
+    update: Champions, Wyverns and Granite
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 15.875
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

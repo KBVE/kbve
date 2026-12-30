@@ -1,0 +1,33 @@
+/* The shared @kbve/astro inbox on kbve.com: the colour and font tokens its
+   contract asks every site for (mail/ui/tokens.css), mapped onto Starlight's,
+   so it follows kbve.com's own theme in light and dark. Spacing and type keep
+   the contract's defaults; only the frame is overridden. */
+.kbve-mail {
+	--color-paper: var(--sl-color-black);
+	--color-paper-2: var(--sl-color-gray-6);
+	--color-paper-3: var(--sl-color-gray-5);
+	--color-ink: var(--sl-color-white);
+	--color-ink-2: var(--sl-color-gray-2);
+	--color-muted: var(--sl-color-gray-3);
+	--color-rule: var(--sl-color-hairline, var(--sl-color-gray-5));
+	--color-accent: var(--sl-color-accent);
+	--color-accent-soft: var(--sl-color-accent-low);
+	--color-accent-soft-ink: var(--sl-color-accent-high);
+	--color-focus: var(--sl-color-accent);
+	--color-error: var(--kbve-status-critical, #e5484d);
+	--color-mail-paper: #fdfdfb;
+
+	--font-body: var(--sl-font);
+	--font-display: var(--sl-font);
+	--font-outlier: var(--sl-font-mono);
+
+	--radius-card: var(--bento-radius, 0.625rem);
+	--nav-height: var(--sl-nav-height, 4rem);
+	--container: 100%;
+	--gutter: clamp(16px, 3vw, 32px);
+	--hm-app-gap: var(--space-md);
+}
+
+.kbve-mail .hm-shell {
+	box-shadow: var(--bento-shadow);
+}

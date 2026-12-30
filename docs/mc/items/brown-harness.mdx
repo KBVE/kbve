@@ -1,0 +1,46 @@
+---
+title: Brown Harness
+template: splash
+description: |
+    Minecraft Brown Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Brown Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 850
+    ref: brown_harness
+    slug: brown-harness
+    content_rev: 1
+    display_name: Brown Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            Put the Brown Harness on a happy ghast and you can fly it with up to three friends. The goggles lower when someone is aboard and lift again when it is empty, so you can tell at a glance whether a brown-curtained ghast is occupied. It does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Plain, sturdy, and the colour of cocoa.
+    faq:
+        -   question: How do you craft a Brown Harness?
+            answer: |
+                Lay three leather across the top row, then glass, brown wool and glass across the middle row of a crafting grid.
+        -   question: Can I stand on a harnessed happy ghast?
+            answer: |
+                Yes. If you dismount, the ghast snaps to the nearest cardinal direction and you can stand on its back as if it were solid ground.
+        -   question: Is the Brown Harness any different from other colours?
+            answer: |
+                Only in looks. The brown colour changes the decorative curtains and nothing about how it rides.
+        -   question: How do I put it on a happy ghast and take it off?
+            answer: |
+                Use the harness on a happy ghast, or fire it from a dispenser aimed at one. Use shears on the harnessed ghast to take it off, and it drops as an item.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

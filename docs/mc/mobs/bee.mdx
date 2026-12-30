@@ -1,0 +1,79 @@
+---
+title: Bee
+template: splash
+description: |
+    Minecraft Bee: vanilla 1.21.11 mob record.
+sidebar:
+    label: Bee
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 11
+    ref: bee
+    slug: bee
+    display_name: Bee
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 10
+        max: 10
+    attacks:
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    movement_speed: 0.6
+    width: 0.7
+    height: 0.6
+    spawn_egg: bee_spawn_egg
+    usable_items:
+        - mangrove_propagule
+        - flowering_azalea
+        - flowering_azalea_leaves
+        - cherry_leaves
+        - pink_petals
+        - wildflowers
+        - spore_blossom
+        - cactus_flower
+        - chorus_flower
+        - lead
+    tags:
+        - animal
+        - arthropod
+    about:
+        description: |
+            Bees are fuzzy flyers that gather nectar from flowers and fill their nest or hive with honey. They are calm until you attack one or disturb its home, and then the nearby bees swarm you. A bee that stings loses its stinger and soon dies. Bees also speed up crops they fly over while carrying nectar, which makes them useful around a farm.
+        lore: |
+            A small, busy thing that forgives much, but not a stolen hive.
+    faq:
+        -   question: Why is the bee attacking me?
+            answer: |
+                Bees turn angry if you hit one, break its nest or hive, or harvest honey without calming them. Put a campfire under the hive first and they stay peaceful.
+        -   question: How do I breed bees?
+            answer: |
+                Feed two bees a flower. A breeding pair produces a baby bee.
+        -   question: What are bees used for?
+            answer: |
+                They fill nests and hives with honey, which you harvest as honeycomb or honey bottles once the hive is full, and they help crops grow when they pollinate them.
+        -   question: What happens when a bee stings me?
+            answer: |
+                You take damage, and on Normal and Hard you are also poisoned for a few seconds. The bee dies about a minute afterward.
+    wiki:
+        url: https://minecraft.wiki/w/Bee?oldid=3302865
+        revision_id: 3302865
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

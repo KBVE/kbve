@@ -1,0 +1,43 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import type { IconName } from '../icons/paths';
+import { gateText, LOGIN_HREF, type GateCopy, type GateState } from './dashGate';
+import './dashGate.css';
+
+interface Props extends GateCopy {
+	/** The page's own state attribute, e.g. "data-ar-only". */
+	only: string;
+	states?: GateState[];
+	/** Attribute value per state, where the page's binder uses other names. */
+	names?: Partial<Record<GateState, string>>;
+	/** For binders that toggle `hidden`: every other cell starts hidden. */
+	initial?: GateState;
+	class?: string;
+}
+
+const { only, states = ['loading', 'unauthenticated', 'forbidden'], names = {}, initial, class: extra = '', ...copy } = Astro.props;
+const ICON: Record<GateState, IconName> = { loading: 'loader', checking: 'loader', unauthenticated: 'user', forbidden: 'shield' };
+const busy = (s: GateState) => s === 'loading' || s === 'checking';
+---
+
+{
+	states.map((s) => {
+		const { title, text } = gateText(s, copy);
+		return (
+			<div class:list={['dg bento-cell', extra]} {...{ [only]: names[s] ?? s }} hidden={initial !== undefined && s !== initial} role="status">
+				<span
+					class:list={['dg__badge', { 'dg__badge--spin': busy(s) }]}
+					aria-hidden="true"
+					set:html={iconMarkup(ICON[s], { size: busy(s) ? 28 : 24 })}
+				/>
+				{busy(s) ? <p class="dg__text">{title}</p> : <h2 class="dg__title">{title}</h2>}
+				{text && <p class="dg__text">{text}</p>}
+				{s === 'unauthenticated' && (
+					<a class="dg__btn" href={LOGIN_HREF}>
+						Sign in
+					</a>
+				)}
+			</div>
+		);
+	})
+}

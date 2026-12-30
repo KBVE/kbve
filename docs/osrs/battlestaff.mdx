@@ -1,0 +1,172 @@
+---
+title: Battlestaff | OSRS Price Data
+template: splash
+description: "Battlestaff is a members weapon slot item. High alch: 4,200 GP, GE limit: 11,000."
+osrs:
+  id: 1391
+  name: Battlestaff
+  slug: battlestaff
+  examine: It's a slightly magical stick.
+  members: true
+  icon: Battlestaff.png
+  value: 7000
+  lowalch: 2800
+  highalch: 4200
+  limit: 11000
+  equipment:
+    slot: weapon
+    weapon_type: staff
+    attack_speed: 5
+    weight: 2.267
+    requirements:
+      attack: 30
+      magic: 30
+    attack_bonus:
+      stab: 7
+      slash: -1
+      crush: 25
+      magic: 12
+    defence_bonus:
+      stab: 2
+      slash: 3
+      crush: 1
+      magic: 12
+    other_bonus:
+      melee_strength: 32
+  shops:
+    - shop_name: "Zaff's Superior Staffs"
+      location: Varrock
+      price: 7000
+      currency: Coins
+  recipes:
+    - skill: crafting
+      level: 66
+      xp: 137.5
+      materials:
+        - item_id: 1391
+          item_name: Battlestaff
+          quantity: 1
+        - item_id: 573
+          item_name: Air orb
+          quantity: 1
+      tools: []
+      product: Air battlestaff
+      product_id: 1397
+      product_quantity: 1
+      facility: None
+      members_only: true
+    - skill: crafting
+      level: 54
+      xp: 100
+      materials:
+        - item_id: 1391
+          item_name: Battlestaff
+          quantity: 1
+        - item_id: 571
+          item_name: Water orb
+          quantity: 1
+      tools: []
+      product: Water battlestaff
+      product_id: 1395
+      product_quantity: 1
+      facility: None
+      members_only: true
+    - skill: crafting
+      level: 58
+      xp: 112.5
+      materials:
+        - item_id: 1391
+          item_name: Battlestaff
+          quantity: 1
+        - item_id: 575
+          item_name: Earth orb
+          quantity: 1
+      tools: []
+      product: Earth battlestaff
+      product_id: 1399
+      product_quantity: 1
+      facility: None
+      members_only: true
+    - skill: crafting
+      level: 62
+      xp: 125
+      materials:
+        - item_id: 1391
+          item_name: Battlestaff
+          quantity: 1
+        - item_id: 569
+          item_name: Fire orb
+          quantity: 1
+      tools: []
+      product: Fire battlestaff
+      product_id: 1393
+      product_quantity: 1
+      facility: None
+      members_only: true
+  related_items:
+    - item_id: 1397
+      item_name: Air battlestaff
+      slug: air-battlestaff
+      relationship: product
+      description: Air orb product
+    - item_id: 1393
+      item_name: Fire battlestaff
+      slug: fire-battlestaff
+      relationship: product
+      description: Fire orb product
+    - item_id: 567
+      item_name: Unpowered orb
+      slug: unpowered-orb
+      relationship: component
+      description: Orb base
+    - item_id: 23077
+      item_name: Celastrus bark
+      slug: celastrus-bark
+      relationship: component
+      description: Fletching material
+  about: "Battlestaff is a level 30 magic weapon and the elemental orb base, sold daily by Zaff in Varrock and a staple of high-level Crafting profit."
+  market_strategy:
+    notes:
+      - Attach orbs for profit
+      - Daily Zaff stock
+      - High Crafting XP
+      - Elemental battlestaff crafting
+      - Varrock diary reward
+      - Zaff sells discounted with diary
+      - Orb charging profit chain
+      - Mystic staff upgrades
+  history:
+    - date: "2021-09-22"
+      description: Magic Attack and Defence bonuses of battlestaves were increased from +10 to +12.
+    - date: "2017-02-09"
+      description: Making battlestaves now includes an animation.
+    - date: "2015-12-03"
+      description: Banking fix for noted battlestaff stacks.
+    - date: "2015-03-05"
+      description: Varrock Diary discount system implemented for Zaff daily stock.
+  properties:
+    release_date: "2002-03-18"
+    update: "RuneScape updated (18 March 2002)"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 2.267
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

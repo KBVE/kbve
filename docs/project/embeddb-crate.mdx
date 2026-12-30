@@ -12,8 +12,8 @@ key: embeddb_crate
 pipeline: crates
 package_name: embeddb
 version: "0.3.0"
-source_path: packages/rust/embeddb
-version_toml: packages/rust/embeddb/version.toml
+source_path: crates/embeddb
+version_toml: crates/embeddb/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -44,12 +44,9 @@ bento:
         SQLite-format file — parallel reader pool, streaming reads, batched
         writes, and a FromEmbedRow derive.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/embeddb
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: database
         title: One file, two engines
@@ -62,8 +59,8 @@ bento:
             - <strong>Read</strong> — DuckDB pool, streaming, columnar analytics.
     stats:
         - { label: Package, value: embeddb, icon: package }
-        - { label: Edition, value: "2021", icon: rust }
-        - { label: Version, value: "0.2.0", icon: branch }
+        - { label: Edition, value: "2024", icon: rust }
+        - { label: Version, value: "0.3.0", icon: branch }
         - { label: License, value: MIT, icon: license }
     features:
         - title: Turso write path
@@ -84,6 +81,9 @@ bento:
         - title: Vector search
           icon: network
           body: Optional vector feature stores embeddings as packed f32 blobs and ranks them by cosine similarity, adding no dependencies.
+        - title: Text embedding
+          icon: gears
+          body: An Embedder trait drives vector_upsert_text and vector_search_text; the embed-api feature adds an ApiEmbedder for any OpenAI-style /embeddings endpoint.
     related:
         - title: EmbedDB Derive
           href: /project/embeddb-derive-crate/
@@ -95,5 +95,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

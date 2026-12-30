@@ -3,7 +3,7 @@ title: "Brackeys Game Jam — KBVE Godot + Rust Idle Space Shooter"
 description: KBVE's Brackeys Game Jam entry — an idle Asteroids-style space shooter built in Godot with Rust (GDExtension) around the theme Nothing Can Go Wrong.
 sem: 1
 sidebar:
-    label: Barckeys Game Jam
+    label: Brackeys Game Jam
     order: 1000
     hidden: false
     badge:
@@ -71,6 +71,7 @@ bento:
           copy: The language used via GDExtension for the game logic.
           icon: rust
     related_heading: Related
+status: archived
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
@@ -85,17 +86,24 @@ import {
 	FileTree,
 } from '@astrojs/starlight/components';
 import AdsterraAds from '@/components/kbve/AdsterraAds.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+The jam entry's code was not carried into kbve/workspace, and nothing of it is built here. The page is kept as a record of the jam notes.
+
+</BentoProse>
+
 <BentoProse id="design" eyebrow="Jam notes" heading="Design & build notes">
 
-## Barckeys Game Jam 
+## Brackeys Game Jam
 
 
 ### 2025.1
 
-This will be KBVE entry to the Barckeys Game Jam!!
+This will be KBVE entry to the Brackeys Game Jam!!
 For this entry, we will be using [Godot](/application/godot/) with [Rust](/application/rust/)
 
 The main theme for the jam is `Nothing Can Go Wrong`.
@@ -435,3 +443,9 @@ After the player presses the X, it should open up the shop UI and let the player
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

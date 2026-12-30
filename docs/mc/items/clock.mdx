@@ -1,0 +1,46 @@
+---
+title: Clock
+template: splash
+description: |
+    Minecraft Clock: vanilla 1.21.11 item record.
+sidebar:
+    label: Clock
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1054
+    ref: clock
+    slug: clock
+    content_rev: 1
+    display_name: Clock
+    category: tool
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The clock shows where the Overworld sits in its day and night cycle. Its dial is split into a day half and a night half, and it turns slowly to follow the sun and moon, whether it is in your hand, an inventory slot or an item frame. In the Nether and the End there is no cycle, so the dial just spins wildly. Piglins are drawn to clocks lying on the ground.
+        lore: |
+            A small gold face that always knows what the sky is up to.
+    faq:
+        -   question: How do I craft a clock?
+            answer: |
+                Put four gold ingots in a plus shape around the grid's centre and a piece of redstone dust in the middle. You can also find clocks in generated chests or buy them from villagers.
+        -   question: Why does my clock spin randomly?
+            answer: |
+                You are in the Nether or the End, which have no day and night cycle. Clocks only read the time properly in the Overworld.
+        -   question: How can I tell when I can sleep?
+            answer: |
+                Beds work a few seconds after the clock shows exactly dusk. The dial also spins fast to catch up after you sleep or change the time with a command.
+        -   question: Do I need a clock to see the time on a wall?
+            answer: |
+                Yes, hang it in an item frame. The dial in the frame keeps showing the current Overworld time.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,29 @@
+---
+title: Cooked graahk | OSRS Price Data
+template: splash
+description: "Cooked graahk: Mmm, this looks tasty.. High alch: 2 GP, GE limit: 10,000."
+osrs:
+  id: 29149
+  name: Cooked graahk
+  slug: cooked-graahk
+  examine: Mmm, this looks tasty.
+  members: true
+  icon: Cooked graahk.png
+  value: 4
+  lowalch: 1
+  highalch: 2
+  limit: 10000
+  material:
+    type: food
+    tier: mid
+  about: "Cooked graahk is a members-only item in Old School RuneScape. High alchemy value: 2 coins. Grand Exchange buy limit: 10,000 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

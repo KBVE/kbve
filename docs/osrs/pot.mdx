@@ -1,0 +1,102 @@
+---
+title: Pot | OSRS Price Data
+template: splash
+description: "Pot: This pot is empty.. High alch: 1 GP, GE limit: 13,000."
+osrs:
+  id: 1931
+  name: Pot
+  slug: pot
+  examine: This pot is empty.
+  members: false
+  icon: Pot.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 13000
+  material:
+    type: pottery
+    tier: low
+  recipes:
+    - skill: crafting
+      level: 1
+      xp: 6.3
+      materials:
+        - item_name: Unfired pot
+          item_id: 1787
+          quantity: 1
+      product: Pot
+      product_id: 1931
+      output_quantity: 1
+      facility: Pottery oven
+  shops:
+    - shop_name: "Toothy's Pickaxes"
+      location: Lumbridge
+      price: 1
+      stock: 50000
+      restock_seconds: 0.6
+    - shop_name: Little Shop of Horace
+      location: Draynor Village
+      price: 1
+      stock: 30
+      restock_seconds: 60
+    - shop_name: Port Phasmatys General Store
+      location: Port Phasmatys
+      price: 1
+      stock: 100
+      restock_seconds: 60
+      members_only: true
+  related_items:
+    - item_id: 1787
+      item_name: Unfired pot
+      slug: unfired-pot
+      relationship: component
+      description: Unfired version
+    - item_id: 1761
+      item_name: Soft clay
+      slug: soft-clay
+      relationship: component
+      description: Raw material
+    - item_id: 1933
+      item_name: Pot of flour
+      slug: pot-of-flour
+      relationship: product
+      description: Filled version
+  about: |-
+    The pot is one of the oldest items in RuneScape, used as a generic container for flour, vinegar, weeds, and many other substances. It is free-to-play, weighs almost nothing, and can be crafted from soft clay at any pottery oven from level 1 Crafting (6.3 XP).
+
+    | Method | Level | Materials |
+    |--------|-------|-----------|
+    | Pottery oven | 1 | 1 Unfired pot |
+    | XP | 6.3 | - |
+
+    | Use | Result |
+    |-----|--------|
+    | Mill grain | Pot of flour |
+    | Cooking | Various recipes |
+    | Storage | Hold items |
+
+    At Crafting level 13 and above, pottery is guaranteed to succeed. Pots also spawn freely on counters and tables across Gielinor, including the ground-floor kitchen in Lumbridge Castle.
+  market_strategy:
+    notes:
+      - Sold at 1 gp from multiple general stores
+      - Used in cooking and bonemeal recipes
+      - F2P accessible — crafting from soft clay
+      - Buy limit of 13,000 supports bulk skilling
+      - Margin flips are negligible — value comes from convenience
+  trading_tips:
+    - Buy from Toothy's Pickaxes (50k stock) for bulk skilling supply
+    - GE price tends to track 15 gp; arbitrage versus 1 gp shops is steady
+    - Useful for completing low-level cooking and crafting tasks
+  history:
+    - date: "2001-01-04"
+      description: One of the original RuneScape items released at beta launch.
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

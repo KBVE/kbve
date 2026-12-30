@@ -1,0 +1,90 @@
+---
+title: 3rd age bow | OSRS Price Data
+template: splash
+description: "3rd age bow is a members weapon slot item requiring 65 Ranged. High alch: 90,000 GP, GE limit: 8."
+osrs:
+  id: 12424
+  name: 3rd age bow
+  slug: 3rd-age-bow
+  examine: A beautifully crafted bow carved by ancient archers.
+  members: true
+  icon: 3rd age bow.png
+  value: 150000
+  lowalch: 60000
+  highalch: 90000
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+  material:
+    type: 3rd age
+    tier: master
+  equipment:
+    slot: weapon
+    type: shortbow
+    attack_style: ranged
+    attack_speed: 4
+    requirements:
+      ranged: 65
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 65
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      ranged_strength: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Master clue scroll casket
+        quantity: "1"
+        rarity: Very Rare
+        notes: Extremely rare reward from master clue scrolls
+  related_items:
+    - item_id: 12426
+      item_name: 3rd age longsword
+      slug: 3rd-age-longsword
+      relationship: alternative
+      description: 3rd age melee weapon
+    - item_id: 12422
+      item_name: 3rd age wand
+      slug: 3rd-age-wand
+      relationship: alternative
+      description: 3rd age magic weapon
+    - item_id: 20014
+      item_name: 3rd age pickaxe
+      slug: 3rd-age-pickaxe
+      relationship: alternative
+      description: 3rd age skilling tool
+    - item_id: 20011
+      item_name: 3rd age axe
+      slug: 3rd-age-axe
+      relationship: alternative
+      description: 3rd age skilling tool
+  about: |-
+    The 3rd age bow is a rare ranged weapon obtained from Treasure Trails. It requires 65 Ranged to wield and functions as a shortbow, attacking at the same speed as other shortbows while providing excellent accuracy.
+
+    3rd age weapons are highly sought after due to their extreme rarity and status symbol value. The bow can use any type of arrow.
+  market_strategy:
+    notes:
+      - "Investment Notes"
+      - "Extremely valuable due to rarity"
+      - "Price fluctuates based on collector demand"
+      - "More common than druidic but still very rare"
+      - "Verify authenticity when trading high-value items"
+      - "Use Grand Exchange for secure trades"
+      - "Monitor price trends before purchasing"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

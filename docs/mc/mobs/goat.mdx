@@ -1,0 +1,85 @@
+---
+title: Goat
+template: splash
+description: |
+    Minecraft Goat: vanilla 1.21.11 mob record.
+sidebar:
+    label: Goat
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 62
+    ref: goat
+    slug: goat
+    display_name: Goat
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 10
+        max: 10
+    attacks:
+        -   kind: adult
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+        -   kind: baby
+            easy:
+                min: 1
+                max: 1
+            normal:
+                min: 1
+                max: 1
+            hard:
+                min: 1.5
+                max: 1.5
+    movement_speed: 0.2
+    width: 0.9
+    height: 1.3
+    spawn_biomes:
+        - frozen_peaks
+        - jagged_peaks
+        - snowy_slopes
+    spawn_egg: goat_spawn_egg
+    usable_items:
+        - bucket
+        - wheat
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            Goats are sure-footed mountain animals found on snowy slopes, jagged peaks and frozen peaks. They can leap remarkably high and tend to climb rather than stay in the lowlands. Every so often a goat picks out a motionless target it can see and charges, knocking it a long way back. They are the source of goat horns and milk.
+        lore: |
+            Gravity is only a suggestion to a goat with a running start.
+    faq:
+        -   question: Where can I find goats?
+            answer: |
+                Look on high mountain terrain: frozen peaks, jagged peaks and snowy slopes.
+        -   question: How do I get milk from a goat?
+            answer: |
+                Use an empty bucket on an adult goat to get a milk bucket.
+        -   question: How do I breed goats?
+            answer: |
+                Feed two adults wheat and they will produce a baby. Keep them in a pen with a high roof or tall walls, since goats jump well.
+        -   question: Why do goats keep ramming me?
+            answer: |
+                Every so often a goat charges at a target that is standing still within sight. Keep moving and it will usually miss, or stay out of its line.
+    wiki:
+        url: https://minecraft.wiki/w/Goat?oldid=3281800
+        revision_id: 3281800
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

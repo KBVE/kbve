@@ -1,0 +1,139 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# kbve.com's Astro/Starlight site, built static to dist/.
+#
+# Registered by name in .moon/workspace.yml rather than globbed: apps/kbve is a
+# grouping, because `kbve` is crates/kbve's id.
+#
+# Most of what it renders is docs/, loaded section by section through
+# src/lib/external-docs.mjs.
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{astro,chat,dash,devops,droid,laser,observ,proto-zod}/package.json', '/packages/{astro,chat,dash,devops,droid,laser,observ,proto-zod}/{sitemap,src}/**/*', '/apps/arcade/package.json', '/apps/arcade/src/**/*']
+
+tasks:
+    # 4074 osrs and 2216 mc pages render in one build, which runs past node's
+    # default heap.
+    build:
+        command: 'astro build'
+        toolchains: ['node']
+        env:
+            NODE_OPTIONS: '--max-old-space-size=8192'
+            UV_THREADPOOL_SIZE: '4'
+        # kube/, .prototools and the firecracker Dockerfile: the platform table on the Kubernetes page is read from them.
+        # schemas/proto and kbve-registry's data: /api/proto/ and /api/registry/ serve them as they stand.
+        inputs: ['src/**/*', 'public/**/*', 'astro.config.mjs', 'tsconfig.json', '/docs/**/*', 'version.toml', '/kube/**/*.yaml', '/.prototools', '/services/firecracker/Dockerfile', '/schemas/proto/kbve/**/*.proto', '/crates/kbve-registry/data/*.binpb', '@group(packages)']
+        outputs: ['dist']
+
+    # Also the check that every docs/ row is one the site accepts: the game's
+    # registry reads the same rows by other schemas, and a row only it accepts
+    # broke the site three times before anything ran this on the change.
+    sync:
+        command: 'astro sync'
+        toolchains: ['node']
+        env:
+            NODE_OPTIONS: '--max-old-space-size=8192'
+        inputs:
+            - 'src/**/*'
+            - 'astro.config.mjs'
+            - 'tsconfig.json'
+            - '/docs/**/*'
+            - '@group(packages)'
+        outputs: ['.astro']
+
+    check:
+        command: 'astro check'
+        toolchains: ['node']
+        deps: ['~:sync']
+        env:
+            NODE_OPTIONS: '--max-old-space-size=8192'
+        inputs: ['src/**/*', 'astro.config.mjs', 'tsconfig.json', '.astro/**/*', '/docs/**/*', '@group(packages)']
+
+    # Uncached: tests read kube/, docs/ and the project tree across the repo.
+    test:
+        command: 'vitest run'
+        toolchains: ['node']
+        inputs: ['**/*', '@group(packages)']
+        options:
+            cache: false
+
+    # `astro check` does not reach the Playwright suite (tsconfig.json excludes
+    # e2e/, which has its own), so it gets its own pass.
+    check-e2e:
+        command: 'tsc --noEmit -p e2e/tsconfig.json'
+        toolchains: ['node']
+        inputs: ['e2e/**/*.ts', 'e2e/tsconfig.json']
+
+    # Starts server-dev itself, so it builds the whole site first.
+    e2e:
+        command: 'playwright test --config=e2e/playwright.config.ts'
+        toolchains: ['node']
+        inputs: ['e2e/**/*']
+        options:
+            cache: false
+
+    # Two viewers on one fake Vibeshine host. Starts astro dev, so no build.
+    e2e-vibeshine:
+        command: 'playwright test --config=e2e/playwright.config.ts vibeshine-viewers'
+        toolchains: ['node']
+        env:
+            E2E_SERVER: 'dev'
+        options:
+            cache: false
+            runInCI: false
+
+    dev:
+        command: 'astro dev'
+        toolchains: ['node']
+        preset: 'server'
+
+    # The weekly platform feed, by hand. Needs full history and network, so
+    # never cached and never part of CI's graph; dashboard-feeds runs it on schedule.
+    platform-feed:
+        command: 'node scripts/platform-feed.ts'
+        toolchains: ['node']
+        options:
+            cache: false
+            runInCI: false
+
+    # The axum that serves dist/ in the image. -p and runFromWorkspaceRoot,
+    # because cargo must load the whole workspace to build one member of it.
+    server-check:
+        command: 'cargo check -p kbve-web'
+        toolchains: ['rust']
+        inputs: ['server/src/**/*', 'server/build.rs', 'server/osrs_family_redirects.json', 'server/Cargo.toml', '/docs/osrs/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    lint:
+        command: 'cargo clippy -p kbve-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['server/src/**/*', 'server/build.rs', 'server/osrs_family_redirects.json', 'server/Cargo.toml', '/docs/osrs/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p kbve-web'
+        toolchains: ['rust']
+        inputs: ['server/src/**/*', 'server/build.rs', 'server/osrs_family_redirects.json', 'server/Cargo.toml', '/docs/osrs/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    # Serves dist/ on 8080, the port the image exposes.
+    server-dev:
+        command: 'cargo run -p kbve-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/kbve/web/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+

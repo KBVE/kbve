@@ -98,7 +98,7 @@ bento:
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -226,6 +226,16 @@ VSMs are cached and updated incrementally, reducing the performance cost of comp
 - **Forward Rendering** - Optional pipeline with MSAA support, useful for VR and mobile targets where anti-aliasing quality is critical.
 - **Path Tracer** - A reference ray tracer for offline-quality rendering, useful for architectural visualization and film production.
 
+### Reference: Stylized Post Process
+
+**[ymt3d/UE5-StylizedPostProcess](https://github.com/ymt3d/UE5-StylizedPostProcess)** is a stylized post-process material set for UE 5.1 and later.
+It covers non-photoreal looks such as cross-hatching and Kuwahara painterly filtering, plus distance-field shadow and soft normal decal effects added in v1.09, and shows use with Lyra.
+It is a useful reference for stylized rendering beside our own post-process work (KBVEPostShader).
+
+- **Setup:** shipped as a whole project; the assets live under `Content/3Dnchu`, which can be copied out on its own.
+- **Lumen:** recommended. The project forces SSAO on, so classic SSAO still runs alongside Lumen.
+- **License:** MIT.
+
 </BentoProse>
 
 <BentoProse id="world-building" eyebrow="Large worlds" heading="World Building">
@@ -248,6 +258,16 @@ Results can be generated at edit time or at runtime for dynamic environments.
 
 The Landscape system handles large-scale outdoor terrain with heightmap-based geometry, multi-layer material painting, and foliage placement.
 Landscapes support LOD streaming and can span kilometers while maintaining reasonable memory and draw call budgets.
+
+### Reference: ALIS
+
+**[fallintodusk/alis](https://github.com/fallintodusk/alis)** is an open-source Unreal Engine 5 world-generation framework and survival-game prototype.
+It rebuilds real geography as playable, streamed worlds through a modular, data-driven pipeline, with game composition, runtime and editor plugins, docs, and tooling in separate parts of the repository.
+It is a useful reference for world generation from real-world data, streaming large worlds, and plugin-based game architecture.
+
+- **Engine:** UE 5.8 (`EngineAssociation` in its `.uproject`).
+- **Status:** in active development; its public worlds are functional showcases, not finished city art.
+- **License:** per component, set by its `LICENSE` policy; Unreal Engine, Marketplace content and third-party datasets keep their own terms. Check a file's terms before reusing it.
 
 </BentoProse>
 
@@ -374,6 +394,13 @@ Unreal Engine supports deployment to a wide range of platforms from a single pro
 Projects are packaged through the editor or command line using `UnrealBuildTool` and `RunUAT`.
 Packaging produces a standalone build with cooked content optimized for the target platform.
 
+<Aside type="tip" title="Steam and Epic achievements">
+- Test in a Standalone Game window with the Steam client signed in; Steam never authenticates in Play-In-Editor.
+- Declare Steam achievements in `DefaultEngine.ini` as `Achievement_0_Id`, `Achievement_1_Id`, … with no gaps and casing that matches Steamworks exactly, or the unlock fails silently.
+- One build serves both stores: the Epic launcher passes `-EpicPortal`, so check `FCommandLine` at boot and select EOS, leaving Steam for normal launches.
+- Queue unlocks until the online subsystem reports login complete, with a local `SaveGame` fallback, or unlocks made in the first seconds are dropped.
+</Aside>
+
 </BentoProse>
 
 <BentoProse id="cicd" eyebrow="Automated builds" heading="CICD">
@@ -385,87 +412,19 @@ Common CI tasks include compiling the project, cooking content, running automate
 Unreal builds require significant disk space and memory. Plan CI runner specs accordingly — expect 50+ GB disk and 16+ GB RAM for non-trivial projects.
 </Aside>
 
-### KBVE Unreal CI/CD Pipeline
+### KBVE Server Builds
 
-The KBVE monorepo runs two Unreal Engine workflows:
-
-- **`.github/workflows/ci-unreal.yml`** — Dispatch router (receives workflow_dispatch calls)
-- **`.github/workflows/utils-unreal-build.yml`** — Worker (game, server, win-setup, mac-setup modes)
-
-#### Server Build Flow
-
-Server builds produce dedicated server binaries for deployment to Agones fleets.
+`services/rows/scripts/deploy-server.ps1` builds a dedicated server on a Windows workstation and uploads it:
 
 <Steps>
 
-1. **Extract version** from `version.toml` and `manifest_version` input
-2. **Clone external repo** (if `external_repo_url` set) or use monorepo path
-3. **Build server target** via UBT (`-Server -TargetType=Server -Configuration=Shipping`)
-4. **Package to `/tmp/ue5-build-output/LinuxServer/`**
-5. **Deploy to PVC** at `/mnt/longhorn/ows-server/${TARGET}/${VERSION}/`
-6. **Symlink latest** (`ln -sfn ${VERSION} /mnt/longhorn/ows-server/${TARGET}/latest`)
-7. **Prune old versions** — keep 3 newest by semver, protect `latest` target
+1. **Build** — `RunUAT BuildCookRun` cross-compiles and cooks the Linux server target.
+2. **Upload** — the packaged `LinuxServer` directory is copied to the root of the `ows-server-build` volume, as `<version>/LinuxServer`.
+3. **Link** — a `latest` symlink at the volume root is pointed at that version, by the absolute path `/mnt/ows-server/<version>` the upload pod mounts it at.
 
 </Steps>
 
-**Prune Strategy:**
-
-The prune step uses `sort -V -r` (semver descending) to keep the 3 newest versions for rollback.
-It protects the `latest` symlink target and skips versions with `.nfs*` files (active servers).
-
-```bash
-# Example: versions 0.3.24, 0.3.25, 0.3.26, 0.3.27, 0.3.28
-# Keep: 0.3.28, 0.3.27, 0.3.26
-# Prune: 0.3.25, 0.3.24 (unless in use)
-```
-
-**Fleet Integration:**
-
-Agones gameserver pods mount the PVC at `/server` with `subPath: ${TARGET}` (e.g., `chuckServer`).
-The pod looks for `/server/latest/LinuxServer/${TARGET}.sh` to start the server.
-
-#### Game Build Flow
-
-Game builds produce packaged client binaries for Windows, macOS, Linux, and mobile platforms.
-
-<Steps>
-
-1. **Extract version** from `version.toml`
-2. **Clone external repo** or use monorepo path
-3. **Build client target** for each platform in `build_targets` (Win64, Linux, Mac)
-4. **Cook content** for each target configuration
-5. **Package to artifacts** (zip per platform)
-6. **Upload to itch.io** (if `deploy_to_itch` enabled)
-7. **Create GitHub release** with platform zips
-
-</Steps>
-
-**Version Sync:**
-
-Client and server versions are kept in sync via `ci-dispatch-manifest.json`.
-Each Unreal game entry has a single `version` field used for both client and server builds.
-
-```json
-{
-  "key": "unreal_chuck_beta",
-  "version": "0.3.28",
-  "engine": {
-    "server_target": "chuckServer",
-    "server_config": "Shipping",
-    "client_config": "Shipping"
-  }
-}
-```
-
-**LFS Routing:**
-
-Projects using external repos (e.g., `chuck` at `github.com/kbve/chuck`) store LFS blobs on Forgejo (`git.kbve.com/KBVE/chuck.git`).
-The `kbve.sh -lfs` router injects `-c lfs.url=...` to override `.lfsconfig` per project.
-
-```bash
-./kbve.sh -lfs chuck pull
-./kbve.sh -lfs chuck push origin dev
-```
+The Agones fleets under `kube/agones/rows-tenants` do not run that upload. They claim the same volume but mount only one subdirectory of it at `/server`: `chuckServer` for the beta fleet, `chuckServerProd` for prod. A build has to be placed in that subdirectory before its fleet can start it.
 
 </BentoProse>
 
@@ -492,12 +451,12 @@ The engine supports several module types: `Runtime`, `Editor`, `DeveloperTool`, 
 
 <BentoProse id="kbve-plugins" eyebrow="In-house tooling" heading="KBVE Plugins">
 
-KBVE maintains a collection of open-source Unreal Engine plugins at `packages/unreal/` in the monorepo.
-All plugins follow a consistent structure: `.uplugin` descriptor, `version.toml` for versioning, `Source/` with `Public/` and `Private/` directories, and `ThirdParty/` for vendored libraries with their licenses.
+KBVE maintains a collection of open-source Unreal Engine plugins under `unreal/` in the monorepo, one directory per plugin.
+Each has a `.uplugin` descriptor, a `version.toml`, and its modules under `Source/`; those that wrap a library vendor it under `ThirdParty/`.
 
 ### KBVETinyBVH
 
-A runtime plugin wrapping [jbikker/tinybvh](https://github.com/jbikker/tinybvh) v1.6.7, a single-header BVH (Bounding Volume Hierarchy) construction and traversal library for ray tracing.
+A runtime plugin wrapping [jbikker/tinybvh](https://github.com/jbikker/tinybvh) v1.8.0, a single-header BVH (Bounding Volume Hierarchy) construction and traversal library for ray tracing.
 TinyBVH provides data structures for rapidly finding ray-triangle intersections in virtual scenes.
 
 **Features:**
@@ -534,97 +493,6 @@ bvh.Intersect(ray);
 ```
 
 **License:** MIT (included at `ThirdParty/tinybvh/LICENSE`)
-
-### KBVEUnrealMCP
-
-An editor-only plugin that exposes a WebSocket JSON command server for AI-assisted Unreal Engine development.
-Any external MCP (Model Context Protocol) bridge — Python, TypeScript, or Node.js — can connect to the plugin and control the editor programmatically.
-Targets UE 5.7+.
-
-**Architecture:**
-
-```
-[AI Client] --MCP--> [External Bridge] --TCP (JSON\n)--> [KBVEUnrealMCP Plugin]
-                                                              |
-                                                  TMap<FString, Handler> dispatch
-                                                              |
-                                                  GameThread UE API execution
-```
-
-The plugin runs a TCP server on port `9777` (configurable in Project Settings under KBVE Unreal MCP).
-Clients connect via TCP and send newline-delimited JSON (`\n` terminated).
-All handler methods are dispatched via a `TMap`-based registry for O(1) lookup.
-Every UE API call is marshaled to the GameThread via `AsyncTask` for thread safety.
-Verified compiling on UE 5.7.4 (Mac, universal binary).
-
-**JSON Protocol:**
-
-```json
-// Request
-{ "id": "uuid", "method": "actor.spawn", "params": { "class_path": "/Script/Engine.PointLight", "location": [0, 0, 200] } }
-
-// Response
-{ "id": "uuid", "success": true, "result": { "actor_name": "PointLight_0", "actor_label": "PointLight_0" } }
-
-// Error
-{ "id": "uuid", "success": false, "error": { "code": "NOT_FOUND", "message": "Actor not found" } }
-```
-
-**Implemented Handler Domains (28 domains, 170+ methods):**
-
-| Domain | Methods | Status |
-|--------|---------|--------|
-| `actor.*` | spawn, delete, find, list, get/set_transform, get/set_property, duplicate, batch_transform, attach, detach, add_component | Complete |
-| `blueprint.*` | create, add/remove_component, list_components, set_component_property, add/remove_variable, add_function_node, add_event_node, connect_nodes, disconnect_pin, set_pin_default, delete_node, set_default, reparent, validate, compile, get_graph, snapshot_graph, diff_graph, restore_graph | Complete |
-| `asset.*` | search, get_info, get_references, get_dependents, list, validate | Complete |
-| `level.*` | get_info, list_levels, open, save, get_world_outliner | Complete |
-| `console.*` | execute (with safety validation), get_log | Complete |
-| `viewport.*` | get/set_camera, take_screenshot, focus_actor | Complete |
-| `python.*` | execute, evaluate | Complete |
-| `material.*` | create, modify, apply, get_info, set_parameter, create_instance | Complete |
-| `lighting.*` | spawn_light, set_properties, build_lighting, get_info | Complete |
-| `navigation.*` | rebuild_navmesh, test_path, get_info | Complete |
-| `physics.*` | set_properties, enable_simulation, get_info, add_constraint | Complete |
-| `performance.*` | get_stats, profile_gpu, get_memory_info | Complete |
-| `audio.*` | spawn_source, set_properties, play, stop, get_info | Complete |
-| `input.*` | create_action, create_mapping, bind_action, get_info | Complete |
-| `spline.*` | create, add_point, set_properties, get_info | Complete |
-| `codeanalysis.*` | analyze_class, find_references, search_code, get_hierarchy, list_classes, list_functions, list_properties | Complete |
-| `network.*` | set_replication, get_info | Complete |
-| `geometry.*` | create_procedural_mesh (basic shapes), get_info | Complete |
-| `ai.*` | create_behavior_tree, set_blackboard, get_info | Complete |
-| `animation.*` | create_anim_bp, set_sequence, add_notify, get_tracks | Complete |
-| `niagara.*` | create_system, activate, deactivate, set_parameter, get_info | Complete |
-| `gameplay.*` | create_interaction, get_info (tags, GAS, trigger volumes) | Complete |
-| `editor.*` | undo, redo, select, get_selection, rename_asset, delete_asset, find_in_radius, raycast, set_label, set_folder, add/remove_tag, find_by_tag | Complete |
-| `foliage.*` | paint (radial scatter with ground snap), remove (area clear), get_info (type/instance counts) | Complete |
-| `placement.*` | grid (rows x cols), circle (radial with face_center), scatter (random with ground snap + scale), along_spline (evenly distributed) | Complete |
-| `streaming.*` | list_levels (persistent + streaming), load_level, unload_level, set_visibility | Complete |
-| `landscape.*` | sculpt, flatten, smooth, get_info | Partial |
-| `widget.*` | create, set_property, get_info | Partial |
-| `mcp.*` | ping, list_methods, server_info | Complete |
-
-**Safety features:**
-- Console command denylist (blocks `exit`, `quit`, `RestartEditor`, `crash` by default)
-- Python execution toggle
-- Path validation to prevent writes outside the project directory
-- Configurable rate limiting
-
-**Implementation Roadmap:**
-
-The following methods are registered but return `NOT_IMPLEMENTED`. Each is tracked for future PRs:
-
-| Domain | Stubbed Methods | Reason |
-|--------|----------------|--------|
-| `landscape.*` | paint_layer | Weight map painting requires layer info setup |
-| `widget.*` | add_element, bind_event, add_to_viewport, remove | UMG widget tree manipulation + PIE-only viewport ops |
-| `animation.*` | add_state, add_transition | AnimGraph state machine node manipulation is version-sensitive |
-| `gameplay.*` | add_ability, add_attribute | GAS is an optional plugin; needs conditional loading |
-| `network.*` | create_session | Depends on project-specific online subsystem config |
-| `geometry.*` | set_vertices | Requires ProceduralMeshComponent plugin |
-| `ai.*` | add_task | BT graph node editing requires specialized graph API |
-
-**License:** Part of the KBVE monorepo (MIT)
 
 ### Custom Editor Extensions
 
@@ -677,8 +545,6 @@ Used in production by Hazelight Studios (*It Takes Two*, *A Way Out*) for rapid 
 | **KBVEZstd** | Zstandard 1.5.7 — fast lossless compression | BSD 3-Clause |
 | **KBVESQLite** | SQLite — embedded SQL database | Public Domain |
 | **KBVEYYJson** | yyjson — fast JSON parser | MIT |
-| **KBVELibGit** | libgit2 — Git repository management from the editor | GPL-2.0 with linking exception |
-| **KBVEWASM** | WebAssembly runtime integration | Various |
 | **UEDevOps** | DevOps toolkit: telemetry, error reporting, GitHub integration | KBVE (MIT) |
 
 </BentoProse>
@@ -693,8 +559,7 @@ Used in production by Hazelight Studios (*It Takes Two*, *A Way Out*) for rapid 
 ### Visual Studio Build Tools (Offline Install)
 
 UE5 requires Visual Studio Build Tools for C++ compilation. On a headless Windows VM
-without internet reliability (Cilium masquerade NAT drops long connections), use the
-offline layout approach:
+without reliable internet, use the offline layout approach:
 
 <Steps>
 
@@ -719,7 +584,7 @@ offline layout approach:
      --includeRecommended
    ```
 
-3. **Transfer the layout** to the VM via the sidecar HTTP proxy or PVC mount.
+3. **Transfer the layout** to the VM via a PVC mount.
 
 4. **Install from the layout** inside the VM:
 
@@ -766,7 +631,7 @@ VNC or RDP.
 
 ### winget (Windows Package Manager)
 
-For VMs with internet access (or via sidecar proxy):
+For VMs with internet access:
 
 ```powershell
 # Install Git
@@ -779,75 +644,12 @@ winget install --id Microsoft.VisualStudioCode -e --source winget
 winget install --id Microsoft.VisualStudio.2022.BuildTools -e --source winget
 ```
 
-<Aside type="tip" title="Issue #9328">
-    Downloads on KubeVirt VMs drop due to Cilium VXLAN masquerade NAT.
-    Use the sidecar HTTP proxy with aria2c for reliable large downloads.
-    See [issue #9328](https://github.com/KBVE/kbve/issues/9328).
-</Aside>
-
-</BentoProse>
-
-<BentoProse id="macos-vm-tooling" eyebrow="Headless macOS" heading="macOS VM Tooling (KubeVirt)">
-
-<Aside type="caution" title="Apple EULA">
-    macOS VMs must run on genuine Apple hardware (Mac Pro, Mac Mini, etc.)
-    per Apple's EULA. Only deploy on Apple-branded physical hosts.
-</Aside>
-
-### Status: Not Yet Provisioned
-
-The macOS KubeVirt VM (`macos-builder`) manifest exists but hasn't been set up yet.
-Uses the [OSX-KVM](https://github.com/kholia/OSX-KVM) approach for KVM-based macOS.
-
-### Provisioning Checklist
-
-- [ ] Apple hardware node added to cluster (Mac Mini / Mac Pro with Talos)
-- [ ] Upload macOS install image via virtctl (`BaseSystem.img`)
-- [ ] Install macOS via VNC (`virtctl vnc macos-builder -n angelscript`)
-- [ ] Install Xcode + Command Line Tools
-- [ ] Install GitHub Actions runner (label: `UE5-Mac`)
-- [ ] Configure download-proxy access for large downloads
-- [ ] Test UE5 source build (`GenerateProjectFiles.sh` + `xcodebuild`)
-
-### Required Tools (inside macOS VM)
-
-| Tool | Purpose | Size |
-|------|---------|------|
-| Xcode | Metal shader compiler, iOS/macOS SDK | ~13GB |
-| Command Line Tools | `clang`, `make`, `git` without full Xcode | ~3GB |
-| Homebrew | Package manager for cmake, ninja, etc. | ~500MB |
-| GitHub Actions Runner | Self-hosted runner for CI jobs | ~200MB |
-
-### Xcode Installation (Offline via download-proxy)
-
-```bash
-# Stage Xcode .xip on the download proxy (from a machine with Apple ID auth)
-# Then inside the macOS VM:
-curl http://download-proxy.angelscript.svc:8080/Xcode_16.2.xip -o /tmp/Xcode.xip
-xip -x /tmp/Xcode.xip -C /Applications/
-sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
-xcodebuild -license accept
-```
-
-### CI Workflow
-
-The `ci-unreal.yml` workflow (`task: mac-setup`, routes to `utils-unreal-build.yml` mode `mac-setup`) follows the same two-job pattern as Windows:
-1. **Linux runner**: stages downloads via download-proxy (aria2c)
-2. **macOS VM runner**: installs from staged files on the shared PVC
-
-### Challenges
-
-- Xcode download requires Apple Developer account authentication
-- Metal shader compilation needs GPU passthrough (not available on non-Apple hosts)
-- Same masquerade NAT issue as Windows — use download-proxy
-- OSX-KVM requires specific CPU feature flags (`invtsc`, `vmx`, `avx2` — already configured)
-
 </BentoProse>
 
 </BentoDoc>
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

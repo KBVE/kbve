@@ -1,0 +1,90 @@
+---
+title: Zombie
+template: splash
+description: |
+    Minecraft Zombie: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zombie
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 150
+    ref: zombie
+    slug: zombie
+    display_name: Zombie
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    armor: 2
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: zombie_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 2
+        -   ref: iron_ingot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: carrot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: potato
+            condition: killed by a player or tamed wolf; not killed while on fire or with Fire Aspect; 2.5% chance
+        -   ref: baked_potato
+            condition: killed by a player or tamed wolf; killed while on fire; 2.5% chance
+        -   ref: red_mushroom
+            count:
+                min: 0
+                max: 1
+            condition: Only if riding a zombie horse
+        -   ref: zombie_head
+            condition: Only when killed by a charged creeper
+        -   ref: music_disc_lava_chicken
+            condition: killed by a player or tamed wolf; Only if the zombie is a baby and is riding a chicken
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Zombies are the common undead monster of the overworld, spawning in darkness on land and homing in on you from far away. They also go after villagers and iron golems, burn in direct sunlight, and some carry gear picked up from the ground. On Hard some call in reinforcements when hurt and a few can break wooden doors. A zombie that kills a villager can turn it into a zombie villager.
+        lore: |
+            They never tire, never hurry, and never quite stop knocking.
+    faq:
+        -   question: Where do zombies spawn?
+            answer: |
+                In the overworld wherever it is fully dark, such as caves and unlit ground at night, usually in groups. They also come out of monster room spawners, trial spawners and village sieges.
+        -   question: What do zombies drop?
+            answer: |
+                Rotten flesh most often. When a player or tamed wolf kills one it may also drop an iron ingot, carrot or potato, and a charged creeper blast leaves a zombie head.
+        -   question: Do zombies burn in sunlight?
+            answer: |
+                Yes, unless they wear a helmet, stand in water or sit under cover. Daylight is a good time to clear them out.
+        -   question: How do I keep zombies out?
+            answer: |
+                Light up the ground around your base so they cannot spawn there, and close it off with a door. Only a fraction of zombies can break wooden doors, and only on Hard.
+    wiki:
+        url: https://minecraft.wiki/w/Zombie?oldid=3299486
+        revision_id: 3299486
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

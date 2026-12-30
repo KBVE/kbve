@@ -1,0 +1,103 @@
+---
+title: Diamond Sword
+template: splash
+description: |
+    Diamond Sword — high-tier melee weapon. 7 attack damage, 1561
+    durability. Accepts every melee enchant.
+sidebar:
+    label: Diamond Sword
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 829
+    ref: diamond_sword
+    slug: diamond-sword
+    content_rev: 1
+    display_name: Diamond Sword
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 1561
+    tier: diamond
+    damage:
+        attack_damage: 7
+        attack_speed: 1.6
+    enchants:
+        allowed:
+            - sharpness
+            - smite
+            - bane_of_arthropods
+            - knockback
+            - fire_aspect
+            - looting
+            - sweeping_edge
+            - unbreaking
+            - mending
+            - vanishing_curse
+    tags:
+        - melee
+        - tier_diamond
+    recipes:
+        - kind: shaped
+          station: crafting_table
+          yields: 1
+          width: 1
+          height: 3
+          ingredients:
+              - ref: diamond
+                qty: 1
+                row: 0
+                col: 0
+              - ref: diamond
+                qty: 1
+                row: 1
+                col: 0
+              - ref: stick
+                qty: 1
+                row: 2
+                col: 0
+    drop_sources:
+        - vindicator
+        - piglin_brute
+    about:
+        description: |
+            The Diamond Sword is a mid-late game weapon crafted from two
+            diamonds and a stick. Deals 7 base attack damage with a 1.6
+            attack speed, putting it just below Netherite in raw damage.
+        lore: |
+            For decades the meta — until Netherite displaced it. Still
+            the cheapest blade that can carry a full enchant stack.
+    faq:
+        - question: How do I make a Diamond Sword?
+          answer: |
+              Stack two diamonds above one stick in a crafting grid. It
+              also drops from loot in Bastion Remnants and End Cities, and
+              weaponsmith villagers may trade one for emeralds.
+        - question: How much damage and durability does it have?
+          answer: |
+              7 attack damage with a 1.6 attack speed in Java Edition, and
+              1561 durability before it breaks.
+        - question: Which enchantments can it take?
+          answer: |
+              Sharpness, Smite, Bane of Arthropods, Knockback, Fire
+              Aspect, Looting, Sweeping Edge, Unbreaking, Mending, and
+              Curse of Vanishing. Sharpness, Smite, and Bane of Arthropods
+              are mutually exclusive.
+        - question: How do I repair it?
+          answer: |
+              Combine two damaged swords in a grid, use an anvil with
+              diamonds, or apply the Mending enchantment to repair it with
+              experience orbs.
+        - question: Any handy quirks?
+          answer: |
+              It instantly breaks bamboo and cobwebs, and it can be
+              upgraded to a Netherite Sword at a smithing table.
+    data_version: "1.21.5"
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

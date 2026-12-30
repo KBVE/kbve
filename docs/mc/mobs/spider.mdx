@@ -1,0 +1,78 @@
+---
+title: Spider
+template: splash
+description: |
+    Minecraft Spider: vanilla 1.21.11 mob record.
+sidebar:
+    label: Spider
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 124
+    ref: spider
+    slug: spider
+    display_name: Spider
+    kind: neutral
+    behavior: Neutral (If light level 12 or more) Hostile (if light level 11 or less)
+    max_health:
+        min: 16
+        max: 16
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    movement_speed: 0.3
+    width: 1.4
+    height: 0.9
+    spawn_egg: spider_spawn_egg
+    drops:
+        -   ref: string
+            count:
+                min: 0
+                max: 2
+        -   ref: spider_eye
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player
+    tags:
+        - monster
+        - arthropod
+    about:
+        description: |
+            A fast, wall-climbing arachnid that lurks in dark places. In bright light it leaves you alone unless you strike first, but in dim light it attacks on sight. Spiders climb up any wall in their way to get to you, though they cannot climb across a ceiling. They drop string, and a spider eye when a player kills them.
+        lore: |
+            Eight legs, no walls, and the whole night to itself.
+    faq:
+        -   question: Are spiders hostile?
+            answer: |
+                Only sometimes. In bright light they ignore you unless you strike first, but where the light is dim they attack on sight.
+        -   question: What do spiders drop?
+            answer: |
+                String, up to two, and sometimes a spider eye when a player kills them.
+        -   question: Can spiders climb walls?
+            answer: |
+                Yes, they scale solid walls, so a wall alone will not keep them out. They do not climb the underside of blocks, so an overhang helps.
+        -   question: Where do I find them?
+            answer: |
+                In dark places in the Overworld, including monster rooms and woodland mansions, where spawners produce them.
+    wiki:
+        url: https://minecraft.wiki/w/Spider?oldid=3298982
+        revision_id: 3298982
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

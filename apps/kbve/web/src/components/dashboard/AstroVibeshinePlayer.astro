@@ -1,0 +1,740 @@
+---
+import ReactVibeshinePlayer from '@/components/dashboard/ReactVibeshinePlayer';
+
+interface Props {
+	machine: string;
+	detail: string;
+}
+const { machine, detail } = Astro.props;
+---
+
+<div class="vibeshine-machine not-content" data-vibeshine-machine>
+	<header class="vibeshine-machine__bar">
+		<a href="/dashboard/vm/">Machines</a>
+		<span aria-hidden="true">/</span>
+		<strong>{machine}</strong>
+		<span class="vibeshine-machine__detail">{detail}</span>
+		<button
+			type="button"
+			class="vibeshine-btn vibeshine-machine__toggle"
+			data-vm-toggle
+			aria-controls="vibeshine-machine-panel"
+			aria-expanded="true">
+			Apps
+		</button>
+	</header>
+	<div class="vibeshine-machine__body">
+		<div class="vibeshine-machine__stream">
+			<ReactVibeshinePlayer client:only="react" />
+		</div>
+		<aside
+			class="vibeshine-machine__panel"
+			id="vibeshine-machine-panel"
+			aria-label="Apps on this machine">
+			<div class="vibeshine-host" data-vibeshine-host>
+				<div class="vibeshine-host__header">
+					<h3>Apps</h3>
+					<span
+						class="vibeshine-host__badge vibeshine-host__badge--down"
+						data-vh-badge>host unreachable</span>
+				</div>
+				<p class="vibeshine-host__error" data-vh-error hidden></p>
+				<div class="vibeshine-host__apps" data-vh-apps></div>
+				<div class="vibeshine-host__actions">
+					<button type="button" data-vh-refresh>Refresh</button>
+					<button type="button" data-vh-end disabled>
+						Disconnect everyone
+					</button>
+					<span
+						class="vibeshine-host__badge vibeshine-host__badge--up"
+						data-vh-session
+						hidden></span>
+				</div>
+				<p
+					class="vibeshine-host__note"
+					data-vh-stop-note
+					role="status"
+					hidden>
+				</p>
+				<section class="vibeshine-ops" data-vibeshine-ops={machine}>
+					<h3>Host</h3>
+					<dl class="vibeshine-ops__stats" data-vx-stats hidden></dl>
+					<div class="vibeshine-host__actions" data-vx-actions hidden>
+						<button type="button" data-vx-do="monitor" disabled>
+							Give monitor back
+						</button>
+						<button type="button" data-vx-do="restart" disabled>
+							Restart Vibeshine
+						</button>
+					</div>
+					<p
+						class="vibeshine-host__note"
+						data-vx-note
+						role="status"
+						hidden>
+					</p>
+				</section>
+			</div>
+		</aside>
+	</div>
+</div>
+
+<!-- Theatre is the default, set before first paint; without script the panel stays open. -->
+<script is:inline>
+	(() => {
+		const root = document.querySelector('[data-vibeshine-machine]');
+		if (!root || localStorage.getItem('vibeshine.panel') === 'open') return;
+		root.classList.add('vibeshine-machine--collapsed');
+		root.querySelector('[data-vm-toggle]')?.setAttribute('aria-expanded', 'false');
+	})();
+</script>
+
+<script>
+	void import('./vibeshineMount');
+
+	const KEY = 'vibeshine.panel';
+	const bind = () => {
+		const root = document.querySelector<HTMLElement>('[data-vibeshine-machine]');
+		const toggle = root?.querySelector<HTMLButtonElement>('[data-vm-toggle]');
+		if (!root || !toggle || root.dataset.vmBound) return;
+		root.dataset.vmBound = '1';
+		const apply = (collapsed: boolean) => {
+			root.classList.toggle('vibeshine-machine--collapsed', collapsed);
+			toggle.setAttribute('aria-expanded', String(!collapsed));
+		};
+		apply(localStorage.getItem(KEY) !== 'open');
+		toggle.addEventListener('click', () => {
+			const collapsed = !root.classList.contains('vibeshine-machine--collapsed');
+			localStorage.setItem(KEY, collapsed ? 'collapsed' : 'open');
+			apply(collapsed);
+		});
+		const measure = () =>
+			root.style.setProperty(
+				'--vm-top',
+				`${Math.round(root.getBoundingClientRect().top + window.scrollY)}px`,
+			);
+		measure();
+		window.addEventListener('resize', measure);
+	};
+	bind();
+	document.addEventListener('astro:page-load', bind);
+</script>
+
+<style is:global>
+	/* Hallmark · checked: 2026-12-13 · genre: modern-minimal (inferred) · shape: app screen
+	 * floor: 0 FAIL · fixed: 5 (7a, 26a, 39a, 48, 67) · structural: 0 printed
+	 * built: the project · redesign: polish · v2.0.0 */
+	/* Hallmark · waive 28b · the video is a live stream · there is no still frame to show before it plays, and the stage overlay names the host state until then */
+
+	:root {
+		--vs-surface: var(--sl-color-bg);
+		--vs-surface-hover: var(--sl-color-gray-6);
+		--vs-surface-active: var(--sl-color-gray-5);
+		--vs-surface-off: var(--sl-color-gray-6);
+		--vs-line: var(--sl-color-hairline);
+		--vs-line-strong: var(--sl-color-gray-5);
+		--vs-ink: var(--sl-color-white);
+		--vs-ink-muted: var(--sl-color-gray-3);
+		--vs-ink-off: var(--sl-color-gray-3);
+		--vs-accent: var(--sl-color-accent);
+		--vs-accent-hover: var(--sl-color-accent-high);
+		--vs-accent-active: var(--sl-color-accent-high);
+		--vs-accent-wash: var(--sl-color-accent-low);
+		--vs-on-accent: var(--sl-color-black);
+		--vs-ok: var(--kbve-status-healthy);
+		--vs-bad: var(--kbve-status-critical);
+		--vs-warn: var(--kbve-status-warning);
+		--vs-stage: #0b0c0b;
+		--vs-stage-ink: #f0f2f0;
+		--vs-stage-ink-muted: #a3aba3;
+		--vs-stage-key: #1f221f;
+		--vs-stage-key-active: #2e322e;
+		--vs-stage-line: #3a3f3a;
+		--vs-stage-bad: #f87171;
+		--vs-scrim: rgb(11 12 11 / 0.72);
+		--vs-scrim-strong: rgb(11 12 11 / 0.9);
+		--vs-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+		--vs-dur: 120ms;
+	}
+</style>
+
+<style>
+
+	.vibeshine-machine {
+		--vm-top: calc(var(--sl-nav-height, 3.5rem) + 3.25rem);
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+		padding: 0.5rem 1rem 1rem;
+	}
+
+	.vibeshine-machine__bar {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.875rem;
+		color: var(--vs-ink-muted);
+	}
+
+	.vibeshine-machine__bar a {
+		color: inherit;
+	}
+
+	.vibeshine-machine__bar strong {
+		color: var(--vs-ink);
+		font-family: var(--vs-mono);
+	}
+
+	.vibeshine-machine__detail {
+		margin-left: auto;
+	}
+
+	.vibeshine-machine__body {
+		display: grid;
+		gap: 1rem;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.vibeshine-machine__toggle {
+		display: none;
+	}
+
+	@media (min-width: 1100px) {
+		.vibeshine-machine {
+			height: calc(100dvh - var(--vm-top));
+			min-height: 28rem;
+		}
+
+		.vibeshine-machine__body {
+			flex: 1;
+			min-height: 0;
+			grid-template-columns: minmax(0, 1fr) 18rem;
+			grid-template-rows: minmax(0, 1fr);
+		}
+
+		.vibeshine-machine--collapsed .vibeshine-machine__body {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.vibeshine-machine--collapsed .vibeshine-machine__panel {
+			display: none;
+		}
+
+		.vibeshine-machine__toggle {
+			display: inline-flex;
+		}
+
+		.vibeshine-machine__toggle[aria-expanded='true'] {
+			background: var(--vs-accent-wash);
+			border-color: var(--vs-accent);
+		}
+
+		.vibeshine-machine__stream {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+		}
+
+		/* The picture is as large as its 16:9 fits in what the controls leave. */
+		.vibeshine-machine__stream :global(.vibeshine-player) {
+			flex: 1;
+			min-height: 0;
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			grid-template-rows: minmax(0, 1fr) auto;
+			align-items: center;
+			column-gap: 1rem;
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player__screen) {
+			grid-column: 1 / -1;
+			height: 100%;
+			min-height: 0;
+			container-type: size;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player__stage) {
+			width: min(100cqw, 100cqh * 16 / 9);
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player__stage:fullscreen) {
+			width: 100%;
+			height: 100%;
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player__controls) {
+			grid-area: 2 / 1;
+			justify-content: flex-start;
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player__settings) {
+			grid-area: 2 / 2;
+			justify-content: flex-end;
+			margin-top: 0.75rem;
+		}
+
+		.vibeshine-machine__stream :global(.vibeshine-player > .vibeshine-player__meta) {
+			grid-column: 1 / -1;
+			margin: 0.5rem 0 0;
+		}
+
+		.vibeshine-machine__panel {
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+			overflow-y: auto;
+		}
+	}
+
+	/* One button for the page: the bar toggle, the player controls and the host panel. */
+	:global(.vibeshine-btn),
+	:global(.vibeshine-player__controls button),
+	:global(.vibeshine-host button) {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-height: 2.25rem;
+		padding: 0 0.9rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--vs-line-strong);
+		background: var(--vs-surface);
+		color: var(--vs-ink);
+		font: inherit;
+		font-size: 0.875rem;
+		line-height: 1;
+		white-space: nowrap;
+		cursor: pointer;
+		transition:
+			background-color var(--vs-dur) ease-out,
+			border-color var(--vs-dur) ease-out,
+			color var(--vs-dur) ease-out;
+	}
+
+	:global(.vibeshine-btn:hover),
+	:global(.vibeshine-player__controls button:hover),
+	:global(.vibeshine-host button:hover) {
+		background: var(--vs-surface-hover);
+	}
+
+	:global(.vibeshine-btn:active),
+	:global(.vibeshine-player__controls button:active),
+	:global(.vibeshine-host button:active) {
+		background: var(--vs-surface-active);
+	}
+
+	:global(.vibeshine-btn:focus-visible),
+	:global(.vibeshine-player__controls button:focus-visible),
+	:global(.vibeshine-host button:focus-visible),
+	:global(.vibeshine-player__settings select:focus-visible),
+	:global(.vibeshine-kbd__key:focus-visible),
+	.vibeshine-machine__bar a:focus-visible {
+		outline: 2px solid var(--vs-accent);
+		outline-offset: 2px;
+		transition: none;
+	}
+
+	:global(.vibeshine-player__controls button[aria-pressed='true']) {
+		background: var(--vs-accent-wash);
+		border-color: var(--vs-accent);
+	}
+
+	:global(.vibeshine-player__controls .vibeshine-btn--primary) {
+		background: var(--vs-accent);
+		border-color: var(--vs-accent);
+		color: var(--vs-on-accent);
+		font-weight: 600;
+	}
+
+	:global(.vibeshine-player__controls .vibeshine-btn--primary:hover) {
+		background: var(--vs-accent-hover);
+	}
+
+	:global(.vibeshine-player__controls .vibeshine-btn--primary:active) {
+		background: var(--vs-accent-active);
+	}
+
+	:global(.vibeshine-player__controls .vibeshine-btn--danger) {
+		color: var(--vs-bad);
+		border-color: currentColor;
+	}
+
+	:global(.vibeshine-player__controls .vibeshine-btn--end) {
+		margin-left: auto;
+	}
+
+	:global(.vibeshine-btn:disabled),
+	:global(.vibeshine-player__controls button:disabled),
+	:global(.vibeshine-host button:disabled),
+	:global(.vibeshine-player__controls .vibeshine-btn--primary:disabled) {
+		background: var(--vs-surface-off);
+		border-color: var(--vs-line);
+		color: var(--vs-ink-off);
+		font-weight: 400;
+		cursor: not-allowed;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		:global(.vibeshine-btn),
+		:global(.vibeshine-player__controls button),
+		:global(.vibeshine-host button) {
+			transition: none;
+		}
+	}
+
+	.vibeshine-host {
+		border: 1px solid var(--vs-line);
+		border-radius: 0.75rem;
+		padding: 1rem 1.25rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+
+	.vibeshine-host__header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+
+	.vibeshine-host__header h3 {
+		margin: 0;
+		font-size: 1rem;
+	}
+
+	:global(.vibeshine-host__badge) {
+		font-size: 0.75rem;
+		padding: 0.2rem 0.6rem;
+		border-radius: 999px;
+		border: 1px solid var(--vs-line-strong);
+	}
+
+	:global(.vibeshine-host__badge--up) {
+		color: var(--vs-ok);
+		border-color: currentColor;
+	}
+
+	:global(.vibeshine-host__badge--down) {
+		color: var(--vs-bad);
+		border-color: currentColor;
+	}
+
+	.vibeshine-host__error {
+		color: var(--vs-bad);
+		font-size: 0.875rem;
+		margin: 0;
+	}
+
+	.vibeshine-host__note {
+		color: var(--vs-warn);
+		font-size: 0.875rem;
+		margin: 0;
+	}
+
+	.vibeshine-host__note[data-bad] {
+		color: var(--vs-bad);
+	}
+
+	.vibeshine-ops {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--vs-line);
+	}
+
+	.vibeshine-ops h3 {
+		margin: 0;
+		font-size: 1rem;
+	}
+
+	.vibeshine-ops__stats {
+		margin: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.5rem 1rem;
+		font-size: 0.875rem;
+	}
+
+	.vibeshine-ops [data-vx-actions][hidden],
+	.vibeshine-ops__stats[hidden] {
+		display: none;
+	}
+
+	/* Filled in by the binder, so it carries no scope attribute. */
+	.vibeshine-ops__stats :global(dt) {
+		font-size: 0.75rem;
+		opacity: 0.75;
+	}
+
+	.vibeshine-ops__stats :global(dd) {
+		margin: 0;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.vibeshine-host__apps {
+		/* Holds the loading line and a short list so the actions row does not drop on first fetch. */
+		min-height: 4.5rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.5rem;
+	}
+
+	/* Rows are injected by the binder, so they carry no scope attribute. */
+	:global(.vibeshine-host__app--running) {
+		border-color: var(--vs-ok);
+	}
+
+	:global(.vibeshine-host__live) {
+		color: var(--vs-ok);
+		font-size: 0.75rem;
+	}
+
+	:global(.vibeshine-host button.vibeshine-host__stop:not(:disabled)) {
+		color: var(--vs-bad);
+	}
+
+	:global(.vibeshine-host button[aria-busy="true"]) {
+		cursor: progress;
+	}
+
+	:global(.vibeshine-host__app) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.5rem 0.75rem;
+		border: 1px solid var(--vs-line);
+		border-radius: 0.5rem;
+	}
+
+	.vibeshine-host__actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	:global(.vibeshine-player__screen) {
+		position: relative;
+	}
+
+	:global(.vibeshine-player__stage) {
+		position: relative;
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		background: var(--vs-stage);
+		border-radius: 0.75rem;
+		overflow: hidden;
+		outline: none;
+		touch-action: none;
+	}
+
+	:global(.vibeshine-player__stage:focus-visible) {
+		box-shadow: inset 0 0 0 2px var(--vs-accent);
+	}
+
+	:global(.vibeshine-player__stage:fullscreen) {
+		aspect-ratio: auto;
+		border-radius: 0;
+	}
+
+	:global(.vibeshine-player__video) {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	:global(.vibeshine-player__overlay) {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		color: var(--vs-stage-ink);
+		text-align: center;
+		padding: 1rem;
+		background: rgb(0 0 0 / 0.75);
+	}
+
+	:global(.vibeshine-player__unmute) {
+		position: absolute;
+		top: 0.75rem;
+		right: 0.75rem;
+		min-height: 2.75rem;
+		padding: 0.5rem 1rem;
+		border-radius: 999px;
+		border: 0;
+		background: #fbbf24;
+		color: #18181b;
+		font-size: 0.875rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	:global(.vibeshine-player__hint) {
+		position: absolute;
+		left: 50%;
+		bottom: 1rem;
+		transform: translateX(-50%);
+		padding: 0.35rem 0.9rem;
+		border-radius: 999px;
+		background: var(--vs-scrim);
+		color: var(--vs-stage-ink);
+		font-size: 0.8125rem;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	:global(.vibeshine-player__hint--top) {
+		top: 1rem;
+		bottom: auto;
+	}
+
+	:global(.vibeshine-player__stats) {
+		position: absolute;
+		top: 0.5rem;
+		left: 0.5rem;
+		padding: 0.35rem 0.5rem;
+		border-radius: 0.375rem;
+		background: var(--vs-scrim);
+		color: var(--vs-stage-ink);
+		font-family: var(--vs-mono);
+		font-size: 0.6875rem;
+		line-height: 1.35;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
+	:global(.vibeshine-player__error) {
+		color: var(--vs-bad);
+		font-size: 0.875rem;
+	}
+
+	:global(.vibeshine-player__meta) {
+		color: var(--vs-ink-muted);
+		font-size: 0.8125rem;
+	}
+
+	:global(.vibeshine-player__overlay .vibeshine-player__meta) {
+		color: var(--vs-stage-ink-muted);
+	}
+
+	:global(.vibeshine-player__overlay .vibeshine-player__error) {
+		color: var(--vs-stage-bad);
+	}
+
+	:global(.vibeshine-player__controls) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 0.75rem;
+	}
+
+	:global(.vibeshine-player__settings) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem;
+		margin-top: 0.75rem;
+	}
+
+	:global(.vibeshine-player__settings label) {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--vs-ink-muted);
+		font-size: 0.8125rem;
+	}
+
+	:global(.vibeshine-player__settings select) {
+		min-height: 2rem;
+		padding: 0 0.5rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--vs-line-strong);
+		background: var(--vs-surface);
+		color: var(--vs-ink);
+		font-size: 0.8125rem;
+		cursor: pointer;
+	}
+
+	:global(.vibeshine-player__settings select:hover) {
+		background: var(--vs-surface-hover);
+	}
+
+	:global(.vibeshine-player__settings select:disabled) {
+		background: var(--vs-surface-off);
+		border-color: var(--vs-line);
+		color: var(--vs-ink-off);
+		cursor: not-allowed;
+	}
+
+	:global(.vibeshine-kbd) {
+		position: absolute;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.375rem;
+		background: var(--vs-scrim-strong);
+		border-top: 1px solid var(--vs-stage-line);
+		touch-action: none;
+		user-select: none;
+		-webkit-user-select: none;
+		-webkit-touch-callout: none;
+		z-index: 5;
+	}
+
+	:global(.vibeshine-kbd__row) {
+		display: flex;
+		gap: 0.25rem;
+	}
+
+	:global(.vibeshine-kbd__key) {
+		flex: 1 1 0;
+		min-width: 0;
+		min-height: 2.5rem;
+		padding: 0 0.25rem;
+		border-radius: 0.375rem;
+		border: 1px solid var(--vs-stage-line);
+		background: var(--vs-stage-key);
+		color: var(--vs-stage-ink);
+		font-size: 0.875rem;
+		line-height: 1;
+		white-space: nowrap;
+		overflow: hidden;
+		touch-action: none;
+		-webkit-tap-highlight-color: transparent;
+		cursor: pointer;
+	}
+
+	:global(.vibeshine-kbd__key:active) {
+		background: var(--vs-stage-key-active);
+	}
+
+	:global(.vibeshine-kbd__key--mod) {
+		background: var(--vs-stage);
+		color: var(--vs-stage-ink-muted);
+		font-size: 0.75rem;
+	}
+
+	:global(.vibeshine-kbd__key--active) {
+		background: var(--vs-accent);
+		border-color: var(--vs-accent);
+		color: var(--vs-on-accent);
+	}
+
+	:global(.vibeshine-kbd__key--close) {
+		flex-grow: 0.75;
+		color: var(--vs-stage-bad);
+	}
+</style>

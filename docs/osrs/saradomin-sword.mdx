@@ -1,0 +1,108 @@
+---
+title: Saradomin sword | OSRS Price Data
+template: splash
+description: "Saradomin sword is a members two-handed weapon requiring 70 Attack. High alch: 78,000 GP, GE limit: 8."
+osrs:
+  id: 11838
+  name: Saradomin sword
+  slug: saradomin-sword
+  examine: The incredible blade of an Icyene.
+  members: true
+  icon: Saradomin sword.png
+  value: 130000
+  lowalch: 52000
+  highalch: 78000
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: godsword
+    tier: high
+  properties:
+    release_date: "2013-10-17"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Wield
+      - Drop
+    alchable: true
+  equipment:
+    slot: 2h
+    weapon_type: Two-handed sword
+    attack_speed: 4
+    weight: 3
+    requirements:
+      attack: 70
+    attack_bonus:
+      stab: 0
+      slash: 82
+      crush: 60
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 82
+      prayer: 2
+  special_attack:
+    name: Saradomin's Lightning
+    description: "Deals 10% additional melee damage plus a 1-16 magic damage hit that rolls against magic defence."
+    energy: 100
+  drop_table:
+    sources:
+      - source: Commander Zilyana
+        quantity: "1"
+        rarity: 1/127
+      - source: Starlight
+        quantity: "1"
+        rarity: 3/16129
+      - source: Bree
+        quantity: "1"
+        rarity: 3/16129
+      - source: Growler
+        quantity: "1"
+        rarity: 3/16129
+  related_items:
+    - item_name: Saradomin's blessed sword
+      slug: saradomins-blessed-sword
+      relationship: upgrade
+      description: Upgraded variant requiring Saradomin's tear
+    - item_name: Saradomin's tear
+      slug: saradomins-tear
+      relationship: component
+      description: Required upgrade component
+    - item_name: Abyssal whip
+      slug: abyssal-whip
+      relationship: alternative
+      description: Comparable mid-tier melee weapon
+  about: "Saradomin sword is a two-handed slash weapon dropped by Commander Zilyana and her bodyguards in the Saradomin boss room of the God Wars Dungeon. It requires 70 Attack to wield and shares the 4-tick attack speed of a scimitar despite being two-handed. The Saradomin's Lightning special attack costs 100% energy, dealing 10 percent extra melee damage plus a separate 1-16 magic hit that rolls against magic defence. It can be upgraded to Saradomin's blessed sword using a Saradomin's tear."
+  market_strategy:
+    notes:
+      - "Very affordable for its damage output"
+      - "Strong slash strength training option at mid-game"
+      - "Upgrade path to Blessed sword adds liquidity floor"
+      - "Buy limit of 8 every 4 hours keeps swings small"
+  trading_tips:
+    - Compare cost vs Abyssal whip + dragon defender pair
+    - Demand spikes when Saradomin GWD becomes popular
+    - Watch Blessed sword premium to spot conversion opportunities
+  history:
+    - date: "2013-10-17"
+      description: "Item released with the Old School Saradomin GWD update."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

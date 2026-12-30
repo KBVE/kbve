@@ -13,6 +13,7 @@ members = [
 	'apps/discordsh/bot',
 	'apps/discordsh/web/server',
 	'apps/kbve/axum-kbve',
+	'apps/kbve/web/server',
 	'services/api/gate',
 	'apps/chuckrpg/web/server',
 	'apps/cityvote/server',

@@ -1,0 +1,10 @@
+.osrs-chart-tip {
+	min-width: 150px;
+	padding: 0.75rem;
+	border: 1px solid var(--sl-color-gray-4);
+	border-radius: 0.5rem;
+	background: var(--sl-color-bg-nav);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+	color: var(--sl-color-white);
+	font-size: 0.875rem;
+}

@@ -1,0 +1,11 @@
+---
+import AuthStatusCard from './AuthStatusCard.astro';
+import ReactAuthCallback from './ReactAuthCallback';
+---
+
+<AuthStatusCard
+	message="Completing sign-in…"
+	sub="Checking your session. You will be taken back in a moment."
+/>
+
+<ReactAuthCallback client:load />

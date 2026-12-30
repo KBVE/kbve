@@ -1,0 +1,84 @@
+---
+title: Admiral pie | OSRS Price Data
+template: splash
+description: "Admiral pie is a members food item healing 16 HP. High alch: 186 GP, GE limit: 10,000."
+osrs:
+  id: 7198
+  name: Admiral pie
+  slug: admiral-pie
+  examine: Much tastier than a normal fish pie.
+  members: true
+  icon: Admiral pie.png
+  value: 310
+  lowalch: 124
+  highalch: 186
+  limit: 10000
+  food:
+    heals: 16
+    bites: 2
+    cooking_level: 70
+    cooking_xp: 210
+    fishing_boost: 5
+  recipes:
+    - skill: cooking
+      level: 70
+      xp: 210
+      materials:
+        - item_name: Raw admiral pie
+          quantity: 1
+      tools:
+        - Cooking range
+      output_quantity: 1
+  related_items:
+    - item_id: 7208
+      item_name: Wild pie
+      slug: wild-pie
+      relationship: alternative
+      description: +5 Slayer boost
+    - item_id: 7170
+      item_name: Mud pie
+      slug: mud-pie
+      relationship: alternative
+      description: Run energy drain
+    - item_id: 7196
+      item_name: Raw admiral pie
+      slug: raw-admiral-pie
+      relationship: component
+      description: Uncooked pie ingredient
+  about: Admiral pie is a members food healing 16 HP across two bites and granting a +5 Fishing boost for breakpoints like dark crabs and anglerfish.
+  market_strategy:
+    notes:
+      - Ingredients are cheap (salmon, tuna, potato)
+      - Demand from players boosting for diary tasks
+      - Bake Pie spell avoids burning
+  trading_tips:
+    - Stock before fishing diary pushes
+    - Flip between raw and cooked variants for cooking profit windows
+  history:
+    - date: "2006-02-20"
+      description: Released alongside the Cooking Guild pies update.
+    - date: "2015-02-09"
+      description: Half-eaten admiral pies became untradeable on the GE.
+  properties:
+    release_date: "2006-02-20"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.001
+    options:
+      - Eat
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

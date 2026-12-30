@@ -1,0 +1,46 @@
+---
+title: Light Gray Harness
+template: splash
+description: |
+    Minecraft Light Gray Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Light Gray Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 846
+    ref: light_gray_harness
+    slug: light-gray-harness
+    content_rev: 1
+    display_name: Light Gray Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            A happy ghast cannot be ridden until it wears a harness, and the Light Gray Harness does the job in light gray. Its goggles cover the ghast's eyes during a ride, even if the rider is invisible, and its light gray curtains set it apart from the other fifteen dyes. It does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Soft as an overcast morning.
+    faq:
+        -   question: Is the Light Gray Harness any different from other colours?
+            answer: |
+                Only in looks. The light gray colour changes the decorative curtains and nothing about how it rides.
+        -   question: How do you craft a Light Gray Harness?
+            answer: |
+                Lay three leather across the top row, then glass, light gray wool and glass across the middle row of a crafting grid.
+        -   question: Can I dye an existing harness light gray?
+            answer: |
+                Yes. Combine any harness with light gray dye in a crafting grid, with no need to rebuild it from leather.
+        -   question: Can I stand on a harnessed happy ghast?
+            answer: |
+                Yes. If you dismount, the ghast snaps to the nearest cardinal direction and you can stand on its back as if it were solid ground.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

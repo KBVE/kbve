@@ -1,0 +1,39 @@
+---
+interface Props {
+	/** Shows the arbiter field: the propose form asks for it apart. */
+	arbiter?: boolean;
+}
+const { arbiter = false } = Astro.props;
+---
+
+{
+	arbiter && (
+		<label class="mkt-field mkt-field--wide">
+			<span class="mkt-field__label">Arbiter's user id</span>
+			<input name="arbiter" type="text" autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+			<span class="mkt-field__note">Changing the arbiter asks all three parties to accept again.</span>
+		</label>
+	)
+}
+<fieldset class="mkt-field mkt-field--wide ct-ms-edit">
+	<legend class="mkt-field__label">Milestones</legend>
+	<ol class="ct-ms-rows" data-ct-ms-rows></ol>
+	<template data-ct-ms-tpl>
+		<li class="ct-ms-row" data-ct-ms-row>
+			<input name="ms_title" type="text" maxlength="120" autocomplete="off" placeholder="What gets delivered" aria-label="Milestone title" />
+			<input name="ms_amount" type="text" inputmode="numeric" autocomplete="off" placeholder="Amount" aria-label="Milestone amount" />
+			<button type="button" class="bd-btn" data-ct-ms-remove aria-label="Remove this milestone">Remove</button>
+		</li>
+	</template>
+	<button type="button" class="bd-btn ct-ms-add" data-ct-ms-add>Add a milestone</button>
+</fieldset>
+<label class="mkt-field">
+	<span class="mkt-field__label">Arbiter fee</span>
+	<input name="arbiter_fee" type="text" inputmode="numeric" autocomplete="off" value="0" />
+	<span class="mkt-field__note">At most a tenth of the total. Paid only if the arbiter decides a dispute.</span>
+</label>
+<label class="mkt-field">
+	<span class="mkt-field__label">Deadline to accept, optional</span>
+	<input name="deadline" type="datetime-local" />
+</label>
+<p class="mkt-field--wide mkt-field__note ct-total" data-ct-total>The total is the sum of the milestones.</p>

@@ -1,0 +1,87 @@
+---
+title: Air rune | OSRS Price Data
+template: splash
+description: "Air rune: One of the 4 basic elemental Runes.. High alch: 2 GP, GE limit: 50,000."
+osrs:
+  id: 556
+  name: Air rune
+  slug: air-rune
+  examine: One of the 4 basic elemental Runes.
+  members: false
+  icon: Air rune.png
+  value: 4
+  lowalch: 1
+  highalch: 2
+  limit: 50000
+  material:
+    type: rune
+    tier: low
+  recipes:
+    - skill: runecraft
+      level: 1
+      xp: 5
+      materials:
+        - item_name: Pure essence
+          item_id: 7936
+          quantity: 1
+      product: Air rune
+      product_id: 556
+      product_quantity: 1
+      facility: Air altar
+  related_items:
+    - item_id: 7936
+      item_name: Pure essence
+      slug: pure-essence
+      relationship: component
+      description: Members-only essence that can be crafted into any rune including air runes
+    - item_id: 1436
+      item_name: Rune essence
+      slug: rune-essence
+      relationship: component
+      description: F2P essence used to craft low-level runes such as air runes
+    - item_name: Air talisman
+      slug: air-talisman
+      relationship: component
+      description: Required to enter the Air altar for runecrafting
+    - item_name: Air tiara
+      slug: air-tiara
+      relationship: component
+      description: Head slot equivalent of the air talisman, keeps an inventory slot free
+    - item_name: Mind rune
+      slug: mind-rune
+      relationship: alternative
+      description: Paired with air runes in basic combat spells like Wind Strike
+    - item_name: Water rune
+      slug: water-rune
+      relationship: alternative
+      description: Another basic elemental rune used in elemental spells
+    - item_name: Mist rune
+      slug: mist-rune
+      relationship: variant
+      description: Combination rune counting as both an air rune and a water rune
+    - item_name: Smoke rune
+      slug: smoke-rune
+      relationship: variant
+      description: Combination rune counting as both an air rune and a fire rune
+    - item_name: Dust rune
+      slug: dust-rune
+      relationship: variant
+      description: Combination rune counting as both an air rune and an earth rune
+  about: |-
+    Air runes are the most basic of the four elemental runes and are available to free-to-play players. They power every Air spell in the standard spellbook from Wind Strike up through Wind Surge, as well as numerous teleport and utility spells such as Tele-Other.
+    Players can craft air runes at Runecraft level 1 for 5 experience per essence at the Air altar located southwest of Falador, using either rune essence or pure essence. Additional runes per essence are granted every 11 Runecraft levels, reaching ten runes per essence at level 99.
+  market_strategy:
+    notes:
+      - Air runes are consumed in massive volume by every Magic training method, but the Staff of air gives an unlimited supply, capping demand from veteran players.
+      - Smoke and Mist battlestaves negate air rune cost in combo spells, so price spikes are rare and margins per rune stay thin.
+      - Most reliable demand comes from new accounts training Magic before they can afford an elemental staff.
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

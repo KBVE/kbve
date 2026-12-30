@@ -1,0 +1,12 @@
+---
+import AdsterraAds from '@/components/kbve/AdsterraAds.astro';
+
+interface Props {
+	data?: object;
+}
+
+const { data } = Astro.props;
+const showAds = !(data && 'source' in data);
+---
+
+{showAds && <AdsterraAds label="Sponsored" />}

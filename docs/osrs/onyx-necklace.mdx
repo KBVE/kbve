@@ -1,0 +1,111 @@
+---
+title: Onyx necklace | OSRS Price Data
+template: splash
+description: "Onyx necklace is a members neck slot item. High alch: 120,600 GP, GE limit: 10,000."
+osrs:
+  id: 6577
+  name: Onyx necklace
+  slug: onyx-necklace
+  examine: I wonder if this is valuable.
+  members: true
+  icon: Onyx necklace.png
+  value: 201000
+  lowalch: 80400
+  highalch: 120600
+  limit: 10000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: gold
+    tier: high
+  properties:
+    release_date: "2005-10-04"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.01
+    options:
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: neck
+    weapon_type: null
+    attack_speed: null
+    weight: 0.01
+    requirements:
+      crafting: 82
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: crafting
+      level: 82
+      xp: 120
+      materials:
+        - item_name: Onyx
+          quantity: 1
+        - item_name: Gold bar
+          quantity: 1
+      tools:
+        - Necklace mould
+      output_quantity: 1
+  related_items:
+    - item_name: Dragon necklace
+      slug: dragon-necklace
+      relationship: downgrade
+      description: Previous tier necklace
+    - item_name: Zenyte necklace
+      slug: zenyte-necklace
+      relationship: upgrade
+      description: Next tier necklace
+    - item_name: Berserker necklace
+      slug: berserker-necklace
+      relationship: product
+      description: Enchanted form of onyx necklace
+  about: |-
+    The onyx necklace is crafted at a furnace by combining an onyx gem and a gold bar with a necklace mould (level 82 Crafting, 120 XP). The gold bar takes on the dark onyx hue when smelted.
+
+    Enchanting via Lvl-6 Enchant (87 Magic, 1 cosmic + 20 fire + 20 earth runes) transforms the necklace into a Berserker necklace, which grants a unique 20 percent damage boost when wielding obsidian melee weapons (Toktz-xil-ak, Tzhaar-ket-om, Toktz-xil-ek). This stacks with the obsidian armour set bonus for up to 30 percent total damage increase, popular for NMZ training and low-level Slayer.
+  market_strategy:
+    notes:
+      - "Onyx gem is the main cost driver"
+      - "Berserker necklace conversion popular for NMZ and obsidian training setups"
+      - "High-value enchant transaction"
+  trading_tips:
+    - "Onyx supply tracks TzHaar fight cave and Soul Wars rewards"
+    - "Crafting profit is negative; flips key vs enchanted Berserker price"
+  history:
+    - date: "2005-10-04"
+      description: "Released in the original gem update"
+    - date: "2005-10-17"
+      description: "Item value raised from 1 to 201,000 coins"
+    - date: "2018-02-22"
+      description: "Inventory sprite rotated"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

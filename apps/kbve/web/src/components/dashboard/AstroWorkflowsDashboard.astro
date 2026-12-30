@@ -1,0 +1,157 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH } from './workflowsView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+import './workflowsDashboard.css';
+
+const tiles = [
+	{ key: 'defs', label: 'Workflows' },
+	{ key: 'runs', label: 'Workflow runs' },
+	{ key: 'jobs', label: 'Windmill success' },
+	{ key: 'runtimes', label: 'Runtimes' },
+] as const;
+
+const runtimes = [
+	{
+		key: 'edge',
+		icon: 'zap',
+		title: 'Edge functions',
+		note: 'Served by the Supabase functions runtime.',
+		link: { href: '/dashboard/edge/', label: 'Health checks' },
+	},
+	{
+		key: 'vms',
+		icon: 'cpu',
+		title: 'Firecracker microVMs',
+		note: 'One-shot runs; start one from the IDE.',
+		link: { href: '/dashboard/ide/', label: 'Open the IDE' },
+	},
+	{
+		key: 'endpoints',
+		icon: 'server',
+		title: 'Firecracker endpoints',
+		note: 'Long-lived servers inside microVMs.',
+		link: null,
+	},
+] as const;
+---
+
+<section class="gf st wf not-content" data-workflows data-wf-view="loading" aria-label="Workflows">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('activity', { size: 22 })} />
+				Workflows
+			</h1>
+			<p class="gf__subtitle">Our workflows across Windmill, edge and Firecracker, and what each of them is running.</p>
+		</div>
+		<div class="gf__toolbar" data-wf-only="ready">
+			<span class="gf__updated" data-wf-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-wf-refresh aria-label="Reload" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-wf-only" noun="workflows" refusedBy="The workflows proxy" title="Sign in to use workflows" />
+
+	<div class="gf__ready wf__page" data-wf-only="ready">
+		<div class="st__tiles wf-tiles">
+			{
+				tiles.map((t) => (
+					<div class="st-tile wf-tile" data-wf-tile={t.key} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-wf-stat={t.key}>{DASH}</span>
+						<span class="wf-tile__sub" data-wf-stat-sub={t.key} {...(t.key === 'runtimes' ? { 'data-wfe-runtimes': '' } : {})}>{DASH}</span>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="wf__main">
+			<div class="wf__col">
+				<section class="gf-alerts st-panel" aria-label="Workflows">
+					<header class="gf-alerts__head">
+						<h2 class="gf-alerts__title">
+							<span set:html={iconMarkup('gitBranch', { size: 16 })} />
+							Workflows
+						</h2>
+						<p class="gf__muted wf-note">
+							Defined in <a href="/workflowdb/">WorkflowDB</a>; each step runs on Windmill, an edge function or a microVM.
+						</p>
+					</header>
+					<ul class="wf-defs" data-wfe-list="defs" data-sk></ul>
+					<p class="gf-alerts__empty" data-wfe-empty="defs" hidden></p>
+				</section>
+
+				<section class="gf-alerts st-panel" aria-label="Workflow runs">
+					<header class="gf-alerts__head">
+						<h2 class="gf-alerts__title">
+							<span set:html={iconMarkup('activity', { size: 16 })} />
+							Workflow runs
+						</h2>
+						<p class="gf__muted wf-note">The last 25, kept for 30 days. Open one for its steps, inputs and outputs.</p>
+					</header>
+					<ul class="gf-alerts__list wf-list wfe-runs" data-wf-list="engine-runs" data-sk></ul>
+					<p class="gf-alerts__empty" data-wf-empty="engine-runs" hidden></p>
+				</section>
+			</div>
+
+			<section class="gf-alerts st-panel wf__jobs" aria-label="Recent Windmill jobs">
+				<header class="gf-alerts__head">
+					<h2 class="gf-alerts__title">
+						<span set:html={iconMarkup('activity', { size: 16 })} />
+						Recent Windmill jobs
+					</h2>
+					<p class="gf__muted wf-note">
+						The last 25 runs in the kbve workspace. <a href="https://windmill.kbve.com">Open Windmill</a>
+					</p>
+				</header>
+				<ul class="gf-alerts__list wf-list" data-wf-list="jobs" data-sk></ul>
+				<p class="gf-alerts__empty" data-wf-empty="jobs" hidden></p>
+			</section>
+		</div>
+
+		<section class="gf-alerts st-panel" aria-label="Windmill scripts">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('play', { size: 16 })} />
+					Windmill scripts
+				</h2>
+				<p class="gf__muted wf-note">Anything under <code>f/web</code> runs for any staff viewer; the rest need manage rights.</p>
+			</header>
+			<ul class="wf-groups" data-wf-list="scripts" data-sk></ul>
+			<p class="gf-alerts__empty" data-wf-empty="scripts" hidden></p>
+		</section>
+
+		<div class="wf__runtimes">
+			{
+				runtimes.map((p) => (
+					<section class:list={['gf-alerts st-panel', p.key === 'edge' && 'wf__edge']} aria-label={p.title}>
+						<header class="gf-alerts__head">
+							<h2 class="gf-alerts__title">
+								<span set:html={iconMarkup(p.icon, { size: 16 })} />
+								{p.title}
+							</h2>
+							<p class="gf__muted wf-note">
+								{p.note}
+								{p.link && (
+									<>
+										{' '}
+										<a href={p.link.href}>{p.link.label}</a>
+									</>
+								)}
+							</p>
+						</header>
+						<ul class="gf-alerts__list wf-list" data-wf-list={p.key} data-sk />
+						<p class="gf-alerts__empty" data-wf-empty={p.key} hidden />
+					</section>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	void import('./workflowsMount');
+</script>

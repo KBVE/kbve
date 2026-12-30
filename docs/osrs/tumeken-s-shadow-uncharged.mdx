@@ -1,0 +1,113 @@
+---
+title: Tumeken's shadow (uncharged) | OSRS Price Data
+template: splash
+description: "Tumeken's shadow (uncharged) is a members two-handed weapon requiring 85 Magic. High alch: 4,200,000 GP, GE limit: 8."
+osrs:
+  id: 27277
+  name: Tumeken's shadow (uncharged)
+  slug: tumeken-s-shadow-uncharged
+  examine: An ancient staff created using a higher power.
+  members: true
+  icon: Tumeken's shadow (uncharged).png
+  value: 7000000
+  lowalch: 2800000
+  highalch: 4200000
+  limit: 8
+  equipment:
+    slot: 2h
+    weapon_type: powered_staff
+    attack_speed: 5
+    weight: 4
+    requirements:
+      magic: 85
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 35
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 20
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 1
+  charges:
+    material: Soul rune + Chaos rune
+    soul_per_cast: 2
+    chaos_per_cast: 5
+    max_charges: 20000
+  drop_table:
+    sources:
+      - source: Tombs of Amascut
+        quantity: "1"
+        rarity: 1/24
+  about: "Tumeken's shadow is a tier-90 powered staff dropped from Tombs of Amascut that triples worn magic attack and magic damage bonuses (quadruples inside ToA), capped at 100% magic damage."
+  market_strategy:
+    notes:
+      - Second most expensive weapon in the game
+      - Requires good magic gear to maximise the triple multiplier
+      - Charging cost is significant per hour
+      - Does not multiply Void or Salve amulet bonuses
+  trading_tips:
+    - Charge in bank; full charge cost approximates 18.7M coins
+    - Uncharging refunds all runes invested
+  history:
+    - date: "2022-08-24"
+      description: Released alongside the Tombs of Amascut raid.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2022-08-24"
+    update: Tombs of Amascut
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 4
+    options:
+      - Wield
+      - Charge
+      - Uncharge
+      - Check
+    worn_options:
+      - Check
+      - Uncharge
+    alchable: true
+    destroy: "Drop"
+  related_items:
+    - item_id: 566
+      item_name: Soul rune
+      slug: soul-rune
+      relationship: component
+      description: Charging material
+    - item_id: 562
+      item_name: Chaos rune
+      slug: chaos-rune
+      relationship: component
+      description: Charging material
+    - item_id: 22323
+      item_name: Sanguinesti staff
+      slug: sanguinesti-staff
+      relationship: alternative
+      description: Budget magic powered staff alternative
+    - item_id: 27275
+      item_name: Tumeken's shadow
+      slug: tumeken-s-shadow
+      relationship: variant
+      description: Charged form
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

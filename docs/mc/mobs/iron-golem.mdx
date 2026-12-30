@@ -1,0 +1,75 @@
+---
+title: Iron Golem
+template: splash
+description: |
+    Minecraft Iron Golem: vanilla 1.21.11 mob record.
+sidebar:
+    label: Iron Golem
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 70
+    ref: iron_golem
+    slug: iron-golem
+    display_name: Iron Golem
+    kind: neutral
+    behavior: Neutral (naturally spawning, or summoned by commands or its spawn egg) Hostile (when the player has -15 village popularity or below, and/or -100 villager reputation or below) Passive (player-built)
+    attacks:
+        -   kind: attack
+            easy:
+                min: 4.75
+                max: 11.75
+            normal:
+                min: 7.5
+                max: 21.5
+            hard:
+                min: 11.25
+                max: 32.25
+    movement_speed: 0.25
+    knockback_resistance: 1
+    width: 1.4
+    height: 2.7
+    spawn_egg: iron_golem_spawn_egg
+    drops:
+        -   ref: poppy
+            count:
+                min: 0
+                max: 2
+        -   ref: iron_ingot
+            count:
+                min: 3
+                max: 5
+    usable_items:
+        - iron_ingot
+        - lead
+    about:
+        description: |
+            The iron golem is the tall metal guardian of villages. It attacks hostile mobs, swinging its arms to fling them into the air. You can also build one yourself from iron blocks and a pumpkin, and a player-built golem never turns on you. Kill one and it drops iron ingots and poppies, which is why golem farms are a common source of iron.
+        lore: |
+            Stands in the square so the village can sleep.
+    faq:
+        -   question: How do I make an iron golem?
+            answer: |
+                Place four iron blocks in a T shape and put a carved pumpkin or jack o'lantern on top, last. The golem appears when the shape is complete.
+        -   question: How do I heal an iron golem?
+            answer: |
+                Use an iron ingot on it. Each one removes one level of cracking and restores a quarter of its health.
+        -   question: What do iron golems drop?
+            answer: |
+                Three to five iron ingots and up to two poppies.
+        -   question: Will an iron golem attack me?
+            answer: |
+                A player-built one never does. A village golem fights back if you attack it, and turns hostile if your standing with the village or its villagers falls low enough.
+    wiki:
+        url: https://minecraft.wiki/w/Iron_Golem?oldid=3308168
+        revision_id: 3308168
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

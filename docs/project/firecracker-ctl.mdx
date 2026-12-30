@@ -12,15 +12,16 @@ tags:
 key: firecracker_ctl
 pipeline: docker
 app_name: firecracker-ctl
-version: "0.1.42"
+version: "0.1.52"
 source_path: services/firecracker
 version_toml: services/firecracker/version.toml
 version_target: services/firecracker/Cargo.toml
 runner: arc-runner-set
-image: kbve/firecracker-ctl
-deployment_yaml: apps/kube/firecracker/manifests/firecracker-deployment.yaml
+image: ghcr.io/kbve/kbve/firecracker-ctl
+deployment_yaml: kube/firecracker/manifests/firecracker-deployment.yaml
 deployment_yamls:
-    - apps/kube/firecracker/manifests/firecracker-net-deployment.yaml
+    - kube/firecracker/manifests/firecracker-net-deployment.yaml
+    - kube/firecracker/manifests/firecracker-direct-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -44,7 +45,7 @@ jsonld:
         - question: How is user code executed inside a VM?
           answer: Code arrives via env.CODE, is written to a padded raw block attached as a second drive (/dev/vdb), and the VM init reads it, writes /tmp/code, and execs the entrypoint passed through boot_args.
         - question: What are persistent endpoints?
-          answer: Long-lived VMs in the networked -net deployment that expose HTTP servers over per-VM TAP networking, routed by name from the public edge and living until explicitly deleted.
+          answer: Long-lived VMs in the networked deployments that expose HTTP servers over per-VM TAP networking, reached by name through the proxy routes and living until explicitly deleted.
 bento:
     badge: docker · firecracker · rust
     title: MicroVM control API for
@@ -54,12 +55,9 @@ bento:
         ephemeral untrusted code execution, and persistent HTTP endpoints with
         per-VM TAP networking across two trust-scoped deployments.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/firecracker
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
+          primary: true
         - label: Two ecosystems
           href: "#ecosystems"
         - label: Persistent endpoints
@@ -68,13 +66,13 @@ bento:
         icon: shield
         title: Two ecosystems by trust level
         body: >-
-            Firecracker runs in two parallel deployments in the same namespace,
+            Firecracker runs in parallel deployments in the same namespace,
             chosen by trust level — <code>firecracker-ctl</code> for ephemeral
-            untrusted code (MMDS only) and <code>firecracker-ctl-net</code> for
-            VPN-tunneled persistent endpoints (staff only).
+            untrusted code (MMDS only) and a networked ecosystem for persistent
+            endpoints, served today by <code>firecracker-ctl-direct</code>.
         points:
             - <strong>Untrusted</strong> — MMDS-only, edge + dashboard, ephemeral.
-            - <strong>Networked</strong> — Gluetun/WireGuard VPN, persistent, staff.
+            - <strong>Networked</strong> — direct egress (VPN pod parked), persistent, staff.
     stats:
         - { label: App, value: firecracker-ctl, icon: server }
         - { label: Language, value: 'Rust (Axum)', icon: rust }
@@ -89,7 +87,7 @@ bento:
           body: User code booted into a VM via a raw block drive (/dev/vdb) — written, padded, attached, and exec'd by the VM init.
         - title: Persistent endpoints
           icon: server
-          body: Named long-lived VMs exposing HTTP servers routed by name from the public edge, on the -net deployment only.
+          body: Named long-lived VMs exposing HTTP servers, reached by name through the proxy routes, on the networked deployments only.
         - title: Pre-built rootfs
           icon: package
           body: Alpine minimal / python / node ext4 images built in-cluster via an ArgoCD PostSync hook.
@@ -111,6 +109,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -124,19 +123,19 @@ Rust Axum REST API for managing Firecracker microVMs. Provides VM lifecycle mana
 
 | | |
 |---|---|
-| **Image** | `kbve/firecracker-ctl` |
+| **Image** | `ghcr.io/kbve/kbve/firecracker-ctl` |
 | **Language** | Rust (Axum) |
 | **Service** | ClusterIP :9001 |
 | **License** | KBVE |
-| **Source** | [`services/firecracker`](https://github.com/KBVE/kbve/tree/main/services/firecracker) |
+| **Source** | `services/firecracker` |
 | **Requires** | `/dev/kvm`, `kvm=true` node selector |
 
 ## Features
 
 - **VM lifecycle API** — create, poll status, fetch results, and destroy microVMs.
 - **Ephemeral code execution** — user code booted into a VM via a raw block drive.
-- **Persistent endpoints** — named long-lived VMs exposing HTTP servers (`-net` only).
-- **Two ecosystems** — untrusted MMDS-only VMs and VPN-tunneled networked VMs.
+- **Persistent endpoints** — named long-lived VMs exposing HTTP servers (networked deployments only).
+- **Two ecosystems** — untrusted MMDS-only VMs and networked VMs with outbound internet.
 - **Pre-built rootfs** — Alpine minimal/python/node ext4 images built in-cluster.
 
 ### API Endpoints
@@ -147,15 +146,20 @@ Rust Axum REST API for managing Firecracker microVMs. Provides VM lifecycle mana
 | `GET` | `/vm/{vm_id}` | Get VM status |
 | `GET` | `/vm/{vm_id}/result` | Get stdout/stderr/exit_code after completion |
 | `DELETE` | `/vm/{vm_id}` | Force-terminate a running VM |
+| `POST` | `/vm/quote` | Price a VM request against the billing SKUs |
 | `GET` | `/vm` | List all VMs |
 | `GET` | `/health` | Service health check |
+| `GET` | `/metrics` | Prometheus metrics |
+| `GET` | `/openapi.json` | OpenAPI document |
+
+Billing against the KBVE wallet (hold, settle, record deployment) is wired in but off unless `FC_BILLING_ENABLED` is set.
 
 ### Code Execution Flow
 
 1. User code arrives via `env.CODE` in the create request
 2. Code is written to a raw block file (512-byte padded)
 3. Block file attached as second Firecracker drive (`/dev/vdb`)
-4. Entrypoint passed via `boot_args` (`fc_entrypoint=/usr/bin/python3`)
+4. Entrypoint passed on the kernel command line (`fc_entrypoint=/usr/bin/python3`); the server fixes the rest of it, and a request that sets `boot_args` is refused
 5. VM init script reads code from `/dev/vdb`, writes to `/tmp/code`, execs entrypoint
 
 ### Rootfs Images
@@ -165,17 +169,17 @@ Pre-built ext4 root filesystems built in-cluster via ArgoCD PostSync hook:
 | Image | Size | Contents |
 |-------|------|----------|
 | `alpine-minimal` | 32 MB | Alpine + busybox |
-| `alpine-python` | 128 MB | Alpine + Python 3.12 |
-| `alpine-node` | 128 MB | Alpine + Node.js |
+| `alpine-python` | 128 MB | Alpine 3.24 + `python3` |
+| `alpine-node` | 128 MB | Alpine + Node.js (rebuilt when Alpine's `nodejs` changes) |
 
 ### Kubernetes Resources
 
-All manifests in `apps/kube/firecracker/manifests/`:
+All manifests in `kube/firecracker/manifests/`:
 
 - **Deployment** — `firecracker-ctl` with `/dev/kvm` device plugin, `kvm=true` node selector
 - **Service** — ClusterIP on port 9001
 - **PVC** — 2Gi Longhorn volume for rootfs + vmlinux kernel
-- **NetworkPolicy** — Ingress from edge-runtime + dashboard proxy only
+- **NetworkPolicy** — Ingress from edge functions, the dashboard proxy and kbve-workflows only
 - **KEDA ScaledObject** — minReplicas=1, cron scales to 2 during peak hours
 - **Rootfs Init Job** — ArgoCD PostSync hook, builds ext4 images in-cluster
 
@@ -189,10 +193,15 @@ Firecracker runs in two parallel deployments in the same namespace, chosen by tr
 
 | Deployment | Network | Access | Use Case |
 |------------|---------|--------|----------|
-| `firecracker-ctl` | None (MMDS only) | Edge functions + dashboard | Ephemeral, untrusted code execution |
-| `firecracker-ctl-net` | Gluetun/WireGuard VPN | Dashboard only (staff) | Persistent endpoints with outbound internet |
+| `firecracker-ctl` | None (MMDS only) | Edge functions, dashboard, workflows | Ephemeral, untrusted code execution |
+| `firecracker-ctl-direct` | Direct, pod `eth0` | Dashboard only (staff) | Persistent endpoints with outbound internet |
+| `firecracker-ctl-net` | Gluetun/WireGuard VPN | Dashboard only (staff) | Parked (`replicas: 0`) |
 
-`firecracker-ctl-net` shares its network namespace with a Gluetun sidecar — all VM traffic exits through a WireGuard tunnel, so user code in VMs never sees the raw host network. This is the only ecosystem that hosts persistent endpoints.
+`firecracker-ctl-direct` masquerades VM traffic out the pod's own `eth0` (`FC_TUNNEL_IFACE=eth0`). It serves behind the `firecracker-ctl-net` Service, which callers address by name; point the selector back at `app: firecracker-ctl-net` to restore the VPN ecosystem.
+
+`firecracker-ctl-net` shares its network namespace with a Gluetun sidecar, so VM traffic exits through a WireGuard tunnel. It is parked until it has a Proton key of its own: the current one is shared with another consumer and the tunnel drops every few minutes.
+
+In both, firecracker-ctl rejects any FORWARDed VM packet bound for 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 or 127/8 (only VM ↔ VM inside the pool is let through), and the direct pod's NetworkPolicy allows egress to `0.0.0.0/0` minus the same private ranges. Guests reach the internet, never the cluster.
 
 </BentoProse>
 
@@ -200,23 +209,21 @@ Firecracker runs in two parallel deployments in the same namespace, chosen by tr
 
 ## Persistent Endpoints (`/fc/*`)
 
-Long-lived VMs that expose HTTP servers, routed by name from the public edge. Think Fly.io Machines or Cloud Run — deploy once, stays up until explicitly stopped. Lives in the networked ecosystem only.
+Long-lived VMs that expose HTTP servers, reached by name. Think Fly.io Machines or Cloud Run — deploy once, stays up until explicitly stopped. Lives in the networked ecosystem only.
 
 ### Request Flow
 
 ```
-Browser → kbve.com/fc/{name}/*
-       → kbve-gateway (path prefix /fc/)
-       → kbve-service:4321 (axum-kbve)
-       → /fc/{name}/{*path} handler (staff auth)
-       → firecracker-ctl-net.firecracker.svc:9001/proxy/{name}/{*path}
+Staff dashboard → kbve.com/dashboard/firecracker-net/proxy/*
+       → dashboard-proxy (staff session check)
+       → firecracker-ctl-net.firecracker.svc:9001/{fc,proxy}/...
        → VM tap IP:{http_port}/{*path}
        → response
 ```
 
-Two hops of reverse proxy: axum-kbve authenticates + scopes to staff, firecracker-ctl-net does name→VM lookup and forwards over TAP.
+Two hops of reverse proxy: dashboard-proxy authenticates and scopes to staff, firecracker-ctl does name→VM lookup and forwards over TAP. An endpoint deployed with `visibility: "public"` is also served on `/public-proxy/{name}/*`; a staff-only one answers 403 there.
 
-### API Additions (firecracker-ctl-net only)
+### API Additions (networked deployments only)
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -224,26 +231,28 @@ Two hops of reverse proxy: axum-kbve authenticates + scopes to staff, firecracke
 | `GET` | `/fc/list` | List all persistent endpoints with status |
 | `GET` | `/fc/{name}` | Get a single endpoint's metadata + health |
 | `DELETE` | `/fc/{name}` | Stop and destroy a persistent endpoint |
+| `GET` | `/fc/{name}/logs` | The VM's stdout/stderr ring (up to 256 KiB) |
 | `ANY` | `/proxy/{name}/{*path}` | Reverse-proxy HTTP into the named VM |
+| `ANY` | `/public-proxy/{name}/{*path}` | Same, only for endpoints deployed `public` |
 
-Deploy payload includes rootfs image, entrypoint, optional code blob (raw drive), env vars (via MMDS), http_port, vcpu/memory. No timeout field — persistent VMs live until `DELETE`.
+Deploy payload includes rootfs image, entrypoint, optional code blob (raw drive), env vars (via MMDS), http_port, vcpu/memory and visibility. No timeout field — persistent VMs live until `DELETE`.
 
 ### Networking (TAP per VM)
 
 Persistent endpoints require TAP networking (deferred in Phase 1 for ephemeral VMs — MMDS was enough for outbound-only workloads). Inbound HTTP to a specific guest IP:port is not reachable via MMDS.
 
-- Each persistent VM gets a `/dev/net/tun` TAP device inside the firecracker-ctl-net pod netns
+- Each persistent VM gets a `/dev/net/tun` TAP device inside the pod netns
 - A private /30 per VM out of `172.18.0.0/16` (host .1, guest .2)
 - firecracker-ctl maintains `name → tap_ip:http_port` map for the proxy
 - Guest gets the IP via kernel `ip=` boot args; no DHCP needed
-- Gluetun's iptables rules already allow the pod netns internal subnets; VM egress flows out the WireGuard tunnel unchanged
+- VM egress is masqueraded out `FC_TUNNEL_IFACE`: `eth0` on the direct pod, the WireGuard tunnel on the VPN pod
 
 ### Lifecycle
 
 - **Deploy** → allocate TAP + IP, boot VM, wait for `GET http://{tap_ip}:{http_port}/health` (configurable path), mark healthy
-- **Unhealthy** → mark `degraded`; proxy still forwards; restart is manual (no auto-restart in phase 1)
+- **Unhealthy** → three failed probes mark `degraded`; the next 2xx recovers it; proxy still forwards; restart is manual
 - **Delete** → SIGTERM the VMM process, release TAP + IP, remove from map
-- **Pod restart** → all persistent endpoints lost (in-memory state only). Phase 2 adds on-disk persistence + automatic redeploy.
+- **Pod restart** → all persistent endpoints lost (in-memory state only).
 
 ### Rootfs Requirements
 
@@ -252,28 +261,25 @@ A persistent-VM rootfs must:
 - Run an HTTP server on the declared `http_port` as PID 1 (or via a wrapper that re-execs entrypoint)
 - Respond to `GET /health` with `200` when ready
 
-New rootfs image planned: `alpine-python-web` (Alpine + Python + uvicorn + a tiny FastAPI shim), `alpine-node-web` (Alpine + Node + express shim). Tracked as `alpine-python` / `alpine-node` derivatives in the rootfs init job.
+Web rootfs images built for this: `firecracker-python-web` (Python + FastAPI shim) and `firecracker-node-web` (`services/firecracker/rootfs/node-web`, Node + Fastify), each staged into the cluster as `<name>.ext4` by its own rootfs-stage Job, beside `firecracker-python-net`. Only node-web's source is in this repository; the two Python images are staged from tags published before the move.
 
 ### Security
 
-- Path prefix `/fc/*` is staff-gated at axum-kbve (same permission as `/dashboard/*` routes)
+- The control routes are staff-gated at dashboard-proxy (DASHBOARD_VIEW to read, DASHBOARD_MANAGE to change)
 - VMs cannot reach each other — Firecracker jailer isolates per-VM netns; TAP devices sit on a bridge with inter-guest traffic dropped
-- VMs cannot reach cluster services — NetworkPolicy already denies cluster egress from the pod; Gluetun's firewall drops anything not going through the tunnel
-- Outbound is metered by the VPN provider, not KBVE — no per-endpoint quotas in phase 1
+- VMs cannot reach cluster services — FORWARD rules drop private ranges and the NetworkPolicy denies cluster egress from the pod
 
-### Phased Delivery
+### Delivery so far
 
-- **Phase 1** — docs + routing skeleton: `/fc/*` gateway entry, axum-kbve handler, firecracker-ctl 501 stubs
-- **Phase 2a** — IP allocator (`Ipv4Pool`, `IpAllocation`): pure logic, thread-safe, carves `/30` subnets from `172.18.0.0/16` (16384 slots). 13 unit tests.
-- **Phase 2b** — TAP device manager (`TapManager`): shells out to `ip` + `iptables` to create TAPs and install pod-level NAT/FORWARD rules. Idempotent init. Command assembly factored into pure builders with 13 more unit tests.
-- **Phase 2c** — lifecycle registry: `/fc/deploy` allocates IP + creates TAP + registers in DashMap; `/fc/list` / `/fc/{name}` / `DELETE /fc/{name}` wired end-to-end; endpoints land in `pending` status. VM process spawn deferred to 2e. `FC_PERSISTENT_ENDPOINTS_ENABLED` env gate ensures only the `-net` deployment carries persistent state.
-- **Phase 2d** — HTTP forwarder: `/proxy/{name}/{*path}` reverse-proxies to `http://{guest_ip}:{http_port}/{path}` preserving method/headers/body; streams response.
-- **Phase 2e** — VM lifecycle: actually spawn the Firecracker VMM with the TAP attached and `ip=` kernel boot args; transition `pending → starting → healthy`. Health-check loop marks `degraded` on failure.
-- **Phase 3** — web-server rootfs images (`alpine-python-web`, `alpine-node-web`) + example deployments
-- **Phase 4** — dashboard UI: deploy form, endpoint list, health badges, logs viewer
-- **Phase 5** — on-disk state + auto-redeploy on pod restart
-- **Phase 6** — per-endpoint quotas + metrics dashboard
+- **Shipped** — IP allocator (`/30` slots from `172.18.0.0/16`), TAP manager with pod-level NAT/FORWARD rules, the `/fc/*` registry, the `/proxy` and `/public-proxy` forwarders, VM spawn with `ip=` boot args and the `pending → starting → healthy/degraded` health loop, per-VM log capture, and the node-web rootfs. `FC_PERSISTENT_ENDPOINTS_ENABLED` keeps persistent state off the untrusted deployment.
+- **Not yet** — on-disk state with automatic redeploy after a pod restart, and per-endpoint quotas.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

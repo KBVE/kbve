@@ -1,0 +1,106 @@
+---
+title: 3rd age full helmet | OSRS Price Data
+template: splash
+description: "3rd age full helmet is a members head slot item requiring 65 Defence. High alch: 54,000 GP, GE limit: 8."
+osrs:
+  id: 10350
+  name: 3rd age full helmet
+  slug: 3rd-age-full-helmet
+  examine: Fabulously ancient armour beaten from magical silver.
+  members: true
+  icon: 3rd age full helmet.png
+  value: 90000
+  lowalch: 36000
+  highalch: 54000
+  limit: 8
+  material:
+    type: 3rd_age
+    tier: high
+  equipment:
+    slot: head
+    weapon_type: none
+    requirements:
+      defence: 65
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -5
+      ranged: -2
+    defence_bonus:
+      stab: 47
+      slash: 49
+      crush: 43
+      magic: -3
+      ranged: 48
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - hard
+      - elite
+      - master
+  related_items:
+    - item_id: 10348
+      item_name: 3rd age platebody
+      slug: 3rd-age-platebody
+      relationship: set-piece
+      description: Body slot of the 3rd age melee set
+    - item_id: 10346
+      item_name: 3rd age platelegs
+      slug: 3rd-age-platelegs
+      relationship: set-piece
+      description: Leg slot of the 3rd age melee set
+    - item_id: 10352
+      item_name: 3rd age kiteshield
+      slug: 3rd-age-kiteshield
+      relationship: set-piece
+      description: Shield slot of the 3rd age melee set
+  about: "3rd age full helmet is a rare members-only head slot reward from hard, elite, and master clue caskets, requiring 65 Defence and matching rune full helm defence with a substantial price premium."
+  market_strategy:
+    notes:
+      - Extreme rarity pins the price in the tens of millions
+      - Demand driven by collectors and costume room sets
+      - Price drifts with overall 3rd age set sentiment
+      - Buy limit of 8 rarely matters at this price tier
+      - Use GE only for security on high-value trades
+  trading_tips:
+    - Track other 3rd age set piece prices for set arbitrage
+    - Watch master clue popularity trends for supply changes
+    - Verify trade quantities carefully when moving high-value items
+  history:
+    - date: "2006-12-05"
+      update: "Treasure Trails"
+      description: 3rd age full helmet added as a rare clue scroll reward.
+  properties:
+    release_date: "2006-12-05"
+    update: "Treasure Trails"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.907
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

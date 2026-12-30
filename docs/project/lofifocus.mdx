@@ -36,9 +36,6 @@ bento:
           href: 'https://lofifocus.kbve.com/#'
           primary: true
           external: true
-        - label: Chrome extension repo
-          href: https://github.com/KBVE/lofifocus-chrome-extension
-          external: true
         - label: Overview
           href: "#overview"
     aside:
@@ -77,21 +74,19 @@ bento:
     features_eyebrow: What it does
     features_heading: Features
     related_heading: Related
+status: archived
 ---
 
 import AdsterraAds from '@/components/kbve/AdsterraAds.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="resources" eyebrow="Links, model & samples" heading="Demo & downloads">
 
 Demo: https://lofifocus.kbve.com/#
-
-Chrome Extension Repo: https://github.com/KBVE/lofifocus-chrome-extension
-
-Download Chrome Extension: https://github.com/KBVE/lofifocus-chrome-extension/releases/latest
 
 Custom Trained LoFi Model: https://storageapi.webenclave.com/hackathon/lm_final.pt
 
@@ -185,8 +180,8 @@ With Audiocraft we can:
 
 ## How to Install Our Chrome Extension
 
-1. Download the extension files here: https://github.com/KBVE/lofifocus-chrome-extension/releases/latest
-   - You will need to download the files that make up the chrome extension, usually as a zip folder from the developer. This includes the manifest.json file, HTML/CSS/JS assets, and any images or resources.
+1. Get the extension files. The extension's repository and its release downloads are no longer public, and its source did not move into the KBVE monorepo.
+   - The files that make up the chrome extension come as a zip folder: the manifest.json file, HTML/CSS/JS assets, and any images or resources.
 2. Unzip the folder containing the extension source files to a location on your computer. You should now have a folder that contains a popup.html, manfiest.json, and several other files.
 3. Open Google Chrome and navigate to `chrome://extensions` in the address bar.
 4. Enable Developer Mode.
@@ -365,3 +360,9 @@ https://ojs.stanford.edu/ojs/index.php/theword/article/view/1705/1326
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

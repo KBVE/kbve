@@ -1,0 +1,46 @@
+---
+title: Music Disc — Lava Chicken
+template: splash
+description: |
+    Minecraft Music Disc — Lava Chicken: vanilla 1.21.11 item record.
+sidebar:
+    label: Music Disc — Lava Chicken
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1316
+    ref: music_disc_lava_chicken
+    slug: music-disc-lava-chicken
+    content_rev: 1
+    display_name: Music Disc — Lava Chicken
+    category: music
+    rarity: rare
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            Lava Chicken is a music disc by Hyper Potions that plays for about 2 minutes 15 seconds in a jukebox. It cannot be stacked. Kill a chicken jockey and it always drops, as long as you kill the rider before the chicken. Played in a jukebox, it makes the jukebox put out a redstone signal while the track runs.
+        lore: |
+            A song sung by something that should not be cooked.
+    faq:
+        -   question: How do I get the Lava Chicken disc?
+            answer: |
+                Kill a chicken jockey; it always drops the disc. The rider has to die before the chicken, otherwise the disc does not drop.
+        -   question: How do I play it?
+            answer: |
+                Hold the disc and use it on a jukebox, or feed it in with a hopper or dropper. Use the jukebox again to eject it and stop the music.
+        -   question: Can I craft or duplicate it?
+            answer: |
+                No. Disc 5 is the only disc that can be crafted, from disc fragments. Lava Chicken comes from killing a chicken jockey.
+        -   question: What redstone signal does it give a comparator?
+            answer: |
+                A comparator beside a jukebox holding it reads strength 9, the same as the strad disc.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

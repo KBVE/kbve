@@ -12,10 +12,10 @@ key: bevy_inventory_crate
 pipeline: crates
 package_name: bevy_inventory
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_inventory
+source_path: crates/bevy_inventory
 version_source: docs/project/bevy-inventory-crate.mdx
-version_target: packages/rust/bevy/bevy_inventory/Cargo.toml
-version_toml: packages/rust/bevy/bevy_inventory/version.toml
+version_target: crates/bevy_inventory/Cargo.toml
+version_toml: crates/bevy_inventory/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ jsonld:
         - question: What is the bevy_inventory crate?
           answer: bevy_inventory is a generic, slot-based inventory crate with item stacking, transfer, search, and serde-driven snapshots. It has a pure Rust core with optional Bevy ECS integration behind a feature flag.
         - question: Does bevy_inventory require Bevy?
-          answer: No. The default build works, but the crate can run as plain Rust with zero Bevy dependency when the bevy feature is disabled, which suits FFI cdylibs (uniti) and non-Bevy consumers like discordsh-bot.
+          answer: No. The default build enables the bevy and snapshot features, but the crate runs as plain Rust with zero Bevy dependency when the bevy feature is disabled, which suits FFI cdylibs (uniti) and non-Bevy consumers like discordsh-bot.
         - question: How do I define custom item types?
-          answer: Implement the ItemKind trait on your own item enum, providing display_name and max_stack. Items then stack automatically up to max_stack per slot, and every type round-trips through serde for save files and network sync.
+          answer: Implement the ItemKind trait on your own item enum, providing display_name and optionally max_stack (it defaults to u32::MAX). Items then stack automatically up to max_stack per slot, and every type round-trips through serde for save files and network sync.
 bento:
     badge: crates · rust · bevy
     title: Slot-based inventory for
@@ -42,12 +42,9 @@ bento:
         search, and serde-driven snapshots — a pure Rust core with optional Bevy
         ECS integration behind a feature flag.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_inventory
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -65,19 +62,22 @@ bento:
     features:
         - title: Bring your own item enum
           icon: box
-          body: "Implement ItemKind (with display_name and max_stack) and the crate handles the rest."
+          body: "Implement ItemKind (display_name, plus max_stack when a stack has a cap) and the crate handles the rest."
         - title: Automatic stacking
           icon: gears
           body: "Items stack up to ItemKind::max_stack per slot, splitting across slots as needed within a configurable slot capacity."
         - title: Slot operations
           icon: settings
-          body: "swap_slots, remove_at_slot, and get_slot support drag-and-drop UI integration, plus has_room_for capacity queries and case-insensitive search."
+          body: "swap_slots, split_stack, merge_slots, compact, and transfer between inventories support drag-and-drop UI, plus has_room_for capacity queries and case-insensitive search."
         - title: Serde all the way
           icon: package
-          body: "Inventory and ItemStack derive Serialize / Deserialize for save files, network sync, and FFI snapshots (behind the snapshot feature)."
+          body: "Inventory and ItemStack derive Serialize / Deserialize for save files and network sync; the snapshot feature keeps a JSON copy of the live inventory that FFI hosts read with get_inventory_snapshot."
         - title: Optional Bevy plugin
           icon: gears
           body: "The bevy feature adds InventoryPlugin, LootEvent / InventoryFullEvent observers, and SplitStackAction / MergeStackAction / MoveSlotAction UI actions."
+        - title: Spatial grid inventory
+          icon: expand
+          body: "The grid module places items by footprint on a grid of cells, Diablo-style, with optional rotation; each placed item keeps a stable ItemId for UIs and saves."
     usage:
         label: main.rs
         lang: rust
@@ -111,7 +111,7 @@ bento:
           copy: Transport-agnostic Supabase client sibling crate.
           icon: shield
         - title: DiscordSH Bot
-          href: /project/discordsh-bot
+          href: /project/discordsh/
           copy: A non-Bevy consumer that uses this crate for the embed dungeon game.
           icon: discord
     features_heading: Features
@@ -119,5 +119,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

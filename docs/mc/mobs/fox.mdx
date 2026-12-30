@@ -1,0 +1,77 @@
+---
+title: Fox
+template: splash
+description: |
+    Minecraft Fox: vanilla 1.21.11 mob record.
+sidebar:
+    label: Fox
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 54
+    ref: fox
+    slug: fox
+    display_name: Fox
+    kind: neutral
+    behavior: Passive (wild or trusting) Neutral (trusting a different player)
+    max_health:
+        min: 10
+        max: 10
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    movement_speed: 0.3
+    width: 0.6
+    height: 0.7
+    spawn_biomes:
+        - grove
+        - snowy_taiga
+        - old_growth_pine_taiga
+        - old_growth_spruce_taiga
+        - taiga
+    spawn_egg: fox_spawn_egg
+    usable_items:
+        - glow_berries
+        - lead
+        - sweet_berries
+    tags:
+        - animal
+    about:
+        description: |
+            The fox is a small, quick forest animal found in taiga and snowy woodland, usually in groups of a few. It hunts chickens, rabbits and fish, sleeps through the day, and runs from you unless you sneak up on it. A fox raised from a baby you bred will trust and defend you. It also picks up and carries items in its mouth.
+        lore: |
+            A flicker of orange at the edge of the snow, gone before you can blink.
+    faq:
+        -   question: Where do foxes spawn?
+            answer: |
+                Red foxes live in taiga and the old growth pine and spruce taigas, while snow foxes live in groves and snowy taiga. Both come in small groups.
+        -   question: How do I get a fox to trust me?
+            answer: |
+                Foxes cannot be tamed like wolves, but feeding sweet berries or glow berries to two adults makes them breed. The baby fox trusts you and will defend you from mobs that hurt you.
+        -   question: Why does a fox hold an item?
+            answer: |
+                Foxes pick up items they find, preferring food, and carry them in their mouth. They eat any food they hold after about thirty seconds, and a fox killed while holding a totem of undying uses it.
+        -   question: Can I lead a fox?
+            answer: |
+                Yes, a fox can be put on a lead. A fox that trusts you can even fall asleep while attached to one.
+    wiki:
+        url: https://minecraft.wiki/w/Fox?oldid=3307113
+        revision_id: 3307113
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

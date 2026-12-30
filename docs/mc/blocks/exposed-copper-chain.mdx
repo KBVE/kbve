@@ -1,0 +1,61 @@
+---
+title: Exposed Copper Chain
+template: splash
+description: |
+    Minecraft Exposed Copper Chain: vanilla 1.21.11 block record.
+sidebar:
+    label: Exposed Copper Chain
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 351
+    ref: exposed_copper_chain
+    slug: exposed-copper-chain
+    content_rev: 1
+    display_name: Exposed Copper Chain
+    material: metal
+    hardness: 5
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 1
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: exposed_copper_chain
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Exposed Copper Chain is the first oxidation stage of the copper chain, showing slightly discolored copper with green spots starting to appear. It is a thin, hanging, oxidizing block, mined with any pickaxe, and it drops nothing if broken by hand. The next stage is weathered. Lightning bolts and axes remove oxidation, and honeycomb stops it for good.
+        lore: |
+            The first green freckles of age appear.
+    faq:
+        -   question: How do you get an Exposed Copper Chain?
+            answer: |
+                Let an unoxidized copper chain age one step, or strip a more oxidized one back with an axe or a lightning strike.
+        -   question: How do you keep an Exposed Copper Chain from aging?
+            answer: |
+                Combine it with honeycomb to get the waxed version, which stops oxidation.
+        -   question: What does an axe do to an Exposed Copper Chain?
+            answer: |
+                Using an axe on it, or a lightning strike, removes oxidation.
+        -   question: What does an Exposed Copper Chain look like?
+            answer: |
+                It looks like slightly discolored copper with green spots starting to appear.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

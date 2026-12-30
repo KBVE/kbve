@@ -1,0 +1,61 @@
+---
+title: Waxed Weathered Copper Lantern
+template: splash
+description: |
+    Minecraft Waxed Weathered Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Weathered Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 855
+    ref: waxed_weathered_copper_lantern
+    slug: waxed-weathered-copper-lantern
+    content_rev: 1
+    display_name: Waxed Weathered Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_weathered_copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The waxed weathered copper lantern is a lantern with a green flame, sealed with honeycomb so its weathered look stays put: a green finish speckled with brown. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. Oxidation will never advance on it.
+        lore: |
+            Wax holds its green and brown just as the weather left it.
+    faq:
+        -   question: How do I get a waxed weathered copper lantern?
+            answer: |
+                Put a weathered copper lantern and a honeycomb together in the crafting grid.
+        -   question: Will the waxed weathered copper lantern ever change colour?
+            answer: |
+                No. The wax keeps it at the weathered stage, so it will not age or change appearance.
+        -   question: Does wax change how a waxed weathered copper lantern burns?
+            answer: |
+                No. It still emits light level 15 and melts snow layers within 2 blocks and ice within 3.
+        -   question: How do I place a waxed weathered copper lantern?
+            answer: |
+                Put it on top of a block or hang it under one, and it joins copper chains. If its support is moved or destroyed, it breaks and drops itself.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -1,0 +1,52 @@
+---
+title: Diamond Nautilus Armor
+template: splash
+description: |
+    Minecraft Diamond Nautilus Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Diamond Nautilus Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1335
+    ref: diamond_nautilus_armor
+    slug: diamond-nautilus-armor
+    content_rev: 1
+    display_name: Diamond Nautilus Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: diamond
+    equipment:
+        slot: ''
+        armor_points: 11
+        toughness: 2
+        knockback_resistance: 0
+    tags: []
+    about:
+        description: |
+            Diamond nautilus armor gives a tamed nautilus 11 armor points and 2 toughness, the second-strongest tier, ahead of golden and behind netherite. You find it in generated loot, and a smithing table can upgrade it into netherite nautilus armor with a netherite ingot and a netherite upgrade template. Baby nautiluses cannot wear it.
+        lore: |
+            Sea-bright facets for a shell that has seen a lot of ocean.
+    faq:
+        -   question: How do I get diamond nautilus armor?
+            answer: |
+                It cannot be crafted. Look for it in generated loot chests.
+        -   question: How do I put it on a nautilus?
+            answer: |
+                Hold the armor and use it on a tamed nautilus, or mount the nautilus and place it in the armor slot of its inventory.
+        -   question: Can I upgrade it?
+            answer: |
+                Yes. At a smithing table, combine it with a netherite ingot and a netherite upgrade template to make netherite nautilus armor.
+        -   question: How does it compare to the other tiers?
+            answer: |
+                It has more armor points and toughness than golden nautilus armor, and less than the netherite version.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

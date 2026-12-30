@@ -1,0 +1,111 @@
+---
+title: Grimy lantadyme | OSRS Price Data
+template: splash
+description: "Grimy lantadyme: It needs cleaning.. High alch: 13 GP, GE limit: 11,000."
+osrs:
+  id: 2485
+  name: Grimy lantadyme
+  slug: grimy-lantadyme
+  examine: It needs cleaning.
+  members: true
+  icon: Grimy lantadyme.png
+  value: 23
+  lowalch: 9
+  highalch: 13
+  limit: 11000
+  material:
+    type: herb
+    tier: mid-high
+  recipes:
+    - skill: herblore
+      level: 67
+      xp: 13.1
+      materials:
+        - item_name: Grimy lantadyme
+          item_id: 2485
+          quantity: 1
+      description: Clean to produce Lantadyme
+  drop_table:
+    sources:
+      - source: Banshee
+        source_id: 0
+        combat_level: 23
+        quantity: "1"
+        rarity: uncommon
+        members_only: true
+      - source: Chaos druid
+        source_id: 0
+        combat_level: 13
+        quantity: "1"
+        rarity: uncommon
+        members_only: true
+      - source: Aberrant spectre
+        source_id: 0
+        combat_level: 96
+        quantity: "1"
+        rarity: uncommon
+        members_only: true
+      - source: Fire giant
+        source_id: 0
+        combat_level: 86
+        quantity: "1"
+        rarity: uncommon
+        members_only: true
+      - source: Demonic gorilla
+        source_id: 0
+        combat_level: 275
+        quantity: "1"
+        rarity: common
+        members_only: true
+  related_items:
+    - item_id: 2481
+      item_name: Lantadyme
+      slug: lantadyme
+      relationship: product
+      description: Cleaned form
+    - item_id: 2452
+      item_name: Antifire potion(4)
+      slug: antifire-potion-4
+      relationship: product
+      description: Primary potion use
+    - item_id: 3040
+      item_name: Magic potion(4)
+      slug: magic-potion-4
+      relationship: product
+      description: Secondary potion use
+  about: Grimy lantadyme is a herb requiring 67 Herblore to clean, used to make antifire and magic potions.
+  market_strategy:
+    notes:
+      - High Herblore XP per clean (13.1)
+      - Used for antifire potions
+      - Steady drops from common slayer tasks
+      - Demonic gorilla farms supply
+      - 11k GE buy limit
+  history:
+    - date: "2004-03-29"
+      description: Grimy lantadyme released with RS2 launch.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2004-03-29"
+    update: "RS2 Launched!"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.007
+    options:
+      - Clean
+      - Drop
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

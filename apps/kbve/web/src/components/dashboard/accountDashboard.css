@@ -1,0 +1,1072 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens kept
+   built: the project · redesign: full */
+/* Account page on the bento board: the hero is who you are and what you
+   hold, then flush boards for the forum, the wallet beside this device, and
+   developer access. Every cell holds its final size from the first paint
+   and the binder in accountBind.ts only fills text, the sparklines and the
+   rows. A stored session paints the ready frame while auth is still out. */
+
+.ac:not([data-ac-view='loading']) [data-ac-only='loading'],
+html[data-session-hint] .ac [data-ac-only='loading'],
+.ac:not([data-ac-view='unauthenticated']) [data-ac-only='unauthenticated'],
+html:not([data-session-hint])
+	.ac:not([data-ac-view='ready'])
+	[data-ac-only='ready'],
+html[data-session-hint]
+	.ac:not([data-ac-view='ready']):not([data-ac-view='loading'])
+	[data-ac-only='ready'] {
+	display: none;
+}
+
+.ac [data-tone='ok'] {
+	--ac-tone: var(--kbve-status-healthy);
+}
+
+.ac [data-tone='warn'] {
+	--ac-tone: var(--kbve-status-warning);
+}
+
+.ac [data-tone='crit'] {
+	--ac-tone: var(--kbve-status-critical);
+}
+
+.ac .gf-badge[data-tone] {
+	--gf-badge: var(--ac-tone);
+}
+
+.ac [data-cur='credits'] {
+	--ac-cur: var(--dash-cat-yellow);
+}
+
+.ac [data-cur='khash'] {
+	--ac-cur: var(--dash-cat-cyan);
+}
+
+.ac [hidden] {
+	display: none;
+}
+
+/* The panels are board cells: the seam is the board's gap, so a cell has
+   no border or radius of its own. */
+.ac-card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	padding: clamp(1.25rem, 2.5vw, 1.75rem);
+	background: var(--bento-cell-bg);
+}
+
+.ac-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.ac-card__title {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	margin: 0;
+	font-size: 1rem;
+	color: var(--sl-color-white);
+}
+
+.ac-card__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.ac-card__sub {
+	margin: 0;
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-span {
+	grid-column: 1 / -1;
+}
+
+.ac-board--split {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 64rem) {
+	.ac-board--split {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	}
+}
+
+.ac-activity,
+.ac-device {
+	gap: 1rem;
+}
+
+/* Controls: the dashboard's pill, given the states it lacked here. */
+.ac a.gf-filter {
+	text-decoration: none;
+}
+
+.ac .gf-filter:focus-visible,
+.ac .ac-post:focus-visible,
+.ac-keys .kbve-keys__field input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.ac .gf-filter:active,
+.ac-keys .kbve-keys__btn:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.ac .ac-cta {
+	border-color: var(--sl-color-accent);
+	color: var(--sl-color-accent-high);
+}
+
+/* Hero: who you are in the copy cell, what you hold in the aside. */
+.ac-profile.bento-hero-copy {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-content: center;
+	gap: 1rem 1.25rem;
+}
+
+.ac-profile .bento-cta {
+	grid-column: 1 / -1;
+}
+
+.ac-avatar {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 5.5rem;
+	height: 5.5rem;
+	overflow: hidden;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 16%, transparent);
+	color: var(--sl-color-accent-high);
+	font-size: 2rem;
+	font-weight: 700;
+	text-transform: uppercase;
+}
+
+.ac-avatar img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.ac-profile__text {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+	flex: 1 1 14rem;
+}
+
+.ac-profile__name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+	min-width: 0;
+	margin: 0;
+	font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+	line-height: 1.15;
+	color: var(--sl-color-white);
+	overflow-wrap: break-word;
+}
+
+.ac-profile__email {
+	min-height: 1.2rem;
+	margin: 0;
+	font-size: 0.95rem;
+	line-height: 1.3rem;
+	color: var(--sl-color-gray-3);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ac-providers {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ac-provider {
+	padding: 0 0.55rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	font-size: 0.75rem;
+	line-height: 1.4rem;
+	text-transform: capitalize;
+	color: var(--sl-color-gray-3);
+	opacity: 0.55;
+}
+
+.ac-provider[data-on='true'] {
+	border-color: var(--kbve-status-healthy);
+	color: var(--kbve-status-healthy);
+	opacity: 1;
+}
+
+.ac-balances {
+	gap: 1rem;
+}
+
+.ac-aside__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-balances__row {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.ac-balance {
+	display: grid;
+	grid-template-rows: 1.1rem 2.75rem 1.75rem;
+	gap: 0.35rem;
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--ac-cur) 6%, transparent);
+}
+
+.ac-balance__label {
+	font-size: 0.8rem;
+	line-height: 1.1rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-balance__value {
+	font-size: clamp(1.4rem, 5.5vw, 2.25rem);
+	line-height: 2.75rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--ac-cur);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.ac-balance__spark {
+	width: 100%;
+	height: 1.5rem;
+	overflow: visible;
+}
+
+.ac-balance__spark path {
+	fill: none;
+	stroke: var(--ac-cur);
+	stroke-width: 1.5;
+}
+
+/* While a list waits it holds its full row count, so the first answer lands
+   in the same box; once answered (and on a return visit, from the cache at
+   first paint) it takes the rows it has, which on a phone was a screen of
+   blank space under two threads. */
+.ac-recent {
+	position: relative;
+	min-height: calc(2 * var(--ac-pitch, 2.25rem));
+}
+
+.ac-recent:has(> [data-sk]) {
+	height: calc(var(--ac-rows) * var(--ac-pitch, 2.25rem));
+}
+
+.ac-rows,
+.ac-posts {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ac-row {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	height: 2.25rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+	font-size: 0.85rem;
+}
+
+.ac-row__what {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-row__ref {
+	padding: 0;
+	background: none;
+	font-family: var(--sl-font-mono);
+	font-size: 0.78rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-row__delta {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--ac-tone);
+	white-space: nowrap;
+}
+
+.ac-row__unit {
+	font-weight: 400;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-row__when {
+	min-width: 6.5rem;
+	text-align: end;
+	color: var(--sl-color-gray-3);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.ac-recent__empty {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	border: 1px dashed var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-rows[data-sk],
+.ac-posts[data-sk] {
+	height: 100%;
+	--sk-pitch: var(--ac-pitch, 2.25rem);
+	--sk-a: 0.7rem;
+	--sk-w1: 60%;
+	--sk-w2: 0%;
+	--sk-x: 0;
+}
+
+@media (max-width: 40rem) {
+	.ac-row {
+		gap: 0.5rem;
+	}
+
+	.ac-row__unit {
+		display: none;
+	}
+
+	.ac-row__when {
+		min-width: 0;
+	}
+}
+
+/* Forum: the member's own threads and replies, one click from the account. */
+.ac-forum {
+	--ac-pitch: 3.25rem;
+}
+
+/* A list with nothing in it yet says so at its top; a dashed box the height
+   of five posts read as a drop zone. */
+.ac-forum .ac-recent__empty {
+	align-items: flex-start;
+	justify-content: flex-start;
+	padding: 0.6rem 0;
+	border: 0;
+	border-top: 1px solid var(--bento-hairline-strong);
+	border-radius: 0;
+}
+
+.ac-forum__col {
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.ac-post {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-content: center;
+	gap: 0.1rem 0.5rem;
+	height: 3.25rem;
+	padding-inline: 0.5rem;
+	margin-inline: -0.5rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.35rem;
+	color: inherit;
+	text-decoration: none;
+	transition: background-color 120ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ac-post {
+		transition: none;
+	}
+
+	.ac .gf-filter:active,
+	.ac-keys .kbve-keys__btn:active:not(:disabled) {
+		transform: none;
+	}
+}
+
+.ac-post:hover {
+	background: color-mix(in srgb, var(--sl-color-white) 4%, transparent);
+}
+
+.ac-post:active {
+	background: color-mix(in srgb, var(--sl-color-white) 7%, transparent);
+}
+
+.ac-post__title {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.9rem;
+	color: var(--sl-color-white);
+}
+
+.ac-post__state {
+	align-self: center;
+	padding: 0 0.4rem;
+	border: 1px solid var(--kbve-status-warning);
+	border-radius: 999px;
+	font-size: 0.7rem;
+	line-height: 1.1rem;
+	color: var(--kbve-status-warning);
+}
+
+.ac-post__meta {
+	grid-column: 1 / -1;
+	display: flex;
+	gap: 0.75rem;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-post__meta span:first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* Device rail. */
+.ac-kv {
+	display: grid;
+	grid-template-columns: max-content minmax(0, 1fr);
+	gap: 0.45rem 1rem;
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+.ac-kv dt {
+	color: var(--sl-color-gray-3);
+}
+
+.ac-kv dd {
+	margin: 0;
+	color: var(--sl-color-white);
+	text-align: right;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ac-caps {
+	display: grid;
+	gap: 0.35rem;
+	margin: 0;
+	padding: 0.75rem 0 0;
+	border-top: 1px solid var(--bento-hairline-strong);
+	list-style: none;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-caps li {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+/* A tick or a cross, so the state reads without the colour. */
+.ac-cap__mark::before {
+	content: '–';
+	display: inline-block;
+	width: 1rem;
+	text-align: center;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-caps [data-on='true'] .ac-cap__mark::before {
+	content: '✓';
+	color: var(--kbve-status-healthy);
+}
+
+.ac-caps [data-on='false'] .ac-cap__mark::before {
+	content: '✕';
+	color: var(--kbve-status-critical);
+}
+
+.ac-storage {
+	display: grid;
+	gap: 0.4rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid var(--bento-hairline-strong);
+}
+
+.ac-storage__bar {
+	height: 0.4rem;
+	border-radius: 999px;
+	background: var(--bento-hairline-strong);
+	overflow: hidden;
+}
+
+.ac-storage__bar span {
+	display: block;
+	height: 100%;
+	background: var(--sl-color-accent-high);
+}
+
+.ac-storage__meta {
+	margin: 0;
+	font-size: 0.8rem;
+	line-height: 1.2rem;
+	color: var(--sl-color-gray-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.ac-danger {
+	display: grid;
+	gap: 0.4rem;
+	padding: 0.75rem;
+	border: 1px solid color-mix(in srgb, var(--kbve-status-critical) 35%, transparent);
+	border-radius: 0.5rem;
+}
+
+.ac .ac-clear {
+	justify-self: start;
+	border-color: color-mix(in srgb, var(--kbve-status-critical) 55%, transparent);
+	color: var(--kbve-status-critical);
+}
+
+.ac .ac-clear[data-armed] {
+	border-color: var(--kbve-status-critical);
+	background: color-mix(in srgb, var(--kbve-status-critical) 14%, transparent);
+}
+
+.ac-clear__note {
+	margin: 0;
+	font-size: 0.78rem;
+	line-height: 1.1rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* Developer access: keys and webhooks side by side once each has room for
+   its form. The islands render nothing of their own, so they hold no cell. */
+.ac-dev__grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.ac-dev__grid > astro-island {
+	display: contents;
+}
+
+.ac-keys__lead {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-keys .kbve-keys__form,
+.ac-keys .kbve-keys__made-row,
+.ac-keys .kbve-keys__confirm {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: 0.6rem 1rem;
+}
+
+.ac-keys .kbve-keys__field {
+	display: grid;
+	gap: 0.25rem;
+	flex: 1 1 14rem;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-keys .kbve-keys__field input {
+	min-height: 2.25rem;
+	padding: 0 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.45rem;
+	background: transparent;
+	color: var(--sl-color-white);
+	font: inherit;
+}
+
+.ac-keys .kbve-keys__scopes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 1rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-keys .kbve-keys__scopes legend {
+	float: left;
+	margin-right: 0.5rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-keys .kbve-keys__scope input {
+	accent-color: var(--sl-color-accent);
+}
+
+.ac-keys .kbve-keys__scope {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2.25rem;
+	cursor: pointer;
+}
+
+.ac-keys .kbve-keys__btn {
+	min-height: 2.25rem;
+	padding: 0 0.9rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--sl-color-gray-2);
+	font: inherit;
+	font-size: 0.85rem;
+	cursor: pointer;
+}
+
+.ac-keys .kbve-keys__btn:hover:not(:disabled) {
+	color: var(--sl-color-white);
+	border-color: var(--sl-color-gray-3);
+}
+
+.ac-keys .kbve-keys__btn:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.ac-keys .kbve-keys__btn:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.ac-keys .kbve-keys__btn--primary {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+}
+
+.ac-keys .kbve-keys__btn--quiet {
+	border-color: transparent;
+}
+
+.ac-keys .kbve-keys__btn--danger {
+	border-color: var(--kbve-status-critical);
+	color: var(--kbve-status-critical);
+}
+
+.ac-keys .kbve-keys__made {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid var(--sl-color-accent);
+	border-radius: 0.5rem;
+}
+
+.ac-keys .kbve-keys__empty {
+	margin: 0;
+	padding: 0.85rem;
+	border: 1px dashed var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	text-align: center;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-keys .kbve-keys__made-note,
+.ac-keys .kbve-keys__error {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-keys .kbve-keys__error {
+	color: var(--kbve-status-critical);
+}
+
+.ac-keys .kbve-keys__secret {
+	flex: 1 1 18rem;
+	min-width: 0;
+	padding: 0.4rem 0.6rem;
+	border-radius: 0.4rem;
+	background: var(--sl-color-gray-6);
+	color: var(--sl-color-white);
+	font-family: var(--sl-font-mono);
+	font-size: 0.8rem;
+	overflow-wrap: anywhere;
+	user-select: all;
+}
+
+.ac-keys .kbve-keys__list {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--bento-hairline-strong);
+}
+
+.ac-keys .kbve-keys__item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.4rem 1rem;
+	padding-block: 0.6rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.ac-keys .kbve-keys__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1rem;
+	min-width: 0;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-keys .kbve-keys__meta strong {
+	font-size: 0.9rem;
+	color: var(--sl-color-white);
+}
+
+.ac-keys .kbve-keys__meta code {
+	font-family: var(--sl-font-mono);
+}
+
+.ac-keys .kbve-hooks__log {
+	display: grid;
+	gap: 0.4rem;
+	flex: 1 1 100%;
+	min-width: 0;
+}
+
+/* Wallet tabs: the list by default; a chart tab fetches the chart's code
+   the first time it opens, so the page never pays for it up front. */
+.ac-tabs {
+	display: inline-flex;
+	gap: 0.125rem;
+	padding: 0.125rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+}
+
+.ac-tab {
+	padding: 0.3rem 0.75rem;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	font: inherit;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.ac-tab:hover {
+	color: var(--sl-color-white);
+}
+
+.ac-tab[aria-selected='true'] {
+	background: color-mix(in srgb, var(--sl-color-white) 10%, transparent);
+	color: var(--sl-color-white);
+}
+
+.ac-tab:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.ac-tab:active {
+	transform: translateY(1px);
+}
+
+.ac-chart {
+	min-height: calc(220px + 1.75rem);
+}
+
+.ac-chart__sum {
+	margin: 0 0 0.5rem;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-chart__none {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 220px;
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-chart__plot {
+	position: relative;
+}
+
+.ac-chart__svg {
+	display: block;
+	max-width: 100%;
+	touch-action: pan-y;
+}
+
+.ac-chart__svg:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+	border-radius: 0.25rem;
+}
+
+.ac-chart__grid {
+	stroke: var(--bento-hairline-strong);
+	stroke-width: 1;
+}
+
+.ac-chart__tick {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	fill: var(--sl-color-gray-3);
+}
+
+.ac-chart__line {
+	fill: none;
+	stroke: var(--ac-cur);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.ac-chart__area {
+	fill: color-mix(in srgb, var(--ac-cur) 12%, transparent);
+}
+
+.ac-chart__end,
+.ac-chart__dot {
+	fill: var(--ac-cur);
+	stroke: var(--bento-cell-bg, var(--sl-color-black));
+	stroke-width: 2;
+}
+
+.ac-chart__cross {
+	stroke: var(--sl-color-gray-3);
+	stroke-width: 1;
+	stroke-dasharray: 3 3;
+}
+
+.ac-chart__tip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	gap: 0.15rem;
+	max-width: 16rem;
+	padding: 0.45rem 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: var(--bento-cell-bg, var(--sl-color-black));
+	box-shadow: var(--bento-shadow);
+	font-size: 0.78rem;
+	color: var(--sl-color-gray-2);
+	pointer-events: none;
+}
+
+.ac-chart__tip strong {
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.ac-chart__tip-when {
+	color: var(--sl-color-gray-3);
+}
+
+.ac-chart__tip-what [data-tone] {
+	font-weight: 600;
+	color: var(--ac-tone);
+}
+
+.ac-chart__tip code {
+	padding: 0;
+	background: none;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ac-tab {
+		transition: none;
+	}
+
+	.ac-tab:active {
+		transform: none;
+	}
+}
+
+/* Your page: the appearance editor, one cell with two columns once both fit. */
+.ac-page__grid > astro-island {
+	display: contents;
+}
+
+.ac-look__cols {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 1.5rem 2.5rem;
+}
+
+.ac-look__group {
+	display: grid;
+	align-content: start;
+	gap: 0.85rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.ac-look__field {
+	display: grid;
+	gap: 0.3rem;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-look__field > span {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.ac-look__field small,
+.ac-look__note,
+.ac-look__state {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.ac-look__field input,
+.ac-look__field textarea {
+	min-height: 2.5rem;
+	padding: 0.45rem 0.65rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.45rem;
+	background: transparent;
+	color: var(--sl-color-white);
+	font: inherit;
+	resize: vertical;
+}
+
+.ac-look__field input:focus-visible,
+.ac-look__field textarea:focus-visible,
+.ac-look__color input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.ac-look__field [aria-invalid='true'] {
+	border-color: var(--kbve-status-critical);
+}
+
+.ac-look__url {
+	overflow-wrap: anywhere;
+}
+
+.ac-look__photo {
+	width: 100%;
+	aspect-ratio: 16 / 7;
+	object-fit: cover;
+	border-radius: 0.5rem;
+	background: var(--bento-hairline);
+}
+
+.ac-look__colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem 2rem;
+}
+
+.ac-look__color {
+	display: grid;
+	grid-template-columns: auto auto;
+	align-items: center;
+	gap: 0.35rem 0.75rem;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.ac-look__color label {
+	grid-column: 1 / -1;
+}
+
+.ac-look__color input {
+	width: 3rem;
+	height: 2.25rem;
+	padding: 0.15rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.45rem;
+	background: transparent;
+	cursor: pointer;
+}
+
+.ac-look__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1.25rem;
+	padding-top: 0.5rem;
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.ac-look__state {
+	margin: 0;
+}
+
+.ac-look fieldset:disabled {
+	opacity: 0.6;
+}

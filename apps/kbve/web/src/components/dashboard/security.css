@@ -1,0 +1,348 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+@import './dashTokens.css';
+/* Advisories. Each ecosystem lists one card per package, since one bump clears
+   them all. */
+
+.sc {
+	--sc-critical: var(--kbve-status-critical);
+	--sc-high: var(--dash-cat-orange);
+	--sc-medium: var(--dash-cat-yellow);
+	--sc-low: var(--dash-cat-blue);
+	--sc-info: var(--sl-color-gray-4);
+}
+
+.sc [data-sev='critical'] {
+	--sc-tone: var(--sc-critical);
+}
+
+.sc [data-sev='high'] {
+	--sc-tone: var(--sc-high);
+}
+
+.sc [data-sev='medium'] {
+	--sc-tone: var(--sc-medium);
+}
+
+.sc [data-sev='low'] {
+	--sc-tone: var(--sc-low);
+}
+
+.sc [data-sev='info'] {
+	--sc-tone: var(--sc-info);
+}
+
+.sc-summary {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.sc-summary .sc-mix {
+	grid-column: 1 / -1;
+}
+
+@media (max-width: 40rem) {
+	.sc-summary {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.sc-mix {
+	gap: 1.1rem;
+}
+
+.sc-mix__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.sc-mix__row {
+	display: grid;
+	gap: 0.45rem;
+}
+
+.sc-mix__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+}
+
+.sc-mix__eco {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.sc-mix__n {
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.sc-bar {
+	display: flex;
+	gap: 2px;
+	height: 0.75rem;
+	overflow: hidden;
+	border-radius: 999px;
+	background: var(--bento-hairline);
+}
+
+.sc-bar__seg {
+	flex-basis: 0;
+	min-width: 0.4rem;
+	background: var(--sc-tone);
+}
+
+.sc-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.sc-key li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.sc-key li::before {
+	content: '';
+	width: 0.7rem;
+	height: 0.7rem;
+	border-radius: 0.2rem;
+	background: var(--sc-tone);
+}
+
+.sc-stat {
+	position: relative;
+	box-shadow: inset 0 3px 0 var(--sc-tone);
+}
+
+.sc-stat .bento-stat__value {
+	font-size: clamp(1.6rem, 3vw, 2.2rem);
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.sc-stat[data-zero='true'] {
+	box-shadow: inset 0 3px 0 var(--bento-hairline-strong);
+}
+
+.sc-stat[data-zero='true'] .bento-stat__value {
+	color: var(--sl-color-gray-3);
+}
+
+.sc-stat__label {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+/* Packages */
+.sc-pkg {
+	gap: 0.75rem;
+	box-shadow: inset 3px 0 0 var(--sc-tone);
+}
+
+.sc-pkg__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.sc-pkg__name {
+	padding: 0;
+	background: none;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.sc-pill {
+	padding: 0.15rem 0.6rem;
+	border: 1px solid color-mix(in srgb, var(--sc-tone) 50%, transparent);
+	border-radius: 999px;
+	font-size: 0.78rem;
+	color: var(--sc-tone);
+	white-space: nowrap;
+}
+
+.sc-pkg__ver {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	margin: 0;
+	font-size: 0.82rem;
+}
+
+.sc-pkg__ver div {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.sc-pkg__ver dt {
+	color: var(--sl-color-gray-3);
+}
+
+.sc-pkg__ver dd {
+	margin: 0;
+}
+
+.sc-pkg__ver code {
+	padding: 0;
+	background: none;
+	color: var(--sl-color-gray-2);
+}
+
+.sc-pkg__list {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0;
+	padding: 0.75rem 0 0;
+	border-top: 1px solid var(--bento-hairline-strong);
+	list-style: none;
+}
+
+.sc-pkg__list li {
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr);
+	gap: 0.15rem 0.6rem;
+	font-size: 0.9rem;
+	line-height: 1.4;
+}
+
+.sc-dot-label {
+	font-size: 0.78rem;
+	line-height: 1.6;
+	color: var(--sc-tone);
+}
+
+.sc-pkg__list a,
+.sc-note__list a {
+	color: var(--sl-color-white);
+	text-decoration-color: color-mix(in srgb, var(--sl-color-white) 30%, transparent);
+	text-underline-offset: 0.2em;
+	overflow-wrap: anywhere;
+}
+
+.sc-pkg__list a:hover,
+.sc-note__list a:hover {
+	color: var(--sl-color-accent-high);
+	text-decoration-color: currentColor;
+}
+
+.sc-pkg__list a:focus-visible,
+.sc-note__list a:focus-visible,
+.sc .bento-btn:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.sc .bento-btn:active {
+	transform: translateY(1px);
+}
+
+.sc-id {
+	grid-column: 2;
+	font-family: var(--sl-font-mono);
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* An odd count would leave an empty cell at the end of the board. */
+.sc-pkgs > :last-child:nth-child(odd),
+.sc-notes > :last-child:nth-child(odd) {
+	grid-column: 1 / -1;
+}
+
+/* Notices */
+.sc-note {
+	gap: 0.5rem;
+}
+
+.sc-note__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+}
+
+.sc-note__head h3 {
+	margin: 0;
+	font-size: 1rem;
+	color: var(--sl-color-white);
+}
+
+.sc-note__n {
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.sc-note__why {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.sc-note__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0.25rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.sc-note__list li > a,
+.sc-note__list li > code {
+	display: inline-flex;
+	padding: 0.2rem 0.55rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.4rem;
+	text-decoration: none;
+}
+
+.sc-note__list code {
+	padding: 0;
+	background: none;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+}
+
+.sc-note__list li > code {
+	padding: 0.2rem 0.55rem;
+}
+
+.sc-note__list li > a:hover {
+	border-color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 34rem) {
+	.sc-pkg__list li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.sc-id {
+		grid-column: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sc .bento-btn:active {
+		transform: none;
+	}
+}

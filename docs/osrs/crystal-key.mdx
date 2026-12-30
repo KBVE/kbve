@@ -1,0 +1,58 @@
+---
+title: Crystal key | OSRS Price Data
+template: splash
+description: "Crystal key: A mysterious key for a mysterious chest.. High alch: 90 GP, GE limit: 11,000."
+osrs:
+  id: 989
+  name: Crystal key
+  slug: crystal-key
+  examine: A mysterious key for a mysterious chest.
+  members: true
+  icon: Crystal key.png
+  value: 150
+  lowalch: 60
+  highalch: 90
+  limit: 11000
+  material:
+    type: key
+    tier: mid
+  related_items:
+    - item_id: 985
+      item_name: Tooth half of key
+      slug: tooth-half-of-key
+      relationship: component
+      description: Required to create crystal key
+    - item_id: 987
+      item_name: Loop half of key
+      slug: loop-half-of-key
+      relationship: component
+      description: Required to create crystal key
+    - item_id: 1631
+      item_name: Uncut dragonstone
+      slug: uncut-dragonstone
+      relationship: alternative
+      description: Guaranteed reward from crystal chest
+  about: |-
+    | Property | Value |
+    |----------|-------|
+    | Slot | N/A |
+    | Type | Key |
+    | Tradeable | Yes |
+    | Weight | 0.01 kg |
+    | Requirements | None |
+
+    Opens the Crystal Chest in Taverley.
+
+    Always contains uncut dragonstone plus bonus loot.
+
+    Key is consumed on use.
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

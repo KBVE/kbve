@@ -11,13 +11,14 @@ tags:
 key: ue_kbverows
 pipeline: unreal
 plugin_name: KBVEROWS
-plugin_path: packages/unreal/KBVEROWS
-version: "1.0.0"
-source_path: packages/unreal/KBVEROWS
-version_toml: packages/unreal/KBVEROWS/version.toml
+plugin_path: unreal/KBVEROWS
+dependency_plugins: unreal/Agones unreal/KBVESupabase
+version: "0.1.0"
+source_path: unreal/KBVEROWS
+version_toml: unreal/KBVEROWS/version.toml
 author: h0lybyte
 license: KBVE
-status: active
+status: beta
 min_engine_version: "5.4"
 supported_platforms:
     - Win64
@@ -32,9 +33,9 @@ next: false
 jsonld:
     faq:
         - question: What is KBVEROWS?
-          answer: KBVEROWS is a unified Unreal Engine 5 backend integration plugin for the Rust Open World Server (ROWS). It provides auth, instance management, character persistence, and global data subsystems that talk to the ROWS REST API.
+          answer: KBVEROWS is a unified Unreal Engine 5 backend integration plugin for the Rust Open World Server (ROWS). It provides auth, instance management and character persistence subsystems that talk to the ROWS REST API, plus the server-only KBVEAgones module that registers a dedicated server with ROWS.
         - question: What subsystems does KBVEROWS provide?
-          answer: The ROWS module ships subsystems including ROWSSubsystem, ROWSAuthSubsystem, ROWSCharacterSubsystem, and ROWSInstanceSubsystem, plus login UI widgets and a controller. Transport is pluggable via ROWSTransport with HTTP and gRPC implementations.
+          answer: The ROWS module ships subsystems ROWSSubsystem, ROWSAuthSubsystem, ROWSCharacterSubsystem, and ROWSInstanceSubsystem. The ROWSUI module adds login UI widgets and a controller. Calls go through the IROWSTransport seam; REST over HTTP is the implementation wired today, and the gRPC transport is a placeholder that fails the call until a client is wired.
         - question: Which platforms and engine versions does KBVEROWS support?
           answer: KBVEROWS targets Unreal Engine 5.4 and later on Win64, Linux, and Mac. It is enabled by default and is currently a beta plugin.
 bento:
@@ -43,16 +44,15 @@ bento:
     accent: KBVEROWS
     lede: >-
         A unified Unreal Engine 5 backend integration plugin for the Rust Open
-        World Server — auth, instance management, character persistence, and
-        global data subsystems that talk to the ROWS REST API through a single
-        plugin.
+        World Server — auth, instance management and character persistence
+        subsystems that talk to the ROWS REST API through a single plugin,
+        configured from DefaultGame.ini with env var overrides for Kubernetes.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEROWS
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
+        - label: Agones bridge
+          href: "#agones"
     aside:
         icon: server
         title: One plugin, whole backend
@@ -62,38 +62,91 @@ bento:
             Transport is pluggable.
         points:
             - <strong>HTTP</strong> — ROWSHttpTransport for REST.
-            - <strong>gRPC</strong> — ROWSGrpcTransport backend.
+            - <strong>gRPC</strong> — ROWSGrpcTransport placeholder behind the same seam.
     stats:
         - { label: Plugin, value: KBVEROWS, icon: server }
-        - { label: Version, value: "1.0", icon: package }
+        - { label: Version, value: "0.1.0", icon: package }
         - { label: Engine, value: "UE 5.4+", icon: settings }
         - { label: Platforms, value: "Win64 · Linux · Mac", icon: box }
     features:
         - title: Auth
           icon: key
-          body: ROWSAuthSubsystem with login widgets (ROWSLoginWidget, ROWSLoadingWidget) and a ROWSLoginController.
+          body: ROWSAuthSubsystem for email login, external-token login, register and logout, can adopt a Supabase session. The ROWSUI module has login widgets (ROWSLoginWidget, ROWSLoadingWidget) and a ROWSLoginController.
         - title: Character persistence
           icon: database
-          body: ROWSCharacterSubsystem for character data.
+          body: ROWSCharacterSubsystem for character CRUD, custom character data, position and stats updates, and logout.
         - title: Instance management
           icon: server
-          body: ROWSInstanceSubsystem to allocate and join server instances.
+          body: ROWSInstanceSubsystem for RegisterLauncher, zone instance lookup, server-to-connect-to, and a player-count heartbeat from the dedicated server.
         - title: Pluggable transport
           icon: network
-          body: ROWSTransport with ROWSHttpTransport and ROWSGrpcTransport backends.
+          body: IROWSTransport keeps the domain subsystems transport-agnostic; ROWSHttpTransport is live and ROWSGrpcTransport is a placeholder.
     features_heading: Features
     related:
         - title: Agones
           href: /project/agones/
           copy: Server lifecycle SDK used alongside ROWS-backed dedicated servers.
           icon: server
-        - title: KBVEYYJson
-          href: /project/kbveyyjson/
-          copy: Fast JSON plugin used across the KBVE Unreal stack.
+        - title: ROWS
+          href: /project/rows/
+          copy: The Rust Open World Server whose REST API these subsystems call.
           icon: code
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
-<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="modules" eyebrow="unreal/KBVEROWS" heading="Modules">
+
+| Module | Targets | Holds |
+|---|---|---|
+| `ROWS` | all | auth, character and instance subsystems over `IROWSTransport`, with no UI dependency |
+| `ROWSUI` | all | `UROWSLoginWidget`, `UROWSLoadingWidget` and `AROWSLoginController`, on UMG |
+| `ROWSupabase` | all | `USupabaseRowsBridgeSubsystem`, which links a KBVESupabase sign-in to a ROWS session |
+| `KBVEAgones` | Server only | `UKBVEAgonesBridgeSubsystem`, the Agones-to-ROWS bridge |
+
+Assets that use the login classes under their old `ROWS` module path load through the redirects in `Config/DefaultKBVEROWS.ini`. C++ that uses them adds `ROWSUI` to its `Build.cs`.
+
+</BentoProse>
+
+<BentoProse id="joining" eyebrow="ROWS" heading="Joining a server">
+
+`UROWSInstanceSubsystem::GetServerToConnectTo` can take minutes, because ROWS holds the request while a server starts. When ROWS answers that it has none yet (503 with `Retry-After`), the plugin asks again after that time, at most 3 times. A dropped connection or any other refusal is not asked again.
+
+| Event or call | Meaning |
+|---|---|
+| `OnGetZoneInstanceSuccess` | the address and port to travel to |
+| `OnJoinWaiting` | no server yet; the plugin asks again after `RetryInSeconds` |
+| `OnJoinError` | it gave up; `bNoServerYet` tells "try again later" from a real failure. `OnGetZoneInstanceError` fires too |
+| `CancelJoin` | forgets the join, without an event. Tearing down the current world does the same |
+
+The same join asked twice while one is pending is sent once. A join for another character or zone replaces the pending one.
+
+On Mac and iOS the engine ends any request that is silent for `HttpConnectionTimeout`, 30 seconds by default, and a plugin cannot change that per request. A game that ships there sets this in `DefaultEngine.ini`, or a join that waits longer fails:
+
+```ini
+[HTTP]
+HttpConnectionTimeout=100
+```
+
+</BentoProse>
+
+<BentoProse id="agones" eyebrow="KBVEAgones" heading="Agones bridge">
+
+On a dedicated server, Agones owns the GameServer lifecycle. `UKBVEAgonesBridgeSubsystem` listens for the Agones `ConnectedDelegate` and registers the instance with ROWS through `UROWSInstanceSubsystem::RegisterLauncher(Address, Port, MaxInstances)`, using the address and port Agones reports.
+
+The module is `TargetAllowList: ["Server"]` and the subsystem also checks `IsRunningDedicatedServer()`, so none of it reaches client or editor builds. It depends on the [Agones](/project/agones/) plugin for the lifecycle and on `ROWS` for REST, which keeps `ROWS` itself a pure REST client.
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

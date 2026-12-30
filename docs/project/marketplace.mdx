@@ -76,9 +76,11 @@ bento:
           copy: The sibling product that sells services — shares identity, media, transport, and vocabulary.
           icon: server
     related_heading: Related
+status: alpha
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
@@ -216,7 +218,7 @@ Licenses are modeled as platform-provided **`LicenseTemplate`** rows (tier + hum
 
 <BentoProse id="data-model" eyebrow="Postgres" heading="Data model">
 
-Accessed via **`sqlx`** (async, compile-time-checked; migrations via `sqlx migrate`). Each table maps to a protobuf message; reused entities map to existing protos, new ones to the `assetstore` package.
+Accessed via **`sqlx`** (async, compile-time-checked; migrations through dbmate in `schemas/sql/dbmate`, as every schema change in the repo is). Each table maps to a protobuf message; reused entities map to existing protos, new ones to the `assetstore` package.
 
 | Table | Source proto |
 |---|---|
@@ -248,7 +250,7 @@ Accessed via **`sqlx`** (async, compile-time-checked; migrations via `sqlx migra
 |---|---|---|
 | Framework | **Axum** (Tokio) | Fast, ergonomic, tower middleware ecosystem |
 | Auth | **First-party** — `axum-login` + `tower-sessions` (Postgres store), `argon2`, optional `oauth2` (Discord/GitHub/Steam) | Shared KBVE identity; no auth SaaS |
-| DB access | `sqlx` (async, compile-time-checked) | Type-safe SQL; `sqlx migrate` |
+| DB access | `sqlx` (async, compile-time-checked) | Type-safe SQL; migrations through dbmate |
 | DB | Postgres (Supabase / Neon) | Relational fits catalog/orders/licenses |
 | Wire format | `prost`/`tonic` protobuf over `jedi.JediEnvelope` | Reuses KBVE proto/envelope transport |
 | Object storage | S3-compatible (Cloudflare R2) | **Private** source files (no public URL); **time-limited signed download URLs** gated on a grant. Separate **public** bucket/CDN for watermarked previews |
@@ -325,7 +327,7 @@ GET    /admin/reports | /admin/dmca | /admin/moderation   [admin]
 
 <BentoProse id="protobuf" eyebrow="Wire contract" heading="Protocol Buffers">
 
-Reuses the existing KBVE proto collection (`packages/rust/jedi/proto/*`, `packages/kbve/src/kbveproto.proto`) **and the Job Board's shared vocabulary**. **Rule: reuse first, extend second, add last.** We add one new file — `assetstore.proto` (package `assetstore`).
+Reuses the existing KBVE proto collection (`schemas/proto/kbve/*/v1/`, published read-only at [kbve.com/git](https://kbve.com/git/)) **and the Job Board's shared vocabulary**. **Rule: reuse first, extend second, add last.** We add one new file — `assetstore.proto` (package `assetstore`).
 
 ### What we reuse (do not recreate)
 
@@ -337,15 +339,17 @@ Reuses the existing KBVE proto collection (`packages/rust/jedi/proto/*`, `packag
 | **Bearer tokens** | `Apikey` | `kbveproto.proto` | Non-browser clients. |
 | **Orders / receipts** | `Invoice` | `kbveproto.proto` | Purchase records reuse `Invoice` (`items`, `total`, `paid`, `status`, `external`). |
 | **Commission %, flags** | `Setting`, `Global` | `kbveproto.proto` | Tunable commission + feature flags without migration. |
-| **Preview media** | `MediaAttachment` | `status.proto` | `url, media_type (bitmask), caption` — asset previews. |
+| **Preview media** | `MediaAttachment` | `jobboard.proto` | `url, media_type (bitmask), caption` — asset previews. |
 | **Engine/tool/format tags** | `Taxonomy` | `jobboard.proto` | **Shared vocabulary** — an asset tagged "Unity" uses the same id as a gig tagged "Unity". (Candidate to promote into a `common.proto` later; see risks.) |
 | **Listing pattern** | `DiscordServer`, `DiscordTag` | `disoxide.proto` | Template (not copied): bitmask `status`, inline SQL CHECK comments, URL regex, `updated_at`. `Asset`/`Storefront` follow it. |
 | **Transport envelope** | `JediEnvelope`, `MessageKind` | `jedi.proto` | Payloads ride inside `JediEnvelope`; existing routing bits suffice — **no new kinds**. |
 | **KV / cache / realtime** | `StoreService`, `RedisService` | `store.proto`, `redis.proto` | Catalog cache, download-token cache, update fan-out. |
 
+> This table was drawn up against the older proto layout. `kbveproto.proto`, `disoxide.proto` and `store.proto` are not in `schemas/proto` today, so the `Auth`/`User`/`Profile`/`Apikey`/`Invoice`/`Setting`/`Global`, `DiscordServer` and `StoreService` rows need a new home before Phase 0. `Taxonomy` and `MediaAttachment` live in `kbve/jobboard/v1/jobboard.proto`, `JediEnvelope` in `kbve/jedi/v1/jedi.proto`, `RedisService` in `kbve/redis/v1/redis.proto`.
+
 ### What we add — `assetstore.proto`
 
-> Suggested location: `packages/rust/jedi/proto/assetstore.proto`, package `assetstore`, built via `prost`/`tonic`. Reuses `status.proto` (MediaAttachment) and `jobboard.proto` (Taxonomy) — both must be on the protoc include path.
+> Suggested location: a new `kbve/assetstore/v1` package under `schemas/proto`, beside the other contracts, built via `prost`/`tonic`. Reuses `jobboard.proto` (Taxonomy, MediaAttachment), which must be on the protoc include path.
 
 ```proto
 syntax = "proto3";
@@ -706,3 +710,9 @@ Open supply makes moderation load-bearing:
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,92 @@
+---
+title: Zombie Nautilus
+template: splash
+description: |
+    Minecraft Zombie Nautilus: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zombie Nautilus
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 152
+    ref: zombie_nautilus
+    slug: zombie-nautilus
+    display_name: Zombie Nautilus
+    kind: neutral
+    behavior: Neutral (untamed) Passive (tamed)
+    max_health:
+        min: 15
+        max: 15
+    armor: 0
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    movement_speed: 1.1
+    width: 0.875
+    height: 0.95
+    spawn_biomes:
+        - cold_ocean
+        - deep_cold_ocean
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - ocean
+        - deep_ocean
+        - frozen_ocean
+        - deep_frozen_ocean
+        - warm_ocean
+        - dripstone_caves
+    spawn_egg: zombie_nautilus_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 3
+            condition: killed by a player or tamed wolf
+    usable_items:
+        - saddle
+        - lead
+        - shears
+    tags:
+        - undead
+        - aquatic
+        - monster
+        - animal
+    about:
+        description: |
+            Zombie nautiluses are undead sea creatures that you find ridden by a drowned wielding a trident. Once the rider is gone the nautilus turns neutral and can be tamed. A tamed, saddled one makes a fine underwater mount, and while you ride it your air supply stops draining. It burns in sunlight when out of the water, so keep it wet.
+        lore: |
+            A spiral shell hauled up from the deep, and still happy to go down again.
+    faq:
+        -   question: Where do zombie nautiluses spawn?
+            answer: |
+                In oceans and dripstone caves, as the mount of a drowned carrying a trident. The ones in warm oceans look a little different.
+        -   question: How do I tame a zombie nautilus?
+            answer: |
+                Feed it pufferfish or a bucket of pufferfish. Each one has a one in three chance of taming it, so it can take a few tries.
+        -   question: Can I ride a zombie nautilus?
+            answer: |
+                Yes, once it is tamed and saddled. While you ride it your oxygen bar pauses, and you can dash through the water.
+        -   question: What does it drop?
+            answer: |
+                Rotten flesh when a player or tamed wolf kills it, plus any saddle or nautilus armor it was wearing.
+    wiki:
+        url: https://minecraft.wiki/w/Zombie_Nautilus?oldid=3309552
+        revision_id: 3309552
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

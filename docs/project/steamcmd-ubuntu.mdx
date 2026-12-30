@@ -13,14 +13,13 @@ key: steamcmd_ubuntu
 pipeline: docker
 app_name: steamcmd-ubuntu
 version: "0.1.0"
-version_toml: packages/docker/steamcmd-ubuntu/version.toml
 source_path: packages/docker/steamcmd-ubuntu
 runner: ubuntu-latest
 image: kbve/steamcmd-ubuntu
 has_test: false
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 template: splash
 tableOfContents: false
 editUrl: false
@@ -44,10 +43,6 @@ bento:
         local config.vdf capture and the CI Steam build upload step — no
         credentials baked in.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/steamcmd-ubuntu
-          primary: true
-          external: true
         - label: Local capture
           href: "#local-capture"
         - label: Pipeline
@@ -85,8 +80,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. Its image was not copied to the GitLab registry, so the `ghcr.io/kbve` names below are history. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="What it is" heading="Overview & image hygiene">
 
@@ -130,3 +132,9 @@ rm -rf /tmp/steam_config.b64 ~/steam-export
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

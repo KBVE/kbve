@@ -1,0 +1,60 @@
+---
+title: Golden Spear
+template: splash
+description: |
+    Minecraft Golden Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Golden Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1300
+    ref: golden_spear
+    slug: golden-spear
+    content_rev: 1
+    display_name: Golden Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 32
+    tier: golden
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The golden spear is a flashy but fragile spear crafted from a gold ingot and two sticks. It jabs for 1 damage, the same as a wooden spear, but swings slower and has only 32 durability. Its real strengths are the highest enchantability of any spear and the way piglins admire it, running over to inspect any golden spear left on the ground.
+        lore: |
+            Fit for a piglin, not for a fight.
+    faq:
+        -   question: How do I craft a golden spear?
+            answer: |
+                Place a gold ingot in the top right of the crafting grid, with a stick in the centre and one in the bottom left.
+        -   question: Is a golden spear worth using?
+            answer: |
+                Rarely as a weapon, since 1 damage and 32 durability wear out fast. Its enchantability of 22 makes strong enchantments easy to roll.
+        -   question: Where can I find one without crafting?
+            answer: |
+                Piglins and zombified piglins have a 5% chance to spawn holding one and can drop it when killed by a player or tamed wolf.
+        -   question: How does it compare with a wooden spear?
+            answer: |
+                They deal the same damage, but the wooden spear is faster and lasts longer, at 59 durability against 32.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

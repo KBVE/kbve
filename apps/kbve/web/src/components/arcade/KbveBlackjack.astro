@@ -1,0 +1,9 @@
+---
+// In mdx the island's import would reach the prerender and run phaser there.
+import AstroBlackjack from '@kbve/arcade/blackjack/AstroBlackjack.astro';
+import KbveBlackjackApp from './KbveBlackjackApp';
+---
+
+<AstroBlackjack>
+	<KbveBlackjackApp client:only="react" />
+</AstroBlackjack>

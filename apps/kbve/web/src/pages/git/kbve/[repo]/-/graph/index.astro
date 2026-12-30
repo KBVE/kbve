@@ -1,0 +1,47 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import type { GetStaticPaths } from 'astro';
+
+import GraphStage from '@/components/graph/GraphStage.astro';
+import {
+	type MirrorRepo,
+	historyHref,
+	mirrorRepos,
+	repoHref,
+} from '@/lib/git-mirror';
+
+export const getStaticPaths = (() =>
+	mirrorRepos().map((repo) => ({
+		params: { repo: repo.repo },
+		props: { repo },
+	}))) satisfies GetStaticPaths;
+
+const repo = Astro.props.repo as MirrorRepo;
+---
+
+<StarlightPage
+	frontmatter={{
+		title: `Graph of kbve/${repo.repo}`,
+		description: `kbve/${repo.repo} in the monorepo graph: its files and declarations, and what they connect to.`,
+		template: 'splash',
+		pagefind: false,
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<GraphStage
+		label={`Graph of kbve/${repo.repo}`}
+		title={`kbve/${repo.repo},`}
+		accent="in the monorepo graph."
+		blurb={`${repo.path} is where kbve/${repo.repo} lives in the monorepo. Zoom in to drill into its files and declarations, or out to see what uses them.`}
+		focusDir={repo.path}
+		links={[
+			{ href: repoHref(repo), label: 'Files' },
+			{ href: historyHref(repo), label: 'History' },
+			{ href: '/graph/', label: 'Monorepo graph' },
+		]}
+	/>
+</StarlightPage>

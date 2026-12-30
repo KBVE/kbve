@@ -1,0 +1,111 @@
+---
+title: Frog-leather body | OSRS Price Data
+template: splash
+description: "Frog-leather body: Armour made out of frog hide. High alch: 600 GP, GE limit: 70."
+osrs:
+  id: 10954
+  name: Frog-leather body
+  slug: frog-leather-body
+  examine: Armour made out of frog hide.
+  members: true
+  icon: Frog-leather body.png
+  value: 1000
+  lowalch: 400
+  highalch: 600
+  limit: 70
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+  material:
+    type: hide
+    tier: low
+  properties:
+    release_date: "2005-11-21"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5.0
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: body
+    type: body
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -5
+      ranged: 10
+    defence_bonus:
+      stab: 23
+      slash: 26
+      crush: 30
+      magic: 15
+      ranged: 32
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    requirements:
+      ranged: 25
+      defence: 25
+  shops:
+    - shop_name: "Reldak's Leather Armour"
+      location: Dorgesh-Kaan
+      price: 1000
+      stock: 5
+      currency: coins
+      members_only: true
+  related_items:
+    - item_id: 6322
+      item_name: Snakeskin body
+      slug: snakeskin-body
+      relationship: upgrade
+      description: "30 Ranged / 30 Defence body"
+    - item_id: 1135
+      item_name: Green d'hide body
+      slug: green-dhide-body
+      relationship: upgrade
+      description: "40 Ranged body"
+    - item_id: 10952
+      item_name: Frog-leather chaps
+      slug: frog-leather-chaps
+      relationship: set-piece
+      description: "Matching leg piece in the frog-leather set"
+    - item_id: 10956
+      item_name: Frog-leather boots
+      slug: frog-leather-boots
+      relationship: set-piece
+      description: "Matching boots in the frog-leather set"
+  about: |-
+    The Frog-leather body is a niche ranged body armour sold by Reldak in Dorgesh-Kaan for 1,000 coins. Players must complete Death to the Dorgeshuun (and the cave goblin sub-questline) to access the shop.
+
+    With requirements of just 25 Ranged and 25 Defence, it is the lowest-requirement body in OSRS with meaningful ranged defence. It out-pacings studded armour on magic defence and matches snakeskin body's magic defence at lower requirements, making it a niche pick for 25-Defence pures and low-bracket PvP loadouts.
+  market_strategy:
+    notes:
+      - "Shop-only source (1,000 coins in Dorgesh-Kaan) caps supply"
+      - "Niche demand — low trade volume on the Grand Exchange"
+      - "Quest requirement (Death to the Dorgeshuun) gates resellers"
+  trading_tips:
+    - "Buy from Reldak when shop stock is full for cheapest entry price"
+    - "Spread alch value (600) makes it unattractive as alch fodder"
+    - "Buy limit 70 per 4 hours"
+  history:
+    - date: "2005-11-21"
+      description: "Released with the Death to the Dorgeshuun quest and the Dorgesh-Kaan city expansion."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

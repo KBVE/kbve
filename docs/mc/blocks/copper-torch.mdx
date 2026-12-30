@@ -1,0 +1,60 @@
+---
+title: Copper Torch
+template: splash
+description: |
+    Minecraft Copper Torch: vanilla 1.21.11 block record.
+sidebar:
+    label: Copper Torch
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 291
+    ref: copper_torch
+    slug: copper-torch
+    content_rev: 1
+    display_name: Copper Torch
+    material: metal
+    hardness: 0
+    blast_resistance: 0
+    best_tool: hand
+    required_tool_tier: 0
+    light_emission: 14
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: false
+    diggable: true
+    drops:
+        -   ref: copper_torch
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags: []
+    about:
+        description: |
+            The Copper Torch is a non-solid light source that gives off light level 14, melting snow layers and ice nearby. It is crafted from a copper nugget over coal or charcoal over a stick, and each craft makes four. It breaks instantly with anything and drops itself. Despite its metal, it does not oxidize, and it is the ingredient for copper lanterns.
+        lore: |
+            A small flame that keeps the dark at bay.
+    faq:
+        -   question: How do you craft a Copper Torch?
+            answer: |
+                Stack a copper nugget on top of coal or charcoal on top of a stick in one column of the crafting grid. It makes four torches.
+        -   question: Does a Copper Torch oxidize?
+            answer: |
+                No. The copper serves as part of the torch's fuel rather than its base, so it never changes stage.
+        -   question: How bright is a Copper Torch?
+            answer: |
+                It gives off light level 14. It also melts snow layers within 2 blocks and ice within 3 blocks.
+        -   question: What else can you make with a Copper Torch?
+            answer: |
+                It is an ingredient in copper lanterns.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -1,0 +1,64 @@
+---
+title: Tai bwo wannai teleport | OSRS Price Data
+template: splash
+description: "Tai bwo wannai teleport: Teleports you to Tai bwo wannai.. High alch: 6 GP, GE limit: 10,000."
+osrs:
+  id: 12409
+  name: Tai bwo wannai teleport
+  slug: tai-bwo-wannai-teleport
+  examine: Teleports you to Tai bwo wannai.
+  members: true
+  icon: Tai bwo wannai teleport.png
+  value: 10
+  lowalch: 4
+  highalch: 6
+  limit: 10000
+  material:
+    type: teleport-scroll
+    tier: low
+  teleport:
+    destination: Tai Bwo Wannai
+    stackable: true
+  treasure_trail:
+    tier: hard
+    description: Reward from hard, elite, or master clue scroll caskets
+  related_items:
+    - item_id: 12408
+      item_name: Piscatoris teleport
+      slug: piscatoris-teleport
+      relationship: alternative
+      description: Another clue teleport scroll
+  about: |-
+    | Property | Value |
+    |----------|-------|
+    | Type | Teleport Scroll |
+    | Destination | Tai Bwo Wannai |
+    | Tradeable | Yes |
+    | Stackable | Yes |
+
+    Right-click and select "Teleport" to travel to Tai Bwo Wannai.
+
+    Teleport Location:
+    - Tai Bwo Wannai village on Karamja
+    - Near the village centre
+    - Close to hardwood trees
+
+    - Tai Bwo Wannai Cleanup minigame
+    - Hardwood tree farming
+    - Karamja Diary tasks
+    - Clue scroll steps
+  market_strategy:
+    notes:
+      - Useful for Karamja activities
+      - Hardwood farming runs
+      - Stock up for clue hunting
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

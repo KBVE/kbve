@@ -1,6 +1,6 @@
 ---
 title: "KBVENet — Iris-Ready Entity Replication Plugin for Unreal 5"
-description: KBVENet is a shared Unreal Engine 5 networking plugin — a delta-compressed entity-snapshot replicator streaming server-authoritative Mass ECS sims to clients.
+description: KBVENet is a shared Unreal Engine 5 networking plugin — a delta-compressed entity-snapshot replicator for server-authoritative sims, plus a C++ client and renderer for the Rust simgrid ARPG protocol.
 sem: 1
 sidebar:
     label: KBVENet
@@ -11,11 +11,11 @@ tags:
 key: ue_kbvenet
 pipeline: unreal
 plugin_name: KBVENet
-plugin_path: packages/unreal/KBVENet
-dependency_plugins: packages/unreal/KBVESupabase packages/unreal/KBVEWorld packages/unreal/KBVEGameplay packages/unreal/KBVEYYJson packages/unreal/KBVENPCDB
+plugin_path: unreal/KBVENet
+dependency_plugins: unreal/KBVESupabase unreal/KBVEWorld unreal/KBVEGameplay unreal/KBVERegistry
 version: "0.1.0"
-source_path: packages/unreal/KBVENet
-version_toml: packages/unreal/KBVENet/version.toml
+source_path: unreal/KBVENet
+version_toml: unreal/KBVENet/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -38,6 +38,8 @@ jsonld:
           answer: UKBVENetEntityReplicator holds a delta-compressed FFastArraySerializer of lean per-entity snapshots — Id, quantized Location, packed yaw, animation Frame, and a StateByte. FastArrays ride Iris when the ReplicationSystem is on and the classic NetDriver otherwise, so consumers write no Iris-specific code.
         - question: How do you enable Iris replication with KBVENet?
           answer: Per game, set bUseIris = true in each Target.cs and add Net.Iris.UseIrisReplication=1 under the ConsoleVariables section of Config/DefaultEngine.ini. KBVENet supplies the replication primitives; turning Iris on stays a per-target configuration choice.
+        - question: What are KBVESimgrid and KBVESimgridRender?
+          answer: Two more modules in the plugin. KBVESimgrid is a byte-exact C++ client for the Rust simgrid ARPG protocol (postcard + COBS over WebSocket, with an optional UDP snapshot lane), signing in through KBVESupabase. KBVESimgridRender turns its decoded snapshots into actors with interpolation, an iso camera, nameplates and combat effects.
 bento:
     badge: unreal · networking
     title: Iris-ready entity replication
@@ -45,14 +47,14 @@ bento:
     lede: >-
         The shared networking layer for KBVE games. It provides Iris-ready
         replication primitives for streaming a server-authoritative simulation
-        (Mass ECS swarms, etc.) to clients that render it locally.
+        (Mass ECS swarms, etc.) to clients that render it locally, plus a
+        client and renderer for the Rust simgrid ARPG protocol.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVENet
-          primary: true
-          external: true
         - label: Replicator
           href: "#replicator"
+          primary: true
+        - label: Simgrid
+          href: "#simgrid"
         - label: Features
           href: "#features"
     aside:
@@ -64,10 +66,10 @@ bento:
             FastArrays ride Iris when the ReplicationSystem is on, the classic
             NetDriver otherwise — the consumer writes no Iris-specific code.
         points:
-            - <strong>Depends on</strong> — KBVESupabase, KBVEWorld, KBVEGameplay.
+            - <strong>Depends on</strong> — KBVESupabase, KBVEWorld, KBVEGameplay, KBVERegistry.
             - <strong>Snapshot</strong> — Id, quantized Location, packed yaw, Frame, StateByte.
     stats:
-        - { label: Version, value: '0.1.0', icon: info }
+        - { label: Version, value: "0.1.0", icon: info }
         - { label: Engine, value: UE 5.7+, icon: settings }
         - { label: Platforms, value: Win64 · Linux · Mac, icon: server }
         - { label: License, value: KBVE, icon: license }
@@ -81,14 +83,20 @@ bento:
         - title: Server-authoritative streaming
           icon: server
           body: Streams a server-authoritative sim (Mass ECS swarms, etc.) to clients that render it locally.
+        - title: Simgrid client
+          icon: route
+          body: USimgridClientSubsystem speaks the Rust simgrid protocol — COBS-framed postcard over WebSocket, an optional UDP snapshot lane, and a protocol-version guard on Welcome.
+        - title: Simgrid render
+          icon: box
+          body: USimgridEntityManager spawns and reconciles ASimgridEntityActor per entity, with interpolation, an iso camera pawn, nameplates, damage text and projectile tracers.
     related:
-        - title: KBVEULID
-          href: /project/kbveulid/
-          copy: ULID generator that supplies stable IDs for replicated events.
-          icon: key
-        - title: Unreal RentEarth
-          href: /project/unreal-rentearth/
-          copy: A KBVE UE5 game client that consumes shared plugins like KBVENet.
+        - title: ARPG Server
+          href: /project/arpg-server/
+          copy: The authoritative grid host whose simgrid protocol KBVESimgrid speaks.
+          icon: server
+        - title: Unreal
+          href: /application/unreal/
+          copy: KBVE's Unreal Engine work and the shared plugins, KBVENet among them.
           icon: box
     features_eyebrow: Replication primitives
     features_heading: Features
@@ -97,6 +105,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -117,6 +126,31 @@ Per game: `bUseIris = true;` in each `*.Target.cs`, and `Net.Iris.UseIrisReplica
 
 </BentoProse>
 
+<BentoProse id="simgrid" eyebrow="KBVESimgrid · KBVESimgridRender" heading="Simgrid ARPG client">
+
+`KBVESimgrid` is a byte-exact C++ client for the Rust simgrid protocol
+(`crates/simgrid/src/proto.rs`), built bottom-up: `SimgridCobs` framing,
+`SimgridPostcard` primitives, `SimgridProto` typed encode/decode, `SimgridWebSocket`
+transport and the `SimgridUdpLink` snapshot lane. `USimgridClientSubsystem` runs the
+handshake (Joining → Welcome → Live), checks the protocol version, and takes its JWT
+and username from KBVESupabase:
+
+```cpp
+Sub->ConnectToServer("ws://host/ws");
+Sub->SendMove(Move);
+Sub->GetLastSnapshot();
+// delegates: OnWelcome OnSnapshot OnRejected OnDisconnected OnEphemeral
+```
+
+Byte fixtures in the module's tests guard against drift from `proto.rs`; a protocol
+change means re-syncing the mirror and bumping `GSimgridProtocolVersion`.
+
+`KBVESimgridRender` owns dequantization (`FSimgridCoords`), interpolation and the iso
+camera, and spawns entity actors through `USimgridEntityManager`, drawing NPC sprites
+via KBVERegistry's `KBVENPCSprite`.
+
+</BentoProse>
+
 <BentoProse id="consumers" eyebrow="Users & plans" heading="Consumers & roadmap">
 
 **Consumers**
@@ -132,3 +166,9 @@ Per game: `bUseIris = true;` in each `*.Target.cs`, and `Net.Iris.UseIrisReplica
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -11,14 +11,14 @@ tags:
 key: irc_gateway
 pipeline: docker
 app_name: irc-gateway
-version: "0.1.32"
+version: "0.1.47"
 source_path: services/chat
 version_toml: services/chat/version.toml
 version_target: services/chat/Cargo.toml
 runner: ubuntu-latest
-image: kbve/irc-gateway
+image: ghcr.io/kbve/kbve/irc-gateway
 e2e_name: irc-gateway
-deployment_yaml: apps/kube/irc/manifests/irc-gateway-deployment.yaml
+deployment_yaml: kube/irc/manifests/irc-gateway-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -29,6 +29,27 @@ kube:
     tier: api
     owner: h0lybyte
     criticality: medium
+parts:
+    - key: irc_relay
+      name: irc-relay
+      pipeline: docker
+      app_name: irc-relay
+      description: Relays KBVE's #general to #kbve on the LewdChat IRC network and back.
+      version: "0.1.2"
+      source_path: services/chat/irc-relay
+      version_toml: services/chat/irc-relay/version.toml
+      version_target: services/chat/irc-relay/Cargo.toml
+      runner: ubuntu-latest
+      image: ghcr.io/kbve/kbve/irc-relay
+      deployment_yaml: kube/irc/manifests/irc-relay-deployment.yaml
+      has_test: true
+      status: beta
+      kube:
+          stack: application
+          environment: prod
+          tier: worker
+          owner: h0lybyte
+          criticality: low
 template: splash
 tableOfContents: false
 editUrl: false
@@ -40,7 +61,7 @@ jsonld:
         - question: What does the IRC Gateway do?
           answer: It is a Rust Axum service that bridges WebSocket clients to an Ergo IRC server, adding JWT authentication, per-channel chat history, rate limiting, and a shared chat message schema.
         - question: How is chat history handled?
-          answer: A dedicated listener task per channel holds its own IRC connection and appends every PRIVMSG to a per-channel ring buffer, so freshly connected clients can be shown recent backscroll.
+          answer: For #general, #world-events and #mc-global, a dedicated listener task per channel holds its own IRC connection and appends every PRIVMSG to a 50-message ring buffer, kept in Valkey when it is configured and in process otherwise, so freshly connected /minechat and /gamechat clients can be shown recent backscroll.
         - question: What transport and auth does it use?
           answer: It exposes WebSocket and REST transports over Axum with JWT verification, and uses the shared bevy_chat schema to translate between ChatMessage and IRC PRIVMSG frames.
 bento:
@@ -53,12 +74,9 @@ bento:
         shared chat schema so web and game clients speak the same vocabulary as
         the IRC network. Fronts KBVE's /minechat and /gamechat channels.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/chat
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: Deploy
           href: "#deploy"
     aside:
@@ -66,13 +84,14 @@ bento:
         title: Per-channel backscroll
         body: >-
             A dedicated listener task per channel holds its own IRC connection
-            and appends every PRIVMSG to a Valkey-backed ring buffer, so freshly
+            and appends every PRIVMSG to a 50-message ring (Valkey, or in-process
+            without it), so freshly
             connected clients see recent history plus live messages.
         points:
             - <strong>Auth</strong> — JWT verified before channel access.
             - <strong>Schema</strong> — bevy_chat ChatMessage ⇄ IRC PRIVMSG.
     stats:
-        - { label: Image, value: kbve/irc-gateway, icon: box }
+        - { label: Image, value: irc-gateway, icon: box }
         - { label: Language, value: Rust, icon: rust }
         - { label: Backend, value: Ergo + Valkey, icon: server }
         - { label: Auth, value: JWT, icon: key }
@@ -85,16 +104,16 @@ bento:
           body: Validates tokens before granting channel access.
         - title: Per-channel history
           icon: clock
-          body: A listener task per channel rings recent PRIVMSGs for backscroll.
+          body: A listener task each for #general, #world-events and #mc-global rings the last 50 PRIVMSGs for backscroll.
         - title: Rate limiting
           icon: shield
-          body: Ingress throttling to protect the IRC backend.
+          body: Ingress throttling plus an outbound filter (link block, a staff-editable word list, repeat-flood check) before anything reaches ergo.
         - title: Shared chat schema
           icon: message
           body: bevy_chat ChatMessage ⇄ IRC PRIVMSG translation.
         - title: REST + WebSocket transports
           icon: server
-          body: HTTP endpoints alongside the live socket.
+          body: /api/v1 status, channels, users, me, history and a moderator announce endpoint alongside the sockets.
     related:
         - title: Bevy Chat Crate
           href: /project/bevy-chat-crate/
@@ -115,15 +134,63 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="deploy" eyebrow="Runtime" heading="Usage & deploy">
 
-Built and deployed as the `kbve/irc-gateway` container on Kubernetes; clients
-connect over WebSocket with a valid JWT to join a channel and receive recent
-history plus live messages.
+Built as `ghcr.io/kbve/kbve/irc-gateway` and deployed on
+Kubernetes. Clients connect over WebSocket with a valid JWT:
+
+- `/ws` (also `/webirc`) proxies raw IRC frames for browser IRC clients.
+- `/minechat` and `/gamechat` terminate IRC on the server and speak
+  `ChatMessage` JSON, with the channel whitelist, sender and platform pinned
+  server-side.
+- With `ERGO_JWT_KEY` set, web and game sessions log into the user's ergo
+  account over SASL. They share one nick, and an always-on client survives a
+  dropped socket.
+
+The chat room itself is served from kbve.com/chat/; the old chat.kbve.com page
+routes redirect there. `/health`, `/ready` and `/metrics` serve the kubelet and
+Prometheus, and the REST API sits under `/api/v1`.
+
+### The LewdChat relay
+
+`irc-relay` (`services/chat/irc-relay`) keeps `kbvebot` in `#general` here and
+in `#kbve` on LewdChat, and repeats what people say in one to the other.
+`#general` is shared with Discord, Minecraft, the BBS and the games, so a line
+from LewdChat reaches all of them, and theirs are posted there under the
+sender's name.
+
+- Nothing passes that the rules of KBVE chat refuse, and nothing at all until
+  they have loaded: the published firewall snapshot, or links and the
+  `chat:filter:words` list until there is one. Joins, game events and private
+  messages stay put.
+- A LewdChat line arrives as chat from `[LC] nick`; ban the nick
+  `lewdchat/<nick>` to mute somebody there.
+- After a kick, a ban or a failed login the bot waits 30 minutes. To stop it,
+  set `replicas: 0` in `irc-relay-deployment.yaml`.
+- `irc-relay nickserv <command>` sends LewdChat's NickServ one command. The
+  password is the `irc-relay` sealed secret.
+
+### Working on it
+
+The moon project id is `irc-gateway` (`services/chat/moon.yml`), because
+`packages/chat`, the browser wire-format library, already holds `chat`.
+
+```bash
+moon run irc-gateway:dev           # cargo run against a local ergo on 6667
+moon run irc-gateway:containerx    # build the image locally
+moon run irc-gateway-e2e:e2e-docker   # Playwright against the image (services/chat/e2e)
+```
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

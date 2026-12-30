@@ -1,0 +1,220 @@
+---
+import type { NavNode } from './dashboardMenu';
+import NavChevron from './NavChevron.astro';
+import NavRow from './NavRow.astro';
+
+interface Props {
+	menuLabel: string;
+	title: string;
+	pillLabel: string;
+	nodes: NavNode[];
+	/** Shown under `nodes` in the phone drawer only. */
+	phoneNodes?: NavNode[];
+}
+
+const { menuLabel, title, pillLabel, nodes, phoneNodes } = Astro.props;
+---
+
+<div class="dnav" data-nav-menu>
+	<button
+		type="button"
+		class="dnav__trigger"
+		aria-expanded="false"
+		aria-haspopup="menu"
+		aria-label={menuLabel}>
+		<slot />
+		<span class="dnav__label">{pillLabel}</span>
+		<NavChevron class="dnav__chevron" />
+	</button>
+
+	<div class="dnav__scrim" aria-hidden="true" hidden></div>
+	<div class="dnav__panel" role="menu" hidden>
+		<div class="dnav__panel-head">
+			<span class="dnav__panel-title">{title}</span>
+			<button
+				type="button"
+				class="dnav__panel-close"
+				aria-label="Close menu">
+				<svg
+					viewBox="0 0 24 24"
+					width="20"
+					height="20"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					aria-hidden="true">
+					<line x1="18" y1="6" x2="6" y2="18"></line>
+					<line x1="6" y1="6" x2="18" y2="18"></line>
+				</svg>
+			</button>
+		</div>
+		<nav class="dnav__list">
+			{nodes.map((node) => <NavRow node={node} hover />)}
+			{
+				phoneNodes && (
+					<div class="dnav__phone">
+						{phoneNodes.map((node) => (
+							<NavRow node={node} />
+						))}
+					</div>
+				)
+			}
+		</nav>
+	</div>
+</div>
+
+<style is:global>
+	.dnav { position: relative; display: inline-flex; }
+
+	.dnav__trigger {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 2.25rem;
+		padding: 0 0.75rem;
+		border-radius: 0.625rem;
+		color: var(--sl-color-gray-2);
+		background-color: color-mix(in srgb, var(--sl-color-white) 4%, transparent);
+		border: 1px solid var(--bento-hairline-strong, rgba(255,255,255,0.1));
+		cursor: pointer;
+		transition: color 160ms ease, border-color 160ms ease;
+	}
+	.dnav__trigger:hover, .dnav__trigger[data-pending] { color: var(--sl-color-white); border-color: var(--sl-color-accent); }
+	.dnav__trigger[data-pending] { cursor: progress; }
+
+	.dnav [hidden] { display: none; }
+
+	.dnav__glyph--burger { display: none; }
+	.dnav__label { font-size: 0.8125rem; font-weight: 600; }
+	.dnav__chevron { transition: transform 200ms ease; }
+	.dnav__chevron--open { transform: rotate(180deg); }
+
+	.dnav__scrim { position: fixed; inset: 0; z-index: 60; }
+
+	.dnav__panel {
+		z-index: 61;
+		background: var(--sl-color-bg-nav, var(--sl-color-gray-6, #1e293b));
+		border: 1px solid var(--bento-hairline-strong, rgba(255,255,255,0.1));
+		color: var(--sl-color-white);
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.dnav__panel-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.85rem 1rem;
+		border-bottom: 1px solid var(--bento-hairline, rgba(255,255,255,0.06));
+	}
+	.dnav__panel-title {
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--sl-color-gray-3);
+	}
+	.dnav__panel-close {
+		display: inline-flex;
+		padding: 0.25rem;
+		border: none;
+		background: transparent;
+		color: var(--sl-color-gray-3);
+		cursor: pointer;
+		border-radius: 6px;
+	}
+	.dnav__panel-close:hover { color: var(--sl-color-white); }
+
+	.dnav__list { overflow-y: auto; padding: 0.4rem; }
+	.dnav__phone { margin-top: 0.4rem; padding-top: 0.4rem; border-top: 1px solid var(--bento-hairline, rgba(255,255,255,0.06)); }
+
+	.dnav__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		width: 100%;
+		gap: 0.5rem;
+		padding: 0.55rem 0.7rem;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		background: transparent;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+		text-align: left;
+	}
+	.dnav__row:hover { color: var(--sl-color-white); background: color-mix(in srgb, var(--sl-color-white) 6%, transparent); }
+	.dnav__row--group { font-weight: 600; }
+	.dnav__row--sub { padding-left: calc(0.7rem + 0.7rem * var(--dnav-depth, 0)); font-size: 0.8125rem; color: var(--sl-color-gray-3); }
+	.dnav__group { position: relative; }
+	.dnav__row-chevron { transition: transform 200ms ease; flex-shrink: 0; }
+	.dnav__row-chevron--open { transform: rotate(180deg); }
+	.dnav__sublist { display: flex; flex-direction: column; }
+
+	/* Mobile (default): off-canvas drawer from the left. */
+	.dnav__scrim { background: rgba(0,0,0,0.55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+	.dnav__panel {
+		position: fixed;
+		top: 0;
+		left: 0;
+		height: 100dvh;
+		width: min(320px, 86vw);
+		border-radius: 0;
+		animation: dnav-slide 220ms cubic-bezier(0.25,1,0.5,1);
+	}
+	@keyframes dnav-slide { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+
+	.dnav__glyph--grid { display: none; }
+	.dnav__glyph--burger { display: inline-flex; }
+	.dnav__label, .dnav__chevron { display: none; }
+	.dnav__trigger { width: 2.25rem; padding: 0; justify-content: center; }
+
+	/* Labels wait for the width the whole bar needs with them. */
+	@media (min-width: 64rem) {
+		.dnav__label, .dnav__chevron { display: inline-flex; }
+		.dnav__trigger { width: auto; padding: 0 0.75rem; justify-content: flex-start; }
+		.dnav__trigger--icon { width: 2.25rem; padding: 0; justify-content: center; }
+	}
+
+	@media (min-width: 34rem) {
+		.dnav__phone { display: none; }
+		.dnav__glyph--grid { display: inline-flex; }
+		.dnav__glyph--burger { display: none; }
+		.dnav__scrim { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+		.dnav__panel {
+			position: absolute;
+			top: calc(100% + 0.5rem);
+			left: auto;
+			right: 0;
+			height: auto;
+			max-height: none;
+			width: 17rem;
+			border-radius: 0.75rem;
+			box-shadow: var(--bento-shadow, 0 8px 20px rgba(0,0,0,0.3));
+			animation: dnav-pop 160ms ease;
+		}
+		@keyframes dnav-pop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+		.dnav__panel-head { display: none; }
+
+		.dnav__panel { overflow: visible; }
+		.dnav__list { overflow: visible; }
+		.dnav__row--sub { padding-left: 0.7rem; }
+		.dnav__row-chevron { transform: rotate(90deg); }
+		.dnav__row-chevron--open { transform: rotate(90deg); }
+		.dnav__sublist {
+			position: absolute;
+			top: 0;
+			right: 100%;
+			margin-right: 0.4rem;
+			min-width: 12rem;
+			padding: 0.4rem;
+			border-radius: 0.75rem;
+			background: var(--sl-color-bg-nav, var(--sl-color-gray-6, #1e293b));
+			border: 1px solid var(--bento-hairline-strong, rgba(255,255,255,0.1));
+			box-shadow: var(--bento-shadow, 0 8px 20px rgba(0,0,0,0.3));
+			animation: dnav-pop 160ms ease;
+		}
+	}
+</style>

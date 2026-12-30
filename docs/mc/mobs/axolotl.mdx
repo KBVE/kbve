@@ -1,0 +1,63 @@
+---
+title: Axolotl
+template: splash
+description: |
+    Minecraft Axolotl: vanilla 1.21.11 mob record.
+sidebar:
+    label: Axolotl
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 7
+    ref: axolotl
+    slug: axolotl
+    display_name: Axolotl
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 14
+        max: 14
+    movement_speed: 1
+    width: 0.75
+    height: 0.42
+    spawn_biomes:
+        - lush_caves
+    spawn_egg: axolotl_spawn_egg
+    usable_items:
+        - tropical_fish_bucket
+        - lead
+        - water_bucket
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            The axolotl is a cheerful amphibian found in the water of lush caves. It hunts most aquatic mobs, and if you are fighting alongside it, you get a burst of regeneration when the fight ends. When hurt in water, it may play dead to recover. You can scoop one up with a water bucket, carry it elsewhere, and release it into a new pond.
+        lore: |
+            A pink grin drifting through the dark water of a hidden garden.
+    faq:
+        -   question: Where do axolotls spawn?
+            answer: |
+                They spawn underwater in lush caves, where there is clay a few blocks beneath the water.
+        -   question: How do I pick up an axolotl?
+            answer: |
+                Use a water bucket on it to scoop it up. You can then empty the bucket in water to place it again, and a released axolotl will not despawn.
+        -   question: What are axolotls good for?
+            answer: |
+                They attack many water mobs, including drowned and guardians. When you finish off a mob they were fighting, you get Regeneration and lose any Mining Fatigue.
+        -   question: How do I breed axolotls?
+            answer: |
+                Feed two of them buckets of tropical fish. The baby has a small chance of being the rare blue variant.
+    wiki:
+        url: https://minecraft.wiki/w/Axolotl?oldid=3288531
+        revision_id: 3288531
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,124 @@
+.jb-mini {
+	--jb-mini-stage: color-mix(
+		in srgb,
+		var(--sl-color-black) 92%,
+		var(--sl-color-accent)
+	);
+	position: fixed;
+	inset-inline-end: 1rem;
+	inset-block-end: 1rem;
+	z-index: 60;
+	width: min(22.25rem, 100% - 2rem);
+	overflow: hidden;
+	border: 1px solid var(--sl-color-hairline-shade);
+	border-radius: 0.75rem;
+	background: var(--sl-color-bg-nav);
+	color: var(--sl-color-white);
+	box-shadow: var(--sl-shadow-lg);
+	font-size: 0.875rem;
+}
+
+/* Wide enough that the picture is the 200 px tall YouTube asks of an embed. */
+.jb-mini__stage {
+	position: relative;
+	min-height: 200px;
+	aspect-ratio: 16 / 9;
+	background: var(--jb-mini-stage);
+}
+
+.jb-mini__stage[hidden] {
+	display: none;
+}
+
+.jb-mini__deck {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.jb-mini__deck[data-front] {
+	z-index: 1;
+}
+
+.jb-mini__deck > *,
+.jb-mini__deck iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.jb-mini__bar {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+}
+
+.jb-mini__now {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	color: inherit;
+	text-decoration: none;
+}
+
+.jb-mini__genre {
+	overflow: hidden;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.jb-mini__title {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.jb-mini__now:hover .jb-mini__title {
+	text-decoration: underline;
+}
+
+.jb-mini__btn {
+	flex: none;
+	min-width: 2.25rem;
+	min-height: 2.25rem;
+	padding: 0 0.7rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.5rem;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.jb-mini__btn[data-act='close'] {
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.jb-mini__btn[hidden] {
+	display: none;
+}
+
+.jb-mini__btn:disabled {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+	color: var(--sl-color-gray-3);
+	cursor: not-allowed;
+}
+
+.jb-mini__play {
+	min-width: 4.75rem;
+	border-color: transparent;
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+}
+
+.jb-mini__btn:focus-visible,
+.jb-mini__now:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}

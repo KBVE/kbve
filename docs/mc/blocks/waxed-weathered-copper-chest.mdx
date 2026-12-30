@@ -1,0 +1,61 @@
+---
+title: Waxed Weathered Copper Chest
+template: splash
+description: |
+    Minecraft Waxed Weathered Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Weathered Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1085
+    ref: waxed_weathered_copper_chest
+    slug: waxed-weathered-copper-chest
+    content_rev: 1
+    display_name: Waxed Weathered Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_weathered_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Weathered Copper Chest keeps the green and brown mottling of a mid-aged copper chest from changing any further. Wax is what holds it. It carries 27 slots, 54 when two are joined, and it drops itself when mined with a stone pickaxe or better.
+        lore: |
+            Brown flecks and green, preserved for good.
+    faq:
+        -   question: How do I get a Waxed Weathered Copper Chest?
+            answer: |
+                Apply honeycomb to a weathered copper chest, either crafting with it or using it on the placed block.
+        -   question: Which stages come after weathered?
+            answer: |
+                Only oxidized, the teal stage. Wax keeps this chest from ever getting there.
+        -   question: What if I place it beside an unwaxed chest?
+            answer: |
+                They join, and the large chest becomes unwaxed if either half is.
+        -   question: Do golems visit it?
+            answer: |
+                Yes. Golems check copper chests of any oxidation or wax state.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

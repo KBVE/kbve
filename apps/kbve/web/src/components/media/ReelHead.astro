@@ -1,0 +1,36 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import type { IconName } from '../icons/paths';
+
+interface Props {
+	title: string;
+	lede: string;
+	icon: IconName;
+	link?: { href: string; label: string };
+}
+const { title, lede, icon, link } = Astro.props;
+---
+
+<section class="bento-section" aria-labelledby="rl-title">
+	<div class="bento-frame bento-frame--fluid">
+		<header class="bento-cell bd-head rl-head">
+			<div>
+				<h1 class="bento-title bd-title" id="rl-title">
+					<span class="bd-title__icon" set:html={iconMarkup(icon)} />
+					{title}
+				</h1>
+				<p class="bento-lede">{lede}</p>
+			</div>
+			<slot />
+			{
+				link && (
+					<div class="rl-head__links">
+						<a class="bd-btn" href={link.href}>
+							{link.label}
+						</a>
+					</div>
+				)
+			}
+		</header>
+	</div>
+</section>

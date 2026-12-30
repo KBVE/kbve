@@ -1,6 +1,6 @@
 ---
-title: DiscordSH — Discord Server Topsite with Voting and Bump
-description: DiscordSH is a topsite for Discord servers featuring a voting and bump system, built on Rust/Axum, Supabase, Redis, and an Astro frontend.
+title: discord.sh — Discord Server and Bot Topsite
+description: discord.sh is a topsite for Discord servers and bots with a monthly vote board and a bump sort — an Astro site served by a small axum, the kbve-ballot service over Supabase Postgres, and a companion Discord bot.
 sem: 1
 sidebar:
     label: DiscordSH
@@ -8,28 +8,51 @@ sidebar:
 unsplash: 1516563988150-3e50726d365c
 img: https://images.unsplash.com/photo-1516563988150-3e50726d365c?fit=crop&w=1400&h=700&q=75
 tags:
-    - ai
     - discord
-key: discordsh
+    - bot
+    - astro
+    - rust
+key: discordsh_web
 pipeline: docker
 app_name: discordsh-web
-version: "0.1.46"
-source_path: apps/discordsh
+version: "0.1.86"
+source_path: apps/discordsh/web
 version_toml: apps/discordsh/version.toml
 version_target: apps/discordsh/web/server/Cargo.toml
-runner: ubuntu-latest
-image: kbve/discordsh-web
-deployment_yaml: apps/kube/discordsh/manifest/deployment.yaml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/discordsh-web
+deployment_yaml: kube/discordsh/manifests/web-deployment.yaml
 has_test: true
-author: h0lybyte
-license: KBVE
-status: active
 kube:
-    stack: application
+    stack: core
     environment: prod
-    tier: api
+    tier: web
     owner: h0lybyte
-    criticality: high
+    criticality: medium
+author: h0lybyte
+status: active
+parts:
+    - key: discordsh_bot
+      name: discordsh-bot
+      pipeline: docker
+      app_name: discordsh-bot
+      version: "0.1.50"
+      source_path: apps/discordsh/bot
+      version_toml: apps/discordsh/bot/version.toml
+      version_target: apps/discordsh/bot/Cargo.toml
+      runner: ubuntu-latest
+      image: ghcr.io/kbve/kbve/discordsh-bot
+      deployment_yaml: kube/discordsh/manifests/discordsh-bot-deployment.yaml
+      e2e_name: discordsh-bot-e2e
+      has_test: true
+      description: The discord.sh gateway bot — slash commands, the embed dungeon, GitHub and IRC relays, and the Windmill runner.
+      status: active
+      kube:
+          stack: application
+          environment: prod
+          tier: api
+          owner: h0lybyte
+          criticality: high
 template: splash
 tableOfContents: false
 editUrl: false
@@ -39,270 +62,311 @@ next: false
 jsonld:
     faq:
         - question: What is DiscordSH?
-          answer: DiscordSH is a topsite for Discord servers that promotes them through two mechanics — a voting system and a bump system — helping server owners increase visibility and attract new members.
+          answer: DiscordSH (discord.sh) is a topsite for Discord servers and bots that promotes them through two mechanics — a voting system and a bump system — helping owners increase visibility and attract new members.
         - question: How does DiscordSH voting differ from bumping?
-          answer: Voting is cumulative — users vote once every 12 hours, servers rank by total votes, and votes reset monthly for long-term visibility. Bumping is a real-time stream of recently promoted servers with no reset, aimed at short-term exposure.
+          answer: Votes are cumulative — one vote per listing every 12 hours, the default board ranks by this month's votes and a new month starts at zero, while the all-time total is kept. Bumping puts a listing at the top of the recently-bumped sort, once every 2 hours per listing and up to 10 bumps a day per user, behind a captcha.
         - question: What is the DiscordSH tech stack?
-          answer: These unofficial notes describe an Astro frontend with Alpine.js and React, a Rust and Axum backend as a thin layer over Supabase and Postgres with Redis for ephemeral data, and Kubernetes for deployment, with real-time features over WebSockets.
+          answer: An Astro/Starlight site with React islands, served by a small Rust/axum server (discordsh-web); a Rust/axum service, kbve-ballot, that owns votes, bumps, listings and vanity names over Supabase Postgres functions; and a Rust Discord bot. All run on Kubernetes, synced by ArgoCD from kube/discordsh.
+        - question: What is the DiscordSH Bot?
+          answer: discordsh-bot is the standalone Discord gateway bot extracted from the old discordsh API. It handles all Discord interactions independently of the website and its API, built on the poise/serenity gateway with shard support.
+        - question: What can the DiscordSH Bot do?
+          answer: It serves slash commands (/github, /gh, /gl, /mc, /dungeon, /ping, /status, /health, /restart, /cleanup, /skills, /palworld-online, /mail, /wm), runs an embed dungeon game with bevy_battle combat and bevy_inventory items, manages GitHub issues and PRs with SVG card rendering, syncs GitHub and GitLab issues into Discord forum threads, controls the Minecraft network through its Velocity proxy, persists players via Supabase, shows a linked herbmail inbox, and runs allowlisted Windmill scripts in-cluster.
 bento:
-    badge: ai · discord
+    badge: discord · topsite · bot
     title: Discord server topsite
     accent: DiscordSH
     lede: >-
-        A topsite for Discord servers built to promote them through two
-        mechanics — a cumulative voting system and a real-time bump stream.
-        A Rust/Axum thin layer over Supabase, Postgres, and Redis, with an Astro
-        frontend and real-time updates over WebSockets.
+        A topsite for Discord servers and bots, built to promote them through
+        two mechanics — a monthly vote board and a bump sort. An Astro site
+        served by a small axum, a Rust ballot service over Supabase Postgres,
+        and a companion Discord bot.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/discordsh
+        - label: Visit discord.sh
+          href: https://discord.sh/
           primary: true
           external: true
         - label: How it works
           href: "#product"
-        - label: Development
-          href: "#development"
+        - label: The site
+          href: "#web"
+        - label: The bot
+          href: "#bot"
     aside:
         icon: chart
         title: Vote vs. bump
         body: >-
             <strong>Voting</strong> is cumulative — once every 12 hours, ranked
-            by total, reset monthly for long-term visibility.
-            <strong>Bumping</strong> is a real-time stream of recently promoted
-            servers with no reset, aimed at short-term exposure.
+            by this month's votes, with a new month starting at zero.
+            <strong>Bumping</strong> lifts a listing in the recently-bumped sort
+            for short-term exposure, once every 2 hours.
         points:
-            - <strong>Frontend</strong> — Astro + Alpine.js + React.
-            - <strong>Backend</strong> — Rust/Axum over Supabase + Redis.
+            - <strong>Frontend</strong> — Astro/Starlight + React islands.
+            - <strong>Backend</strong> — Rust/axum over Supabase Postgres.
     stats:
-        - { label: App, value: discordsh, icon: discord }
-        - { label: Stack, value: Rust + Axum, icon: rust }
-        - { label: Data, value: Supabase + Redis, icon: database }
-        - { label: Status, value: active, icon: check }
+        - { label: Site, value: Astro + axum, icon: server }
+        - { label: Bot, value: poise/serenity, icon: discord }
+        - { label: Ballot, value: Rust + Axum, icon: rust }
+        - { label: Data, value: Supabase Postgres, icon: database }
     features:
         - title: Voting system
           icon: chart
-          body: Users vote once every 12 hours; servers rank by total votes and reset monthly, rewarding consistent engagement with long-term visibility.
+          body: One vote per listing every 12 hours; the default board ranks by this month's votes, and the all-time total is kept beside it.
         - title: Bump system
           icon: zap
-          body: A continuous, reset-free stream of recently promoted servers for immediate, short-term visibility boosts.
-        - title: Real-time WebSockets
-          icon: activity
-          body: Live vote updates and bump-stream refreshes exchanged over WebSockets, backed by key-value SET / GET / WATCH commands.
-        - title: Thin Axum layer
-          icon: server
-          body: A Rust/Axum REST + WebSocket layer mediates Supabase and Redis, adding business logic like 12-hour rate limits and bump processing.
-    related:
-        - title: DiscordSH Bot
-          href: /project/discordsh-bot/
-          copy: The companion Discord bot for the topsite.
+          body: A bump lifts a listing in the recently-bumped sort — once every 2 hours per listing, 10 a day per user, behind a captcha.
+        - title: Servers and bots
           icon: discord
+          body: Both are listings, with categories, tags, reviews, favorites, vote reminders and reports, plus vanity names that point discord.sh/name at a listing.
+        - title: The companion bot
+          icon: discord
+          body: Verifies servers for their owners, and carries slash commands, the embed dungeon, GitHub and IRC relays and the Windmill runner.
+        - title: Server-rendered listings
+          icon: server
+          body: Listing, category and sitemap pages are written by the axum that serves the site, from the ballot directory, so crawlers never wait on a script.
+    related:
+        - title: kbve-ballot
+          href: /project/kbve-ballot/
+          copy: The service that owns votes, bumps, listings and vanity names.
+          icon: server
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
-<BentoProse id="product" eyebrow="Unofficial notes" heading="Voting, bumping & tips">
-
-This is unofficial notes and docs for discordsh.
+<BentoProse id="product" eyebrow="How it works" heading="Voting, bumping & tips">
 
 ### Overview
 
-DiscordSH is a topsite designed to promote Discord servers through a dual mechanic of **voting** and **bumping**.
-It serves as a platform where server owners and members can increase visibility by engaging with these systems, helping servers gain traction and attract new users.
-These unofficial notes aim to clarify how DiscordSH operates based on its core features.
+DiscordSH is a topsite designed to promote Discord servers and bots through a dual mechanic of **voting** and **bumping**.
+Servers and bots are both listings: each has a page at `discord.sh/s/<slug>`, categories and tags, reviews, and can be favorited or reported.
+Owners verify a server through the bot, manage listings from the dashboard, and can claim a vanity name so `discord.sh/<name>` points at their listing.
 
 ### Voting System
-- **Frequency**: Users can vote for a server once every 12 hours.
-- **Ranking**: Servers are ranked based on the total number of votes received. Those with the most votes appear higher on the list, increasing their exposure.
-- **Reset Cycle**: All votes reset monthly, giving every server a fresh chance to climb the rankings each month.
-- **Purpose**: Encourages consistent community engagement and rewards active participation with visibility.
+- **Frequency**: A signed-in user can vote for a listing once every 12 hours, with a daily cap.
+- **Ranking**: The default `votes` sort ranks by this month's votes, then the all-time total. A `top` sort ranks by the all-time total alone.
+- **Monthly board**: Every vote is kept and counted into its month. A new month starts at zero with no reset job; the all-time total never resets.
+- **Reminders**: A user can ask to be reminded when their vote cooldown ends.
 
 ### Bump System
-- **Mechanism**: Unlike voting, bumping is a continuous stream of recently promoted servers. When a server is "bumped," it appears in this stream, showcasing the latest activity.
-- **No Reset**: There’s no monthly reset for bumps—it's a real-time feed of the most recently bumped servers.
-- **Purpose**: Provides an alternative promotion method focused on immediacy rather than cumulative effort, ideal for quick visibility boosts.
+- **Mechanism**: A bump stamps the listing's `bumped_at`, lifting it in the `bumped` sort — the stream of recently promoted listings.
+- **Limits**: Once every 2 hours per listing, and at most 10 bumps per user in 24 hours. Each bump passes a captcha.
+- **Purpose**: Promotion focused on immediacy rather than cumulative effort, ideal for quick visibility boosts.
 
 ### Key Differences
 | Feature       | Voting System           | Bump System           |
 |---------------|-------------------------|-----------------------|
-| **Frequency** | Once per 12 hours       | No fixed limit (stream-based) |
-| **Ranking**   | Cumulative, monthly reset | Latest activity only  |
+| **Frequency** | Once per 12 hours       | Once per 2 hours per listing |
+| **Ranking**   | This month's votes, then all-time | Latest bump only  |
 | **Goal**      | Long-term visibility    | Short-term exposure   |
+
+The directory also sorts by members, online count, newest and search relevance.
 
 ### Tips for Server Owners
 1. **Maximize Votes**: Encourage your community to vote every 12 hours to maintain a high ranking, especially early in the month to build momentum.
 2. **Leverage Bumps**: Use the bump system for quick visibility spikes, such as during events or recruitment drives.
 3. **Combine Strategies**: Pair consistent voting with periodic bumps to balance sustained growth and immediate attention.
 
-### Notes
-- DiscordSH’s voting reset aligns with a competitive cycle, making it distinct from perpetual ranking systems on other topsites.
-- The bump stream’s simplicity offers flexibility but lacks the prestige of top vote rankings.
-- No official API or detailed documentation is referenced here; this is an unofficial interpretation based on observed functionality.
-
-### Potential Enhancements (Speculative)
-- **Vote Reminders**: A bot integration could notify users when their 12-hour voting window resets.
-- **Bump Analytics**: Tracking bump frequency and resulting joins could help optimize usage.
-- **Categories/Tags**: Filtering servers by type (e.g., gaming, social) might improve discoverability—unclear if currently implemented.
-
-* * *
-
 </BentoProse>
 
 <BentoProse id="development" eyebrow="Architecture" heading="Development & tech stack">
 
-This section outlines the technical foundation of DiscordSH, based on inferred architecture and common practices for a topsite with voting and bumping features.
+`discord.sh` is one moon project, `apps/discordsh`, plus a service beside it. The gateway splits the hostname by path (`kube/discordsh/manifests/httproute.yaml`):
+
+| Path | Workload | Source |
+|------|----------|--------|
+| `/api/v1/ballot/*` | `kbve-ballot` | `services/ballot` |
+| everything else | `discordsh-web` | `apps/discordsh/web` |
+
+The bot, `discordsh-bot`, runs beside them from `apps/discordsh/bot`.
 
 ### Tech Stack
-- **Databases**:
-  - **Supabase**: Provides a scalable, real-time PostgreSQL database with a RESTful API and WebSocket support. Likely used for core data like server listings and user votes.
-  - **Postgres**: The underlying database managed by Supabase, handling structured data storage (e.g., server metadata, vote counts).
-  - **Redis**: A fast, in-memory store for ephemeral data, such as bump timestamps or session caches, ensuring low-latency operations.
-- **Frontend**: Built with **Astro** (static site generation) paired with **Alpine.js** (lightweight interactivity) and **React** (dynamic components), balancing performance and reactivity.
-- **Backend**: Powered by **Rust** with the **Axum** framework, offering a high-performance, thin layer that integrates Supabase and Redis.
-- **Deployment**: Runs on a **Kubernetes** cluster, enabling scalability, resilience, and automated management of containerized services.
+- **Database**: Supabase Postgres. Listings, votes, bumps, reviews and vanity names live in the `discordsh` schema, and every rule — cooldowns, daily caps, ownership — is enforced by the `discordsh.service_*` functions (`schemas/sql`).
+- **Ballot**: [kbve-ballot](/project/kbve-ballot/), a Rust/axum service that holds the service-role key and the captcha secret, says who is asking, and calls those functions.
+- **Frontend**: **Astro/Starlight** with **React** islands, built static and served by the `discordsh-web` axum, which also writes listing, category, vanity and sitemap pages from the ballot directory.
+- **Deployment**: Kubernetes, synced by ArgoCD from `kube/discordsh`. GitLab CI builds `ghcr.io/kbve/kbve/discordsh-web` and `.../discordsh-bot` with buildkit (`apps/discordsh/ci.yml`).
 
-### RESTful API
+### Working on it
 
-DiscordSH leverages two RESTful APIs:
-
-- **Supabase REST API**: Automatically provided by Supabase, exposing database operations (e.g., GET servers, POST votes) with built-in authentication and row-level security.
-- **Axum REST API**: A custom thin layer written in Rust/Axum, wrapping Supabase and Redis interactions. It likely handles:
-  - Vote submissions (e.g., rate-limiting to enforce 12-hour cycles).
-  - Bump processing (e.g., pushing to Redis and updating the stream).
-  - Aggregating metrics or caching responses for efficiency.
-- The Axum layer acts as a mediator, adding business logic and reducing direct frontend reliance on Supabase.
-
-### WebSockets
-
-WebSockets enable real-time features, such as live vote updates or bump stream refreshes. Data is exchanged in two formats:
-- **JSON**: Human-readable, used for simplicity and debugging. Example payloads for testing:
-
-  ```json
-  // Client -> Server (e.g., bump request)
-  {
-    "action": "bump",
-    "server_id": "12345",
-    "timestamp": "2025-04-09T12:00:00Z"
-  }
-
-#### WS Commands
-
-Below are example JSON payloads for WebSocket commands, primarily interacting with key-value operations (likely backed by Redis).
-These commands support setting, retrieving, and watching data in real time.
-Nested Direct Command Set / Get / WATCH:
-
-
-| Command         | Description                          | Example JSON Payload                                                                 |
-|-----------------|--------------------------------------|-------------------------------------------------------------------------------------|
-| **SET**         | Sets a key-value pair without TTL    | ```json    { "message": { "Command": { "command": { "Set": { "key": "1", "value": "pop" } } } } }    ``` |
-| **SET with TTL**| Sets a key-value pair with a time-to-live (in seconds) | ```json    { "message": { "Command": { "command": { "Set": { "key": "1", "value": "pop", "ttl": 30 } } } } }    ``` |
-| **GET**         | Retrieves the value for a key        | ```json    { "message": { "Command": { "command": { "Get": { "key": "1" } } } } }    ``` |
-| **WATCH**       | Subscribes to updates for a key      | ```json    { "message": { "Watch": { "key": "1" } } }    ``` |
-
-- **Notes**:
-  - The `Command` object nests `Set` or `Get` under a `command` field, suggesting a structured protocol for key-value operations.
-  - `WATCH` uses a flatter structure, likely for subscribing to real-time updates (e.g., vote changes or bump events).
-  - TTL (time-to-live) in `SET with TTL` expires the key after the specified duration (e.g., 30 seconds), useful for temporary data like cooldowns.
-
-#### WS Thin Layer JSON
-The thin layer (Axum) also supports WebSocket commands with a simpler JSON structure, designed for real-time interactions with the backend (e.g., Redis or Supabase).
-
-| Command         | Description                          | Example JSON Payload                                                                 |
-|-----------------|--------------------------------------|-------------------------------------------------------------------------------------|
-| **SET**         | Sets a key-value pair without TTL    | ```json    { "type": "set", "key": "mykey", "value": "myvalue" }    ```            |
-| **SET with TTL**| Sets a key-value pair with a time-to-live (in seconds) | ```json    { "type": "set", "key": "mykey", "value": "myvalue", "ttl": 9000 }    ``` |
-| **WATCH**       | Subscribes to updates for a key      | ```json    { "type": "watch", "key": "mykey" }    ```                              |
-
-- **Notes**:
-  - These commands use a flat structure with a `type` field to specify the action, contrasting with the nested `WS Commands` above.
-  - `SET with TTL` specifies a 9000-second (2.5-hour) expiration, ideal for longer-term real-time data like bump visibility or vote buffers.
-  - `WATCH` enables clients to receive live updates for a key, such as vote increments or bump stream changes, leveraging WebSocket’s real-time capabilities.
-  - Likely used for lightweight, frontend-driven interactions with the thin layer’s WebSocket endpoint.
+```bash
+moon run discordsh:build            # astro build --root web
+moon run discordsh:check            # astro check
+moon run discordsh:e2e              # Playwright against web/
+moon run discordsh:server-dev       # the axum serving web/dist on 4321
+moon run discordsh:web-server-test
+moon run discordsh:bot-check
+```
 
 </BentoProse>
 
-<BentoProse id="devlog" eyebrow="Scratchpad" heading="DevLog">
+<BentoProse id="web" eyebrow="discordsh-web" heading="The site and its server">
 
-This is for unprocessed notes and logs from the DiscordSH development process. It includes various JSON payloads and other data structures used in the application.
+`discord.sh`. An Astro/Starlight site — the topsite's directory, guides and
+dashboard — and the axum that serves the build output. One version and one
+image cover both, because a static site and the process handing it out have no
+separate lifecycle.
 
-For testing the websockets, we have these two JSONs:
-
-
-### WS Unit Commands
-
-
-```json
-
-{
-  "message": {
-    "Command": {
-      "command": {
-        "Set": { "key": "1", "value": "pop", "ttl": 30 }
-      }
-    }
-  }
-}
+### Layout
 
 ```
-
-Then to get:
-
-```json
-
-{
-  "message": {
-    "Command": {
-      "command": {
-        "Get": { "key": "1" }
-      }
-    }
-  }
-}
-
+apps/discordsh/
+  web/          the Starlight site, builds static to web/dist
+  web/server/   discordsh-web, the axum that serves that dist
+  web/e2e/      Playwright, drives the pair
+  bot/          discordsh-bot, released on its own version
 ```
 
-Watch Command:
+### What the server does
 
-```json
+Static files. `ServeDir` per asset prefix with brotli and gzip variants
+precompressed at image build time, directory requests rewritten to
+`index.html`, and Astro's own `404.html` served at a 404 status so a typo'd URL
+is not indexed as a page. `/health` for the kubelet and `/version` for anything
+that wants to know which release answered it.
 
-{
-  "message": {
-    "Watch": {
-      "key": "1"
-    }
-  }
-}
+The pages the build cannot know are written at request time from
+[kbve-ballot](/project/kbve-ballot/)'s public directory, when `BALLOT_URL` is
+set:
 
+- `/s/{key}` — a listing's page, rendered into the Astro shell with its
+  schema.org data, so neither a reader nor a crawler waits on a script.
+- `/c/{id}/` — a category's page with its top servers, cached for five minutes.
+- `/sitemap-listings.xml` — every live server and bot, cached for an hour.
+- `discord.sh/<name>` — a vanity name, redirected to its listing, and
+  `/<name>/join` to its Discord invite.
+
+When ballot is slow or down, each falls back to the page as built and the
+browser island asks again. The server links axum, tower-http and `reqwest` for
+those reads — and no database driver: a process that hands out HTML has no
+business holding one.
+
+### The API beside it
+
+The site's own calls — votes, bumps, listings, reviews, the owner dashboard —
+go same-origin to `/api/v1/ballot/*`, which the gateway sends to
+[kbve-ballot](/project/kbve-ballot/) (`services/ballot`), and everything
+else comes here. See `kube/discordsh/manifests/httproute.yaml`.
+
+Same-origin is why it is a route split rather than a second hostname: moving
+those calls elsewhere is a CORS conversation and a browser that has to be told
+about it. When the old image is retired, that file loses a rule.
+
+### Where the version shows up
+
+One bump lands in three places that cannot disagree, because the build stamps
+them from this doc before it compiles anything:
+
+- the image tag
+- `apps/discordsh/version.toml`, which `web/astro.config.mjs` reads at build
+  time and the site footer prints
+- `web/server/Cargo.toml`, which the binary reports at `/version`
+
+### Deploying
+
+A bump to the `version:` in this doc's frontmatter, on the default branch, is
+the release. The build reads it, stamps it into the files it compiles from, and
+publishes it as the tag; the deploy job then opens a merge request writing that
+tag into the manifest this doc names, and the manifest moves when it is merged.
+
+`version.toml` is watched too, so `sh tools/version-sync/sync.sh bump
+discordsh-web <version>` works and writes both. See `apps/discordsh/ci.yml`
+and `tools/version-sync`.
+
+The HTTPRoute is not part of that loop: it carries no image line, version-sync
+never touches it, and it changes once — at the cutover, and again when the API
+arrives.
+
+</BentoProse>
+
+<BentoProse id="bot" eyebrow="discordsh-bot" heading="The bot">
+
+`discordsh-bot` is the standalone Discord gateway bot extracted from the old discordsh API. It handles all Discord interactions independently of the website and its API. It lives at `apps/discordsh/bot`, a member of the cargo workspace, and GitLab CI builds it with buildkit to `ghcr.io/kbve/kbve/discordsh-bot` when `bot/version.toml` changes on `main` (`apps/discordsh/ci.yml`).
+
+### Features
+
+- Poise/serenity Discord gateway with shard support
+- Slash commands: `/github`, `/gh`, `/gl`, `/mc`, `/dungeon`, `/ping`, `/status`, `/health`, `/restart`, `/cleanup`, `/skills`, `/palworld-online`, `/mail`, `/wm`
+- Embed Dungeon game with bevy_battle combat, bevy_inventory item management
+- GitHub issue/PR management with SVG card rendering, a scheduled task/notice board, and issue sync between GitHub and Discord forum threads
+- `/gl` — GitLab issues, boards and merge requests for the project routed to a server (`GITLAB_ISSUE_ROUTES`), synced into forum threads the same way; `/gl agents` lists what the KBVE desktop's workers are on, or says the desktop is offline
+- `/mc` — who is online, and staff `exec`/`kick`/`ban`/`tell`/`say`, through the Velocity proxy's control endpoint (`MC_CONTROL_URL`)
+- Player persistence via Supabase
+- `/mail` — the caller's latest herbmail threads, read through Windmill, shown only to them
+- `/palworld-online` — who is on the Palworld server, from ClickHouse telemetry
+- Discord ↔ IRC relay for one channel, when `IRC_HOST` and the `RELAY_*` variables are set
+- Persistent, self-muted presence in a voice channel (`VOICE_GUILD_ID` / `VOICE_CHANNEL_ID`)
+- Allowlisted Windmill job runner (`/wm`)
+- Minimal health HTTP server for k8s probes
+
+</BentoProse>
+
+<BentoProse id="bot-env" eyebrow="discordsh-bot" heading="Bot environment">
+
+Required at runtime. In production the values come from `discordsh-config` (ConfigMap), the `discordsh-supabase-shared` / `discordsh-windmill-token` / `discordsh-bot-valkey` Secrets, and per-feature Secrets (`mc-control-token`, `gitlab-discordsh-token`) named in `kube/discordsh/manifests/discordsh-bot-deployment.yaml`. For the dev container, drop them into a `.env` file in `apps/discordsh/bot` (loaded via `dotenvy` at startup) — anything missing simply disables the related feature instead of failing the boot.
+
+### Core
+
+| Variable                    | Required | Default       | Notes                                                               |
+| --------------------------- | -------- | ------------- | ------------------------------------------------------------------- |
+| `DISCORD_TOKEN`             | Yes\*    | —             | Bot token. \*Resolved from Supabase Vault in prod if unset locally. |
+| `GUILD_ID`                  | No       | —             | Dev guild for fast slash-command registration                       |
+| `SHARD_ID` / `SHARD_COUNT`  | No       | single-shard  | Distributed sharding                                                |
+| `HEALTH_PORT`               | No       | `4322`        | Health server bind port                                             |
+| `FONT_PATH`                 | No       | `alagard.ttf` | Card render font                                                    |
+| `SYMBOL_FONT_PATH`          | No       | `NotoSansSymbols-Regular.ttf` | Unicode symbol font                                                 |
+| `DB_PATH`                   | No       | —             | Local KV (redb) path for L2 profile cache                           |
+
+### Supabase / GitHub
+
+| Variable                    | Required | Notes                                              |
+| --------------------------- | -------- | -------------------------------------------------- |
+| `SUPABASE_URL`              | No       | API URL; enables persistence + shard tracker       |
+| `SUPABASE_SERVICE_ROLE_KEY` | No       | Service-role JWT; pair with `SUPABASE_URL`         |
+| `GITHUB_TOKEN`              | No       | PAT for `/github` + `/gh` commands                 |
+| `GITHUB_DEFAULT_REPO`       | No       | Default `owner/name` (default `KBVE/kbve`)         |
+| `GITHUB_ALLOWED_REPOS`      | No       | Comma-separated repo allowlist                     |
+| `GITLAB_TOKEN`              | No       | GitLab token for `/gl` and the GitLab issue sync   |
+| `GITLAB_ISSUE_ROUTES`       | No       | `owner/repo=<guild>:<forum>[,...]` forum routes    |
+| `MC_CONTROL_URL` / `MC_CONTROL_TOKEN` | No | Velocity control endpoint and token for `/mc` |
+
+### Windmill runner (`/wm`)
+
+`/wm <command> [args]` runs an allowlisted Windmill script and returns its result inline. A blank invocation lists every available command. Scripts live under `services/windmill/f/discordsh/` and opt in by declaring `args` (array) plus an optional `discord` param; the bot POSTs `{args, discord}` to Windmill's `run_wait_result` endpoint.
+
+Bare paths collapse into the `f/discordsh/` namespace, so `/wm poem` resolves to `f/discordsh/poem`. That namespace is a hard pin, not just a default — an explicit path outside it is rejected even if the allowlist would otherwise match, which also blocks prefix confusion like `f/discordshEVIL/...`. Paths are validated against traversal (`..`) and request injection before they reach the URL, and args are capped at 16 per call, 512 chars each.
+
+| Variable                 | Required | Default | Notes                                                                 |
+| ------------------------ | -------- | ------- | --------------------------------------------------------------------- |
+| `WINDMILL_BASE_URL`      | Yes      | —       | `http://windmill-app.windmill.svc.cluster.local:8000` in cluster      |
+| `WINDMILL_TOKEN`         | Yes      | —       | Bearer token; from the `discordsh-windmill-token` Secret              |
+| `WINDMILL_ALLOWED_PATHS` | Yes      | —       | Globset allowlist, comma-separated. Globs carry the `f/` prefix (e.g. `f/discordsh/*`) |
+| `WINDMILL_WORKSPACE`     | No       | `kbve`  | Windmill workspace                                                    |
+| `WM_RATE_LIMIT`          | No       | `1`     | Max calls per user per window                                         |
+| `WM_RATE_WINDOW`         | No       | `5`     | Sliding window length in seconds                                      |
+
+The allowlist is the security boundary — it is mandatory with no wildcard default. If `WINDMILL_ALLOWED_PATHS` is empty or absent (or any of the three required vars is missing), `from_env` returns `None` and `/wm` disables itself rather than falling open.
+
+Dev-container `.env` example:
+
+```ini
+WINDMILL_BASE_URL=https://windmill.kbve.com
+WINDMILL_TOKEN=<token>
+WINDMILL_ALLOWED_PATHS=f/discordsh/*
+WM_RATE_LIMIT=1
+WM_RATE_WINDOW=5
 ```
 
-
-```json
-
-{ "type": "set", "key": "mykey", "value": "myvalue" }
-
-```
-
-Thin JSON 2
-
-```json
-
-{ "type": "set", "key": "mykey", "value": "myvalue", "ttl": 9000 }
-
-
-```
-
-Thin Watch
-
-```json
-
-{ "type": "watch", "key": "mykey" }
-
-
-```
+In production the token is the `windmill-superadmin-token` SealedSecret in the `windmill` namespace, mirrored into `discordsh` via ExternalSecret — see `kube/discordsh/manifests/discordsh-externalsecret.yaml` and the cross-namespace RBAC grant in `kube/windmill/manifests/discordsh-windmill-token-rbac.yaml`. It is a superadmin token, so the allowlist and namespace pin — not token scope — are what bound the blast radius.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

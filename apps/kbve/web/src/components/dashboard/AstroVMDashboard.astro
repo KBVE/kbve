@@ -1,0 +1,154 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, TILES } from './vmView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+import './vmDashboard.css';
+---
+
+<section class="gf st vmd not-content" data-vm data-vm-view="loading" aria-label="Virtual machines">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('monitor', { size: 22 })} />
+				Virtual machines
+			</h1>
+			<p class="gf__subtitle">Cluster machines and workspaces to start and stop, and physical machines to play.</p>
+		</div>
+		<div class="gf__toolbar" data-vm-only="ready">
+			<span class="gf__updated" data-vm-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-vm-refresh aria-label="Refresh" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-vm-only" noun="virtual machines" refusedBy="KubeVirt" />
+
+	<div class="gf__ready" data-vm-only="ready">
+		<div class="st__tiles">
+			{
+				TILES.map((t) => (
+					<div class="st-tile" data-vm-tile={t.id} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-v>
+							{DASH}
+						</span>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="vmd-problems" data-vm-problems hidden>
+			<p role="status" data-vm-problems-text></p>
+			<button type="button" class="gf-filter" data-vm-refresh>Check again</button>
+		</div>
+
+		<div class="vmd-ask" role="group" aria-labelledby="vm-ask-title" data-vm-ask hidden>
+			<div>
+				<p class="vmd-ask__title" id="vm-ask-title" data-vm-ask-title></p>
+				<p class="vmd-ask__text" aria-live="polite" data-vm-ask-text></p>
+			</div>
+			<div class="vmd-ask__actions">
+				<button type="button" class="gf-filter" data-vm-ask-no>Leave it running</button>
+				<button type="button" class="gf-filter vmd-ask__yes" data-vm-ask-yes></button>
+			</div>
+		</div>
+
+		<div class="vm-screen" role="region" aria-labelledby="vm-screen-title" tabindex="-1" data-vm-screen hidden>
+			<div class="vm-screen__bar">
+				<div>
+					<p class="vm-screen__title" id="vm-screen-title" data-vm-screen-title></p>
+					<p class="vm-screen__text" role="status" data-vm-screen-text></p>
+				</div>
+				<div class="vmd-ask__actions">
+					<button type="button" class="gf-filter" data-vm-screen-do="retry" hidden>Reconnect</button>
+					<button type="button" class="gf-filter" data-vm-screen-do="keep" hidden>Keep control</button>
+					<button type="button" class="gf-filter" data-vm-screen-do="drive" hidden></button>
+					<button type="button" class="gf-filter" data-vm-screen-do="cad" disabled>Ctrl+Alt+Del</button>
+					<button type="button" class="gf-filter" data-vm-screen-do="full" hidden>Fullscreen</button>
+					<button type="button" class="gf-filter" data-vm-screen-do="close">Close</button>
+				</div>
+			</div>
+			<div class="vm-screen__stage" data-vm-screen-stage></div>
+			<p class="vm-screen__text">
+				With control, every key goes to the machine while its screen has focus. Press Ctrl+Alt+Shift+Q to come back to these buttons.
+			</p>
+		</div>
+
+		<div class="vm-list-box">
+			<ul class="vm-list" data-vm-list>{[0, 1].map(() => <li class="vm-card vm-card--sk" aria-hidden="true"><span /><span /><span /></li>)}</ul>
+			<p class="gf-alerts__empty vm-empty" data-vm-empty hidden></p>
+		</div>
+
+		<div data-vm-hosts-box>
+			<h2 class="gf-history__title">Physical machines</h2>
+			<ul class="vm-list" data-vm-hosts><li class="vm-card vm-card--sk" aria-hidden="true"><span /><span /><span /></li></ul>
+		</div>
+	</div>
+
+	<slot />
+</section>
+
+<style>
+	.vmd-problems,
+	.vmd-ask {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius, 0.625rem);
+		font-size: 0.85rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.vmd-problems {
+		box-shadow: inset 3px 0 0 var(--kbve-status-warning);
+	}
+
+	.vmd-ask {
+		box-shadow: inset 3px 0 0 var(--kbve-status-critical);
+	}
+
+	.vmd-problems[hidden],
+	.vmd-ask[hidden] {
+		display: none;
+	}
+
+	.vmd-problems p,
+	.vmd-ask p {
+		margin: 0;
+		overflow-wrap: anywhere;
+		white-space: pre-line;
+	}
+
+	.vmd-problems p {
+		flex: 1 1 20rem;
+	}
+
+	.vmd-ask > div:first-child {
+		flex: 1 1 20rem;
+	}
+
+	.vmd-ask .vmd-ask__title {
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.vmd-ask__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.vmd-ask .vmd-ask__yes {
+		border-color: var(--kbve-status-critical);
+		color: var(--kbve-status-critical);
+	}
+</style>
+
+<script>
+	void import('./vmMount');
+</script>

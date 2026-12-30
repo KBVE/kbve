@@ -11,11 +11,10 @@ tags:
 key: ue_kbveui
 pipeline: unreal
 plugin_name: KBVEUI
-plugin_path: packages/unreal/KBVEUI
-dependency_plugins: packages/unreal/KBVEROWS packages/unreal/KBVESupabase
+plugin_path: unreal/KBVEUI
 version: "0.1.0"
-source_path: packages/unreal/KBVEUI
-version_toml: packages/unreal/KBVEUI/version.toml
+source_path: unreal/KBVEUI
+version_toml: unreal/KBVEUI/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -35,9 +34,9 @@ jsonld:
         - question: What is KBVEUI?
           answer: KBVEUI is a shared Slate UI component library for KBVE Unreal games, providing game-agnostic Core + Slate visual primitives — movable frames, settings frame and rows, hotbar, slots, tooltips, info panels, an equipment paper-doll, a loading panel, and a dev overlay HUD.
         - question: What modules does KBVEUI ship?
-          answer: It ships KBVEUI (the pure Core + Slate base library and UI state), KBVEUIAuth (a Supabase auth surface with login and account widgets), and KBVEUIChat (an irc-gateway chat window), keeping the base module free of Engine and HTTP dependencies.
+          answer: It ships KBVEUI (the pure Core + Slate base library and UI state), KBVEUIAuth (login and account widgets), and KBVEUIChat (an IRC-style chat window). The last two talk to a backend through small interfaces, so the plugin needs no other plugin.
         - question: Why is KBVEUI kept to Core and Slate only?
-          answer: Keeping the base module Core + Slate makes the primitives game-agnostic and dependency-light. Domain-aware UI such as Supabase auth or chat composes on top via KBVEUIAuth and KBVEUIChat, which pull in Engine, HTTP, and KBVESupabase only when a game links them.
+          answer: Keeping the base module Core + Slate makes the primitives game-agnostic and dependency-light. Login and chat compose on top via KBVEUIAuth and KBVEUIChat. A game hands them a backend, for example the one KBVESupabase supplies.
 bento:
     badge: unreal · ui
     title: Shared Slate UI library
@@ -48,12 +47,9 @@ bento:
         settings rows, hotbar, slots, tooltips, info panels, an equipment
         paper-doll, a loading panel, and a dev overlay HUD.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEUI
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
+          primary: true
         - label: Modules
           href: "#modules"
     aside:
@@ -61,9 +57,9 @@ bento:
         title: Core + Slate, dependency-light
         body: >-
             The base module stays Core + Slate so the primitives are
-            game-agnostic. Domain-aware UI — Supabase auth, irc chat — composes
-            on top via KBVEUIAuth and KBVEUIChat, pulling in Engine, HTTP, and
-            KBVESupabase only when a game links them.
+            game-agnostic. Login and chat compose on top via KBVEUIAuth and
+            KBVEUIChat, over interfaces a backend such as KBVESupabase
+            implements.
         points:
             - <strong>State</strong> — <code>FKBVEUIState</code> panel-flag masks.
             - <strong>Dev HUD</strong> — <code>SKBVEDevOverlay</code> FPS/ms.
@@ -75,7 +71,7 @@ bento:
     features:
         - title: Visual primitives
           icon: expand
-          body: Movable frames, settings rows (toggle / slider / combo), hotbar, slots, tooltips, and info panels.
+          body: Movable frames, panel chrome, settings rows (toggle / slider / combo), hotbar, slots, item grid, stat bar stack, top bar, toasts, tooltips, and info panels, styled from a shared theme.
         - title: Equipment & loading panels
           icon: inventory
           body: SKBVEEquipmentPanel paper-doll (11 generic equip slots) and SKBVELoadingPanel full-screen loader.
@@ -84,21 +80,18 @@ bento:
           body: FKBVEUIState tracks open panels and derives cursor / movement / camera policy without re-rolling the bitfield.
         - title: Composable auth & chat
           icon: message
-          body: KBVEUIAuth (Supabase login / account) and KBVEUIChat (irc-gateway window) layer on the pure base.
+          body: KBVEUIAuth (login / account) and KBVEUIChat (chat window) layer on the pure base and take any backend that implements IKBVEAuthProvider or IKBVEChatClient.
     related:
         - title: KBVESupabase
           href: /project/kbvesupabase/
-          copy: The Supabase subsystem KBVEUIAuth and KBVEUIChat drive.
+          copy: Supplies the auth provider and chat client for KBVEUIAuth and KBVEUIChat.
           icon: shield
-        - title: KBVEROWS
-          href: /project/kbverows/
-          copy: A dependency plugin used by the UI stack.
-          icon: server
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -106,8 +99,9 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 Shared Slate UI component library for KBVE Unreal games — game-agnostic visual
 primitives (Core + Slate only): movable frames, the settings frame + reusable
-settings rows (toggle / slider / combo), hotbar, slots, tooltips, info panels,
-the `SKBVEEquipmentPanel` paper-doll (11 generic equip slots via `EKBVEEquipSlot`),
+settings rows (toggle / slider / combo), hotbar, slots, item grid, stat bar
+stack, top bar, toasts, tooltips, info panels, drag-and-drop (`FKBVEDragOp`),
+theme and style tokens (`KBVEUITheme`, `KBVEUIStyle`), the `SKBVEEquipmentPanel` paper-doll (11 generic equip slots via `EKBVEEquipSlot`),
 the `SKBVELoadingPanel` full-screen loader (`InitialMessage` + `UnitLabel` args,
 `SetProgress`/`SetMessage`), and the **`SKBVEDevOverlay`** debug HUD (self-computed
 FPS/ms; entity-count and ping fed via `FKBVEDevOverlayIntProvider` delegates so the
@@ -124,25 +118,37 @@ domain-aware UI (item-aware inventory, Supabase auth/chat) composes on top.
 <BentoProse id="modules" eyebrow="Layering" heading="Modules">
 
 - **`KBVEUI`** — base library, Core + Slate only. The agnostic visual primitives
-  and UI state above.
-- **`KBVEUIAuth`** — Supabase auth surface (`SKBVELoginWidget` email/password +
-  Discord/GitHub/Google OAuth + guest, `SKBVEAccountPanel` nick/avatar/sign-out).
-  Drives `UKBVESupabaseSubsystem`; status/profile pushed in via setters so the
-  game owns the auth event wiring. Login title is a `SLATE_ARGUMENT`. This module
-  pulls in Engine + HTTP + KBVESupabase, so the base `KBVEUI` module stays pure —
-  link `KBVEUIAuth` only when a game wants the Supabase UI. Hence
-  `dependency_plugins: packages/unreal/KBVESupabase`.
-- **`KBVEUIChat`** — irc-gateway chat window (`SKBVEChatPanel`): movable frame,
-  channel tabs, scrollback, slash commands, input history. Dispatches through
-  `UKBVESupabaseSubsystem`'s chat object; inbound lines/state are pushed in via
-  `OnChatLine(FKBVEChatLineView)` / `OnChatStateChanged(bool)` so the game owns
-  the event-bus wiring, and geometry persistence is delegated out
-  (`OnSaveGeometry`/`OnLoadGeometry`) — no game settings type leaks in. Shares the
-  same `KBVESupabase` dependency as `KBVEUIAuth`.
+  and UI state above, and the two backend interfaces: `IKBVEAuthProvider` and
+  `IKBVEChatClient`.
+- **`KBVEUIAuth`** — `SKBVELoginWidget` (email/password, Discord/GitHub/Google
+  OAuth, guest) and `SKBVEAccountPanel` (nick, avatar, sign-out). Both take an
+  `IKBVEAuthProvider`. The login widget follows the result itself: it is disabled
+  while a request runs, then shows the error or clears. Profile is pushed in via
+  setters. An avatar is a PNG or JPEG of at most 2 MB and 1024 px a side; anything
+  else is dropped before it is decoded. Login title is a `SLATE_ARGUMENT`. Adds
+  Engine + HTTP.
+- **`KBVEUIChat`** — chat window (`SKBVEChatPanel`): movable frame, channel tabs,
+  scrollback, slash commands, input history. Sends through an `IKBVEChatClient`;
+  inbound lines/state are pushed in via `OnChatLine(FKBVEChatLineView)` /
+  `OnChatStateChanged(bool)` so the game owns the event-bus wiring, and geometry
+  persistence is delegated out (`OnSaveGeometry`/`OnLoadGeometry`).
 
-Plugin source ships via its own PR; this entry wires it into the build/release
-pipeline alongside the other UE plugins.
+The plugin depends on no other plugin. `KBVESupabaseUI`, a module of
+[KBVESupabase](/project/kbvesupabase/), implements both interfaces:
+
+```cpp
+#include "KBVESupabaseUI.h"
+
+SNew(SKBVELoginWidget).Provider(KBVESupabaseUI::MakeAuthProvider(Supabase));
+SNew(SKBVEChatPanel).Client(KBVESupabaseUI::MakeChatClient(Supabase));
+```
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

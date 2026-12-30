@@ -67,7 +67,7 @@ bento:
         title: Reconcile, don't apply
         body: >-
             Never manually apply manifests that ArgoCD manages — declare the
-            desired state in apps/kube, commit, and let the controller converge
+            desired state in kube, commit, and let the controller converge
             the cluster. Drift gets healed, orphans get pruned, and every
             change stays reviewable.
         points:
@@ -77,7 +77,7 @@ bento:
     stats:
         - { label: Apps managed, value: '68+', icon: deploy }
         - { label: Sync policy, value: self-heal + prune, icon: check }
-        - { label: Manifests, value: apps/kube/, icon: branch }
+        - { label: Manifests, value: kube/, icon: branch }
         - { label: Annotation schema, value: v1, icon: info }
     features:
         - title: Architecture
@@ -128,7 +128,7 @@ import {
   TabItem,
 } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -171,7 +171,7 @@ ArgoCD follows the GitOps pattern where Git repositories are the source of truth
 
 <BentoProse id="kbve-cluster-integration" eyebrow="In production" heading="KBVE Cluster Integration">
 
-The KBVE production cluster runs ArgoCD to manage 68+ applications across multiple namespaces. All application manifests are stored in the [`apps/kube/`](https://github.com/kbve/kbve/tree/main/apps/kube) directory.
+The KBVE production cluster runs ArgoCD to manage its applications across multiple namespaces. All application manifests are stored in the [`kube/`](https://github.com/KBVE/kbve/tree/main/kube) directory.
 
 ### Dashboard Access
 
@@ -183,7 +183,7 @@ View live deployment status: [ArgoCD Dashboard](/dashboard/argo/)
 
 ### Overview
 
-KBVE uses a standardized annotation schema on ArgoCD Application resources to link them back to their source directories in `apps/kube`. These annotations provide zero-risk metadata that enables traceability, automation, and better observability.
+KBVE uses a standardized annotation schema on ArgoCD Application resources to link them back to their source directories in `kube/`. These annotations provide zero-risk metadata that enables traceability, automation, and better observability.
 
 ### Schema Version: v1
 
@@ -193,9 +193,9 @@ These annotations MUST be present on every ArgoCD Application resource:
 
 | Annotation | Description | Example |
 |------------|-------------|---------|
-| `kbve.com/source-path` | Relative path from repo root to the application directory | `apps/kube/agones/arpg` |
-| `kbve.com/manifest-path` | Relative path to the actual Kubernetes manifest directory | `apps/kube/agones/arpg/manifests` |
-| `kbve.com/application-file` | Relative path to this ArgoCD Application resource file | `apps/kube/agones/arpg/application.yaml` |
+| `kbve.com/source-path` | Relative path from repo root to the application directory | `kube/agones/arpg` |
+| `kbve.com/manifest-path` | Relative path to the actual Kubernetes manifest directory | `kube/agones/arpg/manifests` |
+| `kbve.com/application-file` | Relative path to this ArgoCD Application resource file | `kube/agones/arpg/application.yaml` |
 | `kbve.com/managed-by` | Management tool (always `argocd` for these resources) | `argocd` |
 | `kbve.com/schema-version` | Version of this annotation schema | `v1` |
 
@@ -231,19 +231,19 @@ metadata:
   name: kbve
   namespace: argocd
   annotations:
-    kbve.com/source-path: "apps/kube/kbve"
-    kbve.com/manifest-path: "apps/kube/kbve/manifest"
-    kbve.com/application-file: "apps/kube/kbve/application.yaml"
+    kbve.com/source-path: "kube/kbve"
+    kbve.com/manifest-path: "kube/kbve/manifests"
+    kbve.com/application-file: "kube/kbve/application.yaml"
     kbve.com/managed-by: "argocd"
     kbve.com/schema-version: "v1"
     kbve.com/category: "application"
     kbve.com/stack: "core"
 spec:
-  project: default
+  project: platform
   source:
-    repoURL: https://github.com/KBVE/kbve
-    targetRevision: HEAD
-    path: apps/kube/kbve/manifest
+    repoURL: https://github.com/KBVE/kbve.git
+    targetRevision: main
+    path: kube/kbve/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: kbve
@@ -261,19 +261,19 @@ metadata:
     labels:
         app.kubernetes.io/part-of: arpg
     annotations:
-        kbve.com/source-path: "apps/kube/agones/arpg"
-        kbve.com/manifest-path: "apps/kube/agones/arpg/manifests"
-        kbve.com/application-file: "apps/kube/agones/arpg/application.yaml"
+        kbve.com/source-path: "kube/agones/arpg"
+        kbve.com/manifest-path: "kube/agones/arpg/manifests"
+        kbve.com/application-file: "kube/agones/arpg/application.yaml"
         kbve.com/managed-by: "argocd"
         kbve.com/schema-version: "v1"
         kbve.com/category: "game-server"
         kbve.com/stack: "agones"
 spec:
-  project: default
+  project: workloads
   source:
-    repoURL: https://github.com/kbve/kbve
+    repoURL: https://github.com/KBVE/kbve.git
     targetRevision: main
-    path: apps/kube/agones/arpg/manifests
+    path: kube/agones/arpg/manifests
   destination:
     server: https://kubernetes.default.svc
     namespace: arpg
@@ -289,9 +289,9 @@ metadata:
     name: rows-chuckrpg-beta
     namespace: argocd
     annotations:
-        kbve.com/source-path: "apps/kube/rows/tenants/overlays/chuckrpg-beta"
-        kbve.com/manifest-path: "apps/kube/rows/tenants/overlays/chuckrpg-beta"
-        kbve.com/application-file: "apps/kube/rows/tenants/overlays/chuckrpg-beta/application.yaml"
+        kbve.com/source-path: "kube/rows/tenants/overlays/chuckrpg-beta"
+        kbve.com/manifest-path: "kube/rows/tenants/overlays/chuckrpg-beta"
+        kbve.com/application-file: "kube/rows/tenants/overlays/chuckrpg-beta/application.yaml"
         kbve.com/managed-by: "argocd"
         kbve.com/schema-version: "v1"
         kbve.com/category: "game-server"
@@ -301,11 +301,11 @@ metadata:
     finalizers:
         - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: workloads
   source:
-    repoURL: https://github.com/KBVE/kbve
+    repoURL: https://github.com/KBVE/kbve.git
     targetRevision: main
-    path: apps/kube/rows/tenants/overlays/chuckrpg-beta
+    path: kube/rows/tenants/overlays/chuckrpg-beta
   destination:
     server: https://kubernetes.default.svc
     namespace: rows-chuckrpg-beta
@@ -318,15 +318,15 @@ spec:
 
 | Category | Description | Example Apps |
 |----------|-------------|--------------|
-| `game-server` | Game server deployments | arpg, cryptothrone, factorio, mc |
-| `application` | Core business applications | kbve, herbmail, n8n, jobboard |
+| `game-server` | Game server deployments | arpg, factorio, mc, rows |
+| `application` | Core business applications | kbve, herbmail, jobboard, windmill |
 | `infrastructure` | Infrastructure components | argocd, cert-manager, reloader, gateway-api |
 | `database` | Database systems | cnpg, clickhouse, valkey, rabbitmq |
-| `observability` | Monitoring and logging | monitoring, metrics, vector, analytics |
-| `ci-cd` | CI/CD tools and runners | github/runners, github/controller, forgejo |
-| `networking` | Network infrastructure | cilium, kong, multus |
+| `observability` | Monitoring and logging | monitoring, metrics, vector, cube |
+| `ci-cd` | CI/CD tools and runners | gitlab/runners, buildkit, forgejo |
+| `networking` | Network infrastructure | cilium, envoy-gateway, multus |
 | `virtualization` | Virtualization platforms | kubevirt, kasm, firecracker |
-| `operator` | Kubernetes operators | agones, clickhouse-operator, kyverno, keda |
+| `operator` | Kubernetes operators | clickhouse-operator, crossplane, kyverno, keda |
 | `security` | Security tooling | sealed-secrets, external-secrets, security-profiles-operator |
 
 ### Querying Applications
@@ -589,6 +589,6 @@ kubectl logs -n argocd -l app.kubernetes.io/name=argocd-repo-server -f
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

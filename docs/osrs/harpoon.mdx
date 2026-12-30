@@ -1,0 +1,85 @@
+---
+title: Harpoon | OSRS Price Data
+template: splash
+description: "Harpoon: Useful for catching really big fish.. High alch: 3 GP, GE limit: 40."
+osrs:
+  id: 311
+  name: Harpoon
+  slug: harpoon
+  examine: Useful for catching really big fish.
+  members: false
+  icon: Harpoon.png
+  value: 5
+  lowalch: 2
+  highalch: 3
+  limit: 40
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2001-06-11"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 1.36
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  shops:
+    - shop_name: Gerrant's Fishy Business
+      location: Port Sarim
+      price: 5
+      currency: coins
+      stock: 2
+    - shop_name: Harry's Fishing Shop
+      location: Catherby
+      price: 5
+      currency: coins
+      stock: 2
+    - shop_name: Fishing Guild Shop
+      location: Fishing Guild
+      price: 5
+      currency: coins
+      stock: 2
+  related_items:
+    - item_name: Barb-tail harpoon
+      slug: barb-tail-harpoon
+      relationship: upgrade
+      description: Equipable harpoon with faster catch rate
+    - item_name: Dragon harpoon
+      slug: dragon-harpoon
+      relationship: upgrade
+      description: Higher tier harpoon with 20% catch rate boost
+    - item_name: Crystal harpoon
+      slug: crystal-harpoon
+      relationship: upgrade
+      description: Top-tier harpoon variant
+    - item_name: Lobster pot
+      slug: lobster-pot
+      relationship: alternative
+      description: Companion fishing tool for lobsters
+  about: "The harpoon is the entry-level free-to-play tool used at cage/harpoon fishing spots to catch tuna at 35 Fishing, swordfish at 50 Fishing, and sharks at 76 Fishing. It is also required at Tempoross Cove. Sold cheaply at every major fishing shop, it serves as a fallback when higher-tier harpoons are unavailable."
+  market_strategy:
+    notes:
+      - "Cheap shop supply caps Grand Exchange ceiling"
+      - "Steady throughput from new fishers entering tuna/swordfish content"
+      - "Buy limit of 40 keeps the item retail-bound"
+      - "Tempoross popularity drives modest baseline demand"
+  trading_tips:
+    - Buy directly from fishing shops for lowest cost
+    - GE flips offer minimal margin given 5gp shop price
+    - Stockpile for ironmen markets where shop access is limited
+  history:
+    - date: "2001-06-11"
+      description: "Released with the original Fishing skill."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

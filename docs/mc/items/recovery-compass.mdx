@@ -1,0 +1,46 @@
+---
+title: Recovery Compass
+template: splash
+description: |
+    Minecraft Recovery Compass: vanilla 1.21.11 item record.
+sidebar:
+    label: Recovery Compass
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1035
+    ref: recovery_compass
+    slug: recovery-compass
+    content_rev: 1
+    display_name: Recovery Compass
+    category: tool
+    rarity: uncommon
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The recovery compass points toward the place where you last died, as long as you are holding it and are in the same dimension as that death. Otherwise the needle spins at random. It is uncommon rarity and cannot be renewed, since its recipe wraps a regular compass in eight echo shards. It is no use in Hardcore mode, where there is no respawn.
+        lore: |
+            Echoes of the deep, leading you back to your worst day.
+    faq:
+        -   question: How do I craft a recovery compass?
+            answer: |
+                Surround a compass with eight echo shards in the crafting grid.
+        -   question: Why is it spinning?
+            answer: |
+                You either have not died yet or you are in a different dimension from your last death. It also needs to be in your hands.
+        -   question: Will it be lost when I die?
+            answer: |
+                Not if the keepInventory game rule is on. Otherwise it drops with the rest of your items when you die, so grab it on the way back.
+        -   question: How is it different from a normal compass?
+            answer: |
+                A normal compass points to spawn or a lodestone. This one points to your last death location.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

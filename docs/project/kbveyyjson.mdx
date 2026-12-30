@@ -11,10 +11,10 @@ tags:
 key: ue_kbveyyjson
 pipeline: unreal
 plugin_name: KBVEYYJson
-plugin_path: packages/unreal/KBVEYYJson
+plugin_path: unreal/KBVEYYJson
 version: "0.12.0"
-source_path: packages/unreal/KBVEYYJson
-version_toml: packages/unreal/KBVEYYJson/version.toml
+source_path: unreal/KBVEYYJson
+version_toml: unreal/KBVEYYJson/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -32,9 +32,9 @@ next: false
 jsonld:
     faq:
         - question: What is KBVEYYJson?
-          answer: KBVEYYJson is an Unreal Engine 5 plugin that wraps yyjson 0.12.0, a high-performance C JSON library, so Unreal projects can parse and serialize JSON far faster than the engine's built-in JSON utilities.
+          answer: KBVEYYJson is an Unreal Engine 5 plugin that wraps yyjson 0.12.0, a high-performance C JSON library, so Unreal projects can parse and serialize JSON through it instead of the engine's built-in JSON utilities.
         - question: Why use yyjson instead of Unreal's built-in JSON?
-          answer: yyjson is one of the fastest C JSON libraries available. Wrapping it as a runtime module gives KBVE Unreal projects low-overhead JSON parsing and serialization, which matters for high-volume data such as ROWS backend payloads and codegen databases.
+          answer: yyjson is one of the fastest C JSON libraries available. Wrapping it as a runtime module gives KBVE Unreal projects low-overhead JSON parsing and serialization, which matters for high-volume data such as the KBVERegistry codegen databases and UEDevOps.
         - question: Which platforms and engine versions does KBVEYYJson support?
           answer: KBVEYYJson targets Unreal Engine 5.4 and later on Win64, Linux, and Mac. It is a third-party runtime module and is not enabled by default.
 bento:
@@ -47,12 +47,9 @@ bento:
         and serialization through a single runtime module, replacing the slower
         built-in engine JSON utilities for high-volume payloads.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEYYJson
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: zap
         title: Opt-in, one JSON provider
@@ -62,7 +59,7 @@ bento:
             projects pull it in only where fast JSON matters.
         points:
             - <strong>Upstream</strong> — yyjson, MIT licensed.
-            - <strong>Fit</strong> — ROWS backend payloads, codegen databases.
+            - <strong>Used by</strong> — KBVERegistry (item, quest, spell and profession loaders) and UEDevOps.
     stats:
         - { label: yyjson, value: "0.12.0", icon: code }
         - { label: Min engine, value: UE 5.4, icon: box }
@@ -71,7 +68,7 @@ bento:
     features:
         - title: yyjson-backed
           icon: code
-          body: Wraps the yyjson 0.12.0 C library for fast JSON parsing and serialization.
+          body: Vendors the yyjson 0.12.0 C library and re-exports <code>yyjson.h</code> from <code>KBVEYYJson.h</code>; you call the yyjson API directly.
         - title: Runtime module
           icon: gears
           body: A single <code>KBVEYYJson</code> runtime module loaded in the default phase.
@@ -82,17 +79,24 @@ bento:
           icon: check
           body: Third-party category, not enabled by default, so projects pull it in only where fast JSON matters.
     related:
-        - title: KBVEROWS
-          href: /project/kbverows/
-          copy: ROWS backend plugin that serializes REST payloads.
-          icon: server
-        - title: KBVEHexWorld
-          href: /project/kbvehexworld/
-          copy: Sibling KBVE Unreal world module.
-          icon: map
+        - title: KBVERegistry
+          href: /project/kbveregistry/
+          copy: The item, quest, spell and profession loaders parse their data through yyjson.
+          icon: inventory
+        - title: UEDevOps
+          href: /project/uedevops/
+          copy: DevOps toolkit that depends on KBVEYYJson.
+          icon: gears
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

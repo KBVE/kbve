@@ -1,0 +1,161 @@
+---
+import ReelHead from '@/components/media/ReelHead.astro';
+import { iconMarkup } from '@/components/icons/Icon';
+import type { IconName } from '@/components/icons/paths';
+import { BLANK, HEALTH_CELLS } from '@/components/media/reelHealth';
+import { RECENT } from '@/components/media/mediaHub';
+import './reel.css';
+
+const SURFACES: { href?: string; fact?: string; title: string; copy: string; icon: IconName }[] = [
+	{
+		href: '/media/reel/',
+		fact: 'reel',
+		title: 'Reel player',
+		copy: 'Add a source, watch the fetch, and stream it in place. The full operator console.',
+		icon: 'video',
+	},
+	{
+		href: '/media/live/',
+		fact: 'live',
+		title: 'Live channel',
+		copy: 'A continuous channel: every finished reel joins the queue and plays back-to-back, no clicking between titles.',
+		icon: 'radio',
+	},
+	{
+		href: '/media/music/',
+		title: 'Music',
+		copy: 'The jukebox: YouTube radio by genre, lofi to drum and bass. Open to everyone.',
+		icon: 'music',
+	},
+	{
+		href: '/media/reel/',
+		title: 'Studio',
+		copy: 'Mark in and out while a reel plays and save that stretch as an MP4, up to three minutes, watermarked kbve.',
+		icon: 'pen',
+	},
+];
+
+const PIPELINE = [
+	{
+		title: 'Fetch behind the fail-safe',
+		copy: 'librqbit pulls legal torrents through a VPN-gated egress path. If the tunnel drops, the fetch dies with it, and nothing leaks to the host network.',
+	},
+	{
+		title: 'Play while it downloads',
+		copy: 'The whole file is a playlist at once. Skip ahead and the torrent fetches that part first; what is watched is played as it lands.',
+	},
+	{
+		title: 'Cut on demand',
+		copy: 'Each segment is made when it is asked for, from the original: its own video where browsers decode it, 1080p down to 480p where they do not, with every audio track and subtitle.',
+	},
+	{
+		title: 'Reaped, not archived',
+		copy: 'Media is ephemeral. Idle reels are reaped and their cache purged: the pipeline is a stream, not a library.',
+	},
+];
+
+const ACCESS = [
+	'Every media route is gated on a staff account.',
+	'Playback URLs carry a short-lived media token, minted per session.',
+	'A signed-out visitor sees the shell, never the stream.',
+	'Only legal, ephemeral media. Nothing is archived.',
+	'Idle reels are reaped and their cache purged automatically.',
+	'Fetches die with the VPN tunnel, by design.',
+];
+---
+
+<div class="bd rl not-content" data-media-hub data-hub-view="loading">
+	<ReelHead
+		title="Media"
+		lede="Legal media fetched behind a VPN fail-safe, cut into a stream on demand, and queued into a channel."
+		icon="tv"
+		link={{ href: '/media/reel/', label: 'Open the player' }}>
+		<dl class="rl-pulse" data-reel-health>
+			{
+				HEALTH_CELLS.map(([id, label]) => (
+					<div class="rl-pulse__item" data-rl-stat={id}>
+						<dt class="rl-pulse__label">{label}</dt>
+						<dd class="rl-pulse__value" data-v>
+							{BLANK}
+						</dd>
+						<dd class="rl-pulse__note" data-n />
+					</div>
+				))
+			}
+		</dl>
+	</ReelHead>
+
+	<section class="bento-section" aria-label="Surfaces">
+		<div class="bento-frame bento-frame--fluid">
+			<div class="bento-board bento-board--cols-4">
+				{
+					SURFACES.map((s) => {
+						const Tag = s.href ? 'a' : 'div';
+						return (
+							<Tag class:list={['bento-cell rl-cell rl-link', { 'rl-link--on': s.href }]} href={s.href}>
+								<span class="rl-link__name">
+									<span set:html={iconMarkup(s.icon, { size: 18 })} />
+									{s.title}
+								</span>
+								<span class="rl-link__copy">{s.copy}</span>
+								<span class="rl-link__fact" data-hub-fact={s.fact} />
+							</Tag>
+						);
+					})
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="hub-recent-title">
+		<div class="bento-frame bento-frame--fluid">
+			<div class="bento-board">
+				<div class="bento-cell rl-cell rl-recent">
+					<div class="rl-h">
+						<h2 class="bd-head__title" id="hub-recent-title">Recently landed</h2>
+						<a class="bd-btn" href="/media/reel/">Library</a>
+					</div>
+					<div data-hub-only="loading" aria-hidden="true">
+						{Array.from({ length: 3 }, () => <div class="rl-sk" />)}
+					</div>
+					<p class="rl-note" data-hub-only="guest">Sign in as staff to see what is cached.</p>
+					<div data-hub-only="ready">
+						<p class="rl-error" data-hub-error></p>
+						<ul class="rl-list" data-hub-recent></ul>
+						<p class="rl-note" data-hub-empty>
+							Nothing has finished yet. <a href="/media/reel/">Find something to fetch</a>.
+						</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="hub-how-title">
+		<div class="bento-frame bento-frame--fluid">
+			<div class="bento-board rl-how">
+				<header class="bento-cell rl-cell rl-wide">
+					<h2 class="bd-head__title" id="hub-how-title">Fetch, play, cut, reap</h2>
+				</header>
+				{
+					PIPELINE.map((f) => (
+						<div class="bento-cell rl-cell">
+							<h3 class="rl-h3">{f.title}</h3>
+							<p class="rl-link__copy">{f.copy}</p>
+						</div>
+					))
+				}
+				<div class="bento-cell rl-cell rl-wide">
+					<h3 class="rl-h3">Staff only</h3>
+					<ul class="rl-points rl-points--two">
+						{ACCESS.map((i) => <li>{i}</li>)}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./mediaHubMount');
+</script>

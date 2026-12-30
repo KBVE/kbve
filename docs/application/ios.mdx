@@ -44,7 +44,7 @@ jsonld:
         - question: Can I build an unsigned iOS app for testing?
           answer: Yes. A simulator build for the iphonesimulator SDK does not require signing, so CI can produce an unsigned x86_64 build for testing. Signing is only required for device installs, TestFlight, and App Store submission using the iphoneos SDK.
         - question: Do Unreal Engine 5 iOS builds use the same Apple setup?
-          answer: Yes. UE5 iOS builds reuse the same Apple Developer certificates, provisioning profiles, and Team ID as React Native builds. The difference is the build system — UE5 uses UnrealBuildTool and RunUAT instead of xcodebuild directly, and produces larger binaries with precompiled Metal shaders.
+          answer: Yes. UE5 iOS builds use the same Apple Developer certificates, provisioning profiles, and Team ID as any other iOS app. The difference is the build system — UE5 uses UnrealBuildTool and RunUAT instead of xcodebuild directly, and produces larger binaries with precompiled Metal shaders.
 bento:
     badge: application · mobile · ios
     title: 'Signed, sealed, shipped,'
@@ -59,6 +59,8 @@ bento:
         - label: Code signing
           href: '#code-signing-setup'
           primary: true
+        - label: Mobile direction
+          href: '#mobile-direction'
         - label: CI/CD workflow
           href: '#cicd-workflow'
         - label: Troubleshooting
@@ -71,8 +73,7 @@ bento:
         body: >-
             Certificates, provisioning profiles, and the Team ID are shared
             infrastructure — complete the Apple Developer setup once and reuse
-            the same credentials across React Native, UE5, and future
-            frameworks.
+            the same credentials across Bevy, UE5, and future frameworks.
         points:
             - <strong>Certificates</strong> — .p12 exports stored as base64 secrets.
             - <strong>Profiles</strong> — link cert, app ID, and device UDIDs.
@@ -104,10 +105,6 @@ bento:
           href: /application/android/
           copy: The other half of KBVE mobile — Gradle, keystores, and Play releases.
           icon: package
-        - title: React Native
-          href: /application/rn/
-          copy: The Expo-based app these iOS builds package and ship.
-          icon: code
         - title: Unreal Engine
           href: /application/unreal/
           copy: KBVE UE5 development — shares the Apple signing infrastructure.
@@ -133,7 +130,7 @@ import {
 	TabItem,
 } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -144,9 +141,29 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 iOS development requires a macOS environment and enrollment in the Apple Developer Program ($99/year) to deploy applications to physical devices and distribute through the App Store.
 This guide covers code signing, provisioning profiles, CI/CD setup, and best practices for building iOS applications at KBVE.
 
-Jump to [code signing](#code-signing-setup), [GitHub secrets](#github-secrets-configuration), the [CI/CD workflow](#cicd-workflow), [troubleshooting](#troubleshooting), or [UE5 iOS builds](#unreal-engine-5-ios-builds).
+Jump to the [mobile direction](#mobile-direction), [code signing](#code-signing-setup), [GitHub secrets](#github-secrets-configuration), the [CI/CD workflow](#cicd-workflow), [troubleshooting](#troubleshooting), or [UE5 iOS builds](#unreal-engine-5-ios-builds).
 
-Our React Native iOS applications use Expo for streamlined development and deployment workflows, with custom native modules when needed for advanced features.
+</BentoProse>
+
+<BentoProse id="mobile-direction" eyebrow="Bevy and Rust" heading="Mobile Direction">
+
+KBVE's mobile work is moving to [Bevy](/application/rust/#bevy) and Rust, with native code for the shell around it. React Native and Expo were dropped as a direction on 2026-12-08, and no iOS app is built from this repository yet.
+
+The starting point is `crates/kbve_wgpu`, which puts a renderer on a surface the platform owns:
+
+- **Surface**: a Swift view passes a pointer and its kind through the C functions in `crates/kbve_wgpu/src/ffi.rs`, and `wgpu` draws to it with Metal. A Bevy app needs the `UIView` (kind `2`); a `CAMetalLayer` (kind `0`) works only for the built-in test triangle.
+- **Game**: `BevyHost`, behind the `bevy` feature, is written to run a Bevy app on that `UIView`. The app registers itself with `register_renderer_factory`, so the crate never names a game.
+- **Frame loop**: iOS keeps the event loop. Each `CADisplayLink` tick is one `App::update()`.
+
+<Aside type="caution">
+The `bevy` feature does not compile against the workspace's `wgpu` 30, so `BevyHost` needs a fix before it runs anywhere. The iOS side of `kbve_wgpu` has not been built in this repository. The Swift shell, the xcframework build, and CI for them are still to be written.
+</Aside>
+
+A Bevy app needs the same [certificates, provisioning profiles, and Team ID](#code-signing-setup) as any other iOS app.
+
+### React Native Notes
+
+The React Native and Expo parts of this page are kept as reference. `packages/rn` still renders through `react-native-web` on the web, and stays until the [port off it](https://github.com/KBVE/kbve/-/issues/318) is done.
 
 </BentoProse>
 
@@ -175,7 +192,7 @@ Apple's code signing system ensures app integrity and prevents unauthorized modi
    - CocoaPods: `sudo gem install cocoapods`
 
 3. **Bundle Identifier**
-   - KBVE React Native App: `com.kbve.app`
+   - KBVE app: `com.kbve.app`, the identifier the React Native app used
    - Must match across Xcode project, provisioning profiles, and App Store Connect
 
 </Steps>
@@ -252,11 +269,15 @@ Never commit certificates or provisioning profiles directly to the repository. A
 
 <BentoProse id="cicd-workflow" eyebrow="Automated builds" heading="CI/CD Workflow">
 
-Our React Native iOS builds use GitHub Actions with macOS runners.
+<Aside type="note">
+Reference only: this is the React Native pipeline from the old KBVE/kbve repository, through [Local Build Testing](#local-build-testing). The signing steps carry over to a Bevy app; the Expo and CocoaPods steps do not.
+</Aside>
+
+The React Native iOS builds used GitHub Actions with macOS runners.
 
 ### Workflow File
 
-Located at [.github/workflows/ci-react-native-ios.yml](https://github.com/KBVE/kbve/blob/dev/.github/workflows/ci-react-native-ios.yml)
+It was `ci-react-native-ios.yml` in the old GitHub repository's workflows, which did not move to this one.
 
 ### Build Tasks
 
@@ -421,7 +442,7 @@ Replace `YOUR_TEAM_ID` with your Apple Developer Team ID found in [App Store Con
 
 <BentoProse id="local-build-testing" eyebrow="Verify locally" heading="Local Build Testing">
 
-Verify builds work locally before pushing to CI/CD.
+How the React Native app was built locally before pushing to CI/CD.
 
 ```bash
 # Navigate to React Native app
@@ -485,7 +506,7 @@ xcodebuild \
 - Ensure certificate and profile are properly installed in keychain
 - Review Xcode build settings for code signing configuration
 
-### CocoaPods Issues
+### CocoaPods Issues (React Native)
 
 **Symptoms:** `pod install` fails or missing native modules
 
@@ -504,7 +525,7 @@ pod install --repo-update
 
 <BentoProse id="unreal-engine-5-ios-builds" eyebrow="Same Apple, bigger binary" heading="Unreal Engine 5 iOS Builds">
 
-KBVE also builds iOS applications using Unreal Engine 5. The UE5 iOS pipeline shares the same Apple Developer infrastructure (certificates, provisioning profiles, Team ID) as React Native builds.
+KBVE also builds iOS applications using Unreal Engine 5. The UE5 iOS pipeline shares the same Apple Developer infrastructure (certificates, provisioning profiles, Team ID) as every other iOS app.
 
 ### UE5-Specific Requirements
 
@@ -521,25 +542,25 @@ UE5 iOS builds require additional Xcode project configuration within the Unreal 
 
 ### UE5 iOS Workflow (In Progress)
 
-The UE5 iOS CI/CD pipeline is currently under development. See [Issue #12875](https://github.com/KBVE/kbve/issues/12875) for tracking.
+No UE5 iOS pipeline exists in this repository yet. Its tracking issue was in the old GitHub repository and did not move here.
 
 **Planned Tasks:**
 - Configure Xcode project for UE5 iOS builds
 - Adapt code signing for UnrealBuildTool
-- Create GitHub Actions workflow for iOS builds
+- Add a CI job for iOS builds
 - Test build pipeline on macOS runner
 - Document UE5-specific iOS build process
 
 **Shared Infrastructure:**
 
-Both React Native and UE5 iOS builds use the same:
+UE5 iOS builds use the same as any other KBVE iOS app:
 - Apple Developer certificates (`APPLE_CERT_DATA`, `APPLE_CERT_PASSWORD`)
 - Provisioning profiles (`PROVISIONING_PROFILE_DATA`)
-- macOS GitHub Actions runners
+- A macOS runner
 - Fastlane automation (optional)
 
 <Aside type="tip">
-Complete the Apple Developer setup once, reuse credentials across all KBVE iOS projects (React Native, UE5, future frameworks).
+Complete the Apple Developer setup once, reuse credentials across all KBVE iOS projects (Bevy, UE5, future frameworks).
 </Aside>
 
 ### UE5 iOS Build Commands (Reference)
@@ -573,14 +594,6 @@ UE5 iOS builds require significant disk space (30GB+ for engine + project) and b
 <BentoProse id="related-documentation" eyebrow="Further reading" heading="Related Documentation">
 
 <CardGrid>
-<Card title="React Native iOS Pipeline" icon="github">
-[Issue #12876](https://github.com/KBVE/kbve/issues/12876) - CI/CD implementation tracking
-</Card>
-
-<Card title="UE5 iOS Builds" icon="puzzle">
-[Issue #12875](https://github.com/KBVE/kbve/issues/12875) - Shares Apple Developer setup
-</Card>
-
 <Card title="Unreal Engine Guide" icon="seti:unreal">
 [Unreal Engine docs](/application/unreal/) - KBVE UE5 development guide
 </Card>
@@ -637,6 +650,6 @@ UE5 iOS builds require significant disk space (30GB+ for engine + project) and b
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

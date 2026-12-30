@@ -1,0 +1,32 @@
+/* Categorical hues carry no status, so they are not --kbve-status-*. Dark
+   values are 300/400-weight and light values 700/800-weight, each picked to
+   clear 4.5:1 as text on that theme's card surface (#18181b / #fff); a lone
+   hex for both themes reached only 2.2:1 on white. */
+:root {
+	--dash-cat-cyan: #22d3ee;
+	--dash-cat-violet: #a78bfa;
+	--dash-cat-blue: #60a5fa;
+	--dash-cat-indigo: #818cf8;
+	--dash-cat-orange: #fb923c;
+	--dash-cat-rust: #f97316;
+	--dash-cat-purple: #c084fc;
+	--dash-cat-emerald: #34d399;
+	--dash-cat-pink: #f472b6;
+	--dash-cat-teal: #2dd4bf;
+	--dash-cat-gray: #9ca3af;
+	--dash-cat-yellow: #facc15;
+}
+:root[data-theme='light'] {
+	--dash-cat-cyan: #0e7490;
+	--dash-cat-violet: #6d28d9;
+	--dash-cat-blue: #1d4ed8;
+	--dash-cat-indigo: #4338ca;
+	--dash-cat-orange: #c2410c;
+	--dash-cat-rust: #9a3412;
+	--dash-cat-purple: #7e22ce;
+	--dash-cat-emerald: #047857;
+	--dash-cat-pink: #be185d;
+	--dash-cat-teal: #0f766e;
+	--dash-cat-gray: #4b5563;
+	--dash-cat-yellow: #a16207;
+}

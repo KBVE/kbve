@@ -1,0 +1,46 @@
+---
+title: Tipped Arrow
+template: splash
+description: |
+    Minecraft Tipped Arrow: vanilla 1.21.11 item record.
+sidebar:
+    label: Tipped Arrow
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1293
+    ref: tipped_arrow
+    slug: tipped-arrow
+    content_rev: 1
+    display_name: Tipped Arrow
+    category: weapon
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            A tipped arrow is an arrow that applies a potion effect to whatever it hits, on top of its normal damage. You make eight at a time by surrounding a lingering potion with arrows in the crafting grid, and the effect lasts one eighth as long as the potion would. They also turn up in loot, some mob drops and as rewards from fletchers when you have Hero of the Village. The effect wears off if the arrow sits in the ground for 30 seconds.
+        lore: |
+            A little potion's worth of mischief on the end of a shaft.
+    faq:
+        -   question: How do I craft tipped arrows?
+            answer: |
+                Put a lingering potion in the centre and surround it with eight arrows. You get eight tipped arrows carrying that potion's effect.
+        -   question: How long do the effects last?
+            answer: |
+                One eighth of the matching potion's duration. Healing and harming are instant.
+        -   question: Does Infinity save them?
+            answer: |
+                No. A bow with Infinity still uses up a tipped arrow.
+        -   question: Do they stack with regular arrows?
+            answer: |
+                No. Tipped arrows stack to 64 only when they carry the same effect, and never with plain arrows.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

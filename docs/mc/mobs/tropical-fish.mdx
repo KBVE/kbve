@@ -1,0 +1,69 @@
+---
+title: Tropical Fish
+template: splash
+description: |
+    Minecraft Tropical Fish: vanilla 1.21.11 mob record.
+sidebar:
+    label: Tropical Fish
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 136
+    ref: tropical_fish
+    slug: tropical-fish
+    display_name: Tropical Fish
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 3
+        max: 3
+    movement_speed: 0.7
+    width: 0.5
+    height: 0.4
+    spawn_biomes:
+        - mangrove_swamp
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - warm_ocean
+        - lush_caves
+    spawn_egg: tropical_fish_spawn_egg
+    drops:
+        -   ref: tropical_fish
+        -   ref: bone_meal
+            condition: 5% chance
+    usable_items:
+        - water_bucket
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            A small, brightly patterned fish of warm waters. Its colors, patterns and shapes vary a great deal from fish to fish. Tropical fish live in warm and lukewarm oceans, lush caves and mangrove swamps, and they are harmless. A water bucket lets you catch one alive for your own aquarium. They drop the fish itself, plus occasional bone meal.
+        lore: |
+            A scrap of reef that learned to swim.
+    faq:
+        -   question: Where do I find tropical fish?
+            answer: |
+                In warm and lukewarm oceans, mangrove swamps and lush caves.
+        -   question: How do I catch one?
+            answer: |
+                Use a water bucket on it. You then carry the fish and release it wherever you like.
+        -   question: What do tropical fish drop?
+            answer: |
+                A tropical fish item, and a 5% chance of bone meal.
+        -   question: Are they dangerous?
+            answer: |
+                No, they are passive. They cannot survive out of water.
+    wiki:
+        url: https://minecraft.wiki/w/Tropical_Fish?oldid=3308808
+        revision_id: 3308808
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

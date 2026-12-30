@@ -1,0 +1,158 @@
+---
+import DashGate from '../dashboard/DashGate.astro';
+import { iconMarkup, type IconName } from '../icons/Icon';
+import '../dashboard/bentoDash.css';
+import './marketProfile.css';
+
+const STATS = [
+	['live', 'Listed now', 'Your live listings'],
+	['leading', 'Leading bids', 'Auctions you are on top of'],
+	['won', 'Won', 'Auctions you took'],
+	['watching', 'Watching', 'Saved on this device'],
+] as const;
+
+interface Section {
+	key: 'listings' | 'bids' | 'watching';
+	icon: IconName;
+	title: string;
+	sub: string;
+	attr: string;
+	filters: [string, string][];
+}
+
+const SECTIONS: Section[] = [
+	{
+		key: 'listings',
+		icon: 'tag',
+		title: 'Listings',
+		sub: 'What you have put up for sale.',
+		attr: 'data-mk-lf',
+		filters: [
+			['live', 'Live'],
+			['past', 'Past'],
+		],
+	},
+	{
+		key: 'bids',
+		icon: 'coins',
+		title: 'Bids',
+		sub: 'Newest first. A leading bid holds its KHash until the auction closes.',
+		attr: 'data-mk-bf',
+		filters: [
+			['leading', 'Leading'],
+			['won', 'Won'],
+			['all', 'All'],
+		],
+	},
+	{
+		key: 'watching',
+		icon: 'star',
+		title: 'Watching',
+		sub: 'Items you starred. The list lives in this browser, not your account.',
+		attr: '',
+		filters: [],
+	},
+];
+---
+
+<div class="bd mk not-content" data-market-profile data-mk-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="mk-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="mk-title">
+						<span class="bd-title__icon" set:html={iconMarkup('store')} />
+						My Marketplace
+					</h1>
+					<p class="bento-lede">What you have listed, what you are bidding on, and what you are keeping an eye on.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/market/">Browse the marketplace</a>
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/inventory/">List from inventory</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card mk-ending" data-mk-only="ready">
+					<h2 class="mk-ending__title">Ending soonest</h2>
+					<div data-mk-ending>
+						<p class="mk-ending__none">…</p>
+					</div>
+				</div>
+				<DashGate
+					only="data-mk-only"
+					states={['loading', 'unauthenticated']}
+					noun="your marketplace activity"
+					title="Sign in to see your listings and bids"
+					audience="member"
+					class="bento-hero-aside"
+				/>
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-mk-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-mk-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-mk-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	{
+		SECTIONS.map((s, i) => (
+			<section class="bento-section" aria-labelledby={`mk-${s.key}-title`} data-mk-only="ready">
+				<div class="bento-frame">
+					<div class="bento-board">
+						<header class="bento-cell bento-card bd-head">
+							<div>
+								<h2 class="bd-head__title" id={`mk-${s.key}-title`}>
+									<span set:html={iconMarkup(s.icon, { size: 18 })} />
+									{s.title}
+									{s.key === 'watching' && <span class="bd-seg__n mk-n" data-mk-count="watching" />}
+								</h2>
+								<p class="bd-head__sub">{s.sub}</p>
+							</div>
+							{s.filters.length > 0 && (
+								<div class="bd-seg" role="group" aria-label={`Show ${s.title.toLowerCase()}`}>
+									{s.filters.map(([k, label], j) => (
+										<button type="button" class="bd-seg__btn" {...{ [s.attr]: k }} aria-pressed={j === 0 ? 'true' : 'false'}>
+											{label}
+											<span class="bd-seg__n" data-mk-count={k} />
+										</button>
+									))}
+								</div>
+							)}
+						</header>
+
+						{i === 0 && (
+							<p class="bento-cell bento-card bd-error" role="status" data-mk-error hidden>
+								<span data-mk-error-text />
+								<button type="button" class="bd-btn" data-mk-retry>
+									Try again
+								</button>
+							</p>
+						)}
+
+						<ul class="bento-cell bento-card mk-rows" data-mk-list={s.key} data-sk />
+
+						<div class="bento-cell bento-card bd-empty" data-mk-empty={s.key} hidden>
+							<p data-mk-empty-text />
+							{s.key === 'watching' ? (
+								<a class="bento-btn bento-btn--ghost" href="/mc/items/">Browse Minecraft items</a>
+							) : s.key === 'listings' ? (
+								<a class="bento-btn bento-btn--ghost" href="/dashboard/inventory/">Open your inventory</a>
+							) : (
+								<a class="bento-btn bento-btn--ghost" href="/market/">Browse the marketplace</a>
+							)}
+						</div>
+					</div>
+				</div>
+			</section>
+		))
+	}
+</div>
+
+<script>
+	void import('./marketProfileMount');
+</script>

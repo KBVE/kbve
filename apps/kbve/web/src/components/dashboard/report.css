@@ -1,0 +1,186 @@
+.rp {
+	--bento-accent: #38bdf8;
+	--bento-accent-2: #a78bfa;
+}
+
+.rp-delta {
+	margin-left: 0.35rem;
+	font-size: 0.85em;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+.rp-delta[data-tone='up'] {
+	color: var(--kbve-status-healthy, #22c55e);
+}
+.rp-delta[data-tone='down'] {
+	color: var(--kbve-status-warning, #f59e0b);
+}
+
+.rp-muted {
+	color: var(--sl-color-gray-3);
+}
+
+.rp-trend {
+	margin: 0;
+}
+.rp-trend svg {
+	display: block;
+	width: 100%;
+	height: 8rem;
+}
+.rp-trend polyline {
+	fill: none;
+	stroke: var(--bento-accent);
+	stroke-width: 2;
+	vector-effect: non-scaling-stroke;
+}
+.rp-trend figcaption {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.rp-bars {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 0.4rem;
+}
+.rp-bar {
+	display: grid;
+	grid-template-columns: 9rem minmax(0, 1fr) 6.5rem;
+	align-items: center;
+	gap: 0.75rem;
+	font-size: 0.85rem;
+}
+.rp-bar__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+}
+.rp-bar__track {
+	height: 0.7rem;
+	border-radius: 999px;
+	background: var(--bento-hairline-strong, var(--sl-color-gray-6));
+	overflow: hidden;
+}
+.rp-bar__fill {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+}
+.rp-bar__value,
+.rp-num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.rp-table-wrap {
+	overflow-x: auto;
+	max-height: 36rem;
+	overflow-y: auto;
+}
+.rp-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+.rp-table th,
+.rp-table td {
+	text-align: left;
+	vertical-align: top;
+	padding: 0.45rem 0.6rem;
+	border-bottom: 1px solid var(--bento-hairline-strong, var(--sl-color-gray-5));
+}
+.rp-table thead th {
+	position: sticky;
+	top: 0;
+	background: var(--sl-color-bg);
+	font-size: 0.75rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--sl-color-gray-3);
+	font-weight: 600;
+}
+.rp-table th.rp-num,
+.rp-table td.rp-num {
+	text-align: right;
+}
+.rp-table tbody th {
+	font-weight: 400;
+}
+.rp-name {
+	display: block;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+.rp-root {
+	display: block;
+	font-family: var(--__sl-font-mono, ui-monospace, monospace);
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+	overflow-wrap: anywhere;
+}
+
+.rp-h3 {
+	margin: 0 0 0.6rem;
+	font-size: 0.8rem;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--sl-color-gray-3);
+}
+.rp-h3 + .rp-chips {
+	margin-bottom: 1.5rem;
+}
+.rp-chips {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+.rp-chip {
+	display: inline-flex;
+	gap: 0.45rem;
+	align-items: baseline;
+	padding: 0.3rem 0.7rem;
+	border: 1px solid var(--bento-hairline-strong, var(--sl-color-gray-5));
+	border-radius: 999px;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+.rp-chip strong {
+	color: var(--sl-color-white);
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 40rem) {
+	.rp-bar {
+		grid-template-columns: 6rem minmax(0, 1fr) 5.5rem;
+	}
+}
+
+/* The stamp carries a date and a commit; on a phone it must wrap, not widen the hero. */
+
+.rp-stamp {
+	margin: 0 0 1rem;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.rp-lede {
+	margin: 0;
+	color: var(--sl-color-gray-2);
+}
+
+.rp-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+}

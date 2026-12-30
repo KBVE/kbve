@@ -1,0 +1,79 @@
+---
+title: Warden
+template: splash
+description: |
+    Minecraft Warden: vanilla 1.21.11 mob record.
+sidebar:
+    label: Warden
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 142
+    ref: warden
+    slug: warden
+    display_name: Warden
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 500
+        max: 500
+    attacks:
+        -   kind: melee
+            easy:
+                min: 16
+                max: 16
+            normal:
+                min: 30
+                max: 30
+            hard:
+                min: 45
+                max: 45
+        -   kind: ranged
+            easy:
+                min: 6
+                max: 6
+            normal:
+                min: 10
+                max: 10
+            hard:
+                min: 15
+                max: 15
+    knockback_resistance: 1
+    width: 0.9
+    height: 2.9
+    spawn_egg: warden_spawn_egg
+    drops:
+        -   ref: sculk_catalyst
+    tags:
+        - monster
+    about:
+        description: |
+            The warden is a blind, towering hostile mob summoned by sculk shriekers in the deep dark. It tracks vibrations and smell, homing in on movement, projectiles and anything noisy, and its melee blows hit extremely hard. If it cannot reach you it fires a sonic boom that passes through blocks and ignores armor. Most players sneak away from it instead of fighting.
+        lore: |
+            It does not see you, and that is no comfort at all.
+    faq:
+        -   question: Where does the warden spawn?
+            answer: |
+                It is summoned when a player sets off naturally generated sculk shriekers four times, which ties it to the deep dark. The count is per player and carries over from one shrieker to the next.
+        -   question: How do I avoid the warden?
+            answer: |
+                Sneak, since a sneaking player does not make vibrations, though it can still sniff you out when close. Throwing a projectile away from you can draw it toward the noise, and it burrows back into the ground after about a minute of sensing nothing.
+        -   question: What does the warden drop?
+            answer: |
+                It always drops a sculk catalyst, plus experience if a player or tamed wolf lands the kill.
+        -   question: Can the warden be killed?
+            answer: |
+                Yes, but it has a huge health pool, hits very hard, and its sonic boom cannot be dodged or blocked by armor. It is also immune to knockback, fire and lava, so most players decide the loot is not worth it.
+    wiki:
+        url: https://minecraft.wiki/w/Warden?oldid=3298986
+        revision_id: 3298986
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

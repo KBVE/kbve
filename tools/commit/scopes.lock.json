@@ -243,6 +243,7 @@
 		"kbve-registry",
 		"kbve-spider",
 		"kbve-tauri",
+		"kbve-web",
 		"kbve-wgpu",
 		"kbve_wgpu",
 		"kbveui",

@@ -1,0 +1,43 @@
+---
+title: Red Harness
+template: splash
+description: |
+    Minecraft Red Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Red Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 852
+    ref: red_harness
+    slug: red-harness
+    content_rev: 1
+    display_name: Red Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            The Red Harness is a happy ghast's riding gear in red. Only a harnessed ghast can be ridden, and the red curtains flowing down its flanks tell it apart from ghasts wearing other dyes. Each one takes a full inventory slot, since it does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Red streamers to mark the way home.
+    faq:
+        -   question: Can I dye an existing harness red?
+            answer: |
+                Yes. Combine any harness with red dye in a crafting grid, with no need to rebuild it from leather.
+        -   question: How do you craft a Red Harness?
+            answer: |
+                Lay three leather across the top row, then glass, red wool and glass across the middle row of a crafting grid.
+        -   question: How do I get a happy ghast to come to me?
+            answer: |
+                A happy ghast without a harness follows a player who holds one, so carrying it is a handy lure.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -14,10 +14,10 @@ key: bevy_cam_crate
 pipeline: crates
 package_name: bevy_cam
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_cam
+source_path: crates/bevy_cam
 version_source: docs/project/bevy-cam-crate.mdx
-version_target: packages/rust/bevy/bevy_cam/Cargo.toml
-version_toml: packages/rust/bevy/bevy_cam/version.toml
+version_target: crates/bevy_cam/Cargo.toml
+version_toml: crates/bevy_cam/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,7 +30,7 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_cam crate do?
-          answer: It provides an isometric camera plugin for Bevy 0.18 that renders the 3D scene to a low-resolution texture at a fixed pixel density, then upscales it with nearest-neighbor sampling for crisp pixel-art output.
+          answer: It provides an isometric camera plugin for Bevy 0.20 that renders the 3D scene to a low-resolution texture at a fixed pixel density, then upscales it with nearest-neighbor sampling for crisp pixel-art output.
         - question: How does the camera follow a target?
           answer: Attach the CameraFollowTarget component to any entity. The scene camera tracks it and snaps to the pixel grid on all three camera-space axes to eliminate sub-pixel jitter.
         - question: Is scroll-wheel zoom supported?
@@ -40,16 +40,13 @@ bento:
     title: Isometric camera for
     accent: bevy_cam
     lede: >-
-        An isometric camera plugin for Bevy 0.18 — a two-stage
+        An isometric camera plugin for Bevy 0.20 — a two-stage
         render-to-texture pipeline keeps pixel art crisp at any window size,
         with pixel-grid follow and optional multiplicative zoom.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_cam
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -57,14 +54,14 @@ bento:
         title: Crisp pixels at any size
         body: >-
             A scene camera renders the 3D world to a low-resolution texture at a
-            fixed <strong>pixel_density</strong>, then a display camera upscales it
-            with nearest-neighbor sampling — no full 3D material pass.
+            fixed <strong>pixel_density</strong>, then a display camera shows it
+            on an unlit quad with nearest-neighbor sampling.
         points:
             - <strong>Pixel-snapped follow</strong> — tracks CameraFollowTarget on all three camera-space axes to kill jitter.
             - <strong>Optional zoom</strong> — multiplicative scroll-wheel zoom behind the zoom feature flag.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
-        - { label: Engine, value: "Bevy 0.18", icon: gears }
+        - { label: Engine, value: "Bevy 0.20", icon: gears }
         - { label: Pipeline, value: 2-stage, icon: video }
         - { label: License, value: MIT, icon: license }
     features:
@@ -73,13 +70,14 @@ bento:
           body: >-
             A scene camera renders the 3D world to a low-resolution texture at
             pixel_density pixels per world unit (nearest-neighbor), and a display
-            camera upscales it to the window via a fullscreen sprite, avoiding a
-            full 3D material pass.
+            camera upscales it to the window on an unlit textured quad. The render
+            target is reallocated only when the window aspect drifts past 5%.
         - title: Pixel-snapped follow
           icon: expand
           body: >-
             The scene camera tracks entities marked CameraFollowTarget, snapping on
-            all three camera-space axes to kill sub-pixel jitter.
+            all three camera-space axes to kill sub-pixel jitter; the snapped-off
+            remainder shifts the display quad so scrolling stays smooth.
         - title: Multiplicative zoom
           icon: zap
           body: >-
@@ -110,14 +108,21 @@ bento:
           href: /project/bevy-player-crate
           copy: Player controller that pairs with the camera follow target.
           icon: box
-        - title: Isometric
-          href: /project/isometric
-          copy: The KBVE isometric engine this camera powers.
+        - title: Bevy Pathfinder Crate
+          href: /project/bevy-pathfinder-crate
+          copy: Grid pathfinding for Bevy games.
           icon: expand
     features_heading: Features
     related_heading: Related crates
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

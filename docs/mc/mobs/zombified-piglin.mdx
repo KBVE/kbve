@@ -1,0 +1,103 @@
+---
+title: Zombified Piglin
+template: splash
+description: |
+    Minecraft Zombified Piglin: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zombified Piglin
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 154
+    ref: zombified_piglin
+    slug: zombified-piglin
+    display_name: Zombified Piglin
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 20
+        max: 20
+    armor: 2
+    attacks:
+        -   kind: 'armed: golden sword'
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+        -   kind: 'armed: golden sword'
+            easy:
+                min: 6.5
+                max: 6.5
+            normal:
+                min: 11
+                max: 11
+            hard:
+                min: 16.5
+                max: 16.5
+        -   kind: unarmed
+            easy:
+                min: 3.5
+                max: 3.5
+            normal:
+                min: 5
+                max: 5
+            hard:
+                min: 7.5
+                max: 7.5
+    movement_speed: 0.23
+    width: 0.6
+    height: 1.95
+    spawn_biomes:
+        - nether_wastes
+        - crimson_forest
+    spawn_egg: zombified_piglin_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 1
+        -   ref: gold_nugget
+            count:
+                min: 0
+                max: 1
+        -   ref: gold_ingot
+            condition: killed by a player or tamed wolf; 2.5% chance
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Zombified piglins are undead piglins that wander the Nether wastes, crimson forests and nether fortresses. They ignore you until you hit one, then every zombified piglin nearby turns on you with golden swords. They drop gold nuggets, with the occasional ingot, which makes them a handy source of it. Many players build farms around them, and a piglin left in the overworld too long turns into one.
+        lore: |
+            They ignore you politely, right up until the moment you do not.
+    faq:
+        -   question: Where do zombified piglins spawn?
+            answer: |
+                In the Nether wastes, crimson forests and nether fortresses, and now and then from a nether portal in the overworld. A piglin that spends about 15 seconds in the overworld or the End also turns into one.
+        -   question: What do they drop?
+            answer: |
+                Rotten flesh and gold nuggets, with an occasional gold ingot when a player or tamed wolf kills one.
+        -   question: Why did the whole group attack me?
+            answer: |
+                Hitting one angers every zombified piglin around it, unless the one you hit dies in a single blow. They calm down again after a while if you get out of reach or out of sight.
+        -   question: Are they a good gold source?
+            answer: |
+                Yes, they are a dependable way to collect gold, and farms for them are popular. Mind the group aggro whenever you fight near them.
+    wiki:
+        url: https://minecraft.wiki/w/Zombified_Piglin?oldid=3305915
+        revision_id: 3305915
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

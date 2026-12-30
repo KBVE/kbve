@@ -47,12 +47,9 @@ bento:
         (OrbStack, Lima, UTM) to the KBVE Talos cluster as a remote worker over
         WireGuard — no inbound ports, no full Talos install, a real kubelet.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/iot
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
+          primary: true
         - label: Workflow
           href: "#workflow"
     aside:
@@ -88,6 +85,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -101,7 +99,7 @@ It does **not** ship as a runtime binary or Docker image — the artifact is the
 
 ## Why
 
-The main KBVE cluster runs on Talos at Hetzner. For dev/experimentation we want a way to pull an idle laptop into the cluster as extra compute without:
+The main KBVE cluster runs on Talos. For dev/experimentation we want a way to pull an idle laptop into the cluster as extra compute without:
 
 - Installing a full Talos OS on the laptop
 - Running kubelet-in-a-container (privileged, fragile)
@@ -112,7 +110,7 @@ WireGuard solves the network problem (the laptop dials out to a fixed endpoint),
 ## Architecture
 
 ```
-Talos cluster (Hetzner)
+Talos cluster
     │
     ├─ apiserver (10.88.0.1:6443 over WireGuard)
     └─ wireguard endpoint (public IP:51820)
@@ -138,7 +136,7 @@ The worker is tainted `edge=true:NoSchedule` and labeled `role=edge`, so existin
 |---|---|
 | `cloud-init.yaml.tmpl` | cloud-init template with WireGuard config, kubeadm install, systemd units |
 | `bootstrap.sh` | Generates a wireguard keypair and renders the template with per-laptop values |
-| `project.json` | Nx lint target (shell syntax check + yamllint) |
+| `moon.yml` | `lint` (yamllint on the template) and `check` (`sh -n` on the bootstrap) tasks |
 | `version.toml` | Version tracking |
 
 ## Operator workflow
@@ -151,9 +149,9 @@ The worker is tainted `edge=true:NoSchedule` and labeled `role=edge`, so existin
 
 2. **On the Talos side, add the peer to the server-side wireguard config** and restart the wg-quick service. Record the server's wireguard public key and endpoint.
 
-3. **Generate a kubeadm bootstrap token** on any Talos control-plane node:
+3. **Generate a kubeadm bootstrap token** from a workstation with an admin kubeconfig (Talos nodes have no shell to run it on):
    ```bash
-   kubeadm token create --print-join-command
+   kubeadm token create --print-join-command --kubeconfig ~/.kube/config
    # outputs: kubeadm join <apiserver> --token <TOKEN> --discovery-token-ca-cert-hash <HASH>
    ```
 
@@ -169,7 +167,7 @@ The worker is tainted `edge=true:NoSchedule` and labeled `role=edge`, so existin
        --apiserver https://10.88.0.1:6443 \
        --token <TOKEN> \
        --ca-hash <HASH> \
-       --k8s-version 1.33 \
+       --k8s-version 1.36 \
        > edge-laptop-01.cloud-init.yaml
    ```
 
@@ -188,7 +186,7 @@ The worker is tainted `edge=true:NoSchedule` and labeled `role=edge`, so existin
    ```bash
    kubectl get nodes
    # NAME              STATUS   ROLES    AGE   VERSION
-   # edge-laptop-01    Ready    <none>   2m    v1.33.x
+   # edge-laptop-01    Ready    <none>   2m    v1.36.x
    ```
 
 ## Scheduling to the edge worker
@@ -209,6 +207,7 @@ spec:
 ## Scope (v1)
 
 - Single-arch amd64 (cloud-init pulls kubeadm amd64 binaries)
+- `--k8s-version` is a minor version and the template fetches its `.0` patch (`v1.36.0` for `1.36`); the cluster runs v1.36.6 (`kube/talos/README.md`)
 - Manual keygen + token workflow (no automation yet)
 - Container workloads only — **Firecracker microVMs are out of scope** because they need nested KVM, which requires M3+ Apple Silicon and adds fragility
 
@@ -222,3 +221,9 @@ spec:
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

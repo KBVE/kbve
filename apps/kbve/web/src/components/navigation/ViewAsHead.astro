@@ -1,0 +1,32 @@
+---
+import { STAFF_API } from '@/lib/viewAs';
+---
+
+{
+	/* Inline, so it runs before any module can call fetch. */
+}
+<script is:inline define:vars={{ staffApi: STAFF_API.source }}>
+	try {
+		if (sessionStorage.getItem('kbve:view-as') === 'member') {
+			const root = document.documentElement;
+			root.setAttribute('data-view-as', 'member');
+			root.removeAttribute('data-staff-hint');
+			const staff = new RegExp(staffApi);
+			const send = window.fetch;
+			window.fetch = function (input, init) {
+				const url = new URL(
+					input instanceof Request ? input.url : input,
+					location.href,
+				);
+				if (staff.test(url.pathname))
+					return Promise.resolve(
+						new Response('{"error":"viewing as a member"}', {
+							status: 403,
+							headers: { 'content-type': 'application/json' },
+						}),
+					);
+				return send.call(this, input, init);
+			};
+		}
+	} catch (e) {}
+</script>

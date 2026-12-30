@@ -9,6 +9,7 @@ packages:
     - 'apps/discordsh'
     - 'apps/herbmail'
     - 'apps/jobboard'
+    - 'apps/kbve/web'
     - 'apps/memesh'
     - 'packages/astro'
     - 'packages/chat'
@@ -74,6 +75,8 @@ catalog:
     vite: 8.4.6
     vitest: 5.0.5
     zod: ^4.5.4
+    '@astrojs/markdown-remark': ^7.4.0
+    '@playwright/test': ^1.64.1
 
 minimumReleaseAge: 2880
 nodeLinker: hoisted

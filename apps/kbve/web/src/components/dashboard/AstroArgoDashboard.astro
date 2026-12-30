@@ -1,0 +1,120 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, FILTERS, HEALTH_TILES, TILES } from './argoView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+import './argoDashboard.css';
+
+const TABS = [
+	['summary', 'Summary'],
+	['resources', 'Resources'],
+	['events', 'Events'],
+	['diff', 'Diff'],
+	['history', 'History'],
+	['logs', 'Logs'],
+] as const;
+---
+
+<section class="gf st ar not-content" data-argo data-ar-view="loading" aria-label="Deployments">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('gitBranch', { size: 22 })} />
+				Deployments
+			</h1>
+			<p class="gf__subtitle">ArgoCD application sync and health.</p>
+		</div>
+		<div class="gf__toolbar" data-ar-only="ready">
+			<span class="gf__updated" data-ar-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-ar-refresh aria-label="Refresh" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-ar-only" noun="deployments" refusedBy="ArgoCD" />
+
+	<div class="gf__ready" data-ar-only="ready">
+		<section class="ar-health" data-ar-health aria-labelledby="ar-health-title">
+			<h2 id="ar-health-title" class="ar-health__title">Cluster</h2>
+			<div class="ar-health__tiles">
+				{
+					HEALTH_TILES.map((t) => (
+						<div class="st-tile ar-health__tile" data-ar-health-tile={t.id} data-tone="muted">
+							<span class="st-tile__label">{t.label}</span>
+							<span class="st-tile__value" data-v>
+								{DASH}
+							</span>
+						</div>
+					))
+				}
+			</div>
+		</section>
+
+		<div class="st__tiles">
+			{
+				TILES.map((t) => (
+					<div class="st-tile" data-ar-tile={t.id} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-v>
+							{DASH}
+						</span>
+					</div>
+				))
+			}
+		</div>
+
+		<section class="gf-alerts st-panel" aria-label="Applications">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('boxes', { size: 16 })} />
+					Applications
+				</h2>
+				<input class="st-search" type="search" placeholder="Filter applications" aria-label="Filter applications" data-ar-search />
+				<div class="gf-alerts__filters" role="group" aria-label="Application state">
+					{
+						FILTERS.map(([id, label]) => (
+							<button type="button" class="gf-filter" data-ar-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
+								{label} <span data-ar-count>{DASH}</span>
+							</button>
+						))
+					}
+				</div>
+			</header>
+			<ul class="gf-alerts__list ar-apps" data-ar-apps data-sk></ul>
+			<p class="gf-alerts__empty" data-ar-apps-empty hidden></p>
+		</section>
+	</div>
+
+	<div class="ar-scrim" data-ar-scrim data-ar-close hidden></div>
+	<aside class="ar-drawer" data-ar-drawer hidden aria-label="Application detail">
+		<header class="ar-drawer__head">
+			<div class="ar-drawer__titles">
+				<h2 class="ar-drawer__title" data-ar-drawer-title></h2>
+				<p class="gf__muted" data-ar-drawer-sub></p>
+			</div>
+			<button type="button" class="gf__refresh" data-ar-close aria-label="Close" set:html={iconMarkup('close', { size: 14 })} />
+		</header>
+		<div class="ar-drawer__actions">
+			<button type="button" class="gf-filter" data-ar-action="sync">Sync</button>
+			<button type="button" class="gf-filter" data-ar-action="refresh">Hard refresh</button>
+			<span class="ar-drawer__msg" data-ar-action-msg></span>
+		</div>
+		<nav class="ar-tabs" role="tablist" aria-label="Detail">
+			{
+				TABS.map(([id, label]) => (
+					<button type="button" role="tab" class="ar-tab" data-ar-tab={id} aria-selected={id === 'summary' ? 'true' : 'false'}>
+						{label}
+					</button>
+				))
+			}
+		</nav>
+		<div class="ar-pane" data-ar-pane></div>
+		<footer class="ar-drawer__foot">
+			<button type="button" class="gf-filter" data-ar-close>Close</button>
+		</footer>
+	</aside>
+</section>
+
+<script>
+	void import('./argoMount');
+</script>

@@ -1,0 +1,61 @@
+---
+title: Waxed Copper Golem Statue
+template: splash
+description: |
+    Minecraft Waxed Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1091
+    ref: waxed_copper_golem_statue
+    slug: waxed-copper-golem-statue
+    content_rev: 1
+    display_name: Waxed Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Copper Golem Statue is a plain, unweathered statue sealed in honeycomb. It never ages, and since only unwaxed statues can be reanimated, it stays a statue. It cycles through four poses, keeps its pose when broken and is mined fastest with a pickaxe.
+        lore: |
+            Wax holds the fresh golem still forever.
+    faq:
+        -   question: How do I make a Waxed Copper Golem Statue?
+            answer: |
+                Combine the matching unwaxed statue with honeycomb.
+        -   question: Can an axe bring it to life?
+            answer: |
+                No. Reanimation needs an unoxidized, unwaxed statue.
+        -   question: How do I change its pose?
+            answer: |
+                Interact with it to cycle standing, sitting, running and star.
+        -   question: Can a golem become this naturally?
+            answer: |
+                No. A golem that petrifies on its own must be unwaxed, so the wax comes from you.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

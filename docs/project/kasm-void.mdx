@@ -16,14 +16,13 @@ pipeline: docker
 app_name: kasm-void
 version: "0.0.6"
 source_path: packages/docker/kasm-void
-version_toml: packages/docker/kasm-void/version.toml
 runner: ubuntu-latest
 image: kbve/kasm-void
-deployment_yaml: apps/kube/kasm/manifest/deployment.yaml
+deployment_yaml: kube/kasm/manifests/deployment.yaml
 has_test: false
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: application
     environment: prod
@@ -54,10 +53,6 @@ bento:
         exposes Discord and a browser side-by-side — the browser is the
         canonical screen-share target streamed through Discord's video feature.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/kasm-void
-          primary: true
-          external: true
         - label: Crash recovery
           href: "#recovery"
         - label: Runtime env
@@ -96,7 +91,7 @@ bento:
           body: The nav_shim exposes only CDP Page.navigate behind bearer auth, a scheme allowlist, and a Cilium NetworkPolicy.
     related:
         - title: DiscordSH Bot
-          href: /project/discordsh-bot/
+          href: /project/discordsh/
           copy: Discord gateway bot in the same Discord tooling group.
           icon: discord
     features_eyebrow: What it gives you
@@ -106,8 +101,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's source was not carried into kbve/workspace when KBVE moved off GitHub. The last image it built, `ghcr.io/kbve/kbve/kasm-void:0.0.6`, is still pinned in `kube/kasm/manifests/deployment.yaml`, whose `kasm-vpn` Deployment sits at 0 replicas and is only scaled up by hand. The page is kept as a record of what the image does; source paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="recovery" eyebrow="Supervisors" heading="Crash recovery">
 
@@ -202,7 +204,7 @@ The shim is a thin HTTP front for [CDP](https://chromedevtools.github.io/devtool
 
 <BentoProse id="deploy" eyebrow="Ops" heading="Resources & build">
 
-The `workspace` container in `apps/kube/kasm/manifest/deployment.yaml` is
+The `workspace` container in `kube/kasm/manifests/deployment.yaml` is
 sized for Discord + a browser tab + a screenshare encoder running in parallel:
 
 | | CPU | Memory |
@@ -216,14 +218,16 @@ the VPN tunnel is bandwidth-, not CPU-bound.
 
 ### Build
 
-```sh
-moon run kasm-void:container
-moon run kasm-void:test
-```
-
-Published tags land at `ghcr.io/kbve/kasm-void:<version>`; the post-publish
-chore workflow syncs the Deployment image pin to match `version.toml`.
+There is no build here: the Dockerfile and startup scripts stayed in the old
+repository, so no new tag can be cut from this tree. The Deployment pins the
+last published tag, `ghcr.io/kbve/kbve/kasm-void:0.0.6`.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

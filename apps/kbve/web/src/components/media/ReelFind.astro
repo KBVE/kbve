@@ -1,0 +1,63 @@
+---
+import { REEL_KINDS, REEL_SORTS } from './reelSearch';
+---
+
+<div class="bento-cell rl-cell rl-find" data-rl-find>
+	<div class="rl-h">
+		<h2 class="bd-head__title" id="rl-find-title">Find</h2>
+	</div>
+	<form class="rl-form rl-form--find" role="search" data-rl-search>
+		<label class="rl-field">
+			<span class="rl-label">Title, maker or subject</span>
+			<input
+				class="rl-input"
+				type="search"
+				name="q"
+				autocomplete="off"
+				maxlength="200"
+				placeholder="Search open and public-domain media"
+			/>
+		</label>
+		<label class="rl-field">
+			<span class="rl-label">In</span>
+			<select class="rl-input" name="kind">
+				{REEL_KINDS.map((k) => <option value={k.value}>{k.label}</option>)}
+			</select>
+		</label>
+		<label class="rl-field">
+			<span class="rl-label">Sort</span>
+			<select class="rl-input" name="sort" data-rl-sort>
+				{REEL_SORTS.map((s) => <option value={s.value}>{s.label}</option>)}
+			</select>
+		</label>
+		<button type="submit" class="bd-btn bd-btn--primary">Search</button>
+	</form>
+	<div class="rl-found" aria-live="polite" aria-busy="false" data-rl-found>
+		<p class="rl-error" hidden data-rl-search-error></p>
+		<p class="rl-error rl-error--warn" hidden data-rl-down></p>
+		<p class="rl-note" data-rl-search-note>An empty search lists what is popular in each source.</p>
+		<ul class="rl-list" hidden data-rl-results></ul>
+	</div>
+	<details class="rl-more">
+		<summary>Fetch from a magnet or .torrent link</summary>
+		<form class="rl-form" data-rl-fetch>
+			<label class="rl-field">
+				<span class="rl-label">Magnet or .torrent URL</span>
+				<input
+					class="rl-input"
+					type="text"
+					name="source"
+					autocomplete="off"
+					spellcheck="false"
+					placeholder="magnet:?xt=… or https://…/file.torrent"
+				/>
+			</label>
+			<button type="submit" class="bd-btn" disabled>Fetch</button>
+		</form>
+		<p class="rl-error" role="alert" hidden data-rl-fetch-error></p>
+		<p class="rl-note">
+			1 credit per MiB, charged once when the fetch starts, about 1,024 credits a GiB. Streaming,
+			downloads and re-adds are free while it stays cached.
+		</p>
+	</details>
+</div>

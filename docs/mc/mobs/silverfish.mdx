@@ -1,0 +1,68 @@
+---
+title: Silverfish
+template: splash
+description: |
+    Minecraft Silverfish: vanilla 1.21.11 mob record.
+sidebar:
+    label: Silverfish
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 114
+    ref: silverfish
+    slug: silverfish
+    display_name: Silverfish
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 8
+        max: 8
+    attacks:
+        -   kind: attack
+            easy:
+                min: 1
+                max: 1
+            normal:
+                min: 1
+                max: 1
+            hard:
+                min: 1.5
+                max: 1.5
+    movement_speed: 0.25
+    width: 0.4
+    height: 0.3
+    spawn_egg: silverfish_spawn_egg
+    tags:
+        - monster
+        - arthropod
+    about:
+        description: |
+            A tiny, hard-biting arthropod that hides inside infested stone blocks in strongholds and mountain caves. Break one of those blocks and the silverfish bursts out to bite you, and hitting one calls its neighbors out of their blocks to join in. Each is weak alone, but a swarm can chew through your health while you are busy mining. They drop no items, so the best plan is to kill them quickly and move on.
+        lore: |
+            The stone itself seems to wake up and bite back.
+    faq:
+        -   question: Where do silverfish come from?
+            answer: |
+                They hide in infested blocks, which you meet in strongholds, igloo basements, woodland mansions and underground in mountain areas. Breaking one of those blocks lets the silverfish inside out.
+        -   question: Do silverfish drop anything?
+            answer: |
+                No items, only a little experience when a player kills one. There is no reason to hunt them beyond clearing them out of your way.
+        -   question: How do I deal with a swarm?
+            answer: |
+                Kill each one in a single hit if you can, since a silverfish that is hurt but survives calls others out of their blocks. The Bane of Arthropods enchantment adds extra damage against them.
+        -   question: Can I break infested blocks without releasing silverfish?
+            answer: |
+                Yes. Mining an infested block with a Silk Touch tool does not release the silverfish.
+    wiki:
+        url: https://minecraft.wiki/w/Silverfish?oldid=3298975
+        revision_id: 3298975
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

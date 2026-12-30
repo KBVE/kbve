@@ -1,0 +1,78 @@
+---
+title: Cooked karambwan | OSRS Price Data
+template: splash
+description: "Cooked karambwan is a members food item healing 18 HP. High alch: 150 GP, GE limit: 10,000."
+osrs:
+  id: 3144
+  name: Cooked karambwan
+  slug: cooked-karambwan
+  examine: Cooked octopus. It looks very nutritious.
+  members: true
+  icon: Cooked karambwan.png
+  value: 250
+  lowalch: 100
+  highalch: 150
+  limit: 10000
+  food:
+    heals: 18
+    type: fish
+    combo_food: true
+  cooking:
+    level: 30
+    xp: 190
+    quest_required: Tai Bwo Wannai Trio
+    ticks: 4
+  recipes:
+    - skill: cooking
+      level: 30
+      xp: 190
+      materials:
+        - item_name: Raw karambwan
+          item_id: 3142
+          quantity: 1
+      product: Cooked karambwan
+      product_id: 3144
+      product_quantity: 1
+      facility: Range
+      members_only: true
+  material:
+    type: fish
+    tier: high
+  related_items:
+    - item_id: 3142
+      item_name: Raw karambwan
+      slug: raw-karambwan
+      relationship: component
+      description: Uncooked version
+    - item_id: 385
+      item_name: Shark
+      slug: shark
+      relationship: alternative
+      description: Combo partner
+    - item_id: 13441
+      item_name: Anglerfish
+      slug: anglerfish
+      relationship: alternative
+      description: Overheal food
+    - item_id: 391
+      item_name: Manta ray
+      slug: manta-ray
+      relationship: alternative
+      description: Alternative
+  about: |-
+    Cooked karambwan is a members-only fish that restores 18 Hitpoints and acts as a fast food, meaning it can be eaten on the same tick as another food item for an instant double heal. This combo-eating property makes it a staple at raids and other high-end PvM encounters where burst healing matters more than raw heal-per-bite. Cooking raw karambwan requires level 30 Cooking and completion of the Tai Bwo Wannai Trio quest — without the quest, players will only produce poison karambwan instead.
+  market_strategy:
+    notes:
+      - Cooked karambwan anchors the tick-eating meta, letting players stack a bite on the same tick as shark, anglerfish, or brews for burst heals.
+      - Demand is driven almost entirely by PvM — Theatre of Blood, Chambers of Xeric, Tombs of Amascut, and Inferno runs all burn through stacks per attempt.
+      - The Tai Bwo Wannai Trio quest gate keeps the supply of self-cooked karambwan tight, since new accounts cannot produce them until the quest is finished.
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

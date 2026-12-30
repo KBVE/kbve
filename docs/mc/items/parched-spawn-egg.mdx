@@ -1,0 +1,46 @@
+---
+title: Parched Spawn Egg
+template: splash
+description: |
+    Minecraft Parched Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Parched Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1176
+    ref: parched_spawn_egg
+    slug: parched-spawn-egg
+    content_rev: 1
+    display_name: Parched Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The parched spawn egg summons a parched, the hostile bow-wielding desert skeleton that does not burn in daylight. It is only obtainable in Creative mode or with commands. A parched made this way may carry an enchanted bow and armor. On Peaceful difficulty it is removed as soon as it appears.
+        lore: |
+            A sun-dried marksman, boxed up in an egg.
+    faq:
+        -   question: How do I get a parched spawn egg?
+            answer: |
+                Only through Creative mode or commands. You can also pick-block an existing parched in Creative.
+        -   question: Will the parched have gear?
+            answer: |
+                It might. A parched from the egg can spawn with an enchanted bow and armor.
+        -   question: Can I use it on Peaceful difficulty?
+            answer: |
+                No. Monsters spawned from an egg on Peaceful are created and then removed straight away.
+        -   question: How is it different from a natural parched?
+            answer: |
+                A natural one appears in deserts at night or in thunderstorms, and sometimes rides a camel husk. The egg lets you place one anywhere you can reach.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

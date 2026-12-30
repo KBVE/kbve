@@ -1,0 +1,86 @@
+---
+title: Creeper
+template: splash
+description: |
+    Minecraft Creeper: vanilla 1.21.11 mob record.
+sidebar:
+    label: Creeper
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 32
+    ref: creeper
+    slug: creeper
+    display_name: Creeper
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    attacks:
+        -   kind: regular
+            easy:
+                min: 22.5
+                max: 22.5
+            normal:
+                min: 43
+                max: 43
+            hard:
+                min: 64.5
+                max: 64.5
+        -   kind: charged
+            easy:
+                min: 43.5
+                max: 43.5
+            normal:
+                min: 85
+                max: 85
+            hard:
+                min: 127.5
+                max: 127.5
+    width: 0.6
+    height: 1.7
+    spawn_egg: creeper_spawn_egg
+    drops:
+        -   ref: gunpowder
+            count:
+                min: 0
+                max: 2
+        -   ref: creeper_head
+            condition: Only when killed by a charged creeper
+    usable_items:
+        - flint_and_steel
+        - fire_charge
+    tags:
+        - monster
+    about:
+        description: |
+            The creeper is a green hostile mob that pads up to you almost soundlessly, starts to hiss, and blows itself up. The blast hurts players badly and tears craters out of blocks, so it is as hard on your builds as on your health. Creepers drop gunpowder. They steer clear of cats, and a lightning strike turns one into a charged creeper with a far bigger blast.
+        lore: |
+            Quiet footsteps, a short hiss, and then there is no more house.
+    faq:
+        -   question: How do I avoid a creeper explosion?
+            answer: |
+                Hit it and back off, or kill it from range, before the fuse runs out. If it starts to hiss, getting far enough away or breaking line of sight cancels the blast, and a raised shield blocks the damage.
+        -   question: What does a creeper drop?
+            answer: |
+                A creeper drops gunpowder. It also drops a music disc if a skeleton kills it, and its own head if a charged creeper's explosion kills it.
+        -   question: What is a charged creeper?
+            answer: |
+                A creeper struck by lightning, or within four blocks of a strike, becomes charged and glows with a blue aura. Its explosion is twice as powerful, and it can make zombies, skeletons, piglins and other creepers it kills drop their heads.
+        -   question: Can I set off a creeper on purpose?
+            answer: |
+                Yes, using flint and steel or a fire charge on a creeper forces it to explode. It still blows up where it stands, so do it from somewhere you can afford to lose.
+    wiki:
+        url: https://minecraft.wiki/w/Creeper?oldid=3306043
+        revision_id: 3306043
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

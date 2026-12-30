@@ -1,0 +1,63 @@
+---
+title: Copper Sword
+template: splash
+description: |
+    Minecraft Copper Sword: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Sword
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 916
+    ref: copper_sword
+    slug: copper-sword
+    content_rev: 1
+    display_name: Copper Sword
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 190
+    tier: copper
+    damage:
+        attack_damage: 5
+        attack_speed: 1.6
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - mending
+            - sharpness
+            - smite
+            - sweeping_edge
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper sword is crafted from two copper ingots and a stick. It hits for 5 damage at an attack speed of 1.6, the same damage as a stone sword but with 190 durability, so it lasts longer. It is the fourth-best sword tier. Sharpness, Smite, Bane of Arthropods, Fire Aspect, Knockback, Looting and Sweeping Edge all work on it.
+        lore: |
+            A bright edge that will not stay bright for long.
+    faq:
+        -   question: How do I craft a copper sword?
+            answer: |
+                Stack two copper ingots above a stick in a single column on a crafting table.
+        -   question: How does it compare with a stone sword?
+            answer: |
+                Damage is the same at 5, but the copper sword has more durability, 190, so it lasts longer.
+        -   question: Can a copper sword mine blocks?
+            answer: |
+                It breaks some blocks about 50% faster than bare hands, and it is the fastest tool for bamboo, but each block that does not break instantly costs 2 durability.
+        -   question: How do I repair it?
+            answer: |
+                In an anvil, add copper ingots, each restoring a quarter of its maximum durability, or combine two damaged swords. Both methods keep enchantments.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

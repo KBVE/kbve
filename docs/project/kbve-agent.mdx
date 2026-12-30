@@ -1,0 +1,58 @@
+---
+title: KBVE Agent — the work queue the worker machines take tasks from
+description: kbve-agent holds the tasks staff queue from the dashboard, leases each to a worker machine whose tags fit, carries the owner's answers to a worker's questions, and keeps the spend ledger, all in one embeddb file.
+sem: 1
+sidebar:
+    label: KBVE Agent
+    order: 10
+tags:
+    - docker
+    - api
+key: kbve_agent
+pipeline: docker
+app_name: kbve-agent
+version: "0.1.1"
+source_path: services/agent
+version_toml: services/agent/version.toml
+version_target: services/agent/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-agent
+deployment_yaml: kube/kbve/manifests/kbve-agent-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: alpha
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: low
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+## What it is
+
+The one queue for work handed to machines. Staff queue a task on
+`/dashboard/agents/queue/`, which reaches `v1/tasks`, `v1/spend` and
+`v1/machines` through dashboard-proxy with the caller's own session; kbve-agent
+checks staff itself. A machine (the MacBook Air first) runs
+`tools/agentic/runner.py loop` with `KBVE_AGENT_URL` and its own key, and calls
+`v1/machine/{take,check-in,ask,finish,lock,unlock}` from outside the cluster
+through `kbve.com/agent/`.
+
+## What it holds
+
+One embeddb file on the `kbve-agent-data` volume: the budget and holds, the
+machines (only the hash of each key), the tasks, their locks and messages. The
+Supabase JWT secret verifies a staff session. It holds no engine key: a machine
+runs its engine on its own sign-in. `AGENT_CAP_USD` stays 0 until cluster Jobs
+exist, so the ledger reserves nothing.
+
+The design is in `docs/plans/remote-workers/README.md` and
+`docs/plans/kbve-claude-service/README.md`.

@@ -1,0 +1,75 @@
+---
+title: Raw shark | OSRS Price Data
+template: splash
+description: "Raw shark: I should try cooking this.. High alch: 102 GP, GE limit: 15,000."
+osrs:
+  id: 383
+  name: Raw shark
+  slug: raw-shark
+  examine: I should try cooking this.
+  members: true
+  icon: Raw shark.png
+  value: 170
+  lowalch: 68
+  highalch: 102
+  limit: 15000
+  about: Raw shark is a high-tier members fish caught with a harpoon at level 76 Fishing, primarily at Catherby, Karamja, and the Fishing Guild. Once cooked at 80 Cooking, it becomes a Shark that heals 20 Hitpoints, making it a staple food for high-level PvM training and bossing.
+  material:
+    type: fish
+    tier: high
+  skilling_sources:
+    - skill: fishing
+      level: 76
+      xp: 110
+      location: Catherby / Karamja / Fishing Guild
+      tool: Harpoon
+      method: Harpoon
+  recipes:
+    - skill: cooking
+      level: 80
+      xp: 210
+      materials:
+        - item_name: Raw shark
+          item_id: 383
+          quantity: 1
+      product: Shark
+      product_id: 385
+      product_quantity: 1
+      facility: Range/Fire
+      members_only: true
+  related_items:
+    - item_id: 385
+      item_name: Shark
+      slug: shark
+      relationship: product
+      description: Cooked product
+    - item_id: 311
+      item_name: Harpoon
+      slug: harpoon
+      relationship: component
+      description: Tool required to catch raw shark
+    - item_id: 7944
+      item_name: Raw monkfish
+      slug: raw-monkfish
+      relationship: downgrade
+      description: Lower tier fish
+    - item_id: 3142
+      item_name: Raw karambwan
+      slug: raw-karambwan
+      relationship: alternative
+      description: Combo-eat food alternative
+    - item_id: 13439
+      item_name: Raw anglerfish
+      slug: raw-anglerfish
+      relationship: upgrade
+      description: Higher tier fish with overheal
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,101 @@
+---
+title: Unpowered orb | OSRS Price Data
+template: splash
+description: "Unpowered orb: I'd prefer it if it was powered.. High alch: 60 GP, GE limit: 10,000."
+osrs:
+  id: 567
+  name: Unpowered orb
+  slug: unpowered-orb
+  examine: "I'd prefer it if it was powered."
+  members: true
+  icon: Unpowered orb.png
+  value: 100
+  lowalch: 40
+  highalch: 60
+  limit: 10000
+  material:
+    type: glass
+    tier: low
+  recipes:
+    - skill: crafting
+      level: 46
+      xp: 52.5
+      materials:
+        - item_name: Molten glass
+          quantity: 1
+      output_quantity: 1
+      tools:
+        - Glassblowing pipe
+  related_items:
+    - item_id: 573
+      item_name: Air orb
+      slug: air-orb
+      relationship: product
+      description: Charged at Air Obelisk
+    - item_id: 569
+      item_name: Fire orb
+      slug: fire-orb
+      relationship: product
+      description: Charged at Fire Obelisk
+    - item_id: 571
+      item_name: Water orb
+      slug: water-orb
+      relationship: product
+      description: Charged at Water Obelisk
+    - item_id: 575
+      item_name: Earth orb
+      slug: earth-orb
+      relationship: product
+      description: Charged at Earth Obelisk
+    - item_id: 1391
+      item_name: Battlestaff
+      slug: battlestaff
+      relationship: component
+      description: Attachment base for elemental staves
+    - item_id: 1775
+      item_name: Molten glass
+      slug: molten-glass
+      relationship: component
+      description: Crafting input
+  about: "Blown at 46 Crafting from molten glass and charged at one of four elemental obelisks via Magic to produce orbs used in battlestaff creation."
+  market_strategy:
+    notes:
+      - Charge at obelisks for elemental orbs
+      - Feeds battlestaff production
+      - Solid Magic XP via obelisk charging
+      - Glassblowing as the main supply lane
+      - Air orbs in Wilderness obelisk carry PK risk
+  trading_tips:
+    - Buy when molten glass dips below break-even
+    - Stockpile around Crafting bonus events
+    - Watch Air Orb premium when Wilderness is hot
+  history:
+    - date: "2002-03-18"
+      description: Released alongside the Magic skill obelisk system.
+    - date: "2016-08-11"
+      description: Recoloured to distinguish from Air orbs.
+  properties:
+    release_date: "2002-03-18"
+    update: Magic Skill Update
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.453
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

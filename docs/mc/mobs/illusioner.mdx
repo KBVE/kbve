@@ -1,0 +1,66 @@
+---
+title: Illusioner
+template: splash
+description: |
+    Minecraft Illusioner: vanilla 1.21.11 mob record.
+sidebar:
+    label: Illusioner
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 68
+    ref: illusioner
+    slug: illusioner
+    display_name: Illusioner
+    kind: hostile
+    behavior: Hostile Passive (Only if summoned without its bow)
+    max_health:
+        min: 32
+        max: 32
+    attacks:
+        -   kind: 'ranged: bow'
+            easy:
+                min: 2
+                max: 5
+            normal:
+                min: 2
+                max: 5
+            hard:
+                min: 3
+                max: 5
+    width: 0.6
+    height: 1.95
+    tags:
+        - illager
+        - monster
+    about:
+        description: |
+            The illusioner is an illager armed with a bow that never appears in the wild. It blinds its victims, turns itself invisible and conjures four false copies to confuse you, and it fires arrows while keeping its distance. You will only meet one if someone summons it with a command or a data pack, so it is mostly a curiosity on custom servers and test worlds.
+        lore: |
+            You can never be sure which one of them is real.
+    faq:
+        -   question: Can I find an illusioner in survival?
+            answer: |
+                No. It does not spawn naturally, not even in mansions or raids, and has to be summoned with a command.
+        -   question: What attacks does an illusioner use?
+            answer: |
+                It shoots arrows, blinds a player with a spell, and makes itself invisible while four false images hover around to distract you.
+        -   question: How do I fight an illusioner?
+            answer: |
+                It backs away if you get close, so close the distance quickly. Only the real one, which is invisible, can be hurt, and the copies snap around when it takes a hit.
+        -   question: Does an illusioner drop anything?
+            answer: |
+                Mostly experience. Its bow has only a small chance to drop when a player kills it.
+    wiki:
+        url: https://minecraft.wiki/w/Illusioner?oldid=3298955
+        revision_id: 3298955
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

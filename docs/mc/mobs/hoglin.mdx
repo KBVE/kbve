@@ -1,0 +1,99 @@
+---
+title: Hoglin
+template: splash
+description: |
+    Minecraft Hoglin: vanilla 1.21.11 mob record.
+sidebar:
+    label: Hoglin
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 64
+    ref: hoglin
+    slug: hoglin
+    display_name: Hoglin
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 40
+        max: 40
+    attacks:
+        -   kind: adult
+            easy:
+                min: 2.5
+                max: 5
+            normal:
+                min: 3
+                max: 8
+            hard:
+                min: 4.5
+                max: 12
+        -   kind: baby
+            easy:
+                min: 0.5
+                max: 0.5
+            normal:
+                min: 0.5
+                max: 0.5
+            hard:
+                min: 0.75
+                max: 0.75
+    movement_speed: 0.3
+    knockback_resistance: 0.6
+    width: 1.3964844
+    height: 1.4
+    spawn_biomes:
+        - crimson_forest
+    spawn_egg: hoglin_spawn_egg
+    drops:
+        -   ref: porkchop
+            count:
+                min: 2
+                max: 4
+            condition: not killed while on fire
+        -   ref: cooked_porkchop
+            count:
+                min: 2
+                max: 4
+            condition: killed while on fire
+        -   ref: leather
+            count:
+                min: 0
+                max: 1
+    usable_items:
+        - crimson_fungus
+        - lead
+    tags:
+        - animal
+        - monster
+    about:
+        description: |
+            Hoglins are heavy, tusked beasts that roam the crimson forests of the Nether and some bastion remnants. They attack players on sight, driving their tusks upward to throw the target into the air. They keep away from warped fungus, nether portals and respawn anchors, which gives you ways to shake them off. They are also a steady source of porkchops and leather.
+        lore: |
+            Raised for the table, built for the charge.
+    faq:
+        -   question: Where do hoglins spawn?
+            answer: |
+                In crimson forests in the Nether, in herds, and in some bastion remnants.
+        -   question: What do hoglins drop?
+            answer: |
+                Raw porkchop, which comes cooked if the hoglin dies on fire, and sometimes leather.
+        -   question: How do I protect myself from hoglins?
+            answer: |
+                They stay away from warped fungus, nether portals and respawn anchors, so stand near one. A shield will not stop their launch, so do not rely on it.
+        -   question: Can I farm hoglins?
+            answer: |
+                Yes. Feeding two of them crimson fungus breeds them, which gives you a lasting supply of food. Take them to the Overworld or the End and they will turn into zoglins, so keep them in the Nether.
+    wiki:
+        url: https://minecraft.wiki/w/Hoglin?oldid=3298951
+        revision_id: 3298951
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

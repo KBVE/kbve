@@ -1,0 +1,59 @@
+---
+title: Copper Shovel
+template: splash
+description: |
+    Minecraft Copper Shovel: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Shovel
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 917
+    ref: copper_shovel
+    slug: copper-shovel
+    content_rev: 1
+    display_name: Copper Shovel
+    category: tool
+    rarity: common
+    stack_size: 1
+    max_durability: 190
+    tier: copper
+    damage:
+        attack_damage: 3.5
+        attack_speed: 1
+    enchants:
+        allowed:
+            - efficiency
+            - fortune
+            - mending
+            - silk_touch
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper shovel is crafted from one copper ingot and two sticks. It digs dirt, sand and gravel faster than a stone shovel, collects snowballs from snow without Silk Touch, turns grass and similar blocks into dirt paths, and puts out campfires. It has 190 durability and hits for 3.5 damage at an attack speed of 1.
+        lore: |
+            Copper in the dirt where it began.
+    faq:
+        -   question: How do I craft a copper shovel?
+            answer: |
+                Stack one copper ingot above two sticks in a single column on a crafting table.
+        -   question: What is a copper shovel used for?
+            answer: |
+                Digging soil-type blocks like dirt, sand and gravel, mining snow for snowballs, making dirt paths, and extinguishing campfires.
+        -   question: How do I make a dirt path?
+            answer: |
+                Use the shovel, rather than dig, on grass, dirt, coarse dirt, rooted dirt, podzol or mycelium. Each path costs 1 durability.
+        -   question: How does it compare with a stone shovel?
+            answer: |
+                It is the next tier up, with faster digging, more durability at 190, and higher enchantability.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

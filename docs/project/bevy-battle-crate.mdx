@@ -14,10 +14,10 @@ key: bevy_battle_crate
 pipeline: crates
 package_name: bevy_battle
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_battle
+source_path: crates/bevy_battle
 version_source: docs/project/bevy-battle-crate.mdx
-version_target: packages/rust/bevy/bevy_battle/Cargo.toml
-version_toml: packages/rust/bevy/bevy_battle/version.toml
+version_target: crates/bevy_battle/Cargo.toml
+version_toml: crates/bevy_battle/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -44,32 +44,29 @@ bento:
         class procs, and enemy AI as a pure Rust core with an optional Bevy ECS
         layer, driven by a seeded RNG for deterministic results.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_battle
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
         icon: box
         title: Pure core, optional ECS
         body: >-
-            The same combat logic runs inside a full game or a headless FFI build —
-            combat math lives in <strong>types.rs</strong> with zero Bevy dependency.
+            The same types serve a full game or a headless FFI build — the
+            enums and effect types live in <strong>types.rs</strong> with zero Bevy dependency.
         points:
             - <strong>Default</strong> — the bevy feature adds the BevyBattlePlugin and ECS derives.
             - <strong>Headless</strong> — disable default features for a plain Rust type surface for FFI cdylibs and headless serializers.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
-        - { label: Engine, value: "Bevy 0.18", icon: gears }
+        - { label: Engine, value: "Bevy 0.20", icon: gears }
         - { label: Combat RNG, value: Seeded, icon: bolt }
         - { label: License, value: MIT, icon: license }
     features:
         - title: Pure Rust core
           icon: rust
-          body: Types, enums, and combat math in types.rs with zero Bevy dependency, usable from FFI cdylibs and mobile crates.
+          body: Effect, intent, class, gear and personality types in types.rs with zero Bevy dependency, usable from FFI cdylibs and mobile crates.
         - title: Optional Bevy ECS plugin
           icon: gears
           body: >-
@@ -84,7 +81,7 @@ bento:
           body: A CombatModifiers resource adjusts combat behavior in one place.
         - title: Enemy AI hook
           icon: branch
-          body: Integrates bevy_behavior behavior trees for enemy turn logic.
+          body: An optional BehaviorPolicy tree from bevy_behavior can override an enemy's rolled intent each turn.
     usage:
         label: main.rs
         lang: rust
@@ -113,5 +110,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>
