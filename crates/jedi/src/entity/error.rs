@@ -45,6 +45,9 @@ pub enum JediError {
     RedirectToStream(Vec<u8>, Option<[u8; 16]>),
 }
 
+/// All a client is told of `Internal` and `Database`; the detail is only logged.
+const INTERNAL_MESSAGE: &str = "Internal error";
+
 #[derive(Serialize, Debug)]
 #[serde(rename_all = "snake_case")]
 pub struct ErrorResponse {
@@ -78,9 +81,11 @@ impl IntoResponse for JediError {
             }
         };
 
-        let body = Json(ErrorResponse {
-            error: self.to_string(),
-        });
+        let error = match &self {
+            JediError::Internal(_) | JediError::Database(_) => INTERNAL_MESSAGE.to_string(),
+            _ => self.to_string(),
+        };
+        let body = Json(ErrorResponse { error });
 
         (status, body).into_response()
     }
@@ -102,14 +107,18 @@ impl From<tokio_postgres::Error> for JediError {
 #[cfg(feature = "grpc")]
 impl From<JediError> for tonic::Status {
     fn from(err: JediError) -> tonic::Status {
+        if matches!(err, JediError::Internal(_) | JediError::Database(_)) {
+            tracing::error!("Server error occurred: {}", err);
+        }
+
         match err {
             JediError::Timeout => tonic::Status::deadline_exceeded(err.to_string()),
-            JediError::Internal(_) => tonic::Status::internal(err.to_string()),
+            JediError::Internal(_) => tonic::Status::internal(INTERNAL_MESSAGE),
             JediError::NotFound => tonic::Status::not_found(err.to_string()),
             JediError::BadRequest(_) => tonic::Status::invalid_argument(err.to_string()),
             JediError::Unauthorized => tonic::Status::unauthenticated(err.to_string()),
             JediError::Forbidden => tonic::Status::permission_denied(err.to_string()),
-            JediError::Database(_) => tonic::Status::unavailable(err.to_string()),
+            JediError::Database(_) => tonic::Status::unavailable(INTERNAL_MESSAGE),
             JediError::Grpc(_) => tonic::Status::unknown(err.to_string()),
             JediError::Parse(_) => tonic::Status::internal(err.to_string()),
             JediError::RedirectToStream(_, _) => {
@@ -195,5 +204,44 @@ impl<E: std::fmt::Display + Send + Sync + 'static> ErrorSink<E> for JediErrorSin
 
     fn boxed_clone(&self) -> Box<dyn ErrorSink<E>> {
         Box::new(self.clone())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn internal_and_database_details_stay_out_of_the_answer() {
+        for error in [
+            JediError::Internal("some detail".into()),
+            JediError::Database("some detail".into()),
+        ] {
+            let response = error.into_response();
+            assert_eq!(response.status(), StatusCode::INTERNAL_SERVER_ERROR);
+            let body = axum::body::to_bytes(response.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            assert_eq!(&body[..], br#"{"error":"Internal error"}"#);
+        }
+    }
+
+    #[cfg(feature = "grpc")]
+    #[test]
+    fn internal_and_database_details_stay_out_of_the_grpc_status() {
+        for (error, code) in [
+            (
+                JediError::Internal("some detail".into()),
+                tonic::Code::Internal,
+            ),
+            (
+                JediError::Database("some detail".into()),
+                tonic::Code::Unavailable,
+            ),
+        ] {
+            let status = tonic::Status::from(error);
+            assert_eq!(status.code(), code);
+            assert_eq!(status.message(), INTERNAL_MESSAGE);
+        }
     }
 }

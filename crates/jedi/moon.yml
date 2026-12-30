@@ -1,21 +1,28 @@
-# The data exchange layer, migrated from the legacy Nx workspace at
-# KBVE/kbve packages/rust/jedi.
-#
-# No dependsOn for the schemas, unlike kbve-proto: jedi's generated code is
-# committed under src/proto and its build script only regenerates when
-# BUILD_PROTO is set. The schemas themselves are still in the old repository,
-# so there is nothing here to depend on yet.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The service library the axum APIs are built from: envelopes, auth, rate
+# limiting, storage and the websocket plumbing, with the wire types coming from
+# the schema rather than from a hand-written copy.
 layer: 'library'
+language: 'rust'
 stack: 'systems'
-toolchains:
-    default: 'rust'
+
+dependsOn:
+    - 'kbve-proto'
+
+# valkey turns on src/state/kv.rs, clickhouse src/entity/pipe_clickhouse; their
+# tests run against in-process fakes.
+tasks:
+    test:
+        command: 'cargo test --features clickhouse,valkey,itch'
+        options:
+            mergeArgs: 'replace'
+    lint:
+        command: 'cargo clippy --all-targets --features clickhouse,valkey,itch -- -D warnings'
+        options:
+            mergeArgs: 'replace'
 
 owners:
     defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: this crate publishes to crates.io. It is
-# separate from the rust toolchain, which says what the project is built with
-# rather than what publishing it means -- 26 applications here are also rust
-# and must never be pushed to a registry.
 
 tags: ['crates']

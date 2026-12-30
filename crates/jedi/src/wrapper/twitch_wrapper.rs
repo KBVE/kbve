@@ -1,6 +1,6 @@
 use crate::entity::ulid::ConnectionId;
 use async_trait::async_trait;
-use chrono::Utc;
+use jiff::Timestamp;
 use tokio::fs;
 use tokio::sync::broadcast::Sender as BroadcastSender;
 
@@ -84,7 +84,7 @@ pub async fn init_pubsub_twitch_connection(
 
                 let envelope = TwitchEventEnvelope {
                     event,
-                    received_at: Utc::now().timestamp_millis() as u64,
+                    received_at: Timestamp::now().as_millisecond() as u64,
                 };
 
                 let _ = event_tx.send(envelope);
@@ -116,7 +116,7 @@ pub fn parse_twitch_message(msg: ServerMessage) -> Option<TwitchEventObject> {
             origin: "twitch".into(),
             relay_generated: false,
             id: ConnectionId::new().as_str(),
-            timestamp: Utc::now().timestamp_millis(),
+            timestamp: Timestamp::now().as_millisecond(),
         }),
 
         ServerMessage::Join(m) => Some(TwitchEventObject {
@@ -132,7 +132,7 @@ pub fn parse_twitch_message(msg: ServerMessage) -> Option<TwitchEventObject> {
             origin: "twitch".into(),
             relay_generated: false,
             id: ConnectionId::new().as_str(),
-            timestamp: Utc::now().timestamp_millis(),
+            timestamp: Timestamp::now().as_millisecond(),
         }),
 
         ServerMessage::Part(m) => Some(TwitchEventObject {
@@ -148,7 +148,7 @@ pub fn parse_twitch_message(msg: ServerMessage) -> Option<TwitchEventObject> {
             origin: "twitch".into(),
             relay_generated: false,
             id: ConnectionId::new().as_str(),
-            timestamp: Utc::now().timestamp_millis(),
+            timestamp: Timestamp::now().as_millisecond(),
         }),
 
         _ => None,

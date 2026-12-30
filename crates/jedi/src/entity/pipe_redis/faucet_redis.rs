@@ -51,7 +51,7 @@ fn parse_pubsub_message_to_envelope(msg: &RedisMessage) -> Option<JediEnvelope> 
         &serde_json::json!({
           "key": key,
           "value": payload,
-          "timestamp": chrono::Utc::now().timestamp_millis(),
+          "timestamp": jiff::Timestamp::now().as_millisecond(),
         }),
         None,
     );

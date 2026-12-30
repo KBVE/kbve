@@ -1,5 +1,4 @@
 use bytes::Bytes;
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::borrow::Cow;
@@ -118,9 +117,7 @@ impl ConnectionId {
     }
 
     pub fn timestamp(&self) -> u64 {
-        let system_time = self.0.datetime();
-        let chrono_time: DateTime<Utc> = system_time.into();
-        chrono_time.timestamp_millis() as u64
+        self.0.timestamp_ms()
     }
 
     pub fn as_bytes(&self) -> [u8; 16] {
