@@ -1,0 +1,24 @@
+---
+title: KBVE Kubectl — Alpine musl kubectl Image with Rust CLI
+source_path: services/kubectl
+---
+
+Alpine-based kubectl image with a static musl Rust CLI wrapper for KubeVirt VM management. Replaces the distroless `registry.k8s.io/kubectl` image which lacks `/bin/sh` and breaks Kubernetes Job scripts. Built end-to-end on `rust:alpine` so the binary has zero glibc dependencies.
+
+```yaml
+containers:
+    - name: task
+      image: registry.gitlab.com/kbve/workspace/kubectl:0.1.0
+      command: ['/bin/sh', '/scripts/my-script.sh']
+```
+
+### Where it ships
+
+The image is pinned across every manifest in the `deployment_yamls` field above, all kept in sync on each publish. A representative sample:
+
+| Manifest | Job | Pattern |
+|---|---|---|
+| `kube/kubevirt/autologon/job.yaml` | KubeVirt Windows autologon setup | One-shot Job, kubectl + virtctl |
+| `kube/agones/factorio/manifests/rotation-cronjob.yaml` | Factorio GameServer rotator + watchdog | CronJob every 2 min, invokes `kbve-kubectl rotate-gameserver` to (a) compare `gs.spec.image` vs `pod.spec.image` and delete the GameServer on drift, and (b) detect `state=Unhealthy` with a missing pod and delete the stuck GameServer so ArgoCD selfHeal recreates from the spec |
+
+When a new behavior needs to land across all rotator and KubeVirt jobs (RCON-aware save-flush probes, Agones SDK Health calls, retry-with-backoff, ConfigMap-driven rotation policy), extend the Rust CLI in `services/kubectl/src/`, bump `version.toml`, and every manifest above auto-bumps via the post-publish sync.
