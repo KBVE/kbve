@@ -105,44 +105,80 @@ Deno.test("rateLimitKey prefers the authenticated user over any header", () => {
   );
 });
 
-Deno.test("rateLimitKey falls back through forwarded-for, real-ip, unknown", () => {
+Deno.test("rateLimitKey keys on the hop kbve-gateway saw, not what the client wrote", () => {
+  const gw = "10.244.0.159";
   assertEquals(
-    rateLimitKey("s", requestWith({ "x-forwarded-for": "1.2.3.4" })),
-    "s:ip:1.2.3.4",
-    "forwarded-for",
+    rateLimitKey(
+      "s",
+      requestWith({ "x-forwarded-for": `1.1.1.1, 203.0.113.9, ${gw}` }),
+    ),
+    "s:ip:203.0.113.9",
+    "direct caller is its own peer",
   );
   assertEquals(
-    rateLimitKey("s", requestWith({ "x-real-ip": "5.6.7.8" })),
-    "s:ip:5.6.7.8",
-    "real-ip when forwarded-for is absent",
+    rateLimitKey(
+      "s",
+      requestWith({ "x-forwarded-for": `2.2.2.2, 203.0.113.9, ${gw}` }),
+    ),
+    "s:ip:203.0.113.9",
+    "a forged leftmost entry does not change the key",
   );
   assertEquals(
-    rateLimitKey("s", requestWith({})),
-    "s:ip:unknown",
-    "constant fallback",
+    rateLimitKey(
+      "s",
+      requestWith({
+        "x-forwarded-for": `203.0.113.9, ${gw}`,
+        "cf-connecting-ip": "9.9.9.9",
+      }),
+    ),
+    "s:ip:203.0.113.9",
+    "cf-connecting-ip is ignored when the peer is not Cloudflare",
   );
 });
 
-Deno.test("rateLimitKey takes the client hop from a forwarded-for chain", () => {
-  // x-forwarded-for accumulates proxies left-to-right; the leftmost entry is
-  // the original client. Taking a later hop would bucket every caller behind
-  // one proxy together.
+Deno.test("rateLimitKey believes cf-connecting-ip only from a Cloudflare peer", () => {
+  const gw = "10.244.0.159";
+  for (const forged of ["1.1.1.1", "2.2.2.2"]) {
+    assertEquals(
+      rateLimitKey(
+        "s",
+        requestWith({
+          "x-forwarded-for": `${forged}, 162.158.1.2, ${gw}`,
+          "cf-connecting-ip": "198.51.100.7",
+        }),
+      ),
+      "s:ip:198.51.100.7",
+      `cloudflare peer, forged ${forged}`,
+    );
+  }
   assertEquals(
     rateLimitKey(
       "s",
-      requestWith({ "x-forwarded-for": "1.2.3.4, 10.0.0.1, 10.0.0.2" }),
+      requestWith({
+        "x-forwarded-for": `2606:4700:1::5, ${gw}`,
+        "cf-connecting-ip": "2001:db8::1",
+      }),
     ),
-    "s:ip:1.2.3.4",
-    "leftmost hop",
+    "s:ip:2001:db8::1",
+    "ipv6 cloudflare peer",
+  );
+});
+
+Deno.test("rateLimitKey ignores x-real-ip and garbage, falling back to unknown", () => {
+  assertEquals(
+    rateLimitKey("s", requestWith({ "x-real-ip": "5.6.7.8" })),
+    "s:ip:unknown",
+    "x-real-ip is client-written",
   );
   assertEquals(
     rateLimitKey(
       "s",
-      requestWith({ "x-forwarded-for": "  1.2.3.4  , 10.0.0.1" }),
+      requestWith({ "x-forwarded-for": "not-an-ip, 10.0.0.1" }),
     ),
-    "s:ip:1.2.3.4",
-    "whitespace trimmed",
+    "s:ip:unknown",
+    "garbage peer",
   );
+  assertEquals(rateLimitKey("s", requestWith({})), "s:ip:unknown", "none");
 });
 
 Deno.test("rateLimitKey separates scopes for the same caller", () => {

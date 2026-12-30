@@ -1,4 +1,5 @@
-version = "0.1.52"
+version = "0.1.64"
+image = "edge"
 
 [[functions]]
 name = "health"
@@ -19,11 +20,6 @@ description = "Public forum reads — spaces, tags, threads"
 name = "discordsh"
 label = "Discord"
 description = "Discord server integration"
-
-[[functions]]
-name = "user-vault"
-label = "User Vault"
-description = "User API token management"
 
 [[functions]]
 name = "guild-vault"
@@ -52,11 +48,6 @@ label = "OWS"
 description = "OWS admin operations (unstuck, maintenance, status)"
 
 [[functions]]
-name = "wow"
-label = "WoW"
-description = "ToCloud9 game account provisioning and staff realm operations"
-
-[[functions]]
 name = "irc"
 label = "IRC"
 description = "IRC admin operations (channels, messages, server status)"
@@ -70,3 +61,8 @@ description = "GitHub webhook ingest — HMAC-verifies deliveries and upserts gh
 name = "gh-backfill"
 label = "GH Backfill"
 description = "One-time paginated REST walk that populates gh.issue for an allowlisted repo"
+
+[[functions]]
+name = "gl-webhook"
+label = "GL Webhook"
+description = "GitLab webhook ingest — token-checks issue and note hooks, drops confidential ones, upserts gh.issue + gh.issue_event"

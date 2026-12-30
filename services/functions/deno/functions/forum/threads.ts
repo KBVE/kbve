@@ -87,8 +87,15 @@ const handlers: Record<string, Handler> = {
     const query = supa
       .schema("forum")
       .from("threads")
-      .select("*,space:spaces(id,slug,name,description,status)")
-      .neq("status", "removed")
+      .select(
+        "*,space:spaces!threads_space_id_fkey(id,slug,name,description,status)",
+      )
+      // Only what the feed would show: drafts, scheduled and pending threads
+      // belong to their author and moderators, not to anyone holding the
+      // anon key, and a thread is no more public than its space.
+      .in("status", ["active", "locked", "archived", "sold", "expired"])
+      .eq("space.status", "active")
+      .not("space", "is", null)
       .limit(1);
     const { data, error } =
       await (looksLikeUlid

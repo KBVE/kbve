@@ -4,7 +4,6 @@ const ROUTES_TO_WARM = [
 	'/health',
 	'/meme',
 	'/discordsh',
-	'/user-vault',
 	'/guild-vault',
 	'/vault-reader',
 	'/argo',

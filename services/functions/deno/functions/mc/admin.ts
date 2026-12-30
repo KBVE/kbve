@@ -1,9 +1,9 @@
 import {
   checkStaffPermissions,
   jsonResponse,
+  type JwtClaims,
   type McRequest,
   requireNonEmpty,
-  requireStaffOrServiceRole,
   staffPerm,
 } from "./_shared.ts";
 import { logError } from "../_shared/logging.ts";
@@ -12,7 +12,7 @@ import { logError } from "../_shared/logging.ts";
 // MC Admin Module — Staff-gated RCON execution
 //
 // Actions:
-//   execute   — send a raw MC command via RCON to a target server
+//   execute   — send an allowlisted MC command via RCON to a target server
 //   give      — shorthand: give item to player
 //   teleport  — shorthand: teleport player
 //   broadcast — shorthand: broadcast message to server
@@ -57,7 +57,7 @@ async function readRconPacket(
   reader: ReadableStreamDefaultReader<Uint8Array>,
 ): Promise<{ requestId: number; type: number; body: string }> {
   // Read until we have at least 4 bytes for the length prefix
-  let buffer = new Uint8Array(0);
+  let buffer: Uint8Array = new Uint8Array(0);
 
   function concat(a: Uint8Array, b: Uint8Array): Uint8Array {
     const result = new Uint8Array(a.length + b.length);
@@ -180,25 +180,68 @@ async function rconExecute(
 }
 
 // ---------------------------------------------------------------------------
-// Command sanitization — block dangerous commands at the edge
+// Command sanitization — only known verbs reach RCON
 // ---------------------------------------------------------------------------
 
-const BLOCKED_COMMANDS = [
-  "stop",
-  "op",
-  "deop",
-  "ban-ip",
-  "pardon-ip",
-  "whitelist",
-  "save-all",
-  "save-off",
-  "save-on",
-  "reload",
-];
+// RCON runs as the server console, so a blocklist loses to any wrapper verb
+// (`execute run op`) or namespace (`minecraft:stop`); name what may run instead.
+const ALLOWED_VERBS = new Set([
+  "list",
+  "say",
+  "tell",
+  "msg",
+  "w",
+  "tellraw",
+  "title",
+  "kick",
+  "ban",
+  "pardon",
+  "banlist",
+  "give",
+  "clear",
+  "tp",
+  "teleport",
+  "gamemode",
+  "effect",
+  "xp",
+  "experience",
+  "time",
+  "weather",
+  "difficulty",
+  "spawnpoint",
+  "seed",
+]);
 
-function isBlockedCommand(command: string): boolean {
-  const first = command.trim().split(/\s+/)[0].toLowerCase().replace(/^\//, "");
-  return BLOCKED_COMMANDS.includes(first);
+const PLAYER_NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
+
+export function isValidPlayerName(name: unknown): name is string {
+  return typeof name === "string" && PLAYER_NAME_RE.test(name);
+}
+
+export function commandRefusal(command: string): string | null {
+  // deno-lint-ignore no-control-regex
+  if (/[\x00-\x1f\x7f]/.test(command)) {
+    return "command must be a single line";
+  }
+  const verb = command.trim().split(/\s+/)[0].toLowerCase()
+    .replace(/^\//, "")
+    .replace(/^minecraft:/, "");
+  if (verb === "execute") return "execute is not allowed";
+  if (!ALLOWED_VERBS.has(verb)) return `command '${verb}' is not allowed`;
+  return null;
+}
+
+async function requireAdminOrServiceRole(
+  token: string,
+  claims: JwtClaims,
+): Promise<Response | null> {
+  if (claims.role === "service_role") return null;
+  const perms = await checkStaffPermissions(token, claims);
+  if ((perms & (staffPerm.ADMIN | staffPerm.SUPERADMIN)) !== 0) return null;
+  return jsonResponse(
+    { error: "Access denied: ADMIN or service_role required" },
+    403,
+  );
 }
 
 // Max command length to prevent abuse
@@ -213,7 +256,7 @@ const handlers: Record<string, Handler> = {
   // execute — send a raw MC command via RCON
   // -----------------------------------------------------------------------
   async execute({ claims, token, body }) {
-    const denied = await requireStaffOrServiceRole(token, claims);
+    const denied = await requireAdminOrServiceRole(token, claims);
     if (denied) return denied;
 
     const { server, command } = body;
@@ -232,25 +275,8 @@ const handlers: Record<string, Handler> = {
       );
     }
 
-    if (isBlockedCommand(command)) {
-      return jsonResponse(
-        { error: "This command is blocked for safety" },
-        403,
-      );
-    }
-
-    // Dangerous commands require MODERATOR+
-    const dangerousPatterns = [/^\/?(kick|ban|pardon)\s/i];
-    const isDangerous = dangerousPatterns.some((re) => re.test(command));
-    if (isDangerous && claims.role !== "service_role") {
-      const perms = await checkStaffPermissions(token);
-      if ((perms & staffPerm.MODERATOR) === 0) {
-        return jsonResponse(
-          { error: "This command requires MODERATOR or higher" },
-          403,
-        );
-      }
-    }
+    const refusal = commandRefusal(command);
+    if (refusal) return jsonResponse({ error: refusal }, 403);
 
     const config = getServerConfig(server as string);
     if (!config) {
@@ -283,7 +309,7 @@ const handlers: Record<string, Handler> = {
   // give — shorthand: /give <player> <item> [count]
   // -----------------------------------------------------------------------
   async give({ claims, token, body }) {
-    const denied = await requireStaffOrServiceRole(token, claims);
+    const denied = await requireAdminOrServiceRole(token, claims);
     if (denied) return denied;
 
     const { server, player, item, count } = body;
@@ -291,8 +317,11 @@ const handlers: Record<string, Handler> = {
     const serverErr = requireNonEmpty(server, "server");
     if (serverErr) return serverErr;
 
-    if (!player || typeof player !== "string") {
-      return jsonResponse({ error: "player name is required" }, 400);
+    if (!isValidPlayerName(player)) {
+      return jsonResponse(
+        { error: "player must be a Minecraft name (3-16 of A-Z, 0-9, _)" },
+        400,
+      );
     }
 
     if (!item || typeof item !== "string") {
@@ -349,7 +378,7 @@ const handlers: Record<string, Handler> = {
   // teleport — shorthand: /tp <player> <x> <y> <z>
   // -----------------------------------------------------------------------
   async teleport({ claims, token, body }) {
-    const denied = await requireStaffOrServiceRole(token, claims);
+    const denied = await requireAdminOrServiceRole(token, claims);
     if (denied) return denied;
 
     const { server, player, x, y, z, target_player } = body;
@@ -357,13 +386,24 @@ const handlers: Record<string, Handler> = {
     const serverErr = requireNonEmpty(server, "server");
     if (serverErr) return serverErr;
 
-    if (!player || typeof player !== "string") {
-      return jsonResponse({ error: "player name is required" }, 400);
+    if (!isValidPlayerName(player)) {
+      return jsonResponse(
+        { error: "player must be a Minecraft name (3-16 of A-Z, 0-9, _)" },
+        400,
+      );
     }
 
     let mcCommand: string;
-    if (target_player && typeof target_player === "string") {
-      // tp player to another player
+    if (target_player) {
+      if (!isValidPlayerName(target_player)) {
+        return jsonResponse(
+          {
+            error:
+              "target_player must be a Minecraft name (3-16 of A-Z, 0-9, _)",
+          },
+          400,
+        );
+      }
       mcCommand = `tp ${player} ${target_player}`;
     } else {
       // tp player to coordinates
@@ -415,7 +455,7 @@ const handlers: Record<string, Handler> = {
   // broadcast — shorthand: /say <message>
   // -----------------------------------------------------------------------
   async broadcast({ claims, token, body }) {
-    const denied = await requireStaffOrServiceRole(token, claims);
+    const denied = await requireAdminOrServiceRole(token, claims);
     if (denied) return denied;
 
     const { server, message } = body;

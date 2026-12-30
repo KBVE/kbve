@@ -83,7 +83,6 @@ export async function handleFirecracker(
             timeout_ms: timeout_ms ?? 30000,
             entrypoint,
             env: env ?? {},
-            boot_args: "console=ttyS0 reboot=k panic=1",
           }),
         });
       } catch (err) {

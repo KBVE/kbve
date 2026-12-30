@@ -13,7 +13,6 @@ describe('Content-Type Validation', () => {
 	// Note: 'logs' excluded — ClickHouse client init fails without credentials,
 	// so the worker never reaches the Content-Type check in e2e (no real CH).
 	const endpoints = [
-		'user-vault',
 		'vault-reader',
 		'meme',
 		'discordsh',

@@ -40,17 +40,6 @@ describe('Discordsh — Smoke Tests', () => {
 		expect(body.error).toContain('Only POST method is allowed');
 	});
 
-	// -- Auth --
-
-	it('should return 401 when no auth header is provided', async () => {
-		const res = await fetch(`${BASE_URL}/discordsh`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({ command: 'vote.cast' }),
-		});
-		expect(res.status).toBe(401);
-	});
-
 	// -- Command routing --
 
 	it('should return 400 when command is missing', async () => {
@@ -94,8 +83,7 @@ describe('Discordsh — Smoke Tests', () => {
 		});
 		expect(res.status).toBe(400);
 		const body = await res.json();
-		expect(body.error).toContain('vote');
-		expect(body.error).toContain('server');
+		expect(body.error).toContain('list');
 	});
 
 	it('should return 500 for malformed JSON body', async () => {
@@ -108,28 +96,5 @@ describe('Discordsh — Smoke Tests', () => {
 			body: '{not valid json',
 		});
 		expect(res.status).toBe(500);
-	});
-
-	// -- Valid commands reach handlers --
-
-	it('should route vote.cast past the router', async () => {
-		const res = await fetch(`${BASE_URL}/discordsh`, {
-			method: 'POST',
-			headers: headers(),
-			body: JSON.stringify({ command: 'vote.cast' }),
-		});
-		// Not 401 (auth passed) or 405 (method accepted); handler-level 400/500 is fine
-		expect(res.status).not.toBe(401);
-		expect(res.status).not.toBe(405);
-	});
-
-	it('should route server.submit past the router', async () => {
-		const res = await fetch(`${BASE_URL}/discordsh`, {
-			method: 'POST',
-			headers: headers(),
-			body: JSON.stringify({ command: 'server.submit' }),
-		});
-		expect(res.status).not.toBe(401);
-		expect(res.status).not.toBe(405);
 	});
 });
