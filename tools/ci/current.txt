@@ -33,6 +33,7 @@ tools/errors
 tools/git-mirror
 tools/item-art
 tools/kit
+tools/kube-policy
 tools/labels
 tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
