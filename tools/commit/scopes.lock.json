@@ -173,6 +173,7 @@
 		"docker",
 		"docker-tools",
 		"docs",
+		"docs-claims",
 		"droid",
 		"droid-e2e",
 		"dungeon",

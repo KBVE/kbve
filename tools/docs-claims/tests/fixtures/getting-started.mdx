@@ -1,0 +1,20 @@
+---
+title: Getting Started
+description: |
+    The repository spans Rust, TypeScript, Python, and C# with projects managed through Nx and pnpm workspaces.
+---
+
+8. Clone the KBVE repository:
+
+    ```bash
+    git clone https://gitlab.com/kbve/workspace.git
+    ```
+
+11. Start the development server with the code watcher:
+
+    ```bash
+    moon run kbve-web:dev
+    ```
+
+Keeping your local environment clean prevents build errors and dependency conflicts over time.
+Run `pnpm clean` periodically to remove stale artifacts, and pull the latest changes from main before starting new work.
