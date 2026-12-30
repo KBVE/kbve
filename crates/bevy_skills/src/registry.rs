@@ -153,17 +153,7 @@ impl SkillRegistry {
     #[cfg(feature = "professions")]
     pub fn register_professions(&mut self, db: &bevy_items::profession::ProfessionDb) {
         for profession in db.professions() {
-            let xp_curve = profession
-                .curve
-                .as_ref()
-                .and_then(|c| match c.kind.as_str() {
-                    "polynomial" => Some(XpCurve::Polynomial {
-                        base_xp: c.base_xp,
-                        growth_factor: c.growth_factor,
-                        max_level: c.max_level,
-                    }),
-                    _ => None,
-                });
+            let xp_curve = profession.curve.as_ref().and_then(XpCurve::of);
             self.register(SkillDef {
                 r#ref: profession.r#ref.clone(),
                 name: profession.name.clone(),

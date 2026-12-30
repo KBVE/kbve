@@ -55,3 +55,4 @@ rust:
     # rustup component, and would have failed `moon ci` on a fresh runner.
     targets:
         - 'riscv32imac-unknown-none-elf'
+        - 'wasm32-unknown-unknown'

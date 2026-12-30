@@ -37,7 +37,7 @@ import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { currentFolders } from '../ci/current.mjs';
-import { scope } from '../ci/scope.mjs';
+import { changedProjects, reach, sameOutsidePackages, scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
 
 // The static-analysis lane. Everything else -- e2e, container, containerx,
@@ -62,6 +62,9 @@ const CI_TASKS = new Set([
     'check',
     'format',
     'check-links',
+    // A crate without its default features, and built for the browser.
+    'check-core',
+    'check-wasm',
 ]);
 
 // The most shards to split the plan across. Fewer are used when there is less
@@ -166,21 +169,34 @@ if (scoped) {
     try {
         const run = (cmd, args) =>
             execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+        const changedFiles = run('git', ['diff', '--name-only', '--no-renames', '-z', base, head])
+            .split('\0')
+            .filter(Boolean);
+        const lockAt = (ref) => run('git', ['show', `${ref}:Cargo.lock`]);
+        const projects = JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
+            id: p.id,
+            source: p.source,
+            dependencies: (p.dependencies ?? []).map((d) => d.id),
+        }));
+        // moon follows task dependencies, and a cargo task has none, so what is
+        // built on a changed crate is added here.
+        const every = queryTasks(null);
+        if (!every) throw new Error('moon query tasks failed');
+        for (const id of reach(projects, changedProjects(projects, changedFiles))) {
+            const rust = Object.entries(every[id] ?? {}).filter(([, t]) => (t.toolchains ?? []).includes('rust'));
+            if (rust.length) byProject[id] = { ...Object.fromEntries(rust), ...byProject[id] };
+        }
         const { keep, skipped } = scope({
             affected: Object.keys(byProject),
-            projects: JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
-                id: p.id,
-                source: p.source,
-                dependencies: (p.dependencies ?? []).map((d) => d.id),
-            })),
-            changedFiles: run('git', ['diff', '--name-only', '--no-renames', '-z', base, head])
-                .split('\0')
-                .filter(Boolean),
+            projects,
+            changedFiles,
+            lockIsLocal:
+                changedFiles.includes('Cargo.lock') && sameOutsidePackages(lockAt(base), lockAt(head)),
             current: currentFolders(fileURLToPath(new URL('../..', import.meta.url))),
         });
         byProject = Object.fromEntries(keep.map((id) => [id, byProject[id]]));
         if (skipped.length) {
-            console.log(`${skipped.length} old project(s) affected but not checked: ${skipped.join(', ')}`);
+            console.log(`${skipped.length} project(s) affected but not checked: ${skipped.join(', ')}`);
         }
     } catch (error) {
         console.log(`::warning::could not narrow the plan, checking everything: ${error.message}`);
