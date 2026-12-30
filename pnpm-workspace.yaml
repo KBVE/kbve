@@ -1,6 +1,8 @@
 # Packages that have moved here from GitLab, one line each. Everything else is an
 # old copy that installs from the root package.json.
 packages:
+    - 'packages/chat'
+    - 'packages/droid'
     - 'packages/proto-zod'
 
 # Versions the members share: a member writes `"zod": "catalog:"`. Add an entry
@@ -8,8 +10,18 @@ packages:
 # below win over anything here until the old projects are gone.
 catalog:
     '@bufbuild/protobuf': ^2.16.0
+    '@nanostores/persistent': ^1.3.5
+    '@supabase/supabase-js': ^2.118.0
     '@types/node': 24.19.2
+    '@vitest/web-worker': 5.0.5
+    comlink: ^4.4.2
+    dexie: ^4.4.5
+    fake-indexeddb: ^6.2.6
+    flatbuffers: ^25.9.23
+    jsdom: ~30.1.3
+    nanostores: ^1.5.5
     typescript: 6.0.3
+    vite: 8.4.6
     vitest: 5.0.5
     zod: ^4.5.4
 

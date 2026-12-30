@@ -4,6 +4,8 @@
 crates/kbve-proto
 docker/
 crates/holy
+packages/chat
+packages/droid
 packages/proto-zod
 schemas/
 tools/ci
