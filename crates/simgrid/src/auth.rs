@@ -76,7 +76,8 @@ pub fn verify_supabase_jwt(token: &str, secret: &[u8]) -> Result<SupabaseClaims,
     }
     let mut validation = Validation::new(jsonwebtoken::Algorithm::HS256);
     validation.validate_aud = false;
-    let data = decode::<SupabaseClaims>(token, &DecodingKey::from_secret(secret), &validation)
+    let data = DecodingKey::from_secret(secret)
+        .and_then(|key| decode::<SupabaseClaims>(token, &key, &validation))
         .map_err(|e| match e.kind() {
             jsonwebtoken::errors::ErrorKind::ExpiredSignature => {
                 AuthError::Invalid("session expired".into())
@@ -111,7 +112,7 @@ mod tests {
         encode(
             &Header::new(jsonwebtoken::Algorithm::HS256),
             &claims,
-            &EncodingKey::from_secret(SECRET),
+            &EncodingKey::from_secret(SECRET).unwrap(),
         )
         .expect("sign")
     }

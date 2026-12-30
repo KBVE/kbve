@@ -120,7 +120,7 @@ pub fn mint(mc_uuid: &str, mc_username: &str) -> Result<String, MintError> {
     };
 
     let header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256);
-    let encoding_key = jsonwebtoken::EncodingKey::from_secret(key.as_bytes());
+    let encoding_key = jsonwebtoken::EncodingKey::from_secret(key.as_bytes())?;
     let token = jsonwebtoken::encode(&header, &claims, &encoding_key)?;
     Ok(token)
 }
