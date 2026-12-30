@@ -404,7 +404,7 @@ fn mint_session_jwt(
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret),
+        &EncodingKey::from_secret(secret)?,
     )
 }
 
@@ -432,7 +432,7 @@ fn mint_admin_jwt(secret: &[u8]) -> Result<String, jsonwebtoken::errors::Error> 
     encode(
         &Header::new(Algorithm::HS256),
         &claims,
-        &EncodingKey::from_secret(secret),
+        &EncodingKey::from_secret(secret)?,
     )
 }
 

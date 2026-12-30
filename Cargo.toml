@@ -6,6 +6,7 @@ members = [
 	'tools/protoc-gen-prost',
 'apps/herbmail/api',
 	'apps/memes/axum-memes',
+	'services/ballot',
 	'services/cdn',
 	'services/chat',
 	'apps/agones/shim',
@@ -19,12 +20,14 @@ members = [
 	'apps/cryptothrone/api',
 	'apps/rows',
 	'apps/jobboard',
+	'services/firewall',
+	'services/workflows',
 	'services/mail',
 	'services/mcp',
 	'services/metrics',
 	'apps/arcade/isometric/src-tauri',
 	'services/firecracker',
-	'apps/agones/factorio/ctl',
+	'services/factorio-ctl',
 	'services/graph/web',
 	'services/kubectl',
 	'apps/mc/behavior_statetree',
@@ -62,7 +65,7 @@ repository = "https://github.com/KBVE/kbve"
 # embeddb's analytics feature; both arrive with the crates from KBVE/workspace.
 duckdb = { version = "1", features = ["bundled"] }
 turso = { version = "0.7.2", default-features = false }
-agones = "1.57"
+agones = "1.60"
 ammonia = "4.1.2"
 anyhow = "1.0"
 argon2 = "0.5.0"
@@ -103,7 +106,7 @@ http-body-util = "0.1"
 jiff = { version = "1", default-features = false }
 jni = "0.21"
 js-sys = { version = "0.3", default-features = false }
-jsonwebtoken = { version = "11.0.0", default-features = false, features = ["rust_crypto"] }
+jsonwebtoken = { version = "12.0.0", default-features = false, features = ["rust_crypto"] }
 k8s-openapi = "0.28"
 kube = { version = "4", default-features = false }
 # Pinned to bevy 0.20's glam so a kinetree linked alongside bevy resolves one
@@ -159,13 +162,13 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", default-features = false }
 ulid = { version = "3.0.0", default-features = false }
 url = "2.5"
-utoipa = "5"
+utoipa = "6"
 uuid = "1"
 wasm-bindgen = { version = "=0.2.127", default-features = false }
 wasm-bindgen-futures = "0.4"
 web-sys = "0.3"
 webpki-roots = "1.0"
-wgpu = "29"
+wgpu = "30"
 zip = { version = "6", default-features = false }
 
 [profile.dev]

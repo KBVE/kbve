@@ -4,7 +4,10 @@
 docker/
 packages/kbve-py
 schemas/
+services/ballot
 services/cdn
+services/factorio-ctl
+services/firewall
 services/functions/deno
 services/graph
 services/iot
@@ -13,6 +16,7 @@ services/kubectl
 services/mcp
 services/postgres-meta
 services/windmill
+services/workflows
 tools/ci
 tools/commit
 tools/docs-claims

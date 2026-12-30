@@ -51,7 +51,8 @@ fn verify_local(token: &str, secret: &[u8]) -> Result<(), ApiError> {
     }
     let mut validation = Validation::new(Algorithm::HS256);
     validation.validate_aud = false;
-    decode::<SupabaseClaims>(token, &DecodingKey::from_secret(secret), &validation)
+    DecodingKey::from_secret(secret)
+        .and_then(|key| decode::<SupabaseClaims>(token, &key, &validation))
         .map(|_| ())
         .map_err(|e| ApiError::Unauthorized(format!("invalid token: {e}")))
 }
@@ -210,7 +211,7 @@ mod tests {
         encode(
             &Header::default(),
             claims,
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap()
     }

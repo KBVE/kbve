@@ -359,7 +359,7 @@ async fn main() -> Result<()> {
     }
 
     if let (Some(c), Some(sdk)) = (&cfg.counter, sdk.as_ref()) {
-        let mut beta = sdk.beta().clone();
+        let mut sdk = sdk.clone();
         let client = client.clone();
         let (name, url, metric, interval) = (
             c.name.clone(),
@@ -382,7 +382,7 @@ async fn main() -> Result<()> {
                 if last == Some(value) {
                     continue;
                 }
-                match beta.set_counter_count(&name, value).await {
+                match sdk.set_counter_count(&name, value).await {
                     Ok(()) => {
                         tracing::info!(counter = %name, value, "counter updated");
                         last = Some(value);

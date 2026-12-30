@@ -935,11 +935,11 @@ fn run_bevy_app(
         app.add_observer(debug_on_unlinked_added);
 
         // LinkOf / ReplicationSender creation
-        app.add_observer(|trigger: On<Add, LinkOf>| {
+        app.add_observer(|trigger: On<Add<LinkOf>>| {
             let entity = trigger.entity;
             tracing::info!("[diag] LinkOf ADDED on entity {entity:?}");
         });
-        app.add_observer(|trigger: On<Add, ReplicationSender>| {
+        app.add_observer(|trigger: On<Add<ReplicationSender>>| {
             let entity = trigger.entity;
             tracing::info!("[diag] ReplicationSender ADDED on entity {entity:?}");
         });
@@ -1089,14 +1089,7 @@ pub fn is_wt_cert_trusted() -> bool {
     WT_CERT_TRUSTED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
-/// Spawn a single server entity with WebSocket + optional WebTransport.
-///
-/// lightyear's `Replicate::to_clients(NetworkTarget::All)` calls `single()` on the
-/// `Server` query — there MUST be exactly one `Server` entity.
-///
-/// WS binds from its `ServerConfig` (address baked into the config builder), so it
-/// ignores `LocalAddr`. WT binds from `LocalAddr`. Setting `LocalAddr` to the WT
-/// address lets both transports coexist on one entity with correct binding.
+/// Start separate WebSocket and WebTransport endpoints.
 fn start_server(
     commands: &mut Commands,
     ws_addr: SocketAddr,
@@ -1104,7 +1097,7 @@ fn start_server(
     private_key: [u8; 32],
     wt_identity: Option<lightyear::webtransport::prelude::Identity>,
 ) {
-    use lightyear::websocket::prelude::server::*;
+    use lightyear::websocket::prelude::endpoint::*;
 
     let has_wt = wt_identity.is_some();
 
@@ -1117,15 +1110,7 @@ fn start_server(
         }
     );
 
-    // lightyear requires ONE server entity per transport (see lightyear examples).
-    // Putting both WebSocketServerIo and WebTransportServerIo on the same entity
-    // breaks the entity hierarchy — aeronet child entities can't resolve their
-    // parent's AeronetLinkOf correctly, causing "packets not consumed" on proxied
-    // connections.
-    //
-    // Solution: spawn separate server entities for WS and WT, each with its own
-    // NetcodeServer. Both share the same protocol_id and private_key so clients
-    // can connect to either.
+    // Each endpoint owns its links and uses the same netcode key.
 
     let netcode_config = || lightyear::netcode::prelude::server::NetcodeConfig {
         protocol_id: bevy_kbve_net::net_config::KBVE_PROTOCOL_ID,
@@ -1134,7 +1119,6 @@ fn start_server(
         ..Default::default()
     };
 
-    // --- WebSocket server entity ---
     let ws_plain = std::env::var("GAME_WS_PLAIN")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
@@ -1156,9 +1140,10 @@ fn start_server(
 
     let ws_entity = commands
         .spawn((
+            Server,
             NetcodeServer::new(netcode_config()),
             LocalAddr(ws_addr),
-            WebSocketServerIo { config: ws_config },
+            WebSocketEndpoint { config: ws_config },
         ))
         .id();
 
@@ -1166,13 +1151,13 @@ fn start_server(
     commands.insert_resource(WsServerEntity(ws_entity));
     tracing::info!("[gameserver] WS server entity {ws_entity:?} started on {ws_addr}");
 
-    // --- WebTransport server entity (optional) ---
     if let Some(identity) = wt_identity {
         let wt_entity = commands
             .spawn((
+                Server,
                 NetcodeServer::new(netcode_config()),
                 LocalAddr(wt_addr),
-                lightyear::webtransport::prelude::server::WebTransportServerIo {
+                lightyear::webtransport::prelude::endpoint::WebTransportEndpoint {
                     certificate: identity,
                 },
             ))
@@ -1184,7 +1169,7 @@ fn start_server(
 }
 
 /// Load WebSocket TLS identity from PEM files (mkcert/production) or generate self-signed.
-fn load_ws_identity() -> lightyear::websocket::server::Identity {
+fn load_ws_identity() -> lightyear::websocket::endpoint::Identity {
     let cert_path = std::env::var("GAME_WS_CERT").ok();
     let key_path = std::env::var("GAME_WS_KEY").ok();
 
@@ -1203,7 +1188,7 @@ fn load_ws_identity() -> lightyear::websocket::server::Identity {
     }
 
     tracing::info!("[gameserver] WS TLS using self-signed cert");
-    lightyear::websocket::server::Identity::self_signed(["localhost", "127.0.0.1", "::1"])
+    lightyear::websocket::endpoint::Identity::self_signed(["localhost", "127.0.0.1", "::1"])
         .expect("failed to generate self-signed cert for WebSocket server")
 }
 
@@ -1211,7 +1196,7 @@ fn load_ws_identity() -> lightyear::websocket::server::Identity {
 fn load_pem_identity(
     cert_path: &str,
     key_path: &str,
-) -> anyhow::Result<lightyear::websocket::server::Identity> {
+) -> anyhow::Result<lightyear::websocket::endpoint::Identity> {
     use rustls_pemfile::{certs, private_key};
     use std::io::BufReader;
 
@@ -1224,7 +1209,7 @@ fn load_pem_identity(
     let key_der = private_key(&mut BufReader::new(key_file))?
         .ok_or_else(|| anyhow::anyhow!("no private key found in {key_path}"))?;
 
-    Ok(lightyear::websocket::server::Identity::new(
+    Ok(lightyear::websocket::endpoint::Identity::new(
         cert_chain, key_der,
     ))
 }
@@ -1238,7 +1223,7 @@ fn load_pem_identity(
 /// after Update. If packets pile up, they're not being consumed.
 #[allow(clippy::type_complexity)]
 fn debug_link_packet_flow(
-    server_q: Query<(Entity, &Server), Without<Stopped>>,
+    server_q: Query<(Entity, &Endpoint), (With<Server>, Without<Stopped>)>,
     link_q: Query<(Entity, &Link, Has<Linked>, Has<Linking>, Option<&Name>)>,
 ) {
     for (server_entity, server) in &server_q {
@@ -1296,7 +1281,7 @@ fn debug_all_links(
         }
         let name_str = name.map(|n| n.as_str()).unwrap_or("?");
         let server_str = link_of
-            .map(|l| format!("{:?}", l.server))
+            .map(|l| format!("{:?}", l.endpoint))
             .unwrap_or_else(|| "ORPHAN(no LinkOf)".to_string());
         tracing::info!(
             target: "gameserver.packet_debug",
@@ -1313,7 +1298,7 @@ fn debug_all_links(
 }
 
 /// Fires when Linking is added to a Link entity (transport connecting).
-fn debug_on_linking_added(trigger: On<Add, Linking>) {
+fn debug_on_linking_added(trigger: On<Add<Linking>>) {
     let entity = trigger.entity;
     tracing::info!(
         target: "gameserver.transport",
@@ -1324,7 +1309,7 @@ fn debug_on_linking_added(trigger: On<Add, Linking>) {
 }
 
 /// Fires when Linked is added to a Link entity (transport connected — packets can flow).
-fn debug_on_linked_added(trigger: On<Add, Linked>) {
+fn debug_on_linked_added(trigger: On<Add<Linked>>) {
     let entity = trigger.entity;
     tracing::info!(
         target: "gameserver.transport",
@@ -1335,7 +1320,7 @@ fn debug_on_linked_added(trigger: On<Add, Linked>) {
 }
 
 /// Fires when Unlinked is added (transport failed or closed).
-fn debug_on_unlinked_added(trigger: On<Add, Unlinked>) {
+fn debug_on_unlinked_added(trigger: On<Add<Unlinked>>) {
     let entity = trigger.entity;
     tracing::warn!(
         target: "gameserver.transport",
@@ -1346,7 +1331,7 @@ fn debug_on_unlinked_added(trigger: On<Add, Unlinked>) {
 }
 
 /// Debug observer: fires when lightyear adds `Connecting` to a client entity on the server side.
-fn on_server_connecting(trigger: On<Add, Connecting>) {
+fn on_server_connecting(trigger: On<Add<Connecting>>) {
     let entity = trigger.entity;
     tracing::info!(
         target: "gameserver.lifecycle",
@@ -1357,7 +1342,7 @@ fn on_server_connecting(trigger: On<Add, Connecting>) {
 }
 
 /// Debug observer: fires when lightyear adds `Connected` to a client entity on the server side.
-fn on_server_connected(trigger: On<Add, Connected>) {
+fn on_server_connected(trigger: On<Add<Connected>>) {
     let entity = trigger.entity;
     tracing::info!(
         target: "gameserver.lifecycle",
@@ -1372,7 +1357,7 @@ fn on_server_connected(trigger: On<Add, Connected>) {
 /// despawn replication, notifying all remaining clients automatically.
 #[allow(clippy::too_many_arguments)]
 fn on_server_disconnected(
-    trigger: On<Add, Disconnected>,
+    trigger: On<Add<Disconnected>>,
     mut commands: Commands,
     mut authenticated: ResMut<AuthenticatedClients>,
     mut client_player_map: ResMut<ClientPlayerMap>,
@@ -1471,7 +1456,7 @@ fn server_debug_netcode_collection(
     server_q: Query<(
         Entity,
         &NetcodeServer,
-        &Server,
+        &Endpoint,
         Has<Linked>,
         Option<&LocalAddr>,
     )>,
@@ -1518,7 +1503,7 @@ fn server_debug_netcode_collection(
 /// When a client's link is established (LinkOf added by the transport layer),
 /// add ReplicationSender. Follows lightyear's example pattern exactly.
 /// LinkOf + Connected + ReplicationSender end up on the same entity.
-fn handle_new_link(trigger: On<Add, LinkOf>, mut commands: Commands) {
+fn handle_new_link(trigger: On<Add<LinkOf>>, mut commands: Commands) {
     let link_entity = trigger.entity;
     tracing::info!("[gameserver] NEW LINK — entity {link_entity:?}, adding ReplicationSender");
     commands.entity(link_entity).insert(ReplicationSender);
@@ -1527,7 +1512,7 @@ fn handle_new_link(trigger: On<Add, LinkOf>, mut commands: Commands) {
 /// When a client's netcode handshake completes (Connected added), mark as
 /// pending authentication. Player entity is spawned later during auth.
 fn handle_new_connection(
-    trigger: On<Add, Connected>,
+    trigger: On<Add<Connected>>,
     mut commands: Commands,
     time: Res<Time>,
     token_data_q: Query<&lightyear::netcode::prelude::server::TokenUserData>,
@@ -1888,7 +1873,7 @@ fn process_collect_requests(
     mut xp_writer: MessageWriter<GrantXpMsg>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut legacy_senders: Query<&mut MessageSender<ObjectRemoved>, With<Connected>>,
     mut inv_senders: Query<&mut MessageSender<InventoryUpdate>, With<Connected>>,
     mut xp_senders: Query<&mut MessageSender<SkillXpGrant>, With<Connected>>,
@@ -2494,7 +2479,7 @@ fn process_deploy_requests(
     player_ids: Query<&bevy_kbve_net::PlayerId>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut receivers: Query<(Entity, &mut MessageReceiver<DeployRequest>), Without<PendingAuth>>,
     mut inv_sync_senders: Query<&mut MessageSender<InventorySync>, With<Connected>>,
     mut legacy_deploy_senders: Query<&mut MessageSender<ItemDeployed>, With<Connected>>,
@@ -2576,7 +2561,7 @@ fn tick_respawns(
     mut collected: ResMut<CollectedObjects>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut legacy_senders: Query<&mut MessageSender<ObjectRespawned>, With<Connected>>,
 ) {
     let now = time.elapsed_secs_f64();
@@ -2634,7 +2619,7 @@ fn process_creature_captures(
     player_ids: Query<&bevy_kbve_net::PlayerId>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut legacy_senders: Query<&mut MessageSender<CreatureCaptured>, With<Connected>>,
     mut inv_sync_senders: Query<&mut MessageSender<InventorySync>, With<Connected>>,
 ) {
@@ -3007,7 +2992,7 @@ fn broadcast_creature_sync(
     player_positions: Res<bevy_kbve_net::creatures::types::PlayerPositions>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut legacy_senders: Query<&mut MessageSender<CreaturePositionSync>, With<Connected>>,
 ) {
     timer.0.tick(time.delta());
@@ -3148,7 +3133,7 @@ fn broadcast_time_sync(
     wind: Res<WindState>,
     legacy: Res<LegacyBroadcastFlag>,
     mut multi: ServerMultiMessageSender<With<Connected>>,
-    servers: Query<&Server>,
+    servers: Query<&Endpoint, With<Server>>,
     mut legacy_senders: Query<&mut MessageSender<TimeSyncMessage>, With<Connected>>,
 ) {
     timer.0.tick(time.delta());

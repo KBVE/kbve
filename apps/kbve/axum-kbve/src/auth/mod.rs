@@ -171,7 +171,8 @@ impl std::error::Error for AuthError {}
 
 #[allow(dead_code)]
 pub fn validate_token(token: &str, jwt_secret: &str) -> Result<TokenData<Claims>, AuthError> {
-    let key = DecodingKey::from_secret(jwt_secret.as_bytes());
+    let key = DecodingKey::from_secret(jwt_secret.as_bytes())
+        .map_err(|e| AuthError::InvalidToken(e.to_string()))?;
 
     let mut validation = Validation::new(Algorithm::HS256);
     validation.validate_exp = true;

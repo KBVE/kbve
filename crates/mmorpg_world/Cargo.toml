@@ -15,4 +15,4 @@ readme = "README.md"
 [dependencies]
 # glam itself, the same one bevy's math re-exports, so its vectors cross
 # into either end's bevy code unchanged.
-glam = { workspace = true, features = ["std"] }
+glam = { workspace = true, features = ["std", "i32"] }
