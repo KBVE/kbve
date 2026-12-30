@@ -9,7 +9,7 @@ use tokio::sync::{Notify, RwLock};
 use bevy_db::NativeStore;
 use kbve::{FontDb, GithubStore, MemberCache};
 
-use bevy_chat::ChatClient;
+use bevy_chat::{ChatClient, IrcConfig};
 
 #[derive(Debug, Clone)]
 pub struct RelayConfig {
@@ -103,11 +103,16 @@ pub struct AppState {
     /// false when `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` are missing.
     pub github_store: Arc<GithubStore>,
 
+    pub kv: Arc<jedi::state::kv::KvCache>,
+
     /// Optional IRC client for cross-platform chat and world events.
     /// `None` if IRC is unavailable or not configured.
     pub irc: Option<ChatClient>,
 
     pub relay: Option<RelayConfig>,
+
+    /// The firewall a relayed Discord line passes; `Some` with `relay`.
+    pub relay_gate: Option<Arc<crate::discord::relay_gate::RelayGate>>,
 
     /// Resolves Discord snowflakes to KBVE usernames for relayed mentions.
     /// `None` when Supabase isn't configured; the relay then falls back to the
@@ -130,6 +135,12 @@ pub struct AppState {
     /// in-pod relay sidecar. `None` when `CLICKHOUSE_URL` is missing — in
     /// which case `/palworld-online` replies that it is not configured.
     pub palworld: Option<Arc<PalworldStats>>,
+
+    /// The Velocity proxy's control endpoint for `/mc`; `None` without `MC_CONTROL_URL` + `MC_CONTROL_TOKEN`.
+    pub mc_control: Option<Arc<crate::discord::mc_control::McControl>>,
+
+    /// dashboard-proxy's pipeline schedules for `/ci`; `None` without `KBVE_OPS_RUN_KEY`.
+    pub ci_schedules: Option<Arc<crate::discord::ci_schedules::CiSchedules>>,
 
     /// Optional persistent KV store (redb). Opened from `DB_PATH` env var
     /// at startup. `None` when the variable is unset or the file fails to
@@ -212,16 +223,18 @@ impl AppState {
 
         // Attempt IRC connection (graceful: None if unavailable)
         let irc = if std::env::var("IRC_HOST").is_ok() {
-            match ChatClient::from_env().await {
-                Ok(client) => {
-                    tracing::info!("IRC connected");
-                    // The bot outlives any single socket, so supervise the
-                    // link rather than going deaf on the first drop. The
-                    // handle is deliberately dropped: the task must run for
-                    // the whole process, and aborting it is never wanted.
-                    if client.spawn_supervisor().is_some() {
-                        tracing::info!("IRC reconnect supervisor started");
-                    }
+            let mut client = ChatClient::new(IrcConfig::from_env());
+            let connected = client.connect().await;
+            // Supervised even when the first try fails: a rollout's old pod
+            // can still hold the nick. Dropping the handle detaches the task.
+            let supervised = client.spawn_supervisor().is_some();
+            match connected {
+                Ok(()) => {
+                    tracing::info!(supervised, "IRC connected");
+                    Some(client)
+                }
+                Err(e) if supervised => {
+                    tracing::warn!(error = %e, "IRC connection failed, retrying");
                     Some(client)
                 }
                 Err(e) => {
@@ -251,6 +264,16 @@ impl AppState {
             );
         }
 
+        let mc_control = crate::discord::mc_control::McControl::from_env().map(Arc::new);
+        if mc_control.is_none() {
+            tracing::info!("/mc disabled (set MC_CONTROL_URL + MC_CONTROL_TOKEN to enable)");
+        }
+
+        let ci_schedules = crate::discord::ci_schedules::CiSchedules::from_env().map(Arc::new);
+        if ci_schedules.is_none() {
+            tracing::info!("/ci disabled (set KBVE_OPS_RUN_KEY to enable)");
+        }
+
         let relay = RelayConfig::from_env();
         if let Some(ref r) = relay {
             tracing::info!(
@@ -268,6 +291,13 @@ impl AppState {
         // Shared L1+L2 cache (Valkey via KBVE_KV_URL when set, else L1-only) for
         // the gh reverse-sync lookups. Same namespace/Valkey as other services.
         let kv_cache = jedi::state::kv::KvCache::from_env().await;
+        let relay_gate = relay.as_ref().map(|_| {
+            let gate = Arc::new(crate::discord::relay_gate::RelayGate::new(Some(
+                kv_cache.clone(),
+            )));
+            gate.spawn_refresh(kv_cache.clone());
+            gate
+        });
         let mentions = MentionResolver::from_env(kv_cache.clone()).map(Arc::new);
         if mentions.is_none() {
             tracing::info!(
@@ -291,15 +321,19 @@ impl AppState {
             github_repo_policy: jedi::entity::github::RepoPolicy::from_env(),
             github_guard: GitHubCommandGuard::from_env(),
             github_cache: GitHubCache::new(),
-            github_store: Arc::new(GithubStore::from_env().with_kv(Some(kv_cache))),
+            github_store: Arc::new(GithubStore::from_env().with_kv(Some(kv_cache.clone()))),
+            kv: kv_cache,
             irc,
             relay,
+            relay_gate,
             mentions,
             irc_forwarder_started: AtomicBool::new(false),
             github_board_scheduler_started: AtomicBool::new(false),
             gh_sync_worker_started: AtomicBool::new(false),
             windmill,
             palworld,
+            mc_control,
+            ci_schedules,
             local_db,
         }
     }

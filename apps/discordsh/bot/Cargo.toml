@@ -1,8 +1,8 @@
 [package]
 name = "discordsh-bot"
 authors = ["kbve", "h0lybyte"]
-version = "0.1.35"
-edition = "2024"
+version = "0.1.38"
+edition.workspace = true
 rust-version.workspace = true
 publish = false
 
@@ -23,18 +23,24 @@ poise = "0.6.1"
 # ShardMessenger::websocket_message. Pinned to serenity's transitive
 # tokio-tungstenite so the `Message` type unifies to one crate instance.
 tokio-tungstenite = { version = "0.21", default-features = false }
-sysinfo = { workspace = true }
+# Pinned here rather than in workspace.dependencies: nothing else in the
+# workspace uses it, and the root manifest's rule is that a single-consumer
+# dependency stays with its crate until a second one reaches for it.
+sysinfo = "0.38.2"
 reqwest = { workspace = true, features = ["json", "rustls"] }
+prost = { workspace = true }
 dashmap = { workspace = true }
 lru = { workspace = true }
 uuid = { workspace = true, features = ["v4", "serde"] }
 rand = { workspace = true }
 rand_chacha = "0.10"
-chrono = { workspace = true, features = ["default"] }
+jiff = { workspace = true, features = ["std"] }
 globset = "0.4.18"
 
 # Workspace path dependencies
 jedi = { path = "../../../crates/jedi", features = ["valkey", "clickhouse"] }
+kbve-proto = { path = "../../../crates/kbve-proto", features = ["json"] }
+shieldwall = { path = "../../../crates/shieldwall" }
 kbve = { path = "../../../crates/kbve", features = ["supabase", "image-gen", "kv"] }
 bevy_items = { path = "../../../crates/bevy_items", features = ["inventory"] }
 bevy_inventory = { path = "../../../crates/bevy_inventory", default-features = false }

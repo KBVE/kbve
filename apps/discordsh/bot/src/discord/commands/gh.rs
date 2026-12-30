@@ -6,7 +6,7 @@ use tracing::{info, warn};
 use crate::discord::bot::{Context, Error};
 use crate::discord::branding;
 use crate::discord::commands::github_board::view_issue_impl;
-use crate::discord::github::resolve_github_token;
+use crate::discord::github::{GitHubAction, resolve_github_token};
 use crate::discord::github_permissions::{CommandTier, check_tier, github_permission_check};
 
 enum IssuePrecheck {
@@ -26,6 +26,7 @@ const DEFAULT_CLAIM_MAX_ASSIGNEES: usize = 2;
 
 #[poise::command(
     slash_command,
+    guild_only,
     check = "github_permission_check",
     subcommands("view", "claim")
 )]
@@ -100,7 +101,7 @@ async fn claim(
     };
 
     let token_guild = ctx.guild_id().map(|g| g.get());
-    let token = match resolve_github_token(token_guild).await {
+    let token = match resolve_github_token(token_guild, GitHubAction::Write).await {
         Some(t) => t,
         None => {
             return send_ephemeral(

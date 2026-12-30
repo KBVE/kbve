@@ -148,6 +148,24 @@ impl WindmillConfig {
         }
 
         let body = serde_json::json!({ "args": args, "discord": discord });
+        self.run_script(&path, &body).await
+    }
+
+    /// The caller's own inbox headers. The path is fixed here rather than
+    /// allowlisted so `/wm` can never name it, and the only input is the
+    /// invoker's id, which Discord vouches for.
+    pub async fn mail_threads(&self, discord_user_id: u64, limit: u8) -> Result<Value, RunError> {
+        if !self.rate_limiter.check_user(discord_user_id) {
+            return Err(RunError::RateLimited);
+        }
+        let body = serde_json::json!({
+            "discord_id": discord_user_id.to_string(),
+            "limit": limit,
+        });
+        self.run_script(MAIL_THREADS_PATH, &body).await
+    }
+
+    async fn run_script(&self, path: &str, body: &Value) -> Result<Value, RunError> {
         let url = format!(
             "{}/api/w/{}/jobs/run_wait_result/{RUN_KIND_SCRIPT}/{}",
             self.base_url.trim_end_matches('/'),
@@ -159,7 +177,7 @@ impl WindmillConfig {
             .client
             .post(&url)
             .bearer_auth(&self.token)
-            .json(&body)
+            .json(body)
             .send()
             .await
             .map_err(|e| RunError::Upstream(format!("send: {e}")))?;
@@ -244,6 +262,8 @@ const BOT_NAMESPACE: &str = "f/discordsh/";
 /// read its leading `f/` folder root as "run a flow" and 404 with
 /// `flow not found`. Flow support would add an `f` selector variant.
 const RUN_KIND_SCRIPT: &str = "p";
+
+const MAIL_THREADS_PATH: &str = "f/mail/discord_threads";
 
 /// Collapse a bare path into the bot namespace. A path already carrying an
 /// `f/` or `p/` kind prefix is returned unchanged (and later rejected by the
@@ -431,6 +451,39 @@ mod tests {
 
         assert_eq!(resp["ok"], serde_json::Value::Bool(true));
         assert_eq!(resp["echo"], serde_json::Value::String("hello".into()));
+    }
+
+    #[tokio::test]
+    async fn mail_threads_sends_only_the_callers_id() {
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path(
+                "/api/w/kbve/jobs/run_wait_result/p/f/mail/discord_threads",
+            ))
+            .and(header("authorization", "Bearer topsecret"))
+            .and(|req: &Request| {
+                let body: serde_json::Value = serde_json::from_slice(&req.body).unwrap();
+                body == serde_json::json!({ "discord_id": "123456789012345678", "limit": 10 })
+            })
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
+                "linked": false, "address": null, "threads": [],
+            })))
+            .expect(1)
+            .mount(&server)
+            .await;
+
+        let cfg = make_cfg(server.uri(), "f/discordsh/*", 10, 60);
+        let resp = cfg.mail_threads(123456789012345678, 10).await.unwrap();
+        assert_eq!(resp["linked"], serde_json::Value::Bool(false));
+    }
+
+    #[tokio::test]
+    async fn wm_cannot_reach_the_mail_path() {
+        let cfg = make_cfg("http://127.0.0.1:9".to_owned(), "f/**", 10, 60);
+        assert_eq!(
+            cfg.run("f/mail/discord_threads", &[], &discord_ctx()).await,
+            Err(RunError::PathNotAllowed)
+        );
     }
 
     #[tokio::test]

@@ -5,7 +5,8 @@ use jedi::entity::github::GitHubClient;
 use poise::serenity_prelude as serenity;
 use tracing::{debug, info, warn};
 
-use crate::discord::github::resolve_github_token;
+use crate::discord::github::{GitHubAction, resolve_github_token};
+use crate::discord::gitlab;
 use crate::state::AppState;
 
 const DIRECTION: &str = "discord_to_github";
@@ -30,9 +31,8 @@ fn delete_mode_hard() -> bool {
 const FINALIZE_ATTEMPTS: u32 = 3;
 
 /// Record the posted GitHub comment id against the mirror row, retrying a few
-/// times. If the comment lands but the mapping never finalizes, the lease keeps
-/// the placeholder unfinalized and a much-later redelivery could double-post;
-/// the bounded retry closes that window for transient RPC blips.
+/// times: while the mapping is unfinalized the forward echo guard cannot see the
+/// comment, and an edit or delete of the message does not reach it.
 async fn finalize_mirror(app: &Arc<AppState>, message_id: i64, comment_id: i64) {
     for attempt in 1..=FINALIZE_ATTEMPTS {
         match app
@@ -54,7 +54,7 @@ async fn finalize_mirror(app: &Arc<AppState>, message_id: i64, comment_id: i64) 
 }
 
 async fn github_client_for(app: &Arc<AppState>, guild_id: u64) -> Option<GitHubClient> {
-    let token = resolve_github_token(Some(guild_id)).await?;
+    let token = resolve_github_token(Some(guild_id), GitHubAction::Write).await?;
     let client = GitHubClient::new(&token).with_policy(app.github_repo_policy.clone());
     let client = match std::env::var("GITHUB_API_BASE_URL") {
         Ok(url) if !url.is_empty() => client.with_base_url(&url),
@@ -150,30 +150,47 @@ pub async fn handle_reverse_message(message: &serenity::Message, app: &Arc<AppSt
         }
     }
 
-    let Some(client) = github_client_for(app, guild_id.get()).await else {
-        warn!(
-            counter = "pipe_gh_reverse_skipped_auth",
-            guild = guild_id.get(),
-            number = issue.number,
-            "gh reverse: no guild PAT, skipping"
-        );
-        return;
+    let posted = if gitlab::is_gitlab(&issue.owner, &issue.repo) {
+        let Some(notes) = gitlab::GitlabClient::from_env() else {
+            warn!(
+                counter = "pipe_gh_reverse_skipped_auth",
+                number = issue.number,
+                "gh reverse: no GITLAB_TOKEN, skipping"
+            );
+            return;
+        };
+        notes
+            .create(&issue.owner, &issue.repo, issue.number, &body)
+            .await
+            .map_err(|e| e.to_string())
+    } else {
+        let Some(client) = github_client_for(app, guild_id.get()).await else {
+            warn!(
+                counter = "pipe_gh_reverse_skipped_auth",
+                guild = guild_id.get(),
+                number = issue.number,
+                "gh reverse: no guild PAT, skipping"
+            );
+            return;
+        };
+        client
+            .create_comment(&issue.owner, &issue.repo, issue.number as u64, &body)
+            .await
+            .map(|c| c.id as i64)
+            .map_err(|e| e.to_string())
     };
 
-    match client
-        .create_comment(&issue.owner, &issue.repo, issue.number as u64, &body)
-        .await
-    {
-        Ok(c) => {
-            finalize_mirror(app, message_id, c.id as i64).await;
+    match posted {
+        Ok(comment_id) => {
+            finalize_mirror(app, message_id, comment_id).await;
             info!(
                 counter = "pipe_gh_reverse_posted",
                 owner = %issue.owner,
                 repo = %issue.repo,
                 number = issue.number,
                 message_id,
-                comment_id = c.id,
-                "gh reverse: thread reply mirrored to GitHub"
+                comment_id,
+                "gh reverse: thread reply mirrored"
             );
         }
         Err(e) => {
@@ -225,18 +242,36 @@ pub async fn handle_reverse_edit(
     let display = author.unwrap_or_else(|| mirror.author.clone().unwrap_or_default());
     let body = render_comment(&display, &content, &[]);
 
-    let Some(client) = github_client_for(app, guild_id).await else {
-        warn!(
-            counter = "pipe_gh_reverse_skipped_auth",
-            message_id = mid,
-            "gh reverse: no PAT for edit"
-        );
-        return;
+    let updated = if gitlab::is_gitlab(&mirror.owner, &mirror.repo) {
+        let Some(notes) = gitlab::GitlabClient::from_env() else {
+            return;
+        };
+        notes
+            .update(
+                &mirror.owner,
+                &mirror.repo,
+                mirror.number,
+                comment_id,
+                &body,
+            )
+            .await
+            .map_err(|e| e.to_string())
+    } else {
+        let Some(client) = github_client_for(app, guild_id).await else {
+            warn!(
+                counter = "pipe_gh_reverse_skipped_auth",
+                message_id = mid,
+                "gh reverse: no PAT for edit"
+            );
+            return;
+        };
+        client
+            .update_comment(&mirror.owner, &mirror.repo, comment_id as u64, &body)
+            .await
+            .map(|_| ())
+            .map_err(|e| e.to_string())
     };
-    match client
-        .update_comment(&mirror.owner, &mirror.repo, comment_id as u64, &body)
-        .await
-    {
+    match updated {
         Ok(_) => info!(
             counter = "pipe_gh_reverse_edited",
             message_id = mid,
@@ -278,25 +313,49 @@ pub async fn handle_reverse_delete(
     let Some(guild_id) = guild_for_thread(app, channel_id).await else {
         return;
     };
-    let Some(client) = github_client_for(app, guild_id).await else {
-        warn!(
-            counter = "pipe_gh_reverse_skipped_auth",
-            message_id = mid,
-            "gh reverse: no PAT for delete"
-        );
-        return;
-    };
-
-    let outcome = if delete_mode_hard() {
-        client
-            .delete_comment(&mirror.owner, &mirror.repo, comment_id as u64)
-            .await
-            .map(|_| "deleted")
+    let outcome = if gitlab::is_gitlab(&mirror.owner, &mirror.repo) {
+        let Some(notes) = gitlab::GitlabClient::from_env() else {
+            return;
+        };
+        if delete_mode_hard() {
+            notes
+                .delete(&mirror.owner, &mirror.repo, mirror.number, comment_id)
+                .await
+                .map(|_| "deleted")
+        } else {
+            notes
+                .update(
+                    &mirror.owner,
+                    &mirror.repo,
+                    mirror.number,
+                    comment_id,
+                    TOMBSTONE,
+                )
+                .await
+                .map(|_| "tombstoned")
+        }
+        .map_err(|e| e.to_string())
     } else {
-        client
-            .update_comment(&mirror.owner, &mirror.repo, comment_id as u64, TOMBSTONE)
-            .await
-            .map(|_| "tombstoned")
+        let Some(client) = github_client_for(app, guild_id).await else {
+            warn!(
+                counter = "pipe_gh_reverse_skipped_auth",
+                message_id = mid,
+                "gh reverse: no PAT for delete"
+            );
+            return;
+        };
+        if delete_mode_hard() {
+            client
+                .delete_comment(&mirror.owner, &mirror.repo, comment_id as u64)
+                .await
+                .map(|_| "deleted")
+        } else {
+            client
+                .update_comment(&mirror.owner, &mirror.repo, comment_id as u64, TOMBSTONE)
+                .await
+                .map(|_| "tombstoned")
+        }
+        .map_err(|e| e.to_string())
     };
 
     match outcome {

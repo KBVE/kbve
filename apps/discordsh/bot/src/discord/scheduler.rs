@@ -10,7 +10,7 @@ use tracing::{debug, error, info};
 
 use super::embeds::notice_board_embed::{build_notice_board_summary, notices_from_stale};
 use super::embeds::task_board_embed::{build_task_board_embed, tasks_from_issues};
-use super::github::resolve_github_token;
+use super::github::{GitHubAction, resolve_github_token};
 use crate::state::AppState;
 
 /// Default interval between scheduled posts (6 hours).
@@ -135,7 +135,7 @@ async fn post_boards(
         .ok_or("Bot HTTP client not available")?;
 
     // Resolve GitHub token (env-only, no guild context for scheduled posts)
-    let token = resolve_github_token(None)
+    let token = resolve_github_token(None, GitHubAction::Read)
         .await
         .ok_or("No GitHub token available for scheduled board posts")?;
 

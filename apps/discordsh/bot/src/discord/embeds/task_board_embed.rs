@@ -169,7 +169,7 @@ fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
     } else {
-        format!("{}…", &s[..max - 1])
+        format!("{}…", &s[..s.floor_char_boundary(max - 1)])
     }
 }
 
@@ -177,11 +177,14 @@ fn truncate_value(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
     } else {
-        let truncated = &s[..max.saturating_sub(20)];
+        let truncated = &s[..s.floor_char_boundary(max.saturating_sub(20))];
         // Try to cut at a newline boundary
         match truncated.rfind('\n') {
             Some(pos) => format!("{}\n*…and more*", &truncated[..pos]),
-            None => format!("{}…", &truncated[..max.saturating_sub(2)]),
+            None => format!(
+                "{}…",
+                &truncated[..truncated.floor_char_boundary(max.saturating_sub(2))]
+            ),
         }
     }
 }
@@ -353,6 +356,12 @@ mod tests {
     #[test]
     fn truncate_short() {
         assert_eq!(truncate("short", 100), "short");
+    }
+
+    #[test]
+    fn truncate_cuts_on_a_char_boundary() {
+        let title = format!("{}— tail", "a".repeat(8));
+        assert_eq!(truncate(&title, 10), format!("{}…", "a".repeat(8)));
     }
 
     #[test]

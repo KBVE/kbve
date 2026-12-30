@@ -6814,7 +6814,7 @@ dependencies = [
 
 [[package]]
 name = "discordsh-bot"
-version = "0.1.35"
+version = "0.1.38"
 dependencies = [
  "anyhow",
  "askama",
@@ -6831,14 +6831,16 @@ dependencies = [
  "bevy_pathfinder",
  "bevy_quests",
  "bevy_skills",
- "chrono",
  "dashmap 6.2.1",
  "dotenvy",
  "globset",
  "jedi",
+ "jiff 1.1.1",
  "kbve",
+ "kbve-proto",
  "lru 0.18.1",
  "poise",
+ "prost 0.14.4",
  "rand 0.10.2",
  "rand_chacha 0.10.0",
  "reqwest 0.13.4",
@@ -6846,6 +6848,7 @@ dependencies = [
  "serde_json",
  "serenity",
  "serial_test",
+ "shieldwall",
  "sysinfo 0.38.4",
  "thiserror 2.0.27",
  "tikv-jemallocator",

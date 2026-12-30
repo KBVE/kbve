@@ -249,7 +249,6 @@ projects:
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
         devops-e2e: 'packages/npm/devops-e2e'
-        discordsh-bot-e2e: 'apps/discordsh/bot/e2e'
         droid-e2e: 'packages/npm/droid-e2e'
         firecracker-ctl-e2e: 'services/firecracker/e2e'
         khashvault-e2e: 'packages/npm/khashvault-e2e'
