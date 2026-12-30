@@ -236,15 +236,9 @@ fn run(
                 continue;
             }
 
-            let url = format!(
-                "{}?game={}&token={}",
-                config.host,
-                config.game,
-                urlencode(&token)
-            );
             let (frames_tx, frames_rx) = unbounded_channel::<ChatFrame>();
             let outcome = pump(
-                &url,
+                &token,
                 &config,
                 &sender,
                 frames_rx,
@@ -294,7 +288,7 @@ enum Pump {
 
 #[allow(clippy::too_many_arguments)]
 async fn pump(
-    url: &str,
+    token: &str,
     config: &ChatConfig,
     sender: &str,
     mut frames_rx: tokio::sync::mpsc::UnboundedReceiver<ChatFrame>,
@@ -305,7 +299,11 @@ async fn pump(
 ) -> Pump {
     use tokio_tungstenite::tungstenite::Message;
 
-    let connect = tokio::time::timeout(CONNECT_TIMEOUT, tokio_tungstenite::connect_async(url));
+    let request = match upgrade_request(config, token) {
+        Ok(r) => r,
+        Err(reason) => return Pump::Closed(reason),
+    };
+    let connect = tokio::time::timeout(CONNECT_TIMEOUT, tokio_tungstenite::connect_async(request));
     tokio::pin!(connect);
     let socket = loop {
         tokio::select! {
@@ -388,18 +386,23 @@ async fn sleep_or_stop(seconds: f64, commands: &mut tokio::sync::mpsc::Unbounded
     }
 }
 
-/// Percent-encodes everything a JWT may carry that a query string may not.
-fn urlencode(raw: &str) -> String {
-    let mut out = String::with_capacity(raw.len());
-    for b in raw.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(b as char)
-            }
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
+/// The upgrade for a game's room, signed in by header so no URL holds the token.
+fn upgrade_request(
+    config: &ChatConfig,
+    token: &str,
+) -> Result<tokio_tungstenite::tungstenite::handshake::client::Request, Disconnect> {
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    use tokio_tungstenite::tungstenite::http::{HeaderValue, header::AUTHORIZATION};
+
+    let mut request = format!("{}?game={}", config.host, config.game)
+        .into_client_request()
+        .map_err(|_| Disconnect::Handshake)?;
+    let mut bearer: HeaderValue = format!("Bearer {token}")
+        .parse()
+        .map_err(|_| Disconnect::Refused)?;
+    bearer.set_sensitive(true);
+    request.headers_mut().insert(AUTHORIZATION, bearer);
+    Ok(request)
 }
 
 #[cfg(test)]
@@ -481,9 +484,18 @@ mod tests {
     }
 
     #[test]
-    fn a_token_is_safe_to_put_in_a_query_string() {
-        assert_eq!(urlencode("a.b-c_d~e"), "a.b-c_d~e");
-        assert_eq!(urlencode("a+b/c=d&e"), "a%2Bb%2Fc%3Dd%26e");
+    fn the_token_travels_in_a_header_and_never_in_the_url() {
+        let config = ChatConfig::default();
+        let request = upgrade_request(&config, "a.b.c").unwrap();
+        assert_eq!(request.uri().query(), Some("game=friendslop"));
+        let bearer = &request.headers()["authorization"];
+        assert_eq!(bearer, "Bearer a.b.c");
+        assert!(bearer.is_sensitive());
+        assert!(!format!("{request:?}").contains("a.b.c"));
+        assert_eq!(
+            upgrade_request(&config, "a\nb").err(),
+            Some(Disconnect::Refused)
+        );
     }
 
     #[test]
@@ -499,11 +511,14 @@ mod wire_tests {
     use super::*;
     use axum::Router;
     use axum::extract::ws::{Message as AxumMessage, WebSocket, WebSocketUpgrade};
+    use axum::http::{HeaderMap, Uri, header::AUTHORIZATION};
     use axum::response::IntoResponse;
     use axum::routing::get;
     use std::time::Instant;
 
-    async fn gateway(ws: WebSocketUpgrade) -> impl IntoResponse {
+    async fn gateway(ws: WebSocketUpgrade, uri: Uri, headers: HeaderMap) -> impl IntoResponse {
+        assert_eq!(uri.query(), Some("game=friendslop"));
+        assert_eq!(headers[AUTHORIZATION], "Bearer token");
         ws.on_upgrade(|mut socket: WebSocket| async move {
             while let Some(Ok(msg)) = socket.recv().await {
                 if let AxumMessage::Text(text) = msg {
