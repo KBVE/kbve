@@ -142,7 +142,7 @@ pub fn build(private_key: [u8; 32], game_addr: SocketAddr, players: PlayerCount)
 
 /// Open the game port.
 fn start_listening(mut commands: Commands, key: Res<NetcodeKey>, addr: Res<GameAddr>) {
-    use lightyear::websocket::prelude::server::*;
+    use lightyear::websocket::prelude::endpoint::*;
 
     // Plaintext on purpose. The pod sits behind the Cilium gateway, which
     // terminates TLS and speaks `ws://` to the backend -- the same shape the
@@ -154,6 +154,7 @@ fn start_listening(mut commands: Commands, key: Res<NetcodeKey>, addr: Res<GameA
 
     let server = commands
         .spawn((
+            Server,
             NetcodeServer::new(NetcodeConfig {
                 protocol_id: MMORPG_PROTOCOL_ID,
                 private_key: key.0,
@@ -161,7 +162,7 @@ fn start_listening(mut commands: Commands, key: Res<NetcodeKey>, addr: Res<GameA
                 ..Default::default()
             }),
             LocalAddr(addr.0),
-            WebSocketServerIo { config },
+            WebSocketEndpoint { config },
         ))
         .id();
 
@@ -349,7 +350,7 @@ fn stand_on_ground(time: Res<Time<Fixed>>, mut bodies: Query<Standing, IsABody>)
 /// lightyear wants a `ReplicationSender` on the connection entity before the
 /// connection completes; adding it when the link appears is the documented
 /// order.
-fn on_link(trigger: On<Add, LinkOf>, mut commands: Commands) {
+fn on_link(trigger: On<Add<LinkOf>>, mut commands: Commands) {
     commands.entity(trigger.entity).insert(ReplicationSender);
 }
 
@@ -358,7 +359,7 @@ fn on_link(trigger: On<Add, LinkOf>, mut commands: Commands) {
 /// The name comes out of the token's signed `user_data`, so a client cannot ask
 /// to be someone else, and a guest is simply a token that said so.
 fn on_connected(
-    trigger: On<Add, Connected>,
+    trigger: On<Add<Connected>>,
     mut commands: Commands,
     server: Option<Res<ServerEntity>>,
     tokens: Query<&TokenUserData>,
@@ -434,7 +435,7 @@ fn on_connected(
 /// Without this a tester who closes the tab leaves a body standing in the world
 /// for everyone else, and the next join spawns beside a crowd of ghosts.
 fn on_disconnected(
-    trigger: On<Add, Disconnected>,
+    trigger: On<Add<Disconnected>>,
     mut commands: Commands,
     characters: Query<(Entity, &OwnedBy, &PlayerName)>,
     players: Res<PlayerCount>,
