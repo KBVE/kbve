@@ -5,6 +5,7 @@ crates/holy-derive
 crates/kbve-proto
 crates/embeddb-derive
 docker/
+crates/holy
 packages/chat
 packages/droid
 packages/proto-zod

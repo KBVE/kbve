@@ -18,6 +18,7 @@ live. Nothing in this repo deploys to production yet.
 | `crates/embeddb-derive` | |
 | `packages/droid`, `packages/chat` | `packages/npm/droid`, `packages/npm/chat` |
 | `packages/proto-zod` (imported as `@kbve/proto`) | `packages/data/codegen/generated` |
+| `crates/holy` | |
 | `tools/labels`, `tools/ci`, `tools/commit`, `.github` | |
 
 Anything not listed as current will be replaced by its GitLab version, so a fix
