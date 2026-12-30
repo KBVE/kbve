@@ -2,7 +2,7 @@
 //!
 //! These were generated into this crate by a build script and committed, so an
 //! ordinary build needed neither protoc nor the schemas -- and could not tell
-//! when the two drifted. They come from `packages/proto` now.
+//! when the two drifted. They come from `schemas/proto` now.
 //!
 //! A spell's school and rarity are no longer spell-local enums. A school is an
 //! elemental affinity and a rarity tier is the same tier an item or an NPC

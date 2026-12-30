@@ -3,8 +3,8 @@
 //! Routing is local: a cell picks its downstream from its own eight neighbours, so two chunks can
 //! never disagree and nothing has to be generated in order.
 
-use bevy::math::{IVec2, Vec2};
 use core::cell::RefCell;
+use glam::{IVec2, Vec2};
 
 use crate::{WORLD_SEED, hash, macro_height};
 

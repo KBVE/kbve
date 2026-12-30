@@ -14,9 +14,11 @@
 
 import {
   AuthError,
+  checkStaffPermissions,
   jsonResponse,
   type JwtClaims,
   requireServiceRole,
+  requireStaffOrServiceRole,
   requireUserToken,
   staffPerm,
 } from "./supabase.ts";
@@ -73,6 +75,29 @@ Deno.test("requireServiceRole rejects every other role", async () => {
     error: string;
   };
   assert(body.error.includes("service_role"), "error names the requirement");
+});
+
+Deno.test("nobody but a signed-in user is asked about as staff", async () => {
+  const real = globalThis.fetch;
+  let asked = 0;
+  globalThis.fetch = () => {
+    asked++;
+    return Promise.resolve(Response.json(1));
+  };
+  try {
+    for (const role of ["anon", undefined]) {
+      assertEquals(
+        await checkStaffPermissions("tok", claims(role)),
+        0,
+        `role ${role}`,
+      );
+      const denied = await requireStaffOrServiceRole("tok", claims(role));
+      assertEquals(denied?.status, 403, `role ${role}`);
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+  assertEquals(asked, 0, "requests sent");
 });
 
 Deno.test("the two guards are mutually exclusive for any single role", () => {

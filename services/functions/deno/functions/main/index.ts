@@ -3,6 +3,8 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import * as jose from "https://deno.land/x/jose@v4.14.4/index.ts";
 import { validateJwtSecret } from "../_shared/env.ts";
 import { logError, logInfo } from "../_shared/logging.ts";
+import { verifyJWT } from "./jwt.ts";
+import { staffGate, staffPermissions, type Verified } from "./staff.ts";
 
 logInfo("main", { event: "function_started" });
 
@@ -22,7 +24,7 @@ const JWKS_URI = Deno.env.get("SUPABASE_JWKS_URI") ||
     ? `${SUPABASE_URL.replace(/\/+$/, "")}/auth/v1/.well-known/jwks.json`
     : "");
 const JWKS = JWKS_URI ? jose.createRemoteJWKSet(new URL(JWKS_URI)) : undefined;
-const PUBLIC_ROUTES = new Set(["health", "gh-webhook"]);
+const PUBLIC_ROUTES = new Set(["health", "gh-webhook", "gl-webhook"]);
 const STAFF_ROUTES = new Set(["argo"]);
 
 const SB_ACCESS_TOKEN_COOKIE = "sb-access-token";
@@ -42,12 +44,14 @@ function readCookieValue(req: Request, name: string): string | null {
   return null;
 }
 
+class MissingCredential extends Error {}
+
 function getAuthToken(req: Request) {
   const authHeader = req.headers.get("authorization");
   if (authHeader) {
     const [bearer, token] = authHeader.split(" ");
     if (bearer !== "Bearer") {
-      throw new Error(`Auth header is not 'Bearer {token}'`);
+      throw new MissingCredential(`Auth header is not 'Bearer {token}'`);
     }
     if (token && token.trim().length > 0) {
       return token.trim();
@@ -55,45 +59,39 @@ function getAuthToken(req: Request) {
   }
   const cookieToken = readCookieValue(req, SB_ACCESS_TOKEN_COOKIE);
   if (cookieToken) return cookieToken;
-  throw new Error("Missing authorization header");
-}
-
-async function verifyJWT(jwt: string): Promise<boolean> {
-  try {
-    const { alg } = jose.decodeProtectedHeader(jwt);
-    if (alg === "HS256") {
-      await jose.jwtVerify(jwt, new TextEncoder().encode(JWT_SECRET));
-    } else if (JWKS) {
-      await jose.jwtVerify(jwt, JWKS);
-    } else {
-      return false;
-    }
-  } catch (err) {
-    logError("main.verifyJWT", err);
-    return false;
-  }
-  return true;
+  throw new MissingCredential("Missing authorization header");
 }
 
 serve(async (req: Request) => {
   const url = new URL(req.url);
   const service_name = url.pathname.split("/")[1];
+  let verified: Verified | null = null;
 
   if (
     req.method !== "OPTIONS" && VERIFY_JWT && !PUBLIC_ROUTES.has(service_name)
   ) {
     try {
       const token = getAuthToken(req);
-      const isValidJWT = await verifyJWT(token);
+      const claims = await verifyJWT(
+        token,
+        { secret: JWT_SECRET, jwks: JWKS },
+        service_name,
+      );
 
-      if (!isValidJWT) {
+      if (!claims) {
         return new Response(JSON.stringify({ msg: "Invalid JWT" }), {
           status: 401,
           headers: { "Content-Type": "application/json" },
         });
       }
+      verified = { token, claims };
     } catch (e) {
-      logError("main.auth", e);
+      // An anonymous request is ordinary traffic, not a fault in this router.
+      if (e instanceof MissingCredential) {
+        logInfo("main.auth", { rejected: e.message });
+      } else {
+        logError("main.auth", e);
+      }
       return new Response(
         JSON.stringify({ msg: "Authentication failed" }),
         {
@@ -114,49 +112,11 @@ serve(async (req: Request) => {
 
   // Staff-only routes: block non-staff, non-service_role before worker boot.
   if (STAFF_ROUTES.has(service_name) && req.method !== "OPTIONS") {
-    try {
-      const token = getAuthToken(req);
-      // Decode payload (already signature-verified above) to read role.
-      const payloadB64 = token.split(".")[1];
-      const payload = JSON.parse(atob(payloadB64));
-
-      if (payload.role !== "service_role") {
-        // Check staff via public.staff_permissions() RPC as the user.
-        const rpcRes = await fetch(
-          `${SUPABASE_URL}/rest/v1/rpc/staff_permissions`,
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              apikey: SUPABASE_ANON_KEY,
-              Authorization: `Bearer ${token}`,
-            },
-            body: "{}",
-          },
-        );
-        const permissions = rpcRes.ok ? await rpcRes.json() : 0;
-        if (typeof permissions !== "number" || permissions <= 0) {
-          return new Response(
-            JSON.stringify({
-              msg: "Access denied: staff or service_role required",
-            }),
-            {
-              status: 403,
-              headers: { "Content-Type": "application/json" },
-            },
-          );
-        }
-      }
-    } catch (e) {
-      logError("main.staffGate", e);
-      return new Response(
-        JSON.stringify({ msg: "Access denied" }),
-        {
-          status: 403,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
-    }
+    const refused = await staffGate(
+      verified,
+      (token) => staffPermissions(token, SUPABASE_URL, SUPABASE_ANON_KEY),
+    );
+    if (refused) return refused;
   }
 
   const servicePath = `/home/deno/functions/${service_name}`;
@@ -184,6 +144,7 @@ serve(async (req: Request) => {
     "gh-admin": ["WEBHOOK_PUBLIC_BASE"],
     "gh-backfill": ["GH_BACKFILL_DEFAULT_GUILD_ID"],
     "gh-webhook": ["GH_WEBHOOK_ALLOWED_REPOS"],
+    "gl-webhook": ["GL_WEBHOOK_SECRET", "GL_WEBHOOK_ALLOWED_PROJECTS"],
     "guild-vault": [],
     mc: [
       "MC_RCON_LOBBY_HOST",
@@ -193,18 +154,11 @@ serve(async (req: Request) => {
       "MC_RCON_SURVIVAL_PORT",
       "MC_RCON_SURVIVAL_PASSWORD",
     ],
-    "user-vault": [],
     "vault-reader": [],
     meme: [],
     ows: ["FIRECRACKER_URL"],
     irc: ["ERGO_IRC_HOST", "ERGO_IRC_PORT"],
     logs: ["CLICKHOUSE_ENDPOINT", "CLICKHOUSE_USER", "CLICKHOUSE_PASSWORD"],
-    wow: [
-      "TC9_MYSQL_HOST",
-      "TC9_MYSQL_PORT",
-      "TC9_MYSQL_USER",
-      "TC9_MYSQL_PASSWORD",
-    ],
     health: [],
   };
   const allowedKeys = new Set([

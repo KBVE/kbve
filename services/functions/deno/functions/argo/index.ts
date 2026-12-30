@@ -99,11 +99,28 @@ async function handleAppStatus(name: string): Promise<Record<string, unknown>> {
   const result = await argoFetch(
     `/api/v1/applications/${encodeURIComponent(name)}`,
   );
+  // The full Application carries its spec, helm values and source repo; a
+  // viewer needs the state, not the configuration.
+  const app = result.body as Record<string, unknown> | undefined;
+  const status = app?.status as Record<string, unknown> | undefined;
+  const health = status?.health as Record<string, unknown> | undefined;
+  const sync = status?.sync as Record<string, unknown> | undefined;
+  const op = status?.operationState as Record<string, unknown> | undefined;
+  const resources = status?.resources as unknown[] | undefined;
   return {
     upstream_status: result.status,
     upstream_elapsed_ms: result.elapsed,
-    upstream_size_bytes: result.size,
-    application: result.body,
+    application: app
+      ? {
+        name: (app.metadata as Record<string, unknown> | undefined)?.name,
+        health: health?.status,
+        sync: sync?.status,
+        revision: sync?.revision,
+        operation_phase: op?.phase,
+        operation_finished_at: op?.finishedAt,
+        resource_count: resources?.length ?? 0,
+      }
+      : null,
   };
 }
 

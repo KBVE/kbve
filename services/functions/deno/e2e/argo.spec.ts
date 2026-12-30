@@ -91,6 +91,17 @@ describe('Argo — Smoke Tests', () => {
 		expect(body.error).toContain('Service unavailable');
 	});
 
+	it('should admit a service_role token whose payload needs base64url', async () => {
+		const token = createJwt({ extraClaims: { name: '~~~???~~~ ???>>>' } });
+		expect(token.split('.')[1]).toMatch(/[-_]/);
+		const res = await fetch(`${BASE_URL}/argo`, {
+			method: 'POST',
+			headers: { ...headers(), Authorization: `Bearer ${token}` },
+			body: JSON.stringify({ command: 'health' }),
+		});
+		expect(res.status).toBe(503);
+	});
+
 	it('should return 503 for applications command (no upstream)', async () => {
 		const res = await fetch(`${BASE_URL}/argo`, {
 			method: 'POST',

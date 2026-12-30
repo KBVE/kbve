@@ -4,6 +4,7 @@
 docker/
 packages/kbve-py
 schemas/
+services/functions/deno
 services/postgres-meta
 tools/ci
 tools/commit

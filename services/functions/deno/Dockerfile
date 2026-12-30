@@ -1,17 +1,15 @@
 # Stage 1: Bake version + function registry into a TypeScript module.
 # Worker isolates run in a sandbox that blocks Deno.readTextFile outside
 # the service path, so the manifest must be an importable module.
-# Version comes from deno.json (developer source of truth).
-# Function registry comes from version.toml.
-FROM alpine:3.21 AS baker
+# Both come from version.toml.
+FROM alpine:3.24 AS baker
 
-COPY ./deno.json /tmp/deno.json
 COPY ./version.toml /tmp/version.toml
 
 RUN set -eu; \
     TOML="/tmp/version.toml"; \
     OUT="/tmp/manifest.ts"; \
-    VERSION=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /tmp/deno.json | head -1); \
+    VERSION=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' "$TOML"); test -n "$VERSION"; \
     FUNCS="["; FIRST=true; NAME=""; LABEL=""; DESC=""; \
     while IFS= read -r line; do \
       case "$line" in \
@@ -36,7 +34,7 @@ RUN set -eu; \
       "$VERSION" "$FUNCS" > "$OUT"
 
 # Stage 2: Production edge-runtime image.
-FROM supabase/edge-runtime:v1.76.2
+FROM supabase/edge-runtime:v1.79.3
 
 COPY ./version.toml /home/deno/version.toml
 COPY ./functions /home/deno/functions

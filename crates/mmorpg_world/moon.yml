@@ -1,12 +1,13 @@
-# The ground both halves of the mmorpg stand on.
-#
-# Pure functions of a world seed, with no bevy systems and no renderer, so the
-# dedicated server can build the same colliders the client walks on without
-# linking a game.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Deterministic terrain: the height field and river network the client and the
+# dedicated server both sample. Determinism is the contract -- the two must
+# agree on the ground without exchanging it.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
 owners:
     defaultOwner: '@h0lybyte'
+
+tags: ['crates']

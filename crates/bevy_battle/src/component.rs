@@ -167,18 +167,25 @@ impl bevy_behavior::Healthed for CombatObservation {
 /// falling back to `roll_new_intent()`'s random table when the tree
 /// returns an empty action list.
 ///
-/// Consumers build the tree using `bevy_behavior` primitives. Example:
+/// Choose healing below half health and otherwise use the normal intent roll.
 ///
-/// ```ignore
+/// ```
 /// use bevy_battle::{BehaviorPolicy, CombatObservation, Intent};
-/// use bevy_behavior::{Sequence, IsHealthLow};
+/// use bevy_behavior::{BehaviorContext, BehaviorNode, NodeStatus};
 ///
-/// let tree = Sequence { children: vec![
-///     Box::new(IsHealthLow { threshold: 10.0 }),
-///     // closure-driven leaf emitting a HealSelf intent
-///     // ...
-/// ]};
-/// BehaviorPolicy(Box::new(tree))
+/// struct Recover;
+/// impl BehaviorNode<CombatObservation, Intent> for Recover {
+///     fn evaluate(&self, seen: &CombatObservation, _: &mut BehaviorContext<'_>)
+///         -> (NodeStatus, Vec<Intent>)
+///     {
+///         if seen.hp < seen.max_hp / 2.0 {
+///             (NodeStatus::Success, vec![Intent::HealSelf { amount: 5 }])
+///         } else {
+///             (NodeStatus::Failure, vec![])
+///         }
+///     }
+/// }
+/// let policy = BehaviorPolicy(Box::new(Recover));
 /// ```
 #[derive(Component)]
 pub struct BehaviorPolicy(pub Box<dyn bevy_behavior::BehaviorNode<CombatObservation, Intent>>);

@@ -5,6 +5,7 @@ import {
   jwtVerify,
 } from "https://deno.land/x/jose@v4.14.4/index.ts";
 import { corsHeaders } from "./cors.ts";
+import { logVerifiedJwt } from "./jwt-log.ts";
 import { logError } from "./logging.ts";
 
 // ---------------------------------------------------------------------------
@@ -50,9 +51,10 @@ export async function parseJwt(token: string): Promise<JwtClaims> {
       if (!JWKS) {
         throw new AuthError("Auth not configured", 500);
       }
-      const { payload } = await jwtVerify(token, JWKS, {
+      const { payload, protectedHeader } = await jwtVerify(token, JWKS, {
         algorithms: ["ES256"],
       });
+      logVerifiedJwt("supabase.jwt", protectedHeader, payload);
       return payload as JwtClaims;
     }
 
@@ -60,7 +62,10 @@ export async function parseJwt(token: string): Promise<JwtClaims> {
       throw new AuthError("Auth not configured", 500);
     }
     const key = new TextEncoder().encode(JWT_SECRET);
-    const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+    const { payload, protectedHeader } = await jwtVerify(token, key, {
+      algorithms: ["HS256"],
+    });
+    logVerifiedJwt("supabase.jwt", protectedHeader, payload);
     return payload as JwtClaims;
   } catch (err) {
     if (err instanceof AuthError) throw err;
@@ -164,11 +169,14 @@ export const staffPerm = {
 
 /**
  * Call public.staff_permissions() RPC as the given user.
- * Returns the integer permission bitmask (0 = not staff).
+ * Returns the integer permission bitmask (0 = not staff). Only a signed-in
+ * user is asked about: the anon key verifies too, and the database refuses it.
  */
 export async function checkStaffPermissions(
   token: string,
+  claims: JwtClaims,
 ): Promise<number> {
+  if (claims.role !== "authenticated") return 0;
   const client = createUserClient(token);
   const { data, error } = await client.rpc("staff_permissions");
   if (error) {
@@ -188,7 +196,7 @@ export async function requireStaffOrServiceRole(
 ): Promise<Response | null> {
   if (claims.role === "service_role") return null;
 
-  const permissions = await checkStaffPermissions(token);
+  const permissions = await checkStaffPermissions(token, claims);
   if (permissions > 0) return null;
 
   return jsonResponse(

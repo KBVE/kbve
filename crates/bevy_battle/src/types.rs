@@ -141,3 +141,21 @@ pub enum Personality {
     Noble,
     Passive,
 }
+
+#[test]
+fn cleansing_includes_non_damaging_debuffs_and_preserves_buffs() {
+    use EffectKind::*;
+    for (effect, damage, cleansable) in [
+        (Poison, 2, true),
+        (Burning, 3, true),
+        (Bleed, 1, true),
+        (Weakened, 0, true),
+        (Stunned, 0, true),
+        (Shielded, 0, false),
+        (Sharpened, 0, false),
+        (Thorns, 0, false),
+    ] {
+        assert_eq!(effect.dot_per_stack(), damage, "{effect:?}");
+        assert_eq!(effect.is_negative(), cleansable, "{effect:?}");
+    }
+}

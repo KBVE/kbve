@@ -10,7 +10,7 @@
 //! to slide along, a pose to keep the feet under, a camera to face. Those shape
 //! a wish before it gets here; this turns a wish into a velocity.
 
-use bevy::math::{Quat, Vec3};
+use glam::{Quat, Vec3};
 
 /// Ground speed with nothing held, and with the run modifier held.
 pub const WALK_SPEED: f32 = 2.2;
