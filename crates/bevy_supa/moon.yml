@@ -12,3 +12,10 @@ owners:
     defaultOwner: '@h0lybyte'
 
 tags: ['crates']
+
+tasks:
+    # Native is the default. Include the session, PKCE and Bevy tests in CI.
+    test:
+        command: 'cargo test --all-features'
+        options:
+            mergeArgs: 'replace'
