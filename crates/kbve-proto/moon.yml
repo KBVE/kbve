@@ -1,17 +1,84 @@
-layer: 'library'
-stack: 'systems'
-toolchains:
-    default: 'rust'
+$schema: 'https://moonrepo.dev/schemas/project.json'
 
-# The generated tree this crate includes is an output of `protobuf:build`, so
-# the dependency is what stops the crate compiling against a stale schema.
-dependsOn:
-    - 'protobuf'
+# The Rust view of schemas/proto. After a schema change:
+#   moon run kbve-proto:generate kbve-proto:descriptor
+# and commit what it wrote under src/.
+layer: 'library'
+language: 'rust'
+stack: 'systems'
 
 owners:
     defaultOwner: '@h0lybyte'
 
-# `crates` is the release lane: a `kbve-proto@<semver>` tag publishes this to
-# crates.io. Nine crates depend on it, so it has to reach the registry before
-# any of them can be published.
 tags: ['crates']
+
+dependsOn:
+    - 'proto'
+
+tasks:
+    # Into .gen, never src/gen: other crates' checks compile src/gen meanwhile.
+    render:
+        command: 'sh crates/kbve-proto/render.sh'
+        toolchains: ['node', 'rust']
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/schemas/proto/kbve/**/*.proto'
+            - 'buf.gen.yaml'
+            - 'prost.opts'
+            - 'render.sh'
+            - '/tools/protoc-gen-prost/**/*'
+        outputs:
+            - '.gen/**/*'
+
+    # Uncached, and src/gen is no output of it, so that moon never restores it.
+    generate:
+        command: 'sh settle.sh .gen src/gen'
+        toolchains: ['system']
+        deps: ['~:render']
+        inputs: ['settle.sh', '.gen/**/*']
+        options:
+            cache: false
+
+    # The descriptor set that reads rows by field name.
+    descriptor:
+        command: >-
+            node_modules/.bin/buf build schemas/proto
+            --exclude-path schemas/proto/meme
+            --exclude-path schemas/proto/kbve/common.proto
+            --exclude-source-info
+            -o crates/kbve-proto/src/descriptor.binpb
+        toolchains: ['node']
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/schemas/proto/kbve/**/*.proto'
+        outputs:
+            - 'src/descriptor.binpb'
+
+    # Fails when src/ was not regenerated after a schema change.
+    check:
+        command: 'sh check.sh'
+        toolchains: ['system']
+        deps: ['~:generate', '~:descriptor']
+        options:
+            cache: false
+
+    build:
+        command: 'cargo build --all-features'
+        deps: ['~:generate', '~:descriptor']
+        options:
+            mergeArgs: 'replace'
+
+    test:
+        command: 'cargo test --all-features'
+        deps: ['~:generate', '~:descriptor']
+        inputs: ['settle.sh', 'render.sh', 'buf.gen.yaml', 'moon.yml']
+        options:
+            mergeArgs: 'replace'
+
+    lint:
+        command: 'cargo clippy --all-features --all-targets -- -D warnings'
+        deps: ['~:generate', '~:descriptor']
+        options:
+            mergeArgs: 'replace'

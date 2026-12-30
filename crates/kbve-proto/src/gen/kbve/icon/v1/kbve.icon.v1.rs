@@ -4,106 +4,126 @@
 /// rendering deterministic across collections.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IconViewBox {
-    #[prost(int32, tag="1")]
+    #[prost(int32, tag = "1")]
     pub min_x: i32,
-    #[prost(int32, tag="2")]
+    #[prost(int32, tag = "2")]
     pub min_y: i32,
-    #[prost(int32, tag="3")]
+    #[prost(int32, tag = "3")]
     pub width: i32,
-    #[prost(int32, tag="4")]
+    #[prost(int32, tag = "4")]
     pub height: i32,
 }
+impl ::prost::Name for IconViewBox {
+const NAME: &'static str = "IconViewBox";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconViewBox".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconViewBox".into() }}
 /// The author's rendering intent. Consumers override at use time.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IconRender {
     /// Hex or CSS keyword. Empty means currentColor.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub fill: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub stroke: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(float, optional, tag="3")]
+    #[prost(float, optional, tag = "3")]
     pub stroke_width: ::core::option::Option<f32>,
     /// "butt", "round" or "square".
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub stroke_cap: ::core::option::Option<::prost::alloc::string::String>,
     /// "miter", "round" or "bevel".
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub stroke_join: ::core::option::Option<::prost::alloc::string::String>,
     /// The source uses currentColor, so CSS can recolour it.
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub uses_current_color: ::core::option::Option<bool>,
     /// Single-colour, and therefore safe to recolour.
-    #[prost(bool, optional, tag="7")]
+    #[prost(bool, optional, tag = "7")]
     pub monochrome: ::core::option::Option<bool>,
     /// Distinct colours in the source: one is mono, two is duotone.
-    #[prost(int32, optional, tag="8")]
+    #[prost(int32, optional, tag = "8")]
     pub color_count: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub background: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for IconRender {
+const NAME: &'static str = "IconRender";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconRender".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconRender".into() }}
 /// Licensing. A field left unset on an Icon inherits from its term, and one
 /// left unset on a term inherits from its collection.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IconLicenseInfo {
-    #[prost(enumeration="IconLicense", tag="1")]
+    #[prost(enumeration = "IconLicense", tag = "1")]
     pub license: i32,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub license_url: ::core::option::Option<::prost::alloc::string::String>,
     /// Inline terms, for CUSTOM and ambiguous cases.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub license_text: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub attribution_required: ::core::option::Option<bool>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub attribution_line: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub author: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub author_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub source_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="9")]
+    #[prost(bool, optional, tag = "9")]
     pub commercial_use: ::core::option::Option<bool>,
-    #[prost(bool, optional, tag="10")]
+    #[prost(bool, optional, tag = "10")]
     pub modifications_allowed: ::core::option::Option<bool>,
 }
+impl ::prost::Name for IconLicenseInfo {
+const NAME: &'static str = "IconLicenseInfo";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconLicenseInfo".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconLicenseInfo".into() }}
 /// Search and indexing hints. Keywords surface in the index; aliases collapse
 /// spellings onto the canonical term.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IconSearch {
     /// e.g. "close", "x" and "dismiss" for one glyph.
-    #[prost(string, repeated, tag="1")]
+    #[prost(string, repeated, tag = "1")]
     pub keywords: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="2")]
+    #[prost(string, repeated, tag = "2")]
     pub aliases: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub primary_category: ::core::option::Option<::prost::alloc::string::String>,
     /// Ranking boost, where one is the default.
-    #[prost(float, optional, tag="4")]
+    #[prost(float, optional, tag = "4")]
     pub search_weight: ::core::option::Option<f32>,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub exclude_from_search: ::core::option::Option<bool>,
 }
+impl ::prost::Name for IconSearch {
+const NAME: &'static str = "IconSearch";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconSearch".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconSearch".into() }}
 /// Pricing and distribution. Absent when the icon is internal only.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IconOfferingInfo {
-    #[prost(enumeration="IconOffering", tag="1")]
+    #[prost(enumeration = "IconOffering", tag = "1")]
     pub offering: i32,
     /// Cents of the currency below. Zero is free.
-    #[prost(int32, optional, tag="2")]
+    #[prost(int32, optional, tag = "2")]
     pub price_cents: ::core::option::Option<i32>,
     /// ISO 4217, defaulting to USD.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub currency_code: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub download_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub purchase_url: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="6")]
+    #[prost(bool, optional, tag = "6")]
     pub requires_account: ::core::option::Option<bool>,
-    #[prost(int32, optional, tag="7")]
+    #[prost(int32, optional, tag = "7")]
     pub download_count: ::core::option::Option<i32>,
 }
+impl ::prost::Name for IconOfferingInfo {
+const NAME: &'static str = "IconOfferingInfo";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconOfferingInfo".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconOfferingInfo".into() }}
 /// One visual rendering of a term.
 ///
 /// The term carries the meaning - its name, categories, search hints and licence
@@ -112,167 +132,183 @@ pub struct IconOfferingInfo {
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Icon {
     /// Variant slug, scoped to its term, e.g. "outline" or "filled-bold".
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub r#ref: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub label: ::core::option::Option<::prost::alloc::string::String>,
     /// Present only when the variant needs identity of its own.
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
-    #[prost(enumeration="IconStyle", tag="4")]
+    #[prost(enumeration = "IconStyle", tag = "4")]
     pub style: i32,
-    #[prost(enumeration="IconFormat", tag="5")]
+    #[prost(enumeration = "IconFormat", tag = "5")]
     pub format: i32,
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub collection_ref: ::core::option::Option<::prost::alloc::string::String>,
     /// Inline markup, preferred: it can be searched and recoloured in place.
-    #[prost(string, optional, tag="7")]
+    #[prost(string, optional, tag = "7")]
     pub svg_body: ::core::option::Option<::prost::alloc::string::String>,
     /// Path used when the markup is not inlined.
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub svg_path: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="9")]
+    #[prost(string, optional, tag = "9")]
     pub raster_path: ::core::option::Option<::prost::alloc::string::String>,
     /// For ICON_FORMAT_FONT.
-    #[prost(string, optional, tag="10")]
+    #[prost(string, optional, tag = "10")]
     pub font_family: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="11")]
+    #[prost(string, optional, tag = "11")]
     pub font_glyph: ::core::option::Option<::prost::alloc::string::String>,
     /// Embedded binary. Use sparingly.
-    #[prost(bytes="vec", optional, tag="12")]
+    #[prost(bytes = "vec", optional, tag = "12")]
     pub raw_bytes: ::core::option::Option<::prost::alloc::vec::Vec<u8>>,
-    #[prost(message, optional, tag="13")]
+    #[prost(message, optional, tag = "13")]
     pub viewbox: ::core::option::Option<IconViewBox>,
-    #[prost(message, optional, tag="14")]
+    #[prost(message, optional, tag = "14")]
     pub render: ::core::option::Option<IconRender>,
-    #[prost(int32, repeated, tag="15")]
+    #[prost(int32, repeated, tag = "15")]
     pub recommended_sizes: ::prost::alloc::vec::Vec<i32>,
     /// Override the term's defaults.
-    #[prost(message, optional, tag="16")]
+    #[prost(message, optional, tag = "16")]
     pub license: ::core::option::Option<IconLicenseInfo>,
-    #[prost(message, optional, tag="17")]
+    #[prost(message, optional, tag = "17")]
     pub offering: ::core::option::Option<IconOfferingInfo>,
-    #[prost(string, optional, tag="18")]
+    #[prost(string, optional, tag = "18")]
     pub aria_label: ::core::option::Option<::prost::alloc::string::String>,
     /// SVG role attribute, e.g. "img".
-    #[prost(string, optional, tag="19")]
+    #[prost(string, optional, tag = "19")]
     pub role: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="20")]
+    #[prost(string, optional, tag = "20")]
     pub credits: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="21")]
+    #[prost(message, optional, tag = "21")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="22")]
+    #[prost(message, optional, tag = "22")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="23")]
+    #[prost(string, optional, tag = "23")]
     pub version: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="24")]
+    #[prost(bool, optional, tag = "24")]
     pub drafted: ::core::option::Option<bool>,
-    #[prost(message, repeated, tag="25")]
+    #[prost(message, repeated, tag = "25")]
     pub extensions: ::prost::alloc::vec::Vec<super::super::common::v1::Extension>,
     /// Faceting specific to this rendering, e.g. "thin-stroke" or "game-hud",
     /// supplementing the term's own tags.
-    #[prost(string, repeated, tag="26")]
+    #[prost(string, repeated, tag = "26")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Palette or mood, orthogonal to style, e.g. "ocean" or "noir".
-    #[prost(string, repeated, tag="27")]
+    #[prost(string, repeated, tag = "27")]
     pub themes: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Icon {
+const NAME: &'static str = "Icon";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.Icon".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.Icon".into() }}
 /// A concept, such as "sword" or "arrow-right", holding every rendering of it.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IconTerm {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// URL-safe slug, e.g. "arrow-right".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub r#ref: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
     /// Shared by every variant of the term.
-    #[prost(string, repeated, tag="6")]
+    #[prost(string, repeated, tag = "6")]
     pub categories: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, repeated, tag="7")]
+    #[prost(string, repeated, tag = "7")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="8")]
+    #[prost(string, optional, tag = "8")]
     pub primary_category: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub search: ::core::option::Option<IconSearch>,
     /// Inherited by every variant that does not override them.
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub default_license: ::core::option::Option<IconLicenseInfo>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub default_offering: ::core::option::Option<IconOfferingInfo>,
     /// Sibling concepts, for "see also" lists and ranking hints.
-    #[prost(string, repeated, tag="12")]
+    #[prost(string, repeated, tag = "12")]
     pub related_term_refs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="13")]
+    #[prost(message, repeated, tag = "13")]
     pub icons: ::prost::alloc::vec::Vec<Icon>,
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub credits: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, optional, tag="15")]
+    #[prost(message, optional, tag = "15")]
     pub created_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(message, optional, tag="16")]
+    #[prost(message, optional, tag = "16")]
     pub updated_at: ::core::option::Option<::prost_types::Timestamp>,
-    #[prost(string, optional, tag="17")]
+    #[prost(string, optional, tag = "17")]
     pub version: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="18")]
+    #[prost(bool, optional, tag = "18")]
     pub drafted: ::core::option::Option<bool>,
-    #[prost(message, repeated, tag="19")]
+    #[prost(message, repeated, tag = "19")]
     pub extensions: ::prost::alloc::vec::Vec<super::super::common::v1::Extension>,
 }
+impl ::prost::Name for IconTerm {
+const NAME: &'static str = "IconTerm";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconTerm".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconTerm".into() }}
 /// A pack of icons sharing a style, viewport, licence and author. Terms cite a
 /// collection and inherit any licence field they leave unset.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IconCollection {
-    #[prost(message, optional, tag="1")]
+    #[prost(message, optional, tag = "1")]
     pub id: ::core::option::Option<super::super::r#type::v1::Ulid>,
     /// Slug, e.g. "ocean-kit".
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub r#ref: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub name: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub description: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub homepage: ::core::option::Option<::prost::alloc::string::String>,
     /// Variant used as the collection thumbnail.
-    #[prost(string, optional, tag="6")]
+    #[prost(string, optional, tag = "6")]
     pub cover_icon_ref: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(enumeration="IconStyle", optional, tag="7")]
+    #[prost(enumeration = "IconStyle", optional, tag = "7")]
     pub primary_style: ::core::option::Option<i32>,
-    #[prost(message, optional, tag="8")]
+    #[prost(message, optional, tag = "8")]
     pub default_viewbox: ::core::option::Option<IconViewBox>,
-    #[prost(message, optional, tag="9")]
+    #[prost(message, optional, tag = "9")]
     pub default_render: ::core::option::Option<IconRender>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub license: ::core::option::Option<IconLicenseInfo>,
-    #[prost(message, optional, tag="11")]
+    #[prost(message, optional, tag = "11")]
     pub offering: ::core::option::Option<IconOfferingInfo>,
-    #[prost(string, repeated, tag="12")]
+    #[prost(string, repeated, tag = "12")]
     pub tags: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     /// Denormalised counts; the registry is the authority.
-    #[prost(int32, optional, tag="13")]
+    #[prost(int32, optional, tag = "13")]
     pub icon_count: ::core::option::Option<i32>,
-    #[prost(int32, optional, tag="14")]
+    #[prost(int32, optional, tag = "14")]
     pub term_count: ::core::option::Option<i32>,
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub version: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(bool, optional, tag="16")]
+    #[prost(bool, optional, tag = "16")]
     pub drafted: ::core::option::Option<bool>,
 }
+impl ::prost::Name for IconCollection {
+const NAME: &'static str = "IconCollection";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconCollection".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconCollection".into() }}
 /// Every term and collection, as shipped to clients.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct IconRegistry {
-    #[prost(message, optional, tag="3")]
+    #[prost(message, optional, tag = "3")]
     pub meta: ::core::option::Option<super::super::common::v1::RegistryMeta>,
-    #[prost(message, repeated, tag="1")]
+    #[prost(message, repeated, tag = "1")]
     pub terms: ::prost::alloc::vec::Vec<IconTerm>,
-    #[prost(message, repeated, tag="2")]
+    #[prost(message, repeated, tag = "2")]
     pub collections: ::prost::alloc::vec::Vec<IconCollection>,
 }
+impl ::prost::Name for IconRegistry {
+const NAME: &'static str = "IconRegistry";
+const PACKAGE: &'static str = "kbve.icon.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.icon.v1.IconRegistry".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.icon.v1.IconRegistry".into() }}
 /// Visual style. Most packs ship several stroke and fill variants of one glyph,
 /// and each variant is its own Icon beneath a term.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]

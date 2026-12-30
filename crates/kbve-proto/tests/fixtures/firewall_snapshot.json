@@ -1,0 +1,76 @@
+{
+	"version": 42,
+	"generated_at": "2026-11-28T09:00:00Z",
+	"normalization": 1,
+	"bans": [
+		{
+			"id": "0b9d7f0e-5d2a-4c1e-9a51-3c1f2e8d7a10",
+			"subject": { "kind": "FIREWALL_SUBJECT_KIND_USER", "value": "5f1c2b3a-0d4e-4f6a-8b7c-9d0e1f2a3b4c" },
+			"surface": "FIREWALL_SURFACE_GLOBAL",
+			"effect": "FIREWALL_BAN_EFFECT_BAN",
+			"public_reason": "spam",
+			"expires_at": "2026-12-05T08:00:00Z"
+		},
+		{
+			"id": "7a3e1c55-2b6d-4e8f-a0b1-c2d3e4f5a6b7",
+			"subject": { "kind": "FIREWALL_SUBJECT_KIND_IP", "value": "203.0.113.0/24" },
+			"surface": "FIREWALL_SURFACE_GLOBAL",
+			"effect": "FIREWALL_BAN_EFFECT_MUTE"
+		}
+	],
+	"words": [
+		{
+			"id": "c1d2e3f4-a5b6-4c7d-8e9f-0a1b2c3d4e5f",
+			"pattern": "badword",
+			"match_kind": "FIREWALL_MATCH_KIND_SUBSTRING",
+			"category": "FIREWALL_WORD_CATEGORY_PROFANITY",
+			"action": "FIREWALL_WORD_ACTION_BLOCK",
+			"surfaces": ["FIREWALL_SURFACE_CHAT", "FIREWALL_SURFACE_PROFILE"],
+			"exceptions": ["notabadwordatall"]
+		},
+		{
+			"id": "d2e3f4a5-b6c7-4d8e-9f0a-1b2c3d4e5f6a",
+			"pattern": "discord\\.gg|://",
+			"match_kind": "FIREWALL_MATCH_KIND_REGEX",
+			"category": "FIREWALL_WORD_CATEGORY_LINK",
+			"action": "FIREWALL_WORD_ACTION_BLOCK"
+		}
+	],
+	"limits": [
+		{
+			"surface": "FIREWALL_SURFACE_CHAT",
+			"name": "send",
+			"key": "FIREWALL_SUBJECT_KIND_NICK",
+			"kind": "FIREWALL_LIMIT_KIND_WINDOW",
+			"window_secs": 10,
+			"steps": [
+				{ "max": 10, "action": "FIREWALL_LIMIT_ACTION_THROTTLE" },
+				{ "max": 30, "action": "FIREWALL_LIMIT_ACTION_KICK" }
+			]
+		},
+		{
+			"surface": "FIREWALL_SURFACE_API",
+			"name": "lookup",
+			"key": "FIREWALL_SUBJECT_KIND_IP",
+			"kind": "FIREWALL_LIMIT_KIND_WINDOW",
+			"window_secs": 60,
+			"steps": [{ "max": 20, "action": "FIREWALL_LIMIT_ACTION_REFUSE" }],
+			"count_refused_only": true
+		},
+		{
+			"surface": "FIREWALL_SURFACE_API",
+			"name": "lookup",
+			"key": "FIREWALL_SUBJECT_KIND_USER",
+			"kind": "FIREWALL_LIMIT_KIND_WINDOW",
+			"window_secs": 60,
+			"steps": [{ "max": 600, "action": "FIREWALL_LIMIT_ACTION_THROTTLE" }]
+		},
+		{
+			"surface": "FIREWALL_SURFACE_BBS",
+			"name": "connect",
+			"key": "FIREWALL_SUBJECT_KIND_IP",
+			"kind": "FIREWALL_LIMIT_KIND_CONCURRENT",
+			"steps": [{ "max": 4, "action": "FIREWALL_LIMIT_ACTION_REFUSE" }]
+		}
+	]
+}

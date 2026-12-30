@@ -1,0 +1,253 @@
+# protoc-gen-prost's options for crates/kbve-proto, one per line, joined with
+# commas by tools/protoc-gen-prost. A line holds no comma: parameters are comma
+# separated, so two derives are two attributes in one line.
+#
+# The type_attribute lines reproduce what the per-crate build.rs scripts did
+# with prost_build. They are scoped rather than global because serde cannot
+# be derived on every type here: GroqRequestBody and GroqResponse hold a
+# google.protobuf.Struct, and prost-types does not implement Serialize for
+# it, so a blanket rule stops the crate compiling. The four groq types named
+# individually are the four that carry no well-known type.
+#
+# Field rules name `Message.field`, a suffix prost matches; a bare field name
+# is a suffix of every package's field of that name.
+
+# prost::Name on every message, so the `json` feature can find a
+# type's descriptor from the type alone.
+enable_type_names
+type_attribute=.kbve.jedi.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.redis.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# firecracker-ctl's /vm and /fc JSON and the wallet's deployment
+# history. Enum fields go through crate::enum_text, so they read and
+# write the lowercase value name the wire and proto-zod use rather
+# than a number. The Timestamp fields are skipped for the reason
+# given at RegistryMeta.generated_at below.
+type_attribute=.kbve.vm.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+field_attribute=VmUsageEvent.started_at=#[serde(skip)]
+field_attribute=VmUsageEvent.ended_at=#[serde(skip)]
+field_attribute=Quota.resets_at=#[serde(skip)]
+field_attribute=VmWorkflowRun.started_at=#[serde(skip)]
+field_attribute=VmWorkflowRun.ended_at=#[serde(skip)]
+message_attribute=EndpointHttpConfig=#[serde(default)]
+message_attribute=EndpointRateLimit=#[serde(default)]
+field_attribute=VmSpec.env=#[serde(default)]
+field_attribute=VmSpec.packages=#[serde(default)]
+field_attribute=DeployEndpointRequest.env=#[serde(default)]
+field_attribute=VmInfo.status=#[serde(with="crate::et::vm_status")]
+field_attribute=VmResult.status=#[serde(with="crate::et::vm_status")]
+field_attribute=PersistentEndpoint.status=#[serde(with="crate::et::endpoint_status")]
+field_attribute=PersistentEndpoint.visibility=#[serde(with="crate::et::endpoint_visibility")]
+field_attribute=DeployEndpointRequest.visibility=#[serde(default)]#[serde(with="crate::et::endpoint_visibility::option")]
+field_attribute=VncControlRequest.action=#[serde(with="crate::et::vnc_action")]
+field_attribute=Machine.kind=#[serde(with="crate::et::machine_kind")]
+field_attribute=Machine.status=#[serde(with="crate::et::machine_status")]
+field_attribute=MachineCard.kind=#[serde(with="crate::et::machine_kind")]
+field_attribute=MachineCard.status=#[serde(with="crate::et::machine_status")]
+field_attribute=MachineCard.caps=#[serde(default)]
+btree_map=.kbve.vm.v1.EndpointHttpConfig.inject_request_headers
+# The wallet's JSON; prost-types' Timestamp has no serde.
+type_attribute=.kbve.wallet.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+field_attribute=Account.created_at=#[serde(skip)]
+field_attribute=Balance.updated_at=#[serde(skip)]
+field_attribute=LedgerEntry.created_at=#[serde(skip)]
+field_attribute=CouponTemplate.created_at=#[serde(skip)]
+field_attribute=Coupon.granted_at=#[serde(skip)]
+field_attribute=Coupon.expires_at=#[serde(skip)]
+field_attribute=Coupon.redeemed_at=#[serde(skip)]
+field_attribute=Coupon.revoked_at=#[serde(skip)]
+field_attribute=AuditLogEntry.created_at=#[serde(skip)]
+field_attribute=MarketListing.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=MarketListingDetail.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=MarketMyListing.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=MarketListingDetail.listing_status=#[serde(with="crate::et::listing_status")]
+field_attribute=MarketMyListing.listing_status=#[serde(with="crate::et::listing_status")]
+field_attribute=MarketMyBid.bid_status=#[serde(with="crate::et::bid_status")]
+field_attribute=ListingBid.status=#[serde(with="crate::et::bid_status")]
+message_attribute=wallet.v1.ItemRef=#[serde(deny_unknown_fields)]
+field_attribute=wallet.v1.ItemRef.id=#[serde(with="crate::jt::text_or_number")]
+field_attribute=wallet.v1.ItemRef.nbt_json=#[serde(rename="nbt")]#[serde(default)]#[serde(with="crate::jt::option")]
+field_attribute=LedgerRow.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=LedgerRow.source_kind=#[serde(with="crate::et::source_kind")]
+message_attribute=RewardPayload=#[serde(deny_unknown_fields)]
+field_attribute=ListCouponsItem.reward_kind=#[serde(with="crate::et::reward_kind")]
+field_attribute=RedeemCouponResponse.reward_kind=#[serde(with="crate::et::reward_kind")]
+field_attribute=ListCouponsItem.status=#[serde(with="crate::et::coupon_status")]
+field_attribute=StoreProduct.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=StoreOrder.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=StorePurchase.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=StorePriceChanged.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=expected_currency=#[serde(default)]#[serde(with="crate::et::currency_kind")]
+field_attribute=fulfillment=#[serde(default)]#[serde(with="crate::et::fulfillment")]
+field_attribute=asset_ref=#[serde(default)]#[serde(with="crate::jt::object")]
+field_attribute=StoreVariant.attributes=#[serde(default)]#[serde(with="crate::jt::object")]
+field_attribute=StoreUpsertVariantRequest.attributes=#[serde(default)]#[serde(with="crate::jt::object")]
+field_attribute=StoreUpsertProductRequest.status=#[serde(default)]#[serde(with="crate::et::catalog_status")]
+field_attribute=StoreUpsertVariantRequest.status=#[serde(default)]#[serde(with="crate::et::catalog_status")]
+field_attribute=StoreStatusRequest.status=#[serde(with="crate::et::catalog_status")]
+field_attribute=StoreOrder.status=#[serde(with="crate::et::order_status")]
+field_attribute=StoreStaffOrder.status=#[serde(with="crate::et::order_status")]
+field_attribute=to_status=#[serde(with="crate::et::order_status")]
+field_attribute=StoreStaffOrdersRequest.status=#[serde(default)]#[serde(with="crate::et::order_status::option")]
+field_attribute=result_kind=#[serde(with="crate::et::purchase_result")]
+field_attribute=InventoryItem.nbt=#[serde(default)]#[serde(with="crate::jt::option")]
+field_attribute=InventoryItem.state=#[serde(with="crate::et::item_state")]
+message_attribute=ShippingAddress=#[serde(default)]
+message_attribute=Tracking=#[serde(default)]
+field_attribute=ServiceCreditRequest.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=ServiceCreditRequest.source_kind=#[serde(with="crate::et::source_kind")]
+field_attribute=ServiceCreditUserRequest.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=ServiceCreditUserRequest.source_kind=#[serde(with="crate::et::source_kind")]
+field_attribute=ServiceTransferRequest.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=ServiceTransferRequest.source_kind=#[serde(with="crate::et::source_kind")]
+field_attribute=ServiceDebitDiscordRequest.currency=#[serde(default)]#[serde(with="crate::et::currency_kind")]
+field_attribute=ServiceDebitDiscordRequest.source_kind=#[serde(default)]#[serde(with="crate::et::source_kind")]
+field_attribute=Contract.currency=#[serde(with="crate::et::currency_kind")]
+field_attribute=Contract.status=#[serde(with="crate::et::contract_status")]
+field_attribute=ContractMilestone.status=#[serde(with="crate::et::milestone_status")]
+field_attribute=ContractEvent.kind=#[serde(with="crate::et::contract_event_kind")]
+field_attribute=ContractEvent.actor_role=#[serde(default)]#[serde(with="crate::et::contract_role::option")]
+field_attribute=ContractChangeTermsRequest.milestones=#[serde(default)]
+field_attribute=ContractProposeRequest.as_role=#[serde(with="crate::et::contract_role")]
+field_attribute=ContractProposeRequest.currency=#[serde(default)]#[serde(with="crate::et::currency_kind")]
+field_attribute=ContractListRequest.role=#[serde(default)]#[serde(with="crate::et::contract_role::option")]
+field_attribute=ContractListRequest.status=#[serde(default)]#[serde(with="crate::et::contract_status::option")]
+type_attribute=.kbve.clickhouse.v1=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.twitch.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# services/api/mc's /api/v1/mc/players JSON.
+type_attribute=.kbve.mc.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# services/api/profile's JSON API; ProfileAppearance keeps its Timestamp, so no package-wide derive.
+type_attribute=.kbve.profile.v1.PublicDiscord=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.PublicGithub=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.PublicTwitch=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.RentEarthCharacterSummary=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.RentEarthCharacter=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.RentEarthPresence=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.PublicProfile=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.OwnerDiscord=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.OwnerGithub=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.OwnerTwitch=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.OwnerProfile=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.SetUsernameRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.SetUsernameResponse=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.Caller=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.profile.v1.StaffCheck=#[derive(crate::Ser)]#[derive(crate::De)]
+# services/forum's JSON API; the stored-row messages keep their Timestamps, so no package-wide derive.
+type_attribute=.kbve.forum.v1.ForumSpaceSummary=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ForumSpaces=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ForumTagSummary=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ForumTags=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.CreateThreadRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ServiceCreateThreadRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ThreadCreated=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.CreateCommentRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.ServiceCreateCommentRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.forum.v1.CommentCreated=#[derive(crate::Ser)]#[derive(crate::De)]
+field_attribute=.kbve.forum.v1.CreateThreadRequest.thread_type=#[serde(default)]
+field_attribute=.kbve.forum.v1.CreateThreadRequest.tags=#[serde(default)]
+field_attribute=.kbve.forum.v1.CreateThreadRequest.also_in=#[serde(default)]
+field_attribute=.kbve.forum.v1.ServiceCreateThreadRequest.thread_type=#[serde(default)]
+field_attribute=.kbve.forum.v1.ServiceCreateThreadRequest.tags=#[serde(default)]
+field_attribute=.kbve.forum.v1.ServiceCreateThreadRequest.nsfw=#[serde(default)]
+field_attribute=.kbve.forum.v1.ServiceCreateThreadRequest.also_in=#[serde(default)]
+field_attribute=.kbve.forum.v1.ServiceCreateThreadRequest.type_data=#[serde(default)]#[serde(with="crate::jt::value")]
+field_attribute=.kbve.forum.v1.ServiceCreateCommentRequest.parent_id=#[serde(default)]#[serde(alias="parent_comment_id")]
+type_attribute=.kbve.git.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.platform.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.platform.v1.ClusterOverviewRequest=#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.platform.v1.ClusterNamespaceRequest=#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.platform.v1.ClusterWorkloadRequest=#[derive(schemars::JsonSchema)]
+# Read by clients built before they existed, and absent rather than null
+# so proto-zod's optional() takes them.
+field_attribute=.kbve.platform.v1.ClusterOverview.alerts=#[serde(default)]
+field_attribute=.kbve.platform.v1.ClusterOverview.apps_error=#[serde(default)]#[serde(skip_serializing_if="Option::is_none")]
+field_attribute=.kbve.platform.v1.ClusterOverview.alerts_error=#[serde(default)]#[serde(skip_serializing_if="Option::is_none")]
+field_attribute=.kbve.platform.v1.ClusterOverview.restarts_error=#[serde(default)]#[serde(skip_serializing_if="Option::is_none")]
+field_attribute=.kbve.platform.v1.ClusterNamespaceUsage.apps=#[serde(default)]
+field_attribute=.kbve.platform.v1.ClusterNamespaceUsage.alerts=#[serde(default)]
+field_attribute=.kbve.platform.v1.ClusterWorkload.restarts=#[serde(default)]
+field_attribute=UpstreamCheck.state=#[serde(with="crate::et::upstream_state")]
+# services/dashboard-proxy's schedule routes, and the MCP tools that call them.
+type_attribute=.kbve.ci.v1.ListSchedulesRequest=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.ci.v1.ListSchedulesResponse=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.Schedule=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.SchedulePipeline=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.RunScheduleRequest=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.ci.v1.RunScheduleResponse=#[derive(crate::Ser)]#[derive(crate::De)]
+field_attribute=.kbve.ci.v1.Schedule.last_pipeline=#[serde(skip_serializing_if="Option::is_none")]
+field_attribute=.kbve.ci.v1.RunScheduleResponse.pipeline=#[serde(skip_serializing_if="Option::is_none")]
+# services/dashboard-proxy's runner read.
+type_attribute=.kbve.ci.v1.ListRunnersRequest=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.ListRunnersResponse=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.CiRunner=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.CiRunnerDetail=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.ci.v1.CiRunnerJob=#[derive(crate::Ser)]#[derive(crate::De)]
+field_attribute=.kbve.ci.v1.CiRunner.detail=#[serde(skip_serializing_if="Option::is_none")]
+field_attribute=.kbve.ci.v1.CiRunnerJob.runner_id=#[serde(skip_serializing_if="Option::is_none")]
+# The services/mail JSON API. JsonSchema is what MCP tools publish as
+# their input schema, so a tool's arguments are the proto's fields.
+type_attribute=.kbve.mail.v1=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+field_attribute=.kbve.mail.v1.SendRequest.subject=#[serde(default)]
+type_attribute=.kbve.memory.v1=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+field_attribute=.kbve.memory.v1.NoteRequest.metadata=#[serde(default)]#[serde(with="crate::jt::object")]#[schemars(with="crate::jt::Object")]
+field_attribute=.kbve.memory.v1.RecalledNote.metadata=#[serde(default)]#[serde(with="crate::jt::object")]#[schemars(with="crate::jt::Object")]
+message_attribute=.kbve.memory.v1.ForgetRequest=#[serde(deny_unknown_fields)]
+# services/agent tasks and machines; JSON on the wire, as memory is.
+type_attribute=.kbve.agent.v1=#[derive(crate::Ser)]#[derive(crate::De)]#[derive(schemars::JsonSchema)]
+type_attribute=.kbve.groq.v1.GroqMessage=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.groq.v1.GroqMessageContent=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.groq.v1.GroqChoice=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.groq.v1.GroqUsage=#[derive(crate::Ser)]#[derive(crate::De)]
+# The content domains. Each was a package-wide serde rule in the build
+# script of the Bevy crate that consumed it, and the registries are
+# loaded from JSON as well as from the wire, so serde is not optional
+# for them. common, type and dialogue come along because the domain
+# types embed them and a derive is only as deriveable as its fields.
+type_attribute=.kbve.common.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.type.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.dialogue.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.item.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# An item's module block is a vehicle type, so item's derive needs it.
+type_attribute=.kbve.vehicle.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.npc.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.map.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.quest.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.spell.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.calling.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.status.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.battle.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+type_attribute=.kbve.rule.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# The facts the RareIcon site states about the game. The game
+# writes them out as JSON for the site to read, which is serde.
+type_attribute=.kbve.rareicon.v1=#[derive(crate::Ser)]#[derive(crate::De)]
+# map and npc are loaded from hand-written JSON as well as from the
+# wire, and that JSON omits whatever it has nothing to say about.
+# Without serde(default) a file that leaves out an enum field fails to
+# load rather than taking the zero value the schema already gives it.
+message_attribute=.kbve.map.v1=#[serde(default)]
+message_attribute=.kbve.npc.v1=#[serde(default)]
+message_attribute=.kbve.dialogue.v1=#[serde(default)]
+# A ULID is sixteen bytes on the wire and twenty-six characters
+# everywhere a human writes one. Without this, serde renders it as a
+# JSON array of byte values, and every hand-authored content file that
+# says "01KKR5QWTA6KARZ9EQB9Y476S4" fails to load.
+type_attribute=.kbve.type.v1.Ulid=#[serde(from="crate::UlidText")]
+type_attribute=.kbve.type.v1.Ulid=#[serde(into="crate::UlidText")]
+# The two fields in those packages whose type is a well-known one.
+# prost-types implements neither Serialize nor Deserialize, so a derive
+# covering the message that holds them does not compile. Both are
+# provenance rather than content -- a registry round-tripped through
+# JSON is not carrying its build stamp anywhere useful.
+field_attribute=.kbve.common.v1.RegistryMeta.generated_at=#[serde(skip)]
+field_attribute=.kbve.item.v1.Item.bonuses=#[serde(skip)]
+# The registries kbve-registry bakes are committed and checked
+# byte for byte, and a HashMap encodes its entries in a different
+# order every run, so the content packages' maps are ordered.
+btree_map=.kbve.item.v1
+btree_map=.kbve.npc.v1
+btree_map=.kbve.map.v1
+btree_map=.kbve.quest.v1
+btree_map=.kbve.profession.v1
+# JediEnvelope carries an opaque payload that is forwarded, not read.
+# Bytes makes that forwarding a refcount bump rather than a copy, which
+# is the whole reason the envelope exists.
+bytes=.kbve.jedi.v1

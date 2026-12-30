@@ -1,0 +1,37 @@
+version: v2
+
+# The Rust half of the generation KBVE runs against schemas/proto. Only the Rust
+# half: this crate is the Rust consumer, and the TypeScript, C# and Python
+# consumers each own a template of their own next to the code they emit.
+#
+# Run it with `moon run kbve-proto:generate` (render.sh, then settle.sh), from
+# the workspace root -- the paths below are relative to that, not to this file.
+#
+# The message code is not generated here: render.sh runs prost itself with
+# prost.opts, past the 8192 bytes buf's remote plugin accepts. The two remote
+# plugins below are not version-pinned, so their output can change without a
+# schema change, which is what proto-contract is for.
+plugins:
+    # gRPC clients and servers for the two services with RPCs this crate serves,
+    # RedisService and ClickHouseService.
+    #
+    # no_include keeps the service code out of the message files, which is what
+    # lets the `grpc` feature switch it off. Left to itself the plugin appends an
+    # include! to each package file, and an unconditional include cannot be
+    # switched off by a cargo feature -- every consumer of the message types then
+    # compiles axum, hyper, h2 and tower to get at a struct with three fields.
+    # The generated code refers to its messages as `super::RedisCommand`, so
+    # lib.rs includes it one module below a re-export of the package.
+    - remote: buf.build/community/neoeinstein-tonic
+      out: crates/kbve-proto/.gen
+      opt:
+          - no_include
+
+    # prost emits files that refer to each other with relative module paths
+    # (super::super::r#type::v1::Ulid), so without a module tree the output does
+    # not compile. This plugin writes that tree as mod.rs. Order matters: it
+    # reads what the two plugins above wrote.
+    - remote: buf.build/community/neoeinstein-prost-crate
+      out: crates/kbve-proto/.gen
+      opt:
+          - no_features

@@ -81,6 +81,8 @@ fn json_value_to_quest(v: &Value) -> Option<quest::Quest> {
         lore: str_opt(v, "lore"),
         category: parse_category(v.get("category")),
         tags: str_array(v, "tags"),
+        games: str_array(v, "games"),
+        bounty_term: v.get("bounty_term").map(|bt| parse_bounty_term(Some(bt))),
         icon: str_opt(v, "icon"),
         img: str_opt(v, "img"),
         marker_icon: str_opt(v, "marker_icon"),
@@ -118,6 +120,15 @@ fn json_value_to_quest(v: &Value) -> Option<quest::Quest> {
         credits: str_opt(v, "credits"),
         drafted: bool_opt(v, "drafted"),
     })
+}
+
+fn parse_bounty_term(v: Option<&Value>) -> i32 {
+    match v.and_then(|v| v.as_str()) {
+        Some("dead") => quest::BountyTerm::Dead as i32,
+        Some("alive") => quest::BountyTerm::Alive as i32,
+        Some("either") => quest::BountyTerm::Either as i32,
+        _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
+    }
 }
 
 fn parse_category(v: Option<&Value>) -> i32 {
@@ -281,6 +292,10 @@ fn parse_rewards(v: Option<&Value>) -> Option<quest::QuestRewards> {
             .map(|n| n as i32),
         reputation_faction: v
             .get("reputation_faction")
+            .and_then(|v| v.as_str())
+            .map(String::from),
+        xp_skill_ref: v
+            .get("xp_skill_ref")
             .and_then(|v| v.as_str())
             .map(String::from),
     })

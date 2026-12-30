@@ -1,0 +1,19 @@
+[package]
+name = "kbve-protoc-gen-prost"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Runs neoeinstein's protoc-gen-prost over a buf image for kbve-proto, with its options read from a file."
+publish = false
+
+[[bin]]
+name = "kbve-protoc-gen-prost"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+prost.workspace = true
+prost-types.workspace = true
+protoc-gen-prost = "=0.5.0"

@@ -23,25 +23,29 @@
 /// A single structured chat / world-event message.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ChatEnvelope {
-    #[prost(enumeration="ChatKind", tag="1")]
+    #[prost(enumeration = "ChatKind", tag = "1")]
     pub kind: i32,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub sender: ::prost::alloc::string::String,
-    #[prost(enumeration="Platform", tag="3")]
+    #[prost(enumeration = "Platform", tag = "3")]
     pub platform: i32,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub channel: ::prost::alloc::string::String,
-    #[prost(string, tag="5")]
+    #[prost(string, tag = "5")]
     pub content: ::prost::alloc::string::String,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub payload: ::core::option::Option<::prost_types::Struct>,
-    #[prost(int64, tag="7")]
+    #[prost(int64, tag = "7")]
     pub timestamp_ms: i64,
     /// Custom event label, set only when kind == CHAT_KIND_CUSTOM. Carries the
     /// free-form name from the `EVENT:<name>` wire tag so the round-trip survives.
-    #[prost(string, tag="8")]
+    #[prost(string, tag = "8")]
     pub custom_kind: ::prost::alloc::string::String,
 }
+impl ::prost::Name for ChatEnvelope {
+const NAME: &'static str = "ChatEnvelope";
+const PACKAGE: &'static str = "kbve.chat.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.chat.v1.ChatEnvelope".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.chat.v1.ChatEnvelope".into() }}
 /// The kind of message. Values are stable on the wire; never renumber.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

@@ -14,7 +14,7 @@ cd "$(dirname "$0")/.."
 # the package root is not, and the published crate would fail to compile for
 # everyone who installed it from the registry.
 status=0
-for entry in ts:gen/ts rust:../../crates/kbve-proto/src/gen csharp:gen/csharp python:gen/python; do
+for entry in ts:gen/ts csharp:gen/csharp python:gen/python; do
   lang="${entry%%:*}"
   dir="${entry#*:}"
   count=$(find "$dir" -type f 2>/dev/null | wc -l | tr -d ' ')

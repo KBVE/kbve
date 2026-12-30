@@ -15,151 +15,187 @@
 /// A call-to-action button in the hero.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Cta {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub label: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub href: ::prost::alloc::string::String,
     /// Renders as the filled button rather than the outlined one.
-    #[prost(bool, optional, tag="3")]
+    #[prost(bool, optional, tag = "3")]
     pub primary: ::core::option::Option<bool>,
     /// Opens in a new tab and gets the external-link affordance.
-    #[prost(bool, optional, tag="4")]
+    #[prost(bool, optional, tag = "4")]
     pub external: ::core::option::Option<bool>,
 }
+impl ::prost::Name for Cta {
+const NAME: &'static str = "Cta";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Cta".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Cta".into() }}
 /// The highlight card beside the hero copy.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Aside {
     /// A named key resolved through the component's icon map, or a raw SVG path
     /// beginning with "M". Every icon field below reads the same way.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub icon: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub title: ::core::option::Option<::prost::alloc::string::String>,
     /// May contain inline HTML.
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub body: ::core::option::Option<::prost::alloc::string::String>,
     /// Each may contain inline HTML.
-    #[prost(string, repeated, tag="4")]
+    #[prost(string, repeated, tag = "4")]
     pub points: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Aside {
+const NAME: &'static str = "Aside";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Aside".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Aside".into() }}
 /// One tile in the key-fact strip.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Stat {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub label: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub value: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub icon: ::prost::alloc::string::String,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub detail: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Stat {
+const NAME: &'static str = "Stat";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Stat".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Stat".into() }}
 /// One feature card.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Feature {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub title: ::prost::alloc::string::String,
     /// May contain inline HTML.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub body: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub icon: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Feature {
+const NAME: &'static str = "Feature";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Feature".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Feature".into() }}
 /// One cross-link card.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Related {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub href: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub title: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub copy: ::prost::alloc::string::String,
-    #[prost(string, tag="4")]
+    #[prost(string, tag = "4")]
     pub icon: ::prost::alloc::string::String,
-    #[prost(bool, optional, tag="5")]
+    #[prost(bool, optional, tag = "5")]
     pub external: ::core::option::Option<bool>,
 }
+impl ::prost::Name for Related {
+const NAME: &'static str = "Related";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Related".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Related".into() }}
 /// The code panel.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Usage {
     /// Filename-style label, e.g. "main.rs".
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub label: ::core::option::Option<::prost::alloc::string::String>,
     /// Highlight language.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub lang: ::prost::alloc::string::String,
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub code: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Usage {
+const NAME: &'static str = "Usage";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Usage".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Usage".into() }}
 /// One question and answer.
 ///
 /// Distinct from `kbve.mc.v1.Faq` on purpose: that one is catalogue content on
 /// an item or block page, this one is a rendered card in a layout.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Faq {
-    #[prost(string, tag="1")]
+    #[prost(string, tag = "1")]
     pub question: ::prost::alloc::string::String,
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub answer: ::prost::alloc::string::String,
 }
+impl ::prost::Name for Faq {
+const NAME: &'static str = "Faq";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Faq".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Faq".into() }}
 /// Per-page accent retint knobs.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct Theme {
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub accent: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="2")]
+    #[prost(string, optional, tag = "2")]
     pub accent2: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="3")]
+    #[prost(string, optional, tag = "3")]
     pub btn_fg: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub live: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="5")]
+    #[prost(string, optional, tag = "5")]
     pub hero_bg: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for Theme {
+const NAME: &'static str = "Theme";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.Theme".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.Theme".into() }}
 /// The whole splash.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BentoDoc {
     /// Hero eyebrow pill text.
-    #[prost(string, optional, tag="1")]
+    #[prost(string, optional, tag = "1")]
     pub badge: ::core::option::Option<::prost::alloc::string::String>,
     /// Hero heading lead-in.
-    #[prost(string, tag="2")]
+    #[prost(string, tag = "2")]
     pub title: ::prost::alloc::string::String,
     /// The gradient accent word or phrase that follows the title.
-    #[prost(string, tag="3")]
+    #[prost(string, tag = "3")]
     pub accent: ::prost::alloc::string::String,
     /// Hero sub-paragraph. Defaults to the page description.
-    #[prost(string, optional, tag="4")]
+    #[prost(string, optional, tag = "4")]
     pub lede: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(message, repeated, tag="5")]
+    #[prost(message, repeated, tag = "5")]
     pub ctas: ::prost::alloc::vec::Vec<Cta>,
-    #[prost(message, optional, tag="6")]
+    #[prost(message, optional, tag = "6")]
     pub aside: ::core::option::Option<Aside>,
-    #[prost(message, repeated, tag="7")]
+    #[prost(message, repeated, tag = "7")]
     pub stats: ::prost::alloc::vec::Vec<Stat>,
-    #[prost(message, repeated, tag="8")]
+    #[prost(message, repeated, tag = "8")]
     pub features: ::prost::alloc::vec::Vec<Feature>,
-    #[prost(message, repeated, tag="9")]
+    #[prost(message, repeated, tag = "9")]
     pub related: ::prost::alloc::vec::Vec<Related>,
-    #[prost(message, optional, tag="10")]
+    #[prost(message, optional, tag = "10")]
     pub usage: ::core::option::Option<Usage>,
     /// Defaults to the page's `jsonld.faq`.
-    #[prost(message, repeated, tag="11")]
+    #[prost(message, repeated, tag = "11")]
     pub faqs: ::prost::alloc::vec::Vec<Faq>,
-    #[prost(message, optional, tag="12")]
+    #[prost(message, optional, tag = "12")]
     pub theme: ::core::option::Option<Theme>,
     /// Section headings. Each falls back to the component's default.
-    #[prost(string, optional, tag="13")]
+    #[prost(string, optional, tag = "13")]
     pub features_eyebrow: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="14")]
+    #[prost(string, optional, tag = "14")]
     pub features_heading: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="15")]
+    #[prost(string, optional, tag = "15")]
     pub related_eyebrow: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="16")]
+    #[prost(string, optional, tag = "16")]
     pub related_heading: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="17")]
+    #[prost(string, optional, tag = "17")]
     pub usage_eyebrow: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag="18")]
+    #[prost(string, optional, tag = "18")]
     pub usage_heading: ::core::option::Option<::prost::alloc::string::String>,
 }
+impl ::prost::Name for BentoDoc {
+const NAME: &'static str = "BentoDoc";
+const PACKAGE: &'static str = "kbve.bento.v1";
+fn full_name() -> ::prost::alloc::string::String { "kbve.bento.v1.BentoDoc".into() }fn type_url() -> ::prost::alloc::string::String { "/kbve.bento.v1.BentoDoc".into() }}
 // @@protoc_insertion_point(module)
