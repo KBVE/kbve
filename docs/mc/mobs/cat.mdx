@@ -1,0 +1,65 @@
+---
+title: Cat
+template: splash
+description: |
+    Minecraft Cat: vanilla 1.21.11 mob record.
+sidebar:
+    label: Cat
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 21
+    ref: cat
+    slug: cat
+    display_name: Cat
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    movement_speed: 0.3
+    width: 0.6
+    height: 0.7
+    spawn_egg: cat_spawn_egg
+    drops:
+        -   ref: string
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - cod
+        - salmon
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            Cats are small animals found in villages and swamp huts that can be tamed with raw cod or raw salmon. A tamed cat follows you, sits on command, and likes to curl up on chests, beds and lit furnaces. Creepers and phantoms keep away from cats, so a pet nearby makes your base safer. A cat may leave you a gift after you sleep, and it drops string when killed.
+        lore: |
+            Doesn't need you, but would still like the warm spot on your bed.
+    faq:
+        -   question: How do I tame a cat?
+            answer: |
+                Approach a stray cat slowly while holding raw cod or raw salmon. Each fish has a one in three chance of taming it, so keep offering.
+        -   question: Why do creepers avoid cats?
+            answer: |
+                Creepers and phantoms keep their distance from cats, which makes a cat a useful guard.
+        -   question: What does a cat drop?
+            answer: |
+                Up to two pieces of string.
+        -   question: Can cats be leashed or dyed?
+            answer: |
+                Yes. Both stray and tamed cats can be put on a lead, and the owner can dye a tamed cat's collar.
+    wiki:
+        url: https://minecraft.wiki/w/Cat?oldid=3302738
+        revision_id: 3302738
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

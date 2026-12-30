@@ -1,0 +1,137 @@
+---
+import BentoShell from '@/components/hero/BentoShell.astro';
+import { features } from '@/lib/project-showcase';
+
+interface Props {
+	/** The app under apps/ whose feature rows are shown. */
+	project: string;
+	/** The project's own site, where each feature is told in full. */
+	site: string;
+	heading: string;
+	id?: string;
+}
+
+const { project, site, heading, id = 'built' } = Astro.props;
+
+const rows = await features(project);
+const STATUS: Record<string, string> = { built: 'Built', planned: 'Planned' };
+const number = new Intl.NumberFormat('en-US');
+---
+
+{
+	rows.length > 0 && (
+		<BentoShell {id} {heading}>
+			<ul class="feats" role="list">
+				{rows.map((f) => (
+					<li class:list={['feats__item', `feats__item--${f.status}`]} data-feature={f.ref}>
+						<a class="feats__link" href={site} rel="noopener">
+							<span class="feats__title">{f.title}</span>
+							{f.measure && (
+								<span class="feats__measure">
+									<span class="feats__value">{number.format(f.measure.value)}</span> {f.measure.unit}
+								</span>
+							)}
+							<span class="feats__status">{STATUS[f.status] ?? f.status}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+		</BentoShell>
+	)
+}
+
+<style>
+	.feats {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0 1rem;
+		list-style: none;
+	}
+
+	.feats__item {
+		margin: 0;
+		min-width: 0;
+	}
+
+	.feats__link {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		gap: 0.5rem;
+		height: 100%;
+		padding: 1.125rem 1.25rem;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius);
+		background: var(--bento-glass-bg);
+		color: var(--sl-color-white);
+		text-decoration: none;
+		transition:
+			border-color 180ms ease,
+			transform 120ms ease;
+	}
+
+	.feats__link:hover {
+		border-color: var(--sl-color-accent-high);
+	}
+
+	.feats__link:active {
+		transform: scale(0.99);
+	}
+
+	.feats__link:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+		transition: none;
+	}
+
+	.feats__title {
+		font-size: 1.125rem;
+		font-weight: 600;
+		overflow-wrap: break-word;
+		min-width: 0;
+	}
+
+	.feats__measure {
+		font-size: 0.9375rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.feats__value {
+		font-size: 2rem;
+		font-weight: 700;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white);
+	}
+
+	.feats__status {
+		font-size: 0.875rem;
+		color: var(--sl-color-accent-high);
+	}
+
+	.feats__item--planned .feats__link {
+		border-style: dashed;
+		background: transparent;
+	}
+
+	.feats__item--planned .feats__status {
+		color: var(--sl-color-gray-3);
+	}
+
+	@media (min-width: 640px) {
+		.feats {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.feats__link {
+			transition: none;
+		}
+
+		.feats__link:active {
+			transform: none;
+		}
+	}
+</style>

@@ -1,0 +1,83 @@
+---
+import Default from '@astrojs/starlight/components/PageSidebar.astro';
+
+// Derive the current page slug from the URL
+const url = Astro.url.pathname;
+const currentSlug = url
+	.replace(/^\//, '')
+	.replace(/\/$/, '')
+	.replace(/^docs\//, '');
+---
+
+<div class="sl-right-sidebar-toggle-wrap">
+	<button
+		id="sl-right-sidebar-collapse-btn"
+		class="sl-sidebar-collapse-btn"
+		aria-label="Toggle right sidebar"
+		title="Toggle right sidebar">
+		<svg
+			class="sl-sidebar-collapse-icon"
+			xmlns="http://www.w3.org/2000/svg"
+			width="20"
+			height="20"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round">
+			<polyline points="9 18 15 12 9 6"></polyline>
+		</svg>
+	</button>
+</div>
+
+<div class="hidden lg:block mx-auto p-3">
+	<a
+		href="https://store.steampowered.com/app/2238370/"
+		target="_blank"
+		rel="noopener noreferrer"
+		class="inline-block group transition-transform hover:scale-105 focus-visible:outline-none">
+		<div
+			class="w-40 h-40 xl:w-52 xl:h-52 p-1 bg-gradient-to-br from-cyan-400/30 to-zinc-800/60 rounded-2xl shadow-lg hover:shadow-cyan-500/30 transition duration-300">
+			<img
+				src="/assets/images/brand/rareicon/rareicon_wishlist.webp"
+				alt="Wishlist on Steam"
+				class="w-full h-full object-contain rounded-xl group-hover:brightness-110 group-hover:contrast-125 transition"
+				width="256"
+				height="256"
+				loading="lazy"
+			/>
+		</div>
+	</a>
+</div>
+
+<!-- Site graph + backlinks, loaded when the right sidebar opens. `.sg-slot`
+	 reserves the space, and its spinner hides via :has() once the
+	 `.sg-container` node appears. -->
+<div class="sg-slot">
+	<div class="sg-slot-loading" aria-hidden="true">
+		<div class="sg-spinner"></div>
+	</div>
+	<div data-site-graph data-current-slug={currentSlug}></div>
+</div>
+
+<Default>
+	<slot />
+</Default>
+
+<!-- Bento card dock: hidden cards appear here as restore buttons, on a page
+	 with a bento grid. Below the TOC because it mounts after paint and would
+	 push the TOC down. -->
+<div data-bento-dock></div>
+
+<br />
+
+<script>
+	import './right-sidebar';
+	import { bindOnLoad } from '@/components/dashboard/binder';
+	import { bindBentoDock } from '../bento/dockLoad';
+	import { bindSiteGraph } from '../sitegraph/siteGraphLoad';
+
+	bindOnLoad('[data-site-graph]', bindSiteGraph);
+	bindOnLoad('[data-bento-dock]', bindBentoDock);
+</script>

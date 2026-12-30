@@ -36,7 +36,7 @@ import {
 } from '@astrojs/starlight/components';
 
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <StockLeaf data={frontmatter.stock} lede={frontmatter.description?.trim()}>
 
@@ -212,6 +212,6 @@ Recent analyst sentiment shows positive outlook:
 - **Strong Fundamentals**: High management rating and safety subrating
 - **Growth Potential**: High growth subrating based on market opportunities
 
-<Giscus />
+<ForumDiscuss />
 
 </StockLeaf>

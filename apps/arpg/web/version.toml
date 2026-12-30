@@ -1,0 +1,5 @@
+version = "0.1.32"
+image = "arpg-web"
+context = "."
+lfs = "arpg"
+publish = true

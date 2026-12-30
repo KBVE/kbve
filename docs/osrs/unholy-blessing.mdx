@@ -1,0 +1,103 @@
+---
+title: Unholy blessing | OSRS Price Data
+template: splash
+description: "Unholy blessing is a members ammo slot item. High alch: 48 GP, GE limit: 5."
+osrs:
+  id: 20223
+  name: Unholy blessing
+  slug: unholy-blessing
+  examine: The Dark Lord will rise again with his servant's aid, greater and more terrible than ever he was.
+  members: true
+  icon: Unholy blessing.png
+  value: 80
+  lowalch: 32
+  highalch: 48
+  limit: 5
+  equipment:
+    slot: ammo
+    weight: 0.51
+    requirements: {}
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      prayer: 1
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - easy
+      - medium
+      - hard
+      - elite
+      - master
+  drop_table:
+    sources:
+      - source: Reward casket (hard)
+        quantity: "1"
+        rarity: 1/541
+      - source: Reward casket (elite)
+        quantity: "1"
+        rarity: rare
+      - source: Reward casket (master)
+        quantity: "1"
+        rarity: rare
+  related_items:
+    - slug: holy-blessing
+      relationship: alternative
+    - slug: peaceful-blessing
+      relationship: alternative
+    - slug: honourable-blessing
+      relationship: alternative
+    - slug: war-blessing
+      relationship: alternative
+    - slug: ancient-blessing
+      relationship: alternative
+  about: "Unholy blessing is the Zamorak ammo-slot blessing granting +1 Prayer and protection in the Zamorak section of the God Wars Dungeon."
+  market_strategy:
+    notes:
+      - Prices vary between the six blessings; Unholy version pairs well with K'ril trips.
+      - Low GE limit of 5 widens spreads and rewards patient buyers.
+      - Long-term investment driven by PvM ammo-slot prayer demand.
+  trading_tips:
+    - Compare prices across all six blessings before buying.
+    - Stack in costume room treasure chest if storing long-term.
+  history:
+    - date: "2016-07-06"
+      description: Added with the Treasure Trail Expansion as a clue scroll reward.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2016-07-06"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.51
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

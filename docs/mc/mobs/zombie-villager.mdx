@@ -1,0 +1,83 @@
+---
+title: Zombie Villager
+template: splash
+description: |
+    Minecraft Zombie Villager: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zombie Villager
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 153
+    ref: zombie_villager
+    slug: zombie-villager
+    display_name: Zombie Villager
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    armor: 2
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: zombie_villager_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 2
+        -   ref: iron_ingot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: carrot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: potato
+            condition: killed by a player or tamed wolf; not killed while on fire or with Fire Aspect; 2.5% chance
+        -   ref: baked_potato
+            condition: killed by a player or tamed wolf; killed while on fire; 2.5% chance
+    usable_items:
+        - golden_apple
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Zombie villagers are villagers that a zombie has turned, or that spawned undead. They fight like zombies, burn in sunlight and lurk in abandoned villages and igloo basements. Unlike an ordinary zombie, you can cure one with a weakness potion and a golden apple. A cured villager that already had a profession offers you discounts on its trades.
+        lore: |
+            A neighbor who forgot how to haggle, but not where you live.
+    faq:
+        -   question: How do I cure a zombie villager?
+            answer: |
+                Give it the weakness effect, such as with a splash potion, then feed it a regular golden apple. It shudders for a few minutes and then turns back into a villager.
+        -   question: Why cure one?
+            answer: |
+                A cured villager that had a profession keeps it and offers discounts on most of its trades to the player who cured it. These discounts are permanent.
+        -   question: What do they drop?
+            answer: |
+                Rotten flesh, plus a small chance of an iron ingot, carrot or potato when a player or tamed wolf kills one.
+        -   question: How do zombie villagers appear?
+            answer: |
+                A zombie kills a villager and may convert it, never on Easy, half the time on Normal and always on Hard. Some also spawn naturally in the dark, and abandoned villages and igloo basements generate with them.
+    wiki:
+        url: https://minecraft.wiki/w/Zombie_Villager?oldid=3299487
+        revision_id: 3299487
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,16 @@
+---
+title: Feed
+description: Swipe through the freshest memes
+template: splash
+hero:
+  title: Feed
+  tagline: Swipe through the freshest memes
+---
+
+import AppShell from '../../components/providers/AppShell.astro';
+import ReactMemeContent from '../../components/feed/ReactMemeContent';
+
+<div style="margin-left: calc(-1 * var(--sl-content-pad-x, 1rem)); margin-right: calc(-1 * var(--sl-content-pad-x, 1rem)); margin-top: 2rem;">
+  <AppShell />
+  <ReactMemeContent client:only="react" />
+</div>

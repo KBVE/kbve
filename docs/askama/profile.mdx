@@ -45,29 +45,33 @@ head:
         property: "profile:username"
         content: "{{ username }}"
 
-    # Open Graph - Image (prioritize Discord > GitHub > Twitch avatar)
+    # Social card: drawn by the profile service at 1200x630, versioned by what it shows.
     - tag: meta
       attrs:
         property: "og:image"
-        content: "{% if let Some(avatar) = discord_avatar %}{{ avatar }}{% elif let Some(avatar) = github_avatar %}{{ avatar }}{% elif let Some(avatar) = twitch_avatar %}{{ avatar }}{% else %}https://kbve.com/assets/images/brand/kbve-social.png{% endif %}"
+        content: "{{ share_card_url }}"
     - tag: meta
       attrs:
-        property: "og:image:alt"
-        content: "{{ username }}'s profile avatar"
+        property: "og:image:type"
+        content: "image/jpeg"
     - tag: meta
       attrs:
         property: "og:image:width"
-        content: "256"
+        content: "1200"
     - tag: meta
       attrs:
         property: "og:image:height"
-        content: "256"
+        content: "630"
+    - tag: meta
+      attrs:
+        property: "og:image:alt"
+        content: "@{{ username }}'s profile card on KBVE"
 
     # Twitter Card
     - tag: meta
       attrs:
         name: "twitter:card"
-        content: "summary"
+        content: "summary_large_image"
     - tag: meta
       attrs:
         name: "twitter:title"
@@ -79,19 +83,23 @@ head:
     - tag: meta
       attrs:
         name: "twitter:image"
-        content: "{% if let Some(avatar) = discord_avatar %}{{ avatar }}{% elif let Some(avatar) = github_avatar %}{{ avatar }}{% elif let Some(avatar) = twitch_avatar %}{{ avatar }}{% else %}https://kbve.com/assets/images/brand/kbve-social.png{% endif %}"
-
-    # Additional SEO
+        content: "{{ share_card_url }}"
     - tag: meta
       attrs:
-        name: "robots"
-        content: "index, follow"
+        name: "twitter:image:alt"
+        content: "@{{ username }}'s profile card on KBVE"
+
+    # Robots comes from the service's X-Robots-Tag: a thin profile is noindex.
     - tag: meta
       attrs:
         name: "author"
         content: "{{ username }}"
 
 description: "{{ profile_description }}"
+# The site graph would describe the /askama/profile/ build path; the page
+# carries its own ProfilePage below.
+jsonld:
+    disable: true
 template: splash
 editUrl: false
 lastUpdated: false
@@ -103,21 +111,7 @@ sidebar:
 
 import AskamaProfileProvider from '@/components/providers/AskamaProfileProvider.astro';
 
-{/* JSON-LD Structured Data for Person/Profile */}
-<script type="application/ld+json" set:html={`{
-  "@context": "https://schema.org",
-  "@type": "ProfilePage",
-  "mainEntity": {
-    "@type": "Person",
-    "name": "{{ username }}",
-    "url": "https://kbve.com/@{{ username }}",
-    "image": "{% if let Some(avatar) = discord_avatar %}{{ avatar }}{% elif let Some(avatar) = github_avatar %}{{ avatar }}{% elif let Some(avatar) = twitch_avatar %}{{ avatar }}{% else %}{% endif %}"{% if let Some(github) = github_username %},
-    "sameAs": [
-      "https://github.com/{{ github }}"{% if let Some(twitch) = twitch_username %},
-      "https://twitch.tv/{{ twitch }}"{% endif %}
-    ]{% endif %}
-  },
-  "dateModified": "${new Date().toISOString()}"
-}`} />
+{/* The service serializes the ProfilePage, escaping it for a script element. */}
+<script type="application/ld+json" set:html={`{{ profile_jsonld|safe }}`} />
 
 <AskamaProfileProvider />

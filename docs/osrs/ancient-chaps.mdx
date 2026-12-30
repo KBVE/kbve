@@ -1,0 +1,100 @@
+---
+title: Ancient chaps | OSRS Price Data
+template: splash
+description: "Ancient chaps is a members legs slot item requiring 70 Ranged. High alch: 3,600 GP, GE limit: 8."
+osrs:
+  id: 12494
+  name: Ancient chaps
+  slug: ancient-chaps
+  examine: Ancient blessed dragonhide chaps.
+  members: true
+  icon: Ancient chaps.png
+  value: 6000
+  lowalch: 2400
+  highalch: 3600
+  limit: 8
+  equipment:
+    slot: legs
+    weight: 5
+    requirements:
+      ranged: 70
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -4
+      ranged: 8
+    defence_bonus:
+      stab: 17
+      slash: 20
+      crush: 16
+      magic: 18
+      ranged: 17
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 1
+  treasure_trail:
+    tier: hard
+    is_reward: true
+    reward_tiers:
+      - hard
+  related_items:
+    - item_id: 10380
+      item_name: Guthix chaps
+      slug: guthix-chaps
+      relationship: variant
+    - item_id: 10372
+      item_name: Zamorak chaps
+      slug: zamorak-chaps
+      relationship: variant
+    - item_id: 12502
+      item_name: Bandos chaps
+      slug: bandos-chaps
+      relationship: variant
+    - item_id: 12510
+      item_name: Armadyl chaps
+      slug: armadyl-chaps
+      relationship: variant
+    - item_id: 2497
+      item_name: Black d'hide chaps
+      slug: black-d-hide-chaps
+      relationship: downgrade
+      description: Standard version (40 Defence req historically)
+  about: Ancient chaps are the Zaros-blessed dragonhide chaps from hard clue caskets, identical to other god variants and prized by 1-Defence pures for the +1 prayer bonus.
+  market_strategy:
+    notes:
+      - Hard clue exclusive — supply tied to clue completion rates
+      - All god variants functionally identical; cosmetic premium varies
+      - Pure-friendly best-in-slot ranged legs
+      - 8/4h buy limit keeps the floor stiff
+  history:
+    - date: "2021-09-22"
+      description: The 40 Defence requirement has been removed.
+    - date: "2015-06-18"
+      description: Fixed a stretching issue with void robes and dragonhide chaps while using Zul-andra teleport.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2014-06-12"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5
+    options:
+      - Wear
+      - Drop
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

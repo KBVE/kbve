@@ -1,0 +1,61 @@
+---
+title: Weathered Copper Chest
+template: splash
+description: |
+    Minecraft Weathered Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Weathered Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1081
+    ref: weathered_copper_chest
+    slug: weathered-copper-chest
+    content_rev: 1
+    display_name: Weathered Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: weathered_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            A Weathered Copper Chest has gone green with brown spots, midway through its oxidation. It stores 27 slots, or 54 as a large chest, and follows the usual chest rules. Only a stone pickaxe or stronger gets the chest itself back when you break it. It is the stage a copper golem leaves behind when it is built from a weathered copper block.
+        lore: |
+            Green has taken most of the copper, flecked with brown.
+    faq:
+        -   question: How do I get a Weathered Copper Chest?
+            answer: |
+                Let an unwaxed copper chest oxidize two stages, or build a copper golem from a weathered block of copper to have one generated for you.
+        -   question: Does a waxed block of copper give a waxed chest?
+            answer: |
+                No. The chest generated beside a new golem matches the block's oxidation but is never waxed, even if the block was.
+        -   question: How far will a golem search for it?
+            answer: |
+                A copper golem looks for copper chests within 32 blocks horizontally and 8 vertically of where it stands.
+        -   question: Can I keep it at this stage?
+            answer: |
+                Yes. Use honeycomb on it to wax it, which stops further oxidation.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

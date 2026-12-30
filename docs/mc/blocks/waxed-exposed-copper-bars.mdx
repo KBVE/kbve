@@ -1,0 +1,58 @@
+---
+title: Waxed Exposed Copper Bars
+template: splash
+description: |
+    Minecraft Waxed Exposed Copper Bars: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Exposed Copper Bars
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 346
+    ref: waxed_exposed_copper_bars
+    slug: waxed-exposed-copper-bars
+    content_rev: 1
+    display_name: Waxed Exposed Copper Bars
+    material: metal
+    hardness: 5
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 1
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_exposed_copper_bars
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            Waxed exposed copper bars are the copper take on iron bars, sealed with honeycomb while slightly discolored with the first green spots. Unlike iron bars, copper ones normally oxidize, but the wax stops that for good. Mining them needs a pickaxe of any kind, wood included, or nothing drops.
+        lore: |
+            Wax caught it at the first hint of green and never let go.
+    faq:
+        -   question: How do I get waxed exposed copper bars?
+            answer: |
+                Combine exposed copper bars with a honeycomb in crafting, or use a honeycomb on the placed block.
+        -   question: Will waxed exposed copper bars oxidize any further?
+            answer: |
+                No. Wax keeps them at the exposed stage.
+        -   question: What tool do I need to mine waxed exposed copper bars?
+            answer: |
+                Any pickaxe works, even a wooden one. Mined without a pickaxe they drop nothing.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

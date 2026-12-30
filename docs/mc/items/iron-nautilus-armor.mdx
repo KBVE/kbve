@@ -1,0 +1,52 @@
+---
+title: Iron Nautilus Armor
+template: splash
+description: |
+    Minecraft Iron Nautilus Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Iron Nautilus Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1333
+    ref: iron_nautilus_armor
+    slug: iron-nautilus-armor
+    content_rev: 1
+    display_name: Iron Nautilus Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: iron
+    equipment:
+        slot: ''
+        armor_points: 5
+        toughness: 0
+        knockback_resistance: 0
+    tags: []
+    about:
+        description: |
+            Iron nautilus armor gives a tamed nautilus 5 armor points and no toughness, making it the fourth-strongest tier, above copper and below golden. You come across it in generated loot chests rather than crafting it, and smelting a spare piece returns an iron nugget. Baby nautiluses cannot wear it, since they cannot be ridden.
+        lore: |
+            Plain, sturdy plating for a shell that was already doing fine.
+    faq:
+        -   question: How do I get iron nautilus armor?
+            answer: |
+                Search generated loot chests. There is no crafting recipe for it.
+        -   question: How do I equip it on a nautilus?
+            answer: |
+                Hold it and use it on a tamed nautilus, or mount the nautilus and drop it into the armor slot of its inventory.
+        -   question: Is it better than copper nautilus armor?
+            answer: |
+                Yes. At 5 armor points it protects more than copper, though less than the golden, diamond and netherite tiers.
+        -   question: Can I recycle it?
+            answer: |
+                Yes, smelting it in a furnace yields an iron nugget.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

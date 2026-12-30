@@ -11,7 +11,7 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   so a glob there is exact and a new crate needs no edit here.
 #
 #   apps/ and packages/ are not. They nest unevenly -- apps/mc,
-#   apps/kbve/astro-kbve, apps/agones/arpg/server -- so covering them takes
+#   apps/kbve/astro-kbve, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
 #   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
@@ -58,14 +58,24 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
+        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
+        git-mirror: 'tools/git-mirror'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
+
+        # Regenerates the public dashboard feeds (deps, releases, security,
+        # kanban, platform) into the site's data directory.
+        dashboard-feeds: 'tools/dashboard-feeds'
 
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
+
+        # Backup targets, host and drive copies, and the alert and RBAC generators.
+        backup: 'tools/backup'
 
         # The label vocabulary and its sync to GitHub.
         labels: 'tools/labels'
@@ -90,6 +100,9 @@ projects:
         # pages name against the tracked tree.
         docs-claims: 'tools/docs-claims'
 
+        # The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
+        protoc-gen-prost: 'tools/protoc-gen-prost'
+
         # ToCloud9 images. Registered late: both had a Dockerfile and a manifest
         # entry but no moon.yml, so neither was in the graph at all.
         tocloud9-gameserver: 'apps/agones/tocloud9/gameserver'
@@ -107,27 +120,18 @@ projects:
         unreal-rareicon: 'apps/rareicon/unreal'
 
         # Sites
-        astro-chuckrpg: 'apps/chuckrpg/web'
+        chuckrpg-web: 'apps/chuckrpg/web'
         astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
-        discordsh-web: 'apps/discordsh/web'
-        herbmail-web: 'apps/herbmail/web'
-        astro-memes: 'apps/memes/astro-memes'
-        astro-rareicon: 'apps/rareicon/web'
+        rareicon-web: 'apps/rareicon/web'
 
         # Browser suites for those sites
         astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
-        astro-rareicon-e2e: 'apps/rareicon/web/e2e'
-        discordsh-web-e2e: 'apps/discordsh/web/e2e'
-        herbmail-api-e2e: 'apps/herbmail/api/e2e'
         irc-e2e: 'services/chat/e2e'
-        memes-e2e: 'apps/memes/memes-e2e'
 
         # A site and its own suite in one project
         astro-e2e: 'packages/npm/astro-e2e'
 
-        # Writes the icon catalogue into astro-rareicon's content directory
-        icons-codegen: 'apps/rareicon/codegen'
         # Named 'protobuf' because the crates that came from KBVE/workspace
         # declare dependsOn: ['protobuf']; the directory is packages/proto.
         protobuf: 'packages/proto'
@@ -135,7 +139,7 @@ projects:
 
         # Desktop shells (tauri)
         chuck-launcher: 'apps/chuckrpg/launcher'
-        desktop-kbve: 'apps/kbve/desktop-kbve'
+        kbve-desktop: 'apps/kbve/desktop'
 
         # isometric itself is no longer named here: it lives under apps/arcade,
         # which the glob above already registers by shape. Its rust crate still
@@ -183,14 +187,10 @@ projects:
         met: 'services/metrics'
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
-        arpg-server: 'apps/agones/arpg/server'
-        axum-chuckrpg: 'apps/chuckrpg/api'
+        arpg-server: 'apps/arpg/server'
         axum-cryptothrone: 'apps/cryptothrone/api'
-        discordsh-api: 'apps/discordsh/api'
-        herbmail-api: 'apps/herbmail/api'
         axum-kbve: 'apps/kbve/axum-kbve'
-        axum-memes: 'apps/memes/axum-memes'
-        axum-rareicon: 'apps/rareicon/api'
+        kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
@@ -239,7 +239,7 @@ projects:
         # Other apps
         chuckrpg-server: 'apps/chuckrpg/gameserver'
         aria2-proxy: 'services/aria2'
-        arpg-web: 'apps/agones/arpg/web'
+        arpg-web: 'apps/arpg/web'
         herbmail-game: 'apps/herbmail/game'
         rentearth-web: 'apps/rentearth/axum-rentearth/web'
 
@@ -258,14 +258,10 @@ projects:
         arc-runner-e2e: 'packages/docker/arc-runner-e2e'
         aria2-proxy-e2e: 'services/aria2/e2e'
         mail-e2e: 'services/mail/e2e'
-        arpg-e2e: 'apps/agones/arpg/arpg-e2e'
+        arpg-e2e: 'apps/arpg/e2e'
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
-        axum-chuckrpg-e2e: 'apps/chuckrpg/api/e2e'
-        discordsh-api-e2e: 'apps/discordsh/api/e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
-        axum-rareicon-e2e: 'apps/rareicon/api/e2e'
         devops-e2e: 'packages/npm/devops-e2e'
-        discordsh-bot-e2e: 'apps/discordsh/bot/e2e'
         droid-e2e: 'packages/npm/droid-e2e'
         firecracker-ctl-e2e: 'services/firecracker/e2e'
         khashvault-e2e: 'packages/npm/khashvault-e2e'
@@ -294,12 +290,10 @@ projects:
         cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
-        memes: 'apps/memes'
-        rareicon: 'apps/rareicon'
+        memesh: 'apps/memesh'
 
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
-        arpg: 'apps/agones/arpg'
         kbve-react-native: 'apps/kbve/kbve-react-native'
         unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'

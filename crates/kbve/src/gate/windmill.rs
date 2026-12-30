@@ -33,8 +33,18 @@ fn unix_now() -> i64 {
 }
 
 fn rfc3339_in(secs: i64) -> String {
-    (chrono::Utc::now() + chrono::Duration::seconds(secs.max(0)))
-        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    let at = jiff::Timestamp::now() + jiff::SignedDuration::from_secs(secs.max(0));
+    format!("{at:.0}")
+}
+
+/// Staff join as operators: in Windmill a non-operator member is a developer
+/// and can write scripts that read the workers' whitelisted env.
+fn add_user_body(email: &str) -> serde_json::Value {
+    serde_json::json!({
+        "email": email,
+        "is_admin": false,
+        "operator": true,
+    })
 }
 
 impl WindmillBridge {
@@ -128,11 +138,7 @@ impl WindmillBridge {
         let result = client
             .post(&url)
             .bearer_auth(&self.admin_token)
-            .json(&serde_json::json!({
-                "email": email,
-                "is_admin": false,
-                "operator": false,
-            }))
+            .json(&add_user_body(email))
             .send()
             .await;
         match result {
@@ -177,5 +183,22 @@ impl WindmillBridge {
             return Err("windmill impersonate returned empty token".to_string());
         }
         Ok(token)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn staff_join_the_workspace_as_operators() {
+        assert_eq!(
+            add_user_body("operator@example.test"),
+            serde_json::json!({
+                "email": "operator@example.test",
+                "is_admin": false,
+                "operator": true,
+            })
+        );
     }
 }

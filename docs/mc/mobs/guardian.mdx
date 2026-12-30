@@ -1,0 +1,99 @@
+---
+title: Guardian
+template: splash
+description: |
+    Minecraft Guardian: vanilla 1.21.11 mob record.
+sidebar:
+    label: Guardian
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 63
+    ref: guardian
+    slug: guardian
+    display_name: Guardian
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 30
+        max: 30
+    attacks:
+        -   kind: laser
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+        -   kind: spikes
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.85
+    height: 0.85
+    spawn_egg: guardian_spawn_egg
+    drops:
+        -   ref: prismarine_shard
+            count:
+                min: 0
+                max: 2
+        -   ref: prismarine_crystals
+        -   ref: cod
+            condition: Only dropped when not killed by a player or a tamed wolf; not killed while on fire or with Fire Aspect
+        -   ref: cod
+            condition: killed by a player; not killed while on fire or with Fire Aspect
+        -   ref: cooked_cod
+            condition: Only dropped when not killed by a player or a tamed wolf; killed while on fire
+        -   ref: cooked_cod
+            condition: killed by a player; killed while on fire
+        -   ref: salmon
+            condition: killed by a player; not killed while on fire or with Fire Aspect; 2.5% chance
+        -   ref: cooked_salmon
+            condition: killed by a player; killed while on fire; 2.5% chance
+        -   ref: pufferfish
+            condition: killed by a player; 2.5% chance
+        -   ref: tropical_fish
+            condition: killed by a player; 2.5% chance
+    tags:
+        - monster
+        - aquatic
+    about:
+        description: |
+            The guardian is a spiny sea monster that spawns in and around ocean monuments. It fires a slow-charging beam at players, squid and axolotls that come within range, and its spikes hurt anything that hits it in melee. Fighting one underwater is rough, but it drops prismarine shards, sometimes prismarine crystals, and fish.
+        lore: |
+            One unblinking eye, and it has already chosen you.
+    faq:
+        -   question: Where do guardians spawn?
+            answer: |
+                They spawn in and around ocean monuments, in water.
+        -   question: What do guardians drop?
+            answer: |
+                Prismarine shards and sometimes prismarine crystals, plus raw cod. A player kill also has a small chance of salmon, pufferfish or tropical fish, and cooked fish if the guardian was burning.
+        -   question: How do I beat a guardian safely?
+            answer: |
+                The beam takes a couple of seconds to charge and is stopped by solid blocks, so break line of sight by ducking behind a wall. A shield also cuts its damage in half.
+        -   question: Why do I take damage when I hit a guardian?
+            answer: |
+                Its spikes hit back at melee attackers while they are extended. They pull in while it swims, so strike then, or fight from range.
+    wiki:
+        url: https://minecraft.wiki/w/Guardian?oldid=3298950
+        revision_id: 3298950
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

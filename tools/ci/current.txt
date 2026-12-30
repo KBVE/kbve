@@ -2,6 +2,8 @@
 # do not belong here. CI always checks a moved folder when a change reaches it, and
 # an old copy only when its own folder or a moved one it directly uses changes.
 # A folder ending in a slash also stands for the projects below it.
+apps/arpg/server
+apps/discordsh/bot
 docker/
 packages/kbve-py
 schemas/
@@ -16,14 +18,17 @@ services/graph/
 services/iot
 services/kilobase
 services/kubectl/
+services/mail/
 services/mcp
 services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
+tools/backup
 tools/ci
 tools/commit
+tools/dashboard-feeds
 tools/docs-claims
+tools/git-mirror
 tools/labels
-# An old copy that has had a version.toml all along. Drop this line when it moves.
-!crates/q
+tools/protoc-gen-prost

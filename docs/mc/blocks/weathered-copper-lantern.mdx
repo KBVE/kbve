@@ -1,0 +1,61 @@
+---
+title: Weathered Copper Lantern
+template: splash
+description: |
+    Minecraft Weathered Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Weathered Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 851
+    ref: weathered_copper_lantern
+    slug: weathered-copper-lantern
+    content_rev: 1
+    display_name: Weathered Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: weathered_copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The weathered copper lantern is a lantern with a green flame, well into its green phase, wearing a green finish speckled with brown. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. One more stage of oxidation remains unless you wax it. A lightning strike or an axe can strip oxidation off it.
+        lore: |
+            Green and speckled with brown, it has weathered a few seasons.
+    faq:
+        -   question: How do I get a weathered copper lantern?
+            answer: |
+                Craft a plain copper lantern from a copper torch ringed by eight copper nuggets, then let it oxidize to the weathered stage.
+        -   question: Can I stop a weathered copper lantern from oxidizing further?
+            answer: |
+                Yes, use a honeycomb on it. Otherwise it goes on to the oxidized stage.
+        -   question: What else does a weathered copper lantern do besides give light?
+            answer: |
+                It melts snow layers within 2 blocks and ice within 3 blocks.
+        -   question: How do I place or mine a weathered copper lantern?
+            answer: |
+                Set it on a block or hang it below one. Any tool breaks it, a pickaxe fastest, and it drops itself if its support goes or a piston pushes into it.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

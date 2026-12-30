@@ -1,0 +1,50 @@
+---
+/**
+ * The frame of /lobbies/: every state is printed here, and the island only
+ * picks one and fills the rows. The menu's own words name the setting a host
+ * changes, so a renamed label in the game is renamed here too.
+ */
+import ReactLobbies from './ReactLobbies';
+import { capital, mode, steam, word } from '@/lib/facts';
+
+const lobby = mode('lobby').name;
+const who = capital(word('front.room_who'));
+const anyone = capital(word('front.room_who_anyone'));
+---
+
+<div class="ri-lobbies not-content" data-scope="lobbies" data-state="loading" data-stale="no">
+	<ReactLobbies client:only="react" demo={steam.demo.appId} full={steam.full.appId} />
+
+	<p class="ri-lobbies__lede">
+		Rooms hosts have opened to anyone through {lobby}. Join one and you go into their world as it stands, or wait
+		in the room until the host starts.
+	</p>
+
+	<div data-when="loading">
+		<ol class="ri-lobbies__rows" aria-hidden="true">
+			<li class="ri-lobbies__row"><div class="ri-skel ri-lobbies__skel keep-motion"></div></li>
+			<li class="ri-lobbies__row"><div class="ri-skel ri-lobbies__skel keep-motion"></div></li>
+		</ol>
+		<p class="visually-hidden" role="status">Looking for open rooms</p>
+	</div>
+
+	<div class="ri-lobbies__state" data-when="empty" hidden>
+		<p>No open rooms right now. Host one in the game and set {who} to {anyone}.</p>
+	</div>
+
+	<div class="ri-lobbies__state" data-when="error" hidden>
+		<p>The game server did not answer, so the rooms cannot be listed. It may be updating; this page asks again on its own.</p>
+	</div>
+
+	<div data-when="ready" hidden>
+		<p class="ri-lobbies__stale" data-when="stale:yes" hidden>
+			The game server did not answer the last look. These are the rooms it listed before.
+		</p>
+		<ol class="ri-lobbies__rows" data-bind="rows" aria-label="Open rooms"></ol>
+	</div>
+
+	<p class="ri-lobbies__note">
+		Joining opens Steam and needs RareIcon installed through it. No copy yet? The demo is free for
+		{steam.demo.platformText}: see <a href="/steam/">RareIcon on Steam</a>.
+	</p>
+</div>

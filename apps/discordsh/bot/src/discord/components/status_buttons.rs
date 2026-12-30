@@ -1,6 +1,7 @@
 use poise::serenity_prelude as serenity;
 use tracing::{error, info};
 
+use crate::discord::access::{self, Denied};
 use crate::discord::bot::{Data, Error};
 use crate::discord::branding;
 use crate::discord::embeds::{StatusSnapshot, StatusState, build_status_embed};
@@ -51,6 +52,19 @@ async fn collect_snapshot(data: &Data, cache: &serenity::Cache) -> StatusSnapsho
 
 // ── Interaction handler ──────────────────────────────────────────────
 
+/// The `/status` embed can be posted anywhere, so its buttons must hold the
+/// same gate as the commands they stand in for.
+fn button_gate(
+    custom_id: &str,
+    guild_id: Option<u64>,
+    member_permissions: Option<serenity::Permissions>,
+) -> Result<(), Denied> {
+    match custom_id {
+        ID_STATUS_CLEANUP | ID_STATUS_RESTART => access::admin(guild_id, member_permissions),
+        _ => Ok(()),
+    }
+}
+
 /// Handle a component interaction whose `custom_id` starts with `"status_"`.
 ///
 /// Returns `Ok(true)` if handled, `Ok(false)` if the custom_id didn't match.
@@ -60,6 +74,24 @@ pub async fn handle_status_component(
     data: &Data,
 ) -> Result<bool, Error> {
     let custom_id = interaction.data.custom_id.as_str();
+
+    if let Err(denied) = button_gate(
+        custom_id,
+        interaction.guild_id.map(|g| g.get()),
+        interaction.member.as_ref().and_then(|m| m.permissions),
+    ) {
+        interaction
+            .create_response(
+                &ctx.http,
+                serenity::CreateInteractionResponse::Message(
+                    serenity::CreateInteractionResponseMessage::new()
+                        .content(denied.message())
+                        .ephemeral(true),
+                ),
+            )
+            .await?;
+        return Ok(true);
+    }
 
     match custom_id {
         ID_STATUS_REFRESH => {
@@ -170,26 +202,6 @@ pub async fn handle_status_component(
         ID_STATUS_RESTART => {
             info!(user = %interaction.user.name, "Status restart button pressed");
 
-            let has_permission = if let Some(member) = &interaction.member {
-                member.permissions.is_some_and(|p| p.administrator())
-            } else {
-                false
-            };
-
-            if !has_permission {
-                interaction
-                    .create_response(
-                        &ctx.http,
-                        serenity::CreateInteractionResponse::Message(
-                            serenity::CreateInteractionResponseMessage::new()
-                                .content("You do not have permission to restart the bot.")
-                                .ephemeral(true),
-                        ),
-                    )
-                    .await?;
-                return Ok(true);
-            }
-
             interaction
                 .create_response(
                     &ctx.http,
@@ -212,5 +224,57 @@ pub async fn handle_status_component(
         }
 
         _ => Ok(false),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::discord::access::HOME_GUILD_ID;
+
+    const ADMIN: Option<serenity::Permissions> = Some(serenity::Permissions::ADMINISTRATOR);
+
+    #[test]
+    fn privileged_buttons_use_the_admin_gate() {
+        let cases = [
+            (None, ADMIN),
+            (Some(1), ADMIN),
+            (Some(HOME_GUILD_ID), ADMIN),
+            (
+                Some(HOME_GUILD_ID),
+                Some(serenity::Permissions::MANAGE_MESSAGES),
+            ),
+            (Some(HOME_GUILD_ID), None),
+        ];
+        for id in [ID_STATUS_CLEANUP, ID_STATUS_RESTART] {
+            for (guild, perms) in cases {
+                assert_eq!(button_gate(id, guild, perms), access::admin(guild, perms));
+            }
+        }
+    }
+
+    #[test]
+    fn cleanup_button_is_refused_in_dm_and_elsewhere() {
+        assert_eq!(
+            button_gate(ID_STATUS_CLEANUP, None, ADMIN),
+            Err(Denied::OutsideGuild)
+        );
+        assert_eq!(
+            button_gate(ID_STATUS_CLEANUP, Some(1), ADMIN),
+            Err(Denied::OutsideHome)
+        );
+        assert_eq!(
+            button_gate(ID_STATUS_CLEANUP, Some(HOME_GUILD_ID), None),
+            Err(Denied::MissingPermission)
+        );
+        assert_eq!(
+            button_gate(ID_STATUS_CLEANUP, Some(HOME_GUILD_ID), ADMIN),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn refresh_is_open_to_anyone() {
+        assert_eq!(button_gate(ID_STATUS_REFRESH, None, None), Ok(()));
     }
 }

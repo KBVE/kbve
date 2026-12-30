@@ -1,0 +1,87 @@
+---
+title: KBVE Ballot — voting for discord.sh
+description: KBVE Ballot is the write side of discord.sh's server and bot listings — votes, submissions, reviews, vote webhooks and vanity names, each checked against Supabase Auth and cast through discordsh service functions.
+sem: 1
+sidebar:
+    label: KBVE Ballot
+    order: 7
+tags:
+    - docker
+    - api
+key: kbve_ballot
+pipeline: docker
+app_name: kbve-ballot
+version: "0.1.15"
+source_path: services/ballot
+version_toml: services/ballot/version.toml
+version_target: services/ballot/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-ballot
+deployment_yaml: kube/discordsh/manifests/ballot-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: alpha
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: medium
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+The write side of discord.sh's topsite. `POST /api/v1/ballot/vote` takes
+`{listing_id, captcha_token}` from a signed-in visitor: the Bearer token is
+verified against Supabase Auth through `jedi::jwt_cache`, the captcha against
+hCaptcha, and the vote is cast as that user through
+`discordsh.service_cast_vote`. The 12-hour cooldown per listing, the 50-a-day
+cap and the listing's status are enforced there, in Postgres, so they hold
+whoever calls it.
+
+It runs apart from the discord.sh site so the `service_role` key and the
+hCaptcha secret live in this pod only; the page renderer reads what anon may.
+A session cookie is not accepted — only a Bearer header — so another site's
+form cannot vote in a visitor's name. A missing upstream answers 503 rather
+than letting a vote through unchecked.
+
+## What else it serves
+
+Every rule lives in a `discordsh.service_*` function; this service checks
+shapes, takes the caller from the verified token and passes the database's
+answer back. Under `/api/v1/ballot`:
+
+- **Listings** — search and sort, tags, a listing's page, stats, recent
+  events, its language and an SVG badge; reviews and replies, reports,
+  favorites, vote reminders, bumps.
+- **Servers** — submitting a guild (captcha on create, not on edit), picked
+  from the visitor's own Discord guilds, and verifying it through the
+  discordsh bot.
+- **Bots** — a new bot waits on staff, since Discord tells no one who owns an
+  application; the bot posts its own stats with its listing secret.
+- **Vote webhooks** — a listing's hook is called after the vote is answered,
+  https to a public address only.
+- **Vanity names** — `discord.sh/<name>`: long names free, short ones rented,
+  renewable and tradeable.
+- **Staff** — a review queue, listing and review status, features, and vanity
+  grants and reclaims.
+
+Background loops re-check the invites read longest ago (every minute), DM due
+vote reminders (every five minutes), start and end ad periods and refund
+bookings left unreviewed (every ten minutes), and settle, lapse and release
+vanity names (hourly).
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

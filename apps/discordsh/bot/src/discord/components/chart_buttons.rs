@@ -7,7 +7,7 @@ use tracing::{info, warn};
 
 use crate::discord::branding;
 use crate::discord::game::github_cards;
-use crate::discord::github::resolve_github_token;
+use crate::discord::github::{GitHubAction, resolve_github_token};
 use crate::state::AppState;
 
 /// Handle a component interaction whose `custom_id` starts with `"chart|"`.
@@ -168,7 +168,7 @@ async fn render_github_chart(
         .ok_or_else(|| "Invalid repository format.".to_string())?;
 
     let guild_id = component.guild_id.map(|g| g.get());
-    let token = resolve_github_token(guild_id)
+    let token = resolve_github_token(guild_id, GitHubAction::Read)
         .await
         .ok_or_else(|| "No GitHub token configured for this server.".to_string())?;
 

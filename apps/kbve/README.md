@@ -1,70 +1,39 @@
----
-title: apps/kbve
-description: KBVE platform services powering kbve.com
-services:
-    - dir: astro-kbve/
-      tech: Astro 5, Starlight, React 19
-      role: Static frontend — docs, content, game UI. Nested e2e/ holds Playwright browser/visual/a11y specs.
-    - dir: astro-kbve-e2e/
-      tech: Vitest + Docker
-      role: Integration tests against the running kbve/kbve container (routes, redirects, meta, api).
-    - dir: axum-kbve/
-      tech: Rust, Axum, Askama
-      role: Backend — serves Astro dist, API routes, SSR, JWT auth, Discord, game server.
-    - dir: axum-kbve-e2e/
-      tech: Vitest + Docker
-      role: Integration tests against the running axum-kbve container.
-    - dir: isometric/
-      tech: Bevy, Tauri, WASM
-      role: Isometric game client — native (Tauri) and WASM targets.
-    - dir: desktop-kbve/
-      tech: Tauri 2, React 19, Rust
-      role: Cross-platform desktop app.
-    - dir: kbve-react-native/
-      tech: Expo, React Native, TypeGPU
-      role: Mobile app — RN with TypeGPU effects lane.
-    - dir: forums/
-      tech: Design spec
-      role: KBVE Forums design specification.
-    - dir: kilobase/
-      tech: Rust, pgrx
-      role: PostgreSQL extension.
-sources:
-    proto: packages/data/proto/
-    rust_crates: packages/rust/
-    npm_packages: packages/npm/
----
+# kbve
 
-# apps/kbve
+`kbve.com`. A grouping, not a moon project:
 
-KBVE platform services powering [kbve.com](https://kbve.com). Service inventory lives in the frontmatter above.
+    web/          the Astro/Starlight site, moon id `kbve-web`
+    web/server/   the axum that serves its build, published as `kbve-web`
+    desktop/      the Tauri desktop app, moon id `kbve-desktop`
 
-## Data Flow
+`kbve` is `crates/kbve`'s id, and that crate's name on crates.io, so this
+directory does not take it. `.moon/workspace.yml` leaves `apps/kbve` out of the
+`apps/*` glob and names each deployable under it in `sources`, the way
+`services/api/gate` is named.
 
-```mermaid
-flowchart LR
-    Browser([Browser])
-    Desktop([Desktop / Tauri])
-    Mobile([Mobile / Expo])
+## What the site does not ship yet
 
-    Browser --> Astro[astro-kbve<br/>static]
-    Browser --> Axum[axum-kbve<br/>dynamic]
-    Browser --> Iso[isometric<br/>WASM]
-    Desktop --> Axum
-    Mobile --> Axum
+Pages in the sections of `docs/` that `web/src/lib/external-docs.mjs` does not
+load.
 
-    Astro --> CDN[(CDN)]
-    Axum --> Gate[gate<br/>services/api]
-    Axum --> PG[(PostgreSQL /<br/>kilobase)]
-    Axum --> Supa[(Supabase)]
-    Axum --> Redis[(Valkey)]
-    Iso -.WebSocket.-> Axum
+## Tasks
 
-    Gate --> N8N[n8n / grafana / studio]
+```bash
+moon run kbve-web:build        # astro build -> web/dist
+moon run kbve-web:check        # astro check
+moon run kbve-web:dev          # astro dev
+moon run kbve-web:server-dev   # build, then serve web/dist on 8080
 ```
 
-## Sources of Truth
+## Releasing
 
-- Proto: `packages/data/proto/`
-- Shared Rust crates: `packages/rust/`
-- Shared NPM packages: `packages/npm/`
+Bump `version:` in `docs/project/kbve-web.mdx`. CI stamps `web/version.toml`
+and the server's crate version from it and publishes
+`registry.gitlab.com/kbve/workspace/kbve-web` at that tag. The footer reads
+`version.toml`, so the site states the release it was built as.
+
+## Routing
+
+The gateway sends the dynamic routes -- `/api`, the forum, `@user` profiles --
+to services of their own and everything else here; see
+`docs/project/kbve-web.mdx`.

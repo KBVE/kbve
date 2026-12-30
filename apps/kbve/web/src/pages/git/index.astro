@@ -1,0 +1,314 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+import GitIcon from '@/components/git/GitIcon.astro';
+import {
+	NAMESPACE,
+	cloneUrl,
+	day,
+	graphHref,
+	historyHref,
+	mirrorRepos,
+	repoHref,
+	shortSha,
+} from '@/lib/git-mirror';
+
+const repos = mirrorRepos();
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Source',
+		description:
+			'Read-only copies of chosen KBVE folders, cloneable over plain HTTPS.',
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<div class="gi not-content">
+		<header class="gi-hero">
+			<div class="gi-wrap">
+				<p class="gi-kicker">
+					<GitIcon name="lock" size={13} />
+					kbve.com/git
+				</p>
+				<h1>Source</h1>
+				<p class="gi-lede">
+					Read-only copies of chosen folders of the KBVE monorepo. Each is a git
+					repository you can clone without signing in; changes are made upstream
+					and arrive with each kbve.com release.
+				</p>
+			</div>
+		</header>
+
+		<div class="gi-wrap gi-body">
+			<div class="gi-head">
+				<h2>{NAMESPACE}</h2>
+				<span>
+					{`${repos.length} ${repos.length === 1 ? 'repository' : 'repositories'}`}
+				</span>
+			</div>
+			{repos.length === 0 && <p class="gi-none">No repositories are published in this build.</p>}
+			<ul class="gi-repos">
+				{
+					repos.map((repo) => (
+						<li class="gi-repo">
+							<a href={repoHref(repo)} class="gi-name">
+								<GitIcon name="repo" size={18} />
+								<span>
+									{NAMESPACE}/<strong>{repo.repo}</strong>
+								</span>
+							</a>
+							<p class="gi-desc">{repo.description}</p>
+							<ul class="gi-facts">
+								<li>
+									<GitIcon name="file" size={14} />
+									{repo.files.length} files
+								</li>
+								<li>
+									<GitIcon name="scale" size={14} />
+									{repo.license ?? 'No license yet'}
+								</li>
+								<li>
+									<GitIcon name="commit" size={14} />
+									<code>{shortSha(repo.head)}</code>
+								</li>
+								<li>
+									<GitIcon name="clock" size={14} />
+									{day(repo.date)}
+								</li>
+							</ul>
+							<div class="gi-clone">
+								<code>git clone {cloneUrl(repo)}</code>
+								<button
+									type="button"
+									data-copy={`git clone ${cloneUrl(repo)}`}
+									aria-label="Copy clone command">
+									<GitIcon name="copy" size={15} />
+								</button>
+							</div>
+							<nav class="gi-links" aria-label={`kbve/${repo.repo}`}>
+								<a href={repoHref(repo)}>
+									<GitIcon name="code" size={14} />
+									Browse
+								</a>
+								<a href={historyHref(repo)}>
+									<GitIcon name="history" size={14} />
+									History
+								</a>
+								<a href={graphHref(repo)}>
+									<GitIcon name="graph" size={14} />
+									Graph
+								</a>
+							</nav>
+						</li>
+					))
+				}
+			</ul>
+		</div>
+	</div>
+</StarlightPage>
+
+<script>
+	document.addEventListener('click', async (e) => {
+		const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy]');
+		if (!btn) return;
+		try {
+			await navigator.clipboard.writeText(btn.dataset.copy!);
+			btn.dataset.done = '';
+			setTimeout(() => delete btn.dataset.done, 1600);
+		} catch {}
+	});
+</script>
+
+<style>
+	.gi {
+		--gi-line: var(--sl-color-hairline, var(--sl-color-gray-5));
+		padding-bottom: 4rem;
+	}
+	.gi-wrap {
+		box-sizing: border-box;
+		max-width: 72rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+	.gi-hero {
+		padding: 3rem 0 2.5rem;
+		border-bottom: 1px solid var(--gi-line);
+		background:
+			radial-gradient(
+				60rem 18rem at 10% -20%,
+				var(--sl-color-accent-low),
+				transparent 70%
+			),
+			var(--sl-color-bg-nav);
+	}
+	.gi-kicker {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0 0 0.75rem;
+		color: var(--sl-color-text-accent);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+	.gi-hero h1 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: clamp(2rem, 5vw, 2.75rem);
+		line-height: 1.1;
+	}
+	.gi-lede {
+		max-width: 40rem;
+		margin: 0.75rem 0 0;
+		color: var(--sl-color-gray-2);
+		font-size: 1rem;
+		line-height: 1.6;
+	}
+	.gi-body {
+		margin-top: 2rem;
+	}
+	.gi-head {
+		display: flex;
+		align-items: baseline;
+		gap: 0.75rem;
+		margin-bottom: 0.875rem;
+	}
+	.gi-head h2 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: 1.125rem;
+	}
+	.gi-head span,
+	.gi-none {
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gi-repos {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+		gap: 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.gi-repo {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+		min-width: 0;
+		padding: 1.25rem;
+		border: 1px solid var(--gi-line);
+		border-radius: 0.875rem;
+		background: var(--sl-color-bg);
+		transition: border-color 150ms ease;
+	}
+	.gi-repo:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.gi-name {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		color: var(--sl-color-text-accent);
+		font-size: 1.125rem;
+		text-decoration: none;
+	}
+	.gi-name strong {
+		color: var(--sl-color-white);
+	}
+	.gi-name:hover span {
+		text-decoration: underline;
+	}
+	.gi-desc {
+		margin: 0;
+		color: var(--sl-color-gray-2);
+		font-size: 0.875rem;
+	}
+	.gi-facts {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem 1rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gi-facts li {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0;
+	}
+	.gi-facts code {
+		font-size: 0.75rem;
+	}
+	.gi-clone {
+		display: flex;
+		align-items: stretch;
+		border: 1px solid var(--gi-line);
+		border-radius: 0.5rem;
+		background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		overflow: hidden;
+	}
+	.gi-clone code {
+		flex: 1;
+		min-width: 0;
+		padding: 0.5rem 0.75rem;
+		background: none;
+		color: var(--sl-color-white);
+		font-size: 0.75rem;
+		white-space: nowrap;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.gi-clone button {
+		flex: none;
+		width: 2.5rem;
+		border: 0;
+		border-inline-start: 1px solid var(--gi-line);
+		background: var(--sl-color-bg);
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.gi-clone button:hover {
+		color: var(--sl-color-white);
+	}
+	.gi-clone button[data-done] {
+		color: var(--sl-color-green);
+	}
+	.gi-links {
+		display: flex;
+		gap: 0.375rem;
+		margin-top: auto;
+	}
+	.gi-links a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.375rem 0.75rem;
+		border: 1px solid var(--gi-line);
+		border-radius: 999px;
+		color: var(--sl-color-gray-2);
+		font-size: 0.8125rem;
+		text-decoration: none;
+	}
+	.gi-links a:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+	@media (max-width: 40rem) {
+		.gi-wrap {
+			padding-inline: 1rem;
+		}
+		.gi-hero {
+			padding: 2rem 0 1.75rem;
+		}
+	}
+</style>

@@ -28,6 +28,17 @@ pub async fn handle_discord_message(message: &serenity::Message, app: &Arc<AppSt
     if content.is_empty() {
         return;
     }
+    let content = match app.relay_gate.as_ref() {
+        Some(gate) => match gate.check(&message.author.id.to_string(), content).await {
+            Ok(c) => c,
+            Err(why) => {
+                debug!(author = %message.author.id, ?why, "Discord line not relayed");
+                refuse(message, app).await;
+                return;
+            }
+        },
+        None => content,
+    };
     let sender = message
         .author
         .global_name
@@ -39,6 +50,18 @@ pub async fn handle_discord_message(message: &serenity::Message, app: &Arc<AppSt
         warn!(error = %e, "Failed to relay Discord -> IRC");
     } else {
         debug!(sender = %sender, "Relayed Discord -> IRC");
+    }
+}
+
+const REFUSED: char = '🚫';
+
+/// Marks a line the firewall kept out of IRC, so its sender knows.
+async fn refuse(message: &serenity::Message, app: &Arc<AppState>) {
+    let Some(http) = app.bot_http.read().await.clone() else {
+        return;
+    };
+    if let Err(e) = message.react(&http, REFUSED).await {
+        debug!(error = %e, "Could not mark a refused relay line");
     }
 }
 
@@ -109,6 +132,8 @@ fn format_irc_for_discord(msg: &ChatMessage) -> String {
     let tag = platform_tag(&msg.platform);
     let head = if sender.is_empty() {
         format!("**[{tag}]**")
+    } else if carries_mark(msg) {
+        format!("**{sender}**")
     } else {
         format!("**[{tag}] {sender}**")
     };
@@ -117,6 +142,11 @@ fn format_irc_for_discord(msg: &ChatMessage) -> String {
     } else {
         format!("{head}: {content}")
     }
+}
+
+/// `[LC] ann`, from irc-relay: the name already says which network it is from.
+fn carries_mark(msg: &ChatMessage) -> bool {
+    msg.platform == "irc" && msg.sender.starts_with('[') && msg.sender.contains("] ")
 }
 
 fn platform_tag(platform: &str) -> String {
@@ -218,6 +248,15 @@ mod tests {
     }
 
     #[test]
+    fn minecraft_events_stay_out_of_discord() {
+        let line = "[JOIN] Steve@minecraft: Steve joined the Lobby";
+        let msg = ChatMessage::from_irc_privmsg("#kbve", line).unwrap();
+        assert!(!should_forward_irc(&msg, "#kbve"));
+        let chat = ChatMessage::from_irc_privmsg("#kbve", "[CHAT] Steve@minecraft: hi").unwrap();
+        assert!(should_forward_irc(&chat, "#kbve"));
+    }
+
+    #[test]
     fn forwarder_skips_other_channels() {
         let msg = ChatMessage::chat("Bob", "irc", "#other", "hi");
         assert!(!should_forward_irc(&msg, "#kbve"));
@@ -268,6 +307,17 @@ mod tests {
         let out = sanitize("hey @everyone `pwn`");
         assert!(!out.contains('@'));
         assert!(!out.contains('`'));
+    }
+
+    #[test]
+    fn a_name_with_its_own_mark_gets_no_second_tag() {
+        let line = |sender, platform| {
+            format_irc_for_discord(&ChatMessage::chat(sender, platform, "#general", "hi"))
+        };
+        assert_eq!(line("[LC] ann", "irc"), "**[LC] ann**: hi");
+        assert_eq!(line("ann", "irc"), "**[IRC] ann**: hi");
+        assert_eq!(line("[x]ann", "irc"), "**[IRC] [x]ann**: hi");
+        assert_eq!(line("[LC] ann", "minecraft"), "**[M] [LC] ann**: hi");
     }
 
     #[test]

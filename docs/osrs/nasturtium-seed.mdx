@@ -1,0 +1,58 @@
+---
+title: Nasturtium seed | OSRS Price Data
+template: splash
+description: "Nasturtium seed: A nasturtium seed - plant in a flower patch.. High alch: 6 GP, GE limit: 200."
+osrs:
+  id: 5098
+  name: Nasturtium seed
+  slug: nasturtium-seed
+  examine: A nasturtium seed - plant in a flower patch.
+  members: true
+  icon: Nasturtium seed 5.png
+  value: 11
+  lowalch: 4
+  highalch: 6
+  limit: 200
+  about: Nasturtium seed is planted in flower patches at Farming level 24 for 19.5 Farming XP. One seed grows a nasturtium plant after 20 minutes, and a fully grown nasturtium protects nearby allotment patches of sweetcorn and watermelon from disease. This makes it a regular companion planting for ironmen running watermelon rotations.
+  material:
+    type: seed
+    tier: mid-low
+  farming:
+    farming_level: 24
+    plant_xp: 19.5
+    harvest_xp: 111
+    patch_type: flower
+    growth_time: 20
+    growth_cycles: 4
+    cycle_minutes: 5
+    produce_id: 6012
+    produce_name: Nasturtiums
+  related_items:
+    - item_id: 6012
+      item_name: Nasturtiums
+      slug: nasturtiums
+      relationship: product
+    - item_id: 5320
+      item_name: Sweetcorn seed
+      slug: sweetcorn-seed
+      relationship: alternative
+    - item_id: 5321
+      item_name: Watermelon seed
+      slug: watermelon-seed
+      relationship: alternative
+  market_strategy:
+    notes:
+      - Mid-tier flower seed unlocked at Farming level 24
+      - Protects adjacent sweetcorn and watermelon patches from disease
+      - Common Master Farmer pickpocketing drop at level 38 Thieving
+      - Low GE limit (200) reflects niche role — supply is usually thin
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

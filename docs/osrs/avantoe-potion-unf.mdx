@@ -1,0 +1,95 @@
+---
+title: Avantoe potion (unf) | OSRS Price Data
+template: splash
+description: "Avantoe potion (unf) is a 4-dose members potion. High alch: 28 GP, GE limit: 10,000."
+osrs:
+  id: 103
+  name: Avantoe potion (unf)
+  slug: avantoe-potion-unf
+  examine: I need another ingredient to finish this Avantoe potion.
+  members: true
+  icon: Avantoe potion (unf).png
+  value: 48
+  lowalch: 19
+  highalch: 28
+  limit: 10000
+  material:
+    type: potion
+    tier: mid-high
+  potion:
+    type: unfinished
+    tier: mid-high
+  recipes:
+    - skill: herblore
+      level: 1
+      xp: 0
+      materials:
+        - item_name: Vial of water
+          item_id: 227
+          quantity: 1
+        - item_name: Avantoe
+          item_id: 261
+          quantity: 1
+      product: Avantoe potion (unf)
+      product_id: 103
+      product_quantity: 1
+      members_only: true
+  related_items:
+    - item_id: 261
+      item_name: Avantoe
+      slug: avantoe
+      relationship: component
+      description: Herb ingredient
+    - item_id: 227
+      item_name: Vial of water
+      slug: vial-of-water
+      relationship: component
+      description: Base liquid
+    - item_id: 3016
+      item_name: Super energy(3)
+      slug: super-energy-3
+      relationship: product
+      description: Restores run energy
+    - item_id: 10000
+      item_name: Hunter potion(3)
+      slug: hunter-potion-3
+      relationship: product
+      description: Boosts hunter
+    - item_id: 12625
+      item_name: Fishing potion(3)
+      slug: fishing-potion-3
+      relationship: product
+      description: Boosts fishing
+  history:
+    - date: "2016-04-15"
+      description: Item became usable as a bank placeholder.
+    - date: "2014-05-01"
+      description: Renamed from "Unfinished potion" to "Avantoe potion (unf)".
+    - date: "2004-10-26"
+      description: '"Empty" option added.'
+  about: Avantoe potion (unf) is a members unfinished potion made by adding avantoe to a vial of water, used as the base for fishing, super energy, and hunter potions.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2002-02-27"
+    update: RuneScape News (27 February 2002)
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.056
+    options:
+      - Empty
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

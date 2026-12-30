@@ -12,14 +12,14 @@ tags:
 key: ue_kbvesupabase
 pipeline: unreal
 plugin_name: KBVESupabase
-plugin_path: packages/unreal/KBVESupabase
-dependency_plugins: packages/unreal/KBVEROWS
+plugin_path: unreal/KBVESupabase
+dependency_plugins: unreal/KBVEUI
 version: "0.1.0"
-source_path: packages/unreal/KBVESupabase
-version_toml: packages/unreal/KBVESupabase/version.toml
+source_path: unreal/KBVESupabase
+version_toml: unreal/KBVESupabase/version.toml
 author: h0lybyte
 license: KBVE
-status: active
+status: beta
 min_engine_version: "5.4"
 supported_platforms:
     - Win64
@@ -36,7 +36,7 @@ jsonld:
         - question: What does the KBVESupabase plugin do?
           answer: KBVESupabase is a drop-in Supabase account layer for Unreal Engine 5 games, providing GoTrue authentication, JWT storage with automatic refresh, PostgREST database helpers, storage, edge function invocation, and a realtime chat client.
         - question: What authentication methods does KBVESupabase support?
-          answer: It supports email and password sign-in and sign-up, anonymous sign-in, magic-link OTP over email and SMS, password recovery, and full OAuth for Google, GitHub, Discord, Twitch, Apple, and Azure via PKCE with an RFC 8252 loopback flow.
+          answer: It supports email and password sign-in and sign-up, anonymous sign-in, magic-link OTP over email and SMS, password recovery, and full OAuth for Google, GitHub, Discord, Twitch, Apple, and Azure via PKCE with an RFC 8252 loopback flow, falling back to a raw-socket loopback and then a custom URL scheme deep link (default kbve://auth/callback) when the loopback cannot listen.
         - question: Is KBVESupabase usable from Blueprints?
           answer: Yes. Every public method is a BlueprintCallable UFUNCTION and delegates are BlueprintAssignable, so auth, database, storage, and chat can be wired up entirely in Blueprints as well as C++.
 bento:
@@ -48,12 +48,9 @@ bento:
         GoTrue auth, JWT storage with auto-refresh, PostgREST helpers, storage,
         edge functions, and a realtime chat client, all Blueprint-friendly.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVESupabase
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: Usage
           href: "#usage"
     aside:
@@ -65,8 +62,8 @@ bento:
             <code>BlueprintAssignable</code>, so auth, database, storage, and chat
             wire up in Blueprints as well as C++.
         points:
-            - <strong>Depends on</strong> — KBVEROWS.
-            - <strong>Config</strong> — via Project Settings.
+            - <strong>Depends on</strong> — KBVEUI (Core + Slate only), for the KBVESupabaseUI module.
+            - <strong>Config</strong> — via Project Settings; no backend is preset.
     stats:
         - { label: Plugin, value: KBVESupabase, icon: shield }
         - { label: Engine, value: "UE 5.4+", icon: settings }
@@ -78,7 +75,7 @@ bento:
           body: Email/password, anonymous sign-in, magic-link OTP (email + SMS), password recovery, and full OAuth (Google/GitHub/Discord/Twitch/Apple/Azure) via PKCE and an RFC 8252 loopback flow.
         - title: Session management
           icon: clock
-          body: Refresh-token timer (RefreshLeadSeconds before expiry), persistent per-project disk session, and automatic refresh + retry on HTTP 401.
+          body: Refresh-token timer (RefreshLeadSeconds before expiry), encrypted per-project disk session, and automatic refresh + retry on HTTP 401.
         - title: JWT
           icon: lock
           body: Client-side claims decode with kbve_username hoisted from user/app metadata to match the kbve.com GoTrue Custom Access Token hook.
@@ -93,7 +90,13 @@ bento:
           body: InvokeFunction(name, body) against /functions/v1/<name>.
         - title: Chat
           icon: message
-          body: UKBVESupabaseChat WebSocket client for the KBVE irc-gateway (chat.kbve.com/ws) with JWT-on-upgrade and backoff reconnect.
+          body: UKBVESupabaseChat WebSocket client for the KBVE irc-gateway, at the ChatURL the game sets, with JWT-on-upgrade and backoff reconnect.
+        - title: ROWS link
+          icon: network
+          body: Optional. The ROWSupabase module of KBVEROWS hands a Supabase sign-in to ROWS and mints a ROWS UserSessionGUID.
+        - title: UI backend
+          icon: box
+          body: The KBVESupabaseUI module gives KBVEUI's login, account and chat widgets their auth provider and chat client.
         - title: Blueprint-friendly
           icon: check
           body: All public methods are BlueprintCallable, delegates BlueprintAssignable, configured via Project Settings.
@@ -110,13 +113,20 @@ bento:
 
             Sb->SignInWithPassword(TEXT("user@example.com"), TEXT("hunter2"));
     related:
-        - title: KBVELibGit
-          href: /project/kbvelibgit/
-          copy: An editor-only KBVE Unreal plugin for installing Git-hosted plugins.
-          icon: branch
+        - title: KBVEROWS
+          href: /project/kbverows/
+          copy: The ROWS backend plugin, which can link a Supabase sign-in to its own session.
+          icon: server
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

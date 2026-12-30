@@ -1,0 +1,43 @@
+---
+import DashGate from './DashGate.astro';
+import './staffGate.css';
+
+interface Props {
+	noun: string;
+	refusedBy: string;
+}
+
+const { noun, refusedBy } = Astro.props;
+---
+
+<div class="sg" data-staff-gate data-sg-view="loading">
+	<div class="sg__gate not-content">
+		<DashGate
+			only="data-sg-only"
+			states={['loading', 'checking', 'unauthenticated', 'forbidden']}
+			noun={noun}
+			refusedBy={refusedBy}
+		/>
+	</div>
+	<div data-sg-only="ready">
+		<slot />
+	</div>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>('[data-staff-gate]');
+		if (!root) return;
+		let off: (() => void) | undefined;
+		let gone = false;
+		void import('./staffGate').then((m) => {
+			if (!gone) off = m.bindStaffGate(root);
+		});
+		return () => {
+			gone = true;
+			off?.();
+		};
+	});
+</script>

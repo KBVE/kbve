@@ -1,0 +1,54 @@
+---
+import '@/styles/mcdb.css';
+import MCTextureImage from './MCTextureImage.astro';
+import type { Family } from './mcFamilies';
+
+interface Props {
+	family: Family;
+	description: string;
+}
+
+const { family, description } = Astro.props;
+---
+
+<div class="mcdb not-content kbve-dashboard-page">
+	<section class="bento-section" aria-labelledby="_top">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-4">
+				<header class="bento-card bento-cell mcdb-head mcdb-cell--wide3">
+					<span class="bento-cell-eyebrow">
+						<a href="/mc/">Minecraft</a> · <a href="/mc/items/">Items</a>
+					</span>
+					<h1 id="_top" class="mcdb-head__title">{family.name}</h1>
+					<p class="mcdb-head__lede">{description}</p>
+				</header>
+				<div class="bento-card bento-stat mcdb-stat mcdb-cell--tail">
+					<span class="bento-stat__value">{family.members.length}</span>
+					<span class="bento-stat__label">kinds</span>
+				</div>
+				<ul class="bento-board mcdb-tiles mcdb-cell--full">
+					{
+						family.members.map((m) => (
+							<li class="bento-card mcdb-tile">
+								<a href={m.href} class="mcdb-tile__link">
+									<span class="mcdb-tile__icon">
+										<MCTextureImage
+											ref={m.ref}
+											category={m.category}
+											alt=""
+											size={48}
+										/>
+									</span>
+									<span class="mcdb-tile__name">{m.name}</span>
+									<span class="mcdb-tile__meta">
+										<code>minecraft:{m.ref}</code>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</section>
+</div>

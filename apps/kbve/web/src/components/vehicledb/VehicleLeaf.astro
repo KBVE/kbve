@@ -1,0 +1,160 @@
+---
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import { IVehicleSchema } from '@/data/schema';
+
+const { data } = Astro.props;
+const v = IVehicleSchema.parse(data);
+
+const words = (s: string): string =>
+	String(s ?? '')
+		.replace(/[-_]/g, ' ')
+		.replace(/\b\w/g, (c) => c.toUpperCase());
+
+const medium = words(v.medium);
+const kind = v.class ? words(v.class) : medium;
+const stat = (name: string) => v.stats?.find((s) => s.stat === name)?.value;
+const lede = v.description?.trim().split('\n\n')[0].replace(/\n/g, ' ');
+
+const stats: { label: string; value: string; icon: string }[] = [
+	{ label: 'Medium', value: medium, icon: 'map' },
+];
+for (const [name, label, icon] of [
+	['speed', 'Speed', 'activity'],
+	['hull', 'Hull', 'shield'],
+	['seats', 'Seats', 'info'],
+] as const) {
+	const value = stat(name);
+	if (value !== undefined) stats.push({ label, value: String(value), icon });
+}
+
+const related = [
+	{
+		href: '/vehicledb/',
+		title: 'Vehicle Database',
+		copy: 'Every hull, mount and bay in the database.',
+		icon: 'database',
+	},
+];
+if (v.item) {
+	related.unshift({
+		href: `/itemdb/${v.item}/`,
+		title: words(v.item),
+		copy: 'The item that summons or builds this vehicle.',
+		icon: 'box',
+	});
+}
+
+const hero = {
+	badge: `${medium} · ${kind}`,
+	title: v.name,
+	accent: kind,
+	lede,
+	stats,
+	ctas: [{ label: '← All vehicles', href: '/vehicledb/' }],
+	related,
+	theme: { accent: '#0ea5e9', accent2: '#38bdf8' },
+};
+
+const fitted = (mount: string) =>
+	v.stock?.filter((f) => f.mount === mount).map((f) => f.item) ?? [];
+const loose = v.stock?.filter((f) => !f.mount) ?? [];
+const value = (n: number) => (Number.isInteger(n) ? n : n.toFixed(2));
+---
+
+<BentoDoc data={hero} class="vehicle-leaf">
+	<BentoProse eyebrow="Profile" heading="Overview">
+		<slot />
+	</BentoProse>
+	{
+		(v.stats?.length ?? 0) > 0 && (
+			<BentoProse eyebrow="Spec" heading="Stats">
+				<table>
+					<tbody>
+						{v.stats!.map((s) => (
+							<tr>
+								<th>{words(s.stat)}</th>
+								<td>{value(s.value ?? 0)}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</BentoProse>
+		)
+	}
+	{
+		(v.mounts?.length ?? 0) > 0 && (
+			<BentoProse eyebrow="Fit" heading="Mounts">
+				<table>
+					<thead>
+						<tr>
+							<th>Mount</th>
+							<th>Size</th>
+							<th>Takes</th>
+							<th>Fitted</th>
+						</tr>
+					</thead>
+					<tbody>
+						{v.mounts!.map((m) => (
+							<tr>
+								<td>{words(m.id)}</td>
+								<td>{m.size ? words(m.size) : '—'}</td>
+								<td>{(m.takes ?? []).map(words).join(', ') || '—'}</td>
+								<td>
+									{fitted(m.id).map((item, i) => (
+										<>
+											{i > 0 && ', '}
+											<a href={`/itemdb/${item}/`}>{words(item)}</a>
+										</>
+									))}
+									{fitted(m.id).length === 0 && '—'}
+								</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</BentoProse>
+		)
+	}
+	{
+		(v.bays?.length ?? 0) > 0 && (
+			<BentoProse eyebrow="Fit" heading="Bays">
+				<table>
+					<thead>
+						<tr>
+							<th>Bay</th>
+							<th>Cells</th>
+							<th>Takes</th>
+						</tr>
+					</thead>
+					<tbody>
+						{v.bays!.map((b) => (
+							<tr>
+								<td>{words(b.id)}</td>
+								<td>
+									{b.width ?? 0} × {b.depth ?? 0}
+								</td>
+								<td>{(b.takes ?? []).map(words).join(', ') || '—'}</td>
+							</tr>
+						))}
+					</tbody>
+				</table>
+				{
+					loose.length > 0 && (
+						<p>
+							Comes with{' '}
+							{loose.map((f, i) => (
+								<>
+									{i > 0 && ', '}
+									<a href={`/itemdb/${f.item}/`}>{words(f.item)}</a>
+									{f.cell?.bay && ` in ${words(f.cell.bay)}`}
+								</>
+							))}
+							.
+						</p>
+					)
+				}
+			</BentoProse>
+		)
+	}
+</BentoDoc>

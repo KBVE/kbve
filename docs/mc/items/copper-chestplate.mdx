@@ -1,0 +1,64 @@
+---
+title: Copper Chestplate
+template: splash
+description: |
+    Minecraft Copper Chestplate: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Chestplate
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 959
+    ref: copper_chestplate
+    slug: copper-chestplate
+    content_rev: 1
+    display_name: Copper Chestplate
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 176
+    tier: copper
+    equipment:
+        slot: chest
+        armor_points: 4
+        toughness: 0
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - binding_curse
+            - blast_protection
+            - fire_protection
+            - mending
+            - projectile_protection
+            - protection
+            - thorns
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper chestplate is the heaviest piece of the copper armor set, crafted from eight copper ingots. It gives 4 armor points, the biggest share of the set and a step up from a leather tunic, and has 176 durability. It carries no toughness or knockback resistance. Protection, Thorns, Unbreaking and Mending all work on it.
+        lore: |
+            Copper on the chest rings when the arrows land.
+    faq:
+        -   question: How do I craft a copper chestplate?
+            answer: |
+                Fill the crafting grid with eight copper ingots, leaving only the top middle slot empty.
+        -   question: How much protection does it give?
+            answer: |
+                4 armor points, with no toughness or knockback resistance, and 176 durability.
+        -   question: Can I put an armor trim on it?
+            answer: |
+                Yes. A smithing table combines the chestplate with an armor trim template and an ingot or crystal such as iron, gold, diamond or amethyst. The trim changes only the look, not the protection.
+        -   question: How do I repair it?
+            answer: |
+                Add copper ingots in an anvil, each restoring a quarter of its durability, or combine two damaged chestplates there to keep enchantments. A grindstone or crafting table also combines them but strips enchantments.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

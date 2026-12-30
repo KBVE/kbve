@@ -1,0 +1,63 @@
+---
+title: Rune scimitar ornament kit (zamorak) | OSRS Price Data
+template: splash
+description: "Rune scimitar ornament kit (zamorak): Use on a rune scimitar to make it look fancier!. High alch: 3,000 GP, GE limit: 4."
+osrs:
+  id: 23327
+  name: Rune scimitar ornament kit (zamorak)
+  slug: rune-scimitar-ornament-kit-zamorak
+  examine: Use on a rune scimitar to make it look fancier!
+  members: false
+  icon: Rune scimitar ornament kit (zamorak).png
+  value: 5000
+  lowalch: 2000
+  highalch: 3000
+  limit: 4
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: cosmetic
+    tier: mid
+  properties:
+    release_date: "2019-04-11"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0.5
+    options: ["Drop"]
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Reward casket (beginner)
+        quantity: "1"
+        rarity: "1/360"
+  related_items:
+    - item_name: Rune scimitar
+      slug: rune-scimitar
+      relationship: component
+      description: Base weapon required to apply the kit.
+    - item_name: Rune scimitar (zamorak)
+      slug: rune-scimitar-zamorak
+      relationship: product
+      description: Result after applying the kit (untradeable, detachable).
+  about: "The Rune scimitar ornament kit (zamorak) is a Treasure Trails cosmetic reward from beginner clue scrolls. Apply it to a rune scimitar to produce the Rune scimitar (zamorak); the ornamented weapon becomes untradeable but the kit can be reclaimed by detaching."
+  market_strategy:
+    notes:
+      - "Tight 4-per-4-hour GE limit; flips are slow but margin-friendly."
+      - "Demand spikes during clue scroll/treasure trails events."
+  history:
+    - date: "2019-04-11"
+      description: Released as a beginner clue scroll reward via the Treasure Trails Expansion.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

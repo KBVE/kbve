@@ -1,0 +1,59 @@
+---
+title: Sniffer
+template: splash
+description: |
+    Minecraft Sniffer: vanilla 1.21.11 mob record.
+sidebar:
+    label: Sniffer
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 119
+    ref: sniffer
+    slug: sniffer
+    display_name: Sniffer
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 14
+        max: 14
+    movement_speed: 0.1
+    width: 1.9
+    height: 1.75
+    spawn_egg: sniffer_spawn_egg
+    usable_items:
+        - lead
+        - torchflower_seeds
+    tags:
+        - animal
+    about:
+        description: |
+            A large, slow creature that sniffs along the ground for ancient seeds and digs them up. It is passive and never fights back. Sniffers cannot spawn naturally; they hatch from sniffer eggs, which are found in suspicious sand in warm ocean ruins. Torchflower seeds are used to breed one, and a lead can tow it.
+        lore: |
+            It walks unhurried, and the past is always under its nose.
+    faq:
+        -   question: What does a sniffer do?
+            answer: |
+                It sniffs out and digs up torchflower seeds or pitcher pods from dirt, grass, moss and a few other soft blocks. After a dig it rests for several minutes before searching again.
+        -   question: How do I get a sniffer?
+            answer: |
+                Find a sniffer egg in suspicious sand from a warm ocean ruin and hatch it. Breeding two adults with torchflower seeds also produces an egg.
+        -   question: Is a sniffer dangerous?
+            answer: |
+                No, it is entirely passive and will not attack you.
+        -   question: Can I move a sniffer around?
+            answer: |
+                Yes. A lead lets you pull it along, though a leashed sniffer cannot dig.
+    wiki:
+        url: https://minecraft.wiki/w/Sniffer?oldid=3302702
+        revision_id: 3302702
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

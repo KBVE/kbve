@@ -1,0 +1,49 @@
+---
+title: Compass
+template: splash
+description: |
+    Minecraft Compass: vanilla 1.21.11 item record.
+sidebar:
+    label: Compass
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1034
+    ref: compass
+    slug: compass
+    content_rev: 1
+    display_name: Compass
+    category: tool
+    rarity: common
+    stack_size: 64
+    enchants:
+        allowed:
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The compass has a needle that points horizontally toward the Overworld's spawn point. Use it on a lodestone and it becomes a lodestone compass, which points to that lodestone instead and glows with an enchanted shimmer. If its target is in another dimension, or the lodestone has been broken, the needle spins at random. The only enchantment it accepts is Curse of Vanishing.
+        lore: |
+            It never points north, only home, or to wherever you last pinned it.
+    faq:
+        -   question: How do I craft a compass?
+            answer: |
+                Place four iron ingots around the edges of the grid in a plus shape with redstone dust in the middle. Compasses also turn up in generated chests and villager trades.
+        -   question: How do I make a lodestone compass?
+            answer: |
+                Use a compass on a lodestone. It then points to that lodestone, and only lodestone compasses aimed at the same one stack together.
+        -   question: Why is my compass spinning?
+            answer: |
+                A normal compass only works in the Overworld, so it spins in the Nether and the End. A lodestone compass spins when its lodestone is in another dimension or has been broken.
+        -   question: How is it different from a recovery compass?
+            answer: |
+                A compass points to spawn or a lodestone. A recovery compass points to where you last died.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,23 @@
+---
+title: Inbox
+description: Your herbmail inbox, on meme.sh
+template: splash
+hero:
+  title: Inbox
+  tagline: Read and reply at your own address
+sidebar:
+    hidden: true
+---
+
+{/* /inbox rather than /mail: the gateway sends the whole /mail prefix to
+    mail-service in the mail namespace, so a page at /mail/ would be answered by
+    the API instead of by this site. The API keeps /mail because that is the
+    path every other surface already uses. */}
+
+import AppShell from '../../components/providers/AppShell.astro';
+import ReactMailbox from '../../components/mail/ReactMailbox';
+
+<div style="margin-left: calc(-1 * var(--sl-content-pad-x, 1rem)); margin-right: calc(-1 * var(--sl-content-pad-x, 1rem));">
+  <AppShell />
+  <ReactMailbox client:only="react" />
+</div>

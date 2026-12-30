@@ -1,0 +1,8 @@
+<div data-island="toast-mount" hidden></div>
+
+<script>
+	import { bindOnLoad } from '@/components/dashboard/binder';
+	import { bindToasts } from '@/components/providers/toastLoad';
+
+	bindOnLoad('[data-island="toast-mount"]', bindToasts);
+</script>

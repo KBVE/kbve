@@ -1,0 +1,43 @@
+---
+title: Blue Harness
+template: splash
+description: |
+    Minecraft Blue Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Blue Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 849
+    ref: blue_harness
+    slug: blue-harness
+    content_rev: 1
+    display_name: Blue Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            The Blue Harness is a happy ghast's riding gear in blue. Only a harnessed ghast can be ridden, and the blue curtains flowing down its flanks tell it apart from ghasts wearing other dyes. Each one takes a full inventory slot, since it does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            A blue banner against a blue sky.
+    faq:
+        -   question: Can I dye an existing harness blue?
+            answer: |
+                Yes. Combine any harness with blue dye in a crafting grid, with no need to rebuild it from leather.
+        -   question: How do you craft a Blue Harness?
+            answer: |
+                Lay three leather across the top row, then glass, blue wool and glass across the middle row of a crafting grid.
+        -   question: How do I get a happy ghast to come to me?
+            answer: |
+                A happy ghast without a harness follows a player who holds one, so carrying it is a handy lure.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

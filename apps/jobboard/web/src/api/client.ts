@@ -1,25 +1,18 @@
-// API seam. Components import ONLY from here — they never know whether data
-// came from mock fixtures or the live Rust/Axum API.
-//
-// Default = mocks (so the whole frontend runs with no backend). Set
-// VITE_USE_MOCKS=false to hit the real API — but only resources whose backend
-// endpoint actually exists AND is seeded (see LIVE below) switch over; the rest
-// stay on mocks so flipping the flag never points a screen at a missing route.
-// As gig/talent/etc. handlers land, flip their LIVE entry to true.
+// The site's one way to the Axum API.
 
-import { createWorkerPool } from '@kbve/rn';
 import { z } from 'zod';
 import {
 	AdminApplicationSchema,
 	MembershipApplicationSchema,
-} from '@kbve/jobboard-schema';
-import { mockApi } from './mock';
+} from '@kbve/proto/jobboard-schema';
 import type {
-	Ack,
+	AcceptInput,
 	ApplyInput,
 	CreateGigInput,
 	DecisionInput,
 	Gig,
+	GigApplication,
+	GigApplicationList,
 	GigList,
 	GigQuery,
 	SubmitApplicationInput,
@@ -31,29 +24,8 @@ import type {
 } from './types';
 
 export * from './types';
-export { RANKS, RANK_ORDER } from './mock';
 
-export const USE_MOCKS = import.meta.env.VITE_USE_MOCKS !== 'false';
 export const API_BASE = '/api';
-
-// Resources whose real Axum endpoint exists and is seeded today. Anything false
-// stays on mocks even when VITE_USE_MOCKS=false (no handler yet → would hit the
-// SPA fallback and fail to parse). Flip to true when the backend route ships.
-const LIVE = {
-	verticals: true,
-	taxonomy: true,
-	gigs: false, // TODO: GET /api/gigs, /api/gigs/:id + seed gig rows
-	talent: false, // TODO: GET /api/talent, /api/talent/:handle + seed talent rows
-} as const;
-
-/** Use the real endpoint only when mocks are off AND the resource is live. */
-const live = (resource: keyof typeof LIVE): boolean =>
-	!USE_MOCKS && LIVE[resource];
-
-// Network goes through the @kbve/rn worker pool: on web fetch + JSON parse run
-// in the Worker (off the render thread), same-origin cookies still flow. The
-// mock path below never touches it.
-const pool = createWorkerPool();
 
 export class ApiError extends Error {
 	constructor(
@@ -64,6 +36,10 @@ export class ApiError extends Error {
 	}
 }
 
+/** The API answered that there is no such thing; an id it cannot read is a 400. */
+export const isMissing = (error: unknown): boolean =>
+	error instanceof ApiError && (error.status === 404 || error.status === 400);
+
 // Supabase access token, registered once by <AuthBridge/> (main.tsx). Attached
 // as a bearer on every API call when signed in; authed routes (/applications,
 // /admin/*) require it, public routes ignore it.
@@ -72,21 +48,51 @@ export function setAuthTokenGetter(fn: () => Promise<string | null>): void {
 	tokenGetter = fn;
 }
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
+function errorMessage(status: number, text: string): string {
+	try {
+		const body = JSON.parse(text) as {
+			errorMessage?: string;
+			message?: string;
+			error?: string;
+		};
+		if (body?.errorMessage) return body.errorMessage;
+		if (body?.message) return body.message;
+		if (body?.error) return body.error;
+	} catch {
+		if (text) return text.slice(0, 300);
+	}
+	return `HTTP ${status}`;
+}
+
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 	const token = tokenGetter ? await tokenGetter() : null;
-	const res = await pool.request<T>(`${API_BASE}${path}`, {
-		method: init?.method,
-		headers: {
-			'content-type': 'application/json',
-			...(token ? { authorization: `Bearer ${token}` } : {}),
-			...(init?.headers as Record<string, string> | undefined),
-		},
-		body: init?.body as string | undefined,
-	});
-	if (!res.ok) {
-		throw new ApiError(res.status, res.error ?? res.status.toString());
+	let res: Response;
+	try {
+		res = await fetch(`${API_BASE}${path}`, {
+			...init,
+			headers: {
+				'content-type': 'application/json',
+				...(token ? { authorization: `Bearer ${token}` } : {}),
+				...(init?.headers as Record<string, string> | undefined),
+			},
+			signal: init?.signal ?? AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+		});
+	} catch (err) {
+		throw new ApiError(
+			0,
+			err instanceof Error ? err.message : 'Request failed',
+		);
 	}
-	return res.data as T;
+	const text = await res.text();
+	if (!res.ok) throw new ApiError(res.status, errorMessage(res.status, text));
+	if (!text) return null as T;
+	try {
+		return JSON.parse(text) as T;
+	} catch {
+		return null as T;
+	}
 }
 
 /** Validate a fetched payload against a generated zod schema before it reaches a
@@ -130,46 +136,84 @@ const qs = <T extends object>(params: T): string => {
 // ── Query surface ──────────────────────────────────────────────────────
 
 export function fetchVerticals(): Promise<{ verticals: Vertical[] }> {
-	return live('verticals') ? api('/verticals') : mockApi.verticals();
+	return api('/verticals');
 }
 
 export function fetchTaxonomy(verticalId: number): Promise<TaxonomyResponse> {
-	return live('taxonomy')
-		? api(`/verticals/${verticalId}/taxonomy`)
-		: mockApi.taxonomy(verticalId);
+	return api(`/verticals/${verticalId}/taxonomy`);
 }
 
 export function fetchGigs(query: GigQuery = {}): Promise<GigList> {
-	return live('gigs') ? api(`/gigs${qs(query)}`) : mockApi.gigs(query);
+	return api(`/gigs${qs(query)}`);
 }
 
 export function fetchGig(id: string): Promise<Gig> {
-	return live('gigs') ? api(`/gigs/${id}`) : mockApi.gig(id);
+	return api(`/gigs/${encodeURIComponent(id)}`);
 }
 
 export function fetchTalent(query: TalentQuery = {}): Promise<TalentList> {
-	return live('talent') ? api(`/talent${qs(query)}`) : mockApi.talent(query);
+	return api(`/talent${qs(query)}`);
 }
 
 export function fetchTalentByHandle(handle: string): Promise<TalentProfile> {
-	return live('talent')
-		? api(`/talent/${handle}`)
-		: mockApi.talentByHandle(handle);
+	return api(`/talent/${encodeURIComponent(handle)}`);
 }
 
 export function createGig(input: CreateGigInput): Promise<Gig> {
-	return live('gigs')
-		? api('/gigs', { method: 'POST', body: JSON.stringify(input) })
-		: mockApi.createGig(input);
+	return api('/gigs', { method: 'POST', body: JSON.stringify(input) });
 }
 
-export function applyToGig(gigId: string, input: ApplyInput): Promise<Ack> {
-	return live('gigs')
-		? api(`/gigs/${gigId}/applications`, {
+/** The caller's own gigs, in every state. */
+export function fetchMyGigs(cursor?: string): Promise<GigList> {
+	return api(`/me/gigs${qs({ cursor })}`);
+}
+
+export function fetchMyPortfolio(): Promise<{
+	portfolio: { id: string; title: string }[];
+}> {
+	return api('/me/portfolio');
+}
+
+/** The caller's own applications, or the one to `gigId`. */
+export function fetchMyGigApplications(
+	query: { gig_id?: string; cursor?: string } = {},
+): Promise<GigApplicationList> {
+	return api(`/me/gig-applications${qs(query)}`);
+}
+
+/** Who applied to a gig, for its poster. */
+export function fetchGigApplications(
+	gigId: string,
+	cursor?: string,
+): Promise<GigApplicationList> {
+	return api(`/gigs/${gigId}/applications${qs({ cursor })}`);
+}
+
+export function moveGigApplication(
+	id: string,
+	move: 'withdraw' | 'shortlist' | 'decline',
+): Promise<GigApplication> {
+	return api(`/gig-applications/${id}/${move}`, { method: 'POST' });
+}
+
+export function acceptGigApplication(
+	id: string,
+	input: AcceptInput,
+): Promise<GigApplication> {
+	return api(`/gig-applications/${id}/accept`, {
 				method: 'POST',
 				body: JSON.stringify(input),
-			})
-		: mockApi.applyToGig(gigId, input);
+			});
+}
+
+export function applyToGig(
+	gigId: string,
+	input: ApplyInput,
+): Promise<GigApplication> {
+	return api(`/gigs/${gigId}/applications`, {
+				method: 'POST',
+				body: JSON.stringify(input),
+			});
 }
 
 // ── Identity (always live — real endpoint, auth required) ──

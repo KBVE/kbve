@@ -1,0 +1,89 @@
+---
+title: Parched
+template: splash
+description: |
+    Minecraft Parched: vanilla 1.21.11 mob record.
+sidebar:
+    label: Parched
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 97
+    ref: parched
+    slug: parched
+    display_name: Parched
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 16
+        max: 16
+    armor: 0
+    attacks:
+        -   kind: 'ranged: bow'
+            easy:
+                min: 2
+                max: 4
+            normal:
+                min: 3
+                max: 5
+            hard:
+                min: 4
+                max: 8
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.6
+    height: 1.99
+    spawn_biomes:
+        - desert
+    spawn_egg: parched_spawn_egg
+    drops:
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+        -   ref: arrow
+            count:
+                min: 0
+                max: 2
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            The parched is a desert-dwelling skeleton that has been dried out by the sun. It is hostile and attacks on sight with a bow, keeping its distance and firing arrows that sap your strength. Unlike other skeletons it does not burn in daylight, so it can wander freely across the sand. Kill it for bones and arrows, but approach with care, because the weakening effect makes every fight harder.
+        lore: |
+            Bleached by the sun, it forgot how to burn and never forgot how to aim.
+    faq:
+        -   question: Where do parched spawn?
+            answer: |
+                They spawn in the desert biome at night or during thunderstorms, taking the place of some skeletons. They also ride along with camel husk jockeys.
+        -   question: What do parched drop?
+            answer: |
+                A parched can drop bones and arrows when it dies, so it is a reasonable source of both.
+        -   question: How do I fight a parched safely?
+            answer: |
+                Close the gap fast with a shield up, or break line of sight behind blocks and strike when it gets near. Its arrows weaken you, so avoid long exchanges at range.
+        -   question: Does the parched burn in sunlight?
+            answer: |
+                No. It is immune to the daylight that sets ordinary skeletons on fire, so do not count on the sun to get rid of it.
+    wiki:
+        url: https://minecraft.wiki/w/Parched?oldid=3309010
+        revision_id: 3309010
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

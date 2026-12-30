@@ -66,6 +66,18 @@ bento:
           icon: eye
           href: '#namespace-orphan-check'
           body: A read-only audit script that flags empty namespaces whose stale secrets, ingresses, and SecretStores pollute controller logs.
+        - title: Platform versions
+          icon: server
+          href: '#platform'
+          body: What runs at which version and where it is pinned, the upgrade rules that held from 1.33 to 1.35, and what the next hop needs.
+        - title: Gateways
+          icon: deploy
+          href: '#cilium'
+          body: Cilium as CNI and public gateway, Envoy Gateway as the API layer that replaced Kong in front of Supabase.
+        - title: CNPG and backups
+          icon: database
+          href: '#cnpg'
+          body: Operator upgrades, replica divergence after a switchover, Barman Cloud archiving, retention and the weekly restore drill.
     related:
         - title: Longhorn
           href: /application/longhorn/
@@ -101,6 +113,7 @@ import {
 import Adsense from '@/components/ads/Adsense.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import PlatformPins from '@/components/platform/PlatformPins.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -223,7 +236,22 @@ Extensions are baked into the boot image via [Image Factory](https://factory.tal
 613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245
 ```
 
-Bundles: `siderolabs/iscsi-tools` (Longhorn), `siderolabs/util-linux-tools`. Same SHA across Talos versions because content is identical — schematic ID changes only when extensions list changes.
+Bundles: `siderolabs/iscsi-tools` (iscsid and iscsiadm, which Longhorn's V1 engine attaches every volume through) and `siderolabs/util-linux-tools` (fstrim, for Longhorn's trim jobs). These are the two Sidero's [Longhorn guide](https://docs.siderolabs.com/kubernetes-guides/csi/longhorn) requires, and `613e1592` is the ID it gives for them. Same SHA across Talos versions because content is identical — schematic ID changes only when extensions list changes.
+
+The rest of what Longhorn needs from the host lives in the machine config, not the image:
+
+| Need | Where |
+| --- | --- |
+| `nbd`, `iscsi_tcp`, `configfs` kernel modules | `machine.kernel.modules` |
+| `/var/lib/longhorn` visible to the kubelet, `rshared` | `machine.kubelet.extraMounts` |
+| `/dev/sdb` at `/var/mnt/longhorn-sdb` (disk `sdb-longhorn`) | `machine.disks` (`kube/talos/patches/longhorn-sdb.yaml`); Sidero now uses `UserVolumeConfig`, but moving means re-provisioning the disk |
+| privileged pods in `longhorn-system` | namespace label `pod-security.kubernetes.io/enforce=privileged` |
+
+Longhorn checks the node itself; every condition should be `True` (`RequiredPackages` lists dmsetup, nfs-common, iscsiadm, cryptsetup):
+
+```shell
+kubectl -n longhorn-system get nodes.longhorn.io talos-4bn-whr -o json | jq -r '.status.conditions[] | "\(.type)=\(.status) \(.message)"'
+```
 
 Re-resolve via API to confirm before any upgrade:
 
@@ -254,7 +282,7 @@ Take backups every time. The first attempt of the 1.12.5 → 1.13.0 upgrade dead
 
 ```shell
 # etcd snapshot (mandatory)
-talosctl etcd snapshot ./etcd-pre-<version>.db --nodes 142.132.206.74
+talosctl etcd snapshot ./etcd-pre-<version>.db --nodes 10.10.0.1
 
 # Machine config dump (forensic)
 talosctl get machineconfig v1alpha1 -o yaml > talos-mc-pre-<version>.yaml
@@ -314,7 +342,7 @@ For non-CNPG stateful workloads (ClickHouse, Elasticsearch, RabbitMQ, Redis, Pro
 
 ```shell
 talosctl upgrade \
-  --nodes 142.132.206.74 \
+  --nodes 10.10.0.1 \
   --image factory.talos.dev/installer/613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245:v1.13.0 \
   --reboot-mode default
 ```
@@ -328,6 +356,7 @@ Drain → install → reboot → boot is automated. The `talosctl` CLI typically
 ```shell
 talosctl version                              # Server: v1.13.0
 talosctl get extensions                       # iscsi-tools + util-linux-tools present
+kubectl -n longhorn-system get nodes.longhorn.io talos-4bn-whr -o jsonpath='{range .status.conditions[*]}{.type}={.status}{"\n"}{end}'
 kubectl get nodes -o wide                     # KERNEL-VERSION 6.18.24-talos
 kubectl uncordon talos-4bn-whr
 
@@ -357,11 +386,218 @@ Default multus memory limits (`requests: 100Mi`, `limits: 150Mi`) are too small 
 
 The `operation not permitted` error looks like a Cilium policy block but is really "kube-dns Service has no healthy backing pods because CoreDNS sandbox creation failed because multus is dead."
 
-Fix is patched into [`apps/kube/multus/manifests/multus-daemonset.yaml`](https://github.com/kbve/kbve/blob/main/apps/kube/multus/manifests/multus-daemonset.yaml) — `requests: 256Mi`, `limits: 512Mi`. Verify before each upgrade.
+Fix is patched into `kube/multus/manifests/multus-daemonset.yaml` — `requests: 256Mi`, `limits: 512Mi`. Verify before each upgrade.
 
 ### Stale config drift: `install.image`
 
-The machine config still pins `install.image: ghcr.io/siderolabs/installer:v1.10.5` (upstream, no extensions). Only fires at first install — runtime upgrades ignore it. Patch it to the factory schematic image during a maintenance window so a future first-install / reset doesn't accidentally drop extensions.
+The machine config pinned `install.image: ghcr.io/siderolabs/installer:v1.10.5` (upstream, no extensions) from the original install. Upgrades take `--image` and ignore it, but a reinstall or reset from it boots without iscsi-tools, and then no Longhorn volume attaches. `kube/talos/patches/install-image.yaml` names the factory installer at the running version; it applies without a reboot. Bump its tag and re-apply after every upgrade:
+
+```shell
+talosctl -n 10.10.0.1 patch machineconfig --patch @kube/talos/patches/install-image.yaml
+```
+
+Do not `--dry-run` a machine config patch here: its diff prints key material.
+
+### Kubernetes upgrades (`upgrade-k8s`)
+
+1.33.2 → 1.34.12 → 1.35.9 on 2026-10-07, 1.35.9 → 1.36.6 on 2026-11-19. One minor per hop, and every component must already support the next minor (see [Platform Versions](#platform)).
+
+```shell
+talosctl -n <node> upgrade-k8s --to 1.36.6 --dry-run
+talosctl -n <node> upgrade-k8s --to 1.36.6
+```
+
+-   No reboot: Talos replaces the static pods and the kubelet. On one node the API is down about 6 minutes; every leader-elected controller restarts once; workloads keep serving.
+-   The dry run must name no CoreDNS object (see [CoreDNS](#coredns)) and the API server must report no requested API with a `removed_release` at the target (`apiserver_requested_deprecated_apis`).
+-   It is idempotent: on failure, fix the cause and run the same command again; finished components are skipped.
+    -   `updating manifests: ... connection refused` — the API server was still restarting. Wait for `kubectl get --raw /readyz`, re-run.
+    -   `failed updating service "kube-apiserver": ... context deadline exceeded`, with the kubelet logging `mounted volumes=[audit config run secrets tmp]: context deadline exceeded` — the kubelet's volume manager is wedged and the new API server pod never starts. `talosctl -n <node> service kubelet restart` (containers survive), then re-run. Hit on the 1.35 and 1.36 hops alike; on 1.36 the API was back 27 s after the restart and the re-run finished in under 2 minutes.
+-   While the API is down Talos logs `Authorization error (user=apiserver-kubelet-client ...)`: the kubelet authorizes through the missing API server. A symptom, not the cause.
+-   `talosctl` config dry runs print diff context that can include private keys. Never paste their raw output anywhere.
+
+</BentoProse>
+
+<BentoProse id="platform" eyebrow="What runs where" heading="Platform Versions">
+
+Each version is read from the file that pins it when the site builds, and the same rows are served as `/api/platform.json`. When a version last moved, and upstream's support window for its release line, come from a weekly feed (`/data/platform/feed.json`). Signed-in staff also see each Argo CD Application's live sync and health.
+
+<PlatformPins />
+
+Rules that held through the 1.33 → 1.35 work:
+
+-   One minor at a time, for Kubernetes and for every operator, each verified before the next.
+-   Pin an operator image to its chart's `appVersion`. A newer patch can need RBAC the chart does not grant: CloudNativePG 1.28.4 on chart 0.27.1 crash-looped listing EndpointSlices.
+-   After any operator upgrade: new pod Ready, then grep its log for `forbidden`.
+-   Next hop, 1.37: confirm Agones 1.62's range first. Talos 1.14 tops out at 1.37; 1.38 needs Talos 1.15.
+
+</BentoProse>
+
+<BentoProse id="argocd-ops" eyebrow="GitOps traps" heading="Argo CD">
+
+App-of-apps `kube-root` (`kube/kustomization.yaml`), server-side apply. `kube-root` never prunes, so removing an app needs the finalizer, the Git removal, then a manual delete of the Application.
+
+-   **Stale revision.** The repo is polled every 15 minutes, and a child app only sees a new `targetRevision` after `kube-root` syncs. Compare `git ls-remote` with the app's revision, then hard-refresh `kube-root` first, the child second:
+    ```shell
+    kubectl -n argocd annotate application kube-root argocd.argoproj.io/refresh=hard --overwrite
+    ```
+-   **CRD conversion trap.** A chart that drops a CRD conversion webhook (Longhorn 1.10) fails under SSA with `spec.conversion.strategy: Required value`: Argo CD owned `strategy`, the operator owned the injected `caBundle`. Patch each CRD by hand, then refresh:
+    ```shell
+    kubectl patch crd <name> --type json -p '[{"op":"replace","path":"/spec/conversion","value":{"strategy":"None"}}]'
+    ```
+-   **Operators that rewrite their own CRDs.** cdi-operator strips the `v1alpha1` entry upstream's manifest ships; Argo CD ignores it with an `ignoreDifferences` `jqPathExpressions` entry plus `RespectIgnoreDifferences=true`.
+-   **Keys Argo CD never applied survive self-heal.** SSA owns only its own fields; a key added with `kubectl patch` stays until removed by hand.
+-   Gateway API objects use `ServerSideDiff=true`: the API server defaults `group`, `kind` and `weight`, which a client-side diff reports as drift forever.
+
+</BentoProse>
+
+<BentoProse id="coredns" eyebrow="Cluster DNS" heading="CoreDNS">
+
+CoreDNS is owned by Argo CD (`kube/coredns/`, `Prune=false`), not Talos (`cluster.coreDNS.disabled: true` in `kube/talos/patches/coredns-disabled.yaml`). It forwards to `1.1.1.1 8.8.8.8`.
+
+-   **Why.** Talos's default forwards to `/etc/resolv.conf`, which is Talos host DNS on 127.0.0.53. On 2026-10-04 that wedged (`dns: server already started`) and every image pull failed for hours; pod DNS survived only because CoreDNS skipped the node. `upgrade-k8s` re-applies Talos's default on every run, so the fix had to leave Talos's hands.
+-   **Gotcha.** Disabling CoreDNS in Talos is not enough: also remove its entries from `kube-system/talos-bootstrap-manifests-inventory`, or the next `upgrade-k8s` prunes the Deployment and the `kube-dns` Service.
+-   If image pulls fail cluster-wide, check `talosctl logs machined` for the host-DNS loop first.
+
+</BentoProse>
+
+<BentoProse id="cilium" eyebrow="CNI & front door" heading="Cilium">
+
+Cilium is the CNI and the public gateway: kube-proxy replacement, WireGuard node encryption, L2 announcements, `cni.exclusive: false` for Multus. `kbve-gateway` (class `cilium`, 142.132.206.71) serves 36 HTTPRoutes across ~15 domains.
+
+-   **Gateway API** is required by Cilium 1.20 and Envoy Gateway 1.9. Only the `gateway-api-crds` app owns those CRDs (Envoy Gateway's CRD chart runs with `crds.gatewayAPI.enabled: false`); two owners would fight on every sync.
+-   v1.6.1 ships a `safe-upgrades` ValidatingAdmissionPolicy that rejects Gateway API CRDs older than v1.5.0. Rolling the CRDs back means deleting the policy and its binding first; reverting the commit alone fails.
+-   **1.20 with Gateway API forces** `bpf-lb-sock-hostns-only: true` (pods' service traffic is translated per packet at tc instead of socket LB) and `gateway-api-use-remote-address: true` (`X-Forwarded-For` from the real peer).
+-   **Single node.** A Cilium agent that fails to start takes pod networking with it, and Argo CD cannot fetch the chart to roll itself back. Before an upgrade, render the running chart version locally; to roll back, turn off the app's auto-sync and `kubectl apply --server-side --force-conflicts` the render.
+-   A Cilium upgrade restarts its Envoy and drops every HTTP and websocket connection on every site. Pick a quiet hour.
+-   `cilium-config` carries a stray `enable-gateway-api-host-network: "true"` from a 2026-03 `kubectl patch`. Inert (the real key is `gateway-api-hostnetwork-enabled`, owned by the chart); remove by hand.
+-   Hubble is disabled after an observer nil-pointer crash on 1.19. Re-enable `hubble` and `hubble.relay` alone, in their own commit.
+
+</BentoProse>
+
+<BentoProse id="envoy-gateway" eyebrow="API gateway" heading="Envoy Gateway">
+
+Envoy Gateway sits behind Cilium as the API layer, class `envoy-internal` (EnvoyProxy with a ClusterIP Service), in GatewayNamespace mode: each Gateway's proxies run in its own namespace. It replaced Kong (3.9.1, the last OSS release; retired 2026-10-07); Supabase's own self-hosted stack made the same switch.
+
+```
+client ─► Cilium gateway (public IP, TLS, hostnames)
+            ├─► game websockets ──────────────► game servers
+            └─► Envoy Gateway (ClusterIP)
+                   └─► Supabase: auth, rest, storage, realtime, studio
+```
+
+-   **Supabase gateway** (`kube/supabase-gateway/`): Gateway `supabase-gateway` in `kilobase`, 2 replicas on `:8000`, eight HTTPRoutes mirroring Kong's routes. `SecurityPolicy`: CORS on the Gateway; `apiKeyAuth` for `anon`/`service_role`; a sanitizing variant for open routes; an admin-only one for `/pg/`.
+-   `api.kbve.com` and `supabase.kbve.com` route to `supabase-gateway:8000`, and so does Studio's `SUPABASE_URL`. The `kong` Service (owned by `kube/supabase-gateway/`) selects the Envoy pods with its old ClusterIP, so every in-cluster caller of `kong.kilobase.svc.cluster.local:8000` moved without a config change. Keep it while anything still uses that name.
+-   Side by side, Envoy matched Kong on 23 of 24 cases; the exception is `/pg/` with the anon key: 401 from Envoy, 403 from Kong. Both refuse.
+-   The controller does not roll on a `config.envoyGateway` change; a Reloader annotation does it now.
+-   Callers holding keep-alive connections from before a cutover stay on the old pods until they reconnect (`discordsh-bot-0` reached Kong for hours after the switch).
+-   **Gateway errors** reach ClickHouse: Vector grades Envoy access lines (5xx or no response = error, any other Envoy flag = warn, the rest dropped). The class's EnvoyProxy sets the log format, which leaves the query string out of the path; a Gateway's own EnvoyProxy sets `mergeType: StrategicMerge` to take it, and `tools/kube-policy/gateway_log.py` checks both.
+    ```sql
+    SELECT * FROM observability.logs_distributed
+    WHERE service = 'envoy' AND pod_namespace = 'kilobase' AND level IN ('warn', 'error')
+    ```
+-   **Next: per-site edge auth.** Each site's `/api/*` behind `envoy-internal` with a JWT `SecurityPolicy` against GoTrue's JWKS (HS256 and ES256 together during the signing-key migration, `?access_token=` for websockets), then a `CiliumNetworkPolicy` per namespace so the gateway cannot be walked around. Order: `api.rareicon.com`, discord.sh and herbmail.com, kbve.com `/api/v1/*`. Game websockets stay on Cilium. jedi keeps verifying inside every service.
+
+</BentoProse>
+
+<BentoProse id="external-secrets" eyebrow="Secret distribution" heading="External Secrets">
+
+External Secrets Operator 2.12.0 from upstream's chart (`kube/external-secrets/`): controller, webhook and cert-controller. Every store uses the `kubernetes` provider to copy Secrets between namespaces: 96 ExternalSecrets, 65 SecretStores, 2 ClusterSecretStores, 1 ClusterExternalSecret (`gitlab-registry`, which generates the rest).
+
+-   **API is `external-secrets.io/v1`.** `v1beta1` has not been served since 0.17. New manifests use `v1`.
+-   **Namespaced SecretStores take no `caProvider.namespace`**; the webhook rejects it. `kube-root-ca.crt` exists in every namespace, so the store reads its own.
+-   The CRDs carry `Prune=false,Delete=false`: deleting one deletes every object of that kind and, through owner references, the Secrets they made.
+-   The CRD schemas add defaults (`conversionStrategy`, `deletionPolicy`, `refreshInterval`, ...). An app that applies server-side needs `ServerSideDiff=true` or it shows those ExternalSecrets OutOfSync forever.
+-   The chart's images are pinned to `ghcr.io`; some releases default to `oci.external-secrets.io`, which refuses anonymous pulls.
+-   **Upgrading from v0.9.11 (2026-10-07)** went through 0.16.2, the only release serving `v1beta1` and `v1` together: validate every object against the new CRD schemas, switch manifests to `v1`, rewrite stored objects, set each CRD's `status.storedVersions` to `["v1"]`, then 0.17 and onwards. Fingerprint the target Secrets before and after.
+-   Bulk rewrites: `kubectl replace` also rewrites `kubectl.kubernetes.io/last-applied-configuration` with the whole object, after which client-side-apply apps fail with `metadata.resourceVersion: Invalid value: 0`; remove the annotation and resync. Never pass objects through zsh `echo`, which expands `\n` inside strings.
+
+</BentoProse>
+
+<BentoProse id="longhorn" eyebrow="Block storage" heading="Longhorn">
+
+Longhorn 1.12.1 holds every volume on the one node.
+
+-   One minor at a time. Engines follow the manager automatically, one per node (`concurrentAutomaticEngineUpgradePerNodeLimit: 1`); attached volumes stay healthy.
+-   **1.10** dropped CRD conversion webhooks: see the conversion trap under [Argo CD](#argocd-ops). Every CRD's `storedVersions` must be `v1beta2` only before it.
+-   **1.12** renders six internal NetworkPolicies whenever `networkPolicies.restrictInternalTraffic` is true (its default), even with `networkPolicies.enabled: false`. They admit only Longhorn's own pods to the manager, cutting off `longhorn-gate` and scraping; the values set it to `false`.
+-   A live engine upgrade swaps the binary but leaves the process in the instance-manager pod it started in; an old instance manager (v1.9.1 here) keeps hosting engines until their volumes detach and reattach. Harmless while its API version is in the manager's accepted range.
+-   snapshot-controller: upstream's tagged manifests lag their own image tags; compare CRDs and RBAC between tags, then move the image line.
+-   Talos OS upgrades deadlock on Longhorn's drain; see the pre-drain step under [Talos](#talos).
+-   **SELinux labels** (#30): Talos runs SELinux permissive, and every Longhorn volume mounts `unlabeled_t`, so each pod write logs an AVC and the kernel drops real audit events (`audit_lost`). Talos's fix, `mountOptions: [context=system_u:object_r:ephemeral_t:s0]` on the StorageClass, does reach Longhorn's `mount`, but libmount strips it: the CSI plugin image has no `/etc/selinux/config`, so libselinux reports SELinux off. `kube/storage/manifests/longhorn-selinux.yaml` fixes it with two fail-open Kyverno MutatingPolicies: one mounts that file into the CSI plugin pods, the other adds `context=system_u:object_r:ephemeral_t:s0` to each new filesystem RWO Longhorn PV (the default class comes from a chart with no `mountOptions`, so the PV is where every class meets). New volumes mount labelled, and every existing RWO volume was patched with `kubectl patch pv` on 2026-11-18 (#30). A patched PV relabels only when the node unstages it. A StatefulSet pod delete does that; a Deployment, Fleet or GameServer must go to 0 replicas until the globalmount is gone, with Argo self-heal paused (and a FleetAutoscaler's interval stretched) so nothing scales it back early. `audit_lost` has been flat since. RWX (NFS) volumes are #35; the AVCs left after that are Talos policy gaps, #36.
+
+</BentoProse>
+
+<BentoProse id="cnpg" eyebrow="Postgres operator" heading="CNPG">
+
+CloudNativePG 1.30.1 (chart 0.29.1) runs `supabase-cluster` in `kilobase`: 3 instances, image `ghcr.io/kbve/kbve/kilobase:17.6.1.178-1`, `primaryUpdateMethod: switchover`.
+
+-   **Operator upgrades** go one minor at a time with the image pinned to the chart's `appVersion` (see [Platform Versions](#platform)). With `ENABLE_INSTANCE_MANAGER_INPLACE_UPDATES` the operator swaps the instance manager inside running pods: Postgres restarts 1–3 s per pod, no pod roll, no switchover. The operator then logs `while closing the binaryFileStream ... EOF` once per pod; that is the swap.
+-   **After any switchover, check every replica is streaming** — a Ready pod does not prove it:
+    ```shell
+    kubectl -n kilobase exec <primary> -c postgres -- psql -c "select application_name, state, replay_lsn from pg_stat_replication"
+    ```
+    A replica that took WAL past the new timeline's fork point keeps running until its next restart, then crash-loops with `requested timeline N does not contain minimum recovery point ... on timeline N-1`. Re-clone it: delete its PVC, then its pod; CloudNativePG builds a new instance from the primary (about a minute).
+-   **Image change plus a new preload library in one update**: the demoted old primary crash-loops on the old image (`could not access file "<lib>"`). Delete that pod; it comes back on the current spec.
+-   The Cluster keeps a `bootstrap.recovery` from S3, so recreating it would silently roll production back to the last backup. A Kyverno policy (`kilobase-cnpg-cluster-delete-guard`) blocks deleting it.
+-   `kubectl get backup` resolves to MariaDB's `Backup`. Use full names: `backups.postgresql.cnpg.io`, `clusters.postgresql.cnpg.io`.
+
+</BentoProse>
+
+<BentoProse id="backups" eyebrow="Barman Cloud" heading="Backups">
+
+```
+supabase-cluster pod
+ ├─ postgres
+ └─ plugin-barman-cloud sidecar ── archive_command ─► s3://kilobase/barman/backup/kilobase-postgres-backup/
+                                                        ├─ base/  daily base backups
+                                                        └─ wals/  every WAL segment (zstd)
+```
+
+-   **WAL archiving** is continuous through the sidecar. **Base backups**: `ScheduledBackup` `supabase-cluster-backup`, 02:00 UTC from a standby. CloudNativePG cron has six fields with seconds first: `0 2 * * *` means hourly.
+-   **Retention** `7d` is a recovery window: it keeps the oldest base backup needed to reach any point in the last seven days, so an older backup can outlive it. It runs only on the primary, once a day; when the primary moves it can skip a day.
+-   **On demand:**
+    ```yaml
+    apiVersion: postgresql.cnpg.io/v1
+    kind: Backup
+    metadata: { name: <name>, namespace: kilobase }
+    spec:
+      cluster: { name: supabase-cluster }
+      method: plugin
+      target: prefer-standby
+      pluginConfiguration:
+        name: barman-cloud.cloudnative-pg.io
+        parameters: { barmanObjectName: kilobase-backup-store }
+    ```
+-   **Plugin upgrades** replace upstream's release manifest in `kube/cnpg/plugins/`. The sidecar is injected at pod creation, so CloudNativePG rolls the instance pods (one switchover) to pick it up; check replication afterwards. v0.8 renamed its RBAC with a `barman-plugin-` prefix; Argo CD's prune removes the old names.
+-   **Restore drill**: CronJob `backup-restore-test`, Sundays 04:00. It restores the latest backup into a one-instance cluster, runs 13 checks against production (extensions, `auth.users`, table and `cron.job` counts) and deletes it. Run it by hand:
+    ```shell
+    kubectl -n kilobase create job restore-drill-$(date +%s) --from=cronjob/backup-restore-test
+    ```
+    Its template must track production's image and `shared_preload_libraries`. A restored copy carries production's cron jobs, pg_net queue and pg_durable workflows, so their workers point at a database that does not exist (`restore_drill_idle`), and it has no WAL archiver.
+-   Also scheduled: `backup-watchdog` (daily 03:30) and `s3-healthcheck` in `crossplane-system`.
+
+</BentoProse>
+
+<BentoProse id="monitoring" eyebrow="Metrics, logs, alerts" heading="Monitoring">
+
+-   **Prometheus only selects objects labelled `release: monitoring`** — PrometheusRules, PodMonitors and ServiceMonitors. Anything else is silently ignored: the kilobase backup alerts never loaded while the restore drill failed for months. Verify through Prometheus's `/api/v1/rules` and `/api/v1/targets`, not by the object existing.
+-   The CloudNativePG chart takes that label through `monitoring.podMonitorAdditionalLabels`.
+-   Still unlabelled: rules for firecracker, `kbve/metrics-telemetry` and CDI; monitors for KEDA, CDI, Grafana, security-profiles-operator and valkey.
+-   **Alerts**: Alertmanager → Vector webhook → ClickHouse `observability.alerts_distributed`. Nothing pages a person yet.
+-   **Logs**: Vector keeps WARN and ERROR only (plus a per-namespace heartbeat) in `observability.logs_distributed`; INFO is dropped on purpose, about 97% less ingest.
+-   The PgBouncer poolers carry no application traffic (apps connect to Postgres directly). The pooler alerts ignore the exporter's own session on the `pgbouncer` admin database.
+
+</BentoProse>
+
+<BentoProse id="open-items" eyebrow="Still to do" heading="Open Items">
+
+-   **Per-site edge auth, then lockdown** (see [Envoy Gateway](#envoy-gateway)).
+-   **Page a person** for critical alerts (Discord or similar); label the remaining rules and monitors.
+-   **PgBouncer poolers**: route apps through them or remove them.
+-   **Orphaned external-secrets objects** from the deleted `agones-rows` app: stores `kilobase-service-key-store` and `ows-secrets-store`, ExternalSecrets `ows-gameserver-secrets` and `ows-service-key` in `arc-runners`. Not in Git; delete them (with their Secrets) once nothing reads them.
+-   **`rows-pdb`** in `rows-chuckrpg-beta` selects `app=rows`, which also matches the `rows-seed` Sync-hook pod; the PDB goes `SyncFailed` after every sync until the finished Job is deleted.
+-   **Next minor**: Kyverno 1.20, which also gates Kubernetes 1.36. The ClickHouse operator's image tag is pinned in its values and must move with the chart.
+-   **Cleanup**: the stray `cilium-config` key; Hubble; virt-handler's duplicated cert args (16×, from the KubeVirt CR's append patch; unchanged through the 1.9.1 upgrade); Talos `install.image` drift.
 
 </BentoProse>
 
@@ -930,6 +1166,13 @@ virtctl start windows-builder -n angelscript && \
 # Open http://localhost:6080/vnc.html
 ```
 
+### Operations notes
+
+-   KubeVirt is upstream's release manifest in `kube/kubevirt/manifests/kubevirt-operator.yaml`. Upgrades go N-1 → N only, by replacing that file; each step shows Degraded for about 3 minutes while components roll. 1.8 removed the SLIRP and macvtap bindings.
+-   CDI is managed by `kube/cdi/` with no prune and no finalizer: deleting the CDI CR uninstalls CDI. cdi-operator strips the `v1alpha1` entry from the CDI CRD, which Argo CD ignores (see [Argo CD](#argocd-ops)).
+-   The CDI apiserver once served an expired certificate for weeks, which broke API discovery and namespace deletion cluster-wide. After any CDI change, check that the served certificate is issued by the CA in its APIService `caBundle`.
+-   virt-handler's client-cert args appear 16 times: the KubeVirt CR's JSON patch appends with `args/-` and was re-applied during a rollout. Harmless, and still 16 after 1.9.1; if the count grows after an upgrade, stop appending.
+
 </BentoProse>
 
 <BentoProse id="firecracker-microvms" eyebrow="Serverless isolation" heading="Firecracker MicroVMs">
@@ -940,7 +1183,7 @@ Firecracker is an open-source VMM (Virtual Machine Monitor) built by AWS for ser
 
 The KBVE edge platform uses Firecracker as a composable Tier 2 isolation layer alongside the Deno edge-runtime (Tier 1). Edge functions dispatch VM workloads to the `firecracker-ctl` service via an internal REST API on port 9001.
 
-**Manifests:** `apps/kube/firecracker/manifests/`
+**Manifests:** `kube/firecracker/manifests/`
 
 ### Requirements
 
@@ -956,7 +1199,7 @@ The `nodeSelector: kvm: "true"` requires a node label. On Talos, apply the machi
 ```shell
 # Apply kvm=true node label via Talos machine config
 talosctl patch machineconfig --nodes <node> \
-  --patch @apps/kube/talos/patches/kvm-node-label.yaml
+  --patch @kube/talos/patches/kvm-node-label.yaml
 
 # Verify label was applied
 kubectl get nodes --show-labels | grep kvm
@@ -985,7 +1228,7 @@ nodeSelector:
     kvm: 'true'
 containers:
     - name: firecracker-ctl
-      image: ghcr.io/kbve/firecracker-ctl:0.1.0
+      image: ghcr.io/kbve/kbve/firecracker-ctl:0.1.49
       resources:
           requests:
               devices.kubevirt.io/kvm: '1'
@@ -1047,8 +1290,10 @@ Here is the quick command for encoding a seal.
 
 ```shell
 
-kubectl create secret generic $KEY -n $NAMESPACE --from-literal=SECRET="$VALUE" \
-  --dry-run=client -o yaml | kubeseal --format yaml > sealed-secret.yaml
+# Seals a named GitLab credential into kube/gitlab/system/manifests/ as a
+# SealedSecret. The value comes from the repo's .env or a terminal prompt,
+# never from argv. Credentials: runner-token | deploy-runner-token | registry | push-token
+./kube/gitlab/system/seal.sh runner-token
 
 ```
 

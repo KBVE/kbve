@@ -1,0 +1,47 @@
+---
+import AgentRun from './AgentRun.astro';
+import ApiSplit from './ApiSplit.astro';
+import ReplyRule from './ReplyRule.astro';
+
+const questions = [
+  {
+    q: 'How do I get an address?',
+    a: 'Sign in with Google, GitHub, Discord or Twitch. Your KBVE username becomes your address the moment it exists.',
+  },
+  { q: 'Is incoming mail checked?', a: 'Yes. SPF, DKIM and DMARC, before it reaches you.' },
+  { q: 'How long is mail kept?', a: 'Ninety days, then it is purged.' },
+  { q: 'Can I send attachments?', a: 'No. Replies are plain text, up to 64 KiB.' },
+];
+---
+
+<AgentRun />
+
+<ReplyRule />
+
+<section class="hm-faq not-content" aria-labelledby="hm-faq-head">
+  <div class="hm-container hm-faq__grid">
+    <h2 id="hm-faq-head">The limits, plainly.</h2>
+    <dl class="hm-faq__rows">
+      {
+        questions.map(({ q, a }) => (
+          <div>
+            <dt>{q}</dt>
+            <dd>{a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<ApiSplit />
+
+<section class="hm-close not-content" aria-labelledby="hm-close-head">
+  <div class="hm-container hm-close__row">
+    <div>
+      <h2 id="hm-close-head">Your address is already live.</h2>
+      <p class="lead">Sign in with the account you use on kbve.com.</p>
+    </div>
+    <a class="btn btn--paper" href="/inbox/">Open inbox</a>
+  </div>
+</section>

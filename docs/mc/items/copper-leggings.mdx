@@ -1,0 +1,65 @@
+---
+title: Copper Leggings
+template: splash
+description: |
+    Minecraft Copper Leggings: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Leggings
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 960
+    ref: copper_leggings
+    slug: copper-leggings
+    content_rev: 1
+    display_name: Copper Leggings
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 165
+    tier: copper
+    equipment:
+        slot: legs
+        armor_points: 3
+        toughness: 0
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - binding_curse
+            - blast_protection
+            - fire_protection
+            - mending
+            - projectile_protection
+            - protection
+            - swift_sneak
+            - thorns
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            Copper leggings are the leg piece of the copper armor set, crafted from seven copper ingots. They give 3 armor points, equal to golden leggings, and their 165 durability lasts longer. Leggings are the one slot that accepts Swift Sneak, which speeds up sneaking, besides the usual protection enchantments, Thorns, Unbreaking and Mending. They can be smelted into a copper nugget when you are done with them.
+        lore: |
+            Steady copper legs for a long walk.
+    faq:
+        -   question: How do I craft copper leggings?
+            answer: |
+                Use seven copper ingots: a full top row, then an ingot on each side of the middle and bottom rows, with the centre slots empty.
+        -   question: How much armor do they give?
+            answer: |
+                3 armor points, with no toughness or knockback resistance, and 165 durability.
+        -   question: What enchantment is special to leggings?
+            answer: |
+                Swift Sneak, which makes you move faster while sneaking. It is applied at an anvil rather than the enchanting table.
+        -   question: How can I combine two damaged pairs?
+            answer: |
+                A crafting grid, a grindstone or an anvil will merge them, adding durability plus a 5% bonus. Only the anvil keeps the enchantments.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,445 @@
+---
+import AstroDroidFooter from './AstroDroidFooter.astro';
+import MiniJukebox from '@/components/jukebox/MiniJukebox.astro';
+import AstroProfileHover from '@/components/tooltip/AstroProfileHover.astro';
+import SocialTooltip from '@kbve/astro/components/tooltip/social/SocialTooltip.astro';
+import SocialIcon from '@kbve/astro/components/social/icons/SocialIcon.astro';
+import { SOCIALS, withUtm } from '@kbve/astro/data/socials';
+import { version } from '@/lib/version';
+
+const legalLinks = [
+	{ href: '/legal/privacy', label: 'Privacy' },
+	{ href: '/legal/tos', label: 'Terms' },
+	{ href: '/legal/', label: 'Legal' },
+];
+
+const resourceLinks = [
+	{ href: '/docs', label: 'Documentation' },
+	{ href: '/api', label: 'API Reference' },
+	{ href: '/blog', label: 'Blog' },
+	{ href: '/changelog', label: 'Changelog' },
+];
+
+const quickLinks = [
+	{ href: '/dashboard/', label: 'Dashboard' },
+	{ href: '/project/', label: 'Projects' },
+	{ href: '/analysis/', label: 'Analytics' },
+	{ href: '/dashboard/account/', label: 'Account' },
+	{ href: '/support/', label: 'Support' },
+];
+
+const arcadeLinks = [
+	{ href: '/arcade/', label: 'Arcade' },
+	{ href: '/gdd/', label: 'Game Design Docs' },
+	{ href: '/gaming/', label: 'Gaming' },
+	{ href: '/media/music/', label: 'Music' },
+];
+
+const dataLinks = [
+	{ href: '/itemdb/', label: 'Item DB' },
+	{ href: '/mapdb/', label: 'Map DB' },
+	{ href: '/spelldb/', label: 'Spell DB' },
+	{ href: '/osrs/', label: 'OSRS' },
+];
+
+const communityLinks = [
+	{ href: '/discord', label: 'Discord' },
+	{ href: '/git/', label: 'Source' },
+	{ href: '/chat', label: 'Chat' },
+	{ href: '/about', label: 'About' },
+	{ href: '/donate/', label: 'Donate' },
+	{ href: '/feature/', label: 'Features' },
+];
+
+const socials = SOCIALS;
+
+const currentYear = new Date().getFullYear();
+---
+
+<MiniJukebox />
+
+<footer id="kbve-footer" class="kf-footer not-content">
+	<div class="kf-container bento-frame">
+		<div class="kf-grid">
+			<div class="kf-brand">
+				<a href="/" class="kf-brand-link" aria-label="KBVE home">
+					<svg
+						viewBox="0 0 76 76"
+						class="kf-logo-svg"
+						xmlns="http://www.w3.org/2000/svg"
+						aria-hidden="true">
+						<path
+							fill="currentColor"
+							d="M 19.3919,37.5442C 19.6211,31.4744 22.697,25.8757 28.3209,22.1759C 28.3375,22.1822 28.4831,22.1291 28.4166,22.255C 27.9707,22.668 19.9618,32.1286 27.3341,39.5966C 27.3341,39.5966 31.2074,43.3197 34.2103,39.7866C 34.2103,39.7866 37.1747,35.9499 34.173,30.134C 34.173,30.134 33.4135,28.2344 30.6765,27.057L 32.8808,24.6247C 32.8808,24.6247 34.7436,25.424 36.1859,27.5916C 36.1859,27.5916 36.2626,25.3093 34.5143,22.8771L 37.9323,19L 41.3153,22.8411C 41.3153,22.8411 39.7596,25.0452 39.645,27.6276C 39.645,27.6276 40.7072,25.8795 42.9887,24.6247L 45.1531,27.057C 45.1531,27.057 43.0717,27.7423 41.6775,30.1087C 40.4786,32.3015 39.5556,36.9906 41.7314,39.867C 41.7314,39.867 44.1662,43.3197 48.45,39.663C 48.45,39.663 56.3257,32.6062 47.6423,22.4039C 47.6423,22.4039 47.168,21.9846 47.7007,22.2127C 51.5385,25.0066 56.1339,28.6918 56.6082,37.8876C 56.4214,49.0393 48.9535,57 38.0487,57C 27.3715,57 19.0713,48.0899 19.3919,37.5442 Z">
+						</path>
+					</svg>
+					<span class="kf-logo-text">KBVE</span>
+				</a>
+				<p class="kf-description">
+					Open-source tools, games, and applications crafted for
+					developers and creators.
+				</p>
+			</div>
+
+			<nav class="kf-nav" aria-labelledby="kf-quicklinks-heading">
+				<h2 id="kf-quicklinks-heading" class="kf-nav-title">
+					Quick Links
+				</h2>
+				{
+					quickLinks.map((link) => (
+						<a
+							href={link.href}
+							class="kf-nav-link"
+							data-astro-prefetch>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<nav class="kf-nav" aria-labelledby="kf-resources-heading">
+				<h2 id="kf-resources-heading" class="kf-nav-title">
+					Resources
+				</h2>
+				{
+					resourceLinks.map((link) => (
+						<a
+							href={link.href}
+							class="kf-nav-link"
+							data-astro-prefetch>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<nav class="kf-nav" aria-labelledby="kf-legal-heading">
+				<h2 id="kf-legal-heading" class="kf-nav-title">Legal</h2>
+				{
+					legalLinks.map((link) => (
+						<a
+							href={link.href}
+							class="kf-nav-link"
+							data-astro-prefetch>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<nav class="kf-nav" aria-labelledby="kf-arcade-heading">
+				<h2 id="kf-arcade-heading" class="kf-nav-title">Arcade</h2>
+				{
+					arcadeLinks.map((link) => (
+						<a
+							href={link.href}
+							class="kf-nav-link"
+							data-astro-prefetch>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<nav class="kf-nav" aria-labelledby="kf-data-heading">
+				<h2 id="kf-data-heading" class="kf-nav-title">Databases</h2>
+				{
+					dataLinks.map((link) => (
+						<a
+							href={link.href}
+							class="kf-nav-link"
+							data-astro-prefetch>
+							{link.label}
+						</a>
+					))
+				}
+			</nav>
+
+			<nav
+				class="kf-nav kf-nav--wide"
+				aria-labelledby="kf-community-heading">
+				<h2 id="kf-community-heading" class="kf-nav-title">
+					Community
+				</h2>
+				<div class="kf-nav-columns">
+					{
+						communityLinks.map((link) => (
+							<a
+								href={link.href}
+								class="kf-nav-link"
+								data-astro-prefetch>
+								{link.label}
+							</a>
+						))
+					}
+				</div>
+			</nav>
+		</div>
+
+		<div class="kf-bottom">
+			<span class="kf-copyright">
+				© {currentYear}{' '}<a href="/">KBVE</a>. All rights reserved.
+				<span class="kf-version">v{version}</span>
+			</span>
+			<div class="kf-social" aria-label="Social links">
+				{
+					socials.map(
+						({
+							platform,
+							href,
+							title,
+							description,
+							badge,
+							ringColor,
+						}) => (
+							<SocialTooltip
+								href={withUtm(href, 'kbve', 'footer', platform)}
+								target="_blank"
+								rel="noopener noreferrer"
+								ariaLabel={title}
+								title={title}
+								description={description}
+								badge={badge}
+								ringColor={ringColor}
+								direction="top"
+								size="sm">
+								<span slot="icon" class="kf-social-glyph">
+									<SocialIcon platform={platform} size={20} />
+								</span>
+								<Fragment slot="label">{title}</Fragment>
+							</SocialTooltip>
+						),
+					)
+				}
+			</div>
+		</div>
+	</div>
+
+	<AstroDroidFooter />
+</footer>
+
+<AstroProfileHover />
+
+<style>
+	.kf-footer {
+		margin-top: 0;
+		background-color: var(--sl-color-black);
+		border-top: 1px solid var(--bento-hairline);
+		overflow-x: clip;
+	}
+
+	.kf-container {
+		padding: 0;
+	}
+
+	/* Main grid: bento seams — 1px hairline gaps between cells */
+	.kf-grid {
+		display: grid;
+		grid-template-columns: 1.5fr repeat(3, 1fr);
+		gap: 1px;
+		background-color: var(--bento-hairline);
+	}
+
+	.kf-grid > * {
+		background-color: var(--bento-cell-bg);
+		padding: 2rem 1.5rem;
+	}
+
+	/* Brand */
+	.kf-brand-link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
+		text-decoration: none;
+		color: var(--sl-color-white);
+		transition: color 150ms ease;
+	}
+
+	.kf-brand-link:hover {
+		color: var(--sl-color-text-accent);
+	}
+
+	/* Logo keeps brand gold tone at idle; inherits on hover via currentColor */
+	.kf-logo-svg {
+		width: 1.75rem;
+		height: 1.75rem;
+		color: var(--sl-color-text-accent);
+		transition: color 150ms ease;
+	}
+
+	.kf-brand-link:hover .kf-logo-svg {
+		color: var(--sl-color-accent-high);
+	}
+
+	.kf-logo-text {
+		font-size: 1.125rem;
+		font-weight: 700;
+		letter-spacing: 0.05em;
+	}
+
+	.kf-description {
+		margin-top: 0.75rem;
+		font-size: 0.8125rem;
+		line-height: 1.6;
+		color: var(--sl-color-gray-2);
+		max-width: 22rem;
+	}
+
+	/* Link columns */
+	.kf-nav {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.625rem;
+	}
+
+	.kf-nav-title {
+		font-size: 0.75rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.1em;
+		color: var(--sl-color-white);
+		margin: 0 0 0.25rem;
+	}
+
+	.kf-nav-link {
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		transition: color 150ms ease;
+	}
+
+	.kf-nav-link:hover {
+		color: var(--sl-color-text-accent);
+	}
+
+	.kf-nav--wide {
+		grid-column: span 2;
+	}
+
+	.kf-nav-columns {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.625rem 1.5rem;
+	}
+
+	/* Bottom bar: copyright left, socials right */
+	.kf-bottom {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.25rem 1.5rem;
+		border-top: 1px solid var(--bento-hairline);
+	}
+
+	.kf-copyright {
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.kf-copyright a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		font-weight: 500;
+		transition: color 150ms ease;
+	}
+
+	.kf-copyright a:hover {
+		color: var(--sl-color-text-accent);
+	}
+
+	.kf-version {
+		margin-inline-start: 0.5rem;
+		padding: 0.05rem 0.4rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 999px;
+		font-family: var(--sl-font-mono, ui-monospace, monospace);
+		font-size: 0.7rem;
+		white-space: nowrap;
+	}
+
+	/* Socials: each wrapped in SocialTooltip (56px circle trigger + hover ring) */
+	.kf-social {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 1.5rem;
+	}
+
+	/* Responsive */
+	@media (max-width: 768px) {
+		.kf-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.kf-brand {
+			grid-column: 1 / -1;
+		}
+
+		.kf-nav--wide {
+			grid-column: 1 / -1;
+		}
+
+		/* Tablet: tighter spacing, allow wrap. SocialTooltip ships a
+		   fixed 56px trigger from packages/astro — override via
+		   :global() since the child markup is unscoped. */
+		.kf-social {
+			gap: 1rem;
+			justify-content: center;
+			width: 100%;
+		}
+		.kf-social :global(.stt__trigger),
+		.kf-social :global(.stt__trigger .stt__layer) {
+			width: 48px;
+			height: 48px;
+		}
+	}
+
+	/* Phone: the link groups keep two columns — their links are short, and
+	   one column ran the footer to 1,700px. */
+	@media (max-width: 480px) {
+		.kf-grid > * {
+			padding: 1.5rem 1rem;
+		}
+
+		/* Six groups pair off evenly once Community stops spanning both
+		   columns; spanning, it left Databases beside an empty cell. */
+		.kf-nav--wide {
+			grid-column: auto;
+		}
+
+		.kf-nav-columns {
+			grid-template-columns: 1fr;
+		}
+
+		.kf-bottom {
+			flex-direction: column;
+			gap: 1rem;
+			text-align: center;
+		}
+
+		/* Phone: 9 socials wrap to 2 rows. Five per row at 40px +
+		   0.6rem gap fits a 360px viewport without horizontal
+		   scroll. */
+		.kf-social {
+			gap: 0.6rem;
+			row-gap: 0.75rem;
+			justify-content: center;
+		}
+		.kf-social :global(.stt__trigger),
+		.kf-social :global(.stt__trigger .stt__layer) {
+			width: 40px;
+			height: 40px;
+		}
+		.kf-social :global(.stt__icon) {
+			width: 40px;
+			height: 40px;
+		}
+		.kf-social :global(.kf-social-glyph svg) {
+			width: 18px;
+			height: 18px;
+		}
+	}
+</style>

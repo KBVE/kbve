@@ -1,0 +1,61 @@
+---
+title: Weathered Lightning Rod
+template: splash
+description: |
+    Minecraft Weathered Lightning Rod: vanilla 1.21.11 block record.
+sidebar:
+    label: Weathered Lightning Rod
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1097
+    ref: weathered_lightning_rod
+    slug: weathered-lightning-rod
+    content_rev: 1
+    display_name: Weathered Lightning Rod
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: weathered_lightning_rod
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The weathered lightning rod pulls nearby lightning strikes to itself and emits a redstone signal when hit. Its surface is green with brown spots. Mining it needs a stone pickaxe or better. A strike on it reduces its oxidation, and one more stage remains unless it is waxed.
+        lore: |
+            Green and speckled with brown, it has weathered a few seasons.
+    faq:
+        -   question: How do I get a weathered lightning rod?
+            answer: |
+                Craft a lightning rod from a column of three copper ingots, then let it oxidize to the weathered stage.
+        -   question: How far does a weathered lightning rod reach?
+            answer: |
+                Lightning is redirected from within a 128 block sphere if the rod is the highest block in its column. If several rods are in range, the one nearest the strike takes it.
+        -   question: What happens when a weathered lightning rod is struck?
+            answer: |
+                It gives a level 15 redstone pulse for 8 game ticks (0.4 seconds), and may set fire to the blocks around the air block above it.
+        -   question: Can I reduce the oxidation on a weathered lightning rod?
+            answer: |
+                Yes. A lightning strike on it reduces oxidation, and so does an axe. A honeycomb stops further oxidation instead.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

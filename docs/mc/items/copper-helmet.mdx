@@ -1,0 +1,66 @@
+---
+title: Copper Helmet
+template: splash
+description: |
+    Minecraft Copper Helmet: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Helmet
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 958
+    ref: copper_helmet
+    slug: copper-helmet
+    content_rev: 1
+    display_name: Copper Helmet
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 121
+    tier: copper
+    equipment:
+        slot: head
+        armor_points: 2
+        toughness: 0
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - aqua_affinity
+            - binding_curse
+            - blast_protection
+            - fire_protection
+            - mending
+            - projectile_protection
+            - protection
+            - respiration
+            - thorns
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper helmet is the head piece of the copper armor set, made from five copper ingots. It gives 2 armor points, matching a golden helmet, and its 121 durability holds up longer. Helmets are the only slot that takes Respiration and Aqua Affinity, which make underwater work easier, on top of Protection, Thorns, Unbreaking and Mending.
+        lore: |
+            A dull copper crown for a working head.
+    faq:
+        -   question: How do I craft a copper helmet?
+            answer: |
+                Place five copper ingots on a crafting table in the helmet shape: three across the middle row and one at each outer end of the bottom row.
+        -   question: How does it compare with a golden helmet?
+            answer: |
+                The armor value is the same at 2 points, but the copper helmet has 121 durability, so it lasts longer.
+        -   question: What do Respiration and Aqua Affinity do on it?
+            answer: |
+                Respiration lengthens your underwater breathing and Aqua Affinity speeds up mining underwater. Both can be applied at an enchanting table or an anvil.
+        -   question: Do mobs wear copper helmets?
+            answer: |
+                Zombies, husks, skeletons, strays and bogged sometimes spawn wearing one and drop it with about an 8.5% chance, usually badly damaged and sometimes enchanted.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

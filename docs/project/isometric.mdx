@@ -14,7 +14,7 @@ key: isometric
 source_path: apps/arcade/isometric
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 template: splash
 tableOfContents: false
 editUrl: false
@@ -38,10 +38,6 @@ bento:
         built entirely in Rust with Bevy 0.18, networked via lightyear, rendered
         through WebGPU in the browser, and shipped as a Tauri 2 native desktop app.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/arcade/isometric
-          primary: true
-          external: true
         - label: Architecture
           href: "#architecture"
         - label: Running locally
@@ -95,10 +91,6 @@ bento:
           href: /project/bevy-behavior-crate/
           copy: Behavior tree engine driving the creature AI.
           icon: gears
-        - title: CryptoThrone Server
-          href: /project/cryptothrone-server/
-          copy: Sibling Bevy multiplayer server in the KBVE stack.
-          icon: server
     features_eyebrow: What it ships
     features_heading: Features
     related_heading: Related
@@ -112,8 +104,15 @@ import {
 } from '@astrojs/starlight/components';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="What it is" heading="Overview">
 
@@ -196,3 +195,9 @@ node apps/arcade/isometric/scripts/sync-itemdb.mjs
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

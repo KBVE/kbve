@@ -1,0 +1,79 @@
+---
+title: Horse
+template: splash
+description: |
+    Minecraft Horse: vanilla 1.21.11 mob record.
+sidebar:
+    label: Horse
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 66
+    ref: horse
+    slug: horse
+    display_name: Horse
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 15
+        max: 30
+    armor: 0
+    width: 1.3964844
+    height: 1.6
+    spawn_biomes:
+        - plains
+        - sunflower_plains
+        - savanna
+        - savanna_plateau
+        - windswept_savanna
+    spawn_egg: horse_spawn_egg
+    drops:
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - saddle
+        - lead
+        - shears
+        - sugar
+        - wheat
+        - apple
+        - carrot
+        - golden_carrot
+        - golden_apple
+        - enchanted_golden_apple
+        - hay_block
+    tags:
+        - animal
+    about:
+        description: |
+            Horses are the classic overland mount. They graze in herds on plains and savannas, and each one has its own coat and its own mix of health, speed and jumping strength. You tame one by repeatedly climbing on until it accepts you, then saddle it and ride. Those traits can be passed on and improved by breeding, so patient players end up with fast, tall-jumping steeds.
+        lore: |
+            Every long road begins with a good horse.
+    faq:
+        -   question: Where do horses spawn?
+            answer: |
+                In plains, sunflower plains and savanna biomes, and villages sometimes have them in stables and pens.
+        -   question: How do I tame a horse?
+            answer: |
+                Walk up and mount it with an empty hand. It bucks you off until it trusts you, and when hearts appear it is tame.
+        -   question: What do I need to ride a horse?
+            answer: |
+                A saddle on a tamed horse. You can also give it horse armor, and breed two tamed horses with golden apples or golden carrots.
+        -   question: What do horses drop?
+            answer: |
+                Leather, plus a saddle or armor if you gave it one.
+    wiki:
+        url: https://minecraft.wiki/w/Horse?oldid=3305212
+        revision_id: 3305212
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,217 @@
+---
+title: Donate
+description: Support KBVE — help keep our open-source tools, dev streams, game dev, and community servers running.
+ogTitle: "Donate to KBVE — Fund Open Source, Game Dev, and Community"
+ogDescription: "Sponsor on GitHub, back us on Patreon, or grab something from the shop. Every bit keeps the lights on."
+template: splash
+sidebar:
+    label: Donate
+    order: 11
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import BentoShell from '@/components/hero/BentoShell.astro';
+import Adsense from '@/components/ads/Adsense.astro';
+
+export const backdrop = 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=2400&auto=format&fit=crop';
+
+export const stats = [
+	{ label: 'Open source', value: 'Since 2017', icon: 'M16 18l6-6-6-6M8 6l-6 6 6 6' },
+	{ label: 'Repos', value: 'One monorepo', icon: 'M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z' },
+	{ label: 'License', value: 'MIT / Unlicense', icon: 'M9 12l2 2 4-4M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+	{ label: 'Run by', value: 'The community', icon: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75' },
+];
+
+export const ways = [
+	{
+		href: 'https://github.com/sponsors/kbve',
+		external: true,
+		title: 'GitHub Sponsors',
+		copy: 'Monthly or one-time. Funds flow straight into open-source work in the monorepo.',
+		icon: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+	},
+	{
+		href: 'https://www.patreon.com/KBVE',
+		external: true,
+		title: 'Patreon',
+		copy: 'Recurring support with tiered perks — early builds, behind-the-scenes, and roadmap access.',
+		icon: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 8v8M8 12h8',
+	},
+	{
+		href: 'https://kbve.itch.io/',
+		external: true,
+		title: 'itch.io',
+		copy: 'Buy or "name your price" on our games. Direct support for the studio side of KBVE.',
+		icon: 'M3 9l1-5h16l1 5M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9M3 9h18M9 13h6',
+	},
+	{
+		href: 'https://kbve.com/discord/',
+		title: 'Boost the Discord',
+		copy: 'Have spare Nitro boosts? Boosting the server unlocks perks for everyone in the community.',
+		icon: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
+	},
+];
+
+export const where = [
+	{ title: 'Infrastructure', copy: 'Kubernetes nodes, storage, CDN, CI runners, and the build farm behind every PR.', icon: 'M4 6h16M4 12h16M4 18h16M6 6v12M18 6v12' },
+	{ title: 'Open-source bounties', copy: 'Paying contributors who ship features and fixes into the monorepo.', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M2 12h3M19 12h3' },
+	{ title: 'Game dev', copy: 'Art, audio, tooling, and licenses for the projects shipping out of KBVE.', icon: 'M6 12h4M8 10v4M15 11h.01M18 13h.01M17.32 5H6.68a4 4 0 0 0-3.98 3.6l-1.3 8A3 3 0 0 0 4.36 20a3 3 0 0 0 2.4-1.2L8.5 16h7l1.74 2.8A3 3 0 0 0 19.64 20a3 3 0 0 0 2.96-3.4l-1.3-8A4 4 0 0 0 17.32 5z' },
+	{ title: 'Streams & community', copy: 'Hosting Saturday streams, events, and keeping Discord moderation healthy.', icon: 'M23 7l-7 5 7 5V7zM1 5h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H1z' },
+];
+
+export const free = [
+	{
+		href: 'https://kbve.com/forum/',
+		title: 'Post in the forum',
+		copy: 'Feedback, ideas, bug reports. Active threads keep the project sharp.',
+		icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
+	},
+	{
+		href: 'https://kbve.com/discord/',
+		title: 'Invite a friend',
+		copy: "Share the Discord with a dev or gamer who'd vibe with the crew.",
+		icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M22 11h-6',
+	},
+	{
+		href: 'https://twitch.tv/kbvepoint',
+		external: true,
+		title: 'Catch a stream',
+		copy: 'Saturday dev streams. Show up, lurk, ask questions — it all counts.',
+		icon: 'M4 2h16v12l-4 4h-4l-3 3H7v-3H4V2zM11 7v5M16 7v5',
+	},
+];
+
+<div class="donate-hub" style={`--bento-hero-bg: url('${backdrop}')`} data-donate-hub>
+
+<section class="bento-hero bento-section not-content" aria-label="Support KBVE">
+	<div class="bento-hero__bg" aria-hidden="true"></div>
+	<div class="bento-hero__frame bento-frame">
+		<div class="bento-board bento-board--hero">
+			<div class="bento-cell bento-hero-copy bento-card bento-card--glass">
+				<span class="bento-badge bento-chip">
+					<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" /></svg>
+					<span>support kbve · keep it open</span>
+				</span>
+				<h1 class="bento-title">
+					Help keep KBVE
+					<span class="bento-title__accent">building in the open.</span>
+				</h1>
+				<p class="bento-lede">
+					Every project on this site — the monorepo, the game work, the
+					docs, the Discord, the dev streams — is funded by people who show
+					up. If KBVE has shipped something useful for you, throw a few
+					bucks in the jar.
+				</p>
+				<div class="bento-cta">
+					<a class="bento-btn bento-btn--primary" href="https://github.com/sponsors/kbve" target="_blank" rel="noopener noreferrer">
+						Sponsor on GitHub
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
+					</a>
+					<a class="bento-btn bento-btn--ghost" href="https://www.patreon.com/KBVE" target="_blank" rel="noopener noreferrer">Back on Patreon</a>
+					<a class="bento-btn bento-btn--ghost" href="#ways">Other ways to help</a>
+				</div>
+			</div>
+
+			<div class="bento-cell bento-hero-aside bento-card bento-card--glass bento-media bento-hide-narrow" aria-hidden="true">
+				<img
+					src="https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=982&auto=format&fit=crop"
+					srcset="https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=640&auto=format&fit=crop 640w, https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=982&auto=format&fit=crop 982w, https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?q=80&w=1400&auto=format&fit=crop 1400w"
+					sizes="40vw"
+					width="982" height="1228"
+					alt=""
+					loading="lazy" decoding="async"
+				/>
+			</div>
+
+			{stats.map((s) => (
+				<div class="bento-cell bento-stat bento-card bento-card--glass bento-card--interactive">
+					<span class="bento-icon-tile">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+					</span>
+					<span class="bento-stat__value">{s.value}</span>
+					<span class="bento-stat__label">{s.label}</span>
+				</div>
+			))}
+		</div>
+
+		<nav class="bento-jump" aria-label="On this page">
+			<a class="bento-chip" href="#ways">Ways to give</a>
+			<a class="bento-chip" href="#where">Where it goes</a>
+			<a class="bento-chip" href="#free">Free ways to help</a>
+		</nav>
+	</div>
+</section>
+
+<BentoShell id="ways" eyebrow="Pick whichever feels right" heading="Ways to give">
+	<div class="bento-board bento-board--cols-4">
+		{ways.map((w) => (
+			<a
+				class="bento-cell bento-linkcard bento-card bento-card--glass bento-card--interactive"
+				href={w.href}
+				target={w.external ? '_blank' : undefined}
+				rel={w.external ? 'noopener noreferrer' : undefined}>
+				<span class="bento-icon-tile">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={w.icon} /></svg>
+				</span>
+				<span class="bento-linkcard__title">{w.title}</span>
+				<span class="bento-linkcard__copy">{w.copy}</span>
+				<span class="bento-linkcard__go" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+				</span>
+			</a>
+		))}
+	</div>
+</BentoShell>
+
+<BentoShell id="where" eyebrow="No middlemen, no overhead theater" heading="Where the money goes">
+	<div class="bento-board bento-board--cols-4">
+		{where.map((w) => (
+			<div class="bento-cell bento-featurecard bento-card bento-card--glass bento-card--interactive">
+				<span class="bento-icon-tile">
+					<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={w.icon} /></svg>
+				</span>
+				<h3 class="bento-featurecard__title">{w.title}</h3>
+				<p class="bento-featurecard__body">{w.copy}</p>
+			</div>
+		))}
+	</div>
+</BentoShell>
+
+<BentoShell id="free" eyebrow="Money isn't the only currency" heading="Free ways to help">
+	<div class="bento-board bento-board--cols-4">
+		{free.map((f) => (
+			<a
+				class="bento-cell bento-linkcard bento-card bento-card--glass bento-card--interactive"
+				href={f.href}
+				target={f.external ? '_blank' : undefined}
+				rel={f.external ? 'noopener noreferrer' : undefined}>
+				<span class="bento-icon-tile">
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.icon} /></svg>
+				</span>
+				<span class="bento-linkcard__title">{f.title}</span>
+				<span class="bento-linkcard__copy">{f.copy}</span>
+				<span class="bento-linkcard__go" aria-hidden="true">
+					<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+				</span>
+			</a>
+		))}
+	</div>
+</BentoShell>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<Adsense />
+	</div>
+</section>
+
+</div>
+
+<style is:global>{`
+	.donate-hub {
+		--bento-accent: #f43f5e;
+		--bento-accent-2: #fb7185;
+	}
+`}</style>

@@ -1,0 +1,81 @@
+---
+title: Calquat fruit | OSRS Price Data
+template: splash
+description: "Calquat fruit: This is the largest fruit I've ever seen.. High alch: 32 GP, GE limit: 11,000."
+osrs:
+  id: 5980
+  name: Calquat fruit
+  slug: calquat-fruit
+  examine: This is the largest fruit I've ever seen.
+  members: true
+  icon: Calquat fruit.png
+  value: 54
+  lowalch: 21
+  highalch: 32
+  limit: 11000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: fruit
+    tier: mid
+  properties:
+    release_date: "2005-07-11"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.028
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  recipes:
+    - skill: farming
+      level: 72
+      xp: 48.5
+      materials:
+        - item_name: Calquat tree seed
+          quantity: 1
+      tools: []
+      output_quantity: 6
+    - skill: crafting
+      level: 1
+      xp: 0
+      materials:
+        - item_name: Calquat fruit
+          quantity: 1
+        - item_name: Knife
+          quantity: 1
+      tools:
+        - Knife
+      output_quantity: 1
+  related_items:
+    - item_name: Calquat tree seed
+      slug: calquat-tree-seed
+      relationship: component
+      description: Seed planted to grow the calquat tree
+    - item_name: Calquat keg
+      slug: calquat-keg
+      relationship: product
+      description: Hollowed-out calquat fruit used for brewing
+  about: "Calquat fruit is harvested from fully grown calquat trees at 72 Farming, yielding six fruits per tree and 48.5 Farming experience per pick. The fruit's tough, woody skin and hollow interior make it ideal for hollowing out with a knife into a calquat keg for the Keg of Beer minigame and brewing supplies."
+  market_strategy:
+    notes:
+      - "Supply is gated by 72 Farming and slow 16-hour tree growth"
+      - "Demand fluctuates with Construction butler tip runs and brewing"
+  history:
+    - date: "2005-07-11"
+      description: Calquat fruit released with the Farming skill.
+    - date: "2020-06-18"
+      description: Knife-hollowing updated to process multiple fruits sequentially.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,6 +1,6 @@
 ---
-title: "@kbve/devops — Proto-to-Zod Codegen and CI/CD Helper Library"
-description: "@kbve/devops is a DevOps helper library with proto-to-zod codegen, GitHub Actions helpers, sanitization, and CI registry management for the KBVE monorepo."
+title: "@kbve/devops — KBVE API Client, CI Registry and DevOps Helpers"
+description: "@kbve/devops is a TypeScript helper library: the typed openapi-fetch client for the KBVE API, ArgoCD summary schemas, the CI project registry, GitHub Actions and issue helpers, and input sanitization."
 sem: 1
 sidebar:
     label: DevOps
@@ -12,8 +12,8 @@ key: devops
 pipeline: npm
 package_name: devops
 version: "0.1.0"
-source_path: packages/npm/devops
-version_toml: packages/npm/devops/version.toml
+source_path: packages/devops
+version_toml: packages/devops/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -26,55 +26,56 @@ next: false
 jsonld:
     faq:
         - question: What is the @kbve/devops library?
-          answer: It is a DevOps helper library published by the KBVE team that provides proto-to-zod code generation, GitHub Actions helpers, input sanitization, and CI registry management to streamline the monorepo's CI/CD pipelines.
-        - question: What does @kbve/devops use for schema generation?
-          answer: It generates Zod validation schemas from Protocol Buffer definitions using the @bufbuild/protobuf toolchain, and uses dompurify for HTML sanitization.
+          answer: A TypeScript helper library for CI and for talking to the KBVE API. It carries the typed openapi-fetch client kbve.com calls axum-kbve through, the ArgoCD summary shapes the dashboard reads, the CI project registry, GitHub Actions and issue helpers, and input sanitization.
+        - question: Does @kbve/devops still generate Zod schemas from protobuf?
+          answer: No. The proto-to-zod generator moved to packages/proto-zod, and the CI and forum schemas are imported from @kbve/proto rather than vendored here. Only the ArgoCD and telemetry schemas stay committed as generated files in this package.
+        - question: Why are ./argocd and ./client separate exports?
+          answer: The root entry also carries sanitization and the YouTube helpers, which need jsdom. A browser bundle that only wants the API client or the ArgoCD schemas imports those subpaths and never has to pull jsdom in.
         - question: Where is @kbve/devops used?
-          answer: It is used across the KBVE monorepo to power the CI dispatch manifest registry, automate GitHub Actions workflow tasks, and provide shared validation and sanitization utilities.
+          answer: The kbve.com web app uses it for the dashboard's ArgoCD view, the Minecraft player list and its platform data, and its tests run under moon with moon run devops:test.
 bento:
     badge: npm · devops
-    title: Proto-to-Zod codegen &
+    title: API client & CI helpers for
     accent: "@kbve/devops"
     lede: >-
-        A DevOps helper library that streamlines development and production tasks
-        across the monorepo — proto-to-zod code generation, GitHub Actions
-        helpers, input sanitization, and CI registry management so CI/CD
-        pipelines stay consistent and low-maintenance.
+        A TypeScript helper library for CI and for talking to the KBVE API — a
+        typed openapi-fetch client, ArgoCD summary schemas, the CI project
+        registry, GitHub Actions and issue helpers, and input sanitization.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/npm/devops
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: gears
-        title: Powers the CI registry
+        title: Split for the browser
         body: >-
-            Drives the CI dispatch manifest registry used to build and publish
-            monorepo artifacts, and automates repetitive GitHub Actions workflow
-            tasks.
+            <code>@kbve/devops/client</code> and <code>@kbve/devops/argocd</code>
+            are exported on their own, so a browser bundle that needs the API
+            client does not have to prove jsdom is unreachable.
         points:
-            - <strong>Codegen</strong> — Zod schemas from Protocol Buffers via <code>@bufbuild/protobuf</code>.
-            - <strong>Sanitize</strong> — HTML/input sanitization backed by <code>dompurify</code>.
+            - <strong>Client</strong> — <code>createKbveClient</code>, <code>withBearerAuth</code>, <code>unwrap</code> over types generated from the axum-kbve OpenAPI document.
+            - <strong>Schemas</strong> — CI and forum schemas come from <code>@kbve/proto</code>, not a vendored copy.
     stats:
         - { label: Language, value: TypeScript, icon: code }
-        - { label: Codegen, value: proto→zod, icon: gears }
+        - { label: Validation, value: zod, icon: gears }
         - { label: Sanitize, value: dompurify, icon: shield }
         - { label: License, value: MIT, icon: license }
     features:
-        - title: Proto-to-zod codegen
-          icon: gears
-          body: Generates Zod validation schemas from Protocol Buffer definitions via @bufbuild/protobuf.
-        - title: GitHub Actions helpers
+        - title: KBVE API client
+          icon: server
+          body: createKbveClient and kbveApi wrap openapi-fetch over the OpenAPI types axum-kbve emits, with bearer-token auth, KbveApiError and unwrap.
+        - title: ArgoCD schemas
+          icon: package
+          body: Zod schemas for ArgoCD applications, health and sync status, and the AppSummary shape the dashboard reads.
+        - title: CI project registry
+          icon: database
+          body: CI_PROJECTS, validated at import time against the kbve.ci.v1 schema from @kbve/proto, with lookups by key, pipeline and test framework.
+        - title: GitHub helpers
           icon: branch
-          body: Utilities that automate repetitive workflow tasks in KBVE's CI/CD pipelines.
+          body: The gha namespace — issues, actions, pulls, docker, and a retry wrapper for GitHub API calls.
         - title: Sanitization
           icon: shield
-          body: HTML/input sanitization backed by dompurify.
-        - title: CI registry management
-          icon: package
-          body: Powers the CI dispatch manifest registry used to build and publish monorepo artifacts.
+          body: Markdown-to-safe-JSON via marked and dompurify, plus port, container name and image sanitizers.
     related:
         - title: KhashVault
           href: /project/khashvault/
@@ -86,5 +87,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

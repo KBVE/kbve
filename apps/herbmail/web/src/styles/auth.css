@@ -1,0 +1,32 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Ink (as landing.css) · redesign: full · scope: app
+ * screen: the sign-in and sign-out hand-off, one status line while the session settles · states: loading, error · modes: light+dark · v2.0.0 */
+
+@import url('./tokens.css');
+
+html, body { overflow-x: clip; }
+html { scrollbar-color: var(--color-muted) var(--color-paper); }
+::selection { background: var(--color-accent-soft); color: var(--color-accent-soft-ink); }
+body {
+	margin: 0;
+	display: grid;
+	place-items: center;
+	min-height: 100dvh;
+	background: var(--color-paper);
+	color: var(--color-ink);
+	font: 400 var(--text-md) / 1.55 var(--font-body);
+	-webkit-font-smoothing: antialiased;
+}
+.container { display: grid; justify-items: center; gap: var(--space-xs); padding: var(--space-lg); text-align: center; }
+.spinner {
+	width: 2.5rem;
+	height: 2.5rem;
+	margin-bottom: var(--space-md);
+	border: 3px solid var(--color-rule);
+	border-top-color: var(--color-ink);
+	border-radius: 50%;
+	animation: spin 1s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.message { font: 700 var(--text-xl) / 1.2 var(--font-display); letter-spacing: -0.02em; }
+.sub-message { font-size: var(--text-sm); color: var(--color-muted); }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }

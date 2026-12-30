@@ -1,0 +1,382 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import type { GetStaticPaths } from 'astro';
+
+import GitIcon from '@/components/git/GitIcon.astro';
+import RepoShell from '@/components/git/RepoShell.astro';
+import { protoIndex } from '@/lib/git-code';
+import {
+	type MirrorFile,
+	type MirrorRepo,
+	archiveHref,
+	day,
+	fileHref,
+	formatSize,
+	historyHref,
+	mirrorRepos,
+	mirrorSource,
+	shortSha,
+} from '@/lib/git-mirror';
+
+export const getStaticPaths = (() =>
+	mirrorRepos().map((repo) => ({
+		params: { repo: repo.repo },
+		props: { repo },
+	}))) satisfies GetStaticPaths;
+
+const repo = Astro.props.repo as MirrorRepo;
+const byPath = new Map(repo.files.map((f) => [f.path, f]));
+const source = byPath.get('SOURCE.md') ?? byPath.get('README.md');
+// The README sits in a card under the page's own heading, so it steps down one.
+const readme = source
+	? (
+			await (await createMarkdownProcessor()).render(mirrorSource(repo, source))
+		).code.replace(/<(\/?)h([1-5])\b/g, (_, close, n) => `<${close}h${+n + 1}`)
+	: null;
+const license = byPath.get('LICENSE');
+const archive = archiveHref(repo);
+const bytes = repo.files.reduce((n, f) => n + f.size, 0);
+
+const { outlines } = protoIndex(repo);
+const groups = new Map<string, MirrorFile[]>();
+for (const path of outlines.keys()) {
+	const dir = path.slice(0, path.lastIndexOf('/'));
+	groups.set(dir, [...(groups.get(dir) ?? []), byPath.get(path)!]);
+}
+const packages = [...groups]
+	.map(([dir, files]) => {
+		const decls = files.flatMap((f) => outlines.get(f.path)!.decls);
+		const count = (kind: string) => decls.filter((d) => d.kind === kind).length;
+		return {
+			dir,
+			pkg: outlines.get(files[0].path)!.pkg ?? dir.replaceAll('/', '.'),
+			files: files.sort((a, b) => a.path.localeCompare(b.path)),
+			messages: count('message'),
+			enums: count('enum'),
+			services: count('service'),
+		};
+	})
+	.sort((a, b) => a.pkg.localeCompare(b.pkg));
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+---
+
+<RepoShell
+	repo={repo}
+	title={`kbve/${repo.repo}`}
+	description={repo.description}
+	tab="code"
+	pagefind
+	sideOpen
+	sideLabel="About">
+	{
+		readme && source && (
+			<section class="gx-card">
+				<h2 class="gx-card-head not-content">
+					<GitIcon name="raw" size={15} />
+					<a href={fileHref(repo, source)} class="gx-readme-name">
+						{source.path}
+					</a>
+				</h2>
+				<div class="gx-readme" set:html={readme} />
+			</section>
+		)
+	}
+
+	{
+		packages.length > 0 && (
+			<section class="gx-section not-content" aria-labelledby="packages">
+				<div class="gx-section-head">
+					<h2 id="packages">Packages</h2>
+					<span>
+						{plural(packages.length, 'package')} ·{' '}
+						{plural(outlines.size, 'schema')}
+					</span>
+				</div>
+				<ul class="gx-pkgs">
+					{packages.map((p) => (
+						<li class="gx-pkg">
+							<a href={fileHref(repo, p.files[0])} class="gx-pkg-name">
+								<GitIcon name="box" size={15} />
+								<span>{p.pkg}</span>
+							</a>
+							<p class="gx-pkg-stats">
+								{p.messages > 0 && <span>{plural(p.messages, 'message')}</span>}
+								{p.enums > 0 && <span>{plural(p.enums, 'enum')}</span>}
+								{p.services > 0 && (
+									<span class="gx-pkg-svc">
+										{plural(p.services, 'service')}
+									</span>
+								)}
+							</p>
+							<ul class="gx-pkg-files">
+								{p.files.map((f) => (
+									<li>
+										<a href={fileHref(repo, f)}>{f.path.split('/').pop()}</a>
+									</li>
+								))}
+							</ul>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+
+	<Fragment slot="side">
+		<section class="gx-side-card">
+			<h2 class="gx-side-title">About</h2>
+			<p class="gx-about-lede">
+				A read-only copy of <code>{repo.path}</code> in the KBVE monorepo, published
+				with each kbve.com release. Changes are made upstream, not here.
+			</p>
+			<dl class="gx-facts">
+				<div>
+					<dt><GitIcon name="commit" size={15} />Commit</dt>
+					<dd>
+						<button
+							type="button"
+							class="gx-sha"
+							data-copy={repo.head}
+							title="Copy the full commit id">
+							{shortSha(repo.head)}
+						</button>
+					</dd>
+				</div>
+				<div>
+					<dt><GitIcon name="clock" size={15} />Updated</dt>
+					<dd><time datetime={repo.date}>{day(repo.date)}</time></dd>
+				</div>
+				<div>
+					<dt><GitIcon name="file" size={15} />Files</dt>
+					<dd>{repo.files.length} · {formatSize(bytes)}</dd>
+				</div>
+				<div>
+					<dt><GitIcon name="scale" size={15} />License</dt>
+					<dd>
+						{
+							repo.license && license ? (
+								<a href={fileHref(repo, license)}>{repo.license}</a>
+							) : (
+								(repo.license ?? 'None yet')
+							)
+						}
+					</dd>
+				</div>
+				{
+					repo.history && repo.history.length > 0 && (
+						<div>
+							<dt>
+								<GitIcon name="history" size={15} />
+								History
+							</dt>
+							<dd>
+								<a href={historyHref(repo)}>
+									{plural(repo.history.length, 'snapshot')}
+								</a>
+							</dd>
+						</div>
+					)
+				}
+			</dl>
+			{
+				archive && (
+					<a class="gx-side-link" href={archive} download>
+						<GitIcon name="download" size={15} />
+						Download .tar.gz
+					</a>
+				)
+			}
+		</section>
+	</Fragment>
+</RepoShell>
+
+<style>
+	.gx-readme-name {
+		color: inherit;
+		text-decoration: none;
+	}
+	.gx-readme-name:hover {
+		text-decoration: underline;
+	}
+	.gx-readme {
+		padding: 0.25rem 1.5rem 1.5rem;
+		overflow-wrap: anywhere;
+	}
+	.gx-readme :global(table) {
+		display: block;
+		overflow-x: auto;
+	}
+
+	.gx-section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 0.75rem;
+	}
+	.gx-section-head h2 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: 1.125rem;
+		font-weight: 650;
+	}
+	.gx-section-head span {
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	/* Columns rather than a grid: packages range from one file to a dozen, and
+	   grid rows would pad every card to the tallest beside it. */
+	.gx-pkgs {
+		columns: 15rem;
+		column-gap: 0.75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.gx-pkg {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		min-width: 0;
+		margin: 0 0 0.75rem;
+		break-inside: avoid;
+		padding: 0.875rem 1rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+		transition: border-color 150ms ease;
+	}
+	.gx-pkg:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.gx-pkg-name {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-width: 0;
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.gx-pkg-name :global(.git-icon) {
+		color: var(--sl-color-text-accent);
+	}
+	.gx-pkg-name span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.gx-pkg-name:hover span {
+		text-decoration: underline;
+	}
+	.gx-pkg-stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.625rem;
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.75rem;
+	}
+	.gx-pkg-svc {
+		color: var(--sl-color-text-accent);
+	}
+	.gx-pkg-files {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.gx-pkg-files li {
+		margin: 0;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.gx-pkg-files a {
+		display: block;
+		padding: 0.125rem 0.5rem;
+		border-radius: 0.375rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-gray-2);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.6875rem;
+		text-decoration: none;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.gx-pkg-files a:hover {
+		color: var(--sl-color-white);
+		background: var(--sl-color-accent-low);
+	}
+
+	.gx-about-lede {
+		margin: 0 0 1rem;
+		color: var(--sl-color-gray-2);
+		font-size: 0.8125rem;
+		line-height: 1.55;
+	}
+	.gx-about-lede code {
+		font-size: 0.75rem;
+	}
+	.gx-facts {
+		display: grid;
+		gap: 0.625rem;
+		margin: 0;
+	}
+	.gx-facts > div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		font-size: 0.8125rem;
+	}
+	.gx-facts dt {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--sl-color-gray-3);
+	}
+	.gx-facts dd {
+		margin: 0;
+		color: var(--sl-color-white);
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+	}
+	.gx-facts a {
+		color: var(--sl-color-text-accent);
+	}
+	.gx-sha {
+		padding: 0.0625rem 0.375rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.375rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+		cursor: copy;
+	}
+	.gx-sha:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.gx-side-link {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		margin-top: 1rem;
+		padding: 0.5rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.5rem;
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+	.gx-side-link:hover {
+		background: var(--sl-color-gray-6);
+	}
+</style>

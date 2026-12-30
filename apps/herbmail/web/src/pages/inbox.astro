@@ -1,7 +1,9 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import Inbox from '@kbve/astro/mail/ui/Inbox.astro';
 import ReactInbox from '../components/mail/ReactInbox.tsx';
-import '../styles/mail.css';
+import '@kbve/astro/mail/ui/mail.css';
+import '../styles/app.css';
 ---
 
 <StarlightPage
@@ -12,14 +14,9 @@ import '../styles/mail.css';
     tableOfContents: false,
   }}
 >
-  <div class="not-content hm-page">
-    <ReactInbox client:only="react" />
+  <div class="not-content hm-page hm-app hm-app--inbox">
+    <Inbox>
+      <ReactInbox client:only="react" />
+    </Inbox>
   </div>
 </StarlightPage>
-
-<style>
-  .hm-page {
-    max-width: 72rem;
-    margin: 0 auto;
-  }
-</style>

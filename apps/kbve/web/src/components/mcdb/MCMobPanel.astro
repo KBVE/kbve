@@ -1,0 +1,315 @@
+---
+import '@/styles/mcdb.css';
+import { MCMobSchema } from '@/data/schema';
+import MCTextureImage from './MCTextureImage.astro';
+import MCTooltipMount from './MCTooltipMount.astro';
+import { mobIndex, refLabel, spanText } from './mc-mobs';
+
+const { data } = Astro.props;
+const mob = MCMobSchema.parse(data);
+const { refHref } = await mobIndex();
+
+const KIND_ACCENT: Record<string, string> = {
+	hostile: '0 80% 62%',
+	neutral: '40 90% 58%',
+	passive: '120 60% 55%',
+	boss: '280 70% 64%',
+};
+const accent = KIND_ACCENT[mob.kind] ?? KIND_ACCENT.neutral;
+
+interface Stat {
+	label: string;
+	value: string | number;
+}
+const stats: Stat[] = [];
+if (mob.max_health)
+	stats.push({ label: 'Max Health', value: spanText(mob.max_health) });
+if (mob.armor !== undefined) stats.push({ label: 'Armor', value: mob.armor });
+if (mob.movement_speed !== undefined)
+	stats.push({ label: 'Movement Speed', value: mob.movement_speed });
+if (mob.knockback_resistance !== undefined)
+	stats.push({
+		label: 'Knockback Resist',
+		value: `${Math.round(mob.knockback_resistance * 100)}%`,
+	});
+stats.push({ label: 'Width × Height', value: `${mob.width} × ${mob.height}` });
+
+const attacks = mob.attacks ?? [];
+const drops = mob.drops ?? [];
+const usable = mob.usable_items ?? [];
+const biomes = mob.spawn_biomes ?? [];
+const variants = mob.variants ?? [];
+const faq = mob.faq ?? [];
+---
+
+<MCTooltipMount />
+
+<section
+	class="mcdb not-content kbve-dashboard-page"
+	style={`--bento-accent: hsl(${accent}); --sl-color-accent: hsl(${accent}); --sl-color-accent-high: hsl(${accent.replace(/(\d+)%\)?$/, '')}72%);`}>
+	<div class="bento-frame">
+		<div class="bento-board bento-board--cols-4">
+			<div class="bento-card bento-cell--wide mcdb-id">
+				<div class="mcdb-id__icon">
+					{
+						mob.spawn_egg ? (
+							<MCTextureImage
+								ref={mob.spawn_egg}
+								category="spawn_egg"
+								alt={mob.display_name}
+								size={96}
+							/>
+						) : (
+							<span class="mcdb-mob__letter">
+								{mob.display_name.charAt(0)}
+							</span>
+						)
+					}
+				</div>
+				<div class="mcdb-id__body">
+					<h1 id="_top" class="mcdb-id__title">{mob.display_name}</h1>
+					<div class="mcdb-id__chips">
+						<span class="bento-chip mcdb-chip--kind">{mob.kind}</span>
+						{
+							(mob.tags ?? []).map((t) => (
+								<span class="bento-chip mcdb-chip--muted">{t}</span>
+							))
+						}
+					</div>
+					<code class="mcdb-id__ref">minecraft:{mob.ref}</code>
+					{
+						mob.about?.description && (
+							<p class="mcdb-id__desc">{mob.about.description}</p>
+						)
+					}
+					{
+						mob.about?.lore && (
+							<p class="mcdb-mob__lore">{mob.about.lore}</p>
+						)
+					}
+				</div>
+			</div>
+
+			{
+				stats.map((s) => (
+					<div class="bento-card bento-stat mcdb-stat">
+						<span class="bento-stat__value">{s.value}</span>
+						<span class="bento-stat__label">{s.label}</span>
+					</div>
+				))
+			}
+
+			{
+				mob.behavior && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Behavior</h2>
+						<p class="mcdb-mob__text">{mob.behavior}</p>
+					</div>
+				)
+			}
+
+			{
+				attacks.length > 0 && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Damage</h2>
+						<table class="mcdb-mob__table">
+							<thead>
+								<tr>
+									<th scope="col">Attack</th>
+									<th scope="col">Easy</th>
+									<th scope="col">Normal</th>
+									<th scope="col">Hard</th>
+								</tr>
+							</thead>
+							<tbody>
+								{attacks.map((a) => (
+									<tr>
+										<th scope="row">{a.kind}</th>
+										<td>{spanText(a.easy) || '–'}</td>
+										<td>{spanText(a.normal) || '–'}</td>
+										<td>{spanText(a.hard) || '–'}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
+					</div>
+				)
+			}
+
+			{
+				drops.length > 0 && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Drops</h2>
+						<ul class="mcdb-mob__list">
+							{drops.map((d) => (
+								<li>
+									<MCTextureImage ref={d.ref} alt="" size={28} />
+									<a
+										href={refHref(d.ref)}
+										data-mc-tooltip
+										data-mc-ref={d.ref}>
+										{refLabel(d.ref)}
+									</a>
+									{d.count && (
+										<span class="mcdb-mob__count">
+											× {spanText(d.count)}
+										</span>
+									)}
+									{d.condition && (
+										<span class="mcdb-mob__cond">{d.condition}</span>
+									)}
+								</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+
+			{
+				biomes.length > 0 && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Spawns in</h2>
+						<ul class="mcdb-chips">
+							{biomes.map((b) => (
+								<li>
+									<span class="bento-chip mcdb-chip--muted">
+										{refLabel(b)}
+									</span>
+								</li>
+							))}
+						</ul>
+					</div>
+				)
+			}
+
+			{
+				(usable.length > 0 || mob.spawn_egg) && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Items</h2>
+						{mob.spawn_egg && (
+							<p class="mcdb-mob__text">
+								Spawn egg:{' '}
+								<a
+									href={refHref(mob.spawn_egg)}
+									data-mc-tooltip
+									data-mc-ref={mob.spawn_egg}>
+									{refLabel(mob.spawn_egg)}
+								</a>
+							</p>
+						)}
+						{usable.length > 0 && (
+							<ul class="mcdb-chips">
+								{usable.map((ref) => (
+									<li>
+										<a
+											class="bento-chip"
+											href={refHref(ref)}
+											data-mc-tooltip
+											data-mc-ref={ref}>
+											{refLabel(ref)}
+										</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+				)
+			}
+
+			{
+				variants.length > 0 && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">Variants</h2>
+						<div class="mcdb-faq">
+							{variants.map((v) => (
+								<div>
+									<h3 id={v.slug} class="mcdb-faq__q">
+										{v.display_name}
+									</h3>
+									{v.note && <p class="mcdb-faq__a">{v.note}</p>}
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+
+			{
+				faq.length > 0 && (
+					<div class="bento-card bento-cell--wide mcdb-block">
+						<h2 class="mcdb-block__title">FAQ</h2>
+						<div class="mcdb-faq">
+							{faq.map((f) => (
+								<div>
+									<h3 class="mcdb-faq__q">{f.question}</h3>
+									<p class="mcdb-faq__a">{f.answer}</p>
+								</div>
+							))}
+						</div>
+					</div>
+				)
+			}
+
+			<span class="mcdb-block__version">data: {mob.data_version}</span>
+		</div>
+	</div>
+</section>
+
+<style is:global>
+	.mcdb-mob__letter {
+		font-size: 2.5rem;
+		font-weight: 800;
+		color: var(--sl-color-accent-high, var(--sl-color-accent));
+	}
+	.mcdb-mob__lore {
+		margin: 0.5rem 0 0;
+		font-style: italic;
+		color: var(--sl-color-gray-3);
+	}
+	.mcdb-mob__text {
+		margin: 0 0 0.5rem;
+		color: var(--sl-color-gray-2);
+		line-height: 1.55;
+	}
+	.mcdb-mob__table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+	.mcdb-mob__table th,
+	.mcdb-mob__table td {
+		padding: 0.35rem 0.5rem;
+		text-align: left;
+		border-bottom: 1px solid var(--sl-color-gray-5);
+	}
+	.mcdb-mob__table th[scope='row'] {
+		font-weight: 600;
+		text-transform: capitalize;
+	}
+	.mcdb-mob__list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	.mcdb-mob__list li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.mcdb-mob__count {
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-gray-2);
+	}
+	.mcdb-mob__cond {
+		flex-basis: 100%;
+		padding-left: 36px;
+		font-size: 0.85rem;
+		color: var(--sl-color-gray-3);
+	}
+	h3.mcdb-faq__q {
+		font-size: 1rem;
+	}
+</style>

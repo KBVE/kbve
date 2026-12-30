@@ -1,0 +1,107 @@
+---
+title: Dragon chainbody | OSRS Price Data
+template: splash
+description: "Dragon chainbody is a members body slot item requiring 60 Defence. High alch: 150,000 GP, GE limit: 70."
+osrs:
+  id: 3140
+  name: Dragon chainbody
+  slug: dragon-chainbody
+  examine: A series of connected metal rings.
+  members: true
+  icon: Dragon chainbody.png
+  value: 250000
+  lowalch: 100000
+  highalch: 150000
+  limit: 70
+  material:
+    type: dragon
+    tier: high
+  equipment:
+    slot: body
+    requirements:
+      defence: 60
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -15
+      ranged: 0
+    defence_bonus:
+      stab: 81
+      slash: 93
+      crush: 83
+      magic: -3
+      ranged: 80
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    weight: 6.803
+  drop_table:
+    sources:
+      - source: Kalphite Queen
+        quantity: "1"
+        rarity: "1/128"
+      - source: Thermonuclear smoke devil
+        quantity: "1"
+        rarity: "1/2000"
+      - source: Smoke devil
+        quantity: "1"
+        rarity: "1/32768"
+      - source: Dust devil
+        quantity: "1"
+        rarity: "1/32768"
+      - source: Barbarian Assault (High gamble)
+        quantity: "1"
+        rarity: "1/16000"
+  related_items:
+    - name: Dragon platebody
+      relationship: upgrade
+    - name: Rune platebody
+      relationship: downgrade
+    - name: Bandos chestplate
+      relationship: upgrade
+    - name: Dragon chainbody ornament kit
+      relationship: component
+  about: "Dragon chainbody is a mid-tier melee body armour requiring 60 Defence. Dropped by Kalphite Queen and Thermonuclear smoke devil, it can be upgraded into a Dragon platebody at 90 Smithing or cosmetically trimmed with an ornament kit."
+  market_strategy:
+    notes:
+      - "Supply is bottlenecked by Kalphite Queen activity; price reacts to slayer task rotation."
+      - "Buy limit of 70 keeps spreads wide; ideal for medium-size flips."
+      - "Component value for dragon platebody upgrades provides a floor."
+  trading_tips:
+    - "Track the spread vs dragon platebody; high gap signals smith-upgrade arbitrage."
+    - "Demand bumps when KQ becomes a slayer task rotation focus."
+  history:
+    - date: "2004-09-07"
+      description: "Released as the first dragon body armour with the Kalphite Queen drop."
+    - date: "2014-10-30"
+      description: "Dragon platebody upgrade added, providing a sink for chainbodies."
+  properties:
+    release_date: "2004-09-07"
+    update: Kalphite Queen
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 6.803
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

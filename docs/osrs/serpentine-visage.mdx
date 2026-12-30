@@ -1,0 +1,81 @@
+---
+title: Serpentine visage | OSRS Price Data
+template: splash
+description: "Serpentine visage: Maybe you could use a chisel to craft this into a helmet.. High alch: 63,000 GP, GE limit: 5."
+osrs:
+  id: 12927
+  name: Serpentine visage
+  slug: serpentine-visage
+  examine: Maybe you could use a chisel to craft this into a helmet.
+  members: true
+  icon: Serpentine visage.png
+  value: 105000
+  lowalch: 42000
+  highalch: 63000
+  limit: 5
+  material:
+    type: Serpentine
+    tier: high
+  recipes:
+    - skill: Crafting
+      level: 52
+      experience: 120
+      materials:
+        - item_name: Serpentine visage
+          quantity: 1
+      tools:
+        - Chisel
+      output_quantity: 1
+  drop_table:
+    sources:
+      - source: Zulrah
+        quantity: "1"
+        rarity: "2 x 1/1024"
+  related_items:
+    - name: Zulrah
+      relationship: component
+    - name: Serpentine helm (uncharged)
+      relationship: product
+    - name: Zulrah's scales
+      relationship: alternative
+    - name: Tanzanite helm (uncharged)
+      relationship: alternative
+    - name: Magma helm (uncharged)
+      relationship: alternative
+  about: "Serpentine visage is a rare drop from Zulrah used to craft the uncharged Serpentine helm at 52 Crafting. It can alternatively be dismantled into 20,000 Zulrah's scales, the helm's charge currency."
+  market_strategy:
+    notes:
+      - Exclusive Zulrah drop at 2/1024 throttles supply
+      - Dismantle floor at 20k scales x scale price sets price floor
+      - Venom-immune helm drives steady ironman crafting demand
+  trading_tips:
+    - Compare GE price vs 20k Zulrah's scales for dismantle arbitrage
+    - Monitor Zulrah PvM popularity for supply waves
+  history:
+    - date: "2015-01-08"
+      description: Released with the Zulrah update.
+  properties:
+    release_date: "2015-01-08"
+    update: Zulrah
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 1
+    options:
+      - Dismantle
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

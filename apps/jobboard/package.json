@@ -1,0 +1,40 @@
+{
+	"name": "@kbve/jobboard",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@hcaptcha/react-hcaptcha": "^2.0.2",
+		"@hookform/resolvers": "^5.9.1",
+		"@kbve/astro": "workspace:*",
+		"@kbve/core": "workspace:*",
+		"@kbve/droid": "workspace:*",
+		"@kbve/fx": "workspace:*",
+		"@kbve/observ": "workspace:*",
+		"@kbve/proto": "workspace:*",
+		"@supabase/supabase-js": "catalog:",
+		"@tanstack/react-query": "^5.104.3",
+		"@tanstack/react-query-persist-client": "^5.104.3",
+		"astro": "catalog:",
+		"comlink": "catalog:",
+		"dexie": "catalog:",
+		"lucide-react": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"react-hook-form": "^7.90.0",
+		"typegpu": "catalog:",
+		"zod": "catalog:"
+	},
+	"devDependencies": {
+		"@tailwindcss/vite": "^4.3.3",
+		"@testing-library/react": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@webgpu/types": "^0.1.60",
+		"jsdom": "catalog:",
+		"tailwindcss": "^4.3.3",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

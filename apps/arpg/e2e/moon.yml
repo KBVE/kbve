@@ -1,0 +1,35 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Playwright suites for the arpg: the game server, the web client, the served
+# image, and component tests. Run by hand; each needs its target running first.
+layer: 'application'
+language: 'typescript'
+
+tasks:
+    e2e-server:
+        command: 'playwright test --config=playwright.server.config.ts'
+        toolchains: ['node']
+        options:
+            cache: false
+            runInCI: false
+
+    e2e-web:
+        command: 'playwright test --config=playwright.web.config.ts'
+        toolchains: ['node']
+        options:
+            cache: false
+            runInCI: false
+
+    e2e-cdn:
+        command: 'playwright test --config=playwright.cdn.config.ts'
+        toolchains: ['node']
+        options:
+            cache: false
+            runInCI: false
+
+    component:
+        command: 'playwright test --config=playwright.ct.config.ts'
+        toolchains: ['node']
+        options:
+            cache: false
+            runInCI: false

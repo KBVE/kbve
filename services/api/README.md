@@ -12,10 +12,10 @@ services:
 APIs shared across platforms. The test for this directory is the caller list: a
 service belongs here when more than one product — the web frontend, the desktop
 app, the mobile app, the cluster's own tooling — talks to it, and it is not the
-backend *of* any one of them.
+backend _of_ any one of them.
 
 That is why the axum services under `apps/` have not moved. `axum-kbve` serves
-kbve.com, `herbmail-api` serves herbmail, `discordsh-api` serves discord.sh:
+kbve.com, `herbmail-api` serves herbmail, `kbve-ballot` serves discord.sh:
 each is one product's own backend and belongs beside it. `gate` is the first
 service that fails that description — six cluster deployments run it as a
 sidecar and none of them owns it.

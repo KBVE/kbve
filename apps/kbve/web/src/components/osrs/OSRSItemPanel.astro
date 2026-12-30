@@ -1,0 +1,797 @@
+---
+import OSRSPriceWidget from './OSRSPriceWidget.tsx';
+import OSRSCharts from './OSRSCharts.tsx';
+import OSRSLinkTooltip from './OSRSLinkTooltip.tsx';
+import OSRSEquipmentStats from './OSRSEquipmentStats.astro';
+import OSRSDropSources from './OSRSDropSources.astro';
+import OSRSRecipes from './OSRSRecipes.astro';
+import OSRSRelatedItems from './OSRSRelatedItems.astro';
+import OSRSPotionInfo from './OSRSPotionInfo.astro';
+import OSRSFoodInfo from './OSRSFoodInfo.astro';
+import OSRSAbout from './OSRSAbout.astro';
+import OSRSItemDetails from './OSRSItemDetails.astro';
+import OSRSPrayerInfo from './OSRSPrayerInfo.astro';
+import OSRSGatheringInfo from './OSRSGatheringInfo.astro';
+import OSRSMarketStrategy from './OSRSMarketStrategy.astro';
+import OSRSTradingTips from './OSRSTradingTips.astro';
+import OSRSItemTrivia from './OSRSItemTrivia.astro';
+import OSRSFaq from './OSRSFaq.astro';
+import OSRSLore from './OSRSLore.astro';
+import OSRSItemFamily from './OSRSItemFamily.astro';
+import OSRSShops from './OSRSShops.astro';
+import OSRSUsedIn from './OSRSUsedIn.astro';
+import OSRSHistory from './OSRSHistory.astro';
+import OSRSItemJsonLd from './OSRSItemJsonLd.astro';
+import OSRSDisclaimer from './OSRSDisclaimer.astro';
+import OSRSWikiCredit from './OSRSWikiCredit.astro';
+import OSRSAdsenseSlot from './OSRSAdsenseSlot.astro';
+import { getUsedInIndex } from '@/data/osrs-used-in-index';
+import { averageOf, getPrice } from '@/data/osrs/prices';
+import type {
+	OSRSExtended,
+	OSRSUsedIn as OSRSUsedInEntry,
+} from '@/data/schema';
+import {
+	hasEquipment,
+	hasSpecialAttack,
+	hasDropSources,
+	hasRecipes,
+	hasRelatedItems,
+	isPotion,
+	isFood,
+	hasAbout,
+	getAboutText,
+	hasMarketStrategy,
+	hasTradingTips,
+	hasPrayer,
+	hasGathering,
+	getGathering,
+	hasShopSources,
+	hasUsedIn,
+	hasHistory,
+	hasItemTrivia,
+	hasFaq,
+	hasLore,
+	hasFamily,
+	hasWikiSource,
+} from '@/data/schema';
+
+type OSRSItemData = OSRSExtended;
+
+interface Props {
+	data: OSRSItemData;
+}
+
+const { data } = Astro.props;
+const item = data;
+
+// Generate Wiki icon URL
+const iconUrl = `https://oldschool.runescape.wiki/images/${item.icon.replace(/ /g, '_')}`;
+
+// Generate external links
+const wikiUrl = `https://oldschool.runescape.wiki/w/${item.name.replace(/ /g, '_')}`;
+const geUrl = `https://secure.runescape.com/m=itemdb_oldschool/${item.name.replace(/ /g, '_')}/viewitem?obj=${item.id}`;
+
+// Format GP values
+function formatGP(value: number | null | undefined): string {
+	if (value === undefined || value === null) return '—';
+	return value.toLocaleString();
+}
+
+// Check for extended data
+const showEquipment = hasEquipment(item);
+const showSpecialAttack = hasSpecialAttack(item);
+const showDropSources = hasDropSources(item);
+const showRecipes = hasRecipes(item);
+const showRelatedItems = hasRelatedItems(item);
+const showPotion = isPotion(item);
+const showFood = isFood(item);
+const showAbout = hasAbout(item);
+const showPrayer = hasPrayer(item);
+const showGathering = hasGathering(item);
+const gatheringData = showGathering ? getGathering(item) : undefined;
+const showMarketStrategy = hasMarketStrategy(item);
+const showTradingTips = hasTradingTips(item);
+const showShops = hasShopSources(item);
+const bakedPrice = await getPrice(item.id);
+const seedPrice = bakedPrice
+	? {
+			id: item.id,
+			name: item.name,
+			high: bakedPrice.high,
+			low: bakedPrice.low,
+			avg: averageOf(bakedPrice),
+			high_time: bakedPrice.highTime,
+			low_time: bakedPrice.lowTime,
+		}
+	: null;
+
+const showHistory = hasHistory(item);
+const showTrivia = hasItemTrivia(item);
+const showFaq = hasFaq(item);
+const showLore = hasLore(item);
+const showFamily = hasFamily(item);
+// Wiki text is CC BY-NC-SA; the zod schema strips `source`, the raw frontmatter keeps it.
+const showAds = !('source' in item);
+const aboutData = typeof item.about === 'object' ? item.about : undefined;
+
+let usedInEntries: OSRSUsedInEntry[] | undefined;
+if (hasUsedIn(item)) {
+	usedInEntries = item.used_in;
+} else {
+	const index = await getUsedInIndex();
+	const computed = index.get(item.slug);
+	if (computed && computed.length > 0) usedInEntries = computed;
+}
+const showUsedIn = (usedInEntries?.length ?? 0) > 0;
+
+// Derive a bento accent from the item's role, mirroring MC's CATEGORY_ACCENT so
+// OSRS item pages read as part of the same bento design system.
+const OSRS_CATEGORY_ACCENT: Record<string, string> = {
+	weapon: '0 80% 62%',
+	armor: '190 70% 58%',
+	potion: '280 70% 62%',
+	food: '30 90% 58%',
+	material: '260 75% 66%',
+	prayer: '175 65% 55%',
+	misc: '220 10% 60%',
+};
+function osrsCategory(): string {
+	if (showEquipment && item.equipment?.slot) {
+		const s = String(item.equipment.slot).toLowerCase();
+		return s === 'weapon' || s === '2h' || s.includes('weapon')
+			? 'weapon'
+			: 'armor';
+	}
+	if (showPotion) return 'potion';
+	if (showFood) return 'food';
+	if (showGathering) return 'material';
+	if (showPrayer) return 'prayer';
+	return 'misc';
+}
+const accent =
+	OSRS_CATEGORY_ACCENT[osrsCategory()] ?? OSRS_CATEGORY_ACCENT.misc;
+const accentHigh = accent.replace(/(\d+)%\)?$/, '') + '72%';
+---
+
+<OSRSItemJsonLd data={item} />
+
+<section
+	class="osrs-panel not-content kbve-dashboard-page relative min-h-screen w-full bg-transparent"
+	style={`--bento-accent: hsl(${accent}); --sl-color-accent: hsl(${accent}); --sl-color-accent-high: hsl(${accentHigh});`}>
+	<div class="osrs-panel__container">
+		<!-- Item Header — bento board: wide id card + core stat cards -->
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-4">
+				<div class="bento-card bento-cell--wide osrs-id">
+					<!-- Left: Icon + Info -->
+					<div class="osrs-card__left">
+						<!-- Icon with Badge -->
+						<div class="osrs-card__icon-wrap">
+							<div class="osrs-card__icon-box">
+								<img
+									src={iconUrl}
+									alt={item.name}
+									class="osrs-card__icon"
+									loading="lazy"
+								/>
+							</div>
+							<span
+								class={`osrs-card__badge ${item.members ? 'osrs-card__badge--p2p' : 'osrs-card__badge--f2p'}`}>
+								{item.members ? 'P2P' : 'F2P'}
+							</span>
+						</div>
+
+						<!-- Title + Examine + Links -->
+						<div class="osrs-card__info">
+							<div class="osrs-card__title-row">
+								<h1 id="_top" class="osrs-card__title">
+									{item.name}
+								</h1>
+								<span class="osrs-card__id">#{item.id}</span>
+							</div>
+							<p class="osrs-card__examine">"{item.examine}"</p>
+							<div class="osrs-card__links">
+								<a
+									href={wikiUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="osrs-card__link">
+									<svg
+										class="osrs-card__link-icon"
+										fill="currentColor"
+										viewBox="0 0 24 24">
+										<path
+											d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z">
+										</path>
+									</svg>
+									Wiki
+								</a>
+								<a
+									href={geUrl}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="osrs-card__link osrs-card__link--accent">
+									<svg
+										class="osrs-card__link-icon"
+										fill="currentColor"
+										viewBox="0 0 24 24">
+										<path
+											d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5">
+										</path>
+									</svg>
+									GE
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Core value stats -->
+				<div class="bento-card bento-cell--wide osrs-values">
+					<div class="osrs-quad">
+						<div class="osrs-quad__cell">
+							<span class="osrs-quad__label">High Alch</span>
+							<span class="osrs-quad__value">
+								{formatGP(item.highalch)}<span
+									class="osrs-quad__gp">
+									gp
+								</span>
+							</span>
+						</div>
+						<div class="osrs-quad__cell">
+							<span class="osrs-quad__label">Low Alch</span>
+							<span class="osrs-quad__value">
+								{formatGP(item.lowalch)}<span
+									class="osrs-quad__gp">
+									gp
+								</span>
+							</span>
+						</div>
+						<div class="osrs-quad__cell">
+							<span class="osrs-quad__label">Store Value</span>
+							<span class="osrs-quad__value">
+								{formatGP(item.value)}<span
+									class="osrs-quad__gp">
+									gp
+								</span>
+							</span>
+						</div>
+						<div class="osrs-quad__cell">
+							<span class="osrs-quad__label">GE Limit</span>
+							<span class="osrs-quad__value">
+								{item.limit ? formatGP(item.limit) : '—'}
+							</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- Live GE Prices — full width -->
+		<div class="osrs-section">
+			<div class="osrs-section__header">
+				<span class="osrs-section__dot"></span>
+				<h4 class="osrs-section__title">Live GE Prices</h4>
+			</div>
+			<OSRSPriceWidget
+				itemId={item.id}
+				initialPrice={seedPrice}
+				client:load
+			/>
+		</div>
+
+		<!-- Price History Chart — full width -->
+		<OSRSCharts itemId={item.id} client:visible />
+
+		{showAds && <OSRSAdsenseSlot />}
+
+		<!-- Bento Grid: cards flow into responsive columns -->
+		<div class="osrs-bento">
+			<!-- About (if available) -->
+			{
+				showAbout && (
+					<div class="osrs-bento__item">
+						<OSRSAbout
+							text={getAboutText(item)!}
+							name={item.name}
+							examine={item.examine}
+							sections={aboutData?.sections}
+						/>
+					</div>
+				)
+			}
+
+			<!-- Family variants (consolidated graphs) -->
+			{
+				showFamily && item.family && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSItemFamily family={item.family} />
+					</div>
+				)
+			}
+
+			<!-- Item Details -->
+			<div class="osrs-bento__item">
+				<OSRSItemDetails
+					id={item.id}
+					members={item.members}
+					value={item.value}
+					highalch={item.highalch}
+					lowalch={item.lowalch}
+					limit={item.limit}
+				/>
+			</div>
+
+			<!-- Item Information / Trivia -->
+			{
+				showTrivia && item.properties && (
+					<div class="osrs-bento__item">
+						<OSRSItemTrivia properties={item.properties} />
+					</div>
+				)
+			}
+
+			<!-- Equipment Stats -->
+			{
+				showEquipment && item.equipment && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSEquipmentStats
+							equipment={item.equipment}
+							specialAttack={
+								showSpecialAttack
+									? item.special_attack
+									: undefined
+							}
+						/>
+					</div>
+				)
+			}
+
+			<!-- Gathering Info -->
+			{
+				showGathering && gatheringData && (
+					<div class="osrs-bento__item">
+						<OSRSGatheringInfo gathering={gatheringData} />
+					</div>
+				)
+			}
+
+			<!-- Potion Info -->
+			{
+				showPotion && item.potion && (
+					<div class="osrs-bento__item">
+						<OSRSPotionInfo potion={item.potion} />
+					</div>
+				)
+			}
+
+			<!-- Food Info -->
+			{
+				showFood && item.food && (
+					<div class="osrs-bento__item">
+						<OSRSFoodInfo food={item.food} />
+					</div>
+				)
+			}
+
+			<!-- Prayer Info -->
+			{
+				showPrayer && item.prayer && (
+					<div class="osrs-bento__item">
+						<OSRSPrayerInfo prayer={item.prayer} name={item.name} />
+					</div>
+				)
+			}
+
+			<!-- Creation Recipes -->
+			{
+				showRecipes && item.recipes && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSRecipes recipes={item.recipes} />
+					</div>
+				)
+			}
+
+			<!-- Drop Sources -->
+			{
+				showDropSources && item.drop_table && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSDropSources dropTable={item.drop_table} />
+					</div>
+				)
+			}
+
+			<!-- Shops -->
+			{
+				showShops && item.shops && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSShops shops={item.shops} />
+					</div>
+				)
+			}
+
+			<!-- Used in production -->
+			{
+				showUsedIn && usedInEntries && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSUsedIn usedIn={usedInEntries} />
+					</div>
+				)
+			}
+
+			<!-- History / Changelog -->
+			{
+				showHistory && item.history && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSHistory history={item.history} />
+					</div>
+				)
+			}
+
+			<!-- Related Items -->
+			{
+				showRelatedItems && item.related_items && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSRelatedItems relatedItems={item.related_items} />
+					</div>
+				)
+			}
+
+			<!-- Market Strategy -->
+			{
+				showMarketStrategy && item.market_strategy && (
+					<div class="osrs-bento__item">
+						<OSRSMarketStrategy strategy={item.market_strategy} />
+					</div>
+				)
+			}
+
+			<!-- Trading Tips -->
+			{
+				showTradingTips && item.trading_tips && (
+					<div class="osrs-bento__item">
+						<OSRSTradingTips tips={item.trading_tips} />
+					</div>
+				)
+			}
+
+			<!-- Trivia / Lore -->
+			{
+				showLore && item.trivia && (
+					<div class="osrs-bento__item">
+						<OSRSLore trivia={item.trivia} name={item.name} />
+					</div>
+				)
+			}
+
+			<!-- FAQ -->
+			{
+				showFaq && item.faq && (
+					<div class="osrs-bento__item osrs-bento__item--wide">
+						<OSRSFaq faq={item.faq} name={item.name} />
+					</div>
+				)
+			}
+		</div>
+
+		<!-- Global tooltip for OSRS item link hovers -->
+		<OSRSLinkTooltip client:idle />
+
+		{
+			hasWikiSource(item) && (
+				<OSRSWikiCredit source={item.source} name={item.name} />
+			)
+		}
+
+		<OSRSDisclaimer />
+	</div>
+</section>
+
+<style>
+	.osrs-panel {
+		padding: 0.75rem;
+	}
+
+	@media (min-width: 640px) {
+		.osrs-panel {
+			padding: 1rem;
+		}
+	}
+
+	.osrs-panel__container {
+		max-width: 100%;
+		margin: 0 auto;
+	}
+
+	/* Main Card */
+	.osrs-card {
+		border-radius: 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		background: var(--sl-color-bg-nav);
+		overflow: hidden;
+	}
+
+	.osrs-card__main {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+		padding: 1rem;
+	}
+
+	@media (min-width: 640px) {
+		.osrs-card__main {
+			flex-direction: row;
+			align-items: stretch;
+		}
+	}
+
+	/* Left Section */
+	.osrs-card__left {
+		display: flex;
+		gap: 0.75rem;
+		flex: 1;
+		min-width: 0;
+	}
+
+	/* Icon */
+	.osrs-card__icon-wrap {
+		position: relative;
+		flex-shrink: 0;
+	}
+
+	.osrs-card__icon-box {
+		width: 4rem;
+		height: 4rem;
+		border-radius: 0.5rem;
+		background: var(--sl-color-gray-6);
+		border: 1px solid var(--sl-color-gray-5);
+		padding: 0.375rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.osrs-card__icon {
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+		image-rendering: pixelated;
+	}
+
+	.osrs-card__badge {
+		position: absolute;
+		bottom: -0.25rem;
+		right: -0.25rem;
+		padding: 0.0625rem 0.25rem;
+		font-size: 0.5rem;
+		font-weight: 700;
+		border-radius: 0.1875rem;
+		text-transform: uppercase;
+	}
+
+	.osrs-card__badge--p2p {
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+
+	.osrs-card__badge--f2p {
+		background: var(--sl-color-gray-4);
+		color: var(--sl-color-white);
+	}
+
+	/* Info */
+	.osrs-card__info {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.osrs-card__title-row {
+		display: flex;
+		align-items: baseline;
+		gap: 0.375rem;
+		flex-wrap: wrap;
+	}
+
+	.osrs-card__title {
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--sl-color-white);
+		margin: 0;
+		line-height: 1.2;
+	}
+
+	@media (min-width: 640px) {
+		.osrs-card__title {
+			font-size: 1.125rem;
+		}
+	}
+
+	.osrs-card__id {
+		font-size: 0.625rem;
+		color: var(--sl-color-gray-3);
+		font-family: monospace;
+	}
+
+	.osrs-card__examine {
+		margin: 0.375rem 0 0;
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-style: italic;
+		line-height: 1.4;
+	}
+
+	.osrs-card__links {
+		margin-top: 0.5rem;
+		display: flex;
+		gap: 0.375rem;
+	}
+
+	.osrs-card__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.1875rem 0.5rem;
+		font-size: 0.625rem;
+		font-weight: 500;
+		border-radius: 0.25rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-gray-2);
+		border: 1px solid var(--sl-color-gray-5);
+		text-decoration: none;
+		transition: all 0.15s ease;
+	}
+
+	.osrs-card__link:hover {
+		background: var(--sl-color-gray-5);
+		color: var(--sl-color-white);
+	}
+
+	.osrs-card__link--accent {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
+		border-color: var(--sl-color-accent);
+	}
+
+	.osrs-card__link--accent:hover {
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+
+	.osrs-card__link-icon {
+		width: 0.75rem;
+		height: 0.75rem;
+	}
+
+	/* Right Section - Quad Table */
+	.osrs-card__right {
+		flex-shrink: 0;
+	}
+
+	@media (min-width: 640px) {
+		.osrs-card__right {
+			border-left: 1px solid var(--sl-color-gray-5);
+			padding-left: 1rem;
+		}
+	}
+
+	.osrs-quad {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1px;
+		background: var(--sl-color-gray-5);
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+
+	.osrs-quad__cell {
+		background: var(--sl-color-gray-6);
+		padding: 0.5rem 0.625rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.125rem;
+		min-width: 5rem;
+	}
+
+	.osrs-quad__label {
+		font-size: 0.5rem;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--sl-color-gray-3);
+	}
+
+	.osrs-quad__value {
+		font-size: 0.8125rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+		display: flex;
+		align-items: baseline;
+		gap: 0.125rem;
+	}
+
+	.osrs-quad__gp {
+		font-size: 0.625rem;
+		font-weight: 400;
+		color: var(--sl-color-accent);
+	}
+
+	/* Section Headers */
+	.osrs-section {
+		margin-top: 1rem;
+	}
+
+	.osrs-section__header {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin-bottom: 0.375rem;
+	}
+
+	.osrs-section__dot {
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 50%;
+		background: #22c55e;
+		animation: pulse 2s infinite;
+	}
+
+	@keyframes pulse {
+		0%,
+		100% {
+			opacity: 1;
+		}
+		50% {
+			opacity: 0.4;
+		}
+	}
+
+	.osrs-section__title {
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: var(--sl-color-gray-2);
+		margin: 0;
+	}
+
+	/* Bento Grid */
+	.osrs-bento {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: 0;
+		margin-top: 0.5rem;
+	}
+
+	@media (min-width: 768px) {
+		.osrs-bento {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 0.75rem;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.osrs-bento {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.osrs-bento__item {
+		min-width: 0;
+	}
+
+	/* Reset child component top margins inside bento — grid gap handles spacing */
+	.osrs-bento__item :global(> *) {
+		margin-top: 0 !important;
+	}
+
+	/* Wide items span 2 columns on tablet, full row on 3-col */
+	@media (min-width: 768px) {
+		.osrs-bento__item--wide {
+			grid-column: span 2;
+		}
+	}
+
+	@media (min-width: 1200px) {
+		.osrs-bento__item--wide {
+			grid-column: span 2;
+		}
+	}
+</style>

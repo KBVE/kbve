@@ -1,17 +1,22 @@
 // Domain types for the job board frontend.
 //
-// These mirror the JSON the Rust/Axum API will eventually return (snake_case),
-// so swapping the mock layer for real HTTP is a no-op for every consumer.
+// These mirror the JSON the Rust/Axum API returns (snake_case).
 // Enum-ish integers carry the same meaning as the Postgres CHECK constraints
 // (see packages/data/sql/schema/jobboard/jobboard.sql).
 
-import type { BudgetTypeValue, GigStatusValue } from '@kbve/jobboard-schema';
+import type {
+	ApplicationStatusValue,
+	BudgetTypeValue,
+	EngagementStatusValue,
+	GigStatusValue,
+} from '@kbve/proto/jobboard-schema';
 export {
 	Capability,
+	ApplicationStatus,
 	BudgetType as BudgetTypeEnum,
 	GigStatus as GigStatusEnum,
-} from '@kbve/jobboard-schema';
-export type { CapabilityValue } from '@kbve/jobboard-schema';
+} from '@kbve/proto/jobboard-schema';
+export type { CapabilityValue } from '@kbve/proto/jobboard-schema';
 
 export interface Vertical {
 	id: number;
@@ -127,6 +132,7 @@ export interface TalentProfile {
 	rate_min: number; // currency minor units
 	rate_max: number;
 	currency: string;
+	bio?: string;
 	vertical_slugs: string[];
 	disciplines: TaxonomyItem[];
 	tools: TaxonomyItem[];
@@ -161,6 +167,7 @@ export interface TalentQuery {
 	discipline?: string;
 	tool?: string;
 	availability?: Availability;
+	cursor?: string;
 }
 
 export interface TalentList {
@@ -192,11 +199,42 @@ export interface ApplyInput {
 	cover_message: string;
 	proposed_rate: number; // currency minor units
 	proposed_rate_type: BudgetType;
+	portfolio_item_ids: string[];
 }
 
-export interface Ack {
-	success: boolean;
-	message: string;
+export interface Engagement {
+	id: string;
+	status: EngagementStatusValue;
+	/** Null until the wallet has confirmed the contract; accepting again finishes it. */
+	contract_id: string | null;
+	arbiter_id: string | null;
+	agreed_rate: number | null; // currency minor units
+}
+
+export interface GigApplication {
+	id: string;
+	gig_id: string;
+	gig_title: string;
+	gig_status: GigStatus;
+	currency: string;
+	cover_message: string;
+	proposed_rate: number; // currency minor units, 0 when none was named
+	proposed_rate_type: BudgetType;
+	status: ApplicationStatusValue;
+	created_at: string;
+	applicant: { handle: string; headline: string } | null;
+	portfolio_items: { id: string; title: string }[];
+	engagement: Engagement | null;
+}
+
+export interface GigApplicationList {
+	applications: GigApplication[];
+	next_cursor: string | null;
+}
+
+export interface AcceptInput {
+	arbiter_id: string; // auth.users id
+	agreed_rate?: number; // the whole price, currency minor units
 }
 
 // ── Membership / vetting ───────────────────────────────────────────────
@@ -220,7 +258,7 @@ export type {
 	MembershipApplication,
 	AdminApplication,
 	DecisionInput,
-} from '@kbve/jobboard-schema';
+} from '@kbve/proto/jobboard-schema';
 export {
 	ProfileLinkSchema,
 	ProfileDraftSchema,
@@ -228,4 +266,4 @@ export {
 	MembershipApplicationSchema,
 	AdminApplicationSchema,
 	DecisionInputSchema,
-} from '@kbve/jobboard-schema';
+} from '@kbve/proto/jobboard-schema';

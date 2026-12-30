@@ -1,6 +1,6 @@
 ---
 title: KBVETinyBVH — Unreal TinyBVH Ray Tracing Plugin
-description: KBVETinyBVH is an Unreal Engine wrapper for TinyBVH 1.6.7, the single-header BVH construction and traversal library for ray tracing, as a runtime plugin.
+description: KBVETinyBVH is an Unreal Engine wrapper for TinyBVH 1.8.0, the single-header BVH library, plus FKBVEBvhScene for raycasts and overlaps against procedurally generated triangles.
 sem: 1
 sidebar:
     label: KBVETinyBVH
@@ -11,10 +11,10 @@ tags:
 key: ue_kbvetinybvh
 pipeline: unreal
 plugin_name: KBVETinyBVH
-plugin_path: packages/unreal/KBVETinyBVH
-version: "1.6.7"
-source_path: packages/unreal/KBVETinyBVH
-version_toml: packages/unreal/KBVETinyBVH/version.toml
+plugin_path: unreal/KBVETinyBVH
+version: "1.8.0"
+source_path: unreal/KBVETinyBVH
+version_toml: unreal/KBVETinyBVH/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -32,9 +32,9 @@ next: false
 jsonld:
     faq:
         - question: What is the KBVETinyBVH plugin?
-          answer: KBVETinyBVH is an Unreal Engine wrapper for TinyBVH 1.6.7, a single-header BVH (bounding volume hierarchy) construction and traversal library used for ray tracing. It ships as a runtime third-party plugin.
+          answer: KBVETinyBVH is an Unreal Engine wrapper for TinyBVH, a single-header BVH (bounding volume hierarchy) construction and traversal library. On top of it, FKBVEBvhScene builds a BVH straight from generated vertex and index arrays and answers raycast, occlusion and sphere-overlap queries without a physics body or cook.
         - question: What version of TinyBVH does it wrap?
-          answer: The plugin wraps TinyBVH 1.6.7, matching the plugin VersionName, and bundles the tiny_bvh.h single-header library along with OpenCL and compute traversal kernels.
+          answer: The vendored tiny_bvh.h and the plugin VersionName are TinyBVH 1.8.0. The upstream OpenCL and compute traversal kernels sit beside it under ThirdParty/tinybvh but are not used by the module.
         - question: Which Unreal versions and platforms are supported?
           answer: KBVETinyBVH targets Unreal Engine 5.4 and newer and builds for Win64, Linux, and Mac. It is a runtime module and is not enabled by default.
 bento:
@@ -42,40 +42,37 @@ bento:
     title: Ray-tracing BVH for
     accent: KBVETinyBVH
     lede: >-
-        An Unreal Engine wrapper for TinyBVH 1.6.7 — a single-header BVH
-        (bounding volume hierarchy) construction and traversal library for ray
-        tracing. It packages the upstream tiny_bvh.h header plus OpenCL and
-        compute traversal kernels as a runtime third-party plugin.
+        An Unreal Engine wrapper for TinyBVH 1.8.0 — a single-header BVH
+        (bounding volume hierarchy) construction and traversal library. Its
+        <code>FKBVEBvhScene</code> builds a tree over the vertex and index arrays
+        a procedural world generates, so line of sight, placement and grounding
+        queries run without a physics body, a cook, or the game thread.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVETinyBVH
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: render
-        title: Traversal kernels bundled
+        title: Queries off the game thread
         body: >-
-            Ships OpenCL (<code>.cl</code>) and compute (<code>.comp</code>)
-            traversal kernels for BVH2, BVH4, CWBVH, TLAS, and wavefront paths.
-            Categorized as a Third Party plugin, <strong>not</strong> enabled by
-            default.
+            Queries on a built <code>FKBVEBvhScene</code> are const and may run on
+            any thread. Building while querying is not safe. Categorized as a
+            Third Party plugin, <strong>not</strong> enabled by default.
         points:
             - <strong>Upstream</strong> — jbikker/tinybvh, single-header.
             - <strong>Platforms</strong> — Win64, Linux, Mac.
     stats:
-        - { label: TinyBVH, value: "1.6.7", icon: render }
+        - { label: TinyBVH, value: "1.8.0", icon: render }
         - { label: Min engine, value: UE 5.4, icon: box }
         - { label: Platforms, value: Win · Linux · Mac, icon: gears }
         - { label: License, value: KBVE, icon: license }
     features:
-        - title: Single-header BVH
+        - title: FKBVEBvhScene
           icon: render
-          body: Wraps the upstream <code>tiny_bvh.h</code> library for compact BVH construction and traversal.
-        - title: Ray-tracing ready
+          body: '<code>Build</code> over an indexed list or a triangle soup, optional <code>SetHighQuality</code> for geometry queried far more than rebuilt, then <code>Raycast</code>, <code>IsOccluded</code> and <code>OverlapsSphere</code>. Positions are copied in as floats, so build in chunk-local space for large worlds.'
+        - title: Safe tiny_bvh.h include
           icon: eye
-          body: Bundles OpenCL (<code>.cl</code>) and compute (<code>.comp</code>) traversal kernels for BVH2, BVH4, CWBVH, TLAS, and wavefront paths.
+          body: <code>KBVETinyBVHLibrary.h</code> is the one place the raw header is included; it hides <code>PLATFORM_LINUX</code> so Mac builds do not compile TinyBVH's Linux thread-pinning path.
         - title: Runtime third-party module
           icon: gears
           body: Categorized as a Third Party plugin, loaded at the Default phase and not enabled by default.
@@ -83,17 +80,24 @@ bento:
           icon: expand
           body: Builds for Win64, Linux, and Mac on Unreal Engine 5.4 and newer.
     related:
-        - title: KBVEMapDB
-          href: /project/kbvemapdb/
-          copy: Sibling Unreal plugin from the KBVE package group.
+        - title: KBVERegistry
+          href: /project/kbveregistry/
+          copy: Sibling Unreal plugin carrying the KBVE game databases, mapdb world objects among them.
           icon: map
-        - title: Unreal Chuck Dev
-          href: /project/unreal-chuck-dev/
-          copy: UE5 game client that consumes KBVE Unreal plugins.
-          icon: box
+        - title: KBVEWorld
+          href: /project/kbveworld/
+          copy: Procedural world plugin whose generated meshes are the kind of geometry FKBVEBvhScene is built for.
+          icon: map
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

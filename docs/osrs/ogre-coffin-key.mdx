@@ -1,0 +1,106 @@
+---
+title: Ogre coffin key | OSRS Price Data
+template: splash
+description: "Ogre coffin key: opens the locked coffins at Jiggig for ogre bones, dropped by zogres/skogres after Zogre Flesh Eaters. High alch: 60 GP, GE limit: 3,000."
+osrs:
+  id: 4850
+  name: Ogre coffin key
+  slug: ogre-coffin-key
+  examine: A key which opens coffins! (Opens the locked coffins in the cave at Jiggig).
+  members: true
+  icon: Ogre coffin key.png
+  value: 100
+  lowalch: 40
+  highalch: 60
+  limit: 3000
+  about:
+    text: "The ogre coffin key unlocks the locked coffins inside the Jiggig cave, opened after completing Zogre Flesh Eaters. Each coffin is a loot container that can hold ogre bones — including the valuable fayrg, raurg, and ourg bones used for high-rate Prayer training — alongside low-value iron and steel gear. The key is consumed per coffin, so a steady supply is needed to farm the bones."
+    sections:
+      - heading: What the ogre coffin key opens
+        anchor: usage
+        body: "Used on a locked coffin in the Jiggig dungeon, the key opens it for a chance at zogre bones and the rarer fayrg, raurg, and ourg bones, which give strong Prayer experience at altars. Most coffins also contain low-value iron and steel items. The Zogre Flesh Eaters quest must be complete to access the dungeon and use the coffins."
+      - heading: How to get ogre coffin keys
+        anchor: obtaining
+        body: "Zogres and skogres (both combat level 44) in the Jiggig dungeon always drop one key on death, so killing them sustains a key supply as you farm coffins. Keys can also be bought from Uglug's stuffsies in Jiggig for 100 coins, or traded on the Grand Exchange."
+  quest_data:
+    quests:
+      - quest_name: Zogre Flesh Eaters
+        role: required
+        notes: Must be complete to access the Jiggig dungeon and open the coffins
+  drop_table:
+    sources:
+      - source: Zogre
+        combat_level: 44
+        quantity: "1"
+        rarity: always
+        drop_rate: "1/1"
+      - source: Skogre
+        combat_level: 44
+        quantity: "1"
+        rarity: always
+        drop_rate: "1/1"
+  shops:
+    - shop_name: Uglug's stuffsies
+      location: Jiggig
+      price: "100"
+      currency: coins
+  related_items:
+    - item_name: Fayrg bones
+      slug: fayrg-bones
+      relationship: product
+      description: High-value Prayer bones found in coffins
+    - item_name: Ourg bones
+      slug: ourg-bones
+      relationship: product
+      description: Top-tier ogre Prayer bones from coffins
+    - item_name: Zogre bones
+      slug: zogre-bones
+      relationship: product
+      description: Common Prayer bones from coffins and zogres
+  trading_tips:
+    - "Buy from Uglug's at 100 GP — usually cheaper than the GE"
+    - "Demand comes from players farming ogre bones for Prayer XP"
+  trivia:
+    - "Coffins are opened mainly for fayrg, raurg, and ourg bones used in Prayer training."
+    - "Zogres and skogres always drop a key, so the dungeon self-supplies keys."
+    - "Released on 17 May 2005 with the Zogre Flesh Eaters quest."
+  faq:
+    - question: What does the ogre coffin key open?
+      answer: "It opens the locked coffins in the Jiggig cave, which can contain ogre bones (including fayrg, raurg, and ourg bones) plus low-value iron and steel items."
+    - question: How do you get ogre coffin keys?
+      answer: "Zogres and skogres in the Jiggig dungeon always drop one key each, you can buy them from Uglug's stuffsies for 100 coins, or trade them on the Grand Exchange."
+    - question: Do you need a quest to use the ogre coffin key?
+      answer: "Yes. You must complete Zogre Flesh Eaters to access the Jiggig dungeon and open its coffins."
+    - question: Why open Jiggig coffins?
+      answer: "Mainly for the rare fayrg, raurg, and ourg bones, which give strong Prayer experience — the other contents are mostly low-value metal gear."
+  history:
+    - date: "2015-12-10"
+      description: "Examine text updated to clarify location: opens the locked coffins in the cave at Jiggig."
+  properties:
+    release_date: "2005-05-17"
+    update: "Zogre Flesh Eaters"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.055
+    options:
+      - Drop
+    alchable: true
+  source:
+    wiki_url: "https://oldschool.runescape.wiki/w/Ogre_coffin_key"
+    license: "CC BY-NC-SA 3.0"
+    wiki_fetched_at: "2026-06-29"
+  url: https://kbve.com/osrs/ogre-coffin-key/
+  mdx_version: 4
+  mdx_updated: "2026-06-29"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard data={frontmatter.osrs} />

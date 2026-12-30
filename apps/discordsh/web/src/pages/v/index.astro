@@ -1,0 +1,97 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ReactVotePage } from '../../components/listing/ReactVotePage';
+---
+
+<!-- One shell for every /v/<key>: discordsh-web serves it for each key,
+     names the listing in its head so a shared vote link previews, and writes
+     the card into [data-vote-ssr]. The island fills its slots. -->
+<Layout
+	title="Listing | Discord.sh"
+	noindex
+	runtime={false}
+	description="Vote for a Discord server or bot on Discord.sh.">
+	<main class="dsl-main dsv-main">
+		<div class="dsv-ssr" data-vote-ssr></div>
+		<ReactVotePage client:idle />
+	</main>
+</Layout>
+
+<style>
+	.dsv-main {
+		display: grid;
+		place-items: start center;
+		padding-block: 3rem;
+	}
+	.dsv-main :global(.dsv-card) {
+		display: grid;
+		justify-items: center;
+		gap: 0.75rem;
+		box-sizing: border-box;
+		width: min(28rem, 100%);
+		text-align: center;
+	}
+	.dsv-main :global(.dsv-ssr) {
+		display: contents;
+	}
+	.dsv-main :global(.dsv-card [data-slot]) {
+		display: contents;
+	}
+	.dsv-main :global(.dsv-icon) {
+		display: grid;
+		place-items: center;
+		width: 5rem;
+		height: 5rem;
+		overflow: hidden;
+		border-radius: 1.25rem;
+		color: #fff;
+		font-size: 2rem;
+		font-weight: 700;
+	}
+	.dsv-main :global(.dsv-icon img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.dsv-main :global(.dsv-kicker) {
+		margin: 0;
+		color: var(--sl-color-gray-3, #8b8b94);
+		font-size: 0.8rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	.dsv-main :global(.dsv-name) {
+		margin: 0;
+		font-size: 1.75rem;
+		overflow-wrap: anywhere;
+	}
+	.dsv-main :global(.dsv-summary) {
+		margin: 0;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.dsv-main :global(.dsv-stats) {
+		display: flex;
+		gap: 2rem;
+		margin: 0.5rem 0;
+	}
+	.dsv-main :global(.dsv-stats dt) {
+		color: var(--sl-color-gray-3, #8b8b94);
+		font-size: 0.8rem;
+	}
+	.dsv-main :global(.dsv-stats dd) {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.dsv-main :global(.dsv-vote) {
+		width: 100%;
+		justify-content: center;
+	}
+	.dsv-main :global(.dsv-links) {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+</style>

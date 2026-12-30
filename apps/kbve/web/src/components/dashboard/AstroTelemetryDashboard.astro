@@ -1,0 +1,118 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, DEFAULT_RANGE, PRODUCTS, RANGES } from './telemetryView';
+import './clickhouseDashboard.css';
+import './telemetryDashboard.css';
+
+const TILES = [
+	{ id: 'events', label: 'Error events' },
+	{ id: 'issues', label: 'Issues' },
+	{ id: 'new', label: 'New this window', tone: 'error' },
+	{ id: 'sessions', label: 'Sessions hit by the worst issue' },
+];
+
+const skeleton = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<section class="chx tel not-content" data-tel data-tel-view="loading" aria-label="Frontend health">
+	<header class="chx__header">
+		<div class="chx__heading">
+			<h1 class="chx__title">Frontend health</h1>
+			<p class="chx__subtitle">What breaks in visitors' browsers and how fast pages feel, from the sites' own reports.</p>
+		</div>
+		<div class="chx__toolbar">
+			<div class="chx-seg" role="group" aria-label="Time range">
+				{
+					RANGES.map((r) => (
+						<button type="button" class="chx-seg__btn" data-tel-range={r.id} aria-pressed={r.id === DEFAULT_RANGE ? 'true' : 'false'}>
+							{r.label}
+						</button>
+					))
+				}
+			</div>
+			<span class="chx__updated" data-tel-updated>{DASH}</span>
+			<button type="button" class="chx__refresh" data-tel-refresh aria-label="Refresh" title="Refresh" disabled set:html={iconMarkup('loader', { size: 15 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-tel-only" noun="frontend health" refusedBy="The metrics service" title="Sign in to read frontend health" states={['unauthenticated', 'forbidden']} />
+
+	<div class="chx__body" data-tel-only="ready loading">
+		<div class="chx-seg tel-projects" role="group" aria-label="Product" data-tel-projects>
+			{PRODUCTS.map((p, i) => (
+				<button type="button" class="chx-seg__btn" data-tel-product={p.id} aria-pressed={i === 0 ? 'true' : 'false'}>{p.label}</button>
+			))}
+		</div>
+
+		<div class="chx-pulse tel-pulse" data-tel-part="issues" data-state="loading">
+			{
+				TILES.map((t) => (
+					<div class="chx-tile" data-tel-tile={t.id} data-tone={t.tone}>
+						<span class="chx-tile__value" data-v>0</span>
+						<span class="chx-tile__label">{t.label}</span>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="chx__grid tel-game">
+			<section class="chx-panel" data-tel-part="game" data-tel-frames-panel data-state="loading" aria-labelledby="tel-frames-title">
+				<header class="chx-panel__head">
+					<h2 id="tel-frames-title" class="chx-panel__title">Frame time</h2>
+					<span class="chx-panel__meta">Per window of play, against 120 Hz and 60 Hz</span>
+				</header>
+				<ul class="chx-list tel-frames" data-tel-frames></ul>
+				<ul class="chx-list tel-renderers" data-tel-renderers hidden></ul>
+				<ul class="chx-list chx-skel" aria-hidden="true">
+					{skeleton(4).map(() => <li class="chx-skel__row" />)}
+				</ul>
+				<p class="chx-panel__empty">No frame reports yet. The game sends them from signed-in players' sessions.</p>
+				<p class="chx-panel__error" data-tel-error></p>
+			</section>
+
+			<section class="chx-panel" data-tel-part="game" data-state="loading" aria-labelledby="tel-gev-title">
+				<header class="chx-panel__head">
+					<h2 id="tel-gev-title" class="chx-panel__title">Game events</h2>
+					<span class="chx-panel__meta">Server stalls, slow ticks, failed loads, player reports</span>
+				</header>
+				<ul class="chx-list tel-gevents" data-tel-gevents></ul>
+				<ul class="chx-list chx-skel" aria-hidden="true">
+					{skeleton(4).map(() => <li class="chx-skel__row" />)}
+				</ul>
+				<p class="chx-panel__empty">No game events yet. Game servers report once they start on the new fleet settings.</p>
+				<p class="chx-panel__error" data-tel-error></p>
+			</section>
+		</div>
+
+		<section class="chx-panel" data-tel-part="vitals" data-state="loading" aria-labelledby="tel-vitals-title">
+			<header class="chx-panel__head">
+				<h2 id="tel-vitals-title" class="chx-panel__title">Page speed</h2>
+				<span class="chx-panel__meta">Judged at p75, as Google reads field data</span>
+			</header>
+			<ul class="chx-list tel-vitals" data-tel-vitals></ul>
+			<ul class="chx-list chx-skel" aria-hidden="true">
+				{skeleton(5).map(() => <li class="chx-skel__row chx-skel__row--tall" />)}
+			</ul>
+			<p class="chx-panel__empty">No page-speed samples in this window.</p>
+			<p class="chx-panel__error" data-tel-error></p>
+		</section>
+
+		<section class="chx-panel" data-tel-part="issues" data-state="loading" aria-labelledby="tel-issues-title">
+			<header class="chx-panel__head">
+				<h2 id="tel-issues-title" class="chx-panel__title">Issues</h2>
+				<span class="chx-panel__meta" data-tel-issues-count></span>
+			</header>
+			<ul class="chx-list tel-issues" data-tel-issues></ul>
+			<ul class="chx-list chx-skel" aria-hidden="true">
+				{skeleton(6).map(() => <li class="chx-skel__row chx-skel__row--tall" />)}
+			</ul>
+			<p class="chx-panel__empty">No errors reported in this window.</p>
+			<p class="chx-panel__error" data-tel-error></p>
+		</section>
+	</div>
+</section>
+
+<script>
+	void import('./telemetryMount');
+</script>

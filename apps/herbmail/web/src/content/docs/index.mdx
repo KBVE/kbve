@@ -1,34 +1,31 @@
 ---
-title: Herbmail
-description: A mailbox for your KBVE username. Receive anywhere, reply from the web.
+title: Private email inbox for you and your AI agents
+description: A private herbmail.com address for your KBVE username. Read and reply in the browser, or give your scripts and AI agents the same inbox through an HTTP API, scoped keys and signed webhooks.
+head:
+  - tag: title
+    content: Herbmail · private email inbox for you and your AI agents
+  - tag: meta
+    attrs:
+      property: og:type
+      content: website
+  - tag: script
+    attrs:
+      type: application/ld+json
+    content: '{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://herbmail.com/#site","url":"https://herbmail.com/","name":"Herbmail","publisher":{"@id":"https://kbve.com/#org"}},{"@type":"Organization","@id":"https://kbve.com/#org","name":"KBVE","url":"https://kbve.com/"},{"@type":"WebApplication","@id":"https://herbmail.com/#app","name":"Herbmail","url":"https://herbmail.com/","applicationCategory":"CommunicationApplication","operatingSystem":"Any (web browser)","description":"A private email inbox at username@herbmail.com for every KBVE account, read and answered in the browser or by your own scripts and AI agents through an HTTP API with scoped API keys and signed webhooks.","publisher":{"@id":"https://kbve.com/#org"}}]}'
 template: splash
+tableOfContents: false
 hero:
-  title: Your username is your inbox.
-  tagline: Every KBVE account gets <strong>username@herbmail.com</strong>. Mail lands here within seconds. Reply from the browser, no client to set up.
+  title: Your private, agentic inbox.
+  tagline: Every KBVE account gets an address. Read and reply in the browser, or hand the same API to your agents.
   actions:
     - text: Open inbox
       link: /inbox/
-      icon: right-arrow
       variant: primary
     - text: How it works
       link: /guides/getting-started/
-      icon: open-book
       variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import Landing from '../../components/landing/Landing.astro';
 
-<CardGrid stagger>
-  <Card title="One address, no setup" icon="email">
-    Sign in with GitHub, Discord or Twitch. Your KBVE username becomes your address the moment it exists. Nothing to configure, nothing to forward.
-  </Card>
-  <Card title="Reply-only by design" icon="approve-check">
-    You can answer anyone who wrote to you. You cannot cold-email strangers from here, so the domain stays clean and your mail keeps landing in inboxes.
-  </Card>
-  <Card title="Authenticated end to end" icon="seti:lock">
-    SPF, DKIM and DMARC on every message out. Inbound mail is checked the same way before it reaches you.
-  </Card>
-  <Card title="Kept 90 days" icon="seti:clock">
-    Mail is stored for ninety days, then purged. Twenty replies per rolling day. Plain text, no tracking pixels.
-  </Card>
-</CardGrid>
+<Landing />

@@ -1,0 +1,60 @@
+---
+title: Diamond Spear
+template: splash
+description: |
+    Minecraft Diamond Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Diamond Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1301
+    ref: diamond_spear
+    slug: diamond-spear
+    content_rev: 1
+    display_name: Diamond Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 1561
+    tier: diamond
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The diamond spear is the second-best spear, crafted from a diamond and two sticks, and it can also be found in generated chests. A jab deals 4 damage, more than iron, and its charge attack carries a higher multiplier, though the swing is slower. It has 1561 durability and can be upgraded into a netherite spear at a smithing table.
+        lore: |
+            A diamond point, patient and precise.
+    faq:
+        -   question: How do I craft a diamond spear?
+            answer: |
+                Place a diamond in the top right of the crafting grid, a stick in the centre, and a stick in the bottom left.
+        -   question: Can I upgrade a diamond spear?
+            answer: |
+                Yes. A smithing table turns it into a netherite spear using a netherite upgrade template and a netherite ingot.
+        -   question: How does it compare with an iron spear?
+            answer: |
+                It deals more damage per jab, 4 against 3, and has 1561 durability against 250, but its attack speed is lower.
+        -   question: Is a diamond spear renewable?
+            answer: |
+                No, apart from vault loot. Diamonds are finite, so each spear is a real investment.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

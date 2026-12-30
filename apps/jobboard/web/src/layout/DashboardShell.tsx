@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
-import type { TextStyle } from 'react-native';
 import {
 	Stack,
 	PressableSurface,
@@ -8,7 +6,7 @@ import {
 	Button,
 	Avatar,
 	tokens,
-} from '@kbve/rn/ui';
+} from '@kbve/astro/ui';
 import {
 	LayoutDashboard,
 	Compass,
@@ -21,12 +19,13 @@ import {
 	ShieldCheck,
 	type LucideIcon,
 } from 'lucide-react';
-import { useAuth, useAuthActions, StaffPermission } from '@kbve/rn/auth';
 import { useBreakpoint } from './useBreakpoint';
-import { useStaffContext } from '../lib/staff';
+import { StaffPermission, useStaffContext } from '../lib/staff';
+import { useAuth } from '../lib/auth';
 import { Overview } from './Overview';
 import { StaffOverview } from './StaffOverview';
 import { BrowseView } from './BrowseView';
+import { JobsView } from './JobsView';
 import { Profile } from './Profile';
 import { VettingView } from './VettingView';
 import { RightPanel, type Selection } from './RightPanel';
@@ -47,23 +46,27 @@ const MEMBER_SECTIONS: Section[] = [
 ];
 
 // Staff: admin-oriented. Vetting only when they hold the permission for it.
-const staffSections = (canVet: boolean): Section[] => [
+const staffSections = (canVet: boolean, member: boolean): Section[] => [
 	{ id: 'overview', label: 'Overview', Icon: LayoutDashboard },
 	...(canVet
 		? [{ id: 'vetting', label: 'Vetting', Icon: ShieldCheck } as Section]
+		: []),
+	...(member
+		? [{ id: 'jobs', label: 'My Jobs', Icon: Briefcase } as Section]
 		: []),
 	{ id: 'profile', label: 'Profile', Icon: User },
 ];
 
 export function DashboardShell() {
-	const auth = useAuth();
-	const { signOut } = useAuthActions();
+	const { user, hasCapability, signOut } = useAuth();
 	const staff = useStaffContext();
 	const { isDesktop, isPhone } = useBreakpoint();
-	const [active, setActive] = useState<string>('overview');
+	const [active, setActive] = useState<string>(() =>
+		location.hash === '#jobs' && hasCapability ? 'jobs' : 'overview',
+	);
 	const [selection, setSelection] = useState<Selection>(null);
 
-	const username = auth.user?.username ?? auth.user?.email ?? 'there';
+	const username = user?.handle ?? 'there';
 
 	// Full role split: staff get an admin-oriented dashboard, members the
 	// marketplace one. Staff with admin / dashboard-manage also get vetting.
@@ -71,7 +74,7 @@ export function DashboardShell() {
 	const canVet =
 		staff.has(StaffPermission.ADMIN) ||
 		staff.has(StaffPermission.DASHBOARD_MANAGE);
-	const sections = isStaff ? staffSections(canVet) : MEMBER_SECTIONS;
+	const sections = isStaff ? staffSections(canVet, hasCapability) : MEMBER_SECTIONS;
 
 	const selectVertical = (v: Vertical) =>
 		setSelection({ kind: 'vertical', vertical: v });
@@ -86,7 +89,10 @@ export function DashboardShell() {
 						onGoVetting={() => setActive('vetting')}
 					/>
 				) : (
-					<Overview username={username} />
+					<Overview
+						username={username}
+						onGoJobs={() => setActive('jobs')}
+					/>
 				);
 			case 'browse':
 				return (
@@ -99,6 +105,8 @@ export function DashboardShell() {
 						onSelect={selectVertical}
 					/>
 				);
+			case 'jobs':
+				return <JobsView />;
 			case 'profile':
 				return <Profile />;
 			case 'vetting':
@@ -118,13 +126,13 @@ export function DashboardShell() {
 	const expanded = !isPhone;
 
 	const brand = (
-		<View
+		<Stack
+			direction="row"
+			align="center"
+			gap="sm"
 			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: tokens.space.sm,
 				marginBottom: tokens.space.md,
-				paddingHorizontal: tokens.space.xs,
+				padding: `0 ${tokens.space.xs}px`,
 			}}>
 			<div
 				style={{
@@ -148,19 +156,21 @@ export function DashboardShell() {
 					KBVE Jobs
 				</Text>
 			) : null}
-		</View>
+		</Stack>
 	);
 
 	const rail = (
-		<View style={{ padding: isPhone ? tokens.space.sm : tokens.space.md }}>
-			<View
+		<div style={{ padding: isPhone ? tokens.space.sm : tokens.space.md }}>
+			<div
 				style={{
+					display: 'flex',
+					flexDirection: isPhone ? 'row' : 'column',
+					boxSizing: 'border-box',
 					borderRadius: tokens.radius.xl,
-					borderWidth: 1,
-					borderColor: ui.border,
-					backgroundColor: ui.surface,
+					border: `1px solid ${ui.border}`,
+					background: ui.surface,
 					padding: tokens.space.sm,
-					...(isPhone ? { flexDirection: 'row' } : { width: 208 }),
+					width: isPhone ? undefined : 208,
 				}}>
 				<Stack
 					direction={isPhone ? 'row' : 'column'}
@@ -173,22 +183,20 @@ export function DashboardShell() {
 						return (
 							<PressableSurface
 								key={s.id}
-								onPress={() => setActive(s.id)}
+								onClick={() => setActive(s.id)}
 								style={{
 									flexDirection: 'row',
 									alignItems: 'center',
 									gap: tokens.space.sm,
 									height: 44,
-									paddingHorizontal: expanded
-										? tokens.space.md
-										: 0,
+									padding: `0 ${expanded ? tokens.space.md : 0}px`,
 									justifyContent: expanded
 										? 'flex-start'
 										: 'center',
 									width: expanded ? undefined : 44,
 									flex: isPhone ? 1 : undefined,
 									borderRadius: tokens.radius.lg,
-									backgroundColor: on
+									background: on
 										? 'rgba(167,139,250,0.14)'
 										: 'transparent',
 								}}>
@@ -202,59 +210,63 @@ export function DashboardShell() {
 						);
 					})}
 				</Stack>
-			</View>
-		</View>
+			</div>
+		</div>
 	);
 
 	const topbar = (
-		<View
+		<Stack
+			direction="row"
+			align="center"
+			gap="md"
 			style={{
-				flexDirection: 'row',
-				alignItems: 'center',
-				gap: tokens.space.md,
 				padding: tokens.space.md,
-				borderBottomWidth: 1,
-				borderBottomColor: ui.border,
+				borderBottom: `1px solid ${ui.border}`,
 			}}>
-			<View
+			<Stack
+				direction="row"
+				align="center"
+				gap="sm"
 				style={{
 					flex: 1,
 					maxWidth: 380,
-					flexDirection: 'row',
-					alignItems: 'center',
-					gap: tokens.space.sm,
-					backgroundColor: ui.surface,
-					borderWidth: 1,
-					borderColor: ui.border,
+					background: ui.surface,
+					border: `1px solid ${ui.border}`,
 					borderRadius: tokens.radius.pill,
-					paddingHorizontal: tokens.space.md,
+					padding: `0 ${tokens.space.md}px`,
 				}}>
 				<Search size={16} color={ui.textFaint} />
-				<TextInput
+				<input
+					type="search"
 					placeholder="Search jobs, people…"
-					placeholderTextColor={ui.textFaint}
-					style={
-						{
-							flex: 1,
-							color: ui.text,
-							paddingVertical: tokens.space.sm,
-							outlineStyle: 'none',
-						} as unknown as TextStyle
-					}
+					aria-label="Search jobs and people"
+					className="placeholder:text-[#6b7080]"
+					style={{
+						flex: 1,
+						minWidth: 0,
+						color: ui.text,
+						background: 'transparent',
+						border: 0,
+						outline: 'none',
+						font: 'inherit',
+						fontSize: 14,
+						padding: `${tokens.space.sm}px 0`,
+					}}
 				/>
-			</View>
-			<View style={{ flex: 1 }} />
+			</Stack>
+			<div style={{ flex: 1 }} />
 			<PressableSurface
 				style={{
 					width: 40,
 					height: 40,
 					alignItems: 'center',
 					justifyContent: 'center',
+					padding: 0,
 					borderRadius: tokens.radius.md,
-					backgroundColor: ui.surface,
-					borderWidth: 1,
-					borderColor: ui.border,
-				}}>
+					background: ui.surface,
+					border: `1px solid ${ui.border}`,
+				}}
+				aria-label="Notifications">
 				<Bell size={18} color={ui.textMuted} />
 			</PressableSurface>
 			<Stack direction="row" gap="sm" align="center">
@@ -262,51 +274,62 @@ export function DashboardShell() {
 				<Button
 					title="Sign out"
 					variant="secondary"
-					onPress={() => signOut()}
+					onClick={() => signOut()}
 				/>
 			</Stack>
-		</View>
+		</Stack>
 	);
 
 	const rightPanel = <RightPanel selection={selection} />;
 
 	return (
-		<View style={{ flex: 1 }}>
+		<div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
 			<WebGpuCanvas effect={auroraGold} />
-			<View
+			<div
 				style={{
+					display: 'flex',
 					flex: 1,
+					minHeight: 0,
 					flexDirection: isPhone ? 'column' : 'row',
-					backgroundColor: 'transparent',
+					position: 'relative',
 					zIndex: 1,
 				}}>
 				{rail}
-				<View style={{ flex: 1, flexDirection: 'column' }}>
+				<div
+					style={{
+						display: 'flex',
+						flex: 1,
+						minWidth: 0,
+						minHeight: 0,
+						flexDirection: 'column',
+					}}>
 					{topbar}
-					<ScrollView
-						style={{ flex: 1 }}
-						contentContainerStyle={{
-							padding: tokens.space.xl,
-							gap: tokens.space.xl,
-						}}>
-						{main()}
-						{!isDesktop ? (
-							<View style={{ minHeight: 280 }}>{rightPanel}</View>
-						) : null}
-					</ScrollView>
-				</View>
+					<div style={{ flex: 1, minHeight: 0, overflowY: 'auto' }}>
+						<Stack gap="xl" style={{ padding: tokens.space.xl }}>
+							{main()}
+							{!isDesktop ? (
+								<div style={{ display: 'flex', minHeight: 280 }}>
+									{rightPanel}
+								</div>
+							) : null}
+						</Stack>
+					</div>
+				</div>
 				{isDesktop ? (
-					<View
+					<div
 						style={{
+							display: 'flex',
+							flexDirection: 'column',
+							boxSizing: 'border-box',
 							width: 340,
-							borderLeftWidth: 1,
-							borderLeftColor: ui.border,
+							flexShrink: 0,
+							borderLeft: `1px solid ${ui.border}`,
 							padding: tokens.space.lg,
 						}}>
 						{rightPanel}
-					</View>
+					</div>
 				) : null}
-			</View>
-		</View>
+			</div>
+		</div>
 	);
 }

@@ -619,7 +619,10 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                             format!("{} (x{})", def.name, s.qty),
                             format!("{}|{}", s.item_id, s.qty),
                         )
-                        .description(format!("[{}] {}", rarity_label, def.description))
+                        .description(truncate_description(&format!(
+                            "[{}] {}",
+                            rarity_label, def.description
+                        )))
                     })
                 })
                 .collect();
@@ -810,7 +813,9 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                                     format!("{} -> {} (x{})", def.name, enemy.name, stack.qty),
                                     format!("{}|{}", stack.item_id, enemy.index),
                                 )
-                                .description(format!("[{:?}] {}", def.rarity, def.description)),
+                                .description(truncate_description(
+                                    &format!("[{:?}] {}", def.rarity, def.description),
+                                )),
                             );
                         }
                     } else {
@@ -820,7 +825,9 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                                 format!("{} (x{})", def.name, stack.qty),
                                 format!("{}|{}", stack.item_id, stack.qty),
                             )
-                            .description(format!("[{}] {}", rarity_label, def.description)),
+                            .description(truncate_description(
+                                &format!("[{}] {}", rarity_label, def.description),
+                            )),
                         );
                     }
                 }
@@ -861,7 +868,10 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                             format!("{} (x{})", def.name, s.qty),
                             format!("{}|{}", s.item_id, s.qty),
                         )
-                        .description(format!("[{}] {}", rarity_label, def.description))
+                        .description(truncate_description(&format!(
+                            "[{}] {}",
+                            rarity_label, def.description
+                        )))
                     })
                 })
                 .collect();
@@ -977,7 +987,10 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                             format!("{} -- {} gold", def.name, offer.price),
                             offer.item_id.clone(),
                         )
-                        .description(format!("[{:?}] {}", def.rarity, def.description))
+                        .description(truncate_description(&format!(
+                            "[{:?}] {}",
+                            def.rarity, def.description
+                        )))
                     })
                 }
             })
@@ -1051,7 +1064,10 @@ pub fn render_components(session: &SessionState) -> Vec<serenity::CreateActionRo
                             format!("{} -> {}", item_name, target_name),
                             format!("{}|{}", stack.item_id, uid.get()),
                         )
-                        .description(format!("Gift 1x {} (you have {})", item_name, stack.qty)),
+                        .description(truncate_description(&format!(
+                            "Gift 1x {} (you have {})",
+                            item_name, stack.qty
+                        ))),
                     );
                 }
             }

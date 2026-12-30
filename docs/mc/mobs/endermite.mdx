@@ -1,0 +1,67 @@
+---
+title: Endermite
+template: splash
+description: |
+    Minecraft Endermite: vanilla 1.21.11 mob record.
+sidebar:
+    label: Endermite
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 42
+    ref: endermite
+    slug: endermite
+    display_name: Endermite
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 8
+        max: 8
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.4
+    height: 0.3
+    spawn_egg: endermite_spawn_egg
+    tags:
+        - monster
+        - arthropod
+    about:
+        description: |
+            The endermite is a tiny, hostile arthropod that sometimes appears when a player throws an ender pearl. It is weak and bites for little damage, and it disappears by itself within a couple of minutes. Endermen hate it and will attack it on sight, so a spawned endermite can also draw their anger. Any weapon deals with it quickly.
+        lore: |
+            A small purple pest that follows the pearls you throw.
+    faq:
+        -   question: How do I get an endermite to appear?
+            answer: |
+                Each ender pearl you throw has a small chance, about one in twenty, of spawning one when it lands. That is the way they come into the world.
+        -   question: Are endermites dangerous?
+            answer: |
+                Not really. They are small and do little damage, so a quick hit takes one out. Their danger is mostly annoyance.
+        -   question: Do endermen dislike endermites?
+            answer: |
+                Yes. Endermen attack endermites on sight, and an enderman that sees one becomes provoked, so keep your distance if you do not want a fight.
+        -   question: What do endermites drop?
+            answer: |
+                They drop no items, only a little experience when a player or tamed wolf kills them.
+    wiki:
+        url: https://minecraft.wiki/w/Endermite?oldid=3298945
+        revision_id: 3298945
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

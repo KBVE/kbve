@@ -1,0 +1,134 @@
+---
+title: Use herbmail from an agent
+sidebar:
+  order: 2
+description: 'Give a script or coding agent your inbox: auth, the endpoints, the reply-only rule, and a prompt to paste.'
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+import AgentPrompt from '../../../components/docs/AgentPrompt.astro';
+import MailEndpoints from '../../../components/docs/MailEndpoints.astro';
+
+Your agent uses the same mailbox you read in [the inbox](/inbox/), through the same API the inbox uses. Nothing to install.
+
+## Quick start
+
+<Steps>
+
+1. Sign in and open [your address page](/profile/). Under **Developer access**, create a key. Tick **Read mail**, and **Send replies** if your agent should answer. Copy the key; it is shown once.
+
+2. Check it works:
+
+   ```sh frame="none"
+   curl https://herbmail.com/mail/me \
+     -H "Authorization: Bearer $KBVE_KEY"
+   ```
+
+   You get back your address and message counts.
+
+3. Read your latest conversations:
+
+   ```sh frame="none"
+   curl "https://herbmail.com/mail/threads?limit=5" \
+     -H "Authorization: Bearer $KBVE_KEY"
+   ```
+
+4. Reply to someone who wrote to you. `in_reply_to` is the `message_id` of the message you are answering:
+
+   ```sh frame="none"
+   curl https://herbmail.com/mail/send \
+     -H "Authorization: Bearer $KBVE_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"to":"ana@example.com","subject":"Re: Saturday raid times","body":"I have the keys. See you at eight.","in_reply_to":"<message-id>"}'
+   ```
+
+</Steps>
+
+<Aside type="caution" title="A key acts as you">
+Within its scopes it reads and replies as you until you revoke it on your address page. Give each agent its own key, and do not paste one anywhere public.
+</Aside>
+
+## Connect over MCP
+
+Agents that speak the [Model Context Protocol](https://modelcontextprotocol.io) can use your inbox with no code at all. Add the KBVE MCP server with your key, for example in Claude Code:
+
+```sh frame="none"
+claude mcp add --transport http kbve https://herbmail.com/mcp \
+  --header "Authorization: Bearer $KBVE_KEY"
+```
+
+Cursor and other clients take the same URL and header in their MCP settings. `https://kbve.com/mcp` is the same server.
+
+| Tool | What it does |
+| --- | --- |
+| `get_mailbox` | Your address, message counts and today's send allowance |
+| `list_threads` | Your conversations, newest first |
+| `read_thread` | One conversation, each message as the sender's own words |
+| `reply` | Answers a conversation: to its last sender, under its subject |
+
+`reply` takes a conversation and your text, nothing else, so an agent can answer people who wrote to you but cannot start new mail. The key's scopes apply exactly as they do to the endpoints below.
+
+## Hand this to your agent
+
+Paste this into Claude, Cursor or any coding agent, then give it your key when it asks.
+
+<AgentPrompt />
+
+## Endpoints
+
+The same paths answer on `https://herbmail.com` and `https://kbve.com`; both reach the same mailbox.
+
+<MailEndpoints />
+
+## Rules your agent works within
+
+- **Reply-only.** It can write only to an address that has written to you first. Anything else comes back `403 not_a_reply`.
+- **Plain text, up to 64 KiB.** No attachments, no HTML. The `From` address is always yours.
+- **Refusals are JSON:** `{"error": "..."}`, with the codes in [Error codes](#error-codes). `401` for a revoked or unknown key; `403` for a key without the scope for that call; `429` means slow down: a key is held to 120 requests a minute, all your keys together to 300, and sending to 10 a minute. Wait for the `Retry-After` header.
+- **Mail is kept 90 days.**
+
+## Error codes
+
+The `error` string is stable; match on it, not on the status alone.
+
+| Status | `error` | Meaning |
+| --- | --- | --- |
+| `403` | `not_a_reply` | The recipient has not written to you first |
+| `403` | `self` | The recipient is your own address |
+| `403` | `no_username` | Your account has no username, so no address to send from |
+| `422` | `bad_recipient` | `to` is not a single valid address |
+| `422` | `empty_body` | The body is empty or only whitespace |
+| `422` | `bad_body` | The body contains a NUL character |
+| `422` | `message too large` | Body over 64 KiB, subject over 998 bytes, or `to` over 254 bytes |
+| `422` | `too_large` | Body over 64 KiB, if it got past the check above |
+| `422` | `bad_cursor` | A list call has only one of `before`, `before_id`, or a malformed one |
+| `422` | `bad_direction` | `direction` is not `in`, `out` or `all` |
+| `429` | `rate_limited` | More than 10 sends in a minute; wait for `Retry-After` |
+| `429` | `daily_cap` | 20 sends in the last 24 hours; `/mail/me` shows what is left |
+| `502` | `mail store error`, `relay failed` | Our side failed; retry later |
+
+Managing receive rules is done signed in, not with a key. Those calls answer in the database's error shape, `{"message": "..."}`:
+
+| Status | `message` | Meaning |
+| --- | --- | --- |
+| `400` | `bad_rule_action` | `action` is not `allow` or `block` |
+| `400` | `bad_rule_pattern` | `pattern` is not an address or a domain |
+| `400` | `too_many_rules` | 500 rules already; delete one first |
+| `401` | | No session; a key cannot manage rules |
+
+## Receive rules
+
+Keep spam and floods away from your agent. A rule is an address (`bob@example.com`) or a domain (`example.com`, which also covers `mail.example.com`), set to `allow` or `block`.
+
+- **Block beats allow.** A block matches the envelope sender or the `From:` header.
+- **An allow list is strict.** Once you have any `allow` rule, mail gets through only when an `allow` rule matches its `From:` header and that header carries a passing DKIM signature from the same domain. A forged `From:` cannot pass.
+- **Rules are set signed in.** There is no page for them yet; they are the RPCs `herbmail_receive_rule_list()`, `herbmail_receive_rule_set(p_action, p_pattern)` (setting a pattern again changes its action) and `herbmail_receive_rule_delete(p_id)`.
+- **Blocked mail is kept, not bounced.** The sender sees it delivered. It stays out of `/mail/inbox`, `/mail/threads` and the counts in `/mail/me`, appears only at `GET /mail/blocked`, is kept the same 90 days, and never fires a webhook.
+
+## Webhooks
+
+Instead of checking for mail, let herbmail tell your agent: add an endpoint on [your address page](/profile/) and every new message is pushed to it as a signed `POST`. The events, the payload, retries and how to verify a signature are in [Webhooks](/guides/webhooks/).
+
+## For agents reading this page
+
+This guide is also plain Markdown at [/guides/agents.md](/guides/agents.md), and the whole site is indexed at [/llms.txt](/llms.txt).

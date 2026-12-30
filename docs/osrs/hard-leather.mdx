@@ -1,0 +1,96 @@
+---
+title: Hard leather | OSRS Price Data
+template: splash
+description: "Hard leather: It's a piece of hard leather.. High alch: 1 GP, GE limit: 13,000."
+osrs:
+  id: 1743
+  name: Hard leather
+  slug: hard-leather
+  examine: It's a piece of hard leather.
+  members: false
+  icon: Hard leather.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 13000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: leather
+    tier: mid
+  properties:
+    release_date: "2004-03-29"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 3.175
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  recipes:
+    - skill: crafting
+      level: 28
+      xp: 35
+      materials:
+        - item_name: Hard leather
+          quantity: 1
+        - item_name: Thread
+          quantity: 1
+      tools:
+        - Needle
+      output_quantity: 1
+    - skill: crafting
+      level: 41
+      xp: 70
+      materials:
+        - item_name: Hard leather
+          quantity: 1
+        - item_name: Oak shield
+          quantity: 1
+      tools:
+        - Needle
+      output_quantity: 1
+  related_items:
+    - item_name: Cowhide
+      slug: cowhide
+      relationship: component
+      description: Raw hide tanned into hard leather
+    - item_name: Hardleather body
+      slug: hardleather-body
+      relationship: product
+      description: F2P crafting armor product
+    - item_name: Thread
+      slug: thread
+      relationship: component
+      description: Required for stitching
+    - item_name: Leather
+      slug: leather
+      relationship: alternative
+      description: Lower-tier leather variant
+  about: "Hard leather is produced by tanning cowhide at a tannery for 3 coins (F2P) or 5 coins (members). Used in F2P Crafting for hardleather bodies at level 28 and hard leather shields at level 41. Also required for the Animal Magnetism quest."
+  market_strategy:
+    notes:
+      - "Hardleather body crafting (lvl 28)"
+      - "Hard leather shield crafting (lvl 41)"
+      - "F2P accessible bulk supply"
+      - "Tanning cost 3 gp per hide"
+      - "Required for Animal Magnetism quest"
+  trading_tips:
+    - "Tan cowhides yourself for margin: cowhide cost + 3 gp vs GE hard leather"
+    - "Buy limit of 13,000 makes this viable for mass crafting"
+  history:
+    - date: "2004-03-29"
+      description: "Added to the game with RuneScape 2 launch."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

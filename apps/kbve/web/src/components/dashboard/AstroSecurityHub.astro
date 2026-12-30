@@ -1,0 +1,88 @@
+---
+import AstroDepsReport from './AstroDepsReport.astro';
+import AstroPlatformReport from './AstroPlatformReport.astro';
+import AstroReport from './AstroReport.astro';
+import AstroSecurityReport from './AstroSecurityReport.astro';
+import { readFeed } from './dashboardFeed';
+import { depsView } from './depsView';
+import { platformView } from './platformView';
+import { securityView } from './securityView';
+import './securityHub.css';
+
+const security = readFeed('security', securityView);
+const deps = readFeed('deps', depsView);
+const platform = readFeed('platform', platformView);
+
+const urgent = security?.urgent ?? null;
+const breaking = deps?.breaking ?? 0;
+
+const cards = [
+	{ href: '#advisories', label: 'Advisories', value: urgent, unit: 'critical or high', at: security?.generatedAt, alert: (urgent ?? 0) > 0 },
+	{ href: '#dependencies', label: 'Dependencies', value: deps ? breaking : null, unit: 'breaking upgrades', at: deps?.generatedAt, alert: false },
+	...(platform ? [{ href: '#platform', label: 'Platform', value: platform.behind.major, unit: 'majors behind', at: platform.generatedAt, alert: false }] : []),
+];
+---
+
+<section class="bento-hero bento-section not-content" aria-label="Security">
+	<div class="bento-hero__frame bento-frame">
+		<div class="bento-board bento-board--hero sh-board">
+			<div class="bento-cell bento-hero-copy bento-card">
+				<h1 class="bento-title">Security</h1>
+				<p class="bento-lede">
+					{urgent === null ? 'Advisories could not be read.' : urgent === 0 ? 'Nothing critical or high.' : `${urgent} critical or high ${urgent === 1 ? 'advisory' : 'advisories'} first.`}{' '}
+					Advisories, what is out of date, and what the workspace holds.
+				</p>
+				<div class="bento-cta">
+					<a class="bento-btn bento-btn--primary" href="#advisories">Advisories</a>
+					<a class="bento-btn bento-btn--ghost" href="#dependencies">Dependencies</a>
+					{platform && <a class="bento-btn bento-btn--ghost" href="#platform">Platform</a>}
+					<a class="bento-btn bento-btn--ghost" href="#workspace">Workspace</a>
+				</div>
+			</div>
+			{
+				cards.map((c) => (
+					<a class="bento-cell bento-card sh-card" href={c.href} data-alert={String(c.alert)}>
+						<span class="sh-card__label">{c.label}</span>
+						<span class="sh-card__value">{c.value ?? '—'}</span>
+						<span class="sh-card__unit">{c.unit}</span>
+						<span class="sh-card__when" data-feed-at={c.at ?? ''}>
+							{c.at ? `as of ${c.at.slice(0, 10)}` : 'no data yet'}
+						</span>
+					</a>
+				))
+			}
+			<div class="bento-cell bento-card sh-card sh-refresh" data-feed-refresh hidden>
+				<span class="sh-card__label">Feeds</span>
+				<span class="sh-card__unit" data-refresh-status>Reading the last run…</span>
+				<div class="sh-refresh__actions">
+					<button type="button" class="bento-btn bento-btn--ghost" data-refresh-run disabled>Refresh now</button>
+					<a data-refresh-link href="#" rel="noopener noreferrer" target="_blank" hidden>Pipeline</a>
+				</div>
+				<span class="sh-card__when">The page shows a new run after the next kbve-web release.</span>
+			</div>
+		</div>
+	</div>
+</section>
+
+<AstroSecurityReport view={security} />
+<AstroDepsReport view={deps} />
+{platform && <AstroPlatformReport view={platform} />}
+<AstroReport />
+
+<script>
+	import { bindOnLoad } from './binder';
+	import { feedAge, feedStatus } from '@kbve/dash';
+	import { bindFeedRefresh } from './feedRefresh';
+
+	bindOnLoad('[data-feed-refresh]', bindFeedRefresh);
+
+	bindOnLoad('.sh-board', (board) => {
+		for (const el of board.querySelectorAll<HTMLElement>('[data-feed-at]')) {
+			const at = el.dataset.feedAt;
+			if (!at || el.dataset.stale || feedStatus(at, Date.now()) !== 'stale') continue;
+			el.dataset.stale = 'true';
+			el.textContent = `${el.textContent?.trim()}, ${feedAge(at, Date.now()) ? 'missed its weekly update' : 'age unknown'}`;
+		}
+		return () => {};
+	});
+</script>

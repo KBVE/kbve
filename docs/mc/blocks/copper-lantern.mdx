@@ -1,0 +1,61 @@
+---
+title: Copper Lantern
+template: splash
+description: |
+    Minecraft Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 849
+    ref: copper_lantern
+    slug: copper-lantern
+    content_rev: 1
+    display_name: Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The copper lantern is a lantern with a green flame, fresh and unweathered, wearing a bright copper finish. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. Left alone it will drift through the exposed and weathered stages, but a honeycomb stops that. A lightning strike or an axe can strip oxidation off it.
+        lore: |
+            Fresh from the forge, still the colour of a new coin.
+    faq:
+        -   question: How do I get a copper lantern?
+            answer: |
+                Surround a copper torch with eight copper nuggets.
+        -   question: Will the copper lantern change colour?
+            answer: |
+                Yes. Unless waxed it moves through four oxidation stages: unoxidized, exposed, weathered, then oxidized.
+        -   question: What else does a copper lantern do besides give light?
+            answer: |
+                It melts snow layers within 2 blocks and ice within 3 blocks.
+        -   question: How do I place or mine a copper lantern?
+            answer: |
+                Set it on a block or hang it below one. Any tool breaks it, a pickaxe fastest, and it drops itself if its support goes or a piston pushes into it.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

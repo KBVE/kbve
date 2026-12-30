@@ -1,0 +1,48 @@
+---
+title: Music
+description: |
+    KBVE Jukebox — YouTube radio and music player
+template: splash
+sidebar:
+    label: Music
+    order: 1
+    badge:
+        text: Updated
+        variant: tip
+unsplash: 1477959858617-67f85cf4f1df
+img: https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?fit=crop&w=1400&h=700&q=75
+tags:
+    - projects
+editUrl: false
+lastUpdated: false
+next: false
+prev: false
+---
+
+import AstroJukebox from '@/components/jukebox/AstroJukebox.astro';
+import ReelHead from '@/components/media/ReelHead.astro';
+import Adsense from '@/components/ads/Adsense.astro';
+import '@/components/media/reel.css';
+
+<div class="bd rl not-content">
+
+<ReelHead
+	title="Music"
+	lede="A curated YouTube radio to score your dev sessions: lofi, focus mixes, and whatever the crew is looping this week."
+	icon="music"
+	link={{ href: '/youtube/', label: 'KBVE on YouTube' }}
+/>
+
+<section class="bento-section" id="player" aria-label="Jukebox">
+	<div class="bento-frame bento-frame--fluid">
+		<AstroJukebox />
+	</div>
+</section>
+
+<section class="bento-section">
+	<div class="bento-frame bento-frame--fluid bento-band">
+		<Adsense />
+	</div>
+</section>
+
+</div>

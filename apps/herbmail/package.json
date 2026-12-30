@@ -1,0 +1,36 @@
+{
+	"name": "@kbve/herbmail",
+	"version": "0.1.2",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@astrojs/sitemap": "^3.7.5",
+		"@astrojs/starlight": "catalog:",
+		"@astrojs/starlight-tailwind": "^5.0.0",
+		"@kbve/astro": "workspace:*",
+		"@kbve/droid": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"@tailwindcss/vite": "^4.3.3",
+		"astro": "catalog:",
+		"dompurify": "^3.5.1",
+		"lucide-react": "catalog:",
+		"nanostores": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "^4.3.3"
+	},
+	"devDependencies": {
+		"@astrojs/check": "^0.9.12",
+		"@tailwindcss/postcss": "^4.3.3",
+		"@testing-library/react": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"cssnano": "^9.9.0",
+		"jsdom": "catalog:",
+		"postcss": "^8.5.28",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

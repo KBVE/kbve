@@ -278,10 +278,12 @@ Shipping a new `/wm` command is a **merge, not a manual deploy** — but a few p
    Add `npm.ts` plus a `npm.script.yaml` manifest under `services/windmill/f/discordsh/`, written for the **Bun** runtime with zero dependencies. Every folder in the tree also needs a `folder.meta.yaml` — a missing one fails the whole sync.
 
 2. **Scope the sync**
-   `services/windmill/wmill.yaml` sets `includes: f/**`, so a push only manages the `f/` tree and never clobbers user-space scripts. The push also runs with `--skip-variables` so it can't touch stored secrets — it stays **prune-safe**.
+   `services/windmill/wmill.yaml` sets `includes: f/**`, so a push only manages the `f/` tree and never clobbers user-space scripts. The push also runs with `--skip-variables` so it can't touch stored secrets, and `--keep-deleted` so it stays **prune-safe**.
 
 3. **CI on merge to main**
-   `.github/workflows/deploy.yml` triggers on a push to `main` that touches `services/**`. It is a generic lane: the matrix comes from the project graph, so every project tagged `service` with a `ship` task gets deployed and no service owns a workflow of its own. The commands live in `services/windmill/moon.yml`, including the `windmill-cli` version **pinned to the deployed server version** (the CLI and server protocol are version-matched — a mismatch breaks the push), so `moon run windmill:ship` from a laptop does what CI does.
+   `services/windmill/ci.yml` runs on a push to `main` that touches the scripts or their config. `windmill-plan` does a dry run first, then `windmill-ship` pushes. Both run the `windmill-cli` **version the server reports** (the CLI and server protocol are version-matched — a mismatch breaks the push). After the push, `windmill-ship` also pushes the schedules and fails if the instance does not match the tree.
+
+   `moon run windmill:ship`, from a machine that can reach the Windmill API, pushes the scripts but is not a substitute for the job: it leaves schedules alone, skips that last check, and refreshes locks only under `f/discordsh` and `f/shared`. A script elsewhere with no committed lock is pushed without one, which strips the lock the instance holds.
 
 4. **Run inside the cluster**
    The Windmill API is cluster-internal, so the sync job runs on a **self-hosted in-cluster runner** — an external runner cannot reach it. That runner's egress must explicitly allow it to reach the Windmill service, and the CI token's **workspace role must permit writing scripts** (an operator-only token gets a `401` on create).

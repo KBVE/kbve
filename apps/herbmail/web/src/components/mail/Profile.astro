@@ -1,0 +1,109 @@
+---
+import { AlertCircle, Copy, KeyRound, LogIn, Mail } from 'lucide-react';
+import ReactProfile from './ReactProfile.tsx';
+import ReactApiKeys from './ReactApiKeys.tsx';
+import ReactWebhooks from './ReactWebhooks.tsx';
+import { prepaint } from '@kbve/astro/scope/dom';
+import { profileFields, readProfileCache } from './profileFields';
+
+const early = prepaint(
+  (apply, root, fields, read) => {
+    const cached = read();
+    let user = null;
+    try {
+      user = localStorage.getItem('hm-username');
+    } catch {}
+    if (cached) {
+      const values = fields(cached);
+      for (const k in values) {
+        const el = root.querySelector(`[data-bind="${k}"]`);
+        if (el) el.textContent = values[k];
+      }
+      apply(root, { state: cached.address ? 'ready' : 'nouser' });
+    } else {
+      apply(root, { state: user ? 'loading' : 'anon' });
+    }
+  },
+  profileFields,
+  readProfileCache,
+);
+---
+
+<div class="hm-profile" data-scope="profile" data-state="loading">
+  <ReactProfile client:only="react" />
+
+  <div class="hm-shell hm-center" data-when="anon" hidden>
+    <div class="hm-gate">
+      <Mail size={32} aria-hidden="true" />
+      <h2>Your address</h2>
+      <p>Sign in to see your herbmail address and limits.</p>
+      <a class="hm-btn hm-btn-accent" href="/login/?next=%2Fprofile%2F">
+        <LogIn size={16} aria-hidden="true" /> Sign in
+      </a>
+    </div>
+  </div>
+
+  <div class="hm-alert hm-alert-error" role="alert" data-when="error" hidden>
+    <AlertCircle size={16} aria-hidden="true" />
+    <span data-bind="error"></span>
+  </div>
+
+  <section class="hm-card hm-card--address" data-when="loading ready nouser">
+    <h2>Your address</h2>
+    <div class="hm-address" data-when="loading ready">
+      <code data-bind="address"></code>
+      <button type="button" class="hm-btn hm-btn-ghost" data-action="copy" title="Copy address">
+        <Copy size={16} aria-hidden="true" />
+        <span aria-live="polite" data-bind="copy">Copy</span>
+      </button>
+    </div>
+    <form class="hm-claim" data-when="nouser" data-action="claim" novalidate hidden>
+      <p class="hm-muted">Pick a username. It becomes your address, and it is yours for good, so choose with care.</p>
+      <div class="hm-claim-row">
+        <label class="hm-field">
+          <span>Username</span>
+          <span class="hm-field-addr">
+            <input name="username" required minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" spellcheck="false" autocapitalize="off" autocomplete="username" />
+            <span>@herbmail.com</span>
+          </span>
+        </label>
+        <button type="submit" class="hm-btn hm-btn-accent" data-claim-submit><span data-bind="claim-label">Claim address</span></button>
+      </div>
+      <div class="hm-alert hm-alert-error" role="alert" data-when="claim:error" hidden>
+        <AlertCircle size={16} aria-hidden="true" />
+        <span data-bind="claim-error"></span>
+      </div>
+    </form>
+    <p class="hm-muted">Anyone can write to it. You can reply to anyone who wrote to you.</p>
+  </section>
+
+  <section class="hm-stats" data-when="loading ready nouser">
+    <div class="hm-stat"><strong data-bind="inbound"></strong><span>received</span></div>
+    <div class="hm-stat"><strong data-bind="outbound"></strong><span>sent</span></div>
+    <div class="hm-stat"><strong data-bind="retention"></strong><span>days kept</span></div>
+  </section>
+
+  <section class="hm-card" data-when="loading ready nouser">
+    <h2>Developer access</h2>
+    <p>Your agent or script uses your mailbox through the same API as the inbox. Give it a key below and send it as <code>Authorization: Bearer kbve_…</code>. A key acts as you within its scopes until you revoke it. For a quick test, the session token also works for about an hour.</p>
+    <div class="hm-dev-row">
+      <button type="button" class="hm-btn hm-btn-ghost" data-action="token">
+        <KeyRound size={16} aria-hidden="true" />
+        <span aria-live="polite" data-bind="token">Copy access token</span>
+      </button>
+      <a class="hm-link" href="/guides/agents/">Use herbmail from an agent</a>
+    </div>
+    <ReactApiKeys client:only="react" />
+    <ReactWebhooks client:only="react" />
+  </section>
+
+  <section class="hm-card" data-when="loading ready nouser anon error">
+    <h2>The rules</h2>
+    <ul class="hm-rules">
+      <li>Mail is kept for <span data-bind="retention-rule">90</span> days, then purged.</li>
+      <li>Outbound is reply-only: the recipient must have emailed you first.</li>
+      <li>Plain text only. No attachments on the way out.</li>
+    </ul>
+  </section>
+</div>
+<script is:inline set:html={early} />

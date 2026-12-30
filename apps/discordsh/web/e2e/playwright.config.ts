@@ -1,16 +1,23 @@
 import { defineConfig, devices } from '@playwright/test';
 import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 
-const workspaceRoot = resolve(__dirname, '../../../..');
+// import.meta.url, not __dirname: this config is ESM -- the package is
+// `"type": "module"` -- so __dirname is not defined and loading the config threw
+// before a single test ran.
+const here = fileURLToPath(new URL('.', import.meta.url));
+const workspaceRoot = resolve(here, '../../../..');
 const port = Number(process.env['E2E_PORT']) || 4321;
 const baseURL = `http://localhost:${port}`;
+// CI has no moon, so its job builds the site and names the server binary here.
+const server = process.env['E2E_SERVER'] || 'moon run discordsh:server-dev';
 
 export default defineConfig({
-	testDir: './e2e',
+	testDir: '.',
 	fullyParallel: true,
 	forbidOnly: !!process.env['CI'],
 	retries: process.env['CI'] ? 2 : 0,
-	workers: process.env['CI'] ? 1 : undefined,
+	workers: process.env['CI'] ? 4 : undefined,
 	reporter: 'html',
 	use: {
 		trace: 'on-first-retry',
@@ -18,7 +25,7 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'dev',
-			testIgnore: /toast-welcome|mock-api/,
+			testIgnore: /toast-welcome/,
 			use: {
 				...devices['Desktop Chrome'],
 				baseURL,
@@ -26,7 +33,7 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: `HTTP_PORT=${port} moon run discordsh-api:dev`,
+		command: `HTTP_PORT=${port} ${server}`,
 		cwd: workspaceRoot,
 		url: `${baseURL}/health`,
 		reuseExistingServer: false,

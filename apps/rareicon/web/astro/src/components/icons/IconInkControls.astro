@@ -1,0 +1,102 @@
+---
+// Preview size and recolour. Plain DOM rather than the island: the term pages
+// carry no React, and the size works with scripting off through the radios.
+interface Props {
+	sizes?: number[];
+	defaultSize?: number;
+}
+
+const { sizes = [], defaultSize = 32 } = Astro.props;
+---
+
+<div class="ri-icon-ink" data-ri-ink>
+	{
+		sizes.length > 0 && (
+			<fieldset class="ri-icon-seg">
+				<legend class="ri-icon-seg__legend">Size</legend>
+				<div class="ri-icon-seg__opts">
+					{sizes.map((px) => (
+						<label class="ri-icon-seg__opt">
+							<input
+								class="ri-icon-seg__input"
+								type="radio"
+								name="ri-size"
+								value={String(px)}
+								checked={px === defaultSize}
+							/>
+							<span>{px} px</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+		)
+	}
+	<div class="ri-icon-ink__colour">
+		<label class="ri-icon-ink__label" for="ri-ink">Colour</label>
+		<input class="ri-icon-ink__swatch" id="ri-ink" type="color" disabled data-ri-ink-input />
+		<button class="ri-icon-btn" type="button" disabled data-ri-ink-reset>Reset</button>
+	</div>
+</div>
+<script is:inline>
+	(() => {
+		const box = document.currentScript.previousElementSibling;
+		const scope = box.closest('[data-ri-ink-scope]') || document.documentElement;
+		const input = box.querySelector('[data-ri-ink-input]');
+		const reset = box.querySelector('[data-ri-ink-reset]');
+		const KEY_INK = 'ri-icon-ink';
+		const KEY_SIZE = 'ri-icon-size';
+		const read = (k) => {
+			try {
+				return localStorage.getItem(k);
+			} catch {
+				return null;
+			}
+		};
+		const write = (k, v) => {
+			try {
+				if (v) localStorage.setItem(k, v);
+				else localStorage.removeItem(k);
+			} catch {}
+		};
+		// A colour input only takes hex, and the token is oklch: paint one pixel
+		// and read it back, which every engine agrees on.
+		const tokenHex = () => {
+			const probe = document.createElement('canvas').getContext('2d');
+			if (!probe) return '#000000';
+			probe.fillStyle = getComputedStyle(scope).getPropertyValue('--color-ink').trim() || 'currentColor';
+			probe.fillRect(0, 0, 1, 1);
+			const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+			return '#' + [r, g, b].map((n) => n.toString(16).padStart(2, '0')).join('');
+		};
+		const apply = (hex) => {
+			if (hex) scope.style.setProperty('--ri-icon-ink', hex);
+			else scope.style.removeProperty('--ri-icon-ink');
+			input.value = hex || tokenHex();
+			reset.disabled = !hex;
+		};
+
+		const size = read(KEY_SIZE);
+		const radio = size && box.querySelector('input[name="ri-size"][value="' + size + '"]');
+		if (radio) radio.checked = true;
+		box.addEventListener('change', (e) => {
+			if (e.target.name === 'ri-size') write(KEY_SIZE, e.target.value);
+		});
+
+		input.disabled = false;
+		apply(read(KEY_INK));
+		input.addEventListener('input', () => {
+			apply(input.value);
+			write(KEY_INK, input.value);
+		});
+		reset.addEventListener('click', () => {
+			apply(null);
+			write(KEY_INK, null);
+			input.focus();
+		});
+		// The swatch shows the token while nothing is chosen, and the token
+		// changes with the theme.
+		new MutationObserver(() => {
+			if (reset.disabled) input.value = tokenHex();
+		}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+	})();
+</script>

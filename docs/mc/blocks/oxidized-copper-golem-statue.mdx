@@ -1,0 +1,61 @@
+---
+title: Oxidized Copper Golem Statue
+template: splash
+description: |
+    Minecraft Oxidized Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Oxidized Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1090
+    ref: oxidized_copper_golem_statue
+    slug: oxidized-copper-golem-statue
+    content_rev: 1
+    display_name: Oxidized Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: oxidized_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Oxidized Copper Golem Statue is the final stage, teal with several green spots, and the form a golem takes on its own. Once a golem is fully oxidized, unwaxed and in open air, it can petrify into one. It breaks by hand, though a pickaxe is fastest, and it holds its pose when mined.
+        lore: |
+            Teal and still, the golem stands where time left it.
+    faq:
+        -   question: How does a golem become this statue?
+            answer: |
+                A fully oxidized, unwaxed golem standing fully in air has a 0.58% chance each tick to petrify, about 8.6 seconds on average, and drops anything it was carrying.
+        -   question: When will a golem fail to petrify?
+            answer: |
+                One under water or on a partial block such as a slab does not turn, because part of its hitbox is not in air.
+        -   question: Can it be revived?
+            answer: |
+                Strip its oxidation with an axe or lightning until it is unoxidized, then use an axe on it again to reanimate it.
+        -   question: Which comparator signal does it give?
+            answer: |
+                One for the default pose up to four for star, so a comparator can read the pose.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

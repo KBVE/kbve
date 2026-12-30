@@ -1,0 +1,71 @@
+---
+title: Sheep
+template: splash
+description: |
+    Minecraft Sheep: vanilla 1.21.11 mob record.
+sidebar:
+    label: Sheep
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 111
+    ref: sheep
+    slug: sheep
+    display_name: Sheep
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 8
+        max: 8
+    movement_speed: 0.23
+    width: 0.9
+    height: 1.3
+    spawn_egg: sheep_spawn_egg
+    drops:
+        -   ref: mutton
+            count:
+                min: 1
+                max: 2
+            condition: not killed while on fire
+        -   ref: cooked_mutton
+            count:
+                min: 1
+                max: 2
+            condition: killed while on fire
+    usable_items:
+        - lead
+        - shears
+        - wheat
+    tags:
+        - animal
+    about:
+        description: |
+            Sheep are one of the most common farm animals, grazing on grass across the overworld. They come in several wool colours, and you can shear them again and again, since they regrow wool by eating grass. They are passive and easy to lead with wheat. Dye them to change the colour of their wool, or breed two with compatible colours to mix a new shade.
+        lore: |
+            A walking blanket that quietly keeps your lawn trimmed.
+    faq:
+        -   question: How do I get wool?
+            answer: |
+                Right-click a sheep with shears. It loses its wool but regrows it after eating grass, so you can keep harvesting.
+        -   question: How do I breed sheep?
+            answer: |
+                Feed two sheep wheat and they will make a lamb. If the parents' colours can be mixed, the baby's colour is a blend of them.
+        -   question: How do I change a sheep's colour?
+            answer: |
+                Use any dye on the sheep, and its wool takes that colour. A sheared sheep has to regrow its wool first, and the new colour carries over afterwards.
+        -   question: What does a sheep drop?
+            answer: |
+                It drops mutton, cooked if it dies while burning, plus its wool if it has not been sheared.
+    wiki:
+        url: https://minecraft.wiki/w/Sheep?oldid=3284538
+        revision_id: 3284538
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

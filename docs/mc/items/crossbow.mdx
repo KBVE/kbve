@@ -1,0 +1,55 @@
+---
+title: Crossbow
+template: splash
+description: |
+    Minecraft Crossbow: vanilla 1.21.11 item record.
+sidebar:
+    label: Crossbow
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1339
+    ref: crossbow
+    slug: crossbow
+    content_rev: 1
+    display_name: Crossbow
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 465
+    enchants:
+        allowed:
+            - mending
+            - multishot
+            - piercing
+            - quick_charge
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The crossbow is a ranged weapon that you load first and fire later. Hold use to charge it with an arrow or a firework rocket, then use it again to shoot. It charges slower than a bow but hits a bit harder, shoots farther and is slightly more accurate. It has 465 durability and accepts Quick Charge, Multishot, Piercing, Unbreaking, Mending and Curse of Vanishing.
+        lore: |
+            Wound once, patient for as long as you need it to be.
+    faq:
+        -   question: How do I craft a crossbow?
+            answer: |
+                Combine sticks, an iron ingot, string and a tripwire hook in the crafting grid. You can also loot them from pillagers and piglins, or find them in chests.
+        -   question: What can a crossbow shoot?
+            answer: |
+                Any kind of arrow, including tipped arrows, plus firework rockets held in your off-hand. Rockets use more durability per shot, and Multishot stacks that cost.
+        -   question: Should I pick Multishot or Piercing?
+            answer: |
+                They cannot be on the same crossbow. Multishot fires three projectiles at once, while Piercing sends arrows through targets and past blocking shields.
+        -   question: How does it compare to a bow?
+            answer: |
+                A bow is drawn and released in one motion. A crossbow can be loaded ahead of time and keeps its projectile until you fire it.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

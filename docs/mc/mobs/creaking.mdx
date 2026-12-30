@@ -1,0 +1,67 @@
+---
+title: Creaking
+template: splash
+description: |
+    Minecraft Creaking: vanilla 1.21.11 mob record.
+sidebar:
+    label: Creaking
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 31
+    ref: creaking
+    slug: creaking
+    display_name: Creaking
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 1
+        max: 1
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    movement_speed: 0.3
+    width: 0.9
+    height: 2.7
+    spawn_egg: creaking_spawn_egg
+    tags:
+        - monster
+    about:
+        description: |
+            The creaking is a woody, humanlike hostile mob conjured by an active creaking heart at night. It cannot move at all while a player is looking at it, and it lunges forward when you glance away. The heart it is linked to shields it from all harm, so swinging at it gets you nowhere. The way to end one is to find and break its heart.
+        lore: |
+            It only moves when you stop watching, and it has all the patience in the world.
+    faq:
+        -   question: Where do creakings come from?
+            answer: |
+                They appear at night near an active creaking heart in the Overworld. A heart becomes active when it sits between two pale oak logs or wood blocks that line up along the same axis, so you can set one up yourself.
+        -   question: Why does the creaking freeze?
+            answer: |
+                It stops dead whenever a player in Survival or Adventure mode is facing it with a clear view, and it moves once nobody is watching. Keep your eyes on it and it stays put, but it closes distance fast the moment you turn away.
+        -   question: How do I get rid of a creaking?
+            answer: |
+                Attacking it does not work, because its heart protects it from damage. Breaking the creaking heart it is linked to kills it, and a creaking that strays too far from its heart is lost as well.
+        -   question: Does the creaking drop anything?
+            answer: |
+                No, it drops neither items nor experience. Hitting one does make resin clumps grow on pale oak logs near its heart, which is the payoff for provoking it.
+    wiki:
+        url: https://minecraft.wiki/w/Creaking?oldid=3301275
+        revision_id: 3301275
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

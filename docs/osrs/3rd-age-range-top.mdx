@@ -1,0 +1,102 @@
+---
+title: 3rd age range top | OSRS Price Data
+template: splash
+description: "3rd age range top is a members body slot item requiring 45 Defence. High alch: 30,480 GP, GE limit: 8."
+osrs:
+  id: 10330
+  name: 3rd age range top
+  slug: 3rd-age-range-top
+  examine: Fabulously ancient range protection crafted from white dragonhide.
+  members: true
+  icon: 3rd age range top.png
+  value: 50800
+  lowalch: 20320
+  highalch: 30480
+  limit: 8
+  material:
+    type: 3rd age
+    tier: high
+  equipment:
+    slot: body
+    weight: 4
+    requirements:
+      ranged: 65
+      defence: 45
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -15
+      ranged: 30
+    defence_bonus:
+      stab: 55
+      slash: 47
+      crush: 60
+      magic: 60
+      ranged: 55
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - hard
+      - elite
+      - master
+  related_items:
+    - item_id: 10334
+      item_name: 3rd age range coif
+      slug: 3rd-age-range-coif
+      relationship: set-piece
+      description: Head slot of the 3rd age ranged set
+    - item_id: 10332
+      item_name: 3rd age range legs
+      slug: 3rd-age-range-legs
+      relationship: set-piece
+      description: Legs slot of the 3rd age ranged set
+    - item_id: 10336
+      item_name: 3rd age vambraces
+      slug: 3rd-age-vambraces
+      relationship: set-piece
+      description: Hands slot of the 3rd age ranged set
+  market_strategy:
+    notes:
+      - One of the rarest and most prestigious ranged armours
+      - Price driven by collector and high-stakes PvP demand
+      - Often used as a unit of currency in high-value trades
+      - Supply is bottlenecked by hard, elite, and master clue completions
+      - Verify trades through the Grand Exchange to avoid scams
+  history:
+    - date: "2014-07-03"
+      description: Shop value increased from 45,000 to 50,800 coins.
+    - date: "2006-12-05"
+      description: Added with the Treasure Trails, spiders and sheep update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2006-12-05"
+    update: Treasure Trails, spiders and sheep
+    tradeable: true
+    equipable: true
+    stackable: false
+    noteable: true
+    members: true
+    quest_item: false
+    weight: 4
+    options:
+      - Wear
+      - Drop
+    alchable: true
+    destroy: Drop
+  about: 3rd age range top is an ultra-rare prestige body from hard, elite, and master clue caskets requiring 65 Ranged and 45 Defence.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,61 @@
+---
+title: Bamboo Shelf
+template: splash
+description: |
+    Minecraft Bamboo Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Bamboo Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 180
+    ref: bamboo_shelf
+    slug: bamboo-shelf
+    content_rev: 1
+    display_name: Bamboo Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: bamboo_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Bamboo Shelf is a decorative block that stores and displays up to three item stacks on its face. Unlike the log-based shelves it is made from blocks of stripped bamboo. It breaks by hand, but an axe is fastest, and it can be waterlogged. Bamboo counts as an Overworld wood here, so it burns and can fuel a furnace.
+        lore: |
+            Lashed from bamboo and light enough to carry in a pocket.
+    faq:
+        -   question: How do you craft a Bamboo Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with blocks of stripped bamboo, leaving the middle row empty. That yields six shelves. Logs do not work for this one.
+        -   question: How many items can a Bamboo Shelf hold?
+            answer: |
+                Three stacks, one per slot. A slot takes a full stack of a stackable item or a single non-stackable one. Using the shelf swaps your main-hand item with the slot you aimed at.
+        -   question: Does a Bamboo Shelf burn?
+            answer: |
+                Yes. It can catch fire, and as a non-Nether shelf it works as furnace fuel, smelting 1.5 items per shelf.
+        -   question: Can a Bamboo Shelf be waterlogged?
+            answer: |
+                Yes, water can fill it. It also stacks to 64.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

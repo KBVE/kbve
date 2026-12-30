@@ -13,17 +13,16 @@ tags:
 key: arpg_server
 pipeline: docker
 app_name: arpg-server
-version: "0.1.29"
-source_path: apps/agones/arpg/server
-version_toml: apps/agones/arpg/server/version.toml
+version: "0.1.30"
+source_path: apps/arpg/server
+version_toml: apps/arpg/server/version.toml
 # Pre-build sync: CI writes this MDX `version` into version_target (Cargo.toml →
 # CARGO_PKG_VERSION) BEFORE the docker build so the server's reported version
 # matches the image tag instead of lagging a publish cycle.
-version_source: docs/project/arpg-server.mdx
-version_target: apps/agones/arpg/server/Cargo.toml
+version_target: apps/arpg/server/Cargo.toml
 runner: arc-runner-set
-image: kbve/arpg-server
-deployment_yaml: apps/kube/agones/arpg/manifests/fleet.yaml
+image: ghcr.io/kbve/kbve/arpg-server
+deployment_yaml: kube/agones/arpg/manifests/fleet.yaml
 has_test: true
 author: h0lybyte
 license: MIT
@@ -43,25 +42,20 @@ next: false
 jsonld:
     faq:
         - question: What is the ARPG Server?
-          answer: ARPG Server is the authoritative shared-world host for KBVE's ARPG, a Diablo-style isometric action RPG. It pairs an axum WebSocket router with the simgrid headless Bevy grid simulation, keeping movement validation, occupancy, and snapshot framing server-owned.
+          answer: ARPG Server is the authoritative shared-world host for KBVE's ARPG, an isometric action RPG at arpg.kbve.com. It pairs the simgrid axum WebSocket router with the simgrid headless Bevy simulation, so movement, combat, pets and ship piloting are resolved on the server.
         - question: How does the ARPG Server stay authoritative?
-          answer: The server keeps everything in orthogonal tile (x, y) space with integer grid math; collision is tile occupancy. It validates each move against occupancy, drives the sim tick on a tokio multi-thread runtime, and fans out authoritative snapshots. Isometric projection is a client-side render transform only.
+          answer: The server keeps everything in orthogonal tile (x, y) space with integer grid math; collision is tile occupancy, z-aware across dungeon floors. It runs the sim tick on its own thread, applies each player's queued inputs, and fans out snapshots. Isometric projection is a client-side render transform only.
         - question: Which wire protocol does the ARPG Server speak?
-          answer: It speaks the shared simgrid JSON protocol (PROTOCOL_VERSION 14), handling Join, Step, MoveTo, Action, Face, Heartbeat, and Leave frames and emitting Welcome, Snapshot, and Ephemeral events for combat, projectiles, floor changes, and stats.
+          answer: The shared simgrid protocol (PROTOCOL_VERSION 16), postcard-encoded binary frames over the /ws WebSocket, with an optional UDP fast lane on 7977. A JoinMatch carries the protocol, the Supabase JWT and the KBVE username; the server answers Welcome, Snapshot, Ephemeral or Reject.
 bento:
     badge: game-server · rust · arpg
     title: Authoritative grid host
     accent: ARPG Server
     lede: >-
-        The authoritative shared-world host for the ARPG — a Diablo-style
-        isometric action RPG. An axum WebSocket router paired with the simgrid
-        headless Bevy grid sim, keeping movement, occupancy, and snapshots
-        server-owned on its own Agones Fleet.
+        The authoritative shared-world host for the ARPG at arpg.kbve.com. The
+        simgrid axum WebSocket router and its headless Bevy grid sim keep
+        movement, combat, pets and ships server-owned, on its own Agones Fleet.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/arpg/server
-          primary: true
-          external: true
         - label: Wire protocol
           href: "#protocol"
         - label: Discord Activity
@@ -71,162 +65,168 @@ bento:
         title: Orthogonal tile authority
         body: >-
             The server keeps everything in orthogonal tile <code>(x, y)</code>
-            space with integer grid math — collision is tile occupancy.
-            Isometric projection is a client-side render transform only; the
-            server predicts nothing, the client does.
+            space with integer grid math; collision is tile occupancy.
+            Isometric projection is a client-side render transform only.
         points:
-            - <strong>Protocol</strong> — simgrid JSON, PROTOCOL_VERSION 14.
+            - <strong>Protocol</strong> — simgrid postcard, PROTOCOL_VERSION 16.
             - <strong>Z-floors</strong> — endless seeded multi-floor dungeon.
     stats:
         - { label: App, value: arpg-server, icon: server }
         - { label: Stack, value: axum + Bevy, icon: rust }
-        - { label: Protocol, value: simgrid v14, icon: network }
-        - { label: Listen, value: "0.0.0.0:7979", icon: activity }
+        - { label: Protocol, value: simgrid v16, icon: network }
+        - { label: Listen, value: "7979 tcp / 7977 udp", icon: activity }
     features:
         - title: Terminate /ws + auth
           icon: key
-          body: Terminates the WebSocket upgrade and verifies the inbound Supabase JWT (dev-accept fallback when the secret is unset).
+          body: Terminates the WebSocket upgrade and verifies the Supabase JWT (HS256 + ES256/JWKS, GoTrue fallback, dev-accept when nothing is configured).
         - title: Drive the sim tick
           icon: activity
-          body: Drives the simgrid sim tick on a tokio multi-thread runtime, fanning out authoritative snapshots to all clients.
-        - title: Admit & spawn
+          body: Runs the simgrid Bevy app on its own thread and fans out authoritative snapshots to up to 32 players.
+        - title: Pets, duels, ships
           icon: box
-          body: Admits players into roster slots and spawns the procedural world — an open grid seeded with wandering hostiles — shared across the map.
-        - title: Agones lifecycle
+          body: Wild pets to capture, turn-based pet duels (PvE and player challenges), XP, move learning, evolution, and pilotable starships that land from orbit.
+        - title: Agones + persistence
           icon: server
-          body: Runs the Agones SDK lifecycle (Ready / Health / Shutdown) so the Fleet can manage the pod; degrades gracefully for local dev.
+          body: Marks the GameServer Ready and pings Health every 2 s; placed objects persist to Postgres/Valkey through jedi when configured. Degrades for local dev.
     related:
         - title: ARPG Web
           href: /project/arpg-web/
           copy: The browser client that connects to this server over /ws.
           icon: box
-        - title: CryptoThrone Server
-          href: /project/cryptothrone-server/
-          copy: The sibling grid-authoritative host sharing the simgrid crate.
-          icon: server
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="overview" eyebrow="Responsibilities" heading="Overview & layout">
 
-`arpg-server` is the authoritative shared-world host for the **ARPG** (Diablo-style isometric action RPG client under `astro-kbve` arcade). It pairs an `axum` WebSocket router with the `simgrid` headless bevy grid simulation, so movement validation, occupancy, and snapshot framing stay server-owned. Like `cryptothrone-server` it is grid-authoritative — collision is tile occupancy and "physics" is integer grid math — but runs an isolated world (its own seed, registry, and spawn tables) on its own Agones Fleet.
+`arpg-server` is the authoritative shared-world host for the **ARPG**, the isometric action RPG whose client is [ARPG Web](/project/arpg-web/). It pairs the `simgrid` axum WebSocket router with the `simgrid` headless Bevy grid simulation, so movement validation, occupancy, combat and snapshot framing stay server-owned. It is grid-authoritative (collision is tile occupancy, "physics" is integer grid math) and runs its own world, seed, registry and spawn tables on its own Agones Fleet (`kube/agones/arpg/manifests/fleet.yaml`).
 
 ### Responsibilities
 
-- Terminate the `/ws` WebSocket upgrade and verify the inbound Supabase JWT (dev-accept fallback when the secret is unset).
-- Drive the `simgrid` sim tick on a tokio multi-thread runtime, fanning out authoritative snapshots.
-- Admit players into roster slots and spawn the procedural world — an open grid seeded with wandering hostiles — shared across the map.
-- Run the Agones SDK lifecycle (`Ready` / `Health` / `Shutdown`) so the Fleet can manage the pod; degrades gracefully outside Agones for local dev.
+- Terminate the `/ws` WebSocket upgrade (plus `/healthz`) and verify the inbound Supabase JWT: the jedi accept-both verifier (HS256 + ES256/JWKS) when a JWKS URI is available, else GoTrue (`SUPABASE_URL` + `SUPABASE_ANON_KEY`), else the in-sim HS256 secret (`SUPABASE_JWT_SECRET`), else dev-accept.
+- Run the `simgrid` sim loop on its own thread, applying queued inputs and fanning out authoritative snapshots; `MAX_PLAYERS` is 32.
+- Spawn and stream the world: goblins, predators, wyverns, trees and wild pets, with item, spell, NPC and map data from `kbve-registry` (the rows of `docs/*db`).
+- Own the pet loop: capture, turn-based duels (PvE trainers and player challenges), vitals, XP, move learning, evolution, friendship, restores and roster edits.
+- Pilot ships: board a landed starship, drive it, collide with its hull, and send it back to space.
+- Persist placed environment objects (campfires and the like) per world seed through jedi's Postgres pool and Valkey cache, when those are configured.
+- Run the Agones SDK lifecycle: `Ready`, a `Health` ping every 2 s, and `Shutdown` on SIGTERM; outside Agones it logs and carries on.
 
 ### Relationship to the client
 
-The browser client lives at `apps/agones/arpg/web/src/game/` (the standalone vite app — see [ARPG Web](/project/arpg-web/)) and connects over `PUBLIC_ARPG_GAME_WS` (default `wss://arpg.kbve.com/ws`). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14).
+The browser client lives in `apps/arpg/web/src/game/` and connects over `PUBLIC_ARPG_GAME_WS` (`wss://arpg.kbve.com/ws` in the image). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid protocol (`PROTOCOL_VERSION` 16).
 
 ### Layout
 
 ```
-apps/agones/arpg/server/
-├── Cargo.toml         # package manifest (path-dep to ../../../../packages/rust/simgrid)
-├── Dockerfile         # multi-stage chisel build (cargo-chef + sccache); no webkit stage
-├── project.json       # nx build / run / container targets
-├── version.toml       # ci-publish version sentinel
+apps/arpg/server/
+├── Cargo.toml          # path deps on crates/simgrid, bevy_items, bevy_spells, bevy_mapdb, kbve-registry, jedi
+├── Dockerfile          # base-builder -> base-runtime, built from the workspace root
+├── moon.yml            # check, clippy, dev
+├── ci.yml              # test, image, deploy-request jobs
+├── version.toml
 └── src/
-    ├── main.rs        # tokio entry + Agones lifecycle + graceful shutdown
-    ├── agones.rs      # Agones SDK heartbeat
-    ├── dungeon.rs     # seeded room-corridor generator (mirrors client systems/dungeon.ts)
-    └── game.rs        # ARPG spawn config (player tile, wandering hostiles)
+    ├── main.rs         # tokio entry, auth mode, sim thread, Agones lifecycle, graceful shutdown
+    ├── agones.rs       # Ready + Health loop, Shutdown
+    ├── auth.rs         # JWKS / GoTrue verifiers over the jedi JWT cache
+    ├── game.rs         # world config, spawns, stairs, deployables, pet battles, ship collision
+    ├── creatures.rs    # goblin, predator, wyvern and tree streaming
+    ├── wild.rs, capture.rs, duel.rs, vitals.rs, growth.rs, learn.rs,
+    ├── evolve.rs, friendship.rs, restore.rs, roster.rs   # the pet loop
+    ├── pilot.rs        # ship boarding, piloting, landing and return from space
+    ├── ship_footprint_gen.rs  # generated per-facing ship collision data
+    └── db/             # jedi PgCluster + KvCache
 ```
 
 </BentoProse>
 
 <BentoProse id="protocol" eyebrow="Sim core & wire" heading="Protocol, z-floors & authority">
 
-**Build** — `nx run arpg-server:build-release` (or `cargo build --release -p arpg-server`); the release binary lands at `dist/target/release/arpg-server`. **Container** — `nx run arpg-server:container` drops `kbve/arpg-server:latest` + version tag. CI uses the `ci` configuration with sccache + registry buildcache (`ghcr.io/kbve/arpg-server:buildcache`) on the shared `ghcr.io/kbve/chisel-ubuntu-axum` base. Default listen `0.0.0.0:7979` (override via `ARPG_SERVER_ADDR`).
+**Run locally** — `moon run arpg-server:dev` (`cargo run -p arpg-server`; with no auth configured it accepts any token). `moon run arpg-server:check` and `moon run arpg-server:clippy` are the checks. **Image** — the `arpg-server` job in `apps/arpg/server/ci.yml` runs `cargo test -p arpg-server`, then builds with `buildctl` and pushes `ghcr.io/kbve/kbve/arpg-server`; the deploy job opens a merge request that repoints `fleet.yaml`. Default listen `0.0.0.0:7979` (`ARPG_SERVER_ADDR`); world seed `ARPG_SERVER_SEED` (default `0xC0FFEE`); `ARPG_UDP_ADDR` turns on the UDP fast lane (7977 in the Fleet).
 
 ### Sim core
 
-Shares the `simgrid` crate (`packages/rust/simgrid`): postcard/JSON wire types, Supabase HS256 auth, axum WS transport, and the bevy headless `build_app` / `run_sim_loop`. The host registers ARPG spawn systems into `simgrid`'s ordered `SimSet` stages; transport and movement stay generic. The dungeon generator is **shared logic** — the server must produce the identical floor set the client's `systems/dungeon.ts` does for a given `DUNGEON_SEED`, so collision agrees on both sides (Mulberry32 PRNG, domain-separated per-chunk seeds, `CHUNK_SIZE=20`). Server is authoritative for occupancy; client predicts.
+Shares the `simgrid` crate (`crates/simgrid`): postcard wire types, Supabase auth, the axum WS and UDP transports, the battle and pet engines, and the bevy headless `build_app` / `run_sim_loop`. The host registers ARPG systems into `simgrid`'s ordered `SimSet` stages; transport and movement stay generic. The dungeon generator is **shared logic**: `simgrid::arpg_dungeon` must produce the same floors the client's `systems/dungeon.ts` does for `DUNGEON_SEED` (`0x5eed1`), so collision agrees on both sides.
 
 ### Wire protocol
 
-Speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14). The client wire surface (`@kbve/laser` `GameClient`) is complete and the server answers it.
+Postcard-encoded binary frames over `/ws` (`PROTOCOL_VERSION` 16). The client side is `@kbve/laser`'s `GameClient`.
 
 **Client → server**
 
-| Frame | Sent when | Server duty |
-|-------|-----------|-------------|
-| `Join { jwt, kbve_username }` | on socket open | verify JWT (dev-accept fallback), admit to a roster slot, reply `Welcome` |
-| `Step { dir }` | float body crosses a tile line | validate one cardinal tile move vs occupancy, advance the player |
-| `MoveTo { tile }` | left-click destination | server-side pathfind/route the player toward `tile` (or accept as intent) |
-| `Action { id, target }` | attack | resolve combat for action `id` (`ACTION_ATTACK`) against entity `target` |
-| `Face { facing }` | aim turn | record 16-dir facing so remote clients render the right pose |
-| `Heartbeat`, `Leave` | keepalive / disconnect | liveness + slot release |
+| Frame | Server duty |
+|-------|-------------|
+| `JoinMatch { protocol, jwt, kbve_username }` | check the protocol, verify the JWT, admit to a roster slot, reply `Welcome` or `Reject` |
+| `Move { seq, mx, my, run, tick }` | float-movement intent, consumed one per tick in client-tick order |
+| `Face`, `Action { id, target }` | facing; attack, pickup, shoot and loot actions |
+| `CastSpell`, `UseItem`, `DropItem`, `MoveItem`, `EquipItem`, `PlaceItem`, `PickupObject` | spells and inventory |
+| `TradeOffer` / `TradeAccept` / `TradeCancel`, `BuyItem`, `SellItem`, blackjack table inputs | trade, shop and the blackjack table |
+| `EnterShip`, `ExitShip`, `LaunchSpace`, `ReturnSpace` | ship piloting |
+| `PetTurn`, `ChallengeNpc`, `DuelChallenge`, `DuelRespond`, roster and pet-care inputs | the pet loop |
+| `Heartbeat`, `Leave` | liveness and slot release |
+
+`Step` and `MoveTo` are still declared but dead: a variant's position is its postcard tag, so they stay to keep later tags stable.
 
 **Server → client**
 
-| Event | Carries | Client handler |
-|-------|---------|----------------|
-| `Welcome` | `your_slot`, kind `registry` | seed registry + slot |
-| `Snapshot` | players (slot→username), entities (eid, kind, tile, owner, hp, max_hp, **z**) | `applyEntitySync` + `reconcileFloat`, filtered to the local floor |
-| `Ephemeral(Combat)` | target eid, dmg, crit | floating damage + flash |
-| `Ephemeral(Projectile)` | shooter, origin, dir, kind | spawns the arrow visual from the server, not a local tween |
-| `Ephemeral(Floor)` | `{ z, tile }` | local player took a stair — snap to `tile`, switch floor, re-stream dungeon |
-| `Ephemeral(Stats / Pickup / ...)` | per-event | follow-up (loot, inventory) |
+| Event | Carries |
+|-------|---------|
+| `Welcome` | protocol, `your_slot`, seed, kind `registry` |
+| `Snapshot` | players and entities (tile, hp, `z`, ...) |
+| `Ephemeral { kind, to, payload }` | per-event payloads: combat, projectile, floor, inventory, stats, status, trade, shop, blackjack, spell, corpse, pet roster / battle / learn, duel prompt, UDP offer |
+| `Reject` | the reason a join was refused |
 
 ### Z-floors & stairs
 
-The dungeon has a **z-axis**: each floor is its own endless seeded dungeon (`floor_seed = mix(world_seed, z)`, floor 0 = the ground layout / identity). This is a shared simgrid feature, not ARPG-only — single-floor games (cryptothrone) attach no `Floor` component and behave exactly as before (every entity on z = 0, `z` omitted on the wire).
+The dungeon has a **z-axis**: each floor is its own endless seeded dungeon. This is a shared simgrid feature, not ARPG-only; single-floor games attach no `Floor` component and keep every entity on z = 0.
 
-- **Collision** is z-aware: `WalkableMap::is_walkable_z(z, tile)` / `find_path_z`. A `Floor(i32)` component (default 0) on each entity selects its layer; sim systems read it via `Option<&Floor>`.
-- **Stairs** are a generic `Stairs` resource — `Explicit(Vec<StairLink>)` for hand-placed maps or `Dungeon { seed, descend_key }` for the endless ARPG, which derives two seed-driven stairs (down/up) per floor. Stepping a stair tile moves the player to the linked tile on the adjacent floor and emits the `Floor` ephemeral.
-- **Locks** gate a stair on a key item: descending is gated on `descend_key` (the player must hold it in inventory); ascending is free. The ground floor seeds a `dungeon-key` near spawn.
+- **Collision** is z-aware: `WalkableMap::is_walkable_z(z, tile)` / `find_path_z`. A `Floor(i32)` component on each entity selects its layer.
+- **Stairs** are a `Stairs` resource. Stepping a stair tile moves the player to the linked tile on the adjacent floor and emits the floor ephemeral.
+- **Locks** gate descent on the `dungeon-key` item; ascending is free.
 
-Cross-language parity: the Rust `arpg_dungeon` and the client `systems/dungeon.ts` produce byte-identical floors (frozen FNV-1a fingerprint — `3726471204` for seed `0x5eed1`, floor 0, window `(0,0)..(80,80)`), asserted on both sides.
+Cross-language parity: `simgrid::arpg_dungeon` and the client's `systems/dungeon.ts` produce identical floors, pinned by a frozen FNV-1a fingerprint (`3726471204` for seed `0x5eed1`, floor 0, window `(0,0)..(80,80)`) asserted in both test suites.
 
 ### Client authority
 
-The offline client (`DEBUG_LOCAL_PLAYER`) resolves combat and movement locally; online, authority is the server's. The handoff is in place:
-
-1. **Single position truth** — `applySnapshot` reconciles the server tile into `floatState` via `reconcileFloat`.
-2. **Combat over the wire** — `fireBowAt(aim, target?)` sends `action(ACTION_ATTACK, target)` with the real target eid (null = server resolves the aim line); the click-attack no longer double-fires.
-3. **Server-driven projectiles** — the arrow visual spawns from the `Projectile` ephemeral; `applyLocalHit` is gated behind `localMode`.
-4. **Facing sync** — `client.face(facing)` fires on aim/movement change (cardinal, only on change).
-5. **Floor + event subscriptions** — `projectile` and `floor` join `combat`; snapshot entities are filtered to the local floor.
-
-Offline mode keeps the local resolution (gated on `localMode`) so single-player testing works with no server.
+Online, authority is the server's: the client reconciles the server position into its float state (`reconcileFloat`), sends shots as `action(ACTION_SHOOT, target)`, spawns arrows from the server's projectile ephemeral, and switches floors on the floor ephemeral. An offline build (`PUBLIC_ARPG_LOCAL`) drives a local player with no server for single-player testing.
 
 </BentoProse>
 
 <BentoProse id="discord" eyebrow="Embed" heading="Discord Activity">
 
-The game runs as a Discord Activity by reusing the existing web tier — no new app. The game already lives at `kbve.com/arcade/arpg`; the Activity adds a dedicated embed page + a session-exchange backend on `axum-kbve`, and the game WebSocket rides the existing `arpg.kbve.com`.
+The game also runs as a Discord Activity from the same client build. The Activity page and bundle are served by [ARPG Web](/project/arpg-web/) at `arpg.kbve.com/discord/arpg/`; the session exchange is `POST /api/v1/discord/session` on `axum-kbve` at kbve.com, and the game WebSocket is the existing `arpg.kbve.com/ws`.
 
 **Pieces:**
 
-- **Embed page** — `arpg.kbve.com/discord/arpg/` (`index.html` + `arpg.js`, built by `nx run arpg:web-build-discord` from `apps/agones/arpg/web/src/embed/discord.tsx` into the vite app's `dist/discord/arpg/`, served by the arpg nginx). Boots the Discord SDK, runs OAuth, fetches a session, then mounts `ReactIsoArpgApp` with `embedSession` (skips the Supabase gate + name prompt). The whole Activity now lives on the arpg origin alongside the app + art.
-- **Session backend** — `axum-kbve` `POST /api/v1/discord/session` (on kbve.com — it holds `DISCORD_CLIENT_SECRET`). Exchanges the OAuth `code` → Discord token → user → linked KBVE profile (fast-registers via GoTrue admin + `tracker.*` RPCs on the shared Supabase DB) → mints the Supabase-valid HS256 JWT the game server accepts. Reached cross-origin from the Activity via the `/arpg-session` mapping. Ported from `axum-cryptothrone`.
-- **Game WS** — the existing `wss://arpg.kbve.com/ws`, reached through a portal URL Mapping `/arpg-game → arpg.kbve.com` (`patchUrlMappings`), so the socket is allowed inside the Activity iframe.
+- **Embed page** — `arpg.kbve.com/discord/arpg/` (`index.html` + `arpg.js`, built by `vite build --mode discord` from `apps/arpg/web/src/embed/discord.tsx` into `dist/discord/arpg/`). Boots the Discord SDK, runs OAuth, fetches a session, then mounts `ReactIsoArpgApp` with `embedSession` (skipping the Supabase gate and name prompt).
+- **Session backend** — `axum-kbve` `POST /api/v1/discord/session` (it holds `DISCORD_CLIENT_SECRET`). Exchanges the OAuth `code` for a Discord user, finds or registers the linked KBVE profile, and mints the Supabase JWT the game server accepts. `axum-kbve`'s source is not in this repo; see [API](/project/api/).
+- **Game WS** — `wss://arpg.kbve.com/ws`, reached through the portal URL Mapping `/arpg-game → arpg.kbve.com` (`patchUrlMappings`), so the socket is allowed inside the Activity iframe.
 
 **Portal config (Discord Developer Portal → Activities → URL Mappings):**
 
 | Mapping | Target | Purpose |
 |---------|--------|---------|
 | `/` (root) | `arpg.kbve.com/discord/arpg/` | Activity page + `arpg.js` (same-origin, loaded relatively) |
-| `/arpg-game` | `arpg.kbve.com` | game WebSocket (`/ws`, a sibling of the `/discord/arpg/` dir) |
-| `/arpg-assets` | `arpg.kbve.com` | game art at `/assets/...` (CORS-enabled); the embed sets the client asset base to `/arpg-assets` |
-| `/arpg-session` | `kbve.com` | the axum session backend (cross-origin); the embed fetches `/.proxy/arpg-session/api/v1/discord/session` |
+| `/arpg-game` | `arpg.kbve.com` | game WebSocket (`/ws`) |
+| `/arpg-assets` | `arpg.kbve.com` | game art at `/assets/...` (CORS-enabled) |
+| `/arpg-session` | `kbve.com` | the session backend; the embed fetches `/.proxy/arpg-session/api/v1/discord/session` |
 
-Everything the Activity loads is proxied through `*.discordsays.com`, so each external host (game WS, art, session backend) needs a URL Mapping. The page + `arpg.js` are same-origin under the portal root, so they load relatively.
+Everything the Activity loads is proxied through `*.discordsays.com`, so each external host needs a URL Mapping.
 
-**Env (axum-kbve):** `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SUPABASE_JWT_SECRET` (required); `GOTRUE_INTERNAL_URL` / `SUPABASE_URL` for fast-register; leave `DISCORD_REDIRECT_URI` **unset** (the RPC authorize flow rejects an explicit redirect_uri). **Build (discord):** `PUBLIC_DISCORD_CLIENT_ID` baked in by the `--mode discord` build in `apps/agones/arpg/web/vite.config.ts` (web Dockerfile ARG) — must be set or terser dead-code-eliminates the boot body. Register a Discord Activity application pointing its root at `arpg.kbve.com/discord/arpg/`.
+**Env (axum-kbve):** `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `SUPABASE_JWT_SECRET`; leave `DISCORD_REDIRECT_URI` **unset** (the RPC authorize flow rejects an explicit redirect_uri). **Build:** `PUBLIC_DISCORD_CLIENT_ID` is baked into the discord bundle by `apps/arpg/web/Dockerfile` (an ARG with the arpg Discord application's id).
 
-**Status** — Alpha: endless seeded multi-floor dungeon (stairs + key-locked descent) with one hostile kind, proving end-to-end multiplayer; Discord Activity embed + session backend in place (point a Discord app at it once the image is baked). World content (npcdb/itemdb, zones, loot tables) is a follow-up.
+**Status** — Beta: an endless seeded multi-floor dungeon with goblins, predators and wyverns, wild pets and pet duels, deployables and pilotable ships, served to arpg.kbve.com and the Discord Activity.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

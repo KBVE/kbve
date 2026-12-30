@@ -1,0 +1,443 @@
+---
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import KbveSidebarSublist from './KbveSidebarSublist.astro';
+
+const { sidebar } = Astro.locals.starlightRoute;
+const section = Astro.locals.kbveSection;
+---
+
+<nav
+	aria-label={section?.menuLabel ?? 'Main'}
+	data-kbve-sidebar-root
+	data-kbve-section={section?.id}
+	data-kbve-rail="expanded">
+	{
+		section && (
+			<a data-kbve-section-root href={section.root.href}>
+				<span data-kbve-section-label>{section.navLabel}</span>
+			</a>
+		)
+	}
+	<div data-kbve-sidebar-chrome>
+		<button
+			type="button"
+			data-kbve-rail-toggle
+			aria-expanded="true"
+			aria-label="Collapse sidebar">
+			<svg
+				data-kbve-rail-icon
+				aria-hidden="true"
+				viewBox="0 0 16 16"
+				width="16"
+				height="16">
+				<path
+					fill="currentColor"
+					d="M10.78 3.22a.75.75 0 0 1 0 1.06L7.06 8l3.72 3.72a.75.75 0 1 1-1.06 1.06L5.47 8.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z">
+				</path>
+			</svg>
+		</button>
+		<label data-kbve-filter-field>
+			<span class="sr-only">Filter navigation</span>
+			<input
+				type="search"
+				data-kbve-filter
+				placeholder="Filter…"
+				autocomplete="off"
+				spellcheck="false"
+			/>
+		</label>
+	</div>
+
+	<div data-kbve-sidebar-scroll>
+		<KbveSidebarSublist entries={sidebar} />
+	</div>
+
+	<div class="md:sl-hidden" data-kbve-mobile-footer>
+		<MobileMenuFooter />
+	</div>
+</nav>
+
+<script is:inline data-astro-rerun>
+	(function () {
+		const ROOT = '[data-kbve-sidebar-root]';
+		const RAIL_KEY = 'kbve:sidebar:rail';
+		const GROUPS_KEY = 'kbve:sidebar:groups';
+
+		const store = {
+			get(key) {
+				try {
+					return window.localStorage.getItem(key);
+				} catch {
+					return null;
+				}
+			},
+			set(key, val) {
+				try {
+					window.localStorage.setItem(key, val);
+				} catch {}
+			},
+		};
+
+		const readGroups = () => {
+			const raw = store.get(GROUPS_KEY);
+			if (!raw) return {};
+			try {
+				const parsed = JSON.parse(raw);
+				return parsed && typeof parsed === 'object' ? parsed : {};
+			} catch {
+				return {};
+			}
+		};
+
+		const normalize = (p) => {
+			if (!p) return '/';
+			let v = p.split('#')[0].split('?')[0];
+			if (v.length > 1 && v.endsWith('/')) v = v.slice(0, -1);
+			return v || '/';
+		};
+
+		// The toggle event is queued, so what the script set is kept until it lands.
+		const scripted = new WeakMap();
+		const setOpen = (d, open) => {
+			if (d.open === open) return;
+			scripted.set(d, open);
+			d.open = open;
+		};
+
+		let pinned = false;
+		let hoverTimer = 0;
+
+		const railCollapsed = (root) =>
+			root.getAttribute('data-kbve-rail') === 'collapsed' &&
+			window.matchMedia('(min-width: 50rem)').matches;
+
+		const closeFlyout = (root) => {
+			clearTimeout(hoverTimer);
+			pinned = false;
+			root.querySelectorAll('[data-kbve-flyout]').forEach((g) => {
+				g.removeAttribute('data-kbve-flyout');
+				if (g.dataset.kbveFlyoutWasClosed === 'true') setOpen(g, false);
+				delete g.dataset.kbveFlyoutWasClosed;
+				g.querySelector(':scope > [data-kbve-summary]')?.removeAttribute(
+					'aria-expanded',
+				);
+			});
+		};
+
+		const openFlyout = (root, group) => {
+			if (group.hasAttribute('data-kbve-flyout')) return;
+			closeFlyout(root);
+			const head = group.querySelector(':scope > [data-kbve-summary]');
+			const top = Math.max(
+				0,
+				Math.round(head.getBoundingClientRect().top),
+			);
+			group.style.setProperty('--kbve-flyout-top', `${top}px`);
+			// A closed <details> renders none of its content, whatever the CSS says.
+			if (!group.open) {
+				group.dataset.kbveFlyoutWasClosed = 'true';
+				setOpen(group, true);
+			}
+			group.setAttribute('data-kbve-flyout', '');
+			head.setAttribute('aria-expanded', 'true');
+			// Near the bottom of the viewport the panel would run off-screen; lift
+			// it until it fits, never above the top.
+			const panel = group.querySelector(':scope > [data-kbve-sublist]');
+			const overflow =
+				panel.getBoundingClientRect().bottom - (window.innerHeight - 12);
+			if (overflow > 0)
+				group.style.setProperty(
+					'--kbve-flyout-top',
+					`${Math.max(0, top - overflow)}px`,
+				);
+		};
+
+		const applyRail = (root) => {
+			const collapsed = store.get(RAIL_KEY) === 'collapsed';
+			const state = collapsed ? 'collapsed' : 'expanded';
+			root.setAttribute('data-kbve-rail', state);
+			document.documentElement.setAttribute('data-kbve-rail', state);
+			root.querySelectorAll(
+				'[data-kbve-sidebar-scroll] > [data-kbve-sublist] > [data-kbve-item] > [data-kbve-link]',
+			).forEach((a) => {
+				if (collapsed)
+					a.title = a.querySelector('[data-kbve-label]')?.textContent ?? '';
+				else a.removeAttribute('title');
+			});
+			const btn = root.querySelector('[data-kbve-rail-toggle]');
+			if (btn) {
+				btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+				btn.setAttribute(
+					'aria-label',
+					collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+				);
+			}
+		};
+
+		const applySavedGroups = (root) => {
+			const saved = readGroups();
+			root.querySelectorAll('[data-kbve-group]').forEach((d) => {
+				const id = d.getAttribute('data-kbve-group-id');
+				if (id && id in saved) {
+					setOpen(d, !!saved[id]);
+				} else {
+					setOpen(
+						d,
+						d.getAttribute('data-kbve-default-open') !== 'false',
+					);
+				}
+			});
+		};
+
+		const updateActive = (root) => {
+			const current = normalize(window.location.pathname);
+			const links = root.querySelectorAll('a[data-kbve-link]');
+			let match = null;
+			for (const link of links) {
+				const href = link.getAttribute('href') || '';
+				if (
+					href.startsWith('http') ||
+					href.startsWith('//') ||
+					href.startsWith('mailto:') ||
+					href.startsWith('tel:')
+				) {
+					continue;
+				}
+				if (normalize(href) === current) {
+					link.setAttribute('aria-current', 'page');
+					match = link;
+				} else if (link.getAttribute('aria-current') === 'page') {
+					link.removeAttribute('aria-current');
+				}
+			}
+			if (match) {
+				let parent = match.parentElement;
+				while (parent && parent !== root) {
+					if (parent.tagName === 'DETAILS') setOpen(parent, true);
+					parent = parent.parentElement;
+				}
+			}
+		};
+
+		const clearFilter = (root) => {
+			root.querySelectorAll('[data-kbve-filtered]').forEach((el) =>
+				el.removeAttribute('data-kbve-filtered'),
+			);
+			applySavedGroups(root);
+			updateActive(root);
+		};
+
+		// The same decision as the auth gate in global.css.
+		const authShows = (el) => {
+			const vis = el.getAttribute('data-auth-visibility');
+			const html = document.documentElement;
+			const tone = html.getAttribute('data-auth-tone');
+			if (tone === 'anon') return vis === 'anon';
+			if (tone === 'auth') return vis === 'auth';
+			if (tone === 'staff') return vis === 'auth' || vis === 'staff';
+			if (el.tagName !== 'LI') return false;
+			if (html.hasAttribute('data-staff-hint'))
+				return vis === 'auth' || vis === 'staff';
+			return html.hasAttribute('data-session-hint') && vis === 'auth';
+		};
+
+		const authHidden = (el) => {
+			for (
+				let g = el.closest('[data-auth-visibility]');
+				g;
+				g = g.parentElement?.closest('[data-auth-visibility]')
+			)
+				if (!authShows(g)) return true;
+			return false;
+		};
+
+		const runFilter = (root, raw) => {
+			const q = raw.trim().toLowerCase();
+			if (!q) {
+				clearFilter(root);
+				return;
+			}
+			const groups = root.querySelectorAll('[data-kbve-group]');
+			groups.forEach((g) => g.removeAttribute('data-kbve-filtered'));
+			root.querySelectorAll('li[data-kbve-item]').forEach((li) => {
+				const link = li.querySelector(':scope > a[data-kbve-link]');
+				if (!link) return;
+				const label = (link.textContent || '').trim().toLowerCase();
+				if (label.includes(q) && !authHidden(link))
+					li.removeAttribute('data-kbve-filtered');
+				else li.setAttribute('data-kbve-filtered', '');
+			});
+			groups.forEach((g) => {
+				const visible = g.querySelector(
+					'li[data-kbve-item]:not([data-kbve-filtered]) > a[data-kbve-link]',
+				);
+				const wrapper = g.closest('li[data-kbve-item]');
+				if (visible) {
+					setOpen(g, true);
+					wrapper?.removeAttribute('data-kbve-filtered');
+				} else {
+					wrapper?.setAttribute('data-kbve-filtered', '');
+				}
+			});
+		};
+
+		const init = () => {
+			const root = document.querySelector(ROOT);
+			if (!root) return;
+			// The parser queues a toggle for each group rendered open, too.
+			if (root.dataset.kbveBound !== 'true')
+				root.querySelectorAll('[data-kbve-group][open]').forEach((d) =>
+					scripted.set(d, true),
+				);
+			applyRail(root);
+			applySavedGroups(root);
+			updateActive(root);
+
+			if (root.dataset.kbveBound === 'true') return;
+			root.dataset.kbveBound = 'true';
+
+			const toggle = root.querySelector('[data-kbve-rail-toggle]');
+			toggle?.addEventListener('click', () => {
+				const collapsed =
+					root.getAttribute('data-kbve-rail') === 'collapsed';
+				store.set(RAIL_KEY, collapsed ? 'expanded' : 'collapsed');
+				closeFlyout(root);
+				applyRail(root);
+			});
+
+			const topGroup = (el) =>
+				el?.closest?.('[data-kbve-group][data-kbve-top]') ?? null;
+
+			root.addEventListener('click', (e) => {
+				if (railCollapsed(root)) {
+					const head = e.target.closest?.('[data-kbve-summary]');
+					const group = topGroup(head);
+					if (head && group && head.parentElement === group) {
+						e.preventDefault();
+						e.stopPropagation();
+						if (group.hasAttribute('data-kbve-flyout') && pinned) {
+							closeFlyout(root);
+						} else {
+							openFlyout(root, group);
+							pinned = true;
+						}
+						return;
+					}
+				}
+				const icon = e.target.closest?.('a[data-kbve-group-icon]');
+				if (!icon) return;
+				const href = icon.getAttribute('href');
+				if (!href) return;
+				e.preventDefault();
+				e.stopPropagation();
+				window.location.assign(href);
+			});
+
+			root.addEventListener('pointerover', (e) => {
+				if (e.pointerType !== 'mouse' || !railCollapsed(root)) return;
+				const group = topGroup(e.target);
+				if (!group || group.hasAttribute('data-kbve-flyout')) {
+					clearTimeout(hoverTimer);
+					return;
+				}
+				clearTimeout(hoverTimer);
+				hoverTimer = setTimeout(() => {
+					pinned = false;
+					openFlyout(root, group);
+				}, 150);
+			});
+			root.addEventListener('pointerout', (e) => {
+				if (e.pointerType !== 'mouse' || pinned) return;
+				const from = topGroup(e.target);
+				if (!from || topGroup(e.relatedTarget) === from) return;
+				clearTimeout(hoverTimer);
+				hoverTimer = setTimeout(() => closeFlyout(root), 200);
+			});
+			document.addEventListener('pointerdown', (e) => {
+				if (!topGroup(e.target)) closeFlyout(root);
+			});
+			document.addEventListener('keydown', (e) => {
+				if (e.key !== 'Escape') return;
+				const open = root.querySelector('[data-kbve-flyout]');
+				if (!open) return;
+				closeFlyout(root);
+				open.querySelector(':scope > [data-kbve-summary]')?.focus();
+			});
+			root.addEventListener('focusout', (e) => {
+				const open = root.querySelector('[data-kbve-flyout]');
+				if (open && !open.contains(e.relatedTarget)) closeFlyout(root);
+			});
+
+			const scroller = root.querySelector('[data-kbve-sidebar-scroll]');
+			const scrollKey = `kbve:sidebar:scroll:${root.dataset.kbveSection ?? ''}`;
+			try {
+				scroller.scrollTop = Number(sessionStorage.getItem(scrollKey)) || 0;
+				const here = scroller.querySelector('[aria-current="page"]');
+				if (here) {
+					const box = scroller.getBoundingClientRect();
+					const at = here.getBoundingClientRect();
+					if (at.height && (at.top < box.top || at.bottom > box.bottom))
+						scroller.scrollTop += at.top - box.top - box.height / 2;
+				}
+				window.addEventListener('pagehide', () =>
+					sessionStorage.setItem(scrollKey, String(scroller.scrollTop)),
+				);
+			} catch {}
+
+			const filter = root.querySelector('[data-kbve-filter]');
+			filter?.addEventListener('input', (e) =>
+				runFilter(root, e.target.value),
+			);
+			filter?.addEventListener('keydown', (e) => {
+				if (e.key === 'Escape') {
+					e.target.value = '';
+					clearFilter(root);
+				}
+			});
+
+			root.addEventListener(
+				'toggle',
+				(e) => {
+					const d = e.target;
+					if (!d.matches || !d.matches('[data-kbve-group]')) return;
+					if (scripted.has(d)) {
+						const wanted = scripted.get(d);
+						scripted.delete(d);
+						if (wanted === d.open) return;
+					}
+					// Collapsed, a top group only opens for its flyout.
+					if (d.hasAttribute('data-kbve-top') && railCollapsed(root))
+						return;
+					const id = d.getAttribute('data-kbve-group-id');
+					if (!id) return;
+					const groups = readGroups();
+					groups[id] = d.open;
+					store.set(GROUPS_KEY, JSON.stringify(groups));
+				},
+				true,
+			);
+		};
+
+		init();
+		if (!window.__kbveSidebarBound) {
+			window.__kbveSidebarBound = true;
+			document.addEventListener('astro:after-swap', init);
+			document.addEventListener('astro:page-load', init);
+			new MutationObserver(() => {
+				const root = document.querySelector(ROOT);
+				const q = root?.querySelector('[data-kbve-filter]')?.value;
+				if (q) runFilter(root, q);
+			}).observe(document.documentElement, {
+				attributes: true,
+				attributeFilter: [
+					'data-auth-tone',
+					'data-session-hint',
+					'data-staff-hint',
+				],
+			});
+		}
+	})();
+</script>
+
+{/* After the script above, so the first paint has the rail's saved state. */}
+<span id="kbve-rail-end" hidden></span>

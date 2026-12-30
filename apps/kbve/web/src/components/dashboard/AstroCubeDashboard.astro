@@ -1,0 +1,132 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DEFAULT_RANGE, RANGES } from './cubeView';
+import './bentoDash.css';
+import './cube.css';
+
+const STATS = [
+	['errors', 'Errors'],
+	['rate', 'Error rate'],
+	['users', 'Users'],
+	['delta', 'Signups, month on month'],
+] as const;
+
+const RANKS = [
+	['services', 'Top services', 'server', 'By log lines in the range'],
+	['namespaces', 'Top namespaces', 'layers', 'By log lines in the range'],
+	['players', 'Minecraft players', 'gamepad', 'By server snapshots, all time'],
+] as const;
+---
+
+<div class="bd cb not-content" data-cube data-cb-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="cb-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="cb-title">
+						<span class="bd-title__icon" set:html={iconMarkup('cube')} />
+						Product metrics
+					</h1>
+					<p class="bento-lede">Log volume, signups and player activity, read through the Cube semantic layer over ClickHouse and Postgres.</p>
+					<div class="cb-toolbar" data-cb-only="ready">
+						<div class="bd-seg" role="group" aria-label="Time range">
+							{
+								RANGES.map(([k, label]) => (
+									<button type="button" class="bd-seg__btn" data-cb-range={k} aria-pressed={k === DEFAULT_RANGE ? 'true' : 'false'}>
+										{label}
+									</button>
+								))
+							}
+						</div>
+						<span class="cb-toolbar__updated" data-cb-updated aria-live="polite">…</span>
+						<button type="button" class="bd-btn" data-cb-refresh disabled>Refresh</button>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card cb-trend" data-cb-only="ready">
+					<h2 class="cb-trend__title">Signups this month</h2>
+					<p class="cb-trend__value" data-cb-trend-value>…</p>
+					<p class="cb-trend__note" data-cb-trend-note></p>
+					<div class="cb-trend__spark" data-cb-spark></div>
+				</div>
+				<DashGate only="data-cb-only" noun="product metrics" refusedBy="Cube" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-cb-only="ready" data-cb-stat-cell={k}>
+							<span class="bento-stat__value bd-stat__value" data-cb-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-cb-stat-note={k} />
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="cb-logs-title" data-cb-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="cb-logs-title">
+							<span set:html={iconMarkup('lineChart', { size: 18 })} />
+							Log volume
+						</h2>
+						<p class="bd-head__sub" data-cb-logs-sub>By level.</p>
+					</div>
+					<ul class="cb-legend" data-cb-legend></ul>
+				</header>
+				<div class="bento-cell bento-card cb-chart" data-cb-part="logs" data-state="loading">
+					<div class="cb-chart__host" data-cb-chart="logs"></div>
+					<p class="cb-chart__msg" data-cb-msg>Loading log volume…</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Where the logs come from" data-cb-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-3 cb-ranks">
+				{
+					RANKS.map(([k, title, icon, sub]) => (
+						<div class="bento-cell bento-card cb-rankcell" data-cb-part={k} data-state="loading">
+							<h2 class="bd-head__title">
+								<span set:html={iconMarkup(icon, { size: 18 })} />
+								{title}
+							</h2>
+							<p class="bd-head__sub">{sub}</p>
+							<ol class="cb-ranklist" data-cb-rank={k} />
+							<p class="cb-chart__msg" data-cb-msg>Loading…</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="cb-signups-title" data-cb-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="cb-signups-title">
+							<span set:html={iconMarkup('userPlus', { size: 18 })} />
+							Signups
+						</h2>
+						<p class="bd-head__sub">New accounts per month, all time. Not bound to the range above.</p>
+					</div>
+				</header>
+				<div class="bento-cell bento-card cb-chart" data-cb-part="signups" data-state="loading">
+					<div class="cb-chart__host" data-cb-chart="signups"></div>
+					<p class="cb-chart__msg" data-cb-msg>Loading signups…</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./cubeMount');
+</script>

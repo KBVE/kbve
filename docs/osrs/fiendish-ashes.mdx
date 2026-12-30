@@ -1,0 +1,96 @@
+---
+title: Fiendish ashes | OSRS Price Data
+template: splash
+description: "Fiendish ashes: A heap of ashes.. High alch: 1 GP, GE limit: 3,000."
+osrs:
+  id: 25766
+  name: Fiendish ashes
+  slug: fiendish-ashes
+  examine: A heap of ashes.
+  members: false
+  icon: Fiendish ashes.png
+  value: 1
+  lowalch: null
+  highalch: null
+  limit: 3000
+  material:
+    type: ashes
+    tier: basic
+  prayer:
+    xp_scatter: 10
+    xp_demonic_offering: 30
+  drop_table:
+    sources:
+      - source: Imp
+        source_id: 708
+        combat_level: 8
+        quantity: "1"
+        rarity: always
+      - source: Pyrefiend
+        source_id: 434
+        combat_level: 43
+        quantity: "1"
+        rarity: always
+        members_only: true
+  related_items:
+    - item_id: 25769
+      item_name: Vile ashes
+      slug: vile-ashes
+      relationship: upgrade
+      description: Higher Prayer XP per scatter
+    - item_id: 25772
+      item_name: Malicious ashes
+      slug: malicious-ashes
+      relationship: upgrade
+      description: Higher Prayer XP per scatter
+    - item_id: 25775
+      item_name: Abyssal ashes
+      slug: abyssal-ashes
+      relationship: upgrade
+      description: Higher Prayer XP per scatter
+    - item_id: 25778
+      item_name: Infernal ashes
+      slug: infernal-ashes
+      relationship: upgrade
+      description: Highest Prayer XP per scatter
+  about: Fiendish ashes are the lowest tier of demonic ashes used for Prayer training via scattering or the Demonic Offering spell.
+  market_strategy:
+    notes:
+      - Lowest tier of demonic ashes
+      - High supply from imp farming in free-to-play
+      - Low value but consistent demand
+      - Entry-level ashes for early Prayer training
+      - Demonic Offering triples Prayer XP per cast
+  trading_tips:
+    - Compare GP per Prayer XP to higher tier ashes
+    - Buy in bulk during imp farming events
+  history:
+    - date: "2021-06-16"
+      description: Fiendish ashes released with the A Kingdom Divided update.
+    - date: "2021-06-23"
+      description: Fiendish ashes are now available as drops from monsters in free-to-play worlds.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2021-06-16"
+    update: A Kingdom Divided
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0.056
+    options:
+      - Scatter
+      - Drop
+    alchable: false
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

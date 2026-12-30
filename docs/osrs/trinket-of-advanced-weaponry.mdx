@@ -1,0 +1,35 @@
+---
+title: Trinket of advanced weaponry | OSRS Price Data
+template: splash
+description: "Trinket of advanced weaponry: A magic rock! This one gives you a random blighted weapon instead.. High alch: 6,000 GP."
+osrs:
+  id: 28567
+  name: Trinket of advanced weaponry
+  slug: trinket-of-advanced-weaponry
+  examine: A magic rock! This one gives you a random blighted weapon instead.
+  members: true
+  icon: Trinket of advanced weaponry.png
+  value: 10000
+  lowalch: 4000
+  highalch: 6000
+  limit: null
+  about: "Trinket of advanced weaponry is a members-only item in Old School RuneScape. High alchemy value: 6,000 coins."
+  material:
+    type: magic
+    tier: low
+  properties:
+    release_date: "2024-03-20"
+    options:
+      - Activate
+      - Examine
+    worn_options: []
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

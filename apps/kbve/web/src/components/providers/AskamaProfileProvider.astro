@@ -1,0 +1,239 @@
+---
+// Served by services/api/profile at /@{username}; `{{ }}` and `{% %}` are its
+// askama template, so markup that branches on profile data lives in strings.
+import Adsense from '@/components/ads/Adsense.astro';
+import { ReactProfileWallet } from './ReactProfileWallet';
+import '@/components/profile/profile.css';
+
+const photo = (w: number, q = 70) =>
+	`https://images.unsplash.com/photo-{{ unsplash_banner_id }}?auto=format&fit=crop&w=${w}&q=${q}`;
+const photoSrcset = [640, 1024, 1600, 2200].map((w) => `${photo(w)} ${w}w`).join(', ');
+
+const icon = (paths: string, size = 16) =>
+	`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const ICON = {
+	github: icon('<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>'),
+	discord: icon('<circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M7.5 7.5c3.5-1 5.5-1 9 0"/><path d="M7 16.5c3.5 1 6.5 1 10 0"/><path d="M15.5 17c0 1 1.5 3 2 3 1.5 0 2.833-1.667 3.5-3 .667-1.667.5-5.833-1.5-11.5-1.457-1.015-3-1.34-4.5-1.5l-.972 1.923a11.913 11.913 0 0 0-4.053 0L9 4c-1.5.16-3.043.485-4.5 1.5-2 5.667-2.167 9.833-1.5 11.5.667 1.333 2 3 3.5 3 .5 0 2-2 2-3"/>'),
+	twitch: icon('<path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7"/>'),
+	forum: icon('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>'),
+	game: icon('<line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="2"/>', 14),
+	external: icon('<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', 14),
+};
+
+// Each value is a #rrggbb the service checked, set only as a custom property.
+const colorVars = `{% if let Some(c) = accent_color %}--pf-accent: {{ c }};{% endif %}{% if let Some(c) = accent_ink %}--pf-accent-ink: {{ c }};{% endif %}{% if let Some(c) = backdrop_color %}--pf-backdrop: {{ c }};{% endif %}{% if let Some(c) = backdrop_ink %}--pf-backdrop-ink: {{ c }};{% endif %}`;
+
+const avatarBlock = `{% if let Some(avatar) = primary_avatar_url %}<img class="pf-avatar__img" src="{{ avatar }}" alt="" width="112" height="112" referrerpolicy="no-referrer" decoding="async">{% else %}<span class="pf-avatar__letter">{{ username_first_char }}</span>{% endif %}`;
+
+const introBlock = `{% if let Some(status_text) = status %}<p class="pf-status">{{ status_text }}</p>{% endif %}
+{% if let Some(bio_text) = bio %}<p class="pf-bio">{{ bio_text }}</p>{% endif %}
+<ul class="pf-badges" aria-label="Badges">
+<li class="pf-tag pf-tag--kbve">KBVE member</li>
+{% if let Some(is_member) = discord_is_guild_member %}{% if is_member %}<li class="pf-tag pf-tag--discord">${ICON.discord}In the Discord</li>{% endif %}{% endif %}
+{% if let Some(live) = twitch_is_live %}{% if live %}<li class="pf-tag pf-tag--live">${ICON.twitch}Live on Twitch</li>{% endif %}{% endif %}
+{% if !rentearth_characters.is_empty() %}<li class="pf-tag pf-tag--game">${ICON.game}RentEarth player</li>{% endif %}
+{% if forum_present %}{% if forum_karma > 0 %}<li class="pf-tag pf-tag--forum">${ICON.forum}{{ forum_karma }} karma</li>{% endif %}{% endif %}
+</ul>`;
+
+const linksBlock = `<ul class="pf-links" aria-label="Elsewhere">
+{% if let Some(gh) = github_username %}<li><a class="pf-link" href="https://github.com/{{ gh }}" rel="me ugc nofollow noopener noreferrer" target="_blank">${ICON.github}<span>GitHub</span><span class="pf-link__handle">{{ gh }}</span></a></li>{% endif %}
+{% if let Some(tw) = twitch_username %}<li><a class="pf-link" href="https://twitch.tv/{{ tw }}" rel="me ugc nofollow noopener noreferrer" target="_blank">${ICON.twitch}<span>Twitch</span><span class="pf-link__handle">{% if let Some(live) = twitch_is_live %}{% if live %}Live now{% else %}{{ tw }}{% endif %}{% else %}{{ tw }}{% endif %}</span></a></li>{% endif %}
+{% for l in member_links %}<li><a class="pf-link pf-link--member" href="{{ l.href }}" data-member-link data-kind="{{ l.kind }}" data-handle="{{ l.handle }}" rel="me ugc nofollow noopener noreferrer" target="_blank"><span>{{ l.label }}</span><span class="pf-link__handle">{{ l.handle }}</span></a></li>{% endfor %}
+{% if forum_present %}<li><a class="pf-link" href="#pf-forum">${ICON.forum}<span>Forum</span><span class="pf-link__handle">{{ forum_post_count }} threads</span></a></li>{% endif %}
+</ul>`;
+
+const statsBlock = `<dl class="pf-stats">
+{% if forum_present %}
+<div class="pf-stat"><dt>Threads</dt><dd>{{ forum_post_count }}</dd></div>
+<div class="pf-stat"><dt>Replies</dt><dd>{{ forum_comment_count }}</dd></div>
+<div class="pf-stat"><dt>Karma</dt><dd>{{ forum_karma }}</dd></div>
+{% endif %}
+{% if !rentearth_characters.is_empty() %}<div class="pf-stat"><dt>Characters</dt><dd>{{ rentearth_characters.len() }}</dd></div>{% endif %}
+{% if !discord_role_names.is_empty() %}<div class="pf-stat"><dt>Discord roles</dt><dd>{{ discord_role_names.len() }}</dd></div>{% endif %}
+{% if forum_present %}<div class="pf-stat pf-stat--wide"><dt>On the forum since</dt><dd><time datetime="{{ forum_joined_human }}" data-date-only>{{ forum_joined_human }}</time></dd></div>{% endif %}
+</dl>`;
+
+const forumBlock = `{% if forum_present %}
+<section class="pf-cell" id="pf-forum" aria-labelledby="pf-forum-title">
+<header class="pf-cell__head">
+<h2 class="pf-cell__title" id="pf-forum-title">On the forum</h2>
+<a class="pf-more" href="/forum/">Visit the forum</a>
+</header>
+{% if let Some(sig) = forum_signature %}<p class="pf-signature">{{ sig }}</p>{% endif %}
+<div class="pf-forum">
+<div class="pf-forum__col">
+<h3 class="pf-forum__title">Threads</h3>
+{% if forum_post_count > 0 %}<div class="pf-rows">{{ forum_recent_threads_html|safe }}</div>{% else %}<p class="pf-empty">No threads yet.</p>{% endif %}
+</div>
+<div class="pf-forum__col">
+<h3 class="pf-forum__title">Replies</h3>
+{% if forum_comment_count > 0 %}<div class="pf-rows">{{ forum_recent_comments_html|safe }}</div>{% else %}<p class="pf-empty">No replies yet.</p>{% endif %}
+</div>
+</div>
+</section>
+{% endif %}`;
+
+const charactersBlock = `{% if !rentearth_characters.is_empty() %}
+<section class="pf-cell" aria-labelledby="pf-chars-title">
+<header class="pf-cell__head">
+<h2 class="pf-cell__title" id="pf-chars-title">RentEarth characters</h2>
+</header>
+<ul class="pf-chars">
+{% for c in rentearth_characters %}
+<li class="pf-char">
+<span class="pf-char__mark" aria-hidden="true">{{ c.first_name.chars().next().unwrap_or('?') }}</span>
+<span class="pf-char__who"><strong>{{ c.display_name }}</strong><span>Level {{ c.level }}</span></span>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% endif %}`;
+
+const discordBlock = `{% if let Some(dc) = discord_username %}
+<section class="pf-side" aria-labelledby="pf-discord-title">
+<h2 class="pf-side__title" id="pf-discord-title">${ICON.discord} Discord</h2>
+<p class="pf-side__name">{{ dc }}</p>
+<p class="pf-side__text">{% if let Some(member) = discord_is_guild_member %}{% if member %}In the KBVE server{% else %}Not in the KBVE server yet{% endif %}{% else %}@{{ dc }}{% endif %}</p>
+{% if !discord_role_names.is_empty() %}<ul class="pf-chips pf-chips--roles" aria-label="Roles">{% for role in discord_role_names %}<li>{{ role }}</li>{% endfor %}</ul>{% endif %}
+</section>
+{% endif %}`;
+
+const githubBlock = `{% if let Some(gh) = github_username %}
+<section class="pf-side" aria-labelledby="pf-github-title" data-github="{{ gh }}">
+<h2 class="pf-side__title" id="pf-github-title">${ICON.github} GitHub</h2>
+<p class="pf-side__name">{{ gh }}</p>
+<p class="pf-side__text" data-gh-bio hidden></p>
+<dl class="pf-mini" data-gh-stats hidden>
+<div><dt>Repos</dt><dd data-gh="public_repos"></dd></div>
+<div><dt>Followers</dt><dd data-gh="followers"></dd></div>
+<div><dt>Following</dt><dd data-gh="following"></dd></div>
+</dl>
+<a class="pf-more" href="https://github.com/{{ gh }}" rel="ugc nofollow noopener noreferrer" target="_blank">Open on GitHub ${ICON.external}</a>
+</section>
+{% endif %}`;
+
+const twitchBlock = `{% if let Some(tw) = twitch_username %}
+<section class="pf-side" aria-labelledby="pf-twitch-title">
+<h2 class="pf-side__title" id="pf-twitch-title">${ICON.twitch} Twitch</h2>
+<p class="pf-side__name">{{ tw }}</p>
+{% if let Some(live) = twitch_is_live %}{% if live %}<p class="pf-live">Live now</p>{% endif %}{% endif %}
+<a class="pf-more" href="https://twitch.tv/{{ tw }}" rel="ugc nofollow noopener noreferrer" target="_blank">Open the channel ${ICON.external}</a>
+</section>
+{% endif %}`;
+
+const emptyBlock = `{% if !forum_present && rentearth_characters.is_empty() %}
+<section class="pf-cell"><p class="pf-empty">Nothing posted or played here yet.</p></section>
+{% endif %}`;
+---
+
+<div class="bd pf not-content" style={colorVars}>
+	<section class="bento-section" aria-labelledby="pf-name">
+		<div class="bento-frame">
+			<div class="pf-top">
+				<div class="pf-hero">
+					<img
+						class="pf-hero__photo"
+						src={photo(1600)}
+						srcset={photoSrcset}
+						sizes="(min-width: 75rem) 70rem, 100vw"
+						alt=""
+						width="1600"
+						height="900"
+						fetchpriority="high"
+						decoding="async"
+					/>
+					<div class="pf-hero__body">
+						<figure class="pf-avatar"><Fragment set:html={avatarBlock} /></figure>
+						<h1 class="pf-name" id="pf-name">@{`{{ username }}`}</h1>
+						<Fragment set:html={introBlock} />
+						<Fragment set:html={linksBlock} />
+					</div>
+				</div>
+				<aside class="pf-aside" aria-label="At a glance">
+					<Fragment set:html={statsBlock} />
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Activity">
+		<div class="bento-frame">
+			<div class="pf-board">
+				<div class="pf-main">
+					<Fragment set:html={forumBlock} />
+					<Fragment set:html={charactersBlock} />
+					<Fragment set:html={emptyBlock} />
+				</div>
+				<div class="pf-sides">
+					<Fragment set:html={discordBlock} />
+					<Fragment set:html={githubBlock} />
+					<Fragment set:html={twitchBlock} />
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<meta name="kbve-profile-username" content={`{{ username }}`} />
+	<div class="pf-wallet">
+		<ReactProfileWallet client:only="react" />
+	</div>
+	<div class="pf-ad">
+		<Adsense />
+	</div>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+	import { guardMemberLinks } from '@/lib/profile-links';
+
+	const DAY = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' });
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>('.pf');
+		if (!root) return;
+		guardMemberLinks(root);
+
+		for (const el of root.querySelectorAll<HTMLTimeElement>('time[datetime]')) {
+			el.dateTime = el.dateTime.replace(' ', 'T');
+			const at = Date.parse(el.dateTime);
+			if (!Number.isNaN(at)) el.textContent = DAY.format(at);
+		}
+
+		const gh = root.querySelector<HTMLElement>('[data-github]');
+		const name = gh?.dataset.github;
+		if (!gh || !name) return;
+		const key = `profile:gh:${name}`;
+		const show = (d: Record<string, unknown>) => {
+			const bio = gh.querySelector<HTMLElement>('[data-gh-bio]')!;
+			if (typeof d.bio === 'string' && d.bio.trim()) {
+				bio.textContent = d.bio;
+				bio.hidden = false;
+			}
+			for (const dd of gh.querySelectorAll<HTMLElement>('[data-gh]')) {
+				const v = d[dd.dataset.gh!];
+				dd.textContent = typeof v === 'number' ? v.toLocaleString() : '';
+			}
+			gh.querySelector<HTMLElement>('[data-gh-stats]')!.hidden = false;
+		};
+		try {
+			const kept = JSON.parse(sessionStorage.getItem(key) || 'null');
+			if (kept) return show(kept);
+		} catch {
+			/* storage blocked */
+		}
+		// Unauthenticated GitHub allows 60 requests an hour per address.
+		fetch(`https://api.github.com/users/${encodeURIComponent(name)}`)
+			.then((r) => (r.ok ? r.json() : null))
+			.then((d) => {
+				if (!d) return;
+				const keep = { bio: d.bio, public_repos: d.public_repos, followers: d.followers, following: d.following };
+				try {
+					sessionStorage.setItem(key, JSON.stringify(keep));
+				} catch {
+					/* storage blocked */
+				}
+				show(keep);
+			})
+			.catch(() => {});
+	});
+</script>

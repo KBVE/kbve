@@ -23,6 +23,11 @@ use tracing::info;
 const MAX_BODY_CEILING: usize = 32 * 1024 * 1024;
 const REQUEST_TIMEOUT_CEILING: Duration = Duration::from_secs(30);
 
+/// Without a limit beneath it, load_shed had nothing to shed: the router is
+/// always ready. Kept low because one request can hold a thread's bodies or
+/// a hook's message in memory.
+const MAX_INFLIGHT: usize = 256;
+
 /// Comma-separated origin allowlist; entries may be exact or `scheme://*.suffix`.
 pub fn allowed_origins() -> Vec<String> {
     std::env::var("MAIL_ALLOWED_ORIGINS")
@@ -152,8 +157,10 @@ pub fn router(allowed: Vec<String>) -> Router {
                 }
             },
         ))
-        .timeout(REQUEST_TIMEOUT_CEILING)
+        // Shed at the shared limit; the timeout counts only admitted work.
         .load_shed()
+        .layer(tower::limit::GlobalConcurrencyLimitLayer::new(MAX_INFLIGHT))
+        .timeout(REQUEST_TIMEOUT_CEILING)
         .layer(tower_http::limit::RequestBodyLimitLayer::new(
             MAX_BODY_CEILING,
         ));
@@ -161,13 +168,28 @@ pub fn router(allowed: Vec<String>) -> Router {
     Router::new()
         .route("/health", get(health))
         .merge(super::hooks::router())
+        .merge(super::discord::router())
         .merge(super::mail::router())
         .merge(super::friends::router())
+        .fallback(not_found)
         .layer(middleware)
 }
 
 async fn health() -> impl IntoResponse {
-    "OK"
+    let kv = jedi::key_limits::get_key_limits().and_then(|l| l.kv());
+    axum::Json(serde_json::json!({
+        "status": "ok",
+        "kv_l2": jedi::state::kv::health_detail(kv),
+    }))
+}
+
+// axum's own 404 is an empty body with no content type, which behind nosniff
+// a browser opening /mail/ saves as a file instead of showing.
+async fn not_found() -> impl IntoResponse {
+    (
+        axum::http::StatusCode::NOT_FOUND,
+        axum::Json(serde_json::json!({ "error": "not found" })),
+    )
 }
 
 async fn shutdown_signal() {
@@ -256,7 +278,8 @@ mod tests {
 
         assert_eq!(response.status(), StatusCode::OK);
         let body = response.into_body().collect().await.unwrap().to_bytes();
-        assert_eq!(&body[..], b"OK");
+        let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(body, serde_json::json!({"status": "ok", "kv_l2": null}));
     }
 
     #[tokio::test]
@@ -279,6 +302,42 @@ mod tests {
             "strict-origin-when-cross-origin"
         );
         assert_eq!(headers.get(header::CACHE_CONTROL).unwrap(), "no-store");
+    }
+
+    /// The gateway forwards all of /mail to this service, so the Discord
+    /// read, which answers for any snowflake, must not live under it.
+    #[tokio::test]
+    async fn the_discord_read_is_not_under_the_public_prefix() {
+        for uri in [
+            "/mail/discord/threads?discord_id=123456789012345678",
+            "/mail/discord/threads",
+        ] {
+            let response = router(vec![])
+                .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{uri}");
+        }
+    }
+
+    #[tokio::test]
+    async fn an_unknown_path_answers_json_not_a_download() {
+        let response = router(vec![])
+            .oneshot(
+                Request::builder()
+                    .uri("/mail/")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(
+            response.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/json"
+        );
+        let body = response.into_body().collect().await.unwrap().to_bytes();
+        assert_eq!(&body[..], br#"{"error":"not found"}"#);
     }
 
     #[tokio::test]

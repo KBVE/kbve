@@ -1,0 +1,509 @@
+---
+import {
+	CARDS,
+	OVERALL_LABELS,
+	pendingBodyHtml,
+	statusChipHtml,
+} from './homeCards';
+import { statusColor, statusLabel } from './homeStatus';
+import { iconMarkup } from '../icons/Icon';
+import { memberLinks } from './memberLinks';
+import './homeServiceCards.css';
+import './homeStatusBanner.css';
+import './homeAlerts.css';
+
+const loadingColor = statusColor('loading');
+
+// lucide refresh-cw; not in the shared icon registry.
+const REFRESH_ICON =
+	'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>';
+
+// Every per-service rule below is generated from CARDS, so the ring and the
+// lane can never name a service the rows do not have.
+const RING_R = 52;
+const RING_C = 2 * Math.PI * RING_R;
+const RING_GAP = 4;
+const arcLen = RING_C / CARDS.length - RING_GAP;
+const arcs = CARDS.map((c, i) => ({
+	id: c.id,
+	title: c.title,
+	rotate: (i * 360) / CARDS.length - 90,
+	delay: i * 45,
+}));
+
+const ATTN = `[data-svc-dot]:is([data-status='degraded'],[data-status='stale'],[data-status='unavailable'])`;
+const ERR = `[data-svc-dot][data-status='error']`;
+const OK = `[data-svc-dot][data-status='ok']`;
+const live = '.dashboard-home__live';
+const stateCss = CARDS.map(
+	(c) => `
+${live}:has([data-card='${c.id}']:not([hidden]) ${OK}) [data-arc='${c.id}']{--arc:var(--kbve-status-healthy);--wait:none}
+${live}:has([data-card='${c.id}']:not([hidden]) ${ATTN}) [data-arc='${c.id}']{--arc:var(--kbve-status-warning);--wait:none}
+${live}:has([data-card='${c.id}']:not([hidden]) ${ERR}) [data-arc='${c.id}']{--arc:var(--kbve-status-critical);--wait:none}
+${live}:has([data-card='${c.id}'][hidden]) [data-arc='${c.id}']{--arc:var(--bento-hairline);--wait:none}
+${live}:has([data-card='${c.id}']:not([hidden]) ${ATTN}) [data-chip='${c.id}']{display:inline-flex;--chip:var(--kbve-status-warning)}
+${live}:has([data-card='${c.id}']:not([hidden]) ${ERR}) [data-chip='${c.id}']{display:inline-flex;--chip:var(--kbve-status-critical)}`,
+).join('');
+
+const groups = [
+	{ id: 'infra', label: 'Infrastructure', cards: CARDS.filter((c) => c.staff) },
+	{ id: 'workspace', label: 'Workspace', cards: CARDS.filter((c) => !c.staff) },
+];
+---
+
+<section
+	id="dashboard-home-wrapper"
+	class="dashboard-home bento-section not-content"
+	aria-label="Dashboard home">
+	<div class="dashboard-home__inner bento-frame">
+		<header class="dashboard-home__header">
+			<div class="dashboard-home__heading">
+				<h1 id="dashboard-home-title" class="dashboard-home__title">
+					Dashboard
+				</h1>
+				<p id="dashboard-home-subtitle" class="dashboard-home__subtitle">
+					Project status, service health, and workspace overview
+				</p>
+			</div>
+
+			<div
+				class="hsb"
+				data-home-banner
+				style={`--hsb-overall: ${loadingColor}`}>
+				<span class="hsb__pill">
+					<span class="hsb__overall-label" data-hsb-label aria-live="polite">
+						Checking services...
+					</span>
+					{OVERALL_LABELS.map((l) => <span class="hsb__sizer" aria-hidden="true">{l}</span>)}
+				</span>
+				<span class="hsb__time">
+					<span class="hsb__timestamp" data-hsb-time data-empty>
+						Updated <span data-hsb-time-text>00:00 AM</span>
+					</span>
+					<span class="hsb__sizer" aria-hidden="true">Updated 00:00 AM · cached 00:00 AM</span>
+				</span>
+				<button
+					type="button"
+					class="dashboard-home__view-as"
+					data-home-view-as
+					hidden>
+					View as a member
+				</button>
+				<button
+					type="button"
+					class="hsb__refresh"
+					title="Refresh all"
+					aria-label="Refresh all"
+					data-hsb-refresh
+					disabled
+					set:html={REFRESH_ICON}
+				/>
+			</div>
+		</header>
+
+		<div
+			id="dashboard-home-body"
+			class="dashboard-home__stack not-content"
+			data-auth="loading">
+			<nav class="mine" data-home-mine hidden aria-labelledby="mine-title">
+				<h2 id="mine-title" class="mine__title">Yours</h2>
+				<ul class="mine__list">
+					{
+						memberLinks.map((l) => (
+							<li>
+								<a class="mine__link" href={l.href}>
+									<span class="mine__icon" set:html={iconMarkup(l.icon ?? 'dashboard', { size: 18 })} />
+									<span class="mine__text">
+										<span class="mine__label">{l.label}</span>
+										<span class="mine__copy">{l.copy}</span>
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+
+			<div class="dashboard-home__live">
+				<div class="ledger" data-home-cards>
+					{
+						groups.map((g) => (
+							<section
+								class={`panel panel--${g.id}`}
+								aria-labelledby={`grp-${g.id}`}>
+								<header class="panel__head">
+									<h2 id={`grp-${g.id}`} class="panel__title">
+										{g.label}
+									</h2>
+									<span class="panel__col" aria-hidden="true">
+										Figures
+									</span>
+									<span class="panel__col" aria-hidden="true">
+										State
+									</span>
+								</header>
+								{g.cards.map((c) => (
+									<article
+										id={`row-${c.id}`}
+										class="svc-card svc-card--degraded"
+										data-card={c.id}
+										data-group={g.id}
+										data-staff={c.staff ? '' : undefined}
+										hidden={c.staff}
+										aria-labelledby={`svc-${c.id}`}>
+										<div class="svc-card__name">
+											<a
+												id={`svc-${c.id}`}
+												class="svc-card__link"
+												href={c.href}>
+												{c.title}
+											</a>
+											<span class="svc-card__desc">{c.description}</span>
+											<span
+												class="svc-dot"
+												data-svc-dot
+												data-status="loading"
+												role="img"
+												aria-label={statusLabel('loading')}
+												style={`--svc-dot: ${loadingColor}`}
+											/>
+										</div>
+
+										<div
+											class:list={[
+												'svc-card__metrics',
+												c.tall && 'svc-card__metrics--tall',
+											]}
+											data-svc-metrics
+											set:html={pendingBodyHtml(c)}
+										/>
+
+										<span
+											class="svc-card__status"
+											data-svc-status
+											style={`--svc-status: ${loadingColor}`}
+											set:html={statusChipHtml('loading')}
+										/>
+									</article>
+								))}
+							</section>
+						))
+					}
+				</div>
+
+				<div class="pulse" role="group" aria-label="Summary">
+					<div class="pulse__tile pulse__tile--ok">
+						<div class="fleet">
+							<svg
+								class="fleet__svg"
+								viewBox="0 0 128 128"
+								aria-hidden="true">
+								<circle class="fleet__track" cx="64" cy="64" r={RING_R} />
+								{
+									arcs.map((a) => (
+										<circle
+											class="fleet__arc"
+											data-arc={a.id}
+											cx="64"
+											cy="64"
+											r={RING_R}
+											stroke-dasharray={`${arcLen.toFixed(2)} ${RING_C.toFixed(2)}`}
+											transform={`rotate(${a.rotate.toFixed(2)} 64 64)`}
+											style={`--arc-len: ${arcLen.toFixed(2)}; --arc-delay: ${a.delay}ms`}>
+											<title>{a.title}</title>
+										</circle>
+									))
+								}
+							</svg>
+							<span class="fleet__center">
+								<span class="pulse__value"></span>
+							</span>
+						</div>
+						<div class="pulse__copy">
+							<span class="pulse__label">Services healthy</span>
+							<span class="pulse__hint">One arc per service, live</span>
+						</div>
+					</div>
+					<div class="pulse__tile pulse__tile--attn">
+						<span class="pulse__value"></span>
+						<span class="pulse__label">Need attention</span>
+						<nav class="lane" aria-label="Services needing attention">
+							{
+								CARDS.map((c) => (
+									<a class="lane__chip" data-chip={c.id} href={`#row-${c.id}`}>
+										{c.title}
+									</a>
+								))
+							}
+							<span class="lane__empty">Nothing needs you right now</span>
+						</nav>
+					</div>
+					<div class="pulse__tile hal" data-home-alerts hidden>
+						<span class="pulse__value hal__total" data-alerts-total>0</span>
+						<a href="/dashboard/grafana/" class="pulse__label hal__link">
+							Alerts firing
+						</a>
+						<span class="hal__tail">
+							<span class="hal__levels" data-alerts-levels></span>
+							<span class="hal__status" data-alerts-status></span>
+						</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="dashboard-home__signin">
+				<div>
+					<h2 class="dashboard-home__signin-title">
+						Sign in for your own dashboard
+					</h2>
+					<p class="dashboard-home__signin-copy">
+						Your account, mail, orders, inventory and listings are
+						here once you are signed in.
+					</p>
+				</div>
+				<a class="dashboard-home__signin-link" href="/login/">Sign in</a>
+			</div>
+		</div>
+	</div>
+</section>
+
+<Fragment set:html={`<style>${stateCss}</style>`} />
+
+<script>
+	void import('./homeMount');
+</script>
+
+<style>
+	.dashboard-home__inner {
+		max-inline-size: var(--ledger-max);
+		margin-inline: auto;
+		padding: 2.5rem 1rem 4rem;
+	}
+
+	@media (min-width: 640px) {
+		.dashboard-home__inner {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	.dashboard-home__header {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+	}
+
+	.dashboard-home__heading {
+		min-width: 0;
+	}
+
+	.dashboard-home__title {
+		margin: 0;
+		font-family: var(--sl-font);
+		font-size: 1.75rem;
+		font-weight: 650;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
+		color: var(--sl-color-white);
+		overflow-wrap: break-word;
+	}
+
+	.dashboard-home__subtitle {
+		margin: 0.375rem 0 0;
+		font-size: 0.9375rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.dashboard-home__stack {
+		display: flex;
+		min-height: 60vh;
+		flex-direction: column;
+		gap: 2rem;
+	}
+
+	/* Author display rules beat the UA [hidden] rule, so the staff-only
+	   frames need their own. */
+	.dashboard-home__stack :global([hidden]) {
+		display: none;
+	}
+
+	.dashboard-home__live {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+		margin-top: 1.5rem;
+	}
+
+	.dashboard-home__signin {
+		display: none;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem 2rem;
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--bento-hairline-strong);
+		border-bottom: 1px solid var(--bento-hairline-strong);
+	}
+
+	/* The public rows (security, kanban, report, graph) read static or
+	   unauthenticated feeds, so anonymous visitors keep them; the staff rows
+	   stay hidden until the staff flag resolves. */
+	.dashboard-home__stack[data-auth='unauthenticated']
+		.dashboard-home__signin {
+		display: flex;
+	}
+
+	/* The stack's gap and the next block's margin add up below it. */
+	.mine {
+		margin: 1.5rem 0 -2rem;
+		overflow: hidden;
+		border: 1px solid var(--ledger-edge);
+		border-radius: var(--ledger-radius);
+		background: var(--ledger-surface);
+	}
+
+	/* A stored member session paints its panel while auth is still out. */
+	:global(html[data-session-hint]:not([data-staff-hint]))
+		.dashboard-home__stack[data-auth='loading']
+		.mine[hidden] {
+		display: block;
+	}
+
+	.mine__title {
+		margin: 0;
+		padding: 0.875rem var(--ledger-pad-x);
+		border-bottom: 1px solid var(--ledger-edge);
+		font-size: 1rem;
+		font-weight: 600;
+		line-height: 1.3;
+		color: var(--sl-color-white);
+	}
+
+	.mine__list {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+		gap: 1px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		background: var(--ledger-line);
+	}
+
+	.mine__list > li {
+		margin: 0;
+		background: var(--ledger-surface);
+	}
+
+	.mine__link {
+		display: flex;
+		align-items: center;
+		gap: 0.875rem;
+		height: 100%;
+		padding: 1rem var(--ledger-pad-x);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.mine__link:hover {
+		background: var(--ledger-hover);
+	}
+
+	.mine__link:focus-visible {
+		outline: 2px solid var(--sl-color-white);
+		outline-offset: -2px;
+	}
+
+	.mine__icon {
+		display: inline-flex;
+		flex: none;
+		color: var(--sl-color-accent-high);
+	}
+
+	.mine__text {
+		display: flex;
+		min-width: 0;
+		flex-direction: column;
+	}
+
+	.mine__label {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.mine__copy {
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.dashboard-home__view-as {
+		min-height: 2.25rem;
+		padding: 0 0.75rem;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: 0.5rem;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: 0.8125rem;
+		white-space: nowrap;
+		cursor: pointer;
+	}
+
+	.dashboard-home__view-as[hidden] {
+		display: none;
+	}
+
+	.dashboard-home__view-as:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+
+	.dashboard-home__view-as:focus-visible {
+		outline: 2px solid var(--sl-color-white);
+		outline-offset: 2px;
+	}
+
+	.dashboard-home__signin-title {
+		margin: 0 0 0.25rem;
+		font-size: 1rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.dashboard-home__signin-copy {
+		margin: 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.dashboard-home__signin-link {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding-inline: 1.25rem;
+		border-radius: 0.5rem;
+		background: var(--sl-color-accent-high);
+		color: var(--sl-color-black);
+		font-size: 0.875rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition: background-color var(--ledger-dur) ease;
+	}
+
+	.dashboard-home__signin-link:hover {
+		background: var(--sl-color-white);
+	}
+
+	.dashboard-home__signin-link:focus-visible {
+		outline: 2px solid var(--sl-color-white);
+		outline-offset: 2px;
+		transition: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.dashboard-home__signin-link {
+			transition: none;
+		}
+	}
+</style>

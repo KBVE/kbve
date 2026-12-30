@@ -1,0 +1,24 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { ReactListingPage } from '../../components/listing/ReactListingPage';
+import { ListingExtras } from '../../components/listing/ListingExtras';
+import { ListingRelated } from '../../components/listing/ListingRelated';
+---
+
+<!-- One shell for every /s/<key>: discordsh-web serves it for each key and
+     writes the listing's own title and preview tags into its head. -->
+<Layout
+	title="Listing | Discord.sh"
+	runtime={false}
+	description="A Discord server or bot listed on Discord.sh.">
+	<main class="dsl-main">
+		<!-- discordsh-web writes the listing here, and that HTML is the page.
+		     The islands below render nothing of their own: they fill its
+		     [data-slot]s, and write the listing here only when the server
+		     could not. -->
+		<div class="dsl-ssr" data-listing-ssr></div>
+		<ReactListingPage client:idle />
+		<ListingExtras client:idle />
+		<ListingRelated client:visible={{ rootMargin: '400px' }} />
+	</main>
+</Layout>

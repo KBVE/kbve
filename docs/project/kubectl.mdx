@@ -21,28 +21,33 @@ jsonld:
           answer: The image tag is pinned across every manifest listed in the deployment_yamls frontmatter field, and all of them auto-bump on each publish via the post-publish version sync.
 pipeline: docker
 app_name: kbve-kubectl
-version: "0.1.10"
+version: "0.1.15"
 source_path: services/kubectl
 version_toml: services/kubectl/version.toml
 version_target: services/kubectl/Cargo.toml
 runner: arc-runner-set
-image: kbve/kubectl
+image: ghcr.io/kbve/kbve/kubectl
 deployment_yamls:
-    - apps/kube/kubevirt/autologon/job.yaml
-    - apps/kube/kubevirt/autologon/scaled-job.yaml
-    - apps/kube/kubevirt/runner/job.yaml
-    - apps/kube/kubevirt/runner/scaled-job.yaml
-    - apps/kube/kubevirt/keda/scaled-jobs.yaml
-    - apps/kube/agones/factorio/manifests/rotation-deployment.yaml
-    - apps/kube/agones/palworld/manifests/rotation-deployment.yaml
-    - apps/kube/agones/palworld/jobs/config-restart-job.yaml
-    - apps/kube/namespace/manifests/pod-gc-cronjob.yaml
-    - apps/kube/ca-staleness-monitor/manifests/ca-staleness-monitor.yaml
-    - apps/kube/crossplane/providers/s3-healthcheck-cronjob.yaml
-    - apps/kube/github/runners/manifests/runner-reaper.yaml
-    - apps/kube/forgejo/manifest/forgejo-oauth-register-job.yaml
-    - apps/kube/kilobase/manifests/backup-restore-test.yaml
-    - apps/kube/kilobase/manifests/backup-watchdog.yaml
+    - kube/kubevirt/autologon/scaled-job.yaml
+    - kube/kubevirt/keda/scaled-jobs.yaml
+    - kube/agones/factorio/manifests/rotation-deployment.yaml
+    - kube/agones/palworld/manifests/rotation-deployment.yaml
+    - kube/agones/palworld/jobs/config-restart-job.yaml
+    - kube/namespace/manifests/pod-gc-cronjob.yaml
+    - kube/ca-staleness-monitor/manifests/ca-staleness-monitor.yaml
+    - kube/crossplane/providers/s3-healthcheck-cronjob.yaml
+    - kube/forgejo/manifests/forgejo-oauth-register-job.yaml
+    - kube/kilobase/manifests/backup-restore-test.yaml
+    - kube/kilobase/manifests/backup-watchdog.yaml
+    # Five that referenced the image without being listed here, so a deploy
+    # repointed fifteen of twenty manifests and left these on ghcr with nothing
+    # to show for it. tools/version-sync now fails rather than half-migrating.
+    - kube/agones/palworld/parked/gameserver-reaper.yaml
+    - kube/agones/rows-tenants/chuckrpg-beta/manifests/fleet.yaml
+    - kube/agones/rows-tenants/chuckrpg-prod/manifests/fleet.yaml
+    - kube/virt-api-cert-watchdog/manifests/virt-api-cert-watchdog.yaml
+    - kube/kubevirt/runner/scaled-job.yaml
+    - kube/forgejo/manifests/dashboard-read-token.yaml
 has_test: true
 e2e_name: kubectl-e2e
 test_framework: typescript
@@ -71,12 +76,9 @@ bento:
         end-to-end on rust:alpine so the binary has zero glibc dependencies, it
         replaces the distroless kubectl image that lacks /bin/sh.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/kubectl
-          primary: true
-          external: true
         - label: CLI
           href: "#overview"
+          primary: true
         - label: Usage
           href: "#usage"
     aside:
@@ -93,7 +95,7 @@ bento:
     stats:
         - { label: App, value: kbve-kubectl, icon: box }
         - { label: Base, value: Alpine + musl, icon: package }
-        - { label: Image, value: kbve/kubectl, icon: box }
+        - { label: Image, value: kubectl, icon: box }
         - { label: CLI, value: Rust, icon: rust }
     features:
         - title: Shell-capable image
@@ -107,14 +109,14 @@ bento:
           body: Runs commands inside a KubeVirt VM via the QEMU Guest Agent.
         - title: rotate-gameserver
           icon: gears
-          body: Rolls an Agones GameServer when its desired image drifts from the running pod (delete-only; ArgoCD recreates).
+          body: Rolls an Agones GameServer when its desired image drifts from the running pod (delete-only; ArgoCD recreates), once or in a --watch loop, with an optional save backup first.
         - title: Pinned across manifests
           icon: deploy
           body: One image tag is kept in sync across every manifest in the deployment_yamls field via the post-publish version sync.
     related:
         - title: Aria2 Proxy
           href: /project/aria2-proxy/
-          copy: Download-proxy image used alongside kubectl in KubeVirt provisioning.
+          copy: Download-proxy image built for KubeVirt provisioning, now retired from the cluster.
           icon: box
     features_eyebrow: What it gives you
     features_heading: Features
@@ -123,6 +125,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -137,7 +140,8 @@ Alpine-based kubectl image with a static musl Rust CLI wrapper for KubeVirt VM m
 | `kbve-kubectl info` | Print version and check available tools |
 | `kbve-kubectl run <script>` | Execute a shell script (passthrough to `/bin/sh`) |
 | `kbve-kubectl guest-exec --vm <name> --command <cmd>` | Run a command inside a KubeVirt VM via QEMU Guest Agent |
-| `kbve-kubectl rotate-gameserver --namespace <ns> --gameserver <name>` | Roll an Agones GameServer when its desired image drifts from the running pod image (delete-only; ArgoCD recreates) |
+| `kbve-kubectl rotate-gameserver --namespace <ns> --gameserver <name>` | Roll an Agones GameServer when its desired image drifts from the running pod image (delete-only; ArgoCD recreates); `--watch` keeps checking every `--interval` seconds, `--backup` archives the world save first |
+| `kbve-kubectl restart-gameserver --namespace <ns> --gameserver <name>` | Restart a GameServer unconditionally (optional backup, delete, wait for Ready) for config or env changes that leave the image tag unchanged |
 
 ### Bundled Tools
 
@@ -147,6 +151,7 @@ Alpine-based kubectl image with a static musl Rust CLI wrapper for KubeVirt VM m
 | `cmctl` | cert-manager CLI (static binary) — `cmctl renew` to force a Certificate re-issue |
 | `curl` | HTTP requests |
 | `jq` | JSON processing |
+| `bash`, `coreutils`, `openssl` | Scripting and certificate checks |
 | `/bin/sh` | Shell script execution (Alpine ash) |
 | `kbve-kubectl` | Static musl Rust CLI |
 
@@ -157,7 +162,7 @@ Alpine-based kubectl image with a static musl Rust CLI wrapper for KubeVirt VM m
 ```yaml
 containers:
     - name: task
-      image: ghcr.io/kbve/kubectl:0.1.0
+      image: ghcr.io/kbve/kbve/kubectl:<version>
       command: ['/bin/sh', '/scripts/my-script.sh']
 ```
 
@@ -167,9 +172,8 @@ The image is pinned across every manifest in the `deployment_yamls` field above,
 
 | Manifest | Job | Pattern |
 |---|---|---|
-| `apps/kube/kubevirt/autologon/job.yaml` | KubeVirt Windows autologon setup | One-shot Job, kubectl + virtctl |
-| `apps/kube/kubevirt/runner/job.yaml` | KubeVirt runner orchestration | One-shot Job, kubectl + virtctl |
-| `apps/kube/agones/factorio/manifests/rotation-cronjob.yaml` | Factorio GameServer rotator + watchdog | CronJob every 2 min, invokes `kbve-kubectl rotate-gameserver` to (a) compare `gs.spec.image` vs `pod.spec.image` and delete the GameServer on drift, and (b) detect `state=Unhealthy` with a missing pod and delete the stuck GameServer so ArgoCD selfHeal recreates from the spec |
+| `kube/kubevirt/autologon/scaled-job.yaml` | KubeVirt Windows autologon setup | KEDA ScaledJob, once per VM boot: a shell script driving `kubectl get` / `kubectl exec` |
+| `kube/agones/factorio/manifests/rotation-deployment.yaml` | Factorio GameServer rotator + watchdog | Long-running Deployment, `kbve-kubectl rotate-gameserver --watch --interval=15` to (a) compare `gs.spec.image` vs `pod.spec.image` and delete the GameServer on drift, and (b) detect `state=Unhealthy` with a missing pod and delete the stuck GameServer so ArgoCD selfHeal recreates from the spec |
 
 When a new behavior needs to land across all rotator and KubeVirt jobs (RCON-aware save-flush probes, Agones SDK Health calls, retry-with-backoff, ConfigMap-driven rotation policy), extend the Rust CLI in `services/kubectl/src/`, bump `version.toml`, and every manifest above auto-bumps via the post-publish sync.
 
@@ -178,7 +182,7 @@ Or using the Rust CLI directly:
 ```yaml
 containers:
     - name: task
-      image: ghcr.io/kbve/kubectl:0.1.0
+      image: ghcr.io/kbve/kbve/kubectl:<version>
       command: ['kbve-kubectl', 'guest-exec']
       args: ['--vm', 'windows-builder', '--command', 'powershell.exe']
 ```
@@ -188,10 +192,12 @@ GameServer rotator using the Rust CLI directly:
 ```yaml
 containers:
     - name: rotator
-      image: ghcr.io/kbve/kubectl:0.1.2
+      image: ghcr.io/kbve/kbve/kubectl:<version>
       command:
           - kbve-kubectl
           - rotate-gameserver
+          - --watch
+          - --interval=15
           - --namespace=factorio
           - --gameserver=factorio
           - --container=factorio
@@ -201,3 +207,9 @@ containers:
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

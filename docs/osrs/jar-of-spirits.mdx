@@ -1,0 +1,66 @@
+---
+title: Jar of spirits | OSRS Price Data
+template: splash
+description: "Jar of spirits: How does someone jar this? High alch: 1 GP, GE limit: 4."
+osrs:
+  id: 25521
+  name: Jar of spirits
+  slug: jar-of-spirits
+  examine: How does someone jar this?
+  members: true
+  icon: Jar of spirits.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 4
+  drop_table:
+    sources:
+      - source: Phantom Muspah
+        combat_level: 881
+        quantity: "1"
+        rarity: 1/2500
+        members_only: true
+  related_items:
+    - item_id: 25522
+      item_name: Phantom Muspah (boss)
+      slug: phantom-muspah-boss
+      relationship: product
+      description: POH trophy made from this jar
+  market_strategy:
+    notes:
+      - Phantom Muspah rare drop
+      - Used for POH trophy
+      - 1/2500 rate from boss
+      - Collection log slot
+  history:
+    - date: "2023-01-25"
+      update: Phantom Muspah
+      description: Item released alongside the Phantom Muspah boss.
+    - date: "2024-09-25"
+      update: Varlamore
+      description: Inventory icon adjusted.
+  about: The Jar of spirits is a rare drop from the Phantom Muspah used with a mahogany plank to craft a boss trophy in the Achievement Gallery.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2023-01-25"
+    update: Phantom Muspah
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.04
+    options:
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

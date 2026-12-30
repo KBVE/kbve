@@ -1,0 +1,91 @@
+---
+import { getCollection } from 'astro:content';
+import { deriveCategories, pipelineToRegistry } from './projectTags';
+
+interface Props {
+	backdrop: string;
+}
+
+const { backdrop } = Astro.props;
+
+const entries = (await getCollection('project')).filter((entry) => {
+	const data = entry.data as Record<string, any>;
+	return entry.id !== 'index' && data.title && !data.sidebar?.hidden;
+});
+
+let active = 0;
+let games = 0;
+let packages = 0;
+for (const entry of entries) {
+	const data = entry.data as Record<string, any>;
+	if (data.status === 'active') active++;
+	const categories = deriveCategories({
+		tags: data.tags as string[] | undefined,
+		pipeline: data.pipeline as string | undefined,
+		hasPackage: Boolean(data.package_name ?? data.pypi_name),
+	});
+	if (categories.includes('game')) games++;
+	const pkg = data.package_name ?? data.pypi_name ?? data.app_name;
+	if (pipelineToRegistry(data.pipeline as string | undefined) && pkg) packages++;
+}
+
+const stats = [
+	{ label: 'Projects', value: entries.length, icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z' },
+	{ label: 'Active', value: active, icon: 'M22 12h-4l-3 9L9 3l-3 9H2' },
+	{ label: 'Games', value: games, icon: 'M6 11h4M8 9v4M15 12h.01M18 10h.01M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.9 8.1A2.5 2.5 0 0 0 4.28 19.5c.95 0 1.83-.54 2.26-1.39L7.5 16h9l.96 2.11a2.5 2.5 0 0 0 2.26 1.39 2.5 2.5 0 0 0 2.48-2.81l-.9-8.1A4 4 0 0 0 17.32 5z' },
+	{ label: 'Published packages', value: packages, icon: 'M16.5 9.4 7.55 4.24M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96 12 12.01l8.73-5.05M12 22.08V12' },
+];
+
+const jumps = [
+	{ href: '#projects', label: 'Projects' },
+	{ href: '#packages', label: 'Packages' },
+	{ href: '#discuss', label: 'Discuss' },
+];
+---
+
+<section
+	class="bento-hero bento-section not-content"
+	aria-label="KBVE projects"
+	style={`--bento-hero-bg: url('${backdrop}')`}>
+	<div class="bento-hero__bg" aria-hidden="true"></div>
+	<div class="bento-hero__frame bento-frame">
+		<div class="bento-board bento-board--hero">
+			<div class="bento-cell bento-hero-copy bento-card bento-card--glass">
+				<span class="bento-badge bento-chip">
+					<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" /></svg>
+					<span>kbve projects</span>
+				</span>
+				<h1 class="bento-title">
+					Everything we build,
+					<span class="bento-title__accent">in one place.</span>
+				</h1>
+				<p class="bento-lede">
+					Games, services, crates and tools from the KBVE monorepo, each
+					with its own docs.
+				</p>
+				<div class="bento-cta">
+					<a class="bento-btn bento-btn--primary" href="#projects">
+						Browse projects
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
+					</a>
+					<a class="bento-btn bento-btn--ghost" href="#packages">Packages</a>
+					<a class="bento-btn bento-btn--ghost" href="/git/">Source</a>
+				</div>
+			</div>
+
+			{stats.map((s) => (
+				<div class="bento-cell bento-stat bento-card bento-card--glass bento-card--interactive">
+					<span class="bento-icon-tile">
+						<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={s.icon} /></svg>
+					</span>
+					<span class="bento-stat__value">{s.value}</span>
+					<span class="bento-stat__label">{s.label}</span>
+				</div>
+			))}
+		</div>
+
+		<nav class="bento-jump" aria-label="On this page">
+			{jumps.map((j) => <a class="bento-chip" href={j.href}>{j.label}</a>)}
+		</nav>
+	</div>
+</section>

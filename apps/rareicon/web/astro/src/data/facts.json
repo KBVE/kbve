@@ -1,0 +1,207 @@
+{
+  "tagline_key": "front.tagline",
+  "modes": [
+    {
+      "ref": "alone",
+      "name_key": "front.alone",
+      "note_key": "front.alone_note",
+      "browser": true,
+      "steam": true,
+      "needs_host": true
+    },
+    {
+      "ref": "realm",
+      "name_key": "front.realm",
+      "note_key": "front.realm_note",
+      "browser": true,
+      "steam": true,
+      "needs_host": false
+    },
+    {
+      "ref": "lobby",
+      "name_key": "front.lobby",
+      "note_key": "front.lobby_note",
+      "browser": false,
+      "steam": true,
+      "needs_host": true
+    },
+    {
+      "ref": "war",
+      "name_key": "front.war",
+      "note_key": "front.war_note",
+      "browser": false,
+      "steam": true,
+      "needs_host": true
+    },
+    {
+      "ref": "museum",
+      "name_key": "front.museum",
+      "note_key": "front.museum_note",
+      "browser": true,
+      "steam": true,
+      "needs_host": false
+    }
+  ],
+  "lobby": {
+    "fewest_seats": 2,
+    "most_seats": 8
+  },
+  "war_sim": {
+    "sides": 2,
+    "squads_per_side": 6,
+    "bodies_per_squad": 5,
+    "generals_per_side": 3
+  },
+  "professions": [
+    {
+      "ref": "alchemy",
+      "name": "Alchemy"
+    },
+    {
+      "ref": "carpentry",
+      "name": "Carpentry"
+    },
+    {
+      "ref": "cooking",
+      "name": "Cooking"
+    },
+    {
+      "ref": "enchanting",
+      "name": "Enchanting"
+    },
+    {
+      "ref": "farming",
+      "name": "Farming"
+    },
+    {
+      "ref": "fishing",
+      "name": "Fishing"
+    },
+    {
+      "ref": "foraging",
+      "name": "Foraging"
+    },
+    {
+      "ref": "leatherworking",
+      "name": "Leatherworking"
+    },
+    {
+      "ref": "mining",
+      "name": "Mining"
+    },
+    {
+      "ref": "smithing",
+      "name": "Smithing"
+    },
+    {
+      "ref": "swordsmanship",
+      "name": "Swordsmanship"
+    },
+    {
+      "ref": "thievery",
+      "name": "Thievery"
+    },
+    {
+      "ref": "wandcraft",
+      "name": "Sorcery"
+    },
+    {
+      "ref": "woodcutting",
+      "name": "Woodcutting"
+    }
+  ],
+  "callings": [
+    {
+      "ref": "engineer",
+      "name": "Engineer"
+    },
+    {
+      "ref": "mage",
+      "name": "Mage"
+    },
+    {
+      "ref": "paladin",
+      "name": "Paladin"
+    },
+    {
+      "ref": "scout",
+      "name": "Scout"
+    },
+    {
+      "ref": "soldier",
+      "name": "Soldier"
+    }
+  ],
+  "steam_apps": [
+    {
+      "app_id": 2238370,
+      "role": "full",
+      "free": false,
+      "platforms": [
+        "windows",
+        "linux",
+        "macos-arm64"
+      ]
+    },
+    {
+      "app_id": 3791950,
+      "role": "demo",
+      "free": true,
+      "platforms": [
+        "windows",
+        "linux",
+        "macos-arm64"
+      ]
+    }
+  ],
+  "realm": {
+    "ref": "rareicon",
+    "primary": "#597ab4",
+    "secondary": "#cdae71",
+    "tertiary": "#414e6c"
+  },
+  "relics": [
+    {
+      "item_ref": "sigil-of-the-shade",
+      "term_ref": "ghost",
+      "variant_ref": "outline",
+      "name": "Sigil of the Shade",
+      "found_key": "relic.found.scribed"
+    },
+    {
+      "item_ref": "sigil-of-the-tide",
+      "term_ref": "jellyfish",
+      "variant_ref": "mdi",
+      "name": "Sigil of the Tide",
+      "found_key": "relic.found.scribed"
+    },
+    {
+      "item_ref": "sigil-of-the-magus",
+      "term_ref": "magic-stick",
+      "variant_ref": "solar",
+      "name": "Sigil of the Magus",
+      "found_key": "relic.found.scribed"
+    },
+    {
+      "item_ref": "sigil-of-the-bulwark",
+      "term_ref": "shield-solar",
+      "variant_ref": "solar",
+      "name": "Sigil of the Bulwark",
+      "found_key": "relic.found.scribed"
+    },
+    {
+      "item_ref": "sigil-of-the-spider",
+      "term_ref": "spider",
+      "variant_ref": "mdi",
+      "name": "Sigil of the Spider",
+      "found_key": "relic.found.scribed"
+    },
+    {
+      "item_ref": "sigil-of-crossed-blades",
+      "term_ref": "sword-cross",
+      "variant_ref": "mdi",
+      "name": "Sigil of Crossed Blades",
+      "found_key": "relic.found.scribed"
+    }
+  ]
+}

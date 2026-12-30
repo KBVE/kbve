@@ -1,0 +1,169 @@
+---
+import StaffGate from '@/components/dashboard/StaffGate.astro';
+import ReelDiagnostics from '@/components/media/ReelDiagnostics.astro';
+import ReelFind from '@/components/media/ReelFind.astro';
+import ReelHead from '@/components/media/ReelHead.astro';
+import { BLANK, HEALTH_CELLS } from '@/components/media/reelHealth';
+import './reel.css';
+---
+
+<div class="bd rl not-content">
+	<ReelHead
+		title="Reel"
+		lede="Fetch a torrent, stream it, save the files. Cache clears itself after 6 idle hours."
+		icon="video"
+		link={{ href: '/media/live/', label: 'Live channel' }}>
+		<dl class="rl-pulse" data-reel-health>
+			{
+				HEALTH_CELLS.map(([id, label]) => (
+					<div class="rl-pulse__item" data-rl-stat={id}>
+						<dt class="rl-pulse__label">{label}</dt>
+						<dd class="rl-pulse__value" data-v>
+							{BLANK}
+						</dd>
+						<dd class="rl-pulse__note" data-n />
+					</div>
+				))
+			}
+		</dl>
+	</ReelHead>
+
+	<StaffGate noun="reels" refusedBy="Reel">
+		<section class="bento-section" aria-label="Player">
+			<div class="bento-frame bento-frame--fluid">
+				<div class="bento-board rl-watch" data-reel-player>
+					<div class="bento-cell rl-cell rl-stage" data-pl-cell>
+						<div class="reel-player__stage">
+							<video controls playsinline class="reel-player__video"></video>
+							<button
+								type="button"
+								class="reel-player__btn reel-player__theater-toggle"
+								aria-pressed="false"
+								title="Theater mode"
+								hidden
+								data-act="theater">
+								Theater
+							</button>
+							<div class="reel-player__badge" hidden data-pl-badge>
+								<span data-pl-badge-text></span>
+								<span data-pl-badge-count></span>
+							</div>
+							<div class="reel-player__overlay" data-pl-overlay>
+								<p data-pl-o-state>Ready</p>
+								<p class="reel-player__meta" hidden data-pl-o-name></p>
+								<p class="reel-player__error" hidden data-pl-o-error></p>
+								<p class="reel-player__meta" hidden data-pl-o-status></p>
+								<p class="reel-player__meta" data-pl-o-pick>Pick a reel below to start watching.</p>
+								<button type="button" class="reel-player__btn" hidden data-act="play">Play</button>
+							</div>
+						</div>
+					</div>
+					<aside class="bento-cell rl-cell rl-side" aria-label="Playback">
+						<div class="rl-side__scroll">
+							<p class="rl-error rl-error--warn" hidden data-pl-notice></p>
+							<p class="rl-note" data-pl-choices-empty>
+								Quality, audio and subtitle choices show here once a reel plays.
+							</p>
+							<div class="reel-player__choices" hidden data-pl-choices>
+								<label class="reel-player__choice reel-player__choice--wide" hidden data-pl-ep-wrap>
+									<span>Episode</span>
+									<select class="rl-input" data-pl-ep></select>
+								</label>
+								<label class="reel-player__choice" hidden data-pl-q-wrap>
+									<span>Quality</span>
+									<select class="rl-input" data-pl-q></select>
+								</label>
+								<label class="reel-player__choice" hidden data-pl-a-wrap>
+									<span>Audio</span>
+									<select class="rl-input" data-pl-a></select>
+								</label>
+								<label class="reel-player__choice" hidden data-pl-s-wrap>
+									<span>Subtitles</span>
+									<select class="rl-input" data-pl-s></select>
+								</label>
+								<div
+									class="reel-player__choice reel-player__sync"
+									role="group"
+									aria-label="Subtitle timing"
+									hidden
+									data-pl-sync>
+									<span aria-live="polite" data-pl-shift>Timing in sync</span>
+									<div>
+											<button type="button" class="bd-btn" data-shift="-1" title="Show subtitles 1 s earlier">−1</button>
+											<button type="button" class="bd-btn" data-shift="-0.1" title="Show subtitles 0.1 s earlier">−0.1</button>
+											<button type="button" class="bd-btn" data-shift="0.1" title="Show subtitles 0.1 s later">+0.1</button>
+											<button type="button" class="bd-btn" data-shift="1" title="Show subtitles 1 s later">+1</button>
+										<button type="button" class="bd-btn" data-shift="0" title="Put the subtitles back where they were">Reset</button>
+									</div>
+								</div>
+							</div>
+							<section class="rl-clip" hidden aria-labelledby="rl-clip-title" data-pl-clip>
+								<h2 class="bd-head__title" id="rl-clip-title">Clip</h2>
+								<div class="rl-head__links">
+									<button type="button" class="bd-btn" data-clip="from" aria-keyshortcuts="I" title="Start the clip here (I)">Mark in</button>
+									<button type="button" class="bd-btn" data-clip="to" aria-keyshortcuts="O" title="End the clip here (O)">Mark out</button>
+									<button type="button" class="bd-btn" disabled data-clip="save">Save clip</button>
+								</div>
+								<p class="rl-note" aria-live="polite" data-pl-clip-note></p>
+							</section>
+							<section class="rl-files" aria-labelledby="rl-files-title">
+								<div class="rl-h">
+									<h2 class="bd-head__title" id="rl-files-title">Files</h2>
+									<button
+										type="button"
+										class="bd-btn"
+										title="Zipped on the fly: no re-compression, no wait."
+										hidden
+										data-pl-zip>
+									</button>
+								</div>
+								<p class="rl-note" data-pl-files-note>Pick a reel in the library to list its files.</p>
+								<p class="rl-error" role="alert" hidden data-pl-files-error></p>
+								<ul class="rl-list rl-files__list" hidden data-pl-files-list></ul>
+							</section>
+							<ReelDiagnostics />
+						</div>
+					</aside>
+				</div>
+			</div>
+		</section>
+
+		<section class="bento-section" aria-labelledby="rl-library-title">
+			<div class="bento-frame bento-frame--fluid">
+				<div class="bento-board">
+					<div class="bento-cell rl-cell rl-library" data-reel-library>
+						<div class="rl-h">
+							<h2 class="bd-head__title" id="rl-library-title">Library</h2>
+							<button type="button" class="bd-btn" aria-busy="false" disabled data-lib-refresh>Refresh</button>
+						</div>
+						<p class="rl-error" role="alert" hidden data-lib-error></p>
+						<div aria-hidden="true" data-lib-wait>
+							<div class="rl-sk"></div>
+							<div class="rl-sk"></div>
+						</div>
+						<div class="rl-empty" hidden data-lib-empty>
+							<strong>Nothing cached</strong>
+							<p>
+								Find something below, or paste a magnet link or a .torrent URL. It stays available for six
+								idle hours, then clears itself.
+							</p>
+						</div>
+						<ul class="rl-list" aria-busy="false" data-lib-list></ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
+		<section class="bento-section" aria-labelledby="rl-find-title">
+			<div class="bento-frame bento-frame--fluid">
+				<div class="bento-board">
+					<ReelFind />
+				</div>
+			</div>
+		</section>
+	</StaffGate>
+</div>
+
+<script>
+	void import('./reelHealthMount');
+</script>

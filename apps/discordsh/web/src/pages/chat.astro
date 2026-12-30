@@ -1,0 +1,38 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import '@kbve/astro/components/chat/chat.css';
+import AstroChatRoom from '@kbve/astro/components/chat/AstroChatRoom.astro';
+
+// The kbve.com room, not a second one: one network, one #general, one bridge
+// to Discord, so a conversation is never split across two sites.
+const WS_URL = 'wss://chat.kbve.com/ws';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Chat',
+		description: 'Live chat with the Discord.sh and KBVE community.',
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<div class="dsh-chat-page not-content">
+		<AstroChatRoom wsUrl={WS_URL} />
+	</div>
+	<script>
+		import '../lib/chat-host';
+	</script>
+</StarlightPage>
+
+<style is:global>
+	.dsh-chat-page {
+		display: flex;
+		height: calc(100dvh - var(--sl-nav-height));
+		min-height: 28rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+</style>

@@ -1,0 +1,96 @@
+---
+title: Mithril thrownaxe | OSRS Price Data
+template: splash
+description: "Mithril thrownaxe is a members weapon slot item requiring 20 Ranged. High alch: 42 GP, GE limit: 7,000."
+osrs:
+  id: 803
+  name: Mithril thrownaxe
+  slug: mithril-thrownaxe
+  examine: A finely balanced throwing axe.
+  members: true
+  icon: Mithril thrownaxe.png
+  value: 70
+  lowalch: 28
+  highalch: 42
+  limit: 7000
+  material:
+    type: mithril
+    tier: mid
+  equipment:
+    slot: weapon
+    weapon_type: thrown
+    attack_speed: 5
+    weight: 0
+    requirements:
+      ranged: 20
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 12
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 16
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Authentic Throwing Weapons
+      location: Ranging Guild
+      price: 91
+      stock: 600
+      currency: Coins
+  related_items:
+    - name: Steel thrownaxe
+      relationship: downgrade
+    - name: Adamant thrownaxe
+      relationship: upgrade
+  about: "Mithril thrownaxe is a members-only thrown ranged weapon requiring 20 Ranged. Mid-tier projectile sold from the Ranging Guild's Authentic Throwing Weapons shop."
+  market_strategy:
+    notes:
+      - Constant supply from the Ranging Guild shop (600 stock, fast restock) caps price near shop value.
+      - 7,000/4h GE buy limit suits bulk flipping during PvP/Slayer events.
+      - High alch value below GE price — never alch.
+  trading_tips:
+    - Buy from Ranging Guild shop for higher margin than GE if you don't need GE-volume fills.
+    - Watch ranged training meta (e.g., thrown weapon buffs) for short-term price moves.
+  history:
+    - date: "2003-12-01"
+      description: Added to the RuneScape 2 Beta cache.
+    - date: "2004-01-21"
+      description: Became obtainable in the RuneScape 2 Beta.
+    - date: "2004-03-29"
+      description: Permanently available with the launch of RuneScape 2.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2004-03-29"
+    update: RuneScape 2 launch
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

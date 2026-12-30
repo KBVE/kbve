@@ -1,0 +1,84 @@
+---
+import { AlertCircle, MailCheck } from 'lucide-react';
+import { UNCONFIRMED, forgotHref, newLinkHref } from '@kbve/astro/auth/confirmLink';
+import { ALL_PROVIDERS, PROVIDERS } from '@kbve/astro/auth/providers';
+import { PROVIDER_ICONS } from '@kbve/astro/icons';
+import ReactLogin from './ReactLogin.tsx';
+import { prepaint } from '@kbve/astro/scope/dom';
+
+const providers = ALL_PROVIDERS.map((id) => ({ id, label: PROVIDERS[id].label, Icon: PROVIDER_ICONS[id] }));
+
+const early = prepaint((apply, root) => {
+  const mode = new URLSearchParams(location.search).get('mode') === 'register' ? 'register' : 'signin';
+  apply(root, { state: 'idle', mode, link: 'none' });
+});
+---
+
+<div class="hm-login" data-scope="login" data-state="idle" data-mode="signin">
+  <ReactLogin client:only="react" />
+
+  <header class="hm-login-head">
+    <h1 data-when="mode:signin">Sign in to Herbmail</h1>
+    <h1 data-when="mode:register" hidden>Make your address</h1>
+    <p>One KBVE account. Your username becomes your address.</p>
+  </header>
+
+  <div class="hm-login-sent" role="status" data-when="sent" hidden>
+    <MailCheck size={28} aria-hidden="true" />
+    <h2>Check your email</h2>
+    <p>We sent a link to <strong data-bind="sent-to"></strong>. Open it on this device to finish.</p>
+  </div>
+
+  <div class="hm-providers" data-when="idle busy error">
+    {
+      providers.map(({ id, label, Icon }) => (
+        <button type="button" class="hm-provider" data-action="oauth" data-value={id} disabled>
+          <Icon width={20} height={20} aria-hidden="true" />
+          <span>Continue with {label}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="hm-or" data-when="idle busy error"><span>or with email</span></div>
+
+  <div class="hm-tabs hm-login-tabs" role="tablist" aria-label="Email" data-when="idle busy error">
+    <button type="button" role="tab" class="hm-tab" data-action="mode" data-pick="mode" data-value="signin" disabled>Sign in</button>
+    <button type="button" role="tab" class="hm-tab" data-action="mode" data-pick="mode" data-value="register" disabled>Create account</button>
+  </div>
+
+  <form class="hm-login-form" method="post" data-action="password" data-when="idle busy error" novalidate>
+    <label class="hm-field">
+      <span>Email</span>
+      <input name="email" type="email" autocomplete="email" required spellcheck="false" />
+    </label>
+    <label class="hm-field" data-when="mode:register" hidden>
+      <span>Username</span>
+      <span class="hm-field-addr">
+        <input name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z][A-Za-z0-9_]{2,23}" spellcheck="false" autocapitalize="off" />
+        <span>@herbmail.com</span>
+      </span>
+    </label>
+    <label class="hm-field">
+      <span>Password</span>
+      <input name="password" type="password" autocomplete="current-password" required minlength="8" />
+    </label>
+    <label class="hm-field" data-when="mode:register" hidden>
+      <span>Password again</span>
+      <input name="confirm" type="password" autocomplete="new-password" minlength="8" />
+    </label>
+
+    <div class="hm-captcha" data-captcha></div>
+
+    <div class="hm-alert hm-alert-error" role="alert" data-when="error" hidden>
+      <AlertCircle size={16} aria-hidden="true" />
+      <span><span data-bind="error"></span>{' '}<span data-when="link:offer" hidden><a href={forgotHref('herbmail')}>{UNCONFIRMED.reset}</a>.<br />{UNCONFIRMED.keepLead}{' '}<a href={newLinkHref('herbmail')}>{UNCONFIRMED.keep}</a>.</span></span>
+    </div>
+
+    <button type="submit" class="hm-btn hm-btn-accent hm-login-submit" data-submit disabled>
+      <span data-bind="submit">Sign in</span>
+    </button>
+    <p class="hm-login-forgot" data-when="mode:signin"><a href={forgotHref('herbmail')}>Forgot your password?</a></p>
+  </form>
+</div>
+<script is:inline set:html={early} />

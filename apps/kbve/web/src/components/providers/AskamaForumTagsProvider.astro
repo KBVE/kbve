@@ -1,0 +1,31 @@
+---
+// Tags index served by services/forum at /forum/tags.
+// Askama placeholders consumed by ForumTagsIndexTemplate:
+//   {{ tags_html }}    — server-composed list of tag cards
+//   {{ tag_count }}    — total active tag count
+import '@/components/forum/forum.css';
+---
+
+<div class="bd fo not-content">
+	<section class="bento-section" aria-labelledby="fo-title">
+		<div class="bento-frame">
+			<header class="fo-head">
+				<nav class="fo-crumbs" aria-label="Breadcrumb">
+					<a href="/forum/">Forum</a>
+					<span aria-hidden="true">/</span>
+					<span aria-current="page">Tags</span>
+				</nav>
+				<h1 class="bento-title" id="fo-title">Tags</h1>
+				<p class="bento-lede">
+					{`{{ tag_count }}`} in use. A #hashtag in a thread makes one.
+				</p>
+			</header>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="All tags">
+		<div class="bento-frame">
+			<div class="fo-taggrid" set:html={`{{ tags_html|safe }}`} />
+		</div>
+	</section>
+</div>

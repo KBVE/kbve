@@ -1,0 +1,97 @@
+---
+title: Snapdragon potion (unf) | OSRS Price Data
+template: splash
+description: "Snapdragon potion (unf): I need another ingredient to finish this Snapdragon potion. High alch: 35 GP, GE limit: 10,000."
+osrs:
+  id: 3004
+  name: Snapdragon potion (unf)
+  slug: snapdragon-potion-unf
+  examine: I need another ingredient to finish this Snapdragon potion.
+  members: true
+  icon: Snapdragon potion (unf).png
+  value: 59
+  lowalch: 23
+  highalch: 35
+  limit: 10000
+  material:
+    type: potion-base
+    tier: high
+  potion:
+    doses: 0
+    herblore_level: 63
+    herblore_xp: 0
+    effect: unfinished base for Super restore
+  recipes:
+    - skill: herblore
+      level: 63
+      xp: 0
+      materials:
+        - item_name: Snapdragon
+          item_id: 3000
+          quantity: 1
+        - item_name: Vial of water
+          item_id: 227
+          quantity: 1
+      product: Snapdragon potion (unf)
+      product_id: 3004
+    - skill: herblore
+      level: 63
+      xp: 142.5
+      materials:
+        - item_name: Snapdragon potion (unf)
+          item_id: 3004
+          quantity: 1
+        - item_name: Red spiders' eggs
+          item_id: 223
+          quantity: 1
+      product: Super restore(3)
+      product_id: 3026
+  related_items:
+    - item_id: 3000
+      item_name: Snapdragon
+      slug: snapdragon
+      relationship: component
+      description: Herb ingredient
+    - item_id: 223
+      item_name: Red spiders' eggs
+      slug: red-spiders-eggs
+      relationship: component
+      description: Secondary for super restore
+    - item_id: 3024
+      item_name: Super restore(4)
+      slug: super-restore-4
+      relationship: product
+      description: Final potion product
+  about: Unfinished Snapdragon potion, the base used to brew Super restore at 63 Herblore.
+  history:
+    - date: "2016-04-15"
+      update: Bank Placeholders
+      description: Bank placeholder functionality added.
+    - date: "2014-05-01"
+      update: Rename Update
+      description: Renamed from "Unfinished potion" to current name.
+    - date: "2004-10-26"
+      update: Herblore Tweaks
+      description: '"Empty" option added.'
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "27 Jul 2004"
+    update: Agility, Potions and Parties!
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.056
+    options: [Empty, Drop]
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

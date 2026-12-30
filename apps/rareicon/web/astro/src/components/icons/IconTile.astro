@@ -1,0 +1,20 @@
+---
+// The one tile every catalog surface draws. IconsBrowser.tsx renders the same
+// markup once the catalog lands, so a card looks the same printed or live.
+interface Props {
+	href: string;
+	name: string;
+	svg?: string;
+	class?: string;
+	small?: boolean;
+}
+
+const { href, name, svg, class: extra, small = false } = Astro.props;
+---
+
+<li class="ri-icon-tile__item">
+	<a href={href} class:list={['ri-icon-tile', small && 'ri-icon-tile--small', extra]}>
+		<span class="ri-icon-tile__well" aria-hidden="true" set:html={svg ?? ''} />
+		<span class="ri-icon-tile__name">{name}</span>
+	</a>
+</li>

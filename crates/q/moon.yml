@@ -10,6 +10,7 @@ tags: ['rust', 'crates']
 tasks:
     test:
         deps: ['~:test-chat']
+        inputs: ['/packages/data/codegen/generated/itemdb.json']
 
     test-chat:
         command: 'cargo test --locked --lib --no-default-features --features net-ws net::chat::'
@@ -51,7 +52,7 @@ tasks:
             --artifact-dir dist/macos-steam --release
             && mkdir -p release/addons/q/macos
             && cp dist/macos-steam/*.dylib release/addons/q/macos/
-            && cp $HOME/.cargo/registry/src/*/steamworks-sys-0.12.2/lib/steam/redistributable_bin/osx/libsteam_api.dylib release/addons/q/macos/
+            && cp $HOME/.cargo/registry/src/*/steamworks-sys-0.13.0/lib/steam/redistributable_bin/osx/libsteam_api.dylib release/addons/q/macos/
             && bash scripts/sign-dylib.sh release/addons/q/macos/libq.dylib
             && bash scripts/sign-dylib.sh release/addons/q/macos/libsteam_api.dylib
         outputs: ['dist/macos-steam']
@@ -61,7 +62,7 @@ tasks:
         script: >-
             mkdir -p $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos
             && cp dist/macos-steam/libq.dylib $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos/libq.dylib
-            && cp $HOME/.cargo/registry/src/*/steamworks-sys-0.12.2/lib/steam/redistributable_bin/osx/libsteam_api.dylib $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos/libsteam_api.dylib
+            && cp $HOME/.cargo/registry/src/*/steamworks-sys-0.13.0/lib/steam/redistributable_bin/osx/libsteam_api.dylib $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos/libsteam_api.dylib
             && bash scripts/sign-dylib.sh $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos/libq.dylib
             && bash scripts/sign-dylib.sh $workspaceRoot/apps/friendslop/godot-friendslop/addons/q/macos/libsteam_api.dylib
         options:

@@ -1,7 +1,7 @@
 ---
 title: Legal
 description: |
-    Explore the legal documentation for KBVE, including our Privacy Policy, Cookie Policy, End-User License Agreement (EULA), and Terms of Service.
+    Explore the legal documentation for KBVE, including our Privacy Policy, End-User License Agreement (EULA), and Terms of Service.
     Ensure you understand your rights and responsibilities as a user of our website and applications
 template: splash
 sidebar:
@@ -26,9 +26,9 @@ export const CODE_ICON = 'M16 18 22 12 16 6M8 6 2 12 8 18';
 
 export const stats = [
 	{ label: 'Policies', value: '4', icon: DOC_ICON },
-	{ label: 'Licenses', value: '11', icon: CODE_ICON },
+	{ label: 'Licenses', value: '13', icon: CODE_ICON },
 	{ label: 'Governing entity', value: 'KBVE Holdings LLC', icon: 'M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6' },
-	{ label: 'Policies updated', value: 'Dec 2022', icon: 'M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+	{ label: 'Policies updated', value: 'Nov 2026', icon: 'M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
 ];
 
 export const policies = [
@@ -62,6 +62,15 @@ export const licenseGroups = [
 		],
 	},
 	{
+		id: 'source',
+		eyebrow: 'Free to use, paid to ship',
+		heading: 'Source-available licenses',
+		items: [
+			{ href: '/legal/sul/', title: 'Sustainable Use License', copy: 'Source-available — internal and non-commercial use, free of charge.' },
+			{ href: '/legal/enterprise/', title: 'KBVE Enterprise License', copy: 'Commercial — ship games and products that include KBVE software.' },
+		],
+	},
+	{
 		id: 'content',
 		eyebrow: 'Assets and documentation',
 		heading: 'Content & public domain',
@@ -75,8 +84,9 @@ export const licenseGroups = [
 
 export const faqs = [
 	{ q: 'What is the purpose of the Privacy Policy?', a: 'It explains how we handle your personal data, including collection, usage, and the measures we take to protect it.' },
-	{ q: 'How can I manage cookies on your site?', a: 'The cookie section of the Privacy Policy covers cookie management, including how to control or delete them.' },
+	{ q: 'What do your sites store in my browser?', a: 'Your sign-in session and some site data, described in the Privacy Policy under "In your browser". Clearing your browser\'s site data removes it. Google AdSense, on some kbve.com pages, may set cookies; you can turn off personalised ads at adssettings.google.com.' },
 	{ q: 'What does the EULA cover?', a: 'The End-User License Agreement sets out the terms under which you may install and use our software applications.' },
+	{ q: 'Can I use the KBVE Unreal plugins in a commercial game?', a: 'They are published under the Sustainable Use License, which allows internal and non-commercial use. Shipping or selling a game that includes them needs a KBVE Enterprise License; write to hello@kbve.com.' },
 	{ q: 'Which license applies to a given component?', a: 'Each component declares its license in its own Cargo.toml, package.json, or LICENSE file. The pages here are the full texts those declarations point at.' },
 ];
 
@@ -111,7 +121,7 @@ export const faqs = [
 						</svg>
 					</a>
 					<a class="bento-btn bento-btn--ghost" href="#licenses">Browse licenses</a>
-					<a class="bento-btn bento-btn--ghost" href="/support/">Ask a question →</a>
+					<a class="bento-btn bento-btn--ghost" href="mailto:hello@kbve.com">Ask a question →</a>
 				</div>
 			</div>
 
@@ -139,6 +149,7 @@ export const faqs = [
 			<a class="bento-chip" href="#policies">Policies</a>
 			<a class="bento-chip" href="#permissive">Permissive</a>
 			<a class="bento-chip" href="#copyleft">Copyleft</a>
+			<a class="bento-chip" href="#source">Source-available</a>
 			<a class="bento-chip" href="#content">Content</a>
 			<a class="bento-chip" href="#faq">FAQ</a>
 		</nav>

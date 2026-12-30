@@ -1,0 +1,113 @@
+---
+title: Zamorakian hasta | OSRS Price Data
+template: splash
+description: "Zamorakian hasta is a members weapon slot item requiring 70 Attack. High alch: 180,000 GP, GE limit: 8."
+osrs:
+  id: 11889
+  name: Zamorakian hasta
+  slug: zamorakian-hasta
+  examine: An evil one-handed spear.
+  members: true
+  icon: Zamorakian hasta.png
+  value: 300000
+  lowalch: 120000
+  highalch: 180000
+  limit: 8
+  material:
+    type: metal
+    tier: zamorakian
+  equipment:
+    slot: weapon
+    weapon_type: spear
+    attack_speed: 4
+    weight: 3
+    requirements:
+      attack: 70
+    attack_bonus:
+      stab: 85
+      slash: 65
+      crush: 65
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 13
+      slash: 13
+      crush: 12
+      magic: 0
+      ranged: 13
+    other_bonus:
+      strength: 75
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 2
+  special_attack:
+    name: Shove
+    energy: 25
+    description: "Pushes opponent back and stuns them for three seconds; shared with the Dragon and Zamorakian spear."
+  recipes:
+    - skill: none
+      level: 0
+      xp: 0
+      materials:
+        - item_name: Zamorakian spear
+          quantity: 1
+        - item_name: Coins
+          quantity: 300000
+      tools: []
+      product: Zamorakian hasta
+      product_id: 11889
+      facility: Otto Godblessed
+      members_only: true
+      notes: "Cost reduced to 150,000 coins with the Elite Kandarin Diary completed."
+  related_items:
+    - item_id: 11824
+      item_name: Zamorakian spear
+      slug: zamorakian-spear
+      relationship: downgrade
+      description: Base weapon
+    - item_id: 22978
+      item_name: Dragon hunter lance
+      slug: dragon-hunter-lance
+      relationship: upgrade
+      description: Upgrade
+    - item_id: 22966
+      item_name: Hydra's claw
+      slug: hydras-claw
+      relationship: component
+      description: Upgrade material
+  about: "Zamorakian hasta is a one-handed stab spear converted from the Zamorakian spear by Otto Godblessed, allowing shield use while keeping the Shove special attack."
+  market_strategy:
+    notes:
+      - Conversion sink burns gp at Otto
+      - Tied to Zamorakian spear supply from K'ril
+  trading_tips:
+    - Elite Kandarin Diary halves conversion cost
+    - Compare to DHL for slayer setups
+  history:
+    - date: "2014-01-09"
+      description: Released as a one-handed Zamorakian spear variant.
+  properties:
+    release_date: "2014-01-09"
+    update: God Wars Dungeon Improvements
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Wield
+      - Drop
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

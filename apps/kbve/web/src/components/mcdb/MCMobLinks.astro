@@ -1,0 +1,43 @@
+---
+import { mobHref, mobIndex } from './mc-mobs';
+
+interface Props {
+	ref: string;
+}
+
+const { ref } = Astro.props;
+const { bySpawnEgg, droppedBy } = await mobIndex();
+const spawns = bySpawnEgg.get(ref);
+const sources = droppedBy.get(ref) ?? [];
+---
+
+{
+	spawns && (
+		<div class="bento-card bento-cell--wide mcdb-block">
+			<h2 class="mcdb-block__title">Spawns</h2>
+			<ul class="mcdb-chips">
+				<li>
+					<a class="bento-chip" href={mobHref(spawns)}>
+						{spawns.display_name}
+					</a>
+				</li>
+			</ul>
+		</div>
+	)
+}
+{
+	sources.length > 0 && (
+		<div class="bento-card bento-cell--wide mcdb-block">
+			<h2 class="mcdb-block__title">Dropped by</h2>
+			<ul class="mcdb-chips">
+				{sources.map((m) => (
+					<li>
+						<a class="bento-chip" href={mobHref(m)}>
+							{m.display_name}
+						</a>
+					</li>
+				))}
+			</ul>
+		</div>
+	)
+}

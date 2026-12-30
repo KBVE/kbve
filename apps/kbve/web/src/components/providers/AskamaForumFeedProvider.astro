@@ -1,0 +1,141 @@
+---
+// AskamaForumFeedProvider — first-class forum landing + space feed.
+// Served by services/forum at /forum/ and /forum/s/{slug}.
+//
+// Askama placeholders consumed by kbve-forum's ForumFeedTemplate:
+//   {{ feed_heading }}        — "KBVE Forum" / space name
+//   {{ feed_meta_description }}
+//   {{ feed_og_title }}
+//   {{ feed_canonical_suffix }}
+//   {{ compose_href }}        — the new-thread form, on this page's space
+//   {{ active_sort_label }}   — "Hot" | "New" | "Top" | "Bump"
+//   {{ feed_items_html }}     — pre-rendered list of FeedItem cards
+//   {{ pagination_html }}     — cursor pagination controls
+//   {{ recent_html }}         — the spaces something last happened in
+//
+// `feed_items_html`, `pagination_html` and the lists arrive as
+// already-sanitized HTML composed server-side from per-row askama
+// partials. They go through `set:html` directly. Plain text fields
+// (heading / sort label) use askama's default escape.
+
+import '@/components/forum/forum.css';
+
+const SORTS = [
+	{ sort: 'Hot', href: '?sort=hot', label: 'Hot' },
+	{ sort: 'New', href: '?sort=new', label: 'New' },
+	{ sort: 'Top', href: '?sort=top', label: 'Top' },
+	{ sort: 'Bump', href: '?sort=bump', label: 'Active' },
+];
+---
+
+<div class="bd fo not-content">
+	<section class="bento-hero bento-section" aria-labelledby="fo-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title" id="fo-title">{`{{ feed_heading }}`}</h1>
+					<p class="bento-lede">{`{{ feed_meta_description }}`}</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href={`{{ compose_href }}`}>
+							New thread
+						</a>
+					</div>
+				</div>
+				<section class="bento-hero-aside fo-recent" aria-labelledby="fo-recent-title">
+					<h2 class="fo-recent__title" id="fo-recent-title">Recently active</h2>
+					<ul class="fo-recent__list" set:html={`{{ recent_html|safe }}`} />
+				</section>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Threads">
+		<div class="bento-frame">
+			<div class="fo-board">
+				<main>
+					<nav
+						class="fo-sort"
+						aria-label="Sort threads"
+						data-active={`{{ active_sort_label }}`}>
+						{
+							SORTS.map((s) => (
+								<a class="fo-sort__tab" data-sort={s.sort} href={s.href}>
+									{s.label}
+								</a>
+							))
+						}
+					</nav>
+					<div data-forum-feed set:html={`{{ feed_items_html|safe }}`} />
+					<nav
+						class="fo-more"
+						aria-label="Pagination"
+						set:html={`{{ pagination_html|safe }}`}
+					/>
+				</main>
+
+				<aside class="fo-side" aria-label="About the forum">
+					<section class="fo-side__cell">
+						<h2 class="fo-side__title">Posting rules</h2>
+						<ul class="fo-side__list">
+							<li>Be civil. No personal attacks or harassment.</li>
+							<li>Stay on topic. Off-topic posts get moved.</li>
+							<li>No spam, piracy, or NSFW outside marked spaces.</li>
+							<li>
+								Report a problem with the <a class="fo-link" href="/contact">contact form</a>.
+							</li>
+						</ul>
+					</section>
+					<section class="fo-side__cell">
+						<h2 class="fo-side__title">Your username</h2>
+						<p class="fo-side__text">
+							Posting needs a KBVE username. Yours is on your account page.
+						</p>
+						<a class="fo-link" href="/dashboard/account/">Open your account</a>
+					</section>
+				</aside>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+	import { relativizeTimes } from '@/lib/forum-time';
+	import { onLiveSpaces, syncRailSpaces } from '@/lib/forum-rail';
+	import { hydrateForumFeed } from '@/lib/forum-live';
+
+	// A face that will not load is a letter again.
+	const faces = (root: ParentNode) => {
+		for (const img of root.querySelectorAll<HTMLImageElement>('img.fo-face')) {
+			const letter = () => {
+				const span = document.createElement('span');
+				span.className = 'fo-face';
+				span.ariaHidden = 'true';
+				span.textContent =
+					img.parentElement?.textContent?.trim().charAt(1).toUpperCase() ?? '';
+				img.replaceWith(span);
+			};
+			if (img.complete && !img.naturalWidth && img.currentSrc) letter();
+			else img.addEventListener('error', letter, { once: true });
+		}
+	};
+
+	onMount(() => {
+		const live = new AbortController();
+		void hydrateForumFeed((row) => {
+			relativizeTimes(row);
+			faces(row);
+		}, live.signal);
+		relativizeTimes();
+		void onLiveSpaces((live) => syncRailSpaces(live));
+		// "2 minutes ago" goes on being true on a page left open.
+		const tick = setInterval(() => {
+			if (document.visibilityState === 'visible') relativizeTimes();
+		}, 60_000);
+		faces(document);
+		return () => {
+			clearInterval(tick);
+			live.abort();
+		};
+	});
+</script>

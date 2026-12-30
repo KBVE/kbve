@@ -1,21 +1,14 @@
 import { defineConfig, devices } from '@playwright/test';
-import { readFileSync } from 'fs';
-import { resolve } from 'path';
+import { fileURLToPath } from 'url';
 
-const workspaceRoot = resolve(__dirname, '../../../..');
 const port = Number(process.env['E2E_PORT']) || 4321;
 const baseURL = `http://localhost:${port}`;
-
-const cargoToml = readFileSync(
-	resolve(workspaceRoot, 'apps/discordsh/api/Cargo.toml'),
-	'utf-8',
-);
-const version = cargoToml.match(/^version\s*=\s*"(.+)"/m)?.[1] ?? '0.1.0';
-
-const killPort = `docker rm -f discordsh-web-e2e-test 2>/dev/null; lsof -ti:${port} | xargs kill -9 2>/dev/null; sleep 1;`;
+const name = 'discordsh-web-e2e-test';
+// The tag `moon run discordsh:web-containerx` leaves on this machine.
+const image = process.env['DISCORDSH_IMAGE'] || 'kbve/discordsh-web:latest';
 
 export default defineConfig({
-	testDir: './e2e',
+	testDir: '.',
 	fullyParallel: true,
 	forbidOnly: !!process.env['CI'],
 	retries: process.env['CI'] ? 2 : 0,
@@ -27,7 +20,6 @@ export default defineConfig({
 	projects: [
 		{
 			name: 'docker',
-			testIgnore: /mock-api/,
 			use: {
 				...devices['Desktop Chrome'],
 				baseURL,
@@ -35,10 +27,12 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: `${killPort} docker run --rm --name discordsh-web-e2e-test -e HTTP_PORT=${port} -p ${port}:${port} kbve/discordsh:${version}`,
+		command: `docker rm -f ${name} 2>/dev/null; docker run --rm --name ${name} -e HTTP_PORT=${port} -p ${port}:${port} ${image}`,
 		url: `${baseURL}/health`,
 		reuseExistingServer: false,
 		timeout: 30_000,
 	},
-	globalTeardown: resolve(__dirname, 'docker-teardown.ts'),
+	globalTeardown: fileURLToPath(
+		new URL('docker-teardown.ts', import.meta.url),
+	),
 });

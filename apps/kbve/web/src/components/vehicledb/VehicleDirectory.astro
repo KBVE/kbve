@@ -1,0 +1,47 @@
+---
+import { getCollection } from 'astro:content';
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+
+const rows = (
+	await getCollection('docs', ({ id }) => id.startsWith('vehicledb/'))
+).sort((a, b) => a.data.title.localeCompare(b.data.title));
+
+const hero = {
+	badge: 'kbve vehicledb · shared catalog',
+	title: 'The KBVE',
+	accent: 'Vehicle Database.',
+	lede: 'Every hull our games field, from drones to starships: what it flies on, what its mounts and bays take, and what it comes fitted with.',
+	stats: [
+		{ label: 'Vehicles', value: String(rows.length), icon: 'database' },
+	],
+	ctas: [
+		{ label: 'Browse the catalog', href: '#features', primary: true },
+		{ label: 'JSON', href: '/api/registry/vehicledb.json' },
+	],
+	features_eyebrow: 'Every vehicle',
+	features_heading: 'Vehicles',
+	features: rows.map(({ id, data }) => ({
+		title: data.title,
+		body: data.description ?? '',
+		icon: 'shield',
+		href: `/${id}/`,
+	})),
+	related: [
+		{
+			href: '/itemdb/',
+			title: 'Item Database',
+			copy: 'The parts a vehicle is fitted with.',
+			icon: 'box',
+		},
+		{
+			href: '/mapdb/',
+			title: 'Map Database',
+			copy: 'The worlds and places vehicles travel between.',
+			icon: 'map',
+		},
+	],
+	theme: { accent: '#0ea5e9', accent2: '#38bdf8' },
+};
+---
+
+<BentoDoc data={hero} class="vehicle-hub" />

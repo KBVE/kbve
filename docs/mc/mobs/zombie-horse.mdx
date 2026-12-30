@@ -1,0 +1,72 @@
+---
+title: Zombie Horse
+template: splash
+description: |
+    Minecraft Zombie Horse: vanilla 1.21.11 mob record.
+sidebar:
+    label: Zombie Horse
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 151
+    ref: zombie_horse
+    slug: zombie-horse
+    display_name: Zombie Horse
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 25
+        max: 25
+    width: 1.3964844
+    height: 1.6
+    spawn_biomes:
+        - plains
+        - sunflower_plains
+        - snowy_plains
+        - savanna
+        - savanna_plateau
+        - windswept_savanna
+    spawn_egg: zombie_horse_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 2
+                max: 3
+    usable_items:
+        - lead
+        - shears
+        - red_mushroom
+    tags:
+        - undead
+        - animal
+    about:
+        description: |
+            Zombie horses are undead horses that spawn in dark plains and savanna areas, always carrying a zombie rider armed with an iron spear. Once the rider is gone the horse turns passive and behaves like an ordinary horse. It can be tamed and saddled like one, but it burns in sunlight unless it wears horse armor. It drops rotten flesh when killed.
+        lore: |
+            Dead on its feet, and somehow still happy to carry you.
+    faq:
+        -   question: Where do zombie horses spawn?
+            answer: |
+                In the dark on plains, sunflower plains, snowy plains and savanna biomes, always with a zombie rider. A spawn egg also gives you one.
+        -   question: What do zombie horses drop?
+            answer: |
+                Rotten flesh, and a saddle if it was wearing one.
+        -   question: Can I ride a zombie horse?
+            answer: |
+                Yes, once the rider is gone you can tame it and fit a saddle. Keep it out of direct sunlight, or give it horse armor, so it does not burn.
+        -   question: How do I heal or lead a zombie horse?
+            answer: |
+                A red mushroom heals it and can tempt it along. You can lead it with a lead while nobody is riding it, and shears remove its saddle or armor.
+    wiki:
+        url: https://minecraft.wiki/w/Zombie_Horse?oldid=3307256
+        revision_id: 3307256
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

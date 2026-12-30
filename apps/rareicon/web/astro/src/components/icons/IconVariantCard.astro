@@ -1,0 +1,77 @@
+---
+import type { Icon } from '@/data/schema';
+import { licenseName } from '@/lib/icons/present';
+import { relicsByVariant } from '@/lib/facts';
+
+interface Props {
+	variant: Icon;
+	termRef: string;
+	/** The variant shown before anyone picks one. */
+	initial?: boolean;
+	/** The term's licence, for a variant that does not carry its own. */
+	defaultLicense?: { license?: string; attribution_required?: boolean; attribution_line?: string };
+}
+
+const { variant, termRef, initial = false, defaultLicense } = Astro.props;
+
+const LADDER = [16, 24, 32, 48];
+const svg = variant.svg_body ?? '';
+const label = variant.label ?? variant.ref;
+const sizes = variant.recommended_sizes ?? [];
+const themes = variant.themes ?? [];
+const trademark = (variant.tags ?? []).includes('trademark');
+const tags = (variant.tags ?? []).filter((t) => t !== 'trademark');
+const licenseInfo = variant.license ?? defaultLicense;
+const license = licenseInfo?.license;
+const credit = licenseInfo?.attribution_required ? licenseInfo.attribution_line : undefined;
+const relic = relicsByVariant.get(`${termRef}/${variant.ref}`);
+---
+
+<figure
+	class:list={['ri-icon-variant', initial && 'is-initial']}
+	id={`ri-v-${variant.ref}`}
+	data-pagefind-filter={`style:${variant.style}`}
+	data-icon-term={termRef}
+	data-icon-variant={variant.ref}
+	data-variant-label={label}>
+	<div class="ri-icon-variant__stage">
+		<div class="ri-icon-variant__well" role="img" aria-label={`${label}, drawn large`} set:html={svg} />
+		<ol class="ri-icon-variant__ladder" aria-label="At real sizes">
+			{
+				LADDER.map((px) => (
+					<li class="ri-icon-variant__rung">
+						<span
+							class:list={['ri-icon-variant__px', `ri-icon-variant__px--${px}`]}
+							aria-hidden="true"
+							set:html={svg}
+						/>
+						<span class="ri-icon-variant__px-label">{px} px</span>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+	<figcaption class="ri-icon-variant__meta">
+		<span class="ri-icon-variant__label">{label}</span>
+		<span>{variant.style} style{license ? `, ${licenseName(license)}` : ''}</span>
+		{credit && <span>Credit: {credit}</span>}
+		{trademark && <span class="ri-icon-variant__trademark">A trademark of its owner; use under its brand guidelines.</span>}
+		{sizes.length > 0 && <span>Drawn for {sizes.join(', ')} px</span>}
+		{themes.length > 0 && <span>Themes: {themes.join(', ')}</span>}
+		{tags.length > 0 && <span>Tags: {tags.join(', ')}</span>}
+	</figcaption>
+	{
+		relic && (
+			<p class="ri-icon-variant__relic">
+				<span class="ri-icon-variant__relic-badge">A relic in RareIcon</span>
+				<a class="ri-icon-variant__relic-link" href="/game/loop/">
+					{relic.name}: {relic.found}
+				</a>
+			</p>
+		)
+	}
+	<details class="ri-icon-variant__source">
+		<summary class="ri-icon-variant__source-toggle">SVG source</summary>
+		<pre class="ri-icon-variant__code"><code>{svg.trim()}</code></pre>
+	</details>
+</figure>

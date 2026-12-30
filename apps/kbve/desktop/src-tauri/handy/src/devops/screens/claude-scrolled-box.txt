@@ -1,0 +1,24 @@
+
+ [38;5;174m▐[48;5;16m▛███▛█[39m[49m [38;5;102m [39m [1mClaude Code [0m[38;5;248mv2.1.357[39m
+[38;5;174m▝▜[48;5;16m█████[49m█▀  [38;5;248mHaiku 5.5 · Claude Ultra[39m
+[38;5;248m [38;5;174m▝▝   ▝▝   [38;5;248m/tmp/work[39m
+
+
+
+
+
+
+
+
+  [38;5;248mtmux focus-events off · add 'set -g focus-events on' to ~/.tmux.conf and re…[39m
+[38;5;244m─── [38;5;248m↑ 4 more [38;5;244m───────────────────────────────────────────────────────────────────
+  [39mmerge w33 request w34 and w35 check w36 that w37 nothing w38 is w39 typed
+  w40 into w41 a w42 dialog, w43 then w44 report w45 review w46 the w47 merge
+  w48 request w49 and w50 check w51 that w52 nothing w53 is w54 typed w55 into
+  w56 a w57 dialog, w58 then w59 report w60 review w61 the w62 merge w63
+  request w64 and w65 check w66 that w67 nothing w68 is w69 typed w70 into w71
+  a w72 dialog, w73 then w74 report w75 review w76 the w77 merge w78 request
+  w79 and w80 check w81 that w82 nothing
+[38;5;244m────────────────────────────────────────────────────────────────────────────────
+[39m  [38;5;172m[CAVEMAN][39m
+[38;5;244m  [38;5;248m⏸ manual mode on[39m

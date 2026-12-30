@@ -1,0 +1,126 @@
+---
+import config from 'virtual:starlight/user-config';
+
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+import NavBar from '../navigation/NavBar.astro';
+import NavActions from '../navigation/NavActions.astro';
+
+const shouldRenderSearch =
+	config.pagefind ||
+	config.components.Search !== '@astrojs/starlight/components/Search.astro';
+---
+
+<div class="header">
+	<div class="title-wrapper sl-flex">
+		<SiteTitle />
+		<NavBar />
+	</div>
+	<div class="print:hidden right-group">
+		<div class="sl-hidden md:sl-flex social-icons">
+			<SocialIcons />
+		</div>
+		{shouldRenderSearch && <div class="sl-hidden md:sl-flex search-slot"><Search /></div>}
+		<NavActions />
+		<ThemeSelect />
+		<LanguageSelect />
+	</div>
+</div>
+
+<style>
+	@layer starlight.core {
+		.header {
+			display: flex;
+			gap: var(--sl-nav-gap);
+			justify-content: space-between;
+			align-items: center;
+			height: 100%;
+		}
+
+		.title-wrapper {
+			overflow: clip;
+			padding: 0.25rem;
+			margin: -0.25rem;
+			min-width: 0;
+			display: flex;
+			align-items: center;
+			gap: 0.25rem;
+		}
+
+		/* The actions cluster is visible on every width now. It used to be
+		   sl-hidden below md, which left a phone with a wordmark, a menu icon
+		   and half a bar of nothing -- no search, no way to sign in without
+		   opening the drawer first. */
+		.right-group,
+		.social-icons {
+			gap: 1rem;
+			align-items: center;
+		}
+
+		.right-group {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
+			min-width: 0;
+		}
+
+		/* Search is the only thing here that may give up width. Everything
+		   else is a control with a fixed job: squeezing the sign-in slot to
+		   zero drew it on top of the search box and off the right edge. */
+		.right-group > :global(:not(.search-slot)) {
+			flex-shrink: 0;
+		}
+
+		.search-slot {
+			min-width: 0;
+			flex: 0 1 auto;
+		}
+
+		@media (min-width: 50rem) {
+			.right-group {
+				gap: 1rem;
+			}
+		}
+		.social-icons::after {
+			content: '';
+			height: 2rem;
+			border-inline-end: 1px solid var(--sl-color-gray-5);
+		}
+
+		@media (min-width: 50rem) {
+			:global(:root[data-has-sidebar]) {
+				--__sidebar-pad: calc(2 * var(--sl-nav-pad-x));
+			}
+			:global(:root:not([data-has-toc])) {
+				--__toc-width: 0rem;
+			}
+			.header {
+				display: grid;
+				grid-template-columns: 1fr auto;
+				align-content: center;
+			}
+			.title-wrapper {
+				justify-self: start;
+			}
+			.right-group {
+				justify-self: end;
+			}
+			/* Starlight asks for 14rem. That plus the socials, the sign-in
+			   control and the gutters is more than the column has at 1024px,
+			   and the overflow landed on the action rather than on the search
+			   box it came from. */
+			.right-group :global(site-search) {
+				min-width: 9rem;
+			}
+
+			@media (min-width: 70rem) {
+				.right-group :global(site-search) {
+					min-width: 14rem;
+				}
+			}
+		}
+	}
+</style>

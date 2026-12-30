@@ -1,10 +1,7 @@
-import { AuthBridge, SupabaseGateway, bootAuth } from '@kbve/astro';
+import { SupabaseGateway, bootAuth } from '@kbve/astro';
+import { authBridge, SUPABASE_URL, SUPABASE_ANON_KEY } from './authBridge';
 
-export const SUPABASE_URL = 'https://supabase.kbve.com';
-export const SUPABASE_ANON_KEY =
-	'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzU1NDAzMjAwLCJleHAiOjE5MTMxNjk2MDB9.oietJI22ZytbghFywvdYMSJp7rcsBdBYbcciJxeGWrg';
-
-export const authBridge = new AuthBridge(SUPABASE_URL, SUPABASE_ANON_KEY);
+export { authBridge, SUPABASE_URL, SUPABASE_ANON_KEY };
 
 let _gateway: SupabaseGateway | null = null;
 let _initPromise: Promise<void> | null = null;
@@ -15,7 +12,9 @@ export function initSupa(): Promise<void> {
 	_gateway = new SupabaseGateway();
 	_initPromise = _gateway
 		.init(SUPABASE_URL, SUPABASE_ANON_KEY)
-		.then(() => bootAuth(_gateway!))
+		// The bridge is where the OAuth callback left the session, and reading it
+		// paints the avatar before the shared worker has finished starting.
+		.then(() => bootAuth(_gateway!, authBridge))
 		.catch((e) => {
 			_initPromise = null;
 			throw e;

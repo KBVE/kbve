@@ -1,0 +1,106 @@
+---
+title: Blue d'hide chaps (t) | OSRS Price Data
+template: splash
+description: "Blue d'hide chaps (t) is a members legs slot item requiring 50 Ranged. High alch: 2,592 GP, GE limit: 8."
+osrs:
+  id: 7384
+  name: Blue d'hide chaps (t)
+  slug: blue-d-hide-chaps-t
+  examine: Made from 100% real dragonhide. With colourful trim!
+  members: true
+  icon: Blue d'hide chaps (t).png
+  value: 4320
+  lowalch: 1728
+  highalch: 2592
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+  material:
+    type: dragonhide
+    tier: mid
+  properties:
+    release_date: "2006-02-20"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5.443
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: legs
+    weapon_type: null
+    attack_speed: null
+    weight: 5.443
+    requirements:
+      ranged: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -10
+      ranged: 11
+    defence_bonus:
+      stab: 13
+      slash: 16
+      crush: 20
+      magic: 14
+      ranged: 20
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: "Reward casket (hard)"
+        quantity: "1"
+        rarity: "1/1,625"
+  treasure_trail:
+    tier: hard
+    is_reward: true
+    reward_tiers:
+      - hard
+  related_items:
+    - item_name: Blue d'hide chaps
+      slug: blue-dhide-chaps
+      relationship: variant
+      description: "Standard untrimmed version with identical combat stats"
+    - item_name: Blue d'hide chaps (g)
+      slug: blue-dhide-chaps-g
+      relationship: variant
+      description: "Gold-trimmed variant with identical combat stats"
+    - item_name: Blue dragonhide body (t)
+      slug: blue-dragonhide-body-t
+      relationship: set-piece
+      description: "Trimmed body piece that pairs with these chaps"
+  about: "Blue d'hide chaps (t) are a cosmetic trim variant rewarded from hard Treasure Trail caskets. Stats are identical to standard blue d'hide chaps, so the trim is purely aesthetic and used for fashionscape outfits."
+  market_strategy:
+    notes:
+      - "Pure cosmetic premium over standard blue d'hide chaps"
+      - "Hard clue drop rate of 1/1,625 caps supply, keeping prices firm"
+      - "Demand cycles around Treasure Trail update announcements"
+      - "Compare against gold-trimmed variant to gauge community trim preference"
+  trading_tips:
+    - "Track the price gap versus untrimmed blue d'hide chaps to spot fashion-driven spikes"
+    - "Buy limit of 8 per 4 hours means scaling positions takes patience"
+  history:
+    - date: "2006-02-20"
+      description: "Released as a hard Treasure Trail reward"
+    - date: "2021-09"
+      description: "Defence bonuses were rebalanced downward (stab from +25 to +13)"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

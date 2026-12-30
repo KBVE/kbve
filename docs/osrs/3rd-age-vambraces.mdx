@@ -1,0 +1,101 @@
+---
+title: 3rd age vambraces | OSRS Price Data
+template: splash
+description: "3rd age vambraces is a members hands slot item requiring 65 Ranged. High alch: 30,300 GP, GE limit: 8."
+osrs:
+  id: 10336
+  name: 3rd age vambraces
+  slug: 3rd-age-vambraces
+  examine: Fabulously ancient range protection crafted from white dragonhide.
+  members: true
+  icon: 3rd age vambraces.png
+  value: 50500
+  lowalch: 20200
+  highalch: 30300
+  limit: 8
+  material:
+    type: 3rd age
+    tier: high
+  equipment:
+    slot: hands
+    weight: 1
+    requirements:
+      ranged: 65
+      defence: 45
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -10
+      ranged: 11
+    defence_bonus:
+      stab: 6
+      slash: 5
+      crush: 7
+      magic: 9
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers: [hard, elite, master]
+  related_items:
+    - item_id: 10334
+      item_name: 3rd age range coif
+      slug: 3rd-age-range-coif
+      relationship: set-piece
+      description: Head slot of 3rd age range set
+    - item_id: 10330
+      item_name: 3rd age range top
+      slug: 3rd-age-range-top
+      relationship: set-piece
+      description: Body slot of 3rd age range set
+    - item_id: 10332
+      item_name: 3rd age range legs
+      slug: 3rd-age-range-legs
+      relationship: set-piece
+      description: Leg slot of 3rd age range set
+  about: "3rd age vambraces are an extremely rare reward from hard, elite, and master Treasure Trails, providing the best ranged attack bonus of any vambraces and forming part of the prestigious 3rd age ranger kit."
+  market_strategy:
+    title: Investment Notes
+    notes:
+      - Extremely valuable due to rarity
+      - Price fluctuates based on collector demand
+      - Consider set value vs individual pieces
+      - Verify authenticity when trading high-value items
+      - Use Grand Exchange for secure trades
+      - Monitor price trends before purchasing
+  history:
+    - date: "2006-12-05"
+      update: Treasure Trails, spiders and sheep
+      description: Released as a reward from Treasure Trails.
+    - date: "2014-06-26"
+      description: Item value increased from 15,000 to 50,500 coins.
+  properties:
+    release_date: "2006-12-05"
+    update: Treasure Trails, spiders and sheep
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1
+    options: [Drop]
+    worn_options: [Wear]
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,98 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Registered by name in .moon/workspace.yml: apps/kbve is a grouping.
+# src-tauri is its own cargo workspace, kept out of the root one so the ort and
+# ndarray pins its speech stack needs do not unify with every other crate.
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{astro,chat,dash,droid,proto-zod,tauri,ui}/package.json', '/packages/{astro,chat,dash,droid,proto-zod,tauri,ui}/{sitemap,src}/**/*']
+
+tasks:
+    build:
+        command: 'vite build'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'public/**/*', 'index.html', 'vite.config.ts', 'tsconfig.json', '@group(packages)']
+        outputs: ['dist']
+
+    check:
+        command: 'tsc --noEmit -p tsconfig.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', '@group(packages)']
+
+    test:
+        command: 'vitest run --config vitest.config.ts'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'vitest.config.ts', '@group(packages)']
+
+    dev:
+        command: 'tauri dev'
+        toolchains: ['node']
+        preset: 'server'
+        deps: ['~:build-sidecars']
+
+    # The two crates here without Tauri, which build on a plain Linux machine.
+    lint:
+        command: 'cargo clippy --manifest-path src-tauri/Cargo.toml --locked -p kbve-desktop-core -p kbve-handy --all-targets -- -D warnings'
+        toolchains: ['system']
+        inputs: &rust_inputs ['src-tauri/src/**/*', 'src-tauri/core/**/*', 'src-tauri/handy/**/*', 'src-tauri/sidecars/*/src/**/*', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'src-tauri/build.rs', '/crates/erust/**/*', '/crates/kbve-context/**/*', '/crates/embeddb/**/*']
+
+    # The handy tests drive real tmux, zsh and lsof.
+    check-core:
+        command: 'bash scripts/test-core.sh'
+        toolchains: ['system']
+        inputs: *rust_inputs
+
+    # The whole app. On Linux this needs webkit2gtk and alsa, so it runs by hand.
+    rust-lint:
+        command: 'cargo clippy --manifest-path src-tauri/Cargo.toml --workspace --all-targets -- -D warnings'
+        toolchains: ['system']
+        inputs: *rust_inputs
+
+    sidecar-lint:
+        command: 'cargo clippy --manifest-path src-tauri/sidecars/discord-sidecar/Cargo.toml --locked --all-targets -- -D warnings'
+        toolchains: ['system']
+        inputs: ['src-tauri/sidecars/discord-sidecar/src/**/*', 'src-tauri/sidecars/discord-sidecar/Cargo.toml', 'src-tauri/sidecars/discord-sidecar/Cargo.lock']
+
+    format:
+        command: 'cargo fmt --manifest-path src-tauri/Cargo.toml -p kbve-desktop -p kbve-desktop-core -p kbve-handy --check'
+        toolchains: ['system']
+        inputs: ['src-tauri/src/**/*', 'src-tauri/core/src/**/*', 'src-tauri/handy/src/**/*', 'src-tauri/rustfmt.toml']
+
+    rust-test:
+        command: 'cargo test --manifest-path src-tauri/Cargo.toml --workspace'
+        toolchains: ['system']
+        inputs: *rust_inputs
+
+    build-sidecars:
+        script: 'cd src-tauri && bash sidecars/build.sh'
+        toolchains: ['system']
+        options:
+            cache: false
+
+    master:
+        command: 'bash scripts/master.sh'
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false
+            shell: false
+
+    # moon run kbve-desktop:say -- "text" | @<event> key=value ... | --list
+    say:
+        command: 'src-tauri/target/debug/kbve-desktop handy say'
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false
+            shell: false
+
+    bundle:
+        command: 'tauri build'
+        toolchains: ['node']
+        deps: ['~:build-sidecars']
+        options:
+            cache: false

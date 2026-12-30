@@ -13,19 +13,19 @@ key: aria2_proxy
 jsonld:
     faq:
         - question: What is the aria2-proxy image for?
-          answer: It is a purpose-built Alpine image for the KubeVirt download-proxy Deployment in the angelscript namespace, pulling large build artefacts (UE5, Visual Studio Build Tools, Xcode) with resume and multi-connection support and serving them back to builder VMs over plain HTTP.
+          answer: It is a purpose-built Alpine image built for the KubeVirt download-proxy Deployment, pulling large build artefacts (UE5, Visual Studio Build Tools, Xcode) with resume and multi-connection support and serving them back to builder VMs over plain HTTP.
         - question: Why use a custom image instead of apk add aria2?
           answer: Baking aria2 and python into the image removes a 30-plus second cold-start apk add on every pod restart, makes provisioning air-gap-safe against Alpine mirror outages, and runs tini as PID 1 so SIGTERM propagates cleanly to stop in-flight downloads.
         - question: What ports and user does aria2-proxy use?
           answer: It runs as uid/gid 1000 (appuser) with workdir /downloads, exposing port 6800 for the aria2 RPC and 8080 for the python file server; the Deployment shares one pod network namespace across both containers.
 pipeline: docker
 app_name: aria2-proxy
-version: "0.1.1"
+version: "0.1.2"
 source_path: services/aria2
 version_toml: services/aria2/version.toml
 runner: arc-runner-set
 image: kbve/aria2-proxy
-deployment_yaml: apps/kube/kubevirt/download-proxy/deployment.yaml
+deployment_yaml: kube/kubevirt/download-proxy/deployment.yaml
 has_test: true
 e2e_name: aria2-proxy-e2e
 test_framework: typescript
@@ -43,17 +43,14 @@ bento:
     title: Download proxy image for
     accent: KubeVirt
     lede: >-
-        A purpose-built Alpine image for the KubeVirt download-proxy Deployment
-        in the angelscript namespace. It pulls large build artefacts — UE5,
-        Visual Studio Build Tools, Xcode — with resume and multi-connection
-        support and serves them back to builder VMs over plain HTTP.
+        A purpose-built Alpine image for the KubeVirt download-proxy Deployment,
+        which has since been retired; the image source is kept. It pulls large
+        build artefacts — UE5, Visual Studio Build Tools, Xcode — with resume and
+        multi-connection support and serves them back to builder VMs over plain HTTP.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/aria2
-          primary: true
-          external: true
         - label: Image layout
           href: "#layout"
+          primary: true
     aside:
         icon: zap
         title: Serving within seconds
@@ -67,7 +64,7 @@ bento:
             - <strong>User</strong> — uid/gid <code>1000</code> (appuser), workdir <code>/downloads</code>.
     stats:
         - { label: Image, value: kbve/aria2-proxy, icon: package }
-        - { label: Base, value: Alpine, icon: box }
+        - { label: Base, value: Alpine 3.24, icon: box }
         - { label: Ports, value: '6800 / 8080', icon: network }
         - { label: User, value: appuser 1000, icon: lock }
     features:
@@ -90,12 +87,13 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="layout" eyebrow="What's baked in" heading="Image layout & usage">
 
-Purpose-built Alpine image for the KubeVirt download-proxy Deployment in the `angelscript` namespace. Replaces the previous `FROM alpine:3.21 + apk add aria2` pattern that added a 30+ second cold start to every pod restart and made the proxy dependent on upstream mirror availability during CI build stages.
+Purpose-built Alpine image for the KubeVirt download-proxy Deployment. Replaces the previous `FROM alpine:3.21 + apk add aria2` pattern that added a 30+ second cold start to every pod restart and made the proxy dependent on upstream mirror availability during CI build stages.
 
 ### Why a custom image
 
@@ -118,10 +116,18 @@ A custom image makes that reliable in three ways:
 
 Runs as uid/gid `1000` (`appuser`). Workdir is `/downloads`. Ports `6800` (aria2 RPC) and `8080` (file-server HTTP) are exposed; the Deployment's pod network namespace is shared across containers so both bind into the same netns.
 
-### Used by
+### Status
 
-- `apps/kube/kubevirt/download-proxy/deployment.yaml` — both containers (`aria2` + `file-server`) use this image; the Deployment provides the `command:` per container.
+The `download-proxy` Deployment was retired from the cluster once the KubeVirt networking issue it worked around was fixed, and its manifests were deleted. The image source stays in `services/aria2` because the proxy itself is sound; when it ran, both containers (`aria2` + `file-server`) used this image and the Deployment provided the `command:` per container.
+
+The image is published as `ghcr.io/kbve/kbve/aria2-proxy` by the moon `containerx-publish` task (`moon run aria2:containerx-publish`); `moon run aria2:containerx` builds `kbve/aria2-proxy:latest` locally. `moon run aria2-e2e:e2e` builds the image and runs the vitest suites in `services/aria2/e2e` (image, functional, download and security specs) against it.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

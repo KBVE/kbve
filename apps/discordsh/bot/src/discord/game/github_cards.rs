@@ -4,10 +4,10 @@
 //! Askama SVG template → resvg PNG rendering via `spawn_blocking`.
 
 use askama::Template;
-use chrono::Datelike;
 use jedi::entity::github::{
     GitHubCommit, GitHubContributor, GitHubIssue, GitHubPull, GitHubRepo, GitHubWorkflowRun,
 };
+use jiff::{SignedDuration, Timestamp, tz::TimeZone};
 use std::collections::HashMap;
 
 use crate::discord::embeds::notice_board_embed::NoticeItem;
@@ -625,7 +625,7 @@ fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_owned()
     } else {
-        format!("{}...", &s[..max.saturating_sub(3)])
+        format!("{}...", &s[..s.floor_char_boundary(max.saturating_sub(3))])
     }
 }
 
@@ -941,7 +941,7 @@ pub struct ActivityChartTemplate {
 }
 
 pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> ActivityChartTemplate {
-    let now = chrono::Utc::now();
+    let now = Timestamp::now();
     let day_count = 14usize;
     let chart_width = 700.0;
     let chart_height = 180.0;
@@ -951,16 +951,16 @@ pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> Activity
     let mut closed_by_day = vec![0u32; day_count];
 
     for issue in issues {
-        if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&issue.created_at) {
-            let days_ago = (now - dt.with_timezone(&chrono::Utc)).num_days();
+        if let Ok(dt) = issue.created_at.parse::<Timestamp>() {
+            let days_ago = days_between(dt, now);
             if days_ago >= 0 && (days_ago as usize) < day_count {
                 opened_by_day[day_count - 1 - days_ago as usize] += 1;
             }
         }
         if issue.state == "closed"
-            && let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&issue.updated_at)
+            && let Ok(dt) = issue.updated_at.parse::<Timestamp>()
         {
-            let days_ago = (now - dt.with_timezone(&chrono::Utc)).num_days();
+            let days_ago = days_between(dt, now);
             if days_ago >= 0 && (days_ago as usize) < day_count {
                 closed_by_day[day_count - 1 - days_ago as usize] += 1;
             }
@@ -1015,10 +1015,10 @@ pub fn build_activity_chart(issues: &[GitHubIssue], repo_name: &str) -> Activity
     let x_labels: Vec<XLabel> = (0..day_count)
         .filter(|i| i % 2 == 0 || *i == day_count - 1)
         .map(|i| {
-            let date = now - chrono::Duration::days((day_count - 1 - i) as i64);
+            let date = now - days((day_count - 1 - i) as i64);
             XLabel {
                 x: i as f64 * bar_group_width + bar_group_width / 2.0,
-                text: date.format("%m/%d").to_string(),
+                text: date.strftime("%m/%d").to_string(),
             }
         })
         .collect();
@@ -1075,7 +1075,7 @@ pub struct PrStatusChartTemplate {
 }
 
 pub fn build_pr_status_chart(pulls: &[GitHubPull], repo_name: &str) -> PrStatusChartTemplate {
-    let now = chrono::Utc::now();
+    let now = Timestamp::now();
     let draft_count = pulls.iter().filter(|p| p.draft).count();
     let ready_count = pulls.len() - draft_count;
     let bar_total = 744.0;
@@ -1090,9 +1090,10 @@ pub fn build_pr_status_chart(pulls: &[GitHubPull], repo_name: &str) -> PrStatusC
     let max_age_days = pulls
         .iter()
         .filter_map(|p| {
-            chrono::DateTime::parse_from_rfc3339(&p.created_at)
+            p.created_at
+                .parse::<Timestamp>()
                 .ok()
-                .map(|dt| (now - dt.with_timezone(&chrono::Utc)).num_days().max(0) as f64)
+                .map(|dt| days_between(dt, now).max(0) as f64)
         })
         .fold(1.0_f64, f64::max);
 
@@ -1101,9 +1102,11 @@ pub fn build_pr_status_chart(pulls: &[GitHubPull], repo_name: &str) -> PrStatusC
         .take(12)
         .enumerate()
         .map(|(i, pr)| {
-            let age_days = chrono::DateTime::parse_from_rfc3339(&pr.created_at)
+            let age_days = pr
+                .created_at
+                .parse::<Timestamp>()
                 .ok()
-                .map(|dt| (now - dt.with_timezone(&chrono::Utc)).num_days().max(0))
+                .map(|dt| days_between(dt, now).max(0))
                 .unwrap_or(0);
 
             let age_frac = age_days as f64 / max_age_days;
@@ -1204,7 +1207,7 @@ pub fn build_commit_frequency_chart(
     commits: &[GitHubCommit],
     repo_name: &str,
 ) -> CommitFrequencyChartTemplate {
-    let now = chrono::Utc::now();
+    let now = Timestamp::now();
     let weeks = 8usize;
     let day_count = weeks * 7;
 
@@ -1213,10 +1216,13 @@ pub fn build_commit_frequency_chart(
     let mut author_counts: HashMap<String, usize> = HashMap::new();
 
     for c in commits {
-        if let Ok(dt) = chrono::DateTime::parse_from_rfc3339(&c.commit.author.date) {
-            let days_ago = (now - dt.with_timezone(&chrono::Utc)).num_days();
+        if let Ok(dt) = c.commit.author.date.parse::<Timestamp>() {
+            let days_ago = days_between(dt, now);
             if days_ago >= 0 && (days_ago as usize) < day_count {
-                let weekday = dt.weekday().num_days_from_monday() as usize; // 0=Mon
+                let weekday = TimeZone::UTC
+                    .to_datetime(dt)
+                    .weekday()
+                    .to_monday_zero_offset() as usize;
                 let week_idx = weeks - 1 - (days_ago as usize / 7);
                 if week_idx < weeks {
                     grid[weekday][week_idx] += 1;
@@ -1259,10 +1265,10 @@ pub fn build_commit_frequency_chart(
     let week_labels: Vec<WeekLabel> = (0..weeks)
         .filter(|w| w % 2 == 0)
         .map(|w| {
-            let date = now - chrono::Duration::days(((weeks - 1 - w) * 7) as i64);
+            let date = now - days(((weeks - 1 - w) * 7) as i64);
             WeekLabel {
                 x: w as f64 * (cell_size + gap) + cell_size / 2.0,
-                text: date.format("%m/%d").to_string(),
+                text: date.strftime("%m/%d").to_string(),
             }
         })
         .collect();
@@ -1564,12 +1570,19 @@ pub struct WorkflowRunsChartTemplate {
     pub brand_y: u32,
 }
 
+fn days(n: i64) -> SignedDuration {
+    SignedDuration::from_hours(24 * n)
+}
+
+fn days_between(from: Timestamp, to: Timestamp) -> i64 {
+    to.duration_since(from).as_secs() / 86_400
+}
+
 fn run_age(created_at: &str) -> String {
-    let Ok(dt) = chrono::DateTime::parse_from_rfc3339(created_at) else {
+    let Ok(dt) = created_at.parse::<Timestamp>() else {
         return "?".to_owned();
     };
-    let diff = chrono::Utc::now() - dt.with_timezone(&chrono::Utc);
-    let mins = diff.num_minutes();
+    let mins = Timestamp::now().duration_since(dt).as_mins();
     if mins < 60 {
         format!("{mins}m ago")
     } else if mins < 1440 {
@@ -1698,6 +1711,20 @@ mod tests {
         let result = truncate("this is a very long title that needs truncation", 20);
         assert!(result.len() <= 20);
         assert!(result.ends_with("..."));
+    }
+
+    #[test]
+    fn repo_card_cuts_a_long_description_between_characters() {
+        let card = build_repo_card(&GitHubRepo {
+            name: "workspace".to_owned(),
+            full_name: "kbve/workspace".to_owned(),
+            description: Some("é".repeat(60)),
+            html_url: "https://gitlab.com/kbve/workspace".to_owned(),
+            default_branch: "main".to_owned(),
+            open_issues_count: 50,
+        });
+        assert_eq!(card.description, format!("{}...", "é".repeat(43)));
+        assert_eq!(card.open_issues, 50);
     }
 
     #[test]

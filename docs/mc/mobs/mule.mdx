@@ -1,0 +1,73 @@
+---
+title: Mule
+template: splash
+description: |
+    Minecraft Mule: vanilla 1.21.11 mob record.
+sidebar:
+    label: Mule
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 87
+    ref: mule
+    slug: mule
+    display_name: Mule
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 15
+        max: 30
+    width: 1.3964844
+    height: 1.6
+    spawn_egg: mule_spawn_egg
+    drops:
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - saddle
+        - chest
+        - lead
+        - shears
+        - sugar
+        - wheat
+        - apple
+        - carrot
+        - golden_carrot
+        - golden_apple
+        - enchanted_golden_apple
+        - hay_block
+    tags:
+        - animal
+    about:
+        description: |
+            The mule is the offspring of a horse and a donkey and never spawns on its own. It cannot breed, but it can carry a chest, so it works as a pack animal. Tame it and add a saddle, and you have a steady mount that hauls your loot over long distances.
+        lore: |
+            Half of each parent and the parent of none.
+    faq:
+        -   question: Where can I find a mule?
+            answer: |
+                You do not find them wild. Breed a horse with a donkey to get one.
+        -   question: Can mules breed?
+            answer: |
+                No, mules are unable to have foals.
+        -   question: How do I tame and ride a mule?
+            answer: |
+                Mount it with an empty hand until it stops bucking and shows hearts, then add a saddle to steer it.
+        -   question: Can a mule carry items?
+            answer: |
+                Yes, use a chest on a tamed mule to give it extra storage. The chest comes off only when the mule dies.
+    wiki:
+        url: https://minecraft.wiki/w/Mule?oldid=3305759
+        revision_id: 3305759
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

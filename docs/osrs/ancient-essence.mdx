@@ -1,0 +1,84 @@
+---
+title: Ancient essence | OSRS Price Data
+template: splash
+description: "Ancient essence: Pure magical energy filled with a dark power.. High alch: 16 GP, GE limit: 300,000."
+osrs:
+  id: 27616
+  name: Ancient essence
+  slug: ancient-essence
+  examine: Pure magical energy filled with a dark power.
+  members: true
+  icon: Ancient essence 500.png
+  value: 28
+  lowalch: 11
+  highalch: 16
+  limit: 300000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: currency
+    tier: mid
+  properties:
+    release_date: "11 January 2023"
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    options: []
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Phantom Muspah
+        quantity: "1"
+        rarity: 60/100
+      - source: Phantom Muspah
+        quantity: "1"
+        rarity: 23/100
+      - source: Phantom Muspah
+        quantity: "1"
+        rarity: 10/100
+      - source: Frozen cache
+        quantity: "1"
+        rarity: 60/496
+      - source: Mining ancient essence crystals (75 Mining)
+        quantity: "1"
+        rarity: Always
+  related_items:
+    - item_name: Venator bow
+      slug: venator-bow
+      relationship: alternative
+      description: Charged with ancient essence
+    - item_name: Forgotten brew
+      slug: forgotten-brew
+      relationship: product
+      description: Created with ancient essence at 91 Herblore
+    - item_name: Saturated heart
+      slug: saturated-heart
+      relationship: product
+      description: Requires 150,000 ancient essence
+  about: |-
+    Ancient essence is pure magical energy harvested from the Phantom Muspah and ancient essence crystals in Ghorrock Dungeon. It powers high-end Herblore and Magic upgrades.
+  market_strategy:
+    notes:
+      - "Demand driven by Venator bow charging cost"
+      - "Saturated heart consumes 150,000 essence per upgrade"
+      - "Phantom Muspah killers flood supply"
+  trading_tips:
+    - Buy in bulk before Herblore content drops
+    - Monitor Phantom Muspah popularity for supply shifts
+  history:
+    - date: "11 January 2023"
+      description: "Ancient essence added with the Phantom Muspah boss."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

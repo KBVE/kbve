@@ -1,0 +1,46 @@
+---
+title: Pink Harness
+template: splash
+description: |
+    Minecraft Pink Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Pink Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 844
+    ref: pink_harness
+    slug: pink-harness
+    content_rev: 1
+    display_name: Pink Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            A happy ghast cannot be ridden until it wears a harness, and the Pink Harness does the job in pink. Its goggles cover the ghast's eyes during a ride, even if the rider is invisible, and its pink curtains set it apart from the other fifteen dyes. It does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Soft pink, and every bit as sturdy.
+    faq:
+        -   question: Is the Pink Harness any different from other colours?
+            answer: |
+                Only in looks. The pink colour changes the decorative curtains and nothing about how it rides.
+        -   question: How do you craft a Pink Harness?
+            answer: |
+                Lay three leather across the top row, then glass, pink wool and glass across the middle row of a crafting grid.
+        -   question: Can I dye an existing harness pink?
+            answer: |
+                Yes. Combine any harness with pink dye in a crafting grid, with no need to rebuild it from leather.
+        -   question: Can I stand on a harnessed happy ghast?
+            answer: |
+                Yes. If you dismount, the ghast snaps to the nearest cardinal direction and you can stand on its back as if it were solid ground.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,42 @@
+---
+import ReactHomeAuth from './ReactHomeAuth';
+import ReactRowsTelemetry from './ReactRowsTelemetry';
+---
+
+<section
+	id="rows-telemetry-wrapper"
+	class="rows-telemetry-wrapper bento-section kbve-dashboard-page"
+	aria-label="ROWS Telemetry — ClickHouse-backed request metrics">
+	<div class="bento-frame">
+		<div id="rows-telemetry-content" class="rows-telemetry-content">
+			<ReactHomeAuth client:only="react" noun="ROWS telemetry">
+				<div class="not-content rows-telemetry">
+					<ReactRowsTelemetry client:only="react" />
+				</div>
+			</ReactHomeAuth>
+		</div>
+	</div>
+</section>
+
+<style>
+	.rows-telemetry-wrapper {
+		position: relative;
+	}
+
+	.rows-telemetry-content {
+		padding: clamp(1.25rem, 2.5vw, 1.75rem);
+		background-color: var(--bento-cell-bg);
+	}
+
+	.rows-telemetry {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	/* The ROWS board above already shows the one sign-in or staff gate; a
+	   second gate here would ask twice. */
+	:global(html:has(.rw[data-rw-view='unauthenticated'], .rw[data-rw-view='forbidden'])) .rows-telemetry-wrapper {
+		display: none;
+	}
+</style>

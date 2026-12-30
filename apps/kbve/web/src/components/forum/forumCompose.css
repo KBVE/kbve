@@ -1,0 +1,337 @@
+/* Hallmark · checked: 2026-11-25 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   shape: app screen · built: the project · redesign: full */
+/* The new-thread form: one cell per step, the side cells beside it. */
+
+/* The form is always there; sign-in only swaps what the actions row holds, so
+   it never moves the page. */
+.forum-compose[data-state='checking'] [data-show]:not([data-show~='checking']),
+.forum-compose[data-state='ready'] [data-show]:not([data-show~='ready']),
+.forum-compose[data-state='anon'] [data-show]:not([data-show~='anon']),
+.forum-compose[data-state='no-username'] [data-show]:not([data-show~='no-username']),
+.forum-compose[data-state='error'] [data-show]:not([data-show~='error']) {
+	display: none;
+}
+
+.compose-form {
+	display: block;
+	min-width: 0;
+}
+
+.compose-step {
+	display: grid;
+	gap: 0.75rem;
+	min-width: 0;
+	margin: 0;
+	padding: 1.5rem var(--fo-pad);
+	border: 0;
+	border-bottom: 1px solid var(--bento-hairline);
+}
+
+/* A legend sits on its fieldset's edge unless it is floated. */
+.compose-step__label {
+	float: left;
+	width: 100%;
+	padding: 0;
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.compose-step__hint {
+	min-height: 1.25rem;
+	margin: 0;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-3);
+}
+
+.compose-spaces {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+	gap: 0.6rem;
+	/* Room for the ring of a chosen or focused card at the edge. */
+	max-height: 27rem;
+	margin: -4px;
+	padding: 4px;
+	overflow-y: auto;
+}
+
+@media (max-width: 34rem) {
+	.compose-spaces {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.fo .compose-space__desc {
+		display: none;
+	}
+}
+
+.compose-space,
+.compose-type {
+	position: relative;
+	border: 1px solid var(--bento-hairline-strong);
+	cursor: pointer;
+}
+
+.compose-space {
+	display: grid;
+	align-content: start;
+	gap: 0.3rem;
+	padding: 0.85rem 1rem;
+	border-radius: 0.5rem;
+}
+
+.compose-type {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-height: 2.5rem;
+	padding: 0 0.9rem;
+	border-radius: 999px;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2);
+}
+
+.compose-type[hidden] {
+	display: none;
+}
+
+.compose-space:hover,
+.compose-type:hover {
+	border-color: var(--sl-color-gray-3);
+}
+
+.compose-space:has(input:checked),
+.compose-type:has(input:checked) {
+	border-color: var(--sl-color-accent-high);
+	background: color-mix(in srgb, var(--sl-color-accent-high) 14%, transparent);
+	color: var(--sl-color-white);
+}
+
+.compose-space:has(input:focus-visible),
+.compose-type:has(input:focus-visible) {
+	outline: 2px solid var(--sl-color-white);
+	outline-offset: 2px;
+}
+
+.compose-space input,
+.compose-type input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.compose-space__name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.compose-space__tag {
+	margin-left: 0.4rem;
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: var(--sl-color-gray-3);
+}
+
+.compose-space__desc {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--sl-color-gray-3);
+}
+
+.compose-types {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.compose-title {
+	position: relative;
+	display: block;
+}
+
+.compose-title input {
+	width: 100%;
+	padding: 0.75rem 4.75rem 0.75rem 0.9rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: var(--sl-color-bg);
+	font: inherit;
+	font-size: 1.125rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.fo [data-near='true'] {
+	color: var(--kbve-status-warning);
+}
+
+.compose-title__count {
+	position: absolute;
+	top: 50%;
+	right: 0.85rem;
+	transform: translateY(-50%);
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+	pointer-events: none;
+}
+
+.compose-title input:focus-visible {
+	outline: 2px solid var(--sl-color-white);
+	outline-offset: 1px;
+}
+
+.compose-tags[hidden],
+.compose-author[hidden] {
+	display: none;
+}
+
+.compose-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.compose-tag {
+	padding: 0.2rem 0.65rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-2);
+}
+
+.compose-form__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem;
+	padding: 1.25rem var(--fo-pad);
+}
+
+.compose-note {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2rem;
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.compose__spinner {
+	width: 1rem;
+	height: 1rem;
+	border: 2px solid var(--bento-hairline-strong);
+	border-top-color: var(--sl-color-accent-high);
+	border-radius: 50%;
+	animation: compose-spin 0.8s linear infinite;
+}
+
+@keyframes compose-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.compose__spinner {
+		animation: none;
+	}
+}
+
+.compose-author {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.compose-author strong {
+	color: var(--sl-color-white);
+}
+
+.compose-author__avatar {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 2rem;
+	height: 2rem;
+	overflow: hidden;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 18%, transparent);
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.compose-author__avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.compose-form__status {
+	margin-right: auto;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2);
+}
+
+.compose-form__status[data-kind='error'] {
+	color: var(--kbve-status-critical);
+}
+
+.compose-form__status[data-kind='ok'] {
+	color: var(--kbve-status-healthy);
+}
+
+.fo .compose-btn--primary:disabled {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+.compose-btn kbd {
+	font: inherit;
+	font-size: 0.8rem;
+	opacity: 0.8;
+}
+
+@media (hover: none) {
+	.compose-btn kbd {
+		display: none;
+	}
+}
+
+.compose-cheats {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.4rem 0.9rem;
+	margin: 0;
+	font-size: 0.875rem;
+}
+
+.compose-cheats dt code {
+	padding: 0.05em 0.35em;
+	border-radius: 0.25rem;
+	background: color-mix(in srgb, var(--sl-color-white) 8%, transparent);
+	font-size: 0.8rem;
+}
+
+.compose-cheats dd {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+@container fo (max-width: 53.99rem) {
+	.fo .compose-cheats-cell {
+		display: none;
+	}
+}

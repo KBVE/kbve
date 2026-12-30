@@ -1,7 +1,8 @@
 ---
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import ReactProfile from '../components/mail/ReactProfile.tsx';
-import '../styles/mail.css';
+import Profile from '../components/mail/Profile.astro';
+import '@kbve/astro/mail/ui/mail.css';
+import '../styles/app.css';
 ---
 
 <StarlightPage
@@ -12,14 +13,7 @@ import '../styles/mail.css';
     tableOfContents: false,
   }}
 >
-  <div class="not-content hm-page">
-    <ReactProfile client:only="react" />
+  <div class="not-content hm-page hm-app hm-app--profile">
+    <Profile />
   </div>
 </StarlightPage>
-
-<style>
-  .hm-page {
-    max-width: 48rem;
-    margin: 0 auto;
-  }
-</style>

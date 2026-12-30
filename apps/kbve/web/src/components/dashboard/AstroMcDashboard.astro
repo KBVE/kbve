@@ -1,0 +1,148 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { ACTIONS, CONSOLE_SERVERS, serverMeta } from './mcView';
+import './bentoDash.css';
+import './gameServer.css';
+
+const STATS = [
+	['players', 'Players online'],
+	['slots', 'Player slots'],
+	['up', 'Servers answering'],
+	['age', 'Player list read'],
+] as const;
+---
+
+<div class="bd gs not-content" data-mc data-mc-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="mc-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="mc-title">
+						<span class="bd-title__icon" set:html={iconMarkup('pickaxe')} />
+						Minecraft
+					</h1>
+					<p class="bento-lede">
+						The Velocity proxy and its backends on Agones: who is on each server, and a staff console for broadcasts and teleports.
+					</p>
+					<div class="gs-toolbar" data-mc-only="ready">
+						<span class="gs-toolbar__updated" data-mc-updated aria-live="polite">…</span>
+						<button type="button" class="bd-btn" data-mc-refresh disabled>Refresh</button>
+						<a class="bd-btn" href="/mc/players/">Public player list</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card gs-aside" data-mc-only="ready">
+					<span class="bd-pill gs-aside__pill" data-mc-status>…</span>
+					<h2 class="gs-aside__title" data-mc-aside-title>Asking the servers…</h2>
+					<p class="gs-aside__text" data-mc-aside-text></p>
+				</div>
+				<DashGate only="data-mc-only" noun="the Minecraft servers" refusedBy="The dashboard proxy" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-mc-only="ready">
+							<span class="bento-stat__value bd-stat__value gs-stat" data-mc-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-mc-stat-note={k} />
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mc-servers-title" data-mc-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mc-servers-title">
+							<span set:html={iconMarkup('server', { size: 18 })} />
+							Servers
+						</h2>
+						<p class="bd-head__sub">Each server as the API last read it over RCON.</p>
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-mc-error hidden>
+					<span data-mc-error-text></span>
+					<button type="button" class="bd-btn" data-mc-retry>Try again</button>
+				</p>
+
+				<ul class="bento-board bento-board--auto gs-servers" data-mc-servers data-sk></ul>
+				<p class="bento-cell bento-card bd-empty" data-mc-servers-empty hidden>No server is registered with the API.</p>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mc-console-title" data-mc-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-2 gs-console">
+				<form class="bento-cell bento-card gs-form" data-mc-console novalidate>
+					<h2 class="bd-head__title" id="mc-console-title">
+						<span set:html={iconMarkup('terminal', { size: 18 })} />
+						Console
+					</h2>
+					<p class="bd-head__sub">
+						Runs through the mc edge function, which takes admin staff rights. Nothing runs until you press Run.
+					</p>
+
+					<div class="bd-seg" role="group" aria-label="Command">
+						{
+							ACTIONS.map((a, i) => (
+								<button type="button" class="bd-seg__btn" data-mc-action={a.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{a.label}
+								</button>
+							))
+						}
+					</div>
+					<p class="gs-form__hint" data-mc-hint>{ACTIONS[0].hint}</p>
+
+					<label class="gs-field">
+						<span class="gs-field__label">Server</span>
+						<select class="gs-input" name="server">
+							{CONSOLE_SERVERS.map((s) => <option value={s}>{serverMeta(s).label}</option>)}
+						</select>
+					</label>
+					<div class="gs-fields" data-mc-for="broadcast">
+						<label class="gs-field">
+							<span class="gs-field__label">Message</span>
+							<input class="gs-input" name="message" maxlength="256" autocomplete="off" />
+						</label>
+					</div>
+					<div class="gs-fields" data-mc-for="teleport" hidden>
+						<label class="gs-field">
+							<span class="gs-field__label">Player</span>
+							<input class="gs-input" name="player" maxlength="16" autocomplete="off" spellcheck="false" />
+						</label>
+						<label class="gs-field">
+							<span class="gs-field__label">To a player, or x y z</span>
+							<input class="gs-input" name="target" autocomplete="off" spellcheck="false" />
+						</label>
+					</div>
+
+					<p class="gs-form__error" role="alert" data-mc-form-error hidden></p>
+					<div class="gs-form__actions">
+						<button type="submit" class="bento-btn bento-btn--primary" data-mc-run>Run</button>
+						<button type="button" class="bd-btn" data-mc-clear hidden>Clear log</button>
+					</div>
+				</form>
+
+				<div class="bento-cell bento-card gs-logcell">
+					<h2 class="bd-head__title">
+						<span set:html={iconMarkup('scroll', { size: 18 })} />
+						This session
+					</h2>
+					<p class="bd-head__sub">What you ran here, newest first. Not saved anywhere.</p>
+					<ul class="gs-logs" data-mc-log aria-live="polite"></ul>
+					<p class="gs-empty" data-mc-log-empty>No commands run yet.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./mcMount');
+</script>

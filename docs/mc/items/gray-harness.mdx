@@ -1,0 +1,43 @@
+---
+title: Gray Harness
+template: splash
+description: |
+    Minecraft Gray Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: Gray Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 845
+    ref: gray_harness
+    slug: gray-harness
+    content_rev: 1
+    display_name: Gray Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            Dress a happy ghast in the Gray Harness and it becomes a rideable mount with gray curtains hanging from its sides. Up to four players can ride at once, and the aviator goggles drop over the ghast's eyes while it carries someone. It does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Storm-coloured and quietly confident.
+    faq:
+        -   question: How do you craft a Gray Harness?
+            answer: |
+                Lay three leather across the top row, then glass, gray wool and glass across the middle row of a crafting grid.
+        -   question: Can I dye an existing harness gray?
+            answer: |
+                Yes. Combine any harness with gray dye in a crafting grid, with no need to rebuild it from leather.
+        -   question: How do I put it on a happy ghast and take it off?
+            answer: |
+                Use the harness on a happy ghast, or fire it from a dispenser aimed at one. Use shears on the harnessed ghast to take it off, and it drops as an item.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

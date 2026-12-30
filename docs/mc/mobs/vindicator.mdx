@@ -1,0 +1,83 @@
+---
+title: Vindicator
+template: splash
+description: |
+    Minecraft Vindicator: vanilla 1.21.11 mob record.
+sidebar:
+    label: Vindicator
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 140
+    ref: vindicator
+    slug: vindicator
+    display_name: Vindicator
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 24
+        max: 24
+    attacks:
+        -   kind: 'melee: iron axe'
+            easy:
+                min: 7.5
+                max: 7.5
+            normal:
+                min: 13
+                max: 13
+            hard:
+                min: 19.5
+                max: 19.5
+        -   kind: unarmed
+            easy:
+                min: 3.5
+                max: 3.5
+            normal:
+                min: 5
+                max: 5
+            hard:
+                min: 7.5
+                max: 7.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: vindicator_spawn_egg
+    drops:
+        -   ref: emerald
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player; not raid
+    tags:
+        - illager
+        - monster
+    about:
+        description: |
+            Vindicators are axe-wielding illagers found in woodland mansions and in raids. They sprint at players and villagers and hit hard, which makes them among the more dangerous threats early in a game. Their axe blows knock a raised shield out of action for a few seconds, and they have no ranged attack, so distance and good armor serve you better than blocking. Killing one outside a raid can earn you an emerald.
+        lore: |
+            All the manners of a lumberjack, with none of the interest in trees.
+    faq:
+        -   question: Where do vindicators spawn?
+            answer: |
+                Woodland mansions generate with small groups of them inside, and they also join raids, appearing more often in later waves and on higher difficulties. One standing near a patrol captain can also tag along with its patrol.
+        -   question: What do vindicators drop?
+            answer: |
+                At most one emerald, and only when a player kills it outside a raid. There is also a small chance it drops the axe it was carrying.
+        -   question: How do I beat a vindicator?
+            answer: |
+                Do not count on a shield, since its axe disables one for about five seconds. Wear good armor, hit it with ranged attacks while it closes in, and finish it with quick melee strikes.
+        -   question: Do vindicators attack villagers?
+            answer: |
+                Yes. They are hostile to adult villagers as well as to players and iron golems, so a village caught in a raid needs defenders.
+    wiki:
+        url: https://minecraft.wiki/w/Vindicator?oldid=3300441
+        revision_id: 3300441
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

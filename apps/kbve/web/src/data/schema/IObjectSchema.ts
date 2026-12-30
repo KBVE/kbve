@@ -1,0 +1,74 @@
+/**
+ * Astro content collection schema for itemdb entries.
+ *
+ * Game-logic fields come from the proto-generated ItemSchema
+ * (packages/proto-zod/src/itemdb-schema.ts).
+ * Astro-specific fields are layered on top.
+ */
+import { z } from 'astro/zod';
+import {
+	ItemSchema,
+	ItemBonusesSchema,
+	ScriptBindingSchema,
+	DeployableInfoSchema,
+	CraftingRecipeSchema,
+	ItemRaritySchema,
+} from '@kbve/proto/itemdb-schema';
+
+import { IPageKeys } from './IPageKeys';
+
+// Re-export generated types for downstream consumers
+export {
+	ItemRaritySchema,
+	ItemBonusesSchema,
+	ScriptBindingSchema,
+	DeployableInfoSchema,
+	CraftingRecipeSchema,
+};
+export type {
+	Item,
+	ItemBonuses,
+	ScriptBinding,
+	DeployableInfo,
+	CraftingRecipe,
+	ItemRarityValue,
+	ItemTypeFlagValue,
+} from '@kbve/proto/itemdb-schema';
+
+// ---------------------------------------------------------------------------
+// Astro-specific script binding override
+// Proto vars are string-only; MDX YAML naturally produces numbers/booleans
+// ---------------------------------------------------------------------------
+
+const AstroScriptBindingSchema = z.object({
+	guid: z.string().regex(/^[a-f0-9]{32}$/),
+	name: z.string().optional(),
+	vars: z
+		.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
+		.optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Astro-specific fields — not part of the proto contract
+// ---------------------------------------------------------------------------
+
+const AstroItemExtensions = z.object({
+	key: z.number().int().nonnegative(),
+	steam_market_url: z.string().optional(),
+	exchange_url: z.string().optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Combined schema — proto source of truth + Astro extensions
+// Override scripts to allow number/boolean vars in MDX YAML
+// ---------------------------------------------------------------------------
+
+export const IObjectSchema = ItemSchema.omit({ scripts: true })
+	.merge(AstroItemExtensions)
+	.merge(IPageKeys)
+	.extend({
+		scripts: z.array(AstroScriptBindingSchema).optional(),
+	})
+	.strict();
+
+export type IObject = z.infer<typeof IObjectSchema>;

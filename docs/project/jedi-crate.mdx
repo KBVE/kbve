@@ -1,6 +1,6 @@
 ---
 title: Jedi — Juggernaut Electronic Data Interchange Crate
-description: Jedi is the Juggernaut Electronic Data Interchange (EDI) Rust crate — a data-exchange layer with entity models, JWT/JWKS, RCON, and a shared ClickHouse client.
+description: Jedi is the Juggernaut Electronic Data Interchange (EDI) Rust crate — the service library the KBVE axum APIs are built from, with envelopes, JWT/JWKS and API-key auth, signed webhooks, RCON, and Postgres, Valkey and ClickHouse plumbing behind features.
 sem: 1
 sidebar:
     label: Jedi Crate
@@ -12,8 +12,8 @@ key: jedi_crate
 pipeline: crates
 package_name: jedi
 version: "0.2.3"
-source_path: packages/rust/jedi
-version_toml: packages/rust/jedi/version.toml
+source_path: crates/jedi
+version_toml: crates/jedi/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -26,61 +26,58 @@ next: false
 jsonld:
     faq:
         - question: What is the Jedi crate?
-          answer: Jedi is the Juggernaut Electronic Data Interchange (EDI) package for KBVE. It provides a robust, scalable data-exchange layer in Rust, with entity models, builders, JWT/JWKS verification, an RCON module, and prost-generated proto types shared across KBVE services.
+          answer: Jedi is the Juggernaut Electronic Data Interchange (EDI) package for KBVE — the service library the axum APIs are built from. It carries envelopes, auth, rate limiting, storage and the websocket plumbing, with wire types taken from the kbve-proto crate generated from schemas/proto rather than from a hand-written copy.
         - question: What does the Jedi crate include?
-          answer: Its modules include builder, entity, jwks, jwt_cache, proto, rcon, state, and wrapper. It bundles axum, tokio, reqwest with rustls, dashmap, and optional Postgres and ClickHouse plumbing behind feature flags.
+          answer: Modules for auth (jwks, jwt_cache, api_key, key_auth, key_limits, client_ip, request), builder, entity, proto, rcon, state, supabase, transport, webhook and wrapper, plus cloud (S3, behind the aws feature) and observ (tracing setup, behind observ). Postgres, Valkey, ClickHouse, Prometheus, gRPC, Twitch, Forgejo and itch.io support each sit behind a Cargo feature, so a service pulls in only what it uses.
         - question: Where is the Jedi crate used?
-          answer: Jedi is a shared KBVE crate reused across services — for example the metrics ingest service uses its ClickHouse client to batch telemetry inserts, and auth paths use its JWKS and JWT cache for token verification.
+          answer: Across the KBVE services — metrics, the dashboard proxy, factorio-ctl and the discord.sh bot use its ClickHouse pipes, chat, forum, bbs, profile and wallet its Valkey state, mail, wallet, firewall, jobboard and the arpg game server its Postgres pool, and the kbve crate, ballot, workflows, rows, mc, agent, desktop-proxy and the rareicon server build on it too.
 bento:
     badge: crates · rust
     title: Data interchange for
     accent: jedi
     lede: >-
-        The Juggernaut Electronic Data Interchange (EDI) Rust crate — a
-        data-exchange layer with entity models, JWT/JWKS, RCON, and a shared
-        ClickHouse client.
+        The Juggernaut Electronic Data Interchange (EDI) Rust crate — the
+        service library the KBVE axum APIs are built from: envelopes, auth,
+        signed webhooks, RCON, and storage plumbing behind features.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/jedi
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: network
-        title: Shared data-exchange layer
+        title: Shared service layer
         body: >-
-            The Juggernaut EDI package, extended through
-            <a href="/project/holy-crate/">holy</a> and reused across KBVE
-            services for entity modeling, token verification, RCON, and database
-            access. Dry-run: <strong>moon run jedi:dry --no-cloud</strong>.
+            Reused across KBVE services for envelopes, token and key
+            verification, outbound webhooks, RCON and database access. Wire
+            types come from kbve-proto, generated from schemas/proto by
+            <code>moon run kbve-proto:generate</code>.
         points:
-            - <strong>Auth</strong> — jwks and jwt_cache for JWKS-based JWT verification.
-            - <strong>Telemetry</strong> — ClickHouse client batches metrics inserts.
+            - <strong>Auth</strong> — JWKS-based JWT verification with a cache, plus kbve_ API keys resolved by the database.
+            - <strong>Telemetry</strong> — ClickHouse pipes for logs, alerts and metrics inserts.
     stats:
         - { label: Package, value: jedi, icon: package }
         - { label: Edition, value: "2024", icon: rust }
-        - { label: Version, value: "0.2.2", icon: branch }
+        - { label: Version, value: "0.2.3", icon: branch }
         - { label: License, value: MIT, icon: license }
     features:
-        - title: Entity + builder models
+        - title: Envelopes + entities
           icon: database
-          body: entity, builder, and state modules for structured data exchange.
+          body: JediEnvelope wrapping, bitwise message kinds, flexbuffer payloads, and builder, entity and state modules for structured data exchange.
         - title: Auth primitives
           icon: key
-          body: jwks and jwt_cache modules for JWKS-based JWT verification with caching.
+          body: jwks and jwt_cache for JWKS-based JWT verification with caching, and api_key for kbve_ account keys resolved through Postgres.
+        - title: Signed webhooks
+          icon: shield
+          body: Outbound webhooks signed with HMAC-SHA256, https-only, pinned to a checked public address and never redirected.
         - title: RCON
           icon: server
           body: An rcon module for remote console command exchange.
-        - title: Proto types
-          icon: package
-          body: prost / tonic-generated proto module shared across services.
-        - title: Optional database plumbing
+        - title: Optional storage plumbing
           icon: database
-          body: Postgres (tokio-postgres, bb8) and a ClickHouse client behind feature flags, using rustls TLS throughout.
-        - title: Sanitization
-          icon: shield
-          body: ammonia for HTML/PII cleaning in the exchange path.
+          body: Postgres (tokio-postgres, bb8), Valkey via fred, ClickHouse, and S3 (the aws feature) behind feature flags, using rustls TLS throughout.
+        - title: Service middleware
+          icon: package
+          body: Cache and security response headers for axum services that serve a built site, Prometheus metrics, and optional gRPC health and reflection.
     related:
         - title: Metrics
           href: /project/metrics/
@@ -96,5 +93,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

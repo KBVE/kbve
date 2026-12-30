@@ -3,7 +3,7 @@ title: bevy_skills — Skill Progression Crate for Bevy
 description: bevy_skills is a Rust skill-progression crate — a pure-Rust core tracking per-entity XP, levels, and skill checks, with an optional Bevy ECS plugin and events.
 sem: 1
 sidebar:
-    label: uevy skills
+    label: bevy_skills
 tags:
     - crates
     - rust
@@ -12,10 +12,10 @@ key: bevy_skills_crate
 pipeline: crates
 package_name: bevy_skills
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_skills
+source_path: crates/bevy_skills
 version_source: docs/project/bevy-skills-crate.mdx
-version_target: packages/rust/bevy/bevy_skills/Cargo.toml
-version_toml: packages/rust/bevy/bevy_skills/version.toml
+version_target: crates/bevy_skills/Cargo.toml
+version_toml: crates/bevy_skills/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ jsonld:
         - question: What does the bevy_skills crate do?
           answer: bevy_skills is a skill-progression system for games. It tracks per-entity skill XP and levels, fires events on level-up, and provides skill checks for gating interactions such as mining, woodcutting, cooking, smithing, alchemy, and combat.
         - question: Can bevy_skills be used without Bevy?
-          answer: Yes. The core is plain Rust with a quadratic XpCurve, SkillRegistry, and SkillProfile and has zero Bevy dependency. The optional bevy feature (on by default) adds the BevySkillsPlugin, Component and Message derives, and the ECS systems, and can be disabled for FFI cdylibs and headless consumers.
+          answer: Yes. The core is plain Rust — XpCurve, SkillRegistry, SkillProfile, and Practice — with zero Bevy dependency. The optional bevy feature (on by default) adds the BevySkillsPlugin, Component and Message derives, and the ECS systems, and can be disabled for FFI cdylibs and headless consumers.
         - question: How does XP progression work in bevy_skills?
-          answer: Each skill uses a configurable quadratic XpCurve. Sending a GrantXpMsg for an entity and skill adds XP; when a threshold is crossed the crate emits a LevelUpMsg, and SkillCheckMsg / SkillCheckResultMsg gate interactions by level.
+          answer: Each skill uses an XpCurve — quadratic by default (99-level cap), or polynomial for curves authored in professiondb. Sending a GrantXpMsg for an entity and skill adds XP; when a threshold is crossed the crate emits a LevelUpMsg, and SkillCheckMsg / SkillCheckResultMsg gate interactions by level.
 bento:
     badge: crates · rust · bevy
     title: Skill progression for
@@ -42,19 +42,16 @@ bento:
         checks in a pure-Rust core, with an optional Bevy ECS plugin and event
         pipeline layered on top.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_skills
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
         icon: box
         title: Pure-Rust core, optional Bevy
         body: >-
-            The core is plain Rust with a quadratic XpCurve, SkillRegistry, and
+            The core is plain Rust with XpCurve, SkillRegistry, and
             SkillProfile, so it also serves <strong>FFI cdylibs</strong> and
             headless consumers with zero Bevy dependency.
         points:
@@ -72,15 +69,21 @@ bento:
         - title: Per-entity state
           icon: activity
           body: <code>SkillProfile</code> and <code>SkillEntry</code> track XP and level per entity.
-        - title: Quadratic XP curve
+        - title: XP curves
           icon: chart
-          body: <code>XpCurve</code> is configurable per skill.
+          body: <code>XpCurve</code> is configurable per skill — quadratic by default, polynomial for professiondb-authored curves.
+        - title: Practice and standing
+          icon: activity
+          body: <code>Practice</code> says what a level comes to at one action — whether it still teaches, fades, or is outgrown, and how much faster and less wasteful a practised hand is.
+        - title: Professions feature
+          icon: book
+          body: <em>(professions feature)</em> <code>register_professions</code> seeds the registry from bevy_items' professiondb, and <code>level_in</code> reads a level by the profession's own curve.
         - title: Message pipeline
           icon: message
           body: <em>(bevy feature)</em> <code>GrantXpMsg</code>, <code>LevelUpMsg</code>, <code>SkillCheckMsg</code>, and <code>SkillCheckResultMsg</code> drive a publish/subscribe flow.
         - title: Optional Bevy plugin
           icon: package
-          body: <code>BevySkillsPlugin</code> registers resources, messages, and systems. The <code>bevy</code> feature is on by default and can be disabled so the crate compiles with zero Bevy dependency for FFI and headless use.
+          body: <code>BevySkillsPlugin</code> registers resources, messages, and systems, ordered by the exported <code>SkillSystems</code> sets. The <code>bevy</code> feature is on by default and can be disabled so the crate compiles with zero Bevy dependency for FFI and headless use.
     usage:
         label: main.rs
         lang: rust
@@ -102,7 +105,7 @@ bento:
     related:
         - title: Bevy Cam Crate
           href: /project/bevy-cam-crate
-          copy: Isometric camera crate for the same engine.
+          copy: Isometric camera crate for Bevy.
           icon: video
         - title: bevy_chat
           href: /project/bevy-chat-crate
@@ -113,5 +116,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

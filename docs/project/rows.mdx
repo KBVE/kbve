@@ -12,15 +12,15 @@ tags:
 key: rows
 pipeline: docker
 app_name: rows
-version: "0.1.39"
-source_path: apps/rows
-version_toml: apps/rows/version.toml
-version_target: apps/rows/Cargo.toml
+version: "0.1.54"
+source_path: services/rows
+version_toml: services/rows/version.toml
+version_target: services/rows/Cargo.toml
 runner: ubuntu-latest
-image: kbve/rows
-deployment_yaml: apps/kube/rows/manifest/rows-deployment.yaml
+image: ghcr.io/kbve/kbve/rows
+deployment_yaml: kube/rows/manifests/rows-deployment.yaml
 deployment_yamls:
-    - apps/kube/rows/tenants/base/deployment.yaml
+    - kube/rows/tenants/base/deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -44,7 +44,7 @@ jsonld:
         - question: How is ROWS multi-tenant?
           answer: ROWS is multi-tenant by deployment but single-tenant by process — one process per game plus environment, pinning its customer_guid from OWS_API_KEY at boot. A shared Postgres DB is isolated by the customerguid column, and middleware rejects requests whose X-CustomerGUID differs from the process tenant.
         - question: How does authentication work in ROWS?
-          answer: ROWS has three identities — tenant (customer_guid from OWS_API_KEY), player (Supabase UUID via a validated HS256 JWT), and trusted server (a service key argon2-verified against SUPABASE_SERVICE_KEY_HASH). Server-write endpoints require the service key; world-IP requests require a confirmed player login.
+          answer: ROWS has three identities — tenant (customer_guid from OWS_API_KEY), player (Supabase UUID via a validated JWT, HS256 or ES256 through JWKS when SUPABASE_JWKS_URI or SUPABASE_URL is set), and trusted server (a service key argon2-verified against SUPABASE_SERVICE_KEY_HASH). Server-write endpoints require the service key; world-IP requests require a confirmed player login.
 bento:
     badge: docker · rust · ows
     title: Single-binary Rust
@@ -54,12 +54,9 @@ bento:
         REST (Axum) and gRPC (Tonic) on one multiplexed port — replacing the
         five-service .NET OWS stack with one multi-tenant service.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/rows
-          primary: true
-          external: true
         - label: Authentication
           href: "#auth"
+          primary: true
         - label: Procedural world
           href: "#procedural"
     aside:
@@ -84,7 +81,7 @@ bento:
           body: Axum player-facing REST and Tonic internal gRPC multiplexed on port 4322 for service-to-service and UE5 dedicated-server coordination.
         - title: Single binary, five services
           icon: package
-          body: Consolidates PublicAPI, InstanceManagement, CharacterPersistence, GlobalData, and Management into one Docker image (ghcr.io/kbve/rows).
+          body: Consolidates PublicAPI, InstanceManagement, CharacterPersistence, GlobalData, and Management into one Docker image (ghcr.io/kbve/kbve/rows).
         - title: Multi-tenant by deployment
           icon: expand
           body: One process per game + environment pins its customer_guid from OWS_API_KEY at boot; a shared Postgres DB is isolated by the customerguid column.
@@ -97,7 +94,7 @@ bento:
           copy: The Unreal Engine REST client plugin for ROWS.
           icon: box
         - title: KBVEAgones
-          href: /project/kbveagones/
+          href: /project/kbverows/#agones
           copy: Registers UE dedicated-server instances with ROWS.
           icon: server
     related_heading: Related
@@ -106,6 +103,7 @@ bento:
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 import { Aside } from '@astrojs/starlight/components';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -117,34 +115,38 @@ ROWS is a single-binary Rust reimplementation of the OWS (Open World Server) gam
 
 - **REST API** (Axum) — player-facing endpoints: login, registration, character CRUD, zone connections
 - **gRPC** (Tonic) — internal service-to-service communication and UE5 dedicated server coordination
-- **RabbitMQ** — async job queue for instance lifecycle events (spin-up, shutdown, health checks)
+- **WebSocket** (`/ws`) — live pushes to connected clients
+- **RabbitMQ** — instance messages: a queue for shut-down requests, a notice when a server has started
 - **PostgreSQL** — persistent storage for accounts, characters, abilities, world state
-- **ValKey** — session cache and ephemeral game state
 - **Agones** — game server fleet management for UE5 dedicated server instances
 
 ### Endpoints
 
 | Group | Path Prefix | Description |
 |-------|------------|-------------|
-| Auth | `/api/users/*` | Login, register, session management |
-| Characters | `/api/characters/*` | Character CRUD, class selection |
-| Zones | `/api/zones/*` | Zone listing, server-to-connect-to |
-| Instance | `/api/instance/*` | Server instance lifecycle |
-| Global | `/api/global/*` | Key/value world state |
+| Auth | `/api/Users/*` | Login, register, session management |
+| Characters | `/api/Characters/*` | Character CRUD, class selection |
+| Abilities | `/api/Abilities/*` | Character abilities and ability bars |
+| Zones | `/api/Zones/*` | Zone listing |
+| Instance | `/api/Instance/*` | Server-to-connect-to, zone assignment, server instance lifecycle |
+| Global | `/api/GlobalData/*` | Key/value world state |
+| System | `/api/System/*` | Deployment info, fleet status, active players, build reports, fleet restarts |
+| Status | `/api/Status/*` | Character statuses |
 | Health | `/health`, `/ready` | Liveness and readiness probes |
 | gRPC | Port 4322 (multiplexed) | Internal service mesh |
 
 <Aside type="tip" title="Production">
     ROWS is the production game backend. The legacy .NET OWS microservices have been fully
-    removed — all ChuckRPG traffic routes exclusively to ROWS via the per-environment hosts
-    `api-dev.chuckrpg.com`, `api-beta.chuckrpg.com`, and `api-prod.chuckrpg.com`.
+    removed. Tenants are kustomize overlays under `kube/rows/tenants`: `chuckrpg-beta`
+    (`api-beta.chuckrpg.com`) is live, `rentearth-release` serves `api.rentearth.com`, and
+    `chuckrpg-prod` (`api-prod.chuckrpg.com`) is scaffolded but not yet enabled.
 </Aside>
 
 </BentoProse>
 
 <BentoProse id="deployment" eyebrow="Runtime" heading="Deployment">
 
-ROWS deploys as a single Docker image (`ghcr.io/kbve/rows`). ArgoCD syncs the manifest from `apps/kube/rows/manifest/rows-deployment.yaml` with auto-prune and self-heal enabled.
+ROWS deploys as a single Docker image (`ghcr.io/kbve/kbve/rows`). ArgoCD syncs `kube/rows/manifests/rows-deployment.yaml` and the per-tenant base in `kube/rows/tenants/base/deployment.yaml` with auto-prune and self-heal; a release pins the image tag in both.
 
 The container exposes:
 - **Port 4322** — REST + gRPC multiplexed (Axum + Tonic on a single port)
@@ -156,7 +158,7 @@ Each game + environment is a **separate ROWS deployment** pinned to its own tena
 | Env | Purpose | Notes |
 |-----|---------|-------|
 | `OWS_API_KEY` | Tenant `customer_guid` (UUID) | **Required** for `beta`/`release`; `dev` falls back to an ephemeral guid with a warning |
-| `OWS_TENANT_SLUG` | Human label (e.g. `chuckrpg-dev`) | Surfaced in logs, `DeploymentInfo`, and the Prometheus `service` label (`rows-<slug>`) |
+| `OWS_TENANT_SLUG` | Human label (e.g. `chuckrpg-beta`) | Surfaced in logs, `DeploymentInfo`, and the Prometheus `service` label (`rows-<slug>`) |
 | `OWS_ENV` | `dev` \| `beta` \| `release` | Drives the required-env guards |
 | `AGONES_FLEET` | Per-tenant Agones fleet | **Required** for `beta`/`release`; the GameServer watcher filters by `agones.dev/fleet=<fleet>` |
 | `AGONES_NAMESPACE` | Agones namespace | **Required** for `beta`/`release` |
@@ -177,7 +179,7 @@ ROWS has three distinct identities. They are different axes — do not conflate 
 
 | Identity | What it is | Source | How ROWS reads it |
 |----------|-----------|--------|-------------------|
-| **Tenant** (`customer_guid`) | A *game + environment* — e.g. `chuckrpg-dev`, `chuckrpg-beta`, `xy-release`. One fixed value per deployment. | `OWS_API_KEY` env (per-tenant secret) | `X-CustomerGUID` header, **enforced equal to the process tenant** |
+| **Tenant** (`customer_guid`) | A *game + environment* — e.g. `chuckrpg-beta`, `rentearth-release`, `xy-release`. One fixed value per deployment. | `OWS_API_KEY` env (per-tenant secret) | `X-CustomerGUID` header, **enforced equal to the process tenant** |
 | **Player** (`userguid`) | A *person*. | Supabase UUID (`sub`) | Supabase JWT, or a session GUID minted from it |
 | **Trusted server** | The UE dedicated server / Iris instances. | Service key | `x-service-key` header, argon2-verified against `SUPABASE_SERVICE_KEY_HASH` |
 
@@ -185,7 +187,7 @@ ROWS has three distinct identities. They are different axes — do not conflate 
 
 **Multi-tenant by deployment, single-tenant by process.** ROWS runs **one process per tenant** (game + environment); each deployment pins its `customer_guid` from `OWS_API_KEY` at boot. The Postgres DB is shared across tenants and isolated only by the `customerguid` column, so the `require_customer_guid` middleware rejects (`403`) any request whose `X-CustomerGUID` differs from the process tenant — a client cannot reach another game's rows by swapping the header. gRPC, WebSocket, MQ consumers, and background jobs always use the process tenant directly.
 
-**Player login.** The client signs in via Supabase (GoTrue) and posts the JWT to `ExternalLoginAndCreateSession`. ROWS validates it (HS256, `SUPABASE_JWT_SECRET`), keys the OWS user on the Supabase `sub`, and returns a `UserSessionGUID`. The UE client glue lives in the `ROWSupabase` module of the `KBVESupabase` plugin.
+**Player login.** The client signs in via Supabase (GoTrue) and posts the JWT to `ExternalLoginAndCreateSession`. ROWS validates it (HS256 with `SUPABASE_JWT_SECRET`, and ES256 through the JWKS at `SUPABASE_JWKS_URI`, or the one under `SUPABASE_URL`, when either is set), keys the OWS user on the Supabase `sub`, and returns a `UserSessionGUID`. The UE client glue lives in the `ROWSupabase` module of the `KBVESupabase` plugin.
 
 **Gates.**
 - **World IP** (`GetServerToConnectTo` / `JoinMap`) requires a confirmed login — a Supabase bearer JWT *or* a live session GUID — and verifies the caller owns the requested character before returning a server address.
@@ -198,8 +200,9 @@ ROWS has three distinct identities. They are different axes — do not conflate 
 <BentoProse id="procedural" eyebrow="Roadmap" heading="Procedural World — seed-based multi-zone">
 
 <Aside type="caution" title="Roadmap">
-    This section describes the planned seed-based procedural world system.
-    Current deployment uses single-zone with `ServerDefaultMap=Lvl_ThirdPerson`.
+    This section describes the planned seed-based procedural world system. Phase 1 has
+    landed: `GetZoneAssignment` returns a `seed` and an optional `biome` (`0` means a
+    handcrafted map). The rest is not built yet.
 </Aside>
 
 #### Overview
@@ -238,6 +241,7 @@ INSERT INTO maps (customerguid, mapname, zonename, seed) VALUES
      "mapName": "Lvl_Procedural",
      "zoneName": "Arctic",
      "seed": 3735552002,
+     "biome": "Arctic",
      "zoneInstanceId": 42
    }
 4. Server → ServerTravel("/Game/Procedural/Lvl_Procedural?listen?seed=3735552002")
@@ -311,7 +315,7 @@ GET /api/System/SeedRegistry
 
 | Phase | Scope | Dependencies |
 |-------|-------|-------------|
-| **Phase 1** | Add `seed` column to maps table, include in `GetZoneAssignment` response | dbmate migration |
+| **Phase 1** (done) | Add `seed` column to maps table, include in `GetZoneAssignment` response | dbmate migration |
 | **Phase 2** | `Lvl_Procedural` map with basic PCG — terrain heightmap from seed | UE5 PCG framework |
 | **Phase 3** | Biome system — seed bits select biome, PCG generates appropriate flora/fauna | Biome data tables |
 | **Phase 4** | Handcrafted landmarks — POI actors placed at seed-derived coordinates | Level design |
@@ -322,3 +326,9 @@ GET /api/System/SeedRegistry
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

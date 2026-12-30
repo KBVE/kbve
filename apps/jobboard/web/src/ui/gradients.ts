@@ -1,5 +1,5 @@
 // Jobboard web palette — soft/hard grey surfaces with pink/purple/blue accents
-// (the @kbve/rn shared tokens are warm gold; this is a web-local reskin).
+// (the shared @kbve/astro tokens are warm gold; this is a jobboard reskin).
 export const ui = {
 	bg: '#181a20',
 	surface: '#23262f',

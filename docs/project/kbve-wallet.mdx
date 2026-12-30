@@ -1,0 +1,121 @@
+---
+title: KBVE Wallet — credits, store, market and referrals for kbve.com
+description: KBVE Wallet serves kbve.com's /api/v1/{wallet,store,market,contracts,inventory,referral} and /referral links — every balance change settled inside one Postgres function, keyed for idempotency.
+sem: 1
+sidebar:
+    label: KBVE Wallet
+    order: 7
+tags:
+    - docker
+    - api
+key: kbve_wallet
+pipeline: docker
+app_name: kbve-wallet
+version: "0.1.16"
+source_path: services/wallet
+version_toml: services/wallet/version.toml
+version_target: services/wallet/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-wallet
+deployment_yaml: kube/kbve/manifests/kbve-wallet-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+kbve.com's money: credit balances, coupons and the ledger under
+`/api/v1/wallet`, the store and its orders under `/api/v1/store` and
+`/api/v1/inventory`, the player market under `/api/v1/market`, and referral
+links under `/referral` and `/api/v1/referral`. The caller's own Firecracker deployment
+history is `/api/v1/wallet/me/deployments` and `/deployments/stats`, answered
+as `kbve.vm.v1` (`vm_deployments.proto`). Stripe top-ups start at
+`/api/v1/wallet/topup/checkout`, and top-ups and print-on-demand fulfilment
+arrive as webhooks on `/api/v1/wallet/topup/webhook` and
+`/api/v1/store/pod/webhook`. Staff manage products, variants and orders under
+`/api/v1/store/staff/*`; trusted callers use `/api/v1/wallet/service/*` and
+`/api/v1/store/service/*`.
+
+With `REEL_BILLING_ENABLED=true`, as the deployment sets it, a background sweep
+settles reel's fetch charges and refunds against the ledger at one credit per
+MiB.
+
+## Contracts
+
+Work between a poster and a taker, paid from escrow by milestone, with an
+arbiter all three accepted. Bodies are `kbve.wallet.v1` (`wallet_contract.proto`);
+a write answers 204, except propose, which answers the new id.
+
+| Route | Who |
+| ----- | --- |
+| `POST /api/v1/contracts` | either party proposes |
+| `GET /api/v1/contracts/me` | the caller's contracts, by `role` and `status` |
+| `GET /api/v1/contracts/{id}` | a party, the arbiter or staff; anyone else gets 404 |
+| `POST /api/v1/contracts/{id}/terms` | poster or taker, while proposed |
+| `POST /api/v1/contracts/{id}/accept` | poster, taker and arbiter; the last one escrows the total |
+| `POST /api/v1/contracts/{id}/dispute` | poster or taker, while active |
+| `POST /api/v1/contracts/{id}/decline` | the arbiter |
+| `POST /api/v1/contracts/{id}/cancel` | poster or taker; both, once active |
+| `POST /api/v1/contracts/{id}/milestones/{seq}/submit` | the taker |
+| `POST /api/v1/contracts/{id}/milestones/{seq}/release` | the poster |
+| `POST /api/v1/contracts/{id}/milestones/{seq}/decide` | the arbiter in a dispute, or staff once it reaches them |
+| `GET /api/v1/contracts/staff/disputes` | staff: disputes waiting on them, oldest first |
+| `POST /api/v1/contracts/staff/arbiters/{user_id}/grant` | staff with `USER_MANAGE` |
+| `POST /api/v1/contracts/staff/arbiters/{user_id}/revoke` | staff with `USER_MANAGE` |
+
+Decline and cancel take `last_event_id`, the newest event the caller read, and
+answer 409 when the contract has had another since.
+
+The `contract-expire-disputes` pg_cron job sends disputes past their 7-day
+deadline to staff every 15 minutes, as `marketplace-expire-listings` does for
+the market.
+
+## Where the money is guarded
+
+Not here. Every debit or credit, and the domain write that goes with it, is one
+SECURITY DEFINER function in the `supabase` database: advisory locks, row locks
+and a globally unique idempotency key on `wallet.ledger`. This service checks
+who is asking, calls that one function, and maps its error. It must always point
+at the same database as anything else that moves credits.
+
+## Where it came from
+
+Moved out of axum-kbve with the same paths, status codes and JSON. Three things
+changed on purpose: Stripe signatures older than five minutes are refused, the
+Stripe and print-on-demand clients time out before the request does, and store
+and market writes clear the cached balance instead of leaving it up to five
+seconds stale.
+
+axum-kbve is retired. The Windmill Discord scripts `store` and `poem2` cannot
+reach the wallet yet: they read its address and token from the variables
+`f/discordsh/axum_base_url` and `f/discordsh/axum_service_token`, and neither
+exists. The address to set is
+`http://kbve-wallet-service.kbve.svc.cluster.local:8080`.
+
+## Releasing
+
+Bump `version:` above. The `kbve-wallet` job publishes the image and
+`kbve-wallet-deploy` opens the merge request that repoints
+`kbve-wallet-deployment.yaml`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

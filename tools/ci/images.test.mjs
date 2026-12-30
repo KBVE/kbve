@@ -12,6 +12,12 @@ test('a version.toml is an image once it names one', () => {
     assert.equal(parseImage('services/a', toml('a', 'context = "."\n')).context, '.');
 });
 
+test('an image names the LFS files it needs, and the others say nothing of it', () => {
+    assert.equal(parseImage('apps/a', toml('a', 'lfs = "arpg"\n')).lfs, 'arpg');
+    assert.ok(!('lfs' in parseImage('apps/a', toml('a'))));
+    assert.throws(() => parseImage('apps/a', toml('a', 'lfs = "../b"\n')), /lfs/);
+});
+
 test('a name, version or context it cannot use is refused', () => {
     for (const bad of ['', 'A', 'a/b', 'a:1', 'a; rm']) assert.throws(() => parseImage('x', toml(bad)), /plain name/, bad);
     assert.throws(() => parseImage('x', 'version = "latest"\nimage = "a"\n'), /1\.2\.3/);

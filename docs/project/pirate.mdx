@@ -49,10 +49,12 @@ bento:
           copy: Another KBVE interactive-media research project.
           icon: box
     related_heading: Related
+status: archived
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -129,3 +131,9 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -63,7 +63,7 @@ mod tests {
         let token = encode(
             &Header::new(jsonwebtoken::Algorithm::HS256),
             &claims,
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap();
         assert_eq!(
@@ -86,7 +86,7 @@ mod tests {
         let token = encode(
             &Header::new(jsonwebtoken::Algorithm::HS256),
             &claims,
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap();
         assert!(verify_supabase_jwt(&token, secret).is_err());
@@ -106,7 +106,7 @@ mod tests {
                 sub: "u1".into(),
                 exp: 9_999_999_999,
             },
-            &EncodingKey::from_secret(secret),
+            &EncodingKey::from_secret(secret).unwrap(),
         )
         .unwrap();
         assert_eq!(

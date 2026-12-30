@@ -1,0 +1,76 @@
+---
+title: Vex
+template: splash
+description: |
+    Minecraft Vex: vanilla 1.21.11 mob record.
+sidebar:
+    label: Vex
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 138
+    ref: vex
+    slug: vex
+    display_name: Vex
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 14
+        max: 14
+    attacks:
+        -   kind: 'armed: iron sword'
+            easy:
+                min: 5.5
+                max: 5.5
+            normal:
+                min: 9
+                max: 9
+            hard:
+                min: 13.5
+                max: 13.5
+        -   kind: unarmed
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+    width: 0.4
+    height: 0.8
+    spawn_egg: vex_spawn_egg
+    tags:
+        - monster
+    about:
+        description: |
+            A small, fast, flying spirit that phases through walls. Vexes appear in groups of three when an evoker summons them, and each wields an iron sword. They weaken and die on their own after a short while. Each one hits hard, and they like to attack from behind, so a handful can quickly overwhelm you.
+        lore: |
+            A furious little ghost with a borrowed blade.
+    faq:
+        -   question: Where do vexes come from?
+            answer: |
+                Only from evokers, which summon them in groups of three and can summon more while earlier ones are still alive.
+        -   question: Can vexes go through walls?
+            answer: |
+                Yes, they fly through blocks, so hiding behind a wall will not stop them.
+        -   question: How do I beat a vex?
+            answer: |
+                They have low health, so a few hits will do it. They tend to circle behind you, which makes them hard to block.
+        -   question: Do vexes last forever?
+            answer: |
+                No. Vexes summoned by an evoker start taking damage after 30 to 119 seconds and eventually die.
+    wiki:
+        url: https://minecraft.wiki/w/Vex?oldid=3298984
+        revision_id: 3298984
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

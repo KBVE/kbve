@@ -1,2 +1,4 @@
-version = "0.1.35"
+version = "0.1.50"
+image = "discordsh-bot"
+context = "."
 publish = true

@@ -1,0 +1,99 @@
+---
+title: Gilded scimitar | OSRS Price Data
+template: splash
+description: "Gilded scimitar is a F2P weapon slot item requiring 40 Attack. High alch: 15,360 GP, GE limit: 8."
+osrs:
+  id: 12389
+  name: Gilded scimitar
+  slug: gilded-scimitar
+  examine: Rune scimitar with gold plate.
+  members: false
+  icon: Gilded scimitar.png
+  value: 25600
+  lowalch: 10240
+  highalch: 15360
+  limit: 8
+  material:
+    type: scimitar
+    tier: high
+  equipment:
+    slot: weapon
+    weapon_type: slash_sword
+    attack_speed: 4
+    weight: 1.814
+    requirements:
+      attack: 40
+    attack_bonus:
+      stab: 7
+      slash: 45
+      crush: -2
+    defence_bonus:
+      slash: 1
+    other_bonus:
+      strength: 44
+  treasure_trail:
+    tier: elite
+    is_reward: true
+    reward_tiers:
+      - elite
+      - master
+  related_items:
+    - item_name: Rune scimitar
+      slug: rune-scimitar
+      relationship: alternative
+      description: Identical stats without gilded cosmetic
+    - item_name: Gilded full helm
+      slug: gilded-full-helm
+      relationship: set-piece
+      description: Head slot of the gilded set
+    - item_name: Gilded platebody
+      slug: gilded-platebody
+      relationship: set-piece
+      description: Body slot of the gilded set
+    - item_name: Gilded platelegs
+      slug: gilded-platelegs
+      relationship: set-piece
+      description: Leg slot of the gilded set
+    - item_name: Gilded kiteshield
+      slug: gilded-kiteshield
+      relationship: set-piece
+      description: Shield slot of the gilded set
+  about: "Gilded scimitar is a cosmetic rune scimitar variant requiring 40 Attack, dropped from elite and master clue caskets."
+  market_strategy:
+    notes:
+      - Price driven entirely by fashionscape demand
+      - Buy limit of 8 amplifies short-term squeezes
+      - F2P availability since 2016 widens collector base
+      - Watch dips after large clue scroll events flood supply
+  history:
+    - date: "2014-06-12"
+      description: Released with the Treasure Trail Expansion update.
+    - date: "2016-05-19"
+      description: Made available to free-to-play players.
+    - date: "2019-04-11"
+      description: Became storable in the costume room treasure chest.
+  properties:
+    release_date: "2014-06-12"
+    update: "Treasure Trail Expansion"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 1.814
+    options:
+      - Wield
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

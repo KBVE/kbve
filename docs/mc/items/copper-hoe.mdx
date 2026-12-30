@@ -1,0 +1,59 @@
+---
+title: Copper Hoe
+template: splash
+description: |
+    Minecraft Copper Hoe: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Hoe
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 920
+    ref: copper_hoe
+    slug: copper-hoe
+    content_rev: 1
+    display_name: Copper Hoe
+    category: tool
+    rarity: common
+    stack_size: 1
+    max_durability: 190
+    tier: copper
+    damage:
+        attack_damage: 1
+        attack_speed: 2
+    enchants:
+        allowed:
+            - efficiency
+            - fortune
+            - mending
+            - silk_touch
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper hoe is the farmer's copper tool, crafted from two ingots and two sticks. It tills dirt, grass blocks and dirt paths into farmland, and clears leaves, hay bales and sculk blocks faster than a stone hoe. It has 190 durability and mines faster than stone. It makes a poor weapon, dealing 1 damage per hit, although its attack speed of 2 means it recovers quickly.
+        lore: |
+            Plain copper, and a field waiting to be turned.
+    faq:
+        -   question: How do I craft a copper hoe?
+            answer: |
+                Put two copper ingots side by side in the top row of a crafting table and two sticks in a column under the right ingot.
+        -   question: What does a copper hoe till?
+            answer: |
+                Dirt, grass blocks and dirt paths become farmland, coarse dirt becomes dirt, and rooted dirt becomes dirt while dropping hanging roots. Mycelium and podzol will not till directly. Each tilling costs 1 durability.
+        -   question: Is the copper hoe any good for fighting?
+            answer: |
+                Not really. It deals 1 damage per hit. A sword or axe is a far better choice.
+        -   question: How is it different from a stone hoe?
+            answer: |
+                It is the next tier up, with more durability, faster mining and higher enchantability, so the enchanting table tends to offer better results. An anvil restores 47 durability per copper ingot.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

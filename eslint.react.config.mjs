@@ -5,7 +5,7 @@
 // carried, and it differs from the recommended sets in ways that matter: nearly
 // everything is a warning, and rules such as jsx-a11y/click-events-have-key-events
 // are absent entirely. Swapping in the recommended sets instead turned 35 warnings
-// into errors across desktop-kbve alone, none of them a new problem.
+// into errors across desktop alone, none of them a new problem.
 //
 // So it is written out rather than composed. Every plugin it needs was already a
 // dependency; only the config that selected these rules came from Nx.

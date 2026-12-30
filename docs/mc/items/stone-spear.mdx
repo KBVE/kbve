@@ -1,0 +1,60 @@
+---
+title: Stone Spear
+template: splash
+description: |
+    Minecraft Stone Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Stone Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1297
+    ref: stone_spear
+    slug: stone-spear
+    content_rev: 1
+    display_name: Stone Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 131
+    tier: stone
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The stone spear is the first spear with a real edge over wood, crafted from cobblestone, blackstone or cobbled deepslate and two sticks. It jabs for 2 damage at a brisk attack speed, and has 131 durability. It is the fourth-best spear tier and can also generate in chests. It hits as hard as a copper spear but recovers faster.
+        lore: |
+            A spear of stone, ready before dinner.
+    faq:
+        -   question: How do I craft a stone spear?
+            answer: |
+                Put cobblestone, blackstone or cobbled deepslate in the top right of the crafting grid, a stick in the middle, and a stick in the bottom left.
+        -   question: How does it compare with a copper spear?
+            answer: |
+                They deal the same damage. The stone spear attacks faster, while copper has more durability, 190 against 131.
+        -   question: How does it compare with a wooden spear?
+            answer: |
+                It hits harder, 2 damage against 1, and outlasts the wooden spear's 59 durability.
+        -   question: Where else can I find one?
+            answer: |
+                Stone spears can generate in chests in some structures.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

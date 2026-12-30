@@ -1,0 +1,61 @@
+---
+title: Oxidized Copper Chain
+template: splash
+description: |
+    Minecraft Oxidized Copper Chain: vanilla 1.21.11 block record.
+sidebar:
+    label: Oxidized Copper Chain
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 353
+    ref: oxidized_copper_chain
+    slug: oxidized-copper-chain
+    content_rev: 1
+    display_name: Oxidized Copper Chain
+    material: metal
+    hardness: 5
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 1
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: oxidized_copper_chain
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Oxidized Copper Chain is the final stage of the copper chain, showing teal copper with several green spots. It is a thin, hanging, oxidizing block, mined with any pickaxe, and it drops nothing if broken by hand. It is the last stage, so it cannot age further. Lightning bolts and axes remove oxidation, and honeycomb stops it for good.
+        lore: |
+            Fully teal, finished with change.
+    faq:
+        -   question: How do you get an Oxidized Copper Chain?
+            answer: |
+                Let a weathered copper chain age one step.
+        -   question: Why wax an Oxidized Copper Chain if it cannot age further?
+            answer: |
+                It will not matter for oxidation, since this is the last stage, but the waxed version is a separate block that keeps this teal look fixed.
+        -   question: What does an axe do to an Oxidized Copper Chain?
+            answer: |
+                Using an axe on it, or a lightning strike, removes oxidation.
+        -   question: What does an Oxidized Copper Chain look like?
+            answer: |
+                It looks like teal copper with several green spots.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

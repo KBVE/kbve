@@ -1,2 +1,4 @@
-version = "0.1.2"
+version = "0.1.36"
+image = "herbmail-web"
+context = "."
 publish = true

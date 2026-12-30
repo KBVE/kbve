@@ -79,6 +79,8 @@ export function Stars({
 	count?: number;
 	max?: number;
 }) {
+	if (count === 0)
+		return <span className="text-xs text-zinc-400">No reviews yet</span>;
 	const full = Math.round(value);
 	const empty = Math.max(0, max - full);
 	return (
@@ -258,11 +260,77 @@ export function ErrorNote({ error }: { error: unknown }) {
 	);
 }
 
-export function EmptyState({ title, hint }: { title: string; hint?: string }) {
+/** The next page of an infinite query, while there is one. */
+export function More({
+	query,
+}: {
+	query: {
+		hasNextPage: boolean;
+		isFetchingNextPage: boolean;
+		isFetchNextPageError: boolean;
+		fetchNextPage: () => unknown;
+	};
+}) {
+	if (!query.hasNextPage) return null;
+	return (
+		<div className="flex flex-col items-center gap-2">
+			<Button
+				variant="outline"
+				disabled={query.isFetchingNextPage}
+				onClick={() => void query.fetchNextPage()}>
+				{query.isFetchingNextPage ? 'Loading…' : 'Show more'}
+			</Button>
+			{query.isFetchNextPageError && (
+				<p role="alert" className="text-sm text-red-400">
+					Could not load more. Try again.
+				</p>
+			)}
+		</div>
+	);
+}
+
+/** Stands in for a form's list until it is there: loading, or failed with a retry. */
+export function ListPending({
+	query,
+	what,
+}: {
+	query: { data: unknown; isPending: boolean; refetch: () => unknown };
+	what: string;
+}) {
+	if (query.data) return null;
+	if (query.isPending) {
+		return <p className="text-xs text-zinc-400">Loading the {what}…</p>;
+	}
+	return (
+		<div role="alert" className="flex flex-wrap items-center gap-3">
+			<p className="text-sm text-red-400">The {what} could not be loaded.</p>
+			<Button variant="outline" onClick={() => void query.refetch()}>
+				Try again
+			</Button>
+		</div>
+	);
+}
+
+export function EmptyState({
+	title,
+	hint,
+	action,
+}: {
+	title: string;
+	hint?: string;
+	action?: { label: string; href: string };
+}) {
 	return (
 		<div className="flex flex-col items-center justify-center gap-2 p-8 text-center">
 			<p className="font-semibold text-zinc-100">{title}</p>
 			{hint ? <p className="text-sm text-zinc-400">{hint}</p> : null}
+			{action ? (
+				<a
+					href={action.href}
+					className="mt-2 inline-flex rounded-lg border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-100 transition hover:border-quest-500 hover:text-quest-200">
+					{action.label}
+				</a>
+			) : null}
 		</div>
 	);
 }

@@ -1,0 +1,60 @@
+---
+title: Tadpole
+template: splash
+description: |
+    Minecraft Tadpole: vanilla 1.21.11 mob record.
+sidebar:
+    label: Tadpole
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 130
+    ref: tadpole
+    slug: tadpole
+    display_name: Tadpole
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 6
+        max: 6
+    movement_speed: 1
+    width: 0.4
+    height: 0.3
+    spawn_egg: tadpole_spawn_egg
+    usable_items:
+        - water_bucket
+        - slime_ball
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            A small, wriggling baby frog that swims in the water. It is entirely harmless and grows into a frog after about 20 minutes. You can scoop one up with a water bucket to move it, and feeding it slime balls speeds up its growth. Which frog it becomes depends on the biome where it grows up.
+        lore: |
+            Tiny, quick and already on its way to somewhere bigger.
+    faq:
+        -   question: How do I get a tadpole?
+            answer: |
+                They hatch from frogspawn, in groups of two to five. You can also catch one in a water bucket.
+        -   question: How do I make it grow faster?
+            answer: |
+                Feed it a slime ball. Each one takes a tenth off the time it has left to grow.
+        -   question: What does it grow into?
+            answer: |
+                A frog. Temperate, cold or warm, depending on the biome it matures in.
+        -   question: Is a tadpole dangerous?
+            answer: |
+                No, it is passive and has no attack.
+    wiki:
+        url: https://minecraft.wiki/w/Tadpole?oldid=3288025
+        revision_id: 3288025
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

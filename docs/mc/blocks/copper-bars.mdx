@@ -1,0 +1,58 @@
+---
+title: Copper Bars
+template: splash
+description: |
+    Minecraft Copper Bars: vanilla 1.21.11 block record.
+sidebar:
+    label: Copper Bars
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 341
+    ref: copper_bars
+    slug: copper-bars
+    content_rev: 1
+    display_name: Copper Bars
+    material: metal
+    hardness: 5
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 1
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: copper_bars
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            Copper bars are the copper take on iron bars, currently bright copper orange. Unlike iron bars they oxidize over time. Unwaxed, they will slowly drift through three more stages. Mining them needs a pickaxe of any kind, wood included. An axe or lightning strike can remove their oxidation.
+        lore: |
+            Fresh from the forge, still the colour of a new coin.
+    faq:
+        -   question: How do I get copper bars?
+            answer: |
+                Place six copper ingots in the top two rows of the crafting grid to make 16 bars.
+        -   question: Do copper bars change colour?
+            answer: |
+                Yes. Unwaxed copper bars pass through exposed, weathered and oxidized stages over time.
+        -   question: What tool do I need to mine copper bars?
+            answer: |
+                Any pickaxe works, even a wooden one. Mined without a pickaxe they drop nothing.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

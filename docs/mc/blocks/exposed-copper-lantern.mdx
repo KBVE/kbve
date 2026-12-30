@@ -1,0 +1,61 @@
+---
+title: Exposed Copper Lantern
+template: splash
+description: |
+    Minecraft Exposed Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Exposed Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 850
+    ref: exposed_copper_lantern
+    slug: exposed-copper-lantern
+    content_rev: 1
+    display_name: Exposed Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: exposed_copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The exposed copper lantern is a lantern with a green flame, just starting to tarnish, wearing a slightly discolored finish dotted with the first green spots. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. It has one stage behind it and two ahead unless you wax it. A lightning strike or an axe can strip oxidation off it.
+        lore: |
+            The first green freckles have started to show.
+    faq:
+        -   question: How do I get an exposed copper lantern?
+            answer: |
+                Craft a plain copper lantern from a copper torch ringed by eight copper nuggets, then let it oxidize to the exposed stage.
+        -   question: How does a lantern reach the exposed stage?
+            answer: |
+                It oxidizes from the unoxidized stage over time. A honeycomb freezes it here, while an axe or lightning strike removes oxidation.
+        -   question: What else does an exposed copper lantern do besides give light?
+            answer: |
+                It melts snow layers within 2 blocks and ice within 3 blocks.
+        -   question: How do I place or mine an exposed copper lantern?
+            answer: |
+                Set it on a block or hang it below one. Any tool breaks it, a pickaxe fastest, and it drops itself if its support goes or a piston pushes into it.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

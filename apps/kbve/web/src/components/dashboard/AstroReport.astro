@@ -1,0 +1,62 @@
+---
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import BentoShell from '@/components/hero/BentoShell.astro';
+import { renderReport } from './reportRender';
+import { reportView } from './reportView';
+import './report.css';
+
+let view = null as ReturnType<typeof reportView>;
+try {
+	view = reportView(
+		JSON.parse(
+			readFileSync(
+				fileURLToPath(
+					new URL('../../../public/data/dashboard/report.json', import.meta.url),
+				),
+				'utf8',
+			),
+		),
+	);
+} catch {
+	view = null;
+}
+if (!view) throw new Error('public/data/dashboard/report.json is not a schema 2 report');
+const html = renderReport(view);
+---
+
+<div class="rp" data-report data-generated={view.generatedAt}>
+	<BentoShell id="workspace" eyebrow="Workspace" heading="What the tree holds">
+		<p class="rp-lede" data-rp="lede" set:html={html.lede} />
+		<p class="rp-stamp" data-rp="stamp" set:html={html.stamp} />
+		<div class="bento-board rp-stats">
+			{(['stat-projects', 'stat-tasks', 'stat-code', 'stat-files'] as const).map((k) => (
+				<div class="bento-cell bento-stat bento-card" data-rp={k} set:html={html[k]} />
+			))}
+		</div>
+	</BentoShell>
+
+	<BentoShell id="trend" eyebrow="Trend" heading="Lines of code over time">
+		<div data-rp="trend" set:html={html.trend} />
+	</BentoShell>
+
+	<BentoShell id="languages" eyebrow="Languages" heading="Top 15 languages by code">
+		<div data-rp="languages" set:html={html.languages} />
+	</BentoShell>
+
+	<BentoShell
+		id="projects"
+		eyebrow="Projects"
+		heading="Code by moon project"
+		sub="Each file counts toward the deepest project that holds it.">
+		<div data-rp="projects" set:html={html.projects} />
+	</BentoShell>
+
+	<BentoShell id="toolchain" eyebrow="Toolchain" heading="Pinned versions">
+		<div data-rp="toolchain" set:html={html.toolchain} />
+	</BentoShell>
+</div>
+
+<script>
+	import './reportMount';
+</script>

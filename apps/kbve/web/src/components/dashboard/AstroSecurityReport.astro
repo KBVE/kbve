@@ -1,0 +1,186 @@
+---
+import BentoShell from '@/components/hero/BentoShell.astro';
+import {
+	NOTICE_KINDS,
+	byPackage,
+	notices,
+	sumOf,
+	vulnerabilities,
+	warnings,
+	type SecurityView,
+	type Severity,
+} from './securityView';
+import './depsReport.css';
+import './security.css';
+
+interface Props {
+	view: SecurityView | null;
+}
+
+const { view } = Astro.props;
+
+const day = (iso: string) => {
+	const t = Date.parse(iso);
+	return Number.isFinite(t)
+		? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+		: 'unknown';
+};
+const LABEL: Record<string, string> = { npm: 'npm', cargo: 'Cargo' };
+const RATED: Severity[] = ['critical', 'high', 'medium', 'low'];
+const SEV_LABEL: Record<Severity, string> = {
+	critical: 'Critical',
+	high: 'High',
+	medium: 'Medium',
+	low: 'Low',
+	info: 'Notices',
+};
+const KIND_LABEL: Record<string, [string, string]> = {
+	unmaintained: ['Unmaintained', 'No one is fixing these any more; plan a replacement.'],
+	unsound: ['Unsound', 'Safe APIs that can trigger undefined behaviour.'],
+	yanked: ['Yanked', 'The locked version was pulled from the registry.'],
+	informational: ['Informational', 'Advisories RustSec does not rate.'],
+};
+
+const groups = view?.groups ?? [];
+const rated = groups.map((g) => ({ eco: g.eco, packages: byPackage(vulnerabilities(g)), notes: warnings(g).length }));
+const noticeMap = view ? notices(groups) : null;
+const DASH = '—';
+const noticeTotal = view?.summary.info ?? null;
+const advisoryTotal = view && sumOf(view.summary, RATED);
+const packageTotal = rated.reduce((n, r) => n + r.packages.length, 0);
+const urgent = view?.urgent ?? null;
+---
+
+{
+	!view ? (
+		<BentoShell id="advisories" eyebrow="Advisories" heading="Could not be read" sub="The feed is missing or not in a shape this page knows." />
+	) : (
+		<div class="dp sc">
+			<BentoShell
+				id="advisories"
+				eyebrow="Advisories"
+				heading={urgent === 0 ? 'Nothing critical or high' : `${urgent ?? DASH} critical or high`}
+				sub={`${advisoryTotal ?? DASH} rated ${advisoryTotal === 1 ? 'advisory' : 'advisories'} across ${packageTotal} ${packageTotal === 1 ? 'package' : 'packages'}, from pnpm audit and cargo audit over the lockfiles. Audited ${day(view.generatedAt)}.`}>
+				<div class="bento-board sc-summary">
+					<div class="bento-cell bento-card sc-mix" aria-label="Advisories by ecosystem">
+						<h3 class="sc-mix__title">By ecosystem</h3>
+						{groups.map((g) => {
+							return (
+								<div class="sc-mix__row">
+									<div class="sc-mix__head">
+										<span class="sc-mix__eco">{LABEL[g.eco] ?? g.eco}</span>
+										<span class="sc-mix__n">
+											{sumOf(g.severities, RATED) ?? DASH} rated, {g.severities.info ?? DASH} notices
+										</span>
+									</div>
+									<div class="sc-bar" role="img" aria-label={[...RATED, 'info' as const].map((s) => `${g.severities[s] ?? 'unknown'} ${SEV_LABEL[s].toLowerCase()}`).join(', ')}>
+										{[...RATED, 'info' as const]
+											.filter((s) => (g.severities[s] ?? 0) > 0)
+											.map((s) => (
+												<span class="sc-bar__seg" data-sev={s} style={`flex-grow:${g.severities[s]}`} />
+											))}
+									</div>
+								</div>
+							);
+						})}
+						<ul class="sc-key" aria-hidden="true">
+							{[...RATED, 'info' as const].map((s) => (
+								<li data-sev={s}>{SEV_LABEL[s]}</li>
+							))}
+						</ul>
+					</div>
+
+					{RATED.map((s) => (
+						<div class="bento-cell bento-stat bento-card sc-stat" data-sev={s} data-zero={String(view.summary[s] === 0)}>
+							<span class="bento-stat__value">{view.summary[s] ?? DASH}</span>
+							<span class="sc-stat__label">{SEV_LABEL[s]}</span>
+						</div>
+					))}
+				</div>
+			</BentoShell>
+
+			{rated.map((r) => (
+				<BentoShell id={`advisories-${r.eco}`} heading={`${LABEL[r.eco] ?? r.eco} advisories`} sub={r.packages.length ? `${r.packages.length} ${r.packages.length === 1 ? 'package' : 'packages'} to move, worst first.` : 'No rated advisories.'}>
+					{r.packages.length > 0 && (
+						<div class="bento-board bento-board--cols-2 sc-pkgs">
+							{r.packages.map((p) => (
+								<article class="bento-cell bento-card sc-pkg" data-sev={p.worst}>
+									<header class="sc-pkg__head">
+										<code class="sc-pkg__name">{p.package}</code>
+										<span class="sc-pill" data-sev={p.worst}>
+											{SEV_LABEL[p.worst]}
+										</span>
+									</header>
+									<dl class="sc-pkg__ver">
+										{p.versions.length > 0 && (
+											<div>
+												<dt>Locked</dt>
+												<dd>
+													<code>{p.versions.join(', ')}</code>
+												</dd>
+											</div>
+										)}
+										{p.fixes.length > 0 && (
+											<div>
+												<dt>Fixed in</dt>
+												<dd>
+													<code>{p.fixes.join(', ')}</code>
+												</dd>
+											</div>
+										)}
+									</dl>
+									<ul class="sc-pkg__list">
+										{p.advisories.map((a) => (
+											<li>
+												<span class="sc-dot-label" data-sev={a.severity}>
+													{SEV_LABEL[a.severity]}
+												</span>
+												{a.url ? (
+													<a href={a.url} rel="noopener noreferrer" target="_blank">
+														{a.title || a.id}
+													</a>
+												) : (
+													<span>{a.title || a.id}</span>
+												)}
+												<span class="sc-id">{a.id}</span>
+											</li>
+										))}
+									</ul>
+								</article>
+							))}
+						</div>
+					)}
+				</BentoShell>
+			))}
+
+			{noticeMap && noticeTotal !== 0 && (
+				<BentoShell id="notices" heading="Notices" sub={`${noticeTotal ?? DASH} unrated: crates that are unmaintained, unsound or yanked. Not exploitable as reported, but worth replacing over time.`}>
+					<div class="bento-board bento-board--cols-2 sc-notes">
+						{NOTICE_KINDS.filter((k) => noticeMap[k].length).map((k) => (
+							<section class="bento-cell bento-card sc-note" aria-labelledby={`sc-note-${k}`}>
+								<header class="sc-note__head">
+									<h3 id={`sc-note-${k}`}>{KIND_LABEL[k]![0]}</h3>
+									<span class="sc-note__n">{noticeMap[k].length}</span>
+								</header>
+								<p class="sc-note__why">{KIND_LABEL[k]![1]}</p>
+								<ul class="sc-note__list">
+									{noticeMap[k].map((a) => (
+										<li>
+											{a.url ? (
+												<a href={a.url} rel="noopener noreferrer" target="_blank" title={a.title}>
+													<code>{a.package}</code>
+												</a>
+											) : (
+												<code title={a.title}>{a.package}</code>
+											)}
+										</li>
+									))}
+								</ul>
+							</section>
+						))}
+					</div>
+				</BentoShell>
+			)}
+		</div>
+	)
+}

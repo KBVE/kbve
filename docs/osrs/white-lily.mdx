@@ -1,0 +1,63 @@
+---
+title: White lily | OSRS Price Data
+template: splash
+description: "White lily: A fully bloomed White lily.. High alch: 3 GP, GE limit: 600."
+osrs:
+  id: 22932
+  name: White lily
+  slug: white-lily
+  examine: A fully bloomed White lily.
+  members: true
+  icon: White lily.png
+  value: 5
+  lowalch: 2
+  highalch: 3
+  limit: 600
+  farming:
+    seed: White lily seed
+    level: 58
+    patch: Flower
+    grow_time_minutes: 160
+    protects: Allotment patches from disease when fully grown
+    notes: "Add to a compost bin to produce supercompost."
+  related_items:
+    - name: White lily seed
+      relationship: component
+    - name: Supercompost
+      relationship: product
+  about: "White lily is a Farming flower grown from a white lily seed at level 58 in a flower patch. Once fully grown it protects all adjacent allotment patches from disease and can be turned into supercompost."
+  market_strategy:
+    notes:
+      - "Demand driven by Farming runs that need a guaranteed flower protector; price tracks allotment seed activity."
+      - "Buy limit of 600 supports modest bulk flipping."
+      - "Supercompost conversion provides a price floor when compost demand spikes."
+  trading_tips:
+    - "Spread out purchases over multiple GE windows to avoid hitting the 600 buy limit."
+    - "Watch for Farming-skilling streamer events; prices often move with patch run popularity."
+  history:
+    - date: "2019-01-10"
+      description: "Released as part of The Kebos Lowlands expansion alongside new Farming content."
+  properties:
+    release_date: "2019-01-10"
+    update: The Kebos Lowlands
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.02
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

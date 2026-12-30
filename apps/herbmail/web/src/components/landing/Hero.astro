@@ -1,0 +1,49 @@
+---
+import HeroScene from './HeroScene.astro';
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions: given = [] } = data.hero || {};
+// Starlight's 404 borrows this hero; the address and the steps belong to the home page only.
+const home = Astro.locals.starlightRoute.id === '';
+const actions = home || given.length ? given : [
+  { link: '/', text: 'Home', variant: 'primary' },
+  { link: '/inbox/', text: 'Open inbox', variant: 'secondary' },
+];
+
+---
+
+<section class="hm-hero not-content">
+  <div class="hm-container hm-hero__grid">
+  <div class="hm-hero__col">
+    <h1 id="_top" data-page-title set:html={title} />
+    {home && <Fragment>
+    <p class="hm-hero-address">
+      <span class="hm-hero-address__name"><span data-hm-name>username</span><span class="hm-hero-address__at">@herbmail.com</span></span>
+      <span class="tag tag--in" data-hm-yours hidden>Yours</span>
+    </p>
+    <script is:inline>
+      try {
+        const name = localStorage.getItem('hm-username');
+        if (name) {
+          const row = document.currentScript.previousElementSibling;
+          row.querySelector('[data-hm-name]').textContent = name;
+          row.querySelector('[data-hm-yours]').hidden = false;
+        }
+      } catch {}
+    </script>
+    </Fragment>}
+    {tagline && <p class="lead hm-hero__lead" set:html={tagline} />}
+    {
+      actions.length > 0 && (
+        <div class="hm-actions">
+          {actions.map(({ link, text, variant }) => (
+            <a href={link} class:list={['btn', { 'btn--quiet': variant !== 'primary' }]}>
+              {text}
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </div>
+  {home && <HeroScene />}
+  </div>
+</section>

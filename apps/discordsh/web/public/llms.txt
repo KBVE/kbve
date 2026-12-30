@@ -1,0 +1,27 @@
+# Discord.sh
+
+> Discord.sh is a directory of Discord servers and bots, ranked by the votes of the people who use them. Anyone can browse; signed-in people can vote every 12 hours, review what they voted for, and list their own server or bot.
+
+Each listing has a page at `https://discord.sh/s/<id or slug>` with its name, summary, description, tags, member count, votes this month and in total, reviews, and a link to join it on Discord. A listing with a vanity name is also reachable at `https://discord.sh/<name>`, and `https://discord.sh/<name>/join` goes to its Discord invite.
+
+## Browse
+
+- [Discord servers](https://discord.sh/servers/): every listed server, sortable by votes this month, votes of all time, newest and recently bumped
+- [Discord bots](https://discord.sh/bots/): every listed bot
+- [Categories](https://discord.sh/c/): servers by category, such as [gaming](https://discord.sh/c/gaming/), [anime](https://discord.sh/c/anime/), [programming](https://discord.sh/c/programming/) and [art](https://discord.sh/c/art/)
+
+## Guides
+
+- [Getting started](https://discord.sh/guides/getting-started/): finding, voting, listing a server or bot, and vanity names
+- [Votes, webhooks and bots](https://discord.sh/servers/webhooks/): vote webhooks, the vote badge, bumping, reviews, vote reminders and posting a bot's server count
+
+## Public data
+
+- [Listings API](https://discord.sh/api/v1/ballot/listings?kind=server&sort=votes&limit=50&page=1): JSON, `kind` is `server` or `bot`, `sort` is `votes`, `top`, `newest` or `bumped`
+- [Listing sitemap](https://discord.sh/sitemap-listings.xml): the page of every live listing
+
+## Optional
+
+- [List your server](https://discord.sh/servers/submit/)
+- [List a bot](https://discord.sh/bots/submit/)
+- [KBVE](https://kbve.com/): the accounts, wallet and market Discord.sh shares

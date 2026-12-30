@@ -1,0 +1,75 @@
+---
+title: Evoker
+template: splash
+description: |
+    Minecraft Evoker: vanilla 1.21.11 mob record.
+sidebar:
+    label: Evoker
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 46
+    ref: evoker
+    slug: evoker
+    display_name: Evoker
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 24
+        max: 24
+    attacks:
+        -   kind: fangs
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+    movement_speed: 0.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: evoker_spawn_egg
+    drops:
+        -   ref: totem_of_undying
+        -   ref: emerald
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player or tamed wolf
+    tags:
+        - illager
+        - monster
+    about:
+        description: |
+            The evoker is a robed illager spellcaster found in woodland mansions and in raids. It keeps its distance and summons fangs that snap shut around its target. It can also call vexes to harry you, and it is the only way vexes enter the world. Killing one is worth the effort, since it always drops a totem of undying.
+        lore: |
+            A pale wizard in a dark hall, calling jaws from the floor.
+    faq:
+        -   question: Where do I find evokers?
+            answer: |
+                They are found in woodland mansions and as part of raids on villages. Mansions are rare and dangerous, so go prepared.
+        -   question: What do evokers drop?
+            answer: |
+                An evoker drops a totem of undying every time. It may also drop an emerald when killed by a player or a tamed wolf.
+        -   question: How do I fight an evoker?
+            answer: |
+                Its fangs rise in a line or a ring and do not track you, so keep moving and they miss. It backs away when you get within about ten blocks, so corner it or hit it quickly.
+        -   question: What can an evoker's vexes do?
+            answer: |
+                An evoker can summon three vexes at a time while fewer than eight are near it. They are the only way vexes enter normal play, so expect them whenever you fight one.
+    wiki:
+        url: https://minecraft.wiki/w/Evoker?oldid=3309355
+        revision_id: 3309355
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,116 @@
+---
+title: Onyx | OSRS Price Data
+template: splash
+description: "Onyx: This looks valuable.. High alch: 120,000 GP, GE limit: 11,000."
+osrs:
+  id: 6573
+  name: Onyx
+  slug: onyx
+  examine: This looks valuable.
+  members: true
+  icon: Onyx.png
+  value: 200000
+  lowalch: 80000
+  highalch: 120000
+  limit: 11000
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: gem
+    tier: high
+  properties:
+    release_date: "2005-10-04"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.002
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  shops:
+    - shop_name: TzHaar-Hur gem shop
+      location: Mor Ul Rek
+      price: 300000
+      currency: Tokkul
+      stock: 0
+  drop_table:
+    sources:
+      - source: Tekton
+        quantity: "1"
+        rarity: 1/450
+      - source: Zulrah
+        quantity: "1"
+        rarity: 1/1024
+      - source: Skotizo
+        quantity: "1"
+        rarity: 1/256
+  recipes:
+    - skill: crafting
+      level: 67
+      xp: 115
+      materials:
+        - item_name: Onyx
+          quantity: 1
+        - item_name: Gold bar
+          quantity: 1
+      tools:
+        - Furnace
+      output_quantity: 1
+    - skill: crafting
+      level: 90
+      xp: 165
+      materials:
+        - item_name: Onyx
+          quantity: 1
+        - item_name: Gold bar
+          quantity: 1
+      tools:
+        - Furnace
+      output_quantity: 1
+  related_items:
+    - item_name: Amulet of fury
+      slug: amulet-of-fury
+      relationship: product
+      description: Hybrid amulet crafted from onyx and gold bar
+    - item_name: Zenyte
+      slug: zenyte
+      relationship: upgrade
+      description: Next-tier gem made by combining onyx with a zenyte shard
+    - item_name: Zenyte shard
+      slug: zenyte-shard
+      relationship: component
+      description: Combined with onyx to produce zenyte
+    - item_name: Onyx bolts (e)
+      slug: onyx-bolts-e
+      relationship: product
+      description: PvP-grade enchanted bolts using onyx bolt tips
+  about: "Onyx is a high-tier gem used in some of the most valuable jewellery in Old School RuneScape. It can be cut into onyx jewellery such as the Amulet of fury, Berserker necklace, and Ring of stone, or combined with a zenyte shard at the Wall of Flames to produce zenyte. Onyx bolt tips fletched from the gem create the popular onyx bolts (e) used in PvP. Drops come from high-level bosses including Tekton, Zulrah, and Skotizo, while TzHaar gem shops sell cut onyx for 300,000 Tokkul."
+  market_strategy:
+    notes:
+      - "Amulet of fury demand pulls onyx supply whenever the BIS hybrid amulet trends"
+      - "TzHaar Tokkul stockpiles can be liquidated into onyx when GE price spikes"
+      - "Zenyte crafting at 98 Crafting consumes onyx + zenyte shard, linking the two markets"
+      - "Raids and Zulrah drops are the main organic supply faucet"
+  trading_tips:
+    - Convert excess Tokkul into onyx during price spikes rather than hoarding currency
+    - Watch zenyte shard supply - a glut there increases zenyte-bound onyx demand
+    - Crafting onyx into amulet of fury can be profitable when GE prices diverge
+  history:
+    - date: "2005-10-04"
+      description: Released with the TzHaar update and added as a TzHaar gem shop offering.
+    - date: "2007-12-04"
+      description: Used in the introduction of the Amulet of fury.
+    - date: "2018-01-04"
+      description: Became a key ingredient for zenyte gems with the Dragon Slayer II rewards.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

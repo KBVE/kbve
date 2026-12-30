@@ -127,7 +127,7 @@ bento:
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -1012,6 +1012,6 @@ docker run -d --name web --network appnet -p 8080:80 myapp
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

@@ -1,29 +1,38 @@
 import { useEffect, useState } from 'react';
 import { useStore } from '@nanostores/react';
-import { $auth, openModal } from '@kbve/astro';
-import { Copy, Check, LogIn, Mail, Send, Clock, AlertCircle } from 'lucide-react';
-import { initSupa } from '../../lib/supa';
-import { ApiError, getMailbox, type MailboxStats } from '../../lib/api';
+import { $auth } from '@kbve/droid';
+import { authBridge, initSupa } from '../../lib/supa';
+import { ApiError, claimUsername, getMailbox, type MailboxStats } from '../../lib/api';
+import { Bind, useActions, useScope, useScopeState } from '@kbve/astro/scope';
+import { profileFields, readProfileCache, writeProfileCache } from './profileFields';
 
 export default function ReactProfile() {
+	const { anchor, root } = useScope();
 	const auth = useStore($auth);
-	const [stats, setStats] = useState<MailboxStats | null>(null);
+	const [stats, setStats] = useState<MailboxStats | null>(readProfileCache);
 	const [error, setError] = useState<string | null>(null);
 	const [copied, setCopied] = useState(false);
+	const [claiming, setClaiming] = useState(false);
+	const [tokenNote, setTokenNote] = useState<string | null>(null);
+	const [claimError, setClaimError] = useState<string | null>(null);
 
 	useEffect(() => {
 		initSupa().catch(() => {});
 	}, []);
 
 	useEffect(() => {
+		if (auth.tone === 'loading') return;
 		if (auth.tone !== 'auth') {
 			setStats(null);
+			writeProfileCache(null);
 			return;
 		}
 		let cancelled = false;
 		getMailbox()
 			.then((s) => {
-				if (!cancelled) setStats(s);
+				if (cancelled) return;
+				setStats(s);
+				writeProfileCache(s);
 			})
 			.catch((err) => {
 				if (cancelled) return;
@@ -38,117 +47,91 @@ export default function ReactProfile() {
 		};
 	}, [auth.tone]);
 
-	const copy = async () => {
-		if (!stats?.address) return;
-		try {
-			await navigator.clipboard.writeText(stats.address);
-			setCopied(true);
-			setTimeout(() => setCopied(false), 1500);
-		} catch {
-			// clipboard blocked; the address is still visible
-		}
-	};
+	useActions(root, {
+		claim: async (form) => {
+			if (claiming) return;
+			const input = form.querySelector<HTMLInputElement>('input[name="username"]');
+			const name = input?.value.trim() ?? '';
+			if (!/^[a-zA-Z][a-zA-Z0-9_]{2,23}$/.test(name)) {
+				setClaimError('Usernames are 3 to 24 letters, numbers or underscores, starting with a letter.');
+				input?.focus();
+				return;
+			}
+			setClaimError(null);
+			setClaiming(true);
+			try {
+				const username = await claimUsername(name);
+				// The access token carries the username claim; refresh so the next request has it.
+				await authBridge.refreshSession().catch(() => null);
+				const s = await getMailbox();
+				setStats(s);
+				writeProfileCache(s);
+				try {
+					localStorage.setItem('hm-username', s.username ?? username);
+				} catch {
+					// storage blocked; the nav learns it from /mail/me
+				}
+				$auth.set({ ...$auth.get(), username: s.username ?? username });
+			} catch (err) {
+				setClaimError(err instanceof ApiError ? err.reason : 'Could not save that name. Try again.');
+			} finally {
+				setClaiming(false);
+			}
+		},
+		token: async () => {
+			try {
+				const session = await authBridge.getSession();
+				if (!session?.access_token) throw new Error('signed out');
+				await navigator.clipboard.writeText(session.access_token);
+				setTokenNote('Copied, valid for about an hour');
+			} catch {
+				setTokenNote('Could not copy. Sign in again and retry.');
+			}
+			setTimeout(() => setTokenNote(null), 4000);
+		},
+		copy: async () => {
+			if (!stats?.address) return;
+			try {
+				await navigator.clipboard.writeText(stats.address);
+				setCopied(true);
+				setTimeout(() => setCopied(false), 1500);
+			} catch {
+				// clipboard blocked; the address is still visible
+			}
+		},
+	});
 
-	if (auth.tone === 'loading') {
-		return (
-			<div className="hm-shell hm-center">
-				<div className="hm-spinner" aria-label="Loading" />
-			</div>
-		);
-	}
+	const shown = stats ? (stats.address ? 'ready' : 'nouser') : null;
+	// Until the session settles, keep what the page painted from its cache or
+	// its guess; switching to a spinner and back is the flicker.
+	const state =
+		auth.tone === 'loading'
+			? (shown ?? root?.dataset.state ?? 'loading')
+			: auth.tone !== 'auth'
+				? 'anon'
+				: error
+					? 'error'
+					: (shown ?? 'loading');
+	const values = stats ? profileFields(stats) : null;
+	useScopeState(root, { state, claim: claimError ? 'error' : claiming ? 'busy' : 'idle' });
 
-	if (auth.tone !== 'auth') {
-		return (
-			<div className="hm-shell hm-center">
-				<div className="hm-gate">
-					<Mail size={36} />
-					<h2>Your address</h2>
-					<p>Sign in to see your herbmail address and limits.</p>
-					<button
-						type="button"
-						className="hm-btn hm-btn-accent"
-						onClick={() => openModal('signin')}
-					>
-						<LogIn size={16} /> Sign in
-					</button>
-				</div>
-			</div>
-		);
-	}
-
-	const remaining = stats ? Math.max(0, stats.daily_cap - stats.sent_24h) : null;
+	useEffect(() => {
+		const btn = root?.querySelector<HTMLButtonElement>('[data-claim-submit]');
+		if (btn) btn.disabled = claiming;
+	}, [root, claiming]);
 
 	return (
-		<div className="hm-profile">
-			{error && (
-				<div className="hm-alert hm-alert-error">
-					<AlertCircle size={16} /> {error}
-				</div>
-			)}
-
-			<section className="hm-card">
-				<h2>Address</h2>
-				{stats?.address ? (
-					<div className="hm-address">
-						<code>{stats.address}</code>
-						<button
-							type="button"
-							className="hm-icon-btn"
-							onClick={() => void copy()}
-							title="Copy address"
-						>
-							{copied ? <Check size={16} /> : <Copy size={16} />}
-						</button>
-					</div>
-				) : stats ? (
-					<p className="hm-muted">
-						No username yet. Pick one on{' '}
-						<a href="https://kbve.com/profile" rel="noopener">
-							kbve.com
-						</a>{' '}
-						and it becomes your address.
-					</p>
-				) : (
-					<div className="hm-spinner" aria-label="Loading" />
-				)}
-				<p className="hm-muted">
-					Anyone can write to it. You can reply to anyone who wrote to you.
-				</p>
-			</section>
-
-			{stats && (
-				<section className="hm-stats">
-					<div className="hm-stat">
-						<Mail size={18} />
-						<strong>{stats.inbound}</strong>
-						<span>received</span>
-					</div>
-					<div className="hm-stat">
-						<Send size={18} />
-						<strong>{stats.outbound}</strong>
-						<span>sent</span>
-					</div>
-					<div className="hm-stat">
-						<Clock size={18} />
-						<strong>
-							{remaining}/{stats.daily_cap}
-						</strong>
-						<span>replies left today</span>
-					</div>
-				</section>
-			)}
-
-			<section className="hm-card">
-				<h2>Rules</h2>
-				<ul className="hm-rules">
-					<li>Mail is kept for {stats?.retention_days ?? 90} days, then purged.</li>
-					<li>
-						Outbound is reply-only: the recipient must have emailed you first.
-					</li>
-					<li>{stats?.daily_cap ?? 20} replies per rolling 24 hours.</li>
-					<li>Plain text only. No attachments on the way out.</li>
-				</ul>
-			</section>
-		</div>
+		<>
+			{anchor}
+			<Bind root={root} name="error">{error}</Bind>
+			<Bind root={root} name="claim-error">{claimError}</Bind>
+			<Bind root={root} name="claim-label">{claiming ? 'Claiming…' : 'Claim address'}</Bind>
+			<Bind root={root} name="token">{tokenNote ?? 'Copy access token'}</Bind>
+			<Bind root={root} name="copy">{copied ? 'Copied' : 'Copy'}</Bind>
+			{(['address', 'inbound', 'outbound', 'retention'] as const).map((k) => (
+				<Bind key={k} root={root} name={k}>{values?.[k]}</Bind>
+			))}
+			<Bind root={root} name="retention-rule">{values?.['retention-rule'] ?? '90'}</Bind>
+		</>
 	);
 }

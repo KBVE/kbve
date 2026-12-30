@@ -1,0 +1,80 @@
+---
+title: Wolf
+template: splash
+description: |
+    Minecraft Wolf: vanilla 1.21.11 mob record.
+sidebar:
+    label: Wolf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 148
+    ref: wolf
+    slug: wolf
+    display_name: Wolf
+    kind: neutral
+    behavior: Neutral (wild, or if owned by a different player) Passive (player is owner or active)
+    attacks:
+        -   kind: attack
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+    movement_speed: 0.3
+    width: 0.6
+    height: 0.85
+    spawn_biomes:
+        - forest
+        - grove
+        - old_growth_pine_taiga
+        - old_growth_spruce_taiga
+        - savanna_plateau
+        - snowy_taiga
+        - sparse_jungle
+        - taiga
+        - wooded_badlands
+    spawn_egg: wolf_spawn_egg
+    usable_items:
+        - bone
+        - rabbit_stew
+        - lead
+        - wolf_armor
+        - shears
+    tags:
+        - animal
+    about:
+        description: |
+            Wolves roam forests, taigas and other woodland, and they stay neutral toward you until provoked. Feed one bones to tame it, and it will follow you, sit on command and fight whatever threatens you. A tamed wolf is sturdier than a wild one, wears a collar you can dye and can be fitted with wolf armor. Wild wolves nearby turn on anyone who hurts one of them.
+        lore: |
+            A loyal shadow with a wet nose and a long memory.
+    faq:
+        -   question: How do I tame a wolf?
+            answer: |
+                Feed it bones. Each bone has a one in three chance of taming it, so it can take a few, and a tamed wolf gets a red collar and takes no more.
+        -   question: Where do wolves spawn?
+            answer: |
+                In forests, taigas of every kind, groves, sparse jungles, savanna plateaus and wooded badlands, with a different coat in each biome.
+        -   question: How do I heal or breed a tamed wolf?
+            answer: |
+                Feed it meat or fish to restore health. Once it is at full health, meat puts it in love mode, and two standing tamed wolves in love mode will breed.
+        -   question: Can wolves wear armor?
+            answer: |
+                Yes, a wolf you have tamed can be fitted with wolf armor, and shears take it off again. Baby and untamed wolves cannot wear it, and it drops if the wolf dies.
+    wiki:
+        url: https://minecraft.wiki/w/Wolf?oldid=3306412
+        revision_id: 3306412
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

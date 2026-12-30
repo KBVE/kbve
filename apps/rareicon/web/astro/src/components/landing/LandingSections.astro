@@ -1,0 +1,157 @@
+---
+/**
+ * Everything on / below RareHero. The modes, trades, callings, War Sim's size
+ * and the platforms are read from src/data/facts.json through lib/facts, which
+ * the game writes and its own test holds equal to the build; only the prose
+ * around them is typed here.
+ */
+import { callings, capital, lobby, modes, professions, series, spell, steam, warSim } from '@/lib/facts';
+
+const STORE = steam.full.store;
+
+const day = [
+	{
+		src: '/assets/screens/rareford-portal-720.webp',
+		alt: 'The player and two companions standing on the green beside a stone portal and a hand cart.',
+		title: 'Set out with company',
+		line: 'Two companions walk at your side from the first step.',
+	},
+	{
+		src: '/assets/screens/demonic-slime-720.webp',
+		alt: 'A fight under an oak: the party strikes a Demonic Slime, its health card open above it.',
+		title: 'Fight what comes out of the grass',
+		line: `Grow into ${series(
+			callings.map((c) => c.toLowerCase()),
+			'or',
+		)}.`,
+	},
+	{
+		src: '/assets/screens/the-shop-720.webp',
+		alt: 'A shop seen from above with its front wall open: a counter, shelves of books and a staircase to the floor above.',
+		title: 'Walk in through the door',
+		line: 'Houses and shops are built to enter, down to the stairs.',
+	},
+];
+
+// The lobby's seat count is the one fact the menu's note leaves out.
+const rows = modes.map((mode) => ({
+	ref: mode.ref,
+	name: mode.name,
+	note: mode.ref === 'lobby' ? `${mode.note.slice(0, -1)}, up to ${spell(lobby.most)}.` : mode.note,
+	where: mode.where,
+}));
+---
+
+<section class="ri-day not-content" aria-labelledby="ri-day-title">
+	<div class="ri-container ri-day__grid">
+		<div class="ri-day__pane">
+			<h2 id="ri-day-title">One day in Rareford</h2>
+			<p class="lead">Days turn to seasons and seasons to years, whether you are watching or not.</p>
+			<a class="ri-link" href="/game/overview/">Read the game overview</a>
+		</div>
+		<ol class="ri-day__shots">
+			{
+				day.map((shot) => (
+					<li>
+						<figure class="ri-shot" data-kind="product">
+							<img src={shot.src} width="720" height="540" loading="lazy" decoding="async" alt={shot.alt} />
+							<figcaption>
+								<h3>{shot.title}</h3>
+								<p>{shot.line}</p>
+							</figcaption>
+						</figure>
+					</li>
+				))
+			}
+		</ol>
+	</div>
+</section>
+
+<section class="ri-modes not-content" aria-labelledby="ri-modes-title">
+	<div class="ri-container ri-modes__grid">
+		<h2 id="ri-modes-title">{capital(spell(modes.length))} ways into the world</h2>
+		<dl class="ri-modes__rows">
+			{
+				rows.map((mode) => (
+					<div class="ri-modes__row">
+						<dt>{mode.name}</dt>
+						<dd>
+							{mode.note}
+							{mode.ref === 'lobby' && (
+								<>
+									{' '}
+									<a href="/lobbies/">See the open rooms</a>.
+								</>
+							)}
+						</dd>
+						<dd class="ri-modes__where">{mode.where}</dd>
+					</div>
+				))
+			}
+		</dl>
+	</div>
+</section>
+
+<section class="ri-war not-content" aria-labelledby="ri-war-title">
+	<div class="ri-container ri-war__inner">
+		<h2 id="ri-war-title" class="ri-war__statement">
+			{capital(spell(warSim.squads))} squads of {spell(warSim.bodies)} a side, {spell(warSim.generals)} generals, and you above
+			them all.
+		</h2>
+		<p class="ri-war__note">
+			War Sim. Lose a general and their squads fight on, but take no new orders.
+		</p>
+	</div>
+</section>
+
+<section class="ri-trades not-content" aria-labelledby="ri-trades-title">
+	<div class="ri-container ri-trades__grid">
+		<div class="ri-trades__head">
+			<h2 id="ri-trades-title">{capital(spell(professions.length))} trades, {spell(callings.length)} callings</h2>
+			<p class="lead">What you gather in the wild, you work at a station.</p>
+		</div>
+		<ul class="ri-trades__list" aria-label="Trades">
+			{professions.map((trade) => <li>{trade}</li>)}
+		</ul>
+		<ul class="ri-trades__callings" aria-label="Callings">
+			{callings.map((calling) => <li>{calling}</li>)}
+		</ul>
+	</div>
+</section>
+
+<section class="ri-close not-content" aria-labelledby="ri-close-title">
+	<div class="ri-container ri-close__grid">
+		<figure class="ri-close__art">
+			<img
+				src="/assets/steam/rareicon_library_header_920_x_430px.webp"
+				width="920"
+				height="430"
+				loading="lazy"
+				decoding="async"
+				alt="RareIcon key art: the wordmark over a pixel-art forest and an autumn village."
+			/>
+		</figure>
+		<div class="ri-close__text">
+			<h2 id="ri-close-title">Take Rareford home for free</h2>
+			<p>
+				Free for {steam.demo.platformText}. The full game is coming soon, and a wishlist tells Steam it matters.
+			</p>
+			<div class="ri-actions">
+				<a href="/guides/steam-demo/" class="ri-btn ri-btn--primary">Install the demo</a>
+				<a href={STORE} class="ri-btn" target="_blank" rel="noopener noreferrer">Wishlist on Steam</a>
+			</div>
+			<p class="ri-close__more">
+				Or <a href="/play/">play in your browser</a> now. Writing about the game? The{' '}
+				<a href="/press/">press kit</a> has the art and the facts.
+			</p>
+			<p class="ri-close__more">
+				Watch it being built: live coding on{' '}
+				<a href="https://kbve.com/twitch/?utm_source=rareicon&utm_medium=landing&utm_campaign=community">Twitch</a>, devlogs on{' '}
+				<a href="https://kbve.com/youtube/?utm_source=rareicon&utm_medium=landing&utm_campaign=community">YouTube</a>, patch talk on{' '}
+				<a href="https://kbve.com/discord/?utm_source=rareicon&utm_medium=landing&utm_campaign=community">Discord</a> and the code on{' '}
+				<a href="https://kbve.com/github/?utm_source=rareicon&utm_medium=landing&utm_campaign=community">GitHub</a>. Its icons are an{' '}
+				<a href="/icons/">open catalog</a>.
+			</p>
+		</div>
+	</div>
+</section>

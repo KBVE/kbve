@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { Stack, PressableSurface, Text, Badge, tokens } from '@kbve/rn/ui';
+import { Stack, PressableSurface, Text, Badge, tokens } from '@kbve/astro/ui';
 import { Skeleton } from '../components/ui';
 import { fetchVerticals, type Vertical } from '../api/client';
 
@@ -34,43 +33,28 @@ export function BrowseView({
 			{error ? (
 				<Text tone="danger">Failed to load: {error}</Text>
 			) : !verticals ? (
-				<View
-					style={{
-						flexDirection: 'row',
-						flexWrap: 'wrap',
-						gap: tokens.space.md,
-					}}>
+				<Stack direction="row" wrap gap="md">
 					{[0, 1, 2].map((i) => (
-						<View
-							key={i}
-							style={{ width: 260, gap: tokens.space.sm }}>
+						<Stack key={i} gap="sm" style={{ width: 260 }}>
 							<Skeleton width="60%" height={20} />
 							<Skeleton width="100%" />
 							<Skeleton width="80%" />
-						</View>
+						</Stack>
 					))}
-				</View>
+				</Stack>
 			) : (
-				<View
-					style={{
-						flexDirection: 'row',
-						flexWrap: 'wrap',
-						gap: tokens.space.md,
-					}}>
+				<Stack direction="row" wrap gap="md">
 					{verticals.map((v) => {
 						const on = v.id === selectedId;
 						return (
 							<PressableSurface
 								key={v.id}
 								padded
-								onPress={() => onSelect(v)}
+								onClick={() => onSelect(v)}
 								style={{
 									width: 260,
 									gap: tokens.space.sm,
-									borderWidth: 1,
-									borderColor: on
-										? tokens.color.primary
-										: 'transparent',
+									border: `1px solid ${on ? tokens.color.primary : 'transparent'}`,
 								}}>
 								<Stack
 									direction="row"
@@ -87,7 +71,7 @@ export function BrowseView({
 							</PressableSurface>
 						);
 					})}
-				</View>
+				</Stack>
 			)}
 		</Stack>
 	);

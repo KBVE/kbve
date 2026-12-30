@@ -15,7 +15,7 @@ sidebar:
 ---
 
 import BentoShell from '@/components/hero/BentoShell.astro';
-import GraphHub from '@/components/graph/GraphHub';
+import GraphHubShell from '@/components/graph/GraphHubShell.astro';
 
 <div class="graph-hub-page" data-graph-hub-page>
 
@@ -23,9 +23,9 @@ import GraphHub from '@/components/graph/GraphHub';
 	<p class="graph-hub-fallback">
 		<a href="/graph/">← Back to the unified graph</a>
 	</p>
-	<GraphHub client:only="react" />
+	<GraphHubShell />
 </BentoShell>
 
 </div>
 
-<style is:global>{`.graph-hub-page{--bento-accent:#a78bfa;--bento-accent-2:#38bdf8}.graph-hub-fallback{margin:0 0 12px;font-size:0.8rem;color:#94a3b8}.graph-hub-fallback a{color:#38bdf8}`}</style>
+<style is:global>{`.graph-hub-fallback{margin:0 0 12px;font-size:0.8rem;color:var(--sl-color-gray-3)}.graph-hub-fallback a{color:var(--sl-color-link)}`}</style>

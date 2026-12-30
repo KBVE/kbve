@@ -12,10 +12,10 @@ tags:
 key: ue_agones
 pipeline: unreal
 plugin_name: Agones
-plugin_path: packages/unreal/Agones
-version: "0.0.1"
-source_path: packages/unreal/Agones
-version_toml: packages/unreal/Agones/version.toml
+plugin_path: unreal/Agones
+version: "2.1.0"
+source_path: unreal/Agones
+version_toml: unreal/Agones/version.toml
 author: googleforgames
 license: Apache-2.0
 status: active
@@ -31,9 +31,9 @@ next: false
 jsonld:
     faq:
         - question: What is the Agones Unreal SDK plugin?
-          answer: It is a pristine vendored mirror of the upstream googleforgames/agones Unreal SDK (release-1.58.0, Apache-2.0), pinned for the KBVE dedicated-server stack. It wraps the Agones sidecar REST API so an Unreal dedicated server can register itself with an Agones Fleet.
+          answer: It is a vendored mirror of the upstream googleforgames/agones Unreal SDK (release-1.62.0, Apache-2.0), pinned to the cluster's Agones version, with a few local fixes listed in VENDORING.md. It wraps the Agones sidecar REST API so an Unreal dedicated server can register itself with an Agones Fleet.
         - question: How does the plugin manage the GameServer lifecycle?
-          answer: The UAgonesSubsystem auto-connects on dedicated-server builds. It polls /gameserver, calls /ready, and pings /health against the Agones sidecar so the server binary becomes allocatable and stays healthy under a Fleet.
+          answer: The UAgonesSubsystem starts on dedicated-server builds, polls /gameserver every 5 seconds until the sidecar answers, then calls /ready, and pings /health every 10 seconds by default (HealthRateSeconds) against the Agones sidecar so the server binary becomes allocatable and stays healthy under a Fleet.
         - question: Is the Agones plugin compiled into client or editor builds?
           answer: No. The module declares TargetAllowList ["Server"], so it is only built into dedicated-server targets and never into client or editor builds.
 bento:
@@ -41,17 +41,14 @@ bento:
     title: Server-only GameServer lifecycle
     accent: Agones Unreal SDK
     lede: >-
-        A pristine vendored mirror of the upstream Agones Unreal SDK
-        (googleforgames/agones, release-1.58.0), pinned for the KBVE
+        A vendored mirror of the upstream Agones Unreal SDK
+        (googleforgames/agones, release-1.62.0), pinned for the KBVE
         dedicated-server stack. It wraps the Agones sidecar REST API so an
         Unreal dedicated server can register with and be managed by a Fleet.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/Agones
-          primary: true
-          external: true
         - label: Key facts
           href: "#facts"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -64,10 +61,10 @@ bento:
             binary becomes allocatable under a Fleet.
         points:
             - '<strong>Server-only</strong> — <code>TargetAllowList: ["Server"]</code>.'
-            - <strong>Vendored</strong> — unmodified upstream, see VENDORING.md.
+            - <strong>Vendored</strong> — upstream plus the server allowlist and two fixes, see <code>unreal/Agones/VENDORING.md</code>.
     stats:
         - { label: Plugin, value: Agones, icon: server }
-        - { label: Upstream, value: release-1.58.0, icon: branch }
+        - { label: Upstream, value: release-1.62.0, icon: branch }
         - { label: License, value: Apache-2.0, icon: license }
         - { label: Platform, value: Linux server, icon: deploy }
     features:
@@ -80,13 +77,16 @@ bento:
         - title: Server-only module
           icon: shield
           body: 'TargetAllowList: ["Server"] keeps the plugin out of client and editor builds.'
+        - title: Full SDK surface
+          icon: code
+          body: Blueprint-callable Allocate, Reserve, Shutdown, labels and annotations, WatchGameServer, plus beta counters and lists.
         - title: Vendored & pinned
           icon: branch
-          body: An unmodified upstream mirror; VENDORING.md documents the upstream pin and resync steps.
+          body: Upstream sources with the server allowlist, escaped counter and list keys, and a full WebSocket teardown; VENDORING.md documents the pin and resync steps.
     related:
         - title: KBVEAgones
-          href: /project/kbveagones/
-          copy: The KBVE-specific ROWS wiring layered on top of this vendored SDK.
+          href: /project/kbverows/#agones
+          copy: The server-only module in KBVEROWS that registers a dedicated server with ROWS on top of this SDK.
           icon: server
         - title: KBVEROWS
           href: /project/kbverows/
@@ -97,6 +97,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -105,12 +106,18 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 | | |
 |---|---|
 | **Plugin** | `Agones` |
-| **Version** | 2.0.0 (upstream `release-1.58.0`) |
+| **Version** | 2.1.0 (upstream `release-1.62.0`) |
 | **Engine** | Unreal Engine 5.4+ |
 | **License** | Apache-2.0 |
-| **Source** | [`packages/unreal/Agones`](https://github.com/KBVE/kbve/tree/main/packages/unreal/Agones) |
+| **Source** | `unreal/Agones` |
 | **Platforms** | Linux (dedicated server) |
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

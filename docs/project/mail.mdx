@@ -1,0 +1,69 @@
+---
+title: Mail — Shared Inbox and Send API
+description: services/mail is the one door to herbmail.com mail — inbox, threads, send and friends for signed-in users, the Stalwart ingest hook, and a narrow Discord inbox read.
+sem: 1
+sidebar:
+    label: Mail
+    order: 431
+tags:
+    - mail
+    - rust
+    - axum
+key: mail
+pipeline: docker
+app_name: mail
+version: "0.1.21"
+source_path: services/mail
+version_toml: services/mail/version.toml
+version_target: services/mail/Cargo.toml
+runner: ubuntu-latest
+image: ghcr.io/kbve/kbve/mail
+deployment_yaml: kube/mail/manifests/mail-deployment.yaml
+has_test: true
+kube:
+    stack: application
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: high
+status: active
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+`services/mail` is the single service that reads and sends herbmail.com mail.
+Every reader goes through it rather than to the `mail` schema directly.
+
+## Routes
+
+| Route | Caller | Auth |
+| --- | --- | --- |
+| `/mail/inbox`, `/mail/threads`, `/mail/threads/{id}`, `/mail/messages/{id}`, `/mail/me` | web, Rareicon, any signed-in client | the user's own Supabase JWT, passed through to Postgres |
+| `/mail/send`, `/mail/reply`, `/mail/friends` | the same | the same |
+| `/hooks/stalwart` | Stalwart's MTA hook | `STALWART_HOOK_SECRET` bearer |
+| `/internal/discord/threads?discord_id=` | Windmill `f/mail`, for the Discord bot | `MAIL_DISCORD_SECRET` bearer |
+| `/health` | probes | none |
+
+It listens on `HTTP_HOST:HTTP_PORT`, `0.0.0.0:5600` by default.
+
+## The Discord read
+
+A Discord interaction cannot carry a Supabase JWT, so the Discord route reaches
+Postgres as `mail_discord`, a login that can execute
+`mail_discord.thread_list` and nothing else. It resolves the snowflake to a
+user, returns thread headers with bodies stripped, and records every call in
+`mail.discord_reads`. Discord ids are public, so that login's password is the
+boundary; only this service holds it.
+
+## Release
+
+Bumping `version` here is the release: CI builds and publishes the image, then
+opens a `deploy/mail-<version>` merge request that repoints
+`kube/mail/manifests/mail-deployment.yaml`; ArgoCD syncs it once merged. See
+`tools/version-sync`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,6 +1,6 @@
 ---
 title: Uniti — C FFI Bridge from KBVE Bevy Crates to Unity
-description: Uniti is a Rust cdylib exposing KBVE Bevy game-logic crates (pathfinder, inventory, battle, skills) to the Unity runtime for RareIcon via csbindgen C# bindings.
+description: Uniti is a Rust C FFI library exposing KBVE game logic — flow-field pathfinding, slot inventory, a SQLite-backed world store and an empire snapshot ticker — to Unity as a native plugin.
 sem: 1
 sidebar:
     label: Uniti
@@ -14,10 +14,10 @@ key: uniti_crate
 pipeline: crates
 package_name: uniti
 version: "0.1.0"
-source_path: packages/rust/bevy/uniti
-version_source: packages/rust/bevy/uniti/Cargo.toml
-version_target: packages/rust/bevy/uniti/Cargo.toml
-version_toml: packages/rust/bevy/uniti/version.toml
+source_path: crates/uniti
+version_source: crates/uniti/Cargo.toml
+version_target: crates/uniti/Cargo.toml
+version_toml: crates/uniti/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,128 +30,108 @@ next: false
 jsonld:
     faq:
         - question: What is the uniti crate?
-          answer: uniti is the C FFI bridge that exposes the KBVE Bevy game-logic crates to the Unity runtime used by RareIcon. It compiles as a cdylib and is loaded by Unity as a native plugin, bundling bevy_pathfinder, bevy_inventory, bevy_battle, and bevy_skills.
-        - question: How are the C# bindings generated?
-          answer: build.rs invokes csbindgen at build time to generate a C# wrapper (Uniti.g.cs) that is committed into the Unity project under Assets/_RareIcon/Scripts/Native. Hand-written wrapper classes such as NativeWorld live alongside it under Native/Wrappers.
+          answer: uniti is the C FFI bridge that exposes KBVE game logic to a Unity runtime, written for the Unity build of RareIcon. It compiles as a cdylib for desktop DllImport, a staticlib for iOS static linking, and an rlib for its own integration tests. Its exports cover flow-field pathfinding (bevy_pathfinder), slot inventory (bevy_inventory), a persistent world store and an empire snapshot ticker.
+        - question: How are the C# bindings produced?
+          answer: Every export is a pub unsafe extern "C" fn over opaque handles from a matching uniti_*_new or uniti_*_open constructor. The crate documents csbindgen as the generator of the Unity-side Uniti.g.cs, but this crate has no build.rs and no csbindgen dependency today, and the Unity project is no longer in the monorepo, so nothing here generates the C# side.
         - question: Does uniti need system libraries on the host?
-          answer: No. It statically bundles rusqlite with the bundled feature (so no system libsqlite3 is required) and zstd with default features disabled for pure-Rust save-blob compression, so Unity can load the dylib without host dependencies.
+          answer: No. It statically bundles rusqlite with the bundled feature (so no system libsqlite3 is required) and zstd with default features disabled, and pulls the bevy crates with default-features off so no Bevy app stack is compiled in.
 bento:
     badge: crates · rust · bevy · ffi · unity
-    title: Bevy game-logic crates to Unity via
+    title: KBVE game logic to Unity via
     accent: uniti
     lede: >-
-        A Rust cdylib that exposes the KBVE Bevy game-logic crates — pathfinder,
-        inventory, battle, skills — to the Unity runtime used by RareIcon, through
-        generated csbindgen C# bindings.
+        A Rust C FFI library that exposes KBVE game logic — flow-field
+        pathfinding, slot inventory, a SQLite-backed world store and an empire
+        snapshot ticker — to a Unity runtime as a native plugin.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/uniti
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
+          primary: true
         - label: Build
           href: "#build"
     aside:
         icon: package
-        title: Four crates in one dylib
+        title: One native plugin
         body: >-
-            uniti compiles as a cdylib and is loaded by Unity as a native plugin,
-            bundling the KBVE Bevy game-logic crates plus two runtime helpers so
-            Unity needs nothing on the host.
+            uniti builds as a cdylib, a staticlib and an rlib, bundling the
+            game-logic crates plus SQLite and zstd so Unity needs nothing on
+            the host.
         points:
-            - <strong>Logic</strong> — bevy_pathfinder, bevy_inventory, bevy_battle, bevy_skills.
-            - <strong>Helpers</strong> — bundled rusqlite + pure-Rust zstd.
+            - <strong>Logic</strong> — bevy_pathfinder and bevy_inventory, built without Bevy.
+            - <strong>Helpers</strong> — bundled rusqlite, zstd, and a shared tokio runtime.
     stats:
-        - { label: Crate, value: Rust cdylib, icon: rust }
-        - { label: Bindings, value: 'csbindgen C#', icon: code }
+        - { label: Crate, value: cdylib + staticlib, icon: rust }
+        - { label: Surface, value: C ABI, icon: code }
         - { label: Consumer, value: Unity, icon: box }
         - { label: License, value: MIT, icon: license }
     features:
-        - title: Bundles game-logic crates
+        - title: Pathfinding and inventory
           icon: package
-          body: Bundles bevy_pathfinder, bevy_inventory, bevy_battle, and bevy_skills into a single native plugin.
-        - title: Generated C# bindings
-          icon: code
-          body: build.rs invokes csbindgen at build time to write the C# wrapper Uniti.g.cs into the Unity project.
+          body: Grid flow-field navigation from bevy_pathfinder and slot-based inventory from bevy_inventory, behind opaque handles.
+        - title: Persistent world store
+          icon: database
+          body: Ghost-chunk state for hexes, units and buildings that diverged from world-gen, ticked on a background thread and flushed to SQLite every 30 seconds.
+        - title: Empire ticker
+          icon: clock
+          body: Unity publishes an EmpireSnapshot; a background tick decodes it with prost, drifts each city's mood and status, and hands the bytes back.
         - title: No host dependencies
           icon: shield
-          body: Statically bundles rusqlite (bundled feature) and pure-Rust zstd, so Unity loads the dylib without host libraries.
-        - title: Per-platform Nx builds
-          icon: gears
-          body: Nx targets build the release cdylib and copy it into the Unity Plugins tree for macOS, Windows, and Linux.
+          body: Statically bundles rusqlite (bundled feature) and zstd, so Unity loads the library without host libraries.
     related:
-        - title: Isometric
-          href: /project/isometric/
-          copy: Sibling KBVE Bevy game consuming the same shared crates.
-          icon: box
-        - title: bevy_behavior
-          href: /project/bevy-behavior-crate/
-          copy: Game-agnostic Bevy behavior engine in the same crate family.
+        - title: bevy_pathfinder
+          href: /project/bevy-pathfinder-crate/
+          copy: The flow-field pathfinding uniti exposes.
           icon: gears
+        - title: bevy_inventory
+          href: /project/bevy-inventory-crate/
+          copy: The slot inventory uniti exposes.
+          icon: box
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="overview" eyebrow="The bridge" heading="Overview">
 
-`uniti` is the C FFI bridge that exposes the KBVE Bevy game-logic crates to the Unity runtime used by [RareIcon](/project/rareicon/). It compiles as a `cdylib` and is loaded by Unity as a native plugin.
+`uniti` is the C FFI bridge that exposes KBVE game logic to a Unity runtime, written for the Unity build of RareIcon ([Unity RareIcon](/project/unity-rareicon/), now archived). It compiles as a `cdylib` (desktop `DllImport`), a `staticlib` (iOS static link) and an `rlib` for its integration tests.
 
-Bindings on the C# side are generated by [`csbindgen`](https://github.com/Cysharp/csbindgen) at build time and committed to the Unity project as `Uniti.g.cs`.
+Every export is a `pub unsafe extern "C" fn` over opaque handles returned by a matching `uniti_*_new` / `uniti_*_open` constructor; a handle must still be live and must not be used from two threads at once.
 
 </BentoProse>
 
-<BentoProse id="build" eyebrow="Crates & build" heading="Bundled crates, build & bindings">
+<BentoProse id="build" eyebrow="Modules & build" heading="Modules, build & bindings">
 
-## Bundled Crates
+## Modules
 
-| Crate | Purpose |
+| Module | Purpose |
 | --- | --- |
-| `bevy_pathfinder` | Grid flow-field navigation + chokepoint detection |
-| `bevy_inventory` | Item / slot persistence |
-| `bevy_battle` | Combat resolution |
-| `bevy_skills` | Skill / proc tables |
+| `ffi_pathfinding` | Grid + flow-field navigation over `bevy_pathfinder` |
+| `ffi_inventory` | Slot-based inventory over `bevy_inventory` |
+| `ffi_world` | Persistent ghost-chunk world store, ticked in the background and flushed to SQLite |
+| `ffi_empire` | Empire snapshot publish / tick / take, decoded with prost from `kbve-proto` |
 
-Plus two runtime helpers compiled into the dylib so Unity does not need them on the host:
+`bevy_battle` and `bevy_skills` are linked as dependencies but have no FFI surface yet. Two runtime helpers are compiled in so Unity does not need them on the host:
 
-- `rusqlite` with the `bundled` feature — save-archive persistence, no system `libsqlite3` dep.
-- `zstd` with default features disabled — pure-Rust compression for save blobs.
+- `rusqlite` with the `bundled` feature — world-store persistence, no system `libsqlite3` dep.
+- `zstd` with default features disabled — compression for save blobs.
 
-## Build Targets
-
-Each Nx target builds the release `cdylib` and copies it into the Unity `Plugins/` tree for the matching platform.
+## Build and test
 
 ```sh
-moon run uniti:build-macos
-moon run uniti:build-windows
-moon run uniti:build-linux
-moon run uniti:build-all
-```
-
-On macOS the target also runs `xattr -cr` and an adhoc `codesign --force --deep --sign -` so the dylib loads through Gatekeeper without a quarantine prompt.
-
-## Generated Bindings
-
-`build.rs` invokes `csbindgen` and writes the C# wrapper to:
-
-```
-apps/rareicon/unity/Assets/_RareIcon/Scripts/Native/Uniti.g.cs
-```
-
-Hand-written wrapper classes live alongside it under `Native/Wrappers/` (for example `NativeWorld`).
-
-## CI
-
-Tracked in the dispatch manifest under the `crates` pipeline. The standard test / lint nx targets are wired:
-
-```sh
+moon run uniti:build
 moon run uniti:test
 moon run uniti:lint
 ```
+
+The integration tests under `tests/` cover world lifecycle, migrations, concurrency, safety and property tests, and `benches/ffi_world_bench.rs` measures the world store.
+
+## Bindings
+
+The crate documents `csbindgen` as the generator of the Unity-side `Uniti.g.cs`, but there is no `build.rs` or `csbindgen` dependency in the crate today, and the Unity project it wrote into is no longer in the monorepo.
 
 ## License
 
@@ -160,3 +140,9 @@ MIT
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

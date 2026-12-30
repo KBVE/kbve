@@ -1,0 +1,20 @@
+---
+/**
+ * The compact profile card beside every /@name link on the page. Mounted once
+ * (via AstroFooter); one node serves every link.
+ */
+import '@kbve/astro/components/profile/profile-card.css';
+---
+
+<script>
+	import { initProfileHover } from '@kbve/astro/components/profile';
+
+	const start = () => initProfileHover();
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', start, { once: true });
+	} else {
+		start();
+	}
+	// View transitions re-run scripts; init is idempotent per document.
+	document.addEventListener('astro:page-load', start);
+</script>

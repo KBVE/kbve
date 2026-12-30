@@ -1,0 +1,83 @@
+---
+title: Llama
+template: splash
+description: |
+    Minecraft Llama: vanilla 1.21.11 mob record.
+sidebar:
+    label: Llama
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 78
+    ref: llama
+    slug: llama
+    display_name: Llama
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 15
+        max: 30
+    attacks:
+        -   kind: attack
+            easy:
+                min: 1
+                max: 1
+            normal:
+                min: 1
+                max: 1
+            hard:
+                min: 1.5
+                max: 1.5
+    movement_speed: 0.175
+    width: 0.9
+    height: 1.87
+    spawn_biomes:
+        - windswept_hills
+        - windswept_forest
+        - windswept_gravelly_hills
+        - savanna_plateau
+    spawn_egg: llama_spawn_egg
+    drops:
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - chest
+        - lead
+        - shears
+        - wheat
+        - hay_block
+    tags:
+        - animal
+    about:
+        description: |
+            Llamas are woolly pack animals that wander in herds across windswept hills, forests and savanna plateaus. Tame one and you can fit a chest to carry extra items, wrap it in a carpet, and lead a whole caravan behind you. They are neutral, but when something attacks them they spit back. Wolves tend to run from the strongest ones.
+        lore: |
+            A walking storage room with an attitude.
+    faq:
+        -   question: Where do llamas spawn?
+            answer: |
+                In windswept hills, windswept forests and windswept gravelly hills, and on savanna plateaus.
+        -   question: How do I tame a llama?
+            answer: |
+                Climb onto it with an empty hand until it stops bucking you off. Then use a chest on it to give it storage.
+        -   question: Why does a llama spit at me?
+            answer: |
+                Llamas spit at whatever attacks them, and the spit does a small amount of damage. Leave them alone and they stay peaceful.
+        -   question: What do llamas drop?
+            answer: |
+                Leather, plus any chest, contents and carpet it was carrying.
+    wiki:
+        url: https://minecraft.wiki/w/Llama?oldid=3291437
+        revision_id: 3291437
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,102 @@
+---
+title: Amulet of fury | OSRS Price Data
+template: splash
+description: "Amulet of fury is a members neck slot item. High alch: 121,200 GP, GE limit: 8."
+osrs:
+  id: 6585
+  name: Amulet of fury
+  slug: amulet-of-fury
+  examine: A very powerful onyx amulet.
+  members: true
+  icon: Amulet of fury.png
+  value: 202000
+  lowalch: 80800
+  highalch: 121200
+  limit: 8
+  about: "Amulet of fury is the premier hybrid neck slot amulet, enchanted from an Onyx amulet with Lvl-6 Enchant. Offers strong all-style attack/defence/prayer bonuses; outclassed only by Zenyte jewelry per style. High alchemy value: 121,200 coins. Grand Exchange buy limit: 8."
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: jewellery
+    tier: onyx
+  properties:
+    release_date: "2005-10-04"
+    tradeable: true
+    equipable: true
+    stackable: false
+    quest_item: false
+    destroy: "Drop"
+    weight: 0.01
+  equipment:
+    slot: neck
+    weapon_type: none
+    attack_speed: 1
+    requirements:
+      defence: 1
+    attack_bonus:
+      stab: 10
+      slash: 10
+      crush: 10
+      magic: 10
+      ranged: 10
+    defence_bonus:
+      stab: 15
+      slash: 15
+      crush: 15
+      magic: 15
+      ranged: 15
+    other_bonus:
+      strength: 8
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 5
+  recipes:
+    - item_name: Amulet of fury
+      skill: magic
+      level: 87
+      xp: 97
+      output_quantity: 1
+      tools: []
+      materials:
+        - item_name: Onyx amulet
+          quantity: "1"
+        - item_name: Fire rune
+          quantity: "20"
+        - item_name: Earth rune
+          quantity: "20"
+        - item_name: Cosmic rune
+          quantity: "1"
+  relationships:
+    - item_name: Onyx amulet
+      relationship: component
+    - item_name: Amulet of blood fury
+      relationship: upgrade
+    - item_name: Amulet of fury (or)
+      relationship: variant
+    - item_name: Amulet of torture
+      relationship: alternative
+    - item_name: Necklace of anguish
+      relationship: alternative
+    - item_name: Occult necklace
+      relationship: alternative
+  market_strategy:
+    notes:
+      - "short_term: \"Liquid, high-ticket neck slot; price moves with Zenyte alternative trends and TzHaar Onyx supply.\""
+      - "long_term: \"Stable hybrid pick; long-term floor supported by ornament-kit cosmetic demand and Blood Fury combine.\""
+      - "risk_level: \"medium\""
+  trading_tips:
+    - "Enchant Onyx amulets when GE spread covers Lvl-6 rune cost; converts cleanly to fury margin."
+    - "Pair flips with Blood shards for the Amulet of blood fury upgrade arbitrage."
+  history:
+    - date: "2005-10-04"
+      description: "Released with the TzHaar update introducing Onyx and Lvl-6 Enchant."
+    - date: "2017-08-10"
+      description: "Amulet of blood fury combine added via blood shard from Vampyric content."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

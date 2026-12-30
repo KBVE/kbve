@@ -1,6 +1,6 @@
 ---
-title: "Droid — Web, Shared & Service Worker Manager for JavaScript"
-description: Droid is a lightweight TypeScript library that manages service, shared, and web workers behind a unified API to offload heavy work and background tasks.
+title: "Droid — Browser Runtime for Workers, State and the Supabase Gateway"
+description: Droid is a TypeScript browser runtime that boots canvas, IndexedDB, WebSocket and Supabase workers, picks a shared-worker, web-worker or direct strategy per browser, and carries the shared nanostores UI state the KBVE Astro sites use.
 sem: 1
 sidebar:
     label: Droid
@@ -13,8 +13,8 @@ key: droid
 pipeline: npm
 package_name: droid
 version: "0.1.2"
-source_path: packages/npm/droid
-version_toml: packages/npm/droid/version.toml
+source_path: packages/droid
+version_toml: packages/droid/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -27,63 +27,69 @@ next: false
 jsonld:
     faq:
         - question: What is the Droid package?
-          answer: Droid is a lightweight, framework-agnostic TypeScript library that manages service workers, shared workers, and web workers behind a unified API, simplifying setup, communication, and lifecycle management so apps can offload heavy work off the main thread.
-        - question: Which worker types does Droid support?
-          answer: Droid handles service workers for offline support, shared workers for cross-tab communication, and web workers for parallel processing. It ships prebuilt workers including canvas, IndexedDB, WebSocket, and Supabase shared and DB workers.
-        - question: Does Droid work with React, Vue, or Angular?
-          answer: Yes. Droid is framework-agnostic and works in vanilla JavaScript as well as with React, Vue, or Angular. It uses comlink for worker messaging and dependencies such as dexie, zod, and nanostores under the hood.
+          answer: Droid is the browser-side runtime behind the KBVE Astro sites. It boots a pool of workers (canvas, IndexedDB, WebSocket and Supabase), talks to them over comlink, wraps the Supabase client in a gateway, and holds the shared nanostores state — auth, profile, toasts, tooltips, bento panels — that the UI reads.
+        - question: Which workers does Droid ship?
+          answer: A canvas worker with a canvas UI renderer, a Dexie-backed IndexedDB worker, a WebSocket worker, and a Supabase shared worker and DB worker. Each is exported as a Vite worker URL in workerURLs, and droid() boots them with an optional initialisation timeout.
+        - question: What happens on browsers without SharedWorker?
+          answer: The Supabase gateway detects capabilities and selects a strategy — SharedWorker where it exists, a dedicated web worker otherwise, or a direct client on the main thread — so the same calls work on Android and Safari.
+        - question: Is Droid an optional dependency of the Astro package?
+          answer: No. packages/astro imports it throughout; it is that package's hard dependency, whatever the optional Supabase peerDependency suggests.
+        - question: How do I depend on Droid?
+          answer: It is not published to npm from this repo. Workspace packages take it as "@kbve/droid" with "workspace:*" — the kbve, herbmail, discordsh, rareicon, arcade, memesh and chuckrpg sites and packages/astro do — and its CI job type-checks it and runs its vitest suite.
 bento:
     badge: npm · typescript · workers
-    title: Unified worker manager —
+    title: Browser runtime for workers —
     accent: Droid
     lede: >-
-        A lightweight manager for service workers, shared workers, and web
-        workers in modern JavaScript and TypeScript apps. It abstracts away the
-        boilerplate and browser inconsistencies of worker setup, messaging, and
-        lifecycle so you can offload heavy computation and keep the main thread
-        responsive.
+        The browser-side runtime the KBVE sites boot: a pool of canvas,
+        IndexedDB, WebSocket and Supabase workers behind comlink, a Supabase
+        gateway that picks a shared-worker, web-worker or direct strategy per
+        browser, and the shared UI state the pages read.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/npm/droid
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: Usage
           href: "#usage"
     aside:
         icon: expand
-        title: Framework-agnostic
+        title: One gateway, three strategies
         body: >-
-            Usable from vanilla JS or alongside React, Vue, and Angular. comlink
-            gives ergonomic RPC-style calls into workers instead of raw
-            postMessage plumbing.
+            Capability detection picks SharedWorker, a dedicated web worker, or
+            a direct main-thread client, so Supabase calls behave the same on
+            desktop, Android and Safari.
         points:
             - <strong>Prebuilt workers</strong> — canvas, IndexedDB, WebSocket, Supabase shared/DB.
-            - <strong>Deps</strong> — dexie, zod, nanostores, flatbuffers.
+            - <strong>Deps</strong> — comlink, dexie, zod, nanostores, flatbuffers.
     stats:
         - { label: Language, value: TypeScript, icon: code }
-        - { label: Registry, value: npm, icon: package }
+        - { label: Install, value: "workspace:*", icon: package }
         - { label: Messaging, value: comlink, icon: network }
         - { label: License, value: MIT, icon: license }
     features:
-        - title: Unified worker API
+        - title: Worker boot
           icon: expand
-          body: Register, manage, and message service, shared, and web workers through one consistent interface.
+          body: droid() starts the canvas, DB and WebSocket workers from workerURLs or existing worker refs, with an optional init timeout, plus downscale/upscale to free the main thread before heavy WASM work.
         - title: Prebuilt workers
           icon: box
-          body: Canvas, IndexedDB (DB), WebSocket, and Supabase shared / DB workers ship as ready exports.
-        - title: comlink-backed messaging
+          body: Canvas (with a canvas UI renderer), IndexedDB via Dexie, WebSocket, and Supabase shared / DB workers ship as Vite worker URLs.
+        - title: Supabase gateway
           icon: network
-          body: Ergonomic RPC-style calls into workers instead of raw postMessage plumbing.
-        - title: Robust dependency stack
+          body: SupabaseGateway, WorkerPool and a lazy pool over SharedWorker, web worker and direct strategies, chosen by capability detection.
+        - title: Shared UI state
           icon: database
-          body: dexie for IndexedDB, zod for schema validation, nanostores for state, and flatbuffers for compact payloads.
+          body: nanostores atoms for auth, profile sync, toasts, tooltips, theme, overlays and bento panels, with persistent storage where it matters.
+        - title: Service worker recovery
+          icon: shield
+          body: swRecovery unregisters service workers whose script is not on an allow-list and can clear caches and reload, to dig a site out of a stale worker.
+        - title: Agents client
+          icon: gears
+          body: createAgents, the client behind the Discord bot, guild and GitHub token, webhook and backfill settings, with its form-draft helpers.
     usage:
-        label: install
-        lang: bash
+        label: package.json
+        lang: json
         code: |
-            npm install @kbve/droid
+            "@kbve/droid": "workspace:*"
     related:
         - title: Laser
           href: /project/laser/
@@ -95,5 +101,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

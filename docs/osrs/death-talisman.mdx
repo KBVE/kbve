@@ -1,0 +1,58 @@
+---
+title: Death talisman | OSRS Price Data
+template: splash
+description: "Death talisman: A mysterious power emanates from the talisman.... High alch: 2 GP, GE limit: 11,000."
+osrs:
+  id: 1456
+  name: Death talisman
+  slug: death-talisman
+  examine: A mysterious power emanates from the talisman...
+  members: true
+  icon: Death talisman.png
+  value: 4
+  lowalch: 1
+  highalch: 2
+  limit: 11000
+  material:
+    type: runecraft
+    tier: mid
+  related_items:
+    - item_id: 5541
+      item_name: Death tiara
+      slug: death-tiara
+      relationship: product
+      description: Combined with tiara at Death Altar
+    - item_id: 560
+      item_name: Death rune
+      slug: death-rune
+      relationship: alternative
+      description: Crafted product at Death Altar
+  about: Death talisman grants entry to the Death Altar for crafting death runes at 65 Runecraft. Obtained after completing Mourning's End Part II or as a drop from dark beasts.
+  history:
+    - date: "2005-10-17"
+      description: Released alongside the Mourning's End Part II update.
+  properties:
+    release_date: "2005-10-17"
+    update: Mourning's End Part II
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: true
+    quest: "Mourning's End Part II"
+    weight: 0.015
+    options:
+      - Locate
+      - Drop
+    alchable: true
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

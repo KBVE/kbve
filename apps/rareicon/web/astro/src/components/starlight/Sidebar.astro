@@ -1,0 +1,24 @@
+---
+import StarlightSidebar from '@astrojs/starlight/components/Sidebar.astro';
+---
+
+<!--
+	Inline and ahead of the links so the right ones are shown on first paint.
+	It reads the session the gateway persists, as droid's own seed does, because
+	importing droid for one attribute put the whole package on every docs page.
+	A session that lives only in IndexedDB starts as anon; the header's nav-auth
+	boots for it and corrects the tone once the gateway settles.
+-->
+<script is:inline>
+	(() => {
+		let tone = 'anon';
+		try {
+			const raw = localStorage.getItem('sb-auth-token');
+			const parsed = raw && JSON.parse(raw);
+			const session = parsed && (parsed.currentSession || parsed);
+			if (session && session.user && session.user.id) tone = 'auth';
+		} catch {}
+		document.documentElement.dataset.authTone = tone;
+	})();
+</script>
+<StarlightSidebar />

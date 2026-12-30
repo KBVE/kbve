@@ -1,0 +1,166 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { TIME_RANGE_KEYS } from './grafanaService';
+import { DASH, TILES } from './grafanaView';
+import './grafanaDashboard.css';
+
+const CHARTS = [
+	{
+		id: 'cpumem',
+		title: 'CPU & memory',
+		series: [
+			{ key: 'cpu', label: 'CPU', color: 'var(--dash-cat-cyan)' },
+			{ key: 'memory', label: 'Memory', color: 'var(--dash-cat-violet)' },
+		],
+	},
+	{
+		id: 'network',
+		title: 'Network',
+		series: [
+			{ key: 'rx', label: 'In', color: 'var(--dash-cat-emerald)' },
+			{ key: 'tx', label: 'Out', color: 'var(--dash-cat-orange)' },
+		],
+	},
+	{
+		id: 'pods',
+		title: 'Pods running',
+		series: [{ key: 'pods', label: 'Pods', color: 'var(--dash-cat-blue)' }],
+	},
+	{
+		id: 'disk',
+		title: 'Disk',
+		series: [{ key: 'disk', label: 'Disk', color: 'var(--dash-cat-yellow)' }],
+	},
+] as const;
+
+const FILTERS = [
+	['all', 'All'],
+	['firing', 'Firing'],
+	['pending', 'Pending'],
+	['critical', 'Critical'],
+] as const;
+---
+
+<section class="gf not-content" data-grafana data-gf-view="loading" aria-label="Cluster monitoring">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('lineChart', { size: 22 })} />
+				Cluster monitoring
+			</h1>
+			<p class="gf__subtitle">Prometheus metrics and alerts, read through Grafana.</p>
+		</div>
+		<div class="gf__toolbar" data-gf-only="ready">
+			<div class="gf__ranges" role="group" aria-label="Time range">
+				{
+					TIME_RANGE_KEYS.map((k) => (
+						<button type="button" class="gf__range" data-gf-range={k} aria-pressed="false">
+							{k}
+						</button>
+					))
+				}
+			</div>
+			<span class="gf__updated" data-gf-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-gf-refresh aria-label="Refresh" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-gf-only" noun="cluster metrics" refusedBy="Grafana" />
+
+	<div class="gf__ready" data-gf-only="ready">
+		<div class="gf__tiles">
+			{
+				TILES.map((t) => (
+					<div class="gf-tile" data-gf-tile={t.id}>
+						<span class="gf-tile__label">{t.label}</span>
+						<span class="gf-tile__value">
+							<span data-v>{DASH}</span>
+							<span class="gf-tile__unit" data-u />
+						</span>
+						<span class="gf-tile__trend" data-t />
+						<svg class="gf-tile__spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+							{t.spark && <path data-spark vector-effect="non-scaling-stroke" />}
+						</svg>
+					</div>
+				))
+			}
+		</div>
+
+		<div class="gf__charts">
+			{
+				CHARTS.map((c) => (
+					<figure class="gf-chart" data-gf-chart={c.id} data-sk>
+						<figcaption class="gf-chart__head">
+							<span class="gf-chart__title">{c.title}</span>
+							<span class="gf-chart__legend">
+								{c.series.map((s) => (
+									<span class="gf-chart__key" style={`--gf-key:${s.color}`}>
+										{s.label} <b data-gf-last={s.key}>{DASH}</b>
+									</span>
+								))}
+							</span>
+						</figcaption>
+						<div class="gf-chart__frame">
+							<div class="gf-chart__y" aria-hidden="true">
+								{[0, 1, 2, 3, 4].map(() => (
+									<span data-gf-y />
+								))}
+							</div>
+							<svg class="gf-chart__plot" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label={c.title}>
+								<line class="gf-chart__grid" x1="0" x2="600" y1="35.5" y2="35.5" vector-effect="non-scaling-stroke" />
+								<line class="gf-chart__grid" x1="0" x2="600" y1="70" y2="70" vector-effect="non-scaling-stroke" />
+								<line class="gf-chart__grid" x1="0" x2="600" y1="104.5" y2="104.5" vector-effect="non-scaling-stroke" />
+								{c.series.map((s) => (
+									<path data-gf-series={s.key} style={`stroke:${s.color}`} vector-effect="non-scaling-stroke" />
+								))}
+							</svg>
+							<div class="gf-chart__x" aria-hidden="true">
+								{[0, 1, 2].map(() => (
+									<span data-gf-x />
+								))}
+							</div>
+						</div>
+						<span class="gf-chart__empty" data-gf-empty hidden>No data yet</span>
+					</figure>
+				))
+			}
+		</div>
+
+		<section class="gf-alerts" aria-label="Active alerts">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('bell', { size: 16 })} />
+					Active alerts
+				</h2>
+				<div class="gf-alerts__filters" role="group" aria-label="Filter alerts">
+					{
+						FILTERS.map(([id, label]) => (
+							<button type="button" class="gf-filter" data-gf-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
+								{label} <span data-gf-count={id}>{DASH}</span>
+							</button>
+						))
+					}
+				</div>
+			</header>
+			<ul class="gf-alerts__list" data-gf-alerts data-sk></ul>
+			<p class="gf-alerts__empty" data-gf-alerts-empty hidden></p>
+		</section>
+
+		{
+			Astro.slots.has('default') && (
+				<section class="gf-history" aria-label="Alert history">
+					<h2 class="gf-history__title">Alert history</h2>
+					<p class="gf__muted">Every alert Alertmanager has sent, kept in ClickHouse.</p>
+					<div class="gf-history__body">
+						<slot />
+					</div>
+				</section>
+			)
+		}
+	</div>
+</section>
+
+<script>
+	void import('./grafanaMount');
+</script>

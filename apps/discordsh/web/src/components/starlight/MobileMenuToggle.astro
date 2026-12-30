@@ -1,0 +1,79 @@
+---
+/*
+	Starlight's own toggle is a hamburger fixed in the corner this site's drawer
+	button already holds, and under the header besides -- on a phone the docs
+	sidebar had no way in. This one says what it opens and sits beside the
+	drawer button rather than on it.
+*/
+---
+
+<button popovertarget="starlight__sidebar" class="dsh-contents print:hidden">
+	<svg
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="2"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true">
+		<line x1="8" y1="6" x2="21" y2="6"></line>
+		<line x1="8" y1="12" x2="21" y2="12"></line>
+		<line x1="8" y1="18" x2="21" y2="18"></line>
+		<line x1="3" y1="6" x2="3.01" y2="6"></line>
+		<line x1="3" y1="12" x2="3.01" y2="12"></line>
+		<line x1="3" y1="18" x2="3.01" y2="18"></line>
+	</svg>
+	Contents
+</button>
+
+<style>
+	.dsh-contents {
+		position: fixed;
+		top: calc((var(--sl-nav-height) - 2.25rem) / 2);
+		inset-inline-end: calc(var(--sl-nav-pad-x) + 2.25rem + 0.5rem);
+		/* Above the header (30), below the drawer and its scrim (100). */
+		z-index: 31;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		height: 2.25rem;
+		padding: 0 0.75rem;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 0.5rem;
+		background: none;
+		color: #f4f4f5;
+		font: inherit;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.dsh-contents:hover,
+	.dsh-contents:has(~ :popover-open) {
+		background-color: rgba(255, 255, 255, 0.06);
+		border-color: rgba(255, 255, 255, 0.2);
+	}
+	.dsh-contents:focus-visible {
+		outline: 2px solid var(--sl-color-accent, #8b5cf6);
+		outline-offset: 2px;
+	}
+	.dsh-contents svg {
+		width: 1rem;
+		height: 1rem;
+	}
+	@media (min-width: 50em) {
+		.dsh-contents {
+			display: none;
+		}
+	}
+</style>
+
+<style is:global>
+	body:has(#starlight__sidebar:popover-open) {
+		overflow: hidden;
+	}
+	@media (min-width: 50rem) {
+		body:has(#starlight__sidebar:popover-open) {
+			overflow: auto;
+		}
+	}
+</style>

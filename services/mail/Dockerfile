@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13-builder AS planner
+# check=skip=FromPlatformFlagConstDisallowed
+FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS planner
 ENV CARGO_INCREMENTAL=0
 
 # The real workspace root, with `members` narrowed to the crates this image builds.
@@ -18,14 +19,13 @@ COPY Cargo.lock Cargo.lock
 COPY services/mail/Cargo.toml services/mail/Cargo.toml
 COPY crates/jedi/Cargo.toml crates/jedi/Cargo.toml
 COPY crates/kbve-proto/Cargo.toml crates/kbve-proto/Cargo.toml
-COPY packages/data/proto/ packages/data/proto/
 COPY services/mail/src/ services/mail/src/
 COPY crates/jedi/src/ crates/jedi/src/
 COPY crates/kbve-proto/src/ crates/kbve-proto/src/
 
 RUN cargo chef prepare --recipe-path recipe.json
 
-FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13-builder AS cook
+FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS cook
 ENV CARGO_INCREMENTAL=0
 
 COPY Cargo.toml /tmp/workspace-root.toml
@@ -37,11 +37,10 @@ COPY Cargo.lock Cargo.lock
 COPY services/mail/Cargo.toml services/mail/Cargo.toml
 COPY crates/jedi/Cargo.toml crates/jedi/Cargo.toml
 COPY crates/kbve-proto/Cargo.toml crates/kbve-proto/Cargo.toml
-COPY packages/data/proto/ packages/data/proto/
 
 COPY --from=planner /app/recipe.json recipe.json
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/sccache,id=sccache \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=mail-cargo-registry \
+    --mount=type=cache,target=/usr/local/sccache,id=mail-sccache \
     cargo chef cook --release --recipe-path recipe.json -p mail
 
 FROM cook AS builder
@@ -49,15 +48,14 @@ FROM cook AS builder
 COPY services/mail/Cargo.toml services/mail/Cargo.toml
 COPY crates/jedi/ crates/jedi/
 COPY crates/kbve-proto/ crates/kbve-proto/
-COPY packages/proto packages/proto
 COPY services/mail/src/ services/mail/src/
-RUN --mount=type=cache,target=/usr/local/cargo/registry \
-    --mount=type=cache,target=/usr/local/sccache,id=sccache \
+RUN --mount=type=cache,target=/usr/local/cargo/registry,id=mail-cargo-registry \
+    --mount=type=cache,target=/usr/local/sccache,id=mail-sccache \
     touch services/mail/src/main.rs && \
     cargo build --release -p mail && \
     strip target/release/mail
 
-FROM --platform=linux/amd64 ghcr.io/kbve/chisel-ubuntu-axum:24.04.13 AS runtime
+FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-runtime:0.2.8 AS runtime
 
 COPY --from=builder --chown=10001:10001 /app/target/release/mail /app/mail
 

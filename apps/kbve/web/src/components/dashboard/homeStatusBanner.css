@@ -1,0 +1,125 @@
+/* Dashboard home overall verdict, beside the page title. Paired with
+   homeMount.ts; each service's own state is in its ledger row. */
+
+.hsb {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	min-height: 2.75rem;
+}
+
+/* The verdict and the time each hold the width of their longest wording, so
+   a state change rewrites words and colour and moves nothing beside them. */
+.hsb__pill,
+.hsb__time {
+	display: inline-grid;
+	align-items: center;
+}
+
+.hsb__pill > *,
+.hsb__time > * {
+	grid-area: 1 / 1;
+	white-space: nowrap;
+}
+
+.hsb__sizer {
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.hsb__pill {
+	justify-items: center;
+	height: 2.25rem;
+	padding: 0 0.875rem;
+	border: 1px solid color-mix(in srgb, var(--hsb-overall) 35%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--hsb-overall) 12%, transparent);
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1;
+	transition:
+		background-color 450ms ease,
+		border-color 450ms ease;
+}
+
+.hsb__overall-label {
+	color: var(--hsb-overall);
+	transition: color 450ms ease;
+}
+
+.hsb__time {
+	justify-items: start;
+	height: 2.25rem;
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.hsb__timestamp {
+	color: var(--sl-color-gray-3);
+}
+
+/* Keeps its box before the first refresh lands so the cluster does not
+   widen then. */
+.hsb__timestamp[data-empty] {
+	visibility: hidden;
+}
+
+.hsb__refresh {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	flex-shrink: 0;
+	border-radius: 0.5rem;
+	border: 1px solid var(--bento-hairline-strong);
+	background: transparent;
+	color: var(--sl-color-gray-2);
+	cursor: pointer;
+	transition:
+		border-color var(--ledger-dur, 120ms) ease,
+		color var(--ledger-dur, 120ms) ease;
+}
+
+.hsb__refresh:hover:not(:disabled) {
+	border-color: var(--sl-color-accent-high);
+	color: var(--sl-color-white);
+}
+
+.hsb__refresh:active:not(:disabled) {
+	transform: scale(0.96);
+}
+
+.hsb__refresh:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+	transition: none;
+}
+
+/* Ships disabled and the island enables it, so this is also the look of a
+   control that is not hydrated yet. */
+.hsb__refresh:disabled {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+@media (max-width: 41.25rem), (pointer: coarse) {
+	.hsb__refresh {
+		width: 2.75rem;
+		height: 2.75rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hsb__refresh,
+	.hsb__pill,
+	.hsb__overall-label {
+		transition: none;
+	}
+
+	.hsb__refresh:active:not(:disabled) {
+		transform: none;
+	}
+}

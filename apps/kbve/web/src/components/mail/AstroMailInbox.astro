@@ -1,0 +1,16 @@
+---
+import Inbox from '@kbve/astro/mail/ui/Inbox.astro';
+import '@kbve/astro/mail/ui/mail.css';
+import ReactKbveInbox from './ReactKbveInbox';
+import './kbveMail.css';
+---
+
+<div class="not-content hm-app hm-app--inbox kbve-mail">
+	<Inbox
+		loginHref="/login/"
+		keysHref="/dashboard/account/"
+		agentGuideHref="https://herbmail.com/guides/agents/"
+	>
+		<ReactKbveInbox client:only="react" />
+	</Inbox>
+</div>

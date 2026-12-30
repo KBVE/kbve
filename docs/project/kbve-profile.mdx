@@ -1,0 +1,86 @@
+---
+title: KBVE Profile — @user pages and the account API for kbve.com
+description: KBVE Profile serves kbve.com's /@{user} pages and /api/v1/{profile,me} — Supabase profiles enriched from Discord, Twitch and RentEarth, rendered with the site's own templates.
+sem: 1
+sidebar:
+    label: KBVE Profile
+    order: 5
+tags:
+    - docker
+    - api
+key: kbve_profile
+pipeline: docker
+app_name: kbve-profile
+version: "0.1.32"
+source_path: services/api/profile
+version_toml: services/api/profile/version.toml
+version_target: services/api/profile/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-profile
+deployment_yaml: kube/kbve/manifests/kbve-profile-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: medium
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+kbve.com's `/@{user}` pages and the account API beside them:
+`/api/v1/profile/{user}`, `/api/v1/profile/me`, `GET`/`PUT
+/api/v1/profile/me/appearance`, `POST /api/v1/profile/username`, `/api/v1/me`
+and `/api/v1/me/staff`. A profile is read from Supabase and enriched from
+Discord, Twitch, RentEarth and the member's forum stats, cached in memory for
+five minutes (30 seconds when an upstream failed). Signed-in routes verify the
+session against Supabase Auth through `jedi::jwt_cache`, so a revoked session
+stops working before its token expires.
+
+It also serves:
+
+- `/api/v1/profile/discord/{discord_id}/staff`, which tells a signed-in staff
+  member which staff account a Discord id is linked to; anyone else is a 404;
+- `/@{user}/card.jpg`, the 1200x630 picture a shared profile link unfurls with;
+- `/sitemap-profiles.xml`, the member pages worth indexing, rebuilt at most
+  once an hour;
+- `POST /api/v1/discord/session`, which trades a Discord Activity's OAuth code
+  for the Discord access token and a Supabase-valid JWT for the arpg server.
+
+## The page's markup
+
+The site owns it. kbve-web's build renders `docs/askama/profile.mdx` into an
+askama template styled with the site's bundles, and this image compiles that
+template in, copied from the kbve-web image the Dockerfile's `KBVE_WEB` pins.
+The committed templates are stubs for local builds. A site release that changes
+the profile page reaches it when that pin moves and this service releases.
+
+## Where it came from
+
+Moved out of axum-kbve with the same paths, status codes and JSON.
+`/@{user}/` and `/%40{user}` redirect to `/@{user}`. `/api/v1/auth/game-token`
+stayed behind with the game server it belongs to.
+
+## Releasing
+
+Bump `version:` above. The `kbve-profile` job publishes the image and
+`kbve-profile-deploy` opens the merge request that repoints
+`kbve-profile-deployment.yaml`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

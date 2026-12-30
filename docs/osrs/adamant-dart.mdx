@@ -1,0 +1,168 @@
+---
+title: Adamant dart | OSRS Price Data
+template: splash
+description: "Adamant dart is a members thrown ranged weapon. High alch: 39 GP, GE limit: 11,000."
+osrs:
+  id: 810
+  name: Adamant dart
+  slug: adamant-dart
+  examine: A deadly throwing dart with an adamant tip.
+  members: true
+  icon: Adamant dart.png
+  value: 65
+  lowalch: 26
+  highalch: 39
+  limit: 11000
+  material:
+    type: adamant
+    tier: mid
+  equipment:
+    slot: weapon
+    weapon_type: thrown
+    attack_speed: 3
+    weight: 0
+    requirements:
+      ranged: 30
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 17
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: Fletching
+      level: 67
+      xp: 15
+      output_quantity: 10
+      materials:
+        - item_name: Adamant dart tip
+          quantity: 10
+        - item_name: Feather
+          quantity: 10
+      tools: []
+      notes: "Attach feathers to adamant dart tips."
+  drop_table:
+    sources:
+      - source: Dagannoth Supreme
+        quantity: "1"
+        rarity: common
+      - source: Brutal blue dragon
+        quantity: "1"
+        rarity: common
+  related_items:
+    - item_id: 823
+      item_name: Adamant dart tip
+      slug: adamant-dart-tip
+      relationship: component
+      description: Fletching material used to make adamant darts.
+    - item_id: 314
+      item_name: Feather
+      slug: feather
+      relationship: component
+      description: Required to fletch darts.
+    - item_id: 811
+      item_name: Rune dart
+      slug: rune-dart
+      relationship: upgrade
+      description: Higher tier thrown dart.
+    - item_id: 809
+      item_name: Mithril dart
+      slug: mithril-dart
+      relationship: downgrade
+      description: Lower tier thrown dart.
+  about: "Adamant dart is a members thrown ranged weapon requiring 30 Ranged to wield, fletched at level 67 Fletching."
+  market_strategy:
+    notes:
+      - Bulk-flipped by mid-game rangers
+      - GE limit 11,000 supports large flips
+      - Tied to fletching profit margins
+  trading_tips:
+    - Watch adamant dart tip prices for fletching arbitrage
+    - Stable consumable demand from PvM/Slayer
+  history:
+    - date: "2003-04-14"
+      description: "Released with the New Throwing Weapons update."
+    - date: "2021-06-30"
+      description: "Ranged attack bonus decreased from +11 to 0; ranged strength increased from +10 to +17."
+  family_ref:
+    family_slug: adamant-dart
+    role: base
+  family:
+    slug: adamant-dart
+    name: Adamant dart
+    type: poison
+    canonical_id: 810
+    members:
+    - id: 810
+      slug: adamant-dart
+      name: Adamant dart
+      icon: Adamant dart.png
+      role: base
+      dose: null
+      value: 65
+      lowalch: 26
+      highalch: 39
+    - id: 816
+      slug: adamant-dart-p
+      name: Adamant dart(p)
+      icon: Adamant dart(p).png
+      role: poison
+      dose: null
+      value: 65
+      lowalch: 26
+      highalch: 39
+    - id: 5633
+      slug: adamant-dart-p-5633
+      name: Adamant dart(p+)
+      icon: Adamant dart(p+).png
+      role: poison
+      dose: null
+      value: 65
+      lowalch: 26
+      highalch: 39
+    - id: 5640
+      slug: adamant-dart-p-5640
+      name: Adamant dart(p++)
+      icon: Adamant dart(p++).png
+      role: poison
+      dose: null
+      value: 65
+      lowalch: 26
+      highalch: 39
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2003-04-14"
+    update: "New Throwing Weapons!"
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0
+    options:
+      - Wield
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

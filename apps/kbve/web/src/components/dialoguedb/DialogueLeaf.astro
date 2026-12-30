@@ -1,0 +1,152 @@
+---
+import { getCollection } from 'astro:content';
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import { IDialogueSchema } from '@/data/schema';
+
+const { data } = Astro.props;
+const d = IDialogueSchema.parse(data);
+
+type Localised = {
+	texts?: string | string[];
+	choices?: Record<string, { label?: string }>;
+};
+const i18n = ((data as { i18n?: unknown }).i18n ?? {}) as Record<
+	string,
+	{ nodes?: Record<string, Localised> }
+>;
+const languages = Object.keys(i18n).sort();
+const lines = (t?: string | string[]) => (t === undefined ? [] : [t].flat());
+
+const npcs = new Map(
+	(await getCollection('npcdb')).map((n) => [
+		n.data.id,
+		{ name: n.data.name, ref: n.data.ref },
+	]),
+);
+const speaker = (ref?: string) => (ref ? npcs.get(ref) : undefined);
+const fallback = speaker(d.default_speaker_ref);
+
+const nodes = d.nodes ?? [];
+const choices = nodes.reduce((n, node) => n + (node.choices?.length ?? 0), 0);
+const lede = d.description?.trim().split('\n\n')[0].replace(/\n/g, ' ');
+
+const hero = {
+	badge: `Dialogue · ${nodes.length} nodes`,
+	title: d.name,
+	accent: fallback?.name ?? 'Conversation',
+	lede,
+	stats: [
+		{ label: 'Nodes', value: String(nodes.length), icon: 'message' },
+		{ label: 'Choices', value: String(choices), icon: 'route' },
+		{
+			label: 'Languages',
+			value: String(languages.length + 1),
+			icon: 'book',
+		},
+	],
+	ctas: [
+		{ label: '← All dialogue', href: '/dialoguedb/' },
+		...(fallback
+			? [{ label: `${fallback.name} →`, href: `/npcdb/${fallback.ref}/` }]
+			: []),
+	],
+	related: [
+		...(fallback
+			? [
+					{
+						href: `/npcdb/${fallback.ref}/`,
+						title: fallback.name,
+						copy: 'Who speaks this conversation by default.',
+						icon: 'forum',
+					},
+				]
+			: []),
+		{
+			href: '/npcdb/',
+			title: 'NPC Database',
+			copy: 'The people and creatures that hold these conversations.',
+			icon: 'database',
+		},
+	],
+	theme: { accent: '#f59e0b', accent2: '#fbbf24' },
+};
+---
+
+<BentoDoc data={hero} class="dialogue-leaf">
+	<BentoProse eyebrow="Profile" heading="Overview">
+		<slot />
+	</BentoProse>
+	{
+		nodes.length > 0 && (
+			<BentoProse eyebrow="Script" heading="Nodes">
+				<ol>
+					{nodes.map((node) => {
+						const who = speaker(node.speaker_ref) ?? fallback;
+						return (
+							<li id={`node-${node.id}`}>
+								<p>
+									<code>{node.id}</code> · {node.kind}
+									{who && (
+										<>
+											{' · '}
+											<a href={`/npcdb/${who.ref}/`}>{who.name}</a>
+										</>
+									)}
+								</p>
+								{(node.texts ?? []).map((t) => (
+									<blockquote>{t}</blockquote>
+								))}
+								{(node.choices?.length ?? 0) > 0 && (
+									<ul>
+										{node.choices!.map((c) => (
+											<li>
+												{c.label}
+												{c.next_node_id && (
+													<>
+														{' → '}
+														<a href={`#node-${c.next_node_id}`}>
+															{c.next_node_id}
+														</a>
+													</>
+												)}
+											</li>
+										))}
+									</ul>
+								)}
+								{node.next_node_id && (
+									<p>
+										→ <a href={`#node-${node.next_node_id}`}>{node.next_node_id}</a>
+									</p>
+								)}
+								{languages.some((l) => i18n[l]?.nodes?.[node.id]) && (
+									<details>
+										<summary>Translations</summary>
+										<dl>
+											{languages.map((l) => {
+												const t = i18n[l]?.nodes?.[node.id];
+												return (
+													t && (
+														<>
+															<dt>{l}</dt>
+															{lines(t.texts).map((x) => (
+																<dd>{x}</dd>
+															))}
+															{Object.values(t.choices ?? {}).map(
+																(c) => c.label && <dd>› {c.label}</dd>,
+															)}
+														</>
+													)
+												);
+											})}
+										</dl>
+									</details>
+								)}
+							</li>
+						);
+					})}
+				</ol>
+			</BentoProse>
+		)
+	}
+</BentoDoc>

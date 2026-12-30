@@ -14,10 +14,10 @@ key: bevy_db_crate
 pipeline: crates
 package_name: bevy_db
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_db
+source_path: crates/bevy_db
 version_source: docs/project/bevy-db-crate.mdx
-version_target: packages/rust/bevy/bevy_db/Cargo.toml
-version_toml: packages/rust/bevy/bevy_db/version.toml
+version_target: crates/bevy_db/Cargo.toml
+version_toml: crates/bevy_db/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -34,7 +34,7 @@ jsonld:
         - question: How does bevy_db avoid stalling the game loop?
           answer: All disk and IndexedDB I/O runs off the game thread through the bevy_tasker crate. Game systems poll DbRequest handles with try_recv to drain results without blocking the schedule.
         - question: What is the public API surface of bevy_db?
-          answer: BevyDbPlugin initializes the backend and inserts the Db resource, Db is the request handle for get, put, and delete, DbRequest is the pending async result polled with try_recv, and DbError is the backend-agnostic error enum.
+          answer: BevyDbPlugin initializes the backend and inserts the Db resource, Db is the request handle for get, put, delete, list_keys, and atomic write batches, DbRequest is the pending async result polled with try_recv, and DbError is the backend-agnostic error enum.
 bento:
     badge: crates · rust · bevy
     title: Async key-value for
@@ -44,12 +44,9 @@ bento:
         storage engines, every read and write kept off the game thread so the
         schedule never stalls.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_db
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -80,6 +77,12 @@ bento:
         - title: Backend-agnostic errors
           icon: alert
           body: A single DbError enum abstracts over redb and IndexedDB failure modes.
+        - title: Works without Bevy
+          icon: database
+          body: >-
+            With <strong>default-features = false</strong> the bevy-plugin layer drops
+            out and tokio services use NativeStore directly — the same redb tables
+            behind async get / put / delete / list_keys.
     usage:
         label: main.rs
         lang: rust
@@ -105,5 +108,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

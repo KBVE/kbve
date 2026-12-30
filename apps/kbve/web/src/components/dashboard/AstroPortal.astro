@@ -1,0 +1,143 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import type { IconName } from '../icons/paths';
+import { DASHBOARD_NAV, type DashboardNavItem } from './dashboardNav';
+import ClusterMap from './cluster/ClusterMap';
+import './bentoDash.css';
+import './portal.css';
+
+type Link = { href: string; title: string; copy: string; icon: IconName; out?: boolean };
+type Group = { title: string; icon: IconName; links: Link[] };
+
+const SELF = '/dashboard/portal/';
+
+// The sidebar and this page read the same list, so a dashboard added to the
+// rail shows up here too; the hand-kept copy had drifted eight pages behind.
+const fromNav = (i: DashboardNavItem): Link => ({
+	href: i.href,
+	title: i.label,
+	copy: i.copy ?? '',
+	icon: i.icon ?? 'dashboard',
+});
+
+const GROUPS: Group[] = DASHBOARD_NAV.map((e) =>
+	'items' in e
+		? {
+				title: e.label,
+				icon: e.icon ?? 'dashboard',
+				links: e.items.filter((i) => i.href !== SELF).map(fromNav),
+			}
+		: { title: e.label, icon: e.icon ?? 'dashboard', links: [fromNav(e)] },
+).filter((g) => g.links.length);
+
+GROUPS.push({
+	title: 'External tools',
+	icon: 'external',
+	links: [
+		{ href: 'https://argo.kbve.com/', title: 'ArgoCD', copy: 'argo.kbve.com', icon: 'gitBranch', out: true },
+		{ href: 'https://grafana.kbve.com/', title: 'Grafana', copy: 'grafana.kbve.com', icon: 'chart', out: true },
+		{ href: 'https://longhorn.kbve.com/', title: 'Longhorn', copy: 'longhorn.kbve.com', icon: 'hardDrive', out: true },
+	],
+});
+
+const total = GROUPS.reduce((n, g) => n + g.links.length, 0);
+---
+
+<div class="bd pt not-content" data-portal>
+	<section class="bento-hero bento-section" aria-labelledby="pt-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="pt-title">
+						<span class="bd-title__icon" set:html={iconMarkup('compass')} />
+						Portal
+					</h1>
+					<p class="bento-lede">{total} dashboards and tools. External ones open in a new tab behind their own sign-in.</p>
+					<label class="pt-find">
+						<span class="pt-find__label">Find a dashboard</span>
+						<input
+							class="pt-find__input"
+							type="search"
+							placeholder="Type to filter, Enter opens the first match"
+							autocomplete="off"
+							spellcheck="false"
+							aria-describedby="pt-find-hint"
+							data-pt-find
+						/>
+					</label>
+					<p class="pt__hint" id="pt-find-hint" aria-live="polite" data-pt-status></p>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card pt-recent" aria-labelledby="pt-recent-title">
+					<h2 class="pt-recent__title" id="pt-recent-title">
+						<span set:html={iconMarkup('clock', { size: 16 })} />
+						Recently opened
+					</h2>
+					<div data-pt-recent hidden>
+						<ul class="pt-recent__list" data-pt-recent-list></ul>
+					</div>
+					<p class="pt-recent__none" data-pt-recent-none>Dashboards you open from here come back as shortcuts, kept in this browser.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Cluster map">
+		<div class="bento-frame">
+			<ClusterMap client:only="react" />
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Dashboards">
+		<div class="bento-frame">
+			<div class="pt-board">
+				{
+					GROUPS.map((g) => (
+						<section
+							class="bento-cell bento-card pt-group"
+							aria-label={g.title}
+							data-pt-group
+							style={`--pt-span:${g.links.length + 1}`}>
+							<h2 class="pt-group__title">
+								<span class="pt-group__icon" set:html={iconMarkup(g.icon, { size: 16 })} />
+								{g.title}
+								<span class="pt-group__count" data-pt-count>{g.links.length}</span>
+							</h2>
+							<ul class="pt-group__list">
+								{g.links.map((l) => (
+									<li data-pt-item data-pt-text={`${l.title} ${l.copy} ${g.title}`.toLowerCase()}>
+										<a
+											class="pt-link"
+											href={l.href}
+											data-pt-link
+											{...(l.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+											<span class="pt-link__icon" set:html={iconMarkup(l.icon, { size: 17 })} />
+											<span class="pt-link__text">
+												<span class="pt-link__title">{l.title}</span>
+												{l.copy && <span class="pt-link__copy">{l.copy}</span>}
+											</span>
+											{l.out && (
+												<span class="pt-link__out" set:html={iconMarkup('external', { size: 14 })} />
+											)}
+										</a>
+									</li>
+								))}
+							</ul>
+						</section>
+					))
+				}
+				<p class="bento-cell bento-card pt__none" data-pt-none hidden>Nothing matches. Try a service name like grafana or argo.</p>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+	import { bindPortal } from './portalBind';
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>('[data-portal]');
+		return root ? bindPortal(root) : undefined;
+	});
+</script>

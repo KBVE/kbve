@@ -1,0 +1,96 @@
+---
+title: Keg of beer | OSRS Price Data
+template: splash
+description: "Keg of beer: A lot of beer in a barrel.. High alch: 150 GP, GE limit: 2,000."
+osrs:
+  id: 3801
+  name: Keg of beer
+  slug: keg-of-beer
+  examine: A lot of beer in a barrel.
+  members: true
+  icon: Keg of beer.png
+  value: 250
+  lowalch: 100
+  highalch: 150
+  limit: 2000
+  material:
+    type: container
+    tier: mid
+  food:
+    type: drink
+    edible: true
+  drop_table:
+    sources:
+      - source: Black Guard
+        combat_level: 48
+        quantity: "1"
+        rarity: 4/128
+        members_only: true
+      - source: Warrior (Rellekka)
+        combat_level: 48
+        quantity: "1"
+        rarity: 4/128
+        members_only: true
+      - source: Black Guard Berserker
+        combat_level: 66
+        quantity: "1"
+        rarity: 4/128
+        members_only: true
+      - source: Market Guard
+        combat_level: 48
+        quantity: "1"
+        rarity: 4/128
+        members_only: true
+      - source: Dagannoth (Waterbirth Island)
+        combat_level: 88
+        quantity: "1"
+        rarity: 2/128
+        members_only: true
+      - source: Dagannoth (Waterbirth Island)
+        combat_level: 90
+        quantity: "1"
+        rarity: 2/128
+        members_only: true
+  shops:
+    - shop_name: Rasolo the Wandering Merchant
+      location: South of Baxtorian Falls
+      sell_price: 500
+      buy_price: 25
+      currency: Coins
+      members_only: true
+    - shop_name: Rellekka Longhall Bar
+      location: Rellekka
+      sell_price: 325
+      buy_price: 175
+      currency: Coins
+      members_only: true
+  history:
+    - date: "2004-11-02"
+      update: The Fremennik Trials
+      description: Keg of beer added to the game.
+  about: Keg of beer is a members-only barrel of beer from The Fremennik Trials, used to deliver large quantities of alcohol in one container.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2004-11-02"
+    update: The Fremennik Trials
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 20
+    options:
+      - Drink
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

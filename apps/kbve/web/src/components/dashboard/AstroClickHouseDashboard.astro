@@ -1,0 +1,223 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, DEFAULT_RANGE, LEVELS, RANGES } from './clickhouseView';
+import { SEEDED_VIEWS, VIEW_NAME_MAX, viewsHtml } from './clickhouseViews';
+import './clickhouseDashboard.css';
+
+const TILES = [
+	{ id: 'total', label: 'Log lines', delta: true },
+	{ id: 'error', label: 'Errors', tone: 'error', delta: true },
+	{ id: 'warn', label: 'Warnings', tone: 'warn', delta: true },
+	{ id: 'ns', label: 'Namespaces' },
+	{ id: 'svc', label: 'Services' },
+];
+
+const MIX = [
+	{ id: 'error', label: 'Error' },
+	{ id: 'warn', label: 'Warn' },
+	{ id: 'info', label: 'Info' },
+	{ id: 'other', label: 'Heartbeat & other' },
+];
+
+const skeleton = (n: number) => Array.from({ length: n }, (_, i) => i);
+---
+
+<section class="chx not-content" data-ch data-ch-view="loading" aria-label="ClickHouse logs">
+	<header class="chx__header">
+		<div class="chx__heading">
+			<h1 class="chx__title">ClickHouse logs</h1>
+			<p class="chx__subtitle">Every line the cluster ships, by namespace, level and error signature.</p>
+		</div>
+		<div class="chx__toolbar">
+			<div class="chx-seg" role="group" aria-label="Time range">
+				{
+					RANGES.map((r) => (
+						<button type="button" class="chx-seg__btn" data-ch-range={r.id} aria-pressed={r.id === DEFAULT_RANGE ? 'true' : 'false'}>
+							{r.label}
+						</button>
+					))
+				}
+			</div>
+			<button type="button" class="chx-toggle" data-ch-hb aria-pressed="false" title="Heartbeats are liveness pings, left out of counts and the feed unless shown">
+				Heartbeats
+			</button>
+			<span class="chx__updated" data-ch-updated>{DASH}</span>
+			<button type="button" class="chx__refresh" data-ch-refresh aria-label="Refresh" title="Refresh" disabled set:html={iconMarkup('loader', { size: 15 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-ch-only" noun="cluster logs" refusedBy="The log proxy" title="Sign in to read the cluster logs" states={['unauthenticated', 'forbidden']} />
+
+	<div class="chx__body" data-ch-only="ready loading">
+		<div class="chx-pulse" data-ch-part="stats" data-state="loading">
+			{
+				TILES.map((t) => (
+					<div class="chx-tile" data-ch-tile={t.id} data-tone={t.tone}>
+						<span class="chx-tile__value" data-v>0</span>
+						<span class="chx-tile__label">{t.label}</span>
+						{t.delta && <span class="chx-tile__delta" data-d hidden />}
+					</div>
+				))
+			}
+			<div class="chx-tile chx-tile--mix">
+				<span class="chx-tile__label">Level mix</span>
+				<div class="chx-mix" data-ch-mix>
+					<div class="chx-mix__bar" aria-hidden="true">
+						{MIX.map((m) => <span class="chx-mix__seg" data-tone={m.id} />)}
+					</div>
+					<ul class="chx-mix__legend">
+						{
+							MIX.map((m) => (
+								<li data-tone={m.id}>
+									<span class="chx-mix__key" />
+									{m.label}
+									<span class="chx-mix__n" data-ch-mix-n={m.id}>0</span>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</div>
+		</div>
+
+		<nav class="chx-views" aria-label="Saved views">
+			<span class="chx-views__label">Views</span>
+			<ul class="chx-views__list" data-ch-views set:html={viewsHtml(SEEDED_VIEWS, 'all-6h')} />
+			<details class="chx-views__save">
+				<summary class="chx-views__add">Save current view</summary>
+				<form class="chx-views__form" data-ch-view-save>
+					<label class="chx-sr" for="chx-view-name">Name for this view</label>
+					<input id="chx-view-name" class="chx-search__input" data-ch-view-name type="text" maxlength={VIEW_NAME_MAX} placeholder="Name this view" autocomplete="off" spellcheck="false" required />
+					<button type="submit" class="chx-scope__clear">Save</button>
+				</form>
+			</details>
+		</nav>
+
+		<div class="chx-scope" data-ch-scope hidden>
+			<div class="chx-scope__chips" data-ch-chips></div>
+			<button type="button" class="chx-scope__clear" data-ch-clear>Clear filters <kbd>Esc</kbd></button>
+		</div>
+
+		<section class="chx-panel chx-vol" data-ch-part="volume" data-state="loading" aria-labelledby="chx-vol-title">
+			<header class="chx-panel__head">
+				<h2 id="chx-vol-title" class="chx-panel__title">Log volume</h2>
+				<ul class="chx-mix__legend chx-vol__legend" aria-label="Levels">
+					{
+						MIX.map((m) => (
+							<li data-tone={m.id}>
+								<span class="chx-mix__key" />
+								{m.label}
+							</li>
+						))
+					}
+				</ul>
+				<span class="chx-panel__meta" data-ch-vol-meta></span>
+			</header>
+			<div class="chx-vol__frame" data-ch-vol>
+				<div class="chx-vol__y" data-ch-vol-y aria-hidden="true"></div>
+				<div class="chx-vol__area">
+					<div class="chx-vol__plot" data-ch-vol-plot></div>
+					<div class="chx-vol__skel" aria-hidden="true"></div>
+					<div class="chx-vol__cross" data-ch-vol-cross hidden></div>
+					<div class="chx-vol__tip" data-ch-vol-tip role="status" hidden></div>
+					<div class="chx-vol__x" data-ch-vol-x aria-hidden="true"></div>
+				</div>
+				<p class="chx-vol__note" data-ch-vol-note hidden></p>
+				<p class="chx-vol__note chx-vol__hint">Click a bar to read its lines in the feed.</p>
+				<details class="chx-vol__table">
+					<summary>Show as table</summary>
+					<div class="chx-vol__scroll">
+						<table>
+							<thead><tr><th scope="col">Bucket</th><th scope="col">Error</th><th scope="col">Warn</th><th scope="col">Info</th><th scope="col">Other</th><th scope="col">Total</th></tr></thead>
+							<tbody data-ch-vol-table></tbody>
+						</table>
+					</div>
+				</details>
+			</div>
+			<p class="chx-panel__empty">No log lines in this window.</p>
+			<p class="chx-panel__error" data-ch-error></p>
+		</section>
+
+		<div class="chx__grid">
+			<section class="chx-panel" data-ch-part="stats" data-state="loading" aria-labelledby="chx-ns-title">
+				<header class="chx-panel__head">
+					<h2 id="chx-ns-title" class="chx-panel__title">Namespaces</h2>
+					<span class="chx-panel__meta" data-ch-ns-count></span>
+				</header>
+				<div class="chx-cols chx-cols--ns" aria-hidden="true">
+					<span>Namespace</span><span>Level mix</span><span>Errors</span><span>Warns</span><span>Lines</span>
+				</div>
+				<ul class="chx-list chx-list--ns" data-ch-ns></ul>
+				<ul class="chx-list chx-skel" aria-hidden="true">
+					{skeleton(8).map(() => <li class="chx-skel__row" />)}
+				</ul>
+				<p class="chx-panel__empty">No log lines in this window.</p>
+				<p class="chx-panel__error" data-ch-error></p>
+			</section>
+
+			<div class="chx__side">
+			<section class="chx-panel chx-panel--alerts" data-ch-part="alerts" data-state="loading" aria-labelledby="chx-al-title">
+				<header class="chx-panel__head">
+					<h2 id="chx-al-title" class="chx-panel__title">Firing alerts</h2>
+					<span class="chx-panel__meta" data-ch-alerts-count></span>
+				</header>
+				<ul class="chx-list chx-list--alerts" data-ch-alerts></ul>
+				<ul class="chx-list chx-skel" aria-hidden="true">
+					{skeleton(2).map(() => <li class="chx-skel__row" />)}
+				</ul>
+				<p class="chx-panel__empty">Nothing firing.</p>
+				<p class="chx-panel__error" data-ch-error></p>
+			</section>
+
+			<section class="chx-panel" data-ch-part="groups" data-state="loading" aria-labelledby="chx-eg-title">
+				<header class="chx-panel__head">
+					<h2 id="chx-eg-title" class="chx-panel__title">Error digest</h2>
+					<span class="chx-panel__meta" data-ch-groups-count></span>
+				</header>
+				<ul class="chx-list chx-list--groups" data-ch-groups></ul>
+				<ul class="chx-list chx-skel" aria-hidden="true">
+					{skeleton(6).map(() => <li class="chx-skel__row chx-skel__row--tall" />)}
+				</ul>
+				<p class="chx-panel__empty">No errors in this window.</p>
+				<p class="chx-panel__error" data-ch-error></p>
+			</section>
+			</div>
+		</div>
+
+		<section class="chx-panel chx-panel--feed" data-ch-part="feed" data-state="loading" aria-labelledby="chx-feed-title">
+			<header class="chx-panel__head chx-panel__head--feed">
+				<h2 id="chx-feed-title" class="chx-panel__title">Feed</h2>
+				<div class="chx-seg" role="group" aria-label="Level">
+					{
+						LEVELS.map((l) => (
+							<button type="button" class="chx-seg__btn" data-ch-level={l.id} data-tone={l.id || undefined} aria-pressed={l.id === '' ? 'true' : 'false'}>
+								{l.label}
+							</button>
+						))
+					}
+				</div>
+				<form class="chx-search" data-ch-search role="search">
+					<label class="chx-sr" for="chx-q">Search messages</label>
+					<input id="chx-q" class="chx-search__input" data-ch-q type="search" maxlength="100" placeholder="Search messages" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" />
+					<kbd class="chx-search__key" aria-hidden="true">/</kbd>
+				</form>
+				<button type="button" class="chx-live" data-ch-live aria-pressed="false" title="Fetch new lines every 5 seconds; holds still while you read">
+					<span data-ch-live-label>Live tail</span>
+				</button>
+				<span class="chx-panel__meta" data-ch-feed-count></span>
+			</header>
+			<ul class="chx-list chx-list--feed" data-ch-feed></ul>
+			<ul class="chx-list chx-skel" aria-hidden="true">
+				{skeleton(10).map(() => <li class="chx-skel__row chx-skel__row--log" />)}
+			</ul>
+			<p class="chx-feed__keys" aria-hidden="true"><kbd>j</kbd> <kbd>k</kbd> move through lines, <kbd>Enter</kbd> opens one, <kbd>/</kbd> searches, <kbd>Esc</kbd> clears filters</p>
+			<p class="chx-panel__empty">No lines match. Widen the range or clear a filter.</p>
+			<p class="chx-panel__error" data-ch-error></p>
+		</section>
+	</div>
+</section>
+
+<script>
+	void import('./clickhouseMount');
+</script>

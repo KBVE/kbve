@@ -1,20 +1,31 @@
 ---
 import { ReactServerGrid } from './ReactServerGrid';
+import type { ListingKind } from '@/lib/servers/types';
+
+interface Props {
+	kind?: ListingKind;
+	tags?: boolean;
+	/** A category's own page: the grid stays on it. */
+	category?: string;
+}
+
+const { kind = 'server', tags = true, category } = Astro.props;
 ---
 
 <div class="server-grid-shell">
-	<div class="server-grid-loader">
-		<div class="honeycomb">
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
-			<div></div>
+	<div class="server-grid-loader" aria-hidden="true">
+		<div class="dsg-skel-bar dsg-skel-pills"></div>
+		<div class="dsg-skel-bar dsg-skel-sort"></div>
+		<div class="grid gap-4 sg-grid-cols">
+			{Array.from({ length: 6 }, () => <div class="dsg-skel-card" />)}
 		</div>
 	</div>
-	<ReactServerGrid client:visible />
+	<ReactServerGrid
+		client:only="react"
+		kind={kind}
+		tags={tags}
+		category={category}
+	/>
 </div>
 
 <style>
@@ -22,17 +33,51 @@ import { ReactServerGrid } from './ReactServerGrid';
 		position: relative;
 		min-height: 20rem;
 	}
-	.server-grid-loader {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		padding: 4rem 0;
-	}
-	/* Hide loader once React hydrates */
-	.server-grid-shell :global([data-reactroot]),
-	.server-grid-shell
-		:global(div:not(.server-grid-loader))
-		~ .server-grid-loader {
+	/* The listings depend on the URL's filter and on the API, so they are
+	   fetched in the browser; cards of the final size hold their place, and
+	   the island draws the same ones until the first page lands. */
+	.server-grid-shell:has(astro-island > *) .server-grid-loader {
 		display: none;
+	}
+	/* The server's copy of the list stands in for the loader. */
+	:global([data-category-ssr]:not(:empty))
+		+ :global(#directory)
+		.server-grid-loader {
+		display: none;
+	}
+</style>
+
+<style is:global>
+	.dsg-skel-card,
+	.dsg-skel-bar {
+		border: 1px solid var(--sl-color-gray-5, #374151);
+		background-color: var(--sl-color-gray-7, #1a1a1f);
+		animation: dsg-skel-pulse 1.4s ease-in-out infinite;
+	}
+	.dsg-skel-card {
+		border-radius: 0.875rem;
+		min-height: 17.5rem;
+	}
+	.dsg-skel-bar {
+		border-radius: 9999px;
+		margin-bottom: 1rem;
+	}
+	.dsg-skel-pills,
+	.dsg-skel-sort {
+		height: 2rem;
+	}
+	.dsg-skel-sort {
+		width: 40%;
+	}
+	@keyframes dsg-skel-pulse {
+		50% {
+			opacity: 0.55;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.dsg-skel-card,
+		.dsg-skel-bar {
+			animation: none;
+		}
 	}
 </style>

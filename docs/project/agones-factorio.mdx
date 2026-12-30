@@ -15,16 +15,15 @@ pipeline: docker
 app_name: agones-factorio
 version: "0.0.14"
 source_path: apps/agones/factorio
-version_toml: apps/agones/factorio/version.toml
 runner: ubuntu-latest
 image: kbve/agones-factorio
-deployment_yaml: apps/kube/agones/factorio/manifests/gameserver.yaml
+deployment_yaml: kube/agones/factorio/parked/gameserver.yaml
 has_test: true
 e2e_name: agones-factorio
 test_framework: typescript
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 external_publish:
     factorio_mods:
         - name: kbve
@@ -62,10 +61,6 @@ bento:
         GameServer on the production Kubernetes cluster — a thin layer over the
         factoriotools rootless base with an in-tree scenario and a lifecycle shim.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/factorio
-          primary: true
-          external: true
         - label: Features
           href: "#features"
         - label: Runtime knobs
@@ -113,8 +108,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="How it fits together" heading="Overview">
 
@@ -134,9 +136,9 @@ The image is a thin layer on top of `factoriotools/factorio:2.0.76-rootless`:
 | Phase | Scope |
 |---|---|
 | 0 | Custom image + scenario + lifecycle shim (this entry) |
-| 1 | `apps/kube/agones/factorio/` GameServer/Fleet + UDP exposure |
+| 1 | `kube/agones/factorio/` GameServer/Fleet + UDP exposure |
 | 2 | ConfigMap-driven `server-settings.json` + ExternalSecret for matchmaking token and RCON password |
-| 3 | Chat-relay sidecar (`apps/agones/factorio/relay/`, Rust) — log tail + RCON + IRC client; IRC → existing Discord bridge |
+| 3 | Chat-relay sidecar ([Agones Factorio Relay](/project/agones-factorio-relay/), Rust) — log tail + RCON + IRC client; IRC → existing Discord bridge |
 | 4 | PVC + save-rotation CronJob + public download URL |
 | 5 | Observability — log shipping + RCON metrics + UPS / player-count alerts |
 
@@ -144,11 +146,7 @@ The image is a thin layer on top of `factoriotools/factorio:2.0.76-rootless`:
 
 <BentoProse id="runtime" eyebrow="Configuration" heading="Container & runtime knobs">
 
-`kbve/agones-factorio` (local) / `ghcr.io/kbve/agones-factorio` (production), built via the standard nx container target:
-
-```bash
-moon run agones-factorio:container
-```
+`kbve/agones-factorio` (local) / `ghcr.io/kbve/kbve/agones-factorio` (the tag `kube/agones/factorio/parked/gameserver.yaml` still names). No moon project builds it in this tree.
 
 | Env | Default | Notes |
 |---|---|---|
@@ -168,3 +166,9 @@ moon run agones-factorio:container
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

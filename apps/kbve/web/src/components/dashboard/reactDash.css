@@ -1,0 +1,25 @@
+/* @kbve/ui's tokens as this site's palette draws them. */
+.dash-alerts,
+.dash-rows {
+	--ui-paper-2: var(--sl-color-bg-nav);
+	--ui-rule: var(--sl-color-gray-5);
+	--ui-ink: var(--sl-color-text);
+	--ui-ink-2: var(--sl-color-text);
+	--ui-muted: oklch(0.705 0.015 286.067);
+	--ui-focus: var(--sl-color-accent);
+	--ui-ok: oklch(0.765 0.177 163.223);
+	--ui-warn: oklch(0.769 0.188 70.08);
+	--ui-bad: oklch(0.637 0.237 25.331);
+	--ui-idle: var(--ui-muted);
+	--ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+	--dash-info: oklch(0.707 0.165 254.624);
+	--dash-faint: oklch(0.552 0.016 285.938);
+}
+
+.dash-rows {
+	--ui-ok: oklch(0.696 0.17 162.48);
+	--dash-pressed: oklch(0.765 0.177 163.223);
+	--dash-info: oklch(0.623 0.214 259.815);
+	--dash-grid: #262626;
+	--dash-tick: #9ca3af;
+}

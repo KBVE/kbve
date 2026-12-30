@@ -1,0 +1,54 @@
+---
+title: Wandering Trader
+template: splash
+description: |
+    Minecraft Wandering Trader: vanilla 1.21.11 mob record.
+sidebar:
+    label: Wandering Trader
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 141
+    ref: wandering_trader
+    slug: wandering-trader
+    display_name: Wandering Trader
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 20
+        max: 20
+    movement_speed: 0.7
+    width: 0.6
+    height: 1.95
+    spawn_egg: wandering_trader_spawn_egg
+    about:
+        description: |
+            The wandering trader is a passive merchant who turns up near players in the overworld, usually leading two trader llamas on leads. His stock leans toward nature goods such as saplings, flowers, seeds, dyes and coral blocks, plus a few oddities like blue ice and nautilus shells, all dealt in emeralds. He drinks a potion of invisibility at dusk and eventually despawns, so trade while he is around.
+        lore: |
+            He follows no road, only the rumor of a customer.
+    faq:
+        -   question: How do I find a wandering trader?
+            answer: |
+                He spawns at random in the overworld within a few dozen blocks of a player, usually on the surface, and no structure is needed. Keep playing and watch for a figure leading two llamas.
+        -   question: What does the wandering trader sell?
+            answer: |
+                Each visit he offers nine trades: two where he buys something from you, two special items, and five ordinary ones. They cover plants, dyes, logs, sand, coral blocks and similar goods that are otherwise tied to specific biomes, and the offers are re-rolled each time he spawns.
+        -   question: Why did the wandering trader vanish?
+            answer: |
+                He despawns after roughly two in-game days, and he drinks an invisibility potion at dusk and through the night, so he can seem to disappear sooner. A trade you use up locks for good, and a later trader brings new offers.
+        -   question: What happens if I attack the wandering trader?
+            answer: |
+                He flees from you like a villager would, and his llamas spit at you to defend him. Leave him and his llamas alone.
+    wiki:
+        url: https://minecraft.wiki/w/Wandering_Trader?oldid=3288780
+        revision_id: 3288780
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,67 +1,132 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# jobs.kbve.com — one project, one deployable.
+#
+#   astro/    the site: static pages with React islands
+#   web/      what the islands are built from: api client, auth, components
+#   server/   axum API, which embeds astro/dist with rust-embed
+#
+# The site is compiled into the binary, so every server task depends on the
+# build: rust-embed resolves astro/dist at compile time and fails without it.
+#
+# moon has no per-task working directory, so astro is pointed at astro/ by
+# --root and cargo selects with -p.
 layer: 'application'
-language: 'rust'
-tags: ['rust', 'docker']
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,core,droid,fx,observ,proto-zod}/package.json',
+            '/packages/{astro,chat,core,droid,fx,observ,proto-zod}/{sitemap,src}/**/*',
+        ]
 
 tasks:
-    web-dev:
-        script: 'cd web && npm run dev'
-        options:
-            cache: false
-    web-build:
-        script: 'cd web && npm run build'
-        outputs: ['web/dist']
-
-    # The inherited rust build, lint and test all compile src/rest/spa.rs, whose
-    # RustEmbed derive names `web/dist` as its folder. The derive resolves that
-    # at compile time, so on a clean checkout -- CI, or a fresh worktree -- they
-    # fail with a missing folder rather than anything about the code being
-    # linted. None of the three is declared here otherwise; these entries exist
-    # only to add the dep.
-    #
-    # `build` was left out when lint and test got this in #16732. `moon ci` runs
-    # the lint and test lane rather than `:build`, so nothing in CI noticed --
-    # but `moon run jobboard:build` fails on a fresh worktree, and would fail in
-    # CI the day a project depends on this one and pulls it in through `^:build`.
     build:
-        deps: ['~:web-build']
+        command: 'astro build --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                'web/src/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['astro/dist']
 
-    lint:
-        deps: ['~:web-build']
+    typecheck:
+        command: 'tsc --noEmit -p web/tsconfig.json'
+        toolchains: ['node']
+        inputs: ['web/src/**/*', 'web/tsconfig.json', '@group(packages)']
+
+    check:
+        command: 'astro check --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/tsconfig.json',
+                'web/src/**/*',
+                '@group(packages)',
+            ]
 
     test:
-        deps: ['~:web-build']
-    serve-static:
-        script: 'JOBBOARD_WEB_DIR=apps/jobboard/web/dist cargo run -p jobboard'
-        options:
-            runFromWorkspaceRoot: true
-            cache: false
-    dev:
-        script: 'bash -c ''set -o pipefail; : > jobboards.txt; docker compose up --build 2>&1 | tee /dev/stderr | { grep -iE "error|fail|fatal|panic|unhealthy|exited with code [1-9]|didn.t complete" >> jobboards.txt || true; }; exit ${PIPESTATUS[0]}'''
-        options:
-            cache: false
-    down:
-        script: 'docker compose down -v'
-        options:
-            cache: false
-    containerx:
-        deps: ['protobuf:build']
-        script: 'docker buildx build --load -f apps/jobboard/Dockerfile -t kbve/jobboard:latest .'
-        options:
-            runFromWorkspaceRoot: true
-            cache: false
-    containerx-publish:
-        deps: ['protobuf:build']
-        script: 'docker buildx build --load --cache-from=type=registry,ref=ghcr.io/kbve/jobboard:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/jobboard:buildcache,mode=max -f apps/jobboard/Dockerfile -t ghcr.io/kbve/jobboard:latest -t kbve/jobboard:latest .'
-        options:
-            runFromWorkspaceRoot: true
-            cache: false
-            runInCI: true
+        command: 'vitest run --config web/vitest.config.ts'
+        toolchains: ['node']
+        deps: ['~:server-test']
+        inputs:
+            [
+                'web/src/**/*',
+                'astro/src/**/*',
+                'web/vitest.config.ts',
+                'media-addresses.json',
+                '@group(packages)',
+            ]
 
-env:
-    # The kube manifests whose image tag a release of this project pins.
-    # Publishing an image does not change what the cluster runs; ArgoCD deploys
-    # what the manifest says, so the tag has to be written into it. This was the
-    # dispatch manifest's deployment_yaml/deployment_yamls field.
-    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/jobboard/manifest/jobboard-deployment.yaml"]'
+    dev:
+        command: 'astro dev --root astro'
+        toolchains: ['node']
+        preset: 'server'
+        options:
+            runInCI: false
+
+    server-check:
+        command: 'cargo check -p jobboard'
+        toolchains: ['rust']
+        deps: ['~:build']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # `lint`, `test` and `check` are the names CI runs, so the server goes by them too.
+    lint:
+        command: 'cargo clippy -p jobboard --all-targets -- -D warnings'
+        toolchains: ['rust']
+        deps: ['~:build']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p jobboard'
+        toolchains: ['rust']
+        deps: ['~:build']
+        inputs:
+            [
+                'media-addresses.json',
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # JOBBOARD_WEB_DIR serves the build from disk rather than the embedded
+    # copy, so a rebuilt site shows without recompiling the server.
+    server-dev:
+        command: 'cargo run -p jobboard'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            JOBBOARD_WEB_DIR: 'apps/jobboard/astro/dist'
+        options:
+            runFromWorkspaceRoot: true
+            runInCI: false

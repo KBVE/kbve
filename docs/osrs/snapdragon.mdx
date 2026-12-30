@@ -1,0 +1,107 @@
+---
+title: Snapdragon | OSRS Price Data
+template: splash
+description: "Snapdragon: A powerful herb.. High alch: 35 GP, GE limit: 11,000."
+osrs:
+  id: 3000
+  name: Snapdragon
+  slug: snapdragon
+  examine: A powerful herb.
+  members: true
+  icon: Snapdragon.png
+  value: 59
+  lowalch: 23
+  highalch: 35
+  limit: 11000
+  material:
+    type: herb
+    tier: high
+  farming:
+    level: 62
+    xp: 98.5
+    growth_time: 80
+    seed_id: 5300
+    seed_name: Snapdragon seed
+  herblore:
+    cleaning_level: 59
+    cleaning_xp: 11.8
+    grimy_id: 3051
+    grimy_name: Grimy snapdragon
+  recipes:
+    - skill: herblore
+      level: 63
+      xp: 142.5
+      tools:
+        - Pestle and mortar
+      materials:
+        - item_name: Snapdragon
+          item_id: 3000
+          quantity: 1
+        - item_name: Red spiders' eggs
+          item_id: 223
+          quantity: 1
+      product: Super restore(3)
+      product_id: 3026
+      members_only: true
+  related_items:
+    - item_name: Grimy snapdragon
+      slug: grimy-snapdragon
+      relationship: variant
+      description: Uncleaned version
+    - item_name: Snapdragon seed
+      slug: snapdragon-seed
+      relationship: component
+      description: Seed used to grow the herb at Farming 62
+    - item_name: Red spiders' eggs
+      slug: red-spiders-eggs
+      relationship: component
+      description: Secondary ingredient for super restore
+    - item_name: Super restore(4)
+      slug: super-restore-4
+      relationship: product
+      description: Final super restore potion
+    - item_name: Ranarr weed
+      slug: ranarr-weed
+      relationship: alternative
+      description: Alternative herb for prayer potions
+  about: "Snapdragon is a high-tier herb cleaned at Herblore 59 and combined with red spiders' eggs at Herblore 63 to make super restore potions."
+  market_strategy:
+    title: Clean and brew flow
+    notes:
+      - Buy grimy snapdragon, clean for 11.8 XP, sell clean for the spread
+      - Pair with red spiders' eggs to make super restore(3) at Herblore 63
+      - Super restore demand from raids props up the floor on snapdragon prices
+      - Snapdragon seed at Farming 62 is the long-term supply source for ironmen
+      - 'Profit formula: super restore price - snapdragon price - red spiders'' eggs - vial'
+  trading_tips:
+    - Watch the grimy-to-clean margin daily; cleaning is near-instant for the spread
+    - Universal stat recovery means demand is sticky across PvM content
+    - Often paired with Saradomin brews at a 3:1 ratio in raid kits
+  history:
+    - date: "2004-07-27"
+      update: Agility, Potions and Parties!
+      description: Added to the game.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2004-07-27"
+    update: Agility, Potions and Parties!
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.007
+    options:
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

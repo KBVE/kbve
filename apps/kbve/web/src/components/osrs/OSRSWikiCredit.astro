@@ -1,0 +1,61 @@
+---
+import type { OSRSWikiSource } from '@/data/schema';
+
+interface Props {
+	source: OSRSWikiSource;
+	name: string;
+}
+
+const { source, name } = Astro.props;
+const license = source.license ?? 'CC BY-NC-SA 3.0';
+const licenseUrl =
+	license === 'CC BY-NC-SA 3.0'
+		? 'https://creativecommons.org/licenses/by-nc-sa/3.0/'
+		: undefined;
+---
+
+<aside class="osrs-wiki-credit not-content" role="note">
+	<p>
+		Text on this page is adapted from
+		<a href={source.wiki_url} rel="noopener" target="_blank">{name}</a> on the
+		Old School RuneScape Wiki by its contributors, and has been modified. It is
+		available under
+		{
+			licenseUrl ? (
+				<a href={licenseUrl} rel="license noopener" target="_blank">
+					{license}
+				</a>
+			) : (
+				license
+			)
+		}; any reuse of the adapted text must carry the same licence.
+	</p>
+</aside>
+
+<style>
+	.osrs-wiki-credit {
+		margin-top: 1.5rem;
+		padding: 0.75rem 1rem;
+		border-radius: 0.5rem;
+		border: 1px solid var(--sl-color-gray-5);
+		background: var(--sl-color-gray-7, var(--sl-color-bg));
+		font-size: 0.6875rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-3);
+	}
+
+	.osrs-wiki-credit p {
+		margin: 0;
+	}
+
+	.osrs-wiki-credit a {
+		color: var(--sl-color-gray-2);
+		text-decoration: underline;
+		text-decoration-style: dotted;
+		text-underline-offset: 2px;
+	}
+
+	.osrs-wiki-credit a:hover {
+		color: var(--sl-color-accent-high);
+	}
+</style>

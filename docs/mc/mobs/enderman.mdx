@@ -1,0 +1,76 @@
+---
+title: Enderman
+template: splash
+description: |
+    Minecraft Enderman: vanilla 1.21.11 mob record.
+sidebar:
+    label: Enderman
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 41
+    ref: enderman
+    slug: enderman
+    display_name: Enderman
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 40
+        max: 40
+    attacks:
+        -   kind: attack
+            easy:
+                min: 4.5
+                max: 4.5
+            normal:
+                min: 7
+                max: 7
+            hard:
+                min: 10.5
+                max: 10.5
+    movement_speed: 0.3
+    width: 0.6
+    height: 2.9
+    spawn_biomes:
+        - nether_wastes
+        - soul_sand_valley
+        - warped_forest
+    spawn_egg: enderman_spawn_egg
+    drops:
+        -   ref: ender_pearl
+            count:
+                min: 0
+                max: 1
+    tags:
+        - monster
+    about:
+        description: |
+            The enderman is a tall, dark mob that teleports around and carries blocks. It stays calm until you look at its head or hit it, and then it screams and attacks. It dislikes water and rain, and it can step up a full block without jumping. It is the main source of ender pearls.
+        lore: |
+            Never meet its eyes, and it will go on moving blocks for ever.
+    faq:
+        -   question: How do I fight an enderman safely?
+            answer: |
+                Avoid looking at its head, or wear a carved pumpkin so your gaze does not provoke it. Water hurts it, and it teleports away from most arrows and thrown projectiles.
+        -   question: What do endermen drop?
+            answer: |
+                They drop an ender pearl, though not every time, plus whatever block they were carrying. They also give experience when a player kills them.
+        -   question: Where do endermen spawn?
+            answer: |
+                They are common in the End and also spawn in the Nether, mostly in the warped forest and nether wastes and rarely in soul sand valleys. They are uncommon in the Overworld, where they appear in the dark.
+        -   question: Why does an enderman pick up blocks?
+            answer: |
+                Endermen pick up certain blocks and set them down elsewhere, which can leave odd little changes in your landscape. It will not do so if mob griefing is switched off.
+    wiki:
+        url: https://minecraft.wiki/w/Enderman?oldid=3307902
+        revision_id: 3307902
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

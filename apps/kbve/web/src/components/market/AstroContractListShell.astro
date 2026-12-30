@@ -1,0 +1,102 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { LOGIN_HREF } from '../dashboard/dashGate';
+import '../dashboard/bentoDash.css';
+import './marketProfile.css';
+import './market.css';
+import './contract.css';
+
+const ROLES = [
+	['', 'Any role'],
+	['poster', 'Poster'],
+	['taker', 'Taker'],
+	['arbiter', 'Arbiter'],
+] as const;
+const STATUSES = [
+	['', 'Any'],
+	['proposed', 'Proposed'],
+	['active', 'Active'],
+	['disputed', 'Disputed'],
+	['completed', 'Completed'],
+	['cancelled', 'Cancelled'],
+] as const;
+---
+
+<div class="bd mkt ct not-content" data-contract-list data-ct-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="ct-list-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="ct-list-title">
+						<span class="bd-title__icon" set:html={iconMarkup('briefcase')} />
+						My contracts
+					</h1>
+					<p class="bento-lede">
+						Paid work held in escrow: you propose milestones, the other party and an arbiter you both trust accept, and the poster releases each milestone as it
+						is done. Credits are priced at $1 = 1,000,000 credits.
+					</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/market/contracts/new/">Propose a contract</a>
+						<a class="bento-btn bento-btn--ghost" href="/market/">Browse the marketplace</a>
+					</div>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-ct-only="unauthenticated">
+					<h2>Sign in to see your contracts</h2>
+					<p>Contracts you posted, took, or arbitrate show here.</p>
+					<a class="bento-btn bento-btn--primary" href={LOGIN_HREF}>Sign in</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="ct-rows-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head ct-filters">
+					<div>
+						<h2 class="bd-head__title" id="ct-rows-title">
+							<span set:html={iconMarkup('scroll', { size: 18 })} />
+							Contracts
+						</h2>
+						<p class="bd-head__sub">Newest first.</p>
+					</div>
+					<div class="bd-seg" role="group" aria-label="Your role">
+						{
+							ROLES.map(([k, label], j) => (
+								<button type="button" class="bd-seg__btn" data-ct-role={k} aria-pressed={j === 0 ? 'true' : 'false'}>
+									{label}
+								</button>
+							))
+						}
+					</div>
+					<div class="bd-seg" role="group" aria-label="Status">
+						{
+							STATUSES.map(([k, label], j) => (
+								<button type="button" class="bd-seg__btn" data-ct-status={k} aria-pressed={j === 0 ? 'true' : 'false'}>
+									{label}
+								</button>
+							))
+						}
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-ct-error hidden>
+					<span data-ct-error-text></span>
+					<button type="button" class="bd-btn" data-ct-retry>Try again</button>
+				</p>
+				<ul class="bento-cell bento-card mk-rows" data-ct-rows data-sk></ul>
+				<div class="bento-cell bento-card bd-empty" data-ct-empty hidden>
+					<p data-ct-empty-text></p>
+					<a class="bento-btn bento-btn--ghost" href="/market/contracts/new/">Propose a contract</a>
+				</div>
+				<div class="bento-cell bento-card mkt-more" data-ct-more-cell hidden>
+					<button type="button" class="bd-btn" data-ct-more>Show older</button>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./contractListMount');
+</script>

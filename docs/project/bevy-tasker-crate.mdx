@@ -3,7 +3,7 @@ title: bevy_tasker — Cross-Platform Async Task Crate
 description: Cross-platform async task spawning for Bevy — web workers via microtask queue on WASM, thread pool on desktop, one API across targets.
 sem: 1
 sidebar:
-    label: uevy tasker
+    label: bevy_tasker
 tags:
     - crates
     - rust
@@ -12,10 +12,10 @@ key: bevy_tasker_crate
 pipeline: crates
 package_name: bevy_tasker
 version: "0.1.1"
-source_path: packages/rust/bevy/bevy_tasker
+source_path: crates/bevy_tasker
 version_source: docs/project/bevy-tasker-crate.mdx
-version_target: packages/rust/bevy/bevy_tasker/Cargo.toml
-version_toml: packages/rust/bevy/bevy_tasker/version.toml
+version_target: crates/bevy_tasker/Cargo.toml
+version_toml: crates/bevy_tasker/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -42,12 +42,9 @@ bento:
         WASM web workers / microtask queue behind one API, so game code stays
         identical on every target.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_tasker
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -72,7 +69,10 @@ bento:
           body: Without atomics, tasks run via the browser's <code>queueMicrotask</code>.
         - title: WASM web workers
           icon: package
-          body: With atomics, <code>spawn</code> dispatches <code>Send</code> futures to web workers via a shared work queue.
+          body: With atomics, <code>spawn</code> dispatches <code>Send</code> futures to web workers via a shared work queue. Call <code>start_workers</code> once at startup; until a worker is up (or on a page without cross-origin isolation) work falls back to the microtask queue rather than hanging.
+        - title: Quick lane
+          icon: zap
+          body: <code>spawn_quick</code> is for short work a tick or frame is waiting on. Every worker takes from its queue first and some take only from it, so it never waits behind a long job.
         - title: Pinned local tasks
           icon: lock
           body: <code>spawn_local</code> pins <code>!Send</code> futures to the spawning thread via <code>Atomics.waitAsync</code>.
@@ -95,12 +95,19 @@ bento:
           icon: video
         - title: Bevy KBVE Net Crate
           href: /project/bevy-kbve-net-crate
-          copy: Networking layer that uses async tasks.
+          copy: Networking layer whose creature simulation runs off-thread on these tasks.
           icon: server
     features_heading: Features
     related_heading: Related crates
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

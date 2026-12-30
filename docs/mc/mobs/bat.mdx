@@ -1,0 +1,53 @@
+---
+title: Bat
+template: splash
+description: |
+    Minecraft Bat: vanilla 1.21.11 mob record.
+sidebar:
+    label: Bat
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 10
+    ref: bat
+    slug: bat
+    display_name: Bat
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 6
+        max: 6
+    width: 0.5
+    height: 0.9
+    spawn_egg: bat_spawn_egg
+    about:
+        description: |
+            Bats are tiny, flighty creatures that fly erratic loops in dark places underground. They are harmless to players and drop nothing, so they are mostly there for atmosphere. When idle, they hang upside down beneath a solid block, and they flutter off if you walk up to them or break the block they hang from.
+        lore: |
+            A flicker of wings in the dark, gone before you can follow it.
+    faq:
+        -   question: Where do bats spawn?
+            answer: |
+                They spawn in dark spots in the Overworld, on stone-type blocks that are not exposed to the sky, in any biome except the deep dark.
+        -   question: Are bats dangerous?
+            answer: |
+                No. They never attack, though they can fly into lava and catch fire.
+        -   question: Do bats drop anything?
+            answer: |
+                No, they drop neither items nor experience.
+        -   question: Can I breed or leash a bat?
+            answer: |
+                No. Bats cannot be bred, and you cannot attach a lead to one or carry it in a boat or minecart.
+    wiki:
+        url: https://minecraft.wiki/w/Bat?oldid=3270792
+        revision_id: 3270792
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

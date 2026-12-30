@@ -1,0 +1,31 @@
+---
+title: Purple boater | OSRS Price Data
+template: splash
+description: "Purple boater: Stylish!. High alch: 135 GP, GE limit: 4."
+osrs:
+  id: 12311
+  name: Purple boater
+  slug: purple-boater
+  examine: Stylish!
+  members: true
+  icon: Purple boater.png
+  value: 225
+  lowalch: 90
+  highalch: 135
+  limit: 4
+  material:
+    type: cloth
+    tier: low
+  equipment:
+    slot: head
+  about: "Purple boater is a members-only cosmetic head slot item in Old School RuneScape. High alchemy value: 135 coins. Grand Exchange buy limit: 4 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

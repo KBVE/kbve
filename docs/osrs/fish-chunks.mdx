@@ -1,0 +1,29 @@
+---
+title: Fish chunks | OSRS Price Data
+template: splash
+description: "Fish chunks: Apparently Cormorants like to eat this stuff.... High alch: 12 GP, GE limit: 13,000."
+osrs:
+  id: 22818
+  name: Fish chunks
+  slug: fish-chunks
+  examine: Apparently Cormorants like to eat this stuff...
+  members: true
+  icon: Fish chunks.png
+  value: 20
+  lowalch: 8
+  highalch: 12
+  limit: 13000
+  material:
+    type: bait
+    tier: low
+  about: "Fish chunks is a members-only item in Old School RuneScape. High alchemy value: 12 coins. Grand Exchange buy limit: 13,000 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

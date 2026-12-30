@@ -1,0 +1,89 @@
+---
+title: Body rune | OSRS Price Data
+template: splash
+description: "Body rune: Used for curse spells.. High alch: 1 GP, GE limit: 18,000."
+osrs:
+  id: 559
+  name: Body rune
+  slug: body-rune
+  examine: Used for curse spells.
+  members: false
+  icon: Body rune.png
+  value: 3
+  lowalch: 1
+  highalch: 1
+  limit: 18000
+  material:
+    type: rune
+    tier: low
+  shops:
+    - shop_name: "Aubury's Rune Shop"
+      location: Varrock
+    - shop_name: "Betty's Magic Emporium"
+      location: Port Sarim
+  recipes:
+    - skill: runecraft
+      level: 20
+      xp: 7.5
+      materials:
+        - item_name: Rune essence
+          quantity: 1
+      tools:
+        - Talisman or tiara
+      output_quantity: 1
+      facility: Body altar
+  related_items:
+    - item_id: 558
+      item_name: Mind rune
+      slug: mind-rune
+      relationship: alternative
+      description: Combat rune
+    - item_id: 562
+      item_name: Chaos rune
+      slug: chaos-rune
+      relationship: alternative
+      description: Combat rune
+    - item_id: 556
+      item_name: Air rune
+      slug: air-rune
+      relationship: component
+      description: Elemental rune
+  about: A catalytic rune used for curse spells in the standard spellbook and crafted at the Body Altar south of Edgeville Monastery from level 20 Runecraft.
+  market_strategy:
+    notes:
+      - Used for debuff spells with low demand
+      - Highest level rune F2P players can craft
+      - Often crafted for early Runecraft XP
+      - Body tiara useful during training
+  trading_tips:
+    - Buy in bulk for quest requirements
+    - Watch shop restocks for cheap supply
+  history:
+    - date: "2001-01-04"
+      description: Item released alongside the RuneScape beta launch.
+    - date: "2022-09-14"
+      description: Grand Exchange buy limit increased from 12,000 to 18,000.
+  properties:
+    release_date: "2001-01-04"
+    update: RuneScape beta is now online!
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

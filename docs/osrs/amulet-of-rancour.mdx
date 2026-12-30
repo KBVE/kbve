@@ -1,0 +1,112 @@
+---
+title: Amulet of rancour | OSRS Price Data
+template: splash
+description: "Amulet of rancour is a members neck slot item with +12 melee strength. High alch: 240,000 GP, GE limit: 8."
+osrs:
+  id: 29801
+  name: Amulet of rancour
+  slug: amulet-of-rancour
+  examine: A very powerful zenyte amulet, infused with araxyte venom.
+  members: true
+  icon: Amulet of rancour.png
+  value: 400000
+  lowalch: 160000
+  highalch: 240000
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: zenyte
+    tier: high
+  properties:
+    release_date: "2024-08-28"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.012
+    options:
+      - Wear
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: neck
+    weapon_type: null
+    attack_speed: null
+    weight: 0.012
+    requirements:
+      hitpoints: 90
+    attack_bonus:
+      stab: 25
+      slash: 25
+      crush: 25
+      magic: -6
+      ranged: -8
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 12
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 2
+  recipes:
+    - skill: crafting
+      level: 86
+      xp: 500
+      materials:
+        - item_name: Amulet of torture
+          quantity: 1
+        - item_name: Araxyte fang
+          quantity: 1
+      tools: []
+      output_quantity: 1
+  drop_table:
+    sources:
+      - source: Araxxor (via Araxyte fang component)
+        quantity: "1"
+        rarity: 1/600
+  related_items:
+    - item_name: Amulet of torture
+      slug: amulet-of-torture
+      relationship: component
+      description: Base amulet upgraded into the amulet of rancour
+    - item_name: Araxyte fang
+      slug: araxyte-fang
+      relationship: component
+      description: Rare Araxxor drop fused into the torture amulet
+    - item_name: Noxious halberd
+      slug: noxious-halberd
+      relationship: alternative
+      description: Alternative tradeable melee reward from Araxxor
+  about: |-
+    The amulet of rancour is the best-in-slot melee amulet, upgraded from an amulet of torture by combining it with an araxyte fang at 86 Crafting for 500 experience. It requires 90 Hitpoints to equip.
+
+    Compared to the amulet of torture it gains +10 melee attack, +2 strength, and +2 prayer, at the cost of -6 magic and -8 ranged attack, making it unsuitable for hybrid setups but dominant for pure melee play.
+  market_strategy:
+    notes:
+      - "Araxyte fang is untradeable, only the finished amulet is tradeable"
+      - "High demand as BiS melee neck for bossing and slayer"
+      - "90 HP requirement gates lower-tier accounts"
+      - "Price closely tied to Araxxor kill rates and fang drops"
+  trading_tips:
+    - Watch fang prices alongside torture amulets for crafting margin
+  history:
+    - date: "2024-08-28"
+      description: "Amulet of rancour released as a melee upgrade from Araxxor's araxyte fang drop."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

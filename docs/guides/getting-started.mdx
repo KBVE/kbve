@@ -2,7 +2,7 @@
 title: Getting Started
 description: |
     Official documentation for setting up the KBVE monorepo and exploring the full suite of open source tools.
-    The repository spans Rust, TypeScript, Python, and C# with projects managed through Nx and pnpm workspaces.
+    The repository spans Rust, TypeScript, Python, and C# with tasks run through moon and JavaScript packages managed as a pnpm workspace.
     This guide covers environment setup using Homebrew, project structure, and the workflow for submitting contributions.
     Whether you are building web applications, automation pipelines, or game prototypes, you will find the relevant starting points here.
 sidebar:
@@ -34,7 +34,7 @@ Start here, explore at your own pace, and refer back whenever you need a refresh
 <CardGrid>
   <Card title="KBVE Jukebox" icon="seti:config">
   Stream and discover music through a keyword driven playlist engine built directly into the site.
-    <LinkCard title="Listen Now " href="/music/" />
+    <LinkCard title="Listen Now " href="/media/music/" />
   </Card>
   <Card title="Webmaster Utility" icon="seti:pipeline">
   Audit page performance, inspect SEO metadata, and run diagnostics against any public URL.
@@ -139,16 +139,18 @@ Each command block can be copied directly into your terminal.
     </TabItem>
     </Tabs>
 
-8. Clone the KBVE repository:
+8. Clone the KBVE repository from GitLab:
 
     ```bash
     git clone https://github.com/KBVE/kbve.git
     ```
 
+    The project is private, so cloning needs a GitLab account with access to it.
+
 9. Change into the cloned repository directory:
 
     ```bash
-    cd kbve
+    cd workspace
     ```
 
 10. Install the project dependencies using pnpm:
@@ -160,7 +162,7 @@ Each command block can be copied directly into your terminal.
 11. Start the development server with the code watcher:
 
     ```bash
-    moon run kbve.com:dev
+    moon run kbve-web:dev
     ```
 
 12. Create a new branch when you are ready to open a pull request:
@@ -189,7 +191,7 @@ Each command block can be copied directly into your terminal.
 </Aside>
 
 Keeping your local environment clean prevents build errors and dependency conflicts over time.
-Run `pnpm clean` periodically to remove stale artifacts, and pull the latest changes from main before starting new work.
+Run `moon run :clean` periodically to clear stale Vite and Astro caches, and pull the latest changes from main before starting new work.
 
 ## Additional Resources
 

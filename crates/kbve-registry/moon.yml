@@ -47,7 +47,7 @@ tasks:
             - '/docs/vehicledb/*.mdx'
             # A relic is held to the catalog variant it is painted from and to
             # the line that says how it is found.
-            - '/apps/rareicon/web/src/content/docs/icons/*.mdx'
+            - '/apps/rareicon/web/astro/src/content/docs/icons/*.mdx'
             - '/schemas/i18n/locales/en/game.rareicon.json'
             - 'src/**/*.rs'
         outputs:
@@ -104,7 +104,7 @@ tasks:
             - '/docs/bonedb/*.mdx'
             - '/docs/questdb/**/*.mdx'
             - '/docs/vehicledb/*.mdx'
-            - '/apps/rareicon/web/src/content/docs/icons/*.mdx'
+            - '/apps/rareicon/web/astro/src/content/docs/icons/*.mdx'
             - '/schemas/i18n/locales/en/game.rareicon.json'
             - 'data/spelldb.binpb'
             - 'data/callingdb.binpb'

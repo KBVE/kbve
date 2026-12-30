@@ -1,0 +1,433 @@
+---
+import NavMenu from '@/components/navigation/NavMenu.astro';
+import {
+	appsNav,
+	dashboardNav,
+	gamingNav,
+} from '@/components/navigation/dashboardMenu';
+
+const onChat = Astro.url.pathname.startsWith('/chat');
+const phoneNodes = [
+	{ label: 'Apps', items: appsNav },
+	{ label: 'Gaming', items: gamingNav },
+];
+---
+
+<nav class="knav" aria-label="Site navigation">
+	<NavMenu
+		menuLabel="Dashboard menu"
+		title="Menu"
+		pillLabel="Dashboard"
+		nodes={dashboardNav}
+		phoneNodes={phoneNodes}>
+		<svg
+			class="dnav__glyph dnav__glyph--grid"
+			viewBox="0 0 24 24"
+			width="18"
+			height="18"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true">
+			<rect x="3" y="3" width="7" height="7" rx="1"></rect>
+			<rect x="14" y="3" width="7" height="7" rx="1"></rect>
+			<rect x="3" y="14" width="7" height="7" rx="1"></rect>
+			<rect x="14" y="14" width="7" height="7" rx="1"></rect>
+		</svg>
+		<svg
+			class="dnav__glyph dnav__glyph--burger"
+			viewBox="0 0 24 24"
+			width="18"
+			height="18"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			aria-hidden="true">
+			<line x1="3" y1="6" x2="21" y2="6"></line>
+			<line x1="3" y1="12" x2="21" y2="12"></line>
+			<line x1="3" y1="18" x2="21" y2="18"></line>
+		</svg>
+	</NavMenu>
+
+	<div class="knav__wide">
+		<NavMenu
+			menuLabel="Applications and projects menu"
+			title="Apps"
+			pillLabel="Apps"
+			nodes={appsNav}>
+			<svg
+				viewBox="0 0 24 24"
+				width="18"
+				height="18"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<rect x="3" y="4" width="18" height="16" rx="2"></rect>
+				<line x1="3" y1="9" x2="21" y2="9"></line>
+				<line x1="7" y1="6.5" x2="7.01" y2="6.5"></line>
+				<line x1="10" y1="6.5" x2="10.01" y2="6.5"></line>
+			</svg>
+		</NavMenu>
+
+		<NavMenu
+			menuLabel="Gaming menu"
+			title="Gaming"
+			pillLabel="Gaming"
+			nodes={gamingNav}>
+			<svg
+				viewBox="0 0 24 24"
+				width="18"
+				height="18"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true">
+				<line x1="6" y1="12" x2="10" y2="12"></line>
+				<line x1="8" y1="10" x2="8" y2="14"></line>
+				<line x1="15" y1="13" x2="15.01" y2="13"></line>
+				<line x1="18" y1="11" x2="18.01" y2="11"></line>
+				<path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path>
+			</svg>
+		</NavMenu>
+	</div>
+
+	<a
+		class="knav__icon knav__chat"
+		href="/chat/"
+		aria-label="Chat"
+		aria-current={onChat ? 'page' : undefined}
+		data-astro-prefetch>
+		<svg
+			viewBox="0 0 24 24"
+			width="18"
+			height="18"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true">
+			<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+			></path>
+		</svg>
+		<span class="knav__chat-label">Chat</span>
+	</a>
+
+	<button
+		type="button"
+		class="knav__icon knav__search-mobile"
+		data-kbve-search-trigger
+		aria-label="Search">
+		<svg
+			viewBox="0 0 24 24"
+			width="18"
+			height="18"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true">
+			<circle cx="11" cy="11" r="8"></circle>
+			<path d="M21 21l-4.35-4.35"></path>
+		</svg>
+	</button>
+
+	<button
+		type="button"
+		class="kbve-search-trigger knav__search-desktop"
+		data-kbve-search-trigger
+		aria-label="Search">
+		<svg
+			viewBox="0 0 24 24"
+			width="16"
+			height="16"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+			aria-hidden="true">
+			<circle cx="11" cy="11" r="8"></circle>
+			<path d="M21 21l-4.35-4.35"></path>
+		</svg>
+		<span class="kbve-search-trigger__label">Search…</span>
+		<span class="kbve-search-trigger__keycap">⌘K</span>
+	</button>
+
+	<div class="knav__profile">
+		{
+			/* Server-rendered so it holds its space from first paint; navProfile
+		    patches it and loads the sheet on first use. */
+		}
+		<button
+			id="knav-profile-trigger"
+			class="knav-profile-trigger"
+			type="button"
+			aria-haspopup="dialog"
+			aria-expanded="false"
+			aria-label="Account menu"
+			data-auth-tone="loading">
+			<span id="knav-profile-avatar" class="knav-profile-avatar">
+				<svg
+					width="18"
+					height="18"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					aria-hidden="true"
+					style="opacity:0.8">
+					<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+					<circle cx="12" cy="7" r="4"></circle>
+				</svg>
+			</span>
+			<span id="knav-profile-name" class="knav-profile-name">Guest</span>
+		</button>
+		{
+			/* Before first paint: a page that opens as Guest and turns into a
+		    name a moment later moves the whole bar. navProfile keeps the copy. */
+		}
+		<script is:inline>
+			try {
+				const me = JSON.parse(localStorage.getItem('kbve:nav:me') || 'null');
+				if (me && me.name) {
+					document.getElementById('knav-profile-name').textContent =
+						me.name;
+					if (/^https:/.test(me.avatar || '')) {
+						const img = new Image();
+						img.decoding = 'sync';
+						img.alt = me.name;
+						img.src = me.avatar;
+						document
+							.getElementById('knav-profile-avatar')
+							.replaceChildren(img);
+					}
+				}
+			} catch (e) {}
+		</script>
+	</div>
+</nav>
+
+<script>
+	// No imports, so Astro inlines it and it catches a click made while the
+	// controller below downloads. One slot, last click wins: a live menu never
+	// has two open at once.
+	document.addEventListener('click', (e) => {
+		const trigger = (e.target as Element | null)?.closest('.dnav__trigger');
+		if (!trigger || trigger.hasAttribute('data-ready')) return;
+		document
+			.querySelectorAll('.dnav__trigger[data-pending]')
+			.forEach((el) => el.removeAttribute('data-pending'));
+		trigger.setAttribute('data-pending', '');
+	});
+</script>
+
+<script>
+	import { bindOnLoad } from '@/components/dashboard/binder';
+	import { bindNavMenus } from '@/components/navigation/navMenu';
+
+	bindOnLoad('.knav', bindNavMenus);
+</script>
+
+<script>
+	import { $isStaff } from '@kbve/droid/state/auth';
+	import { bindNavStaff } from '@/components/navigation/navMenu';
+
+	bindNavStaff(document, $isStaff);
+</script>
+
+<script>
+	import { aimSignInLinks } from '@/components/auth/gateBounce';
+	import { bindOnLoad } from '@/components/dashboard/binder';
+	import {
+		bindNavProfile,
+		startAuth,
+	} from '@/components/navigation/navProfile';
+
+	aimSignInLinks();
+	startAuth();
+	bindOnLoad('.knav__profile', bindNavProfile);
+</script>
+
+<style>
+	.knav {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+	}
+
+	.knav__icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2.25rem;
+		height: 2.25rem;
+		border-radius: 0.625rem;
+		color: var(--sl-color-gray-2);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 4%,
+			transparent
+		);
+		border: 1px solid var(--bento-hairline-strong);
+		cursor: pointer;
+		text-decoration: none;
+		transition:
+			color 160ms ease,
+			background-color 160ms ease,
+			border-color 160ms ease;
+	}
+
+	.knav__icon:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-accent);
+	}
+
+	.knav__icon:focus-visible {
+		outline: 2px solid var(--sl-color-white);
+		outline-offset: 2px;
+	}
+
+	/* A phone has no room for the two menus beside the logo; the dashboard
+	   drawer carries their links there. */
+	.knav__wide {
+		display: none;
+	}
+
+	@media (min-width: 34rem) {
+		.knav__wide {
+			display: contents;
+		}
+	}
+
+	.knav__chat-label {
+		display: none;
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+
+	.knav__chat[aria-current='page'] {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-accent);
+	}
+
+	@media (min-width: 64rem) {
+		.knav__chat {
+			width: auto;
+			gap: 0.4rem;
+			padding: 0 0.75rem;
+		}
+
+		.knav__chat-label {
+			display: inline;
+		}
+	}
+
+	/* Two static search buttons — icon on phones, pill on wider screens.
+	   No JS, no keycap swap, so nothing reflows after paint.
+	   `.knav` prefix wins the specificity tie against the global
+	   `.kbve-search-trigger { display: inline-flex }`. */
+	.knav .knav__search-desktop {
+		display: none;
+	}
+
+	@media (min-width: 48rem) {
+		.knav .knav__search-mobile {
+			display: none;
+		}
+
+		.knav .knav__search-desktop {
+			display: inline-flex;
+		}
+	}
+
+	/* Site-wide profile control, server-rendered so it holds its space. */
+	.knav__profile {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	/* Trigger — matches the bento nav slot (.knav__icon / .dnav__trigger).
+	   Mobile: 2.25rem square icon. Desktop: pill with label. */
+	.knav-profile-trigger {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		width: 2.25rem;
+		height: 2.25rem;
+		padding: 0;
+		border-radius: 0.625rem;
+		color: var(--sl-color-gray-2);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 4%,
+			transparent
+		);
+		border: 1px solid var(--bento-hairline-strong, rgba(255, 255, 255, 0.1));
+		cursor: pointer;
+		transition:
+			color 160ms ease,
+			border-color 160ms ease,
+			background-color 160ms ease;
+	}
+
+	.knav-profile-trigger:hover,
+	.knav-profile-trigger:focus-visible {
+		outline: none;
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-accent);
+	}
+
+	.knav-profile-avatar {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.5rem;
+		height: 1.5rem;
+		border-radius: 9999px;
+		overflow: hidden;
+		flex-shrink: 0;
+		opacity: 1;
+		transition: opacity 160ms ease;
+	}
+
+	.knav-profile-avatar :global(img) {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	.knav-profile-name {
+		display: none;
+		opacity: 1;
+		transition: opacity 160ms ease;
+	}
+
+	@media (min-width: 48rem) {
+		.knav-profile-trigger {
+			width: auto;
+			padding: 0 0.7rem 0 0.45rem;
+			justify-content: flex-start;
+		}
+
+		.knav-profile-name {
+			display: inline;
+			font-size: 0.8125rem;
+			font-weight: 600;
+			max-width: 130px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+</style>

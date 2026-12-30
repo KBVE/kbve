@@ -1,4 +1,4 @@
-import { kvStore } from '@kbve/rn/store';
+import { jobboardStore } from './persister';
 
 const OWNER_KEY = 'cache-owner-uid';
 
@@ -13,10 +13,9 @@ interface SessionClient {
 export async function reconcileCache(
 	uid: string,
 ): Promise<'cleared' | 'matched'> {
-	const owner = await kvStore.get<string>(OWNER_KEY);
+	const owner = await jobboardStore.get<string>(OWNER_KEY);
 	if (owner === uid) return 'matched';
-	await kvStore.clear();
-	await kvStore.set(OWNER_KEY, uid);
+	if (await jobboardStore.clear()) await jobboardStore.set(OWNER_KEY, uid);
 	return 'cleared';
 }
 

@@ -1,0 +1,46 @@
+---
+title: White Harness
+template: splash
+description: |
+    Minecraft White Harness: vanilla 1.21.11 item record.
+sidebar:
+    label: White Harness
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 838
+    ref: white_harness
+    slug: white-harness
+    content_rev: 1
+    display_name: White Harness
+    category: transport
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            Put the White Harness on a happy ghast and you can fly it with up to three friends. The goggles lower when someone is aboard and lift again when it is empty, so you can tell at a glance whether a white-curtained ghast is occupied. It does not stack. Everything it needs is renewable, so you can make as many as you like.
+        lore: |
+            Clean white, like a cloud with a saddle.
+    faq:
+        -   question: How do you craft a White Harness?
+            answer: |
+                Lay three leather across the top row, then glass, white wool and glass across the middle row of a crafting grid.
+        -   question: Can I stand on a harnessed happy ghast?
+            answer: |
+                Yes. If you dismount, the ghast snaps to the nearest cardinal direction and you can stand on its back as if it were solid ground.
+        -   question: Is the White Harness any different from other colours?
+            answer: |
+                Only in looks. The white colour changes the decorative curtains and nothing about how it rides.
+        -   question: How do I put it on a happy ghast and take it off?
+            answer: |
+                Use the harness on a happy ghast, or fire it from a dispenser aimed at one. Use shears on the harnessed ghast to take it off, and it drops as an item.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

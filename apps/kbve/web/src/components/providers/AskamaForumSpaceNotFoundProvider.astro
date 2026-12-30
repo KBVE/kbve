@@ -1,0 +1,46 @@
+---
+// AskamaForumSpaceNotFoundProvider — 404 page for missing forum spaces.
+// Served by services/forum at /forum/s/{slug} when the slug doesn't resolve
+// to an active row in forum.spaces.
+//
+// Askama placeholders consumed by kbve-forum's ForumSpaceNotFoundTemplate:
+//   {{ space_slug }} — the slug the visitor typed
+import { getForumSpaces } from '@/data/forum-spaces';
+import '@/components/forum/forum.css';
+
+// The board's eight cells: "All" and seven.
+const spaces = (await getForumSpaces()).slice(0, 7);
+---
+
+<div class="bd fo not-content">
+	<section class="bento-hero bento-section" aria-labelledby="fo-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title" id="fo-title">No such space</h1>
+					<p class="bento-lede">
+						Nothing here is called {`{{ space_slug }}`}. It may have been
+						renamed or removed, or it never was.
+					</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/forum/">
+							Back to the forum
+						</a>
+					</div>
+				</div>
+				<nav class="bento-hero-aside fo-spaces" aria-label="Spaces">
+					<a class="forum-spaces__link" href="/forum/">
+						<span class="forum-spaces__name">All</span>
+					</a>
+					{
+						spaces.map((s) => (
+							<a class="forum-spaces__link" href={`/forum/s/${s.slug}`}>
+								<span class="forum-spaces__name">{s.name}</span>
+							</a>
+						))
+					}
+				</nav>
+			</div>
+		</div>
+	</section>
+</div>

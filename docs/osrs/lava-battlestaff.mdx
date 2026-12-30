@@ -1,0 +1,103 @@
+---
+title: Lava battlestaff | OSRS Price Data
+template: splash
+description: "Lava battlestaff is a members weapon slot item with +35 melee strength requiring 30 Attack. High alch: 10,200 GP, GE limit: 8."
+osrs:
+  id: 3053
+  name: Lava battlestaff
+  slug: lava-battlestaff
+  examine: It's a slightly magical stick.
+  members: true
+  icon: Lava battlestaff.png
+  value: 17000
+  lowalch: 6800
+  highalch: 10200
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: battlestaff
+    tier: mid
+  properties:
+    release_date: "2004-09-07"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 2.267
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: bladed_staff
+    attack_speed: 5
+    weight: 2.267
+    requirements:
+      attack: 30
+      magic: 30
+    attack_bonus:
+      stab: 7
+      slash: -1
+      crush: 28
+      magic: 12
+      ranged: 0
+    defence_bonus:
+      stab: 2
+      slash: 3
+      crush: 1
+      magic: 12
+      ranged: 0
+    other_bonus:
+      strength: 35
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Cerberus
+        quantity: "1"
+        rarity: 2/130
+      - source: Kalphite Queen
+        quantity: "1"
+        rarity: 2/126
+      - source: Barbarian Assault reward
+        quantity: "1"
+        rarity: 1/32
+  passive_effects:
+    - name: Unlimited earth and fire runes
+      description: Acts as an infinite source of both earth and fire runes while equipped, powering fire spells, Lvl-6 Enchant, Shadow Veil, Battlefront Teleport, and Superheat Item.
+  related_items:
+    - item_name: Mystic lava staff
+      slug: mystic-lava-staff
+      relationship: upgrade
+      description: Mystic version crafted by Thormac
+    - item_name: Mud battlestaff
+      slug: mud-battlestaff
+      relationship: alternative
+      description: Water plus earth combination staff
+  about: "Lava battlestaff combines unlimited earth and fire rune supply with a strong crush attack (+28) and +35 melee strength. Requires 30 Attack and 30 Magic. Common drops from Cerberus, Kalphite Queen, and Barbarian Assault reward chest make it relatively cheap, and Thormac upgrades to the mystic lava staff."
+  market_strategy:
+    notes:
+      - "Multiple drop sources keep supply higher than mud battlestaff"
+      - "Thormac upgrade can be profitable with Kandarin diary discounts"
+  trading_tips:
+    - Watch for spikes around new spellbook releases that use fire and earth runes
+  history:
+    - date: "2004-09-07"
+      description: "Released alongside the Heroes' Quest update."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -122,7 +122,7 @@ pub const VEHICLEDB: &[u8] = include_bytes!("../data/vehicledb.binpb");
 
 /// Where the RareIcon icon catalog keeps its terms, from the workspace root:
 /// what a relic's picture is painted from.
-pub const ICON_CATALOG: &str = "apps/rareicon/web/src/content/docs/icons";
+pub const ICON_CATALOG: &str = "apps/rareicon/web/astro/src/content/docs/icons";
 
 /// The English catalog a relic's found line is said from, from the workspace
 /// root.
@@ -654,7 +654,15 @@ mod tests {
         };
         let root = docs.join("..");
         let catalog = root.join(ICON_CATALOG);
+        // A crate-only checkout can omit the site. Once the Astro project
+        // is present, a moved catalog must not silently skip this check.
         if !catalog.is_dir() {
+            assert!(
+                !root
+                    .join("apps/rareicon/web/astro/astro.config.mjs")
+                    .is_file(),
+                "RareIcon Astro project present but icon catalog missing at {ICON_CATALOG}"
+            );
             return;
         }
         let items = itemdb::read(&docs.join("itemdb")).expect("the item table reads");

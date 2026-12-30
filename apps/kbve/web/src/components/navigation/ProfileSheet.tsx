@@ -1,0 +1,218 @@
+import type { OAuthProvider } from '@/components/auth/authPage';
+import { useCallback } from 'react';
+import { createPortal } from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
+import { useStore } from '@nanostores/react';
+import clsx from 'clsx';
+import { $auth, $staffAccount, viewingAsMember } from '@kbve/droid/state/auth';
+import { useAuthBridge } from '@/components/auth/useAuthBridge';
+import { setViewAs } from '@/lib/viewAs';
+import { AccountSheet } from './AccountSheet';
+import { $authError, $sheet, navName, navTone } from './navProfile';
+
+// clsx, not cn: tailwind-merge is 27 KB for classes that never conflict here.
+const cn = clsx;
+
+const close = () => $sheet.set('closed');
+// AccountSheet closes itself after Sign In, which must not take the sign-in
+// dialog with it.
+const closeAccount = () => {
+	if ($sheet.get() === 'account') close();
+};
+
+function ProfileSheet() {
+	const auth = useStore($auth);
+	const staffAccount = useStore($staffAccount);
+	const sheet = useStore($sheet);
+	const error = useStore($authError);
+	const { signInWithOAuth, loading: busy } = useAuthBridge();
+
+	const tone = navTone(auth.tone, error);
+	const displayName = navName(auth, tone);
+
+	async function handleOAuthSignIn(provider: OAuthProvider) {
+		$authError.set(null);
+		try {
+			await signInWithOAuth(provider);
+			close();
+		} catch (err: any) {
+			$authError.set(err?.message ?? 'Sign-in failed');
+		}
+	}
+
+	const handleLogin = useCallback(() => $sheet.set('signin'), []);
+	const handleLogout = useCallback(() => {
+		window.location.href = '/auth/logout';
+	}, []);
+
+	return (
+		<>
+			<AccountSheet
+				visible={sheet === 'account'}
+				onClose={closeAccount}
+				isAuth={tone === 'auth'}
+				viewAs={
+					staffAccount ? (viewingAsMember() ? 'member' : 'staff') : null
+				}
+				onViewAs={setViewAs}
+				displayName={displayName}
+				avatarUrl={auth.avatar}
+				onLogin={handleLogin}
+				onLogout={handleLogout}
+				onNavigate={(href: string) => {
+					window.location.href = href;
+				}}
+			/>
+
+			{sheet === 'signin' &&
+				createPortal(
+					<div
+						className="fixed top-0 left-0 right-0 bottom-0 z-50 bg-black/40 p-4"
+						style={{
+							display: 'flex',
+							alignItems: 'center',
+							justifyContent: 'center',
+							minHeight: '100vh',
+						}}
+						role="dialog"
+						aria-modal="true"
+						aria-label="Sign in"
+						onClick={(e) => {
+							if (e.target === e.currentTarget && !busy) close();
+						}}>
+						<div
+							className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 shadow-xl p-4"
+							style={{ margin: 'auto' }}>
+							<div className="flex items-center justify-between mb-2">
+								<h2 className="text-base font-semibold">
+									Sign in
+								</h2>
+								<button
+									className="px-2 py-1 rounded-md text-xs text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800"
+									onClick={() => !busy && close()}
+									aria-label="Close">
+									✕
+								</button>
+							</div>
+
+							{error && (
+								<div className="mb-3 text-xs text-red-600 bg-red-50 dark:bg-red-950/40 rounded-md px-2 py-1">
+									{error}
+								</div>
+							)}
+
+							<div className="space-y-2">
+								<button
+									type="button"
+									onClick={() => handleOAuthSignIn('google')}
+									disabled={busy}
+									className={cn(
+										'w-full inline-flex items-center justify-center gap-2 rounded-lg',
+										'border border-gray-300 dark:border-zinc-700',
+										'bg-white dark:bg-zinc-900',
+										'text-gray-900 dark:text-gray-100',
+										'text-sm font-medium px-3 py-2',
+										'hover:bg-gray-50 dark:hover:bg-zinc-800',
+										'disabled:opacity-60 transition-colors',
+									)}>
+									<svg
+										className="w-4 h-4"
+										viewBox="0 0 48 48"
+										aria-hidden="true">
+										<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+										<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+										<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+										<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+									</svg>
+									Sign in with Google
+								</button>
+
+								<button
+									type="button"
+									onClick={() => handleOAuthSignIn('github')}
+									disabled={busy}
+									className={cn(
+										'w-full inline-flex items-center justify-center gap-2 rounded-lg',
+										'border border-gray-300 dark:border-zinc-700',
+										'bg-white dark:bg-zinc-900',
+										'text-gray-900 dark:text-gray-100',
+										'text-sm font-medium px-3 py-2',
+										'hover:bg-gray-50 dark:hover:bg-zinc-800',
+										'disabled:opacity-60 transition-colors',
+									)}>
+									<svg
+										className="w-4 h-4"
+										fill="currentColor"
+										viewBox="0 0 24 24">
+										<path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+									</svg>
+									Sign in with GitHub
+								</button>
+
+								<button
+									type="button"
+									onClick={() => handleOAuthSignIn('twitch')}
+									disabled={busy}
+									className={cn(
+										'w-full inline-flex items-center justify-center gap-2 rounded-lg',
+										'bg-purple-600 text-white',
+										'text-sm font-medium px-3 py-2',
+										'hover:bg-purple-700',
+										'disabled:opacity-60 transition-colors',
+									)}>
+									<svg
+										className="w-4 h-4"
+										fill="currentColor"
+										viewBox="0 0 24 24">
+										<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
+									</svg>
+									Sign in with Twitch
+								</button>
+
+								<button
+									type="button"
+									onClick={() => handleOAuthSignIn('discord')}
+									disabled={busy}
+									className={cn(
+										'w-full inline-flex items-center justify-center gap-2 rounded-lg',
+										'bg-indigo-600 text-white',
+										'text-sm font-medium px-3 py-2',
+										'hover:bg-indigo-700',
+										'disabled:opacity-60 transition-colors',
+									)}>
+									<svg
+										className="w-4 h-4"
+										fill="currentColor"
+										viewBox="0 0 24 24">
+										<path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z" />
+									</svg>
+									Sign in with Discord
+								</button>
+							</div>
+
+							<p className="mt-3 text-[11px] text-gray-500">
+								The SharedWorker will automatically sync your
+								session across all tabs.
+							</p>
+						</div>
+					</div>,
+					document.body,
+				)}
+		</>
+	);
+}
+
+let mounted: { host: HTMLElement; root: Root } | null = null;
+
+// A ClientRouter swap replaces <body>, taking the host and the portals' target
+// with it, so a detached host is mounted again into the new body.
+export function mountProfileSheet(): void {
+	if (mounted?.host.isConnected) return;
+	mounted?.root.unmount();
+	const host = document.createElement('div');
+	host.id = 'knav-profile-sheet';
+	document.body.append(host);
+	const root = createRoot(host);
+	root.render(<ProfileSheet />);
+	mounted = { host, root };
+}

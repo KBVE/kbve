@@ -1,0 +1,55 @@
+---
+interface Props {
+	tagline?: string;
+	playLink?: string;
+	guidesLink?: string;
+	/** The game itself, in the browser. See `public/play/`. */
+	gameLink?: string;
+}
+
+const {
+	tagline = 'Gather, craft and fight in a pixel-art kingdom, alone or with friends.',
+	playLink = '/game/overview/',
+	guidesLink = '/guides/introduction/',
+	gameLink = '/play/',
+} = Astro.props;
+---
+
+<section class="ri-hero not-content" aria-labelledby="ri-hero-title">
+	<div class="ri-container ri-hero__grid">
+		<div class="ri-hero__text">
+			{/* The game's own front-screen line (`front.tagline`), so the site and the menu say the same thing. */}
+			<h1 id="ri-hero-title">A world that keeps its own hours</h1>
+			<p class="lead ri-hero__lead">{tagline}</p>
+			<div class="ri-actions ri-hero__actions">
+				{/*
+				  The game, and nothing between it and the player. It shipped
+				  reachable only by typing the URL; the overview and the guide
+				  are a step down, in the note below.
+				*/}
+				<a href={gameLink} class="ri-btn ri-btn--primary">Play in your browser</a>
+				<a
+					href="https://store.steampowered.com/app/2238370/RareIcon/"
+					class="ri-btn"
+					target="_blank"
+					rel="noopener noreferrer">Wishlist on Steam</a
+				>
+			</div>
+			<p class="ri-hero__note">
+				Free in the browser, with a free demo on Steam. New here? Read the{' '}
+				<a href={playLink}>overview</a> or the <a href={guidesLink}>first-steps guide</a>.
+			</p>
+		</div>
+		<figure class="ri-shot ri-hero__shot" data-kind="product">
+			<img
+				src="/assets/screens/rareford-gate-hero.webp"
+				width="720"
+				height="540"
+				fetchpriority="high"
+				decoding="async"
+				alt="RareIcon in the browser: an open stone house on a cobbled street, two adventurers at its door and a band of goblins crossing the green below."
+			/>
+			<figcaption>Rareford at 10:55 on the first day of spring, captured from the browser build.</figcaption>
+		</figure>
+	</div>
+</section>

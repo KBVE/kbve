@@ -1,0 +1,104 @@
+---
+title: Eternal boots | OSRS Price Data
+template: splash
+description: "Eternal boots is a members feet slot item requiring 75 Magic and 75 Defence. High alch: 45,000 GP, GE limit: 15."
+osrs:
+  id: 13235
+  name: Eternal boots
+  slug: eternal-boots
+  examine: A pair of upgraded infinity boots.
+  members: true
+  icon: Eternal boots.png
+  value: 75000
+  lowalch: 30000
+  highalch: 45000
+  limit: 15
+  equipment:
+    slot: feet
+    weight: 1.814
+    requirements:
+      magic: 75
+      defence: 75
+    attack_bonus:
+      magic: 8
+    defence_bonus:
+      stab: 5
+      slash: 5
+      crush: 5
+      magic: 8
+      ranged: 5
+    other_bonus:
+      magic_damage: 1
+  recipes:
+    - skill: magic
+      level: 60
+      xp: 200
+      materials:
+        - item_name: Infinity boots
+          item_id: 6920
+          quantity: 1
+        - item_name: Eternal crystal
+          item_id: 13227
+          quantity: 1
+      product: Eternal boots
+      product_id: 13235
+      product_quantity: 1
+      facility: None
+      members_only: true
+      notes: "Also requires 60 Runecraft; grants 200 Runecraft XP. Boosts not allowed. Irreversible."
+  related_items:
+    - item_id: 13239
+      item_name: Primordial boots
+      slug: primordial-boots
+      relationship: alternative
+      description: Melee variant
+    - item_id: 13237
+      item_name: Pegasian boots
+      slug: pegasian-boots
+      relationship: alternative
+      description: Ranged variant
+    - item_id: 13227
+      item_name: Eternal crystal
+      slug: eternal-crystal
+      relationship: component
+      description: From Cerberus
+    - item_id: 6920
+      item_name: Infinity boots
+      slug: infinity-boots
+      relationship: component
+      description: Mage Training Arena reward
+  about: "Eternal boots are the upgraded magic version of infinity boots, made by combining infinity boots with an eternal crystal dropped by Cerberus."
+  market_strategy:
+    notes:
+      - Crystal from Cerberus
+      - Infinity boots from MTA or GE
+      - Popular for magic setups
+      - Second-best magic boots behind Avernic treads
+  history:
+    - date: "2015-08-27"
+      description: "Item released with the Cerberus update."
+  properties:
+    release_date: "2015-08-27"
+    update: Cerberus
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1.814
+    options:
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,61 @@
+---
+title: Weathered Copper Golem Statue
+template: splash
+description: |
+    Minecraft Weathered Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Weathered Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1089
+    ref: weathered_copper_golem_statue
+    slug: weathered-copper-golem-statue
+    content_rev: 1
+    display_name: Weathered Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: weathered_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Weathered Copper Golem Statue is well into oxidation, green with brown spots across the metal. The pose is yours to choose, because interacting cycles through four. It comes apart quickly by hand, a pickaxe being fastest, and the pose survives breaking. Pistons shatter it instead of shifting it.
+        lore: |
+            Green and brown mark the golem's long wait.
+    faq:
+        -   question: How do I get a Weathered Copper Golem Statue?
+            answer: |
+                Wait for an unwaxed statue to oxidize to this stage, or remove oxidation from an older one with an axe or lightning.
+        -   question: Does it come back to life?
+            answer: |
+                Not at this stage. Reanimation by axe works only on a statue that is unoxidized and unwaxed.
+        -   question: What poses are there?
+            answer: |
+                Standing, sitting, running and star, in that order when you interact with it.
+        -   question: Can I preserve it?
+            answer: |
+                Yes. Honeycomb on it stops it oxidizing further.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

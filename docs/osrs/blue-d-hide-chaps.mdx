@@ -1,0 +1,111 @@
+---
+title: Blue d'hide chaps | OSRS Price Data
+template: splash
+description: "Blue d'hide chaps is a members legs slot item. High alch: 2,592 GP, GE limit: 125."
+osrs:
+  id: 2493
+  name: Blue d'hide chaps
+  slug: blue-d-hide-chaps
+  examine: Made from 100% real dragonhide.
+  members: true
+  icon: Blue d'hide chaps.png
+  value: 4320
+  lowalch: 1728
+  highalch: 2592
+  limit: 125
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: dragonhide
+    tier: mid
+  properties:
+    release_date: "2004-03-29"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5.443
+    options:
+      - Wear
+      - Drop
+    alchable: true
+  equipment:
+    slot: legs
+    weapon_type: null
+    attack_speed: null
+    weight: 5.443
+    requirements:
+      ranged: 50
+    attack_bonus:
+      magic: -10
+      ranged: 11
+    defence_bonus:
+      stab: 13
+      slash: 16
+      crush: 20
+      magic: 14
+      ranged: 20
+    other_bonus: {}
+  recipes:
+    - skill: crafting
+      level: 68
+      xp: 140
+      materials:
+        - item_name: Blue dragon leather
+          quantity: 2
+        - item_name: Thread
+          quantity: 1
+      tools:
+        - Needle
+      output_quantity: 1
+  related_items:
+    - item_name: Blue dragonhide
+      slug: blue-dragonhide
+      relationship: component
+      description: Raw material tanned into leather
+    - item_name: Blue dragon leather
+      slug: blue-dragon-leather
+      relationship: component
+      description: Tanned hide used to craft the chaps
+    - item_name: Blue d'hide body
+      slug: blue-dhide-body
+      relationship: set-piece
+      description: Matching dragonhide body
+    - item_name: Blue d'hide vambraces
+      slug: blue-dhide-vambraces
+      relationship: set-piece
+      description: Matching dragonhide vambraces
+    - item_name: Green d'hide chaps
+      slug: green-dhide-chaps
+      relationship: downgrade
+      description: Lower tier dragonhide chaps
+    - item_name: Red d'hide chaps
+      slug: red-dhide-chaps
+      relationship: upgrade
+      description: Higher tier dragonhide chaps
+  about: "Blue d'hide chaps are mid-tier members Ranged leg armour requiring level 50 Ranged to equip. They are crafted at level 68 Crafting from two blue dragon leather and a thread for 140 experience, making them a staple Crafting training product."
+  market_strategy:
+    notes:
+      - "Second-tier dragonhide leg armour and a popular Crafting training output"
+      - "Margin depends on the spread between blue dragon leather and the finished chaps"
+      - "125 buy limit keeps the market liquid for mid-level Rangers"
+  trading_tips:
+    - Watch blue dragon leather cost for craft-and-flip viability
+    - Demand picks up alongside Crafting bonus XP events
+  history:
+    - date: "2004-03-29"
+      description: "Released with the RuneScape 2 launch."
+    - date: "2006-01-01"
+      description: "Renamed from Dragonhide chaps to Blue d'hide chaps."
+    - date: "2021-01-01"
+      description: "Defence bonuses adjusted as part of the dragonhide armour rework."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

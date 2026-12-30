@@ -1,0 +1,3 @@
+# The crates here are edition 2021 and written in its style; the root asks for 2024.
+edition = "2021"
+style_edition = "2021"

@@ -1,0 +1,71 @@
+---
+title: Salmon
+template: splash
+description: |
+    Minecraft Salmon: vanilla 1.21.11 mob record.
+sidebar:
+    label: Salmon
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 110
+    ref: salmon
+    slug: salmon
+    display_name: Salmon
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 3
+        max: 3
+    movement_speed: 0.7
+    width: 0.7
+    height: 0.4
+    spawn_biomes:
+        - river
+        - frozen_river
+        - cold_ocean
+        - deep_cold_ocean
+        - frozen_ocean
+        - deep_frozen_ocean
+    spawn_egg: salmon_spawn_egg
+    drops:
+        -   ref: salmon
+            condition: not killed while on fire
+        -   ref: cooked_salmon
+            condition: killed while on fire
+        -   ref: bone_meal
+            condition: 5% chance
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            Salmon are schooling fish that swim in rivers and in cold oceans. They are passive, and they travel in small groups that are easy to spot from the shore. Kill one to get raw salmon, which you can cook. They can also be scooped up in a water bucket for an aquarium, and they are a favourite target of axolotls.
+        lore: |
+            Silver streaks forever swimming against the current.
+    faq:
+        -   question: Where do I find salmon?
+            answer: |
+                They spawn in rivers, frozen rivers, and cold or frozen oceans, often in small schools.
+        -   question: What do salmon drop?
+            answer: |
+                A salmon drops raw salmon, or cooked salmon if it dies on fire. It can also drop bone meal now and then.
+        -   question: How do I catch a salmon without killing it?
+            answer: |
+                Use a water bucket on it. This lets you carry it to a pond or aquarium.
+        -   question: Can I breed salmon?
+            answer: |
+                No. Salmon cannot be bred and only come from natural spawning.
+    wiki:
+        url: https://minecraft.wiki/w/Salmon?oldid=3288018
+        revision_id: 3288018
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

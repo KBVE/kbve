@@ -1,0 +1,61 @@
+---
+title: Crimson Shelf
+template: splash
+description: |
+    Minecraft Crimson Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Crimson Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 183
+    ref: crimson_shelf
+    slug: crimson-shelf
+    content_rev: 1
+    display_name: Crimson Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: crimson_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Crimson Shelf is a decorative block that stores and displays up to three item stacks on its face. Its recipe takes stripped crimson stems. It breaks by hand, but an axe is fastest, and it can be waterlogged. Being Nether wood, it does not burn and cannot fuel a furnace, which sets it apart from the Overworld shelves.
+        lore: |
+            Nether timber in fungal red, untouched by flame.
+    faq:
+        -   question: How do you craft a Crimson Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with stripped crimson stems, leaving the middle row empty. That yields six shelves.
+        -   question: Can a Crimson Shelf be used as fuel?
+            answer: |
+                No. Nether shelves do not burn and cannot fuel a furnace, unlike the Overworld wood shelves.
+        -   question: Can hoppers fill a Crimson Shelf?
+            answer: |
+                Yes. They load it from left to right, stacking stackable items into a slot until it is full, and a hopper placed underneath can pull items back out.
+        -   question: Does a Crimson Shelf work with comparators?
+            answer: |
+                Yes. A comparator reads which slots hold something: left counts 1, middle 2, right 4, so a full shelf reads 7.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

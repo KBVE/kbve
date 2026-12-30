@@ -14,10 +14,10 @@ key: bevy_chat_crate
 pipeline: crates
 package_name: bevy_chat
 version: "0.1.1"
-source_path: packages/rust/bevy/bevy_chat
+source_path: crates/bevy_chat
 version_source: docs/project/bevy-chat-crate.mdx
-version_target: packages/rust/bevy/bevy_chat/Cargo.toml
-version_toml: packages/rust/bevy/bevy_chat/version.toml
+version_target: crates/bevy_chat/Cargo.toml
+version_toml: crates/bevy_chat/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -32,7 +32,7 @@ jsonld:
         - question: What is the bevy_chat crate?
           answer: bevy_chat is a headless async IRC client that bridges chat and events for MUD and game clients. It exposes an identical public API across native tokio TCP and WASM WebSocket targets, with an optional Bevy plugin that forwards IRC traffic into ECS events.
         - question: How does bevy_chat pick a transport?
-          answer: The transport is selected at compile time via cfg(target_arch). Native builds use tokio TCP to an IRC server on port 6667, while WASM builds use web_sys::WebSocket against an IRC-over-WebSocket gateway such as wss://chat.kbve.com.
+          answer: The target is chosen at compile time via cfg(target_arch). Native builds default to tokio TCP (optionally TLS) to an IRC server on port 6667, and can switch IrcConfig.transport to WebSocket to reach the same gateway the browser uses; WASM builds use web_sys::WebSocket against an IRC-over-WebSocket gateway such as wss://chat.kbve.com.
         - question: What optional features does bevy_chat offer?
           answer: The plugin feature adds a Bevy ChatPlugin that bridges IRC traffic into ECS events, and the ffi feature exposes a C-FFI surface for JNI and csbindgen consumers on native targets. The default build is the headless client with neither pulled in.
 bento:
@@ -44,12 +44,9 @@ bento:
         one ChatClient API across native tokio TCP and WASM WebSocket transports,
         with an optional Bevy plugin.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_chat
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -59,8 +56,9 @@ bento:
             The same ChatClient surface runs on native and in the browser — the
             transport is selected at compile time via <strong>cfg(target_arch)</strong>.
         points:
-            - <strong>Native</strong> — tokio TCP to an IRC server on port 6667.
+            - <strong>Native</strong> — tokio TCP (optionally TLS) to IRC on port 6667, or a WebSocket to the gateway.
             - <strong>WASM</strong> — web_sys::WebSocket against a gateway such as wss://chat.kbve.com.
+            - <strong>Used by</strong> — the IRC gateway, the Discord bot, the BBS, the Minecraft server and mmorpg.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
         - { label: Transport, value: Dual, icon: server }
@@ -70,19 +68,24 @@ bento:
         - title: Dual transport, one API
           icon: server
           body: >-
-            Native builds use tokio TCP to IRC on port 6667; WASM builds use
-            web_sys::WebSocket against an IRC-over-WebSocket gateway
-            (wss://chat.kbve.com). Selected at compile time via cfg(target_arch).
+            Native builds use tokio TCP to IRC on port 6667 (or a tungstenite
+            WebSocket); WASM builds use web_sys::WebSocket against an
+            IRC-over-WebSocket gateway (wss://chat.kbve.com). Selected at compile
+            time via cfg(target_arch).
         - title: Identical public surface
           icon: expand
           body: >-
             ChatClient, connect, send, and subscribe / drain_incoming behave the
-            same on both targets.
+            same on both targets; game messages ride IRC PRIVMSG lines as
+            [KIND] sender@platform: content with an optional JSON payload, and
+            plain lines from ordinary IRC clients still arrive as chat. Message
+            kinds and platforms map one-for-one to the kbve.chat.v1 proto in
+            kbve-proto.
         - title: Bevy plugin
           icon: message
           body: >-
             Optional <strong>plugin</strong> feature — ChatPlugin bridges incoming
-            IRC traffic into ECS events for the isometric game.
+            IRC traffic into ECS events.
         - title: FFI surface
           icon: code
           body: >-
@@ -94,14 +97,14 @@ bento:
         code: |
             use bevy_chat::{ChatClient, IrcConfig};
 
-            let cfg = IrcConfig::default();
-            let client = ChatClient::connect(cfg).await?;
+            let mut client = ChatClient::new(IrcConfig::default());
+            client.connect().await?;
     related:
         - title: Bevy Cam Crate
           href: /project/bevy-cam-crate
           copy: Isometric camera crate for the same engine.
           icon: video
-        - title: uevy skills
+        - title: Bevy Skills Crate
           href: /project/bevy-skills-crate
           copy: Skill progression crate that shares the Bevy plugin pattern.
           icon: bolt
@@ -110,5 +113,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

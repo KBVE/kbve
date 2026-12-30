@@ -1,0 +1,310 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Forgejo on the bento board. The hero holds the newest pushes and four
+   totals; repositories and storage are flush boards below, filled by
+   forgejoBind.ts into boxes that hold their height until the data lands. */
+
+.fj:not([data-fj-view='loading']) [data-fj-only='loading'],
+html[data-staff-hint] .fj [data-fj-only='loading'],
+.fj:not([data-fj-view='unauthenticated']) [data-fj-only='unauthenticated'],
+.fj:not([data-fj-view='forbidden']) [data-fj-only='forbidden'],
+html:not([data-staff-hint]) .fj:not([data-fj-view='ready']) [data-fj-only='ready'],
+html[data-staff-hint] .fj:not([data-fj-view='ready']):not([data-fj-view='loading']) [data-fj-only='ready'] {
+	display: none;
+}
+
+/* Recently updated */
+.fj-latest {
+	gap: 0.75rem;
+}
+
+.fj-latest__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.fj-latest__none {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+.fj-latest__list {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fj-latest__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+	padding: 0.55rem 0;
+	min-width: 0;
+}
+
+.fj-latest__row + .fj-latest__row {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.fj-latest__row .fj-repo__name {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fj-latest__when {
+	flex: none;
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+/* Repositories */
+.fj-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.fj-updated {
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.fj-updated[data-failed] {
+	color: var(--kbve-status-critical);
+}
+
+.fj-controls {
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1rem;
+}
+
+.fj-search {
+	flex: 1 1 14rem;
+	min-width: 0;
+	max-width: 24rem;
+	padding: 0.45rem 0.9rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	background: none;
+	font: inherit;
+	font-size: 0.88rem;
+	color: var(--sl-color-white);
+}
+
+.fj-search::placeholder {
+	color: var(--sl-color-gray-3);
+}
+
+.fj-search:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.fj-repos,
+.fj-shares {
+	display: block;
+	margin: 0;
+	padding-block: 0;
+	list-style: none;
+}
+
+.fj-repos[data-sk] {
+	height: calc(6 * 4.25rem);
+}
+
+.fj-shares[data-sk] {
+	height: calc(4 * 2.75rem);
+}
+
+.fj-repo {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 5.5rem 7rem;
+	align-items: start;
+	gap: 0.25rem 1rem;
+	padding: 1rem 0;
+}
+
+.fj-repo + .fj-repo,
+.fj-share + .fj-share {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.fj-repo__main {
+	display: grid;
+	gap: 0.2rem;
+	min-width: 0;
+}
+
+.fj-repo__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.5rem;
+	min-width: 0;
+}
+
+.fj-repo__name {
+	overflow-wrap: anywhere;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+a.fj-repo__name:hover {
+	color: var(--sl-color-accent-high);
+}
+
+a.fj-repo__name:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.fj-repo__desc,
+.fj-repo__meta {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+}
+
+.fj-repo__meta {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+}
+
+.fj-repo__branch {
+	font-family: var(--sl-font-mono);
+	font-size: 0.78rem;
+}
+
+.fj-repo__size,
+.fj-repo__when {
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+}
+
+.fj-repo__when {
+	color: var(--sl-color-gray-3);
+}
+
+.fj-note {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* Storage shares */
+.fj-share {
+	display: grid;
+	grid-template-columns: minmax(0, 14rem) 5.5rem minmax(0, 1fr) 3.5rem;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	padding: 0.75rem 0;
+}
+
+.fj-share__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.fj-share__size,
+.fj-share__pct {
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+}
+
+.fj-share__bar {
+	display: block;
+	height: 0.4rem;
+	border-radius: 999px;
+	background: var(--bento-hairline-strong);
+	overflow: hidden;
+}
+
+.fj-share__bar > span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--sl-color-accent-high);
+}
+
+@media (max-width: 40rem) {
+	/* Name and words take the line; size and age share the line under them. */
+	.fj-repo {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'main main'
+			'size when';
+	}
+
+	.fj-repo__main {
+		grid-area: main;
+	}
+
+	.fj-repo__size {
+		grid-area: size;
+		text-align: start;
+	}
+
+	.fj-repo__when {
+		grid-area: when;
+	}
+
+	.fj-repos[data-sk] {
+		height: calc(6 * 5.5rem);
+	}
+
+	.fj-share {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'name size'
+			'bar pct';
+	}
+
+	.fj-share__name {
+		grid-area: name;
+	}
+
+	.fj-share__size {
+		grid-area: size;
+	}
+
+	.fj-share__bar {
+		grid-area: bar;
+	}
+
+	.fj-share__pct {
+		grid-area: pct;
+	}
+
+	.fj-search {
+		max-width: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fj-share__bar > span {
+		transition: none;
+	}
+}

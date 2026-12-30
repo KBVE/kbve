@@ -1,0 +1,130 @@
+---
+title: War blessing | OSRS Price Data
+template: splash
+description: "War blessing is a members ammo slot item. High alch: 48 GP, GE limit: 5."
+osrs:
+  id: 20232
+  name: War blessing
+  slug: war-blessing
+  examine: The blood of the soldier makes the glory of the general.
+  members: true
+  icon: War blessing.png
+  value: 80
+  lowalch: 32
+  highalch: 48
+  limit: 5
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: blessing
+    tier: low
+  properties:
+    release_date: "2016-07-06"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.51
+    options:
+      - Equip
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: ammo
+    weapon_type: null
+    attack_speed: null
+    weight: 0.51
+    requirements: {}
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 1
+  drop_table:
+    sources:
+      - source: Reward casket (master)
+        quantity: "1"
+        rarity: 1/606
+      - source: Reward casket (elite)
+        quantity: "1"
+        rarity: 1/646
+      - source: Reward casket (hard)
+        quantity: "1"
+        rarity: 1/542
+      - source: Reward casket (medium)
+        quantity: "1"
+        rarity: 10/6820
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - medium
+      - hard
+      - elite
+      - master
+  related_items:
+    - item_name: Holy blessing
+      slug: holy-blessing
+      relationship: alternative
+      description: Saradomin equivalent blessing
+    - item_name: Unholy blessing
+      slug: unholy-blessing
+      relationship: alternative
+      description: Zamorak equivalent blessing
+    - item_name: Peaceful blessing
+      slug: peaceful-blessing
+      relationship: alternative
+      description: Guthix equivalent blessing
+    - item_name: Honourable blessing
+      slug: honourable-blessing
+      relationship: alternative
+      description: Armadyl equivalent blessing
+    - item_name: Ancient blessing
+      slug: ancient-blessing
+      relationship: alternative
+      description: Zaros equivalent blessing
+  passive_effects:
+    - name: Bandos protection
+      description: Counts as a Bandos item in the God Wars Dungeon, preventing Bandos followers from being aggressive.
+  about: |-
+    The war blessing is a Bandos-aligned ammunition slot item that grants +1 prayer bonus. Like the other god blessings, it occupies the ammo slot, allowing players to gain a small prayer boost without sacrificing a ranged ammunition setup.
+
+    Blessings are dropped from various Treasure Trails caskets and double as God Wars Dungeon protection items. The war blessing specifically marks the wearer as a Bandos follower, useful when traveling to General Graardor's chamber.
+  market_strategy:
+    notes:
+      - "Prices fluctuate between the six god blessings depending on demand"
+      - "Bandos blessing is popular for melee setups raiding Bandos"
+      - "Compare against Holy, Unholy, Peaceful, Honourable and Ancient blessings"
+      - "Demand spikes when clue scroll content is buffed or reworked"
+  trading_tips:
+    - "Check the price of all six blessings: the cheapest is usually best for prayer bonus alone"
+    - Useful as part of any God Wars Dungeon protection setup
+    - Low volume item — use limit orders patiently
+  history:
+    - date: "2016-07-06"
+      description: "Added to the game alongside the other Treasure Trails blessings."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

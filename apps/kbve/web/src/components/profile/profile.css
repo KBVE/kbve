@@ -1,0 +1,585 @@
+/* Hallmark · checked: 2026-11-26 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   shape: app screen · built: the project · redesign: full · signature: the member's photo behind their name and links */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, the photo is one fixed pick until members choose their own */
+/* A member's page on the bento board. The service writes the forum rows, so
+   their classes are global. */
+@import '../dashboard/bentoDash.css';
+
+/* Text on a member's photo is light in either theme. */
+:root {
+	--pf-photo-ink: #f6f3ec;
+	--pf-photo-shade: rgb(0 0 0 / 0.62);
+	--pf-photo-glass: rgb(14 12 10 / 0.55);
+	--pf-photo-glass-strong: rgb(14 12 10 / 0.78);
+	--pf-tag-kbve: #f2b84b;
+	--pf-tag-discord: #8f9cff;
+	--pf-tag-live: #ff5a5a;
+	--pf-tag-game: #5fd3a6;
+	--pf-tag-forum: #7cc7ff;
+}
+
+.pf {
+	--pf-pad: clamp(1.25rem, 2.5vw, 1.75rem);
+	container: pf / inline-size;
+	font-variant-numeric: lining-nums;
+}
+
+.sl-markdown-content:has(.pf) {
+	max-width: none;
+	margin: 0;
+}
+
+.pf a:focus-visible {
+	outline: 2px solid var(--sl-color-white);
+	outline-offset: 2px;
+}
+
+.pf-top,
+.pf-board {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1px;
+	background: var(--bento-hairline);
+}
+
+.pf-top > *,
+.pf-board > * {
+	min-width: 0;
+	background: var(--bento-cell-bg);
+}
+
+@container pf (min-width: 54rem) {
+	.pf-top {
+		grid-template-columns: minmax(0, 1fr) 18rem;
+	}
+
+	.pf-board {
+		grid-template-columns: minmax(0, 1fr) 20rem;
+	}
+}
+
+/* Hero: the photo is the cell, the scrim keeps text readable on any pick. */
+.pf-hero {
+	position: relative;
+	isolation: isolate;
+	min-height: 22rem;
+	overflow: hidden;
+	background-color: var(--pf-backdrop, var(--bento-cell-bg));
+	color: var(--pf-backdrop-ink, var(--pf-photo-ink));
+}
+
+.pf-hero__photo {
+	position: absolute;
+	inset: 0;
+	z-index: -2;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pf-hero::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: linear-gradient(to top, var(--pf-photo-shade) 30%, transparent 85%);
+}
+
+/* A member's backdrop shades the photo in their colour, deep enough that its ink reads. */
+.pf[style*='--pf-backdrop:'] .pf-hero::after {
+	background: linear-gradient(
+		to top,
+		color-mix(in srgb, var(--pf-backdrop) 88%, transparent) 35%,
+		color-mix(in srgb, var(--pf-backdrop) 20%, transparent) 90%
+	);
+}
+
+.pf-hero__body {
+	display: grid;
+	align-content: end;
+	justify-items: start;
+	gap: 0.6rem;
+	min-height: inherit;
+	padding: var(--pf-pad);
+}
+
+.pf-avatar {
+	display: grid;
+	place-items: center;
+	width: 6rem;
+	height: 6rem;
+	margin: 0 0 0.4rem;
+	overflow: hidden;
+	border: 3px solid var(--pf-photo-ink);
+	border-radius: 50%;
+	background: var(--sl-color-gray-6);
+}
+
+.pf-avatar__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.pf-avatar__letter {
+	font-size: 2.5rem;
+	font-weight: 700;
+}
+
+.pf-name {
+	margin: 0;
+	max-width: 100%;
+	font-size: clamp(2rem, 5vw, 3.25rem);
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+	overflow-wrap: break-word;
+	min-width: 0;
+	color: inherit;
+	text-shadow: 0 1px 12px var(--pf-photo-shade);
+}
+
+.pf-status,
+.pf-bio {
+	margin: 0;
+	max-width: 36rem;
+	color: inherit;
+}
+
+.pf-status,
+.pf-bio {
+	overflow: clip;
+	overflow-wrap: anywhere;
+}
+
+.pf-status {
+	font-weight: 600;
+}
+
+.pf-bio {
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+/* Badges: what the member has done or joined, each in its own colour. */
+.pf-badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0.2rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pf-tag {
+	--pf-tag: var(--pf-photo-ink);
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.65rem;
+	border: 1px solid color-mix(in srgb, var(--pf-tag) 55%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--pf-tag) 22%, var(--pf-photo-glass-strong));
+	color: var(--pf-photo-ink);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.pf-tag svg {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	color: var(--pf-tag);
+}
+
+.pf-tag--kbve {
+	--pf-tag: var(--pf-accent, var(--pf-tag-kbve));
+}
+.pf-tag--discord {
+	--pf-tag: var(--pf-tag-discord);
+}
+.pf-tag--live {
+	--pf-tag: var(--pf-tag-live);
+}
+.pf-tag--game {
+	--pf-tag: var(--pf-tag-game);
+}
+.pf-tag--forum {
+	--pf-tag: var(--pf-tag-forum);
+}
+
+.pf-tag--live svg {
+	animation: pf-live 1.6s ease-in-out infinite;
+}
+
+@keyframes pf-live {
+	50% {
+		opacity: 0.35;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pf-tag--live svg {
+		animation: none;
+	}
+}
+
+/* Links, one tap each: the linktree row. */
+.pf-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0.6rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pf-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 1px solid color-mix(in srgb, var(--pf-photo-ink) 35%, transparent);
+	border-radius: 999px;
+	background: var(--pf-photo-glass);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--pf-photo-ink);
+	text-decoration: none;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.pf-link:hover,
+.pf-link:active {
+	border-color: var(--pf-photo-ink);
+	background: var(--pf-photo-glass-strong);
+}
+
+.pf-hero a:focus-visible {
+	outline-color: var(--pf-photo-ink);
+}
+
+.pf-link--member {
+	border-color: var(--pf-accent, color-mix(in srgb, var(--pf-photo-ink) 35%, transparent));
+	background: var(--pf-accent, var(--pf-photo-glass));
+	color: var(--pf-accent-ink, var(--pf-photo-ink));
+}
+
+.pf-link--member:hover,
+.pf-link--member:active {
+	border-color: var(--pf-accent-ink, var(--pf-photo-ink));
+	background: color-mix(in srgb, var(--pf-accent, var(--pf-photo-glass-strong)) 85%, var(--pf-accent-ink, transparent));
+}
+
+.pf-link__handle {
+	font-weight: 400;
+	opacity: 0.8;
+}
+
+/* At a glance */
+.pf-aside {
+	display: grid;
+	align-content: start;
+}
+
+.pf-aside > .pf-stats {
+	border-bottom: 1px solid var(--bento-hairline);
+}
+
+.pf-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1px;
+	margin: 0;
+	background: var(--bento-hairline);
+}
+
+.pf-stat {
+	display: grid;
+	gap: 0.2rem;
+	padding: 1.1rem var(--pf-pad);
+	background: var(--bento-cell-bg);
+}
+
+.pf-stat--wide,
+.pf-stat:nth-child(odd):has(+ .pf-stat--wide),
+.pf-stat:nth-child(odd):last-child {
+	grid-column: 1 / -1;
+}
+
+.pf-stat dt {
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pf-stat dd {
+	margin: 0;
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.pf-stat--wide dd {
+	font-size: 1.125rem;
+	font-variant-numeric: normal;
+}
+
+/* Activity */
+.pf-main,
+.pf-sides {
+	display: grid;
+	align-content: start;
+}
+
+.pf-main > * + *,
+.pf-sides > * + * {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.pf-cell,
+.pf-side {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+	padding: 1.5rem var(--pf-pad);
+}
+
+.pf-cell__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.pf-cell__title {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 700;
+	color: var(--sl-color-white);
+}
+
+.pf-cell__note,
+.pf-empty,
+.pf-signature {
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pf-signature {
+	font-style: italic;
+}
+
+.pf-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--sl-color-accent-high);
+}
+
+.pf-forum {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem 2rem;
+}
+
+@container pf (min-width: 40rem) {
+	.pf-forum {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.pf-forum__title {
+	margin: 0 0 0.4rem;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.pf-rows {
+	display: grid;
+}
+
+.pf .profile-forum__row {
+	display: grid;
+	gap: 0.2rem;
+	padding: 0.7rem 0;
+	border-top: 1px solid var(--bento-hairline);
+	text-decoration: none;
+}
+
+.pf .profile-forum__row-title {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	overflow: hidden;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.pf .profile-forum__row:hover .profile-forum__row-title {
+	text-decoration: underline;
+}
+
+.pf .profile-forum__row-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.9rem;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pf .profile-forum__pin {
+	margin-right: 0.4rem;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	color: var(--sl-color-accent-high);
+}
+
+.pf-chars {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pf-char {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 0.3rem 0.85rem;
+	padding: 0.85rem 0;
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.pf-char__mark {
+	display: grid;
+	place-items: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 0.5rem;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 20%, transparent);
+	font-weight: 700;
+	text-transform: uppercase;
+	color: var(--sl-color-white);
+}
+
+.pf-char__who {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.75rem;
+	min-width: 0;
+}
+
+.pf-char__who strong {
+	color: var(--sl-color-white);
+}
+
+.pf-char__who span {
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* Side cells */
+.pf-side__title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.pf-side__name {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+	overflow-wrap: anywhere;
+	color: var(--sl-color-white);
+}
+
+.pf-side__text {
+	margin: 0;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: var(--sl-color-gray-2);
+}
+
+.pf-side__text[hidden],
+.pf-mini[hidden] {
+	display: none;
+}
+
+.pf-live {
+	margin: 0;
+	font-weight: 600;
+	color: var(--kbve-status-critical);
+}
+
+.pf-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.pf-chips li {
+	padding: 0.2rem 0.65rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-2);
+}
+
+.pf-chips--roles li {
+	border-color: color-mix(in srgb, var(--pf-accent, var(--pf-tag-discord)) 45%, transparent);
+	background: color-mix(in srgb, var(--pf-accent, var(--pf-tag-discord)) 12%, transparent);
+	color: var(--sl-color-white);
+}
+
+.pf-mini {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.pf-mini dt {
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+.pf-mini dd {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.pf-wallet:empty {
+	display: none;
+}
+
+.pf-wallet,
+.pf-ad {
+	margin-top: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pf-link {
+		transition: none;
+	}
+}

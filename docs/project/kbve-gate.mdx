@@ -12,19 +12,19 @@ tags:
 key: kbve_gate
 pipeline: docker
 app_name: kbve-gate
-version: "0.1.9"
+version: "0.1.16"
 source_path: services/api/gate
 version_toml: services/api/gate/version.toml
 version_target: services/api/gate/Cargo.toml
 runner: ubuntu-latest
-image: kbve/kbve-gate
+image: ghcr.io/kbve/kbve/kbve-gate
 deployment_yamls:
-    - apps/kube/monitoring/manifests/grafana-gate-deployment.yaml
-    - apps/kube/argocd/manifests/argocd-gate-deployment.yaml
-    - apps/kube/storage/manifests/longhorn-gate-deployment.yaml
-    - apps/kube/forgejo/manifest/forgejo-gate-deployment.yaml
-    - apps/kube/studio/manifests/studio-gate-deployment.yaml
-    - apps/kube/windmill/manifest/windmill-gate-deployment.yaml
+    - kube/monitoring/manifests/grafana-gate-deployment.yaml
+    - kube/argocd/manifests/argocd-gate-deployment.yaml
+    - kube/storage/manifests/longhorn-gate-deployment.yaml
+    - kube/forgejo/manifests/forgejo-gate-deployment.yaml
+    - kube/studio/manifests/studio-gate-deployment.yaml
+    - kube/windmill/manifests/windmill-gate-deployment.yaml
 has_test: false
 author: h0lybyte
 license: KBVE
@@ -44,11 +44,11 @@ next: false
 jsonld:
     faq:
         - question: What is KBVE Gate?
-          answer: KBVE Gate is a thin authentication reverse-proxy built on the kbve crate's feature-gated gate module. It runs as a sidecar in front of an internal service so the upstream binds localhost and only the gate is exposed, fronting tools like n8n, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio.
+          answer: KBVE Gate is a thin authentication reverse-proxy built on the kbve crate's feature-gated gate module. It runs as a sidecar in front of an internal service so the upstream binds localhost and only the gate is exposed, fronting tools like Windmill, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio.
         - question: How does KBVE Gate authenticate requests?
-          answer: The gate accepts a Supabase JWT from an Authorization Bearer header, an sb-access-token or kbve_gate cookie, or an access_token query param. After the JWT validates it applies an authz policy — jwt-only lets any valid JWT pass, while is_staff requires forum.is_staff(sub) to return true.
+          answer: The gate accepts a Supabase JWT from an Authorization Bearer header, an sb-access-token or kbve_gate cookie, an access_token form post from the login page, or an access_token query param (the login page may use either until every gate takes the post), verifying HS256 and, when a JWKS URI is known, ES256. After the JWT validates it applies an authz policy — jwt-only lets any valid JWT pass, while is_staff requires a PostgREST RPC (forum.is_staff by default) to return true.
         - question: How does KBVE Gate handle cross-subdomain login?
-          answer: Because the KBVE session lives in the browser's IndexedDB, a cross-subdomain navigation carries no token, so the gate does a login bounce — it 302s unauthed navigations to GATE_LOGIN_REDIRECT, the login page returns with access_token, and the gate validates it and sets a kbve_gate cookie scoped to GATE_COOKIE_DOMAIN.
+          answer: Because the KBVE session lives in the browser's IndexedDB, a cross-subdomain navigation carries no token, so the gate does a login bounce — it 302s unauthed navigations to GATE_LOGIN_REDIRECT, the login page returns the token to the page that was asked for (as a form post, or as access_token in the URL until every gate takes the post), and the gate validates it and sets a kbve_gate cookie scoped to GATE_COOKIE_DOMAIN.
 bento:
     badge: docker · networking · auth
     title: Supabase JWT auth
@@ -57,14 +57,11 @@ bento:
         A thin authentication reverse-proxy built on the kbve crate's
         feature-gated gate module. It runs as a sidecar in front of an internal
         service so the upstream binds localhost and only the gate is exposed —
-        fronting n8n, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio.
+        fronting Windmill, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/api/gate
-          primary: true
-          external: true
         - label: Auth
           href: "#auth"
+          primary: true
         - label: Deployment
           href: "#deploy"
     aside:
@@ -81,7 +78,7 @@ bento:
     stats:
         - { label: App, value: kbve-gate, icon: box }
         - { label: Built on, value: 'kbve gate module', icon: rust }
-        - { label: Image, value: kbve/kbve-gate, icon: package }
+        - { label: Image, value: kbve-gate, icon: package }
         - { label: Auth, value: Supabase JWT, icon: key }
     features:
         - title: JWT + authz policy
@@ -98,15 +95,19 @@ bento:
           body: Injects basic-auth, bearer tokens, or a trusted user header so gated tools trust the gate-authed staff user.
         - title: Fronts the toolchain
           icon: network
-          body: Guards n8n, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio behind one auth model.
+          body: Guards Windmill, Grafana, Longhorn, ArgoCD, Forgejo, and Supabase Studio behind one auth model.
     related:
-        - title: Edge
-          href: /project/edge/
-          copy: KBVE edge service tier.
-          icon: network
-        - title: API
-          href: /project/api/
-          copy: The KBVE core API the gate protects access patterns around.
+        - title: kbve crate
+          href: /project/kbve-crate/
+          copy: Holds the feature-gated gate module this binary wraps.
+          icon: rust
+        - title: Jedi
+          href: /project/jedi-crate/
+          copy: Supplies the HS256 + ES256/JWKS verifier the gate checks tokens with.
+          icon: key
+        - title: Kilobase
+          href: /project/kilobase/
+          copy: The Supabase stack whose JWTs and PostgREST staff RPC the gate trusts.
           icon: server
     features_eyebrow: What it gives you
     features_heading: Features
@@ -116,19 +117,27 @@ bento:
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 import { Aside, Steps } from '@astrojs/starlight/components';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="auth" eyebrow="Access" heading="Auth & configuration">
 
 The gate accepts a Supabase JWT from an `Authorization: Bearer` header, an
-`sb-access-token` / `kbve_gate` cookie, or a `?access_token=` query param.
-After the JWT validates it applies an authz policy:
+`sb-access-token` / `kbve_gate` cookie, a form post from the login page, or an
+`?access_token=` query param. The login page may use either of the last two until
+every gate runs a version that takes the post; `gate_url_token_total` counts the
+query param's use.
+Tokens are verified as HS256 and, when a JWKS URI is known (set directly or
+derived from `SUPABASE_URL`), ES256. After the JWT validates it applies an
+authz policy:
 
 - `jwt-only` — any valid Supabase JWT passes.
-- `is_staff` — `forum.is_staff(sub)` must return true. The gate mints a
-  short-lived `service_role` JWT from `SUPABASE_JWT_SECRET` to call PostgREST,
-  so the stale stored service-key is never used.
+- `is_staff` — `forum.is_staff(sub)` must return true (schema and RPC are
+  configurable; Studio's gate asks `authz.is_superadmin`). The answer is cached
+  for `GATE_STAFF_TTL_SECS`. The gate mints a short-lived `service_role` JWT
+  from `SUPABASE_JWT_SECRET` to call PostgREST, so the stale stored service-key
+  is never used.
 
 ### Configuration
 
@@ -139,15 +148,27 @@ After the JWT validates it applies an authz policy:
 | `GATE_UPSTREAM_PREFIX` | — | path prefix prepended to every upstream request (Grafana sub-path) |
 | `GATE_UPSTREAM_CA_CERT_PATH` | — | CA bundle to trust an HTTPS upstream (ArgoCD TLS) |
 | `GATE_AUTHZ` | `is_staff` | `is_staff` or `jwt-only` |
-| `GATE_STAFF_SCHEMA` | `forum` | Postgres schema holding `is_staff` |
+| `GATE_STAFF_SCHEMA` | `forum` | Postgres schema holding the staff RPC |
+| `GATE_STAFF_RPC` | `is_staff` | RPC name, e.g. `is_superadmin` |
+| `GATE_STAFF_TTL_SECS` | `30` | staff-check cache TTL |
 | `GATE_UPSTREAM_BASIC` | — | `Basic <b64>` injected downstream |
 | `GATE_UPSTREAM_BEARER` | — | `Authorization: Bearer <token>` injected downstream (ArgoCD apiKey) |
 | `GATE_FORWARD_USER_HEADER` / `GATE_FORWARD_USER_VALUE` | — | trusted identity header injected downstream (Grafana auth-proxy) |
 | `GATE_LOGIN_REDIRECT` | — | 302 target for unauthed browser navigations |
 | `GATE_COOKIE_DOMAIN` | — | domain scope for the minted session cookie (e.g. `.kbve.com`) |
 | `GATE_EXTERNAL_BASE` | — | public origin for `redirect_to` (e.g. `https://supabase.kbve.com`); required behind a proxy that rewrites `Host` or drops `X-Forwarded-Proto` |
+| `GATE_METRICS_PORT` | `9090` | port for the Prometheus `/metrics` endpoint |
+| `GATE_JWKS_URI` | derived from `SUPABASE_URL` | JWKS for ES256 tokens |
+| `GATE_WINDMILL_WORKSPACE` / `GATE_WINDMILL_TOKEN_TTL_SECS` | — / `43200` | Windmill session bridge |
 | `SUPABASE_JWT_SECRET` | — | required |
 | `SUPABASE_URL` | — | required for `is_staff` (direct PostgREST) |
+| `SUPABASE_ANON_KEY` | — | PostgREST `apikey` for the staff RPC; falls back to the minted `service_role` bearer |
+| `SUPABASE_JWT_ISSUER` | — | pins the accepted token issuer when set |
+| `WINDMILL_SUPERADMIN_TOKEN` | — | enables the Windmill session bridge |
+
+The gate answers `/healthz` itself; `/metrics` on `GATE_METRICS_PORT` exports
+`gate_auth_total`, `gate_upstream_responses_total` and
+`gate_upstream_duration_seconds`.
 
 </BentoProse>
 
@@ -160,11 +181,13 @@ navigation carries no token. The gate completes auth with a bounce:
 
 1. Unauthed navigation to a gated host → `302` to
    `GATE_LOGIN_REDIRECT?redirect_to=<original URL>`.
-2. The login page, once a session exists, returns the browser to
-   `redirect_to?access_token=<jwt>`.
-3. The gate validates the token, sets a `kbve_gate` cookie scoped to
-   `GATE_COOKIE_DOMAIN`, and `302`s to a clean URL. Subsequent requests carry
-   the cookie.
+2. The login page, once a session exists, returns the token to `redirect_to` in
+   one of two forms: a form post with an `access_token` field, so no URL holds
+   it, or `redirect_to?access_token=<jwt>`. An older gate takes only the second.
+3. The gate takes the post only from the origin of `GATE_LOGIN_REDIRECT`. It
+   validates the token, sets a `kbve_gate` cookie scoped to
+   `GATE_COOKIE_DOMAIN`, and redirects to the URL without the token (`303` after
+   a post, `302` otherwise). Subsequent requests carry the cookie.
 
 </Steps>
 
@@ -176,17 +199,17 @@ so the token can never be handed to a foreign origin.
 `access_token` already in the query is dropped rather than echoed back.
 
 `redirect_to` is otherwise derived from `Host` + `X-Forwarded-Proto`. A gate
-behind a second reverse proxy can see neither: Supabase Studio sits behind Kong,
-which without `preserve_host` sends `Host: studio-gate:5678` and stamps
-`X-Forwarded-Proto: http` for its own plaintext listener. The gate then emits
-`http://studio-gate:5678/...`, the login page rejects it, and the user lands on
-the homepage instead of the gated host.
+behind a second reverse proxy can see neither: Supabase Studio's gate is
+reached through the in-cluster Supabase gateway, so the `Host` and scheme it
+sees can be that proxy's (`http://studio-gate:5678/...`). The login page
+rejects such a target, and the user lands on the homepage instead of the gated
+host.
 
 `GATE_EXTERNAL_BASE` pins the public origin and bypasses both headers. It is set
 on studio, grafana, argo, longhorn, and windmill so no future proxy change can
 break the bounce. A bad value fails at boot rather than at login. **Forgejo
 deliberately leaves it unset** — it serves `forgejo.kbve.com`, `git.kbve.com`,
-and the DNS-only `direct.git.kbve.com` from one route, so pinning one origin
+and the DNS-only `direct.git.kbve.com` through one gate, so pinning one origin
 would bounce every login away from the other two. When the value is unset and
 the derived target is not https on a public hostname, the gate logs a warning
 naming this env var.
@@ -198,16 +221,19 @@ naming this env var.
 Two shapes depending on whether the upstream is in the same pod:
 
 - **Sidecar** — the gate shares a pod with the upstream, which binds
-  `127.0.0.1`. Used when the workload is ours to edit (n8n).
+  `127.0.0.1`. Used when the workload is ours to edit; none is deployed today.
 - **Standalone** — the gate is its own `Deployment` + `Service` + `HTTPRoute`
   and proxies a separate in-cluster `Service`. Used for Helm- or
-  operator-managed upstreams we don't own (Grafana, Longhorn, ArgoCD).
+  operator-managed upstreams we don't own (Windmill, Grafana, Longhorn, ArgoCD,
+  Forgejo, Supabase Studio). These are the six deployments today.
 
-### n8n (sidecar)
+### Windmill (standalone)
 
-The first consumer fronts n8n: n8n moves to `127.0.0.1:5681`, the gate owns the
-Service port `5678`, and `n8n.kbve.com` routes through it so the panel stays
-staff-only.
+`windmill.kbve.com` → standalone gate in `windmill` → `windmill-app:8000`. The
+Windmill Helm chart owns the app `Deployment`, so the gate cannot be a sidecar.
+When a Windmill superadmin token is configured, the gate's Windmill bridge
+provisions the gate-authed staff user in Windmill (adding them to
+`GATE_WINDMILL_WORKSPACE`) and injects a per-user impersonation token upstream.
 
 ### Grafana (standalone)
 
@@ -227,18 +253,33 @@ the gate's `is_staff` is the only auth in front of the panel.
 
 `argo.kbve.com` → standalone gate in `argocd` → `argocd-server:443` over HTTPS
 (`GATE_UPSTREAM_CA_CERT_PATH` trusts the `argocd-server-tls` CA). ArgoCD keeps
-its own login, so the gate injects an admin apiKey as `GATE_UPSTREAM_BEARER`
-(synced by ESO from the `argocd-auth` secret) on every request — the SPA then
+its own login, so the gate injects the `kbve-dashboard` account's apiKey as
+`GATE_UPSTREAM_BEARER` (secret `argocd-gate-dashboard-token`) on every request —
+that account may view and sync applications, nothing else. The SPA then
 authenticates as that account instead of redirecting to ArgoCD's login.
 
 ### Forgejo (standalone)
 
-`forgejo.kbve.com` → standalone gate in `forgejo` → `forgejo-http:3000`.
-The gate enforces `is_staff` authz while API and git operations (e.g., `/api/`,
-`/v2/`, `/KBVE/`) bypass the gate for token-based auth. Forgejo is configured
-with OAuth/OIDC to use Supabase as the identity provider, enabling automatic
-account creation and login for authenticated staff users.
+`forgejo.kbve.com`, `git.kbve.com` and `direct.git.kbve.com` → standalone gate
+in `forgejo` → `forgejo-http:3000`. The web UI goes through the gate's
+`is_staff` check; the HTTPRoute sends `/api/`, `/v2/`, `/-/`, `/KBVE/`,
+`/user/login` and `/user/oauth2/` straight to Forgejo, so token auth, git and
+LFS traffic, and Forgejo's own "Sign in with KBVE" OAuth handshake never meet
+the gate.
+
+### Supabase Studio (standalone)
+
+`supabase.kbve.com` → the Supabase gateway's catch-all route → standalone gate
+in `kilobase` → `studio:3000`, with
+`GATE_STAFF_SCHEMA=authz` and `GATE_STAFF_RPC=is_superadmin`, so only
+superadmins reach Studio.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

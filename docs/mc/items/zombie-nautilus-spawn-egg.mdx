@@ -1,0 +1,46 @@
+---
+title: Zombie Nautilus Spawn Egg
+template: splash
+description: |
+    Minecraft Zombie Nautilus Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Zombie Nautilus Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1184
+    ref: zombie_nautilus_spawn_egg
+    slug: zombie-nautilus-spawn-egg
+    content_rev: 1
+    display_name: Zombie Nautilus Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The zombie nautilus spawn egg summons a zombie nautilus, the undead version of the nautilus. It is only available in Creative mode or through commands. The mob arrives untamed and neutral, and never with a rider, unlike the drowned-ridden ones found in the wild. Spawn it in a warm ocean and you get the coral variant. The egg also works on spawners.
+        lore: |
+            A drowned shell that came back for one more swim.
+    faq:
+        -   question: How do I get a zombie nautilus spawn egg?
+            answer: |
+                Creative mode or commands only. In Creative you can also pick-block an existing zombie nautilus.
+        -   question: Does it come with a drowned rider?
+            answer: |
+                No. Eggs never spawn a zombie nautilus with riders, so it is free to approach.
+        -   question: Why does mine look different?
+            answer: |
+                Spawning it in a warm ocean gives the coral variant. Elsewhere you get the standard look.
+        -   question: Is it tame when it spawns?
+            answer: |
+                No. It spawns untamed and neutral, and has to be tamed before you can ride it.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

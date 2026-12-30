@@ -1,6 +1,6 @@
-import type { ThemeOverride } from '@kbve/rn/ui';
+import type { ThemeOverride } from '@kbve/astro/ui';
 
-// Maps jobboard's quest-violet + loot-amber palette onto @kbve/rn tokens so
+// Maps jobboard's quest-violet + loot-amber palette onto the shared tokens so
 // shared (theme-aware) primitives render in jobboard's colors, not Royal Gold.
 export const jobboardTheme: ThemeOverride = {
 	color: {

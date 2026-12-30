@@ -1,26 +1,126 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# discord.sh. The site's API is services/ballot, at /api/v1/ballot.
+#
+#   web/        Astro/Starlight front end, builds static to web/dist
+#   web/server/ the axum that serves that build, discordsh-web
+#   bot/        the Discord bot, a project of its own
 layer: 'application'
 language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*',
+        ]
 
 tasks:
-    e2e:
-        script: "docker rm -f discordsh-web-e2e-test 2>/dev/null || true; lsof -ti:4322 | xargs kill -9 2>/dev/null || true; sleep 1; echo 'port 4322 released' && E2E_PORT=4323 moon run discordsh-web-e2e:e2e-mock"
-        deps:
+    build:
+        command: 'astro build --root web'
+        toolchains: ['node']
+        inputs:
             [
-                'discordsh-api:test',
-                'discordsh-api:container',
-                'discordsh-web-e2e:e2e-docker',
+                'web/src/**/*',
+                'web/public/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
             ]
+        outputs: ['web/dist']
+
+    # Writes web/.astro/types.d.ts, where the `virtual:starlight/*` module
+    # declarations come from. `build` does this itself; `check` does not.
+    sync:
+        command: 'astro sync --root web'
+        toolchains: ['node']
         inputs:
-            - '**/*'
-            - '!**/*.md'
-        options:
-            runFromWorkspaceRoot: true
-    container:
-        deps: ['discordsh-api:container']
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['web/.astro']
+
+    check:
+        command: 'astro check --root web'
+        toolchains: ['node']
+        deps: ['~:sync']
         inputs:
-            - '**/*'
-            - '!**/*.md'
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'web/.astro/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+
+    # `astro check --root web` does not reach the Playwright suite, so it gets
+    # its own pass.
+    typecheck:
+        command: 'tsc --noEmit -p web/e2e/tsconfig.json'
+        toolchains: ['node']
+        inputs: ['web/e2e/**/*.ts', 'web/e2e/tsconfig.json', '@group(packages)']
+
+    e2e:
+        command: 'playwright test --config=web/e2e/playwright.config.ts'
+        toolchains: ['node']
+        inputs: ['web/e2e/**/*']
         options:
             cache: false
+
+    # ── web server ───────────────────────────────────────────────────────
+    #
+    # The axum that serves web/dist in the image. Rust tasks in a project whose
+    # `language` is typescript, which is fine: moon resolves toolchains per
+    # task.
+
+    lint:
+        command: 'cargo clippy -p discordsh-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'web/server/src/**/*',
+                'web/server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    test:
+        command: 'cargo test -p discordsh-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'web/server/src/**/*',
+                'web/server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    # Serves web/dist on 4321, the port the image exposes and the port
+    # web/e2e/playwright.config.ts starts for its suite. Depends on the
+    # build: the server refuses to start without a dist to serve, which is the
+    # behaviour that catches a mis-built image and here catches a forgotten
+    # build.
+    server-dev:
+        command: 'cargo run -p discordsh-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/discordsh/web/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

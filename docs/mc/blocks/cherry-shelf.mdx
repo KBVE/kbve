@@ -1,0 +1,61 @@
+---
+title: Cherry Shelf
+template: splash
+description: |
+    Minecraft Cherry Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Cherry Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 182
+    ref: cherry_shelf
+    slug: cherry-shelf
+    content_rev: 1
+    display_name: Cherry Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: cherry_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Cherry Shelf is a decorative block that stores and displays up to three item stacks on its face, like an item frame with slots. Its recipe takes stripped cherry logs. It breaks by hand, but an axe is fastest, and it can be waterlogged. As an Overworld wood it burns and can fuel a furnace.
+        lore: |
+            Blossom pink, with room for three small treasures.
+    faq:
+        -   question: How do you craft a Cherry Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with stripped cherry logs, leaving the middle row empty. That yields six shelves.
+        -   question: How many items can a Cherry Shelf hold?
+            answer: |
+                Three stacks, one per slot. A slot takes a full stack of a stackable item or a single non-stackable one. Using the shelf swaps your main-hand item with the slot you aimed at.
+        -   question: What does a Cherry Shelf do under a note block?
+            answer: |
+                Placed beneath a note block, any shelf makes it play a bass sound.
+        -   question: Can a Cherry Shelf be used as fuel?
+            answer: |
+                Yes. It is an Overworld wood shelf, so it burns and works in a furnace, smelting 1.5 items per shelf.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

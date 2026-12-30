@@ -98,7 +98,10 @@ test.describe('RareIcon catalog API', () => {
 	test('individual icon json contains SVG variants and attribution data', async ({
 		request,
 	}) => {
-		const response = await request.get('/api/icons/python.json/');
+		// No trailing slash. The site is `trailingSlash: 'always'`, which is a
+		// statement about pages; `python.json` is a file, and asking the server
+		// for it as a directory is a 404 against anything serving the build.
+		const response = await request.get('/api/icons/python.json');
 		expect(response.status()).toBe(200);
 		expect(response.headers()['content-type']).toContain(
 			'application/json',

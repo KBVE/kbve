@@ -1,0 +1,82 @@
+---
+title: ChuckRPG — the first-person RPG at chuckrpg.com/play
+description: A first-person RPG drawn as a PlayStation would, in the browser on WebGL2. One image holds the page and the zone server that shares its valley between players.
+sem: 1
+sidebar:
+    label: ChuckRPG game
+    order: 31
+tags:
+    - game
+    - docker
+key: psx
+pipeline: docker
+app_name: psx
+version: "0.1.66"
+source_path: apps/chuckrpg/game
+version_toml: apps/chuckrpg/game/zone/version.toml
+version_target: apps/chuckrpg/game/zone/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/psx
+deployment_yaml: kube/chuckrpg/manifests/psx.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: application
+    environment: beta
+    tier: server
+    owner: h0lybyte
+    criticality: low
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+bento:
+    title: ChuckRPG
+    accent: a first-person RPG
+    lede: >-
+        Dungeons, a valley and a village, drawn as a PlayStation would, in the
+        browser. The valley can be shared with other players.
+    ctas:
+        - label: Release
+          href: "#release"
+---
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+<BentoDoc data={frontmatter.bento}>
+
+<BentoProse id="what" heading="What it is">
+
+`apps/chuckrpg/game` is a three.js game on WebGL2. It plays alone in the browser; with
+`Play online` on in its settings, as it is unless turned off, and a KBVE sign-in, players see each other
+in the valley. `sim/` is what they walk by, native in `zone/` and as wasm in the
+page.
+
+</BentoProse>
+
+<BentoProse id="release" heading="Release">
+
+One image holds the page (`/play/`) and the zone (`/play/ws`), as each refuses the
+other when their valleys differ. Raise the version with
+`moon run version-sync:sync -- bump psx <version>`.
+
+The models are in Git LFS, which CI cannot read. The image is built with the copy
+in the package registry that `apps/chuckrpg/game/models.toml` names, and the build stops if
+any of them is not the one in git. After a model changes, raise that version and
+run `sh apps/chuckrpg/game/models.sh publish`.
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

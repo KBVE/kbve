@@ -1,0 +1,114 @@
+---
+title: RareIcon on Steam
+description: Wishlist RareIcon on Steam, or try the free demo on Windows, Linux and macOS. A 2D pixel-art fantasy RPG in a kingdom that keeps its own hours.
+ogTitle: "RareIcon on Steam: a pixel-art kingdom that keeps its own hours"
+ogDescription: "Gather, craft and fight around Rareford with your companions. Wishlist RareIcon on Steam or try the free demo."
+template: splash
+sidebar:
+  label: Steam
+  order: 0
+---
+
+import SocialBar from '@/components/social/SocialBar.astro';
+import SteamCard from '@/components/social/SteamCard.astro';
+import { callings, capital, lobby, mode, modes, professions, series, spell, steam, warSim, word } from '@/lib/facts';
+
+export const lower = (names) => names.map((name) => name.toLowerCase());
+
+export const modeNote = (m) =>
+	m.ref === 'lobby'
+		? `${m.note} ${capital(spell(lobby.fewest))} to ${spell(lobby.most)} seats.`
+		: m.ref === 'war'
+			? `${m.note.slice(0, -1)}: ${spell(warSim.squads)} squads of ${spell(warSim.bodies)} a side under ${spell(warSim.generals)} generals, and you command from a god view.`
+			: m.note;
+
+<div class="not-content ri-pg ri-steam" id="_top" tabindex="-1">
+
+<section class="ri-pg__hero" aria-labelledby="ri-steam-title">
+	<div class="ri-pg__hero-text">
+		<h1 id="ri-steam-title">RareIcon on Steam</h1>
+		<p class="ri-pg__lede">A pixel-art kingdom that keeps its own hours. Wishlist it, or play the free demo.</p>
+		<div class="ri-pg__actions">
+			<a class="ri-pg__btn ri-pg__btn--primary" href={steam.full.store} target="_blank" rel="noopener">Wishlist on Steam</a>
+			<a class="ri-pg__btn" href="/guides/steam-demo/">Install the demo</a>
+		</div>
+	</div>
+	<figure class="ri-pg__figure ri-pg__hero-art">
+		<img src="/assets/steam/rareicon_library_header_920_x_430px.webp" alt="RareIcon key art: the wordmark over a pixel-art forest turning from grey to autumn" width="920" height="430" fetchpriority="high" decoding="async" />
+		<figcaption>The Steam library art.</figcaption>
+	</figure>
+</section>
+
+<section class="ri-pg__section ri-steam__play" aria-labelledby="ri-steam-play">
+	<div class="ri-pg__split-text">
+		<h2 id="ri-steam-play">Gather, craft, fight around Rareford</h2>
+		<p class="ri-pg__intro">Rareford is the kingdom’s capital. Days, seasons and years run on a clock that starts at Day 1, Spring, Year 1.</p>
+		<dl class="ri-pg__facts">
+			<div><dt>Companions</dt><dd>They walk with you, and they fight with you.</dd></div>
+			<div><dt>Professions</dt><dd>{capital(series(lower(professions)))}.</dd></div>
+			<div><dt>Callings</dt><dd>{capital(series(lower(callings), 'or'))}.</dd></div>
+		</dl>
+	</div>
+	<figure class="ri-pg__figure">
+		<img src="/assets/screens/demonic-slime-720.webp" alt="The player and a companion in a fight on a grass path, the Demonic Slime’s health card above them" width="720" height="540" loading="lazy" decoding="async" />
+		<figcaption>10:49, Day 1 of Spring, Year 1: a Demonic Slime takes its first hits near Rareford.</figcaption>
+	</figure>
+</section>
+
+<section class="ri-pg__section ri-steam__modes" aria-labelledby="ri-steam-modes">
+	<h2 id="ri-steam-modes">{capital(spell(modes.length))} ways into the world</h2>
+	<dl class="ri-pg__rows">
+		{modes.map((m) => <div><dt>{m.name}</dt><dd>{modeNote(m)}{m.ref === 'lobby' && <> <a href="/lobbies/">See the open rooms</a>.</>}</dd></div>)}
+	</dl>
+</section>
+
+<section class="ri-pg__section ri-steam__where" aria-labelledby="ri-steam-where">
+	<h2 id="ri-steam-where">Where it runs</h2>
+	<table class="ri-pg__table">
+		<thead>
+			<tr><th scope="col">Build</th><th scope="col">Platforms</th><th scope="col">Status</th></tr>
+		</thead>
+		<tbody>
+			<tr><th scope="row">The full game, <a href={steam.full.store} target="_blank" rel="noopener noreferrer">Steam app {steam.full.appId}</a></th><td>Steam</td><td>Coming soon, open to wishlists</td></tr>
+			<tr><th scope="row">The demo, <a href={steam.demo.store} target="_blank" rel="noopener noreferrer">Steam app {steam.demo.appId}</a></th><td>{steam.demo.platforms.join(', ')}</td><td>{steam.demo.free ? 'Free' : 'Paid'}</td></tr>
+			<tr><th scope="row">In the browser</th><td>Your browser, at <a href="/play/">rareicon.com/play</a></td><td>No install.{mode('war').browser ? '' : ` ${word('front.war_hint').slice(0, -1)}, so it is not here`}</td></tr>
+		</tbody>
+	</table>
+</section>
+
+<section class="ri-pg__band ri-steam__again" aria-labelledby="ri-steam-again">
+	<div class="ri-pg__band-inner">
+		<div class="ri-pg__band-text">
+			<h2 id="ri-steam-again">Put Rareford on your wishlist</h2>
+			<p class="ri-pg__intro">Every wishlist tells Steam the game matters. It takes thirty seconds.</p>
+			<div class="ri-pg__actions">
+				<a class="ri-pg__btn ri-pg__btn--primary" href={steam.full.store} target="_blank" rel="noopener">Wishlist on Steam</a>
+				<a class="ri-pg__btn" href="/guides/steam-demo/">Install the demo</a>
+			</div>
+			<ul class="ri-pg__links">
+				<li>Read the <a href="https://kbve.com/journal/">dev journal on kbve.com</a></li>
+				<li>Talk patches on <a href="https://kbve.com/discord/">Discord</a></li>
+			</ul>
+		</div>
+		<SteamCard
+			appId="2238370"
+			slug="RareIcon"
+			name="RareIcon"
+			blurb="A 2D pixel-art fantasy RPG in a kingdom that keeps its own hours. Gather, craft and fight around Rareford with your companions."
+			status="Coming soon"
+			platforms="Windows, Linux, macOS"
+			image="/assets/steam/rareicon_card_368x172.webp"
+			class="ri-steam-widget"
+		/>
+	</div>
+	<div class="ri-pg__band-inner ri-pg__social">
+		<SocialBar
+			variant="cards"
+			exclude={['steam']}
+			ariaLabel="RareIcon community channels"
+			utmCampaign="steam-page"
+		/>
+	</div>
+</section>
+
+</div>

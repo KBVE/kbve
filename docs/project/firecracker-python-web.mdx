@@ -15,16 +15,15 @@ key: firecracker_python_web
 pipeline: docker
 app_name: firecracker-python-web
 version: "0.1.0"
-version_toml: packages/docker/firecracker/python/web/version.toml
 source_path: packages/docker/firecracker/python/web
 runner: ubuntu-latest
 image: kbve/firecracker-python-web
 deployment_yamls:
-    - apps/kube/firecracker/manifests/firecracker-web-rootfs-stage.yaml
+    - kube/firecracker/manifests/firecracker-web-rootfs-stage.yaml
 has_test: false
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: application
     environment: prod
@@ -44,7 +43,7 @@ jsonld:
         - question: How does firecracker-python-web differ from the other Firecracker rootfs images?
           answer: alpine-python is the public quick rootfs with no network and no baked libraries, firecracker-python-net adds TAP networking, DNS, and the requests stack for short-lived staff VMs, and firecracker-python-web additionally bakes the FastAPI server stack for long-lived endpoints submitted through the dashboard IDE.
         - question: How is the firecracker-python-web image built and published?
-          answer: It is a multi-stage Docker build whose final layer ships a cp entrypoint that copies /rootfs.ext4 onto the firecracker rootfs PVC. Build with nx run firecracker-python-web:container and extract; the production target pushes ghcr.io/kbve/firecracker-python-web at latest and the version tag.
+          answer: It is a multi-stage Docker build whose final layer ships a cp entrypoint that copies /rootfs.ext4 onto the firecracker rootfs PVC. Nothing builds it now; its last image is kept at ghcr.io/kbve/kbve/firecracker-python-web:0.1.0.
 bento:
     badge: docker · firecracker · python · fastapi · base-image
     title: FastAPI-ready Python rootfs for
@@ -54,10 +53,6 @@ bento:
         long-lived dashboard-IDE endpoints — baking fastapi, uvicorn, starlette,
         websockets, and the requests/httpx stack so staff VMs boot ready.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/firecracker/python/web
-          primary: true
-          external: true
         - label: Overview
           href: "#overview"
         - label: Build
@@ -106,8 +101,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, so nothing here rebuilds it. Its last image, `ghcr.io/kbve/kbve/firecracker-python-web:0.1.0`, is still staged onto the firecracker rootfs PVC by `kube/firecracker/manifests/firecracker-web-rootfs-stage.yaml`. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="Rootfs & ecosystem" heading="Overview">
 
@@ -153,8 +155,14 @@ Output: `packages/docker/firecracker/python/web/dist/python-web.ext4`.
 moon run firecracker-python-web:container-production
 ```
 
-Pushes `ghcr.io/kbve/firecracker-python-web:latest` and `:<version>`.
+This pushed to GitHub's registry. The one tag kept is the copy at `ghcr.io/kbve/kbve/firecracker-python-web:0.1.0`.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

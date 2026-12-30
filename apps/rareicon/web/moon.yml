@@ -1,29 +1,112 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# rareicon.com: astro/ builds static, server/ serves it, e2e/ drives the pair and
+# codegen/ writes what astro/ reads. The page at /play loads the game's web build,
+# which has not moved here yet, so there is no image to publish.
 layer: 'application'
 language: 'typescript'
 stack: 'frontend'
-tags: ['astro']
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{astro,chat,droid,observ,proto-zod}/package.json', '/packages/{astro,chat,droid,observ,proto-zod}/{sitemap,src}/**/*']
+    site: ['astro/src/**/*', '/schemas/i18n/locales/**/*', 'astro/astro.config.mjs', 'astro/tsconfig.json']
 
 tasks:
-    # A `proto` task used to generate ts-proto interfaces from the frozen tree
-    # into src/generated/proto, and both build and check waited on it. Nothing
-    # imported a line of it -- this app reads schemas through @kbve/proto,
-    # which tsconfig points at the Zod codegen. It produced five megabytes an
-    # invocation for types no file named, on the critical path of every build.
-    # proto-clean went with it; there is nothing left to clean.
-    proto-lint:
-        command: 'buf lint packages/data/proto'
+    # The content collection validates some 1200 icon pages against these.
+    proto:
+        command: 'node apps/rareicon/web/codegen/proto-to-zod.mjs'
         toolchains: ['node']
-        inputs: ['/packages/data/proto/**/*.proto']
+        inputs:
+            - '/schemas/proto/kbve/icon/v1/icon.proto'
+            - '/schemas/proto/kbve/common/v1/extension.proto'
+            - '/schemas/proto/kbve/common/v1/registry.proto'
+            - '/schemas/proto/kbve/type/v1/id.proto'
+            - '/schemas/proto/kbve/rareicon/v1/facts.proto'
+            - 'codegen/proto-to-zod.mjs'
+        outputs: ['astro/src/schemas/generated/icon.zod.ts', 'astro/src/schemas/generated/facts.zod.ts']
         options:
             runFromWorkspaceRoot: true
 
     build:
-        # The icon set pushes this one past the shared 4096 default.
+        command: 'astro build --root astro'
+        toolchains: ['node']
+        # After sync, not beside it: the two would write one vite cache at once.
+        deps: ['~:sync']
+        # The icon pages run past node's default heap.
         env:
             NODE_OPTIONS: '--max-old-space-size=8192'
+        inputs: ['@group(site)', '@group(packages)', 'astro/public/**/*']
+        outputs: ['astro/dist']
+
+    sync:
+        command: 'astro sync --root astro'
+        toolchains: ['node']
+        deps: ['~:proto']
+        inputs: ['@group(site)', '@group(packages)']
+        outputs: ['astro/.astro']
+
+    check:
+        command: 'astro check --root astro'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs: ['@group(site)', '@group(packages)', 'astro/.astro/**/*']
+
+    test:
+        command: 'vitest run --root astro --config vitest.config.ts'
+        toolchains: ['node']
+        deps: ['~:proto', '~:server-test']
+        inputs: ['astro/src/**/*', 'astro/vitest.config.ts', '@group(packages)']
+
+    # `astro check` does not see the Playwright suite.
+    typecheck:
+        command: 'tsc --noEmit -p e2e/tsconfig.json'
+        toolchains: ['node']
+        inputs: ['e2e/**/*.ts', 'e2e/tsconfig.json', 'astro/src/lib/play-hitches.ts']
 
     dev:
+        command: 'astro dev --root astro'
+        toolchains: ['node']
+        deps: ['~:proto']
+        preset: 'server'
+        options:
+            cache: false
+            runInCI: false
+
+    # The site as the axum serves it. The other suites drive the game, which is not here.
+    e2e:
+        command: 'playwright test --config=e2e/playwright.config.ts'
+        toolchains: ['node']
+        inputs: ['e2e/**/*']
+        options:
+            cache: false
+            runInCI: false
+
+    # The axum that serves astro/dist.
+    lint:
+        command: 'cargo clippy -p rareicon-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['server/src/**/*', 'server/Cargo.toml', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p rareicon-web'
+        toolchains: ['rust']
+        inputs: ['server/src/**/*', 'server/Cargo.toml', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    # Serves astro/dist on 4323. It refuses to start without one.
+    server-dev:
+        command: 'cargo run -p rareicon-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
         env:
-            NODE_OPTIONS: '--max-old-space-size=8192'
+            STATIC_DIR: 'apps/rareicon/web/astro/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

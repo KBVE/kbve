@@ -11,10 +11,10 @@ tags:
 key: ue_kbvexxhash
 pipeline: unreal
 plugin_name: KBVEXXHash
-plugin_path: packages/unreal/KBVEXXHash
+plugin_path: unreal/KBVEXXHash
 version: "0.8.3"
-source_path: packages/unreal/KBVEXXHash
-version_toml: packages/unreal/KBVEXXHash/version.toml
+source_path: unreal/KBVEXXHash
+version_toml: unreal/KBVEXXHash/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -47,12 +47,9 @@ bento:
         KBVE games a high-throughput hash for checksums, hash-table keys, and
         change detection.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEXXHash
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: Usage
           href: "#usage"
     aside:
@@ -73,10 +70,10 @@ bento:
     features:
         - title: xxHash 0.8.3 wrapper
           icon: key
-          body: Bundles the upstream library as a UE third-party dependency.
-        - title: Runtime module
+          body: Vendors the upstream <code>xxhash.h</code> under <code>ThirdParty/</code> and re-exports it from <code>KBVEXXHash.h</code>.
+        - title: Header-only, inlined
           icon: gears
-          body: Loads in the Default phase for use during gameplay.
+          body: Builds with <code>XXH_INLINE_ALL</code>, so the <code>XXH3</code>/<code>XXH64</code> calls inline into the caller; the runtime module itself is an empty shell.
         - title: Non-cryptographic speed
           icon: zap
           body: Optimized for throughput on checksums and lookups.
@@ -101,14 +98,23 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="usage" eyebrow="Integration" heading="Usage">
 
-Enable the `KBVEXXHash` plugin in your `.uproject` and add the `KBVEXXHash`
-module to your build dependencies to call into the wrapped hashing API from C++.
+Enable the `KBVEXXHash` plugin in your `.uproject`, add `KBVEXXHash` to your
+module's dependencies, and include `KBVEXXHash.h`. There is no KBVE-specific
+API on top: you call the upstream xxHash functions (`XXH3_64bits`, `XXH64`,
+...) directly. UEDevOps is the in-tree consumer.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

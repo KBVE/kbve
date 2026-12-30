@@ -1,0 +1,110 @@
+---
+title: Tonalztics of ralos (uncharged) | OSRS Price Data
+template: splash
+description: "Tonalztics of ralos (uncharged) is a members weapon slot item with +55 ranged strength requiring 75 Ranged. High alch: 360,000 GP."
+osrs:
+  id: 28919
+  name: Tonalztics of ralos (uncharged)
+  slug: tonalztics-of-ralos-uncharged
+  examine: A rebounding throwing weapon of devastating proportions.
+  members: true
+  icon: Tonalztics of ralos (uncharged).png
+  value: 600000
+  lowalch: 240000
+  highalch: 360000
+  limit: 8
+  material:
+    type: ancient_ranged
+    tier: high
+  equipment:
+    slot: weapon
+    weapon_type: thrown
+    attack_speed: 6
+    weight: 3
+    requirements:
+      ranged: 75
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 115
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 55
+      magic_damage: 0
+      prayer: 2
+  special_attack:
+    name: Division
+    energy_cost: 50
+    description: "Reduces the target's Defence level by 10% of their Magic level on a successful hit; stacks per hit."
+  charges:
+    material: Sunfire splinters
+    max_charges: 20000
+    charged_form: Tonalztics of ralos (charged)
+    notes: When charged the weapon strikes twice per attack with independent damage rolls.
+  drop_table:
+    sources:
+      - source: Fortis Colosseum reward chest (waves 7-12)
+        quantity: "1"
+        rarity: 1/83.61
+  related_items:
+    - item_id: 28922
+      item_name: Tonalztics of ralos (charged)
+      slug: tonalztics-of-ralos-charged
+      relationship: variant
+      description: Charged form that hits twice per attack
+    - item_id: 28924
+      item_name: Sunfire splinters
+      slug: sunfire-splinters
+      relationship: component
+      description: Charging material consumed per attack
+    - item_name: Sol Heredit
+      relationship: alternative
+      description: Final Fortis Colosseum boss tied to the weapon's drop chain
+  about: "Tonalztics of ralos (uncharged) is a Varlamore-era thrown weapon from the Fortis Colosseum that becomes a two-hit shredder when charged with Sunfire splinters."
+  market_strategy:
+    notes:
+      - Price tracks Fortis Colosseum popularity and recent buffs/nerfs to Sol Heredit drops.
+      - Sunfire splinter cost factors into the effective DPS premium versus charged form.
+  trading_tips:
+    - Buy during PvM content droughts when Colosseum runners over-supply chests.
+    - Compare uncharged + splinters total cost vs charged listing before settling either side.
+  history:
+    - date: "2024-03-20"
+      description: Released with the Varlamore expansion as a Fortis Colosseum reward.
+  properties:
+    release_date: "2024-03-20"
+    update: Varlamore
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Wield
+      - Charge
+      - Drop
+    worn_options:
+      - Remove
+      - Special Attack
+    alchable: true
+    destroy: "Drop"
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

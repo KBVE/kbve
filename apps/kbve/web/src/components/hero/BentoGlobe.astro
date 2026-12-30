@@ -1,0 +1,196 @@
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+
+	// The map data is the heavy part, so nothing is fetched until the card
+	// nears the screen, and below the widths where the card has room for the
+	// globe it is never fetched at all.
+	onMount(() => {
+		const host = document.querySelector<HTMLElement>('[data-globe]');
+		if (!host || !window.matchMedia('(min-width: 68rem)').matches) return;
+		const reduced = window.matchMedia(
+			'(prefers-reduced-motion: reduce)',
+		).matches;
+
+		let alive = true;
+		let raf = 0;
+		let io: IntersectionObserver | null = null;
+		let canvas: HTMLCanvasElement | null = null;
+
+		let start = () => {};
+		let stop = () => {};
+
+		const mount = async () => {
+			const [d3geo, topo, worldMod, lakesMod] = (await Promise.all([
+				import('d3-geo'),
+				import('topojson-client'),
+				import('world-atlas/countries-110m.json'),
+				import('./lakes-110m.json'),
+			])) as any[];
+			if (!alive) return;
+			const world = worldMod.default ?? worldMod;
+			const countries = topo.feature(world, world.objects.countries);
+			const lakes = lakesMod.default ?? lakesMod;
+
+			const cssColor = (name: string, fallback: string) => {
+				const v = getComputedStyle(document.documentElement)
+					.getPropertyValue(name)
+					.trim();
+				return /^#[0-9a-f]{3,8}$/i.test(v) ? v : fallback;
+			};
+			const accent = cssColor('--sl-color-accent-high', '#a67d43');
+
+			const size = host.clientWidth || 288;
+			const dpr = window.devicePixelRatio || 1;
+			const cv = document.createElement('canvas');
+			canvas = cv;
+			cv.width = size * dpr;
+			cv.height = size * dpr;
+			cv.style.width = '100%';
+			cv.style.height = '100%';
+			cv.style.cursor = 'grab';
+			cv.style.touchAction = 'none';
+			host.appendChild(cv);
+			const ctx = cv.getContext('2d');
+			if (!ctx) return;
+
+			const projection = d3geo
+				.geoOrthographic()
+				.fitExtent(
+					[
+						[6, 6],
+						[size - 6, size - 6],
+					],
+					{ type: 'Sphere' },
+				)
+				.rotate([0, -18])
+				// Outlines resampled to a pixel rather than to 0.7 px: no
+				// visible change at this size, and far fewer points a frame.
+				.precision(1);
+			const path = d3geo.geoPath(projection, ctx);
+			const graticule = d3geo.geoGraticule10();
+
+			const draw = () => {
+				ctx.save();
+				ctx.scale(dpr, dpr);
+				ctx.clearRect(0, 0, size, size);
+				ctx.lineJoin = 'round';
+				ctx.beginPath();
+				path({ type: 'Sphere' });
+				ctx.fillStyle = 'rgba(128, 128, 128, 0.08)';
+				ctx.fill();
+				ctx.beginPath();
+				path(graticule);
+				ctx.strokeStyle = 'rgba(128, 128, 128, 0.14)';
+				ctx.lineWidth = 0.5;
+				ctx.stroke();
+				ctx.beginPath();
+				path(countries);
+				ctx.globalAlpha = 0.55;
+				ctx.fillStyle = accent;
+				ctx.fill();
+				ctx.globalAlpha = 1;
+				ctx.strokeStyle = accent;
+				ctx.lineWidth = 0.5;
+				ctx.stroke();
+				ctx.beginPath();
+				path(lakes);
+				ctx.save();
+				ctx.globalCompositeOperation = 'destination-out';
+				ctx.fill();
+				ctx.restore();
+				ctx.strokeStyle = accent;
+				ctx.globalAlpha = 0.35;
+				ctx.lineWidth = 0.4;
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+				ctx.beginPath();
+				path({ type: 'Sphere' });
+				ctx.globalAlpha = 0.7;
+				ctx.lineWidth = 1;
+				ctx.stroke();
+				ctx.globalAlpha = 1;
+				ctx.restore();
+			};
+
+			let last = 0;
+			let dragging = false;
+
+			// At under 10 degrees a second the spin reads the same at 30 frames
+			// as at the display's 60 or 120, for a half or a quarter of the
+			// drawing; a drag still redraws on every frame.
+			const FRAME_MS = 1000 / 30 - 2;
+			const tick = (now: number) => {
+				raf = requestAnimationFrame(tick);
+				if (!dragging && last && now - last < FRAME_MS) return;
+				if (last && !dragging) {
+					const r = projection.rotate();
+					projection.rotate([r[0] + (now - last) * 0.008, r[1], r[2]]);
+				}
+				last = now;
+				draw();
+			};
+
+			let px = 0;
+			let py = 0;
+			const onDown = (e: PointerEvent) => {
+				dragging = true;
+				px = e.clientX;
+				py = e.clientY;
+				cv.setPointerCapture(e.pointerId);
+				cv.style.cursor = 'grabbing';
+			};
+			const onMove = (e: PointerEvent) => {
+				if (!dragging) return;
+				const r = projection.rotate();
+				projection.rotate([
+					r[0] + (e.clientX - px) * 0.35,
+					Math.max(-80, Math.min(80, r[1] - (e.clientY - py) * 0.35)),
+					r[2],
+				]);
+				px = e.clientX;
+				py = e.clientY;
+				if (reduced) draw();
+			};
+			const onUp = () => {
+				dragging = false;
+				cv.style.cursor = 'grab';
+			};
+			cv.addEventListener('pointerdown', onDown);
+			cv.addEventListener('pointermove', onMove);
+			cv.addEventListener('pointerup', onUp);
+			cv.addEventListener('pointercancel', onUp);
+
+			// Reduced motion keeps it still: one frame, redrawn only by a drag.
+			start = () => {
+				if (reduced) return draw();
+				if (raf) return;
+				last = 0;
+				raf = requestAnimationFrame(tick);
+			};
+			stop = () => {
+				cancelAnimationFrame(raf);
+				raf = 0;
+			};
+		};
+
+		let loading: Promise<void> | null = null;
+		let visible = false;
+		io = new IntersectionObserver(
+			([entry]) => {
+				visible = !!entry?.isIntersecting;
+				if (!visible) return stop();
+				loading ??= mount().catch(() => {});
+				void loading.then(() => visible && start());
+			},
+			{ rootMargin: '200px 0px' },
+		);
+		io.observe(host);
+
+		return () => {
+			alive = false;
+			io?.disconnect();
+			cancelAnimationFrame(raf);
+			canvas?.remove();
+		};
+	});
+</script>

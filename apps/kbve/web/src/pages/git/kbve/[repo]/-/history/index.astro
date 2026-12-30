@@ -1,0 +1,272 @@
+---
+import type { GetStaticPaths } from 'astro';
+
+import GitIcon from '@/components/git/GitIcon.astro';
+import RepoShell from '@/components/git/RepoShell.astro';
+import {
+	type MirrorRepo,
+	archiveHref,
+	day,
+	mirrorRepos,
+	shortSha,
+} from '@/lib/git-mirror';
+
+export const getStaticPaths = (() =>
+	mirrorRepos().map((repo) => ({
+		params: { repo: repo.repo },
+		props: { repo },
+	}))) satisfies GetStaticPaths;
+
+const repo = Astro.props.repo as MirrorRepo;
+const history = repo.history ?? [];
+const archive = archiveHref(repo);
+const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+---
+
+<RepoShell
+	repo={repo}
+	title={`History · kbve/${repo.repo}`}
+	description={`Snapshots of kbve/${repo.repo}, newest first.`}
+	tab="history">
+	<div class="gh not-content">
+		<div class="gh-head">
+			<h1>History</h1>
+			<p>
+				A snapshot is taken whenever a kbve.com release finds <code>{repo.path}</code>{' '}
+				changed. Each one names the monorepo commit it came from.
+			</p>
+		</div>
+
+		{
+			history.length === 0 ? (
+				<p class="gh-none">No history in this build.</p>
+			) : (
+				<ol class="gh-list">
+					{history.map((s, i) => {
+						const changes = s.added + s.modified + s.deleted;
+						return (
+							<li class="gh-item">
+								<span class="gh-dot" aria-hidden="true" />
+								<div class="gh-card">
+									<div class="gh-top">
+										<div class="gh-when">
+											<time datetime={s.date}>{day(s.date)}</time>
+											{i === 0 && <span class="gh-now">Current</span>}
+											{i === history.length - 1 && history.length > 1 && (
+												<span class="gh-first">First</span>
+											)}
+										</div>
+										<button
+											type="button"
+											class="gh-sha"
+											data-copy={s.sha}
+											title="Copy the full commit id">
+											<GitIcon name="commit" size={14} />
+											{shortSha(s.sha)}
+										</button>
+									</div>
+									<div
+										class="gh-bar"
+										role="img"
+										aria-label={`${s.added} added, ${s.modified} changed, ${s.deleted} removed`}>
+										<span class="gh-a" style={`flex:${s.added}`} />
+										<span class="gh-m" style={`flex:${s.modified}`} />
+										<span class="gh-d" style={`flex:${s.deleted}`} />
+										{changes === 0 && <span class="gh-z" style="flex:1" />}
+									</div>
+									<p class="gh-meta">
+										{s.added > 0 && <span class="gh-ta">+{plural(s.added, 'file')} added</span>}
+										{s.modified > 0 && <span class="gh-tm">{plural(s.modified, 'file')} changed</span>}
+										{s.deleted > 0 && <span class="gh-td">{plural(s.deleted, 'file')} removed</span>}
+										{s.upstream && (
+											<span class="gh-up" title={s.upstream}>
+												<GitIcon name="upstream" size={13} />
+												monorepo {shortSha(s.upstream)}
+											</span>
+										)}
+									</p>
+								</div>
+							</li>
+						);
+					})}
+				</ol>
+			)
+		}
+
+		{
+			archive && (
+				<p class="gh-foot">
+					Only the current snapshot is offered as a tarball;{' '}
+					<a href={archive} download>download it</a>, or clone for the full history.
+				</p>
+			)
+		}
+	</div>
+</RepoShell>
+
+<style>
+	.gh-head h1 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-size: 1.25rem;
+		font-weight: 650;
+	}
+	.gh-head p {
+		margin: 0.375rem 0 1.5rem;
+		color: var(--sl-color-gray-2);
+		font-size: 0.875rem;
+		max-width: 44rem;
+	}
+	.gh-head code {
+		font-size: 0.8125rem;
+	}
+	.gh-none {
+		color: var(--sl-color-gray-3);
+	}
+	.gh-list {
+		position: relative;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.gh-list::before {
+		content: '';
+		position: absolute;
+		inset-block: 0.75rem 0.75rem;
+		inset-inline-start: 0.4375rem;
+		width: 2px;
+		border-radius: 2px;
+		background: var(--gx-line);
+	}
+	.gh-item {
+		position: relative;
+		display: flex;
+		gap: 1rem;
+		margin: 0 0 0.75rem;
+	}
+	.gh-dot {
+		position: relative;
+		flex: none;
+		width: 1rem;
+		height: 1rem;
+		margin-top: 1rem;
+		border: 2px solid var(--sl-color-accent);
+		border-radius: 50%;
+		background: var(--sl-color-bg);
+	}
+	.gh-item:first-child .gh-dot {
+		background: var(--sl-color-accent);
+		box-shadow: 0 0 0 4px var(--sl-color-accent-low);
+	}
+	.gh-card {
+		flex: 1;
+		min-width: 0;
+		padding: 0.875rem 1rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+	}
+	.gh-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.gh-when {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--sl-color-white);
+		font-weight: 600;
+		font-size: 0.9375rem;
+	}
+	.gh-now,
+	.gh-first {
+		padding: 0.0625rem 0.5rem;
+		border-radius: 999px;
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.03em;
+		text-transform: uppercase;
+	}
+	.gh-now {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-text-accent);
+	}
+	.gh-first {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-gray-3);
+	}
+	.gh-sha {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.1875rem 0.5rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.375rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+		cursor: copy;
+	}
+	.gh-sha:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.gh-bar {
+		display: flex;
+		gap: 2px;
+		height: 0.375rem;
+		margin: 0.75rem 0 0.625rem;
+		border-radius: 999px;
+		overflow: hidden;
+	}
+	.gh-bar span {
+		min-width: 0;
+	}
+	.gh-a {
+		background: var(--sl-color-green);
+	}
+	.gh-m {
+		background: var(--sl-color-orange);
+	}
+	.gh-d {
+		background: var(--sl-color-red);
+	}
+	.gh-z {
+		background: var(--sl-color-gray-5);
+	}
+	.gh-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1rem;
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gh-ta {
+		color: var(--sl-color-green);
+	}
+	.gh-tm {
+		color: var(--sl-color-orange);
+	}
+	.gh-td {
+		color: var(--sl-color-red);
+	}
+	.gh-up {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		margin-inline-start: auto;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+	}
+	.gh-foot {
+		margin: 1.5rem 0 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gh-foot a {
+		color: var(--sl-color-text-accent);
+	}
+</style>

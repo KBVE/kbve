@@ -1,0 +1,139 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { ENGINES } from './agentQueueView';
+import './bentoDash.css';
+import './agentQueue.css';
+
+const STATS = [
+	['queued', 'Queued', 'Waiting for a machine'],
+	['held', 'Running', 'Leased to a machine'],
+	['asking', 'Asking', 'Waiting on your answer'],
+	['lost', 'Lost', 'Lease ran out; queue again'],
+] as const;
+---
+
+<div class="bd aq not-content" data-agent-queue data-aq-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="aq-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="aq-title">
+						<span class="bd-title__icon" set:html={iconMarkup('workflow')} />
+						Work queue
+					</h1>
+					<p class="bento-lede">
+						Tasks for the worker machines. Each machine takes what its tags allow, runs it on its own Claude Code sign-in, and opens a draft MR.
+					</p>
+					<div class="bento-cta" data-aq-only="ready">
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/agents/">Agents</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card bd-stat" data-aq-only="ready">
+					<span class="bento-stat__value bd-stat__value" data-aq-stat="spend">…</span>
+					<span class="bd-stat__label">Spend</span>
+					<span class="bd-stat__note" data-aq-stat-note="spend">Spent of the cap</span>
+				</div>
+				<DashGate only="data-aq-only" noun="the work queue" refusedBy="kbve-agent" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-aq-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-aq-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note">{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="aq-tasks-title" data-aq-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="aq-tasks-title">
+							<span set:html={iconMarkup('kanban', { size: 18 })} />
+							Tasks
+						</h2>
+						<p class="bd-head__sub">Newest first. A question from a worker waits here for your answer.</p>
+					</div>
+					<div class="aq-toolbar">
+						<span class="aq-updated" data-aq-updated aria-live="polite">…</span>
+						<button type="button" class="bd-btn" data-aq-refresh disabled>Refresh</button>
+					</div>
+				</header>
+				<p class="bento-cell bento-card bd-error" role="status" data-aq-error hidden></p>
+				<ul class="bento-cell bento-card aq-tasks" data-aq-tasks data-sk></ul>
+				<p class="bento-cell bento-card aq-note" data-aq-empty hidden></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="aq-add-title" data-aq-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="aq-add-title">
+							<span set:html={iconMarkup('rocket', { size: 18 })} />
+							New task
+						</h2>
+						<p class="bd-head__sub">The slug names the branch and log. Needs are tags a machine must carry, such as macos or rust.</p>
+					</div>
+				</header>
+				<form class="bento-cell bento-card aq-form" data-aq-add>
+					<label>Slug <input name="slug" required maxlength="64" pattern="[a-z0-9][a-z0-9\-]*" placeholder="issue-412-typo" /></label>
+					<label>Engine
+						<select name="engine">{ENGINES.map((e) => <option value={e}>{e}</option>)}</select>
+					</label>
+					<label class="aq-form__wide">Prompt <textarea name="prompt" required rows="4" maxlength="60000" /></label>
+					<label>Check <input name="check" placeholder="moon run agentic:test" /></label>
+					<label>Needs <input name="needs" placeholder="macos, rust" /></label>
+					<label class="aq-form__box"><input type="checkbox" name="heavy" /> Heavy: one at a time on a machine</label>
+					<label class="aq-form__box"><input type="checkbox" name="trial" /> Trial: run and check, no MR</label>
+					<div class="aq-form__foot">
+						<button type="submit" class="bd-btn">Queue</button>
+						<span class="aq-note" data-aq-add-note role="status" hidden></span>
+					</div>
+				</form>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="aq-machines-title" data-aq-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="aq-machines-title">
+							<span set:html={iconMarkup('server', { size: 18 })} />
+							Machines
+						</h2>
+						<p class="bd-head__sub">Named like the inventory (win-2-gmktec, mac-1-air). Each calls out with its own key; only the key's hash is kept, so a lost key is revoked and a new one made.</p>
+					</div>
+				</header>
+				<ul class="bento-cell bento-card aq-tasks" data-aq-machines data-sk></ul>
+				<p class="bento-cell bento-card aq-note" data-aq-machines-empty hidden></p>
+				<form class="bento-cell bento-card aq-form" data-aq-machine>
+					<label>Name <input name="name" required maxlength="32" pattern="[a-z0-9][a-z0-9\-]*" placeholder="mac-1-air" /></label>
+					<label>Tags <input name="tags" placeholder="macos, rust" /></label>
+					<div class="aq-form__foot"><button type="submit" class="bd-btn">Add machine</button></div>
+				</form>
+				<form class="bento-cell bento-card aq-form" data-aq-revoke>
+					<label>Name <input name="name" required maxlength="32" pattern="[a-z0-9][a-z0-9\-]*" /></label>
+					<div class="aq-form__foot"><button type="submit" class="bd-btn">Revoke</button></div>
+				</form>
+				<p class="bento-cell bento-card aq-note" data-aq-machine-note role="status" hidden></p>
+				<p class="bento-cell bento-card aq-key" data-aq-key hidden><code></code></p>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./agentQueueMount');
+</script>

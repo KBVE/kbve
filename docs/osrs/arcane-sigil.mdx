@@ -1,0 +1,87 @@
+---
+title: Arcane sigil | OSRS Price Data
+template: splash
+description: "Arcane sigil is a members shield slot item requiring 75 Defence. High alch: 450,000 GP, GE limit: 5."
+osrs:
+  id: 12827
+  name: Arcane sigil
+  slug: arcane-sigil
+  examine: A sigil in the shape of an arcane symbol.
+  members: true
+  icon: Arcane sigil.png
+  value: 750000
+  lowalch: 300000
+  highalch: 450000
+  limit: 5
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: sigil
+    tier: high
+  properties:
+    release_date: "2014-10-16"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Corporeal Beast
+        quantity: "1"
+        rarity: "1/1,365"
+  recipes:
+    - skill: smithing
+      level: 85
+      xp: 0
+      materials:
+        - item_name: Arcane sigil
+          quantity: 1
+        - item_name: Blessed spirit shield
+          quantity: 1
+      tools:
+        - Anvil
+      output_quantity: 1
+  related_items:
+    - item_name: Arcane spirit shield
+      slug: arcane-spirit-shield
+      relationship: product
+      description: Attach to a blessed spirit shield to assemble the finished shield.
+    - item_name: Blessed spirit shield
+      slug: blessed-spirit-shield
+      relationship: component
+      description: Base shield combined with the sigil.
+    - item_name: Spectral sigil
+      slug: spectral-sigil
+      relationship: alternative
+      description: Alternative Corporeal Beast sigil for a prayer-drain shield.
+    - item_name: Elysian sigil
+      slug: elysian-sigil
+      relationship: alternative
+      description: Alternative Corporeal Beast sigil for a tank shield.
+  about: "Arcane sigil is a rare drop from the Corporeal Beast at 1/1,365 and is the magical sigil in the Spirit shield family. Combined with a blessed spirit shield via 85 Smithing and 90 Prayer (or for a 1.5M coin fee from Abbot Langley) it forms the Arcane spirit shield, the best magical shield in the game with +20 magic attack and +3% magic damage."
+  market_strategy:
+    notes:
+      - "Supply is gated on Corporeal Beast clears; long droughts compress the bid/ask spread."
+      - "Demand is anchored to high-end magic setups for raids and bossing."
+      - "GE limit of 5 per four hours makes accumulation slow but predictable."
+  trading_tips:
+    - Buy during Corporeal Beast meta posts that flood weekend supply.
+    - Track Arcane spirit shield premium versus the sigil + blessed shield + Abbot fee.
+  history:
+    - date: "2014-10-16"
+      description: "Released with the Corporeal Beast and the Spirit shield family."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

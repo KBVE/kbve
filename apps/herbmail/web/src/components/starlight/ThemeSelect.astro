@@ -1,0 +1,56 @@
+---
+import { Moon, Sun } from 'lucide-react';
+---
+
+<hm-theme-toggle>
+  <button type="button" class="hm-nav-ctl hm-nav-ctl--icon" aria-label="Switch to dark theme">
+    <Sun size={18} aria-hidden="true" className="hm-theme-sun" />
+    <Moon size={18} aria-hidden="true" className="hm-theme-moon" />
+  </button>
+</hm-theme-toggle>
+
+<style>
+  :global(:root[data-theme='dark'] .hm-theme-sun),
+  :global(:root:not([data-theme='dark']) .hm-theme-moon) {
+    display: none;
+  }
+</style>
+
+<script>
+  const key = 'starlight-theme';
+  const system = () => (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  const stored = () => {
+    try {
+      const t = localStorage.getItem(key);
+      return t === 'light' || t === 'dark' ? t : null;
+    } catch {
+      return null;
+    }
+  };
+
+  function apply(theme: 'light' | 'dark') {
+    document.documentElement.dataset.theme = theme;
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.querySelectorAll('hm-theme-toggle button').forEach((b) => b.setAttribute('aria-label', `Switch to ${next} theme`));
+  }
+
+  matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => {
+    if (!stored()) apply(system());
+  });
+
+  class HmThemeToggle extends HTMLElement {
+    connectedCallback() {
+      apply(stored() ?? system());
+      this.querySelector('button')?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        try {
+          localStorage.setItem(key, next);
+        } catch {
+          // storage blocked; the choice lasts for this page
+        }
+        apply(next);
+      });
+    }
+  }
+  customElements.define('hm-theme-toggle', HmThemeToggle);
+</script>

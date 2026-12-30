@@ -1,0 +1,159 @@
+<aside
+	class="dsh-privacy not-content"
+	aria-labelledby="dsh-privacy-title"
+	data-privacy-notice
+	hidden>
+	<img
+		src="/images/mascot-face.webp"
+		alt=""
+		width="124"
+		height="124"
+		loading="lazy"
+		class="dsh-privacy-face"
+	/>
+	<div class="dsh-privacy-text">
+		<p id="dsh-privacy-title" class="dsh-privacy-title">
+			Your privacy on Discord.sh
+		</p>
+		<p class="dsh-privacy-body">
+			We keep your sign-in and some site files in your browser, count
+			visits with Cloudflare's cookie-free analytics, and use hCaptcha
+			when you vote or list a server. Server icons load from Discord.
+		</p>
+	</div>
+	<div class="dsh-privacy-actions">
+		<a href="/privacy" class="dsh-privacy-link">Privacy Policy</a>
+		<button type="button" class="dsh-privacy-ok" data-privacy-ok>
+			Got it
+		</button>
+	</div>
+</aside>
+
+<script>
+	// Bump the version when what the notice says changes, so it is shown again.
+	const KEY = 'dsh:privacy-notice';
+	const VERSION = '1';
+
+	function seen(): boolean {
+		try {
+			return localStorage.getItem(KEY) === VERSION;
+		} catch {
+			return false;
+		}
+	}
+
+	function arm() {
+		const notice = document.querySelector<HTMLElement>(
+			'[data-privacy-notice]',
+		);
+		if (!notice || seen()) return;
+		notice.hidden = false;
+		notice
+			.querySelector('[data-privacy-ok]')
+			?.addEventListener('click', () => {
+				try {
+					localStorage.setItem(KEY, VERSION);
+				} catch {
+					// Storage blocked: it stays hidden for this page only.
+				}
+				notice.hidden = true;
+			});
+	}
+
+	arm();
+	document.addEventListener('astro:after-swap', arm);
+</script>
+
+<style>
+	.dsh-privacy {
+		position: fixed;
+		z-index: 45;
+		right: 1rem;
+		bottom: 1rem;
+		left: 1rem;
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		max-width: 44rem;
+		margin: 0 auto;
+		padding: 1rem 1.25rem;
+		border: 1px solid
+			color-mix(in srgb, var(--sl-color-accent, #8b5cf6) 35%, #27272a);
+		border-radius: 1rem;
+		background: color-mix(
+			in srgb,
+			#0d0b16 94%,
+			var(--sl-color-accent, #8b5cf6)
+		);
+		box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+		color: var(--sl-color-white, #f4f4f5);
+	}
+	.dsh-privacy[hidden] {
+		display: none;
+	}
+	.dsh-privacy-face {
+		flex: none;
+		width: 3rem;
+		height: 3rem;
+	}
+	.dsh-privacy-text {
+		flex: 1;
+		min-width: 0;
+	}
+	.dsh-privacy-title {
+		margin: 0 0 0.25rem;
+		font-size: 0.9375rem;
+		font-weight: 700;
+	}
+	.dsh-privacy-body {
+		margin: 0;
+		font-size: 0.8125rem;
+		line-height: 1.55;
+		color: var(--sl-color-gray-2, #a1a1aa);
+	}
+	.dsh-privacy-actions {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 0.5rem;
+	}
+	.dsh-privacy-link {
+		color: var(--sl-color-accent-high, #c4b5fd);
+		font-size: 0.8125rem;
+		text-align: center;
+	}
+	.dsh-privacy-ok {
+		padding: 0.5rem 1.1rem;
+		border: 0;
+		border-radius: 0.6rem;
+		background: var(--sl-color-accent, #8b5cf6);
+		color: #fff;
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.dsh-privacy-ok:focus-visible,
+	.dsh-privacy-link:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high, #c4b5fd);
+		outline-offset: 2px;
+	}
+	@media (max-width: 40em) {
+		.dsh-privacy {
+			flex-wrap: wrap;
+			right: 0.5rem;
+			bottom: 0.5rem;
+			left: 0.5rem;
+		}
+		.dsh-privacy-face {
+			display: none;
+		}
+		.dsh-privacy-actions {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			width: 100%;
+		}
+	}
+</style>

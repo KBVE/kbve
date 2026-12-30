@@ -1,4 +1,7 @@
-import { AuthBridge, SupabaseGateway, bootAuth } from '@kbve/astro';
+// Subpaths, not the barrel: the barrel drags every shared UI component into the islands.
+import { AuthBridge } from '@kbve/astro/auth/AuthBridge';
+import { bootAuth } from '@kbve/astro/auth/bootAuth';
+import { SupabaseGateway } from '@kbve/droid';
 
 export const SUPABASE_URL = 'https://supabase.kbve.com';
 export const SUPABASE_ANON_KEY =

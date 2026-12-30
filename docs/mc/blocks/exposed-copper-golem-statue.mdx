@@ -1,0 +1,61 @@
+---
+title: Exposed Copper Golem Statue
+template: splash
+description: |
+    Minecraft Exposed Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Exposed Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1088
+    ref: exposed_copper_golem_statue
+    slug: exposed-copper-golem-statue
+    content_rev: 1
+    display_name: Exposed Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: exposed_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            An Exposed Copper Golem Statue is a petrified golem beginning to discolor, with the first green spots showing. It breaks by hand or faster with a pickaxe and keeps its pose when picked up. Interacting changes the pose, and a comparator reports it on a scale of 1 to 4.
+        lore: |
+            A hint of green settles on the still golem.
+    faq:
+        -   question: How do I get an Exposed Copper Golem Statue?
+            answer: |
+                Strip oxidation from a more aged statue with an axe or lightning, or let an unwaxed plain statue weather to this stage.
+        -   question: What does an axe do to it?
+            answer: |
+                It removes oxidation. Reanimating it into a golem needs the statue to be fully unoxidized first.
+        -   question: What signal does a comparator give?
+            answer: |
+                It reads the pose: 1 for the default standing pose, 2 sitting, 3 running and 4 star.
+        -   question: How do I stop it going greener?
+            answer: |
+                Use honeycomb on it to get the waxed version.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -1,0 +1,94 @@
+---
+title: MCP — the KBVE MCP Server
+description: services/mcp is one MCP server over the KBVE service APIs, authenticated by KBVE account keys, with mail as its first toolset.
+sem: 1
+sidebar:
+    label: MCP
+    order: 432
+tags:
+    - mcp
+    - agents
+    - rust
+    - axum
+key: mcp
+pipeline: docker
+app_name: mcp
+version: "0.1.4"
+source_path: services/mcp
+version_toml: services/mcp/version.toml
+version_target: services/mcp/Cargo.toml
+runner: ubuntu-latest
+image: ghcr.io/kbve/kbve/mcp
+deployment_yaml: kube/mcp/manifests/mcp-deployment.yaml
+has_test: true
+kube:
+    stack: application
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: medium
+status: active
+---
+
+`services/mcp` lets an agent use KBVE services through the
+[Model Context Protocol](https://modelcontextprotocol.io). It holds no rules of
+its own: each tool calls a KBVE service API as the caller, and that service
+decides what the caller may do.
+
+## Connecting
+
+Make a key with the `mail:read` and `mail:send` scopes in the API keys panel
+(herbmail.com `/profile` or kbve.com `/dashboard/account/`), then:
+
+```bash
+claude mcp add --transport http kbve https://herbmail.com/mcp \
+  --header "Authorization: Bearer kbve_..."
+```
+
+`https://kbve.com/mcp` is the same server.
+
+## Tools
+
+| Tool | Calls | Scope |
+| --- | --- | --- |
+| `get_mailbox` | `GET /mail/me` | `mail:read` |
+| `list_threads` | `GET /mail/threads` | `mail:read` |
+| `read_thread` | `GET /mail/threads/{id}` | `mail:read` |
+| `reply` | `POST /mail/reply` | `mail:read`, `mail:send` |
+| `error_groups` | dashboard-proxy `POST /dashboard/clickhouse/v1/errors` | `ops:read` |
+| `recent_logs` | dashboard-proxy `POST /dashboard/clickhouse/v1/logs` | `ops:read` |
+| `log_stats` | dashboard-proxy `POST /dashboard/clickhouse/v1/stats` | `ops:read` |
+| `log_volume` | dashboard-proxy `POST /dashboard/clickhouse/v1/volume` | `ops:read` |
+| `alerts_firing` | dashboard-proxy `POST /dashboard/clickhouse/v1/alerts/firing` | `ops:read` |
+| `alerts_recent` | dashboard-proxy `POST /dashboard/clickhouse/v1/alerts/recent` | `ops:read` |
+| `alerts_by_severity` | dashboard-proxy `POST /dashboard/clickhouse/v1/alerts/severity` | `ops:read` |
+| `alerts_top` | dashboard-proxy `POST /dashboard/clickhouse/v1/alerts/top` | `ops:read` |
+| `db_advisor` | dashboard-proxy `POST /dashboard/clickhouse/v1/advisor` | `ops:read` |
+| `telemetry_groups` | metrics `GET /api/v1/groups` | `ops:read` |
+| `telemetry_events` | metrics `GET /api/v1/events` | `ops:read` |
+| `telemetry_perf` | metrics `GET /api/v1/perf` | `ops:read` |
+| `telemetry_product` | metrics `GET /api/v1/product` | `ops:read` |
+| `telemetry_recent` | metrics `GET /api/v1/product/recent` | `ops:read` |
+| `cluster_overview` | dashboard-proxy `POST /dashboard/cluster/v1/overview` | `ops:read` |
+| `cluster_namespace` | dashboard-proxy `POST /dashboard/cluster/v1/namespace` | `ops:read` |
+| `cluster_workload` | dashboard-proxy `POST /dashboard/cluster/v1/workload` | `ops:read` |
+| `schedules_list` | dashboard-proxy `POST /dashboard/ci/schedules/list` | `ops:read` |
+| `schedules_run` | dashboard-proxy `POST /dashboard/ci/schedules/run` | `ops:run` |
+
+Each tool's arguments and answer are a kbve-proto message (`kbve.mail.v1`,
+`kbve.clickhouse.v1` in `errors.proto`, `alerts.proto`, `advisor.proto` and `telemetry.proto`, `kbve.platform.v1` in `cluster.proto`, `kbve.ci.v1` in `schedules.proto`); the input schema an agent sees is
+generated from it. `ops:read` is granted by the database only while the key's
+owner holds DASHBOARD_VIEW, checked again on each resolve (cached 60 s); `ops:run`
+the same with DASHBOARD_MANAGE, asked afresh on every run. `reply` answers the thread's last inbound message; mail
+decides who that is, and it cannot start a conversation. `read_thread` leaves
+out HTML bodies; `body.reply_text` is each sender's words without quoted history.
+
+A new toolset follows the same order: the shape in `schemas/proto`, the route in
+the owning service, then a tool here that calls it and adds no rules.
+
+## Shape
+
+Streamable HTTP at `/mcp`, stateless and answering in JSON. A request without
+`Authorization: Bearer` (or `x-kbve-key`) is a 401. The bearer is passed to
+services/mail unchanged, so a revoked key stops working here the moment mail
+refuses it.

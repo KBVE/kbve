@@ -1,0 +1,244 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { DASH, PROVIDERS } from './accountView';
+import ReactAccountAppearance from './ReactAccountAppearance';
+import ReactAccountKeys from './ReactAccountKeys';
+import ReactAccountWebhooks from './ReactAccountWebhooks';
+import './grafanaDashboard.css';
+import './bentoDash.css';
+import './accountDashboard.css';
+
+const DEVICE = ['Browser', 'Platform', 'Language', 'CPU / memory', 'Network'];
+const CAPS = [
+	['sw', 'Service worker'],
+	['ls', 'Local storage'],
+	['idb', 'IndexedDB'],
+] as const;
+const RECENT = 6;
+const POSTS = 5;
+---
+
+<div class="bd ac not-content" data-account data-ac-view="loading">
+	<section class="bento-hero bento-section" aria-label="Account">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card ac-profile" data-ac-only="ready">
+					<span class="ac-avatar" data-ac-avatar aria-hidden="true">
+					<img data-ac-avatar-img alt="" hidden />
+					<span data-ac-initial>?</span>
+				</span>
+				<div class="ac-profile__text">
+					<h1 class="bento-title ac-profile__name">
+						<span data-ac-username>{DASH}</span>
+						<span class="gf-badge" data-tone="warn" data-ac-staff hidden>Staff</span>
+					</h1>
+					<p class="ac-profile__email" data-ac-email>{DASH}</p>
+					<ul class="ac-providers" aria-label="Connected services">
+						{
+							PROVIDERS.map((p) => (
+								<li class="ac-provider" data-ac-provider={p} data-on="false">
+									{p}
+								</li>
+							))
+						}
+					</ul>
+				</div>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/" data-ac-public>View public profile</a>
+						<a class="bento-btn bento-btn--ghost" href="/logout/">Sign out</a>
+					</div>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card ac-balances" aria-label="Wallet" data-ac-only="ready">
+					<h2 class="ac-aside__title">Wallet</h2>
+					<div class="ac-balances__row">
+				{
+					(['credits', 'khash'] as const).map((c) => (
+						<div class="ac-balance" data-cur={c}>
+							<span class="ac-balance__label">{c === 'credits' ? 'Credits' : 'Khash'}</span>
+							<span class="ac-balance__value" data-ac-balance={c}>
+								{DASH}
+							</span>
+							<svg class="ac-balance__spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true">
+								<path data-ac-spark={c} vector-effect="non-scaling-stroke" />
+							</svg>
+						</div>
+					))
+				}
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-copy bento-card" data-ac-only="loading">
+					<h1 class="bento-title bd-title">
+						<span class="bd-title__icon" set:html={iconMarkup('user')} />
+						Account
+					</h1>
+					<p class="bento-lede">Loading your account…</p>
+				</div>
+				<div class="bento-cell bento-hero-copy bento-card" data-ac-only="unauthenticated">
+					<h1 class="bento-title bd-title">
+						<span class="bd-title__icon" set:html={iconMarkup('user')} />
+						Account
+					</h1>
+					<p class="bento-lede">Your profile, wallet, forum posts and this device, once you are signed in.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/login/">Sign in</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ac-forum" aria-labelledby="ac-forum-title" data-ac-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-2 ac-board">
+				<header class="bento-cell bento-card bd-head ac-span">
+					<h2 class="bd-head__title" id="ac-forum-title">
+						<span set:html={iconMarkup('messages', { size: 18 })} />
+						Forum
+					</h2>
+					<nav class="ac-card__links" aria-label="Forum">
+						<a class="bd-btn" href="/forum/">Browse</a>
+						<a class="bd-btn ac-cta" href="/forum/compose">New thread</a>
+					</nav>
+				</header>
+				{
+						(
+							[
+								['threads', 'Your threads'],
+								['replies', 'Your replies'],
+							] as const
+						).map(([kind, title]) => (
+							<div class="bento-cell bento-card ac-forum__col">
+								<h3 class="ac-card__sub">{title}</h3>
+								<div class="ac-recent" style={`--ac-rows:${POSTS}`}>
+									<ul class="ac-posts" data-ac-forum={kind} data-sk />
+									<p class="ac-recent__empty" data-ac-forum-empty={kind} hidden />
+								</div>
+							</div>
+						))
+					}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Wallet and device" data-ac-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board ac-board ac-board--split">
+				<section class="bento-cell bento-card ac-activity" aria-labelledby="ac-activity-title">
+					<header class="ac-card__head">
+						<h2 class="bd-head__title" id="ac-activity-title">
+							<span set:html={iconMarkup('wallet', { size: 18 })} />
+							Wallet activity
+						</h2>
+						<div class="ac-tabs" role="tablist" aria-label="Wallet view">
+						{
+							[
+								['recent', 'Recent'],
+								['credits', 'Credits chart'],
+								['khash', 'Khash chart'],
+							].map(([k, label], i) => (
+								<button
+									type="button"
+									class="ac-tab"
+									role="tab"
+									id={`ac-tab-${k}`}
+									aria-controls={k === 'recent' ? 'ac-panel-recent' : 'ac-panel-chart'}
+									aria-selected={i === 0 ? 'true' : 'false'}
+									tabindex={i === 0 ? 0 : -1}
+									data-ac-tab={k}
+								>
+									{label}
+								</button>
+							))
+						}
+					</div>
+					</header>
+					<div id="ac-panel-recent" role="tabpanel" aria-labelledby="ac-tab-recent" data-ac-panel="recent">
+					<div class="ac-recent" style={`--ac-rows:${RECENT}`}>
+						<ul class="ac-rows" data-ac-ledger data-sk></ul>
+						<p class="ac-recent__empty" data-ac-ledger-empty hidden></p>
+					</div>
+				</div>
+				<div id="ac-panel-chart" role="tabpanel" aria-labelledby="ac-tab-credits" data-ac-panel="chart" hidden>
+					<div class="ac-chart" data-ac-chart></div>
+				</div>
+				</section>
+
+				<aside class="bento-cell bento-card ac-device" aria-labelledby="ac-device-title">
+					<h2 class="bd-head__title" id="ac-device-title">
+						<span set:html={iconMarkup('monitor', { size: 18 })} />
+						This device
+					</h2>
+					<dl class="ac-kv">
+				{
+					DEVICE.map((k) => (
+						<>
+							<dt>{k}</dt>
+							<dd data-ac-device={k}>{DASH}</dd>
+						</>
+					))
+				}
+			</dl>
+			<ul class="ac-caps" aria-label="Browser storage">
+				{
+					CAPS.map(([id, label]) => (
+						<li data-ac-cap={id} data-on="unknown">
+							<span class="ac-cap__mark" aria-hidden="true" />
+							{label}
+						</li>
+					))
+				}
+			</ul>
+			<div class="ac-storage">
+				<h3 class="ac-card__sub">Data stored here</h3>
+				<div class="ac-storage__bar"><span data-ac-storage-bar style="width:0%"></span></div>
+				<p class="ac-storage__meta" data-ac-storage>{DASH}</p>
+			</div>
+			<div class="ac-danger">
+				<button type="button" class="gf-filter ac-clear" data-ac-clear>Clear local data</button>
+				<p class="ac-clear__note" data-ac-clear-note>Signs you out on this device and clears every cache.</p>
+			</div>
+				</aside>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ac-page" aria-labelledby="ac-page-title" data-ac-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board ac-board ac-page__grid">
+				<header class="bento-cell bento-card bd-head ac-span">
+					<div>
+						<h2 class="bd-head__title" id="ac-page-title">
+							<span set:html={iconMarkup('user', { size: 18 })} />
+							Your page
+						</h2>
+						<p class="bd-head__sub">The photo, words, colours and links on your public profile.</p>
+					</div>
+				</header>
+				<ReactAccountAppearance client:only="react" />
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ac-dev" aria-labelledby="ac-dev-title" data-ac-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board ac-board ac-dev__grid">
+				<header class="bento-cell bento-card bd-head ac-span">
+					<div>
+						<h2 class="bd-head__title" id="ac-dev-title">
+							<span set:html={iconMarkup('code', { size: 18 })} />
+							Developer access
+						</h2>
+						<p class="bd-head__sub">Keys and webhooks shared with herbmail.com.</p>
+					</div>
+				</header>
+				<ReactAccountKeys client:only="react" />
+				<ReactAccountWebhooks client:only="react" />
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./accountMount');
+</script>

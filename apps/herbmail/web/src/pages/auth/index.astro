@@ -1,7 +1,3 @@
 ---
-// Redirect to home if someone navigates to /auth
+return Astro.redirect('/', 301);
 ---
-
-<script>
-  window.location.href = '/';
-</script>

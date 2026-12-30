@@ -14,10 +14,9 @@ pipeline: npm
 package_name: khashvault
 version: "1.0.12"
 source_path: packages/npm/khashvault
-version_toml: packages/npm/khashvault/version.toml
 author: h0lybyte
 license: MIT
-status: active
+status: archived
 template: splash
 tableOfContents: false
 editUrl: false
@@ -42,10 +41,6 @@ bento:
         derivation, PGP key management, and encrypted persistence behind a small
         TypeScript API, with optional Web Worker offloading for heavy operations.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/npm/khashvault
-          primary: true
-          external: true
         - label: Features
           href: "#features"
     aside:
@@ -95,5 +90,19 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,142 @@
+---
+title: Press Kit
+description: RareIcon press kit with the fact sheet, descriptions, key art, game captures and contacts for press, streamers and content creators.
+ogTitle: "RareIcon press kit: facts, art and captures of a pixel-art fantasy RPG"
+ogDescription: "The RareIcon press kit: fact sheet, descriptions, key art, game captures and contacts for press and streamers covering a 2D pixel-art fantasy RPG by KBVE."
+template: splash
+sidebar:
+  label: Press
+  order: 90
+editUrl: false
+lastUpdated: false
+---
+
+import SocialBar from '@/components/social/SocialBar.astro';
+import { callings, lobby, modes, professions, series, spell, steam, warSim } from '@/lib/facts';
+
+export const sheetMode = (m) =>
+	({
+		alone: `${m.name} offline`,
+		lobby: `${m.name} for ${lobby.fewest} to ${lobby.most} players by Steam invite`,
+		realm: `${m.name} online on the KBVE server`,
+	})[m.ref] ?? m.name;
+
+export const span = (names) => `from ${names[0].toLowerCase()} to ${names.at(-1).toLowerCase()}`;
+
+<div class="not-content ri-pg ri-press" id="_top" tabindex="-1">
+
+<section class="ri-pg__hero" aria-labelledby="ri-press-title">
+	<div class="ri-pg__hero-text">
+		<h1 id="ri-press-title">RareIcon press kit</h1>
+		<p class="ri-pg__lede">The facts, the descriptions and every file, cleared for coverage.</p>
+		<div class="ri-pg__actions">
+			<a class="ri-pg__btn ri-pg__btn--primary" href="/assets/steam/rareicon_library_header_920_x_430px.png" download>Download the key art</a>
+			<a class="ri-pg__btn" href="mailto:press@kbve.com">Email {'press@kbve.com'}</a>
+		</div>
+	</div>
+	<figure class="ri-pg__figure ri-pg__hero-art">
+		<img src="/assets/steam/rareicon_library_header_920_x_430px.webp" alt="RareIcon key art: the wordmark over a pixel-art forest turning from grey to autumn" width="920" height="430" fetchpriority="high" decoding="async" />
+		<figcaption>Key art, 920 by 430, as Steam shows it in the library.</figcaption>
+	</figure>
+</section>
+
+<section class="ri-pg__section ri-press__facts" aria-labelledby="ri-press-facts">
+	<h2 id="ri-press-facts">Fact sheet</h2>
+	<dl class="ri-pg__rows">
+		<div><dt>Developer</dt><dd>KBVE</dd></div>
+		<div><dt>Publisher</dt><dd>KBVE (self-published)</dd></div>
+		<div><dt>Genre</dt><dd>2D pixel-art high-fantasy RPG</dd></div>
+		<div><dt>Engine</dt><dd>Bevy, written in Rust</dd></div>
+		<div><dt>Modes</dt><dd>{modes.map(sheetMode).join(', ')}</dd></div>
+		<div><dt>Steam</dt><dd>RareIcon, app {steam.full.appId}, coming soon. The demo, app {steam.demo.appId}, {steam.demo.free ? 'free' : 'sold'} on {series(steam.demo.platforms)}</dd></div>
+		<div><dt>Browser</dt><dd><a href="/play/">rareicon.com/play</a>, no install</dd></div>
+		<div><dt>Pricing</dt><dd>To be announced</dd></div>
+		<div><dt>Languages</dt><dd>English, more at launch</dd></div>
+		<div><dt>Website</dt><dd><a href="https://rareicon.com">rareicon.com</a></dd></div>
+	</dl>
+</section>
+
+<section class="ri-pg__section ri-press__copy" aria-labelledby="ri-press-copy">
+	<h2 id="ri-press-copy">Descriptions to quote</h2>
+	<div class="ri-press__quotes">
+		<figure class="ri-press__quote">
+			<blockquote><p>RareIcon is a 2D pixel-art fantasy RPG set in a kingdom that keeps its own hours.</p></blockquote>
+			<figcaption>In one line</figcaption>
+		</figure>
+		<figure class="ri-press__quote">
+			<blockquote><p>RareIcon is a 2D pixel-art high-fantasy RPG from KBVE, built in Rust on the Bevy engine. Around Rareford, the kingdom’s capital, days, seasons and years run on a clock while players gather, craft and fight beside their companions, through {spell(professions.length)} professions {span(professions)} and {spell(callings.length)} callings {span(callings)}. It plays solo and offline, in a Steam lobby of {spell(lobby.fewest)} to {spell(lobby.most)} players, or online in the KBVE realm; War Sim stages great battles between {spell(warSim.squads)} squads a side, and the Museum shows every drawing in the game up close.</p></blockquote>
+			<figcaption>In one paragraph</figcaption>
+		</figure>
+	</div>
+</section>
+
+<section class="ri-pg__section ri-press__files" aria-labelledby="ri-press-files">
+	<h2 id="ri-press-files">Art and captures</h2>
+	<div class="ri-press__shots">
+		<figure class="ri-pg__figure">
+			<img src="/assets/screens/rareford-portal-720.webp" alt="The player and two companions on a stone path beside a stone portal and a wooden cart" width="720" height="540" loading="lazy" decoding="async" />
+			<figcaption>10:44, Day 1 of Spring, Year 1: the player and two companions at the portal outside Rareford.</figcaption>
+		</figure>
+		<figure class="ri-pg__figure">
+			<img src="/assets/screens/the-shop-720.webp" alt="A shop open to view, with a counter, shelves and a staircase, as a goblin band arrives on the green" width="720" height="540" loading="lazy" decoding="async" />
+			<figcaption>11:03, Day 1 of Spring, Year 1: the shop, and a goblin band on the green.</figcaption>
+		</figure>
+	</div>
+	<table class="ri-pg__table ri-press__downloads">
+		<thead>
+			<tr><th scope="col">Download</th><th scope="col">File</th><th scope="col" class="num">Size</th></tr>
+		</thead>
+		<tbody>
+			<tr><th scope="row"><a href="/assets/steam/rareicon_library_header_920_x_430px.png" download>Key art with the wordmark</a></th><td class="ri-press__file">rareicon_library_header_920_x_430px.png</td><td class="num">920 × 430, 131 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/steam/rareicon_card_368x172.webp" download>Steam capsule</a></th><td class="ri-press__file">rareicon_card_368x172.webp</td><td class="num">368 × 172, 17 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/steam/rareicon_demo_icon.jpg" download>Demo icon</a></th><td class="ri-press__file">rareicon_demo_icon.jpg</td><td class="num">184 × 184, 18 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/screens/rareford-gate.png" download>A stone house open to view, a goblin band on the green, 10:55</a></th><td class="ri-press__file">rareford-gate.png</td><td class="num">1200 × 900, 384 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/screens/rareford-portal.png" download>The player and two companions by the portal, 10:44</a></th><td class="ri-press__file">rareford-portal.png</td><td class="num">1200 × 900, 366 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/screens/demonic-slime.png" download>A fight, the Demonic Slime’s health card shown, 10:49</a></th><td class="ri-press__file">demonic-slime.png</td><td class="num">1200 × 900, 305 KB</td></tr>
+			<tr><th scope="row"><a href="/assets/screens/the-shop.png" download>The shop interior, a goblin band arriving, 11:03</a></th><td class="ri-press__file">the-shop.png</td><td class="num">1200 × 900, 476 KB</td></tr>
+		</tbody>
+	</table>
+	<p class="ri-pg__note">The captures are 1:1 crops of the browser build, all on Day 1 of Spring, Year 1. Wordmark and glyph files will join the asset bundle at rareicon.com/branding; ask <a href="mailto:press@kbve.com">{'press@kbve.com'}</a> for higher resolutions or raw footage. The faces are Playfair Display and Lora, the two the game renders in.</p>
+</section>
+
+<section class="ri-pg__section ri-press__about" aria-labelledby="ri-press-about">
+	<div class="ri-pg__split-text">
+		<h2 id="ri-press-about">About KBVE</h2>
+		<p class="ri-pg__intro">KBVE is a collective building games, tools and cloud infrastructure, much of it released as open source. RareIcon is not: the game and its server are proprietary, under the terms at <a href="https://kbve.com/legal/">kbve.com/legal</a>.</p>
+		<p class="ri-pg__intro">Alongside it KBVE ships ChuckRPG, the KBVE icon library, and a Kubernetes-native platform that runs everything from Discord bots to dedicated game servers. RareIcon is built in public, on stream and in Discord.</p>
+	</div>
+	{/* Every address on this page is an expression: as bare text inside an <a>, GFM autolinks it again, and the nested <a> the parser splits off is an empty tab stop. */}
+	<dl class="ri-pg__rows ri-press__contacts">
+		<div><dt>Press, interviews, preview keys</dt><dd><a href="mailto:press@kbve.com">{'press@kbve.com'}</a></dd></div>
+		<div><dt>Streaming and content creators</dt><dd><a href="mailto:creators@kbve.com">{'creators@kbve.com'}</a></dd></div>
+		<div><dt>Business and partnerships</dt><dd><a href="mailto:kbve.ceo@gmail.com">{'kbve.ceo@gmail.com'}</a></dd></div>
+		<div><dt>Bug reports and feedback</dt><dd><a href="https://kbve.com/discord/">Discord</a></dd></div>
+		<div><dt>Site</dt><dd><a href="https://kbve.com">kbve.com</a></dd></div>
+		<div><dt>Legal</dt><dd><a href="https://kbve.com/legal/">kbve.com/legal</a></dd></div>
+		<div><dt>Discord</dt><dd><a href="https://kbve.com/discord">kbve.com/discord</a></dd></div>
+	</dl>
+</section>
+
+<section class="ri-pg__band ri-press__video" aria-labelledby="ri-press-video">
+	<div class="ri-pg__band-inner">
+		<div class="ri-pg__band-text">
+			<h2 id="ri-press-video">Video and channels</h2>
+			<p class="ri-pg__intro">You are cleared to use anything in this press kit (captures, descriptions, gameplay footage) in coverage of RareIcon. Attribution appreciated, not required.</p>
+		</div>
+		<ul class="ri-pg__links ri-press__channels">
+			<li><a href={steam.full.store}>The Steam page</a>, store.steampowered.com/app/{steam.full.appId}</li>
+			<li><a href="https://youtube.com/@kbve">YouTube</a>, @kbve</li>
+			<li><a href="https://twitch.tv/kbve">Twitch</a>, dev streams at twitch.tv/kbve</li>
+			<li>A trailer and gameplay reel are still to come.</li>
+		</ul>
+	</div>
+	<div class="ri-pg__band-inner ri-pg__social">
+		<SocialBar
+			variant="cards"
+			ariaLabel="RareIcon press channels"
+			utmCampaign="press-kit"
+		/>
+	</div>
+</section>
+
+</div>

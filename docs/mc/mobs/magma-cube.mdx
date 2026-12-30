@@ -1,0 +1,98 @@
+---
+title: Magma Cube
+template: splash
+description: |
+    Minecraft Magma Cube: vanilla 1.21.11 mob record.
+sidebar:
+    label: Magma Cube
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 80
+    ref: magma_cube
+    slug: magma-cube
+    display_name: Magma Cube
+    kind: hostile
+    behavior: Hostile
+    attacks:
+        -   kind: big
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+        -   kind: medium
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+        -   kind: small
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    width: 0.52
+    height: 0.52
+    spawn_biomes:
+        - nether_wastes
+        - basalt_deltas
+    spawn_egg: magma_cube_spawn_egg
+    drops:
+        -   ref: magma_cream
+            count:
+                min: 0
+                max: 1
+            condition: Only if magma cube size is medium or big; Only when not killed by a frog
+        -   ref: verdant_froglight
+            condition: Only when killed by a cold frog
+        -   ref: ochre_froglight
+            condition: Only when killed by a temperate frog
+        -   ref: pearlescent_froglight
+            condition: Only when killed by a warm frog
+    tags:
+        - monster
+    about:
+        description: |
+            The magma cube is the Nether's fireproof bouncing slime. It hops toward players and splits into smaller cubes when it is killed. Bigger ones hit hard and jump high, while the smallest are weak and drop no magma cream. They live in nether wastes, basalt deltas and fortresses, and medium and large ones can leave magma cream.
+        lore: |
+            A lava lamp with a grudge.
+    faq:
+        -   question: Where do magma cubes spawn?
+            answer: |
+                In the Nether, in nether wastes, basalt deltas and nether fortresses.
+        -   question: What do magma cubes drop?
+            answer: |
+                Medium and large ones can drop magma cream. Small ones leave none, but a frog that kills one makes a froglight instead.
+        -   question: Do magma cubes burn or fall off cliffs?
+            answer: |
+                Fire and fall damage cannot hurt them and lava does not slow them. They cannot path around obstacles, so they will walk straight off an edge when chasing you.
+        -   question: Why do magma cubes split up?
+            answer: |
+                A killed cube breaks into several smaller ones, down to the smallest size, so be ready for several small attackers.
+    wiki:
+        url: https://minecraft.wiki/w/Magma_Cube?oldid=3298956
+        revision_id: 3298956
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

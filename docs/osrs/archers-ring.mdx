@@ -1,0 +1,87 @@
+---
+title: Archers ring | OSRS Price Data
+template: splash
+description: "Archers ring is a members ring slot item. High alch: 6,000 GP, GE limit: 8."
+osrs:
+  id: 6733
+  name: Archers ring
+  slug: archers-ring
+  examine: "A fabled ring that improves the wearer's skill with a bow..."
+  members: true
+  icon: Archers ring.png
+  value: 10000
+  lowalch: 4000
+  highalch: 6000
+  limit: 8
+  about: "Archers ring is a best-in-slot ranged accuracy ring obtained as a rare drop from Dagannoth Supreme. Doubles its bonuses when imbued via Nightmare Zone, Soul Wars, or Emir's Arena. High alchemy value: 6,000 coins. Grand Exchange buy limit: 8 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-11-07"
+    tradeable: true
+    stackable: false
+    equipable: true
+    noteable: true
+    quest_item: false
+    destroy: "Drop"
+    weight: 0.004
+  material:
+    type: jewelry
+    tier: high
+  equipment:
+    slot: ring
+    weapon_type: none
+    attack_speed: 1
+    requirements:
+      none: 1
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 4
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 4
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    - source: "Dagannoth Supreme"
+      quantity: "1"
+      rarity: "1/128"
+  market_strategy:
+    notes:
+      - "flip_potential: \"medium\""
+      - "Steady demand for ranged setups; price tracks Dagannoth Kings activity and ironman migration."
+  trading_tips:
+    - "Imbue immediately after purchase to double the ranged attack bonus."
+    - "Dagannoth Kings trips are efficient, keeping supply elastic — buy on dips."
+    - "Track price against Berserker and Seers ring for set-buying value."
+  history:
+    - date: "2005-11-07"
+      description: "Released as a Dagannoth Supreme drop."
+    - date: "2014-02-22"
+      description: "Made available again in Old School RuneScape."
+  relationships:
+    - item_name: Berserker ring
+      relationship: variant
+    - item_name: Seers ring
+      relationship: variant
+    - item_name: Warrior ring
+      relationship: variant
+    - item_name: Archers ring (i)
+      relationship: upgrade
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

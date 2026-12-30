@@ -11,10 +11,10 @@ tags:
 key: ue_kbvezstd
 pipeline: unreal
 plugin_name: KBVEZstd
-plugin_path: packages/unreal/KBVEZstd
+plugin_path: unreal/KBVEZstd
 version: "1.5.7"
-source_path: packages/unreal/KBVEZstd
-version_toml: packages/unreal/KBVEZstd/version.toml
+source_path: unreal/KBVEZstd
+version_toml: unreal/KBVEZstd/version.toml
 author: h0lybyte
 license: KBVE
 status: active
@@ -46,23 +46,21 @@ bento:
         bringing fast real-time lossless compression into Unreal projects as a
         Third Party runtime module that vendors a single zstd provider.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEZstd
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: package
         title: One zstd provider
         body: >-
-            The Facebook Zstandard amalgamation ships as a vendored Third Party
-            dependency, so projects link exactly one <code>zstd</code> provider.
+            The Zstandard sources (<code>common</code>, <code>compress</code>,
+            <code>decompress</code>) ship as a vendored Third Party dependency,
+            so projects link exactly one <code>zstd</code> provider.
             The runtime module <code>FKBVEZstdModule</code> is opt-in, not enabled
             by default.
         points:
             - <strong>Loading</strong> — loads at the Default phase.
-            - <strong>Fit</strong> — save data, world chunks, network payloads.
+            - <strong>Used by</strong> — UEDevOps.
     stats:
         - { label: zstd, value: "1.5.7", icon: package }
         - { label: Min engine, value: UE 5.4, icon: box }
@@ -71,7 +69,7 @@ bento:
     features:
         - title: Vendored zstd 1.5.7
           icon: package
-          body: The Facebook Zstandard amalgamation is included as a Third Party dependency, so projects link one zstd provider.
+          body: The Zstandard source tree is vendored under <code>ThirdParty/zstd</code> and <code>zstd.h</code> is re-exported from <code>KBVEZstd.h</code>; you call the zstd API directly.
         - title: Runtime module
           icon: gears
           body: <code>FKBVEZstdModule</code> loads at the Default phase; not enabled by default, opt in per project.
@@ -82,17 +80,24 @@ bento:
           icon: zap
           body: Zstandard's ratio-to-speed trade-off suits save data, world chunks, and network payloads.
     related:
-        - title: KBVESQLite
-          href: /project/kbvesqlite/
-          copy: Embedded SQLite database plugin that pairs with compression for persistence.
-          icon: database
-        - title: KBVEItemDB
-          href: /project/kbveitemdb/
-          copy: Item database plugin in the same Unreal plugin family.
+        - title: UEDevOps
+          href: /project/uedevops/
+          copy: DevOps toolkit that depends on KBVEZstd.
+          icon: gears
+        - title: KBVEXXHash
+          href: /project/kbvexxhash/
+          copy: The xxHash plugin UEDevOps pulls in beside it.
           icon: inventory
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

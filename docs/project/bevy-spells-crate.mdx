@@ -3,7 +3,7 @@ title: bevy_spells — Proto-Driven Spell Registry Crate
 description: Proto-driven spell definitions for Bevy games — compiles spelldb.proto into typed Rust structs with a searchable SpellDb registry.
 sem: 1
 sidebar:
-    label: uevy spells
+    label: bevy_spells
 tags:
     - crates
     - rust
@@ -12,10 +12,10 @@ key: bevy_spells_crate
 pipeline: crates
 package_name: bevy_spells
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_spells
+source_path: crates/bevy_spells
 version_source: docs/project/bevy-spells-crate.mdx
-version_target: packages/rust/bevy/bevy_spells/Cargo.toml
-version_toml: packages/rust/bevy/bevy_spells/version.toml
+version_target: crates/bevy_spells/Cargo.toml
+version_toml: crates/bevy_spells/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -28,9 +28,9 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_spells crate do?
-          answer: It compiles the shared spelldb.proto schema into typed Rust structs via prost and wraps them in a searchable SpellDb Bevy resource, so any game can load the same spell registry and query it by ref, ULID, school, or rarity.
+          answer: It re-exports the shared spelldb.proto types from kbve-proto and wraps them in a searchable SpellDb Bevy resource, so any game can load the same spell registry and query it by ref, ULID, school, or rarity.
         - question: Where do bevy_spells spell definitions come from?
-          answer: The spelldb.proto file is the source of truth. Human-authored content lives in Astro MDX files under docs/spelldb, is codegen'd to spelldb-data.binpb, and SpellDb::from_bytes decodes that binary into proto structs at startup.
+          answer: Each spell is written down as an MDX row under docs/spelldb, whose frontmatter is the source of truth; spelldb.proto says what shape it has. moon run kbve-registry:generate bakes the rows into kbve_registry::SPELLDB, and SpellDb::from_bytes decodes that at startup.
         - question: Is bevy_spells tied to a specific game?
           answer: No. It is game-agnostic — any Bevy game loads the same proto spell registry, keeping spell data consistent across the KBVE ecosystem, mirroring the bevy_items pattern.
 bento:
@@ -38,26 +38,21 @@ bento:
     title: Proto-driven spell registry for
     accent: bevy_spells
     lede: >-
-        Proto-driven spell definitions for Bevy games — compiles spelldb.proto into
-        typed Rust structs with a searchable SpellDb registry any game can load and
-        query.
+        Proto-driven spell definitions for Bevy games — the spelldb.proto types
+        behind a searchable SpellDb registry any game can load and query.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_spells
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
         icon: database
         title: One proto, every game
         body: >-
-            spelldb.proto is the single source of truth — prost-build generates the
-            Rust structs at build time, human-authored Astro MDX content is codegen'd
-            to <strong>spelldb-data.binpb</strong>, and SpellDb::from_bytes() decodes
-            it at startup.
+            The docs/spelldb rows are the source of truth and spelldb.proto their
+            shape — kbve-registry bakes them into <strong>SPELLDB</strong>, and
+            SpellDb::from_bytes() decodes it at startup.
     stats:
         - { label: Language, value: Rust, icon: rust }
         - { label: Version, value: "0.1.0", icon: package }
@@ -66,25 +61,25 @@ bento:
     features:
         - title: Proto-driven schema
           icon: database
-          body: "spelldb.proto is the single source of truth; prost-build generates the Rust spell structs at build time."
+          body: "Spell types come from the shared kbve-proto crate; school and rarity are the common Element and Rarity enums shared with items and NPCs."
         - title: Searchable SpellDb resource
           icon: book
           body: Query spells by ref, ULID, school, or rarity.
         - title: Binary proto loading
           icon: code
-          body: "SpellDb::from_bytes() decodes spelldb-data.binpb, the codegen output of the MDX spell catalog."
+          body: "SpellDb::from_bytes() decodes kbve_registry::SPELLDB, the committed encoding of the MDX spell catalog."
         - title: Game-agnostic
           icon: box
           body: The same registry serves any Bevy game, mirroring the bevy_items item registry.
-        - title: Committed prost output
+        - title: No build script
           icon: package
-          body: "src/proto/spell.rs is committed; build.rs only recompiles the proto when BUILD_PROTO=1 is set."
+          body: "The crate generates nothing itself, so a build needs neither protoc nor the schemas."
     usage:
         label: Cargo.toml
         lang: toml
         code: |
             [dependencies]
-            bevy_spells = { path = "packages/rust/bevy/bevy_spells" }
+            bevy_spells = { path = "crates/bevy_spells" }
     related:
         - title: Bevy Items Crate
           href: /project/bevy-items-crate
@@ -99,5 +94,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

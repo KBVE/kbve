@@ -1,0 +1,39 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import '@kbve/astro/components/chat/chat.css';
+import AstroChatRoom from '@kbve/astro/components/chat/AstroChatRoom.astro';
+
+// Mounted in Starlight's shell rather than a bare document: the room reads
+// --sl-color-text and the gray scale, which only Starlight's props define, and
+// a bare page also pinned data-theme="dark" over the reader's own choice.
+const WS_URL = 'wss://chat.kbve.com/ws';
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Chat',
+		description: 'Real-time chat for the KBVE community.',
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<div class="kbve-chat-page not-content">
+		<AstroChatRoom wsUrl={WS_URL} />
+	</div>
+	<script>
+		import '../lib/chat-host';
+	</script>
+</StarlightPage>
+
+<style is:global>
+	.kbve-chat-page {
+		display: flex;
+		height: calc(100dvh - var(--sl-nav-height));
+		min-height: 28rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+</style>

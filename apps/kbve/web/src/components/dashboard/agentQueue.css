@@ -1,0 +1,179 @@
+/* The work queue on the bento board: stats in the hero, then tasks, the new
+   task form and machines as flush boards, filled by agentQueueBind.ts. */
+
+.aq:not([data-aq-view='loading']) [data-aq-only='loading'],
+html[data-staff-hint] .aq [data-aq-only='loading'],
+.aq:not([data-aq-view='unauthenticated']) [data-aq-only='unauthenticated'],
+.aq:not([data-aq-view='forbidden']) [data-aq-only='forbidden'],
+html:not([data-staff-hint]) .aq:not([data-aq-view='ready']) [data-aq-only='ready'],
+html[data-staff-hint] .aq:not([data-aq-view='ready']):not([data-aq-view='loading']) [data-aq-only='ready'] {
+	display: none;
+}
+
+.aq-toolbar {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.aq-updated,
+.aq-note {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.aq-note[data-failed] {
+	color: var(--kbve-status-warning);
+}
+
+.aq-tasks {
+	display: grid;
+	gap: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.aq-tasks[data-sk] {
+	min-height: 12rem;
+}
+
+.aq-task {
+	display: grid;
+	gap: 0.4rem;
+	padding: 0.75rem 0;
+	border-bottom: 1px solid var(--bento-hairline);
+}
+
+.aq-task:last-child {
+	border-bottom: 0;
+}
+
+.aq-task[data-asking] {
+	box-shadow: inset 3px 0 0 var(--kbve-status-warning);
+	padding-left: 0.75rem;
+}
+
+.aq-task__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.aq-task__slug {
+	font-family: var(--sl-font-mono);
+	font-size: 0.9rem;
+	color: var(--sl-color-white);
+}
+
+.aq-task__meta {
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.aq-task__acts {
+	display: flex;
+	gap: 0.5rem;
+	margin-left: auto;
+}
+
+.aq-task__q,
+.aq-task__sum {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.aq-task__q {
+	color: var(--sl-color-white);
+}
+
+.aq-say {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.aq-say input,
+.aq-form input:not([type='checkbox']),
+.aq-form select,
+.aq-form textarea {
+	flex: 1;
+	min-width: 0;
+	padding: 0.4rem 0.75rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	background: transparent;
+	color: var(--sl-color-white);
+	font: inherit;
+	font-size: 0.85rem;
+}
+
+.aq-form textarea {
+	border-radius: 0.75rem;
+	resize: vertical;
+}
+
+.aq-say input:focus-visible,
+.aq-form input:focus-visible,
+.aq-form select:focus-visible,
+.aq-form textarea:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.aq-form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 0.75rem 1rem;
+}
+
+.aq-form label {
+	display: grid;
+	gap: 0.3rem;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+}
+
+.aq-form .aq-form__box {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.aq-form__wide,
+.aq-form__foot {
+	grid-column: 1 / -1;
+}
+
+.aq-form__foot {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.aq-key code {
+	overflow-wrap: anywhere;
+	font-size: 0.85rem;
+}
+
+.aq-machine {
+	display: grid;
+	gap: 0.4rem;
+	padding: 0.75rem 0;
+	border-bottom: 1px solid var(--bento-hairline);
+}
+
+.aq-machine:last-child {
+	border-bottom: 0;
+}
+
+.aq-tag {
+	font-family: var(--sl-font-mono);
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}

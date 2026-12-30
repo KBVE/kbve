@@ -20,15 +20,18 @@ tags:
 key: metrics
 pipeline: docker
 app_name: metrics
-version: "0.2.0"
+version: "0.2.15"
 source_path: services/metrics
 version_toml: services/metrics/version.toml
 version_target: services/metrics/Cargo.toml
 runner: ubuntu-latest
-image: kbve/metrics
+image: ghcr.io/kbve/kbve/metrics
 nx_project: met
 e2e_name: metrics
-deployment_yaml: apps/kube/metrics/manifest/metrics-deployment.yaml
+deployment_yamls:
+    - kube/metrics/manifests/metrics-deployment.yaml
+    - kube/metrics/manifests/metrics-triage-cronjob.yaml
+    - kube/metrics/manifests/metrics-advisor-cronjob.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -52,7 +55,7 @@ jsonld:
         - question: How does the Metrics ingest pipeline work?
           answer: The browser SDK @kbve/observ POSTs to metrics.kbve.com/api/v1/ingest/errors, /perf or /events, the axum service on port 5500 reuses the shared jedi ClickHouse client to batch JSONEachRow inserts, and each lens has its own queue and flusher writing to its own table. Requests are CORS-allowlisted, rate-limited, body-capped, and PII-sanitized.
         - question: How is Metrics client-agnostic across web and game clients?
-          answer: A platform field (web, unreal, unity, and more) lets every client feed the same pipe, so the errors lens built for the frontend extends to Unreal and Unity game clients with no schema changes.
+          answer: Every row carries a platform field (web, ios, android, desktop, server, node or unknown; anything else is stored as web), so browser pages, native apps and servers feed the same pipe with no schema changes. RareIcon's game client already reports perf through it at metrics.rareicon.com.
 bento:
     badge: rust · axum · observability · clickhouse · telemetry · docker
     title: In-house telemetry pipeline
@@ -63,12 +66,9 @@ bento:
         replacing Sentry, Datadog, and PostHog with one pipeline across three
         lenses — errors, performance and product.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/metrics
-          primary: true
-          external: true
         - label: Ingest pipeline
           href: "#pipeline"
+          primary: true
         - label: Deployment
           href: "#deployment"
     aside:
@@ -99,21 +99,22 @@ bento:
           body: Requests are CORS-allowlisted, per-IP rate-limited, body-capped, and run through a noise/PII sanitizer before insert.
         - title: Client-agnostic
           icon: expand
-          body: A platform field (web / unreal / unity / …) lets every client feed the same pipe, so the errors lens extends to game clients with no schema changes.
+          body: A platform field (web / ios / android / desktop / server / node) lets every client feed the same pipe with no schema changes.
     related:
         - title: Jedi
           href: /project/jedi-crate/
           copy: The shared crate whose ClickHouse client Metrics reuses for inserts.
           icon: package
-        - title: Unity RareIcon
-          href: /project/unity-rareicon/
-          copy: A game client that feeds telemetry into Metrics.
+        - title: RareIcon
+          href: /project/rareicon/
+          copy: A game whose site and client feed telemetry into Metrics at metrics.rareicon.com.
           icon: box
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -152,7 +153,14 @@ queued beside it.
 | `POST /api/v1/ingest/perf` | Web Vitals (LCP/INP/CLS/FCP/TTFB) | `GET /api/v1/perf` |
 | `POST /api/v1/ingest/events` | named product events | `GET /api/v1/product` |
 
-The read routes are staff-gated; the ingest routes take a shared token. Note that
+The read routes take a staff session or a KBVE key with `ops:read`, and answer
+`kbve.clickhouse.v1` messages (`telemetry.proto`); the ingest routes take a
+shared token.
+A project named in `METRICS_AUTH_PROJECTS` takes nothing anonymous: its events
+come from a signed-in Supabase user, whose `sub` becomes the row's `user_id`
+whatever the body says, or from a service presenting `METRICS_SERVICE_TOKEN` as
+`x-kbve-service`. The anon key is a signed token too, so only
+`role: authenticated` counts as a user. Every other project is taken as before. Note that
 `/api/v1/events` is the **read** side of the errors lens — it lists the events behind
 a fingerprint — while product events are written to `/api/v1/ingest/events` and read
 at `/api/v1/product`.
@@ -179,26 +187,63 @@ loses its schema after startup is noticed instead of being reported ready foreve
 
 ### Client-agnostic
 
-The `platform` field (`web` / `unreal` / `unity` / …) lets every client feed the
-same pipe, so the errors lens shipped for the frontend extends to game clients
-without schema changes.
+The `platform` field (`web` / `ios` / `android` / `desktop` / `server` / `node` /
+`unknown`) lets every client feed the same pipe without schema changes; a value
+outside that list is stored as `web`.
 
 </BentoProse>
 
 <BentoProse id="deployment" eyebrow="Runtime" heading="Deployment">
 
-Runs in the `kbve` namespace behind the Cilium Gateway at `metrics.kbve.com`,
+Runs in the `kbve` namespace behind `kbve-gateway` at `metrics.kbve.com` and `metrics.rareicon.com`,
 reusing the existing `clickhouse-credentials` ExternalSecret.
 
-The DDL is hand-written in exactly one place, `schemas/clickhouse/schema/telemetry.sql`.
-The ArgoCD hook job that applies it in production is **generated** from that file by
-`node packages/data/codegen/gen-ch-telemetry.mjs`, with `--check` gating CI. The e2e
-harness runs a real two-shard cluster and applies that same generated script, so there
-is one artifact rather than a production one and a single-node stand-in — an
-arrangement that kept the two consistent in wording and not in meaning.
+The production DDL is the script in `kube/metrics/manifests/telemetry-ch-setup-job.yaml`,
+an ArgoCD hook job; `schemas/clickhouse/schema/telemetry.sql` records the desired state
+of the same tables. The e2e harness runs a real two-shard cluster and applies that same
+setup script, so there is one artifact rather than a production one and a single-node
+stand-in.
+
+The same image also runs as an hourly `triage` CronJob: it reads the error groups
+over a window, and for each group past an event or session threshold opens a GitLab
+issue labelled by project area, or notes on the existing one and reopens it when
+the error comes back after it was closed, so a new crash becomes a ticket
+without anyone watching the dashboard.
+
+The same job reads the project's GitLab pipeline schedules and keeps one issue per schedule
+with a problem. It is noted on only when the problem changes, and closed when the schedule's
+newest pipeline has passed:
+
+- GitLab refused its newest pipeline before any job started. The issue carries GitLab's
+  reason, or only a link to the pipeline when any of the reason looks like a credential.
+- Its newest finished pipeline failed in a job. The issue links the job and carries what its last
+  command printed, or only the link when any of that looks like a credential. A schedule that
+  keeps failing is noted on at 2, 4, 8 failures in a row and so on. A job with `allow_failure`
+  does not count, and a pipeline that is still running or was canceled opens and closes nothing.
+  While the newest one is unfinished, such as during a retry, an open issue is left as it is; a
+  failure behind it is filed only when no issue is open.
+- It produced no pipeline within 3 hours of its cron. This counts from its last edit. GitLab
+  also updates a schedule at each run, so an edit within 30 minutes after a due time looks
+  like that and can be reported once too early.
+- It is paused, by a person or by GitLab when its owner lost access. Closed by hand, the issue
+  stays closed until the schedule has run again and is paused anew.
+- Its cron or time zone cannot be read, such as a random `0~30`, so a missed run would not be
+  seen.
+
+It also keeps one issue per backup target whose `BackupTargetOverdue` alert is firing, naming
+each overdue copy and its last good one. A person closes it: an alert also stops when it is
+silenced or Prometheus was down, and the job has no access to Prometheus to see the copy
+itself, so it only notes once that the alert stopped. Without a fresh `Watchdog` row in
+ClickHouse alerts are not arriving, so the job fails and files nothing.
+
+`BackupCredentialExpiring` gets one issue too: the cluster credential the host backups use ends
+within 14 days, or never does, and the owner has to run `moon run backup:install-host`. No other
+alert is filed.
+
+A daily `advisor` CronJob keeps one rolling issue (`<!-- advisor: prod -->`) for the Supabase advisor lints that appeared or cleared in `advisor.lints` over the last day, or says the advisor run went stale.
 
 Serving more domains is a gateway concern, not a deployment one: additional
-hostnames (`metrics.rareicon.com`, …) go on the existing HTTPRoute and reach the same
+hostnames go on the existing HTTPRoute beside `metrics.rareicon.com` and reach the same
 pods. Tenants are separated inside the one process by `METRICS_PROJECT_RATE_LIMIT_PER_MIN`
 and the CORS allowlist.
 
@@ -213,3 +258,9 @@ whose absence wedged this app for 23 days.
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

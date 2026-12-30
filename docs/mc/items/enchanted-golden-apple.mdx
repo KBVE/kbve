@@ -1,0 +1,50 @@
+---
+title: Enchanted Golden Apple
+template: splash
+description: |
+    Minecraft Enchanted Golden Apple: vanilla 1.21.11 item record.
+sidebar:
+    label: Enchanted Golden Apple
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 987
+    ref: enchanted_golden_apple
+    slug: enchanted-golden-apple
+    content_rev: 1
+    display_name: Enchanted Golden Apple
+    category: food
+    rarity: rare
+    stack_size: 64
+    food:
+        nutrition: 4
+        saturation: 76.8
+        eatable: always
+    tags: []
+    about:
+        description: |
+            The enchanted golden apple is a food item that grants far stronger effects than a golden apple: Absorption IV for 2 minutes, Regeneration II for 20 seconds, and Fire Resistance and Resistance for 5 minutes each. It restores 4 hunger, can always be eaten, and stacks to 64. It cannot be crafted. Despite the glint it carries no enchantments.
+        lore: |
+            A glowing fruit with no spell on it, only power.
+    faq:
+        -   question: How do I get an enchanted golden apple?
+            answer: |
+                It cannot be crafted. It is found in generated loot, and ominous vaults are the one renewable source.
+        -   question: What effects does it give?
+            answer: |
+                Absorption IV for 2 minutes, Regeneration II for 20 seconds, Fire Resistance for 5 minutes and Resistance for 5 minutes.
+        -   question: Can I eat it at full hunger?
+            answer: |
+                Yes. It can always be eaten, so you can use it when your food bar is full.
+        -   question: Can I use it on horses or piglins?
+            answer: |
+                Horses accept it for taming, breeding and growing foals, and piglins run toward it and pick it up, though they do not eat it.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

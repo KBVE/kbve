@@ -1,0 +1,216 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: brand (as global.css) · redesign: full · scope: app
+ * screen: sign-in with three providers, the callback and sign-out hand-off, the profile · states: idle, busy, loading, anon, ready, failed, done · modes: light+dark · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a hand-off screen is one status line; the providers and the profile carry the weight */
+/* Hallmark · reworded "Sign in to save your progress, forge alliances, and compete on the leaderboards." to "Sign in to keep one character across devices." · the game has no alliances or leaderboards; the launcher says the same thing */
+/* Hallmark · dropped onClick={() => handleLogin('github')}, onClick={() => handleLogin('discord')} · Astro prints the provider buttons with data-action="oauth" and the island answers them, same signInWithOAuth call */
+
+.ri-auth {
+	max-width: 34rem;
+	margin-block: var(--space-xl);
+}
+.ri-auth__title {
+	max-width: 24ch;
+	font-family: var(--font-display);
+	font-size: var(--text-2xl);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.1;
+	color: var(--color-ink);
+}
+.ri-auth__desc {
+	max-width: 65ch;
+	margin-top: var(--space-sm);
+	font-size: var(--text-md);
+	line-height: 1.6;
+	color: var(--color-ink-2);
+}
+.ri-auth .ri-auth-buttons {
+	display: grid;
+	gap: var(--space-sm);
+	margin-block: var(--space-lg);
+}
+.ri-auth__info {
+	font-size: var(--text-sm);
+	line-height: 1.5;
+	color: var(--color-muted);
+}
+
+/* the provider buttons and sign-out are the secondary control: an ink edge, never the brand's fill */
+.ri-auth .ri-auth-btn,
+.ri-profile .ri-profile-signout-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-xs);
+	min-height: 40px;
+	padding: 0 var(--space-md);
+	border: 1px solid var(--color-ink-2);
+	border-radius: var(--radius-control);
+	background: transparent;
+	color: var(--color-ink);
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	font-weight: 400;
+	line-height: 1.2;
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		background-color var(--dur-micro) var(--ease-out),
+		border-color var(--dur-micro) var(--ease-out);
+}
+.ri-auth .ri-auth-btn {
+	width: 100%;
+}
+.ri-auth .ri-auth-icon {
+	flex: none;
+	width: 18px;
+	height: 18px;
+}
+
+.ri-profile .ri-profile-signin-btn {
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 0 var(--space-lg);
+	border: 1px solid var(--color-accent);
+	border-radius: var(--radius-control);
+	background: var(--color-accent);
+	color: var(--color-accent-ink);
+	font-family: var(--font-body);
+	font-size: var(--text-md);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+	transition: background-color var(--dur-micro) var(--ease-out);
+}
+
+@media (hover: hover) {
+	.ri-auth .ri-auth-btn:hover:not(:disabled),
+	.ri-profile .ri-profile-signout-btn:hover {
+		background: var(--color-paper-2);
+		border-color: var(--color-ink);
+	}
+	.ri-profile .ri-profile-signin-btn:hover {
+		background: color-mix(in oklab, var(--color-accent) 88%, var(--color-ink));
+	}
+}
+
+.ri-auth .ri-auth-btn:focus-visible,
+.ri-profile .ri-profile-signout-btn:focus-visible,
+.ri-profile .ri-profile-signin-btn:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.ri-auth .ri-auth-btn:active:not(:disabled),
+.ri-profile .ri-profile-signout-btn:active,
+.ri-profile .ri-profile-signin-btn:active {
+	transform: translateY(1px);
+}
+.ri-auth .ri-auth-btn:active:not(:disabled),
+.ri-profile .ri-profile-signout-btn:active {
+	background: var(--color-paper-3);
+}
+
+.ri-auth .ri-auth-btn:disabled,
+.ri-profile [aria-disabled='true'] {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+/* the button that was pressed stays legible while its provider loads */
+.ri-auth .ri-auth-btn[aria-busy='true'] {
+	opacity: 1;
+	cursor: progress;
+}
+
+/* the callback and sign-out hand-off: one status line while the session settles */
+.ri-auth-status .ri-spinner {
+	width: 40px;
+	height: 40px;
+	border-width: 2px;
+	border-top-color: var(--color-ink-2);
+}
+.ri-auth-status .ri-status-message {
+	font-size: var(--text-xl);
+	line-height: 1.2;
+	letter-spacing: var(--tracking-display);
+}
+.ri-auth-status .ri-status-sub {
+	max-width: 50ch;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+
+.ri-profile {
+	max-width: 40rem;
+	margin-block: var(--space-xl);
+	padding-top: var(--space-lg);
+	border-top: 1px solid var(--color-ink-2);
+}
+.ri-profile .ri-profile__header {
+	display: flex;
+	align-items: center;
+	gap: var(--space-md);
+}
+.ri-profile .ri-profile__avatar {
+	flex: none;
+	width: 64px;
+	height: 64px;
+	border: 1px solid var(--color-rule);
+	border-radius: var(--radius-pill);
+	object-fit: cover;
+}
+.ri-profile .ri-profile__info {
+	display: grid;
+	gap: var(--space-2xs);
+	min-width: 0;
+}
+.ri-profile .ri-profile__name {
+	max-width: none;
+	font-family: var(--font-display);
+	font-size: var(--text-xl);
+	font-weight: var(--display-weight);
+	letter-spacing: var(--tracking-display);
+	line-height: 1.15;
+	color: var(--color-ink);
+	overflow-wrap: anywhere;
+}
+.ri-profile .ri-profile__provider {
+	font-size: var(--text-sm);
+	color: var(--color-ink-2);
+}
+.ri-profile .ri-profile__email {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+	overflow-wrap: anywhere;
+}
+.ri-profile .ri-profile__skel-name {
+	width: min(12rem, 60vw);
+	height: 1.5rem;
+}
+.ri-profile .ri-profile__skel-line {
+	width: min(8rem, 40vw);
+	height: 0.875rem;
+}
+.ri-profile .ri-profile__actions {
+	margin-top: var(--space-lg);
+	padding-top: var(--space-lg);
+	border-top: 1px solid var(--color-rule);
+}
+.ri-profile .ri-profile-guest p {
+	margin-bottom: var(--space-md);
+	font-size: var(--text-md);
+	color: var(--color-ink-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ri-auth-status .ri-spinner {
+		animation-duration: 3s;
+	}
+	.ri-auth .ri-auth-btn,
+	.ri-profile .ri-profile-signout-btn,
+	.ri-profile .ri-profile-signin-btn {
+		transition: none;
+	}
+}

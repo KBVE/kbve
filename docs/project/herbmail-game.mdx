@@ -14,12 +14,11 @@ key: vite_herbmail
 pipeline: vite_game
 app_name: herbmail-game
 source_path: apps/herbmail/game
-version_toml: apps/herbmail/game/version.toml
 version: "0.1.21"
 runner: ubuntu-latest
 author: h0lybyte
 license: KBVE
-status: beta
+status: archived
 homepage_url: https://kbve.itch.io/herbmail
 template: splash
 tableOfContents: false
@@ -38,6 +37,10 @@ engine:
         - html5
 ---
 
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+> **Archived.** This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
 ## herbmail
 
 A PSX-style dungeon crawler rendered with React Three Fiber and bundled by Vite through Nx. The build ships to itch.io as a cross-origin-isolated `html5` upload — SharedArrayBuffer is restored on the static host via `coi-serviceworker.js`, and the bundle is emitted with a relative base so every asset resolves under itch's subpath.
@@ -45,3 +48,9 @@ A PSX-style dungeon crawler rendered with React Three Fiber and bundled by Vite 
 ### Build & Ship
 
 `ci-main.yml` reads the CI dispatch manifest and hands this entry to `ci-web-game.yml` whenever the MDX `version` outpaces `version.toml`. The web-game pipeline pulls the herbmail art from Forgejo LFS (`git.kbve.com`), runs `herbmail-game:build` through Nx, and pushes the `dist/` bundle to `kbve/herbmail:html5` with butler.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

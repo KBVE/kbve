@@ -1,0 +1,89 @@
+---
+title: White chainbody | OSRS Price Data
+template: splash
+description: "White chainbody: A series of connected metal rings.. High alch: 864 GP, GE limit: 125."
+osrs:
+  id: 6615
+  name: White chainbody
+  slug: white-chainbody
+  examine: A series of connected metal rings.
+  members: true
+  icon: White chainbody.png
+  value: 1440
+  lowalch: 576
+  highalch: 864
+  limit: 125
+  material:
+    type: white
+    tier: mid
+  equipment:
+    slot: body
+    weight: 6.803
+    requirements:
+      defence: 10
+      quest: "Wanted!"
+    defence_bonus:
+      stab: 22
+      slash: 32
+      crush: 39
+      magic: -3
+      ranged: 24
+    other_bonus:
+      prayer: 1
+  shops:
+    - shop_name: White Knight Armoury
+      location: Falador
+      price: 1440
+      stock_requirement: "Novice rank (100 Black Knight kills)"
+  related_items:
+    - name: White full helm
+      relationship: set-piece
+    - name: White platebody
+      relationship: alternative
+    - name: White platelegs
+      relationship: set-piece
+    - name: White plateskirt
+      relationship: set-piece
+    - name: White kiteshield
+      relationship: set-piece
+    - name: Black chainbody
+      relationship: alternative
+  about: "White chainbody is a members-only mid-tier chainbody in Old School RuneScape, sold from the White Knight Armoury after the Wanted! quest. High alchemy value: 864 coins. Grand Exchange buy limit: 125 per 4 hours."
+  market_strategy:
+    notes:
+      - Supplied by White Knight Armoury at fixed 1,440 coins after Wanted! and Novice rank.
+      - "Prayer +1 bonus and Ava's compatibility give niche demand from low-tier ranged setups."
+  trading_tips:
+    - Shop floor + alch margin keeps the GE price floored near high-alch + small spread.
+    - Bulk-flip during update events when prayer-boosted gear demand spikes.
+  history:
+    - date: "2005-10-17"
+      description: Released with the Wanted! quest update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-10-17"
+    update: "Wanted!"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    quest: "Wanted!"
+    weight: 6.803
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

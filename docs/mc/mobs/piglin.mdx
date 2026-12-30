@@ -1,0 +1,96 @@
+---
+title: Piglin
+template: splash
+description: |
+    Minecraft Piglin: vanilla 1.21.11 mob record.
+sidebar:
+    label: Piglin
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 101
+    ref: piglin
+    slug: piglin
+    display_name: Piglin
+    kind: neutral
+    behavior: Neutral (adult) Passive (baby)
+    max_health:
+        min: 16
+        max: 16
+    armor: 0
+    attacks:
+        -   kind: 'ranged: crossbow'
+            easy:
+                min: 2
+                max: 5
+            normal:
+                min: 2
+                max: 5
+            hard:
+                min: 3
+                max: 5
+        -   kind: 'melee: golden sword'
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+        -   kind: unarmed
+            easy:
+                min: 3.5
+                max: 3.5
+            normal:
+                min: 5
+                max: 5
+            hard:
+                min: 7.5
+                max: 7.5
+    movement_speed: 0.35
+    width: 0.6
+    height: 1.95
+    spawn_biomes:
+        - nether_wastes
+        - crimson_forest
+    spawn_egg: piglin_spawn_egg
+    drops:
+        -   ref: piglin_head
+            condition: Only when killed by a charged creeper
+    usable_items:
+        - gold_ingot
+    tags:
+        - monster
+    about:
+        description: |
+            Piglins are gold-loving humanoids that live in the Nether, mostly in nether wastes and crimson forests. They are neutral toward you, but will attack if you open chests, break gold blocks or fail to wear any gold armor. Hand one a gold ingot and it will inspect it, then trade back a random item. Take one to the overworld or the End and it turns into a zombified piglin.
+        lore: |
+            Greedy, suspicious and happy to haggle for anything that glitters.
+    faq:
+        -   question: How do I trade with a piglin?
+            answer: |
+                Drop or hand a gold ingot to an adult piglin and wait a few seconds. It will pay you back with a random item. Baby piglins just take the gold and run.
+        -   question: How do I avoid angering piglins?
+            answer: |
+                Wear at least one piece of gold armor, and do not open chests or mine gold near them. A fight can draw nearby piglins too.
+        -   question: Why did my piglin turn into a zombified piglin?
+            answer: |
+                Piglins that spend a few seconds in the overworld or the End transform. Keep them in the Nether.
+        -   question: Where do piglins spawn?
+            answer: |
+                They spawn in nether wastes and crimson forests, and they are also placed in bastion remnants when those generate.
+    wiki:
+        url: https://minecraft.wiki/w/Piglin?oldid=3308662
+        revision_id: 3308662
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

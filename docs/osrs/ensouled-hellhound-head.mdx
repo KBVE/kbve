@@ -1,0 +1,80 @@
+---
+title: Ensouled hellhound head | OSRS Price Data
+template: splash
+description: "Ensouled hellhound head is a members-only OSRS item. High alch: 321 GP."
+osrs:
+  id: 26997
+  name: Ensouled hellhound head
+  slug: ensouled-hellhound-head
+  examine: "The creature's soul is still in here. I could reanimate it with Expert Reanimation."
+  members: true
+  icon: Ensouled hellhound head.png
+  value: 536
+  lowalch: 214
+  highalch: 321
+  limit: null
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: ensouled_head
+    tier: mid-high
+  properties:
+    release_date: "2022-05-18"
+    tradeable: false
+    stackable: false
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.453
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Hellhound
+        quantity: "1"
+        rarity: "1/40"
+      - source: Hellhound (God Wars Dungeon)
+        quantity: "1"
+        rarity: "1/40"
+      - source: Hellhound (Wilderness Slayer Cave)
+        quantity: "1"
+        rarity: "1/40"
+      - source: Cerberus
+        quantity: "1"
+        rarity: "1/15"
+  related_items:
+    - item_name: Ensouled demon head
+      slug: ensouled-demon-head
+      relationship: alternative
+      description: Similar tier reanimation head (1,170 XP)
+    - item_name: Ensouled abyssal head
+      slug: ensouled-abyssal-head
+      relationship: upgrade
+      description: Higher XP reanimation (1,300)
+    - item_name: Ensouled dragon head
+      slug: ensouled-dragon-head
+      relationship: upgrade
+      description: Best XP reanimation (1,560)
+  about: "Ensouled hellhound head is an Arceuus reanimation target dropped by hellhounds and Cerberus. Cast Expert Reanimation (Magic 72) using 3 nature, 1 blood and 2 soul runes to summon a reanimated hellhound worth 1,200 Prayer XP when killed. Reanimation in the field or at the Dark Altar in Arceuus."
+  market_strategy:
+    notes:
+      - "High Prayer XP"
+      - "Supply from hellhound tasks"
+      - "Cerberus farming adds supply"
+      - "Hellhound tasks common"
+      - "Good GP/XP ratio"
+  history:
+    - date: "2022-05-18"
+      description: "Added to the ensouled head drop table alongside hellhounds."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

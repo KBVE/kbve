@@ -1,0 +1,195 @@
+---
+import '@/styles/mcdb.css';
+import { McEnchantSchema } from '@/data/schema';
+import MCTextureImage from './MCTextureImage.astro';
+import MCTooltipMount from './MCTooltipMount.astro';
+import { enchantHref, enchantIndex, enchantTier, roman } from './mc-enchants';
+
+const { data } = Astro.props;
+const e = McEnchantSchema.parse(data);
+const { enchants, itemsFor } = await enchantIndex();
+
+const tier = enchantTier(e.weight);
+const tone = e.curse ? 'curse' : e.treasure ? 'treasure' : tier;
+const items = itemsFor.get(e.ref) ?? [];
+const incompatible = e.incompatible_with.map((ref) => {
+	const other = enchants.get(ref);
+	return {
+		ref,
+		href: enchantHref(ref),
+		name: other?.display_name ?? ref.replace(/_/g, ' '),
+		tone: other
+			? other.curse
+				? 'curse'
+				: other.treasure
+					? 'treasure'
+					: enchantTier(other.weight)
+			: 'common',
+	};
+});
+const sources = [
+	e.discoverable && 'Enchanting table',
+	e.tradeable && 'Librarian trade',
+	e.available_in_creative && 'Creative',
+].filter(Boolean) as string[];
+const levels =
+	e.max_level > 1 ? `I–${roman(e.max_level)}` : roman(e.max_level);
+const tierLabel = tier.replace('-', ' ');
+---
+
+<MCTooltipMount />
+
+<div
+	class="mcdb mcdb-enchant not-content kbve-dashboard-page"
+	data-tone={tone}>
+	<section class="bento-section" aria-labelledby="_top">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-4">
+				<header class="bento-card bento-cell mcdb-id mcdb-cell--half mcdb-cell--tall">
+					<div class="mcdb-id__icon mcdb-id__icon--glint">
+						<MCTextureImage
+							ref="enchanted_book"
+							category="misc"
+							alt=""
+							size={96}
+						/>
+					</div>
+					<div class="mcdb-id__body">
+						<span class="bento-cell-eyebrow">
+							<a href="/mc/enchants/">Enchantment</a>
+						</span>
+						<h1 id="_top" class="mcdb-id__title">
+							{e.display_name}
+							<span class="mcdb-id__level">{roman(e.max_level)}</span>
+						</h1>
+						<div class="mcdb-id__chips">
+							<span class="bento-chip mcdb-chip--tone" data-tone={tier}>
+								{tierLabel}
+							</span>
+							{
+								e.curse && (
+									<span class="bento-chip mcdb-chip--tone" data-tone="curse">
+										curse
+									</span>
+								)
+							}
+							{
+								e.treasure && (
+									<span class="bento-chip mcdb-chip--tone" data-tone="treasure">
+										treasure
+									</span>
+								)
+							}
+						</div>
+						<code class="mcdb-id__ref">minecraft:{e.ref}</code>
+						{e.description && <p class="mcdb-id__desc">{e.description}</p>}
+					</div>
+				</header>
+
+				<div class="bento-card bento-stat mcdb-stat">
+					<span class="bento-stat__value">{levels}</span>
+					<span class="bento-stat__label">Levels</span>
+				</div>
+				<div class="bento-card bento-stat mcdb-stat">
+					<span class="bento-stat__value">{e.weight}</span>
+					<span class="bento-stat__label">Weight</span>
+					<span class="bento-stat__detail">{tierLabel} at the table</span>
+				</div>
+				<div class="bento-card bento-stat mcdb-stat">
+					<span class="bento-stat__value">{e.anvil_cost}</span>
+					<span class="bento-stat__label">Anvil cost</span>
+					<span class="bento-stat__detail">levels per enchant level from a book</span>
+				</div>
+				<div class="bento-card bento-cell mcdb-block">
+					<span class="bento-cell-eyebrow">Found through</span>
+					{
+						sources.length > 0 ? (
+							<ul class="mcdb-facts">
+								{sources.map((s) => (
+									<li>{s}</li>
+								))}
+							</ul>
+						) : (
+							<p class="mcdb-muted">Loot only</p>
+						)
+					}
+				</div>
+
+				<section
+					class:list={[
+						'bento-card bento-cell mcdb-block',
+						incompatible.length > 0 ? 'mcdb-cell--half' : 'mcdb-cell--full',
+					]}
+					aria-labelledby="mcdb-targets">
+					<h2 class="mcdb-block__title" id="mcdb-targets">
+						Applies to
+						<span class="mcdb-block__count">{items.length}</span>
+					</h2>
+					{
+						e.targets.length > 0 && (
+							<p class="mcdb-muted">
+								{e.targets.map((t) => t.replace(/_/g, ' ')).join(' · ')}
+							</p>
+						)
+					}
+					{
+						items.length > 0 ? (
+							<ul class="mcdb-chips">
+								{items.map((it) => (
+									<li>
+										<a
+											class="bento-chip mcdb-chip--item"
+											href={`/mc/items/${it.slug}/`}
+											data-mc-tooltip
+											data-mc-ref={it.ref}>
+											<MCTextureImage
+												ref={it.ref}
+												category={it.category}
+												alt=""
+												size={20}
+											/>
+											{it.display_name}
+										</a>
+									</li>
+								))}
+							</ul>
+						) : (
+							<p class="mcdb-muted">No published item lists this enchant.</p>
+						)
+					}
+				</section>
+
+				{
+					incompatible.length > 0 && (
+						<section
+							class="bento-card bento-cell mcdb-block mcdb-cell--half"
+							aria-labelledby="mcdb-incompatible">
+							<h2 class="mcdb-block__title" id="mcdb-incompatible">
+								Incompatible with
+								<span class="mcdb-block__count">{incompatible.length}</span>
+							</h2>
+							<ul class="mcdb-chips">
+								{incompatible.map((o) => (
+									<li>
+										<a class="bento-chip mcdb-chip--tone" data-tone={o.tone} href={o.href}>
+											{o.name}
+										</a>
+									</li>
+								))}
+							</ul>
+						</section>
+					)
+				}
+
+				<a
+					class="bento-card bento-cell bento-card--interactive mcdb-cell--full mcdb-market"
+					href={`/market/?kind=mc_item&enchant=${e.ref}`}>
+					<span class="mcdb-market__label">Market</span>
+					<span class="mcdb-market__text">Find {e.display_name} listings</span>
+					<span class="mcdb-market__arrow" aria-hidden="true">→</span>
+					{e.data_version && <span class="mcdb-block__version">data {e.data_version}</span>}
+				</a>
+			</div>
+		</div>
+	</section>
+</div>

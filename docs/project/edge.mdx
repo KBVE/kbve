@@ -11,14 +11,14 @@ tags:
 key: edge
 pipeline: docker
 app_name: edge
-version: "0.1.52"
+version: "0.1.64"
 source_path: services/functions/deno
 version_toml: services/functions/deno/version.toml
 version_target: services/functions/deno/deno.json
 runner: ubuntu-latest
-image: kbve/edge
+image: ghcr.io/kbve/kbve/edge
 e2e_name: edge
-deployment_yaml: apps/kube/functions/manifests/functions-deployment.yaml
+deployment_yaml: kube/functions/manifests/functions-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -42,7 +42,7 @@ jsonld:
         - question: What is the two-tier isolation model?
           answer: Tier 1 is Deno V8 isolates (~10ms boot) for standard TypeScript edge functions. Tier 2 is Firecracker microVMs (~125ms boot) for arbitrary binaries, untrusted code, or long-running processes needing OS-level isolation. A VM crash never affects edge function availability.
         - question: How do edge functions dispatch a Firecracker microVM?
-          answer: Functions call the shared firecracker.ts client's runVM helper, which dispatches to the Firecracker service over an internal REST API with a rootfs image, vCPU/memory limits, timeout, entrypoint, and env, then returns stdout, stderr, exit code, and duration.
+          answer: Through the ows function. A service_role caller posts a firecracker.status, firecracker.create, firecracker.list or firecracker.destroy command, and ows/firecracker.ts proxies it to firecracker-ctl over its internal REST API (FIRECRACKER_URL, default firecracker-ctl.firecracker.svc.cluster.local:9001) with a rootfs image, vCPU/memory limits, timeout, entrypoint and env.
 bento:
     badge: docker · serverless
     title: Two-tier isolation for
@@ -53,12 +53,9 @@ bento:
         keeps standard TypeScript on fast V8 isolates and dispatches heavier or
         untrusted workloads down to Firecracker microVMs.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/services/functions/deno
-          primary: true
-          external: true
         - label: Functions
           href: "#functions"
+          primary: true
         - label: Firecracker
           href: "#firecracker"
     aside:
@@ -86,10 +83,10 @@ bento:
           body: Heavier or untrusted workloads dispatch to Firecracker microVMs with jailer-enforced cgroup, seccomp, and chroot isolation.
         - title: Function registry
           icon: box
-          body: health, meme, discordsh, user-vault, guild-vault, vault-reader, argo, logs, and ows — routed with JWT verification and per-function env allowlisting.
+          body: health, meme, forum, discordsh, guild-vault, vault-reader, argo, logs, ows, irc, gh-webhook, gh-backfill and gl-webhook, plus mc, gh-admin, discord-bot and discord-bootstrap — routed with JWT verification and per-function env allowlisting.
         - title: Shared modules
           icon: gears
-          body: Common utilities under functions/_shared/ — CORS, Supabase clients, validators, formats, and the Firecracker dispatch client.
+          body: Common utilities under functions/_shared/ — CORS, Supabase clients, validators, formats, command routing, rate limiting, pagination, idempotency and logging.
     related:
         - title: ROWS
           href: /project/rows/
@@ -103,27 +100,41 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="functions" eyebrow="Tier 1" heading="Functions & shared modules">
 
-Supabase edge functions service built on `supabase/edge-runtime:v1.73.2`. Each function runs as an isolated Deno V8 worker with 150 MB memory and a 60-second timeout. The main router (`functions/main/index.ts`) handles JWT verification, per-function env allowlisting, and worker dispatch.
+Supabase edge functions service built on `supabase/edge-runtime:v1.79.3`. Each function runs as an isolated Deno V8 worker with 150 MB memory and a 60-second timeout. The main router (`functions/main/index.ts`) handles JWT verification, per-function env allowlisting, and worker dispatch.
 
 ### Function Registry
 
 | Function | Description |
 |----------|-------------|
-| `health` | Core health check (public, no JWT) |
+| `health` | Core health check (public, no JWT); names the functions and version to staff and service tokens only |
 | `meme` | Meme feed and reactions |
 | `discordsh` | Discord server integration |
-| `user-vault` | User API token management |
 | `guild-vault` | Guild token management |
 | `vault-reader` | System secret access (service_role only) |
 | `argo` | ArgoCD API proxy with diagnostics |
 | `logs` | ClickHouse observability logs |
-| `ows` | OWS admin operations |
+| `ows` | OWS admin operations (unstuck, maintenance, status) |
+| `forum` | Public forum reads — spaces, tags, threads |
+| `irc` | IRC admin operations (channels, messages, server status) |
+| `gh-webhook` | GitHub webhook ingest — HMAC-verified, upserts issues and issue events |
+| `gh-backfill` | One-time paginated walk that populates issues for an allowlisted repo |
+| `gl-webhook` | GitLab webhook ingest (public, token-checked) — issue and note hooks, confidential ones dropped |
+
+The registry is `[[functions]]` in `version.toml`; the Dockerfile bakes it into a module the router imports. The image copies every directory under `functions/`, and the router dispatches by path, so four functions outside that list are served as well:
+
+| Function | Description |
+|----------|-------------|
+| `mc` | Minecraft account link, player, container, character, skill, transfer and admin commands |
+| `gh-admin` | GitHub webhook event and installation administration |
+| `discord-bot` | Discord bot membership, install and channel lookups |
+| `discord-bootstrap` | Caches the owned Discord guilds after a Discord OAuth sign-in, for the next JWT |
 
 ### Shared Modules
 
@@ -133,7 +144,8 @@ All functions share utilities under `functions/_shared/`:
 - **`supabase.ts`** — JWT parsing, Supabase client factories, role guards
 - **`validators.ts`** — Input validation, body size limits, SSRF protection
 - **`formats.ts`** — Regex patterns for UUIDs, ULIDs, Discord snowflakes, etc.
-- **`firecracker.ts`** — Firecracker microVM client (Tier 2 dispatch)
+- **`routing.ts`** — `module.action` command parsing and help text
+- **`ratelimit.ts`**, **`pagination.ts`**, **`idempotency.ts`**, **`logging.ts`**, **`env.ts`** — request plumbing shared across functions
 
 </BentoProse>
 
@@ -150,7 +162,7 @@ The edge platform uses a two-tier isolation model. Tier 1 (Deno workers) handles
 
 ### Architecture
 
-Edge functions in Tier 1 act as the control plane. When a request needs VM-level isolation, the function dispatches to the Firecracker service via an internal REST API. The two tiers are fully independent — a VM crash never affects edge function availability.
+Edge functions in Tier 1 act as the control plane. When a request needs VM-level isolation, the `ows` function dispatches to the Firecracker service via an internal REST API. The two tiers are fully independent — a VM crash never affects edge function availability.
 
 ```
 Edge Runtime Pod (Tier 1)         Firecracker Service Pod (Tier 2)
@@ -163,23 +175,31 @@ Edge Runtime Pod (Tier 1)         Firecracker Service Pod (Tier 2)
                                   └──────────────────────────┘
 ```
 
-### Client Library
+### Dispatch from `ows`
 
-Edge functions use the shared `firecracker.ts` client to dispatch VM workloads:
+`functions/ows/firecracker.ts` proxies four service_role-only commands to firecracker-ctl (`FIRECRACKER_URL`, default `http://firecracker-ctl.firecracker.svc.cluster.local:9001`):
 
-```typescript
-import { runVM } from "../_shared/firecracker.ts";
+| Command | firecracker-ctl call |
+|---------|----------------------|
+| `firecracker.status` | `GET /health` |
+| `firecracker.create` | `POST /vm/create` |
+| `firecracker.list` | `GET /vm` |
+| `firecracker.destroy` | `DELETE /vm/{vm_id}` |
 
-const result = await runVM({
-  rootfs: "alpine-minimal",
-  vcpu_count: 1,
-  mem_size_mib: 128,
-  timeout_ms: 30000,
-  entrypoint: "/usr/local/bin/worker",
-  env: { TASK: "compute", INPUT: payload },
-});
-// result.stdout, result.stderr, result.exit_code, result.duration_ms
+```json
+POST /ows
+{
+  "command": "firecracker.create",
+  "rootfs": "alpine-minimal",
+  "vcpu_count": 1,
+  "mem_size_mib": 128,
+  "timeout_ms": 30000,
+  "entrypoint": "/usr/local/bin/worker",
+  "env": { "TASK": "compute" }
+}
 ```
+
+`vcpu_count`, `mem_size_mib` and `timeout_ms` default to 1, 128 and 30000.
 
 ### API Endpoints (firecracker-ctl)
 
@@ -189,44 +209,46 @@ const result = await runVM({
 | `GET` | `/vm/{vm_id}` | Get VM status |
 | `GET` | `/vm/{vm_id}/result` | Get stdout/stderr/exit_code after completion |
 | `DELETE` | `/vm/{vm_id}` | Force-terminate a running VM |
+| `GET` | `/vm` | List VMs |
 | `GET` | `/health` | Service health check |
+
+The full API, including persistent endpoints, is on the [Firecracker CTL](/project/firecracker-ctl/) page.
 
 ### Rootfs Images
 
-Pre-built minimal root filesystems stored as OCI artifacts in GHCR:
+Minimal ext4 root filesystems built in-cluster by the rootfs init Job:
 
 | Image | Size | Contents |
 |-------|------|----------|
-| `alpine-minimal` | ~8 MB | Alpine + busybox |
-| `alpine-python` | ~45 MB | Alpine + Python 3.12 |
-| `alpine-node` | ~40 MB | Alpine + Node.js 22 LTS |
-| `ubuntu-rust` | ~120 MB | Ubuntu minimal + Rust toolchain |
+| `alpine-minimal` | 32 MB | Alpine + busybox |
+| `alpine-python` | 128 MB | Alpine + Python |
+| `alpine-node` | 128 MB | Alpine + Node.js |
 
 ### Security
 
 - Firecracker jailer enforces cgroup + seccomp + chroot per VM
-- No root inside microVMs — all capabilities dropped
-- Read-only rootfs with tmpfs overlay for scratch
-- Kubernetes NetworkPolicy restricts ingress to edge-runtime pods only
+- Rootfs drive attached read-only
+- Guest egress to private ranges (cluster, link-local, loopback) is dropped
+- Kubernetes NetworkPolicy restricts ingress to edge functions, the dashboard proxy and workflows
 - VM timeout enforced both client-side (edge function) and server-side (firecracker-ctl)
 
 ### Kubernetes Resources
 
-All manifests live in `apps/kube/firecracker/manifests/`:
+All manifests live in `kube/firecracker/manifests/`:
 
 - **Deployment** — `firecracker-ctl` with `/dev/kvm` device plugin, `kvm=true` node selector
 - **Service** — ClusterIP on port 9001
 - **PVC** — 2Gi Longhorn volume for rootfs image cache
-- **NetworkPolicy** — Ingress only from `app: functions` pods
-- **ArgoCD Application** — `selfHeal: false` during early phases
-
-### Phased Rollout
-
-- **Phase 1** (merged) — Design document, K8s manifests, edge client library
-- **Phase 2** (current) — Environment wiring, documentation, deployment integration
-- **Phase 3** — E2E tests, ClickHouse monitoring, KEDA autoscaling
-- **Phase 4** — TAP networking, warm VM pool, multi-node scheduling
+- **NetworkPolicy** — Ingress only from `functions`, `kbve`, `dashboard-proxy` and `kbve-workflows` pods
+- **KEDA ScaledObject** — one replica, two during peak hours
+- **ArgoCD Application**
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

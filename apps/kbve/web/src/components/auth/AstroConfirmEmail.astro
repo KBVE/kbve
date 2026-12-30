@@ -1,0 +1,58 @@
+---
+import './newLink.css';
+---
+
+<div class="new-link bento-section not-content" data-confirm>
+	{/* Inline and first: the page's telemetry reads location.href, so the token has to be gone before it runs. */}
+	<script is:inline>
+		(() => {
+			document.currentScript.parentElement.mailLink = location.hash;
+			history.replaceState(null, '', location.pathname + location.search);
+		})();
+	</script>
+	<div class="bento-frame new-link__frame">
+		<div class="new-link__card bento-card bento-card--glass">
+			<span class="bento-cell-eyebrow">KBVE account</span>
+			<h2>Confirm your email</h2>
+
+			<div class="bento-form" data-confirm-part="ask" hidden>
+				<p>
+					<strong>Only if you chose the account's password yourself.</strong>{' '}
+					Confirming keeps that password, whoever chose it.
+				</p>
+				<button type="button" class="bento-form__submit">
+					I chose it, confirm my email
+				</button>
+				<p>
+					Did not choose it, or not sure?{' '}
+					<a href="/auth/forgot/" data-confirm-forgot>Set a new password</a>{' '}
+					instead. That confirms your email too, and the old password stops
+					working.
+				</p>
+			</div>
+
+			<p data-confirm-part="none" hidden>
+				This page needs the link from your mail. Open it again, or{' '}
+				<a href="/auth/new-link/" data-confirm-again>ask for a new one</a>.
+			</p>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { SUPABASE_URL } from '@/lib/supa-config';
+	import { bindConfirm } from './confirmPage';
+
+	const root = document.querySelector<HTMLElement & { mailLink?: string }>(
+		'[data-confirm]',
+	);
+	if (root) {
+		const hash = root.mailLink ?? '';
+		delete root.mailLink;
+		bindConfirm(root, {
+			hash,
+			supabaseUrl: SUPABASE_URL,
+			go: (url) => location.replace(url),
+		});
+	}
+</script>

@@ -4,6 +4,7 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout
 	title="404 — command not found | Discord.sh"
+	runtime={false}
 	description="This page does not exist.">
 	<main class="nf-main">
 		<div class="nf-term" role="presentation">
@@ -38,6 +39,13 @@ import Layout from '../layouts/Layout.astro';
 			</div>
 		</div>
 
+		<img
+			src="/images/mascot-face.webp"
+			alt=""
+			width="124"
+			height="124"
+			class="nf-mascot"
+		/>
 		<h1 class="nf-heading">
 			<span class="accent">404</span> — command not found
 		</h1>
@@ -163,6 +171,13 @@ import Layout from '../layouts/Layout.astro';
 		}
 	}
 
+	.nf-mascot {
+		display: block;
+		width: 6rem;
+		height: 6rem;
+		margin: 2.5rem auto 0.5rem;
+		transform: rotate(-8deg);
+	}
 	.nf-heading {
 		font-size: clamp(1.8rem, 5vw, 2.6rem);
 		font-weight: 850;

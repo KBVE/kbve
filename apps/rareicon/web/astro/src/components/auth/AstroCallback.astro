@@ -1,0 +1,14 @@
+---
+import ReactAuthCallback from './ReactAuthCallback';
+---
+
+<div class="ri-auth-status not-content" data-scope="callback" data-state="busy" role="status">
+	<ReactAuthCallback client:only="react" />
+	<div class="ri-spinner keep-motion" data-when="busy" aria-hidden="true"></div>
+	<p class="ri-status-message" data-when="busy">Completing sign-in…</p>
+	<p class="ri-status-sub" data-when="busy">Please wait</p>
+	<p class="ri-status-message" data-when="failed" hidden>Authentication failed</p>
+	<p class="ri-status-sub" data-when="failed" hidden>
+		<span data-bind="why"></span>. Redirecting…
+	</p>
+</div>

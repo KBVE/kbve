@@ -1,0 +1,106 @@
+---
+title: Uncut onyx | OSRS Price Data
+template: splash
+description: "Uncut onyx: This would be worth more cut.. High alch: 120,000 GP, GE limit: 11,000."
+osrs:
+  id: 6571
+  name: Uncut onyx
+  slug: uncut-onyx
+  examine: This would be worth more cut.
+  members: true
+  icon: Uncut onyx.png
+  value: 200000
+  lowalch: 80000
+  highalch: 120000
+  limit: 11000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: gem
+    tier: high
+  properties:
+    release_date: "2005-10-04"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.003
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Zulrah
+        quantity: "1"
+        rarity: 1/512
+      - source: Skotizo
+        quantity: "1"
+        rarity: 1/1000
+      - source: Zalcano
+        quantity: "1"
+        rarity: 1/8000
+      - source: Elven Crystal Chest
+        quantity: "1"
+        rarity: 1/10000
+      - source: Gem stall (Thieving, Mor Ul Rek)
+        quantity: "1"
+        rarity: 1/75000
+  shops:
+    - shop_name: TzHaar-Hur-Lek's Ore and Gem Store
+      location: Mor Ul Rek
+      price: 300000
+      currency: Tokkul
+      stock: 0
+    - shop_name: TzHaar-Hur-Rin's Ore and Gem Store
+      location: Mor Ul Rek
+      price: 300000
+      currency: Tokkul
+      stock: 0
+  recipes:
+    - skill: crafting
+      level: 67
+      xp: 167.5
+      materials:
+        - item_name: Uncut onyx
+          quantity: 1
+      tools:
+        - Chisel
+      output_quantity: 1
+  related_items:
+    - item_name: Onyx
+      slug: onyx
+      relationship: product
+      description: Cut form used in onyx jewellery and zenyte crafting.
+    - item_name: Uncut zenyte
+      slug: uncut-zenyte
+      relationship: upgrade
+      description: Higher-tier gem above onyx.
+  about: |-
+    Uncut onyx is the second-highest-tier gem in the standard cutting chain, gated behind 67 Crafting and used to cut into onyx for jewellery or onyx bolt tips.
+
+    Most supply trickles from Tokkul exchanges at the TzHaar gem stores and rare boss drops from Zulrah, Skotizo, and Zalcano, with high Thieving from the Mor Ul Rek gem stall as a niche source.
+  market_strategy:
+    notes:
+      - "Tokkul exchange caps the natural floor; bulk supply depends on TzHaar Fight Cave runs."
+      - "Zulrah and Skotizo PvM activity drives most tradeable supply."
+      - "Zenyte jewellery demand from Onyx (cut) and amulet of torture pulls uncut prices."
+  trading_tips:
+    - Track jewellery demand (necklace of anguish, amulet of torture) for downstream pull.
+    - Compare uncut vs cut margins before deciding to convert at 67 Crafting.
+  history:
+    - date: "2005-10-04"
+      description: "Released with the TzHaar Fight Caves update."
+    - date: "2007-08-06"
+      description: "Received a graphical update."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

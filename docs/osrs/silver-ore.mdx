@@ -1,0 +1,71 @@
+---
+title: Silver ore | OSRS Price Data
+template: splash
+description: "Silver ore: This needs refining.. High alch: 45 GP, GE limit: 13,000."
+osrs:
+  id: 442
+  name: Silver ore
+  slug: silver-ore
+  examine: This needs refining.
+  members: false
+  icon: Silver ore.png
+  value: 75
+  lowalch: 30
+  highalch: 45
+  limit: 13000
+  about: Silver ore is a free-to-play Mining resource obtained at level 20 from silver rocks, granting 40 Mining experience per ore. It smelts directly to a silver bar at Smithing level 20 with no secondary ingredient, and silver bars feed Crafting (holy symbols, tiaras, silver sickles, jewellery) rather than weapons or armour. Demand is niche compared to coal or iron, but remains steady from Crafting trainers.
+  material:
+    type: ore
+    tier: mid-low
+  mining:
+    skill: mining
+    level: 20
+    xp: 40
+    tool: Any pickaxe
+    locations:
+      - Crafting Guild
+      - Al Kharid mine
+      - Varrock west mine
+      - Edgeville dungeon
+      - Mining Guild
+  recipes:
+    - skill: smithing
+      level: 20
+      xp: 13.7
+      facility: Furnace
+      materials:
+        - item_name: Silver ore
+          item_id: 442
+          quantity: 1
+      product: Silver bar
+      product_id: 2355
+      product_quantity: 1
+  related_items:
+    - item_id: 2355
+      item_name: Silver bar
+      slug: silver-bar
+      relationship: product
+    - item_id: 444
+      item_name: Gold ore
+      slug: gold-ore
+      relationship: alternative
+    - item_id: 440
+      item_name: Iron ore
+      slug: iron-ore
+      relationship: alternative
+  market_strategy:
+    notes:
+      - Niche ore used exclusively for Crafting outputs rather than Smithing weapons or armour
+      - Crafting Guild has dense respawning silver rocks with minimal competition
+      - Steady demand from holy symbol, tiara, and silver bolt makers
+      - Bot supply is lighter than copper, tin, or iron
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />
