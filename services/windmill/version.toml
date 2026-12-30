@@ -1,0 +1,4 @@
+version = "0.1.0"
+# Workflow definitions pushed to the Windmill instance by `wmill`, not a
+# published artifact -- the running server holds the deployed state.
+publish = false

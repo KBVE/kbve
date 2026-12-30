@@ -1,0 +1,6 @@
+summary: null
+display_name: forum
+extra_perms:
+  u/admin: true
+owners:
+  - u/admin
