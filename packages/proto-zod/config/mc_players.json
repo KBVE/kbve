@@ -1,0 +1,19 @@
+{
+	"include": [
+		"kbve.mc.v1.McPosition",
+		"kbve.mc.v1.McPlayer",
+		"kbve.mc.v1.McServerStatus",
+		"kbve.mc.v1.McPlayerList"
+	],
+	"required": [
+		"kbve.mc.v1.McPosition.*",
+		"kbve.mc.v1.McPlayer.*",
+		"kbve.mc.v1.McServerStatus.*",
+		"kbve.mc.v1.McPlayerList.*"
+	],
+	"nullable": [
+		"kbve.mc.v1.McPlayer.uuid",
+		"kbve.mc.v1.McPlayer.skin_url",
+		"kbve.mc.v1.McPlayer.position"
+	]
+}

@@ -10,6 +10,13 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 layer: 'application'
 language: 'bash'
 
+# The root counts as a Rust project because of Cargo.toml, and cargo fmt there
+# walks every crate, including colony's git-crypt files, which only the key can
+# read. Each crate checks its own format.
+workspace:
+    inheritedTasks:
+        exclude: ['format']
+
 tasks:
     # scc if it is installed, cloc otherwise. Neither is a repository
     # dependency, so the fallback is the point rather than a nicety.

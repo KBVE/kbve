@@ -1,0 +1,59 @@
+{
+	"include": [
+		"kbve.mc.v1.About",
+		"kbve.mc.v1.Faq",
+		"kbve.mc.v1.Span",
+		"kbve.mc.v1.MobAttack",
+		"kbve.mc.v1.MobDrop",
+		"kbve.mc.v1.MobVariant",
+		"kbve.mc.v1.WikiRevision",
+		"kbve.mc.v1.Mob",
+		"kbve.mc.v1.MobRegistry"
+	],
+	"enums": {
+		"kbve.mc.v1.MobKind": {
+			"mode": "const_array",
+			"stripPrefix": "MOB_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+	"constArrays": [
+		{
+			"name": "MCMobKinds",
+			"sourceEnum": "kbve.mc.v1.MobKind",
+			"typeName": "MCMobKind",
+			"zodSchemaName": "MCMobKindSchema"
+		}
+	],
+	"schemaNames": {
+		"kbve.mc.v1.About": "MCMobAboutSchema",
+		"kbve.mc.v1.Faq": "MCMobFaqSchema",
+		"kbve.mc.v1.Span": "MCSpanSchema",
+		"kbve.mc.v1.MobAttack": "MCMobAttackSchema",
+		"kbve.mc.v1.MobDrop": "MCMobDropSchema",
+		"kbve.mc.v1.MobVariant": "MCMobVariantSchema",
+		"kbve.mc.v1.WikiRevision": "MCWikiRevisionSchema",
+		"kbve.mc.v1.Mob": "MCMobSchema",
+		"kbve.mc.v1.MobRegistry": "MCMobRegistrySchema"
+	},
+	"required": [
+		"kbve.mc.v1.About.description",
+		"kbve.mc.v1.Faq.*",
+		"kbve.mc.v1.Span.*",
+		"kbve.mc.v1.MobAttack.kind",
+		"kbve.mc.v1.MobDrop.ref",
+		"kbve.mc.v1.MobVariant.slug",
+		"kbve.mc.v1.MobVariant.display_name",
+		"kbve.mc.v1.WikiRevision.*",
+		"kbve.mc.v1.Mob.id",
+		"kbve.mc.v1.Mob.ref",
+		"kbve.mc.v1.Mob.slug",
+		"kbve.mc.v1.Mob.display_name",
+		"kbve.mc.v1.Mob.kind",
+		"kbve.mc.v1.Mob.width",
+		"kbve.mc.v1.Mob.height",
+		"kbve.mc.v1.Mob.wiki",
+		"kbve.mc.v1.Mob.data_version"
+	]
+}

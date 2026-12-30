@@ -1,0 +1,78 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.Extension",
+		"kbve.common.v1.ItemAmount",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F"
+	],
+
+	"enums": {
+		"kbve.dialogue.v1.DialogueNodeKind": {
+			"mode": "const_array",
+			"stripPrefix": "DIALOGUE_NODE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.dialogue.v1.DialogueEffectKind": {
+			"mode": "const_array",
+			"stripPrefix": "DIALOGUE_EFFECT_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.QuestStatus": {
+			"mode": "const_array",
+			"stripPrefix": "QUEST_STATUS_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "DialogueNodeKinds",
+			"sourceEnum": "kbve.dialogue.v1.DialogueNodeKind",
+			"typeName": "DialogueNodeKindValue",
+			"zodSchemaName": "DialogueNodeKindSchema"
+		},
+		{
+			"name": "DialogueEffectKinds",
+			"sourceEnum": "kbve.dialogue.v1.DialogueEffectKind",
+			"typeName": "DialogueEffectKindValue",
+			"zodSchemaName": "DialogueEffectKindSchema"
+		},
+		{
+			"name": "QuestStatuses",
+			"sourceEnum": "kbve.common.v1.QuestStatus",
+			"typeName": "QuestStatusValue",
+			"zodSchemaName": "QuestStatusSchema"
+		}
+	],
+
+	"passthrough": [],
+
+	"nullable": [],
+
+	"comment": "A Ulid already maps to z.string() for every field; only the graph's own id is forced non-optional, the way every other registry pins its primary key.",
+
+	"fieldOverrides": {
+		"kbve.dialogue.v1.DialogueGraph.id": "z.string()"
+	},
+
+	"refinements": {
+		"kbve.dialogue.v1.DialogueCondition.min_level": ".min(0)",
+		"kbve.dialogue.v1.DialogueCondition.max_level": ".min(0)",
+		"kbve.dialogue.v1.DialogueCondition.min_visits": ".min(0)",
+		"kbve.dialogue.v1.DialogueCondition.max_visits": ".min(0)"
+	}
+}

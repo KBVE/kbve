@@ -1,0 +1,33 @@
+---
+// A link to an article's thread. Only a thread the forum says is not there closes
+// it; without an answer, or scripts, the link stays.
+import { threadApi, threadUrl } from './index';
+
+interface Props {
+	id: string;
+	text: string;
+	closed?: string;
+	label?: string;
+	class?: string;
+	linkClass?: string;
+}
+
+const { id, text, closed = 'Discussion is not open', label = 'Discussion', class: className, linkClass } = Astro.props;
+---
+
+<aside class={className} aria-label={label} data-forum-thread={threadApi(id)} data-closed={closed}>
+	<a class={linkClass} href={threadUrl(id)}>{text}</a>
+</aside>
+
+<script>
+	function check() {
+		for (const el of document.querySelectorAll<HTMLElement>('[data-forum-thread]'))
+			fetch(el.dataset.forumThread!, { method: 'HEAD' })
+				.then((res) => {
+					if (res.status === 404) el.textContent = el.dataset.closed!;
+				})
+				.catch(() => {});
+	}
+	check();
+	document.addEventListener('astro:after-swap', check);
+</script>

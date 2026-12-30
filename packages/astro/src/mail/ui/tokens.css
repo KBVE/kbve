@@ -1,0 +1,44 @@
+/* The token contract of the shared inbox (mail.css). Every colour, font,
+   size and timing it uses is one of these names.
+
+   Structural values default here, under :where(:root), so they cost nothing
+   to override: a site's own :root or a scoped wrapper always wins. Colours and
+   fonts have no defaults on purpose; a site must say how it looks.
+
+   Site supplies (required):
+     --color-paper  --color-paper-2  --color-paper-3   surfaces, low to high
+     --color-ink  --color-ink-2  --color-muted          text, strong to quiet
+     --color-rule                                       hairlines
+     --color-accent  --color-accent-soft  --color-accent-soft-ink   incoming, selection
+     --color-focus  --color-error  --color-mail-paper   focus ring, failures, HTML mail sheet
+     --font-body  --font-display  --font-outlier        text, headings, code
+     --nav-height                                       the site header, for full-height panes */
+
+:where(:root) {
+	--space-3xs: 2px;
+	--space-2xs: 4px;
+	--space-xs: 8px;
+	--space-sm: 12px;
+	--space-md: 16px;
+	--space-lg: 24px;
+	--space-xl: 40px;
+	--space-2xl: 64px;
+	--space-3xl: 96px;
+
+	--text-xs: 0.8125rem;
+	--text-sm: 0.875rem;
+	--text-md: 1rem;
+	--text-xl: 1.5625rem;
+	--text-2xl: 1.953rem;
+	--text-3xl: 2.441rem;
+
+	--radius-card: 12px;
+	--rule-hair: 1px;
+	--z-raised: 10;
+	--dur-micro: 120ms;
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	--container: 1440px;
+	--gutter: 64px;
+	--hm-app-gap: var(--space-lg);
+}

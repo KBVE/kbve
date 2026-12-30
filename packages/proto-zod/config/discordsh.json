@@ -1,0 +1,69 @@
+{
+	"include": ["kbve.discordsh.v1.SubmitServerRequest"],
+
+	"enums": {
+		"kbve.discordsh.v1.ServerCategory": {
+			"mode": "const_array",
+			"stripPrefix": "SERVER_CATEGORY_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.discordsh.v1.ServerStatus": {
+			"mode": "const_array",
+			"stripPrefix": "SERVER_STATUS_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.discordsh.v1.ServerSort": {
+			"mode": "const_array",
+			"stripPrefix": "SERVER_SORT_",
+			"caseTransform": "lowercase"
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "ServerCategories",
+			"sourceEnum": "kbve.discordsh.v1.ServerCategory",
+			"typeName": "ServerCategoryValue",
+			"zodSchemaName": "ServerCategorySchema"
+		},
+		{
+			"name": "ServerStatuses",
+			"sourceEnum": "kbve.discordsh.v1.ServerStatus",
+			"typeName": "ServerStatusValue"
+		},
+		{
+			"name": "ServerSorts",
+			"sourceEnum": "kbve.discordsh.v1.ServerSort",
+			"typeName": "ServerSortValue"
+		}
+	],
+
+	"numericEnums": [
+		{
+			"name": "ServerCategoryCodes",
+			"sourceEnum": "kbve.discordsh.v1.ServerCategory",
+			"typeName": "ServerCategoryCode"
+		},
+		{
+			"name": "ServerStatusCodes",
+			"sourceEnum": "kbve.discordsh.v1.ServerStatus",
+			"typeName": "ServerStatusCode"
+		}
+	],
+
+	"refinements": {
+		"kbve.discordsh.v1.SubmitServerRequest.server_id": ".regex(/^\\d{17,20}$/, 'Must be a valid Discord snowflake (17-20 digits)')",
+		"kbve.discordsh.v1.SubmitServerRequest.name": ".min(1, 'Server name is required').max(100, 'Server name must be 100 characters or less')",
+		"kbve.discordsh.v1.SubmitServerRequest.summary": ".min(1, 'Summary is required').max(200, 'Summary must be 200 characters or less')",
+		"kbve.discordsh.v1.SubmitServerRequest.invite_code": ".regex(/^[a-zA-Z0-9_-]{2,32}$/, 'Invalid invite code format')"
+	},
+
+	"fieldOverrides": {
+		"kbve.discordsh.v1.SubmitServerRequest.description": "z.string().max(2000, 'Description must be 2000 characters or less').optional()",
+		"kbve.discordsh.v1.SubmitServerRequest.icon_url": "z.string().url('Must be a valid URL').optional()",
+		"kbve.discordsh.v1.SubmitServerRequest.banner_url": "z.string().url('Must be a valid URL').optional()",
+		"kbve.discordsh.v1.SubmitServerRequest.categories": "z.array(z.number().int().min(1).max(12)).max(3, 'Maximum 3 categories').optional()",
+		"kbve.discordsh.v1.SubmitServerRequest.tags": "z.array(z.string().min(1).max(50)).max(10, 'Maximum 10 tags').optional()",
+		"kbve.discordsh.v1.SubmitServerRequest.member_count": "z.number().int().min(0).optional()"
+	}
+}

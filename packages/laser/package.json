@@ -1,0 +1,80 @@
+{
+	"name": "@kbve/laser",
+	"version": "0.2.0",
+	"description": "Phaser + React Three Fiber integration layer for React 19",
+	"keywords": [
+		"phaser",
+		"react",
+		"r3f",
+		"react-three-fiber",
+		"gamedev",
+		"three.js"
+	],
+	"homepage": "https://kbve.com/application/javascript/",
+	"author": "KBVE <hello@kbve.com>",
+	"license": "MIT",
+	"type": "module",
+	"private": true,
+	"main": "./src/index.ts",
+	"module": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./ecs": "./src/ecs.ts",
+		"./mecs": "./src/mecs.ts",
+		"./phaser": "./src/phaser.ts",
+		"./r3f": "./src/r3f.ts"
+	},
+	"peerDependencies": {
+		"react": ">=18.0.0",
+		"react-dom": ">=18.0.0",
+		"phaser": ">=4.1.0",
+		"three": ">=0.160.0",
+		"@react-three/fiber": ">=9.0.0",
+		"@react-three/drei": ">=10.0.0",
+		"bitecs": ">=0.4.0",
+		"@phaserjs/rapier-connector": ">=1.0.0",
+		"fastnoise-lite": ">=1.1.0"
+	},
+	"peerDependenciesMeta": {
+		"phaser": {
+			"optional": true
+		},
+		"three": {
+			"optional": true
+		},
+		"@react-three/fiber": {
+			"optional": true
+		},
+		"@react-three/drei": {
+			"optional": true
+		},
+		"bitecs": {
+			"optional": true
+		},
+		"@phaserjs/rapier-connector": {
+			"optional": true
+		},
+		"fastnoise-lite": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@phaserjs/rapier-connector": "catalog:",
+		"@react-three/drei": "catalog:",
+		"@react-three/fiber": "catalog:",
+		"@testing-library/react": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"@types/three": "catalog:",
+		"bitecs": "catalog:",
+		"fastnoise-lite": "catalog:",
+		"jsdom": "catalog:",
+		"phaser": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"three": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

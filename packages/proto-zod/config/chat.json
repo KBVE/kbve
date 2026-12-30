@@ -1,0 +1,29 @@
+{
+	"include": ["kbve.chat.v1.ChatEnvelope"],
+
+	"numericEnums": [
+		{
+			"name": "ChatKind",
+			"sourceEnum": "kbve.chat.v1.ChatKind",
+			"typeName": "ChatKindValue",
+			"zodSchemaName": "ChatKindSchema"
+		},
+		{
+			"name": "Platform",
+			"sourceEnum": "kbve.chat.v1.Platform",
+			"typeName": "PlatformValue",
+			"zodSchemaName": "PlatformSchema"
+		}
+	],
+
+	"fieldOverrides": {
+		"kbve.chat.v1.ChatEnvelope.kind": "ChatKindSchema",
+		"kbve.chat.v1.ChatEnvelope.platform": "PlatformSchema",
+		"kbve.chat.v1.ChatEnvelope.sender": "z.string().max(128)",
+		"kbve.chat.v1.ChatEnvelope.channel": "z.string().max(64)",
+		"kbve.chat.v1.ChatEnvelope.content": "z.string()",
+		"kbve.chat.v1.ChatEnvelope.payload": "z.record(z.string(), z.unknown()).optional()",
+		"kbve.chat.v1.ChatEnvelope.timestamp_ms": "z.number().int().optional()",
+		"kbve.chat.v1.ChatEnvelope.custom_kind": "z.string().max(64).optional()"
+	}
+}

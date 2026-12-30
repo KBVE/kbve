@@ -1,0 +1,31 @@
+{
+	// For packages that are pnpm workspace members. Unlike tsconfig.base.json it has
+	// no `paths`: a member names what it uses as "workspace:*" and pnpm links it.
+	// tsconfig.base.json points the same @kbve/* names at the old copies.
+	"compilerOptions": {
+		"target": "esnext",
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"lib": ["esnext", "dom", "dom.iterable"],
+
+		"strict": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"forceConsistentCasingInFileNames": true,
+
+		// Every consumer here bundles, and each file is transpiled on its own.
+		// isolatedModules makes tsc reject the constructs that silently break
+		// under that model rather than leaving them to fail at runtime.
+		"isolatedModules": true,
+		"esModuleInterop": true,
+		"allowSyntheticDefaultImports": true,
+		"resolveJsonModule": true,
+		"importHelpers": true,
+
+		// Checking the whole of node_modules costs more than it catches, and a
+		// single mistyped dependency otherwise fails an unrelated project.
+		"skipLibCheck": true
+	}
+}

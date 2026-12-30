@@ -1,0 +1,189 @@
+{
+	"exclude": [
+		"kbve.common.v1.Bounds2D",
+		"kbve.common.v1.BoundsAabb",
+		"kbve.common.v1.Color",
+		"kbve.common.v1.Decimal",
+		"kbve.common.v1.KeyValue",
+		"kbve.common.v1.LocaleEntry",
+		"kbve.common.v1.LocaleTable",
+		"kbve.common.v1.Quat",
+		"kbve.common.v1.Result",
+		"kbve.common.v1.Transform",
+		"kbve.common.v1.Vec2F",
+		"kbve.common.v1.Vec2I",
+		"kbve.common.v1.Vec3F",
+		"kbve.vehicle.v1.Vehicle",
+		"kbve.vehicle.v1.VehicleRegistry",
+		"kbve.vehicle.v1.Hull",
+		"kbve.vehicle.v1.Area",
+		"kbve.vehicle.v1.Gate",
+		"kbve.vehicle.v1.Motion",
+		"kbve.vehicle.v1.StatValue",
+		"kbve.vehicle.v1.Mount",
+		"kbve.vehicle.v1.Bay",
+		"kbve.vehicle.v1.Fit",
+		"kbve.vehicle.v1.Fitted",
+		"kbve.vehicle.v1.BayCell",
+		"kbve.vehicle.v1.Fleet",
+		"kbve.vehicle.v1.Thruster",
+		"kbve.vehicle.v1.Circuit"
+	],
+
+	"enums": {
+		"kbve.item.v1.ItemTypeFlag": {
+			"mode": "const_array",
+			"stripPrefix": "ITEM_TYPE_FLAG_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.common.v1.Rarity": {
+			"mode": "const_array",
+			"stripPrefix": "RARITY_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.common.v1.EquipSlot": {
+			"mode": "const_array",
+			"stripPrefix": "EQUIP_SLOT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.common.v1.Element": {
+			"mode": "const_array",
+			"stripPrefix": "ELEMENT_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.item.v1.UseEffectType": {
+			"mode": "const_array",
+			"stripPrefix": "USE_EFFECT_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.item.v1.GearSpecialType": {
+			"mode": "const_array",
+			"stripPrefix": "GEAR_SPECIAL_TYPE_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.item.v1.StatusEffectKind": {
+			"mode": "const_array",
+			"stripPrefix": "STATUS_EFFECT_KIND_",
+			"caseTransform": "lowercase"
+		},
+		"kbve.vehicle.v1.ModuleKind": {
+			"mode": "const_array",
+			"stripPrefix": "MODULE_KIND_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.MountSize": {
+			"mode": "const_array",
+			"stripPrefix": "MOUNT_SIZE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		},
+		"kbve.vehicle.v1.VehicleStat": {
+			"mode": "const_array",
+			"stripPrefix": "VEHICLE_STAT_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": true
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "ItemTypeFlags",
+			"sourceEnum": "kbve.item.v1.ItemTypeFlag",
+			"typeName": "ItemTypeFlagValue",
+			"zodSchemaName": "ItemTypeFlagSchema"
+		},
+		{
+			"name": "ItemRarities",
+			"sourceEnum": "kbve.common.v1.Rarity",
+			"typeName": "ItemRarityValue",
+			"zodSchemaName": "ItemRaritySchema"
+		},
+		{
+			"name": "EquipSlots",
+			"sourceEnum": "kbve.common.v1.EquipSlot",
+			"typeName": "EquipSlotValue",
+			"zodSchemaName": "EquipSlotSchema"
+		},
+		{
+			"name": "Elements",
+			"sourceEnum": "kbve.common.v1.Element",
+			"typeName": "ElementValue",
+			"zodSchemaName": "ElementSchema"
+		},
+		{
+			"name": "UseEffectTypes",
+			"sourceEnum": "kbve.item.v1.UseEffectType",
+			"typeName": "UseEffectTypeValue",
+			"zodSchemaName": "UseEffectTypeSchema"
+		},
+		{
+			"name": "GearSpecialTypes",
+			"sourceEnum": "kbve.item.v1.GearSpecialType",
+			"typeName": "GearSpecialTypeValue",
+			"zodSchemaName": "GearSpecialTypeSchema"
+		},
+		{
+			"name": "StatusEffectKinds",
+			"sourceEnum": "kbve.item.v1.StatusEffectKind",
+			"typeName": "StatusEffectKindValue",
+			"zodSchemaName": "StatusEffectKindSchema"
+		},
+		{
+			"name": "ModuleKinds",
+			"sourceEnum": "kbve.vehicle.v1.ModuleKind",
+			"typeName": "ModuleKindValue",
+			"zodSchemaName": "ModuleKindSchema"
+		},
+		{
+			"name": "MountSizes",
+			"sourceEnum": "kbve.vehicle.v1.MountSize",
+			"typeName": "MountSizeValue",
+			"zodSchemaName": "MountSizeSchema"
+		},
+		{
+			"name": "VehicleStats",
+			"sourceEnum": "kbve.vehicle.v1.VehicleStat",
+			"typeName": "VehicleStatValue",
+			"zodSchemaName": "VehicleStatSchema"
+		}
+	],
+
+	"passthrough": [
+		"kbve.item.v1.ItemBonuses",
+		"kbve.item.v1.FoodInfo",
+		"kbve.item.v1.DeployableInfo"
+	],
+
+	"nullable": [
+		"kbve.item.v1.ItemBonuses.*",
+		"kbve.item.v1.EquipmentInfo.durability",
+		"kbve.item.v1.EquipmentInfo.max_durability",
+		"kbve.item.v1.FoodInfo.*"
+	],
+
+	"fieldOverrides": {
+		"kbve.item.v1.Item.id": "z.string()"
+	},
+
+	"refinements": {
+		"kbve.item.v1.Item.pixel_density": ".min(8).max(512)",
+		"kbve.item.v1.Item.max_stack": ".min(1)",
+		"kbve.item.v1.Item.weight": ".min(0)",
+		"kbve.item.v1.Item.buy_price": ".min(0)",
+		"kbve.item.v1.Item.sell_price": ".min(0)",
+		"kbve.item.v1.Item.cooldown": ".min(0)",
+		"kbve.item.v1.Item.level_requirement": ".min(0)",
+		"kbve.item.v1.ItemAffinity.magnitude": ".min(0).max(1)",
+		"kbve.item.v1.LootSource.drop_rate": ".min(0).max(1)",
+		"kbve.item.v1.SetBonus.pieces_required": ".min(1).max(10)",
+		"kbve.item.v1.CraftingRecipe.skill_level": ".min(0).max(99)",
+		"kbve.item.v1.CraftingIngredient.amount": ".min(1)",
+		"kbve.item.v1.WearInfo.life": ".int().min(1)",
+		"kbve.item.v1.WearInfo.per_use": ".int().min(0)",
+		"kbve.item.v1.WearInfo.per_day": ".min(0)",
+		"kbve.item.v1.WearInfo.worn_per_day": ".min(0)",
+		"kbve.item.v1.ContainerInfo.keeps": ".min(0)"
+	}
+}

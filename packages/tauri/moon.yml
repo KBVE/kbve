@@ -1,0 +1,10 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'typescript'
+
+tasks:
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.lib.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', 'tsconfig.lib.json', '/tsconfig.workspace.json', '/pnpm-lock.yaml']

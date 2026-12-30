@@ -1,0 +1,71 @@
+{
+	"include": [
+		"kbve.discordsh.v1.GuildConfig",
+		"kbve.git.v1.GitHubHook",
+		"kbve.git.v1.GitHubHookDelivery",
+		"kbve.git.v1.GitHubPatValidation",
+		"kbve.git.v1.EventQueueStats",
+		"kbve.git.v1.FailedIssueEvent",
+		"kbve.git.v1.PendingIssueEvent"
+	],
+
+	"schemaNames": {
+		"kbve.discordsh.v1.GuildConfig": "DiscordshConfigSchema",
+		"kbve.git.v1.GitHubHook": "GithubRepoHookSchema",
+		"kbve.git.v1.GitHubHookDelivery": "WebhookDeliverySchema",
+		"kbve.git.v1.GitHubPatValidation": "PatValidationSchema",
+		"kbve.git.v1.EventQueueStats": "EventQueueStatsSchema",
+		"kbve.git.v1.FailedIssueEvent": "FailedEventSchema",
+		"kbve.git.v1.PendingIssueEvent": "PendingEventSchema"
+	},
+
+	"typeNames": {
+		"kbve.discordsh.v1.GuildConfig": "DiscordshConfig",
+		"kbve.git.v1.GitHubHook": "GithubRepoHook",
+		"kbve.git.v1.GitHubHookDelivery": "WebhookDelivery",
+		"kbve.git.v1.GitHubPatValidation": "PatValidation",
+		"kbve.git.v1.EventQueueStats": "EventQueueStats",
+		"kbve.git.v1.FailedIssueEvent": "FailedEvent",
+		"kbve.git.v1.PendingIssueEvent": "PendingEvent"
+	},
+
+	"enums": {
+		"kbve.git.v1.EventDeliveryState": {
+			"mode": "const_array",
+			"stripPrefix": "EVENT_DELIVERY_STATE_",
+			"caseTransform": "lowercase",
+			"skipUnspecified": false
+		}
+	},
+
+	"constArrays": [
+		{
+			"name": "EventDeliveryStates",
+			"sourceEnum": "kbve.git.v1.EventDeliveryState",
+			"typeName": "EventDeliveryStateValue"
+		}
+	],
+
+	"numericEnums": [
+		{
+			"name": "EventDeliveryStateCodes",
+			"sourceEnum": "kbve.git.v1.EventDeliveryState",
+			"typeName": "EventDeliveryStateCode",
+			"zodSchemaName": "EventDeliveryStateCodeSchema"
+		}
+	],
+
+	"fieldOverrides": {
+		"kbve.git.v1.GitHubHookDelivery.action": "z.string().nullish()",
+		"kbve.git.v1.EventQueueStats.last_delivered_at": "z.string().nullish()",
+		"kbve.git.v1.EventQueueStats.last_recorded_at": "z.string().nullish()",
+		"kbve.git.v1.EventQueueStats.oldest_pending_at": "z.string().nullish()",
+		"kbve.git.v1.FailedIssueEvent.actor": "z.string().nullish()",
+		"kbve.git.v1.FailedIssueEvent.last_error": "z.string().nullish()",
+		"kbve.git.v1.PendingIssueEvent.actor": "z.string().nullish()",
+		"kbve.git.v1.PendingIssueEvent.claimed_at": "z.string().nullish()",
+		"kbve.git.v1.PendingIssueEvent.delivery_state": "EventDeliveryStateCodeSchema",
+		"kbve.git.v1.GitHubHook.url": "z.string().nullish()",
+		"kbve.git.v1.GitHubHook.events": "z.array(z.string())"
+	}
+}

@@ -9,7 +9,8 @@ tasks:
     # among them -- both in site-wide nav, so both on every one of 7607 pages.
     # The baseline is the burn-down list; new ones still fail.
     check-links:
-        args: ['--baseline', 'apps/kbve/astro-kbve/link-baseline.txt']
+        # axum-kbve serves a page per forum tag; the feed links whichever are live.
+        args: ['--baseline', 'apps/kbve/astro-kbve/link-baseline.txt', '--allow', '/forum/tag/*']
 
     dev:
         script: 'rm -rf .astro node_modules/.vite node_modules/.astro ../../../node_modules/.vite && astro sync && UV_THREADPOOL_SIZE=4 NODE_OPTIONS="--max-old-space-size=8192" astro dev'
@@ -218,7 +219,7 @@ tasks:
             runFromWorkspaceRoot: true
     sync-mapdb-zod:
         script: 'protoc --include_imports --descriptor_set_out=packages/data/codegen/descriptors/mapdb.binpb --proto_path=packages/data/proto map/mapdb.proto && npx tsx packages/data/codegen/gen-mapdb-zod.mjs'
-        deps: ['devops:build']
+        deps: ['npm-devops:build']
         inputs:
             [
                 '/packages/data/proto/map/mapdb.proto',
