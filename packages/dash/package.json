@@ -1,0 +1,41 @@
+{
+	"name": "@kbve/dash",
+	"version": "0.0.1",
+	"description": "kbve.com dashboard data: fetch and shape each service's summary through a caller's client, for the website and KBVE Desktop alike.",
+	"license": "MIT",
+	"type": "module",
+	"private": true,
+	"sideEffects": [
+		"*.css"
+	],
+	"main": "./src/index.ts",
+	"types": "./src/index.ts",
+	"exports": {
+		".": "./src/index.ts",
+		"./react": "./src/react/index.ts",
+		"./react/alerts.css": "./src/react/alerts.css",
+		"./react/rows-telemetry.css": "./src/react/rowsTelemetry.css"
+	},
+	"peerDependencies": {
+		"react": "catalog:",
+		"react-dom": "catalog:"
+	},
+	"devDependencies": {
+		"@testing-library/react": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"jsdom": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"dependencies": {
+		"@kbve/proto": "workspace:*",
+		"@nanostores/react": "catalog:",
+		"lucide-react": "catalog:",
+		"nanostores": "catalog:",
+		"recharts": "catalog:",
+		"zod": "catalog:"
+	}
+}

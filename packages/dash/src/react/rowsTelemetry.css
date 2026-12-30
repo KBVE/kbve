@@ -1,0 +1,246 @@
+/* A host may set --dash-info, --dash-faint, --dash-pressed, --dash-grid and --dash-tick. */
+.dash-rows {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.dash-rows > *,
+.dash-rows__pair > * {
+	min-width: 0;
+	margin: 0;
+}
+
+.dash-rows__bar,
+.dash-rows__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.dash-rows__bar {
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.dash-rows__head {
+	margin-bottom: 0.75rem;
+}
+
+.dash-rows__title,
+.dash-rows__controls {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.dash-rows__title {
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.25rem;
+}
+
+.dash-rows__source {
+	font-size: 0.75rem;
+	font-weight: 400;
+	line-height: 1rem;
+	color: var(--dash-faint, var(--ui-muted));
+}
+
+.dash-rows__failed {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
+	color: var(--ui-bad);
+}
+
+.dash-rows__icon {
+	flex: none;
+	width: 1rem;
+	height: 1rem;
+}
+
+.dash-rows__spin {
+	animation: dash-rows-spin 1s linear infinite;
+}
+
+@keyframes dash-rows-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dash-rows__spin {
+		animation: none;
+	}
+}
+
+.dash-rows__ranges {
+	display: flex;
+	overflow: hidden;
+	border: 1px solid var(--ui-rule);
+	border-radius: 0.375rem;
+}
+
+.dash-rows__range,
+.dash-rows__refresh {
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: var(--ui-muted);
+	font: inherit;
+	cursor: pointer;
+}
+
+.dash-rows__range {
+	padding: 0.25rem 0.5rem;
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+.dash-rows__refresh {
+	display: grid;
+	place-items: center;
+	min-height: 2.375rem;
+	padding: 0.25rem;
+	border: 1px solid var(--ui-rule);
+	border-radius: 0.375rem;
+}
+
+.dash-rows__range:hover,
+.dash-rows__refresh:hover {
+	color: var(--ui-ink);
+}
+
+.dash-rows__range[aria-pressed='true'] {
+	background: color-mix(in oklab, var(--ui-ok) 20%, transparent);
+	color: var(--dash-pressed, var(--ui-ok));
+}
+
+.dash-rows__range:focus-visible,
+.dash-rows__refresh:focus-visible {
+	outline: 2px solid var(--ui-focus);
+	outline-offset: -2px;
+}
+
+.dash-rows__refresh:disabled {
+	opacity: 0.5;
+}
+
+.dash-rows__panel {
+	padding: 1rem;
+	border: 1px solid var(--ui-rule);
+	border-radius: 0.5rem;
+	background: var(--ui-paper-2);
+}
+
+.dash-rows__pair {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+}
+
+@media (min-width: 64rem) {
+	.dash-rows__pair {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.dash-rows__scroll {
+	overflow-x: auto;
+}
+
+.dash-rows__scroll[data-size='errors'] {
+	max-height: 20rem;
+	overflow: auto;
+}
+
+.dash-rows__empty {
+	padding: 2rem 0;
+	font-size: 0.75rem;
+	line-height: 1rem;
+	text-align: center;
+	color: var(--dash-faint, var(--ui-muted));
+}
+
+.dash-rows__empty[data-size='chart'] {
+	padding: 3rem 0;
+}
+
+.dash-rows__table {
+	width: 100%;
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+.dash-rows__table thead {
+	text-align: left;
+	color: var(--ui-muted);
+}
+
+.dash-rows__table thead[data-sticky] {
+	position: sticky;
+	top: 0;
+	background: var(--ui-paper-2);
+}
+
+.dash-rows__table :is(th, td) {
+	padding-block: 0.25rem;
+	padding-right: 1rem;
+}
+
+.dash-rows__table[data-roomy] td {
+	padding-block: 0.375rem;
+}
+
+.dash-rows__table th {
+	padding-block: 0.5rem;
+}
+
+.dash-rows__table :is(th, td):last-child {
+	padding-right: 0;
+}
+
+.dash-rows__table tr {
+	border-bottom: 1px solid var(--ui-rule);
+}
+
+.dash-rows__table tbody tr:last-child {
+	border-bottom: 0;
+}
+
+.dash-rows__table [data-num] {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.dash-rows__table [data-mono] {
+	font-family: var(--ui-font-mono);
+}
+
+.dash-rows [data-tone='ok'] {
+	color: var(--ui-ok);
+}
+
+.dash-rows [data-tone='warn'] {
+	color: var(--ui-warn);
+}
+
+.dash-rows [data-tone='bad'] {
+	color: var(--ui-bad);
+}
+
+.dash-rows [data-tone='info'] {
+	color: var(--dash-info, var(--ui-idle));
+}
+
+.dash-rows [data-tone='other'] {
+	color: var(--ui-muted);
+}
+
+.dash-rows__fill {
+	fill: currentColor;
+}

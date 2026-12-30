@@ -218,7 +218,7 @@ tasks:
             runFromWorkspaceRoot: true
     sync-mapdb-zod:
         script: 'protoc --include_imports --descriptor_set_out=packages/data/codegen/descriptors/mapdb.binpb --proto_path=packages/data/proto map/mapdb.proto && npx tsx packages/data/codegen/gen-mapdb-zod.mjs'
-        deps: ['devops:build']
+        deps: ['npm-devops:build']
         inputs:
             [
                 '/packages/data/proto/map/mapdb.proto',

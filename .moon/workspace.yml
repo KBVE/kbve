@@ -146,11 +146,15 @@ projects:
         # Published npm packages
         astro: 'packages/astro'
         npm-astro: 'packages/npm/astro'
-        devops: 'packages/npm/devops'
+        devops: 'packages/devops'
+        npm-devops: 'packages/npm/devops'
+        dash: 'packages/dash'
+        tauri: 'packages/tauri'
         droid: 'packages/droid'
         npm-droid: 'packages/npm/droid'
         khashvault: 'packages/npm/khashvault'
-        laser: 'packages/npm/laser'
+        laser: 'packages/laser'
+        npm-laser: 'packages/npm/laser'
 
         # Python (uv)
         fudster: 'packages/python/fudster'
