@@ -2,6 +2,7 @@ extern crate self as embeddb;
 
 #[cfg(feature = "analytics")]
 mod analytics;
+mod background;
 mod config;
 mod convert;
 mod db;
@@ -10,6 +11,8 @@ mod embed;
 #[cfg(feature = "embed-api")]
 mod embed_api;
 mod error;
+#[cfg(feature = "full-text")]
+mod fts;
 mod migrate;
 #[cfg(feature = "analytics")]
 mod pool;
@@ -20,10 +23,13 @@ mod value;
 #[cfg(feature = "vector")]
 mod vector;
 
+pub use background::{BackgroundDb, Writes};
 pub use config::EmbedConfig;
 pub use convert::FromEmbedValue;
 pub use db::EmbedDb;
 pub use error::{EmbedError, Result};
+#[cfg(feature = "full-text")]
+pub use fts::{FtsHit, fts_terms};
 pub use query::FromEmbedRow;
 pub use query::QueryResult;
 pub use turso::IntoParams;

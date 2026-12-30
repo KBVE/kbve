@@ -6,6 +6,9 @@ pub struct EmbedConfig {
     pub duckdb_extension_dir: Option<PathBuf>,
     pub checkpoint_max_retries: u32,
     pub reader_pool_size: usize,
+    /// Allows `USING fts` indexes. A file holding one is unreadable to DuckDB and
+    /// SQLite, so the analytics_* methods refuse it.
+    pub full_text: bool,
 }
 
 impl Default for EmbedConfig {
@@ -15,6 +18,7 @@ impl Default for EmbedConfig {
             duckdb_extension_dir: None,
             checkpoint_max_retries: 5,
             reader_pool_size: 4,
+            full_text: false,
         }
     }
 }

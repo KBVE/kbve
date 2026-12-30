@@ -57,7 +57,7 @@ repository = "https://github.com/KBVE/kbve"
 [workspace.dependencies]
 # embeddb's analytics feature; both arrive with the crates from KBVE/workspace.
 duckdb = { version = "1", features = ["bundled"] }
-turso = "0.7.2"
+turso = { version = "0.7.2", default-features = false }
 agones = "1.57"
 ammonia = "4.1.2"
 anyhow = "1.0"

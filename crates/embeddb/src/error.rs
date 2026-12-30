@@ -23,6 +23,14 @@ pub enum EmbedError {
     #[cfg(feature = "vector")]
     #[error("embedder error: {0}")]
     Embedder(String),
+    #[error("analytics cannot read a file opened with full_text: DuckDB rejects its fts index")]
+    FullTextAnalytics,
+    #[error("a newer version made this file")]
+    Newer,
+    #[error("full_text needs the full-text feature")]
+    FullTextMissing,
+    #[error("invalid identifier: {0}")]
+    Identifier(String),
     #[error("{0}")]
     Other(String),
 }
