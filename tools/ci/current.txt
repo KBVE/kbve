@@ -28,3 +28,4 @@ tools/ci
 tools/commit
 tools/docs-claims
 tools/labels
+tools/version-sync

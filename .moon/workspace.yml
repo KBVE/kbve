@@ -70,6 +70,10 @@ projects:
         # The label vocabulary and its sync to GitHub.
         labels: 'tools/labels'
 
+        # Moves a published image version into the manifests that deploy it, and
+        # holds the toolchain pins that two files each claim equal.
+        version-sync: 'tools/version-sync'
+
         # Validates the workflow call graph -- the permission ceiling actionlint
         # cannot model.
         ci-tools: 'tools/ci'
