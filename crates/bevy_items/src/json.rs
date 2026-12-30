@@ -171,6 +171,7 @@ fn parse_equip_slot(v: Option<&Value>) -> i32 {
         Some("back") => EquipSlot::Back as i32,
         Some("two_hand") => EquipSlot::TwoHand as i32,
         Some("ammo") => EquipSlot::Ammo as i32,
+        Some("waist") => EquipSlot::Waist as i32,
         _ => v.and_then(|v| v.as_i64()).unwrap_or(0) as i32,
     }
 }

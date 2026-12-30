@@ -1,4 +1,4 @@
-//! Adapter that implements [`bevy_inventory::ItemKind`] for [`ProtoItemId`].
+//! Adapter that implements [`bevy_inventory::ItemKind`] for [`ProtoItemKind`].
 //!
 //! Enabled by the `inventory` feature flag. This lets any game use
 //! `Inventory<ProtoItemKind>` to get slot-based inventory management backed
@@ -9,12 +9,21 @@
 //! Call [`init_item_db`] once during startup, after your [`ItemDb`] is loaded,
 //! so that [`ProtoItemKind`] can resolve display names and max-stack values.
 //!
-//! ```rust,ignore
-//! use bevy_items::{ItemDb, inventory_adapter};
+//! ```rust
+//! use bevy_inventory::ItemKind;
+//! use bevy_items::{Item, ItemDb, inventory_adapter::{init_item_db, ProtoItemKind}};
+//! use std::sync::OnceLock;
 //!
-//! let db = ItemDb::from_json(json).unwrap();
-//! inventory_adapter::init_item_db(&db);
-//! // Now Inventory<ProtoItemKind> works
+//! static DB: OnceLock<ItemDb> = OnceLock::new();
+//! init_item_db(DB.get_or_init(|| {
+//!     let mut db = ItemDb::default();
+//!     db.insert(Item { r#ref: "ore".into(), name: "Ore".into(),
+//!                      max_stack: Some(32), ..Default::default() });
+//!     db
+//! }));
+//! let kind = ProtoItemKind::from_ref("ore");
+//! assert_eq!(kind.display_name(), "Ore");
+//! assert_eq!(kind.max_stack(), 32);
 //! ```
 
 use std::sync::OnceLock;
