@@ -18,7 +18,7 @@
 --
 --   kubectl -n clickhouse exec -i \
 --     chi-clickhouse-cluster-cluster-0-0-0 -c clickhouse -- \
---     clickhouse-client --multiquery < packages/data/ch/schemas/palworld.sql
+--     clickhouse-client --multiquery < schemas/clickhouse/schema/palworld.sql
 --
 -- Record the apply in the standard migrations ledger:
 --

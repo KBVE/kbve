@@ -4,7 +4,7 @@
 -- of the relay design map in apps/kbve/astro-kbve/src/content/docs/project/
 -- agones-factorio-relay.mdx).
 --
--- The canonical schema lives in packages/data/ch/schemas/factorio.sql; this
+-- The canonical schema lives in schemas/clickhouse/schema/factorio.sql; this
 -- migration is the operator-runnable cut for an already-applied production
 -- cluster. Idempotent — every DDL is `IF NOT EXISTS` + `ON CLUSTER 'cluster'`.
 --
@@ -13,7 +13,7 @@
 --   kubectl -n clickhouse exec -i \
 --     chi-clickhouse-cluster-cluster-0-0-0 -c clickhouse -- \
 --     clickhouse-client --multiquery \
---     < packages/data/ch/migrations/20260531_sim_director.sql
+--     < schemas/clickhouse/migrations/20260531_sim_director.sql
 --
 -- Record the apply:
 --

@@ -34,3 +34,13 @@ GRANT ALL ON mc.* TO kbve_ingest ON CLUSTER 'cluster';
 GRANT ALL ON gameops.* TO kbve_ingest ON CLUSTER 'cluster';
 -- firecracker: microVM lifecycle telemetry (schemas/firecracker.sql).
 GRANT ALL ON firecracker.* TO kbve_ingest ON CLUSTER 'cluster';
+
+-- =============================================================================
+-- `kbve_dashboard_reader`: dashboard-proxy's /dashboard/clickhouse/v1 reads.
+-- SELECT only, on the databases its named commands read. Created, revoked and
+-- re-granted by kube/clickhouse/manifests/dashboard-reader.yaml; this is the
+-- record of what that hook grants.
+-- =============================================================================
+GRANT ON CLUSTER 'cluster' SELECT ON observability.* TO kbve_dashboard_reader;
+GRANT ON CLUSTER 'cluster' SELECT ON gameops.* TO kbve_dashboard_reader;
+GRANT ON CLUSTER 'cluster' SELECT ON advisor.* TO kbve_dashboard_reader;

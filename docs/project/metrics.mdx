@@ -190,7 +190,7 @@ without schema changes.
 Runs in the `kbve` namespace behind the Cilium Gateway at `metrics.kbve.com`,
 reusing the existing `clickhouse-credentials` ExternalSecret.
 
-The DDL is hand-written in exactly one place, `packages/data/ch/schemas/telemetry.sql`.
+The DDL is hand-written in exactly one place, `schemas/clickhouse/schema/telemetry.sql`.
 The ArgoCD hook job that applies it in production is **generated** from that file by
 `node packages/data/codegen/gen-ch-telemetry.mjs`, with `--check` gating CI. The e2e
 harness runs a real two-shard cluster and applies that same generated script, so there

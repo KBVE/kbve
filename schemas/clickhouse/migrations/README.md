@@ -1,7 +1,7 @@
-# `packages/data/ch/migrations` — ClickHouse schema migrations
+# `schemas/clickhouse/migrations` — ClickHouse schema migrations
 
 One-shot DDL migrations against the production observability cluster. Files in
-`packages/data/ch/schemas/` are the canonical desired state for **new**
+`schemas/clickhouse/schema/` are the canonical desired state for **new**
 installs; this directory holds the deltas required to bring the **existing**
 prod cluster from a known historical state into alignment.
 
@@ -17,14 +17,14 @@ short and descriptive (`logs_raw_to_replicated`, `alerts_raw_add_severity`).
 
 ## What goes here
 
-- DDL whose effect cannot be expressed by re-running `schemas/*.sql` against an
+- DDL whose effect cannot be expressed by re-running `schema/*.sql` against an
   existing cluster (e.g. engine swaps, partition moves, distributed-table
   rebinds).
 - DDL that requires per-shard or per-replica steps that `ON CLUSTER` cannot
   express (e.g. `ATTACH PARTITION FROM` between engines).
 
 If the migration is just additive (`ALTER TABLE ... ADD COLUMN`), prefer
-editing the canonical schema file in `schemas/` and applying it via
+editing the canonical schema file in `schema/` and applying it via
 `CREATE TABLE IF NOT EXISTS ... ON CLUSTER` semantics; do not add a migration.
 
 ## Applying
