@@ -334,7 +334,7 @@ impl<'a> CharsRepo<'a> {
         );
         // INSERT..SELECT writes nothing when the users row is missing, and execute() still returns
         // Ok -- which reported success:true on a complete no-op. Fail loudly instead.
-        let done = sqlx::query(&sql)
+        let done = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(customer_guid)
             .bind(user_guid)
             .bind(char_name)
@@ -378,7 +378,7 @@ impl<'a> CharsRepo<'a> {
         );
         // Same silent no-op as create_character, plus a second way to match nothing: no
         // defaultcharactervalues row for this tenant / set name.
-        let done = sqlx::query(&sql)
+        let done = sqlx::query(sqlx::AssertSqlSafe(sql))
             .bind(customer_guid)
             .bind(user_guid)
             .bind(char_name)
@@ -509,7 +509,9 @@ impl<'a> CharsRepo<'a> {
 
         sql.push_str(" WHERE customerguid = $1 AND charname = $2");
 
-        let mut q = sqlx::query(&sql).bind(customer_guid).bind(char_name);
+        let mut q = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .bind(customer_guid)
+            .bind(char_name);
         for v in &vals {
             q = q.bind(v);
         }
