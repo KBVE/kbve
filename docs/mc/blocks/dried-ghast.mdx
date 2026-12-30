@@ -1,0 +1,60 @@
+---
+title: Dried Ghast
+template: splash
+description: |
+    Minecraft Dried Ghast: vanilla 1.21.11 block record.
+sidebar:
+    label: Dried Ghast
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 745
+    ref: dried_ghast
+    slug: dried-ghast
+    content_rev: 1
+    display_name: Dried Ghast
+    material: misc
+    hardness: 0
+    blast_resistance: 0
+    best_tool: hand
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: dried_ghast
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags: []
+    about:
+        description: |
+            A Dried Ghast is a shriveled, harmless ghast in block form. You can find one beside a Nether fossil in a soul sand valley, barter for it with piglins, or craft it from eight ghast tears around soul sand. Put it in water and it slowly plumps up, smiling and brightening in stages, until it hatches into a ghastling. Mine it with anything and it drops itself.
+        lore: |
+            It only needs a little water and a lot of patience.
+    faq:
+        -   question: How do you get a Dried Ghast?
+            answer: |
+                They can generate next to Nether fossils in soul sand valleys, piglins sometimes give one when bartering with gold ingots, and you can craft one with eight ghast tears around a block of soul sand.
+        -   question: How do you turn it into a ghastling?
+            answer: |
+                Waterlog it, for instance by placing it in water. It passes through partially hydrated and mostly hydrated stages, and after roughly 20 minutes it becomes a ghastling, which later grows into a happy ghast.
+        -   question: What happens if the water is taken away?
+            answer: |
+                It dries back out at about the same rate it hydrated. Breaking it also sets it back to the dry state, whatever stage it had reached.
+        -   question: Does it do anything on soul sand?
+            answer: |
+                A dried ghast that is not waterlogged and sits on soul sand or soul soil makes quiet cracking sounds now and then.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

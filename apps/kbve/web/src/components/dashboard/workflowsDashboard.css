@@ -1,0 +1,511 @@
+/* Workflows page. Shares the frames of grafanaDashboard.css and
+   storageDashboard.css (tones, dots, panels) with the edge page. */
+
+.wf:not([data-wf-view='loading']) [data-wf-only='loading'],
+html[data-staff-hint] .wf [data-wf-only='loading'],
+.wf:not([data-wf-view='unauthenticated']) [data-wf-only='unauthenticated'],
+.wf:not([data-wf-view='forbidden']) [data-wf-only='forbidden'],
+html:not([data-staff-hint])
+	.wf:not([data-wf-view='ready'])
+	[data-wf-only='ready'],
+html[data-staff-hint]
+	.wf:not([data-wf-view='ready']):not([data-wf-view='loading'])
+	[data-wf-only='ready'] {
+	display: none;
+}
+
+.wf__page {
+	display: grid;
+	gap: 1rem;
+}
+
+.wf-tiles {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.wf .wf-tile {
+	grid-template-rows: 1rem 2rem auto;
+	height: auto;
+}
+
+.wf-tile__sub {
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.wf__main {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	gap: 1rem;
+}
+
+/* The jobs panel takes the left column's height and scrolls within it; sized
+   by its own 25 rows it set the row and left a hole under the workflows. */
+.wf .wf__jobs {
+	display: flex;
+	flex-direction: column;
+	contain: size;
+	min-height: 24rem;
+}
+
+.wf .wf__jobs .wf-list {
+	flex: 1 1 0;
+	max-height: none;
+}
+
+.wf__col {
+	display: grid;
+	gap: 1rem;
+	min-width: 0;
+}
+
+/* Edge lists a dozen functions while the microVM panels are often empty, so
+   edge takes the wide column beside the two of them stacked. */
+.wf__runtimes {
+	display: grid;
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+	gap: 1rem;
+}
+
+.wf .wf__edge {
+	grid-row: span 2;
+	display: flex;
+	flex-direction: column;
+	contain: size;
+	min-height: 20rem;
+}
+
+.wf .wf__edge .wf-list {
+	flex: 1 1 0;
+	max-height: none;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	grid-auto-rows: max-content;
+	align-content: start;
+	column-gap: 1.25rem;
+}
+
+.wf .gf-alerts__head {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.3rem;
+}
+
+.wf-note {
+	margin: 0;
+	font-size: 0.8rem;
+	line-height: 1.5;
+}
+
+/* The shared rule pins the empty line 4rem down an absolutely placed box; an
+   empty list here has no height, so it landed on the panel's bottom border. */
+.wf .gf-alerts__empty {
+	position: static;
+	padding: 1.5rem 0 0.75rem;
+}
+
+.wf-groups,
+.wf-scripts,
+.wf-defs,
+.wf-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.wf .wf-list {
+	height: auto;
+	max-height: 20rem;
+}
+
+.wf-groups[data-sk],
+.wf .wf-list[data-sk] {
+	min-height: 6rem;
+}
+
+.wf-group + .wf-group {
+	margin-top: 1.25rem;
+}
+
+.wf-group__title {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0 0 0.35rem;
+	font-size: 0.7rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.wf-group__count {
+	padding: 0 0.4rem;
+	border-radius: 999px;
+	font-size: 0.65rem;
+	letter-spacing: 0;
+	border: 1px solid var(--bento-hairline-strong);
+}
+
+.wf-scripts {
+	border-top: 1px solid var(--bento-hairline-strong);
+}
+
+.wf-script {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.6rem 0.5rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.wf-script:hover {
+	background: color-mix(in srgb, var(--sl-color-white) 3%, transparent);
+}
+
+/* One line per script: name, what it does, then its run box. Twenty-odd
+   scripts as cards made the page a wall of identical inputs. */
+.wf-script__line {
+	display: grid;
+	grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) minmax(0, 17rem);
+	align-items: center;
+	gap: 1rem;
+}
+
+.wf-script__id {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+}
+
+.wf-script__path {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.82rem;
+	background: none;
+	padding: 0;
+	color: var(--sl-color-white);
+}
+
+.wf-script__dir {
+	color: var(--sl-color-gray-3);
+}
+
+.wf-script__summary {
+	margin: 0;
+	min-width: 0;
+	font-size: 0.8rem;
+	line-height: 1.45;
+	color: var(--sl-color-gray-3);
+}
+
+.wf-defs {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: 0.75rem;
+}
+
+.wfe-def {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 0.9rem 1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.6rem;
+}
+
+.wfe-def .wf-script__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.wfe-def .wfe-start {
+	margin-top: auto;
+}
+
+.wf-lock {
+	flex: none;
+	padding: 0.1rem 0.45rem;
+	border-radius: 999px;
+	font-size: 0.62rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--kbve-status-warning);
+	background: color-mix(in srgb, var(--kbve-status-warning) 12%, transparent);
+}
+
+.wf-run {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.wf-run__arg {
+	flex: 1;
+	min-width: 0;
+	padding: 0.35rem 0.5rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.4rem;
+	background: transparent;
+	color: var(--sl-color-white);
+	font-size: 0.78rem;
+}
+
+.wf-btn {
+	flex: none;
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--sl-color-accent);
+	border-radius: 0.4rem;
+	background: var(--sl-color-accent);
+	color: var(--sl-color-black);
+	font-size: 0.75rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.wf-btn:disabled {
+	opacity: 0.55;
+	cursor: progress;
+}
+
+.wf-btn--ghost {
+	background: transparent;
+	color: var(--sl-color-white);
+	border-color: var(--bento-hairline-strong);
+	padding: 0.2rem 0.55rem;
+}
+
+.wf-out {
+	margin: 0;
+	max-height: 14rem;
+	overflow: auto;
+	padding: 0.5rem 0.6rem;
+	border-radius: 0.4rem;
+	font-size: 0.72rem;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--st-tone);
+	background: color-mix(in srgb, var(--st-tone) 8%, transparent);
+}
+
+.wf-row {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2.6rem;
+	padding: 0.4rem 0.5rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+	font-size: 0.78rem;
+}
+
+.wf-row--stack {
+	display: grid;
+	gap: 0.4rem;
+}
+
+.wf-row__line {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.wf-row .st-dot {
+	margin-top: 0;
+	flex: none;
+}
+
+.wf-row__main {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	background: none;
+	padding: 0;
+	color: var(--sl-color-white);
+}
+
+.wf-row__meta {
+	flex: none;
+	color: var(--sl-color-gray-3);
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.wf-row__wide {
+	flex: 2;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.wf-row__when {
+	min-width: 4.5rem;
+	text-align: right;
+}
+
+.wf-row__meta[data-state='success'] {
+	display: none;
+}
+
+.wf-row__slug {
+	margin-left: 0.35rem;
+	color: var(--sl-color-gray-3);
+	font-size: 0.72rem;
+}
+
+.wf-row__desc {
+	padding-left: 1.1rem;
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-3);
+}
+
+@media (max-width: 64rem) {
+	.wf__main,
+	.wf__runtimes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wf .wf__jobs,
+	.wf .wf__edge {
+		contain: none;
+		min-height: 0;
+	}
+
+	.wf .wf__edge {
+		grid-row: auto;
+	}
+
+	.wf .wf__jobs .wf-list,
+	.wf .wf__edge .wf-list {
+		flex: none;
+		max-height: 24rem;
+	}
+}
+
+@media (max-width: 50rem) {
+	.wf-script__line {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.4rem;
+	}
+
+	.wf-row {
+		flex-wrap: wrap;
+	}
+
+	.wf-row__main {
+		flex-basis: calc(100% - 1.5rem);
+	}
+}
+
+.wfe-def__title {
+	font-weight: 600;
+	font-size: 0.85rem;
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+.wfe-def__title:hover {
+	text-decoration: underline;
+}
+
+.wfe-badge {
+	flex: none;
+	padding: 0.1rem 0.45rem;
+	border-radius: 999px;
+	font-size: 0.62rem;
+	letter-spacing: 0.04em;
+	color: var(--sl-color-gray-2);
+	border: 1px solid var(--bento-hairline-strong);
+}
+
+.wfe-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: wfe-step;
+}
+
+.wfe-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	padding: 0.15rem 0.45rem;
+	border-radius: 0.35rem;
+	font-size: 0.7rem;
+	border: 1px solid var(--bento-hairline-strong);
+}
+
+.wfe-chip code {
+	background: none;
+	padding: 0;
+	color: var(--sl-color-white);
+}
+
+.wfe-chip__kind {
+	font-size: 0.6rem;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--wfe-kind, var(--sl-color-gray-3));
+}
+
+.wfe-chip[data-kind='windmill'] {
+	--wfe-kind: var(--sl-color-accent);
+}
+
+.wfe-chip[data-kind='edge'] {
+	--wfe-kind: var(--kbve-status-ok, var(--sl-color-green));
+}
+
+.wfe-chip[data-kind='firecracker'] {
+	--wfe-kind: var(--kbve-status-warning);
+}
+
+.wfe-start {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.4rem;
+}
+
+.wfe-field {
+	display: grid;
+	gap: 0.15rem;
+	flex: 1 1 8rem;
+	min-width: 0;
+	font-size: 0.68rem;
+	color: var(--sl-color-gray-3);
+}
+
+.wfe-field--check {
+	display: flex;
+	align-items: center;
+	flex: none;
+	gap: 0.3rem;
+}
+
+.wfe .wf-list.wfe-runs,
+.wf .wf-list.wfe-runs {
+	max-height: 32rem;
+}
+
+.wfe-steps {
+	list-style: none;
+	margin: 0 0 0 1rem;
+	padding: 0;
+}
+
+.wfe-err {
+	margin: 0;
+	font-size: 0.72rem;
+	color: var(--kbve-status-critical, var(--sl-color-red));
+}

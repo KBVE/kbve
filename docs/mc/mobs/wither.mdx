@@ -1,0 +1,81 @@
+---
+title: Wither
+template: splash
+description: |
+    Minecraft Wither: vanilla 1.21.11 mob record.
+sidebar:
+    label: Wither
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 145
+    ref: wither
+    slug: wither
+    display_name: Wither
+    kind: boss
+    behavior: Hostile
+    max_health:
+        min: 300
+        max: 300
+    armor: 4
+    attacks:
+        -   kind: birth explosion
+            easy:
+                min: 35.5
+                max: 35.5
+            normal:
+                min: 69
+                max: 69
+            hard:
+                min: 103.5
+                max: 103.5
+        -   kind: wither skull
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+    movement_speed: 0.6
+    width: 0.9
+    height: 3.5
+    spawn_egg: wither_spawn_egg
+    drops:
+        -   ref: nether_star
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            The wither is a flying boss that you build yourself from soul sand or soul soil and three wither skeleton skulls. After a short charge-up it blows up the area around it, then attacks nearby mobs and players with exploding skulls that inflict the wither effect, and it breaks blocks around it whenever it is hurt. It heals when it kills. Defeating it is the only way to get a nether star, the key ingredient for a beacon.
+        lore: |
+            A storm in the shape of a skull, hungry for everything it can reach.
+    faq:
+        -   question: How do I summon the wither?
+            answer: |
+                Place four blocks of soul sand or soul soil in a T shape with air on both sides of the base, then set three wither skeleton skulls on the three upper blocks, placing a skull last. It charges invulnerable for about 11 seconds before it explodes, so back away.
+        -   question: What does the wither drop?
+            answer: |
+                A single nether star, which you need to craft a beacon, plus a good amount of experience.
+        -   question: How do I survive the wither?
+            answer: |
+                Stay clear of the opening explosion, wear strong armor and keep milk handy to clear the wither effect. Below half health it shrugs off arrows, so plan to finish it in melee.
+        -   question: Where should I fight it?
+            answer: |
+                Somewhere you do not mind losing. It destroys nearly every block around it when damaged, even obsidian, so keep your builds well away.
+    wiki:
+        url: https://minecraft.wiki/w/Wither?oldid=3308916
+        revision_id: 3308916
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

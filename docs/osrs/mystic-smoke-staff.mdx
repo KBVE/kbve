@@ -1,0 +1,101 @@
+---
+title: Mystic smoke staff | OSRS Price Data
+template: splash
+description: "Mystic smoke staff is a members weapon slot item with +50 melee strength requiring 40 Attack. High alch: 25,500 GP, GE limit: 8."
+osrs:
+  id: 12000
+  name: Mystic smoke staff
+  slug: mystic-smoke-staff
+  examine: It gives a 10% accuracy and damage bonus for spells on the standard spellbook.
+  members: true
+  icon: Mystic smoke staff.png
+  value: 42500
+  lowalch: 17000
+  highalch: 25500
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: mystic
+    tier: high
+  properties:
+    release_date: "2014-04-10"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 2.267
+    options:
+      - Wield
+      - Drop
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: staff
+    attack_speed: 5
+    weight: 2.267
+    requirements:
+      attack: 40
+      magic: 40
+    attack_bonus:
+      stab: 10
+      slash: -1
+      crush: 40
+      magic: 14
+      ranged: 0
+    defence_bonus:
+      stab: 2
+      slash: 3
+      crush: 1
+      magic: 14
+      ranged: 0
+    other_bonus:
+      melee_strength: 50
+      ranged_strength: 0
+      magic_damage: 10
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Thormac (Scorpion Catcher reward)
+        quantity: "1"
+        rarity: created
+  related_items:
+    - item_name: Smoke battlestaff
+      slug: smoke-battlestaff
+      relationship: component
+      description: Base staff required to create the mystic version
+    - item_name: Occult necklace
+      slug: occult-necklace
+      relationship: alternative
+      description: Stacks magic damage bonus alongside the staff
+    - item_name: Staff of the dead
+      slug: staff-of-the-dead
+      relationship: upgrade
+      description: Higher tier magic staff with broader spellbook coverage
+  about: "The mystic smoke staff is a powered upgrade of the smoke battlestaff, created by Thormac after completing the Scorpion Catcher quest. It provides unlimited air and fire runes while granting a 10% accuracy and damage bonus to standard spellbook spells. The upgrade cost from Thormac drops with Kandarin Diary completion, reaching as low as 20,000 coins with the Elite tier."
+  market_strategy:
+    notes:
+      - "Demand driven by mid-game magic trainers and Fire Wave / Surge mains"
+      - "Supply expanded by smoke battlestaff and Thormac upgrade pipeline"
+      - "Splashing nerf history keeps price suppressed relative to other smoke staves"
+      - "Diary completion cheapens supply for self-creators"
+  trading_tips:
+    - Compare buy price against smoke battlestaff + Thormac upgrade cost for arbitrage
+    - Watch for magic content updates that boost standard spellbook viability
+    - GE limit of 8 means flips scale slowly without multiple accounts
+  history:
+    - date: "2014-04-10"
+      description: "Released alongside the smoke battlestaff and mystic upgrade path."
+    - date: "2015-01-15"
+      description: "Splashing nerf reduced magic training demand for the staff."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

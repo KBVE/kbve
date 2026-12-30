@@ -1,0 +1,86 @@
+---
+title: Black skirt (g) | OSRS Price Data
+template: splash
+description: "Black skirt (g): Leg covering favoured by women and wizards. With a colourful trim! High alch: 1 GP, GE limit: 4."
+osrs:
+  id: 12445
+  name: Black skirt (g)
+  slug: black-skirt-g
+  examine: Leg covering favoured by women and wizards. With a colourful trim!
+  members: false
+  icon: Black skirt (g).png
+  value: 2
+  lowalch: 1
+  highalch: 1
+  limit: 4
+  equipment:
+    slot: legs
+    weight: 0.907
+    requirements: {}
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  treasure_trail:
+    tier: easy
+    is_reward: true
+  related_items:
+    - item_id: 12447
+      item_name: Black skirt (t)
+      slug: black-skirt-t
+      relationship: variant
+      description: Trimmed variant from easy clues
+    - item_id: 12449
+      item_name: Black wizard robe (g)
+      slug: black-wizard-robe-g
+      relationship: set-piece
+      description: Matching gold-trimmed wizard robe
+  market_strategy:
+    title: Easy clue gold-trim cosmetic
+    notes:
+      - 1/1404 from easy clue caskets
+      - Buy limit of 4 keeps it thin
+      - Pairs with gold-trimmed black wizard set
+      - Pure cosmetic - all bonuses are +0
+  history:
+    - date: "2014-06-12"
+      update: "Treasure Trail Expansion"
+      description: Added to the game.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "12 Jun 2014"
+    update: "Treasure Trail Expansion"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 0.907
+    options:
+      - Wear
+      - Drop
+    alchable: true
+  about: Black skirt (g) is a F2P gold-trimmed cosmetic legs slot reward from easy Treasure Trails with no combat bonuses.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

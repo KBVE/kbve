@@ -1,0 +1,112 @@
+---
+title: RentEarth — the game and rentearth.com
+description: RentEarth is a sci-fi PvPvE game in early development on Bevy, and rentearth.com, built from apps/rentearth/web and served by its own axum, shows its current build.
+sem: 1
+sidebar:
+    label: RentEarth
+    order: 13
+tags:
+    - docker
+    - web
+    - rentearth
+key: rentearth_web
+pipeline: docker
+app_name: rentearth-web
+version: "0.1.14"
+source_path: apps/rentearth/web
+version_toml: apps/rentearth/web/server/version.toml
+version_target: apps/rentearth/web/server/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/rentearth-web
+deployment_yaml: kube/rentearth/manifests/rentearth-web-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: application
+    environment: prod
+    tier: web
+    owner: h0lybyte
+    criticality: medium
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+bento:
+    title: RentEarth
+    accent: a sci-fi game on Bevy
+    lede: >-
+        A PvPvE game in early development, and rentearth.com, the site that
+        shows its current build.
+    ctas:
+        - label: Visit rentearth.com
+          href: https://rentearth.com/
+          primary: true
+          external: true
+        - label: Design document
+          href: https://rentearth.com/gdd/
+          external: true
+    theme:
+        hero_bg: https://rentearth.com/shots/hero.jpg
+---
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ProjectShots from '@/components/project/ProjectShots.astro';
+import ProjectFeatures from '@/components/project/ProjectFeatures.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+<BentoDoc data={frontmatter.bento}>
+
+<ProjectShots project="rentearth" site="https://rentearth.com/" heading="From the game" />
+
+<ProjectFeatures project="rentearth" site="https://rentearth.com/" heading="Built and planned" />
+
+<BentoProse id="what" heading="What it is">
+
+`rentearth.com`: the landing page for RentEarth, a sci-fi PvPvE game in early
+development on the Bevy engine. The Astro build in `apps/rentearth/web/astro`
+is precompressed at build time and served by the axum in
+`apps/rentearth/web/server` on port 8080, with no credential in the image.
+
+Its pictures are frames of the game in `apps/rentearth/game`, each kept as
+`kbve.media.v1` MDX under `web/astro/src/content/media` and shot again from it by
+`apps/rentearth/captures`, so the site shows the build as it is rather than art
+for a game that is not there yet. What is still to come (PvP) is stated as
+planned, not shown.
+
+What the game has and plans is `kbve.article.v1` `Feature` MDX under
+`web/astro/src/content/features`, one file each: a row of the table, and a tab
+where it names a slot.
+
+The design document is `web/astro/src/content/gdd`, served at `/gdd/`: one
+`kbve.article.v1` `Article` a page, `index.mdx` first. It links to the rows on
+kbve.com rather than copying them, and the build fails on a link to a row that
+`docs/` does not have.
+
+It replaces `axum-rentearth`, a download page for an earlier Unreal client whose
+image no longer exists on ghcr.io.
+
+</BentoProse>
+
+<BentoProse id="releasing" heading="Releasing">
+
+| Step | What happens |
+| ---- | ------------ |
+| Bump `version:` in this page's frontmatter | The only edit a release needs |
+| `rentearth-web` job | Stamps `version.toml` and the crate manifest, builds, pushes `$IMAGE:$VERSION` |
+| `rentearth-web-deploy` job | Opens a merge request repointing `rentearth-web-deployment.yaml` |
+| ArgoCD | Syncs the default branch |
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,119 @@
+---
+title: Binding necklace | OSRS Price Data
+template: splash
+description: "Binding necklace is a members enchanted neck slot item that guarantees combination rune crafting success for 16 charges. High alch: 855 GP, GE limit: 10,000."
+osrs:
+  id: 5521
+  name: Binding necklace
+  slug: binding-necklace
+  examine: A necklace embedded with mystical power.
+  members: true
+  icon: Binding necklace.png
+  value: 1425
+  lowalch: 570
+  highalch: 855
+  limit: 10000
+  material:
+    type: enchanted jewellery
+    tier: low
+  equipment:
+    slot: neck
+    weapon_type: jewellery
+    weight: 0.01
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  charges:
+    max_charges: 16
+    description: One charge consumed per combination rune craft; necklace destroys when depleted.
+  recipes:
+    - materials:
+        - item_name: Emerald necklace
+          quantity: 1
+        - item_name: Cosmic rune
+          quantity: 1
+        - item_name: Air rune
+          quantity: 3
+      tools: []
+      output_quantity: 1
+  drop_table:
+    sources:
+      - source: Abyssal leech
+        quantity: "1"
+        rarity: Common
+      - source: Abyssal guardian
+        quantity: "1"
+        rarity: Common
+      - source: Abyssal walker
+        quantity: "1"
+        rarity: Common
+      - source: Abyssal Sire
+        quantity: "1"
+        rarity: Uncommon
+  related_items:
+    - item_id: 1658
+      item_name: Emerald necklace
+      slug: emerald-necklace
+      relationship: component
+      description: Base necklace enchanted with Lvl-2 Enchant
+    - item_id: 4695
+      item_name: Lava rune
+      slug: lava-rune
+      relationship: product
+      description: Common combination rune crafted using this necklace
+  about: Binding necklace is enchanted from an emerald necklace and guarantees 100% success on combination rune crafting for 16 charges, vital for high-XP Lava rune training.
+  market_strategy:
+    notes:
+      - Cheap consumable for combination rune Runecrafting
+      - Alternative source is Abyss monster drops
+      - One charge consumed per altar click
+  trading_tips:
+    - Margins are thin; buy in bulk during training sessions
+  history:
+    - date: "2005-06-13"
+      description: Released as part of the RuneCraft Update.
+    - date: "2014-01-01"
+      description: Added a check option to view remaining charges.
+    - date: "2016-01-01"
+      description: Charge count increased to 16 and Drop option replaced with Destroy.
+  properties:
+    release_date: "2005-06-13"
+    update: RuneCraft Update and Tweaks
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.01
+    options:
+      - Wear
+      - Check
+    worn_options:
+      - Check
+    alchable: true
+    destroy: Destroy
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

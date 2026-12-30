@@ -1,0 +1,99 @@
+---
+title: Drowned
+template: splash
+description: |
+    Minecraft Drowned: vanilla 1.21.11 mob record.
+sidebar:
+    label: Drowned
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 38
+    ref: drowned
+    slug: drowned
+    display_name: Drowned
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 20
+        max: 20
+    armor: 2
+    attacks:
+        -   kind: melee
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+        -   kind: 'ranged: trident'
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+    movement_speed: 0.23
+    width: 0.6
+    height: 1.95
+    spawn_biomes:
+        - river
+        - frozen_river
+        - cold_ocean
+        - deep_cold_ocean
+        - frozen_ocean
+        - deep_frozen_ocean
+        - lukewarm_ocean
+        - deep_lukewarm_ocean
+        - ocean
+        - deep_ocean
+        - warm_ocean
+        - dripstone_caves
+    spawn_egg: drowned_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 2
+        -   ref: copper_ingot
+            condition: killed by a player or tamed wolf; 11% chance
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            The drowned is an undead zombie variant that lurks in rivers, oceans and the water of dripstone caves. By day it ignores you unless you wade into the water, and it grows aggressive at night. Some carry a trident they can throw from range. It is a nuisance for swimmers and sailors, but it is a convenient source of rotten flesh and sometimes copper ingots.
+        lore: |
+            It rises from the deep with a rusted trident and an old grudge.
+    faq:
+        -   question: Where do drowned spawn?
+            answer: |
+                They spawn in water in rivers, in every kind of ocean, and in the aquifers of dripstone caves. Rivers and dripstone caves are where they turn up most often.
+        -   question: How do I get a trident?
+            answer: |
+                Defeat a drowned that is holding one, since only those carrying a trident can drop it. Even then it is a low chance, around one in twelve, so expect to fight several.
+        -   question: What do drowned drop?
+            answer: |
+                They drop rotten flesh and may drop a copper ingot when killed by a player or a tamed wolf. A drowned that spawned with a nautilus shell always drops it.
+        -   question: How do I make a drowned?
+            answer: |
+                Keep a zombie's head under water for about 30 seconds and it shakes, then turns into a drowned a short while later. Husks first become zombies and then drowned.
+    wiki:
+        url: https://minecraft.wiki/w/Drowned?oldid=3300518
+        revision_id: 3300518
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,59 @@
+---
+import type { NavNode } from './dashboardMenu';
+import NavChevron from './NavChevron.astro';
+
+interface Props {
+	node: NavNode;
+	path?: string;
+	depth?: number;
+	/** The row follows the pointer; the phone drawer's rows only take a tap. */
+	hover?: boolean;
+}
+
+const { node, path = '', depth = 0, hover = false } = Astro.props;
+const key = path ? `${path}/${node.label}` : node.label;
+const sub = depth > 0 && 'dnav__row--sub';
+const style = `--dnav-depth: ${depth}`;
+// navMenu.ts unhides these for staff.
+const staff = node.staff ? { hidden: true, 'data-nav-staff': true } : {};
+---
+
+{
+	node.items?.length ? (
+		<div class="dnav__group" {...staff}>
+			<button
+				type="button"
+				class:list={['dnav__row dnav__row--group', sub]}
+				style={style}
+				aria-expanded="false"
+				aria-haspopup="menu"
+				data-nav-key={key}
+				data-nav-parent={path}
+				data-nav-enter={hover ? key : undefined}>
+				<span>{node.label}</span>
+				<NavChevron class="dnav__row-chevron" />
+			</button>
+			<div class="dnav__sublist" role="menu" hidden>
+				{node.items.map((child) => (
+					<Astro.self
+						node={child}
+						path={key}
+						depth={depth + 1}
+						hover={hover}
+					/>
+				))}
+			</div>
+		</div>
+	) : (
+		<a
+			class:list={['dnav__row', sub]}
+			style={style}
+			href={node.link}
+			role="menuitem"
+			data-nav-enter={hover ? path : undefined}
+			data-astro-prefetch
+			{...staff}>
+			{node.label}
+		</a>
+	)
+}

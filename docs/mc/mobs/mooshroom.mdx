@@ -1,0 +1,79 @@
+---
+title: Mooshroom
+template: splash
+description: |
+    Minecraft Mooshroom: vanilla 1.21.11 mob record.
+sidebar:
+    label: Mooshroom
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 86
+    ref: mooshroom
+    slug: mooshroom
+    display_name: Mooshroom
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    movement_speed: 0.2
+    width: 0.9
+    height: 1.4
+    spawn_biomes:
+        - mushroom_fields
+    spawn_egg: mooshroom_spawn_egg
+    drops:
+        -   ref: beef
+            count:
+                min: 1
+                max: 3
+            condition: not killed while on fire
+        -   ref: cooked_beef
+            count:
+                min: 1
+                max: 3
+            condition: killed while on fire
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - bucket
+        - bowl
+        - shears
+        - wheat
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            The mooshroom is a mushroom-covered cow that lives only on mushroom islands, usually the red kind. It is calm around players and gives milk like an ordinary cow, but it also gives mushroom stew when you use a bowl on it. Shearing it turns it into a normal cow and leaves you a pile of mushrooms.
+        lore: |
+            A pasture that grew legs and went for a walk.
+    faq:
+        -   question: Where do mooshrooms spawn?
+            answer: |
+                Only in the mushroom fields biome, on mycelium.
+        -   question: How do I get mushroom stew from a mooshroom?
+            answer: |
+                Use an empty bowl on it.
+        -   question: What happens if I shear a mooshroom?
+            answer: |
+                It becomes an ordinary cow and drops mushrooms. They do not grow back.
+        -   question: How do I breed mooshrooms?
+            answer: |
+                Feed two of them wheat. A mooshroom cannot be bred with a cow. A lightning strike beside one turns a red mooshroom brown, and the other way around.
+    wiki:
+        url: https://minecraft.wiki/w/Mooshroom?oldid=3296709
+        revision_id: 3296709
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

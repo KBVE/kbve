@@ -1,0 +1,61 @@
+---
+title: Waxed Oxidized Copper Golem Statue
+template: splash
+description: |
+    Minecraft Waxed Oxidized Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Oxidized Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1094
+    ref: waxed_oxidized_copper_golem_statue
+    slug: waxed-oxidized-copper-golem-statue
+    content_rev: 1
+    display_name: Waxed Oxidized Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_oxidized_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Oxidized Copper Golem Statue is the fully aged teal statue with wax over it. Only an unwaxed golem petrifies by itself, so you wax it by hand. You can pose it, mine it by hand or fastest with a pickaxe, and it keeps its pose.
+        lore: |
+            Teal and sealed, the golem waits unchanged.
+    faq:
+        -   question: How do I get a Waxed Oxidized Copper Golem Statue?
+            answer: |
+                Use honeycomb on an oxidized copper golem statue.
+        -   question: Does the wax change anything?
+            answer: |
+                Nothing you can see. It matters because only unwaxed statues can be reanimated.
+        -   question: How does a comparator read it?
+            answer: |
+                Strength 1 for standing, 2 sitting, 3 running and 4 star.
+        -   question: Can it be a golem again?
+            answer: |
+                No. Waxed statues stay statues.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

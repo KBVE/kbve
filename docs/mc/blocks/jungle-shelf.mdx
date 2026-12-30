@@ -1,0 +1,61 @@
+---
+title: Jungle Shelf
+template: splash
+description: |
+    Minecraft Jungle Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Jungle Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 185
+    ref: jungle_shelf
+    slug: jungle-shelf
+    content_rev: 1
+    display_name: Jungle Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: jungle_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Jungle Shelf is a decorative block that stores and displays up to three item stacks on its face, like an item frame with slots. Its recipe takes stripped jungle logs. It breaks by hand, but an axe is fastest, and it can be waterlogged. As an Overworld wood it burns and can fuel a furnace.
+        lore: |
+            Vines may creep over it, but the trinkets stay put.
+    faq:
+        -   question: How do you craft a Jungle Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with stripped jungle logs, leaving the middle row empty. That yields six shelves.
+        -   question: How many items can a Jungle Shelf hold?
+            answer: |
+                Three stacks, one per slot. A slot takes a full stack of a stackable item or a single non-stackable one. Using the shelf swaps your main-hand item with the slot you aimed at.
+        -   question: Can a Jungle Shelf feed a comparator?
+            answer: |
+                Yes. A comparator reads which slots hold something: left counts 1, middle 2, right 4, so a full shelf reads 7.
+        -   question: Can a Jungle Shelf be used as fuel?
+            answer: |
+                Yes. It is an Overworld wood shelf, so it burns and works in a furnace, smelting 1.5 items per shelf.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

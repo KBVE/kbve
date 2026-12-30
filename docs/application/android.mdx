@@ -41,7 +41,7 @@ jsonld:
         - question: How do I connect a device with ADB?
           answer: Enable Developer Options and USB debugging on the device, connect it over USB, and run adb devices to confirm it is listed. Some commands need root access, and certain Android versions may require slightly different command syntax.
         - question: What languages are used for Android development?
-          answer: Native Android apps are written in Kotlin (now preferred) or Java against the Android SDK. Cross-platform options include React Native and Flutter. KBVE's Android apps use React Native with Expo, with native modules added when a feature needs platform-specific code.
+          answer: Native Android apps are written in Kotlin (now preferred) or Java against the Android SDK. Cross-platform options include React Native and Flutter. KBVE's mobile work is moving to Bevy and Rust with native code, and its React Native notes are kept as reference.
         - question: Is Android open source?
           answer: Yes. Android is built on the open-source Android Open Source Project (AOSP) on top of a modified Linux kernel. Vendors customize drivers and UI layers on top, while Project Treble and mainline modules allow more consistent updates and faster security patches.
         - question: What is Android used for beyond phones?
@@ -54,16 +54,17 @@ bento:
         An open-source operating system built on a modified Linux kernel,
         powering phones, tablets, TVs, cars, and wearables across the ARM
         ecosystem. This guide is a practical field manual for the KBVE stack:
-        the ADB command cheatsheet, on-device data storage patterns, and
-        Android-specific React Native notes.
+        the ADB command cheatsheet, on-device data storage patterns, the
+        Bevy and Rust mobile direction, and React Native notes kept as
+        reference.
     ctas:
         - label: ADB cheatsheet
           href: '#cheatsheet'
           primary: true
         - label: Data storage
           href: '#android-data-storage'
-        - label: React Native
-          href: '#react-native'
+        - label: Mobile direction
+          href: '#mobile-direction'
     aside:
         icon: sensor
         title: One kernel, every form factor
@@ -74,7 +75,7 @@ bento:
         points:
             - <strong>ADB</strong> — control and debug any device over USB or Wi-Fi.
             - <strong>Storage</strong> — SharedPreferences, SQLite, and Room.
-            - <strong>React Native</strong> — Expo apps with native modules when needed.
+            - <strong>Mobile direction</strong> — Bevy and Rust with native code.
     stats:
         - { label: Kernel, value: Linux, icon: gears }
         - { label: Tooling, value: ADB, icon: bolt }
@@ -89,10 +90,14 @@ bento:
           icon: database
           href: '#android-data-storage'
           body: SharedPreferences, internal and external storage, SQLite, Room, and Content Providers — with Java examples.
+        - title: Mobile direction
+          icon: render
+          href: '#mobile-direction'
+          body: Bevy and Rust on a native Android surface, and what is still to be built.
         - title: React Native
           icon: code
           href: '#react-native'
-          body: Android-specific notes for KBVE's React Native and Expo apps, kept alongside the wider React Native section.
+          body: Reference notes from KBVE's React Native and Expo apps, dropped as a direction in December 2026.
         - title: Rooted with care
           icon: shield
           body: Many shell and dumpsys commands need root and can brick a device — log every command and keep a backup.
@@ -101,10 +106,6 @@ bento:
           href: /application/ios/
           copy: The other half of the mobile story — Apple's platform and tooling.
           icon: box
-        - title: React Native
-          href: /application/rn/
-          copy: The cross-platform framework KBVE's Android apps are built on.
-          icon: code
         - title: Flutter
           href: /application/flutter/
           copy: An alternative cross-platform toolkit for mobile UI.
@@ -122,7 +123,7 @@ bento:
 
 import { Aside } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -136,7 +137,7 @@ Our job at KBVE will be to provide you with everything you need to deploy your o
 
 This one page guide is meant to serve as your resource manual moving forward, we will start with the cheat sheet below, that makes it easy to reference back in the future.
 
-Jump to the [ADB cheatsheet](#cheatsheet), [data storage](#android-data-storage), or [React Native](#react-native) notes.
+Jump to the [ADB cheatsheet](#cheatsheet), [data storage](#android-data-storage), [mobile direction](#mobile-direction), or [React Native](#react-native) notes.
 
 </BentoProse>
 
@@ -562,7 +563,32 @@ cursor.close();
 
 </BentoProse>
 
-<BentoProse id="react-native" eyebrow="Cross-platform" heading="React Native">
+<BentoProse id="mobile-direction" eyebrow="Bevy and Rust" heading="Mobile Direction">
+
+KBVE's mobile work is moving to [Bevy](/application/rust/#bevy) and Rust, with native code for the shell around it. React Native and Expo were dropped as a direction on 2026-12-08, and no Android app is built from this repository yet.
+
+The starting point is `crates/kbve_wgpu`, which puts a renderer on a surface the platform owns:
+
+- **Surface**: a Kotlin view passes its `Surface` through the JNI functions in `crates/kbve_wgpu/src/lib.rs`, which turn it into an `ANativeWindow` for `wgpu` to draw on with Vulkan.
+- **Game**: `BevyHost`, behind the `bevy` feature, is written to run a Bevy app on that surface. The app registers itself with `register_renderer_factory`, so the crate never names a game.
+- **Frame loop**: Android keeps the event loop. Each `Choreographer` tick is one `App::update()`.
+- **Assets**: Bevy reads them from a directory on the device rather than from the APK, so the shell extracts them first.
+
+<Aside type="caution">
+	The `bevy` feature does not compile against the workspace's `wgpu` 30, so
+	`BevyHost` needs a fix before it runs anywhere. The Android side of
+	`kbve_wgpu` has not been built in this repository. The
+	Kotlin shell, the native library build, and CI for them are still to be
+	written. The JNI functions are still named for the old Expo module
+	(`expo.modules.kbvewgpu.KbveWgpuView`).
+</Aside>
+
+</BentoProse>
+
+<BentoProse id="react-native" eyebrow="Reference" heading="React Native">
+
+These notes are kept as reference; new work follows the [mobile direction](#mobile-direction). `packages/rn` still renders through `react-native-web` on the web, and stays until the [port off it](https://github.com/KBVE/kbve/-/issues/318) is done.
+
 
 This part of the guide goes into the specific parts of React Native and Android, we do try to keep all our react native notes into one area.
 We recommend going to the React Native section as well, but there might be double notes in this section.
@@ -573,6 +599,6 @@ We recommend going to the React Native section as well, but there might be doubl
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

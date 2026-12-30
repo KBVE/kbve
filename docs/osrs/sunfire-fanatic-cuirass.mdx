@@ -1,0 +1,102 @@
+---
+title: Sunfire fanatic cuirass | OSRS Price Data
+template: splash
+description: "Sunfire fanatic cuirass is a members body slot item requiring 40 Defence. High alch: 300,000 GP."
+osrs:
+  id: 28936
+  name: Sunfire fanatic cuirass
+  slug: sunfire-fanatic-cuirass
+  examine: A cuirass forged from sunfire.
+  members: true
+  icon: Sunfire fanatic cuirass.png
+  value: 500000
+  lowalch: 200000
+  highalch: 300000
+  limit: null
+  material:
+    type: Sunfire
+    tier: high
+  equipment:
+    slot: body
+    weapon_type: none
+    weight: 8.618
+    requirements:
+      defence: 40
+      prayer: 60
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -30
+      ranged: -15
+    defence_bonus:
+      stab: 82
+      slash: 80
+      crush: 72
+      magic: -6
+      ranged: 80
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 10
+  drop_table:
+    sources:
+      - source: Fortis Colosseum (wave 4-12 reward)
+        quantity: "1"
+        rarity: 1/24.47
+  related_items:
+    - name: Sunfire fanatic helm
+      relationship: set-piece
+    - name: Sunfire fanatic chausses
+      relationship: set-piece
+    - name: Proselyte hauberk
+      relationship: alternative
+  treasure_trail:
+    tier: elite
+    is_reward: true
+    reward_tiers:
+      - elite
+  about: "Sunfire fanatic cuirass is a members body slot item rewarded from the Fortis Colosseum and Elite Treasure Trails clue scrolls. It offers a class-leading +10 prayer bonus alongside competitive melee defence, making it a premier prayer-bonus body for Inferno, Nightmare, and other prayer-heavy PvM encounters."
+  market_strategy:
+    notes:
+      - "Most expensive piece in the Sunfire Fanatic set thanks to its +10 prayer bonus."
+      - "Demand spikes alongside Inferno popularity and Fortis Colosseum content launches."
+      - "Price tracks Fortis Colosseum completion rates; supply expands as more players unlock consistent runs."
+      - "Strong long-term investment for serious PvMers — outclasses Proselyte hauberk on both prayer and defence."
+  trading_tips:
+    - "First Sunfire piece to buy if assembling the set on a budget — single biggest prayer-bonus contribution."
+    - "Pair with sunfire fanatic helm and chausses for the full +24 prayer set bonus."
+    - "List buys slightly above instant-buy price to clear the order quickly when prepping for Inferno."
+  history:
+    - date: "2024-03-20"
+      description: "Released with the Varlamore: Part One update as a Fortis Colosseum reward."
+    - date: "2024-04-10"
+      description: "Base value standardised to 500,000 coins (high alch 300,000)."
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2024-03-20"
+    update: "Varlamore: Part One"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 8.618
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

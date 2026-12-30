@@ -1,0 +1,8 @@
+# Lines Amy says for `handy say @<event> key=value ...`: one `event = text` per line, {key} filled in.
+test = Hi, this is Amy on the built-in voice. Everything sounds good.
+mr-merged = Merge request {mr} is merged.
+mr-pipeline-passed = The pipeline on merge request {mr} passed.
+mr-pipeline-failed = The pipeline on merge request {mr} failed.
+mr-conflict = Merge request {mr} conflicts with main and goes back to its worker.
+issue-closed = Issue {issue} is closed.
+queue-full = {count} merge requests are open, so no new work starts until they land.

@@ -231,8 +231,6 @@ The service enhances accessibility by offering free hosting for public repositor
 
 <Aside type="tip">
 
-Did you know that this whole document is hosted on Github Pages?
-
 Our docs are powered by [Astro](/application/javascript/#astro)!
 
 </Aside>
@@ -256,185 +254,6 @@ Github recommends that you verify your domain with our profile or organization.
 
 GitHub Actions are YAML files designed to automate repetitive tasks using predefined workflows and variables, enabling seamless integration and continuous deployment.
 They enhance productivity by managing build, test, and deployment processes directly within the GitHub environment.
-
-#### KBVE API GROQ
-
-These are the custom notes on our github actions!
-
-#### CI Patch
-
-<Aside type="tip">
-
-This CI Patch is slated to be deprecated in the future!
-
-</Aside>
-
-The `ci-patch.yml` GitHub Action is designed to automate the process of creating pull requests for branches that follow a naming pattern starting with "patch".
-When a push event occurs on any of these branches, the action triggers and runs on the latest version of Ubuntu.
-It first checks out the code using the `actions/checkout` action. Then, it uses the `diillson/auto-pull-request` action to automatically create a pull request from the patch branch to the `dev` branch.
-The pull request will have a title indicating the source branch and a body containing the message "An automated PR".
-Additionally, the pull request will be labeled with "auto-pr".
-
-```yaml
-name: CI Patch
-
-on:
-    push:
-        branches:
-            - 'patch*'
-
-jobs:
-    handle:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v4
-
-            - name: Auto-Pull
-              uses: diillson/auto-pull-request@latest
-              with:
-                  github_token: ${{ secrets.GITHUB_TOKEN }}
-                  destination_branch: 'dev'
-                  pr_title: 'Pulling ${{ github.ref }} into Dev'
-                  pr_body: |
-                      *An automated PR*
-                  pr_label: 'auto-pr'
-```
-
-### kbve-shell
-
-Example of calling the KBVE Shell
-
-```yaml
-- name: React Fish & Chip
-  if: needs.alter.outputs.reactfishchip == 'true'
-  uses: ./.github/actions/kbve-shell
-  with:
-      flag: '-build react-phaser-fish-chip'
-      create_pull_request: true
-      github_token: ${{ secrets.GITHUB_TOKEN }}
-      pull_request_title: 'react-fish-chip-built-request'
-      pull_request_body: 'React Fish and Chip Built Request'
-```
-
-### Matrix
-
-<Aside type="caution" title="Deprecated">
-
-The matrix-based crate publish strategy shown below has been replaced by the **fanout pipeline** (see [Docker](#docker) above).
-Each crate now gets its own independent `ci-publish.yml` dispatch with per-package concurrency groups, eliminating the single-matrix bottleneck.
-
-</Aside>
-
-#### Crate Publish
-
-<Aside type="tip">
-
-Remember to setup your secrets for the `CRATES_TOKEN`!
-
-</Aside>
-
-These are brief notes on the `utils-rust-publish-crate.yml` within our monorepo, which is used to publish Rust crates to crates.io.
-The old matrix approach used a single job to filter changed crates and fan them out via `strategy.matrix`.
-This has been superseded by per-crate `workflow_dispatch` runs fired from `ci-main.yml`'s `dispatch_publish` job, where each crate (q, jedi, soul, kbve, erust, holy) gets its own isolated `ci-publish.yml` run with concurrency group `ci-publish-crates-{name}`.
-
-```yaml
-# Legacy matrix pattern (replaced by fanout dispatch)
-generate_crates_matrix:
-    needs: ['deploy', 'alter', 'globals']
-    runs-on: ubuntu-latest
-    outputs:
-        matrix: ${{ steps.set-matrix.outputs.matrix }}
-    steps:
-        - name: Generate Matrix
-          id: set-matrix
-          run: |
-              MATRIX=$(jq -n '{
-                include: [
-                  { "name": "q", "condition": "${{ needs.alter.outputs.q_crate }}" },
-                  { "name": "jedi", "condition": "${{ needs.alter.outputs.jedi_crate }}" },
-                  { "name": "soul", "condition": "${{ needs.alter.outputs.soul_crate }}" },
-                  { "name": "kbve", "condition": "${{ needs.alter.outputs.kbve_crate }}" },
-                  { "name": "erust", "condition": "${{ needs.alter.outputs.erust_crate }}" },
-                  { "name": "holy", "condition": "${{ needs.alter.outputs.holy_crate }}" }
-                ]
-              } | .include |= map(select(.condition == "true"))')
-              echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
-
-publish_crates:
-    needs: ['generate_crates_matrix']
-    name: Publish Rust Crates
-    strategy:
-        matrix: ${{ fromJson(needs.generate_crates_matrix.outputs.matrix) }}
-    uses: KBVE/kbve/.github/workflows/utils-rust-publish-crate.yml@main
-    with:
-        package: ${{ matrix.name }}
-    secrets:
-        CRATES_TOKEN: ${{ secrets.CRATES_TOKEN }}
-```
-
-#### Music
-
-These are brief notes on the `i-music-process.yml` within our monorepo.
-
-These two steps are the core for the action that would process our music issue tickets.
-The first is design to parse the body of the created issue ticket and prepare it for a JSON POST, while the second step does the actual system prompt and sends the post request to the API.
-
-```yaml
-
- - name: Escape issue body for JSON
-      if: env.HAS_YOUTUBE_LINK == 'true' && env.IS_MUSIC_ISSUE == 'true'
-      uses: actions/github-script@v7
-      with:
-        script: |
-              const marked = require('marked');
-              const DOMPurify = require('dompurify')(new (require('jsdom').JSDOM)().window);
-              const { JSDOM } = require('jsdom');
-
-              function markdownToJsonSafeString(markdownContent) {
-                  // Convert markdown to HTML
-                  const htmlContent = marked.parse(markdownContent);
-
-                  // Sanitize the HTML content
-                  const sanitizedHtmlContent = DOMPurify.sanitize(htmlContent);
-
-                  // Use jsdom to create a temporary DOM element to extract text content from sanitized HTML
-                  const dom = new JSDOM(sanitizedHtmlContent);
-                  const textContent = dom.window.document.body.textContent || '';
-
-                  // Ensure the text content is JSON-safe
-                  const jsonSafeString = JSON.stringify(textContent);
-
-                  return jsonSafeString;
-              }
-
-              const issueBody = context.payload.issue.body;
-              const escapedIssueBody = markdownToJsonSafeString(issueBody);
-              core.exportVariable('ESCAPED_ISSUE_BODY', escapedIssueBody);
-
-    - name: Extract and display YouTube ID if link is found
-      if: env.HAS_YOUTUBE_LINK == 'true' && env.IS_MUSIC_ISSUE == 'true'
-      uses: actions/github-script@v7
-      with:
-        script: |
-          const { YOUTUBE_ID, ESCAPED_ISSUE_BODY } = process.env;
-          const system = `Imagine three different data experts are answering this task. All experts will write down their steps of their thinking, then share it with the group. Then all experts will go on to the next step, etc. If any expert realizes they're wrong at any point then they leave. Remember the goal is to complete all of the steps provided and generate the final command. \n\n Please read the provided text, extract the required information, sanitize the title, and fill it into the specified command format. The title should only contain numbers, letters, spaces, hyphens, and characters (, ), ., and -. Your task is to complete a finalized kbve.sh shell command with the extracted information. If you can not complete the command, go back and process the input data again. \n\n Hint: Titles may contain multiple words separated by quotes and hyphens. These words are often the band name and followed by the song. **Example:**\n\`\`\`\n\n**Fill out the Form**\n\nYouTube Link: https://www.youtube.com/watch?v=<yt_id>\nTitle:  <title> \nGenre:  <genre>\n\nPick only one of the different genres!\ndnb, chillstep, lofihiphop, nujazz, electroswing, edm, rock, japrock\n\n\n\`\`\`\n\n**Output:**\n\n\`\`\`bash\nmoon run kbve.com:music --args=\\\"--file=<genre>--title='<title>' --ytid=<yt_id>\\\"\"\n\nHere is the template for the command:\n\`\`\`\nmoon run kbve.com:music --args=\\\"--file=[insert file/genre here] --title='[insert sanitized title here]' --ytid=[insert YouTube ID here]\\\"\n\nEnsure to:\n1. Extract the \`File/Genre\`, \`Title\`, and \`YouTube ID\` from the text.\n2. Sanitize the \`Title\` to only include numbers, letters, spaces, hyphens, quotes, periods, the characters () . and -. Please do not replace spaces with any other characters and keep the spaces in the sanitized title.\n3. Only acceptable genres/file are dnb, chillstep, lofihiphop, nujazz, electroswing, edm, rock, japrock\n4. Fill in the command template with the extracted and sanitized values.\n\n**Your Task:**\nPlease parse the provided text below and generate the command. You must follow all the steps that are stated and make sure to wrap the kbve.sh command in bash code block. \n\n`;
-          const message = ESCAPED_ISSUE_BODY;
-          const payload = JSON.stringify({
-            system,
-            message,
-            model: "mixtral-8x7b-32768"
-          });
-
-          const axios = require('axios');
-          const response = await axios.post('https://rust.kbve.com/api/v1/call_groq', payload, {
-            headers: {
-              'Content-Type': 'application/json'
-            }
-          });
-          core.exportVariable('GROQ_OUTPUT', response.data);
-
-```
 
 #### Itch
 
@@ -694,328 +513,6 @@ Boost your Godot development workflow with these handy GitHub Actions references
 
 These resources will help you integrate GitHub Actions into your Godot projects, ensuring efficient and reliable automation throughout your development process.
 
-#### Docker
-
-The KBVE monorepo uses a **fanout CI pipeline** for Docker applications.
-Instead of a single workflow that builds all apps in a matrix, `ci-main.yml` dispatches one independent `ci-docker.yml` run per changed app.
-Each dispatch is a fully isolated GitHub Actions workflow run with its own concurrency group, logs, re-run button, and failure tracker.
-
-##### Why Fanout over Matrix
-
-| | Matrix (old) | Fanout dispatch (current) |
-|--|---|---|
-| App A fails → App B blocked? | Possible (shared workflow) | No — independent runs |
-| Independent re-run per app | No — re-runs entire matrix | Yes — re-run just that app |
-| Logs per app | Interleaved in one run | Own workflow run, own logs |
-| Concurrency control per app | No | Yes — `ci-docker-{app_name}` |
-| Failure tracker per app | Single issue for all | One issue per app |
-
-##### Pipeline Architecture
-
-```mermaid
-flowchart TD
-    push["push to main"] --> main["CI - Main<br/>globals → alter → dispatch"]
-
-    main -->|"app=axum-kbve"| d1["CI - Docker<br/>axum-kbve"]
-    main -->|"app=discordsh"| d2["CI - Docker<br/>discordsh"]
-    main -->|"app=mc"| d3["CI - Docker<br/>mc"]
-    main -->|"app=edge"| d4["CI - Docker<br/>edge"]
-    main -->|"app=..."| dn["CI - Docker<br/>..."]
-
-    d1 --> p1["queue_guard → config → test → publish → kube"]
-    d2 --> p2["queue_guard → config → test → publish → kube"]
-    d3 --> p3["queue_guard → config → test → publish → kube"]
-    d4 --> p4["queue_guard → config → test → publish → kube"]
-```
-
-##### Three Phases
-
-**Phase 1 — Detection** (`ci-main.yml`): A push to `main` triggers `utils-file-alterations.yml`, which scans path patterns using glob matching (via `changed-files`) across 40+ packages and apps.
-Each app has its own set of watched paths — for example, `astro_kbve` watches `apps/kbve/astro-kbve/**`, `apps/kbve/axum-kbve/**`, and several `packages/npm/` directories.
-
-**Phase 2 — Dispatch** (`ci-main.yml`): Two dispatch jobs read the detection outputs and fire independent `workflow_dispatch` events:
-
-- `dispatch_docker` — one `ci-docker.yml` run per changed Docker app
-- `dispatch_publish` — one `ci-publish.yml` run per changed package (npm, crates, or python)
-
-Each dispatch passes three fields: `app_name`, `sha` (the triggering commit), and `dispatched_at` (unix timestamp for queue guard timing).
-
-**Phase 3 — Execution** (`ci-docker.yml`, one run per app):
-
-<Steps>
-
-1. **Queue Guard** (5 min timeout) — compares `dispatched_at` against current time. Fails loudly if the run waited more than 2 hours in the concurrency queue, preventing stale image deployment.
-
-2. **Config** (5 min timeout) — a single `case` statement resolves all per-app settings from the `app_name` input: runner type, Docker image name, e2e project, Cargo.toml path, deployment YAML, and whether tests exist.
-
-3. **Test** (conditional) — calls `utils-docker-test-app.yml` which builds a `ci-{sha}` tagged image in GHCR and runs the app's e2e test suite against it. Skipped for apps without tests (e.g., `kilobase`).
-
-4. **Publish** — calls `utils-publish-docker-image.yml` which promotes the tested `ci-{sha}` tag to a release tag, or rebuilds if the CI image is missing.
-
-5. **Update Kube** (conditional) — calls `utils-update-kube-manifest.yml` which bumps the image tag in the Kubernetes deployment YAML and opens a PR to `main`. Skipped for apps without a `deployment_yaml`.
-
-6. **Track Failure** — if any prior job failed, calls `utils-ci-failure-tracker.yml` which creates or updates a GitHub issue titled `[CI] CI - Docker / {app_name} — Failed`.
-
-</Steps>
-
-##### Docker App Registry
-
-| App | Image | Runner | E2E | Has Kube Deployment |
-|-----|-------|--------|-----|---------------------|
-| axum-kbve | `kbve/kbve` | arc-runner-set | axum-kbve-e2e | Yes |
-| herbmail | `kbve/herbmail` | ubuntu-latest | herbmail | Yes |
-| memes | `kbve/memes` | ubuntu-latest | — | Yes |
-| irc-gateway | `kbve/irc-gateway` | ubuntu-latest | — | Yes |
-| discordsh | `kbve/discordsh` | ubuntu-latest | discordsh-web-e2e | Yes |
-| mc | `kbve/mc` | ubuntu-latest | mc | Yes |
-| edge | `kbve/edge` | ubuntu-latest | edge | Yes |
-| cryptothrone | `kbve/cryptothrone` | ubuntu-latest | cryptothrone-e2e | Yes |
-| kilobase | `kbve/kilobase` | ubuntu-latest | — | No |
-
-##### Concurrency & Queuing
-
-Each dispatched run uses a per-app concurrency group with `cancel-in-progress: false`:
-
-```yaml
-concurrency:
-    group: ci-docker-${{ inputs.app_name }}
-    cancel-in-progress: false
-```
-
-```mermaid
-sequenceDiagram
-    participant M as ci-main
-    participant Q as ci-docker queue (axum-kbve)
-    participant R as Runner
-
-    M->>Q: dispatch v5.0.10 (Run A)
-    R->>Q: Run A starts — RUNNING
-    M->>Q: dispatch v5.0.11 (Run B)
-    Q-->>R: Run B → PENDING (waits for A)
-    M->>Q: dispatch v5.0.11+hotfix (Run C)
-    Q-->>R: Run C replaces B as PENDING (B cancelled)
-    R->>Q: Run A completes
-    R->>Q: Run C starts — RUNNING
-```
-
-<Aside type="tip" title="Why cancel-in-progress: false">
-
-Setting `cancel-in-progress: true` would cancel the *currently running* build mid-flight — dangerous if it's mid-push to GHCR.
-With `false`, the in-flight run always completes safely.
-Only the *pending* slot rotates: the newest pending dispatch replaces any older pending one, naturally de-duplicating redundant builds of the same version.
-
-</Aside>
-
-##### Queue Guard
-
-The queue guard is the first job in every `ci-docker.yml` run.
-It converts GitHub's silent pending-run cancellation into a visible, tracked failure:
-
-```yaml
-queue_guard:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-        - name: Check queue age
-          run: |
-              DISPATCHED_AT="${{ inputs.dispatched_at }}"
-              NOW=$(date +%s)
-              AGE=$(( NOW - DISPATCHED_AT ))
-              MAX_QUEUE_SECONDS=7200
-              if [ $AGE -gt $MAX_QUEUE_SECONDS ]; then
-                echo "::error::Run for ${{ inputs.app_name }} queued for ${AGE}s (limit: ${MAX_QUEUE_SECONDS}s)."
-                exit 1
-              fi
-              echo "Queue age: ${AGE}s — within threshold."
-```
-
-<Aside type="caution" title="Stale Deploy Protection">
-
-Without the queue guard, a run dispatched for `axum-kbve` v5.0.10 could sit in the concurrency queue for hours, then deploy *after* v5.0.11 has already shipped — rolling back production to an older image.
-The 2-hour threshold catches this scenario and fails loudly, opening a failure tracker issue so the team can re-dispatch.
-
-</Aside>
-
-##### Dispatch Example
-
-```yaml
-dispatch_docker:
-    needs: ['alter']
-    runs-on: ubuntu-latest
-    steps:
-        - name: Dispatch per changed app
-          env:
-              GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          run: |
-              DISPATCHED_AT=$(date +%s)
-              SHA="${{ github.sha }}"
-
-              dispatch() {
-                gh workflow run ci-docker.yml \
-                  --repo "${{ github.repository }}" \
-                  --ref main \
-                  --field app_name="$1" \
-                  --field sha="$SHA" \
-                  --field dispatched_at="$DISPATCHED_AT"
-              }
-
-              [ "${{ needs.alter.outputs.astro_kbve }}" = "true" ]    && dispatch "axum-kbve"
-              [ "${{ needs.alter.outputs.discordsh }}" = "true" ]     && dispatch "discordsh"
-              [ "${{ needs.alter.outputs.herbmail }}" = "true" ]      && dispatch "herbmail"
-              [ "${{ needs.alter.outputs.memes }}" = "true" ]         && dispatch "memes"
-              [ "${{ needs.alter.outputs.irc_gateway }}" = "true" ]   && dispatch "irc-gateway"
-              [ "${{ needs.alter.outputs.mc }}" = "true" ]            && dispatch "mc"
-              [ "${{ needs.alter.outputs.edge }}" = "true" ]          && dispatch "edge"
-              [ "${{ needs.alter.outputs.cryptothrone }}" = "true" ]  && dispatch "cryptothrone"
-              [ "${{ needs.alter.outputs.kilobase }}" = "true" ]      && dispatch "kilobase"
-```
-
-#### Docker Image Pull-Through Cache
-
-Large base images (e.g. the ~20 GB `ghcr.io/epicgames/unreal-engine` used by the
-Unreal pipeline) are otherwise re-pulled from the internet by every ephemeral
-`arc-runner-*` job, ~25 min each. An in-cluster `registry:2` running in **proxy
-mode** caches those layers on a Longhorn PVC so the first pull fills it once and
-every later pull is LAN speed.
-
-- Manifest: `apps/kube/github/runners/manifests/registry-mirror-ghcr.yaml`
-- Service: `registry-mirror-ghcr.arc-runners.svc.cluster.local:5000`
-- Upstream: `https://ghcr.io` (auth via the in-cluster `github-arc-token`)
-- Proxy revalidation: 24h TTL — UE `dev-*` tags are mutable, so the cache
-  re-checks the tag→manifest mapping daily rather than serving a stale image for
-  a week after an upstream re-push (blob bytes are immutable, so this is cheap).
-- Retention: soft (80%) / hard (95%) size limits. A whitelist ConfigMap
-  (`registry-mirror-ghcr-whitelist`) protects pinned tags under the soft limit;
-  the hard limit overrides it to avoid a full disk.
-- Access: an Ingress NetworkPolicy (`registry-mirror-ghcr-ingress`) restricts
-  `:5000` to the `arc-runners` namespace, since the cache serves the private UE
-  image unauthenticated over HTTP and has the delete API enabled.
-
-##### Use the cache from another runner job
-
-Routing another CI job's image pulls through the cache is two steps:
-
-1. **Opt the runner in.** Add the cache host to that runner's dind args so Docker
-   trusts it (the cache serves over HTTP), then bump that file's
-   `restart-trigger` to roll the pods. `arc-runner-ue` already has this:
-
-   ```yaml
-   # apps/kube/github/runners/manifests/values-<runner>.yaml (dind command)
-   exec dockerd ... --insecure-registry=registry-mirror-ghcr.arc-runners.svc.cluster.local:5000
-   ```
-
-2. **Pull cache-first in the job.** Swap the registry host to the cache, pull,
-   and retag to the canonical name (so the rest of the job is unchanged), with a
-   ghcr fallback so a cache outage degrades gracefully. Log in to ghcr
-   **unconditionally** first — a cache hit must still leave a valid ghcr session
-   for any later step that touches ghcr:
-
-   ```yaml
-   - name: Pull image (cache-first, ghcr fallback)
-     env:
-       CACHE_HOST: registry-mirror-ghcr.arc-runners.svc.cluster.local:5000
-     run: |
-       TARGET="ghcr.io/<org>/<image>:<tag>"
-       CACHE_REF="${TARGET/ghcr.io/$CACHE_HOST}"
-       echo "$GHCR_PAT" | docker login ghcr.io -u "$ACTOR" --password-stdin
-       if docker pull "$CACHE_REF"; then
-         docker tag "$CACHE_REF" "$TARGET"
-       else
-         docker pull "$TARGET"
-       fi
-   ```
-
-Only `ghcr.io` images are served by this instance (its single upstream). To keep
-a tag from being pruned under the soft limit, add its cache path
-(`<org>/<image>:<tag>`) to the `registry-mirror-ghcr-whitelist` ConfigMap.
-
-##### Cache a different registry (Docker Hub, quay.io, …)
-
-Stand up a second proxy instance: copy `registry-mirror-ghcr.yaml`, change
-`REGISTRY_PROXY_REMOTEURL` to that registry, give it its own PVC + Service name,
-and point image refs at the new service. One `registry:2` proxy serves exactly
-one upstream.
-
-#### Package Publishing
-
-The same fanout pattern applies to package publishing.
-`ci-main.yml`'s `dispatch_publish` job fires one `ci-publish.yml` run per changed package, with per-package concurrency groups (`ci-publish-{type}-{name}`).
-
-```mermaid
-flowchart TD
-    main["CI - Main<br/>dispatch_publish"] -->|"npm/droid"| n1["ci-publish.yml<br/>npm → droid"]
-    main -->|"npm/laser"| n2["ci-publish.yml<br/>npm → laser"]
-    main -->|"crates/kbve"| c1["ci-publish.yml<br/>crates → kbve"]
-    main -->|"crates/jedi"| c2["ci-publish.yml<br/>crates → jedi"]
-    main -->|"python/fudster"| p1["ci-publish.yml<br/>python → fudster"]
-    main -->|"..."| pn["..."]
-
-    n1 --> t1["queue_guard → test → publish"]
-    c1 --> t2["queue_guard → test → publish"]
-    p1 --> t3["queue_guard → test → publish"]
-```
-
-Each `ci-publish.yml` run receives `package_type` (npm, crates, or python), `package_name`, and an optional `pypi_name` for Python packages.
-The workflow uses conditional jobs — only the matching package type's test and publish jobs run:
-
-| Type | Packages | Registry | Secret |
-|------|----------|----------|--------|
-| npm | droid, laser, devops, khashvault | npmjs.com | `NPM_TOKEN` |
-| crates | q, jedi, soul, kbve, erust, holy | crates.io | `CRATES_TOKEN` |
-| python | fudster, kbve | pypi.org | `PYPI_API_SCOPE_TOKEN` |
-
-#### Failure Tracking
-
-Every dispatched workflow (Docker and publish) includes a `track_failure` job that calls `utils-ci-failure-tracker.yml`.
-This reusable workflow provides automatic incident management for CI failures:
-
-- **On failure**: Creates a GitHub issue titled `[CI] {workflow} / {app_name} — Failed` with labels `bug`, `ci`. The issue body includes the failed step name, timestamp, run link, and the last 50 lines of the failed job's logs. If an issue already exists, it appends a comment with the new failure details.
-- **On success**: If a previously-opened failure issue exists, it adds a "Resolved" comment and auto-closes the issue.
-
-```mermaid
-flowchart LR
-    fail["Job fails"] --> search["Search for open issue<br/>[CI] workflow / app — Failed"]
-    search -->|"Not found"| create["Create issue<br/>with logs + run link"]
-    search -->|"Found"| comment["Comment on issue<br/>increment failure count"]
-
-    success["Job succeeds"] --> search2["Search for open issue"]
-    search2 -->|"Found"| close["Comment 'Resolved'<br/>close issue"]
-    search2 -->|"Not found"| noop["No action"]
-```
-
-This ensures every CI failure is visible, tracked, and automatically resolved — no manual triage needed for transient failures.
-
-#### File Alteration Detection
-
-The `utils-file-alterations.yml` reusable workflow is the detection layer that powers both dispatch jobs.
-It uses the `changed-files` action with glob patterns to produce boolean outputs for every monorepo package and app.
-
-Each app's detection patterns include its own source files plus key dependencies:
-
-```yaml
-# Example: astro_kbve watches its own source AND shared npm packages
-astro_kbve:
-    - 'apps/kbve/astro-kbve/**'
-    - 'apps/kbve/axum-kbve/**'
-    - 'packages/npm/astro/**'
-    - 'packages/npm/droid/**'
-    - 'packages/npm/laser/**'
-```
-
-The dispatch jobs in `ci-main.yml` then check these outputs:
-
-```yaml
-[ "${{ needs.alter.outputs.astro_kbve }}" = "true" ] && dispatch "axum-kbve"
-```
-
-<Aside type="caution" title="Shared Dependency Coverage">
-
-App-level alteration signals may not cover all transitive Rust crate dependencies.
-For example, a change to `packages/rust/kbve/src/lib.rs` affects `axum-kbve`, `discordsh`, and `cryptothrone` at compile time, but those apps' alter patterns may not include `packages/rust/kbve/**`.
-Broadening the alter patterns or OR-ing the `*_base` signals into dispatch conditions addresses this gap.
-
-</Aside>
-
 </BentoProse>
 
 <BentoProse id="gitlab" eyebrow="DevOps platform" heading="GitLab">
@@ -1024,6 +521,22 @@ GitLab is a comprehensive DevOps platform that provides a wide range of tools fo
 With features like issue tracking, code review, and built-in CI/CD pipelines, GitLab enables teams to collaborate efficiently and accelerate their development cycles.
 GitLab's robust version control capabilities, combined with its scalable and flexible infrastructure, make it an ideal choice for both small teams and large enterprises.
 By integrating all stages of the DevOps lifecycle into a single application, GitLab simplifies workflow management, enhances productivity, and promotes seamless collaboration across the entire development process.
+
+### KBVE Pipelines
+
+The KBVE monorepo lives at [github.com/KBVE/kbve](https://github.com/KBVE/kbve) and runs on GitLab CI.
+The root `.gitlab-ci.yml` holds only what is global; a project's jobs live in a `ci.yml` beside its `moon.yml`, such as `services/rows/ci.yml`.
+
+| Stage | What runs |
+|-------|-----------|
+| `check` | Tests and lints, so a release cannot outrun its own tests |
+| `images` | Image builds, published to the GitLab container registry |
+| `deploy` | Jobs that point the Kubernetes manifests at what was published |
+
+- **Builds** — the cluster runner has no Docker daemon, so its image jobs run `buildctl` against a shared buildkitd, one at a time.
+- **Releases** — an app's version lives on its page under `docs/project/`. Raising it there is what triggers the image job.
+- **No overwrites** — a release job stops if its version tag is already in the registry.
+- **No cancelled releases** — a newer push to `main` never cancels the pipeline of an older one.
 
 </BentoProse>
 
@@ -1098,7 +611,7 @@ kubectl create secret generic forgejo-oauth-config \
 kubeseal --format=yaml \
   --cert=<path-to-pub-cert>.pem \
   < /tmp/forgejo-oauth-config.yaml \
-  > apps/kube/forgejo/manifest/sealed-oauth-config.yaml
+  > kube/forgejo/manifests/sealed-oauth-config.yaml
 
 # Clean up
 rm /tmp/forgejo-oauth-config.yaml
@@ -1437,22 +950,6 @@ The executor leverages Nx’s dependency graph to determine whether a command sh
 For example, a target might look like: `"my-task": { "executor": "@nx/run-commands", "options": { "commands": ["echo Hello", "node script.js"], "parallel": false } }`, enabling sequential or parallel execution with full integration into Nx’s caching and task orchestration features.
 Thus making `nx:run-commands` ideal for scripting one-off tasks, integrating external tools, or handling complex workflows in a consistent, reproducible way.
 
-Here is another example from the Q crate for debugging mac builds!
-
-```json
- "debug-mac": {
-      "executor": "nx:run-commands",
-      "options": {
-        "commands": [
-          "moon run q:build-mac",
-          "mkdir -p apps/rentearth/re-game/addons/q/macos",
-          "cp packages/rust/q/release/addons/q/macos/*.dylib apps/rentearth/re-game/addons/q/macos/"
-        ],
-        "parallel": false
-      }
-    }
-```
-
 <Aside type="tip" title="Nx Run Commands">
 Take advantage of the `parallel` option in `nx:run-commands` to speed up execution by running independent commands concurrently, especially for multi-step tasks across large monorepos.
 Use the `--args` flag when running `nx run <project>:<target> --args="--verbose"` to pass custom arguments to your commands dynamically, enhancing flexibility without hardcoding values.
@@ -1466,160 +963,26 @@ Use the `--args` flag when running `nx run <project>:<target> --args="--verbose"
 	leak credentials or allow malicious code execution in your CI/CD pipeline.
 </Aside>
 
-</BentoProse>
+### moon
 
-<BentoProse id="auto-merge-bot-prs" eyebrow="Gated automation" heading="Auto-Merge Bot PRs">
-
-The `ci-auto-merge-bot-prs.yml` workflow provides automated, gated merging for bot-generated PRs that update version files and Kubernetes deployment manifests.
-It is never triggered directly by code pushes — only by explicit `workflow_dispatch` or `workflow_call` from other CI workflows.
-
-### Dispatch Chain
-
-The auto-merge bot sits at the end of a two-stage dispatch chain:
-
-1. **`ci-docker.yml` / `ci-publish.yml`** — after a successful image push or package publish, these workflows call the utility workflows below.
-2. **`utils-update-version-toml.yml`** — creates a PR on `dev` that updates the `version.toml` to match the just-published version, then dispatches `ci-auto-merge-bot-prs.yml` with the new PR number.
-3. **`utils-update-kube-manifest.yml`** — creates a PR on `dev` that updates the `deployment.yaml` image tag to the new version, then dispatches `ci-auto-merge-bot-prs.yml` with the new PR number.
-
-### Security Gates
-
-The bot enforces five checks before approving and merging:
-
-| Gate | Rule | Purpose |
-|------|------|---------|
-| **Author** | Must be `github-actions` | Prevents human PRs from being auto-merged |
-| **Base branch** | Must target `dev` | Never auto-merges to `main` |
-| **Labels** | Must have `atomic` or `auto-pr` | Ensures PR was created by an authorized workflow |
-| **Title prefix** | Must match an allowlist | Limits which apps can auto-merge |
-| **File allowlist** | Only `*/version.toml`, `*/deployment.yaml`, `*/manifest/*.yaml` | Prevents code changes from sneaking through |
-
-### Allowed Title Prefixes
-
-The following prefixes are permitted for auto-merge:
-
-- `chore(ows-*` — OWS service version updates
-- `chore(axum-*` — Axum service version updates
-- `chore(edge*` — Edge function updates
-- `chore(discordsh*` — Discord bot updates
-- `chore(herbmail*` — Herbmail updates
-- `chore(cryptothrone*` — Cryptothrone updates
-- `chore(cityvote*` — CityVote updates
-- `Atomic: kube*` — Kubernetes manifest updates
-
-<Aside type="caution" title="Adding New Apps">
-When onboarding a new app to the CI publish pipeline, add its title prefix to the allowlist in `ci-auto-merge-bot-prs.yml` or the version/kube PRs will not auto-merge.
-</Aside>
+The KBVE monorepo runs its tasks through [moon](https://moonrepo.dev), which fronts cargo, pnpm, and uv with one task graph and cache.
+A task is addressed as `project:task`, for example `moon run kbve-web:dev`.
 
 </BentoProse>
 
-<BentoProse id="registry-cleanup-ghcr" eyebrow="Image hygiene" heading="Registry Cleanup (GHCR)">
+<BentoProse id="auto-merge-bot-prs" eyebrow="Gated automation" heading="Deploy Merge Requests">
 
-Every published image accumulates `ci-<sha>` tags on the GitHub Container Registry. The `ci-registry-cleanup.yml` workflow prunes that churn on a weekly schedule while keeping recent builds and never touching releases.
+Publishing an image does not change what the cluster runs; the tag written in the manifest does.
+Several apps close that gap with a merge request that CI opens and merges, as in `apps/memesh/ci.yml`:
 
-### How It Works
+<Steps>
 
-The image list is **not hardcoded** — the `collect` job reads `.github/ci-dispatch-manifest.json`, strips the `kbve/` prefix from every `docker[].image`, and feeds the full set to the pruner. Any new app tracked in the manifest is cleaned automatically.
+1. **Publish** — the image job pushes the new version to the registry.
+2. **Open** — the deploy job repoints the manifests named on the app's project page, using `tools/version-sync`, and pushes the result as a `deploy/` branch named for the app and version.
+3. **Check** — the request's pipeline runs the same command and fails if the manifests are not exactly what the page asks for, or if `main` already has a newer release.
+4. **Merge** — the request merges itself once that pipeline passes, and ArgoCD syncs `main`.
 
-The `prune` job runs `snok/container-retention-policy` with a conservative policy:
-
-| Setting | Value | Effect |
-|---------|-------|--------|
-| `keep-n-most-recent` | `20` | Keeps the 20 newest tagged versions per image |
-| `image-tags` | `!latest !*.*.*` | `latest` and any semver (`X.Y.Z`) tag is never deletable |
-| `cut-off` | `1w` | Nothing younger than a week is eligible |
-| `tag-selection` | `both` | Also clears dangling untagged layers |
-
-Only `ci-<sha>` tags older than a week and beyond the newest 20 are ever removed.
-
-### Triggers and Safety
-
-- **Schedule** — runs every Sunday at `04:00 UTC` and executes for real.
-- **`workflow_dispatch`** — manual runs default to `dry_run: true`, logging what *would* be deleted without removing anything. Flip the input to `false` to execute.
-- Gated on `github.repository == 'KBVE/kbve'` so forks no-op.
-- On a scheduled failure, a `notify` job opens (or comments on) a `registry-cleanup`-labelled issue with a link to the failed run.
-
-<Aside type="note" title="Token Scope">
-The workflow authenticates with the org-level `UNITY_PAT`, which must carry the `delete:packages` scope. If a run fails on delete with a `403`, mint a dedicated PAT with that scope and swap the `token:` input.
-</Aside>
-
-### Example Workflow
-
-```yaml
-name: CI - Registry Cleanup (GHCR)
-
-on:
-    schedule:
-        - cron: '0 4 * * 0'
-    workflow_dispatch:
-        inputs:
-            dry_run:
-                description: Preview deletions without executing them
-                type: boolean
-                default: true
-
-permissions:
-    packages: write
-    issues: write
-
-concurrency:
-    group: registry-cleanup-ghcr
-    cancel-in-progress: false
-
-jobs:
-    collect:
-        if: github.repository == 'KBVE/kbve'
-        runs-on: ubuntu-latest
-        outputs:
-            image_names: ${{ steps.list.outputs.image_names }}
-        steps:
-            - uses: actions/checkout@v6
-            - id: list
-              run: |
-                  NAMES=$(jq -r '[.docker[].image | sub("^kbve/"; "")] | unique | join(" ")' .github/ci-dispatch-manifest.json)
-                  echo "image_names=${NAMES}" >> "$GITHUB_OUTPUT"
-
-    prune:
-        needs: collect
-        runs-on: ubuntu-latest
-        steps:
-            - uses: snok/container-retention-policy@v3.1.0
-              with:
-                  account: kbve
-                  token: ${{ secrets.UNITY_PAT }}
-                  image-names: ${{ needs.collect.outputs.image_names }}
-                  image-tags: '!latest !*.*.*'
-                  tag-selection: both
-                  cut-off: 1w
-                  keep-n-most-recent: 20
-                  dry-run: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'true' || 'false' }}
-
-    notify:
-        needs: [collect, prune]
-        if: failure() && github.event_name == 'schedule' && github.repository == 'KBVE/kbve'
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/github-script@v9
-              with:
-                  script: |
-                      const label = 'registry-cleanup';
-                      const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
-                      const existing = await github.rest.issues.listForRepo({
-                        owner: context.repo.owner, repo: context.repo.repo,
-                        state: 'open', labels: label,
-                      });
-                      const body = `Weekly GHCR cleanup failed. Run: ${runUrl}`;
-                      if (existing.data.length > 0) {
-                        await github.rest.issues.createComment({
-                          owner: context.repo.owner, repo: context.repo.repo,
-                          issue_number: existing.data[0].number, body,
-                        });
-                      } else {
-                        await github.rest.issues.create({
-                          owner: context.repo.owner, repo: context.repo.repo,
-                          title: 'Weekly GHCR registry cleanup failed', body, labels: [label],
-                        });
-                      }
-```
+</Steps>
 
 </BentoProse>
 

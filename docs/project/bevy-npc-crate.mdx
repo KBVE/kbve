@@ -14,10 +14,10 @@ key: bevy_npc_crate
 pipeline: crates
 package_name: bevy_npc
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_npc
+source_path: crates/bevy_npc
 version_source: docs/project/bevy-npc-crate.mdx
-version_target: packages/rust/bevy/bevy_npc/Cargo.toml
-version_toml: packages/rust/bevy/bevy_npc/version.toml
+version_target: crates/bevy_npc/Cargo.toml
+version_toml: crates/bevy_npc/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_npc crate do?
-          answer: It compiles the shared npcdb.proto into typed Rust structs via prost and wraps them in a searchable NpcDb Bevy resource, so any game can load one proto NPC registry and query it by slug, ULID, type flags, rarity, or creature family.
+          answer: It re-exports the shared npcdb.proto types from kbve-proto and wraps them in a searchable NpcDb Bevy resource, so any game can load one proto NPC registry and query it by slug, ULID, type flags, rarity, creature family, or level.
         - question: How do you load NPC data into bevy_npc?
-          answer: Add BevyNpcPlugin to register an empty NpcDb resource, then populate it at startup from JSON with NpcDb::from_json, from a proto binary with NpcDb::from_bytes, or from a decoded proto with NpcDb::from_proto, and insert it via commands.
+          answer: Add BevyNpcPlugin to register an empty NpcDb resource, then populate it at startup — normally with NpcDb::from_bytes on the baked registry (kbve_registry::NPCDB in the workspace, https://kbve.com/api/registry/npcdb.binpb outside it), or from the /api/npcdb.json rows with NpcDb::from_json, or a decoded proto with NpcDb::from_proto — and insert it via commands.
         - question: What is the optional creature feature?
           answer: The creature feature enables game-agnostic ECS components for creature pooling, capture, and interaction — CreaturePoolIndex, CreatureState, CapturedCreatures, CreatureCaptureEvent, and CreaturePlugin.
 bento:
@@ -40,16 +40,13 @@ bento:
     title: Proto-driven NPCs for
     accent: bevy_npc
     lede: >-
-        A game-agnostic NPC registry for Bevy — the shared npcdb.proto compiled
-        into typed Rust structs and wrapped in a searchable NpcDb resource
+        A game-agnostic NPC registry for Bevy — the shared npcdb.proto types
+        wrapped in a searchable NpcDb resource
         queryable by slug, ULID, type, rarity, or creature family.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_npc
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -61,21 +58,22 @@ bento:
             family.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
-        - { label: Engine, value: "Bevy 0.18", icon: gears }
+        - { label: Engine, value: "Bevy 0.20", icon: gears }
         - { label: Registry, value: NpcDb, icon: database }
         - { label: License, value: MIT, icon: license }
     features:
         - title: Proto-driven types
           icon: gears
           body: >-
-            npcdb.proto is compiled to typed Rust structs at build time with
-            prost, keeping the NPC schema in sync across games.
+            NPC types come from the shared kbve-proto crate rather than a
+            generated copy, keeping the schema in sync across games. Dialogue is
+            referenced by graph ref, not inlined.
         - title: Searchable registry
           icon: database
-          body: The NpcDb resource is queryable by slug, ULID, type flags, rarity, or creature family.
+          body: The NpcDb resource is queryable by slug, ULID, type flags, rarity, creature family, or level. With default features off it works without Bevy.
         - title: Multiple load paths
           icon: expand
-          body: Hydrate from JSON (from_json), a proto binary (from_bytes), or a decoded proto (from_proto).
+          body: Hydrate from the baked registry bytes (from_bytes), the JSON rows (from_json), or a decoded proto (from_proto).
         - title: Optional creature feature
           icon: box
           body: >-
@@ -90,17 +88,16 @@ bento:
             use bevy_npc::{BevyNpcPlugin, NpcDb};
 
             fn load_npcs(mut commands: Commands) {
-                let json = include_str!("path/to/npcdb.json");
-                let db = NpcDb::from_json(json).expect("Failed to parse NPC JSON");
+                let db = NpcDb::from_bytes(kbve_registry::NPCDB).expect("the NPC registry decodes");
                 commands.insert_resource(db);
             }
     related:
         - title: Bevy Cam Crate
           href: /project/bevy-cam-crate
-          copy: Isometric camera plugin for the same engine.
+          copy: Isometric camera plugin for Bevy.
           icon: video
         - title: KBVE NPC Database
-          href: /project/kbvenpcdb
+          href: /project/kbveregistry/#npcs
           copy: The NPC data source behind the proto registry.
           icon: database
     features_heading: Features
@@ -108,5 +105,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

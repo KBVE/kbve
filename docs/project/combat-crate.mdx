@@ -38,20 +38,17 @@ jsonld:
           answer: Components wrapping the pure types, the messages that request and report an ability, and the systems that tick cooldowns, casts and effects. It is deliberately separable — without the feature the crate is the resolution maths and nothing else, which is what lets an authoritative server or a headless balance run share it with the client.
 bento:
     badge: crates · rust · bevy
-    title: Deterministic combat resolution for
-    accent: kbve
+    title: Deterministic combat resolution in
+    accent: combat
     lede: >-
         Stats, abilities, effects, cooldowns and damage in integer maths with a
         seeded RNG — one resolution shared by a real-time client, an
         authoritative server and a headless balance run. no_std, wasm, and an
         optional Bevy layer that is never in the way.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/crates/combat
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Design notes
           href: "#design-notes"
     aside:
@@ -69,7 +66,7 @@ bento:
     stats:
         - { label: Package, value: combat, icon: package }
         - { label: Edition, value: "2024", icon: rust }
-        - { label: Version, value: "0.1.0", icon: branch }
+        - { label: Version, value: "0.1.1", icon: branch }
         - { label: License, value: MIT, icon: license }
     features:
         - title: resolve
@@ -106,6 +103,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -149,3 +147,9 @@ The default build is `std` and the maths only. `features = ["bevy"]` adds the co
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

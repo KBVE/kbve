@@ -1,0 +1,119 @@
+---
+title: Emerald necklace | OSRS Price Data
+template: splash
+description: "Emerald necklace is a F2P neck slot item. High alch: 855 GP, GE limit: 18,000."
+osrs:
+  id: 1658
+  name: Emerald necklace
+  slug: emerald-necklace
+  examine: I wonder if this is valuable.
+  members: false
+  icon: Emerald necklace.png
+  value: 1425
+  lowalch: 570
+  highalch: 855
+  limit: 18000
+  equipment:
+    slot: neck
+    weight: 0.01
+    requirements:
+      crafting: 29
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: crafting
+      level: 29
+      xp: 60
+      materials:
+        - item_name: Gold bar
+          quantity: 1
+        - item_name: Emerald
+          quantity: 1
+        - item_name: Necklace mould
+          quantity: 1
+      tools:
+        - Necklace mould
+      facility: Furnace
+      output_quantity: 1
+    - skill: magic
+      level: 27
+      xp: 37
+      materials:
+        - item_name: Emerald necklace
+          quantity: 1
+        - item_name: Cosmic rune
+          quantity: 1
+        - item_name: Air rune
+          quantity: 3
+      output_item: Binding necklace
+      output_quantity: 1
+  related_items:
+    - item_id: 1656
+      item_name: Sapphire necklace
+      slug: sapphire-necklace
+      relationship: downgrade
+      description: Previous tier necklace
+    - item_id: 1660
+      item_name: Ruby necklace
+      slug: ruby-necklace
+      relationship: upgrade
+      description: Next tier necklace
+    - item_id: 5521
+      item_name: Binding necklace
+      slug: binding-necklace
+      relationship: product
+      description: Enchanted form used for combination runecrafting
+  about: An emerald necklace crafted from a gold bar and an emerald at level 29 Crafting that turns into a binding necklace when enchanted with Lvl-2 Enchant.
+  market_strategy:
+    notes:
+      - Extremely high demand — lava rune runecrafting is the fastest XP method
+      - Binding necklace consumed after 16 charges
+      - Enchanting is consistently profitable
+  history:
+    - date: "2001-05-08"
+      description: Released with early jewellery crafting.
+    - date: "2007-04-30"
+      description: Graphically updated in the 24 Carat Update.
+    - date: "2018-02-22"
+      description: Inventory sprite rotated to distinguish from enchanted jewellery.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2001-05-08"
+    update: RuneScape updated (8 May 2001)
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 0.01
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

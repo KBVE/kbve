@@ -36,7 +36,7 @@ import {
 } from '@astrojs/starlight/components';
 
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <StockLeaf data={frontmatter.stock} lede={frontmatter.description?.trim()}>
 
@@ -269,6 +269,6 @@ Recent analyst sentiment reflects confidence in AbbVie's post-Humira strategy:
 - **Pipeline Value**: Recognition of robust late-stage pipeline
 - **Dividend Sustainability**: Confidence in continued dividend growth
 
-<Giscus />
+<ForumDiscuss />
 
 </StockLeaf>

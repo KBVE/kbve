@@ -1,0 +1,61 @@
+---
+title: Waxed Exposed Copper Golem Statue
+template: splash
+description: |
+    Minecraft Waxed Exposed Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Exposed Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1092
+    ref: waxed_exposed_copper_golem_statue
+    slug: waxed-exposed-copper-golem-statue
+    content_rev: 1
+    display_name: Waxed Exposed Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_exposed_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            A Waxed Exposed Copper Golem Statue keeps the first signs of green forever, because honeycomb froze it at the exposed stage. You can still pose it by interacting, break it by hand or with a pickaxe, and carry it with its pose intact. A piston will break it if it pushes.
+        lore: |
+            The first green stays, held under wax.
+    faq:
+        -   question: How do I get this statue?
+            answer: |
+                Apply honeycomb to an exposed copper golem statue.
+        -   question: Will it weather more?
+            answer: |
+                No. Wax prevents oxidation, so it stays exposed.
+        -   question: What redstone signal does it give?
+            answer: |
+                A comparator reads 1 to 4 depending on its pose: standing, sitting, running or star.
+        -   question: Can it stick to a slime block?
+            answer: |
+                No. Copper golem statues do not stick to slime or honey blocks.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

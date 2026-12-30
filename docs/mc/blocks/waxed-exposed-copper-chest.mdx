@@ -1,0 +1,61 @@
+---
+title: Waxed Exposed Copper Chest
+template: splash
+description: |
+    Minecraft Waxed Exposed Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Exposed Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1084
+    ref: waxed_exposed_copper_chest
+    slug: waxed-exposed-copper-chest
+    content_rev: 1
+    display_name: Waxed Exposed Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_exposed_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Exposed Copper Chest holds an early stage of aging in place, with its dulled colour and first green spots. Honeycomb sealed it, so it will not progress. It stores 27 slots, 54 as a large chest, and needs a stone pickaxe or better to be picked up whole.
+        lore: |
+            A first green stays, held under wax.
+    faq:
+        -   question: How do I get a Waxed Exposed Copper Chest?
+            answer: |
+                Craft a copper chest with honeycomb once an unwaxed one has reached the exposed stage.
+        -   question: Will it turn greener?
+            answer: |
+                No. Wax freezes it exactly where it is.
+        -   question: What does the wax do here?
+            answer: |
+                It blocks any further oxidation, so the chest never advances to weathered or oxidized.
+        -   question: Can it sit beside a Weathered Copper Chest?
+            answer: |
+                Yes. Copper chests merge regardless of age or wax, and the large chest takes the less oxidized level.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

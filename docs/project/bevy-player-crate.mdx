@@ -14,10 +14,10 @@ key: bevy_player_crate
 pipeline: crates
 package_name: bevy_player
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_player
+source_path: crates/bevy_player
 version_source: docs/project/bevy-player-crate.mdx
-version_target: packages/rust/bevy/bevy_player/Cargo.toml
-version_toml: packages/rust/bevy/bevy_player/version.toml
+version_target: crates/bevy_player/Cargo.toml
+version_toml: crates/bevy_player/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_player crate do?
-          answer: It is a kinematic character controller for Bevy 0.18 built on Avian3D physics, providing gravity, jumping, collision-aware movement, and fall damage.
+          answer: It is a kinematic character controller for Bevy 0.20 built on Avian3D physics, providing gravity, jumping, collision-aware movement with wall-sliding, and fall damage.
         - question: How do I configure movement speed and jump?
-          answer: Pass a PlayerConfig to PlayerPlugin::new — it tunes speed, gravity, and jump velocity, and spawn_player_entity spawns a fully configured player.
+          answer: Pass a PlayerConfig to PlayerPlugin::new — it tunes collider size, speed, gravity, jump velocity, and fall-damage thresholds, and spawn_player_entity spawns a fully configured player.
         - question: How is fall damage handled?
           answer: The controller emits a FallDamageEvent on hard landings so the game can apply damage or feedback in its own systems.
 bento:
@@ -40,16 +40,13 @@ bento:
     title: Character controller for
     accent: bevy_player
     lede: >-
-        A kinematic character controller for Bevy 0.18 built on Avian3D physics
+        A kinematic character controller for Bevy 0.20 built on Avian3D physics
         — gravity, jumping, collision-aware movement, direction mapping, and
         fall-damage events behind a single PlayerPlugin.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_player
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -62,21 +59,21 @@ bento:
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
         - { label: Physics, value: Avian3D, icon: bolt }
-        - { label: Engine, value: "Bevy 0.18", icon: gears }
+        - { label: Engine, value: "Bevy 0.20", icon: gears }
         - { label: License, value: MIT, icon: license }
     features:
         - title: Avian3D physics
           icon: bolt
-          body: 3D f32 kinematic body with collision-aware movement.
+          body: Per-axis shape-cast sweeps give collision-aware movement that slides along walls.
         - title: Configurable tuning
           icon: settings
-          body: PlayerConfig sets speed, gravity, and jump velocity.
+          body: PlayerConfig sets collider size, speed, gravity, jump velocity, and fall-damage tuning, and round-trips through serde.
         - title: ECS components
           icon: box
           body: Player and PlayerPhysics mark and drive the controller.
         - title: Direction mapping
           icon: arrow
-          body: DirectionMap converts keyboard input into movement.
+          body: DirectionMap maps WASD to world directions — isometric diagonals by default, or top_down cardinals.
         - title: Fall damage
           icon: alert
           body: FallDamageEvent fires on hard landings for the game to react.
@@ -111,5 +108,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

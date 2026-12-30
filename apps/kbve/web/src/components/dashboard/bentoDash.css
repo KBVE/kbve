@@ -1,0 +1,267 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+@import './dashTokens.css';
+/* Member dashboards on the bento board (account, portal, orders,
+   inventory). The board, cells and hero come from bento.css; this adds
+   what those pages share on top: sentence-case stat captions, a section
+   head cell, the signed-out gate cell and the small controls. */
+
+.bd {
+	--bd-gap: 1px;
+}
+
+/* Flush: the hero board meets the frame rails like every board below it,
+   so the seams run unbroken down the page. */
+.bd .bento-hero__frame {
+	padding: 0;
+}
+
+.bd-title {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	overflow-wrap: break-word;
+	min-width: 0;
+}
+
+.bd-title__icon {
+	display: inline-flex;
+	flex: none;
+	color: var(--sl-color-accent-high);
+}
+
+.bd-title__icon svg {
+	width: 0.8em;
+	height: 0.8em;
+}
+
+.bd-stat__value {
+	font-variant-numeric: tabular-nums;
+}
+
+.bd .bd-stat .bento-stat__value {
+	font-size: clamp(1.5rem, 3vw, 2.1rem);
+	font-variant-numeric: tabular-nums;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bd-stat__label {
+	grid-column: 1 / -1;
+	grid-row: 2;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2);
+}
+
+.bd-stat__note {
+	grid-column: 1 / -1;
+	grid-row: 3;
+	min-height: 1.1rem;
+	font-size: 0.78rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* A section on the board: its head is a cell of its own, so the seam runs
+   under the title like every other row. */
+.bd-band {
+	padding: 0;
+}
+
+.bd-head {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+}
+
+.bd-head__title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 1.1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.bd-head__title > span {
+	display: inline-flex;
+	opacity: 0.6;
+}
+
+.bd-head__sub {
+	margin: 0.2rem 0 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.bd-gate {
+	align-items: center;
+	justify-content: center;
+	min-height: 14rem;
+	text-align: center;
+}
+
+.bd-gate h2 {
+	margin: 0;
+	text-wrap: balance;
+	font-size: 1.15rem;
+	color: var(--sl-color-white);
+}
+
+.bd-gate p {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+/* Segmented filter, the one control these pages use to switch a list. */
+.bd-seg {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.125rem;
+	padding: 0.125rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+}
+
+.bd-seg__btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.8rem;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	font: inherit;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		color 0.15s ease;
+}
+
+.bd-seg__btn:hover {
+	color: var(--sl-color-white);
+}
+
+.bd-seg__btn[aria-pressed='true'],
+.bd-seg__btn[aria-selected='true'] {
+	background: color-mix(in srgb, var(--sl-color-white) 10%, transparent);
+	color: var(--sl-color-white);
+}
+
+.bd-seg__n {
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.bd-seg__n:empty {
+	display: none;
+}
+
+.bd-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 0.3rem 0.8rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 999px;
+	background: none;
+	font: inherit;
+	font-size: 0.82rem;
+	color: var(--sl-color-white);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.bd-btn:hover:not(:disabled) {
+	border-color: var(--sl-color-gray-3);
+}
+
+.bd-btn:disabled {
+	border-color: transparent;
+	background: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+	color: var(--sl-color-gray-3);
+	cursor: progress;
+}
+
+.bd .bento-btn:focus-visible,
+.bd-seg__btn:focus-visible,
+.bd-btn:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.bd .bento-btn:active,
+.bd-seg__btn:active,
+.bd-btn:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.bd-pill {
+	align-self: center;
+	padding: 0.15rem 0.55rem;
+	border: 1px solid color-mix(in srgb, var(--bd-tone, var(--sl-color-gray-3)) 45%, transparent);
+	border-radius: 999px;
+	font-size: 0.75rem;
+	white-space: nowrap;
+	color: var(--bd-tone, var(--sl-color-gray-2));
+}
+
+.bd [data-tone='ok'] {
+	--bd-tone: var(--kbve-status-healthy);
+}
+
+.bd [data-tone='warn'] {
+	--bd-tone: var(--kbve-status-warning);
+}
+
+.bd [data-tone='crit'] {
+	--bd-tone: var(--kbve-status-critical);
+}
+
+.bd [data-tone='info'] {
+	--bd-tone: var(--sl-color-gray-2);
+}
+
+.bd-error {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-2);
+	box-shadow: inset 3px 0 0 var(--kbve-status-warning);
+}
+
+.bd-empty {
+	align-items: flex-start;
+	gap: 0.75rem;
+}
+
+.bd-empty p {
+	margin: 0;
+	color: var(--sl-color-gray-2);
+}
+
+.bd [hidden],
+.bd template {
+	display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bd-seg__btn {
+		transition: none;
+	}
+
+	.bd .bento-btn:active,
+	.bd-seg__btn:active,
+	.bd-btn:active:not(:disabled) {
+		transform: none;
+	}
+}

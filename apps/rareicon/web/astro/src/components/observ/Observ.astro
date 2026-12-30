@@ -1,0 +1,29 @@
+---
+/**
+ * Reports uncaught errors and Rust panics from rareicon.com to the metrics
+ * service, with the page's speed. Included by the Starlight head and by the
+ * standalone game page, which does not use it.
+ */
+---
+
+<script>
+	import { initObserv } from '@kbve/observ';
+	import versionToml from '../../../../server/version.toml?raw';
+
+	// Production only: a local or preview build would file its own mistakes
+	// against the live release.
+	if (location.hostname === 'rareicon.com' || location.hostname === 'www.rareicon.com') {
+		const version = /^\s*version\s*=\s*"(.+?)"/m.exec(versionToml)?.[1] ?? '';
+		initObserv({
+			endpoint: 'https://metrics.rareicon.com/api/v1/ingest/errors',
+			// Not "rareicon": that project is the game's own signed-in reports,
+			// which the ingest can be told to take from players only. A crash
+			// matters from a guest too, and this SDK sends no session.
+			project: 'rareicon-web',
+			platform: 'web',
+			release: `rareicon-web@${version}`,
+			environment: 'production',
+			captureVitals: true,
+		});
+	}
+</script>

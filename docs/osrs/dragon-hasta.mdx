@@ -1,0 +1,141 @@
+---
+title: Dragon hasta | OSRS Price Data
+template: splash
+description: "Dragon hasta is a members weapon slot item requiring 60 Attack. High alch: 37,440 GP, GE limit: 70."
+osrs:
+  id: 22731
+  name: Dragon hasta
+  slug: dragon-hasta
+  examine: A one-handed dragon hasta.
+  members: true
+  icon: Dragon hasta.png
+  value: 62400
+  lowalch: 24960
+  highalch: 37440
+  limit: 70
+  material:
+    type: dragon
+    tier: high
+  equipment:
+    slot: weapon
+    weapon_type: spear
+    attack_speed: 4
+    weight: 2.267
+    requirements:
+      attack: 60
+    attack_bonus:
+      stab: 55
+      slash: 55
+      crush: 55
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: -15
+      slash: -15
+      crush: -12
+      magic: 0
+      ranged: -15
+    other_bonus:
+      strength: 60
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  special_attack:
+    name: Unleash
+    energy_cost: 50
+    description: "Scales with energy used: 5% accuracy and 2.5% damage boost per 5% spec energy; ignores Protect from Melee."
+  related_items:
+    - item_id: 11716
+      item_name: Dragon spear
+      slug: dragon-spear
+      relationship: variant
+      description: Two-handed dragon spear counterpart
+    - item_id: 11889
+      item_name: Zamorakian hasta
+      slug: zamorakian-hasta
+      relationship: alternative
+      description: Stronger god-tier one-handed hasta
+  about: "One-handed dragon hasta retrieved from the brimstone chest in broken form and repaired free of charge by Otto Godblessed; requires 60 Attack to wield."
+  market_strategy:
+    notes:
+      - Brimstone chest is the only source, so supply is rare drop driven
+      - Repair via Otto Godblessed costs nothing
+      - Pure spear slot weapon with potent Unleash spec
+  trading_tips:
+    - Watch chest rate posts for supply spikes
+    - Position around Inferno/grandmaster PvM updates that demand spec weapons
+  history:
+    - date: "2019-01-10"
+      description: Released as a brimstone chest reward.
+  properties:
+    release_date: "2019-01-10"
+    update: Brimstone Chest
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 2.267
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+  family_ref:
+    family_slug: dragon-hasta
+    role: base
+  family:
+    slug: dragon-hasta
+    name: Dragon hasta
+    type: poison
+    canonical_id: 22731
+    members:
+    - id: 22731
+      slug: dragon-hasta
+      name: Dragon hasta
+      icon: Dragon hasta.png
+      role: base
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 22734
+      slug: dragon-hasta-p
+      name: Dragon hasta(p)
+      icon: Dragon hasta(p).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 22737
+      slug: dragon-hasta-p-22737
+      name: Dragon hasta(p+)
+      icon: Dragon hasta(p+).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+    - id: 22740
+      slug: dragon-hasta-p-22740
+      name: Dragon hasta(p++)
+      icon: Dragon hasta(p++).png
+      role: poison
+      dose: null
+      value: 62400
+      lowalch: 24960
+      highalch: 37440
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

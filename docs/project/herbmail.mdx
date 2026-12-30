@@ -1,6 +1,6 @@
 ---
-title: "HerbMail — Global Gourmet Herbs & Spices Delivery Platform"
-description: HerbMail is a global online herbs and spices platform with regional kits, seasonal specials, rare finds, subscription boxes, and a Spice Sommelier tool.
+title: "HerbMail — Private, Agentic Email Inbox for KBVE Accounts"
+description: HerbMail gives every KBVE account a private username@herbmail.com inbox, read in the browser or by scripts and AI agents through an HTTP API, keys and signed webhooks.
 sem: 1
 sidebar:
     label: HerbMail
@@ -11,15 +11,15 @@ tags:
     - design
 key: herbmail
 pipeline: docker
-app_name: herbmail
-version: "0.1.2"
+app_name: herbmail-web
+version: "0.1.36"
 source_path: apps/herbmail
 version_toml: apps/herbmail/version.toml
-version_target: apps/herbmail/api/Cargo.toml
-runner: ubuntu-latest
-image: kbve/herbmail
+version_target: apps/herbmail/server/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/herbmail-web
+deployment_yaml: kube/herbmail/manifests/herbmail-web-deployment.yaml
 e2e_name: herbmail
-deployment_yaml: apps/kube/herbmail/manifest/herbmail-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -27,9 +27,9 @@ status: active
 kube:
     stack: application
     environment: prod
-    tier: api
+    tier: web
     owner: h0lybyte
-    criticality: medium
+    criticality: high
 template: splash
 tableOfContents: false
 editUrl: false
@@ -39,168 +39,140 @@ next: false
 jsonld:
     faq:
         - question: What is HerbMail?
-          answer: HerbMail.com is a global online platform for gourmet herbs and spices, offering regional herb kits, seasonal specials, and rare hard-to-find finds delivered to your kitchen.
-        - question: What services does HerbMail offer?
-          answer: HerbMail offers monthly spice-box subscriptions tailored to your tastes, an AI-driven Spice Sommelier that pairs herbs and spices to your ingredients, live online workshops with chefs, and a loyalty rewards program.
+          answer: HerbMail.com is a private, agentic inbox for every KBVE account. Each KBVE username is an address at herbmail.com; people read and reply in the browser, and their scripts and AI agents use the same mailbox through an HTTP API with scoped keys and signed webhooks.
+        - question: Can HerbMail send mail to anyone?
+          answer: No. Outbound mail is reply-only — an address can be written to only after it has written first — and replies are plain text up to 64 KiB with no attachments. Mail is kept for 90 days.
         - question: How is HerbMail built and hosted?
-          answer: HerbMail runs on an axum (Rust) backend shipped as the kbve/herbmail Docker image and deployed on the KBVE application Kubernetes stack in production.
+          answer: The site is an Astro/Starlight build served by a small axum (herbmail-web). The mailbox API is services/mail, shared with kbve.com, over the Stalwart mail server. The gateway sends /mail to that API and everything else to the site. The older herbmail axum that once did both is no longer routed and stays deployed only as the rollback.
 bento:
     badge: design
-    title: Gourmet herbs & spices from
+    title: Your private, agentic inbox at
     accent: HerbMail
     lede: >-
-        A global online herbs and spices platform — regional kits, seasonal
-        specials, rare finds, subscription boxes, and an AI Spice Sommelier,
-        served by a Rust axum backend on the KBVE application stack.
+        Every KBVE account gets an address at herbmail.com. Read and reply in
+        the browser, or hand the same mailbox to your scripts and AI agents
+        through an HTTP API, scoped API keys and signed webhooks.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/herbmail
+        - label: Open herbmail.com
+          href: https://herbmail.com/
           primary: true
           external: true
-        - label: Products
+        - label: How it works
           href: "#products"
-        - label: Brand
+        - label: How it is built
           href: "#brand"
     stats:
-        - { label: App, value: herbmail, icon: box }
+        - { label: App, value: herbmail-web, icon: box }
         - { label: Backend, value: 'Rust (axum)', icon: rust }
-        - { label: Image, value: kbve/herbmail, icon: package }
-        - { label: Deploy, value: prod, icon: deploy }
+        - { label: Mail server, value: Stalwart, icon: mail }
+        - { label: Retention, value: 90 days, icon: clock }
     features:
-        - title: Regional herb kits
-          icon: map
-          body: Curated selections from specific regions like Provence, Tuscany, Kerala, and Sichuan.
-        - title: Subscription boxes
-          icon: calendar
-          body: A monthly spice box tailored to your culinary preferences, with recipes, usage tips, and the stories behind each spice.
-        - title: Spice Sommelier
-          icon: sensor
-          body: An AI-driven tool that pairs the perfect herbs and spices with your meals — just enter your ingredients.
-        - title: Community & workshops
-          icon: forum
-          body: Live online workshops hosted by seasoned chefs and spice experts, plus a loyalty rewards program.
-    related:
-        - title: API
-          href: /project/api/
-          copy: The KBVE core API service.
-          icon: server
-        - title: Edge
-          href: /project/edge/
-          copy: KBVE edge application services.
+        - title: An address per account
+          icon: key
+          body: Sign in with the same KBVE account as kbve.com, pick a username once, and username@herbmail.com is live immediately.
+        - title: Reply-only outbound
+          icon: shield
+          body: You can write to an address only after it has written to you, which keeps the domain off blocklists so replies land.
+        - title: Built for agents
+          icon: code
+          body: Scripts and AI agents use the same endpoints as the web client with a scoped API key, and can be told about new mail by signed webhook.
+        - title: One mailbox, two sites
           icon: network
+          body: The mail API answers under /mail on herbmail.com and kbve.com alike; both reach the same mailbox.
+    related:
+        - title: Mail
+          href: /project/mail/
+          copy: The shared mail API behind every KBVE inbox.
+          icon: mail
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
-<BentoProse id="products" eyebrow="Platform & products" heading="Explore & innovations">
+<BentoProse id="products" eyebrow="The product" heading="How it works">
 
 ## Introduction
 
-HerbMail.com - Your Global Gateway to Gourmet Herbs and Spices
+HerbMail gives every KBVE account a mailbox at `username@herbmail.com`. There is no separate signup and no mail client to configure: sign in with GitHub, Discord, Twitch, or an email and password — the same account as kbve.com — choose a username once, and the address is live.
 
-Welcome to HerbMail.com, where the fragrant secrets of the world's most exotic herbs and spices are just a click away.
-Our mission is simple: to bring the world's finest flavors right to your kitchen doorstep.
-Whether you are a seasoned chef looking for the perfect pinch of rare saffron or a home cook eager to experiment with aromatic herbs, HerbMail.com is your ultimate spice rack!
+## Reading and replying
+
+-   **Inbox:** Mail appears within seconds of arriving, shown as plain text. HTML-only mail is converted; attachments are listed by name.
+-   **Checked senders:** Inbound mail is checked with SPF, DKIM and DMARC. A `herbmail.com` sender is linked to a profile only when those checks pass.
+-   **Replies:** A reply goes out from your own address, threaded in the recipient's client. Plain text, up to 64 KiB, no attachments.
+-   **Reply-only:** An address can be written to only after it has written to you. HerbMail does not send first-contact mail.
+-   **Retention:** Mail, and sent replies, are kept for 90 days from arrival, then deleted.
+
+## For developers and agents
+
+The web client talks to a small HTTP API with your session; scripts and agents call the same endpoints with an API key from your address page, sent as `Authorization: Bearer kbve_…`. Signed webhooks tell an agent when mail arrives. The guides on herbmail.com cover the endpoints, the refusals (`not_a_reply`, `self`, `no_username` and the rest, tabled under "Error codes" in the agents guide), and a prompt to hand your agent, and the site publishes `llms.txt` and `llms-full.txt`.
+
+</BentoProse>
+
+<BentoProse id="brand" eyebrow="Under the hood" heading="How it is built">
 
 ## Key facts
 
 | | |
 |---|---|
-| **App** | `herbmail` |
-| **Version** | 0.1.1 |
-| **Backend** | Rust (axum), image `kbve/herbmail` |
-| **Deploy** | KBVE application Kubernetes stack (prod) |
+| **Site** | `apps/herbmail/web` — Astro/Starlight, served by the `herbmail-web` axum in `apps/herbmail/server` |
+| **Mail API** | `services/mail`, shared with kbve.com, over the Stalwart mail server |
+| **Routing** | `kube/herbmail` — `/mail` to `mail-service`, everything else to `herbmail-web` |
 | **License** | KBVE |
-| **Source** | [`apps/herbmail`](https://github.com/KBVE/kbve/tree/main/apps/herbmail) |
 
-## Explore Our Products
+## The site
 
--   **Regional Herb Kits:** Curated selections from specific regions like Provence, Tuscany, Kerala, and Sichuan.
--   **Seasonal Specials:** Limited-time offerings that highlight the best of what's in season, from fresh peppermint in winter to wild sage in summer.
--   **Rare Finds:** Exotic and hard-to-find spices that can transform any meal into a gourmet experience.
+`herbmail.com`, as a file server. The Astro/Starlight build in `apps/herbmail/web`,
+precompressed at build time and handed out by the axum in
+`apps/herbmail/server` on port 8080 — no credential in the image, and nothing
+in it that can answer `/mail`.
 
-## Innovations for Growth
+It served from Caddy for exactly one release. The binary is one small crate, it
+runs on the same `base-runtime` as memesh-web and rareicon-web, and it carries
+no file capabilities — which is what made the Caddy image refuse to exec under
+the pod's `allowPrivilegeEscalation: false`.
 
-### Subscription Boxes
+## Why the API is not in it
 
-Subscribe to a world of flavors with our monthly spice box subscription.
-Each box features a selection of herbs and spices tailored to your culinary preferences, along with recipes, usage tips, and the fascinating stories behind each spice.
+The KBVE tree shipped `herbmail-api`: an axum that served this site *and*
+answered `/mail/*` beside it. That made two things one release, and gave every
+other surface that wanted the same mailbox — rareicon.com first — no option but
+a second instance of the same API against the same database.
 
-### Interactive Spice Sommelier
+`services/mail` is that API, once, for all of them. The site keeps fetching
+relative paths because the split is at the gateway: `herbmail-route` sends
+`/mail` to `mail-service` in the `mail` namespace and everything else here, so
+the browser stays same-origin, the bearer never crosses an origin, and there is
+no CORS allowlist to keep in step with a new site.
 
-Our digital Spice Sommelier helps you pair the perfect herbs and spices with your meals.
-Just enter your ingredients, and our AI-driven tool will suggest the best spices to enhance your dish.
+## The rollback
 
-### HerbMail Community and Workshops
-
-Join live online workshops hosted by seasoned chefs and spice experts.
-Learn new recipes, get tips on herb and spice pairings, and connect with fellow culinary enthusiasts.
+`herbmail-deployment` still runs the old herbmail image, copied unchanged to `ghcr.io/kbve/kbve/herbmail:0.1.11`, unrouted, as the rollback — one `backendRef` away from being the whole site again. Its source did not move into this monorepo. Stalwart's inbound hook still has to be repointed at `mail-service` before it can be removed; see `kube/herbmail/README.md`.
 
 </BentoProse>
 
-<BentoProse id="brand" eyebrow="Growth & values" heading="Marketing & sustainability">
+<BentoProse id="releasing" heading="Releasing">
 
-## Marketing Magic
+| Step | What happens |
+| ---- | ------------ |
+| Bump `version:` in this page's frontmatter | The only edit a release needs |
+| `herbmail-web` job | Stamps `version.toml` and the crate manifest, builds, pushes `$IMAGE:$VERSION` |
+| `herbmail-web-deploy` job | Opens a merge request repointing `herbmail-web-deployment.yaml` |
+| ArgoCD | Syncs the default branch |
 
-### Engaging Social Media Campaigns
-
-HerbMail.com's social media strategy is designed to inspire and engage culinary enthusiasts, showcasing the beauty and versatility of herbs and spices.
-By utilizing vibrant visuals and engaging content on platforms like Instagram, Pinterest, and Facebook, the company aims to:
-
--   Share recipes and cooking tips from renowned chefs and spice experts
--   Highlight the unique benefits and uses of different herbs and spices
--   Showcase the story behind each product, from the origin to the production process
--   Collaborate with influencers and food bloggers to expand reach and credibility
--   Create interactive content, such as polls and quizzes, to increase engagement and foster a sense of community
--   Monitor and respond to customer feedback and inquiries in a timely and professional manner
-
-By engaging with followers and providing valuable content, HerbMail.com aims to build a loyal customer base and drive traffic to their website, ultimately increasing sales and brand visibility.
-
-### Collaborative Ventures
-
-Partnering with renowned chefs and popular cooking shows can elevate our brand's visibility and credibility, enticing more customers to explore our offerings.
-
--   Hosting guest chefs or influencers on HerbMail.com's social media channels or blog to share recipes and tips, increasing engagement and reach.
--   Co-branding products with renowned chefs, such as signature spice blends or exclusive collaborations.
--   Sponsoring cooking competitions or events, providing HerbMail.com with exposure to a wider audience.
--   Offering exclusive recipes or content from collaborating chefs to subscribers, enhancing the value of the subscription boxes.
--   Creating co-branded content, such as recipe books or cooking videos, to showcase the partnership and offer additional value to customers.
--   Collaborating on charity events or initiatives, aligning HerbMail.com with positive social impact and further enhancing brand image.
-
-### Loyalty Rewards Program
-
-Customers can earn points for every purchase, which can be redeemed for discounts, free products, or exclusive access to special events and releases.
-
--   Points can be accumulated through various actions, such as sharing products on social media or referring friends to HerbMail.com.
--   Customers can track their points and rewards progress through their account dashboard.
--   Tiered rewards system allows customers to unlock additional benefits as they accumulate more points.
--   Points can be used to purchase exclusive merchandise, such as branded aprons or cookbooks.
--   Customers can redeem points for personalized consultations with HerbMail's spice experts or virtual cooking classes.
--   Points can be combined with other promotions and discounts to maximize savings.
-
-## Sustainability Commitment
-
-HerbMail.com's sustainability commitment extends beyond eco-friendly packaging and fair trade practices. The company is dedicated to sourcing high-quality herbs that are produced and consumed in ways that sustain human and environmental health. This involves:
-
--   Adhering to strict quality control standards
--   Supporting sustainable farming practices, such as regenerative agriculture and pollinator-friendly methods
--   Promoting biodiversity and soil health
--   Partnering with organizations that prioritize racial justice, regenerative farming, and health & wellness
--   Reducing waste and carbon emissions through recycling and closed-loop systems
--   Providing transparency about the origin and production of herbs used in their products
-
-By implementing these practices, HerbMail.com aims to contribute to the long-term health of the planet and the communities that grow their herbs.
-
-## Join Us on a Culinary Journey!
-
-Visit us at HerbMail.com and discover how easy and enjoyable it is to bring the rich tastes of the world into your home kitchen.
-Sign up today and receive 10% off your first order.
-Let’s spice up your mealtime adventures together!
+The footer reads `version.toml`, so the number a visitor sees is the tag that
+shipped rather than a string someone remembered to edit.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

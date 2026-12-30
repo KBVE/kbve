@@ -1,0 +1,102 @@
+---
+title: Elder Guardian
+template: splash
+description: |
+    Minecraft Elder Guardian: vanilla 1.21.11 mob record.
+sidebar:
+    label: Elder Guardian
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 40
+    ref: elder_guardian
+    slug: elder-guardian
+    display_name: Elder Guardian
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 80
+        max: 80
+    attacks:
+        -   kind: laser
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+        -   kind: spikes
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 1.9975
+    height: 1.9975
+    spawn_egg: elder_guardian_spawn_egg
+    drops:
+        -   ref: wet_sponge
+            condition: killed by a player
+        -   ref: tide_armor_trim_smithing_template
+        -   ref: prismarine_shard
+            count:
+                min: 0
+                max: 2
+        -   ref: prismarine_crystals
+        -   ref: cod
+            condition: Only dropped when not killed by a player or a tamed wolf; not killed while on fire or with Fire Aspect
+        -   ref: cod
+            condition: killed by a player; not killed while on fire or with Fire Aspect
+        -   ref: cooked_cod
+            condition: Only dropped when not killed by a player or a tamed wolf; killed while on fire
+        -   ref: cooked_cod
+            condition: killed by a player; killed while on fire
+        -   ref: salmon
+            condition: killed by a player; not killed while on fire or with Fire Aspect; 2.5% chance
+        -   ref: cooked_salmon
+            condition: killed by a player; killed while on fire; 2.5% chance
+        -   ref: pufferfish
+            condition: killed by a player; 2.5% chance
+        -   ref: tropical_fish
+            condition: killed by a player; 2.5% chance
+    tags:
+        - monster
+        - aquatic
+    about:
+        description: |
+            The elder guardian is a larger, tougher cousin of the guardian that haunts ocean monuments. It charges a beam that you cannot dodge but that a shield or a solid block will stop, and it hurts anything that strikes it while its spikes are out. It also inflicts mining fatigue on players within a wide radius. Defeating one yields a wet sponge, among other ocean goods, so monument raids are worth the risk.
+        lore: |
+            A drifting, spiny eye that guards the deep with a curse and a stare.
+    faq:
+        -   question: Where are elder guardians found?
+            answer: |
+                They live only inside ocean monuments. Each monument has three of them, one in the top room and one in each wing, and they do not respawn.
+        -   question: What does the elder guardian curse do?
+            answer: |
+                It gives players in range mining fatigue, which slows mining and attacking for several minutes. It reapplies the curse about once a minute to anyone within 50 blocks, even through walls.
+        -   question: What does an elder guardian drop?
+            answer: |
+                It drops prismarine shards and prismarine crystals, a tide armor trim template, and sometimes fish. A wet sponge drops when a player makes the kill.
+        -   question: How do I fight an elder guardian safely?
+            answer: |
+                Hold a shield or put a solid block between you and its beam, which then does no damage. Expect spikes to hurt you when you hit it, and keep moving while it charges.
+    wiki:
+        url: https://minecraft.wiki/w/Elder_Guardian?oldid=3307705
+        revision_id: 3307705
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

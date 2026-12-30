@@ -1,0 +1,110 @@
+---
+title: Tome of earth (empty) | OSRS Price Data
+template: splash
+description: "Tome of earth (empty) is a members shield slot item requiring 50 Magic. High alch: 12,000 GP."
+osrs:
+  id: 30066
+  name: Tome of earth (empty)
+  slug: tome-of-earth-empty
+  examine: An ancient tome containing the secrets of earth magic.
+  members: true
+  icon: Tome of earth (empty).png
+  value: 20000
+  lowalch: 8000
+  highalch: 12000
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: magic-tome
+    tier: high
+  properties:
+    release_date: "2024-09-25"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1
+    options:
+      - Wield
+      - Pages
+      - Drop
+    worn_options:
+      - Pages
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: shield
+    weapon_type: null
+    attack_speed: null
+    weight: 1
+    requirements:
+      magic: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 8
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 8
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: The Hueycoatl
+        quantity: "1"
+        rarity: 1/90
+  related_items:
+    - item_name: Tome of earth
+      slug: tome-of-earth
+      relationship: variant
+      description: Charged variant that grants the earth magic boost
+    - item_name: Soiled page
+      slug: soiled-page
+      relationship: component
+      description: Charging material; each page adds 20 charges
+    - item_name: Tome of water
+      slug: tome-of-water
+      relationship: alternative
+      description: Water spell counterpart tome
+    - item_name: Tome of fire
+      slug: tome-of-fire
+      relationship: alternative
+      description: Fire spell counterpart tome
+  about: |-
+    Tome of earth (empty) is the uncharged form of the earth spell tome released 25 September 2024. It is dropped by The Hueycoatl at a 1/90 rate and requires 50 Magic to wield in the shield slot.
+
+    The empty tome provides +8 Magic attack and +8 Magic defence but offers no spellcasting bonuses until charged. Players add Soiled pages, with each page contributing 20 charges up to a 1,000-charge cap, transforming the empty tome into the active Tome of earth.
+  market_strategy:
+    notes:
+      - "Price tracks Hueycoatl drop supply and Soiled page demand"
+      - "Empty tomes liquidate faster than charged variants on the GE"
+      - "Buy limit of 8 keeps short-term flipping tight"
+  trading_tips:
+    - Watch Hueycoatl popularity during DMM or new content droughts
+    - Compare empty tome price plus pages versus pre-charged listings
+  history:
+    - date: "2024-09-25"
+      description: "Released alongside The Hueycoatl boss"
+    - date: "2024-10-09"
+      description: "Empty and charged variants now share a bank placeholder"
+    - date: "2025-03-05"
+      description: "Bank interface gained a charge configuration option"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

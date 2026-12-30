@@ -27,14 +27,27 @@ jsonld:
 ---
 
 import BentoShell from '@/components/hero/BentoShell.astro';
-import PalworldMapPanel from '@/components/palworld/map/PalworldMapPanel.astro';
 
 <BentoShell
 	id="map"
 	eyebrow="Palworld"
 	heading="Palpagos Islands"
-	sub="Pan and zoom the full Palworld overworld — live players, alpha boss timers, world events, and guild bases straight from the server.">
+	sub="Pan and zoom the full Palworld overworld. The map is also on itch.io.">
 	<div class="bento-band">
-		<PalworldMapPanel />
+		<div class="pal-map not-content">
+			<iframe
+				src="https://itch.io/embed-upload/18971833?color=0b0f14"
+				title="Palworld map"
+				loading="lazy"
+				allow="fullscreen; autoplay"
+				allowfullscreen></iframe>
+		</div>
+		<p class="pal-map__link"><a href="https://kbve.itch.io/palworld-map">Open the map on itch.io</a></p>
 	</div>
 </BentoShell>
+
+<style is:global>{`
+	.pal-map { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 0.75rem; overflow: hidden; background: #0b0f14; }
+	.pal-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+	.pal-map__link { margin-top: 0.75rem; text-align: right; font-size: 0.875rem; }
+`}</style>

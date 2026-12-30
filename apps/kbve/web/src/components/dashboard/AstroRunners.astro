@@ -1,0 +1,72 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, TILES } from './runnersView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+import './runnersDashboard.css';
+
+const JOBS = [
+	{ id: 'running', title: 'Running jobs' },
+	{ id: 'waiting', title: 'Waiting jobs' },
+];
+---
+
+<section class="gf st rn not-content" data-runners data-rn-view="loading" aria-label="GitLab runners">
+	<header class="gf__header">
+		<div>
+			<h2 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('activity', { size: 22 })} />
+				GitLab runners
+			</h2>
+			<p class="gf__subtitle">The machines that run our pipelines, and the jobs on and waiting for them.</p>
+		</div>
+		<div class="gf__toolbar" data-rn-only="ready">
+			<span class="gf__updated" data-rn-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-rn-refresh aria-label="Refresh" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-rn-only" noun="the runners" refusedBy="The dashboard proxy" />
+
+	<div class="gf__ready" data-rn-only="ready">
+		<div class="st__tiles">
+			{
+				TILES.map((t) => (
+					<div class="st-tile" data-rn-tile={t.id} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-v>
+							{DASH}
+						</span>
+					</div>
+				))
+			}
+		</div>
+
+		<section class="gf-alerts st-panel" aria-label="Runners">
+			<header class="gf-alerts__head">
+				<h3 class="gf-alerts__title">Runners</h3>
+			</header>
+			<ul class="gf-alerts__list rn-list" data-rn-list data-sk></ul>
+			<p class="gf-alerts__empty" data-rn-list-empty hidden></p>
+		</section>
+
+		<div class="rn__jobs">
+			{
+				JOBS.map((j) => (
+					<section class="gf-alerts st-panel" aria-label={j.title}>
+						<header class="gf-alerts__head">
+							<h3 class="gf-alerts__title">{j.title}</h3>
+						</header>
+						<ul class="gf-alerts__list rn-list rn-list--jobs" {...{ [`data-rn-${j.id}`]: '' }} data-sk />
+						<p class="gf-alerts__empty" {...{ [`data-rn-${j.id}-empty`]: '' }} hidden />
+					</section>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	void import('./runnersMount');
+</script>

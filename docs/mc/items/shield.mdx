@@ -1,0 +1,57 @@
+---
+title: Shield
+template: splash
+description: |
+    Minecraft Shield: vanilla 1.21.11 item record.
+sidebar:
+    label: Shield
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1295
+    ref: shield
+    slug: shield
+    content_rev: 1
+    display_name: Shield
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 336
+    equipment:
+        slot: offhand
+        armor_points: 0
+        toughness: 0
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - mending
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The shield is a defensive tool held in the off-hand. Raise it with use to block melee attacks, arrows, fireballs and explosions that come from the direction you face. It has 336 durability and takes damage when it stops a strong hit. An axe hit disables it for 5 seconds. You can decorate it by combining it with a banner, and it accepts Mending, Unbreaking and Curse of Vanishing.
+        lore: |
+            Not much to look at until a banner turns it into a coat of arms.
+    faq:
+        -   question: How do I craft a shield?
+            answer: |
+                Put six planks of any kind and one iron ingot in the shield pattern. Damaged shields also turn up in generated loot.
+        -   question: What can't a shield block?
+            answer: |
+                Arrows from a Piercing crossbow, lightning, splash and lingering potion effects, fall damage and a warden's sonic boom get through.
+        -   question: Why did my shield stop working?
+            answer: |
+                An axe-wielding player, or a mob with an axe, hit it while it was raised. That disables all your shields for 5 seconds.
+        -   question: How do I add a banner design?
+            answer: |
+                Combine the shield with a banner in the crafting grid and the pattern transfers onto it.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

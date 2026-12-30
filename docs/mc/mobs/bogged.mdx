@@ -1,0 +1,92 @@
+---
+title: Bogged
+template: splash
+description: |
+    Minecraft Bogged: vanilla 1.21.11 mob record.
+sidebar:
+    label: Bogged
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 16
+    ref: bogged
+    slug: bogged
+    display_name: Bogged
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 16
+        max: 16
+    armor: 0
+    attacks:
+        -   kind: 'ranged: bow'
+            easy:
+                min: 2
+                max: 4
+            normal:
+                min: 3
+                max: 5
+            hard:
+                min: 4
+                max: 8
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.6
+    height: 1.99
+    spawn_biomes:
+        - swamp
+        - mangrove_swamp
+    spawn_egg: bogged_spawn_egg
+    drops:
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+        -   ref: arrow
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - shears
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            The bogged is a skeleton variant covered in mushrooms that spawns in swamps and mangrove swamps. It shoots poisoned arrows from range and strikes in melee if you close in. It fires more slowly than a regular skeleton, which gives you a window to rush it. It drops bones and arrows, and shears will take its mushrooms.
+        lore: |
+            A skeleton that never got out of the swamp.
+    faq:
+        -   question: Where do bogged spawn?
+            answer: |
+                In swamp and mangrove swamp biomes, where they take the place of some skeletons. Trial spawners in trial chambers can produce them too.
+        -   question: What do bogged drop?
+            answer: |
+                Bones and arrows, and sometimes the gear it spawned with.
+        -   question: How do I deal with its poison?
+            answer: |
+                Its arrows poison you for a few seconds, but it takes longer between shots than a skeleton does. Close the distance quickly or keep cover between you.
+        -   question: Can I get mushrooms from a bogged?
+            answer: |
+                Yes. Shearing it drops two mushrooms, either brown or red, but it can be sheared only once.
+    wiki:
+        url: https://minecraft.wiki/w/Bogged?oldid=3299735
+        revision_id: 3299735
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

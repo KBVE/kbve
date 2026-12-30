@@ -1,0 +1,139 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import DashGate from './DashGate.astro';
+import { DASH, FILTERS, TENANTS } from './rowsView';
+import './bentoDash.css';
+import './rows.css';
+
+const STATS = [
+	['servers', 'Game servers', 'In the Agones fleet'],
+	['allocated', 'Allocated', 'Hosting a zone'],
+	['ready', 'Ready', 'Warm, waiting for a zone'],
+	['players', 'Players in world', 'Characters in the world'],
+] as const;
+---
+
+<div class="bd rw not-content" data-rows data-rw-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="rw-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="rw-title">
+						<span class="bd-title__icon" set:html={iconMarkup('server')} />
+						ROWS
+					</h1>
+					<p class="bento-lede">
+						The ChuckRPG game services: the ROWS backend, its Agones fleet of Unreal servers, and who is in the world right
+						now.
+					</p>
+					<div class="rw-toolbar" data-rw-only="ready">
+						{
+							TENANTS.length > 1 && (
+								<div class="bd-seg" role="group" aria-label="Tenant">
+									{TENANTS.map((t, i) => (
+										<button type="button" class="bd-seg__btn" data-rw-tenant={t.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+											{t.label}
+										</button>
+									))}
+								</div>
+							)
+						}
+						{TENANTS.length === 1 && <span class="rw-tenant">Tenant {TENANTS[0].id}</span>}
+						<button type="button" class="bd-btn" data-rw-refresh disabled>Refresh</button>
+						<span class="rw-updated" data-rw-updated aria-live="polite">{DASH}</span>
+					</div>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/gameops/">All game ops</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card rw-live" data-rw-only="ready">
+					<h2 class="rw-live__title">Live status</h2>
+					<div data-rw-health>
+						<p class="rw-muted">Checking ROWS…</p>
+					</div>
+				</div>
+				<DashGate only="data-rw-only" noun="ROWS" refusedBy="ChuckRPG" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-rw-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-rw-stat={k}>
+								{DASH}
+							</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-rw-stat-note={k}>
+								{note}
+							</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="rw-servers-title" data-rw-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="rw-servers-title">
+							<span set:html={iconMarkup('server', { size: 18 })} />
+							Game servers
+						</h2>
+						<p class="bd-head__sub">Busy servers first, oldest first within each state.</p>
+					</div>
+					<div class="bd-seg" role="group" aria-label="Server state">
+						{
+							FILTERS.map(([k, label], i) => (
+								<button type="button" class="bd-seg__btn" data-rw-filter={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{label}
+									<span class="bd-seg__n" data-rw-count />
+								</button>
+							))
+						}
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-rw-error hidden>
+					<span data-rw-error-text></span>
+					<button type="button" class="bd-btn" data-rw-retry>Try again</button>
+				</p>
+
+				<div class="bento-cell bento-card rw-panel">
+					<ul class="rw-list rw-list--servers" data-rw-servers data-sk></ul>
+					<p class="rw-muted" data-rw-servers-empty hidden></p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-label="Players and instance events" data-rw-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-2">
+				<div class="bento-cell bento-card rw-panel">
+					<h2 class="bd-head__title">
+						<span set:html={iconMarkup('users', { size: 18 })} />
+						In the world
+					</h2>
+					<p class="bd-head__sub">Characters bound to a live zone instance.</p>
+					<ul class="rw-list" data-rw-players data-sk></ul>
+					<p class="rw-muted" data-rw-players-empty hidden></p>
+				</div>
+				<div class="bento-cell bento-card rw-panel">
+					<h2 class="bd-head__title">
+						<span set:html={iconMarkup('activity', { size: 18 })} />
+						Instance events
+					</h2>
+					<p class="bd-head__sub">The last 20 zone allocations, releases and restarts.</p>
+					<ul class="rw-list" data-rw-events data-sk></ul>
+					<p class="rw-muted" data-rw-events-empty hidden></p>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./rowsMount');
+</script>

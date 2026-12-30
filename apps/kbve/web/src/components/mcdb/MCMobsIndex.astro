@@ -1,0 +1,141 @@
+---
+import '@/styles/mcdb.css';
+import { MCMobKinds } from '@/data/schema';
+import MCTextureImage from './MCTextureImage.astro';
+import { mobHref, mobIndex, spanText } from './mc-mobs';
+
+const { mobs } = await mobIndex();
+---
+
+<section class="mcdb-browse__shell mcdb-panel not-content kbve-dashboard-page">
+	<header class="mcdb-browse__head">
+		<div>
+			<h1>Minecraft Mobs</h1>
+			<p>
+				Every vanilla mob on our server's release. Search by name, filter
+				by hostile, neutral, passive or boss, and open a mob for its
+				health, damage on each difficulty, spawn biomes and drops.
+			</p>
+		</div>
+	</header>
+
+	<div class="mcdb-browse" data-mc-grid="mob">
+		<div class="mcdb-browse__filters">
+			<label class="mcdb-browse__filter mcdb-browse__filter--search">
+				<span>Search</span>
+				<input
+					type="search"
+					data-mc-q
+					placeholder="creeper, fox, warden…"
+					class="mcdb-browse__input"
+					autocomplete="off"
+				/>
+			</label>
+			<label class="mcdb-browse__filter">
+				<span>Kind</span>
+				<select data-mc-kind class="mcdb-browse__input">
+					<option value="all">All</option>
+					{MCMobKinds.map((k) => <option value={k}>{k}</option>)}
+				</select>
+			</label>
+			<button type="button" class="mcdb-browse__reset" data-mc-reset>
+				Reset
+			</button>
+		</div>
+
+		<div class="mcdb-browse__count" data-mc-count>
+			{mobs.length} / {mobs.length} mobs
+		</div>
+
+		<div class="mcdb-browse__status" data-mc-empty hidden={mobs.length > 0}>
+			No mobs match.
+		</div>
+
+		<div class="mcdb-browse__grid">
+			{
+				mobs.map((m) => (
+					<a
+						href={mobHref(m)}
+						class="mcdb-browse__card"
+						data-mc-card="mob"
+						data-name={m.display_name.toLowerCase()}
+						data-ref={m.ref}
+						data-kind={m.kind}>
+						<div class="mcdb-browse__icon mcdb-browse__icon--text">
+							{m.spawn_egg ? (
+								<MCTextureImage
+									ref={m.spawn_egg}
+									category="spawn_egg"
+									alt=""
+									size={48}
+								/>
+							) : (
+								<span>{m.display_name.charAt(0)}</span>
+							)}
+						</div>
+						<div class="mcdb-browse__name">{m.display_name}</div>
+						<div class="mcdb-browse__meta">
+							<span class="mcdb-browse__cat">{m.kind}</span>
+							{m.max_health && (
+								<span class="mcdb-browse__tier">
+									{spanText(m.max_health)} HP
+								</span>
+							)}
+						</div>
+					</a>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<style is:global>
+	.mcdb-browse__card[hidden] {
+		display: none;
+	}
+</style>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>('[data-mc-grid="mob"]');
+		if (!root) return;
+		const q = root.querySelector<HTMLInputElement>('[data-mc-q]');
+		const kind = root.querySelector<HTMLSelectElement>('[data-mc-kind]');
+		const reset = root.querySelector<HTMLButtonElement>('[data-mc-reset]');
+		const count = root.querySelector<HTMLElement>('[data-mc-count]');
+		const empty = root.querySelector<HTMLElement>('[data-mc-empty]');
+		if (!q || !kind || !count || !empty) return;
+
+		const cards = [
+			...root.querySelectorAll<HTMLAnchorElement>('.mcdb-browse__card'),
+		];
+		const apply = () => {
+			const term = q.value.trim().toLowerCase();
+			const k = kind.value;
+			let shown = 0;
+			for (const card of cards) {
+				const d = card.dataset;
+				const hit =
+					(k === 'all' || d.kind === k) &&
+					(!term ||
+						(d.name ?? '').includes(term) ||
+						(d.ref ?? '').includes(term));
+				card.hidden = !hit;
+				if (hit) shown++;
+			}
+			empty.hidden = shown > 0;
+			count.textContent = `${shown} / ${cards.length} mobs`;
+		};
+
+		q.addEventListener('input', apply);
+		kind.addEventListener('change', apply);
+		reset?.addEventListener('click', () => {
+			q.value = '';
+			kind.value = 'all';
+			apply();
+		});
+		apply();
+	});
+</script>

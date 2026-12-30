@@ -1,0 +1,166 @@
+---
+import KbveSidebarSublist from './KbveSidebarSublist.astro';
+import { iconMarkup } from '../icons/Icon';
+import type { IconName } from '../icons/Icon';
+
+interface Props {
+	entries: any[];
+	groupPath?: string;
+	/** The owning top-level group, shown as the flyout's title when the rail is collapsed. */
+	head?: { label: string; href: string | null };
+}
+
+const { entries, groupPath = '', head } = Astro.props;
+const isTop = groupPath === '';
+
+const slugify = (label: string) =>
+	label
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '');
+
+// Starlight's own sidebar groups carry no icon; section navs always do.
+const STARLIGHT_GROUP_ICONS: Record<string, IconName> = {
+	Dashboard: 'dashboard',
+	Project: 'folder',
+	Marketplace: 'cart',
+	Gaming: 'gamepad',
+	Arcade: 'joystick',
+	Applications: 'grid',
+	Assets: 'coins',
+	'Game Data': 'database',
+	Theory: 'book',
+	Blog: 'pen',
+	Recipe: 'utensils',
+	Guides: 'compass',
+	Legal: 'scale',
+};
+
+const glyph = (icon: IconName | undefined) =>
+	icon ? iconMarkup(icon, { strokeWidth: 1.6 }) : null;
+
+const firstHref = (entry: any): string | null => {
+	if (entry?.type === 'link') return entry.href ?? null;
+	for (const child of entry?.entries ?? []) {
+		const href = firstHref(child);
+		if (href) return href;
+	}
+	return null;
+};
+---
+
+<ul data-kbve-sublist>
+	{
+		head && (
+			<li data-kbve-flyout-head>
+				{head.href ? (
+					<a href={head.href}>{head.label}</a>
+				) : (
+					<span>{head.label}</span>
+				)}
+			</li>
+		)
+	}
+	{
+		entries.map((entry) => {
+			if (entry.type === 'link') {
+				return (
+					<li data-kbve-item>
+						<a
+							href={entry.href}
+							data-kbve-link
+							aria-current={entry.isCurrent ? 'page' : undefined}
+							{...entry.attrs}>
+							{isTop ? (
+								<span
+									data-kbve-group-icon
+									set:html={glyph(entry.icon ?? 'folder')}
+								/>
+							) : (
+								entry.icon && (
+									<span
+										data-kbve-item-icon
+										set:html={glyph(entry.icon)}
+									/>
+								)
+							)}
+							<span data-kbve-label>{entry.label}</span>
+							{entry.badge && (
+								<span
+									data-kbve-badge
+									data-variant={entry.badge.variant}>
+									{entry.badge.text}
+								</span>
+							)}
+						</a>
+					</li>
+				);
+			}
+
+			const id = groupPath
+				? `${groupPath}/${slugify(entry.label)}`
+				: slugify(entry.label);
+			const iconHref = isTop ? (entry.href ?? firstHref(entry)) : null;
+			const groupGlyph = glyph(
+				entry.icon ?? STARLIGHT_GROUP_ICONS[entry.label] ?? 'folder',
+			);
+			return (
+				<li data-kbve-item {...(entry.attrs ?? {})}>
+					<details
+						data-kbve-group
+						data-kbve-group-id={id}
+						data-kbve-top={isTop ? 'true' : undefined}
+						data-kbve-default-open={
+							!entry.collapsed ? 'true' : 'false'
+						}
+						open={!entry.collapsed}>
+						<summary data-kbve-summary>
+							{isTop &&
+								(iconHref ? (
+									<a
+										data-kbve-group-icon
+										href={iconHref}
+										aria-label={`${entry.label} home`}
+										set:html={groupGlyph}
+									/>
+								) : (
+									<span
+										data-kbve-group-icon
+										set:html={groupGlyph}
+									/>
+								))}
+							<span data-kbve-label>{entry.label}</span>
+							{entry.badge && (
+								<span
+									data-kbve-badge
+									data-variant={entry.badge.variant}>
+									{entry.badge.text}
+								</span>
+							)}
+							<svg
+								data-kbve-caret
+								aria-hidden="true"
+								viewBox="0 0 16 16"
+								width="14"
+								height="14">
+								<path
+									fill="currentColor"
+									d="M5.22 3.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 1 1-1.06-1.06L8.94 8 5.22 4.28a.75.75 0 0 1 0-1.06Z"
+								/>
+							</svg>
+						</summary>
+						<KbveSidebarSublist
+							entries={entry.entries}
+							groupPath={id}
+							head={
+								isTop
+									? { label: entry.label, href: iconHref }
+									: undefined
+							}
+						/>
+					</details>
+				</li>
+			);
+		})
+	}
+</ul>

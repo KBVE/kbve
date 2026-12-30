@@ -3,16 +3,18 @@
 
 use askama::Template;
 use jedi::entity::github::{
-    CreateIssueRequest, GitHubClient, MergePullRequest, UpdateIssueRequest,
+    CreateIssueRequest, GitHubClient, GitHubIssue, GitHubPull, GitHubRepo, MergePullRequest,
+    UpdateIssueRequest,
 };
 use tracing::{info, warn};
 
+use crate::discord::access::{self, Denied};
 use crate::discord::bot::{Context, Error};
 use crate::discord::branding;
 use crate::discord::embeds::notice_board_embed::{build_notice_board_summary, notices_from_stale};
 use crate::discord::embeds::task_board_embed::{build_task_board_embed, tasks_from_issues};
 use crate::discord::game::github_cards;
-use crate::discord::github::resolve_github_token;
+use crate::discord::github::{GitHubAction, resolve_github_token};
 use crate::discord::github_permissions::{CommandTier, check_tier, github_permission_check};
 use jedi::GitHubIssueExt;
 
@@ -22,12 +24,12 @@ const COMMAND_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(15);
 
 // ── Helpers ─────────────────────────────────────────────────────────
 
-async fn get_github_client(ctx: Context<'_>) -> Result<GitHubClient, String> {
+async fn get_github_client(ctx: Context<'_>, action: GitHubAction) -> Result<GitHubClient, String> {
     let guild_id = ctx
         .guild_id()
         .ok_or_else(|| "This command must be used in a server.".to_string())?;
 
-    let token = resolve_github_token(Some(guild_id.get()))
+    let token = resolve_github_token(Some(guild_id.get()), action)
         .await
         .ok_or_else(|| {
             "No GitHub token configured for this server. A server admin can store one at <https://kbve.com>.".to_string()
@@ -84,6 +86,7 @@ fn parse_label_color(labels: &[jedi::entity::github::GitHubLabel]) -> Option<u32
 /// GitHub project boards — notice board and task board embeds.
 #[poise::command(
     slash_command,
+    guild_only,
     check = "github_permission_check",
     subcommands(
         "noticeboard",
@@ -114,7 +117,7 @@ pub async fn github(_ctx: Context<'_>) -> Result<(), Error> {
 // ── /github noticeboard ─────────────────────────────────────────────
 
 /// Show blockers and stale issues/PRs for a repository.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn noticeboard(
     ctx: Context<'_>,
     #[description = "Repository (owner/repo, default from env)"] repo: Option<String>,
@@ -126,7 +129,7 @@ async fn noticeboard(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let threshold = stale_days.unwrap_or(3);
         let full_name = format!("{}/{}", owner, repo_name);
@@ -140,74 +143,8 @@ async fn noticeboard(
 
         match (issues, pulls) {
             (Ok(issues), Ok(pulls)) => {
-                let notices = notices_from_stale(&issues, &pulls, threshold);
-
-                info!(
-                    user = %ctx.author().name,
-                    repo = full_name,
-                    threshold,
-                    notices = notices.len(),
-                    "Notice board generated"
-                );
-
-                let fontdb = ctx.data().app.fontdb.clone();
-                let card_template = github_cards::build_noticeboard_card(&notices, &full_name);
-
-                let png_result = tokio::task::spawn_blocking(move || {
-                    let svg = card_template
-                        .render()
-                        .map_err(|e| format!("Noticeboard SVG template: {e}"))?;
-                    kbve::render_svg_to_png(&svg, &fontdb)
-                        .map_err(|e| format!("Noticeboard PNG render: {e}"))
-                })
-                .await
-                .map_err(|e| format!("Task panicked: {e}"))?;
-
-                let mut reply = poise::CreateReply::default();
-
-                let summary_embed = build_notice_board_summary(&notices, &full_name);
-
-                match png_result {
-                    Ok(png_bytes) => {
-                        let attachment = poise::serenity_prelude::CreateAttachment::bytes(
-                            png_bytes,
-                            "noticeboard.png",
-                        );
-                        let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                            .title(format!("Notice Board — {}", full_name))
-                            .image("attachment://noticeboard.png")
-                            .color(branding::GH_NOTICE)
-                            .author(branding::embed_author())
-                            .footer(branding::embed_footer(None));
-                        reply = reply
-                            .embed(card_embed)
-                            .embed(summary_embed)
-                            .attachment(attachment);
-                    }
-                    Err(e) => {
-                        warn!(error = %e, "Noticeboard card render failed, falling back to text");
-                        reply = reply.embed(summary_embed);
-                    }
-                }
-
-                // Chart buttons
-                let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|activity"
-                    ))
-                    .label("Activity")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F4C8}".to_owned(),
-                    )),
-                    poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
-                        .label("Labels")
-                        .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                        .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                            "\u{1F3F7}".to_owned(),
-                        )),
-                ]);
-                reply = reply.components(vec![chart_row]);
+                let reply =
+                    noticeboard_reply(ctx, &issues, &pulls, &full_name, threshold, true).await?;
 
                 ctx.send(reply).await.map_err(|e| e.to_string())?;
                 Ok(())
@@ -239,7 +176,7 @@ async fn noticeboard(
 // ── /github taskboard ───────────────────────────────────────────────
 
 /// Show task progress grouped by department for a repository.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn taskboard(
     ctx: Context<'_>,
     #[description = "Repository (owner/repo, default from env)"] repo: Option<String>,
@@ -251,7 +188,7 @@ async fn taskboard(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let phase_title = phase.as_deref().unwrap_or("Current Phase");
@@ -262,74 +199,9 @@ async fn taskboard(
 
         match issues {
             Ok(issues) => {
-                let tasks = tasks_from_issues(&issues);
-
-                info!(
-                    user = %ctx.author().name,
-                    repo = full_name,
-                    tasks = tasks.len(),
-                    "Task board generated"
-                );
-
-                let fontdb = ctx.data().app.fontdb.clone();
-                let card_template =
-                    github_cards::build_taskboard_card(&tasks, &full_name, phase_title);
-
-                let png_result = tokio::task::spawn_blocking(move || {
-                    let svg = card_template
-                        .render()
-                        .map_err(|e| format!("Taskboard SVG template: {e}"))?;
-                    kbve::render_svg_to_png(&svg, &fontdb)
-                        .map_err(|e| format!("Taskboard PNG render: {e}"))
-                })
-                .await
-                .map_err(|e| format!("Task panicked: {e}"))?;
-
-                let mut reply = poise::CreateReply::default();
                 let repo_url = format!("https://github.com/{}", full_name);
-                let detail_embed = build_task_board_embed(&tasks, phase_title, "", &repo_url);
-
-                match png_result {
-                    Ok(png_bytes) => {
-                        let attachment = poise::serenity_prelude::CreateAttachment::bytes(
-                            png_bytes,
-                            "taskboard.png",
-                        );
-                        let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                            .title(format!("Task Board — {}", full_name))
-                            .image("attachment://taskboard.png")
-                            .color(branding::GH_TASK)
-                            .author(branding::embed_author())
-                            .footer(branding::embed_footer(None));
-                        reply = reply
-                            .embed(card_embed)
-                            .embed(detail_embed)
-                            .attachment(attachment);
-                    }
-                    Err(e) => {
-                        warn!(error = %e, "Taskboard card render failed, falling back to text");
-                        reply = reply.embed(detail_embed);
-                    }
-                }
-
-                // Chart buttons
-                let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
-                    poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
-                        .label("Labels")
-                        .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                        .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                            "\u{1F3F7}".to_owned(),
-                        )),
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|activity"
-                    ))
-                    .label("Activity")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F4C8}".to_owned(),
-                    )),
-                ]);
-                reply = reply.components(vec![chart_row]);
+                let reply =
+                    taskboard_reply(ctx, &issues, &full_name, phase_title, &repo_url, true).await?;
 
                 ctx.send(reply).await.map_err(|e| e.to_string())?;
                 Ok(())
@@ -373,7 +245,7 @@ async fn issues(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let count = limit.unwrap_or(10).min(25);
@@ -383,88 +255,8 @@ async fn issues(
             .await
         {
             Ok(issues) => {
-                let fontdb = ctx.data().app.fontdb.clone();
-                let issues_clone = issues.clone();
-                let repo_name_clone = full_name.clone();
-
-                let png_result = tokio::task::spawn_blocking(move || {
-                    github_cards::render_issues_card_blocking(
-                        &issues_clone,
-                        &repo_name_clone,
-                        &fontdb,
-                    )
-                })
-                .await
-                .map_err(|e| format!("Task panicked: {e}"))?;
-
-                let mut reply = poise::CreateReply::default();
-
-                // Build text detail embed (always used)
-                let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
-                    .title(format!("Open Issues — {}", full_name))
-                    .url(format!("https://github.com/{full_name}/issues"))
-                    .color(branding::GH_GREEN)
-                    .author(branding::embed_author());
-                if issues.is_empty() {
-                    detail_embed = detail_embed.description("No open issues!");
-                } else {
-                    for issue in &issues {
-                        detail_embed = detail_embed.field(
-                            format!("#{} {}", issue.number, truncate(&issue.title, 80)),
-                            format!(
-                                "by `{}` | [view]({}){}",
-                                issue.user.login,
-                                issue.html_url,
-                                format_assignees(&issue.assignees)
-                            ),
-                            false,
-                        );
-                    }
-                }
-
-                detail_embed = detail_embed.footer(branding::embed_footer(Some(&format!(
-                    "{} open",
-                    issues.len()
-                ))));
-
-                match png_result {
-                    Ok(png_bytes) => {
-                        let attachment = poise::serenity_prelude::CreateAttachment::bytes(
-                            png_bytes,
-                            "issues.png",
-                        );
-                        let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                            .image("attachment://issues.png")
-                            .color(branding::GH_GREEN);
-                        reply = reply
-                            .embed(card_embed)
-                            .embed(detail_embed)
-                            .attachment(attachment);
-                    }
-                    Err(e) => {
-                        warn!(error = %e, "Issues card render failed, falling back to text");
-                        reply = reply.embed(detail_embed);
-                    }
-                }
-
-                // Chart buttons
-                let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|activity"
-                    ))
-                    .label("Activity")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F4C8}".to_owned(),
-                    )),
-                    poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
-                        .label("Labels")
-                        .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                        .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                            "\u{1F3F7}".to_owned(),
-                        )),
-                ]);
-                reply = reply.components(vec![chart_row]);
+                let list_url = format!("https://github.com/{full_name}/issues");
+                let reply = issues_reply(ctx, &issues, &full_name, &list_url, true).await?;
 
                 ctx.send(reply).await.map_err(|e| e.to_string())?;
                 Ok(())
@@ -505,7 +297,7 @@ async fn pulls(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let count = limit.unwrap_or(10).min(25);
@@ -515,78 +307,8 @@ async fn pulls(
             .await
         {
             Ok(pulls) => {
-                let fontdb = ctx.data().app.fontdb.clone();
-                let pulls_clone = pulls.clone();
-                let repo_clone = full_name.clone();
-
-                let png_result = tokio::task::spawn_blocking(move || {
-                    github_cards::render_pulls_card_blocking(&pulls_clone, &repo_clone, &fontdb)
-                })
-                .await
-                .map_err(|e| format!("Task panicked: {e}"))?;
-
-                let mut reply = poise::CreateReply::default();
-
-                let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
-                    .title(format!("Open PRs — {}", full_name))
-                    .url(format!("https://github.com/{full_name}/pulls"))
-                    .color(branding::GH_PURPLE)
-                    .author(branding::embed_author());
-                if pulls.is_empty() {
-                    detail_embed = detail_embed.description("No open pull requests!");
-                } else {
-                    for pr in &pulls {
-                        let draft_tag = if pr.draft { " `draft`" } else { "" };
-                        detail_embed = detail_embed.field(
-                            format!("#{} {}", pr.number, truncate(&pr.title, 70)),
-                            format!(
-                                "by `{}` | `{}`{} | [view]({})",
-                                pr.user.login,
-                                truncate(&pr.head.ref_name, 20),
-                                draft_tag,
-                                pr.html_url
-                            ),
-                            false,
-                        );
-                    }
-                }
-
-                detail_embed = detail_embed.footer(branding::embed_footer(Some(&format!(
-                    "{} open",
-                    pulls.len()
-                ))));
-
-                match png_result {
-                    Ok(png_bytes) => {
-                        let attachment = poise::serenity_prelude::CreateAttachment::bytes(
-                            png_bytes,
-                            "pulls.png",
-                        );
-                        let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                            .image("attachment://pulls.png")
-                            .color(branding::GH_PURPLE);
-                        reply = reply
-                            .embed(card_embed)
-                            .embed(detail_embed)
-                            .attachment(attachment);
-                    }
-                    Err(e) => {
-                        warn!(error = %e, "Pulls card render failed, falling back to text");
-                        reply = reply.embed(detail_embed);
-                    }
-                }
-                // Chart buttons
-                let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|pr_status"
-                    ))
-                    .label("PR Status")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F4CA}".to_owned(),
-                    )),
-                ]);
-                reply = reply.components(vec![chart_row]);
+                let list_url = format!("https://github.com/{full_name}/pulls");
+                let reply = pulls_reply(ctx, &pulls, &full_name, &list_url, "PRs", true).await?;
 
                 ctx.send(reply).await.map_err(|e| e.to_string())?;
                 Ok(())
@@ -612,6 +334,497 @@ async fn pulls(
     }
 }
 
+// ── Shared replies, also used by /gl ───────────────────────────────
+
+/// Issue card and detail; `manage` offers the priority and type menus to Board tier.
+pub(crate) async fn issue_detail_reply(
+    ctx: Context<'_>,
+    issue: &GitHubIssue,
+    full_name: &str,
+    manage: bool,
+) -> Result<poise::CreateReply, String> {
+    let fontdb = ctx.data().app.fontdb.clone();
+    let issue_clone = issue.clone();
+    let number = issue.number;
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        github_cards::render_issue_detail_card_blocking(&issue_clone, &fontdb)
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+
+    let issue_color = if issue.state == "open" {
+        branding::GH_GREEN
+    } else {
+        branding::GH_GRAY
+    };
+
+    // Build the text detail embed (always shown)
+    let body_preview = truncate(
+        &issue
+            .body
+            .as_deref()
+            .unwrap_or("")
+            .lines()
+            .take(3)
+            .collect::<Vec<_>>()
+            .join("\n"),
+        1000,
+    );
+
+    let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
+        .title(format!("#{} — {}", number, truncate(&issue.title, 60)))
+        .url(&issue.html_url)
+        .color(issue_color)
+        .author(branding::embed_author());
+
+    if !body_preview.is_empty() {
+        detail_embed = detail_embed.description(body_preview);
+    }
+
+    let state_icon = if issue.state == "open" {
+        "Open"
+    } else {
+        "Closed"
+    };
+    detail_embed = detail_embed
+        .field("State", state_icon, true)
+        .field("Author", format!("`{}`", issue.user.login), true)
+        .field("Comments", issue.comments.to_string(), true);
+
+    if !issue.labels.is_empty() {
+        let label_list: Vec<_> = issue
+            .labels
+            .iter()
+            .take(6)
+            .map(|l| format!("`{}`", l.name))
+            .collect();
+        detail_embed = detail_embed.field("Labels", label_list.join(" "), false);
+    }
+
+    if !issue.assignees.is_empty() {
+        let names: Vec<_> = issue
+            .assignees
+            .iter()
+            .map(|a| format!("`{}`", a.login))
+            .collect();
+        detail_embed = detail_embed.field("Assignees", names.join(", "), false);
+    }
+
+    detail_embed = detail_embed.footer(branding::embed_footer(Some(full_name)));
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "issue.png");
+
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .image("attachment://issue.png")
+                .color(issue_color);
+
+            reply = reply
+                .embed(card_embed)
+                .embed(detail_embed)
+                .attachment(attachment);
+
+            // Add interactive components for Board+ tier users
+            let can_manage = manage && {
+                let guard = &ctx.data().app.github_guard;
+                let (guild_id, perms) = access::invoker(ctx).await;
+                guard.decide(CommandTier::Board, guild_id, perms).is_ok()
+            };
+
+            if can_manage {
+                let priority = github_cards::priority_from_labels(&issue.labels);
+
+                let priority_options: Vec<poise::serenity_prelude::CreateSelectMenuOption> = (0
+                    ..=6u8)
+                    .map(|level| {
+                        let label = match level {
+                            0 => "None",
+                            1 => "P1 Low",
+                            2 => "P2 Medium",
+                            3 => "P3 High",
+                            4 => "P4 Critical",
+                            5 => "P5 Blocker",
+                            6 => "P6 Emergency",
+                            _ => "",
+                        };
+                        let mut opt = poise::serenity_prelude::CreateSelectMenuOption::new(
+                            label,
+                            level.to_string(),
+                        );
+                        if level == priority {
+                            opt = opt.default_selection(true);
+                        }
+                        opt
+                    })
+                    .collect();
+
+                let priority_menu = poise::serenity_prelude::CreateSelectMenu::new(
+                    format!("gh|{full_name}|{number}|priority"),
+                    poise::serenity_prelude::CreateSelectMenuKind::String {
+                        options: priority_options,
+                    },
+                )
+                .placeholder("Set priority...");
+
+                let mut rows = vec![poise::serenity_prelude::CreateActionRow::SelectMenu(
+                    priority_menu,
+                )];
+
+                // Type dropdown (only shown when no type is set)
+                if issue.issue_type.is_none() {
+                    let type_options: Vec<poise::serenity_prelude::CreateSelectMenuOption> =
+                        github_cards::ISSUE_TYPES
+                            .iter()
+                            .map(|t| poise::serenity_prelude::CreateSelectMenuOption::new(*t, *t))
+                            .collect();
+
+                    let type_menu = poise::serenity_prelude::CreateSelectMenu::new(
+                        format!("gh|{full_name}|{number}|settype"),
+                        poise::serenity_prelude::CreateSelectMenuKind::String {
+                            options: type_options,
+                        },
+                    )
+                    .placeholder("Set issue type...");
+
+                    rows.push(poise::serenity_prelude::CreateActionRow::SelectMenu(
+                        type_menu,
+                    ));
+                }
+
+                reply = reply.components(rows);
+            }
+        }
+        Err(e) => {
+            warn!(error = %e, "Issue detail card render failed, falling back to text");
+            reply = reply.embed(detail_embed);
+        }
+    }
+
+    Ok(reply)
+}
+
+/// Notice board card and summary for already-fetched issues and pulls.
+pub(crate) async fn noticeboard_reply(
+    ctx: Context<'_>,
+    issues: &[GitHubIssue],
+    pulls: &[GitHubPull],
+    full_name: &str,
+    threshold: u64,
+    charts: bool,
+) -> Result<poise::CreateReply, String> {
+    let notices = notices_from_stale(issues, pulls, threshold);
+
+    info!(
+        user = %ctx.author().name,
+        repo = full_name,
+        threshold,
+        notices = notices.len(),
+        "Notice board generated"
+    );
+
+    let fontdb = ctx.data().app.fontdb.clone();
+    let card_template = github_cards::build_noticeboard_card(&notices, full_name);
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        let svg = card_template
+            .render()
+            .map_err(|e| format!("Noticeboard SVG template: {e}"))?;
+        kbve::render_svg_to_png(&svg, &fontdb).map_err(|e| format!("Noticeboard PNG render: {e}"))
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+
+    let summary_embed = build_notice_board_summary(&notices, full_name);
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "noticeboard.png");
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .title(format!("Notice Board — {}", full_name))
+                .image("attachment://noticeboard.png")
+                .color(branding::GH_NOTICE)
+                .author(branding::embed_author())
+                .footer(branding::embed_footer(None));
+            reply = reply
+                .embed(card_embed)
+                .embed(summary_embed)
+                .attachment(attachment);
+        }
+        Err(e) => {
+            warn!(error = %e, "Noticeboard card render failed, falling back to text");
+            reply = reply.embed(summary_embed);
+        }
+    }
+
+    if charts {
+        let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|activity"))
+                .label("Activity")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F4C8}".to_owned(),
+                )),
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
+                .label("Labels")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F3F7}".to_owned(),
+                )),
+        ]);
+        reply = reply.components(vec![chart_row]);
+    }
+    Ok(reply)
+}
+
+/// Task board card and detail for already-fetched issues.
+pub(crate) async fn taskboard_reply(
+    ctx: Context<'_>,
+    issues: &[GitHubIssue],
+    full_name: &str,
+    phase_title: &str,
+    repo_url: &str,
+    charts: bool,
+) -> Result<poise::CreateReply, String> {
+    let tasks = tasks_from_issues(issues);
+
+    info!(
+        user = %ctx.author().name,
+        repo = full_name,
+        tasks = tasks.len(),
+        "Task board generated"
+    );
+
+    let fontdb = ctx.data().app.fontdb.clone();
+    let card_template = github_cards::build_taskboard_card(&tasks, full_name, phase_title);
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        let svg = card_template
+            .render()
+            .map_err(|e| format!("Taskboard SVG template: {e}"))?;
+        kbve::render_svg_to_png(&svg, &fontdb).map_err(|e| format!("Taskboard PNG render: {e}"))
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+    let detail_embed = build_task_board_embed(&tasks, phase_title, "", repo_url);
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "taskboard.png");
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .title(format!("Task Board — {}", full_name))
+                .image("attachment://taskboard.png")
+                .color(branding::GH_TASK)
+                .author(branding::embed_author())
+                .footer(branding::embed_footer(None));
+            reply = reply
+                .embed(card_embed)
+                .embed(detail_embed)
+                .attachment(attachment);
+        }
+        Err(e) => {
+            warn!(error = %e, "Taskboard card render failed, falling back to text");
+            reply = reply.embed(detail_embed);
+        }
+    }
+
+    if charts {
+        let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
+                .label("Labels")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F3F7}".to_owned(),
+                )),
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|activity"))
+                .label("Activity")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F4C8}".to_owned(),
+                )),
+        ]);
+        reply = reply.components(vec![chart_row]);
+    }
+    Ok(reply)
+}
+
+/// Open-issue card and list for already-fetched issues.
+pub(crate) async fn issues_reply(
+    ctx: Context<'_>,
+    issues: &[GitHubIssue],
+    full_name: &str,
+    list_url: &str,
+    charts: bool,
+) -> Result<poise::CreateReply, String> {
+    let fontdb = ctx.data().app.fontdb.clone();
+    let issues_clone = issues.to_vec();
+    let repo_name_clone = full_name.to_owned();
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        github_cards::render_issues_card_blocking(&issues_clone, &repo_name_clone, &fontdb)
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+
+    // Build text detail embed (always used)
+    let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
+        .title(format!("Open Issues — {}", full_name))
+        .url(list_url)
+        .color(branding::GH_GREEN)
+        .author(branding::embed_author());
+    if issues.is_empty() {
+        detail_embed = detail_embed.description("No open issues!");
+    } else {
+        for issue in issues {
+            detail_embed = detail_embed.field(
+                format!("#{} {}", issue.number, truncate(&issue.title, 80)),
+                format!(
+                    "by `{}` | [view]({}){}",
+                    issue.user.login,
+                    issue.html_url,
+                    format_assignees(&issue.assignees)
+                ),
+                false,
+            );
+        }
+    }
+
+    detail_embed = detail_embed.footer(branding::embed_footer(Some(&format!(
+        "{} open",
+        issues.len()
+    ))));
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "issues.png");
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .image("attachment://issues.png")
+                .color(branding::GH_GREEN);
+            reply = reply
+                .embed(card_embed)
+                .embed(detail_embed)
+                .attachment(attachment);
+        }
+        Err(e) => {
+            warn!(error = %e, "Issues card render failed, falling back to text");
+            reply = reply.embed(detail_embed);
+        }
+    }
+
+    if charts {
+        let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|activity"))
+                .label("Activity")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F4C8}".to_owned(),
+                )),
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|labels"))
+                .label("Labels")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F3F7}".to_owned(),
+                )),
+        ]);
+        reply = reply.components(vec![chart_row]);
+    }
+    Ok(reply)
+}
+
+/// Open pull or merge request card and list for already-fetched ones.
+pub(crate) async fn pulls_reply(
+    ctx: Context<'_>,
+    pulls: &[GitHubPull],
+    full_name: &str,
+    list_url: &str,
+    noun: &str,
+    charts: bool,
+) -> Result<poise::CreateReply, String> {
+    let fontdb = ctx.data().app.fontdb.clone();
+    let pulls_clone = pulls.to_vec();
+    let repo_clone = full_name.to_owned();
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        github_cards::render_pulls_card_blocking(&pulls_clone, &repo_clone, &fontdb)
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+
+    let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
+        .title(format!("Open {noun} — {}", full_name))
+        .url(list_url)
+        .color(branding::GH_PURPLE)
+        .author(branding::embed_author());
+    if pulls.is_empty() {
+        detail_embed = detail_embed.description(format!("No open {noun}!"));
+    } else {
+        for pr in pulls {
+            let draft_tag = if pr.draft { " `draft`" } else { "" };
+            detail_embed = detail_embed.field(
+                format!("#{} {}", pr.number, truncate(&pr.title, 70)),
+                format!(
+                    "by `{}` | `{}`{} | [view]({})",
+                    pr.user.login,
+                    truncate(&pr.head.ref_name, 20),
+                    draft_tag,
+                    pr.html_url
+                ),
+                false,
+            );
+        }
+    }
+
+    detail_embed = detail_embed.footer(branding::embed_footer(Some(&format!(
+        "{} open",
+        pulls.len()
+    ))));
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "pulls.png");
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .image("attachment://pulls.png")
+                .color(branding::GH_PURPLE);
+            reply = reply
+                .embed(card_embed)
+                .embed(detail_embed)
+                .attachment(attachment);
+        }
+        Err(e) => {
+            warn!(error = %e, "Pulls card render failed, falling back to text");
+            reply = reply.embed(detail_embed);
+        }
+    }
+    if charts {
+        let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|pr_status"))
+                .label("PR Status")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F4CA}".to_owned(),
+                )),
+        ]);
+        reply = reply.components(vec![chart_row]);
+    }
+    Ok(reply)
+}
+
 // ── /github repo ────────────────────────────────────────────────────
 
 /// Show repository info.
@@ -626,73 +839,12 @@ async fn repo(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
 
         match gh.get_repo(&owner, &repo_name).await {
             Ok(info) => {
-                let full_name = info.full_name.clone();
-                let fontdb = ctx.data().app.fontdb.clone();
-                let info_clone = info.clone();
-
-                let png_result = tokio::task::spawn_blocking(move || {
-                    github_cards::render_repo_card_blocking(&info_clone, &fontdb)
-                })
-                .await
-                .map_err(|e| format!("Task panicked: {e}"))?;
-
-                let mut reply = poise::CreateReply::default();
-
-                let desc = info.description.as_deref().unwrap_or("No description");
-                let detail_embed = poise::serenity_prelude::CreateEmbed::new()
-                    .title(&info.full_name)
-                    .url(&info.html_url)
-                    .description(desc)
-                    .field("Default Branch", format!("`{}`", info.default_branch), true)
-                    .field("Open Issues", info.open_issues_count.to_string(), true)
-                    .color(branding::GH_DARK)
-                    .author(branding::embed_author())
-                    .footer(branding::embed_footer(None));
-
-                match png_result {
-                    Ok(png_bytes) => {
-                        let attachment =
-                            poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "repo.png");
-                        let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                            .image("attachment://repo.png")
-                            .color(branding::GH_DARK);
-                        reply = reply
-                            .embed(card_embed)
-                            .embed(detail_embed)
-                            .attachment(attachment);
-                    }
-                    Err(e) => {
-                        warn!(error = %e, "Repo card render failed, falling back to text");
-                        reply = reply.embed(detail_embed);
-                    }
-                }
-
-                // Chart buttons
-                let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|languages"
-                    ))
-                    .label("Languages")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F4CA}".to_owned(),
-                    )),
-                    poise::serenity_prelude::CreateButton::new(format!(
-                        "chart|{full_name}|contributors"
-                    ))
-                    .label("Contributors")
-                    .style(poise::serenity_prelude::ButtonStyle::Secondary)
-                    .emoji(poise::serenity_prelude::ReactionType::Unicode(
-                        "\u{1F465}".to_owned(),
-                    )),
-                ]);
-                reply = reply.components(vec![chart_row]);
-
+                let reply = repo_reply(ctx, &info, &[], true).await?;
                 ctx.send(reply).await.map_err(|e| e.to_string())?;
                 Ok(())
             }
@@ -716,6 +868,82 @@ async fn repo(
     }
 }
 
+/// Repository card and details for an already-fetched repository.
+pub(crate) async fn repo_reply(
+    ctx: Context<'_>,
+    info: &GitHubRepo,
+    languages: &[(String, f64)],
+    charts: bool,
+) -> Result<poise::CreateReply, String> {
+    let full_name = &info.full_name;
+    let fontdb = ctx.data().app.fontdb.clone();
+    let info_clone = info.clone();
+
+    let png_result = tokio::task::spawn_blocking(move || {
+        github_cards::render_repo_card_blocking(&info_clone, &fontdb)
+    })
+    .await
+    .map_err(|e| format!("Task panicked: {e}"))?;
+
+    let mut reply = poise::CreateReply::default();
+
+    let desc = info.description.as_deref().unwrap_or("No description");
+    let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
+        .title(&info.full_name)
+        .url(&info.html_url)
+        .description(desc)
+        .field("Default Branch", format!("`{}`", info.default_branch), true)
+        .field("Open Issues", info.open_issues_count.to_string(), true)
+        .color(branding::GH_DARK)
+        .author(branding::embed_author())
+        .footer(branding::embed_footer(None));
+    if !languages.is_empty() {
+        let shares: Vec<_> = languages
+            .iter()
+            .take(5)
+            .map(|(name, pct)| format!("{name} {pct:.1}%"))
+            .collect();
+        detail_embed = detail_embed.field("Languages", shares.join(", "), false);
+    }
+
+    match png_result {
+        Ok(png_bytes) => {
+            let attachment =
+                poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "repo.png");
+            let card_embed = poise::serenity_prelude::CreateEmbed::new()
+                .image("attachment://repo.png")
+                .color(branding::GH_DARK);
+            reply = reply
+                .embed(card_embed)
+                .embed(detail_embed)
+                .attachment(attachment);
+        }
+        Err(e) => {
+            warn!(error = %e, "Repo card render failed, falling back to text");
+            reply = reply.embed(detail_embed);
+        }
+    }
+
+    if charts {
+        let chart_row = poise::serenity_prelude::CreateActionRow::Buttons(vec![
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|languages"))
+                .label("Languages")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F4CA}".to_owned(),
+                )),
+            poise::serenity_prelude::CreateButton::new(format!("chart|{full_name}|contributors"))
+                .label("Contributors")
+                .style(poise::serenity_prelude::ButtonStyle::Secondary)
+                .emoji(poise::serenity_prelude::ReactionType::Unicode(
+                    "\u{1F465}".to_owned(),
+                )),
+        ]);
+        reply = reply.components(vec![chart_row]);
+    }
+    Ok(reply)
+}
+
 // ── /github commits ─────────────────────────────────────────────────
 
 /// Show recent commits for a repository.
@@ -731,7 +959,7 @@ async fn commits(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let count = limit.unwrap_or(10).min(25);
@@ -860,7 +1088,7 @@ pub async fn view_issue_impl(
     let repo_owned = repo_name.to_owned();
 
     let inner = async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let issue = ctx
             .data()
             .app
@@ -868,173 +1096,7 @@ pub async fn view_issue_impl(
             .get_or_fetch_issue(&gh, &owner_owned, &repo_owned, number)
             .await?;
 
-        let fontdb = ctx.data().app.fontdb.clone();
-        let issue_clone = issue.clone();
-
-        let png_result = tokio::task::spawn_blocking(move || {
-            github_cards::render_issue_detail_card_blocking(&issue_clone, &fontdb)
-        })
-        .await
-        .map_err(|e| format!("Task panicked: {e}"))?;
-
-        let mut reply = poise::CreateReply::default();
-
-        let issue_color = if issue.state == "open" {
-            branding::GH_GREEN
-        } else {
-            branding::GH_GRAY
-        };
-
-        // Build the text detail embed (always shown)
-        let body_preview = issue
-            .body
-            .as_deref()
-            .unwrap_or("")
-            .lines()
-            .take(3)
-            .collect::<Vec<_>>()
-            .join("\n");
-
-        let mut detail_embed = poise::serenity_prelude::CreateEmbed::new()
-            .title(format!("#{} — {}", number, truncate(&issue.title, 60)))
-            .url(&issue.html_url)
-            .color(issue_color)
-            .author(branding::embed_author());
-
-        if !body_preview.is_empty() {
-            detail_embed = detail_embed.description(body_preview);
-        }
-
-        let state_icon = if issue.state == "open" {
-            "Open"
-        } else {
-            "Closed"
-        };
-        detail_embed = detail_embed
-            .field("State", state_icon, true)
-            .field("Author", format!("`{}`", issue.user.login), true)
-            .field("Comments", issue.comments.to_string(), true);
-
-        if !issue.labels.is_empty() {
-            let label_list: Vec<_> = issue
-                .labels
-                .iter()
-                .take(6)
-                .map(|l| format!("`{}`", l.name))
-                .collect();
-            detail_embed = detail_embed.field("Labels", label_list.join(" "), false);
-        }
-
-        if !issue.assignees.is_empty() {
-            let names: Vec<_> = issue
-                .assignees
-                .iter()
-                .map(|a| format!("`{}`", a.login))
-                .collect();
-            detail_embed = detail_embed.field("Assignees", names.join(", "), false);
-        }
-
-        detail_embed = detail_embed.footer(branding::embed_footer(Some(&full_name)));
-
-        match png_result {
-            Ok(png_bytes) => {
-                let attachment =
-                    poise::serenity_prelude::CreateAttachment::bytes(png_bytes, "issue.png");
-
-                let card_embed = poise::serenity_prelude::CreateEmbed::new()
-                    .image("attachment://issue.png")
-                    .color(issue_color);
-
-                reply = reply
-                    .embed(card_embed)
-                    .embed(detail_embed)
-                    .attachment(attachment);
-
-                // Add interactive components for Board+ tier users
-                let guard = &ctx.data().app.github_guard;
-                let can_manage = if let Some(member) = ctx.author_member().await {
-                    let perms = member
-                        .permissions
-                        .unwrap_or_else(poise::serenity_prelude::Permissions::empty);
-                    guard.has_tier_permission(
-                        crate::discord::github_permissions::CommandTier::Board,
-                        perms,
-                    )
-                } else {
-                    false
-                };
-
-                if can_manage {
-                    let priority = github_cards::priority_from_labels(&issue.labels);
-
-                    let priority_options: Vec<poise::serenity_prelude::CreateSelectMenuOption> = (0
-                        ..=6u8)
-                        .map(|level| {
-                            let label = match level {
-                                0 => "None",
-                                1 => "P1 Low",
-                                2 => "P2 Medium",
-                                3 => "P3 High",
-                                4 => "P4 Critical",
-                                5 => "P5 Blocker",
-                                6 => "P6 Emergency",
-                                _ => "",
-                            };
-                            let mut opt = poise::serenity_prelude::CreateSelectMenuOption::new(
-                                label,
-                                level.to_string(),
-                            );
-                            if level == priority {
-                                opt = opt.default_selection(true);
-                            }
-                            opt
-                        })
-                        .collect();
-
-                    let priority_menu = poise::serenity_prelude::CreateSelectMenu::new(
-                        format!("gh|{full_name}|{number}|priority"),
-                        poise::serenity_prelude::CreateSelectMenuKind::String {
-                            options: priority_options,
-                        },
-                    )
-                    .placeholder("Set priority...");
-
-                    let mut rows = vec![poise::serenity_prelude::CreateActionRow::SelectMenu(
-                        priority_menu,
-                    )];
-
-                    // Type dropdown (only shown when no type is set)
-                    if issue.issue_type.is_none() {
-                        let type_options: Vec<poise::serenity_prelude::CreateSelectMenuOption> =
-                            github_cards::ISSUE_TYPES
-                                .iter()
-                                .map(|t| {
-                                    poise::serenity_prelude::CreateSelectMenuOption::new(*t, *t)
-                                })
-                                .collect();
-
-                        let type_menu = poise::serenity_prelude::CreateSelectMenu::new(
-                            format!("gh|{full_name}|{number}|settype"),
-                            poise::serenity_prelude::CreateSelectMenuKind::String {
-                                options: type_options,
-                            },
-                        )
-                        .placeholder("Set issue type...");
-
-                        rows.push(poise::serenity_prelude::CreateActionRow::SelectMenu(
-                            type_menu,
-                        ));
-                    }
-
-                    reply = reply.components(rows);
-                }
-            }
-            Err(e) => {
-                warn!(error = %e, "Issue detail card render failed, falling back to text");
-                reply = reply.embed(detail_embed);
-            }
-        }
-
+        let reply = issue_detail_reply(ctx, &issue, &full_name, true).await?;
         ctx.send(reply).await.map_err(|e| e.to_string())?;
         Ok::<(), String>(())
     };
@@ -1055,7 +1117,7 @@ fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
     } else {
-        format!("{}…", &s[..max - 1])
+        format!("{}…", &s[..s.floor_char_boundary(max - 1)])
     }
 }
 
@@ -1066,7 +1128,7 @@ fn truncate(s: &str, max: usize) -> String {
 // ── /github create ──────────────────────────────────────────────────
 
 /// Create a new issue.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn create(
     ctx: Context<'_>,
     #[description = "Issue title"] title: String,
@@ -1081,7 +1143,7 @@ async fn create(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1147,23 +1209,30 @@ const REVERSE_DIRECTION: &str = "discord_to_github";
 
 /// Gate for Discord-driven GitHub state changes: the invoker must hold
 /// MANAGE_THREADS (administrators bypass). Sends an ephemeral notice + returns
-/// `false` when denied. Missing member context (DM) falls through to `true`; the
-/// command still requires a guild for token resolution.
+/// `false` when denied. The token used may be the bot's own env token, so this
+/// is held to the home server like the write tiers.
 async fn require_manage_threads(ctx: Context<'_>) -> Result<bool, Error> {
-    if let Some(member) = ctx.author_member().await {
-        let perms = member
-            .permissions
-            .unwrap_or_else(poise::serenity_prelude::Permissions::empty);
-        if !perms.administrator() && !perms.manage_threads() {
+    let (guild_id, perms) = access::invoker(ctx).await;
+    match access::decide(
+        guild_id,
+        perms,
+        Some(poise::serenity_prelude::Permissions::MANAGE_THREADS),
+        true,
+    ) {
+        Ok(()) => Ok(true),
+        Err(Denied::MissingPermission) => {
             send_error(
                 ctx,
                 "You need the **Manage Threads** permission to close or reopen issues.",
             )
             .await?;
-            return Ok(false);
+            Ok(false)
+        }
+        Err(denied) => {
+            access::refuse(ctx, denied).await?;
+            Ok(false)
         }
     }
-    Ok(true)
 }
 
 fn neutralize_at(s: &str) -> String {
@@ -1336,7 +1405,7 @@ async fn run_state_change(
     ctx.defer().await?;
 
     let outcome = tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let target = resolve_state_target(ctx, number, &repo).await?;
         let full_name = format!("{}/{}", target.owner, target.repo);
         let desired = if reopen { "open" } else { "closed" };
@@ -1405,7 +1474,7 @@ async fn run_state_change(
 }
 
 /// Close an issue or pull request. Run inside a linked thread to omit the number.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn close(
     ctx: Context<'_>,
     #[description = "Issue or PR number (optional inside a linked thread)"] number: Option<u64>,
@@ -1416,7 +1485,7 @@ async fn close(
 }
 
 /// Reopen a closed issue or pull request. Run inside a linked thread to omit the number.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn reopen(
     ctx: Context<'_>,
     #[description = "Issue or PR number (optional inside a linked thread)"] number: Option<u64>,
@@ -1428,7 +1497,7 @@ async fn reopen(
 // ── /github comment ─────────────────────────────────────────────────
 
 /// Post a comment on an issue or pull request.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn comment(
     ctx: Context<'_>,
     #[description = "Issue or PR number"] number: u64,
@@ -1441,7 +1510,7 @@ async fn comment(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1487,7 +1556,7 @@ async fn comment(
 // ── /github assign ──────────────────────────────────────────────────
 
 /// Assign a user to an issue.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn assign(
     ctx: Context<'_>,
     #[description = "Issue or PR number"] number: u64,
@@ -1500,7 +1569,7 @@ async fn assign(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1535,7 +1604,7 @@ async fn assign(
 // ── /github unassign ────────────────────────────────────────────────
 
 /// Remove a user from an issue.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn unassign(
     ctx: Context<'_>,
     #[description = "Issue or PR number"] number: u64,
@@ -1548,7 +1617,7 @@ async fn unassign(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1600,7 +1669,7 @@ async fn search(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let count = limit.unwrap_or(10).min(25);
@@ -1697,7 +1766,7 @@ async fn labels(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1776,7 +1845,7 @@ async fn comments(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let count = limit.unwrap_or(10).min(25);
@@ -1841,7 +1910,7 @@ async fn workflows(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Read).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 
@@ -1914,7 +1983,7 @@ async fn workflows(
 // ── /github dispatch ───────────────────────────────────────────────
 
 /// Trigger a GitHub Actions workflow dispatch event.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn dispatch(
     ctx: Context<'_>,
     #[description = "Workflow file name (e.g. ci.yml) or numeric ID"] workflow: String,
@@ -1927,7 +1996,7 @@ async fn dispatch(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
         let ref_name = git_ref.as_deref().unwrap_or("dev");
@@ -1978,7 +2047,7 @@ async fn dispatch(
 // ── /github merge ──────────────────────────────────────────────────
 
 /// Merge a pull request.
-#[poise::command(slash_command)]
+#[poise::command(slash_command, guild_only)]
 async fn merge(
     ctx: Context<'_>,
     #[description = "Pull request number"] number: u64,
@@ -1993,7 +2062,7 @@ async fn merge(
     ctx.defer().await?;
 
     match tokio::time::timeout(COMMAND_TIMEOUT, async {
-        let gh = get_github_client(ctx).await?;
+        let gh = get_github_client(ctx, GitHubAction::Write).await?;
         let (owner, repo_name) = parse_repo(&repo, &ctx.data().app.default_repo);
         let full_name = format!("{}/{}", owner, repo_name);
 

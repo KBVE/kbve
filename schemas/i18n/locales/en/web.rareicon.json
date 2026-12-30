@@ -1,0 +1,109 @@
+{
+	"turn": "Turn your phone sideways to play.",
+	"status": {
+		"checking": "checking this browser…",
+		"gpu": "looking for a GPU…",
+		"server": "asking the server…",
+		"ready": "ready when you are",
+		"downloading": "downloading the game…",
+		"starting": "starting the world…",
+		"ground": "building the ground around you…",
+		"falling_back": "WebGPU did not work here — starting again on WebGL2…"
+	},
+	"checks": {
+		"title": "Browser checks",
+		"ready": "Browser checks · ready",
+		"problems_one": "Browser checks · {{count}} problem",
+		"problems_other": "Browser checks · {{count}} problems",
+		"row": {
+			"renderer": "Renderer",
+			"adapter": "GPU adapter",
+			"isolation": "Cross-origin isolation",
+			"module": "Game module",
+			"net": "Multiplayer",
+			"signin": "Sign-in"
+		},
+		"mark": {
+			"pending": "pending",
+			"not_supported": "not supported",
+			"needs_webgpu": "needs WebGPU",
+			"available": "available",
+			"isolated": "isolated",
+			"not_isolated": "not isolated",
+			"threads": "{{threads}} threads",
+			"unavailable": "unavailable",
+			"streaming": "streaming",
+			"buffered": "buffered",
+			"refused": "refused",
+			"none": "none",
+			"ready": "ready",
+			"not_asked": "not asked",
+			"webgl2_no_webgpu": "WebGL2 (no WebGPU)",
+			"webgl2_webkit": "WebGL2 (Safari's WebGPU refuses our shaders)",
+			"webgl2_refused": "WebGL2 (adapter refused)",
+			"webgl2_no_adapter": "WebGL2 (no adapter)",
+			"webgl2_asked": "WebGL2 (asked for)",
+			"webgl2_remembered": "WebGL2 (remembered)",
+			"webgpu_failed": "WebGPU failed",
+			"localhost": "localhost",
+			"online": "online",
+			"offline": "offline",
+			"not_used_offline": "not used offline",
+			"http": "HTTP {{status}}",
+			"stopped": "stopped",
+			"failed": "failed",
+			"stale": "build out of date",
+			"server_silent": "server not answering",
+			"different_release": "different release",
+			"server_version": "server v{{version}}",
+			"where_version": "{{where}}, server v{{version}}"
+		}
+	},
+	"menu": {
+		"renderer": "Renderer",
+		"players": "Game Mode",
+		"online": "Realm",
+		"offline": "Solo",
+		"war": "War Sim",
+		"museum": "Museum",
+		"local": "Local server",
+		"gore": "Gore",
+		"on": "On",
+		"off": "Off",
+		"you": "You",
+		"language": "Language",
+		"play": "Play",
+		"title": {
+			"no_webgpu": "This browser cannot use WebGPU",
+			"server_silent": "The server is not answering",
+			"different_release": "The game and the server are on different releases",
+			"war_soon": "Coming soon"
+		}
+	},
+	"signin": {
+		"sign_out": "Sign out",
+		"guest_note": "Playing as a guest. Sign in to keep one character across devices.",
+		"did_not_start": "sign-in did not start",
+		"guest": "playing as a guest"
+	},
+	"note": {
+		"no_webgpu": "WebGPU is not available here, so this will use WebGL2.",
+		"demoted": "WebGPU failed here recently, so WebGL2 is picked. Pick WebGPU to try it again.",
+		"server_silent": "The server is not answering, so Realm is off.",
+		"mismatch_online": "{{mismatch}} Realm is off until they match.",
+		"home_screen": "For full screen, Share then Add to Home Screen.",
+		"versions": "Game v{{game}} · server v{{server}}.",
+		"versions_offline": "Game v{{game}} · server offline."
+	},
+	"fail": {
+		"no_renderer": "This browser has neither WebGPU nor WebGL2. RareIcon needs one of them: Chrome or Edge 113+, Safari 26+, or Firefox 141+.",
+		"module_http": "The game module did not download: HTTP {{status}}.",
+		"manifest_http": "The game build manifest is missing: HTTP {{status}}.",
+		"manifest_stale": "This copy of the game (v{{version}}) is out of date and cannot start: its build.json has no {{missing}}. Rebuild it with apps/rareicon/game/wasm.sh, or play at rareicon.com/play.",
+		"mismatch": "This game (v{{client_version}}, protocol {{client_protocol}}) and the server (v{{server_version}}, protocol {{server_protocol}}) are on different releases.",
+		"mismatch_reload": "{{mismatch}} Reload once both are updated, or play Offline.",
+		"stopped": "RareIcon stopped while starting: {{detail}} — the browser console has the reason.",
+		"did_not_start": "RareIcon did not start: {{error}}",
+		"retry_webgpu": "Reloading will try WebGPU again."
+	}
+}

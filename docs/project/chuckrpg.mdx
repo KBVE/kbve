@@ -1,6 +1,6 @@
 ---
-title: ChuckRPG — Open World RPG Backend API
-description: Rust Axum backend for ChuckRPG, an Unreal open-world multiplayer RPG — serves the website, game API, and signed itch.io desktop downloads.
+title: ChuckRPG — the chuckrpg.com site and downloads
+description: chuckrpg.com, the site for ChuckRPG, an Unreal open-world multiplayer RPG. An Astro build served by its own axum, which also resolves signed itch.io desktop downloads.
 sem: 1
 sidebar:
     label: ChuckRPG
@@ -13,15 +13,15 @@ pipeline: docker
 app_name: chuckrpg-web
 version: "0.6.35"
 source_path: apps/chuckrpg/web
-version_toml: apps/chuckrpg/web/version.toml
+version_toml: apps/chuckrpg/web/server/version.toml
 version_target: apps/chuckrpg/web/server/Cargo.toml
-runner: ubuntu-latest
+runner: arc-runner-set
 image: ghcr.io/kbve/kbve/chuckrpg-web
-deployment_yaml: apps/kube/chuckrpg/manifest/deployment.yaml
-has_test: true
+deployment_yaml: kube/chuckrpg/manifests/deployment.yaml
+has_test: false
 author: h0lybyte
 license: KBVE
-status: beta
+status: active
 kube:
     stack: agones
     environment: beta
@@ -37,47 +37,43 @@ next: false
 jsonld:
     faq:
         - question: What is ChuckRPG?
-          answer: ChuckRPG is an open-world multiplayer RPG powered by Unreal Engine with OWS (Open World Server) as its game backend.
-        - question: What does the chuckrpg-web service do?
-          answer: It is the Rust Axum API service that serves the ChuckRPG website, game API, and resolves signed itch.io desktop downloads via the shared jedi itch client.
+          answer: ChuckRPG is an open-world multiplayer RPG powered by Unreal Engine. Its game backend is ROWS, the Rust Open World Server, with game servers run as an Agones fleet per tenant.
+        - question: What does chuckrpg-web do?
+          answer: It serves the chuckrpg.com Astro site and resolves signed itch.io desktop downloads through the shared jedi itch client. The game itself (the Unreal client and its ROWS backend) is not part of it.
         - question: How do desktop downloads work?
           answer: A request to /downloads/{platform} redirects to the signed itch.io URL, while /api/downloads exposes the live per-platform build state the web consumes.
 bento:
-    badge: game · api · unreal
-    title: Open-world RPG backend
+    badge: game · web · unreal
+    title: Open-world RPG site
     accent: ChuckRPG
     lede: >-
-        An Unreal Engine open-world multiplayer RPG on the OWS game backend. This
-        page tracks chuckrpg-web — the Rust Axum service that serves the website,
-        game API, and signed itch.io desktop downloads.
+        An Unreal Engine open-world multiplayer RPG on the ROWS game backend. This
+        page tracks chuckrpg-web: the chuckrpg.com site in apps/chuckrpg/web, served
+        by its own axum, which also hands out signed itch.io desktop downloads.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/chuckrpg/web
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
         - label: Features
           href: "#features"
     aside:
         icon: server
-        title: One Axum service, three jobs
+        title: One Axum service, two jobs
         body: >-
-            chuckrpg-web serves the ChuckRPG web frontend, the backend game API,
-            and resolves signed itch.io desktop downloads through the shared
+            chuckrpg-web serves the Astro build of chuckrpg.com and resolves signed
+            itch.io desktop downloads through the shared
             <a href="/project/jedi-crate/">jedi</a> itch client.
         points:
-            - <strong>Website + API</strong> — askama-rendered web plus the game API.
+            - <strong>Website</strong> — the Starlight site, with Supabase sign-in.
             - <strong>Downloads</strong> — signed per-platform itch.io redirects.
     stats:
         - { label: App, value: chuckrpg-web, icon: server }
         - { label: Language, value: Rust, icon: rust }
-        - { label: Image, value: kbve/chuckrpg, icon: box }
-        - { label: Status, value: beta, icon: activity }
+        - { label: Image, value: chuckrpg-web, icon: box }
+        - { label: Status, value: active, icon: activity }
     features:
-        - title: Website + game API
+        - title: The website
           icon: server
-          body: Serves the ChuckRPG web frontend and the backend game API from one Axum service.
+          body: Serves the Astro build of chuckrpg.com, precompressed, with its own 404 page.
         - title: Signed itch.io downloads
           icon: key
           body: <code>/downloads/{platform}</code> redirects to the signed itch URL for the requested platform via the shared jedi itch client.
@@ -99,17 +95,29 @@ bento:
             GET /api/downloads          -> JSON per-platform build state
             GET /health                 -> liveness
     related:
-        - title: RentEarth API
-          href: /project/axum-rentearth/
-          copy: Sibling Axum download backend with the same route shape.
+        - title: RentEarth
+          href: /project/rentearth/
+          copy: The rentearth.com site, built the same way.
           icon: server
         - title: jedi
           href: /project/jedi-crate/
           copy: Shared Rust crate providing the itch.io signing client.
           icon: key
+        - title: ROWS
+          href: /project/rows/
+          copy: The Rust Open World Server the game itself runs against.
+          icon: server
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

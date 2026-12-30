@@ -1,0 +1,68 @@
+---
+title: Copper Boots
+template: splash
+description: |
+    Minecraft Copper Boots: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Boots
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 961
+    ref: copper_boots
+    slug: copper-boots
+    content_rev: 1
+    display_name: Copper Boots
+    category: armor
+    rarity: common
+    stack_size: 1
+    max_durability: 143
+    tier: copper
+    equipment:
+        slot: feet
+        armor_points: 1
+        toughness: 0
+        knockback_resistance: 0
+    enchants:
+        allowed:
+            - binding_curse
+            - blast_protection
+            - depth_strider
+            - feather_falling
+            - fire_protection
+            - frost_walker
+            - mending
+            - projectile_protection
+            - protection
+            - soul_speed
+            - thorns
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            Copper boots are the foot piece of the copper armor set, made from four copper ingots. They give 1 armor point, the same as leather or golden boots, but with 143 durability they outlast both. Boots open up Feather Falling against fall damage, Depth Strider and Frost Walker for water, and Soul Speed for soul sand, alongside the common protection enchantments.
+        lore: |
+            Light on the foot, tough on the road.
+    faq:
+        -   question: How do I craft copper boots?
+            answer: |
+                Put four copper ingots on a crafting table in two pairs: one in each outer slot of the middle row and one in each outer slot of the bottom row.
+        -   question: How do copper boots compare with leather and golden boots?
+            answer: |
+                All three give 1 armor point, with no toughness or knockback resistance. Copper boots win on durability at 143.
+        -   question: Which enchantments are special to boots?
+            answer: |
+                Feather Falling, Depth Strider, Frost Walker and Soul Speed. Frost Walker and Soul Speed are applied at an anvil, and Depth Strider and Frost Walker cannot be combined.
+        -   question: Can mobs drop copper boots?
+            answer: |
+                Zombies, husks, skeletons, strays and bogged sometimes spawn wearing copper armor and drop their boots with about an 8.5% chance, higher with Looting. They are usually badly damaged and may be enchanted.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

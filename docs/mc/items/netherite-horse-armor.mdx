@@ -1,0 +1,52 @@
+---
+title: Netherite Horse Armor
+template: splash
+description: |
+    Minecraft Netherite Horse Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Netherite Horse Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1259
+    ref: netherite_horse_armor
+    slug: netherite-horse-armor
+    content_rev: 1
+    display_name: Netherite Horse Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: netherite
+    equipment:
+        slot: ''
+        armor_points: 19
+        toughness: 3
+        knockback_resistance: 1
+    tags: []
+    about:
+        description: |
+            Netherite horse armor is the strongest horse armor, giving 19 armor points, 3 toughness and 10% knockback resistance. It is made at a smithing table by upgrading diamond horse armor with a netherite ingot and a netherite upgrade template. Only adult horses and zombie horses can wear it. It has no durability, so a single piece lasts indefinitely.
+        lore: |
+            Forged in the Nether, worn by something that does not mind the weight.
+    faq:
+        -   question: How do I make netherite horse armor?
+            answer: |
+                Combine diamond horse armor, a netherite ingot and a netherite upgrade template at a smithing table.
+        -   question: Which mounts can wear it?
+            answer: |
+                Only adult horses and zombie horses. Baby horses, donkeys, mules and skeleton horses cannot be armored.
+        -   question: Does it wear out?
+            answer: |
+                No. Horse armor has no durability, so it only goes away if destroyed some other way.
+        -   question: How do I take it off?
+            answer: |
+                Remove it from the horse's armor slot, or use shears on the horse. If the horse dies, the armor drops along with its other loot.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

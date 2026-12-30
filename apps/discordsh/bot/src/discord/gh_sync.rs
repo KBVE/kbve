@@ -164,7 +164,11 @@ async fn run_loop(
 ) {
     let routes: Arc<RwLock<RoutingTable>> = Arc::new(RwLock::new(RoutingTable::default()));
 
-    if backfill_on_start_enabled() {
+    let purge = purge_repos();
+    if !purge.is_empty() {
+        let (store, http) = (store.clone(), http.clone());
+        tokio::spawn(async move { purge_threads(&store, &http, &purge).await });
+    } else if backfill_on_start_enabled() {
         backfill_closed_threads(&store, &http).await;
     }
 
@@ -285,6 +289,16 @@ async fn refresh_routes(
         }
     }
 
+    for (key, r) in crate::discord::gitlab::routes() {
+        new_map.insert(
+            key.clone(),
+            Route {
+                guild_id: r.guild_id,
+                forum_channel_id: r.forum_channel_id,
+            },
+        );
+    }
+
     let total_routes = new_map.len();
     let mut guard = routes.write().await;
     guard.map = new_map;
@@ -390,23 +404,16 @@ async fn dispatch(
                 );
                 return Ok(());
             }
+            let issue = thread_for_activity(store, http, route, issue).await?;
             post_into_thread(http, &issue, ev).await
         }
-        "closed" => {
-            post_into_thread(http, &issue, ev).await?;
-            set_thread_archived(http, &issue, true).await;
-            Ok(())
-        }
+        "closed" | "deleted" | "transferred" => delete_thread(store, http, &issue).await,
         "reopened" => {
-            set_thread_archived(http, &issue, false).await;
+            let issue = thread_for_activity(store, http, route, issue).await?;
             post_into_thread(http, &issue, ev).await
-        }
-        "deleted" | "transferred" => {
-            post_into_thread(http, &issue, ev).await?;
-            set_thread_archived(http, &issue, true).await;
-            Ok(())
         }
         "labeled" | "assigned" | "unassigned" | "unlabeled" | "edited" | "renamed" => {
+            let issue = thread_for_activity(store, http, route, issue).await?;
             post_into_thread(http, &issue, ev).await
         }
         _ => {
@@ -424,15 +431,24 @@ async fn dispatch(
 /// gh.comment_mirror originated from the reverse-sync path; re-posting it would
 /// duplicate the user's own thread reply. Fails open (posts) on lookup error.
 async fn comment_is_mirrored(store: &Arc<GithubStore>, ev: &UndeliveredEvent) -> bool {
-    let Some(comment_id) = ev
-        .payload
-        .get("comment")
-        .and_then(|c| c.get("id"))
-        .and_then(|id| id.as_i64())
-    else {
+    let comment = ev.payload.get("comment");
+    if crate::discord::gitlab::is_gitlab(&ev.owner, &ev.repo)
+        && let Some(notes) = crate::discord::gitlab::GitlabClient::from_env()
+        && let Some(me) = notes.username().await
+        && comment
+            .and_then(|c| c.pointer("/user/login"))
+            .and_then(|l| l.as_str())
+            == Some(me)
+    {
+        return true;
+    }
+    let Some(comment_id) = comment.and_then(|c| c.get("id")).and_then(|id| id.as_i64()) else {
         return false;
     };
-    match store.is_github_comment_mirrored(comment_id).await {
+    match store
+        .is_comment_mirrored(&ev.owner, &ev.repo, comment_id)
+        .await
+    {
         Ok(mirrored) => mirrored,
         Err(e) => {
             warn!(error = %e, comment_id, "gh sync: echo-guard lookup failed, posting anyway");
@@ -455,6 +471,68 @@ fn backfill_on_start_enabled() -> bool {
     )
 }
 
+/// `GH_SYNC_PURGE_REPOS=owner/repo[,...]`: repos whose every forum thread is deleted, once.
+fn purge_repos() -> Vec<(String, String)> {
+    std::env::var("GH_SYNC_PURGE_REPOS")
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(parse_owner_repo)
+        .collect()
+}
+
+fn purged(purge: &[(String, String)], issue: &CachedIssue) -> bool {
+    issue.discord_thread_id.is_some()
+        && purge.iter().any(|(o, r)| {
+            o.eq_ignore_ascii_case(&issue.owner) && r.eq_ignore_ascii_case(&issue.repo)
+        })
+}
+
+/// Deletes and unlinks the threads of every purge repo's issues. Unlinking is what
+/// moves the closed-thread listing on, so a restart resumes where it stopped.
+async fn purge_threads(
+    store: &Arc<GithubStore>,
+    http: &Arc<serenity::Http>,
+    purge: &[(String, String)],
+) {
+    const PACE: Duration = Duration::from_millis(500);
+    warn!(repos = ?purge, "gh sync: PURGE running — deleting these repos' threads; unset GH_SYNC_PURGE_REPOS after it completes");
+    let mut deleted = 0u32;
+    loop {
+        let batch: Vec<CachedIssue> = match store.list_closed_issue_threads_page(2000, 0).await {
+            Ok(rows) => rows.into_iter().filter(|i| purged(purge, i)).collect(),
+            Err(e) => {
+                warn!(error = %e, "gh sync: purge listing failed, stopping");
+                return;
+            }
+        };
+        let mut open = Vec::new();
+        for (owner, repo) in purge {
+            match store.list_open(owner, repo, 500).await {
+                Ok(rows) => open.extend(rows.into_iter().filter(|i| purged(purge, i))),
+                Err(e) => warn!(error = %e, owner, repo, "gh sync: purge open listing failed"),
+            }
+        }
+        if batch.is_empty() && open.is_empty() {
+            break;
+        }
+        for issue in batch.iter().chain(open.iter()) {
+            match delete_thread(store, http, issue).await {
+                Ok(()) => deleted += 1,
+                Err(e) => {
+                    warn!(error = %e, number = issue.number, "gh sync: purge delete failed, stopping");
+                    return;
+                }
+            }
+            tokio::time::sleep(PACE).await;
+        }
+        info!(deleted, "gh sync: purge batch done");
+    }
+    warn!(
+        deleted,
+        "gh sync: PURGE complete — unset GH_SYNC_PURGE_REPOS"
+    );
+}
+
 /// One-shot reverse-sync reconcile run at worker start when
 /// `GH_SYNC_BACKFILL_ON_START` is set. Archives (and locks, if
 /// `GH_SYNC_LOCK_ON_CLOSE`) the threads of issues that are already closed —
@@ -463,32 +541,41 @@ fn backfill_on_start_enabled() -> bool {
 /// env after a clean run so a restart does not re-archive a thread a human has
 /// since manually reopened.
 async fn backfill_closed_threads(store: &Arc<GithubStore>, http: &Arc<serenity::Http>) {
-    const CAP: u32 = 1000;
-    let rows = match store.list_closed_issue_threads(CAP).await {
-        Ok(r) => r,
-        Err(e) => {
-            warn!(error = %e, "gh sync: backfill list_closed_issue_threads failed");
-            return;
+    // The function returns at most 2000 rows a page; a larger PAGE would end
+    // the walk after one short-looking page.
+    const PAGE: u32 = 1000;
+    const _: () = assert!(PAGE <= 2000);
+    let mut offset = 0;
+    loop {
+        let rows = match store.list_closed_issue_threads_page(PAGE, offset).await {
+            Ok(r) => r,
+            Err(e) => {
+                warn!(error = %e, offset, "gh sync: backfill list_closed_issue_threads failed");
+                return;
+            }
+        };
+        if rows.is_empty() {
+            break;
         }
-    };
-    if rows.is_empty() {
+        if offset == 0 {
+            warn!(
+                "gh sync: BACKFILL running — archiving closed-issue threads; unset GH_SYNC_BACKFILL_ON_START after this completes"
+            );
+        }
+        for issue in &rows {
+            set_thread_archived(http, issue, true).await;
+        }
+        offset += rows.len() as u32;
+        info!(attempted = offset, "gh sync: backfill page done");
+        if (rows.len() as u32) < PAGE {
+            break;
+        }
+    }
+    if offset == 0 {
         info!("gh sync: backfill — no closed-issue threads to reconcile");
-        return;
+    } else {
+        info!(attempted = offset, "gh sync: backfill complete");
     }
-    warn!(
-        count = rows.len(),
-        "gh sync: BACKFILL running — archiving closed-issue threads; unset GH_SYNC_BACKFILL_ON_START after this completes"
-    );
-    for issue in &rows {
-        set_thread_archived(http, issue, true).await;
-    }
-    if rows.len() as u32 == CAP {
-        warn!(
-            cap = CAP,
-            "gh sync: backfill hit cap — more closed threads may remain, rerun"
-        );
-    }
-    info!(archived = rows.len(), "gh sync: backfill complete");
 }
 
 /// Mirror GitHub issue state onto the forum thread (close→archive[+lock],
@@ -555,6 +642,54 @@ async fn edit_thread_step(
             false
         }
     }
+}
+
+/// An open issue with no thread gets one before its activity is posted; a closed one does not.
+async fn thread_for_activity(
+    store: &Arc<GithubStore>,
+    http: &Arc<serenity::Http>,
+    route: &Route,
+    issue: CachedIssue,
+) -> Result<CachedIssue, DispatchError> {
+    if issue.discord_thread_id.is_some() || issue.state != "open" {
+        return Ok(issue);
+    }
+    ensure_thread(store, http, route, &issue).await?;
+    Ok(store
+        .get_issue(&issue.owner, &issue.repo, issue.number)
+        .await?
+        .unwrap_or(issue))
+}
+
+/// A closed issue's thread is deleted, not archived, and the link cleared so a reopen starts fresh.
+async fn delete_thread(
+    store: &Arc<GithubStore>,
+    http: &Arc<serenity::Http>,
+    issue: &CachedIssue,
+) -> Result<(), DispatchError> {
+    let Some(thread_id) = issue.discord_thread_id else {
+        return Ok(());
+    };
+    match serenity::ChannelId::new(thread_id as u64)
+        .delete(&**http)
+        .await
+    {
+        Ok(_) => {}
+        Err(serenity::Error::Http(e))
+            if e.status_code() == Some(serenity::StatusCode::NOT_FOUND) => {}
+        Err(e) => return Err(e.into()),
+    }
+    store
+        .clear_discord_thread(&issue.owner, &issue.repo, issue.number)
+        .await?;
+    info!(
+        owner = %issue.owner,
+        repo = %issue.repo,
+        number = issue.number,
+        thread = thread_id,
+        "gh sync: issue closed, thread deleted"
+    );
+    Ok(())
 }
 
 async fn ensure_thread(
@@ -690,6 +825,23 @@ fn truncate(s: &str, max: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn cached(owner: &str, repo: &str, thread: Option<i64>) -> CachedIssue {
+        serde_json::from_value(serde_json::json!({
+            "owner": owner, "repo": repo, "number": 1, "title": "t", "state": "closed",
+            "html_url": "u", "github_created_at": "x", "github_updated_at": "x", "synced_at": "x",
+            "discord_thread_id": thread,
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn purge_takes_only_the_named_repos_threads() {
+        let purge = vec![("KBVE".to_owned(), "kbve".to_owned())];
+        assert!(purged(&purge, &cached("kbve", "KBVE", Some(5))));
+        assert!(!purged(&purge, &cached("KBVE", "kbve", None)));
+        assert!(!purged(&purge, &cached("kbve", "workspace", Some(5))));
+    }
 
     #[test]
     fn parse_owner_repo_basic() {

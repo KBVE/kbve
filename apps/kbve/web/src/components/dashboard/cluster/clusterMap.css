@@ -1,0 +1,683 @@
+.cmap {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 380px;
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 0;
+	min-height: min(78vh, 900px);
+	border: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.2));
+	border-radius: 18px;
+	overflow: hidden;
+	background:
+		radial-gradient(
+			circle at 42% 48%,
+			color-mix(in srgb, var(--dash-cat-cyan) 9%, transparent),
+			transparent 55%
+		),
+		var(--color-bg-sunken, transparent);
+}
+
+.cmap__totals {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 18px;
+	margin: 0;
+	padding: 8px 16px;
+	border-bottom: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.2));
+	background: color-mix(in srgb, var(--color-bg, #000) 55%, transparent);
+	font-size: 0.78rem;
+}
+
+.cmap__totals > div {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.cmap__totals dt {
+	color: var(--sl-color-gray-3);
+}
+
+.cmap__totals dd {
+	margin: 0;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap__totals [data-tone='warn'] dd {
+	color: var(--kbve-status-warning);
+}
+
+.cmap__totals [data-tone='bad'] dd {
+	color: var(--kbve-status-critical);
+}
+
+.cmap__stage {
+	position: relative;
+	min-height: 520px;
+}
+
+.cmap__stage canvas {
+	touch-action: none;
+}
+
+.cmap__msg,
+.cmap__bar,
+.cmap__foot {
+	position: absolute;
+	margin: 0;
+	font-size: 0.8rem;
+}
+
+.cmap__bar,
+.cmap__foot {
+	z-index: 30;
+	display: flex;
+	gap: 8px;
+	pointer-events: none;
+}
+
+.cmap__bar > *,
+.cmap__foot > * {
+	pointer-events: auto;
+}
+
+.cmap__bar {
+	top: 12px;
+	left: 12px;
+	right: 12px;
+	align-items: flex-start;
+}
+
+.cmap__foot {
+	bottom: 12px;
+	left: 16px;
+	right: 16px;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	column-gap: 12px;
+}
+
+.cmap__foot p {
+	margin: 0;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.cmap__msg {
+	inset: 0;
+	display: grid;
+	place-items: center;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap__msg--err,
+.cmap__stale {
+	color: var(--kbve-status-critical);
+}
+
+.cmap__hint {
+	margin-left: auto;
+	text-align: right;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap__crumbs {
+	flex: 0 1 auto;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 6px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--color-bg, #000) 70%, transparent);
+	backdrop-filter: blur(6px);
+}
+
+.cmap__crumbs > * {
+	flex: none;
+}
+
+.cmap__crumbs button {
+	all: unset;
+	cursor: pointer;
+	padding: 2px 6px;
+	border-radius: 6px;
+	color: var(--sl-color-gray-2);
+}
+
+.cmap__crumbs > [title] {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cmap__crumbs button:hover,
+.cmap__crumbs button:focus-visible {
+	background: color-mix(in srgb, var(--dash-cat-cyan) 18%, transparent);
+	outline: none;
+}
+
+.cmap__crumbs [aria-current] {
+	color: var(--sl-color-white);
+	font-weight: 600;
+}
+
+.cmap__mode {
+	flex: none;
+	margin-left: auto;
+	padding: 4px 10px;
+	border: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.2));
+	border-radius: 10px;
+	font: inherit;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+	background: color-mix(in srgb, var(--color-bg, #000) 70%, transparent);
+	cursor: pointer;
+}
+
+.cmap__mode:hover,
+.cmap__mode:focus-visible {
+	background: color-mix(in srgb, var(--dash-cat-cyan) 18%, transparent);
+	outline: none;
+}
+
+.cmap__table {
+	overflow: auto;
+	max-height: min(78vh, 900px);
+	padding: 56px 16px 44px;
+}
+
+.cmap__panel {
+	overflow-y: auto;
+	max-height: min(78vh, 900px);
+	padding: 18px 18px 24px;
+	border-left: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.2));
+	background: color-mix(in srgb, var(--color-bg, #000) 55%, transparent);
+	font-size: 0.86rem;
+}
+
+.cmap-h {
+	margin: 0 0 12px;
+	font-size: 1.15rem;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.cmap-h small {
+	font-size: 0.75rem;
+	font-weight: 400;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-h3 {
+	margin: 18px 0 8px;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-muted {
+	margin: 4px 0;
+	color: var(--sl-color-gray-3);
+	font-size: 0.8rem;
+}
+
+.cmap-stats {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.cmap-stat {
+	display: flex;
+	flex-direction: column;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--sl-color-gray-5, #333) 45%, transparent);
+}
+
+.cmap-stat__label {
+	font-size: 0.7rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-stat__value {
+	font-size: 1.05rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap-stat__sub {
+	font-size: 0.7rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-meters {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 12px;
+	margin: 10px 0;
+	align-items: center;
+}
+
+.cmap-meters dt {
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-meters dd {
+	margin: 0;
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap-bar {
+	height: 5px;
+	margin-top: 3px;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--sl-color-gray-5, #333) 70%, transparent);
+	overflow: hidden;
+}
+
+.cmap-bar__fill {
+	display: block;
+	height: 100%;
+	background: var(--dash-cat-cyan);
+}
+
+.cmap-bar__fill[data-high] {
+	background: var(--kbve-status-warning);
+}
+
+.cmap-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap-table th,
+.cmap-table td {
+	padding: 4px 4px;
+	text-align: right;
+	border-bottom: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.15));
+	font-size: 0.8rem;
+}
+
+.cmap-table thead th {
+	font-size: 0.7rem;
+	font-weight: 500;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-table th[scope='row'],
+.cmap-table thead th:first-child {
+	text-align: left;
+}
+
+.cmap-table th[scope='row'] button {
+	all: unset;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: baseline;
+	gap: 6px;
+	max-width: 190px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cmap-table th[scope='row'] button:hover,
+.cmap-table th[scope='row'] button:focus-visible {
+	color: var(--dash-cat-cyan);
+	outline: none;
+}
+
+.cmap-table small {
+	color: var(--sl-color-gray-3);
+	font-weight: 400;
+}
+
+.cmap-dot {
+	flex: none;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--dash-cat-gray);
+	align-self: center;
+}
+
+[data-health='ok'] > * > .cmap-dot,
+[data-health='ok'] > .cmap-dot,
+[data-health='ok'] button .cmap-dot {
+	background: var(--kbve-status-healthy);
+}
+
+[data-health='warn'] > .cmap-dot,
+[data-health='warn'] button .cmap-dot {
+	background: var(--kbve-status-warning);
+}
+
+[data-health='bad'] > .cmap-dot,
+[data-health='bad'] button .cmap-dot {
+	background: var(--kbve-status-critical);
+}
+
+.cmap-peers,
+.cmap-pods {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 4px;
+}
+
+.cmap-peers li,
+.cmap-pods li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap-peers li span:last-child {
+	margin-left: auto;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-pods code {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 0.72rem;
+}
+
+.cmap-links {
+	display: flex;
+	gap: 12px;
+	margin: 10px 0 0;
+}
+
+.cmap-links a {
+	color: var(--dash-cat-cyan);
+	text-decoration: none;
+}
+
+.cmap-links a:hover {
+	text-decoration: underline;
+}
+
+.cmap-spark {
+	margin: 12px 0 0;
+}
+
+.cmap-spark figcaption {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	font-size: 0.75rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-spark figcaption b {
+	color: var(--sl-color-white);
+	font-variant-numeric: tabular-nums;
+}
+
+.cmap-spark figcaption small {
+	margin-left: auto;
+}
+
+.cmap-spark svg {
+	width: 100%;
+	height: 46px;
+	display: block;
+}
+
+.cmap-spark__line {
+	fill: none;
+	stroke: var(--dash-cat-emerald);
+	stroke-width: 1.4;
+	vector-effect: non-scaling-stroke;
+}
+
+.cmap-spark__area {
+	fill: color-mix(in srgb, var(--dash-cat-emerald) 16%, transparent);
+}
+
+.cmap-label {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 1px 6px;
+	border-radius: 6px;
+	font-size: 11px;
+	line-height: 1.25;
+	white-space: nowrap;
+	color: var(--sl-color-gray-2);
+	background: color-mix(in srgb, var(--color-bg, #000) 62%, transparent);
+	user-select: none;
+}
+
+.cmap-label small {
+	font-size: 9.5px;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-label--node {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	background: none;
+}
+
+.cmap-label.is-lit {
+	color: var(--sl-color-white);
+	box-shadow: 0 0 0 1px
+		color-mix(in srgb, var(--dash-cat-cyan) 50%, transparent);
+}
+
+@media (max-width: 960px) {
+	.cmap {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.cmap__stage {
+		min-width: 0;
+		min-height: 60vh;
+	}
+
+	.cmap__table {
+		max-height: none;
+	}
+
+	.cmap__panel {
+		max-height: none;
+		border-left: 0;
+		border-top: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.2));
+	}
+}
+
+.cmap-error {
+	margin: 0 0 10px;
+	padding: 8px 10px;
+	border-radius: 8px;
+	color: var(--kbve-status-critical);
+	background: color-mix(in srgb, var(--kbve-status-critical) 10%, transparent);
+}
+
+.cmap-alerts,
+.cmap-apps,
+.cmap-app__history {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+
+.cmap-alerts li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 8px;
+}
+
+.cmap-alerts li small {
+	flex-basis: 100%;
+	padding-left: 15px;
+	color: var(--sl-color-gray-3);
+	overflow-wrap: anywhere;
+}
+
+.cmap-alerts__sev {
+	margin-left: auto;
+	font-size: 0.72rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-alerts [data-severity] > .cmap-dot {
+	background: var(--kbve-status-info);
+}
+
+.cmap-alerts [data-severity='warning'] > .cmap-dot {
+	background: var(--kbve-status-warning);
+}
+
+.cmap-alerts [data-severity='critical'] > .cmap-dot,
+.cmap-alerts [data-severity='error'] > .cmap-dot {
+	background: var(--kbve-status-critical);
+}
+
+.cmap-apps > li {
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--sl-color-gray-5, #333) 35%, transparent);
+}
+
+.cmap-app__head {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cmap-app__head a {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cmap-app__head a:hover,
+.cmap-app__head a:focus-visible {
+	color: var(--dash-cat-cyan);
+}
+
+.cmap-app__state {
+	margin-left: auto;
+	flex: none;
+	font-size: 0.72rem;
+	color: var(--sl-color-gray-3);
+}
+
+[data-health='warn'] > .cmap-app__head > .cmap-dot {
+	background: var(--kbve-status-warning);
+}
+
+[data-health='bad'] > .cmap-app__head > .cmap-dot {
+	background: var(--kbve-status-critical);
+}
+
+[data-health='ok'] > .cmap-app__head > .cmap-dot {
+	background: var(--kbve-status-healthy);
+}
+
+.cmap-app__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	margin: 4px 0 0 15px;
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cmap-app__stall {
+	color: var(--kbve-status-warning);
+}
+
+.cmap-app__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 8px 0 0 15px;
+}
+
+.cmap-app__actions button,
+.cmap-app__history button {
+	padding: 2px 8px;
+	border: 1px solid var(--sl-color-hairline, rgb(127 127 127 / 0.3));
+	border-radius: 8px;
+	font: inherit;
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-2);
+	background: transparent;
+	cursor: pointer;
+}
+
+.cmap-app__actions button:hover:not(:disabled),
+.cmap-app__history button:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--dash-cat-cyan) 18%, transparent);
+}
+
+.cmap-app__actions button:disabled,
+.cmap-app__history button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+.cmap-app__history {
+	margin: 8px 0 0 15px;
+}
+
+.cmap-app__history li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.cmap-app__history button {
+	margin-left: auto;
+}
+
+.cmap-app__history button[data-armed] {
+	border-color: var(--kbve-status-critical);
+	color: var(--kbve-status-critical);
+}
+
+.cmap-apps .cmap-error,
+.cmap-apps .cmap-muted {
+	margin: 6px 0 0 15px;
+}
+
+.cmap-pod {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	color: inherit;
+	text-decoration: none;
+}
+
+.cmap-pod:hover code {
+	color: var(--dash-cat-cyan);
+}
+
+.cmap [data-errors] {
+	color: var(--kbve-status-critical);
+}

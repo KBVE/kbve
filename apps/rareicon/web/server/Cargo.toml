@@ -1,0 +1,33 @@
+[package]
+name = "rareicon-web"
+description = "Serves the RareIcon website: the Astro build output and nothing else."
+version = "0.1.54"
+authors = ["kbve", "h0lybyte"]
+edition.workspace = true
+# Not the workspace MIT: RareIcon is proprietary, terms at https://kbve.com/legal/.
+license-file = "../../LICENSE.md"
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Deliberately short. The KBVE tree's axum-rareicon reached for the `kbve`
+# crate to get its static router, and paid for it in diesel, reqwest, argon2
+# and jsonwebtoken -- a database driver and a password hasher linked into a
+# process that hands out HTML. The router it wanted is two hundred lines, and
+# they are in src/static_site.rs.
+[dependencies]
+anyhow = { workspace = true }
+axum = { workspace = true, features = ["default"] }
+num_cpus = { workspace = true }
+serde_json = { workspace = true }
+socket2 = { workspace = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "signal", "net"] }
+tower = { workspace = true, features = ["util", "timeout", "load-shed", "limit"] }
+tower-http = { workspace = true, features = ["fs", "trace", "cors", "set-header", "limit"] }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+
+[dev-dependencies]
+http-body-util = { workspace = true }
+serial_test = { workspace = true }
+tower = { workspace = true, features = ["util"] }

@@ -1,0 +1,39 @@
+---
+title: Stripy pirate shirt (blue) | OSRS Price Data
+template: splash
+description: "Stripy pirate shirt (blue): A sea worthy shirt.. High alch: 180 GP, GE limit: 150."
+osrs:
+  id: 7128
+  name: Stripy pirate shirt (blue)
+  slug: stripy-pirate-shirt-blue
+  examine: A sea worthy shirt.
+  members: true
+  icon: Stripy pirate shirt (blue).png
+  value: 300
+  lowalch: 120
+  highalch: 180
+  limit: 150
+  about: "Stripy pirate shirt (blue) is a members-only item in Old School RuneScape. High alchemy value: 180 coins. Grand Exchange buy limit: 150 per 4 hours."
+  material:
+    type: cloth
+    tier: low
+  properties:
+    release_date: "2004-07-26"
+    options:
+      - Wear
+      - Examine
+    worn_options:
+      - Remove
+  equipment:
+    slot: body
+    tradeable: true
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

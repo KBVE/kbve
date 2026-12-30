@@ -1,0 +1,15 @@
+<script>
+	import { KEEP_MS, liveElsewhere, readNow } from './now';
+
+	const n = readNow();
+	// A reel track (`torrent/index`) stays on the jukebox page; elsewhere the strip
+	// only works it while it plays in another window.
+	const reel = !!n && n.id.includes('/');
+	if (
+		n &&
+		Date.now() - n.when < KEEP_MS &&
+		(!reel || liveElsewhere(n)) &&
+		!document.querySelector('[data-jukebox]')
+	)
+		void import('./mini').then((m) => m.mount(n));
+</script>

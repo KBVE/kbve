@@ -1,0 +1,68 @@
+---
+title: Armadillo
+template: splash
+description: |
+    Minecraft Armadillo: vanilla 1.21.11 mob record.
+sidebar:
+    label: Armadillo
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 4
+    ref: armadillo
+    slug: armadillo
+    display_name: Armadillo
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 12
+        max: 12
+    movement_speed: 0.14
+    width: 0.7
+    height: 0.65
+    spawn_biomes:
+        - badlands
+        - eroded_badlands
+        - savanna
+        - savanna_plateau
+        - windswept_savanna
+        - wooded_badlands
+    spawn_egg: armadillo_spawn_egg
+    usable_items:
+        - spider_eye
+        - lead
+        - brush
+        - name_tag
+    tags:
+        - animal
+    about:
+        description: |
+            The armadillo is a shy, slow animal of badlands and savanna country. When it is hurt, or when undead or a sprinting player comes close, it rolls into an armored ball and takes less damage until the threat passes. It is harmless to players and keeps spiders at a distance. Its scutes are the reason to seek it out, since it sheds them over time and you can brush more off it.
+        lore: |
+            A tiny fortress that rolls shut at the first sign of trouble.
+    faq:
+        -   question: Where can I find armadillos?
+            answer: |
+                Look in badlands and savanna biomes, including eroded badlands, wooded badlands, savanna plateau and windswept savanna.
+        -   question: How do I get armadillo scutes?
+            answer: |
+                Wait, since it sheds one every several minutes, or use a brush on it. Each brushing wears the brush down, so a fresh brush gets you only a few scutes.
+        -   question: How do I breed or lure an armadillo?
+            answer: |
+                Spider eyes tempt it and breed it. You can also use a lead to lead it around.
+        -   question: Why does the armadillo curl up?
+            answer: |
+                It rolls up when it is hurt, or when undead mobs or players who are sprinting or riding something are near. It unrolls once it has sensed no threat for a few seconds.
+    wiki:
+        url: https://minecraft.wiki/w/Armadillo?oldid=3307242
+        revision_id: 3307242
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

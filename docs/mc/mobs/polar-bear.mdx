@@ -1,0 +1,96 @@
+---
+title: Polar Bear
+template: splash
+description: |
+    Minecraft Polar Bear: vanilla 1.21.11 mob record.
+sidebar:
+    label: Polar Bear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 104
+    ref: polar_bear
+    slug: polar-bear
+    display_name: Polar Bear
+    kind: neutral
+    behavior: Neutral (adult) Passive (baby) Hostile (adults near babies)
+    max_health:
+        min: 30
+        max: 30
+    attacks:
+        -   kind: adults only
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+    movement_speed: 0.25
+    knockback_resistance: 0.6
+    width: 1.4
+    height: 1.4
+    spawn_biomes:
+        - snowy_plains
+        - ice_spikes
+        - frozen_ocean
+        - deep_frozen_ocean
+    spawn_egg: polar_bear_spawn_egg
+    drops:
+        -   ref: cod
+            count:
+                min: 0
+                max: 2
+            condition: not killed while on fire
+        -   ref: cooked_cod
+            count:
+                min: 0
+                max: 2
+            condition: killed while on fire
+        -   ref: salmon
+            count:
+                min: 0
+                max: 2
+            condition: not killed while on fire
+        -   ref: cooked_salmon
+            count:
+                min: 0
+                max: 2
+            condition: killed while on fire
+    usable_items:
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            Polar bears are large, white predators of snowy plains, ice spikes and frozen oceans. Adults are neutral and leave you alone, but they turn aggressive if you harm them or wander near their cubs. They are strong, so treat a charge seriously. When killed they may drop raw cod or raw salmon, and they can be led around with a lead.
+        lore: |
+            A white mountain that naps on ice and defends its cub without mercy.
+    faq:
+        -   question: Where do polar bears spawn?
+            answer: |
+                They appear in snowy plains, ice spikes, and frozen and deep frozen oceans. Look near ice and water for them.
+        -   question: Why is a polar bear attacking me?
+            answer: |
+                Adults get hostile when you hit them or come close to a cub. Back away calmly or fight with armor and a shield.
+        -   question: What do polar bears drop?
+            answer: |
+                They can drop raw cod or raw salmon, or the cooked versions if they die while on fire. They may drop nothing at all.
+        -   question: Can I breed polar bears?
+            answer: |
+                No, they cannot be bred, so baby polar bears are only found when they spawn naturally. You can move them around on a lead.
+    wiki:
+        url: https://minecraft.wiki/w/Polar_Bear?oldid=3299400
+        revision_id: 3299400
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

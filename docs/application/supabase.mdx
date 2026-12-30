@@ -198,9 +198,9 @@ begin
     select vault.create_secret(p_value, v_vault_key, format('Secret for %s', p_key))
       into v_secret_id;
   exception when unique_violation then
-    -- If the name already exists, update the secret
-    update vault.secrets set secret = p_value, updated_at = now()
-    where name = v_vault_key;
+    -- vault.update_secret encrypts; a raw UPDATE of vault.secrets stores plaintext.
+    select id into v_secret_id from vault.secrets where name = v_vault_key;
+    perform vault.update_secret(v_secret_id, p_value);
   end;
 
   -- Link it in user_secrets

@@ -1,0 +1,90 @@
+---
+title: Stray
+template: splash
+description: |
+    Minecraft Stray: vanilla 1.21.11 mob record.
+sidebar:
+    label: Stray
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 128
+    ref: stray
+    slug: stray
+    display_name: Stray
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    armor: 0
+    attacks:
+        -   kind: 'ranged: bow'
+            easy:
+                min: 2
+                max: 4
+            normal:
+                min: 3
+                max: 5
+            hard:
+                min: 4
+                max: 8
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.6
+    height: 1.99
+    spawn_biomes:
+        - snowy_plains
+        - ice_spikes
+    spawn_egg: stray_spawn_egg
+    drops:
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+        -   ref: arrow
+            count:
+                min: 0
+                max: 2
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            A frost-bitten skeleton variant that spawns in snowy plains and ice spikes. It fires arrows like an ordinary skeleton, but its arrows inflict slowness. It drops bones and arrows. You are most likely to meet one on the snowy surface at night or during a thunderstorm, and a skeleton left in powder snow can also turn into one.
+        lore: |
+            Winter's own archer, still hunting after it should have frozen.
+    faq:
+        -   question: Where do strays spawn?
+            answer: |
+                In snowy plains and ice spikes, out under the open sky at night or during thunderstorms.
+        -   question: What do strays drop?
+            answer: |
+                Bones and arrows, up to two of each.
+        -   question: What is different about stray arrows?
+            answer: |
+                They slow you down for about half a minute on a hit, which makes it harder to dodge the next shot.
+        -   question: How do I fight a stray?
+            answer: |
+                Treat it like a skeleton: break its line of sight and close in. A skeleton left standing in powder snow for a while also converts into a stray.
+    wiki:
+        url: https://minecraft.wiki/w/Stray?oldid=3299733
+        revision_id: 3299733
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

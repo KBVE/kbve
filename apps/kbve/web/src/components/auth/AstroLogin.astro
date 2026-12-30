@@ -1,0 +1,117 @@
+---
+import { ALL_PROVIDERS, PROVIDERS } from '@kbve/astro/auth/providers';
+import { PROVIDER_ICONS } from '@kbve/astro/icons';
+import AuthSplash from './AuthSplash.astro';
+import ReactAuthLoginBinder from './ReactAuthLoginBinder';
+import ReactEmailSignIn from './ReactEmailSignIn';
+import './authButtons.css';
+
+const cells = [
+	{
+		label: 'Save Progress',
+		meta: 'Cloud saves that follow you across every KBVE game.',
+		icon: 'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8',
+	},
+	{
+		label: 'Your Profile',
+		meta: 'A page at kbve.com/@you with your linked accounts.',
+		icon: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+	},
+	{
+		label: 'Leaderboards',
+		meta: 'Compete, climb the ranks, and earn your spot.',
+		icon: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 4H4v2a3 3 0 0 0 3 3M17 4h3v2a3 3 0 0 1-3 3',
+	},
+	{
+		label: 'Every Device',
+		meta: 'Start on one screen and carry on from another.',
+		icon: 'M4 5h16v11H4zM2 20h20M9 16v4M15 16v4',
+	},
+] as const;
+---
+
+<AuthSplash cells={cells}>
+	<div class="auth-container auth-login" data-auth-login>
+		<div class="auth-content">
+			<span class="bento-cell-eyebrow">KBVE account</span>
+			<h2>Sign in</h2>
+			<p class="auth-description">
+				One account for every KBVE game, tool and studio page.
+			</p>
+
+			<div class="auth-buttons">
+				{
+					ALL_PROVIDERS.map((provider) => {
+						const Icon = PROVIDER_ICONS[provider];
+						return (
+							<button
+								type="button"
+								class={`auth-button ${provider}`}
+								data-provider={provider}>
+								<Icon className="auth-icon" aria-hidden="true" />
+								<span data-auth-label>
+									Sign in with {PROVIDERS[provider].label}
+								</span>
+							</button>
+						);
+					})
+				}
+			</div>
+
+			<p class="auth-error" role="alert" data-auth-error hidden>
+				Sign-in could not start. Check your connection and try again.
+			</p>
+
+			<div class="bento-divider">
+				<span>or with email</span>
+			</div>
+
+			<div class="auth-login__email">
+				<ReactEmailSignIn client:only="react" after="continue" />
+			</div>
+
+			<p class="auth-login__foot">
+				New to KBVE? <a href="/register/">Create an account</a>
+			</p>
+			<p class="auth-info">
+				By signing in, you agree to our <a href="/legal/tos/">Terms</a> and
+				<a href="/legal/privacy/">Privacy Policy</a>.
+			</p>
+		</div>
+	</div>
+</AuthSplash>
+
+<ReactAuthLoginBinder client:load />
+
+<style is:global>
+	.auth-login .bento-cell-eyebrow {
+		display: block;
+		margin-bottom: 0.5rem;
+	}
+	.auth-login .auth-description {
+		margin-bottom: 1.5rem;
+	}
+	.auth-login .auth-buttons {
+		margin-bottom: 0;
+	}
+	.auth-login .bento-divider {
+		margin: 1.25rem 0 0.9rem;
+	}
+	.auth-login__email {
+		min-height: 20rem;
+	}
+	.auth-login__foot {
+		margin: 1rem 0 0.5rem;
+		font-size: 0.8rem;
+		color: var(--sl-color-gray-3);
+	}
+	.auth-login__foot a,
+	.auth-login .auth-info a {
+		color: var(--sl-color-text-accent, var(--sl-color-accent));
+	}
+	.auth-error {
+		color: var(--sl-color-red, #e5484d);
+		font-size: 0.875rem;
+		margin: 1rem 0 0;
+	}
+</style>

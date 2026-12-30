@@ -1,0 +1,148 @@
+---
+import BentoShell from '@/components/hero/BentoShell.astro';
+import { features, shot } from '@/lib/project-showcase';
+
+interface Props {
+	/** The app under apps/ whose features and captures are shown. */
+	project: string;
+	/** The project's own site, which serves the pictures and takes the clicks. */
+	site: string;
+	heading: string;
+	id?: string;
+}
+
+const { project, site, heading, id = 'shots' } = Astro.props;
+
+const shots = await Promise.all(
+	(await features(project))
+		.filter((f) => f.slot)
+		.map(async (f) => ({ label: f.label ?? f.title, ...(await shot(project, site, f.slot!)) })),
+);
+const host = new URL(site).host;
+const cols = Math.max(1, Math.min(shots.length - 1, 3));
+---
+
+{
+	shots.length > 0 && (
+		<BentoShell {id} {heading}>
+			<ul class="shots" role="list" style={`--shots-cols: ${cols}`}>
+				{shots.map((s, i) => (
+					<li class:list={['shots__item', { 'shots__item--lead': i === 0 }]} data-shot={s.slot}>
+						<a class="shots__link" href={site} rel="noopener">
+							<img
+								class="shots__img"
+								src={s.src}
+								width={s.width}
+								height={s.height}
+								alt={s.alt}
+								loading={i === 0 ? 'eager' : 'lazy'}
+								decoding="async"
+							/>
+							<span class="shots__label">{s.label}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+			<p class="shots__from">
+				Frames of the current build, shown on <a href={site}>{host}</a>.
+			</p>
+		</BentoShell>
+	)
+}
+
+<style>
+	.shots {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.75rem;
+		margin: 0;
+		padding: 0 1rem;
+		list-style: none;
+	}
+
+	.shots__item {
+		margin: 0;
+		min-width: 0;
+	}
+
+	.shots__item--lead {
+		grid-column: 1 / -1;
+	}
+
+	.shots__link {
+		display: block;
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius);
+		background: var(--bento-cell-bg);
+		color: var(--sl-color-white);
+		text-decoration: none;
+		transition:
+			border-color 180ms ease,
+			transform 120ms ease;
+	}
+
+	.shots__link:hover {
+		border-color: var(--sl-color-accent-high);
+	}
+
+	.shots__link:active {
+		transform: scale(0.99);
+	}
+
+	.shots__img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+	}
+
+	.shots__link:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: 2px;
+		transition: none;
+	}
+
+	.shots__label {
+		position: absolute;
+		left: 0.75rem;
+		bottom: 0.75rem;
+		padding: 0.25rem 0.625rem;
+		border-radius: calc(var(--bento-radius) - 0.25rem);
+		background: var(--bento-glass-bg);
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+
+	.shots__from {
+		margin: 1rem 1rem 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	@media (min-width: 768px) {
+		.shots {
+			grid-template-columns: repeat(var(--shots-cols), minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 640px) {
+		.shots,
+		.shots__from {
+			padding-inline: 1.5rem;
+			margin-inline: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.shots__link {
+			transition: none;
+		}
+
+		.shots__link:active {
+			transform: none;
+		}
+	}
+</style>

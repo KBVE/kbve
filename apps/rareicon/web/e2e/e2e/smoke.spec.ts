@@ -65,10 +65,35 @@ test.describe('astro-rareicon smoke tests', () => {
 });
 
 test.describe('Steam landing', () => {
-	test('steam page embeds Steam widget iframe', async ({ page }) => {
+	test('steam page renders the store card, from this origin', async ({
+		page,
+	}) => {
 		await page.goto('/steam/');
-		const iframe = page.locator('iframe[src*="store.steampowered.com"]');
-		await expect(iframe).toBeAttached();
+		const card = page.locator('a.ri-steamcard');
+		await expect(card).toBeVisible();
+		await expect(card).toHaveAttribute(
+			'href',
+			/store\.steampowered\.com\/app\/2238370/,
+		);
+
+		// The art is ours, not Steam's CDN. This is the whole point of the card:
+		// the widget it replaced was an iframe to store.steampowered.com, and a
+		// blocked one paints an opaque white rectangle that cannot be styled,
+		// hidden or detected from this page.
+		const art = card.locator('img.ri-steamcard__art');
+		await expect(art).toHaveAttribute('src', /^\/assets\//);
+	});
+
+	test('nothing on the steam page is fetched from steam', async ({ page }) => {
+		const offsite: string[] = [];
+		page.on('request', (request) => {
+			if (request.url().includes('steampowered.com')) {
+				offsite.push(request.url());
+			}
+		});
+		await page.goto('/steam/');
+		await page.waitForLoadState('load');
+		expect(offsite, 'a request to steam is a request a blocker can refuse').toEqual([]);
 	});
 
 	test('steam page has wishlist CTA link', async ({ page }) => {
@@ -163,13 +188,15 @@ test.describe('sidebar + search', () => {
 			'.ri-icons-browser__card[href="/icons/docker/"]',
 		);
 		await expect(card).toBeVisible();
-		await expect(page.locator('.ri-icons-browser__empty')).toHaveCount(0);
+		await expect(page.locator('.ri-icons-browser__none')).toBeHidden();
 	});
 
 	test('icon browser exposes multi-source and attribution filters', async ({
 		page,
 	}) => {
 		await page.goto('/icons/');
+		// The facets fold into a Filters panel so the icons lead the page.
+		await page.getByRole('button', { name: /^Filters/ }).click();
 
 		const multiSource = page.getByRole('button', {
 			name: 'Multi-source only',

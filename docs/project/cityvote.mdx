@@ -1,106 +1,265 @@
 ---
-title: CityVote — Deckbuilder Civ Strategy Game
-description: CityVote is a KBVE game concept blending Civ-style empire building with Balatro-like deckbuilding — card suits drive Gold, Food, Labor, and Faith resources.
+title: CityVote — civic news by topic
+description: CityVote is cityvote.com, a civic news site organised by topic, where every story says who wrote it and whether AI drafted it. Built from apps/cityvote and served by its own axum.
 sem: 1
 sidebar:
     label: CityVote
     order: 10
-unsplash: 1477959858617-67f85cf4f1df
-img: https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?fit=crop&w=1400&h=700&q=75
 tags:
-    - design
+    - docker
+    - web
+    - news
+key: cityvote_web
+pipeline: docker
+app_name: cityvote-web
+version: "1.0.51"
+source_path: apps/cityvote
+version_toml: apps/cityvote/server/version.toml
+version_target: apps/cityvote/server/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/cityvote-web
+deployment_yaml: kube/cityvote/manifests/cityvote-deployment.yaml
+has_test: false
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: application
+    environment: prod
+    tier: web
+    owner: h0lybyte
+    criticality: medium
 template: splash
 tableOfContents: false
 editUrl: false
 lastUpdated: false
 prev: false
 next: false
-jsonld:
-    faq:
-        - question: What is CityVote?
-          answer: CityVote is a KBVE game concept that mixes Civilization-style empire building with a Balatro-inspired deckbuilder, using card suits to drive four core resources.
-        - question: What resources does CityVote use?
-          answer: Four resources — Gold, Food, Labor, and Faith — mapped to Diamonds, Hearts, Spades, and Clubs, forming an economic loop where each resource feeds the next.
-        - question: Is CityVote turn-based or real-time?
-          answer: Both. The design keeps a turn-based combat and economy system while adding some real-time movement and combat, with turn-based state used to interpolate the real-time layer.
 bento:
-    badge: design
-    title: Deckbuilder civ strategy
-    accent: CityVote
+    title: CityVote
+    accent: civic news by topic
     lede: >-
-        A KBVE game concept blending Civilization-style empire building with a
-        Balatro-inspired deckbuilder. Card suits map to four core resources — Gold,
-        Food, Labor, and Faith — that feed one another in an economic loop, over a
-        turn-based economy with a real-time movement layer.
+        cityvote.com, where every story says who wrote it and whether AI
+        drafted it.
     ctas:
-        - label: Design notes
-          href: '#design'
-    stats:
-        - { label: Project, value: CityVote, icon: crown }
-        - { label: Type, value: Deckbuilder civ, icon: crown }
-        - { label: Inspiration, value: 'Civ, Balatro', icon: info }
-        - { label: Resources, value: Gold/Food/Labor/Faith, icon: database }
-        - { label: Status, value: Concept, icon: book }
-    features:
-        - title: Deckbuilder core
-          icon: crown
-          body: Card suits produce and consume empire resources.
-        - title: Four-resource economy
-          icon: database
-          body: Diamonds (Gold), Hearts (Food), Spades (Labor), Clubs (Faith).
-        - title: Economic loop
-          icon: gears
-          body: Each resource funds the production of the next.
-        - title: Hybrid pacing
-          icon: clock
-          body: Turn-based system with a real-time movement and combat layer.
-    features_eyebrow: The design
-    features_heading: Features
-    related:
-        - title: Unreal Rareicon
-          href: /project/unreal-rareicon/
-          copy: Another KBVE strategy game project.
-          icon: sword
-        - title: KBVEGameplay
-          href: /project/kbvegameplay/
-          copy: Shared gameplay effect framework.
-          icon: gears
-    related_heading: Related
+        - label: Visit cityvote.com
+          href: https://cityvote.com/
+          primary: true
+          external: true
+        - label: Writing a story
+          href: "#stories"
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
-<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+<BentoDoc data={frontmatter.bento}>
 
-<BentoProse id="design" eyebrow="Design notes" heading="Resources & economy">
+<BentoProse id="what" heading="What it is">
 
-## Information
+`cityvote.com`: civic news by topic (city council, elections and ballots,
+budget and taxes, housing and zoning, transit and streets, schools). The Astro
+build in `apps/cityvote/web` is served by the axum in `apps/cityvote/server` on
+port 4321, with no credential in the image.
+
+</BentoProse>
+
+<BentoProse id="stories" heading="Stories">
+
+Start a story with `node new-story.mjs <name>` in `apps/cityvote`. It writes a
+draft to `web/src/content/stories/<name>.mdx` and records its `ulid` in
+`web/src/content/story-ids.txt`, which is only added to: a ulid or a name is never
+used twice, and the build fails on a story whose ulid is missing or changed. Its
+frontmatter names its topics, byline, date and sources, and how it was made:
+`person` (written by a person) or `ai-reviewed` (drafted with AI, reviewed by a
+person). The page prints that label on the story, so a reader always knows.
+A story marked `sample: true` or `draft: true` builds in development only and
+never ships. An `ai-reviewed` story that is not a draft must name its
+`reviewed_by`, or the build fails. A story an editor turns down keeps its file,
+marked `rejected` with the editor's `by` handle, the `date` and a `reason`; it
+never builds, even in development, and its name and ulid stay spent. Setting `updated` prints that date beside the
+published one.
+
+An author or reviewer written as `'@name'` (quoted, YAML needs it) links to that
+KBVE profile, `https://kbve.com/@name`. An author's `url` is used instead when it
+is set.
+
+### A story that keeps moving
+
+A story lives at `/stories/<file name>/` for good. The file name carries no date
+and no topic, so the headline, topics and text can all change under one address;
+do not rename it once it has run.
+
+```yaml
+developing: true
+updates:
+    - date: 2026-12-03T20:00:00Z
+      text: What changed, in one or two sentences.
+      source: https://…
+```
+
+An update is listed at the top of the story, linked as `#update-1` and up, marked
+New for a reader who was there before it, and brings the story back up the front
+page and its topics. Give it a time, or one added the day a reader came is not
+marked. A correction sets `updated` alone and moves nothing. Rewrite the text as
+well: the list says what changed, and the story always reads as of now.
+
+### Discussion
+
+A story with a `forum` block has a thread on the KBVE forum, and the two link to
+each other. Comments stay on the forum.
+
+```yaml
+forum:
+    space: markets
+    also_in: [tech]
+```
+
+`space` is `civics`, `markets`, `tech` or `lounge`; satire goes in the lounge only.
+The thread's id is the story's own `ulid`, made when the story is started, so the
+story links to `/forum/t/<ulid>` before the thread exists. The thread carries
+`#cityvote`, the story's kind and its topics, and is posted as the story's first
+author with an `@name`, or as `h0lybyte`. The build lists what there is to post at
+`/forum.json`.
+
+### Images
+
+No photograph is kept in the repository. An image address, in a figure or in the
+frontmatter's `image.src`, is one of:
+
+| Address | Served from |
+| ------- | ----------- |
+| `https://…` | Wherever it is hosted; a Wikimedia thumb gets a size for each screen |
+| `cdn:cityvote/hall.jpg` | `KBVE_CDN`, our own photographs |
+| `unsplash:photo-…` | Unsplash; frontmatter uses `image.unsplash` instead |
+
+`KBVE_CDN` is `https://cdn.kbve.com/assets`, set in
+`packages/astro/src/seo/article.ts`. `PUBLIC_KBVE_CDN` overrides it at build time.
+
+### Figures
+
+In `.md` and `.mdx` alike, an image on its own line is an inline figure and its
+title is the caption. For anything more, use a `figure` block:
+
+```md
+![Council chamber](cdn:cityvote/chamber.jpg "The chamber on Monday.")
+
+:::figure{align=right credit="Name" creditUrl="https://…" license="CC BY 4.0"}
+![Portrait of the mayor](cdn:cityvote/mayor.jpg)
+
+The caption, with *markdown*.
+:::
+```
+
+| Attribute | What it does |
+| --------- | ------------ |
+| `align` | `inline` (default), `wide`, `full`, `left`, `right` |
+| `ratio` | Crops to a shape, such as `3/2` |
+| `position` | What a crop keeps, such as `top` |
+| `credit`, `creditUrl`, `license` | The photograph's credit line |
+| `width`, `height` | The image's size, so the page does not jump |
+
+Several images in one block make a row, `wide` unless `align` says otherwise. A
+missing alt, an unknown attribute, an unknown `align` or a path into the
+repository fails the build.
+
+In MDX the same figures are components, imported or used as they are:
+
+```mdx
+import Figure from '@/components/Figure.astro';
+import FigureRow from '@/components/FigureRow.astro';
+
+<Figure src="cdn:cityvote/mayor.jpg" alt="Portrait of the mayor" align="left" ratio="1/1">
+	The caption, with *markdown*.
+</Figure>
+```
+
+### Components
+
+These work in an MDX story without an import, beside `Figure` and `FigureRow`.
+
+| Component | Props |
+| --------- | ----- |
+| `VoteResult` | `body`, `on`, `date`, `outcome`, `yes`, `no`, `abstain`, `absent`, `source`; each side is a count or a list of names |
+| `KeyFacts` | `facts` (a name and value for each line), `title` |
+| `Timeline` | `events` of `when`, `what` and `next` (not yet happened), `title` |
+| `PullQuote` | `by`, `role`, `source`; the quote goes inside |
+| `Q` | `by` (who said it, and where), `via` (whose reporting carries it), `source` (that report's URL); the quoted words go inside, without quote marks |
+| `Document` | `href`, `title`, `from`, `kind` |
+| `Correction` | `date`, `kind` (`Correction`, `Update`, `Clarification`); the text goes inside |
+| `Video` | `id` (the YouTube id after `watch?v=`), `title`, `channel`, `channelUrl`, `start` (seconds); a caption goes inside |
+
+A `Video` shows its thumbnail, copied into the build at `/video/<id>.webp`, and
+links to YouTube; pressing play swaps in the youtube-nocookie player, so nothing
+loads from YouTube before that. A translation carries the same `Video` tag.
+
+A quotation in running text goes in `Q`. It is set apart in the text, and
+hovering or focusing it shows who said it and whose report it comes from, in
+the `@kbve/astro` tooltip; that script loads only on pages with a `Q`.
+
+The front page leads on the newest news story; opinion and satire never lead. Up to
+six stories share the bento at its top, and older ones are listed below the topics.
+
+</BentoProse>
+
+<BentoProse id="speed" heading="Speed and offline">
+
+Every internal link prefetches on hover, and where the browser supports
+Speculation Rules (Astro's `clientPrerender`) the page is rendered before the
+click. `/sw.js` is built from the release version and served `no-store`: pages
+are network-first and the last 40 read are kept, so a story opens offline;
+`/_astro/` bundles are cache-first; same-origin images are kept, 60 at most; a
+page not kept falls back to `/offline/`. Every cache is named by the release
+and dropped on the next. The manifest is `standalone`, so the site installs.
+
+The two typefaces come through Astro's `fonts` config, which downloads them at
+build time into `/_astro/fonts/`: no request leaves the origin, the latin
+files are preloaded, and a metric-matched fallback holds the layout until they
+arrive. Their axes (`opsz`, `wdth`) are named in `astro.config.mjs`.
+
+</BentoProse>
+
+<BentoProse id="releasing" heading="Releasing">
+
+| Step | What happens |
+| ---- | ------------ |
+| Bump `version:` in this page's frontmatter | The only edit a release needs |
+| `cityvote-web` job | Stamps `version.toml` and the crate manifest, builds, pushes `$IMAGE:$VERSION` |
+| `cityvote-web-deploy` job | Opens a merge request repointing `cityvote-deployment.yaml` |
+| ArgoCD | Syncs the default branch |
+
+</BentoProse>
+
+<BentoProse id="game" heading="The game concept">
+
+Before cityvote.com served news, CityVote was a game concept, kept here as it
+was written.
 
 The CityVote game will be a mixture of Civ 1+2 and the Balatro, maybe I should say its a deckbuilder civ game, with a solid automated turn based combat system.
 Yet I thought it be interesting to keep game a bit more realtime, with some actual movement and combat happening but also keep a turn based system!
 This will be used to help with the interpolation for the realtime.
 
 
-## Resources
+### Resources
 
-### Gold
+#### Gold
 
 -   The economic engine of the whole empire, this will be fundamental for the expansion, we could get a bit more diplomatic with how the gold will work out.
 
-### Food
+#### Food
 
 -   Supply for new units and population happiness.
 
-### Labor
+#### Labor
 
 -   Production and the ease of new equipment.
 
-### Faith
+#### Faith
 
 -   The religion and reputation of the empire throughout the realm.
 
-### Card Mechanics
+### Card mechanics
 
 | Suit       | Resource        | Function       | Example producers  | Example consumers      |
 | ---------- | --------------- | -------------- | ------------------ | ---------------------- |
@@ -109,58 +268,19 @@ This will be used to help with the interpolation for the realtime.
 | ♠ Spades   | Labor/Force     | Work/Combat    | Workshop, barracks | Crafting, attacks      |
 | ♣ Clubs    | Knowledge/Faith | Research/Magic | Library, shrine    | Spells, tech tree      |
 
-### Economic Square
+### Economic square
 
 -   Diamonds → fund growth (buy farms/labs)
 -   Hearts → sustain population that generates Spades (labor)
 -   Spades → construct buildings that produce Clubs (knowledge)
 -   Clubs → unlock techs that multiply Diamond output
 
-
-
-
----
-
-### AI - 2024
-
-
-**Rewrite** This information is from Bard and Google.
-
-Cities are complex systems that generate a vast amount of data. 
-This data can be used to improve the efficiency and effectiveness of city services, make better decisions about urban planning, and improve the quality of life for citizens.
-
-City data mining is the process of extracting knowledge from this data.
-It can be used to identify patterns, trends, and relationships that would not be visible to the naked eye. This knowledge can then be used to improve the way cities operate.
-
-City information software is a type of software that is used to collect, store, and analyze city data. It can help cities to manage their data more effectively and to make better use of it.
-
-There are many different types of city information software available. Some of the most common types include:
-
-- **Geographic information systems (GIS)**: GIS software is used to store and visualize spatial data. It can be used to create maps, analyze land use, and track changes to the environment.
-- **Sensor networks:** Sensor networks are made up of a large number of sensors that collect data about the environment. This data can be used to monitor things like traffic, air quality, and water levels.
-- **Big data analytics:** Big data analytics software is used to analyze large datasets. This software can be used to identify patterns and trends that would not be visible to the naked eye.
-
-City data mining and city information software are powerful tools that can be used to improve the way cities operate. By using these tools, cities can make better decisions about urban planning, improve the efficiency and effectiveness of city services, and improve the quality of life for citizens.
-
-Here are some examples of how city data mining and city information software are being used to improve cities:
-
--   **Traffic management:** City data mining is being used to improve traffic management. By analyzing data from traffic sensors, cities can identify congested areas and make changes to traffic signals to improve flow.
--   **Public safety:** City data mining is being used to improve public safety. By analyzing data from crime reports, cities can identify crime hotspots and deploy resources more effectively.
--   **Waste management:** City data mining is being used to improve waste management. By analyzing data from trash cans, cities can identify areas where waste is accumulating and make changes to collection schedules.
--   **Public transportation:** City data mining is being used to improve public transportation. By analyzing data from ridership, cities can identify areas where service is needed and make changes to routes or schedules.
-
-These are just a few examples of how city data mining and city information software are being used to improve cities. As these technologies continue to develop, we can expect to see even more innovative ways to use them to make our cities better places to live.
-
-
-
-## Notes
-
-The notes for cityvote.com are still a bit out-dated, but I will get back to updating them soon!
-
-## REF
-
-References for the cityvote project have to be updated as well.
-
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -13,11 +13,11 @@ tags:
 key: bevy_supa_crate
 pipeline: crates
 package_name: bevy_supa
-version: "0.1.0"
-source_path: packages/rust/bevy/bevy_supa
+version: "0.2.0"
+source_path: crates/bevy_supa
 version_source: docs/project/bevy-supa-crate.mdx
-version_target: packages/rust/bevy/bevy_supa/Cargo.toml
-version_toml: packages/rust/bevy/bevy_supa/version.toml
+version_target: crates/bevy_supa/Cargo.toml
+version_toml: crates/bevy_supa/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -30,9 +30,9 @@ next: false
 jsonld:
     faq:
         - question: What is the bevy_supa crate?
-          answer: bevy_supa is a transport-agnostic Supabase / PostgREST client. The default feature set ships the native HTTP transport (reqwest + rustls), Bevy integration is opt-in, and a WASM browser fetch transport is stubbed for later.
+          answer: bevy_supa is a Supabase client crate with two independent clients — SupaClient for PostgREST over reqwest + rustls (the default native feature), and SupabaseClient for GoTrue auth and edge functions over ehttp (the auth feature), which compiles for wasm32 so browser games can sign a player in. Bevy integration is opt-in.
         - question: Can bevy_supa be used without Bevy?
-          answer: Yes. The same SupaClient is used from JNI MC plugins with no Bevy and from Bevy games as a Resource when the bevy feature is enabled, so lean consumers like JNI cdylibs and CLIs stay slim.
+          answer: Yes. The same SupaClient is used from JNI MC plugins with no Bevy and from Bevy apps as a Resource when the bevy feature is enabled, so lean consumers like JNI cdylibs and CLIs stay slim.
         - question: How does bevy_supa target non-default PostgREST schemas?
           answer: SupaClient::rpc_schema sets the Content-Profile and Accept-Profile headers so PostgREST routes RPC calls to non-default schemas such as mc or tracker, and with_jwt swaps just the Authorization header so service-role and per-user JWTs coexist on one client.
 bento:
@@ -40,30 +40,28 @@ bento:
     title: Supabase client for
     accent: bevy_supa
     lede: >-
-        A transport-agnostic Supabase / PostgREST client crate — native
-        reqwest + rustls HTTP by default, a WASM fetch stub, and opt-in Bevy ECS
-        integration, so JNI plugins, CLIs, and games share one client.
+        A Supabase client crate in two halves — PostgREST over reqwest + rustls
+        for servers, GoTrue auth over ehttp for players (wasm32 included), and
+        opt-in Bevy plugins for both.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_supa
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
         icon: package
-        title: One client, extracted to share
+        title: Two clients, one shared crate
         body: >-
-            Originally <code>entity::client::supabase</code> inside the
-            <code>kbve</code> crate, extracted so JNI plugins, CLIs, and Bevy
-            games can <strong>share one client</strong> without dragging diesel,
-            axum, or tower along.
+            The PostgREST half backs the <code>kbve</code> crate's supabase
+            feature and the JNI mc_auth plugin; the auth half backs
+            <code>erust</code> and rareicon's login. They
+            <strong>share one crate</strong> without dragging diesel, axum, or
+            tower along.
         points:
-            - <strong>native</strong> (default) — reqwest + rustls HTTP transport.
-            - <strong>wasm</strong> — browser fetch transport (stub, not yet implemented).
-            - <strong>bevy</strong> — BevySupaPlugin + SupaClient Bevy Resource.
+            - <strong>native</strong> (default) — SupaClient over reqwest + rustls.
+            - <strong>auth</strong> (alias <strong>wasm</strong>) — SupabaseClient over ehttp, ureq natively and fetch in the browser.
+            - <strong>bevy</strong> — BevySupaPlugin and SupaAuthPlugin / SupabaseAuth with AuthEvent messages.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
         - { label: Default transport, value: native, icon: server }
@@ -82,6 +80,9 @@ bento:
         - title: JWT layering
           icon: key
           body: <code>with_jwt</code> swaps just the <code>Authorization</code> header so service-role and per-user JWTs coexist.
+        - title: Browser-capable auth
+          icon: shield
+          body: <code>SupabaseClient</code> owns a refreshable <code>Session</code> and handles password sign-in, OAuth callbacks, sign-out, and edge-function calls through callbacks, so it needs no async runtime on wasm's single thread.
     usage:
         label: main.rs
         lang: rust
@@ -116,5 +117,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

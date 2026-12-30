@@ -1,0 +1,177 @@
+---
+import { loadGenres } from './genres';
+import { MODES } from './order';
+import { FADES } from './settings';
+import '../media/reel.css';
+import './jukebox.css';
+
+const genres = await loadGenres();
+const first = genres[0];
+const track = first?.tracks[0];
+
+const AMBIENT = [
+	{ value: 'off', label: 'None' },
+	{ value: 'rain', label: 'Rain' },
+	{ value: 'ocean', label: 'Ocean' },
+	{ value: 'clouds', label: 'Clouds' },
+];
+---
+
+<script is:inline>
+	if (new URLSearchParams(location.search).has('popout'))
+		document.documentElement.setAttribute('data-jb-popout', '');
+</script>
+
+<div class="bento-board rl-watch" data-jukebox>
+	<script type="application/json" data-jb-genres set:html={JSON.stringify(genres).replace(/</g, '\\u003c')} />
+
+	<div class="bento-cell rl-cell rl-stage">
+		<div class="reel-player__stage jb-stage" data-jb-stage>
+			<div class="jb-watch" aria-hidden="true"><div data-jb-watch-slot></div></div>
+			<div class="jb-music">
+				<div class="jb-reelcard" aria-hidden="true" hidden data-jb-reelcard>
+					<span>From Reel</span>
+					<p data-jb-reel-title></p>
+				</div>
+				<div class="jb-pixel" data-jb-pixel>
+					<div class="jb-deck" data-front><div data-jb-slot></div></div>
+					<div class="jb-deck" aria-hidden="true"><div data-jb-slot></div></div>
+				</div>
+				<div class="jb-ambient" aria-hidden="true" hidden data-jb-ambient></div>
+				<div class="reel-player__overlay" data-jb-overlay>
+					<p data-jb-o-title>{track?.title ?? 'Nothing to play'}</p>
+					<p class="reel-player__meta" data-jb-o-meta>{first?.title}, from YouTube</p>
+					<button type="button" class="reel-player__btn" data-act="start" disabled={!track}>
+						Play
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<aside class="bento-cell rl-cell rl-side" aria-label="Now playing">
+		<div class="rl-side__scroll">
+			<div class="jb-now">
+				<span class="rl-label" data-jb-genre>{first?.title}</span>
+				<p class="rl-now__title" data-jb-title>{track?.title}</p>
+			</div>
+
+			<div class="jb-seek">
+				<span data-jb-time>0:00</span>
+				<input type="range" aria-label="Position" min="0" max="1" step="1" value="0" disabled data-jb-seek />
+				<span data-jb-length>0:00</span>
+			</div>
+
+			<div class="jb-transport">
+				<button type="button" class="bd-btn" aria-label="Previous track" data-act="prev">Prev</button>
+				<button type="button" class="bd-btn" aria-label="Back 10 seconds" disabled data-act="back">−10 s</button>
+				<button type="button" class="bd-btn bd-btn--primary jb-play" aria-pressed="false" data-act="toggle" disabled={!track}>
+					Play
+				</button>
+				<button type="button" class="bd-btn" aria-label="Forward 10 seconds" disabled data-act="fwd">+10 s</button>
+				<button type="button" class="bd-btn" aria-label="Next track" data-act="next">Next</button>
+			</div>
+
+			<form class="jb-watchform" data-jb-watchform>
+				<label class="reel-player__choice reel-player__choice--wide">
+					<span>Watch something over the music</span>
+					<span class="jb-watchform__row">
+						<input class="rl-input" type="text" inputmode="url" placeholder="Paste a YouTube link" data-jb-link />
+						<button type="submit" class="bd-btn" disabled data-jb-link-go>Watch</button>
+					</span>
+				</label>
+				<p class="jb-watchform__error" id="jb-watch-error" role="alert" hidden data-jb-link-error></p>
+			</form>
+
+			<div class="jb-watching" hidden data-jb-watching>
+				<div class="jb-watching__head">
+					<span class="rl-label">Watching</span>
+					<button type="button" class="bd-btn" data-act="unwatch">Stop watching</button>
+				</div>
+				<p class="jb-watching__title" data-jb-watch-title>Loading…</p>
+				<label class="reel-player__choice reel-player__choice--wide">
+					<span data-jb-balance-label>Balance: both full</span>
+					<input type="range" min="0" max="100" step="5" value="50" aria-label="Video to music balance" data-jb-balance />
+					<span class="jb-balance__ends" aria-hidden="true"><span>Video</span><span>Music</span></span>
+				</label>
+				<label class="rl-check">
+					<input type="checkbox" checked data-jb-duck />
+					<span>Lower the music while the video plays</span>
+				</label>
+			</div>
+
+			<div class="jb-recent" hidden data-jb-recent>
+				<span class="rl-label">Watched lately</span>
+				<ul data-jb-recent-list></ul>
+			</div>
+
+			<button type="button" class="bd-btn jb-popout" data-act="popout" disabled={!track}>Pop out the player</button>
+
+			<div class="reel-player__choices">
+				<label class="reel-player__choice reel-player__choice--wide">
+					<span>Genre</span>
+					<select class="rl-input" data-jb-genre-pick>
+						{genres.map((g, i) => <option value={i}>{g.title} ({g.tracks.length})</option>)}
+					</select>
+				</label>
+				<label class="reel-player__choice">
+					<span data-jb-volume-label>Volume 80</span>
+					<input type="range" min="0" max="100" value="80" data-jb-volume />
+				</label>
+				<label class="reel-player__choice">
+					<span>Order</span>
+					<select class="rl-input" data-jb-mode>
+						{MODES.map((m) => <option value={m.value}>{m.label}</option>)}
+					</select>
+				</label>
+				<label class="reel-player__choice">
+					<span>Crossfade</span>
+					<select class="rl-input" data-jb-fade>
+						{FADES.map((f) => <option value={f} selected={f === 8}>{f ? `${f} s` : 'Off'}</option>)}
+					</select>
+				</label>
+				<label class="reel-player__choice">
+					<span data-jb-pixel-label>Pixels off</span>
+					<input type="range" min="1" max="8" value="1" data-jb-pixels />
+				</label>
+				<label class="reel-player__choice reel-player__choice--wide">
+					<span>Ambience</span>
+					<select class="rl-input" data-jb-ambience>
+						{AMBIENT.map((a) => <option value={a.value}>{a.label}</option>)}
+					</select>
+				</label>
+			</div>
+		</div>
+	</aside>
+
+	<section class="bento-cell rl-cell rl-wide jb-tracks" aria-labelledby="jb-tracks-title">
+		<div class="rl-h">
+			<h2 class="bd-head__title" id="jb-tracks-title" data-jb-list-title>{first?.title}</h2>
+			<span class="rl-h__meta" data-jb-list-count>{first?.tracks.length ?? 0} tracks</span>
+		</div>
+		<div data-jb-lists>
+			{
+				genres.map((g, gi) => (
+					<ol class="rl-list" data-jb-list={gi} hidden={gi !== 0}>
+						{g.tracks.map((t, i) => (
+							<li class="rl-row jb-row" data-here={gi === 0 && i === 0 ? '' : undefined}>
+								<span class="jb-row__n">{i + 1}</span>
+								<span class="rl-row__name">{t.title}</span>
+								<button type="button" class="bd-btn" aria-pressed="false" data-act="pick" data-g={gi} data-t={i}>
+									Play
+								</button>
+							</li>
+						))}
+					</ol>
+				))
+			}
+		</div>
+	</section>
+</div>
+
+<script>
+	import { bindOnLoad } from '../dashboard/binder';
+	import { bindJukebox } from './jukeboxBind';
+
+	bindOnLoad('[data-jukebox]', bindJukebox);
+</script>

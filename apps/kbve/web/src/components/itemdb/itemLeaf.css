@@ -1,0 +1,448 @@
+/* Hallmark · v2.0.0 · redesign: full · scope: app · shape: reference card · theme: kbve.com (brand, kept) · signature: the item's art beside its name, every fact in one table you read down · built: the project */
+/* critique: a marketing hero over an empty art panel, an emoji placeholder, facts scattered across half-empty cells; now one card, one table, prose beside it */
+/* waive 64: monograms are glyphs, not labels */
+
+:root {
+	--il-surface: color-mix(in srgb, var(--sl-color-white) 2.5%, var(--sl-color-black));
+	--il-raised: color-mix(in srgb, var(--sl-color-white) 5%, var(--sl-color-black));
+	--il-line: var(--bento-hairline);
+	--il-edge: var(--bento-hairline-strong);
+	--il-dur: 120ms;
+}
+
+.il .il__frame {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	padding: 2rem 1.25rem 2.5rem;
+}
+
+@media (min-width: 640px) {
+	.il .il__frame {
+		padding-inline: 1.75rem;
+	}
+}
+
+.il__head {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: start;
+	gap: 1.25rem 1.5rem;
+	padding-bottom: 1.75rem;
+	border-bottom: 2px solid color-mix(in srgb, var(--acc) 55%, transparent);
+}
+
+.il__art {
+	width: 7.5rem;
+	height: 7.5rem;
+	border-radius: 0.875rem;
+	object-fit: contain;
+	background: color-mix(in srgb, var(--acc) 12%, var(--il-raised));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 30%, transparent);
+}
+
+.il__art[data-pixelated] {
+	image-rendering: pixelated;
+}
+
+.il__art--mono {
+	display: grid;
+	place-items: center;
+	font-size: 2.25rem;
+	font-weight: 700;
+	color: var(--acc2);
+	background: color-mix(in srgb, var(--acc) 16%, var(--il-raised));
+}
+
+.il__intro {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+}
+
+.il__title {
+	margin: 0;
+	font-size: clamp(1.875rem, 1.4rem + 1.6vw, 2.75rem);
+	font-weight: 650;
+	line-height: 1.08;
+	text-wrap: balance;
+	letter-spacing: -0.015em;
+	overflow-wrap: break-word;
+	min-width: 0;
+	color: var(--sl-color-white);
+}
+
+.il__tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.il__tags li {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.875rem;
+	padding: 0 0.75rem;
+	border: 1px solid var(--il-edge);
+	border-radius: 999px;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-2);
+}
+
+.il__tags .il__rarity {
+	padding: 0;
+	border-color: color-mix(in srgb, var(--acc) 60%, transparent);
+	background: color-mix(in srgb, var(--acc) 14%, transparent);
+}
+
+.il__rarity a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 1.875rem;
+	padding: 0 0.75rem;
+	border-radius: 999px;
+	font-weight: 600;
+	color: var(--acc2);
+	text-decoration: none;
+}
+
+.il__rarity a:hover {
+	text-decoration: underline;
+}
+
+.il__num {
+	font-variant-numeric: tabular-nums;
+}
+
+.il__lede {
+	max-width: 44rem;
+	margin: 0;
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	color: var(--sl-color-gray-2);
+}
+
+.il__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2rem;
+}
+
+@media (min-width: 60rem) {
+	.il__body {
+		grid-template-columns: minmax(0, 1fr) 20rem;
+		gap: 3rem;
+	}
+
+	.il__side {
+		position: sticky;
+		top: 5rem;
+		align-self: start;
+	}
+}
+
+.il__main {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	min-width: 0;
+}
+
+.il__prose > :first-child {
+	margin-top: 0;
+}
+
+.il__prose:empty {
+	display: none;
+}
+
+.il__block {
+	display: flex;
+	flex-direction: column;
+	gap: 0.875rem;
+}
+
+.il__h2 {
+	margin: 0;
+	font-size: 1.125rem;
+	font-weight: 650;
+	text-align: start;
+	color: var(--sl-color-white);
+}
+
+.il__text {
+	max-width: 44rem;
+	margin: 0;
+	line-height: 1.65;
+	color: var(--sl-color-gray-2);
+}
+
+.il__lore {
+	max-width: 44rem;
+	margin: 0;
+	padding-inline-start: 1.25rem;
+	border-inline-start: 2px solid color-mix(in srgb, var(--acc) 55%, transparent);
+	font-size: 1.0625rem;
+	font-style: italic;
+	line-height: 1.7;
+	white-space: pre-line;
+	color: var(--sl-color-gray-1);
+}
+
+.il__credits {
+	margin: 0;
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+/* The mechanics cards are shared with the OSRS panel, so they are fitted
+   here rather than changed at the source. */
+.il .il__block .bento-board {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: 0.5rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.il .il__block .bento-featurecard {
+	display: flex;
+	flex-direction: column;
+	gap: 0.625rem;
+	min-height: 0;
+	padding: 1rem 1.125rem;
+	border: 1px solid var(--il-line);
+	border-radius: 0.625rem;
+	background: var(--il-surface);
+	box-shadow: none;
+	backdrop-filter: none;
+}
+
+.il .il__block .bento-featurecard__title {
+	font-size: 0.9375rem;
+	font-weight: 650;
+	text-align: start;
+}
+
+.il .il__block .itemdetails__rows dd {
+	font-variant-numeric: tabular-nums;
+}
+
+/* Facts */
+.il__side {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: 1.125rem 1.25rem;
+	border: 1px solid var(--il-edge);
+	border-radius: 0.875rem;
+	background: var(--il-surface);
+}
+
+.il__facts {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+}
+
+.il__facts caption {
+	padding-bottom: 0.5rem;
+}
+
+.il__facts th,
+.il__facts td {
+	padding: 0.5rem 0;
+	border: 0;
+	border-bottom: 1px solid var(--il-line);
+	background: none;
+	vertical-align: baseline;
+}
+
+.il__facts tr:last-child th,
+.il__facts tr:last-child td {
+	border-bottom: 0;
+}
+
+.il__facts th {
+	width: 42%;
+	padding-inline-end: 0.75rem;
+	font-weight: 400;
+	text-align: start;
+	color: var(--sl-color-gray-3);
+}
+
+.il__facts td {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+	overflow-wrap: anywhere;
+	color: var(--sl-color-white);
+}
+
+.il__facts a,
+.il__markets a,
+.il__api a,
+.il__all {
+	color: var(--sl-color-accent-high);
+	text-decoration: none;
+}
+
+.il__facts a:hover,
+.il__markets a:hover,
+.il__api a:hover,
+.il__all:hover {
+	text-decoration: underline;
+}
+
+.il__markets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	margin: 0;
+	font-size: 0.875rem;
+}
+
+.il__api {
+	margin: 0;
+	padding-top: 0.875rem;
+	border-top: 1px solid var(--il-line);
+	font-size: 0.8125rem;
+}
+
+/* Walking the tier */
+.il__walk {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--il-line);
+}
+
+.il__all {
+	font-size: 0.875rem;
+	white-space: nowrap;
+}
+
+.il__step {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	min-width: 0;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--il-line);
+	border-radius: 0.625rem;
+	background: var(--il-surface);
+	text-decoration: none;
+	color: inherit;
+	transition:
+		border-color var(--il-dur) ease,
+		background-color var(--il-dur) ease;
+}
+
+.il__step--next {
+	text-align: end;
+}
+
+.il__step-dir {
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+.il__step-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.il__related {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.il__related a {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	height: 100%;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--il-line);
+	border-radius: 0.625rem;
+	background: var(--il-surface);
+	text-decoration: none;
+	color: inherit;
+	transition:
+		border-color var(--il-dur) ease,
+		background-color var(--il-dur) ease;
+}
+
+.il__related-name {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.il__related-why {
+	font-size: 0.8125rem;
+	color: var(--sl-color-gray-3);
+}
+
+.il__step:hover,
+.il__related a:hover {
+	border-color: color-mix(in srgb, var(--acc) 55%, transparent);
+	background: color-mix(in srgb, var(--acc) 6%, var(--il-surface));
+}
+
+.il__step:active,
+.il__related a:active {
+	background: color-mix(in srgb, var(--acc) 10%, var(--il-surface));
+}
+
+.il a:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+	border-radius: 0.375rem;
+}
+
+@media (max-width: 40rem) {
+	.il__head {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.il__art {
+		width: 5.5rem;
+		height: 5.5rem;
+	}
+
+	.il__art--mono {
+		font-size: 1.75rem;
+	}
+
+	.il__walk {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.il__all {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		justify-self: center;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.il__step,
+	.il__related a {
+		transition: none;
+	}
+}

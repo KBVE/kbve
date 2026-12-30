@@ -1,0 +1,65 @@
+---
+title: Sigil of stamina | OSRS Price Data
+template: splash
+description: "Sigil of stamina: A power enhancing sigil not yet attuned to you.. High alch: 6,000 GP, GE limit: 10."
+osrs:
+  id: 26042
+  name: Sigil of stamina
+  slug: sigil-of-stamina
+  examine: A power enhancing sigil not yet attuned to you.
+  members: true
+  icon: Sigil of stamina.png
+  value: 10000
+  lowalch: 4000
+  highalch: 6000
+  limit: 10
+  drop_table:
+    sources:
+      - source: Deadman Mode drop table (most monsters)
+        quantity: "1"
+        rarity: rare
+        members_only: true
+  related_items:
+    - item_id: 26044
+      item_name: Sigil of supreme stamina
+      slug: sigil-of-supreme-stamina
+      relationship: upgrade
+      description: Tier-2 stamina sigil
+    - item_id: 26020
+      item_name: Sigil of the menacing mage
+      slug: sigil-of-the-menacing-mage
+      relationship: alternative
+      description: Alternate Deadman power sigil
+  market_strategy:
+    notes:
+      - Only available during seasonal Deadman events
+      - Attuning makes it permanently untradeable
+      - Stamina effect saves run energy potion slots
+      - Buy limit small; spikes around event launches
+  about: "Sigil of stamina: a Deadman Mode reward that grants permanent stamina potion effects while attuned during the event."
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2021-08-25"
+    update: "Deadman: Reborn"
+    tradeable: true
+    stackable: false
+    noteable: false
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.1
+    options:
+      - Attune
+      - Inspect
+      - Destroy
+    alchable: true
+    destroy: Destroy
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

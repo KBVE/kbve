@@ -1,0 +1,182 @@
+/* Hallmark · shape: Feature Stack (landing.css) · genre: editorial · theme: brand (the game's own: Rareford gold, hem blue, Playfair Display and Lora) · redesign: full · scope: site chrome
+ * paper: oklch(16% 0.018 266) · accent: oklch(78% 0.12 84) · display: Playfair Display · body: Lora · hero: Counter (landing.css) · nav: edge-aligned · footer: colophon block · signature: as landing.css
+ * job: try · modes: light+dark · axes: dark/high-contrast-serif/warm · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, a docs shell argues nothing; the argument lives on the landing, this sheet only keeps every route on one system */
+/* Hallmark · waive 44c · the docs pages under /game/, /guides/ and /auth/ open on their article title and prose · a docs page leads with the article, not a hero */
+/* Hallmark · waive 59 · the docs articles part their sections by heads inside one prose column · docs rhythm, not landing rhythm */
+/* Hallmark · waive 78 · docs heads like Five ways to play and Moving stay at Starlight's reading size beside the table of contents · a reference article keeps its heads at reading size */
+/* Hallmark · waive 77 · the docs prose column keeps a 65ch measure beside the sidebar and the table of contents · reading width wins on reference pages */
+/* Hallmark · waive 39b · the sign-in provider buttons are app UI at 40px inside the account screens with a 44px hit area · design.md sets 40px controls in app screens */
+@layer base, starlight, theme, components, utilities, my-overrides;
+
+@import 'tailwindcss';
+@import './tokens.css';
+@import './base.css' layer(base);
+
+/* docs, search, icons and the auth screens read --sl-* and the old --ri-* names; one mapping keeps every route on the tokens */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	--ri-bg-app: var(--color-paper);
+	--ri-bg-panel: var(--color-paper-2);
+	--ri-bg-panel-elevated: var(--color-paper-3);
+	--ri-border: var(--color-rule);
+	--ri-ocean-deep: var(--color-field-2);
+	--ri-ocean-steel: var(--color-field);
+	--ri-ocean-teal: var(--color-field-rule);
+	--ri-text-primary: var(--color-ink);
+	--ri-text-secondary: var(--color-ink-2);
+	--ri-text-disabled: var(--color-muted);
+	--ri-accent: var(--color-accent);
+	--ri-accent-hover: var(--color-accent-soft-ink);
+	--ri-accent-pressed: var(--color-accent-soft);
+	--ri-focus-glow: transparent;
+	--ri-danger: var(--color-error);
+	--ri-warning: var(--color-accent);
+	--ri-success: var(--color-success);
+	--ri-rare: var(--color-field-rule);
+
+	--sl-font: var(--font-body);
+	--sl-font-system: var(--font-body);
+	--sl-color-white: var(--color-ink);
+	--sl-color-gray-1: var(--color-ink-2);
+	--sl-color-gray-2: var(--color-ink-2);
+	--sl-color-gray-3: var(--color-muted);
+	--sl-color-gray-4: var(--color-ink-3);
+	--sl-color-gray-5: var(--color-rule);
+	--sl-color-gray-6: var(--color-paper-3);
+	--sl-color-gray-7: var(--color-paper-2);
+	--sl-color-black: var(--color-paper);
+	--sl-color-accent-low: var(--color-accent-soft);
+	--sl-color-accent: var(--color-accent);
+	--sl-color-accent-high: var(--color-accent-soft-ink);
+	--sl-color-text: var(--color-ink-2);
+	--sl-color-text-accent: var(--color-ink);
+	--sl-color-text-invert: var(--color-accent-ink);
+	--sl-color-bg: var(--color-paper);
+	--sl-color-bg-nav: var(--color-paper);
+	--sl-color-bg-sidebar: var(--color-paper);
+	--sl-color-bg-inline-code: var(--color-paper-3);
+	--sl-color-bg-accent: var(--color-accent);
+	--sl-color-hairline: var(--color-rule);
+	--sl-color-hairline-light: var(--color-rule);
+	--sl-color-hairline-shade: var(--color-rule-2);
+	--sl-color-backdrop-overlay: color-mix(in oklab, var(--color-paper) 85%, transparent);
+	--sl-nav-height: var(--nav-height);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--font-display);
+	font-weight: var(--display-weight);
+}
+
+.sl-markdown-content a:not([class]) {
+	color: var(--color-ink);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.16em;
+	transition: text-decoration-color var(--dur-micro) var(--ease-out);
+}
+.sl-markdown-content a:not([class]):hover {
+	text-decoration-color: var(--color-accent);
+}
+
+/* splash pages (the landing, /steam/, /press/) are the ones Starlight gives no sidebar; they share the page container's edge */
+:root:not([data-has-sidebar]) header.header {
+	padding-inline: calc(max(0px, (100% - var(--container)) / 2) + var(--gutter));
+}
+:root:not([data-has-sidebar]) .content-panel footer.sl-flex {
+	width: 100%;
+	max-width: var(--container);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+/* Starlight's theme picker draws no edge, so on the bar it read as loose text */
+starlight-theme-select select {
+	border: var(--rule-hair) solid var(--color-muted);
+	border-radius: var(--radius-control);
+}
+
+pre {
+	border: var(--rule-hair) solid var(--color-rule);
+	border-radius: var(--radius-card);
+}
+
+/* the sidebar's current page is a gold rule and ink, never a filled block */
+nav[aria-label='Main'] a[aria-current='page'] {
+	background: transparent !important;
+	color: var(--color-ink) !important;
+	font-weight: 600;
+	box-shadow: inset 2px 0 0 var(--color-accent);
+}
+
+a[data-auth-visibility] {
+	display: none;
+}
+html[data-auth-tone='auth'] a[data-auth-visibility='auth'],
+html[data-auth-tone='anon'] a[data-auth-visibility='anon'] {
+	display: block;
+}
+
+@keyframes ri-skeleton-pulse {
+	0%,
+	100% {
+		opacity: 0.45;
+	}
+	50% {
+		opacity: 0.8;
+	}
+}
+.ri-skel {
+	background: var(--color-paper-3);
+	border-radius: var(--radius-card);
+	animation: ri-skeleton-pulse 1.5s var(--ease-in-out) infinite;
+}
+.ri-skel--circle {
+	border-radius: var(--radius-pill);
+}
+
+.ri-auth-status {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-height: 250px;
+	padding: var(--space-2xl) var(--space-md);
+	text-align: center;
+}
+.ri-spinner {
+	width: 48px;
+	height: 48px;
+	margin: 0 auto var(--space-lg);
+	border: 3px solid var(--color-rule);
+	border-top-color: var(--color-accent);
+	border-radius: var(--radius-pill);
+	animation: ri-spin 1s linear infinite;
+}
+@keyframes ri-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+.ri-status-message {
+	margin-bottom: var(--space-xs);
+	font-family: var(--font-display);
+	font-size: var(--text-lg);
+	color: var(--color-ink);
+}
+.ri-status-sub {
+	font-size: var(--text-sm);
+	color: var(--color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ri-skel {
+		animation: none;
+	}
+}

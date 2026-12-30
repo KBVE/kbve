@@ -1,0 +1,123 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { BACKUP_TILES } from './backupView';
+import { DASH, FILTERS, TILES } from './storageView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+---
+
+<section class="gf st not-content" data-storage data-st-view="loading" aria-label="Storage">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('database', { size: 22 })} />
+				Storage
+			</h1>
+			<p class="gf__subtitle">Longhorn volumes and disks, and every backup: Postgres in S3, volumes on our hosts, members' sealed copies on our drives.</p>
+		</div>
+		<div class="gf__toolbar" data-st-only="ready">
+			<span class="gf__updated" data-st-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-st-refresh aria-label="Refresh" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-st-only" noun="storage" refusedBy="Longhorn" />
+
+	<div class="gf__ready" data-st-only="ready">
+		<div class="st__tiles">
+			{
+				TILES.map((t) => (
+					<div class="st-tile" data-st-tile={t.id} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-v>
+							{DASH}
+						</span>
+					</div>
+				))
+			}
+		</div>
+
+		<section class="gf-alerts st-panel" aria-label="Postgres backups in S3">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('database', { size: 16 })} />
+					Postgres backups (S3)
+				</h2>
+			</header>
+			<div class="st__tiles st__backups">
+				{
+					BACKUP_TILES.map((t) => (
+						<div class="st-tile" data-st-backup={t.id} data-tone="muted">
+							<span class="st-tile__label">{t.label}</span>
+							<span class="st-tile__value" data-v>
+								{DASH}
+							</span>
+						</div>
+					))
+				}
+			</div>
+			<p class="gf-alerts__empty" data-st-backups-error hidden></p>
+		</section>
+
+		<section class="gf-alerts st-panel" aria-label="Volume copies on our hosts">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('hardDrive', { size: 16 })} />
+					Volume copies (hosts)
+				</h2>
+				<span class="gf__updated st-host-report" data-st-host-report data-tone="muted">{DASH}</span>
+			</header>
+			<ul class="gf-alerts__list st-volumes" data-st-host data-sk></ul>
+			<p class="gf-alerts__empty" data-st-host-empty hidden></p>
+		</section>
+
+		<section class="gf-alerts st-panel" aria-label="Sealed copies on our drives">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('hardDrive', { size: 16 })} />
+					Sealed copies (drives)
+				</h2>
+				<span class="gf__updated st-host-report" data-st-drive-report data-tone="muted">{DASH}</span>
+			</header>
+			<ul class="gf-alerts__list st-volumes" data-st-drive data-sk></ul>
+			<p class="gf-alerts__empty" data-st-drive-empty hidden></p>
+		</section>
+
+		<section class="gf-alerts st-panel" aria-label="Disks">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('hardDrive', { size: 16 })} />
+					Disks
+				</h2>
+			</header>
+			<ul class="st-disks" data-st-disks data-sk></ul>
+			<p class="gf-alerts__empty" data-st-disks-empty hidden></p>
+		</section>
+
+		<section class="gf-alerts st-panel" aria-label="Volumes">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('layers', { size: 16 })} />
+					Volumes
+				</h2>
+				<input class="st-search" type="search" placeholder="Filter volumes" aria-label="Filter volumes" data-st-search />
+				<div class="gf-alerts__filters" role="group" aria-label="Volume health">
+					{
+						FILTERS.map(([id, label]) => (
+							<button type="button" class="gf-filter" data-st-filter={id} aria-pressed={id === 'all' ? 'true' : 'false'}>
+								{label} <span data-st-count>{DASH}</span>
+							</button>
+						))
+					}
+				</div>
+			</header>
+			<ul class="gf-alerts__list st-volumes" data-st-volumes data-sk></ul>
+			<p class="gf-alerts__empty" data-st-volumes-empty hidden></p>
+		</section>
+	</div>
+</section>
+
+<script>
+	void import('./storageMount');
+</script>

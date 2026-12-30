@@ -23,8 +23,8 @@ jsonld:
           answer: In machine learning, autonomous means an agent can make decisions, take actions, and perform tasks without explicit human instruction. It relies on its training, data inputs, and algorithms, learning and adapting from its environment and self-correcting over time, though autonomy is a spectrum rather than absolute.
         - question: What does training mean in machine learning?
           answer: Training is the process where a model learns from a dataset of inputs and correct outputs. A learning algorithm iteratively adjusts the model's parameters to minimize a loss function, with validation on a separate dataset guarding against overfitting until the model converges.
-        - question: How do you run the Atlas image?
-          answer: You can launch the Atlas image with docker run -d -p 3000:3000 kbve/atlas.
+        - question: Is Atlas code in the KBVE workspace?
+          answer: No. Atlas was not carried into kbve/workspace; this page is kept as a record of its notes. It was published as the kbve/atlas container image, launched with docker run -d -p 3000:3000 kbve/atlas.
 bento:
     badge: design · machine-learning · agents
     title: Machine learning agent
@@ -33,16 +33,17 @@ bento:
         Atlas is the KBVE machine learning agent project and a compact reference for
         the core ideas around autonomous ML systems: how agents act, how models are
         trained, how neural networks are layered, and how the supporting pipeline fits
-        together. The project also ships as a container image for a local launch.
+        together. Its code was not carried into kbve/workspace; the page is kept as a record.
     ctas:
         - label: Concepts
           href: '#glossary'
     aside:
         icon: deploy
-        title: Launch locally
+        title: Archived
         body: >-
-            Atlas ships as a container image — launch it with
-            <code>docker run -d -p 3000:3000 kbve/atlas</code>.
+            Atlas was published as a container image, launched with
+            <code>docker run -d -p 3000:3000 kbve/atlas</code>. No code for it
+            is in kbve/workspace.
     stats:
         - { label: Project, value: Atlas, icon: box }
         - { label: Image, value: 'kbve/atlas', icon: package }
@@ -75,12 +76,14 @@ bento:
           copy: The Python toolkit behind KBVE ML and automation work.
           icon: code
     related_heading: Related
+status: archived
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
 import { Aside } from '@astrojs/starlight/components';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -90,7 +93,7 @@ import { Aside } from '@astrojs/starlight/components';
 
 <Aside>
 
-Atlas can be launched locally with `docker run -d -p 3000:3000 kbve/atlas`.
+**Archived.** Atlas's code was not carried into kbve/workspace when KBVE moved off GitHub. The page is kept as a record of its notes; the `kbve/atlas` image it was published as is not built here.
 
 </Aside>
 
@@ -150,3 +153,9 @@ A machine learning `system` is the full set of data, models, algorithms, infrast
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,88 @@
+---
+title: Husk
+template: splash
+description: |
+    Minecraft Husk: vanilla 1.21.11 mob record.
+sidebar:
+    label: Husk
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 67
+    ref: husk
+    slug: husk
+    display_name: Husk
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    armor: 2
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+    width: 0.6
+    height: 1.95
+    spawn_biomes:
+        - desert
+    spawn_egg: husk_spawn_egg
+    drops:
+        -   ref: rotten_flesh
+            count:
+                min: 0
+                max: 2
+        -   ref: iron_ingot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: carrot
+            condition: killed by a player or tamed wolf; 2.5% chance
+        -   ref: potato
+            condition: killed by a player or tamed wolf; not killed while on fire or with Fire Aspect; 2.5% chance
+        -   ref: baked_potato
+            condition: killed by a player or tamed wolf; killed while on fire; 2.5% chance
+        -   ref: rabbit_foot
+            count:
+                min: 0
+                max: 1
+            condition: Only if riding a camel husk
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            The husk is the desert variant of the zombie. Sunlight does not set it on fire, so one that spawned in the dark can follow you into the daylight. Its bare-handed hits inflict hunger and drain your food bar. Husks spawn in deserts, and they drop rotten flesh, with a small chance of an iron ingot, carrot or potato.
+        lore: |
+            Sun-dried and still hungry for company.
+    faq:
+        -   question: Where do husks spawn?
+            answer: |
+                In deserts, in darkness such as at night, where they take the place of many zombies. They can also come from trial spawners.
+        -   question: What does a husk do to me?
+            answer: |
+                Its attack inflicts hunger, so you lose food faster after a hit. Keep food on you when you cross the sand.
+        -   question: What do husks drop?
+            answer: |
+                Rotten flesh, and now and then an iron ingot, carrot or potato when a player kills them.
+        -   question: Do husks burn in sunlight?
+            answer: |
+                No, they are immune to the sun, unlike ordinary zombies.
+    wiki:
+        url: https://minecraft.wiki/w/Husk?oldid=3305909
+        revision_id: 3305909
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

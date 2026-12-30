@@ -1,0 +1,112 @@
+---
+title: Coconut milk | OSRS Price Data
+template: splash
+description: "Coconut milk: A vial filled with coconut milk. High alch: 1 GP, GE limit: 11,000."
+osrs:
+  id: 5935
+  name: Coconut milk
+  slug: coconut-milk
+  examine: A vial filled with coconut milk
+  members: true
+  icon: Coconut milk.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 11000
+  material:
+    type: herblore_base
+    tier: mid
+  properties:
+    tradeable: true
+    stackable: false
+    noteable: true
+    options:
+      - Drink
+      - Drop
+    worn_options: []
+  recipes:
+    - skill: crafting
+      level: 0
+      xp: 0
+      materials:
+        - item_name: Half coconut
+          item_id: 5976
+          quantity: 1
+        - item_name: Vial
+          item_id: 229
+          quantity: 1
+      product: Coconut milk
+      product_id: 5935
+      output_quantity: 1
+      byproduct: Coconut shell
+      byproduct_id: 5978
+      members_only: true
+    - skill: herblore
+      level: 79
+      xp: 155
+      materials:
+        - item_name: Coconut milk
+          item_id: 5935
+          quantity: 1
+        - item_name: Irit leaf
+          item_id: 259
+          quantity: 1
+        - item_name: Magic roots
+          item_id: 6051
+          quantity: 1
+      product: Antidote++(3)
+      product_id: 5954
+      output_quantity: 1
+      members_only: true
+  related_items:
+    - item_id: 5976
+      item_name: Half coconut
+      slug: half-coconut
+      relationship: component
+      description: Cracked coconut
+    - item_id: 5974
+      item_name: Coconut
+      slug: coconut
+      relationship: component
+      description: Source coconut
+    - item_id: 5952
+      item_name: Antidote++(4)
+      slug: antidote-4
+      relationship: product
+      description: Main herblore product
+    - item_id: 229
+      item_name: Vial
+      slug: vial
+      relationship: component
+      description: Empty vial needed
+  about: |-
+    Make coconut milk in two steps:
+
+    1. Use hammer on coconut to get half coconut
+    2. Use half coconut on empty vial
+
+    This produces:
+    - 1 Coconut milk (vial)
+    - 1 Coconut shell (supercompost material)
+  market_strategy:
+    notes:
+      - "Coconuts from palm tree farming"
+      - "Also from Tai Bwo Wannai cleanup"
+      - "Kingdom of Miscellania (hardwood workers)"
+      - "Coconut shell makes supercompost"
+      - "Added value from byproduct"
+  trading_tips:
+    - "Step 1: Coconut crack into Half coconut"
+    - "Step 2: Half coconut plus Vial into Coconut milk plus Shell"
+    - "Step 3: Coconut milk into Antidote plus plus"
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

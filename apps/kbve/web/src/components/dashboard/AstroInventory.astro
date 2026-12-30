@@ -1,0 +1,99 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import './bentoDash.css';
+import './orders.css';
+import './inventory.css';
+
+const STATS = [
+	['items', 'Items', 'Distinct things you own'],
+	['units', 'Counting stacks', 'Every unit of every item'],
+	['kinds', 'Kinds', ''],
+	['listed', 'Listed for sale', 'Held in escrow while live'],
+] as const;
+---
+
+<div class="bd or iv not-content" data-inventory data-or-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="iv-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="iv-title">
+						<span class="bd-title__icon" set:html={iconMarkup('cube')} />
+						Inventory
+					</h1>
+					<p class="bento-lede">Everything you own: store drops, market pickups and grants.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/store/">Browse the store</a>
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/orders/">Your orders</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card iv-mix" data-or-only="ready">
+					<h2 class="iv-mix__title">By kind</h2>
+					<div data-iv-mix></div>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-or-only="loading">
+					<p>Loading your inventory…</p>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-or-only="unauthenticated">
+					<h2>Sign in to see your inventory</h2>
+					<p>Store drops, market pickups and grants show up here once you are signed in.</p>
+					<a class="bento-btn bento-btn--primary" href="/login/">Sign in</a>
+				</div>
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-or-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-iv-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-iv-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="iv-items-title" data-or-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="iv-items-title">
+							<span set:html={iconMarkup('package', { size: 18 })} />
+							Items
+						</h2>
+						<p class="bd-head__sub">Newest first.</p>
+					</div>
+					<label class="iv-search" data-iv-search-box hidden>
+						<span class="iv-search__label">Search items</span>
+						<input class="iv-search__input" type="search" placeholder="Search items" autocomplete="off" data-iv-search />
+					</label>
+				</header>
+				<div class="bento-cell bento-card iv-filter-row" data-iv-filters-cell>
+					<div class="bd-seg" role="group" aria-label="Kind" data-iv-filters hidden></div>
+				</div>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-iv-error hidden>
+					<span data-iv-error-text></span>
+					<button type="button" class="bd-btn" data-iv-retry>Try again</button>
+				</p>
+
+				<ul class="iv-grid" data-iv-grid data-sk></ul>
+
+				<div class="bento-cell bento-card bd-empty" data-iv-empty hidden>
+					<p data-iv-empty-text>Nothing owned yet.</p>
+					<a class="bento-btn bento-btn--ghost" href="/store/">Browse the store</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<template data-iv-icon="store_item" set:html={iconMarkup('sparkles', { size: 18 })} />
+	<template data-iv-icon="mc_item" set:html={iconMarkup('pickaxe', { size: 18 })} />
+	<template data-iv-icon="default" set:html={iconMarkup('cube', { size: 18 })} />
+</div>
+
+<script>
+	void import('./inventoryMount');
+</script>

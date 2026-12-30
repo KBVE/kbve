@@ -1,0 +1,79 @@
+---
+title: Ender Dragon
+template: splash
+description: |
+    Minecraft Ender Dragon: vanilla 1.21.11 mob record.
+sidebar:
+    label: Ender Dragon
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 43
+    ref: ender_dragon
+    slug: ender-dragon
+    display_name: Ender Dragon
+    kind: boss
+    behavior: Hostile
+    max_health:
+        min: 200
+        max: 200
+    attacks:
+        -   kind: melee
+            easy:
+                min: 6
+                max: 6
+            normal:
+                min: 10
+                max: 10
+            hard:
+                min: 15
+                max: 15
+        -   kind: wings
+            easy:
+                min: 3.5
+                max: 3.5
+            normal:
+                min: 5
+                max: 5
+            hard:
+                min: 7.5
+                max: 7.5
+    movement_speed: 0.7
+    width: 16
+    height: 8
+    spawn_biomes:
+        - the_end
+    spawn_egg: ender_dragon_spawn_egg
+    tags:
+        - monster
+    about:
+        description: |
+            The ender dragon is the boss of the End, a huge flying beast that circles above the central island and cannot stand on the ground. It rams and buffets players with its body and wings, spits fireballs that leave harmful clouds, and breathes lingering clouds when it perches. Nearby end crystals heal it, so those must be destroyed first. Defeating it opens a way back to the Overworld and a gateway to the outer islands.
+        lore: |
+            The last wings above the void, and the final gate before the far islands.
+    faq:
+        -   question: Where does the ender dragon live?
+            answer: |
+                It lives in the End dimension and appears moments after you first arrive. It flies around the main island, high above the obsidian pillars.
+        -   question: How do I beat the ender dragon?
+            answer: |
+                Destroy the end crystals on the pillars so it cannot heal, then attack it with arrows or melee when it comes close. It takes far less damage anywhere but its head, so aim high, and bring plenty of food and blocks.
+        -   question: Why should I destroy the crystals first?
+            answer: |
+                The crystals heal the dragon continuously, which would undo your damage. Destroying one also hurts the dragon and sets off a fireball attack at you.
+        -   question: What happens when I defeat the dragon?
+            answer: |
+                The exit portal activates so you can return to the Overworld, and an End gateway appears leading to the outer End islands. The first kill also leaves a dragon egg, and a large burst of experience.
+    wiki:
+        url: https://minecraft.wiki/w/Ender_Dragon?oldid=3308913
+        revision_id: 3308913
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

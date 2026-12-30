@@ -1,0 +1,31 @@
+{
+	"id": "/",
+	"name": "RareIcon",
+	"short_name": "RareIcon",
+	"description": "A pixel-art fantasy RPG in a kingdom that keeps its own hours.",
+	"lang": "en",
+	"categories": ["games"],
+	"start_url": "/",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#0a0d15",
+	"theme_color": "#0a0d15",
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

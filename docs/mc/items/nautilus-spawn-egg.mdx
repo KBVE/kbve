@@ -1,0 +1,46 @@
+---
+title: Nautilus Spawn Egg
+template: splash
+description: |
+    Minecraft Nautilus Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Nautilus Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1156
+    ref: nautilus_spawn_egg
+    slug: nautilus-spawn-egg
+    content_rev: 1
+    display_name: Nautilus Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The nautilus spawn egg summons a nautilus, the ocean-dwelling shelled creature you can tame and ride. It is only available through Creative mode or commands. Nautiluses spawned this way are untamed and neutral, so you will still need to win one over before riding it. The egg can also be used on a monster spawner or trial spawner to change what it spawns.
+        lore: |
+            A spiral shell set loose on the water.
+    faq:
+        -   question: How do I get a nautilus spawn egg?
+            answer: |
+                Only in Creative mode or with commands. In Creative, pick-block an existing nautilus to get its egg.
+        -   question: Is the nautilus tame when it spawns?
+            answer: |
+                No. It spawns untamed and neutral, so you have to tame it before you can ride it.
+        -   question: Where can I use it?
+            answer: |
+                Use it on a block surface, or in water, since the nautilus is an aquatic mob. It also works on spawners.
+        -   question: How is it different from the zombie nautilus egg?
+            answer: |
+                This egg spawns the living nautilus. The zombie nautilus egg spawns its undead counterpart.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

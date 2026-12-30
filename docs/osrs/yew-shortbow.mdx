@@ -1,0 +1,120 @@
+---
+title: Yew shortbow | OSRS Price Data
+template: splash
+description: "Yew shortbow is a 40 Ranged two-handed bow with 4-tick attack speed. High alch: 480 GP, GE limit: 18,000."
+osrs:
+  id: 857
+  name: Yew shortbow
+  slug: yew-shortbow
+  examine: A shortbow made out of yew, still effective.
+  members: true
+  icon: Yew shortbow.png
+  value: 800
+  lowalch: 320
+  highalch: 480
+  limit: 18000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: yew
+    tier: mid
+  properties:
+    release_date: "2002-03-25"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1.36
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: shortbow
+    attack_speed: 4
+    weight: 1.36
+    requirements:
+      ranged: 40
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 47
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: fletching
+      level: 65
+      xp: 67.5
+      materials:
+        - item_name: Yew shortbow (u)
+          quantity: 1
+        - item_name: Bow string
+          quantity: 1
+      tools: []
+      output_quantity: 1
+  shops:
+    - shop_name: Lowe's Archery Emporium
+      location: Varrock
+      price: 800
+      currency: coins
+      stock: 0
+  related_items:
+    - item_name: Yew longbow
+      slug: yew-longbow
+      relationship: alternative
+      description: Slower attack speed, longer attack range
+    - item_name: Magic shortbow
+      slug: magic-shortbow
+      relationship: upgrade
+      description: Higher tier shortbow with special attack
+    - item_name: Maple shortbow
+      slug: maple-shortbow
+      relationship: downgrade
+      description: One tier below yew shortbow
+    - item_name: Yew shortbow (u)
+      slug: yew-shortbow-u
+      relationship: component
+      description: Unstrung shortbow component
+    - item_name: Bow string
+      slug: bow-string
+      relationship: component
+      description: Stringing material
+  about: |-
+    > _"A shortbow made out of yew, still effective."_
+
+    Yew shortbow is a 40 Ranged two-handed shortbow firing up to rune arrows on a 4-tick attack speed. Fletched from a yew shortbow (u) plus bow string at 65 Fletching for 67.5 XP. Sold by Lowe's Archery in Varrock.
+  market_strategy:
+    notes:
+      - "Demand follows mid-game ranged training and Scurrius/Barrows setups."
+      - "Combined with Scurrius' spine to create the bone shortbow upgrade."
+  trading_tips:
+    - Buy yew shortbow (u) and bow strings during weekend lulls and string in bulk.
+    - Watch GE buy limit cycles; 18,000 lets you build large positions quickly.
+  history:
+    - date: "2002-03-25"
+      description: "Released with the original Ranged skill content."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

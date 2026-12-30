@@ -1,0 +1,122 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { LOGIN_HREF } from '../dashboard/dashGate';
+import '../dashboard/bentoDash.css';
+import './marketProfile.css';
+import './market.css';
+
+const STATS = [
+	['buy', 'Buy now', 'buy'],
+	['bid', 'Top bid', 'bid'],
+	['bids', 'Bids', ''],
+	['next', 'Next bid at least', ''],
+] as const;
+---
+
+<div class="bd mkt not-content" data-market-listing data-mkt-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="mkt-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<a class="mkt-back" href="/market/">
+						<span set:html={iconMarkup('back', { size: 16 })} />
+						Marketplace
+					</a>
+					<div data-mkt-hero data-mkt-only="ready" hidden></div>
+					<h1 class="bento-title bd-title" data-mkt-only="loading error missing">Listing</h1>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card mkt-closes" data-mkt-only="ready" hidden>
+					<span class="mkt-closes__label">Time left</span>
+					<span class="mkt-closes__value" data-mkt-closes>…</span>
+					<span class="mkt-closes__note" data-mkt-closes-note></span>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" role="status" data-mkt-only="loading error">
+					<p data-mkt-status-text>Loading the listing…</p>
+					<button type="button" class="bd-btn" data-mkt-retry hidden>Try again</button>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-mkt-only="missing" hidden>
+					<h2>No listing named</h2>
+					<p>This page needs a listing id. Pick one from the marketplace.</p>
+					<a class="bento-btn bento-btn--primary" href="/market/">Browse the marketplace</a>
+				</div>
+
+				{
+					STATS.map(([k, label, labelKey]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-mkt-only="ready" hidden>
+							<span class="bento-stat__value bd-stat__value" data-mkt-stat={k}>…</span>
+							<span class="bd-stat__label" {...(labelKey ? { 'data-mkt-stat-label': labelKey } : {})}>{label}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mkt-act-title" data-mkt-only="ready" hidden>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mkt-act-title">
+							<span set:html={iconMarkup('coins', { size: 18 })} />
+							Buy or bid
+						</h2>
+						<p class="bd-head__sub">Buying settles at once. A bid holds its KHash until you are outbid or the auction closes.</p>
+					</div>
+				</header>
+
+				<div class="bento-cell bento-card mkt-act" data-mkt-act="buy" hidden>
+					<button type="button" class="bento-btn bento-btn--primary" data-mkt-buy>Buy now</button>
+				</div>
+				<form class="bento-cell bento-card mkt-act mkt-bid" data-mkt-act="bid" data-mkt-bid-form hidden novalidate>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Your bid, KHash</span>
+						<input name="amount" type="text" inputmode="numeric" autocomplete="off" data-mkt-amount />
+					</label>
+					<button type="submit" class="bento-btn bento-btn--ghost" data-mkt-bid>Place bid</button>
+				</form>
+				<div class="bento-cell bento-card mkt-act" data-mkt-act="cancel" hidden>
+					<p class="mkt-act__text">This is your listing. Cancelling it refunds any leading bid.</p>
+					<button type="button" class="bd-btn mkt-danger" data-mkt-cancel>Cancel listing</button>
+				</div>
+				<div class="bento-cell bento-card mkt-act" data-mkt-act="seller" hidden>
+					<p class="mkt-act__text">This is your listing.</p>
+				</div>
+				<div class="bento-cell bento-card mkt-act" data-mkt-act="signin" hidden>
+					<p class="mkt-act__text">Sign in to bid or buy.</p>
+					<a class="bento-btn bento-btn--primary" href={LOGIN_HREF}>Sign in</a>
+				</div>
+				<div class="bento-cell bento-card mkt-act" data-mkt-act="closed" hidden>
+					<p class="mkt-act__text" data-mkt-closed-text>This listing has closed.</p>
+					<a class="bento-btn bento-btn--ghost" href="/market/">Browse the marketplace</a>
+				</div>
+				<p class="bento-cell bento-card mkt-msg" role="status" data-mkt-msg hidden></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="mkt-bids-title" data-mkt-only="ready" hidden>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="mkt-bids-title">
+							<span set:html={iconMarkup('clock', { size: 18 })} />
+							Bid history
+						</h2>
+						<p class="bd-head__sub">Newest first.</p>
+					</div>
+				</header>
+				<ul class="bento-cell bento-card mk-rows" data-mkt-bids data-sk></ul>
+				<div class="bento-cell bento-card bd-empty" data-mkt-bids-empty hidden>
+					<p>No bids yet.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./marketListingMount');
+</script>

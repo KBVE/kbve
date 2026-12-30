@@ -1,0 +1,105 @@
+---
+title: Ancient wyvern shield | OSRS Price Data
+template: splash
+description: "Ancient wyvern shield is a members shield slot item requiring 75 Defence. High alch: 1,200,000 GP, GE limit: 8."
+osrs:
+  id: 21634
+  name: Ancient wyvern shield
+  slug: ancient-wyvern-shield
+  examine: A magical shield with a wyvern visage.
+  members: true
+  icon: Ancient wyvern shield (uncharged).png
+  value: 2000000
+  lowalch: 800000
+  highalch: 1200000
+  limit: 8
+  material:
+    type: metal
+    tier: high
+  equipment:
+    slot: shield
+    weapon_type: none
+    weight: 4.535
+    requirements:
+      defence: 75
+      magic: 70
+    attack_bonus:
+      magic: 5
+    defence_bonus:
+      stab: 50
+      slash: 55
+      crush: 52
+      magic: 20
+      ranged: 52
+    other_bonus: {}
+  special_attack:
+    description: "Provides protection against wyvern icy breath when charged. Absorbs icy breath to gain charges; right-click to release stored breath as a discharge attack."
+  charges:
+    max_charges: 50
+    charge_source: Wyvern icy breath / fossils / numulites
+  recipes:
+    - skill: smithing
+      level: 66
+      xp: 2000
+      materials:
+        - item_name: Elemental shield
+          quantity: 1
+        - item_name: Wyvern visage
+          quantity: 1
+      tools:
+        - Hammer
+      facility: Strange Machine
+      output_quantity: 1
+  related_items:
+    - slug: elemental-shield
+      name: Elemental shield
+      relationship: component
+    - slug: wyvern-visage
+      name: Wyvern visage
+      relationship: component
+    - slug: dragonfire-shield
+      name: Dragonfire shield
+      relationship: alternative
+    - slug: dragonfire-ward
+      name: Dragonfire ward
+      relationship: alternative
+  about: "Provides full protection against wyvern icy breath when charged. Charging: absorb icy breath attacks to charge (max 50 charges). Discharge: right-click to release stored icy breath."
+  market_strategy:
+    notes:
+      - Required for ancient wyverns
+      - Good magic defence
+      - Niche but useful
+      - Uncharged is tradeable
+      - Charged version untradeable
+      - Create from wyvern visage for profit
+  history:
+    - date: "2017-09-07"
+      description: Ancient wyvern shield released with the Fossil Island update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2017-09-07"
+    update: Fossil Island
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 4.535
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+      - Discharge
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

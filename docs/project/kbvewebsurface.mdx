@@ -12,10 +12,10 @@ tags:
 key: ue_kbvewebsurface
 pipeline: unreal
 plugin_name: KBVEWebSurface
-plugin_path: packages/unreal/KBVEWebSurface
-version: "0.3.0"
-source_path: packages/unreal/KBVEWebSurface
-version_toml: packages/unreal/KBVEWebSurface/version.toml
+plugin_path: unreal/KBVEWebSurface
+version: "0.1.0"
+source_path: unreal/KBVEWebSurface
+version_toml: unreal/KBVEWebSurface/version.toml
 author: h0lybyte
 license: MIT
 status: beta
@@ -33,9 +33,9 @@ next: false
 jsonld:
     faq:
         - question: What is the KBVEWebSurface plugin?
-          answer: KBVEWebSurface is a game-agnostic Unreal Engine plugin that renders interactive web content onto world surfaces — flat panels, curved or holographic meshes, and drop-in terminal or kiosk actors — for reuse across chuckrpg, future KBVE titles, and external Fab distribution.
+          answer: KBVEWebSurface is a game-agnostic Unreal Engine plugin that renders interactive web content onto world surfaces — flat panels, curved or holographic meshes, and drop-in terminal, kiosk, billboard and hologram actors — for reuse across KBVE titles and external Fab distribution.
         - question: How does input work on a web surface?
-          answer: UKBVEWebInputRouter maps player line traces to widget-pixel coordinates. Hit UVs come from FindCollisionUV, so the project must have Support UV From Hit Results enabled.
+          answer: Flat surfaces take input through UKBVEWebInteractionComponent, a pre-configured WidgetInteractionComponent, with UKBVEWebFocusComponent handling the mouse cursor and GameAndUI focus. UKBVEWebInputRouter, the older UV-to-pixel helper, is deprecated and kept only for curved-mesh math.
         - question: When should you not use KBVEWebSurface?
           answer: Avoid it for combat HUDs, health bars, and minimaps — use Slate or UMG instead — and for per-NPC labels, shop signs, or hundreds of world objects, where a CEF surface per object is too expensive.
 bento:
@@ -45,24 +45,22 @@ bento:
     lede: >-
         A game-agnostic Unreal Engine plugin that renders interactive web content
         onto world surfaces — flat panels, curved or holographic meshes, and
-        drop-in terminal or kiosk actors — built for reuse across chuckrpg, future
-        KBVE titles, and external Fab distribution.
+        drop-in terminal, kiosk, billboard and hologram actors — built for reuse
+        across KBVE titles and external Fab distribution.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/unreal/KBVEWebSurface
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
         - label: When to use
           href: "#usecases"
     aside:
         icon: alert
         title: CEF is expensive
         body: >-
-            The plugin ships a per-surface frame-rate cap, offscreen pause,
-            snapshot fallback at distance, and a
-            <code>UKBVEWebSurfacePool</code> LRU cap on concurrent live surfaces.
+            The plugin ships a per-surface frame-rate cap (30 fps default),
+            offscreen pause, snapshot fallback at distance, and a
+            <code>UKBVEWebSurfacePool</code> cap on concurrent live surfaces
+            (8 by default).
         points:
             - <strong>Good for</strong> — marketplaces, social screens, admin terminals, billboards.
             - <strong>Not for</strong> — combat HUDs, per-NPC labels, hundreds of objects.
@@ -78,18 +76,21 @@ bento:
         - title: Curved / holographic
           icon: expand
           body: UKBVEWebRenderSurfaceComponent pipes the browser through a render target onto an arbitrary mesh + material.
-        - title: Actor
+        - title: Drop-in actors
           icon: box
-          body: AKBVEWebSurfaceActor ships as a drop-in for terminals and kiosks.
+          body: AKBVEWebTerminalActor (frame mesh, surface, auth hook), AKBVEWebKioskActor (15 fps, snapshot fallback), AKBVEWebBillboardActor (non-interactive, rotating URLs), AKBVEWebHologramActor (render-target variant) and the minimal AKBVEWebSurfaceActor.
         - title: Input
           icon: sensor
-          body: UKBVEWebInputRouter maps player line traces to widget-pixel coordinates. Hit UVs come from FindCollisionUV, so Support UV From Hit Results must be enabled on the project.
+          body: UKBVEWebInteractionComponent drives flat-surface input, UKBVEWebFocusComponent owns the focus lifecycle, and UKBVEWebTerminalPromptComponent raises a distance-based approach prompt.
         - title: Bridge
           icon: network
-          body: UKBVEWebBridge exposes a typed message bus between embedded JS and Blueprint/C++. Pages call window.kbveBridge.send(channel, payload); the bridge re-broadcasts via OnMessage.
+          body: UKBVEWebBridge.Push sends a channel and payload to the page as strings through window.kbveBridge.onPush. Dispatch re-broadcasts page messages via OnMessage, but the plugin does not bind it into the page. KBVEWebChannels names the shared channels (terminal.ready, auth.refresh, market.purchase, ...).
+        - title: Auth
+          icon: settings
+          body: IKBVEWebAuthProvider is the pluggable token source, with Anonymous and Static providers shipped.
         - title: Performance
           icon: zap
-          body: Per-surface frame-rate cap, offscreen pause, snapshot fallback at distance, and a UKBVEWebSurfacePool LRU cap on concurrent live surfaces.
+          body: Per-surface MaxFrameRate, bPauseWhenOffscreen, SnapshotDistance fallback, UKBVEWebLODManager distance/frustum LOD, and a UKBVEWebSurfacePool cap on live surfaces. UKBVEWebSurfaceSettings holds the allowed hosts, blocked URL prefixes and project defaults; every navigation a page makes is checked against them.
         - title: Backend
           icon: settings
           body: The default backend wraps Unreal's stock UWebBrowser (CEF). Alternate backends (Ultralight, WebUI) plug in via IKBVEWebBackend as separate plugins.
@@ -108,6 +109,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -129,3 +131,9 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

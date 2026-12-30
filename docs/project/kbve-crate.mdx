@@ -12,8 +12,8 @@ key: kbve_crate
 pipeline: crates
 package_name: kbve
 version: "0.1.26"
-source_path: packages/rust/kbve
-version_toml: packages/rust/kbve/version.toml
+source_path: crates/kbve
+version_toml: crates/kbve/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -26,25 +26,22 @@ next: false
 jsonld:
     faq:
         - question: What is the kbve crate?
-          answer: It is the KBVE core Rust crate — an Axum and Diesel boilerplate that provides shared building blocks for producing backend APIs and micro-services across the KBVE ecosystem.
+          answer: It is the KBVE core Rust crate — an Axum and Diesel library for the kbve.com services, with accounts, sessions, markdown and the diesel-async store behind them. jedi supplies the transport and holy the field-level sanitising, and services such as forum, chat, wallet, profile, metrics, rows, mc, firecracker, agent, the gate and the discord.sh bot build on it.
         - question: What features does the kbve crate expose?
-          answer: Cargo feature flags gate optional capabilities including supabase, kv (Valkey-backed), image-gen, wallet, gate-auth, and gate (an auth-proxy WebSocket surface), plus a legacy-sync-db path for the older Diesel synchronous modules.
+          answer: Cargo feature flags gate optional capabilities — supabase (through bevy_supa), kv (Valkey through jedi), image-gen (resvg rendering), wallet (with referral and the Minecraft lot system), gate-auth and gate (the auth reverse proxy).
         - question: What is the kbve gate feature for?
-          answer: The gate and gate-auth features provide an authentication-proxy surface built on Axum WebSockets and reqwest streaming, used as the kbve-gate sidecar that fronts services such as n8n, Grafana, and Studio.
+          answer: gate is a reusable auth reverse proxy that sits in front of an upstream and lets traffic through on a Supabase JWT plus an authz policy (jwt-only or is_staff), proxying HTTP and WebSockets. It runs as a sidecar so the upstream binds localhost; the kbve-gate binary is its thin consumer. gate-auth is the token-validation half alone, which the metrics and agent services use.
 bento:
     badge: crates · rust
     title: Axum + Diesel boilerplate
     accent: kbve
     lede: >-
-        The KBVE core Rust crate — an Axum and Diesel boilerplate for building
-        backend APIs and micro-services, with auth, Supabase, and gate features.
+        The KBVE core Rust crate — an Axum and Diesel library for the kbve.com
+        services, with accounts, Supabase, wallet and gate features.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/kbve
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: settings
         title: Link only what you need
@@ -53,10 +50,10 @@ bento:
             behind Cargo feature flags so each service links only what it needs.
         points:
             - <strong>gate / gate-auth</strong> — the kbve-gate auth-proxy sidecar.
-            - <strong>supabase / kv</strong> — Supabase plus a Valkey-backed KV layer.
+            - <strong>supabase / kv</strong> — Supabase through bevy_supa plus a Valkey-backed KV layer.
     stats:
         - { label: Package, value: kbve, icon: package }
-        - { label: Edition, value: "2021", icon: rust }
+        - { label: Edition, value: "2024", icon: rust }
         - { label: Version, value: "0.1.26", icon: branch }
         - { label: License, value: MIT, icon: license }
     features:
@@ -65,19 +62,16 @@ bento:
           body: HTTP routing plus async Diesel (diesel-async, bb8 pool) for backend micro-services.
         - title: Authentication
           icon: lock
-          body: Argon2 password hashing and JWT (jsonwebtoken) handling.
+          body: JWT (jsonwebtoken) handling.
         - title: supabase / kv
           icon: database
-          body: Supabase integration and a Valkey-backed key-value layer via jedi.
+          body: Supabase through the bevy_supa client and a Valkey-backed key-value layer via jedi.
         - title: gate / gate-auth
           icon: shield
-          body: An auth-proxy WebSocket surface (the kbve-gate sidecar) fronting services like n8n, Grafana, and Studio.
+          body: An auth reverse proxy gating HTTP and WebSocket traffic on a Supabase JWT and a jwt-only or is_staff policy — the kbve-gate sidecar in front of upstreams such as Grafana.
         - title: image-gen, wallet, referral, markdown, lot
           icon: box
-          body: Additional optional modules for the KBVE platform.
-        - title: legacy-sync-db
-          icon: clock
-          body: The older synchronous Diesel modules (guild, models, runes, schema, spellbook).
+          body: resvg image rendering, the wallet service and market, referrals, markdown rendering via pulldown-cmark, and the Minecraft lot system that settles through the wallet.
     related:
         - title: KBVE Gate
           href: /project/kbve-gate/
@@ -93,5 +87,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

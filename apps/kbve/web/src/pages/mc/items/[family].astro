@@ -1,0 +1,31 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import MCFamilyPanel from '@/components/mcdb/MCFamilyPanel.astro';
+import { familyIndex } from '@/components/mcdb/mc-families';
+import type { Family } from '@/components/mcdb/mcFamilies';
+
+export async function getStaticPaths() {
+	return (await familyIndex()).map((family) => ({
+		params: { family: family.slug },
+		props: { family },
+	}));
+}
+
+const { family } = Astro.props as { family: Family };
+const names = family.members.map((m) => m.name);
+const description = `All ${names.length} kinds of ${family.name.toLowerCase()} in vanilla Minecraft: ${names.join(', ')}.`;
+---
+
+<StarlightPage
+	frontmatter={{
+		title: `Minecraft ${family.name}`,
+		description,
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}>
+	<MCFamilyPanel family={family} description={description} />
+</StarlightPage>

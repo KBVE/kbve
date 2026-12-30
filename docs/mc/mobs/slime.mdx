@@ -1,0 +1,94 @@
+---
+title: Slime
+template: splash
+description: |
+    Minecraft Slime: vanilla 1.21.11 mob record.
+sidebar:
+    label: Slime
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 117
+    ref: slime
+    slug: slime
+    display_name: Slime
+    kind: hostile
+    behavior: Hostile
+    attacks:
+        -   kind: big
+            easy:
+                min: 3
+                max: 3
+            normal:
+                min: 4
+                max: 4
+            hard:
+                min: 6
+                max: 6
+        -   kind: semi-large
+            easy:
+                min: 2.5
+                max: 2.5
+            normal:
+                min: 3
+                max: 3
+            hard:
+                min: 4.5
+                max: 4.5
+        -   kind: medium
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    width: 0.52
+    height: 0.52
+    spawn_biomes:
+        - swamp
+        - mangrove_swamp
+    spawn_egg: slime_spawn_egg
+    drops:
+        -   ref: slime_ball
+            count:
+                min: 1
+                max: 2
+            condition: Only if slime size is small; Only when not killed by a frog
+        -   ref: slime_ball
+            condition: Only when killed by a frog
+    tags:
+        - monster
+    about:
+        description: |
+            A bouncing cube that comes in several sizes and splits into smaller slimes when killed. Slimes spawn in swamps and mangrove swamps at night and in dim light, and in certain chunks deep underground. The biggest ones hit hard, and they hop straight toward you without pathfinding. Small ones drop slime balls.
+        lore: |
+            Every blow only multiplies the problem.
+    faq:
+        -   question: Where do slimes spawn?
+            answer: |
+                In swamps and mangrove swamps in dim light, most often under a full moon. They also spawn deep underground in slime chunks.
+        -   question: What do slimes drop?
+            answer: |
+                Small slimes drop slime balls. A slime killed by a frog drops one as well.
+        -   question: Why do slimes split?
+            answer: |
+                When a slime above the smallest size dies, it breaks into two to four smaller slimes. Defeating all the little ones finishes the job.
+        -   question: How can I escape a slime?
+            answer: |
+                Put a wall or corner between you. Slimes always move in a straight line toward their target, so they get stuck behind obstacles.
+    wiki:
+        url: https://minecraft.wiki/w/Slime?oldid=3298979
+        revision_id: 3298979
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

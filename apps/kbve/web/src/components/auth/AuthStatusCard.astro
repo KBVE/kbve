@@ -1,0 +1,125 @@
+---
+interface Props {
+	message: string;
+	sub: string;
+	eyebrow?: string;
+}
+
+const { message, sub, eyebrow = 'KBVE account' } = Astro.props;
+---
+
+<div class="auth-status bento-section not-content" data-auth-status data-state="working">
+	<div class="bento-frame auth-status__frame">
+		<div class="auth-status__glow" aria-hidden="true"></div>
+		<div class="auth-status__card bento-card bento-card--glass" role="status" aria-live="polite">
+			<span class="bento-cell-eyebrow">{eyebrow}</span>
+			<span class="auth-status__mark" data-auth-spinner aria-hidden="true"></span>
+			<span class="auth-status__fail" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+					<path d="M12 8v5M12 16.5v.5" />
+				</svg>
+			</span>
+			<span class="auth-status__done" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+					<path d="M6 12.5l4 4 8-9" />
+				</svg>
+			</span>
+			<h2 class="auth-status__message" data-auth-message>{message}</h2>
+			<p class="auth-status__sub" data-auth-sub>{sub}</p>
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	.auth-status {
+		position: relative;
+		padding: clamp(2.5rem, 8vw, 5rem) 0;
+		overflow: hidden;
+	}
+	.auth-status__frame {
+		position: relative;
+		display: flex;
+		justify-content: center;
+		padding-inline: clamp(1rem, 4vw, 2.5rem);
+	}
+	.auth-status__glow {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: radial-gradient(
+			34rem 20rem at 50% 45%,
+			color-mix(in srgb, var(--sl-color-accent-high) 14%, transparent),
+			transparent 70%
+		);
+	}
+	.auth-status__card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.75rem;
+		width: min(100%, 28rem);
+		padding: clamp(1.75rem, 4vw, 2.5rem);
+		text-align: center;
+	}
+	.auth-status__mark,
+	.auth-status__fail,
+	.auth-status__done {
+		width: 2.75rem;
+		height: 2.75rem;
+		margin: 0.25rem 0;
+		border-radius: 50%;
+	}
+	.auth-status__mark {
+		border: 3px solid color-mix(in srgb, var(--sl-color-accent-high) 22%, transparent);
+		border-top-color: var(--sl-color-accent-high);
+		animation: auth-status-spin 0.9s linear infinite;
+	}
+	.auth-status__fail {
+		display: none;
+		place-items: center;
+		color: var(--sl-color-red, #e5484d);
+		background: color-mix(in srgb, var(--sl-color-red, #e5484d) 14%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-red, #e5484d) 45%, transparent);
+	}
+	.auth-status[data-state='failed'] .auth-status__fail {
+		display: grid;
+	}
+	.auth-status__done {
+		display: none;
+		place-items: center;
+		color: var(--sl-color-green, #22c55e);
+		background: color-mix(in srgb, var(--sl-color-green, #22c55e) 14%, transparent);
+		box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sl-color-green, #22c55e) 45%, transparent);
+	}
+	.auth-status[data-state='done'] .auth-status__done {
+		display: grid;
+	}
+	.auth-status__mark[hidden] {
+		display: none;
+	}
+	.auth-status__message {
+		margin: 0;
+		font-size: 1.25rem;
+		font-weight: 650;
+		letter-spacing: -0.01em;
+		color: var(--sl-color-white);
+	}
+	.auth-status__sub {
+		margin: 0;
+		font-size: 0.875rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-3);
+	}
+	@keyframes auth-status-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.auth-status__mark {
+			animation: none;
+			border-color: var(--sl-color-accent-high);
+		}
+	}
+</style>

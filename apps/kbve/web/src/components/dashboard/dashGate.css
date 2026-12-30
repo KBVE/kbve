@@ -1,0 +1,111 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: partial (the dashboard sign-in gate) */
+/* One gate for every dashboard: loading, signed out and refused all read
+   the same, whether an Astro page or a React island draws them. It is a
+   bento cell, so on a board it sheds its border and the seams frame it. */
+
+.dg {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	min-height: min(40vh, 22rem);
+	padding: 2.5rem 1.5rem;
+	text-align: center;
+	background-color: var(--bento-cell-bg);
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: var(--bento-radius);
+}
+
+.dg[hidden] {
+	display: none;
+}
+
+.bento-board > .dg {
+	border: 0;
+	border-radius: 0;
+}
+
+.dg__badge {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3rem;
+	height: 3rem;
+	border-radius: 0.75rem;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 12%, transparent);
+	color: var(--sl-color-accent-high);
+}
+
+.dg__badge--spin {
+	background: none;
+}
+
+.dg__badge--spin svg {
+	animation: dg-spin 1s linear infinite;
+}
+
+@keyframes dg-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.dg__title {
+	margin: 0;
+	max-width: 28rem;
+	overflow-wrap: break-word;
+	text-wrap: balance;
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.dg__text {
+	margin: 0;
+	max-width: 32rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-3);
+}
+
+.dg__btn {
+	display: inline-flex;
+	align-items: center;
+	margin-top: 0.25rem;
+	padding: 0.5rem 1.25rem;
+	border-radius: 999px;
+	background: var(--sl-color-accent);
+	font-weight: 600;
+	color: var(--sl-color-black);
+	text-decoration: none;
+	transition: background-color 0.15s ease;
+}
+
+.dg__btn:hover {
+	background: var(--sl-color-accent-high);
+	color: var(--sl-color-black);
+}
+
+.dg__btn:focus-visible {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+}
+
+.dg__btn:active {
+	transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.dg__badge--spin svg {
+		animation: none;
+	}
+
+	.dg__btn {
+		transition: none;
+	}
+
+	.dg__btn:active {
+		transform: none;
+	}
+}

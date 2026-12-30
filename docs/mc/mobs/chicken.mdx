@@ -1,0 +1,76 @@
+---
+title: Chicken
+template: splash
+description: |
+    Minecraft Chicken: vanilla 1.21.11 mob record.
+sidebar:
+    label: Chicken
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 26
+    ref: chicken
+    slug: chicken
+    display_name: Chicken
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 4
+        max: 4
+    movement_speed: 0.25
+    width: 0.4
+    height: 0.7
+    spawn_biomes:
+        - nether_wastes
+        - crimson_forest
+    spawn_egg: chicken_spawn_egg
+    drops:
+        -   ref: chicken
+            condition: not killed while on fire
+        -   ref: cooked_chicken
+            condition: killed while on fire
+        -   ref: feather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - wheat_seeds
+        - beetroot_seeds
+        - melon_seeds
+        - pumpkin_seeds
+        - torchflower_seeds
+        - pitcher_pod
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            The chicken is a common farm animal found in most grassy biomes. It wanders around, flaps its wings to fall slowly, and lays an egg every few minutes. It is the main source of raw chicken, feathers and eggs. Seeds draw chickens toward you and breed them, and a thrown egg can occasionally hatch a new one.
+        lore: |
+            A flapping, clucking pantry on two legs.
+    faq:
+        -   question: What do chickens drop?
+            answer: |
+                Raw chicken, or cooked chicken if they die on fire, along with up to two feathers.
+        -   question: How do I breed chickens?
+            answer: |
+                Feed two chickens seeds, such as wheat, beetroot, melon, pumpkin or torchflower seeds, or pitcher pods. They will produce a baby chicken.
+        -   question: How do I get eggs?
+            answer: |
+                Adult chickens lay one every five to ten minutes. You can throw an egg at the ground to try for a baby chicken.
+        -   question: Do chickens take fall damage?
+            answer: |
+                No. They flap to slow their fall and never take fall damage.
+    wiki:
+        url: https://minecraft.wiki/w/Chicken?oldid=3302425
+        revision_id: 3302425
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

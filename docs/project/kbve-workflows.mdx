@@ -1,0 +1,67 @@
+---
+title: KBVE Workflows — our own workflows over Windmill, edge and firecracker
+description: KBVE Workflows runs the workflows defined in docs/workflowdb. Each step is a Windmill script, an edge function or a firecracker microVM; the service owns the order, the data passed between steps, retries, cron and webhook triggers, and the run record in Postgres.
+sem: 1
+sidebar:
+    label: KBVE Workflows
+    order: 8
+tags:
+    - docker
+    - api
+    - workflows
+key: kbve_workflows
+pipeline: docker
+app_name: kbve-workflows
+version: "0.1.6"
+source_path: services/workflows
+version_toml: services/workflows/version.toml
+version_target: services/workflows/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-workflows
+deployment_yaml: kube/kbve/manifests/kbve-workflows-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: alpha
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: low
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+A workflow is ours: written as a page in `docs/workflowdb`, shipped inside this
+image, and run here. Windmill, the edge functions and firecracker are the
+runtimes a step calls, not the place a workflow lives, so one run can fetch with
+a Windmill script, compute in a microVM and hand off to an edge function, each
+step reading the output of the ones before it through `${steps.<id>.output}`.
+
+Steps run in order unless `after` says otherwise, and independent steps run
+side by side. Each has a timeout, retries with backoff and an optional `when`.
+A failed step blocks only what depends on it. Runs and every step's input and
+output are kept in the `workflows` schema for 30 days, and a run in flight when
+the pod restarts picks up where it stopped.
+
+`/api/workflows` reads for DASHBOARD_VIEW and starts or cancels for
+DASHBOARD_MANAGE. A workflow can also start on a five-field cron (UTC) or from
+a webhook at `/api/workflows/hooks/<slug>`, signed with
+`x-kbve-signature: sha256=<hmac>` over the `x-kbve-timestamp`, the slug and the
+body, so a signature for one hook cannot start another or be replayed.
+[Workflows](/dashboard/workflows/) is where they are run and watched.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

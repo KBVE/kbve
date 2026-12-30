@@ -1,0 +1,62 @@
+---
+title: Copper Golem
+template: splash
+description: |
+    Minecraft Copper Golem: vanilla 1.21.11 mob record.
+sidebar:
+    label: Copper Golem
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 28
+    ref: copper_golem
+    slug: copper-golem
+    display_name: Copper Golem
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 12
+        max: 12
+    width: 0.49
+    height: 0.98
+    spawn_egg: copper_golem_spawn_egg
+    drops:
+        -   ref: copper_ingot
+            count:
+                min: 1
+                max: 3
+    usable_items:
+        - honeycomb
+        - lead
+        - shears
+    about:
+        description: |
+            The copper golem is a small, buildable helper that sorts items for you. Place a copper block, then put a carved pumpkin on top last, and the golem forms while the block becomes a copper chest. It takes items out of copper chests and carries them to nearby wooden chests that are empty or already hold that item. Left unwaxed, it slowly oxidizes into a statue, so wax it with honeycomb to keep it working.
+        lore: |
+            A tiny tinkerer, patient with the endless chore of putting things away.
+    faq:
+        -   question: How do I build a copper golem?
+            answer: |
+                Place a block of copper, then put a carved pumpkin or jack o'lantern on top as the last block. The copper block turns into a copper chest.
+        -   question: What does a copper golem do?
+            answer: |
+                It moves items from copper chests into regular wooden chests that are empty or already hold that item.
+        -   question: How do I stop it from oxidizing?
+            answer: |
+                Use honeycomb on it to wax it. Without wax, it will eventually become a statue.
+        -   question: What does it drop?
+            answer: |
+                One to three copper ingots when it is defeated.
+    wiki:
+        url: https://minecraft.wiki/w/Copper_Golem?oldid=3309577
+        revision_id: 3309577
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

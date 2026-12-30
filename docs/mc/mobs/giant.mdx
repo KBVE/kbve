@@ -1,0 +1,65 @@
+---
+title: Giant
+template: splash
+description: |
+    Minecraft Giant: vanilla 1.21.11 mob record.
+sidebar:
+    label: Giant
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 59
+    ref: giant
+    slug: giant
+    display_name: Giant
+    kind: hostile
+    behavior: Hostile (no AI)
+    max_health:
+        min: 100
+        max: 100
+    attacks:
+        -   kind: attack
+            easy:
+                min: 26
+                max: 26
+            normal:
+                min: 50
+                max: 50
+            hard:
+                min: 75
+                max: 75
+    width: 3.6
+    height: 12
+    tags:
+        - monster
+    about:
+        description: |
+            The giant is an enormous zombie-like mob that does not appear in normal play. It cannot spawn naturally, has no spawn egg, and the only way to meet one is to summon it with a command. A summoned giant simply stands where it appeared, with no AI to move or fight. It is about twelve blocks tall and has a great deal of health.
+        lore: |
+            A towering shape that stands perfectly still, waiting for someone to dare.
+    faq:
+        -   question: Can giants spawn naturally?
+            answer: |
+                No. No biome lists them, so they never appear on their own and can only be created with a command.
+        -   question: How do I summon a giant?
+            answer: |
+                Use the summon command with the giant's name while cheats are enabled. It appears where you tell it to.
+        -   question: Does a giant attack players?
+            answer: |
+                No, it has no AI, so it does not chase you or respond to damage. It always faces south and stays put.
+        -   question: Does a giant drop anything?
+            answer: |
+                It gives some experience when killed and may drop equipment if it was given any. It has no other drops.
+    wiki:
+        url: https://minecraft.wiki/w/Giant?oldid=3298949
+        revision_id: 3298949
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

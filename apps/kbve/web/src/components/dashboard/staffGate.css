@@ -1,0 +1,18 @@
+/* A stored staff session paints the page while auth is still out; the binder
+   drops the hint if auth says otherwise. */
+.sg__gate {
+	max-width: 76rem;
+	margin: 0 auto;
+	padding: 2.5rem 1rem;
+}
+
+.sg:not([data-sg-view='loading']) [data-sg-only='loading'],
+.sg:not([data-sg-view='checking']) [data-sg-only='checking'],
+.sg:not([data-sg-view='unauthenticated']) [data-sg-only='unauthenticated'],
+.sg:not([data-sg-view='forbidden']) [data-sg-only='forbidden'],
+.sg[data-sg-view='ready'] > .sg__gate,
+html:not([data-staff-hint]) .sg:not([data-sg-view='ready']) > [data-sg-only='ready'],
+html[data-staff-hint] .sg:is([data-sg-view='loading'], [data-sg-view='checking']) > .sg__gate,
+html[data-staff-hint] .sg:is([data-sg-view='unauthenticated'], [data-sg-view='forbidden']) > [data-sg-only='ready'] {
+	display: none;
+}

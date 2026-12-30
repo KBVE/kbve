@@ -1,0 +1,67 @@
+---
+title: Skeleton Horse
+template: splash
+description: |
+    Minecraft Skeleton Horse: vanilla 1.21.11 mob record.
+sidebar:
+    label: Skeleton Horse
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 116
+    ref: skeleton_horse
+    slug: skeleton-horse
+    display_name: Skeleton Horse
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 15
+        max: 15
+    movement_speed: 0.2
+    width: 1.3964844
+    height: 1.6
+    spawn_egg: skeleton_horse_spawn_egg
+    drops:
+        -   ref: bone
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - saddle
+        - lead
+        - shears
+    tags:
+        - undead
+        - monster
+        - animal
+    about:
+        description: |
+            The bony, undead cousin of the horse. You usually meet one during a thunderstorm, when a hidden trap horse springs and lightning calls up four skeleton horsemen. Once its rider is dead the horse is passive, and with a saddle on it you can ride it, even underwater. It drops bones when killed, and a lead can tow it.
+        lore: |
+            A steed that long outlived its rider.
+    faq:
+        -   question: How do I get a skeleton horse?
+            answer: |
+                They come from skeleton traps, which appear during thunderstorms. Get within 10 blocks of the trap horse and it triggers, then defeat the skeleton rider to claim a horse.
+        -   question: Can I ride a skeleton horse?
+            answer: |
+                Yes, with a saddle on it. You can ride it underwater without being forced off.
+        -   question: What does a skeleton horse drop?
+            answer: |
+                Bones, up to two of them, plus its saddle if it is wearing one.
+        -   question: Can I lead it around?
+            answer: |
+                Yes, a lead lets you tow it. Shears take a saddle off it.
+    wiki:
+        url: https://minecraft.wiki/w/Skeleton_Horse?oldid=3301181
+        revision_id: 3301181
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,64 @@
+---
+title: Glow Squid
+template: splash
+description: |
+    Minecraft Glow Squid: vanilla 1.21.11 mob record.
+sidebar:
+    label: Glow Squid
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 61
+    ref: glow_squid
+    slug: glow-squid
+    display_name: Glow Squid
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    knockback_resistance: 0.85
+    width: 0.8
+    height: 0.8
+    spawn_egg: glow_squid_spawn_egg
+    drops:
+        -   ref: glow_ink_sac
+            count:
+                min: 1
+                max: 3
+    usable_items:
+        - lead
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            The glow squid is a luminous relative of the squid that drifts through lightless water far below the surface, such as underground lakes. It is passive and pays players no attention, and it cannot breed, so every young one you see spawned that way. It is the only source of glow ink sacs, which it drops when killed.
+        lore: |
+            A lantern that decided to learn how to swim.
+    faq:
+        -   question: Where do glow squids spawn?
+            answer: |
+                They appear in groups in water that is in complete darkness deep underground, in the Overworld. The deep dark is the exception.
+        -   question: What do glow squids drop?
+            answer: |
+                They drop one to three glow ink sacs, and nothing else. No other mob supplies them.
+        -   question: Are glow squids dangerous?
+            answer: |
+                No. They are passive and never attack, so you can swim right beside them.
+        -   question: Can you lead a glow squid?
+            answer: |
+                Yes, a lead works on them if you want to move one somewhere else.
+    wiki:
+        url: https://minecraft.wiki/w/Glow_Squid?oldid=3299676
+        revision_id: 3299676
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

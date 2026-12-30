@@ -1,0 +1,111 @@
+---
+title: Crystal tool seed | OSRS Price Data
+template: splash
+description: "Crystal tool seed: A seed to be sung into the best tools of the craft.. High alch: 300,000 GP, GE limit: 100."
+osrs:
+  id: 23953
+  name: Crystal tool seed
+  slug: crystal-tool-seed
+  examine: A seed to be sung into the best tools of the craft.
+  members: true
+  icon: Crystal tool seed.png
+  value: 500000
+  lowalch: 200000
+  highalch: 300000
+  limit: 100
+  material:
+    type: crystal
+    tier: high
+  drop_table:
+    sources:
+      - source: Zalcano
+        quantity: "1"
+        rarity: 39/8000
+  recipes:
+    - skill: Smithing
+      level: 76
+      experience: 6000
+      tools:
+        - Singing bowl
+      materials:
+        - item_name: Crystal tool seed
+          quantity: 1
+        - item_name: Dragon axe
+          quantity: 1
+        - item_name: Crystal shard
+          quantity: 120
+      output_quantity: 1
+    - skill: Smithing
+      level: 76
+      experience: 6000
+      tools:
+        - Singing bowl
+      materials:
+        - item_name: Crystal tool seed
+          quantity: 1
+        - item_name: Dragon pickaxe
+          quantity: 1
+        - item_name: Crystal shard
+          quantity: 120
+      output_quantity: 1
+    - skill: Smithing
+      level: 76
+      experience: 6000
+      tools:
+        - Singing bowl
+      materials:
+        - item_name: Crystal tool seed
+          quantity: 1
+        - item_name: Dragon harpoon
+          quantity: 1
+        - item_name: Crystal shard
+          quantity: 120
+      output_quantity: 1
+  related_items:
+    - name: Crystal shard
+      relationship: component
+    - name: Dragon axe
+      relationship: component
+    - name: Dragon pickaxe
+      relationship: component
+    - name: Dragon harpoon
+      relationship: component
+    - name: Crystal axe
+      relationship: product
+    - name: Crystal pickaxe
+      relationship: product
+    - name: Crystal harpoon
+      relationship: product
+    - name: Crystal acorn
+      relationship: alternative
+  about: "Crystal tool seed is sung at a Singing bowl with 120 crystal shards plus a dragon counterpart to create a crystal axe, pickaxe, harpoon, or felling axe. Each crafting attempt grants 6,000 Smithing and 6,000 Crafting XP. Players lacking the level 76 Smithing and Crafting requirements can pay Conwenna or Reese 60 extra shards. Sole drop source is Zalcano at 39/8,000."
+  market_strategy:
+    notes:
+      - Sole source is Zalcano boss drop
+      - Convertible to crystal acorn or exchanged for 100 crystal shards via Amrod
+      - High value due to crystal axe/pickaxe demand
+  history:
+    - date: "2019-07-25"
+      description: "Released during the Song of the Elves update."
+  properties:
+    release_date: "2019-07-25"
+    update: Song of the Elves
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

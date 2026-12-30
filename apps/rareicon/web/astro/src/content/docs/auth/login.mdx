@@ -1,0 +1,30 @@
+---
+title: Sign In
+description: Sign in to RareIcon with Google, GitHub, Discord or Twitch to keep one character across devices.
+head:
+  - tag: meta
+    attrs:
+      name: robots
+      content: noindex, nofollow
+sidebar:
+  label: Sign In
+  order: 1
+  attrs:
+    data-auth-visibility: anon
+---
+
+import AstroLogin from '../../../components/auth/AstroLogin.astro';
+
+<AstroLogin />
+
+## Why sign in
+
+Without an account you play as a guest. Signing in lets you keep one character across devices. It also does three smaller things:
+
+- In Realm, the KBVE server knows you by a username, which is picked for you the first time you sign in on the play page.
+- The game's letters window reads your herbmail. A guest gets a mailbox that lasts only for the session.
+- In the Museum on rareicon.com, a report that something looks wrong is sent only when you are signed in. The desktop game keeps reports on disk instead.
+
+## Providers
+
+You can sign in with **Google**, **GitHub**, **Discord** or **Twitch**.

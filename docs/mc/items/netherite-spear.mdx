@@ -1,0 +1,60 @@
+---
+title: Netherite Spear
+template: splash
+description: |
+    Minecraft Netherite Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Netherite Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1302
+    ref: netherite_spear
+    slug: netherite-spear
+    content_rev: 1
+    display_name: Netherite Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 2031
+    tier: netherite
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The netherite spear is the strongest spear, obtained by upgrading a diamond spear at a smithing table with a netherite upgrade template and a netherite ingot. It jabs for 5 damage, charges with the highest multiplier of any spear, and has 2031 durability. The price is the slowest attack speed in the spear family.
+        lore: |
+            Forged in the Nether, it hits like a falling star.
+    faq:
+        -   question: How do I get a netherite spear?
+            answer: |
+                You cannot craft it. Take a diamond spear to a smithing table and combine it with a netherite upgrade template and a netherite ingot.
+        -   question: How does it compare with a diamond spear?
+            answer: |
+                It has more damage, 5 per jab against 4, and more durability, 2031 against 1561, but it swings more slowly.
+        -   question: Is it renewable?
+            answer: |
+                No. It cannot be crafted from scratch, only upgraded from a diamond spear.
+        -   question: What does its charge attack do?
+            answer: |
+                It deals damage that scales with your speed, with a higher multiplier than any other spear, and dismounts whatever rider it hits.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

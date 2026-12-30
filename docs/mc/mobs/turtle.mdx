@@ -1,0 +1,69 @@
+---
+title: Turtle
+template: splash
+description: |
+    Minecraft Turtle: vanilla 1.21.11 mob record.
+sidebar:
+    label: Turtle
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 137
+    ref: turtle
+    slug: turtle
+    display_name: Turtle
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 30
+        max: 30
+    movement_speed: 0.25
+    width: 1.2
+    height: 0.4
+    spawn_biomes:
+        - beach
+    spawn_egg: turtle_spawn_egg
+    drops:
+        -   ref: seagrass
+            count:
+                min: 0
+                max: 2
+            condition: not-lightning
+        -   ref: bowl
+            condition: Only when killed by lightning
+    usable_items:
+        - seagrass
+    tags:
+        - animal
+        - aquatic
+    about:
+        description: |
+            A slow, sturdy shelled creature that wanders beaches and the shallows nearby. It is peaceful, and after breeding it returns to the beach where it spawned to lay eggs. The eggs break if mobs or players trample them, so watch where you step. Feed it seagrass to breed it. When killed it drops seagrass, or a bowl if lightning struck it.
+        lore: |
+            It always finds the way back to the sand it was born on.
+    faq:
+        -   question: Where do turtles spawn?
+            answer: |
+                On beaches. They spend time in the water nearby and return to their home beach to lay eggs.
+        -   question: How do I breed turtles?
+            answer: |
+                Feed two turtles seagrass. One will then lay eggs on its home beach.
+        -   question: What do turtles drop?
+            answer: |
+                Seagrass, up to two. If lightning kills one, it drops a bowl instead.
+        -   question: Are turtles hostile?
+            answer: |
+                No, they are passive and harmless.
+    wiki:
+        url: https://minecraft.wiki/w/Turtle?oldid=3304285
+        revision_id: 3304285
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

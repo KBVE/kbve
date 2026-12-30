@@ -1,0 +1,47 @@
+---
+title: Copper Nugget
+template: splash
+description: |
+    Minecraft Copper Nugget: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Nugget
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1306
+    ref: copper_nugget
+    slug: copper-nugget
+    content_rev: 1
+    display_name: Copper Nugget
+    category: material
+    rarity: common
+    stack_size: 64
+    tier: copper
+    tags: []
+    about:
+        description: |
+            A copper nugget is a small piece of copper worth one ninth of an ingot. You craft nine of them from one copper ingot, or recover them by smelting copper tools, weapons and armor, including copper horse and nautilus armor. Durability and enchantments on the gear make no difference. Nuggets stack to 64 and are a renewable way to recycle copper gear.
+        lore: |
+            A crumb of copper, small but never wasted.
+    faq:
+        -   question: How do I get copper nuggets?
+            answer: |
+                Craft one copper ingot into nine nuggets, or smelt any copper tool, weapon, armor piece, horse armor or nautilus armor in a furnace.
+        -   question: What are copper nuggets for?
+            answer: |
+                They are a compact form of copper, each worth one ninth of an ingot, handy for recovering copper from old gear.
+        -   question: Does damage or enchantment stop me from smelting gear?
+            answer: |
+                No. Durability and enchantments do not affect whether copper gear can be smelted into nuggets.
+        -   question: Are copper nuggets renewable?
+            answer: |
+                Yes. You can keep crafting them from ingots or smelting spare copper gear, and they stack to 64.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

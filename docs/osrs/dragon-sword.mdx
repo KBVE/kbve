@@ -1,0 +1,102 @@
+---
+title: Dragon sword | OSRS Price Data
+template: splash
+description: "Dragon sword is a members one-handed sword requiring 60 Attack. High alch: 43,200 GP, GE limit: 70."
+osrs:
+  id: 21009
+  name: Dragon sword
+  slug: dragon-sword
+  examine: A razor sharp sword.
+  members: true
+  icon: Dragon sword.png
+  value: 72001
+  lowalch: 28800
+  highalch: 43200
+  limit: 70
+  properties:
+    release_date: '2017-01-05'
+    quest_item: false
+    destroy: Drop
+  equipment:
+    slot: weapon
+    weapon_type: stab_sword
+    attack_speed: 4
+    requirements:
+      attack: 60
+    attack_bonus:
+      stab: 65
+      slash: 55
+      crush: -2
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 2
+      crush: 1
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 63
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    weight: 1.814
+  special_attack:
+    name: Wild Stab
+    energy: 40
+    description: 25% increased accuracy and damage; ignores Protect from Melee prayer for one attack against NPCs.
+  drop_table:
+    - source: Wyrm
+      quantity: "1"
+      rarity: 1/10,000
+    - source: Shadow Wyrm
+      quantity: "1"
+      rarity: 1/2,000
+    - source: Lost ironwood crate
+      quantity: "1"
+      rarity: 1/8
+  related_items:
+    - item_id: 1305
+      item_name: Dragon longsword
+      slug: dragon-longsword
+      relationship: alternative
+      description: Slower but higher base damage dragon sword variant
+    - item_id: 11840
+      item_name: Dragon claws
+      slug: dragon-claws
+      relationship: alternative
+      description: Higher-end melee weapon
+  about: |-
+    "A razor sharp sword."
+
+    | Stat | Value |
+    |------|-------|
+    | Stab Attack | +65 |
+    | Slash Attack | +55 |
+    | Crush Attack | -2 |
+    | Strength | +63 |
+    | Slash Defence | +2 |
+    | Crush Defence | +1 |
+
+    Requirements: 60 Attack
+
+    Dropped by Wyrms and Shadow Wyrms in the Karuulm Slayer Dungeon. Special attack "Wild Stab" costs 40% energy and ignores Protect from Melee for one hit on NPCs.
+  market_strategy:
+    notes:
+      - "Wyrm/Shadow Wyrm slayer drop"
+      - "Special attack ignores Protect from Melee on NPCs"
+      - "Lower buy limit than common dragon weapons"
+      - "Niche use for spec weapon swaps"
+  history:
+    - date: '2017-01-05'
+      description: Item released with Wyrms and the Karuulm Slayer Dungeon area.
+  mdx_version: 3
+  mdx_updated: '2026-06-02'
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

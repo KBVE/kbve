@@ -8,7 +8,7 @@ use std::sync::Arc;
 use tracing::{info, warn};
 
 use crate::discord::game::github_cards;
-use crate::discord::github::resolve_github_token;
+use crate::discord::github::{GitHubAction, resolve_github_token};
 use crate::discord::github_permissions::CommandTier;
 use crate::state::AppState;
 
@@ -41,15 +41,14 @@ pub async fn handle_github_component(
     let action = parts[3];
 
     // Permission check: require Board tier
-    let has_permission = if let Some(member) = &component.member {
-        let perms = member
-            .permissions
-            .unwrap_or_else(serenity::Permissions::empty);
-        app.github_guard
-            .has_tier_permission(CommandTier::Board, perms)
-    } else {
-        false
-    };
+    let has_permission = app
+        .github_guard
+        .decide(
+            CommandTier::Board,
+            component.guild_id.map(|g| g.get()),
+            component.member.as_ref().and_then(|m| m.permissions),
+        )
+        .is_ok();
 
     if !has_permission {
         let _ = component
@@ -80,7 +79,7 @@ pub async fn handle_github_component(
 
     // Resolve GitHub token
     let guild_id = component.guild_id.map(|g| g.get());
-    let token = match resolve_github_token(guild_id).await {
+    let token = match resolve_github_token(guild_id, GitHubAction::Write).await {
         Some(t) => t,
         None => {
             let _ = component

@@ -3,7 +3,7 @@ title: bevy_statemachine — State Snapshot Bridge for Bevy
 description: bevy_statemachine is a thread-safe state snapshot bridge for Bevy, exposing ECS resources to Tauri IPC, WASM JS, and lightyear via JSON and bincode.
 sem: 1
 sidebar:
-    label: uevy statemachine
+    label: bevy_statemachine
 tags:
     - crates
     - rust
@@ -12,10 +12,10 @@ key: bevy_statemachine_crate
 pipeline: crates
 package_name: bevy_statemachine
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_statemachine
+source_path: crates/bevy_statemachine
 version_source: docs/project/bevy-statemachine-crate.mdx
-version_target: packages/rust/bevy/bevy_statemachine/Cargo.toml
-version_toml: packages/rust/bevy/bevy_statemachine/version.toml
+version_target: crates/bevy_statemachine/Cargo.toml
+version_toml: crates/bevy_statemachine/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -42,12 +42,9 @@ bento:
         Tauri IPC, WASM JavaScript, and lightyear networking without racing the
         schedule, as JSON or bincode.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_statemachine
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -75,6 +72,12 @@ bento:
         - title: Dual serialization
           icon: code
           body: JSON via <code>serde_json</code> (default <code>serde</code> feature) and compact binary via the optional <code>bincode</code> feature.
+        - title: Take-once snapshots
+          icon: zap
+          body: <code>write_take_snapshot</code> / <code>take_snapshot</code> hand one-shot events such as click selections to an outside reader, cleared on read.
+        - title: bevy_state bridge
+          icon: branch
+          body: <code>StateBridgePlugin</code> publishes the current value of a Bevy <code>States</code> type as <code>FsmSnapshot</code> and each transition as a take-once <code>StateTransitionRecord</code>; <code>SnapshotConfig</code> picks the schedule the snapshot runs in.
     usage:
         label: main.rs
         lang: rust
@@ -101,5 +104,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

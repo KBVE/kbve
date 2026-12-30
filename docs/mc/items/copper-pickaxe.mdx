@@ -1,0 +1,59 @@
+---
+title: Copper Pickaxe
+template: splash
+description: |
+    Minecraft Copper Pickaxe: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Pickaxe
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 918
+    ref: copper_pickaxe
+    slug: copper-pickaxe
+    content_rev: 1
+    display_name: Copper Pickaxe
+    category: tool
+    rarity: common
+    stack_size: 1
+    max_durability: 190
+    tier: copper
+    damage:
+        attack_damage: 3
+        attack_speed: 1.2
+    enchants:
+        allowed:
+            - efficiency
+            - fortune
+            - mending
+            - silk_touch
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The copper pickaxe is a pickaxe made from three copper ingots and two sticks. It reaches the same mining level as stone, so it can harvest copper, iron and lapis ores and their blocks, but not gold, redstone, diamond or emerald. It mines faster than stone and slower than iron, has 190 durability, and hits for 3 damage with an attack speed of 1.2.
+        lore: |
+            Copper to dig for more copper.
+    faq:
+        -   question: How do I craft a copper pickaxe?
+            answer: |
+                Put three copper ingots in the top row of a crafting table and two sticks down the middle column beneath them.
+        -   question: What can a copper pickaxe mine?
+            answer: |
+                Stone and metal-based blocks, including copper, iron and lapis lazuli ores and their blocks. It cannot collect gold, redstone, diamond or emerald ores, netherite or obsidian.
+        -   question: How does it compare with a stone pickaxe?
+            answer: |
+                It breaks blocks faster and lasts longer, but its mining level is the same, so the ores it can collect are no different.
+        -   question: How do I repair it?
+            answer: |
+                Add copper ingots in an anvil, each restoring 47 durability, or merge two damaged pickaxes. Both keep enchantments.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

@@ -1,0 +1,95 @@
+---
+title: Climbing boots | OSRS Price Data
+template: splash
+description: "Climbing boots is a members feet slot item with +2 melee strength. High alch: 7 GP, GE limit: 200."
+osrs:
+  id: 3105
+  name: Climbing boots
+  slug: climbing-boots
+  examine: Boots made for climbing.
+  members: true
+  icon: Climbing boots.png
+  value: 12
+  lowalch: 4
+  highalch: 7
+  limit: 200
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+  material:
+    type: leather
+    tier: low
+  properties:
+    release_date: "9 August 2004"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.34
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: feet
+    weapon_type: null
+    attack_speed: null
+    weight: 0.34
+    requirements:
+      quest: "Death Plateau"
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 2
+      crush: 2
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 2
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Tenzing's House
+      location: Death Plateau
+      price: 12
+      currency: coins
+      stock: 5
+  related_items:
+    - item_name: Rune boots
+      slug: rune-boots
+      relationship: alternative
+      description: "Same strength bonus, higher defence with 40 Defence requirement"
+    - item_name: Dragon boots
+      slug: dragon-boots
+      relationship: upgrade
+      description: "+4 strength boots requiring 60 Defence"
+  about: "Climbing boots provide +2 strength with no combat requirement, making them best-in-slot for pures and a near-free upgrade from Tenzing after Death Plateau."
+  market_strategy:
+    notes:
+      - "Buy from Tenzing at 12 coins for effectively free supply"
+      - "Grand Exchange price inflated above shop price by quest barrier"
+      - "Essential pure/zerker staple keeps demand steady"
+  trading_tips:
+    - "Stock from Tenzing during Death Plateau completion for instant resale"
+    - "Match rune boots for strength without a 40 Defence requirement"
+  history:
+    - date: "9 August 2004"
+      description: "Released with the Death Plateau quest."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

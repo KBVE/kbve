@@ -1,0 +1,47 @@
+---
+title: Copper Golem Spawn Egg
+template: splash
+description: |
+    Minecraft Copper Golem Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Golem Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1166
+    ref: copper_golem_spawn_egg
+    slug: copper-golem-spawn-egg
+    content_rev: 1
+    display_name: Copper Golem Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tier: copper
+    tags: []
+    about:
+        description: |
+            The copper golem spawn egg creates a copper golem directly, without having to build one from a copper block and a pumpkin. It is only available in Creative mode or through commands. The golem comes out unoxidized and unwaxed, is not holding an item, and no copper chest appears beside it. The egg can also be used on a spawner to change its mob.
+        lore: |
+            A tiny tinkerer, ready to start sorting the moment it is set down.
+    faq:
+        -   question: How do I get a copper golem spawn egg?
+            answer: |
+                Only through Creative mode or commands. In Creative you can pick-block an existing copper golem to get one.
+        -   question: Does it create a copper chest too?
+            answer: |
+                No. Building the golem in the world turns the copper block into a chest, but the egg spawns just the golem.
+        -   question: What condition is the golem in?
+            answer: |
+                It is unoxidized, unwaxed and empty-handed. Use honeycomb on it if you want to keep it from oxidizing.
+        -   question: Can I rename the egg?
+            answer: |
+                Yes. Rename it on an anvil and the golem spawns with that name above its head.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

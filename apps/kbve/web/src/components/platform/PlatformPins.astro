@@ -1,0 +1,142 @@
+---
+import {
+	PinSourceCodes,
+	type PinSourceCode,
+	type PinSupport,
+} from '@kbve/proto/platform-schema';
+import { findRepoRoot, readPlatformPins } from '@/data/platform/pins';
+import { readPlatformFeed } from '@/data/platform/feed';
+
+const BLOB = 'https://github.com/KBVE/kbve/blob/main/';
+const LABEL: Record<PinSourceCode, string> = {
+	[PinSourceCodes.PIN_SOURCE_UNSPECIFIED]: '',
+	[PinSourceCodes.PIN_SOURCE_HELM_CHART]: 'chart',
+	[PinSourceCodes.PIN_SOURCE_IMAGE]: 'image',
+	[PinSourceCodes.PIN_SOURCE_MANIFEST_URL]: 'manifest',
+	[PinSourceCodes.PIN_SOURCE_TOOLCHAIN]: 'toolchain',
+	[PinSourceCodes.PIN_SOURCE_GIT_TAG]: 'git tag',
+	[PinSourceCodes.PIN_SOURCE_BUILD_ARG]: 'build arg',
+};
+
+const root = findRepoRoot();
+const { pins = [] } = readPlatformPins(root);
+const feed = readPlatformFeed(root);
+const history = new Map((feed?.pins ?? []).map((h) => [h.id, h]));
+const today = new Date().toISOString().slice(0, 10);
+
+const parts = (v: string) =>
+	(v.replace(/^v/, '').match(/^[\d.]+/)?.[0] ?? '').split('.').map(Number);
+const newer = (a: string, b: string) => {
+	const [x, y] = [parts(a), parts(b)];
+	for (let i = 0; i < Math.max(x.length, y.length); i++)
+		if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+	return false;
+};
+
+function support(version: string, s: PinSupport | undefined) {
+	if (!s) return [];
+	const notes: { text: string; warn?: boolean }[] = [];
+	if (s.eol)
+		notes.push(
+			s.eol <= today
+				? { text: `${s.cycle} ended ${s.eol}`, warn: true }
+				: { text: `${s.cycle} to ${s.eol}` },
+		);
+	else notes.push({ text: `${s.cycle} supported` });
+	if (s.latest_in_cycle && newer(s.latest_in_cycle, version))
+		notes.push({ text: `${s.latest_in_cycle} out` });
+	if (s.latest_cycle && newer(s.latest_cycle, s.cycle))
+		notes.push({ text: `${s.latest_cycle} newest` });
+	return notes;
+}
+---
+
+<p class="platform-pins__asof">
+	{
+		feed
+			? `Versions read at build time; history and support as of ${feed.generated_at.slice(0, 10)}.`
+			: 'Versions read at build time.'
+	}
+</p>
+<table class="platform-pins" data-platform-pins>
+	<thead>
+		<tr>
+			<th>Component</th>
+			<th>Version</th>
+			<th>Support</th>
+			<th>Pin</th>
+			<th>Pinned in</th>
+			<th data-live hidden>Live</th>
+		</tr>
+	</thead>
+	<tbody>
+		{
+			pins.map((p) => {
+				const last = history.get(p.id)?.changes?.[0];
+				return (
+					<tr id={`pin-${p.id}`}>
+						<td>{p.name}</td>
+						<td>
+							<code>{p.version}</code>
+							{last && last.to_version === p.version && (
+								<small>
+									{last.from_version
+										? `from ${last.from_version}, ${last.date}`
+										: `since ${last.date}`}
+								</small>
+							)}
+						</td>
+						<td>
+							{support(p.version, history.get(p.id)?.support).map((n) => (
+								<small class:list={[{ warn: n.warn }]}>{n.text}</small>
+							))}
+						</td>
+						<td>{LABEL[p.source]}</td>
+						<td>
+							<a href={BLOB + p.pinned_in}>
+								<code>{p.pinned_in}</code>
+							</a>
+						</td>
+						<td data-live data-app={p.application} hidden />
+					</tr>
+				);
+			})
+		}
+	</tbody>
+</table>
+
+<script>
+	import { liveStatus } from '@/data/platform/live';
+
+	const table = document.querySelector<HTMLTableElement>('[data-platform-pins]');
+	if (table)
+		liveStatus().then((apps) => {
+			if (!apps) return;
+			for (const cell of table.querySelectorAll<HTMLElement>('[data-live]')) {
+				cell.hidden = false;
+				if (cell.tagName !== 'TD') continue;
+				const app = cell.dataset.app ? apps.get(cell.dataset.app) : undefined;
+				cell.textContent = app ? `${app.sync} · ${app.health}` : '—';
+				if (app && (app.sync !== 'Synced' || app.health !== 'Healthy'))
+					cell.classList.add('warn');
+			}
+		});
+</script>
+
+<style>
+	.platform-pins__asof {
+		font-size: 0.85em;
+		opacity: 0.75;
+	}
+	.platform-pins small {
+		display: block;
+		font-size: 0.8em;
+		opacity: 0.75;
+		white-space: nowrap;
+	}
+	.platform-pins .warn {
+		color: var(--sl-color-orange, #c2410c);
+		opacity: 1;
+		font-weight: 600;
+	}
+</style>

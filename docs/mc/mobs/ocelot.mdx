@@ -1,0 +1,63 @@
+---
+title: Ocelot
+template: splash
+description: |
+    Minecraft Ocelot: vanilla 1.21.11 mob record.
+sidebar:
+    label: Ocelot
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 91
+    ref: ocelot
+    slug: ocelot
+    display_name: Ocelot
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 10
+        max: 10
+    movement_speed: 0.3
+    width: 0.6
+    height: 0.7
+    spawn_biomes:
+        - jungle
+    spawn_egg: ocelot_spawn_egg
+    usable_items:
+        - cod
+        - salmon
+        - lead
+    tags:
+        - animal
+        - monster
+    about:
+        description: |
+            The ocelot is a shy jungle cat that bolts away when you come close. It cannot be tamed, but if you stand still holding raw cod or salmon it will creep closer, and a lucky feeding earns its trust so it stops fleeing. Ocelots hunt chickens and baby turtles, and creepers keep their distance from them.
+        lore: |
+            A spotted shadow that only trusts those who bring fish.
+    faq:
+        -   question: Where do ocelots spawn?
+            answer: |
+                In the jungle biome.
+        -   question: How do I gain an ocelot's trust?
+            answer: |
+                Stay still and hold raw cod or raw salmon, and let it come to you. Each fish has a one in three chance of earning its trust, shown by hearts.
+        -   question: Why do ocelots run away?
+            answer: |
+                They are skittish around players. If you move or turn too fast, they flee.
+        -   question: What are ocelots good for?
+            answer: |
+                Creepers stay about six blocks away from them, so an ocelot beside you makes a safer walk. They can also be bred once they trust you.
+    wiki:
+        url: https://minecraft.wiki/w/Ocelot?oldid=3298954
+        revision_id: 3298954
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

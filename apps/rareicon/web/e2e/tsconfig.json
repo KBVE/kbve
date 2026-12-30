@@ -11,5 +11,5 @@
 		"types": ["*"],
 		"ignoreDeprecations": "6.0"
 	},
-	"include": ["e2e/**/*.ts", "*.config.ts"]
+	"include": ["e2e/**/*.ts", "*.ts"]
 }

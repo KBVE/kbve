@@ -1,0 +1,101 @@
+---
+title: Black scimitar | OSRS Price Data
+template: splash
+description: "Black scimitar: A vicious, curved sword. High alch: 460 GP, GE limit: 125."
+osrs:
+  id: 1327
+  name: Black scimitar
+  slug: black-scimitar
+  examine: A vicious, curved sword.
+  members: false
+  icon: Black scimitar.png
+  value: 768
+  lowalch: 307
+  highalch: 460
+  limit: 125
+  equipment:
+    slot: weapon
+    weapon_type: slash-sword
+    attack_speed: 4
+    weight: 1.814
+    requirements:
+      attack: 10
+    attack_bonus:
+      stab: 4
+      slash: 19
+      crush: -2
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 1
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 14
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Briget's Weapons
+      location: Shayzien
+      price: 768
+      stock: 3
+      currency: Coins
+      members_only: true
+  drop_table:
+    sources:
+      - source: Gangster
+        quantity: "1"
+        rarity: uncommon
+        members_only: false
+      - source: Gang boss
+        quantity: "1"
+        rarity: uncommon
+        members_only: false
+  related_items:
+    - item_id: 1325
+      item_name: Steel scimitar
+      slug: steel-scimitar
+      relationship: downgrade
+      description: Lower tier scimitar
+    - item_id: 1329
+      item_name: Mithril scimitar
+      slug: mithril-scimitar
+      relationship: upgrade
+      description: Higher tier scimitar
+  market_strategy:
+    notes:
+      - Black equipment tier requires 10 Attack
+      - Cannot be crafted via Smithing
+      - Obtained from spawns, shop, or monster drops
+  history:
+    - date: "2005-06-13"
+      update: Examine punctuation
+      description: Examine text updated from "A vicious curved sword" to "A vicious, curved sword".
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "30 Apr 2002"
+    update: Latest RuneScape News (30 April 2002)
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 1.814
+    options:
+      - Wield
+      - Drop
+    alchable: true
+  about: Black scimitar is a free-to-play one-handed slash sword requiring 10 Attack to wield.
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

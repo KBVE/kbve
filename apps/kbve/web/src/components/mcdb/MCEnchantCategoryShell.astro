@@ -1,0 +1,21 @@
+---
+import '@/styles/mcdb.css';
+import MCEnchantsGrid from './MCEnchantsGrid.astro';
+
+interface Props {
+	group:
+		| 'armor'
+		| 'weapon'
+		| 'tool'
+		| 'ranged'
+		| 'fishing'
+		| 'treasure'
+		| 'curse';
+	title: string;
+	description: string;
+}
+
+const { group, title, description } = Astro.props;
+---
+
+<MCEnchantsGrid lockedGroup={group} title={title} description={description} />

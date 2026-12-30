@@ -1,0 +1,61 @@
+---
+title: Empty candle lantern | OSRS Price Data
+template: splash
+description: "Empty candle lantern: Put a candle in to complete it.. High alch: 6 GP, GE limit: 10,000."
+osrs:
+  id: 4527
+  name: Empty candle lantern
+  slug: empty-candle-lantern
+  examine: Put a candle in to complete it.
+  members: true
+  icon: Empty candle lantern.png
+  value: 10
+  lowalch: 4
+  highalch: 6
+  limit: 10000
+  material:
+    type: glass
+    tier: low
+  recipes:
+    - skill: Crafting
+      level: 4
+      experience: 19
+      tools:
+        - Glassblowing pipe
+      materials:
+        - item_name: Molten glass
+          quantity: 1
+      output_quantity: 1
+  related_items:
+    - name: Candle lantern (white)
+      relationship: product
+    - name: Candle lantern (black)
+      relationship: product
+  about: "Empty candle lantern is created by glassblowing molten glass at level 4 Crafting. Once a white or black candle is inserted, it becomes a functional lantern usable in dark areas. High alchemy value: 6 coins. Grand Exchange buy limit: 10,000 per 4 hours."
+  history:
+    - date: "2005-03-14"
+      description: "Released via the Lumbridge Swamp Caves update."
+    - date: "2015-02-26"
+      description: "Renamed from Candle lantern to Empty candle lantern."
+  properties:
+    release_date: "2005-03-14"
+    update: Lumbridge Swamp Caves
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.907
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

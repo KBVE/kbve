@@ -1,0 +1,45 @@
+# kbve-web's own build context, in place of the root .dockerignore: the same
+# list less docs/, which the root drops because nothing else renders it.
+
+# Docker build context for every image in this workspace.
+#
+# The Rust images copy the whole tree, because cargo cannot load the workspace
+# without every member's manifest. What it does not need is everything below.
+
+.git
+node_modules
+**/node_modules
+
+# Build output
+target
+dist
+**/dist
+**/.astro
+.moon/cache
+# A developer's local wasm build. Thirty megabytes that would ride into the
+# context, be copied into dist by the Astro stage, get brotli'd, and then be
+# overwritten by the module the `wasm` stage actually built.
+apps/rareicon/web/astro/public/play/build
+
+# docs/ is kept: most of kbve.com's pages are rendered from it.
+**/*.md
+!**/README.md
+# 285MB of loose game art, and it stays out of the context.
+#
+# The browser build does now carry the art -- but as assets.pak, the
+# container built from this directory, which the wasm stage embeds at compile
+# time. That is the licensing answer as well as the size one: the sheets ship
+# inside a built game, which their licence permits, rather than as 994 files
+# at public URLs, which it does not. See crates/spritepack.
+#
+# So the directory is excluded and the container beside it is not. The
+# exclusion would not match `assets.pak` anyway -- these patterns match whole
+# path components, and `assets` is not `assets.pak` -- but a file the build
+# fails without should not depend on that being remembered.
+apps/rareicon/game/assets
+!apps/rareicon/game/assets.pak
+
+# Local environment
+.env
+.env.*
+!.env.example

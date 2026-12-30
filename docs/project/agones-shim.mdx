@@ -16,20 +16,14 @@ pipeline: docker
 app_name: agones-shim
 version: "0.0.4"
 source_path: apps/agones/shim
-version_toml: apps/agones/shim/version.toml
 runner: ubuntu-latest
 image: kbve/agones-shim
 nx_project: agones-shim
 target: container
-deployment_yamls:
-    - apps/kube/agones/tocloud9/manifests/worldserver-fleet.yaml
-    - apps/kube/agones/tocloud9/manifests/worldserver-b-fleet.yaml
-    - apps/kube/agones/tocloud9/manifests/gateway-fleet.yaml
-    - apps/kube/agones/tocloud9/manifests/authserver-fleet.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: agones
     environment: prod
@@ -46,10 +40,6 @@ bento:
         Ready, Health, Shutdown and Counters — configured entirely by environment
         variables so a single image serves any fleet.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/shim
-          primary: true
-          external: true
         - label: Configuration
           href: "#config"
         - label: Why it exists
@@ -85,10 +75,6 @@ bento:
           icon: book
           body: With no SDK reachable it runs probe-only, so the same image works under docker compose where there is no Agones.
     related:
-        - title: ToCloud9 Gameserver
-          href: /project/tocloud9-gameserver/
-          copy: The clustered AzerothCore worldserver this was built for.
-          icon: server
         - title: Agones
           href: /project/agones/
           copy: The game-server orchestration platform.
@@ -104,8 +90,15 @@ next: false
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="why" eyebrow="Motivation" heading="Why it exists">
 
@@ -166,3 +159,9 @@ They could adopt this for the lifecycle plumbing and keep their save logic — t
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

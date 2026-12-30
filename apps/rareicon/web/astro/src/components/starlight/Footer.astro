@@ -1,0 +1,197 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import SocialBar from '@/components/social/SocialBar.astro';
+import { VERSION } from '@/lib/version';
+
+const currentYear = new Date().getFullYear();
+---
+
+<Default {...Astro.props}><slot /></Default>
+
+<footer class="ri-footer not-content">
+	<div class="ri-footer__inner">
+		<div class="ri-footer__colophon">
+			<a href="/" class="ri-footer__wordmark" data-astro-prefetch aria-label="RareIcon, home">RareIcon</a>
+			<p>
+				A pixel-art kingdom that keeps its own hours, made by{' '}
+				<a href="https://kbve.com" title="KBVE: open-source software, game development and cloud infrastructure">KBVE</a>{' '}
+				in Rust on Bevy. Play it in the <a href="/play/">browser</a> or on{' '}
+				<a href="/steam/">Steam</a>, and browse the <a href="/icons/">icon catalog</a> it is drawn with.
+			</p>
+		</div>
+
+		<nav class="ri-footer__links ri-footer__col" aria-label="The game">
+			<a href="/guides/introduction/">Getting started</a>
+			<a href="/game/overview/">Game</a>
+			<a href="/steam/">Steam</a>
+			<a href="/press/">Press kit</a>
+		</nav>
+
+		<nav class="ri-footer__links ri-footer__col" aria-label="KBVE and community">
+			<a href="https://kbve.com">KBVE.com</a>
+			<a href="https://kbve.com/github/">GitHub</a>
+			<a href="https://kbve.com/discord/">Discord</a>
+			<a href="https://kbve.com/youtube/">YouTube</a>
+			<a href="https://kbve.com/twitch/">Twitch</a>
+			<a href="https://kbve.com/twitter/">Twitter / X</a>
+			<a href="https://kbve.com/bluesky/">Bluesky</a>
+			<a href="https://kbve.com/tiktok/">TikTok</a>
+			<a href="https://kbve.com/itch/">itch.io</a>
+		</nav>
+
+		<nav class="ri-footer__links ri-footer__col" aria-label="Legal">
+			<a href="https://kbve.com/legal/tos/">Terms of use</a>
+			<a href="https://kbve.com/legal/privacy/">Privacy policy</a>
+			<a href="https://kbve.com/legal/">Cookie policy</a>
+		</nav>
+	</div>
+
+	<div class="ri-footer__base">
+		<p class="ri-footer__legal">
+			<span>&copy; {currentYear} <a href="/">RareIcon</a>, by <a href="https://kbve.com">KBVE</a>.</span>
+			<span class="ri-footer__version" title="The release this site and the browser game were built from">web v{VERSION}</span>
+			<span class="ri-footer__version" title="The release the game server is running" data-server-version>server …</span>
+		</p>
+		<SocialBar variant="badges" utmCampaign="footer" />
+	</div>
+</footer>
+
+<script>
+	const SERVER_VERSION_URL = 'https://wss.rareicon.com/version';
+
+	for (const tag of document.querySelectorAll<HTMLElement>('[data-server-version]')) {
+		fetch(SERVER_VERSION_URL, { cache: 'no-store', signal: AbortSignal.timeout(3000) })
+			.then((response) => (response.ok ? response.json() : Promise.reject()))
+			.then((server: { version: string }) => {
+				tag.textContent = `server v${server.version}`;
+			})
+			.catch(() => {
+				tag.textContent = 'server offline';
+			});
+	}
+</script>
+
+<style>
+	/* on docs pages the footer lives in the content column, so it answers its own width, not the screen's */
+	.ri-footer {
+		container-type: inline-size;
+		margin-top: var(--space-2xl);
+		border-top: var(--rule-hair) solid var(--color-ink-2);
+		background: var(--color-paper);
+		color: var(--color-ink-2);
+		font-size: var(--text-sm);
+	}
+
+	.ri-footer__inner {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr));
+		gap: var(--space-xl) var(--gap-columns);
+		max-width: var(--container);
+		margin-inline: auto;
+		padding: var(--space-2xl) var(--gutter) var(--space-xl);
+	}
+
+	.ri-footer__colophon {
+		display: grid;
+		gap: var(--space-md);
+		align-content: start;
+	}
+
+	.ri-footer__colophon p {
+		max-width: 44ch;
+		font-size: var(--text-md);
+		line-height: 1.6;
+	}
+
+	.ri-footer__wordmark {
+		font-family: var(--font-display);
+		font-size: var(--text-2xl);
+		line-height: 1;
+		color: var(--color-ink);
+		text-decoration: none;
+	}
+
+	.ri-footer__links {
+		display: grid;
+		gap: var(--space-xs);
+		align-content: start;
+	}
+
+	.ri-footer a {
+		color: var(--color-ink-2);
+		text-decoration-color: var(--color-rule);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.16em;
+		transition:
+			color var(--dur-micro) var(--ease-out),
+			text-decoration-color var(--dur-micro) var(--ease-out);
+	}
+
+	.ri-footer__links a {
+		text-decoration: none;
+		white-space: nowrap;
+	}
+
+	.ri-footer a:hover {
+		color: var(--color-ink);
+		text-decoration-color: var(--color-accent);
+	}
+
+	.ri-footer a:active {
+		color: var(--color-ink-2);
+	}
+
+	.ri-footer a:focus-visible {
+		outline: 2px solid var(--color-focus);
+		outline-offset: 2px;
+	}
+
+	.ri-footer__wordmark:hover {
+		color: var(--color-ink);
+	}
+
+	.ri-footer__base {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-md);
+		max-width: var(--container);
+		margin-inline: auto;
+		padding: var(--space-lg) var(--gutter) var(--space-xl);
+		border-top: var(--rule-hair) solid var(--color-rule);
+	}
+
+	.ri-footer__legal {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--space-xs) var(--space-sm);
+		margin: 0;
+	}
+
+	.ri-footer__version {
+		font-family: var(--font-body);
+		font-variant-numeric: tabular-nums;
+		color: var(--color-muted);
+	}
+
+	@container (max-width: 60rem) {
+		.ri-footer__inner {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+		.ri-footer__inner,
+		.ri-footer__base {
+			padding-inline: min(var(--gutter), 4cqi);
+		}
+		.ri-footer__colophon {
+			grid-column: 1 / -1;
+		}
+	}
+
+	@container (max-width: 40rem) {
+		.ri-footer__inner {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+</style>

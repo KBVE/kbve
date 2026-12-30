@@ -1,0 +1,98 @@
+---
+title: Desktop Proxy — the staff dashboard's remote desktops on kbve.com
+description: desktop-proxy serves the dashboard's Kasm workspace, KubeVirt VNC and Guacamole routes behind the staff check, holding only the pod's own service account.
+sem: 1
+sidebar:
+    label: Desktop Proxy
+    order: 10
+tags:
+    - docker
+    - api
+key: desktop_proxy
+pipeline: docker
+app_name: desktop-proxy
+version: "0.1.3"
+source_path: services/desktop-proxy
+version_toml: services/desktop-proxy/version.toml
+version_target: services/desktop-proxy/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/desktop-proxy
+deployment_yaml: kube/kbve/manifests/desktop-proxy-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+The remote-desktop routes the staff dashboard on kbve.com calls:
+
+| Path | Upstream | Needs |
+| --- | --- | --- |
+| `/dashboard/kasm/proxy/*` (HTTP and websockify) | `kasm-vpn-service.kasm:6901`, Basic `kasm_user:<kasm-vnc-pw>` | VIEW |
+| `/dashboard/kasm/launch` | 302 into noVNC with the current password, sets `kasm_session` on `/dashboard/kasm/proxy/` | VIEW |
+| `/dashboard/kasm/launch-url/{name}` | the nav shim on `kasm-vpn-service.kasm:9998`, public http(s) URLs only | VIEW |
+| `/dashboard/kasm/workspaces` | apiserver, deployments in `kasm` | VIEW |
+| `/dashboard/kasm/scale/{name}` | apiserver, `deployments/scale` in `kasm`, replicas 0 or 1 | MANAGE |
+| `/dashboard/vm/vnc/{name}` (WebSocket) | the VMI `vnc` subresource in `angelscript`, one upstream shared by every viewer | VIEW |
+| `/dashboard/vm/vnc-info/{name}`, `/dashboard/vm/vnc-sessions` | the viewer hub | VIEW |
+| `/dashboard/vm/vnc-control/{name}` | take, release or deny control; a take waits 5 s for the controller to deny | VIEW |
+| `/dashboard/guac/proxy/*`, `…/guacamole/websocket-tunnel` | `guacamole.angelscript:8080` | MANAGE |
+| `POST /dashboard/tickets` | mints a one-use ticket bound to one of the paths above, good for 30 s | that path's |
+
+Each checks the caller's Supabase session against GoTrue's JWKS and the staff
+bits. The session comes from `Authorization: Bearer` only; a token in a URL
+(`?access_token=`) opens nothing, and the `.kbve.com` session cookie is never
+read.
+
+A browser sets no header on a socket, iframe or new tab, so for those routes
+(the sockets, launch, vnc-info, vnc-control, vnc-sessions, guac) it trades its
+bearer for a ticket at `POST /dashboard/tickets` and opens `?ticket=`. A ticket
+is bound to the exact path and the route's need, is spent by any use, refused
+or not, and lives 30 s, in memory (one replica; a restart drops them and the
+page buys another). Its token is checked again when it is spent.
+
+Kasm's launch and a ticketed Guacamole page then set a path-bound cookie
+(`kasm_session` on `/dashboard/kasm/proxy/` for 4 h, `guac_session` on
+`/dashboard/guac/proxy/` for 15 min) so the page's own requests are let in.
+The cookie holds an opaque id; the token it stands for stays in the pod and is
+checked on every request.
+
+## What it holds
+
+Nothing but its own service account: the Kasm password is read from the
+`kasm-vnc-pw` Secret when needed and again after a 401. No JWT signing secret,
+no service_role key, no database URL.
+
+## Where it came from
+
+Moved out of axum-kbve (GitLab #34) with the same paths and JSON. Scaling a
+workspace now needs DASHBOARD_MANAGE, as a VM start does on dashboard-proxy.
+Upstreams cannot set kbve.com cookies, and `access_token` is never forwarded.
+
+## Releasing
+
+Bump `version:` above. The `desktop-proxy` job publishes the image and
+`desktop-proxy-deploy` opens the merge request that repoints
+`desktop-proxy-deployment.yaml`.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

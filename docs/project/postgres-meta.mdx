@@ -1,0 +1,110 @@
+---
+title: Postgres Meta — Patched Supabase Postgres Meta
+description: Upstream supabase/postgres-meta rebuilt from a pinned commit with our patches, moving it to Fastify 5 and clearing the critical and high advisories upstream still ships.
+sem: 1
+sidebar:
+    label: Postgres Meta
+    order: 58
+tags:
+    - docker
+    - supabase
+    - postgres
+    - fastify
+key: postgres_meta
+pipeline: docker
+app_name: postgres-meta
+version: "0.1.1"
+version_toml: services/postgres-meta/version.toml
+source_path: services/postgres-meta
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/postgres-meta
+deployment_yamls:
+    - kube/meta/manifests/supabase-meta-admin-restful.yaml
+has_test: false
+author: h0lybyte
+license: KBVE
+status: active
+kube:
+    stack: data
+    environment: prod
+    tier: api
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+jsonld:
+    faq:
+        - question: Why rebuild postgres-meta instead of running the upstream image?
+          answer: Upstream v0.100.0 still ships Fastify 4, which is end-of-life with four HIGH advisories fixed only in Fastify 5, and a critical tinypool advisory through its formatter. Rebuilding from the same commit with a small patch set moves it to Fastify 5 without changing what Studio sees.
+        - question: What do the patches change?
+          answer: Dependency versions (Fastify 5 and its plugins, pino 10, typebox 0.34, piscina 5.3.2, a tinypool override) and the few source lines those versions require. Responses are unchanged; upstream's full test suite, including its response snapshots, passes against the patched build.
+        - question: How is a new upstream release picked up?
+          answer: Move PG_META_TAG and PG_META_COMMIT in the Dockerfile, rebase the patch onto the new tag, run upstream's test suite, and bump version.toml.
+bento:
+    badge: docker · supabase · postgres · fastify
+    title: Supabase's Postgres API,
+    accent: patched
+    lede: >-
+        The REST API Supabase Studio uses to manage Postgres, rebuilt from
+        upstream's pinned commit with our patches on top.
+    ctas:
+        - label: Overview
+          href: "#overview"
+          primary: true
+        - label: Upgrading
+          href: "#upgrading"
+    stats:
+        - { label: Image, value: postgres-meta, icon: package }
+        - { label: Upstream, value: v0.100.0, icon: box }
+        - { label: Runtime, value: 'Node.js 22', icon: server }
+        - { label: Server lib, value: Fastify 5, icon: server }
+    related:
+        - title: Kilobase
+          href: /project/kilobase/
+          copy: The Postgres image postgres-meta manages.
+          icon: package
+    related_heading: Related
+---
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="overview" eyebrow="What it is" heading="Overview">
+
+## Overview
+
+`postgres-meta` is the REST API Supabase Studio uses to list and change tables, columns, policies, roles and functions, generate types, and run SQL. This build is upstream [supabase/postgres-meta](https://github.com/supabase/postgres-meta) at a pinned tag and commit, with `services/postgres-meta/patches/` applied before `npm ci`.
+
+Upstream v0.100.0 ships Fastify 4, which is end-of-life: GHSA-p68q-wchp-6fh7 and three other HIGH advisories are fixed only in Fastify 5.12.2 ([upstream issue #1156](https://github.com/supabase/postgres-meta/issues/1156)). Its formatter, `oxfmt` 0.66.0, also pins `tinypool` 2.1.0, a critical prototype-pollution RCE. The patch moves it to Fastify 5 and overrides `tinypool` to 2.1.2.
+
+The runtime image is `node:22-slim` without npm or corepack, running as `node` (uid 1000).
+
+</BentoProse>
+
+<BentoProse id="upgrading" eyebrow="Keeping up with upstream" heading="Upgrading">
+
+## Upgrading
+
+1. Move `PG_META_TAG` and `PG_META_COMMIT` in the Dockerfile to the new upstream release.
+2. Rebase `patches/0001-fastify-5.patch` onto it; `git apply --check` fails loudly if upstream touched the same lines.
+3. Run upstream's suite (`vitest run` against its `test/db` Postgres). The response snapshots are what Studio depends on, so they must pass unchanged.
+4. Bump `version.toml`; CI publishes `ghcr.io/kbve/kbve/postgres-meta:<version>`.
+
+The patch can be dropped once upstream ships Fastify 5.
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,366 @@
+---
+import ReactScalar from '@/components/api/ReactScalar';
+import type { Source } from '@/components/api/staffSpecs';
+import { DASH_PROXY_BASE } from '@/lib/dashProxyBase';
+
+interface Props {
+	specUrl?: string;
+	sources?: Source[];
+	title?: string;
+	hubHref?: string;
+}
+
+const {
+	specUrl = '/api/openapi.json',
+	sources,
+	title = 'KBVE API Reference',
+	hubHref = '/api/',
+} = Astro.props as Props;
+
+const rawHref = `${DASH_PROXY_BASE}${sources?.find((s) => !s.staff)?.url ?? specUrl}`;
+
+// Widths in rem, the rough shape of Scalar's own sidebar and first page.
+const RAIL = [5.5, 4, 3.25, 4.25, 3.75, 3, 2.25, 4, 5.75, 6.5, 2.75, 5, 5.5, 3.75];
+const CARDS = [7, 5.25, 4.5];
+---
+
+<div class="api-dash not-content">
+	<link rel="preload" href={rawHref} as="fetch" crossorigin="anonymous" />
+	<div class="api-slot">
+		<div class="api-skel" data-api-skel>
+			<div class="api-skel__rail" aria-hidden="true">
+				<span class="api-skel__bar api-skel__search"></span>
+				{RAIL.map((w) => <span class="api-skel__bar" style={`width:${w}rem`} />)}
+			</div>
+			<div class="api-skel__page">
+				<p class="api-skel__status" role="status">
+					<span class="api-skel__spinner" aria-hidden="true"></span>
+					Loading the API reference…
+				</p>
+				<div aria-hidden="true">
+					<span class="api-skel__bar api-skel__title"></span>
+					<span class="api-skel__bar" style="width:92%"></span>
+					<span class="api-skel__bar" style="width:74%"></span>
+					{
+						CARDS.map((h) => (
+							<span class="api-skel__card" style={`height:${h}rem`} />
+						))
+					}
+				</div>
+				<p class="api-skel__slow" data-api-slow>
+					Still loading. You can <a href="">reload the page</a> or open
+					the <a href={rawHref}>raw spec</a>.
+				</p>
+			</div>
+		</div>
+		<ReactScalar
+			client:only="react"
+			sources={sources}
+			specUrl={specUrl}
+			title={title}
+		/>
+	</div>
+	<p class="api-foot">
+		Looking for the static JSON data endpoints and feeds? Browse the full
+		<a href={hubHref}>API hub</a>.
+	</p>
+</div>
+
+<style>
+	.api-dash {
+		padding: 1.5rem 1rem 3rem;
+	}
+
+	@media (min-width: 640px) {
+		.api-dash {
+			padding-inline: 1.5rem;
+		}
+	}
+
+	/* Same floor as #scalar-app so the footer link does not jump when the
+	   island mounts. */
+	.api-slot {
+		position: relative;
+		min-height: calc(100vh - 8rem);
+	}
+
+	/* In the page's own HTML, so it is there while the island's bundle is still
+	   on its way, and gone once the island has drawn or given up. */
+	.api-skel {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: 18rem minmax(0, 1fr);
+		overflow: hidden;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius, 0.625rem);
+		background: var(--bento-cell-bg, var(--sl-color-black));
+	}
+
+	.api-slot:has(:global(.scalar-host:not([data-status='loading']))) .api-skel {
+		display: none;
+	}
+
+	.api-skel__rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1875rem;
+		padding: 0.75rem 1.25rem;
+		border-right: 1px solid var(--bento-hairline);
+	}
+
+	.api-skel__page {
+		padding: 2rem 1.5rem;
+		min-width: 0;
+	}
+
+	.api-skel__bar,
+	.api-skel__card {
+		display: block;
+		height: 0.875rem;
+		border-radius: 0.25rem;
+		background: color-mix(in srgb, var(--sl-color-white) 9%, transparent);
+		animation: api-skel-pulse 1.6s ease-in-out infinite;
+	}
+
+	.api-skel__bar + .api-skel__bar {
+		margin-top: 0.75rem;
+	}
+
+	.api-skel__rail > .api-skel__bar {
+		margin-top: 0;
+		flex: none;
+	}
+
+	.api-skel__rail > .api-skel__search {
+		height: 2rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.api-skel__title {
+		width: min(60%, 18rem);
+		height: 1.75rem;
+		margin-top: 1.5rem;
+		margin-bottom: 1.25rem;
+	}
+
+	.api-skel__card {
+		margin-top: 1.25rem;
+		border-radius: 0.5rem;
+	}
+
+	.api-skel__status {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		margin: 0;
+		font-size: 0.9375rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.api-skel__spinner {
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		border: 2px solid var(--bento-hairline-strong);
+		border-top-color: var(--sl-color-accent-high);
+		border-radius: 50%;
+		animation: api-skel-spin 0.8s linear infinite;
+	}
+
+	.api-skel__slow {
+		margin: 1.5rem 0 0;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
+		visibility: hidden;
+		animation: api-skel-slow 0s 10s forwards;
+	}
+
+	.api-skel__slow a {
+		color: var(--sl-color-accent-high);
+	}
+
+	@keyframes api-skel-pulse {
+		50% {
+			opacity: 0.5;
+		}
+	}
+
+	@keyframes api-skel-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes api-skel-slow {
+		to {
+			visibility: visible;
+		}
+	}
+
+	@media (max-width: 62.5rem) {
+		.api-skel {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.api-skel__rail {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.api-skel__bar,
+		.api-skel__card,
+		.api-skel__spinner {
+			animation: none;
+		}
+	}
+
+	.api-foot {
+		margin: 1rem 0 0;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.api-foot a {
+		color: var(--sl-color-accent-high);
+	}
+</style>
+
+<style is:global>
+	.scalar-note {
+		margin: 0 0 0.75rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	#scalar-app {
+		min-height: calc(100vh - 8rem);
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius, 0.625rem);
+		overflow: hidden;
+		box-shadow: var(--bento-shadow);
+	}
+	#scalar-app .scalar-app {
+		min-height: inherit;
+		--scalar-font:
+			var(--sl-font, var(--sl-font-system)), var(--sl-font-system);
+		--scalar-font-code:
+			var(--sl-font-mono, var(--sl-font-system-mono)),
+			var(--sl-font-system-mono);
+
+		--scalar-color-1: var(--sl-color-white);
+		--scalar-color-2: var(--sl-color-gray-2);
+		--scalar-color-3: var(--sl-color-gray-3);
+		--scalar-color-accent: var(--sl-color-accent-high);
+
+		--scalar-background-1: var(--bento-cell-bg, var(--sl-color-black));
+		--scalar-background-2: color-mix(
+			in srgb,
+			var(--sl-color-white) 3%,
+			transparent
+		);
+		--scalar-background-3: color-mix(
+			in srgb,
+			var(--sl-color-white) 5%,
+			transparent
+		);
+		--scalar-background-accent: var(--sl-color-accent);
+
+		--scalar-border-color: var(--bento-hairline-strong);
+
+		--scalar-sidebar-background-1: var(
+			--bento-cell-bg,
+			var(--sl-color-black)
+		);
+		--scalar-sidebar-color-1: var(--sl-color-text);
+		--scalar-sidebar-color-2: var(--sl-color-gray-3);
+		--scalar-sidebar-color-active: var(--sl-color-accent-high);
+		--scalar-sidebar-background-active: color-mix(
+			in srgb,
+			var(--sl-color-accent-high) 14%,
+			transparent
+		);
+		--scalar-sidebar-item-hover-background: color-mix(
+			in srgb,
+			var(--sl-color-white) 5%,
+			transparent
+		);
+		--scalar-sidebar-item-hover-color: var(--sl-color-white);
+		--scalar-sidebar-border-color: var(--bento-hairline);
+
+		--scalar-button-1: var(--sl-color-accent-high);
+		--scalar-button-1-hover: var(--sl-color-accent);
+		--scalar-button-1-color: var(--sl-color-black);
+	}
+
+	#scalar-app .scalar-app-layout {
+		z-index: 100;
+	}
+	/* The Try-it client and modals must always paint above the reference
+	   layout — sharing its z-index let the sticky sidebar win by DOM order
+	   and clip over the tester. */
+	#scalar-app .scalar-api-client__container,
+	#scalar-app .scalar-api-references__client,
+	#scalar-app [data-scalar-modal] {
+		z-index: 200;
+	}
+
+	.scalar-host {
+		position: relative;
+	}
+
+	.scalar-state {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.75rem;
+		padding: 1rem;
+		text-align: center;
+		font-size: 0.875rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.scalar-state__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.5rem;
+	}
+
+	.scalar-btn {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.5rem;
+		padding: 0 1rem;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: 0.5rem;
+		background: transparent;
+		color: var(--sl-color-white);
+		font: inherit;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.scalar-btn:hover {
+		border-color: var(--sl-color-accent);
+	}
+
+	.scalar-btn:focus-visible {
+		outline: 2px solid var(--sl-color-white);
+		outline-offset: 2px;
+	}
+
+	/* Scalar's API-client modal is position:fixed. BentoShell's scroll-reveal
+	   sets a transform on the wrapper, which would make it the containing block
+	   and mis-position the modal. Drop the transform on this page — the reveal
+	   still fades via opacity. */
+	#api-reference[data-bento-reveal] {
+		transform: none;
+	}
+</style>

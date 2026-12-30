@@ -2,7 +2,7 @@
 title: '{{ thread_title }} | KBVE Forum'
 head:
     - tag: title
-      content: '{{ thread_title }} — r/{{ space_slug }} | KBVE Forum'
+      content: '{{ thread_title }} — s/{{ space_slug }} | KBVE Forum'
     - tag: meta
       attrs:
         name: description
@@ -10,7 +10,7 @@ head:
     - tag: link
       attrs:
         rel: canonical
-        href: 'https://kbve.com/forum/t/{{ thread_slug_or_id }}'
+        href: 'https://kbve.com/forum/t/{{ thread_path }}'
     - tag: meta
       attrs:
         property: 'og:type'
@@ -26,7 +26,7 @@ head:
     - tag: meta
       attrs:
         property: 'og:url'
-        content: 'https://kbve.com/forum/t/{{ thread_slug_or_id }}'
+        content: 'https://kbve.com/forum/t/{{ thread_path }}'
     - tag: meta
       attrs:
         property: 'og:site_name'

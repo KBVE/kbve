@@ -9,7 +9,10 @@ packages:
     - 'apps/discordsh'
     - 'apps/herbmail'
     - 'apps/jobboard'
+    - 'apps/kbve/desktop'
+    - 'apps/kbve/web'
     - 'apps/memesh'
+    - 'apps/rareicon/web'
     - 'packages/astro'
     - 'packages/chat'
     - 'packages/core'
@@ -41,6 +44,7 @@ catalog:
     '@react-three/drei': 10.7.9
     '@react-three/fiber': 9.8.2
     '@supabase/supabase-js': ^2.118.0
+    '@tanstack/react-virtual': ^3.14.34
     '@testing-library/react': 16.3.3
     '@types/d3-force': ^3.0.10
     '@types/node': 24.19.2
@@ -74,6 +78,8 @@ catalog:
     vite: 8.4.6
     vitest: 5.0.5
     zod: ^4.5.4
+    '@astrojs/markdown-remark': ^7.4.0
+    '@playwright/test': ^1.64.1
 
 minimumReleaseAge: 2880
 nodeLinker: hoisted

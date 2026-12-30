@@ -1,0 +1,65 @@
+---
+title: Eclipse moon armour set | OSRS Price Data
+template: splash
+description: "Eclipse moon armour set is a members-only OSRS item. High alch: 87,000 GP, GE limit: 2."
+osrs:
+  id: 31142
+  name: Eclipse moon armour set
+  slug: eclipse-moon-armour-set
+  examine: A set containing a Eclipse moon helm, Eclipse moon chestplate, Eclipse moon tassets and Eclipse atlatl.
+  members: true
+  icon: Eclipse moon armour set.png
+  value: 145000
+  lowalch: 58000
+  highalch: 87000
+  limit: 2
+  material:
+    type: metal
+    tier: mid-high
+  related_items:
+    - slug: eclipse-moon-helm
+      name: Eclipse moon helm
+      relationship: component
+    - slug: eclipse-moon-chestplate
+      name: Eclipse moon chestplate
+      relationship: component
+    - slug: eclipse-moon-tassets
+      name: Eclipse moon tassets
+      relationship: component
+    - slug: eclipse-atlatl
+      name: Eclipse atlatl
+      relationship: component
+    - slug: blood-moon-armour-set
+      name: Blood moon armour set
+      relationship: alternative
+    - slug: blue-moon-armour-set
+      name: Blue moon armour set
+      relationship: alternative
+  about: "Grand Exchange item set containing the Eclipse moon helm, chestplate, tassets and Eclipse atlatl. Exchange individual components with a Grand Exchange clerk using the Sets option."
+  history:
+    - date: "2025-08-20"
+      description: Eclipse moon armour set added to the Grand Exchange sets interface.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2025-08-20"
+    update: Perilous Moons
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.05
+    options:
+      - Drop
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

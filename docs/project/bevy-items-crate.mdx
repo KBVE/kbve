@@ -3,7 +3,7 @@ title: bevy_items — Proto-Driven Item Registry Crate
 description: Proto-driven item definitions for Bevy games — compiles itemdb.proto into typed Rust structs with a searchable ItemDb registry.
 sem: 1
 sidebar:
-    label: uevy items
+    label: bevy_items
 tags:
     - crates
     - rust
@@ -12,10 +12,10 @@ key: bevy_items_crate
 pipeline: crates
 package_name: bevy_items
 version: "0.1.1"
-source_path: packages/rust/bevy/bevy_items
+source_path: crates/bevy_items
 version_source: docs/project/bevy-items-crate.mdx
-version_target: packages/rust/bevy/bevy_items/Cargo.toml
-version_toml: packages/rust/bevy/bevy_items/version.toml
+version_target: crates/bevy_items/Cargo.toml
+version_toml: crates/bevy_items/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -28,71 +28,69 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_items crate do?
-          answer: It compiles the shared itemdb.proto schema into typed Rust structs via prost and wraps them in a searchable ItemDb Bevy resource, so any game can load the same item registry and query it by slug, ULID, type flags, or rarity.
+          answer: It re-exports the shared itemdb.proto types from kbve-proto and wraps them in a searchable ItemDb Bevy resource, so any game can load the same item registry and query it by slug, ULID, type flags, or rarity.
         - question: Where do bevy_items item definitions come from?
-          answer: The itemdb.proto file is the source of truth. Human-authored content lives in Astro MDX files at kbve.com/itemdb, is served as /api/itemdb.json at build time, and ItemDb::from_json parses that JSON into proto structs with automatic string-to-enum conversion.
+          answer: Human-authored rows live in the docs/itemdb MDX collection and are baked into one encoded registry — kbve_registry::ITEMDB inside the workspace, https://kbve.com/api/registry/itemdb.binpb outside it — which ItemDb::from_bytes decodes. ItemDb::from_json still parses the /api/itemdb.json rows, converting strings to enums.
         - question: Is bevy_items tied to a specific game?
-          answer: No. It is game-agnostic — Isometric, DiscordSH, and other Bevy games load the same proto item registry, keeping item data consistent across the KBVE ecosystem.
+          answer: No. It is game-agnostic — rareicon, the DiscordSH bot, and bevy_dungeon load the same proto item registry, keeping item data consistent across the KBVE ecosystem.
 bento:
     badge: crates · rust · bevy
     title: Proto-driven item registry for
     accent: bevy_items
     lede: >-
-        Proto-driven item definitions for Bevy games — compiles itemdb.proto into
-        typed Rust structs with a searchable ItemDb registry any game can load and
-        query.
+        Proto-driven item definitions for Bevy games — the itemdb.proto types
+        behind a searchable ItemDb registry any game can load and query.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_items
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
         icon: database
         title: One proto, every game
         body: >-
-            itemdb.proto is the single source of truth — prost-build generates the
-            Rust structs at build time, the same proto feeds a Zod schema, and
-            human-authored Astro MDX content served as
-            <strong>/api/itemdb.json</strong> loads at runtime via
-            ItemDb::from_json().
+            itemdb.proto defines the shape and the kbve-proto crate supplies the
+            Rust types; the docs/itemdb rows are baked into an encoded registry,
+            published as <strong>/api/registry/itemdb.binpb</strong>, that
+            ItemDb::from_bytes() decodes.
     stats:
         - { label: Language, value: Rust, icon: rust }
-        - { label: Version, value: "0.1.0", icon: package }
+        - { label: Version, value: "0.1.1", icon: package }
         - { label: Schema, value: proto, icon: database }
         - { label: License, value: MIT, icon: license }
     features:
         - title: Proto-driven schema
           icon: database
-          body: "itemdb.proto is the single source of truth; prost-build generates the Rust item structs at build time."
+          body: "Item types come from the shared kbve-proto crate rather than a generated copy, so the crate cannot drift from the schema."
         - title: Searchable ItemDb resource
           icon: book
-          body: Query items by slug, ULID, type flags, or rarity.
+          body: Query items by ref, ULID, type flags, or rarity; loads from encoded registry bytes, a decoded ItemRegistry, or JSON.
         - title: JSON loading
           icon: code
-          body: "ItemDb::from_json() parses /api/itemdb.json, handling string-to-enum conversion automatically."
+          body: "ItemDb::from_json() parses the /api/itemdb.json rows, handling string-to-enum conversion automatically."
         - title: Game-agnostic
           icon: box
-          body: The same registry serves Isometric, DiscordSH, and other Bevy games.
+          body: The same registry serves rareicon, the DiscordSH bot, and bevy_dungeon; with default features off it runs without Bevy.
         - title: Optional inventory adapter
           icon: package
-          body: The inventory feature wires in bevy_inventory.
+          body: The inventory feature implements bevy_inventory's ItemKind for proto items, so Inventory slots stack by the registry's max_stack.
+        - title: Profession registry
+          icon: book
+          body: The profession module loads professiondb rows — categories, experience curves, and what each gathering node yields at a given level.
     usage:
         label: Cargo.toml
         lang: toml
         code: |
             [dependencies]
-            bevy_items = { path = "packages/rust/bevy/bevy_items" }
+            bevy_items = { path = "crates/bevy_items" }
     related:
         - title: Bevy Inventory Crate
           href: /project/bevy-inventory-crate
           copy: Inventory layer that pairs with the item registry.
           icon: box
         - title: KBVE ItemDB
-          href: /project/kbveitemdb
+          href: /project/kbveregistry/
           copy: The shared item database and MDX content source.
           icon: database
     features_heading: Features
@@ -100,5 +98,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

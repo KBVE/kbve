@@ -1,25 +1,33 @@
 ---
-title: Minecraft Server — Fabric on Agones
-description: Fabric Minecraft 1.21.11 dedicated server on Agones with performance mods, an Old Combat Mod, and a Rust JNI behavior-tree AI plugin, deployed on Kubernetes.
+title: KBVE MC — the Minecraft Network on Agones
+description: KBVE MC is the whole Minecraft network in one place — the Fabric survival server on Agones, the PaperMC lobby, the Velocity proxy with its chat relay, and the kbve.com Minecraft API.
 sem: 1
 sidebar:
-    label: Minecraft
-    order: 450
+    label: KBVE MC
+    order: 6
 tags:
     - minecraft
     - agones
     - fabric
+    - paper
+    - velocity
+    - kotlin
+    - rust
 key: mc
 pipeline: docker
 app_name: mc
-version: "1.0.67"
-source_path: apps/mc
-version_toml: apps/mc/version.toml
+version: "1.0.68"
+source_path: apps/mc/server
+version_toml: apps/mc/server/version.toml
 runner: ubuntu-latest
-image: kbve/mc
-deployment_yaml: apps/kube/agones/mc/manifests/fleet.yaml
+image: ghcr.io/kbve/kbve/mc
+deployment_yamls:
+    - kube/agones/mc/manifests/fleet.yaml
+    - kube/agones/mc/jobs/map-rotation-job.yaml
 has_test: true
 e2e_name: mc
+author: h0lybyte
+status: active
 external_publish:
     modrinth_mod_id: QoFCg0tO
     modrinth_pack_id: 86Wqkiak
@@ -35,6 +43,67 @@ kube:
     tier: api
     owner: h0lybyte
     criticality: high
+parts:
+    - key: mc_lobby
+      name: mc-lobby
+      pipeline: docker
+      app_name: mc-lobby
+      description: PaperMC 1.21.11 lobby, the proxy's landing target and fallback.
+      version: "1.0.12"
+      source_path: apps/mc/lobby
+      version_toml: apps/mc/lobby/version.toml
+      runner: ubuntu-latest
+      image: ghcr.io/kbve/kbve/mc-lobby
+      e2e_name: mc-lobby
+      deployment_yaml: kube/agones/mc/manifests/lobby-deployment.yaml
+      has_test: true
+      status: active
+      kube:
+          stack: application
+          environment: prod
+          tier: api
+          owner: h0lybyte
+          criticality: high
+    - key: mc_velocity
+      name: mc-velocity
+      pipeline: docker
+      app_name: mc-velocity
+      description: Velocity 3.4 proxy with the command and chat-relay Kotlin plugins.
+      version: "1.5.3"
+      source_path: apps/mc/velocity
+      version_toml: apps/mc/velocity/version.toml
+      runner: ubuntu-latest
+      image: ghcr.io/kbve/kbve/mc-velocity
+      e2e_name: mc-velocity
+      deployment_yaml: kube/agones/mc/manifests/velocity-deployment.yaml
+      has_test: true
+      status: active
+      kube:
+          stack: application
+          environment: prod
+          tier: api
+          owner: h0lybyte
+          criticality: high
+    - key: kbve_mc
+      name: kbve-mc
+      pipeline: docker
+      app_name: kbve-mc
+      description: The /api/v1/mc routes on kbve.com — lots, players and skin textures.
+      version: "0.1.4"
+      source_path: services/api/mc
+      version_toml: services/api/mc/version.toml
+      version_target: services/api/mc/Cargo.toml
+      runner: arc-runner-set
+      image: ghcr.io/kbve/kbve/kbve-mc
+      deployment_yaml: kube/kbve/manifests/kbve-mc-deployment.yaml
+      has_test: true
+      status: alpha
+      kube:
+          stack: core
+          environment: prod
+          tier: api
+          owner: h0lybyte
+          criticality: low
 template: splash
 tableOfContents: false
 editUrl: false
@@ -43,70 +112,80 @@ prev: false
 next: false
 jsonld:
     faq:
-        - question: What is the KBVE Minecraft server?
-          answer: A Fabric Minecraft 1.21.11 dedicated server deployed via Agones on Kubernetes, bundling performance mods, an Old Combat Mod, and a Rust JNI behavior-tree AI plugin.
+        - question: What is KBVE MC?
+          answer: The KBVE Minecraft network. Players connect through a Velocity proxy that lands them on a PaperMC lobby and routes them on to the Fabric survival server on Agones; kbve.com reads the lot market and the player list through its own Minecraft API.
+        - question: What happens when the survival server goes down?
+          answer: The proxy fails over to the lobby instead of kicking players, and sends them back to survival when it returns.
+        - question: How does Minecraft chat reach Discord?
+          answer: The kbve-mc-relay plugin on the proxy puts network chat on the KBVE IRC relay's #general, which discord.sh bridges to Discord and web chat. Staff run /mc commands from Discord through the same plugin's control endpoint.
         - question: What is the behavior_statetree mod?
-          answer: A Rust/Tokio NPC AI mod compiled to a cdylib and bundled into the server JAR via Gradle/Fabric Loom and a Docker multi-stage build, driving NPC behavior over JNI.
-        - question: Which performance mods are included?
-          answer: The stack includes Fabric API, C2ME, VMP, Lithium, FerriteCore, ServerCore, and Chunky for chunk management, memory, and general server optimization.
+          answer: A Rust/Tokio NPC AI mod compiled to a cdylib and bundled into the server JAR via Gradle/Fabric Loom, driving NPC behavior over JNI.
 bento:
-    badge: minecraft · agones · fabric
-    title: Fabric Minecraft on
-    accent: Agones
+    badge: minecraft · agones · velocity
+    title: One Minecraft network,
+    accent: four parts
     lede: >-
-        A Fabric Minecraft 1.21.11 dedicated server deployed via Agones on
-        Kubernetes. A multi-stage Docker build compiles a Rust JNI behavior-tree
-        AI mod and bundles it alongside a performance mod stack, an Old Combat
-        Mod, and Modrinth mods.
+        A Fabric survival server on Agones, a PaperMC lobby, a Velocity proxy
+        that routes between them, and the API kbve.com reads them through.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/mc
-          primary: true
-          external: true
         - label: Mod stack
           href: "#mods"
+          primary: true
+        - label: Lobby
+          href: "#lobby"
+        - label: Proxy
+          href: "#velocity"
+        - label: API
+          href: "#api"
     aside:
-        icon: gears
-        title: Rust AI over JNI
+        icon: network
+        title: How a player gets in
         body: >-
-            <code>behavior_statetree</code> is a Rust/Tokio NPC AI mod compiled
-            to a <code>cdylib</code>, bundled into the server JAR via
-            Gradle/Fabric Loom and a Docker multi-stage build, driving NPC
-            behavior over JNI.
+            Velocity takes the connection and tries the lobby first, then the
+            Fabric survival server. If survival drops, players fall back to the
+            lobby instead of being kicked.
         points:
-            - <strong>Loader</strong> — Fabric, Minecraft 1.21.11.
-            - <strong>Orchestration</strong> — Agones Fleet on Kubernetes.
+            - <strong>mc</strong> — Fabric 1.21.11 survival on an Agones Fleet.
+            - <strong>mc-lobby</strong> — PaperMC landing and fallback.
+            - <strong>mc-velocity</strong> — the proxy, commands and chat relay.
+            - <strong>kbve-mc</strong> — /api/v1/mc on kbve.com.
     stats:
-        - { label: Image, value: kbve/mc, icon: box }
-        - { label: Loader, value: Fabric 1.21.11, icon: package }
-        - { label: Base, value: itzg java21, icon: server }
+        - { label: Survival, value: Fabric 1.21.11, icon: package }
+        - { label: Lobby, value: PaperMC, icon: map }
+        - { label: Proxy, value: Velocity 3.4, icon: network }
         - { label: Orchestration, value: Agones Fleet, icon: server }
     features:
         - title: Fabric performance stack
           icon: zap
           body: C2ME, VMP, Lithium, FerriteCore, ServerCore, and Chunky for chunk, memory, and server optimization.
-        - title: Old Combat Mod
-          icon: sword
-          body: Restores 1.8-style combat mechanics.
         - title: Rust JNI AI
           icon: gears
           body: behavior_statetree NPC AI compiled to a cdylib and bundled via Loom.
-        - title: Agones Fleet
+        - title: Lobby and failover
+          icon: shield
+          body: A superflat peaceful PaperMC lobby that new players land on and disconnected players fall back to.
+        - title: Teleport and chat
+          icon: route
+          body: /lobby, /hub, /mc and /survival aliases, a local/global chat bridge, and last-server persistence on the proxy.
+        - title: Chat relay and staff control
+          icon: message
+          body: Network chat on the KBVE IRC relay, carried to Discord by discord.sh, with /mc staff commands over RCON.
+        - title: kbve.com API
           icon: server
-          body: Scheduled and scaled as an Agones GameServer fleet.
+          body: The lot market, the online player list polled over RCON, and the skin texture proxy.
     related:
-        - title: Agones Factorio
-          href: /project/agones-factorio/
-          copy: Sibling Agones dedicated server.
-          icon: server
+        - title: Minecraft on kbve.com
+          href: /mc/
+          copy: The player-facing Minecraft pages.
+          icon: box
         - title: Agones
           href: /project/agones/
           copy: The game-server orchestration platform.
           icon: server
-        - title: behavior_statetree
-          href: https://github.com/KBVE/kbve/tree/main/apps/mc/behavior_statetree
-          copy: Rust AI mod source.
-          icon: github
+        - title: discord.sh
+          href: /project/discordsh/
+          copy: The bot behind /mc and the Discord chat bridge.
+          icon: message
     features_eyebrow: What it gives you
     features_heading: Features
     related_heading: Related
@@ -114,6 +193,7 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
@@ -130,17 +210,208 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 | Chunky | Chunk pre-generation |
 | Old Combat Mod | 1.8-style combat mechanics |
 | behavior_statetree | Rust/Tokio NPC AI via JNI |
+| mc_auth | Rust/Tokio bridge to Supabase and the wallet via JNI |
+| kbve-mc-uplink | Exec and event channel to the Velocity relay (`apps/mc/server/uplink`) |
+
+These are the performance core and KBVE's own mods. The full set, about fifty more
+(ViaVersion, FabricProxy-Lite, LuckPerms, Ledger, spark, Grim, world generation and
+content mods), is pinned by SHA-1 in `apps/mc/server/mods.txt`.
 
 ### Architecture
 
 ```
-Rust cdylib (behavior_statetree)
-    └─► Gradle/Fabric Loom bundles .so into JAR
-         └─► Docker multi-stage build
-              └─► itzg/minecraft-server:java21
+Rust cdylibs (behavior_statetree, mc_auth)
+    └─► Gradle/Fabric Loom bundles each .so into its JAR
+         └─► Docker multi-stage build, mods.txt fetched and checked
+              └─► itzg/minecraft-server:java25 (TYPE=FABRIC, 1.21.11)
                    └─► Agones Fleet (arc-runners namespace)
 ```
 
 </BentoProse>
 
+<BentoProse id="lobby" eyebrow="mc-lobby" heading="Lobby: world & plugins">
+
+PaperMC-based lobby server that sits alongside the [Fabric survival backend](#mods) in the KBVE MC stack. It's the first server new players land on when they connect, and the fallback when the Fabric backend disconnects unexpectedly — instead of getting kicked, players get moved here until Fabric comes back.
+
+The world is a vanilla **superflat** preset (bedrock + 2 dirt + grass, plains biome, no structures, no mob spawning) with `DIFFICULTY=peaceful` so there's zero combat. Nether and End dimensions are disabled (`ALLOW_NETHER=false`, `ALLOW_END=false`) — portals stay inert and `/execute in` commands targeting those dimensions fail, keeping all activity on the overworld. No custom spawn structures are baked in — admins build with WorldEdit after first boot, then lock the spawn point in with `/setspawn`.
+
+### Plugin Stack
+
+| Plugin | Purpose |
+|---|---|
+| LuckPerms | Cross-server permission sync via the pluginmsg channel (same wire format as Fabric + Velocity). |
+| EssentialsX | Core `/sethome`, `/tpa`, `/back`, kit system. Required base dependency for every EssentialsX addon below. |
+| EssentialsX-Spawn | `/spawn`, `/setspawn`, spawn-on-join. Separate addon JAR — the `/spawn` command lives here, not in the core EssentialsX jar. |
+| EssentialsXAntiBuild | Blocks build/break/interact for non-permissioned players — grief-proofs the lobby by default. |
+| WorldEdit | Admin building tool; same version line as Fabric for consistency. |
+| kbve-mc-uplink | Built from `apps/mc/lobby/plugin`. Portal regions from `portals.yml` that send a player to another backend through the [proxy](#velocity) on entry, and the `kbve:relay-events` exec channel the relay uses. |
+
+</BentoProse>
+
+<BentoProse id="lobby-routing" eyebrow="mc-lobby" heading="Lobby: architecture & routing">
+
+```
+itzg/minecraft-server:java25
+    └─► TYPE=PAPER, VERSION=1.21.11
+         └─► Superflat peaceful world (LEVEL_TYPE=minecraft:flat)
+              └─► Paper native Velocity forwarding (paper-global.yml secret)
+                   └─► Kubernetes Deployment (1 replica, Recreate strategy)
+                        └─► ClusterIP Service: mc-lobby-backend
+                             └─► Registered with Velocity as `lobby`
+```
+
+### Velocity Integration
+
+The Velocity proxy (see [the proxy](#velocity)) has the lobby as its default `try` target:
+
+```toml
+[servers]
+lobby = "mc-lobby-backend.arc-runners.svc.cluster.local:25565"
+mc = "mc-fabric-backend.arc-runners.svc.cluster.local:25565"
+try = ["lobby", "mc"]
+```
+
+Combined with `failover-on-unexpected-server-disconnect = true` in the Velocity advanced section, this means players on `mc` who get disconnected (fleet restart, pod recycle, Fabric crash) are automatically sent back to the lobby instead of getting kicked to their client disconnect screen.
+
+</BentoProse>
+
+<BentoProse id="velocity" eyebrow="mc-velocity" heading="Velocity: two plugins, one image">
+
+Custom Velocity proxy image that replaces the generic `itzg/bungeecord:latest` used previously. Same itzg runtime under the hood, but with two pre-baked Kotlin plugins built from source:
+
+- **`kbve-velocity-commands`** (`apps/mc/velocity/plugin/`) — teleport aliases, cross-server chat bridge, last-server persistence.
+- **`kbve-mc-relay`** (`apps/mc/velocity/plugin-relay/`) — network chat on the KBVE IRC relay, and the staff control endpoint for discord.sh's `/mc`.
+
+The two plugins are independent (no source-level dependency, separate `@Plugin` IDs, separate version numbers) so they can be enabled, disabled, and rolled back independently. They ship together in the same image because they target the same Velocity proxy and need the same JDK/runtime stage.
+
+### 1. Teleport command aliases
+
+Brigadier commands that wrap `Player.createConnectionRequest(server).fireAndForget()`:
+
+| Command | Target |
+|---|---|
+| `/lobby`, `/hub` | `lobby` backend (PaperMC lobby) |
+| `/mc`, `/survival` | `mc` backend (Fabric survival) |
+
+Hardcoded aliases for v1. A config file for dynamic aliases is v2 scope. No-permission — any player can use them in v1; LuckPerms nodes like `kbve.lobby` can be added later.
+
+### 2. Cross-server chat bridge
+
+Listens to `PlayerChatEvent` on Velocity. Per-player chat mode stored in an in-memory `ConcurrentHashMap<UUID, ChatMode>`, toggled via `/chat`:
+
+| Command | Behavior |
+|---|---|
+| `/chat` | Shows current mode (default `global`) |
+| `/chat local` | Messages stay on source server |
+| `/chat global` | Messages broadcast to every backend with a server-tagged prefix |
+
+**Local mode:** the plugin doesn't touch the event. Vanilla MC chat (`<player> message`) flows through with signed-chat verification + backend chat-filter pipeline intact, visible only to same-server players. The absence of a tag is the local indicator.
+
+**Global mode:** the plugin denies the original `PlayerChatEvent` and re-emits a formatted `Component` to every player on every backend:
+
+```
+[Lobby] fudster: hi
+[Survival] fudster: hi
+```
+
+- `[`, `]`, `:` → dark gray (visual gutter)
+- `Lobby` → dark aqua, `Survival` → dark green (no yellow)
+- Player name + body → white (default chat color)
+
+Tradeoff: signed-chat verification is bypassed for global only — the message reaches recipients as a system component, not signed chat. Local chat keeps full signing.
+
+Session-scoped — the chat-mode map resets when the Velocity pod restarts. Persistent storage is v2 scope.
+
+### 3. Last-server persistence
+
+Tracks the last server a player was connected to via `ServerConnectedEvent` and restores it on `PlayerChooseInitialServerEvent` when they reconnect. Falls back to Velocity's normal `try` list (which starts with lobby) if the stored server is missing or offline.
+
+In-memory only for v1 — survives player disconnect/reconnect cycles within a single Velocity pod lifetime, not across pod restarts.
+
+</BentoProse>
+
+<BentoProse id="relay" eyebrow="mc-velocity" heading="kbve-mc-relay">
+
+Puts the network on the KBVE IRC relay (ergo) instead of a Discord bot of its own. discord.sh already bridges `#general` to Discord, so Minecraft reaches Discord, web chat and IRC through the same channel everyone else uses.
+
+**Out:** player chat goes to `#general` as `[CHAT] <player>@minecraft: <text>`, the line format `crates/bevy_chat` writes. Nothing else is posted: no joins, leaves, deaths or server status.
+
+**In:** chat from every other platform on `#general` is shown in game as `[<platform>] <name>: <text>`.
+
+**Staff control:** an HTTP endpoint on `:8090` serving `schemas/proto/kbve/platform/v1/gameops.proto` for the `mc` game (roster, exec, tell, say) behind a bearer token. The token is minted in the cluster by ESO (`kube/agones/mc/manifests/velocity-control.yaml`) and a NetworkPolicy keeps the port to the discord.sh bot. discord.sh's `/mc who|exec|kick|ban|tell|say` calls it; everything but `who` needs one of the MC staff roles (`733334418747555918`, `647866541790068746`, override via `MC_STAFF_ROLES`) or Administrator. Backend commands go over RCON to the backends named in `MC_RCON_TARGETS`, so an empty server still answers; a backend not listed there falls back to `kbve:relay-events`, which needs a player on it.
+
+**Configuration:**
+
+| Env var | Purpose |
+|---|---|
+| `IRC_HOST`, `IRC_PORT`, `IRC_NICK`, `IRC_PASSWORD` | The ergo connection; unset `IRC_HOST` turns the relay off |
+| `IRC_CHAT_CHANNEL` | The relay channel (default `#general`) |
+| `MC_CONTROL_TOKEN` | Bearer token for the control endpoint; unset turns it off |
+| `MC_CONTROL_PORT` | Control port (default `8090`) |
+| `MC_RCON_TARGETS`, `MC_RCON_PASSWORD` | `name=host:port` per backend for RCON exec, and the RCON password |
+
+</BentoProse>
+
+<BentoProse id="velocity-build" eyebrow="mc-velocity" heading="Velocity: build">
+
+Multi-stage Dockerfile:
+
+```
+Stage 1: gradle:jdk21
+    └─► Gradle shadowJar → kbve-velocity-commands-<version>.jar
+Stage 2: gradle:jdk21
+    └─► Gradle test + shadowJar → kbve-mc-relay-<version>.jar
+Stage 3: itzg/bungeecord (java25, pinned by digest)
+    └─► COPY both JARs into /plugins/
+         └─► itzg auto-loads everything in /plugins/ at Velocity boot
+              └─► LuckPerms-Velocity also downloaded via PLUGINS env var
+```
+
+Both plugins use Velocity API 3.4.0-SNAPSHOT, Kotlin 2.0.21, KAPT for `@Plugin` annotation processing, and JDK 21.
+
+</BentoProse>
+
+<BentoProse id="api" eyebrow="kbve-mc" heading="The kbve.com API">
+
+
+kbve.com's Minecraft routes, moved out of axum-kbve with their paths and
+response shapes unchanged:
+
+| Route                                                        | Auth    |
+| ------------------------------------------------------------ | ------- |
+| `GET /api/v1/mc/lots/schematics`                             | none    |
+| `GET /api/v1/mc/lots/{vacant,viewport,me/active,me/transitional}` | session |
+| `POST /api/v1/mc/lots/me/{purchase,queue-build,queue-demolish}` | session |
+| `GET /api/v1/mc/players`                                     | none    |
+| `GET /api/v1/mc/textures/{hash}`                             | none    |
+
+Lots go through `kbve::lot` against the wallet database, since a purchase
+settles in the wallet. The player list is polled every 15 seconds over RCON
+from each `MC_RCON_<SERVER>_*` backend, with names resolved to skins through
+Mojang; each poll also lands in ClickHouse when `CLICKHOUSE_*` is set.
+
+### Environment
+
+| Variable                                   | For                         |
+| ------------------------------------------ | --------------------------- |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`        | session checks              |
+| `WALLET_DATABASE_URL`, `WALLET_DATABASE_URL_RO` | lots                   |
+| `MC_RCON_{LOBBY,SURVIVAL}_{HOST,PORT,PASSWORD}` | players                |
+| `CLICKHOUSE_{ENDPOINT,USER,PASSWORD}`      | player snapshots (optional) |
+
+### Releasing
+
+Bump `kbve-mc` with `moon run version-sync:sync -- bump kbve-mc <version>`, which edits
+its line under `parts:` on this page; the `kbve-mc` job publishes the image. It runs from
+`kube/kbve/manifests/kbve-mc-deployment.yaml` as `kbve-mc-service`, which the
+`kbve-mc-routes` HTTPRoute in `kbve-gateway.yaml` sends `/api/v1/mc` to.
+
+</BentoProse>
+
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

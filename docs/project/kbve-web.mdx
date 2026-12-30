@@ -1,0 +1,84 @@
+---
+title: KBVE Web — the kbve.com front end
+description: KBVE Web is the kbve.com front end — the Astro/Starlight site in apps/kbve/web, served by its own axum, with the dynamic routes sent to the services that own them.
+sem: 1
+sidebar:
+    label: KBVE Web
+    order: 3
+tags:
+    - docker
+    - web
+key: kbve_web
+pipeline: docker
+app_name: kbve-web
+version: "1.0.475"
+source_path: apps/kbve/web
+version_toml: apps/kbve/web/version.toml
+version_target: apps/kbve/web/server/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/kbve-web
+deployment_yaml: kube/kbve/manifests/kbve-web-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: beta
+kube:
+    stack: core
+    environment: prod
+    tier: web
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+---
+
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+## What it is
+
+`kbve.com`, as a file server. The Astro/Starlight build in `apps/kbve/web` —
+most of its pages rendered from `docs/` — precompressed at build time and
+handed out by the axum in `apps/kbve/web/server` on port 8080. No credential in
+the image, and nothing in it that answers an API: beyond the files it only
+answers `/health` and the permanent redirects for URLs the site has retired.
+
+The image also carries [kbve.com/git](https://kbve.com/git/): the folders
+`tools/git-mirror/public.toml` lists, built as bare repos a plain GET can clone,
+each continuing from the previous release's copy. And it carries the hashed
+`/_kbve` bundles of the releases before it, so a page a browser or the CDN
+cached still finds its scripts; the gateway sends `/_kbve` to kbve-cdn, which
+pulls those bundles from this image and keeps them.
+
+## Where the dynamic routes go
+
+kbve.com used to be one image: axum-kbve served this site's build and answered
+`/api`, the forum, `@user` profiles, `/ws` and the rest beside it. The gateway
+(`kbve-routes` in `kube/kbve/manifests/kbve-gateway.yaml`) now sends those to
+services of their own — the forum, profiles, wallet and market, OSRS, the BBS,
+workflows, mail, MCP, the graph, Minecraft (`kbve-mc-routes`) and the dashboard
+and desktop proxies — and this image takes every other path, the arcade
+included. axum-kbve, the old `kbve` image (`1.0.296`, built in KBVE/kbve), is
+retired.
+
+## Releasing
+
+| Step | What happens |
+| ---- | ------------ |
+| Bump `version:` above | The only edit a release needs |
+| `kbve-web` job | Stamps `version.toml` and the crate manifest, builds, pushes `$IMAGE:$VERSION` |
+| `kbve-web-deploy` job | Opens a merge request repointing `kbve-web-deployment.yaml` |
+| ArgoCD | Syncs the default branch |
+
+The version continues kbve.com's own line, from the last axum-kbve build of
+the site at 1.0.296, and the footer reads `version.toml`, so the number a
+visitor sees is the tag that shipped.
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,61 @@
+---
+title: Waxed Copper Lantern
+template: splash
+description: |
+    Minecraft Waxed Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 853
+    ref: waxed_copper_lantern
+    slug: waxed-copper-lantern
+    content_rev: 1
+    display_name: Waxed Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The waxed copper lantern is a lantern with a green flame, sealed with honeycomb so its unoxidized look stays put: a bright copper finish. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. Oxidation will never advance on it.
+        lore: |
+            Sealed in wax, forever as bright as the day it was made.
+    faq:
+        -   question: How do I get a waxed copper lantern?
+            answer: |
+                Put a copper lantern and a honeycomb together in the crafting grid.
+        -   question: Will the waxed copper lantern ever change colour?
+            answer: |
+                No. The wax keeps it at its unoxidized look, so it will not age or change appearance.
+        -   question: Does wax change how a waxed copper lantern burns?
+            answer: |
+                No. It still emits light level 15 and melts snow layers within 2 blocks and ice within 3.
+        -   question: How do I place a waxed copper lantern?
+            answer: |
+                Put it on top of a block or hang it under one, and it joins copper chains. If its support is moved or destroyed, it breaks and drops itself.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

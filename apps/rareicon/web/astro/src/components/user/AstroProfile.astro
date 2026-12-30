@@ -1,0 +1,63 @@
+---
+import ReactProfileCard from './ReactProfileCard';
+import { prepaint } from '../../lib/scope-dom';
+import { profileFields, readRememberedUser } from './profileFields';
+
+const early = prepaint(
+	(apply, root, fields, read) => {
+		const user = read();
+		if (!user) return;
+		const values = fields(user);
+		for (const k in values) {
+			const el = root.querySelector(`[data-bind="${k}"]`);
+			if (el) el.textContent = values[k];
+		}
+		const img = root.querySelector<HTMLImageElement>('img[data-avatar]');
+		if (img && values.avatar) {
+			img.src = values.avatar;
+			img.alt = values.name;
+		}
+		apply(root, {
+			state: 'ready',
+			avatar: values.avatar ? 'yes' : 'no',
+			email: values.email ? 'yes' : 'no',
+		});
+	},
+	profileFields,
+	readRememberedUser,
+);
+---
+
+<div class="ri-profile not-content" data-scope="profile" data-state="loading" data-avatar="no" data-email="no">
+	<ReactProfileCard client:only="react" />
+
+	<div class="ri-profile__header" data-when="loading">
+		<div class="ri-skel ri-skel--circle ri-profile__avatar keep-motion" aria-hidden="true"></div>
+		<div class="ri-profile__info" aria-hidden="true">
+			<div class="ri-skel ri-profile__skel-name keep-motion"></div>
+			<div class="ri-skel ri-profile__skel-line keep-motion"></div>
+		</div>
+		<p class="visually-hidden" role="status">Loading profile…</p>
+	</div>
+
+	<div class="ri-profile-guest" data-when="anon" hidden>
+		<p>You are not signed in.</p>
+		<a href="/auth/login/" class="ri-profile-signin-btn">Sign In</a>
+	</div>
+
+	<div data-when="ready" hidden>
+		<div class="ri-profile__header">
+			<img class="ri-profile__avatar" data-avatar data-when="avatar:yes" alt="" width="64" height="64" hidden />
+			<div class="ri-profile__info">
+				<h2 class="ri-profile__name" data-bind="name"></h2>
+				<span class="ri-profile__provider" data-bind="provider"></span>
+				<span class="ri-profile__email" data-bind="email" data-when="email:yes" hidden></span>
+			</div>
+		</div>
+
+		<div class="ri-profile__actions">
+			<a href="/auth/logout/" class="ri-profile-signout-btn">Sign Out</a>
+		</div>
+	</div>
+</div>
+<script is:inline set:html={early} />

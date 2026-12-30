@@ -1,0 +1,124 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { getCollection } from 'astro:content';
+import {
+	GAMES,
+	RARITY_THEME,
+	TYPE_FILTERS,
+	buildRows,
+	monogram,
+	priceText,
+} from './itemCatalog';
+import { RARITY_META } from './itemNav';
+import './itemCatalog.css';
+
+const raw = await getCollection('itemdb');
+// An item whose art file is missing gets its monogram rather than a broken
+// image; the build runs from the app, where public/ is.
+const publicDir = join(process.cwd(), 'public');
+const hasPublic = existsSync(publicDir);
+const rows = buildRows(raw.map((e: { id: string; data: Record<string, unknown> }) => ({ id: e.id, data: e.data }))).map((r) =>
+	r.img && hasPublic && !existsSync(join(publicDir, r.img)) ? { ...r, img: '' } : r,
+);
+
+const tiers = RARITY_META.map((m) => ({
+	...m,
+	theme: RARITY_THEME[m.key] ?? RARITY_THEME.common,
+	rows: rows.filter((r) => r.rarity === m.key).sort((a, b) => a.name.localeCompare(b.name)),
+})).filter((t) => t.rows.length);
+
+const total = rows.length;
+---
+
+<section class="cat not-content" data-cat aria-label="Item catalog">
+	<form class="cat__bar" data-cat-controls role="search" hidden>
+		<label class="cat__search">
+			<span class="cat-sr">Search items</span>
+			<input type="search" data-cat-q placeholder={`Search ${total} items`} autocomplete="off" spellcheck="false" maxlength="80" />
+		</label>
+		<label class="cat__field">
+			<span class="cat__field-label">Rarity</span>
+			<select data-cat-rarity>
+				<option value="">Any</option>
+				{RARITY_META.map((m) => <option value={m.key}>{m.label}</option>)}
+			</select>
+		</label>
+		<label class="cat__field">
+			<span class="cat__field-label">Type</span>
+			<select data-cat-type>
+				<option value="">Any</option>
+				{TYPE_FILTERS.map((t) => <option value={t}>{t}</option>)}
+			</select>
+		</label>
+		<label class="cat__field">
+			<span class="cat__field-label">Game</span>
+			<select data-cat-game>
+				<option value="">Any</option>
+				{Object.entries(GAMES).map(([id, label]) => <option value={id}>{label}</option>)}
+			</select>
+		</label>
+		<label class="cat__field">
+			<span class="cat__field-label">Sort</span>
+			<select data-cat-sort>
+				<option value="name">Name</option>
+				<option value="price-asc">Cheapest first</option>
+				<option value="price-desc">Priciest first</option>
+			</select>
+		</label>
+		<p class="cat__count" aria-live="polite"><span data-cat-count>{total}</span> of {total} items</p>
+		<button type="reset" class="cat__reset" data-cat-reset>Clear</button>
+	</form>
+
+	<p class="cat__none" data-cat-none hidden>
+		No item matches these filters. <button type="button" class="cat__reset" data-cat-reset>Clear filters</button>
+	</p>
+
+	{
+		tiers.map((t, ti) => (
+			<section id={t.key} class="cat__tier" data-cat-tier={t.key} style={`--acc: ${t.theme.accent}; --acc2: ${t.theme.accent2}`} aria-labelledby={`cat-${t.key}`}>
+				<header class="cat__tier-head">
+					<h2 id={`cat-${t.key}`} class="cat__tier-title">{t.label}</h2>
+					<span class="cat__tier-n"><span data-cat-tier-n>{t.rows.length}</span> items</span>
+				</header>
+				<ul class="cat__grid">
+					{t.rows.map((r, i) => (
+						<li
+							class="cat__item"
+							data-name={r.name}
+							data-rarity={r.rarity}
+							data-types={r.types.join(' ')}
+							data-games={r.games.join(' ')}
+							data-price={r.price}
+							data-primary={r.primary}>
+							<a class="cat__link" href={`/itemdb/${r.slug}/`}>
+								{r.img ? (
+									<img
+										class="cat__art"
+										src={r.img}
+										alt=""
+										width="44"
+										height="44"
+										loading={ti === 0 && i < 8 ? 'eager' : 'lazy'}
+										fetchpriority={ti === 0 && i < 4 ? 'high' : undefined}
+										decoding="async"
+									/>
+								) : (
+									<span class="cat__art cat__art--mono" aria-hidden="true">{monogram(r.name)}</span>
+								)}
+								<span class="cat__name">{r.name}</span>
+								<span class="cat__type">{r.primary}</span>
+								<span class="cat__price">{priceText(r.price)}</span>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		))
+	}
+</section>
+
+<script>
+	import { mountCatalog } from './itemCatalogMount';
+	document.querySelectorAll<HTMLElement>('[data-cat]').forEach((root) => mountCatalog(root));
+</script>

@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-
-Disallow: /auth/callback/
-Disallow: /auth/logout/
-
-Sitemap: https://rareicon.com/sitemap-index.xml

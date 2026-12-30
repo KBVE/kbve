@@ -1,0 +1,387 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Hallmark · waive 26b · the range control and refresh are bd-seg and bento buttons · cube metrics borrow their pressed states from bentoDash.css */
+/* Cube product metrics on the bento board. The hero carries the range,
+   this month's signups and four totals; below it, log volume, the ranked
+   sources and monthly signups each sit in a flush board of their own. */
+
+.cb:not([data-cb-view='loading']) [data-cb-only='loading'],
+html[data-staff-hint] .cb [data-cb-only='loading'],
+.cb:not([data-cb-view='unauthenticated']) [data-cb-only='unauthenticated'],
+.cb:not([data-cb-view='forbidden']) [data-cb-only='forbidden'],
+html:not([data-staff-hint]) .cb:not([data-cb-view='ready']) [data-cb-only='ready'],
+html[data-staff-hint] .cb:not([data-cb-view='ready']):not([data-cb-view='loading']) [data-cb-only='ready'] {
+	display: none;
+}
+
+.cb {
+	--cb-error: var(--kbve-status-critical);
+	--cb-warn: var(--kbve-status-warning);
+	--cb-info: var(--kbve-status-info);
+	--cb-debug: var(--kbve-status-neutral);
+	--cb-other: var(--dash-cat-violet);
+	--cb-signups: var(--kbve-status-healthy);
+}
+
+.cb [data-level='error'] {
+	--cb-c: var(--cb-error);
+}
+
+.cb [data-level='warn'] {
+	--cb-c: var(--cb-warn);
+}
+
+.cb [data-level='info'] {
+	--cb-c: var(--cb-info);
+}
+
+.cb [data-level='debug'] {
+	--cb-c: var(--cb-debug);
+}
+
+.cb [data-level='other'] {
+	--cb-c: var(--cb-other);
+}
+
+.cb [data-level='signups'] {
+	--cb-c: var(--cb-signups);
+}
+
+/* Toolbar */
+.cb-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6rem 0.9rem;
+}
+
+.cb-toolbar__updated {
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.cb-toolbar__updated:empty {
+	display: none;
+}
+
+/* Hero aside: this month's signups */
+.cb-trend {
+	gap: 0.35rem;
+}
+
+.cb-trend__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.cb-trend__value {
+	margin: 0;
+	font-size: clamp(2rem, 4vw, 2.75rem);
+	font-weight: 700;
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.cb-trend__note {
+	margin: 0;
+	font-size: 0.85rem;
+	color: var(--sl-color-gray-3);
+}
+
+.cb-trend__note:empty {
+	display: none;
+}
+
+.cb-trend__spark {
+	height: 3.5rem;
+	margin-top: 0.5rem;
+}
+
+.cb-spark {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+
+.cb-spark__line {
+	fill: none;
+	stroke: var(--cb-signups);
+	stroke-width: 2;
+	stroke-linejoin: round;
+}
+
+.cb-spark__area {
+	fill: color-mix(in srgb, var(--cb-signups) 14%, transparent);
+}
+
+.cb .bd-stat[data-tone='crit'] .bento-stat__value {
+	color: var(--kbve-status-critical);
+}
+
+/* Legend */
+.cb-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-2);
+}
+
+.cb-legend:empty {
+	display: none;
+}
+
+.cb-legend__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.cb-legend__swatch {
+	width: 0.65rem;
+	height: 0.65rem;
+	flex: none;
+	border-radius: 0.15rem;
+	background: var(--cb-c, var(--sl-color-gray-3));
+}
+
+.cb-legend__n {
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+/* Charts: the cell holds its height through every state, so data landing
+   never moves the page. */
+.cb-chart {
+	position: relative;
+	min-height: calc(220px + 2 * clamp(1.25rem, 2.5vw, 1.75rem));
+}
+
+.cb-chart__host {
+	min-width: 0;
+}
+
+.cb-chart:not([data-state='full']) .cb-chart__host {
+	display: none;
+}
+
+.cb-chart__msg {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 1;
+	margin: 0;
+	padding: 1rem;
+	text-align: center;
+	font-size: 0.875rem;
+	color: var(--sl-color-gray-3);
+}
+
+[data-state='full'] > .cb-chart__msg,
+.cb-chart__msg:empty {
+	display: none;
+}
+
+[data-state='full'][data-stale] > .cb-chart__msg {
+	display: block;
+	flex: none;
+	margin-top: 0.5rem;
+	padding: 0.35rem 0.75rem;
+	text-align: left;
+}
+
+[data-stale] > .cb-chart__msg,
+[data-state='error'] > .cb-chart__msg {
+	color: var(--sl-color-gray-2);
+	box-shadow: inset 3px 0 0 var(--kbve-status-warning);
+}
+
+.cb-chart[data-state='loading'] {
+	animation: cb-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes cb-pulse {
+	to {
+		opacity: 0.55;
+	}
+}
+
+.cb-chart__plot {
+	position: relative;
+}
+
+.cb-chart__svg {
+	display: block;
+	max-width: 100%;
+	touch-action: pan-y;
+}
+
+.cb-chart__svg:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+	border-radius: 0.25rem;
+}
+
+.cb-chart__grid {
+	stroke: var(--bento-hairline-strong);
+	stroke-width: 1;
+}
+
+.cb-chart__base {
+	stroke: var(--sl-color-gray-4);
+	stroke-width: 1;
+}
+
+.cb-chart__tick {
+	font-size: 11px;
+	font-variant-numeric: tabular-nums;
+	fill: var(--sl-color-gray-3);
+}
+
+.cb-chart__seg {
+	fill: var(--cb-c, var(--sl-color-gray-3));
+}
+
+.cb-chart__hi {
+	fill: color-mix(in srgb, var(--sl-color-white) 6%, transparent);
+}
+
+.cb-chart__tip {
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	gap: 0.15rem;
+	min-width: 9rem;
+	max-width: 16rem;
+	padding: 0.45rem 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	background: var(--bento-cell-bg, var(--sl-color-black));
+	box-shadow: var(--bento-shadow);
+	font-size: 0.78rem;
+	color: var(--sl-color-gray-2);
+	pointer-events: none;
+}
+
+.cb-chart__tip strong {
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.cb-chart__tip-when {
+	color: var(--sl-color-gray-3);
+}
+
+.cb-chart__tip-rows {
+	display: grid;
+	gap: 0.1rem;
+	margin: 0.2rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cb-chart__tip-rows li {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.cb-chart__tip-rows li > span:last-child {
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+/* Ranked sources */
+.cb-ranks > .cb-rankcell {
+	gap: 0.35rem;
+	min-height: 18rem;
+}
+
+.cb-rankcell .bd-head__sub {
+	margin: 0 0 0.5rem;
+}
+
+.cb-ranklist {
+	display: grid;
+	gap: 0.15rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.cb-ranklist:empty {
+	display: none;
+}
+
+.cb-rank {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.2rem 0.75rem;
+	padding: 0.4rem 0;
+	font-size: 0.875rem;
+}
+
+.cb-rank + .cb-rank {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.cb-rank__label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	color: var(--sl-color-white);
+}
+
+.cb-rank__value {
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-2);
+}
+
+.cb-rank__bar {
+	grid-column: 1 / -1;
+	width: var(--cb-w, 0%);
+	height: 0.2rem;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--sl-color-accent-high) 70%, transparent);
+}
+
+.cb-rankcell[data-state='loading'] .cb-chart__msg {
+	animation: cb-pulse 1.1s ease-in-out infinite alternate;
+}
+
+/* Three lists in two columns would leave a hole; the last one takes the
+   whole row instead. */
+@media (max-width: 60rem) and (min-width: 34.0625rem) {
+	.cb-ranks > .cb-rankcell:last-child {
+		grid-column: 1 / -1;
+		min-height: 0;
+	}
+}
+
+@media (max-width: 34rem) {
+	.cb-ranks > .cb-rankcell {
+		min-height: 0;
+	}
+
+	.cb-toolbar .bd-seg {
+		width: 100%;
+		justify-content: space-between;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cb-chart[data-state='loading'],
+	.cb-rankcell[data-state='loading'] .cb-chart__msg {
+		animation: none;
+	}
+}

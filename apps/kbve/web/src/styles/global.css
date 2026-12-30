@@ -1,0 +1,1249 @@
+@layer base, starlight, theme, components, utilities, galaxy, my-overrides;
+
+@import '@astrojs/starlight-tailwind';
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './bento.css';
+
+@source '../../../../arcade/src';
+
+/* ── Auth-gated sidebar: hide links until auth state resolves ── */
+/* Links and group labels with data-auth-visibility are hidden by default */
+a[data-auth-visibility],
+details[data-auth-visibility],
+li[data-auth-visibility] {
+	display: none;
+}
+
+/* Guest (ANON): show anon links */
+html[data-auth-tone='anon'] details[data-auth-visibility='anon'],
+html[data-auth-tone='anon'] li[data-auth-visibility='anon'] {
+	display: block;
+}
+
+/* Authenticated (AUTH): show auth links */
+html[data-auth-tone='auth'] details[data-auth-visibility='auth'],
+html[data-auth-tone='auth'] li[data-auth-visibility='auth'] {
+	display: block;
+}
+
+/* Staff: show auth + staff links */
+html[data-auth-tone='staff'] details[data-auth-visibility='auth'],
+html[data-auth-tone='staff'] details[data-auth-visibility='staff'],
+html[data-auth-tone='staff'] li[data-auth-visibility='auth'],
+html[data-auth-tone='staff'] li[data-auth-visibility='staff'] {
+	display: block;
+}
+
+/* A stored session paints its own links until auth answers. */
+html[data-session-hint]:not([data-auth-tone]) li[data-auth-visibility='auth'],
+html[data-staff-hint]:not([data-auth-tone]) li[data-auth-visibility='auth'],
+html[data-staff-hint]:not([data-auth-tone]) li[data-auth-visibility='staff'] {
+	display: block;
+}
+
+/* Sidebar links are flex rows; block would drop the icon gap. */
+html[data-auth-tone='anon'] a[data-auth-visibility='anon'],
+html[data-auth-tone='auth'] a[data-auth-visibility='auth'],
+html[data-auth-tone='staff'] a[data-auth-visibility='auth'],
+html[data-auth-tone='staff'] a[data-auth-visibility='staff'] {
+	display: flex;
+}
+
+/* Hide anon-only links when authenticated or staff */
+html[data-auth-tone='auth'] a[data-auth-visibility='anon'],
+html[data-auth-tone='auth'] details[data-auth-visibility='anon'],
+html[data-auth-tone='auth'] li[data-auth-visibility='anon'],
+html[data-auth-tone='staff'] a[data-auth-visibility='anon'],
+html[data-auth-tone='staff'] details[data-auth-visibility='anon'],
+html[data-auth-tone='staff'] li[data-auth-visibility='anon'] {
+	display: none;
+}
+
+/* ── KBVE Luxury Palette: red + gold + near-black ──
+   Brand tokens are the source of truth. Starlight vars below
+   reference them so the shell (nav, sidebar, page bg) picks up
+   the palette automatically. */
+:root {
+	/* Brand tokens */
+	--color-red: #ad0013;
+	--color-red-dark: #7a000d;
+	--color-gold: #a67d43;
+	--color-gold-light: #c9a56a;
+	--color-gold-dark: #7a5a2e;
+	--color-bg: #121312;
+	--color-bg-raised: #1a1a1a;
+	--color-bg-sunken: #0b0c0b;
+	--color-parchment: #f5ecd8;
+
+	/* Dark-first defaults — paint the page in brand near-black even before
+	   data-theme resolves, so cross-doc view transitions don't flash a
+	   lighter surface. Light theme overrides below via :not selector. */
+	--sl-color-bg: var(--color-bg);
+	--sl-color-bg-nav: var(--color-bg-raised);
+	--sl-color-bg-sidebar: var(--color-bg-raised);
+	--sl-color-bg-inline-code: var(--color-bg-raised);
+
+	/* Light-theme Starlight mapping (applies only when data-theme is light) */
+	--sl-color-accent-low: var(--color-parchment);
+	--sl-color-accent: var(--color-gold);
+	--sl-color-accent-high: var(--color-gold-dark);
+	--sl-color-text-accent: var(--color-red);
+	--sl-color-link: var(--color-red);
+	--sl-color-link-hover: var(--color-red-dark);
+	--sl-color-bg-accent: var(--color-parchment);
+	--sl-color-code-bg: #1a1413;
+	--sl-color-border: var(--color-gold);
+}
+
+/* Light theme: override only when data-theme is explicitly 'light'.
+   Unset/missing data-theme falls through to the dark defaults above. */
+:root[data-theme='light'] {
+	--sl-color-bg: #fefefe;
+	--sl-color-bg-nav: #fefefe;
+	--sl-color-bg-sidebar: #faf8f2;
+	--sl-color-bg-inline-code: #f5ecd8;
+}
+:root[data-theme='dark'] {
+	/* Dark-theme accent overrides (bg vars already set in base :root) */
+	--sl-color-accent-low: #3a2615;
+	--sl-color-accent: var(--color-gold);
+	--sl-color-accent-high: var(--color-gold-light);
+	--sl-color-text-accent: var(--color-gold-light);
+	--sl-color-link: var(--color-gold-light);
+	--sl-color-link-hover: var(--color-red);
+	--sl-color-bg-accent: var(--color-red-dark);
+	--sl-color-code-bg: var(--color-bg-sunken);
+	--sl-color-border: var(--color-gold-dark);
+}
+
+/* Status palette — theme-aware so dashboard charts stay readable on either
+   surface. Dark-first defaults (brighter on near-black); light overrides
+   below go deeper for contrast on parchment/white. */
+:root {
+	--kbve-status-healthy: #34d399;
+	--kbve-status-warning: #fbbf24;
+	--kbve-status-critical: #f87171;
+	--kbve-status-info: #60a5fa;
+	--kbve-status-neutral: #94a3b8;
+}
+:root[data-theme='light'] {
+	--kbve-status-healthy: #047857;
+	--kbve-status-warning: #b45309;
+	--kbve-status-critical: #b91c1c;
+	--kbve-status-info: #1d4ed8;
+	--kbve-status-neutral: #64748b;
+}
+
+/* ── Typography: Playfair Display for display, Lora for body ──
+   The *-face variables come from Astro's fonts API (astro.config.mjs) and
+   already carry the metric-matched fallback stack. */
+:root {
+	--sl-font: var(--kbve-font-display-face);
+	--kbve-font-body: var(--kbve-font-body-face);
+}
+
+/* Paint the root element so view-transitions and initial renders
+   never reveal the browser default (white) behind the Starlight shell. */
+html {
+	background-color: var(--sl-color-bg);
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+body {
+	font-family: var(--kbve-font-body);
+}
+
+/* Match the view-transition pseudo-elements to the shell bg so the
+   cross-fade between old/new page snapshots stays on-brand. */
+::view-transition-old(root),
+::view-transition-new(root) {
+	background-color: var(--sl-color-bg);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	font-family: var(--sl-font);
+}
+
+/* ── Scrollbar: dark gold on near-black ── */
+::-webkit-scrollbar {
+	width: 8px;
+	height: 8px;
+}
+
+::-webkit-scrollbar-track {
+	background: #121312;
+}
+
+::-webkit-scrollbar-thumb {
+	background: #7a5a2e;
+	border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: #a67d43;
+}
+
+/* Firefox */
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #7a5a2e #121312;
+}
+
+/* ── Focus styles: gold ring for keyboard navigation ── */
+:focus-visible {
+	outline: 2px solid #a67d43;
+	outline-offset: 2px;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+	outline: 2px solid #a67d43;
+	outline-offset: 2px;
+}
+
+/* ── Reduced motion: respect vestibular preferences ── */
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+@layer utilities {
+	.focus-ring {
+		@apply ring-[#a67d43] ring-offset-2 focus:outline-none focus-visible:ring-2;
+	}
+}
+@layer components {
+	.sl-link-button {
+		@apply bg-[#ad0013] hover:bg-[#7a000d] text-white;
+	}
+	.sl-markdown-content a {
+		@apply text-[#ad0013] hover:text-[#7a000d] dark:text-[#c9a56a] dark:hover:text-[#a67d43];
+	}
+}
+
+/* Right-sidebar toggle (PageSidebar) */
+@layer my-overrides {
+	/* Shared toggle-button styles */
+	.sl-sidebar-collapse-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--sl-color-hairline-shade);
+		border-radius: 0.375rem;
+		background: var(--sl-color-bg-sidebar);
+		color: var(--sl-color-text);
+		cursor: pointer;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+
+	.sl-sidebar-collapse-btn:hover {
+		background: var(--sl-color-bg-accent);
+		color: var(--sl-color-text-accent);
+	}
+
+	.sl-sidebar-collapse-icon {
+		transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	}
+
+	/* Right-sidebar toggle wrapper (inside PageSidebar) */
+	.sl-right-sidebar-toggle-wrap {
+		display: none;
+	}
+
+	/* Site graph zoom slider — desktop sidebar only */
+	@media (min-width: 50rem) {
+		.sg-container input[type='range']::-webkit-slider-thumb {
+			-webkit-appearance: none;
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: var(--sl-color-accent, #a67d43);
+			border: none;
+			cursor: pointer;
+			box-shadow: 0 0 4px rgba(166, 125, 67, 0.45);
+		}
+
+		.sg-container input[type='range']::-moz-range-thumb {
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: var(--sl-color-accent, #a67d43);
+			border: none;
+			cursor: pointer;
+			box-shadow: 0 0 4px rgba(166, 125, 67, 0.45);
+		}
+	}
+
+	/* Backlinks panel (right sidebar) — keep it off the canvas edge */
+	.sg-backlinks {
+		padding: 0.75rem 1rem 1rem;
+		margin-top: 0.75rem;
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+
+	/* Site-graph slot: reserves SSR space so React's client:only mount
+	   doesn't shift layout. Spinner cross-fades with the graph container. */
+	.sg-slot {
+		position: relative;
+		min-height: 360px;
+	}
+
+	.sg-slot-loading {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		pointer-events: none;
+		opacity: 1;
+		transition: opacity 650ms ease;
+	}
+
+	/* Fade spinner out when React mounts the graph container */
+	.sg-slot:has(.sg-container) .sg-slot-loading {
+		opacity: 0;
+	}
+
+	/* Graph container fades in while the spinner fades out — the overlap
+	   is the cross-fade; delay lets the spinner start to dissolve first */
+	.sg-container {
+		animation: sg-fade-in 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+	}
+
+	.sg-spinner {
+		width: 32px;
+		height: 32px;
+		border: 3px solid var(--sl-color-gray-5, #252220);
+		border-top-color: var(--sl-color-accent);
+		border-radius: 50%;
+		animation: sg-spin 1s linear infinite;
+	}
+
+	@keyframes sg-spin {
+		to {
+			transform: rotate(360deg);
+		}
+	}
+
+	@keyframes sg-fade-in {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	/* ═══════════════════════════════════════════
+	   Right sidebar — ≥72rem breakpoint
+	   ═══════════════════════════════════════════ */
+	@media (min-width: 72rem) {
+		.sl-right-sidebar-toggle-wrap {
+			display: flex;
+			justify-content: flex-start;
+			padding: 1.5rem 0.5rem 0.5rem;
+		}
+
+		/* ── Keyframes for right sidebar content ── */
+		@keyframes sl-right-content-fade-in {
+			0% {
+				opacity: 0;
+				transform: translateX(8px);
+				filter: blur(4px);
+			}
+			60% {
+				opacity: 0.7;
+				transform: translateX(-1px);
+				filter: blur(0px);
+			}
+			100% {
+				opacity: 1;
+				transform: translateX(0);
+				filter: blur(0px);
+			}
+		}
+
+		@keyframes sl-right-content-fade-out {
+			0% {
+				opacity: 1;
+				transform: translateX(0);
+				filter: blur(0px);
+			}
+			100% {
+				opacity: 0;
+				transform: translateX(6px);
+				filter: blur(3px);
+			}
+		}
+
+		/* ── Right sidebar: always off-canvas overlay, never pushes content ── */
+		.right-sidebar-container {
+			width: 0 !important;
+			min-width: 0 !important;
+			overflow: visible;
+			position: relative;
+		}
+
+		/* Starlight sizes .main-pane as `100% - var(--sl-sidebar-width)` to
+		   reserve room for the right sidebar. That container is zero-width
+		   above, and the var doubles as the LEFT rail width — so the reserve
+		   made the content resize every time the rail toggled. */
+		[data-has-sidebar][data-has-toc] .main-pane {
+			width: 100% !important;
+		}
+
+		/* Default state = COLLAPSED (peek strip).
+		   This is intentional so cross-doc view-transitions that capture
+		   a snapshot before the inline `data-right-sidebar-collapsed`
+		   setter runs don't show the expanded sidebar flashing in then
+		   sliding out. Explicit `data-right-sidebar-collapsed='false'`
+		   reopens it below. */
+		.right-sidebar {
+			position: fixed;
+			top: 0;
+			right: 0;
+			height: 100vh;
+			padding-top: var(--sl-nav-height, 3.5rem);
+			/* Its own width, not --sl-sidebar-width: that var is the left
+			   rail's, and collapsing the rail to 4rem left this panel opening
+			   64px wide. */
+			width: 18.75rem;
+			background: var(--sl-color-bg-sidebar, var(--sl-color-bg));
+			border-inline-start: 1px solid transparent;
+			box-shadow: none;
+			z-index: 20;
+			overflow-y: auto;
+			overflow-x: hidden;
+			transform: translateX(calc(100% - 2.5rem));
+			transition:
+				transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+				box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+				border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		/* Chevron: smooth rotation */
+		.sl-right-sidebar-toggle-wrap .sl-sidebar-collapse-icon {
+			transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		/* Default content state: hidden (pointer-events off, faded out).
+		   No animation on initial paint — just static hidden state. */
+		.right-sidebar .sl-right-sidebar-toggle-wrap ~ *,
+		.right-sidebar-panel {
+			opacity: 0;
+			transform: translateX(6px);
+			filter: blur(3px);
+			pointer-events: none;
+		}
+
+		/* Toggle default position (peek strip) */
+		.sl-right-sidebar-toggle-wrap {
+			justify-content: flex-start;
+			padding: 1.5rem 0.25rem 0.5rem;
+		}
+
+		/* Chevron points LEFT by default (← click to open) */
+		.sl-right-sidebar-toggle-wrap .sl-sidebar-collapse-icon {
+			transform: rotate(180deg);
+		}
+
+		/* ═══ Right sidebar EXPANDED — explicit data-right-sidebar-collapsed='false' ═══ */
+		:root[data-right-sidebar-collapsed='false'] .right-sidebar {
+			transform: translateX(0);
+			border-inline-start-color: var(--sl-color-hairline);
+			box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15);
+		}
+
+		/* Content fades in when explicitly expanded */
+		:root[data-right-sidebar-collapsed='false']
+			.right-sidebar
+			.sl-right-sidebar-toggle-wrap
+			~ *,
+		:root[data-right-sidebar-collapsed='false'] .right-sidebar-panel {
+			animation: sl-right-content-fade-in 0.35s
+				cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+			pointer-events: auto;
+		}
+
+		/* Toggle repositions when expanded (wider padding, flex-end) */
+		:root[data-right-sidebar-collapsed='false']
+			.sl-right-sidebar-toggle-wrap {
+			justify-content: flex-start;
+			padding: 1.5rem 0.5rem 0.5rem;
+		}
+
+		/* Chevron flips back to pointing right when expanded */
+		:root[data-right-sidebar-collapsed='false']
+			.sl-right-sidebar-toggle-wrap
+			.sl-sidebar-collapse-icon {
+			transform: rotate(0deg);
+		}
+	}
+}
+
+/* 3D Content Effect removed — was causing music/jukebox and other
+   client:only React components to render distorted on first load
+   before sidebar state JS hydrated. Can be re-added behind a user
+   preference toggle in the future. */
+
+/* ── Native cross-document view transitions; Head.astro opts in ── */
+
+/* Lifted out of the page's cross-fade, so the header and the rail hold still
+   while the page between them changes. */
+header.header {
+	view-transition-name: kbve-header;
+}
+
+@media (min-width: 50rem) {
+	.sidebar-pane {
+		view-transition-name: kbve-rail;
+	}
+}
+
+::view-transition-group(kbve-header),
+::view-transition-group(kbve-rail) {
+	animation-duration: 0s;
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+	animation-duration: 180ms;
+}
+
+::view-transition-old(kbve-header),
+::view-transition-old(kbve-rail) {
+	display: none;
+}
+
+::view-transition-new(kbve-header),
+::view-transition-new(kbve-rail) {
+	animation: none;
+}
+
+/* Between a page with a rail and one without, it fades like the page does. */
+::view-transition-old(kbve-rail):only-child {
+	display: block;
+}
+
+::view-transition-new(kbve-rail):only-child {
+	animation: kbve-fade-in 180ms ease;
+}
+
+@keyframes kbve-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+/* ScrollRing's slides. */
+html[data-nav-dir]::view-transition-old(root),
+html[data-nav-dir]::view-transition-new(root) {
+	animation-duration: 480ms;
+	animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+	mix-blend-mode: normal;
+}
+
+html[data-nav-dir='forward']::view-transition-old(root) {
+	animation-name: ring-out-up;
+}
+html[data-nav-dir='forward']::view-transition-new(root) {
+	animation-name: ring-in-up;
+}
+html[data-nav-dir='back']::view-transition-old(root) {
+	animation-name: ring-out-down;
+}
+html[data-nav-dir='back']::view-transition-new(root) {
+	animation-name: ring-in-down;
+}
+
+@keyframes ring-out-up {
+	from {
+		transform: translateY(0);
+		opacity: 1;
+	}
+	to {
+		transform: translateY(-8%);
+		opacity: 0;
+	}
+}
+@keyframes ring-in-up {
+	from {
+		transform: translateY(100%);
+		opacity: 0.35;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+@keyframes ring-out-down {
+	from {
+		transform: translateY(0);
+		opacity: 1;
+	}
+	to {
+		transform: translateY(8%);
+		opacity: 0;
+	}
+}
+@keyframes ring-in-down {
+	from {
+		transform: translateY(-100%);
+		opacity: 0.35;
+	}
+	to {
+		transform: translateY(0);
+		opacity: 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation-duration: 1ms !important;
+		animation-name: none !important;
+	}
+}
+
+/* Generic ring-page wrapper for ScrollRing-driven routes */
+.ring-page {
+	max-width: 72rem;
+	margin: 0 auto;
+	padding: 4rem 1.5rem 8rem;
+}
+
+/* Inline stats grid (RingHero-driven home page) */
+.ring-stats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+	gap: 1rem;
+	margin: 2rem 0 3rem;
+}
+.ring-stat {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 1.25rem 1rem;
+	border-radius: 12px;
+	border: 1px solid var(--sl-color-gray-5, #262626);
+	background: var(--sl-color-bg-nav, #111);
+}
+.ring-stat__num {
+	font-size: 1.75rem;
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-text-accent, #c9a56a);
+	line-height: 1;
+	margin-bottom: 0.4rem;
+}
+.ring-stat__label {
+	font-size: 0.7rem;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--sl-color-gray-3, #8b949e);
+	text-align: center;
+}
+
+/* ── Sitegraph theme tokens — consumed by @kbve/astro SiteGraph via tagStyles ── */
+:root {
+	--sg-osrs-fill: #eab308;
+	--sg-osrs-stroke: #a16207;
+}
+:root[data-theme='light'] {
+	--sg-osrs-fill: #b8860b;
+	--sg-osrs-stroke: #6b4a05;
+}
+
+/* ── Dashboard pages: expand the Starlight content column ──
+   Dashboards render data-dense cards / charts and shouldn't be constrained
+   by the default ~50rem content width. Any page rendering a dashboard
+   component marks its top-level wrapper with .kbve-dashboard-page; the
+   :has() selector here applies the wide layout only on those pages. The
+   left sidebar and right TOC stay where they are — only the content area
+   between them widens. */
+body:has(.kbve-dashboard-page)
+	:is(.sl-markdown-content, main.main-pane, .content-panel article.content) {
+	max-width: 100% !important;
+}
+body:has(.kbve-dashboard-page) {
+	--sl-content-width: 100%;
+}
+
+/* ── Section pages: bento bands span the column beside the sidebar ──
+   The route middleware hands `template: splash` section pages a real
+   Starlight sidebar, which re-caps the content column at the default
+   --sl-content-width. Bento bands are full-bleed by design, so widen the
+   column back out whenever the sidebar is rendering a section rail. */
+body:has([data-kbve-section]) {
+	--sl-content-width: 100%;
+}
+body:has([data-kbve-section])
+	:is(.sl-markdown-content, main.main-pane, .content-panel article.content) {
+	max-width: 100% !important;
+}
+
+@layer my-overrides {
+	[data-kbve-sidebar-root] {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
+		--kbve-sidebar-width: var(--sl-sidebar-width, 18rem);
+	}
+
+	/* The rail sits on the same surface as the bento bands it runs beside,
+	   divided by a hairline rather than Starlight's sidebar tint. */
+	:where(body:has([data-kbve-section])) .sidebar-pane {
+		background-color: var(--sl-color-black);
+		border-inline-end: 1px solid var(--bento-hairline);
+	}
+
+	/* Section header reads as a bento eyebrow, not a Starlight page title —
+	   the body font here is serif, which is why it looked pasted on. */
+	/* One height in both rail states: collapsed, the hidden label used to
+	   let the row shrink by 21px and drop everything under it as the
+	   drawer opened. */
+	[data-kbve-section-root] {
+		box-sizing: border-box;
+		min-height: 2.8rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.7rem 0.85rem;
+		border-bottom: 1px solid var(--bento-hairline);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+		text-decoration: none;
+		transition: color 160ms ease;
+	}
+
+	[data-kbve-section-root]:hover {
+		color: var(--sl-color-white);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 4%,
+			transparent
+		);
+	}
+
+	[data-kbve-rail='collapsed'] [data-kbve-section-root] {
+		justify-content: center;
+		overflow: hidden;
+	}
+
+	[data-kbve-rail='collapsed'] [data-kbve-section-label] {
+		display: none;
+	}
+
+	[data-kbve-sidebar-chrome] {
+		box-sizing: border-box;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		height: 3rem;
+		padding: 0.5rem 0.85rem;
+		border-bottom: 1px solid var(--bento-hairline);
+	}
+
+	[data-kbve-rail-toggle] {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 0.4rem;
+		border: 1px solid transparent;
+		background: transparent;
+		color: var(--sl-color-gray-2, var(--color-parchment));
+		cursor: pointer;
+		transition:
+			background-color 0.15s ease,
+			color 0.15s ease,
+			transform 0.2s ease;
+	}
+	[data-kbve-rail-toggle]:hover {
+		background: var(--sl-color-gray-6, var(--color-bg-raised));
+		color: var(--sl-color-accent, var(--color-gold));
+	}
+	[data-kbve-rail-icon] {
+		transition: transform 0.2s ease;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-rail-icon] {
+		transform: rotate(180deg);
+	}
+
+	[data-kbve-filter-field] {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	/* Matches .facet-search__input — the gutter's search field. */
+	[data-kbve-filter] {
+		box-sizing: border-box;
+		width: 100%;
+		height: 2rem;
+		padding: 0.5rem 0.75rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-white);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 4%,
+			transparent
+		);
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius);
+		outline: none;
+	}
+	[data-kbve-filter]::placeholder {
+		color: var(--sl-color-gray-4);
+	}
+	[data-kbve-filter]:focus {
+		border-color: var(--sl-color-accent);
+	}
+
+	[data-kbve-sidebar-scroll] {
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 0 0 2rem;
+		--kbve-rail-pad: 0.85rem;
+	}
+
+	/* Top-level groups read as stacked bento bands: hairline seams running
+	   the full width of the rail, same as the seams between board cells. */
+	[data-kbve-sidebar-scroll]
+		> [data-kbve-sublist]
+		> [data-kbve-item]
+		+ [data-kbve-item] {
+		border-top: 1px solid var(--bento-hairline);
+	}
+	[data-kbve-sidebar-scroll] > [data-kbve-sublist] > [data-kbve-item] {
+		margin: 0;
+		padding-block: 0.375rem;
+	}
+	[data-kbve-sidebar-scroll] > [data-kbve-sublist] > [data-kbve-item] > * {
+		margin-inline: var(--kbve-rail-pad);
+	}
+
+	[data-kbve-sublist] {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	/* The guide runs through the centre of the group's icon tile (row pad
+	   0.5rem + half of a 1.5rem tile), and the indent lands child labels on
+	   the same x as the group label above them (1.25 + 0.75 + 0.5 = 2.5rem,
+	   matching icon + gap + row pad). */
+	[data-kbve-sublist] [data-kbve-sublist] {
+		margin-inline-start: 1.375rem;
+		padding-inline-start: calc(0.875rem - 1px);
+		border-inline-start: 1px solid var(--bento-hairline);
+	}
+	[data-kbve-group][open] > [data-kbve-sublist] {
+		border-inline-start-color: var(--bento-hairline-strong);
+	}
+	[data-kbve-item] {
+		margin: 0.125rem 0;
+	}
+
+	/* Rows carry .facet-row metrics so the rail reads the same as the
+	   faceted browsers elsewhere in the bento system. */
+	[data-kbve-link],
+	[data-kbve-summary] {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.375rem 0.5rem;
+		border: 1px solid transparent;
+		border-radius: var(--bento-radius);
+		font-size: 0.875rem;
+		line-height: 1.3;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		cursor: pointer;
+		transition:
+			color 220ms ease,
+			background-color 220ms ease,
+			border-color 220ms ease,
+			box-shadow 220ms ease;
+	}
+	[data-kbve-link]:hover,
+	[data-kbve-summary]:hover {
+		color: var(--sl-color-white);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 4%,
+			transparent
+		);
+		border-color: var(--bento-hairline);
+	}
+	/* Active row uses the .bento-card[data-active] treatment — hairline box
+	   plus accent glyph — instead of a heavy accent-tinted fill. */
+	[data-kbve-link][aria-current='page'] {
+		color: var(--sl-color-white);
+		background-color: var(--bento-cell-bg);
+		border-color: var(--sl-color-accent-high);
+		box-shadow: var(--bento-glow);
+		font-weight: 600;
+	}
+	[data-kbve-link][aria-current='page'] [data-kbve-label] {
+		color: var(--sl-color-accent-high);
+	}
+	/* Leaf-row glyph: smaller and unboxed, so it reads as a marker beside the
+	   label rather than competing with the group tiles. */
+	[data-kbve-item-icon] {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1rem;
+		height: 1rem;
+		color: var(--sl-color-gray-4);
+	}
+
+	[data-kbve-item-icon] svg {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	[data-kbve-link]:hover [data-kbve-item-icon],
+	[data-kbve-link][aria-current='page'] [data-kbve-item-icon] {
+		color: var(--sl-color-accent-high);
+	}
+
+	[data-kbve-rail='collapsed'] [data-kbve-item-icon] {
+		display: none;
+	}
+
+	[data-kbve-label] {
+		flex: 1 1 auto;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* Group headers use the .facet-group__label eyebrow treatment rather
+	   than looking like slightly-bolder links. */
+	[data-kbve-summary] {
+		list-style: none;
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--sl-color-gray-3);
+	}
+	[data-kbve-summary]:hover {
+		color: var(--sl-color-gray-2);
+	}
+	/* Band headers wrap rather than ellipsize — uppercase tracking makes
+	   long section names wider than the rail, and a clipped header reads as
+	   a bug next to the bento bands. */
+	[data-kbve-summary] [data-kbve-label] {
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+		line-height: 1.3;
+	}
+	[data-kbve-summary]::-webkit-details-marker {
+		display: none;
+	}
+	[data-kbve-caret] {
+		flex: none;
+		transition: transform 0.2s ease;
+		opacity: 0.7;
+	}
+	[data-kbve-group][open] > [data-kbve-summary] [data-kbve-caret] {
+		transform: rotate(90deg);
+	}
+
+	[data-kbve-badge] {
+		flex: none;
+		padding: 0.05rem 0.4rem;
+		font-size: 0.65rem;
+		font-weight: 600;
+		line-height: 1.4;
+		border-radius: 0.6rem;
+		color: var(--sl-color-white, var(--color-parchment));
+		background: var(--sl-color-accent, var(--color-gold-dark));
+	}
+
+	/* Rounded icon well, matching .bento-icon-tile. */
+	[data-kbve-group-icon] {
+		flex: none;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border-radius: 0.5rem;
+		color: var(--sl-color-gray-3);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-white) 6%,
+			transparent
+		);
+		border: 1px solid var(--bento-hairline);
+		transition:
+			color 160ms ease,
+			border-color 160ms ease;
+	}
+
+	[data-kbve-group][open] > [data-kbve-summary] [data-kbve-group-icon],
+	[data-kbve-summary]:hover [data-kbve-group-icon],
+	[data-kbve-link]:hover [data-kbve-group-icon],
+	[data-kbve-link][aria-current='page'] [data-kbve-group-icon] {
+		color: var(--sl-color-accent-high);
+		border-color: var(--bento-hairline-strong);
+	}
+	a[data-kbve-group-icon] {
+		cursor: pointer;
+		border-radius: 0.3rem;
+	}
+	a[data-kbve-group-icon]:hover {
+		color: var(--sl-color-accent, var(--color-gold));
+	}
+	/* The glyph carries no width or height of its own; Safari collapses an
+	   unsized svg in a flex box to nothing where Chrome fills the box. */
+	[data-kbve-group-icon] svg {
+		display: block;
+		width: 62%;
+		height: 62%;
+	}
+
+	[data-kbve-filtered] {
+		display: none !important;
+	}
+
+	[data-kbve-rail='collapsed'] [data-kbve-filter-field] {
+		display: none;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-sidebar-chrome],
+	[data-kbve-rail='collapsed'] [data-kbve-section-root] {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
+	[data-kbve-rail='collapsed'] [data-kbve-caret],
+	[data-kbve-rail='collapsed'] [data-kbve-badge] {
+		display: none;
+	}
+	/* Hidden from sight, not from the accessibility tree: the icon alone
+	   names nothing. */
+	[data-kbve-rail='collapsed'] [data-kbve-label] {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-group] > [data-kbve-sublist] {
+		display: none;
+	}
+
+	/* Collapsed the rail is 4rem wide, and the expanded inline padding
+	   (sidebar-content + scroll + row) sums to 2rem — enough to shove the
+	   icon tile against the right edge and read as clipped. Zero it out and
+	   centre the rows instead. */
+	[data-kbve-rail='collapsed'] [data-kbve-sidebar-scroll] {
+		padding-inline: 0;
+		scrollbar-width: none;
+		--kbve-rail-pad: 0.25rem;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-sidebar-scroll]::-webkit-scrollbar {
+		display: none;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-summary],
+	[data-kbve-rail='collapsed'] [data-kbve-link] {
+		justify-content: center;
+		gap: 0;
+		padding-inline: 0;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-sublist] [data-kbve-sublist] {
+		margin-inline-start: 0;
+		padding-inline-start: 0;
+		border-inline-start: 0;
+	}
+
+	[data-kbve-flyout-head] {
+		display: none;
+	}
+
+	/* A collapsed group shows its own sublist beside the rail; the JS only
+	   sets the flag and the top offset. */
+	[data-kbve-rail='collapsed'] [data-kbve-group][data-kbve-flyout] > [data-kbve-sublist] {
+		display: block;
+		position: fixed;
+		z-index: 100;
+		top: var(--kbve-flyout-top, var(--sl-nav-height));
+		left: calc(var(--sl-sidebar-width) + 0.375rem);
+		width: 15rem;
+		max-height: calc(100vh - var(--kbve-flyout-top, var(--sl-nav-height)) - 0.75rem);
+		overflow-y: auto;
+		margin: 0;
+		padding: 0.375rem;
+		border: 1px solid var(--bento-hairline-strong);
+		border-radius: var(--bento-radius);
+		background: var(--sl-color-bg-sidebar, var(--sl-color-bg));
+		box-shadow: 8px 8px 24px rgb(0 0 0 / 0.24);
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-flyout] [data-kbve-flyout-head] {
+		display: block;
+		padding: 0.25rem 0.5rem 0.375rem;
+		margin-bottom: 0.25rem;
+		border-bottom: 1px solid var(--bento-hairline);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	[data-kbve-flyout-head] a {
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+	}
+	[data-kbve-flyout-head] a:hover {
+		color: var(--sl-color-accent-high);
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-flyout] [data-kbve-label] {
+		position: static;
+		width: auto;
+		height: auto;
+		clip-path: none;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-flyout] [data-kbve-item-icon] {
+		display: inline-flex;
+	}
+	[data-kbve-rail='collapsed'] [data-kbve-flyout] [data-kbve-link],
+	[data-kbve-rail='collapsed'] [data-kbve-flyout] [data-kbve-summary] {
+		justify-content: flex-start;
+		gap: 0.5rem;
+		padding-inline: 0.5rem;
+	}
+	[data-kbve-rail='collapsed']
+		[data-kbve-flyout]
+		[data-kbve-group][open]
+		> [data-kbve-sublist] {
+		display: block;
+	}
+
+	@media (min-width: 50rem) {
+		.sidebar-pane,
+		.main-frame {
+			transition:
+				width 0.2s ease,
+				padding-inline-start 0.2s ease;
+		}
+
+		:root[data-kbve-rail='expanded']:has(body [data-kbve-section])
+			.sidebar-pane {
+			box-shadow: 8px 0 24px rgb(0 0 0 / 0.18);
+			transition:
+				width 0.2s ease,
+				box-shadow 0.2s ease;
+		}
+
+		:root[data-kbve-rail='collapsed'] {
+			--sl-sidebar-width: 4rem;
+		}
+		:root[data-kbve-rail='collapsed'] .sidebar-content {
+			padding-inline: 0;
+		}
+		/* Starlight reserves a stable scrollbar gutter on the pane, which
+		   offsets the centred icons by half its width once the rail is only
+		   4rem wide. */
+		:root[data-kbve-rail='collapsed'] .sidebar-pane {
+			scrollbar-gutter: auto;
+		}
+
+		/* Opening the drawer used to re-pad every row, so the toggle and the
+		   group tiles jumped 14 to 21px right as it slid out. Expanded, they
+		   now keep the x they have centred in the 4rem rail (less its 1px
+		   seam), and only the labels come out beside them. */
+		:root[data-kbve-rail='expanded']:has(body [data-kbve-section]) {
+			--kbve-rail-axis: calc((4rem - 1px) / 2);
+		}
+		:root[data-kbve-rail='expanded']:has(body [data-kbve-section])
+			.sidebar-content {
+			padding-inline: 0;
+		}
+		:root[data-kbve-rail='expanded'] [data-kbve-sidebar-chrome],
+		:root[data-kbve-rail='expanded'] [data-kbve-section-root] {
+			padding-inline: calc(var(--kbve-rail-axis) - 1rem) 0.85rem;
+		}
+		:root[data-kbve-rail='expanded']
+			[data-kbve-sidebar-scroll]
+			> [data-kbve-sublist]
+			> [data-kbve-item]
+			> * {
+			margin-inline: calc(var(--kbve-rail-axis) - 0.875rem - 0.5rem - 1px)
+				0.85rem;
+		}
+	}
+
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+		border: 0;
+	}
+}
+
+/* Off-canvas rail, mirroring the right sidebar: the content column is pinned
+   to the 4rem icon strip in both states and the expanded pane overlays it, so
+   toggling the rail never re-columns a bento band. Starlight ties
+   --sl-content-inline-start to --sl-sidebar-width from an unlayered <style> in
+   Page.astro, so this override has to stay unlayered to win. */
+@media (min-width: 50rem) {
+	:root:has(body [data-kbve-section]) {
+		--sl-content-inline-start: 4rem;
+	}
+}
+
+/* Expanded is the default rail, so as an overlay it hid the first 300px of
+   every section page on a first visit. Where the column can spare the width,
+   the rail sits beside the content instead of over it. */
+@media (min-width: 75rem) {
+	:root[data-kbve-rail='expanded']:has(body [data-kbve-section]) {
+		--sl-content-inline-start: var(--sl-sidebar-width);
+	}
+
+	:root[data-kbve-rail='expanded']:has(body [data-kbve-section])
+		.sidebar-pane {
+		box-shadow: none;
+	}
+}

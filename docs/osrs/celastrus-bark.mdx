@@ -1,0 +1,88 @@
+---
+title: Celastrus bark | OSRS Price Data
+template: splash
+description: "Celastrus bark: A length of celastrus wood, ready for fletching.. High alch: 270 GP, GE limit: 12,000."
+osrs:
+  id: 22935
+  name: Celastrus bark
+  slug: celastrus-bark
+  examine: A length of celastrus wood, ready for fletching.
+  members: true
+  icon: Celastrus bark.png
+  value: 450
+  lowalch: 180
+  highalch: 270
+  limit: 12000
+  material:
+    type: farming_product
+    tier: high
+  properties:
+    release_date: "2019-01-10"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    weight: 1
+    quest_item: false
+    options:
+      - Drop
+    alchable: true
+    destroy: Drop
+  recipes:
+    - skill: fletching
+      level: 40
+      xp: 80
+      materials:
+        - item_name: Celastrus bark
+          item_id: 22935
+          quantity: 1
+      product: Battlestaff
+      product_id: 1391
+      output_quantity: 1
+      members_only: true
+  related_items:
+    - item_id: 22869
+      item_name: Celastrus seed
+      slug: celastrus-seed
+      relationship: component
+      description: Seed to grow celastrus tree
+    - item_id: 1391
+      item_name: Battlestaff
+      slug: battlestaff
+      relationship: product
+      description: Fletched from bark
+    - item_id: 569
+      item_name: Fire orb
+      slug: fire-orb
+      relationship: component
+      description: For fire battlestaff
+    - item_id: 573
+      item_name: Air orb
+      slug: air-orb
+      relationship: component
+      description: For air battlestaff
+  market_strategy:
+    notes:
+      - "Celastrus trees are profitable to grow"
+      - "Minimum 3 bark per harvest"
+      - "Consistent supply from farming runs"
+      - "Compare bark + fletching vs buying battlestaves from Zaff"
+      - "Zaff's stock is limited daily"
+  trading_tips:
+    - "Buy strategy: stock during farming-run waves when supply spikes"
+    - "Margin: bark to battlestaff fletch margin tends to beat raw bark flips"
+    - "Risk: Zaff's daily 64 battlestaves cap the upside on battlestaff prices"
+  history:
+    - date: "2019-01-10"
+      description: "Release: added with the Farming Guild expansion alongside celastrus trees"
+  about: "Celastrus bark is a Farming product harvested from celastrus trees at 85 Farming. Fletched into battlestaves at 40 Fletching for 80 XP each. High alchemy value: 270 coins. Grand Exchange buy limit: 12,000 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

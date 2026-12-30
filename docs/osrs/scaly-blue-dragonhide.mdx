@@ -1,0 +1,37 @@
+---
+title: Scaly blue dragonhide | OSRS Price Data
+template: splash
+description: "Scaly blue dragonhide: A scaled blue dragonhide.. High alch: 60 GP."
+osrs:
+  id: 27897
+  name: Scaly blue dragonhide
+  slug: scaly-blue-dragonhide
+  examine: A scaled blue dragonhide.
+  members: true
+  icon: Scaly blue dragonhide.png
+  value: 100
+  lowalch: 40
+  highalch: 60
+  limit: null
+  material:
+    type: crafting_material
+    tier: mid
+  properties:
+    tradeable: true
+    stackable: false
+    noteable: true
+    options:
+      - Drop
+    worn_options: []
+  about: "Scaly blue dragonhide is a members-only item in Old School RuneScape. High alchemy value: 60 coins."
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

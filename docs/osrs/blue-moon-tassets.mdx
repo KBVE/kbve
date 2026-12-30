@@ -1,0 +1,113 @@
+---
+title: Blue moon tassets | OSRS Price Data
+template: splash
+description: "Blue moon tassets is a members legs slot item with +1 melee strength requiring 50 Defence. High alch: 173,946 GP, GE limit: 15."
+osrs:
+  id: 29016
+  name: Blue moon tassets
+  slug: blue-moon-tassets
+  examine: The tassets of the Blue Moon.
+  members: true
+  icon: Blue moon tassets.png
+  value: 289910
+  lowalch: 115964
+  highalch: 173946
+  limit: 15
+  material:
+    type: blue-moon
+    tier: high
+  equipment:
+    slot: legs
+    weight: 1.36
+    requirements:
+      magic: 75
+      defence: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 22
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 23
+      magic: 32
+      ranged: 0
+    other_bonus:
+      melee_strength: 1
+      ranged_strength: 0
+      magic_damage: 1
+      prayer: 0
+  charges:
+    initial: 3000
+    drain_rate: 1 charge per 54 seconds of combat
+    duration: ~45 hours of combat
+    repair_npc_cost: 1500000
+    repair_smithing_cost: 757500
+    repair_smithing_level: 99
+  drop_table:
+    primary_source: Lunar Chest (Neypotzli)
+    best_drop_rate: 1/224
+    sources:
+      - source: Lunar Chest
+        quantity: "1"
+        rarity: rare
+        drop_rate: 1/224
+        members_only: true
+  related_items:
+    - item_id: 28988
+      item_name: Blue moon spear
+      slug: blue-moon-spear
+      relationship: set-piece
+      description: Weapon for the Frostweaver set effect.
+    - item_id: 29019
+      item_name: Blue moon helm
+      slug: blue-moon-helm
+      relationship: set-piece
+      description: Helm in the Blue moon set.
+    - item_id: 29013
+      item_name: Blue moon chestplate
+      slug: blue-moon-chestplate
+      relationship: set-piece
+      description: Body armour in the Blue moon set.
+  about: Blue moon tassets are magic-melee hybrid legs from the Lunar Chest that anchor the Frostweaver set, giving 20% chance after a bind spell that the Blue moon spear's next melee swing ignores action delays.
+  market_strategy:
+    notes:
+      - Essential for Blue moon hybrid builds
+      - Strong magic defence and +1% magic damage
+      - Factor 1.5M repair cost into long-term price floor
+  history:
+    - date: "2024-05-29"
+      description: Magic damage bonus increased from 0% to 1%.
+    - date: "2024-04-24"
+      description: Weight reduced from 8 kg to 1.36 kg.
+    - date: "2024-03-20"
+      update: Varlamore; Part One
+      description: Blue moon tassets released as part of the Blue moon armour set.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2024-03-20"
+    update: Varlamore; Part One
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1.36
+    options:
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

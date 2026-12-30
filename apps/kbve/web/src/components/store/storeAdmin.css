@@ -1,0 +1,345 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Hallmark · waive 26b · fulfilment and product actions are bd-btn and bento buttons · store admin inherits active and disabled from bentoDash.css */
+/* Store Admin on the bento board. The hero holds the oldest order waiting
+   and the four counts; the queue and the products are a flush board each,
+   their rows one cell. A cached staff permission paints the ready frame
+   while the staff check is still out. */
+
+.sa:not([data-sa-view='loading']) [data-sa-only='loading'],
+html[data-staff-hint] .sa [data-sa-only='loading'],
+.sa:not([data-sa-view='unauthenticated']) [data-sa-only='unauthenticated'],
+.sa:not([data-sa-view='forbidden']) [data-sa-only='forbidden'],
+html:not([data-staff-hint]) .sa:not([data-sa-view='ready']) [data-sa-only='ready'],
+html[data-staff-hint]
+	.sa:not([data-sa-view='ready']):not([data-sa-view='loading'])
+	[data-sa-only='ready'] {
+	display: none;
+}
+
+.sa button.bento-btn {
+	font: inherit;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.sa-next__head {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.sa-next__body {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.4rem;
+}
+
+.sa-next__title {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 1.15rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.sa-next__line {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+.sa-rows {
+	display: block;
+	margin: 0;
+	padding-block: 0;
+	list-style: none;
+}
+
+.sa-rows[data-sk] {
+	min-height: 8rem;
+}
+
+.sa-row,
+.sa-variant {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 7rem minmax(0, auto);
+	align-items: start;
+	gap: 0.4rem 1rem;
+	padding: 1rem 0;
+}
+
+.sa-row + .sa-row,
+.sa-variant + .sa-variant {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.sa-row[aria-busy='true'],
+.sa-variant[aria-busy='true'] {
+	opacity: 0.6;
+}
+
+.sa-row__main {
+	display: grid;
+	gap: 0.15rem;
+	min-width: 0;
+}
+
+.sa-row__title {
+	overflow-wrap: anywhere;
+	font-size: 0.98rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.sa-row__meta {
+	overflow-wrap: anywhere;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+}
+
+.sa-row__meta a {
+	color: var(--sl-color-accent-high);
+}
+
+.sa-row__meta a:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.sa-row .bd-pill,
+.sa-variant .bd-pill {
+	justify-self: end;
+	align-self: start;
+}
+
+.sa-row__acts {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.4rem;
+}
+
+.sa .bd-btn[data-armed] {
+	border-color: var(--kbve-status-critical);
+	color: var(--kbve-status-critical);
+}
+
+.sa-variants {
+	margin: 0.6rem 0 0;
+	padding: 0 0 0 0.9rem;
+	border-left: 1px solid var(--bento-hairline-strong);
+	list-style: none;
+}
+
+.sa-variant {
+	padding: 0.6rem 0;
+}
+
+.sa-variant__sku {
+	font-family: var(--sl-font-mono, monospace);
+	font-size: 0.85rem;
+	color: var(--sl-color-white);
+}
+
+.sa-variants__note {
+	margin: 0.5rem 0 0;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+}
+
+.sa-ship {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 0.6rem;
+	margin-top: 0.6rem;
+}
+
+.sa-field {
+	display: grid;
+	gap: 0.2rem;
+	min-width: 0;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+}
+
+.sa-field input {
+	width: 11rem;
+	max-width: 100%;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.4rem;
+	background: var(--bento-cell-bg);
+	font: inherit;
+	font-size: 0.88rem;
+	color: var(--sl-color-white);
+}
+
+.sa-field input:hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.sa-field input:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.sa-ship__acts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+}
+
+.sa-editor {
+	display: grid;
+	gap: 1rem;
+	margin: 0;
+}
+
+.sa-editor[aria-busy='true'] .sa-editor__grid {
+	opacity: 0.6;
+}
+
+.sa-editor__title {
+	margin: 0;
+	overflow-wrap: anywhere;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.sa-editor__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	gap: 0.9rem 1rem;
+}
+
+.sa-editor .sa-field input,
+.sa-editor .sa-field select,
+.sa-editor .sa-field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0.35rem 0.6rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.4rem;
+	background: var(--bento-cell-bg);
+	font: inherit;
+	font-size: 0.88rem;
+	color: var(--sl-color-white);
+}
+
+.sa-editor .sa-field textarea {
+	resize: vertical;
+}
+
+.sa-editor .sa-field input[readonly] {
+	border-style: dashed;
+	color: var(--sl-color-gray-2);
+}
+
+.sa-editor .sa-field :is(select, textarea):hover {
+	border-color: var(--sl-color-gray-4);
+}
+
+.sa-editor .sa-field :is(select, textarea):focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 1px;
+}
+
+.sa-editor .sa-field [aria-invalid='true'] {
+	border-color: var(--kbve-status-critical);
+}
+
+.sa-field--wide {
+	grid-column: 1 / -1;
+}
+
+.sa-editor .sa-field .sa-mono {
+	font-family: var(--sl-font-mono, monospace);
+}
+
+.sa-field__hint,
+.sa-field__err {
+	font-size: 0.76rem;
+	color: var(--sl-color-gray-3);
+}
+
+.sa-field__err,
+.sa-editor__error {
+	color: var(--kbve-status-critical);
+}
+
+.sa-editor__error {
+	margin: 0;
+	font-size: 0.85rem;
+}
+
+.sa-editor__acts {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+@media (max-width: 64rem) {
+	/* The actions take a line of their own before they squeeze the words. */
+	.sa-row,
+	.sa-variant {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas:
+			'main pill'
+			'acts acts';
+	}
+
+	.sa-row__main {
+		grid-area: main;
+	}
+
+	.sa-row .bd-pill,
+	.sa-variant .bd-pill {
+		grid-area: pill;
+	}
+
+	.sa-row__acts {
+		grid-area: acts;
+		justify-content: flex-start;
+	}
+}
+
+@media (max-width: 40rem) {
+	/* Words first, then status and actions on one line beneath. */
+	.sa-row,
+	.sa-variant {
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas:
+			'main main'
+			'pill acts';
+		align-items: center;
+	}
+
+	.sa-row__main {
+		grid-area: main;
+	}
+
+	.sa-row .bd-pill,
+	.sa-variant .bd-pill {
+		grid-area: pill;
+		justify-self: start;
+		align-self: center;
+	}
+
+	.sa-row__acts {
+		grid-area: acts;
+	}
+
+	.sa-field {
+		flex: 1 1 9rem;
+	}
+
+	.sa-field input {
+		width: 100%;
+	}
+}

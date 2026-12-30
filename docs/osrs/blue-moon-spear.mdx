@@ -1,0 +1,102 @@
+---
+title: Blue moon spear | OSRS Price Data
+template: splash
+description: "Blue moon spear is a members weapon slot item with +71 melee strength requiring 70 Attack. High alch: 60,000 GP, GE limit: 15."
+osrs:
+  id: 28988
+  name: Blue moon spear
+  slug: blue-moon-spear
+  examine: A magical staff of ancient origin.
+  members: true
+  icon: Blue moon spear.png
+  value: 100000
+  lowalch: 40000
+  highalch: 60000
+  limit: 15
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: metal
+    tier: high
+  properties:
+    release_date: "2024-03-20"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: bladed_staff
+    attack_speed: 5
+    weight: 3
+    requirements:
+      attack: 70
+      magic: 75
+    attack_bonus:
+      stab: 70
+      slash: 62
+      crush: 62
+      magic: 30
+      ranged: 0
+    defence_bonus:
+      stab: 2
+      slash: 3
+      crush: 1
+      magic: 15
+      ranged: 0
+    other_bonus:
+      melee_strength: 71
+      ranged_strength: 0
+      magic_damage: 5
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Lunar Chest (Neypotzli)
+        quantity: "1"
+        rarity: 1/224
+  passive_effects:
+    - name: Frostweaver (set bonus)
+      description: "With the full Blue moon armour set equipped, after casting a bind or freeze spell there is a 20% chance the next melee attack is unaffected by action delays, enabling instant follow-up melee."
+  related_items:
+    - item_name: Blue moon helm
+      slug: blue-moon-helm
+      relationship: set-piece
+      description: Required for Frostweaver effect
+    - item_name: Blue moon chestplate
+      slug: blue-moon-chestplate
+      relationship: set-piece
+      description: Required for Frostweaver effect
+    - item_name: Blue moon tassets
+      slug: blue-moon-tassets
+      relationship: set-piece
+      description: Required for Frostweaver effect
+  about: "Blue moon spear is a hybrid melee-magic bladed staff dropped by the Lunar Chest in Neypotzli. With +70 stab, +30 magic, +71 strength and +5% magic damage it shines in freeze-then-stab combos when paired with the rest of the Blue moon armour for the Frostweaver effect. High alchemy value: 60,000 coins. Grand Exchange buy limit: 15 per 4 hours."
+  market_strategy:
+    notes:
+      - "Best used with the full Blue moon armour set for Frostweaver synergy"
+      - "Unique hybrid playstyle covers both freeze magic and melee follow-up"
+      - "Demand tied to Neypotzli boss popularity and set-piece arbitrage"
+  trading_tips:
+    - Track Lunar Chest completion volume after Varlamore updates
+    - Compare spot price vs combined helm+chestplate+tassets to gauge set premium
+  history:
+    - date: "2024-03-20"
+      description: "Released with Varlamore: Part One as a Lunar Chest reward."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,6 +1,6 @@
 ---
 title: "Laser — Phaser + React Three Fiber Integration for React 19"
-description: Laser is a lightweight TypeScript layer that embeds Phaser games and React Three Fiber scenes in React 19 apps via hooks, components, and a shared event bus.
+description: Laser is the TypeScript layer shared by KBVE's browser game clients, embedding Phaser games and React Three Fiber scenes in React apps and carrying the ECS, net, determinism and auth glue they share.
 sem: 1
 sidebar:
     label: Laser
@@ -15,8 +15,8 @@ key: laser
 pipeline: npm
 package_name: laser
 version: "0.2.0"
-source_path: packages/npm/laser
-version_toml: packages/npm/laser/version.toml
+source_path: packages/laser
+version_toml: packages/laser/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -29,26 +29,21 @@ next: false
 jsonld:
     faq:
         - question: What is the Laser package?
-          answer: Laser is a lightweight integration layer that embeds Phaser games and React Three Fiber (R3F) scenes inside React 19 applications, providing hooks, components, and a shared event bus for building hybrid 2D/3D game UIs.
+          answer: Laser is the TypeScript package at packages/laser that KBVE's browser game clients share. It embeds Phaser games and React Three Fiber (R3F) scenes in React, and carries a shared event bus, bitecs ECS helpers, a WebSocket game client, deterministic RNG and heightfield code, game auth glue and i18n. The ARPG web client and the arcade app consume it as workspace source; it is not published to npm.
         - question: What does Laser provide for Phaser and R3F?
-          answer: For Phaser it exposes a PhaserGame component with ref access, a usePhaserGame context hook, and usePhaserEvent for event subscriptions. For R3F it provides a Stage component and a useGameLoop hook for frame-synced game logic.
+          answer: From @kbve/laser/phaser it exposes a PhaserGame component with ref access, a usePhaserGame context hook, usePhaserEvent for event subscriptions, a player controller, virtual joystick, object pool and Rapier physics setup. From @kbve/laser/r3f it provides a Stage component and a useGameLoop hook for frame-synced game logic.
         - question: What peer dependencies does Laser need?
-          answer: Laser needs react and react-dom (>= 18). Phaser (>= 3.80) is optional for Phaser features, and three (>= 0.160) with @react-three/fiber and @react-three/drei is optional for R3F features — install only the ones you use.
+          answer: Laser needs react and react-dom (>= 18). Phaser (>= 4.1), three (>= 0.160) with @react-three/fiber and @react-three/drei, bitecs, @phaserjs/rapier-connector and fastnoise-lite are optional peers, needed only for the entry points that use them.
 bento:
-    badge: npm · typescript · phaser · react · gamedev
-    title: Phaser + R3F for React 19 —
+    badge: typescript · phaser · react · gamedev
+    title: Phaser + R3F for React —
     accent: Laser
     lede: >-
-        A lightweight integration layer for Phaser and React Three Fiber (R3F) in
-        React 19 applications. It provides React hooks and components for
-        embedding Phaser games and R3F scenes with a shared event bus, used
-        across KBVE's browser games as the glue between the game canvas and the
-        React tree.
+        The shared layer of KBVE's browser game clients: React hooks and
+        components for embedding Phaser games and R3F scenes, a shared event
+        bus, and the ECS, networking, determinism and auth code the games would
+        otherwise each copy. Consumed as workspace source, not published.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/npm/laser
-          primary: true
-          external: true
         - label: Features
           href: "#features"
         - label: Usage
@@ -62,10 +57,10 @@ bento:
             React tree.
         points:
             - <strong>Peers</strong> — react/react-dom (>= 18), required.
-            - <strong>Optional</strong> — Phaser (>= 3.80), three (>= 0.160) + fiber/drei.
+            - <strong>Optional</strong> — Phaser (>= 4.1), three (>= 0.160) + fiber/drei, bitecs, Rapier, fastnoise-lite.
     stats:
         - { label: Language, value: TypeScript, icon: code }
-        - { label: Registry, value: npm, icon: package }
+        - { label: Package, value: "@kbve/laser", icon: package }
         - { label: Targets, value: Phaser + R3F, icon: render }
         - { label: License, value: MIT, icon: license }
     features:
@@ -78,13 +73,26 @@ bento:
         - title: Shared event bus
           icon: network
           body: LaserEventBus for decoupled communication between the Phaser and R3F layers.
-        - title: TypeScript-first
+        - title: ECS
+          icon: box
+          body: A bitecs re-export at @kbve/laser/ecs plus shared components, an EntityStore and spatial helpers, and at @kbve/laser/mecs a SharedArrayBuffer-backed world that a worker and the main thread can both query.
+        - title: Net and auth
+          icon: network
+          body: ReconnectingSocket, a GameClient speaking the simgrid JSON wire, a RealmChatClient, and game-auth glue that turns a Supabase session into a JWT, username and socket URL.
+        - title: Determinism
           icon: code
-          body: Full type definitions with exported types for configs, events, and geometry primitives.
+          body: Seeded RNG streams, heightfield and river samplers, and combat geometry written to match the Rust simgrid crate byte for byte, with tests.
+        - title: Client odds and ends
+          icon: gears
+          body: A WebGL context-loss guard, Quadtree and tile pathing, Discord Activity link helpers, an i18n store with a React provider, and a cross-promo card.
     related:
+        - title: ARPG Web
+          href: /project/arpg-web/
+          copy: The browser ARPG client, which imports laser's net and Phaser helpers from source.
+          icon: gears
         - title: Droid
           href: /project/droid/
-          copy: Sibling KBVE npm package managing web, shared, and service workers.
+          copy: Sibling KBVE package managing web, shared, and service workers.
           icon: gears
     features_eyebrow: What it gives you
     features_heading: Features
@@ -92,26 +100,33 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
 <BentoProse id="usage" eyebrow="Install & import" heading="Usage">
 
-```bash
-npm install @kbve/laser
-```
+Laser is private (`publish = false`). A workspace app depends on it as
+`"@kbve/laser": "workspace:*"` and imports from the entry point it needs:
 
 ```tsx
-import {
-	PhaserGame,
-	usePhaserEvent,
-	Stage,
-	useGameLoop,
-	laserEvents,
-} from '@kbve/laser';
+import { laserEvents, GameClient } from '@kbve/laser';
+import { PhaserGame, usePhaserEvent } from '@kbve/laser/phaser';
+import { Stage, useGameLoop } from '@kbve/laser/r3f';
+```
+
+```bash
+moon run laser:typecheck
+moon run laser:test
 ```
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,81 @@
+---
+title: Ravager
+template: splash
+description: |
+    Minecraft Ravager: vanilla 1.21.11 mob record.
+sidebar:
+    label: Ravager
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 109
+    ref: ravager
+    slug: ravager
+    display_name: Ravager
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 100
+        max: 100
+    attacks:
+        -   kind: melee
+            easy:
+                min: 7
+                max: 7
+            normal:
+                min: 12
+                max: 12
+            hard:
+                min: 18
+                max: 18
+        -   kind: roar
+            easy:
+                min: 4
+                max: 4
+            normal:
+                min: 6
+                max: 6
+            hard:
+                min: 9
+                max: 9
+    movement_speed: 0.4
+    knockback_resistance: 0.7
+    width: 1.95
+    height: 2.2
+    spawn_egg: ravager_spawn_egg
+    drops:
+        -   ref: saddle
+            condition: be player
+    tags:
+        - monster
+    about:
+        description: |
+            The ravager is a huge, horned beast that appears only in raids, sometimes with an illager riding it. It charges at its target, smashing through leaves and crops, and bites hard. A blocked bite can leave it stunned, after which it lets out a roar that knocks nearby creatures back. It takes a great deal of damage to bring down and resists knockback. Fight it with a shield, ranged weapons or a strong melee build, and never get trapped between it and its riders.
+        lore: |
+            A walking siege engine that tramples a village flat.
+    faq:
+        -   question: Where do ravagers come from?
+            answer: |
+                They only spawn as part of raids, starting from the third wave. Some arrive carrying an illager on their back.
+        -   question: How do I defeat a ravager?
+            answer: |
+                Use a bow or crossbow from a distance, or fight in melee with strong armor and a shield. Blocking its bite with a shield can stun it for a moment.
+        -   question: What does a ravager drop?
+            answer: |
+                Nothing but a large amount of experience when a player kills it.
+        -   question: Can I ride a ravager?
+            answer: |
+                Illagers ride them in raids, but you cannot ride one yourself without commands.
+    wiki:
+        url: https://minecraft.wiki/w/Ravager?oldid=3307684
+        revision_id: 3307684
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

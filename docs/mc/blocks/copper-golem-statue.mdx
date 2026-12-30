@@ -1,0 +1,61 @@
+---
+title: Copper Golem Statue
+template: splash
+description: |
+    Minecraft Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1087
+    ref: copper_golem_statue
+    slug: copper-golem-statue
+    content_rev: 1
+    display_name: Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Copper Golem Statue is what a copper golem turns into after fully oxidizing and petrifying, and this one is in the plain, unweathered state. Use it to cycle through four poses; it keeps its pose when broken. Breaking is quick by hand and quickest with a pickaxe. A comparator reads its pose as a signal from 1 to 4.
+        lore: |
+            A golem caught mid-moment, still bright.
+    faq:
+        -   question: How do I get an unweathered Copper Golem Statue?
+            answer: |
+                A golem only petrifies once fully oxidized, so a plain statue comes from removing oxidation from a more aged one with an axe or lightning.
+        -   question: Can I turn it back into a copper golem?
+            answer: |
+                Yes. Use an axe on an unoxidized, unwaxed statue enough times and it reanimates as an unoxidized, unwaxed copper golem.
+        -   question: How do I change its pose?
+            answer: |
+                Interact with it. It cycles through standing, sitting, running and star.
+        -   question: What do pistons do to it?
+            answer: |
+                A piston pushing it breaks it. Pistons cannot pull it, and it does not stick to slime or honey blocks.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

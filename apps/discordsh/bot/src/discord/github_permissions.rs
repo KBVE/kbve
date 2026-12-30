@@ -7,7 +7,8 @@
 //! - **Admin** (future write commands) — `ADMINISTRATOR` required
 //!
 //! Each tier's default can be overridden via env vars, or set to `NONE` to
-//! make it unrestricted. Per-user rate limiting applies to all tiers.
+//! make it unrestricted. Per-user rate limiting applies to all tiers. Every
+//! tier is refused in DMs, and Board and Admin outside the home server.
 
 use std::time::Instant;
 
@@ -15,6 +16,7 @@ use dashmap::DashMap;
 use poise::serenity_prelude as serenity;
 use tracing::info;
 
+use crate::discord::access::{self, Denied};
 use crate::discord::bot::{Context, Error};
 
 // ── Command Tiers ───────────────────────────────────────────────────
@@ -152,20 +154,20 @@ impl GitHubCommandGuard {
         }
     }
 
-    /// Check if the member has permission for a specific tier.
-    /// Administrators bypass all tier checks (matching Discord's behavior).
-    pub fn has_tier_permission(
+    /// Board and Admin act through the bot's own GitHub token, which belongs to
+    /// the home server, so another server's moderators do not get them.
+    pub fn decide(
         &self,
         tier: CommandTier,
-        member_permissions: serenity::Permissions,
-    ) -> bool {
-        if member_permissions.administrator() {
-            return true;
-        }
-        match self.tier_permissions[tier as usize] {
-            None => true,
-            Some(required) => member_permissions.contains(required),
-        }
+        guild_id: Option<u64>,
+        member_permissions: Option<serenity::Permissions>,
+    ) -> Result<(), Denied> {
+        access::decide(
+            guild_id,
+            member_permissions,
+            self.tier_permissions[tier as usize],
+            tier != CommandTier::Read,
+        )
     }
 }
 
@@ -228,13 +230,10 @@ pub async fn github_permission_check(ctx: Context<'_>) -> Result<bool, Error> {
 
 /// Tier-specific permission check. Call from within each subcommand body.
 pub async fn check_tier(ctx: Context<'_>, tier: CommandTier) -> Result<bool, Error> {
-    let guard = &ctx.data().app.github_guard;
-
-    if let Some(member) = ctx.author_member().await {
-        let member_perms = member
-            .permissions
-            .unwrap_or_else(serenity::Permissions::empty);
-        if !guard.has_tier_permission(tier, member_perms) {
+    let (guild_id, perms) = access::invoker(ctx).await;
+    match ctx.data().app.github_guard.decide(tier, guild_id, perms) {
+        Ok(()) => Ok(true),
+        Err(Denied::MissingPermission) => {
             ctx.send(
                 poise::CreateReply::default()
                     .content(format!(
@@ -244,16 +243,19 @@ pub async fn check_tier(ctx: Context<'_>, tier: CommandTier) -> Result<bool, Err
                     .ephemeral(true),
             )
             .await?;
-            return Ok(false);
+            Ok(false)
+        }
+        Err(denied) => {
+            access::refuse(ctx, denied).await?;
+            Ok(false)
         }
     }
-
-    Ok(true)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::discord::access::HOME_GUILD_ID;
 
     #[test]
     fn rate_limiter_allows_up_to_limit() {
@@ -313,69 +315,111 @@ mod tests {
         );
     }
 
-    #[test]
-    fn guard_read_tier_unrestricted_by_default() {
-        let guard = GitHubCommandGuard {
+    fn default_guard() -> GitHubCommandGuard {
+        GitHubCommandGuard {
             rate_limiter: CommandRateLimiter::new(100, 60),
             tier_permissions: [
                 None,
                 Some(serenity::Permissions::MANAGE_MESSAGES),
                 Some(serenity::Permissions::ADMINISTRATOR),
             ],
-        };
-        assert!(guard.has_tier_permission(CommandTier::Read, serenity::Permissions::empty()));
+        }
+    }
+
+    const TIERS: [CommandTier; 3] = [CommandTier::Read, CommandTier::Board, CommandTier::Admin];
+    const HOME: Option<u64> = Some(HOME_GUILD_ID);
+    const OTHER: Option<u64> = Some(1);
+
+    fn allowed(tier: CommandTier, guild: Option<u64>, perms: serenity::Permissions) -> bool {
+        default_guard().decide(tier, guild, Some(perms)).is_ok()
+    }
+
+    #[test]
+    fn dm_is_refused_for_every_tier() {
+        let guard = default_guard();
+        for tier in TIERS {
+            assert_eq!(guard.decide(tier, None, None), Err(Denied::OutsideGuild));
+            assert_eq!(
+                guard.decide(tier, None, Some(serenity::Permissions::ADMINISTRATOR)),
+                Err(Denied::OutsideGuild)
+            );
+        }
+    }
+
+    #[test]
+    fn write_tiers_are_refused_outside_the_home_server() {
+        let guard = default_guard();
+        let admin = Some(serenity::Permissions::ADMINISTRATOR);
+        assert_eq!(
+            guard.decide(CommandTier::Board, OTHER, admin),
+            Err(Denied::OutsideHome)
+        );
+        assert_eq!(
+            guard.decide(CommandTier::Admin, OTHER, admin),
+            Err(Denied::OutsideHome)
+        );
+        assert!(guard.decide(CommandTier::Read, OTHER, None).is_ok());
+    }
+
+    #[test]
+    fn home_server_without_permission_is_refused() {
+        let guard = default_guard();
+        let none = Some(serenity::Permissions::empty());
+        assert_eq!(
+            guard.decide(CommandTier::Board, HOME, none),
+            Err(Denied::MissingPermission)
+        );
+        assert_eq!(
+            guard.decide(CommandTier::Admin, HOME, none),
+            Err(Denied::MissingPermission)
+        );
+        assert_eq!(
+            guard.decide(CommandTier::Admin, HOME, None),
+            Err(Denied::MissingPermission)
+        );
+    }
+
+    #[test]
+    fn guard_read_tier_unrestricted_by_default() {
+        assert!(allowed(
+            CommandTier::Read,
+            HOME,
+            serenity::Permissions::empty()
+        ));
     }
 
     #[test]
     fn guard_board_tier_requires_manage_messages() {
-        let guard = GitHubCommandGuard {
-            rate_limiter: CommandRateLimiter::new(100, 60),
-            tier_permissions: [
-                None,
-                Some(serenity::Permissions::MANAGE_MESSAGES),
-                Some(serenity::Permissions::ADMINISTRATOR),
-            ],
-        };
-        assert!(
-            !guard.has_tier_permission(CommandTier::Board, serenity::Permissions::SEND_MESSAGES)
-        );
-        assert!(
-            guard.has_tier_permission(CommandTier::Board, serenity::Permissions::MANAGE_MESSAGES)
-        );
+        assert!(!allowed(
+            CommandTier::Board,
+            HOME,
+            serenity::Permissions::SEND_MESSAGES
+        ));
+        assert!(allowed(
+            CommandTier::Board,
+            HOME,
+            serenity::Permissions::MANAGE_MESSAGES
+        ));
     }
 
     #[test]
     fn guard_admin_tier_requires_administrator() {
-        let guard = GitHubCommandGuard {
-            rate_limiter: CommandRateLimiter::new(100, 60),
-            tier_permissions: [
-                None,
-                Some(serenity::Permissions::MANAGE_MESSAGES),
-                Some(serenity::Permissions::ADMINISTRATOR),
-            ],
-        };
-        assert!(
-            !guard.has_tier_permission(CommandTier::Admin, serenity::Permissions::MANAGE_MESSAGES)
-        );
-        assert!(
-            guard.has_tier_permission(CommandTier::Admin, serenity::Permissions::ADMINISTRATOR)
-        );
+        assert!(!allowed(
+            CommandTier::Admin,
+            HOME,
+            serenity::Permissions::MANAGE_MESSAGES
+        ));
+        assert!(allowed(
+            CommandTier::Admin,
+            HOME,
+            serenity::Permissions::ADMINISTRATOR
+        ));
     }
 
     #[test]
     fn guard_admin_passes_for_administrator() {
-        let guard = GitHubCommandGuard {
-            rate_limiter: CommandRateLimiter::new(100, 60),
-            tier_permissions: [
-                None,
-                Some(serenity::Permissions::MANAGE_MESSAGES),
-                Some(serenity::Permissions::ADMINISTRATOR),
-            ],
-        };
-        // Administrators should pass all tiers
-        let admin = serenity::Permissions::ADMINISTRATOR;
-        assert!(guard.has_tier_permission(CommandTier::Read, admin));
-        assert!(guard.has_tier_permission(CommandTier::Board, admin));
-        assert!(guard.has_tier_permission(CommandTier::Admin, admin));
+        for tier in TIERS {
+            assert!(allowed(tier, HOME, serenity::Permissions::ADMINISTRATOR));
+        }
     }
 }

@@ -1,0 +1,46 @@
+---
+title: Camel Husk Spawn Egg
+template: splash
+description: |
+    Minecraft Camel Husk Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Camel Husk Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1173
+    ref: camel_husk_spawn_egg
+    slug: camel-husk-spawn-egg
+    content_rev: 1
+    display_name: Camel Husk Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The camel husk spawn egg summons a camel husk, the undead desert version of the camel that does not burn in sunlight. It can only be had in Creative mode or with commands. The mob it spawns never has riders and never appears as a baby, even if you use the egg on another camel husk. Using the egg on a monster spawner changes what that spawner produces.
+        lore: |
+            A dead camel's patient walk, bottled in an egg.
+    faq:
+        -   question: How do I get a camel husk spawn egg?
+            answer: |
+                Only through Creative mode or commands. In Creative you can also pick-block an existing camel husk to get its egg.
+        -   question: Does it spawn with a husk or parched rider?
+            answer: |
+                No. Unlike the natural jockey in the desert, the egg spawns a camel husk with no riders at all.
+        -   question: Can I get a baby camel husk with it?
+            answer: |
+                No. Camel husks are the one mob where using the egg on its own kind does not make a baby.
+        -   question: Does it work on spawners?
+            answer: |
+                Yes. Use the egg on a monster spawner or a trial spawner to change the mob it spawns.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

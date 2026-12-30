@@ -1,0 +1,333 @@
+---
+import { fleets as stackFleets, findRepoRoot } from './stackFacts';
+
+const start = [
+	{ title: 'The Arcade', meta: 'browser games, no install', href: '/arcade/' },
+	{ title: 'RareIcon', meta: 'play now, or on Steam', href: 'https://rareicon.com/' },
+	{ title: 'Item database', meta: 'search every item', href: '/itemdb/' },
+	{ title: 'Discord', meta: 'talk to the studio', href: '/discord/' },
+];
+
+const community = [
+	{ title: 'Discord', meta: 'design, support, playtests', href: '/discord/' },
+	{ title: 'Twitch', meta: 'dev streams', href: '/twitch/' },
+	{ title: 'Bluesky', meta: 'updates', href: '/bluesky/' },
+	{ title: 'Source', meta: 'read-only copies', href: '/git/' },
+];
+
+const fleets = stackFleets(findRepoRoot()).map((f) => ({
+	name: f.name,
+	detail: f.version ? `server ${f.version}` : 'on ROWS',
+}));
+
+const running = [
+	{ name: 'GitLab CI', detail: 'builds and tests every push to main' },
+	{ name: 'ArgoCD', detail: 'rolls the cluster to what main says' },
+	{ name: 'Metrics', detail: 'site and game crashes, in ClickHouse', href: '/project/metrics/' },
+	{ name: 'Kilobase', detail: 'Postgres, one primary and two replicas', href: '/project/kilobase/' },
+];
+---
+
+<div class="bento-showcase" data-showcase-root>
+	<section
+		class="bento-showcase__panel"
+		data-showcase-panel="default"
+		data-active>
+		<div class="bento-showcase__page">
+			<h2 class="bento-showcase__page-title">Start here</h2>
+			<p class="bento-showcase__page-sub">
+				The dock below opens the rest of the studio.
+			</p>
+			<div class="bento-showcase__tiles">
+				{
+					start.map((t) => (
+						<a class="bento-showcase__tile" href={t.href}>
+							<span class="bento-showcase__tile-title">{t.title}</span>
+							<span class="bento-showcase__row-meta">{t.meta}</span>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-showcase__panel" data-showcase-panel="community">
+		<div class="bento-showcase__page">
+			<h2 class="bento-showcase__page-title">Community</h2>
+			<p class="bento-showcase__page-sub">
+				<span data-discord="members">620+</span> people in the Discord<span
+					data-discord-wrap
+					hidden>, <span data-discord="online"></span> online now</span
+				>.
+			</p>
+			<div class="bento-showcase__rows">
+				{
+					community.map((r) => (
+						<a class="bento-showcase__row" href={r.href}>
+							<span>{r.title}</span>
+							<span class="bento-showcase__row-meta">{r.meta}</span>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-showcase__panel" data-showcase-panel="opensource">
+		<div class="bento-showcase__page">
+			<h2 class="bento-showcase__page-title">Monorepo</h2>
+			<p class="bento-showcase__page-sub">
+				One repo, everything in it — apps, packages, infra, and games.
+			</p>
+			<div class="bento-showcase__rows">
+				<a class="bento-showcase__row" href="/git/">
+					<span>kbve.com/git</span>
+					<span class="bento-showcase__row-meta">
+						read-only source copies
+					</span>
+				</a>
+				<a class="bento-showcase__row" href="/project/">
+					<span>Projects index</span>
+					<span class="bento-showcase__row-meta">
+						apps, packages and crates
+					</span>
+				</a>
+				<a class="bento-showcase__row" href="/dashboard/kanban/">
+					<span>Project board</span>
+					<span class="bento-showcase__row-meta">issues by status</span>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-showcase__panel" data-showcase-panel="servers">
+		<div class="bento-showcase__page">
+			<h2 class="bento-showcase__page-title">Game servers</h2>
+			<p class="bento-showcase__page-sub">
+				Agones fleets on the studio's Kubernetes cluster.
+			</p>
+			<div class="bento-showcase__rows bento-showcase__rows--two">
+				{
+					fleets.map((f) => (
+						<div class="bento-showcase__row">
+							<span>{f.name}</span>
+							<span class="bento-showcase__row-meta">{f.detail}</span>
+						</div>
+					))
+				}
+				{fleets.length % 2 === 1 && <div class="bento-showcase__row" aria-hidden="true" />}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-showcase__panel" data-showcase-panel="uptime">
+		<div class="bento-showcase__page">
+			<h2 class="bento-showcase__page-title">What keeps it running</h2>
+			<p class="bento-showcase__page-sub">
+				From a push to main to the live site, with no hand steps.
+			</p>
+			<div class="bento-showcase__rows">
+				{
+					running.map((r) =>
+						r.href ? (
+							<a class="bento-showcase__row" href={r.href}>
+								<span>{r.name}</span>
+								<span class="bento-showcase__row-meta">{r.detail}</span>
+							</a>
+						) : (
+							<div class="bento-showcase__row">
+								<span>{r.name}</span>
+								<span class="bento-showcase__row-meta">{r.detail}</span>
+							</div>
+						),
+					)
+				}
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+	import { paintDiscordCounts } from './discordCounts';
+
+	onMount(() => {
+		const root = document.querySelector('[data-showcase-root]');
+		if (root) void paintDiscordCounts(root);
+	});
+</script>
+
+<style>
+	.bento-showcase {
+		position: relative;
+		height: 100%;
+		overflow: hidden;
+	}
+
+	.bento-showcase__panel {
+		position: absolute;
+		inset: 0;
+		display: none;
+		overflow: hidden;
+		padding: 1.25rem;
+	}
+
+	.bento-showcase__panel[data-active] {
+		display: block;
+	}
+
+	/* Only a panel someone switched to slides in; the first one is there at
+	   first paint, and fading it in read as a flash on every fresh load. */
+	[data-switched] > .bento-showcase__panel[data-active] {
+		animation: showcase-in 260ms cubic-bezier(0.25, 1, 0.5, 1);
+	}
+
+	@keyframes showcase-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		[data-switched] > .bento-showcase__panel[data-active] {
+			animation: none;
+		}
+	}
+
+
+
+
+	.bento-showcase__page {
+		padding: 0.25rem;
+	}
+
+	.bento-showcase__page-title {
+		margin: 0;
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--sl-color-white);
+	}
+
+	.bento-showcase__page-sub {
+		margin-top: 0.25rem;
+		margin-bottom: 1rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.bento-showcase__rows {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		background-color: var(--bento-hairline, rgba(255, 255, 255, 0.05));
+	}
+
+	/* Seven fleets in one column run past the window. */
+	.bento-showcase__rows--two {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.bento-showcase__row {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.75rem 0.875rem;
+		font-size: 0.8125rem;
+		color: var(--sl-color-white);
+		background-color: var(--sl-color-black);
+		text-decoration: none;
+	}
+
+	.bento-showcase__tiles {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+
+	@media (min-width: 640px) {
+		.bento-showcase__tiles {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.bento-showcase__tile {
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.875rem 1rem;
+		border: 1px solid var(--bento-hairline);
+		border-radius: 0.625rem;
+		background-color: var(--sl-color-black);
+		text-decoration: none;
+		transition:
+			border-color 160ms ease,
+			background-color 160ms ease;
+	}
+
+	.bento-showcase__tile:hover {
+		border-color: var(--sl-color-accent-high);
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-accent-low) 18%,
+			var(--sl-color-black)
+		);
+	}
+
+	.bento-showcase__tile .bento-showcase__row-meta {
+		white-space: normal;
+	}
+
+	@media (max-width: 639px) {
+		.bento-showcase__tile {
+			padding: 0.75rem;
+		}
+	}
+
+	.bento-showcase__tile-title {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		color: var(--sl-color-white);
+	}
+
+	.bento-showcase__tile:focus-visible,
+	a.bento-showcase__row:focus-visible {
+		outline: 2px solid var(--sl-color-accent-high);
+		outline-offset: -2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bento-showcase__tile {
+			transition: none;
+		}
+	}
+
+	a.bento-showcase__row:hover {
+		background-color: color-mix(
+			in srgb,
+			var(--sl-color-accent-low) 18%,
+			var(--sl-color-black)
+		);
+	}
+
+	.bento-showcase__row-meta {
+		font-size: 0.6875rem;
+		color: var(--sl-color-gray-4);
+		white-space: nowrap;
+	}
+
+
+	/* The dock sits over the window's bottom edge; the last row stays
+	   clear of it. */
+	.bento-showcase__panel {
+		padding-bottom: 3rem;
+	}
+</style>

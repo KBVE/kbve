@@ -1,0 +1,84 @@
+---
+title: Dragon sq shield ornament kit | OSRS Price Data
+template: splash
+description: "Dragon sq shield ornament kit: Use on a dragon square shield to make it look fancier!. High alch: 3,000 GP, GE limit: 4."
+osrs:
+  id: 12532
+  name: Dragon sq shield ornament kit
+  slug: dragon-sq-shield-ornament-kit
+  examine: Use on a dragon square shield to make it look fancier!
+  members: true
+  icon: Dragon sq shield ornament kit.png
+  value: 5000
+  lowalch: 2000
+  highalch: 3000
+  limit: 4
+  material:
+    type: ornament_kit
+    tier: high
+  drop_table:
+    sources:
+      - source: Reward casket (elite)
+        quantity: "1"
+        rarity: 1/1275
+  treasure_trail:
+    tier: elite
+    is_reward: true
+    reward_tiers:
+      - elite
+  recipes:
+    - skill: Cosmetic
+      level: 1
+      xp: 0
+      materials:
+        - item_name: Dragon sq shield
+          quantity: 1
+        - item_name: Dragon sq shield ornament kit
+          quantity: 1
+      tools: []
+  related_items:
+    - item_name: Dragon sq shield
+      slug: dragon-sq-shield
+      relationship: component
+      description: Base shield to upgrade
+    - item_name: Dragon sq shield (g)
+      slug: dragon-sq-shield-g
+      relationship: product
+      description: Gold-trimmed ornamented version
+  about: "Dragon sq shield ornament kit is an elite Treasure Trails reward that applies a cosmetic gold trim to a Dragon sq shield. The combined shield is untradeable but the kit can be removed and traded again."
+  market_strategy:
+    notes:
+      - Elite clue exclusive at 1/1,275
+      - Cosmetic upgrade with no stat changes
+      - Detachable kit, ornamented shield is untradeable
+      - Collection log item
+  history:
+    - date: "2018-01-25"
+      description: Visual update applied during the Barbarian Assault Ranged Rework patch.
+    - date: "2014-06-12"
+      description: Released with the Treasure Trail Expansion.
+  properties:
+    release_date: "2014-06-12"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.5
+    options:
+      - Use
+      - Drop
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

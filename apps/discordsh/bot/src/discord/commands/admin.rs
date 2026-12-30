@@ -3,10 +3,16 @@ use std::sync::atomic::Ordering;
 use poise::serenity_prelude as serenity;
 use tracing::info;
 
+use crate::discord::access::admin_check;
 use crate::discord::bot::{Context, Error};
 
 /// Restart the Discord bot. Requires Administrator permission.
-#[poise::command(slash_command, required_permissions = "ADMINISTRATOR")]
+#[poise::command(
+    slash_command,
+    guild_only,
+    required_permissions = "ADMINISTRATOR",
+    check = "admin_check"
+)]
 pub async fn restart(ctx: Context<'_>) -> Result<(), Error> {
     let data = ctx.data();
 
@@ -28,7 +34,12 @@ pub async fn restart(ctx: Context<'_>) -> Result<(), Error> {
 }
 
 /// Delete old bot messages from the configured status thread. Requires Administrator permission.
-#[poise::command(slash_command, required_permissions = "ADMINISTRATOR")]
+#[poise::command(
+    slash_command,
+    guild_only,
+    required_permissions = "ADMINISTRATOR",
+    check = "admin_check"
+)]
 pub async fn cleanup(
     ctx: Context<'_>,
     #[description = "Maximum number of messages to scan (default 50, max 100)"] limit: Option<u8>,

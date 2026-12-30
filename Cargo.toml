@@ -13,11 +13,12 @@ members = [
 	'apps/discordsh/bot',
 	'apps/discordsh/web/server',
 	'apps/kbve/axum-kbve',
+	'apps/kbve/web/server',
 	'services/api/gate',
 	'apps/chuckrpg/web/server',
 	'apps/cityvote/server',
 	'apps/rentearth/axum-rentearth',
-	'apps/rareicon/api',
+	'apps/rareicon/web/server',
 	'apps/cryptothrone/api',
 	'apps/rows',
 	'apps/jobboard/server',
@@ -53,7 +54,7 @@ exclude = [
 	# to build it. Its image installs both.
 	'services/kilobase',
 	'crates/uniti/fuzz',
-	'apps/kbve/desktop-kbve/src-tauri',
+	'apps/kbve/desktop/src-tauri',
 ]
 
 [workspace.package]

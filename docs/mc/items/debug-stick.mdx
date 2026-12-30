@@ -1,0 +1,46 @@
+---
+title: Debug Stick
+template: splash
+description: |
+    Minecraft Debug Stick: vanilla 1.21.11 item record.
+sidebar:
+    label: Debug Stick
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1308
+    ref: debug_stick
+    slug: debug-stick
+    content_rev: 1
+    display_name: Debug Stick
+    category: misc
+    rarity: common
+    stack_size: 1
+    tags: []
+    about:
+        description: |
+            The debug stick looks like an ordinary stick with an enchantment glint, but it edits the block states of blocks. Hit a block to choose which state to change, then use it to cycle that state's values. Sneak while doing either to cycle in reverse. It works only in Creative mode with cheats on, and cannot be obtained in normal play.
+        lore: |
+            A plain stick that argues with the world's rules.
+    faq:
+        -   question: How do I get a debug stick?
+            answer: |
+                Only through commands such as give or item, or from the Creative inventory if you have permission. The world must have commands enabled.
+        -   question: How do I use it?
+            answer: |
+                Hit a block to pick one of its block states, such as facing on a command block. Use the stick on the block to step through that state's values. Holding sneak runs the cycle backwards.
+        -   question: Why does it do nothing in Survival?
+            answer: |
+                It works only in Creative mode with cheats enabled. In other modes it acts as a regular item and you merely swing it.
+        -   question: Why does it open a chest instead of changing it?
+            answer: |
+                Using it on an interactive block without sneaking uses the block itself. Sneak while using it to change the block's states.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

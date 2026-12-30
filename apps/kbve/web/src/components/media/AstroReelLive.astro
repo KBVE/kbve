@@ -1,0 +1,90 @@
+---
+import StaffGate from '@/components/dashboard/StaffGate.astro';
+import ReelDiagnostics from '@/components/media/ReelDiagnostics.astro';
+import ReelHead from '@/components/media/ReelHead.astro';
+import './reel.css';
+---
+
+<div class="bd rl not-content">
+	<ReelHead
+		title="Live channel"
+		lede="Every finished reel joins the queue and plays back to back."
+		icon="radio"
+		link={{ href: '/media/reel/', label: 'Reel' }}
+	/>
+
+	<StaffGate noun="the channel" refusedBy="Reel">
+		<section class="bento-section" aria-label="Channel">
+			<div class="bento-frame bento-frame--fluid">
+				<div class="bento-board rl-watch" data-reel-live>
+					<div class="bento-cell rl-cell rl-stage" data-live-cell>
+						<div class="reel-player__stage" data-live-stage>
+							<video controls playsinline class="reel-player__video"></video>
+							<div class="reel-live__twitch" data-live-twitch></div>
+							<button type="button" class="reel-player__btn reel-live__unmute" hidden data-act="unmute">
+								Tap to unmute
+							</button>
+							<button
+								type="button"
+								class="reel-player__btn reel-player__theater-toggle"
+								aria-pressed="false"
+								title="Theater mode"
+								hidden
+								data-act="theater">
+								Theater
+							</button>
+							<div class="reel-player__overlay" data-live-overlay>
+								<p data-live-o-title>KBVE Channel</p>
+								<p class="reel-player__meta" data-live-o-meta>Checking access…</p>
+								<p class="reel-player__meta" hidden data-live-o-retry></p>
+								<p class="reel-player__error" hidden data-live-o-error></p>
+								<button type="button" class="reel-player__btn" hidden data-live-o-skip data-act="skip">
+									Skip to next
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<aside class="bento-cell rl-cell rl-side" aria-label="Channel">
+						<div class="rl-side__scroll">
+							<div class="rl-now">
+								<h2 class="bd-head__title">On air</h2>
+								<p class="rl-now__title" data-live-now>Nothing airing</p>
+								<p class="rl-note" data-live-size></p>
+								<p class="rl-note" hidden data-live-twitch-note>
+									KBVE is live. <a href="https://twitch.tv/kbve" target="_blank" rel="noopener noreferrer">Open on Twitch</a>
+								</p>
+								<div class="rl-head__links">
+									<button type="button" class="bd-btn" disabled data-live-skip data-act="skip">Skip</button>
+									<a class="bd-btn" href="/media/reel/">Open in player</a>
+								</div>
+								<label class="rl-check">
+									<input type="checkbox" checked data-live-follow />
+									<span>Switch to Twitch when KBVE goes live</span>
+								</label>
+							</div>
+							<div>
+								<div class="rl-h">
+									<h2 class="bd-head__title">Up next</h2>
+									<span class="rl-h__meta" data-live-count>0</span>
+								</div>
+								<p class="rl-error" hidden data-live-list-error></p>
+								<p class="rl-note" data-live-empty>Queue is empty. Finished reels land here automatically.</p>
+								<ul class="rl-list" data-live-queue></ul>
+							</div>
+						</div>
+					</aside>
+
+					<div class="bento-cell rl-cell rl-wide rl-log">
+						<p class="rl-error rl-error--warn" hidden data-live-notice></p>
+						<ReelDiagnostics />
+					</div>
+				</div>
+			</div>
+		</section>
+	</StaffGate>
+</div>
+
+<script>
+	void import('./reelLiveMount');
+</script>

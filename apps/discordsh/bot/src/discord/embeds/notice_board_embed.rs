@@ -257,16 +257,14 @@ fn truncate(s: &str, max: usize) -> String {
     if s.len() <= max {
         s.to_string()
     } else {
-        format!("{}…", &s[..max - 1])
+        format!("{}…", &s[..s.floor_char_boundary(max - 1)])
     }
 }
 
 fn days_since_update(updated_at: &str) -> Option<u64> {
-    let dt = chrono::DateTime::parse_from_rfc3339(updated_at)
-        .ok()?
-        .with_timezone(&chrono::Utc);
-    let diff: chrono::TimeDelta = chrono::Utc::now() - dt;
-    Some(diff.num_days().max(0) as u64)
+    let dt = updated_at.parse::<jiff::Timestamp>().ok()?;
+    let days = jiff::Timestamp::now().duration_since(dt).as_secs() / 86_400;
+    Some(days.max(0) as u64)
 }
 
 #[cfg(test)]
@@ -275,8 +273,8 @@ mod tests {
     use jedi::entity::github::{GitHubLabel, GitHubPull, GitHubRef, GitHubUser};
 
     fn days_ago(days: i64) -> String {
-        (chrono::Utc::now() - chrono::Duration::days(days))
-            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+        let ts = jiff::Timestamp::now() - jiff::SignedDuration::from_hours(24 * days);
+        format!("{ts:.0}")
     }
 
     fn make_issue(number: u64, updated_at: &str, labels: Vec<&str>) -> GitHubIssue {
@@ -488,6 +486,12 @@ mod tests {
     #[test]
     fn truncate_short_string() {
         assert_eq!(truncate("hello", 10), "hello");
+    }
+
+    #[test]
+    fn truncate_cuts_on_a_char_boundary() {
+        let title = format!("{}— tail", "a".repeat(8));
+        assert_eq!(truncate(&title, 10), format!("{}…", "a".repeat(8)));
     }
 
     #[test]

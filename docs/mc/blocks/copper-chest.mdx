@@ -1,0 +1,61 @@
+---
+title: Copper Chest
+template: splash
+description: |
+    Minecraft Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1079
+    ref: copper_chest
+    slug: copper-chest
+    content_rev: 1
+    display_name: Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The plain Copper Chest is the starting point of the family: an ordinary chest wrapped in copper that has not yet begun to weather. It holds 27 slots, or 54 once two of them sit side by side as a large chest, and copper golems will pull items out of it. Mine it with a stone pickaxe or better to keep the chest; with anything weaker only its contents drop.
+        lore: |
+            Fresh copper keeps its warm metal sheen.
+    faq:
+        -   question: How do I craft a Copper Chest?
+            answer: |
+                Put a chest in the middle of the crafting grid and surround it with eight copper ingots.
+        -   question: Will it change colour over time?
+            answer: |
+                Yes. Unwaxed, it slowly passes through exposed, weathered and oxidized stages. Honeycomb stops that, and lightning or an axe wind it back.
+        -   question: What do copper golems do with it?
+            answer: |
+                A golem with empty hands visits up to 10 copper chests in turn, takes out up to 16 of the first item inside, and carries it to nearby wooden chests.
+        -   question: Why do piglins get angry near it?
+            answer: |
+                Piglins turn hostile toward players who open or break a copper chest, just as with other chests.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

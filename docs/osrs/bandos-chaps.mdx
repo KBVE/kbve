@@ -1,0 +1,103 @@
+---
+title: Bandos chaps | OSRS Price Data
+template: splash
+description: "Bandos chaps is a members legs slot item requiring 70 Ranged. High alch: 3,600 GP, GE limit: 8."
+osrs:
+  id: 12502
+  name: Bandos chaps
+  slug: bandos-chaps
+  examine: Bandos blessed dragonhide chaps.
+  members: true
+  icon: Bandos chaps.png
+  value: 6000
+  lowalch: 2400
+  highalch: 3600
+  limit: 8
+  equipment:
+    slot: legs
+    weight: 5
+    requirements:
+      ranged: 70
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -4
+      ranged: 8
+    defence_bonus:
+      stab: 31
+      slash: 25
+      crush: 33
+      magic: 28
+      ranged: 31
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 1
+  treasure_trail:
+    tier: hard
+    is_reward: true
+  related_items:
+    - item_id: 10380
+      item_name: Guthix chaps
+      slug: guthix-chaps
+      relationship: variant
+    - item_id: 10372
+      item_name: Zamorak chaps
+      slug: zamorak-chaps
+      relationship: variant
+    - item_id: 12510
+      item_name: Armadyl chaps
+      slug: armadyl-chaps
+      relationship: variant
+    - item_id: 12494
+      item_name: Ancient chaps
+      slug: ancient-chaps
+      relationship: variant
+    - item_id: 2497
+      item_name: Black d'hide chaps
+      slug: black-d-hide-chaps
+      relationship: downgrade
+      description: Standard version requiring 40 Defence
+  market_strategy:
+    notes:
+      - Hard clue exclusive supply
+      - Popular with 1-Defence pures
+      - All god variants stat-identical
+      - Armadyl and Ancient variants premium
+      - +1 prayer over black d'hide
+  history:
+    - date: "2014-06-12"
+      update: Treasure Trail Expansion
+      description: Item released with Treasure Trail Expansion.
+    - date: "2021-09-30"
+      description: Removed the 40 Defence requirement during ranged armour rebalance.
+  about: Bandos chaps are blessed dragonhide leg armour from hard clue caskets, requiring 70 Ranged with no Defence requirement and granting +1 Prayer.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2014-06-12"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 5
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

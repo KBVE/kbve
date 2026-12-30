@@ -1,0 +1,122 @@
+---
+title: Gilded coif | OSRS Price Data
+template: splash
+description: "Gilded coif is a members head slot item requiring 40 Ranged. High alch: 1,200 GP, GE limit: 8."
+osrs:
+  id: 23258
+  name: Gilded coif
+  slug: gilded-coif
+  examine: Made with 100% golden dragonhide.
+  members: true
+  icon: Gilded coif.png
+  value: 2000
+  lowalch: 800
+  highalch: 1200
+  limit: 8
+  properties:
+    release_date: '2019-04-11'
+    quest_item: false
+    destroy: Drop
+  equipment:
+    slot: head
+    weapon_type: ranged_armour
+    attack_speed: 1
+    requirements:
+      ranged: 40
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -1
+      ranged: 4
+    defence_bonus:
+      stab: 4
+      slash: 7
+      crush: 8
+      magic: 4
+      ranged: 6
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    weight: 0.9
+  drop_table:
+    - source: Reward casket (elite)
+      quantity: "1"
+      rarity: 1/14,662.5
+    - source: Reward casket (master)
+      quantity: "1"
+      rarity: 1/13,616
+  related_items:
+    - item_id: 1169
+      item_name: Coif
+      slug: coif
+      relationship: alternative
+      description: Standard coif, same stats
+    - item_id: 23264
+      item_name: Gilded d'hide body
+      slug: gilded-dhide-body
+      relationship: alternative
+      description: Matching gilded body
+    - item_id: 23267
+      item_name: Gilded d'hide chaps
+      slug: gilded-dhide-chaps
+      relationship: alternative
+      description: Matching gilded legs
+    - item_id: 23261
+      item_name: Gilded d'hide vambraces
+      slug: gilded-dhide-vambraces
+      relationship: alternative
+      description: Matching gilded gloves
+  about: |-
+    "Made with 100% golden dragonhide."
+
+    | Stat | Value |
+    |------|-------|
+    | Stab Attack | +0 |
+    | Slash Attack | +0 |
+    | Crush Attack | +0 |
+    | Magic Attack | -1 |
+    | Ranged Attack | +4 |
+    | Stab Defence | +4 |
+    | Slash Defence | +7 |
+    | Crush Defence | +8 |
+    | Magic Defence | +4 |
+    | Ranged Defence | +6 |
+    | Melee Strength | +0 |
+    | Ranged Strength | +0 |
+    | Magic Damage | +0% |
+    | Prayer | +0 |
+
+    Requirements: 40 Ranged
+
+    | Item | Ranged Atk | Crush Def | Ranged Def | Source |
+    |------|-----------|----------|-----------|--------|
+    | Gilded coif | +4 | +8 | +6 | Elite/Master clues |
+    | Coif | +4 | +8 | +6 | Crafting (38) |
+
+    Stats are identical to the standard coif. The gilded version is purely cosmetic and significantly more expensive due to its rarity from Treasure Trails.
+  market_strategy:
+    notes:
+      - "Fashionscape / cosmetic flex"
+      - "Elite clue reward rarity"
+      - "Collection log completionists"
+      - "Full gilded d'hide set completion"
+      - "Identical stats to standard coif"
+      - "Value is purely cosmetic rarity"
+      - "Completes the gilded d'hide set with body, chaps, and vambraces"
+      - "Low trade volume, watch for manipulation"
+  history:
+    - date: '2019-04-11'
+      description: Item released as part of the gilded dragonhide armour set from Treasure Trails.
+  mdx_version: 3
+  mdx_updated: '2026-06-02'
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

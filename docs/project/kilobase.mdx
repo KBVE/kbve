@@ -1,6 +1,6 @@
 ---
 title: Kilobase — Custom Supabase Postgres Image with pgrx
-description: Kilobase is KBVE's custom Supabase-based Postgres image built with a pgrx Rust extension and pg_failover_slots, extending PostgreSQL 17 with jedi regex helpers.
+description: Kilobase is KBVE's custom Supabase-based Postgres image built with a pgrx Rust extension, pg_failover_slots, pg_durable and VectorChord, extending PostgreSQL 17 with self-refreshing materialized views.
 sem: 1
 sidebar:
     label: Kilobase
@@ -11,12 +11,12 @@ tags:
 key: kilobase
 pipeline: docker
 app_name: kilobase
-version: "17.6.1"
-source_path: apps/kbve/kilobase
-version_toml: apps/kbve/kilobase/version.toml
+version: "17.12.0"
+source_path: services/kilobase
+version_toml: services/kilobase/version.toml
 runner: ubuntu-latest
-image: kbve/kilobase
-# Deliberate, not an oversight: apps/kbve/kilobase/moon.yml sets
+image: ghcr.io/kbve/kbve/kilobase
+# Deliberate, not an oversight: services/kilobase/moon.yml sets
 # runInCI: false on `test` because cargo needs the Postgres/pgrx
 # toolchain (postgresql-server-dev-17, cargo pgrx init) that only the
 # Dockerfile installs -- without it everything dies in pgrx-bindgen.
@@ -36,64 +36,64 @@ next: false
 jsonld:
     faq:
         - question: What is Kilobase?
-          answer: Kilobase is KBVE's custom Supabase-based PostgreSQL image. It builds a pgrx Rust extension plus pg_failover_slots against PostgreSQL 17 and bakes them into a Supabase-compatible Postgres container.
+          answer: Kilobase is KBVE's custom Supabase-based PostgreSQL image. It starts from supabase/postgres for PostgreSQL 17 and adds four extensions — the kilobase pgrx extension, pg_failover_slots, pg_durable and VectorChord — then runs in the cluster under CloudNativePG.
         - question: What does the Kilobase pgrx extension add?
-          answer: The kilobase extension exposes pgrx functions such as pgrx_extract_email and pgrx_extract_github_username that reuse jedi library zero-copy regex helpers as immutable, parallel-safe SQL functions.
+          answer: Materialized-view refresh scheduling. register_matview_refresh and unregister_matview_refresh enrol a view, a background worker refreshes it (concurrently when it has a unique index), and kilobase_schedule_matview can hand the schedule to pg_durable instead so a refresh survives a crash with retries and history.
         - question: What Postgres version does Kilobase target?
-          answer: Kilobase builds against PostgreSQL 17 (pgdg dev-17) with the pg17 feature by default, using cargo-pgrx 0.16.1, and tags its image after the underlying supabase/postgres version.
+          answer: PostgreSQL 17, from the supabase/postgres build named in version.toml, with cargo-pgrx 0.19.2. PG_MAJOR and SUPABASE_BASE are build args; PostgreSQL 18 waits only on supabase publishing an 18 base image.
 bento:
     badge: docker · database
     title: Custom Supabase Postgres with
     accent: pgrx
     lede: >-
         KBVE's custom Supabase-based PostgreSQL image. It builds a pgrx Rust
-        extension plus pg_failover_slots against PostgreSQL 17 and bakes them
-        into a Supabase-compatible container — shipping extra SQL functions
-        (backed by the jedi library) without forking the upstream database.
+        extension plus pg_failover_slots, pg_durable and VectorChord against
+        PostgreSQL 17 and layers them onto supabase/postgres — extra database
+        features without forking the upstream image.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/kbve/kilobase
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: database
-        title: jedi regex inside Postgres
+        title: Materialized views that refresh themselves
         body: >-
             The kilobase extension compiles Rust into a Postgres
-            <code>cdylib</code>, exposing immutable, parallel-safe functions like
-            <code>pgrx_extract_email</code> that reuse zero-copy jedi regex
-            helpers so extraction runs directly inside the database.
+            <code>cdylib</code> with a background worker that refreshes
+            registered materialized views on schedule, or delegates the
+            schedule to <code>pg_durable</code>.
         points:
             - <strong>Base</strong> — Supabase Postgres (PostgreSQL 17).
-            - <strong>Toolchain</strong> — cargo-pgrx 0.16.1.
+            - <strong>Toolchain</strong> — cargo-pgrx 0.19.2.
     stats:
         - { label: App, value: kilobase, icon: box }
-        - { label: Image, value: ghcr.io/kbve/kilobase, icon: database }
+        - { label: Image, value: kilobase, icon: database }
         - { label: Base, value: PostgreSQL 17, icon: database }
-        - { label: Toolchain, value: cargo-pgrx 0.16.1, icon: rust }
+        - { label: Toolchain, value: cargo-pgrx 0.19.2, icon: rust }
     features:
         - title: Custom pgrx extension
           icon: rust
-          body: Compiles Rust into a Postgres cdylib, exposing immutable, parallel-safe functions like pgrx_extract_email and pgrx_extract_github_username.
-        - title: jedi integration
+          body: A Rust cdylib with a background worker that refreshes registered materialized views, trying CONCURRENTLY when a unique index allows it, and logs each run.
+        - title: Durable scheduling
           icon: zap
-          body: Reuses zero-copy regex helpers from the jedi library so extraction runs directly inside Postgres.
+          body: pg_durable is built in, and kilobase_schedule_matview hands a view's refresh to it for crash-safe retries and history.
         - title: Failover slots
           icon: branch
-          body: pg_failover_slots is built and layered in for replication slot failover.
+          body: pg_failover_slots is built and layered in for logical replication slot failover under CloudNativePG.
+        - title: Vector indexes
+          icon: database
+          body: VectorChord adds vchordrq and vchordg indexes over pgvector's types.
         - title: Supabase-compatible
           icon: database
-          body: Extends the upstream Supabase Postgres image rather than forking it, tagged after the base version.
+          body: Extends the upstream Supabase Postgres image rather than forking it, tagged after the base version and published as ghcr.io/kbve/kbve/kilobase.
     related:
         - title: bevy_supa
           href: /project/bevy-supa-crate/
           copy: Supabase/PostgREST client crate that can target this database.
           icon: shield
-        - title: ARC Runner
-          href: /project/arc-runner/
-          copy: CI runner that bakes the dbmate migrator used against Kilobase.
+        - title: kubectl
+          href: /project/kubectl/
+          copy: The kubectl image the kilobase backup watchdog and restore-test jobs run in.
           icon: gears
     features_eyebrow: What it gives you
     features_heading: Features
@@ -101,5 +101,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

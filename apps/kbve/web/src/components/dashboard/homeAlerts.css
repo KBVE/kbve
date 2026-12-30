@@ -1,0 +1,92 @@
+/* Dashboard home firing-alerts tile, the last of the summary strip. Paired
+   with alertsBind.ts. */
+
+.hal:hover {
+	background: color-mix(
+		in srgb,
+		var(--sl-color-accent) 6%,
+		var(--ledger-surface)
+	);
+}
+
+.hal .hal__total {
+	min-width: 1ch;
+}
+
+.hal:has(.hal__level) .hal__total {
+	color: var(--kbve-status-warning);
+}
+
+.hal__link {
+	text-decoration: none;
+}
+
+.hal__link::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+
+.hal:hover .hal__link {
+	color: var(--sl-color-white);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.hal__link:focus-visible {
+	outline: none;
+}
+
+.hal__link:focus-visible::after {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: -2px;
+}
+
+.hal__tail,
+.hal__levels {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	font-size: 0.8125rem;
+}
+
+.hal__level {
+	display: flex;
+	align-items: baseline;
+	gap: 0.25rem;
+}
+
+/* The count is coloured by severity already; the swatch only repeated it. */
+.hal__level-dot {
+	display: none;
+}
+
+.hal__level-count {
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+/* A colour, not opacity: opacity blends with whatever sits behind and fell
+   under AA on both themes. */
+.hal__level-name {
+	color: var(--sl-color-gray-3);
+}
+
+/* Reserved so the spinner/error glyph arriving does not nudge the levels. */
+.hal__status {
+	display: inline-flex;
+	width: 0.75rem;
+	height: 0.75rem;
+}
+
+.hal__status--loading {
+	color: var(--sl-color-gray-3);
+}
+
+.hal__status--error {
+	color: var(--kbve-status-critical);
+	width: auto;
+	height: auto;
+	align-items: center;
+	gap: 0.25rem;
+}

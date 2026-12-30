@@ -1,0 +1,49 @@
+@theme inline {
+	--color-paper: var(--ui-paper);
+	--color-paper-2: var(--ui-paper-2);
+	--color-paper-3: var(--ui-paper-3);
+	--color-ink: var(--ui-ink);
+	--color-ink-2: var(--ui-ink-2);
+	--color-muted: var(--ui-muted);
+	--color-rule: var(--ui-rule);
+	--color-accent: var(--ui-accent);
+	--color-accent-ink: var(--ui-accent-ink);
+	--color-focus: var(--ui-focus);
+	--color-ok: var(--ui-ok);
+	--color-warn: var(--ui-warn);
+	--color-bad: var(--ui-bad);
+	--color-merged: var(--ui-merged);
+	--font-body: var(--ui-font-body);
+	--radius-card: var(--ui-radius-card);
+	--radius-pill: var(--ui-radius-pill);
+	--ease-out: var(--ui-ease-out);
+	--ease-in: var(--ui-ease-in);
+	--ease-in-out: var(--ui-ease-in-out);
+}
+
+@theme static {
+	--text-display: 1.728rem;
+	--text-section: 1.2rem;
+	--text-title: 1rem;
+}
+
+:root {
+	--space-3xs: var(--ui-space-3xs);
+	--space-2xs: var(--ui-space-2xs);
+	--space-xs: var(--ui-space-xs);
+	--space-sm: var(--ui-space-sm);
+	--space-md: var(--ui-space-md);
+	--space-lg: var(--ui-space-lg);
+	--space-xl: var(--ui-space-xl);
+	--space-2xl: var(--ui-space-2xl);
+	--space-3xl: var(--ui-space-3xl);
+	--dur-micro: var(--ui-dur-micro);
+	--dur-short: var(--ui-dur-short);
+	--dur-long: var(--ui-dur-long);
+	--z-raised: var(--ui-z-raised);
+	--z-dropdown: var(--ui-z-dropdown);
+	--z-sticky: var(--ui-z-sticky);
+	--z-modal: var(--ui-z-modal);
+	--z-toast: var(--ui-z-toast);
+	--z-tooltip: var(--ui-z-tooltip);
+}

@@ -1,0 +1,124 @@
+---
+title: 3rd age range legs | OSRS Price Data
+template: splash
+description: "3rd age range legs is a members legs slot item requiring 45 Defence and 65 Ranged. High alch: 30,360 GP, GE limit: 8."
+osrs:
+  id: 10332
+  name: 3rd age range legs
+  slug: 3rd-age-range-legs
+  examine: Fabulously ancient range protection crafted from white dragonhide.
+  members: true
+  icon: 3rd age range legs.png
+  value: 50600
+  lowalch: 20240
+  highalch: 30360
+  limit: 8
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+  material:
+    type: dragonhide
+    tier: high
+  properties:
+    release_date: "2006-12-05"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 3
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: legs
+    weapon_type: null
+    attack_speed: null
+    weight: 3
+    requirements:
+      ranged: 65
+      defence: 45
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 17
+    defence_bonus:
+      stab: 31
+      slash: 25
+      crush: 33
+      magic: 30
+      ranged: 33
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Hard Treasure Trails reward casket
+        quantity: "1"
+        rarity: "1/211,250"
+      - source: Elite Treasure Trails reward casket
+        quantity: "1"
+        rarity: "1/249,262"
+      - source: Master Treasure Trails reward casket
+        quantity: "1"
+        rarity: "1/313,168"
+  treasure_trail:
+    tier: master
+    is_reward: true
+    reward_tiers:
+      - hard
+      - elite
+      - master
+  related_items:
+    - item_name: 3rd age range coif
+      slug: 3rd-age-range-coif
+      relationship: set-piece
+      description: "Head slot piece of the 3rd age ranged set"
+    - item_name: 3rd age range top
+      slug: 3rd-age-range-top
+      relationship: set-piece
+      description: "Body slot piece of the 3rd age ranged set"
+    - item_name: 3rd age vambraces
+      slug: 3rd-age-vambraces
+      relationship: set-piece
+      description: "Hands slot piece of the 3rd age ranged set"
+    - item_name: 3rd age bow
+      slug: 3rd-age-bow
+      relationship: set-piece
+      description: "Two-handed bow that completes the 3rd age ranged loadout"
+    - item_name: Armadyl chainskirt
+      slug: armadyl-chainskirt
+      relationship: alternative
+      description: "Practical ranged legs alternative"
+  about: |-
+    The 3rd age range legs are the legs slot piece of the prestigious 3rd age ranged armour set, requiring 65 Ranged and 45 Defence to wear. They share the same defensive profile as karil's leatherskirt while adding ranged attack and slight magic defence.
+
+    3rd age equipment is overwhelmingly cosmetic at the top end of the market — players buy it for the look and the rarity badge, not the marginal stat upgrade over Armadyl. Supply enters the economy only through hard, elite, and master Treasure Trails caskets at vanishingly low rates.
+  market_strategy:
+    notes:
+      - "Extremely valuable due to rarity — collector-driven price"
+      - "Buy limit of 8 caps flips to a few units per cycle"
+      - "Set value vs individual piece value can diverge significantly"
+      - "Use Grand Exchange for secure trades on high-value items"
+  trading_tips:
+    - "Monitor price trend before committing the bulk of a bank to it"
+    - "Watch clue scroll updates — drop table tweaks shift floor price"
+  history:
+    - date: "2006-12-05"
+      description: "Released as part of the 3rd age ranged armour set."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

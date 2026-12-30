@@ -1,0 +1,233 @@
+/* Hallmark · checked: 2026-11-24 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   shape: app screen · built: the project · redesign: full · signature: the roster, one row per game */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V3 · weakest: V, it shares the board with every dashboard by design */
+/* Hallmark · waive 26b · the one control that disables is .bd-btn, styled in bentoDash.css · the disabled state is already drawn once for every dashboard button */
+/* GameOps on the bento board: verdict and figures in the hero, the roster
+   under it, then one cell per console. */
+
+/* A stored staff session paints the board while auth and the staff check are
+   still out; the binder drops the hint if either says no. */
+html[data-staff-hint] .go:is([data-go-state='loading'], [data-go-state='checking']) section[data-go-view='staff'][hidden] {
+	display: block !important;
+}
+
+html[data-staff-hint] .go:is([data-go-state='loading'], [data-go-state='checking']) div[data-go-view='staff'][hidden] {
+	display: flex !important;
+}
+
+html[data-staff-hint] .go:is([data-go-state='loading'], [data-go-state='checking']) :is([data-go-view='loading'], [data-go-view='checking']) {
+	display: none !important;
+}
+
+.go-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.75rem;
+}
+
+.go-toolbar__updated {
+	min-width: 6.5rem;
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-3);
+}
+
+.go-aside {
+	align-items: flex-start;
+	min-height: 11rem;
+}
+
+.go .go-aside__pill {
+	align-self: flex-start;
+}
+
+.go-aside__title {
+	margin: 0;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.go-aside__text {
+	margin: 0;
+	min-height: 1.4em;
+	max-width: 34rem;
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.bd .bd-stat .go-stat[data-tone] {
+	color: var(--bd-tone);
+}
+
+.go-tablecell {
+	container-type: inline-size;
+	padding-block: 0;
+}
+
+.go-table {
+	display: table;
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: 0.9rem;
+}
+
+.go-table :is(th, td) {
+	padding: 0.85rem 0.75rem;
+	border: 0;
+	text-align: start;
+	vertical-align: middle;
+	background: none;
+	color: var(--sl-color-gray-2);
+}
+
+.go-table :is(th, td):first-child {
+	padding-inline-start: 0;
+}
+
+.go-table :is(th, td):last-child {
+	padding-inline-end: 0;
+}
+
+.go-table tr + tr > *,
+.go-table tbody tr:first-child > * {
+	border-block-start: 1px solid var(--bento-hairline);
+}
+
+.go-table thead th {
+	font-size: 0.82rem;
+	font-weight: 500;
+	white-space: nowrap;
+	color: var(--sl-color-gray-3);
+}
+
+.go-table .go-num {
+	text-align: end;
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}
+
+.go-game__name {
+	display: block;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.go-parts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.1rem 0.75rem;
+	font-size: 0.8rem;
+	font-weight: 400;
+	color: var(--sl-color-gray-3);
+}
+
+.go-part[data-tone='crit'] {
+	color: var(--kbve-status-critical);
+}
+
+.go-table .go-link {
+	text-align: end;
+}
+
+@container (max-width: 46rem) {
+	.go-table,
+	.go-table tbody,
+	.go-table tr,
+	.go-table :is(th, td) {
+		display: block;
+	}
+
+	.go-table thead {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+
+	.go-table tr {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem 1rem;
+		padding-block: 1rem;
+	}
+
+	.go-table tr + tr {
+		border-block-start: 1px solid var(--bento-hairline);
+	}
+
+	.go-table.go-table tr > :is(th, td):is(*, :first-child, :last-child) {
+		padding: 0;
+		border: 0;
+		text-align: start;
+	}
+
+	.go-table.go-table tr > .go-game {
+		grid-column: 1 / -1;
+	}
+
+	.go-table td[data-label]::before {
+		content: attr(data-label);
+		display: block;
+		font-size: 0.78rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.go-table tr > .go-link {
+		align-self: end;
+	}
+
+	.go-table tr > .go-link:empty {
+		display: none;
+	}
+}
+
+.go-console {
+	min-width: 0;
+	gap: 0.6rem;
+	color: inherit;
+	text-decoration: none;
+}
+
+.go-console__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 0.6rem;
+}
+
+.go-console__icon {
+	display: inline-flex;
+	color: var(--sl-color-accent-high);
+}
+
+.go-console__title {
+	flex: 1 1 auto;
+	margin: 0;
+	font-size: 1.05rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.go-console__text {
+	font-size: 0.9rem;
+	color: var(--sl-color-gray-2);
+}
+
+.go a:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.go-console:active {
+	transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.go-console:active {
+		transform: none;
+	}
+}

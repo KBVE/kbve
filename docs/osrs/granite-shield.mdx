@@ -1,0 +1,104 @@
+---
+title: Granite shield | OSRS Price Data
+template: splash
+description: "Granite shield is a members shield slot item requiring 50 Defence. High alch: 33,600 GP, GE limit: 70."
+osrs:
+  id: 3122
+  name: Granite shield
+  slug: granite-shield
+  examine: A solid stone shield.
+  members: true
+  icon: Granite shield.png
+  value: 56000
+  lowalch: 22400
+  highalch: 33600
+  limit: 70
+  material:
+    type: granite
+    tier: mid-high
+  equipment:
+    slot: shield
+    weight: 6.803
+    requirements:
+      defence: 50
+      strength: 50
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -12
+      ranged: -8
+    defence_bonus:
+      stab: 40
+      slash: 42
+      crush: 38
+      magic: 0
+      ranged: 65
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    primary_source: Ice troll
+    best_drop_rate: 1/128
+    sources:
+      - source: Ice troll
+        combat_level: 120
+        quantity: "1"
+        rarity: rare
+        drop_rate: 1/128
+        members_only: true
+      - source: Troll general
+        combat_level: 113
+        quantity: "1"
+        rarity: rare
+        drop_rate: 1/128
+        members_only: true
+  related_items:
+    - item_id: 10589
+      item_name: Granite helm
+      slug: granite-helm
+      relationship: set-piece
+      description: Granite set piece
+    - item_id: 6809
+      item_name: Granite legs
+      slug: granite-legs
+      relationship: set-piece
+      description: Granite set piece
+  about: Granite shield is a members shield offering the best ranged defence at 50 Defence, statistically identical defensively to the obsidian shield (Toktz-ket-xil) but without a strength bonus.
+  market_strategy:
+    notes:
+      - Dropped by trolls on Jatizso during The Fremennik Isles
+      - GE price near high alch value
+      - Low trade volume
+  history:
+    - date: "2004-08-09"
+      update: Death Plateau
+      description: Granite shield released alongside the Death Plateau quest line content.
+  properties:
+    release_date: "2004-08-09"
+    update: Death Plateau
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 6.803
+    options:
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -1,0 +1,121 @@
+---
+title: Air orb | OSRS Price Data
+template: splash
+description: "Air orb is a members charged orb crafted at the Wilderness Air Obelisk for air battlestaves. High alch: 180 GP, GE limit: 11,000."
+osrs:
+  id: 573
+  name: Air orb
+  slug: air-orb
+  examine: A magic glowing orb.
+  members: true
+  icon: Air orb.png
+  value: 300
+  lowalch: 120
+  highalch: 180
+  limit: 11000
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+  material:
+    type: orb
+    tier: mid
+  properties:
+    release_date: "2003-05-27"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 1.814
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  recipes:
+    - skill: magic
+      level: 66
+      xp: 76
+      materials:
+        - item_name: Unpowered orb
+          quantity: 1
+        - item_name: Cosmic rune
+          quantity: 3
+        - item_name: Air rune
+          quantity: 30
+      tools: []
+      output_quantity: 1
+      notes: "Cast Charge Air Orb on the Air Obelisk in the Wilderness."
+    - skill: crafting
+      level: 66
+      xp: 137.5
+      materials:
+        - item_name: Battlestaff
+          quantity: 1
+        - item_name: Air orb
+          quantity: 1
+      tools: []
+      output_quantity: 1
+      notes: "Combine with a battlestaff to make an air battlestaff."
+  related_items:
+    - item_name: Unpowered orb
+      slug: unpowered-orb
+      relationship: component
+      description: Base item enchanted at the Air Obelisk.
+    - item_name: Cosmic rune
+      slug: cosmic-rune
+      relationship: component
+      description: Required cosmic runes for the Charge Air Orb spell.
+    - item_name: Air rune
+      slug: air-rune
+      relationship: component
+      description: Elemental runes consumed when charging the orb.
+    - item_name: Battlestaff
+      slug: battlestaff
+      relationship: component
+      description: Crafted with an air orb into an air battlestaff.
+    - item_name: Air battlestaff
+      slug: air-battlestaff
+      relationship: product
+      description: Final crafted product using the air orb.
+    - item_name: Water orb
+      slug: water-orb
+      relationship: alternative
+      description: Sister charged orb made at the Water Obelisk.
+    - item_name: Earth orb
+      slug: earth-orb
+      relationship: alternative
+      description: Sister charged orb made at the Earth Obelisk.
+    - item_name: Fire orb
+      slug: fire-orb
+      relationship: alternative
+      description: Sister charged orb made at the Fire Obelisk.
+  teleport:
+    destinations:
+      - name: Air Obelisk
+        location: Edgeville Dungeon (Wilderness)
+        method: Wilderness teleport then walk through the dungeon to the obelisk.
+  about: Air orb is created by casting Charge Air Orb on the Wilderness Air Obelisk at 66 Magic using an unpowered orb, 30 air runes, and 3 cosmic runes. The orb is combined with a battlestaff at 66 Crafting to make an air battlestaff, the primary money-making use for the item.
+  market_strategy:
+    notes:
+      - "Trading Notes"
+      - "Charge profit equation: air battlestaff GE - (battlestaff + air orb materials)"
+      - "Air Obelisk sits in the Wilderness — PK risk caps supply"
+      - "Most profitable elemental orb to charge historically"
+      - "Cosmic rune cost is the dominant material cost"
+      - "Daily battlestaff stock from Zaff caps cheap battlestaff supply"
+  trading_tips:
+    - "Stack air orb supply when battlestaff price spikes"
+    - "Use the Charge Air Orb spell via Lunars to save air runes"
+    - "Avoid Wilderness during peak PK hours when charging"
+  history:
+    - date: "2003-05-27"
+      description: "Released with the Charge Orb spells and Wilderness Obelisks."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

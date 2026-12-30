@@ -1,0 +1,70 @@
+.sh-board {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.sh-board .bento-hero-copy {
+	grid-column: 1 / -1;
+}
+
+.sh-card {
+	display: grid;
+	gap: 0.2rem;
+	color: var(--sl-color-gray-2);
+	text-decoration: none;
+}
+
+.sh-card:hover {
+	border-color: var(--sl-color-accent);
+}
+
+.sh-card:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.sh-card__label {
+	font-size: 0.85rem;
+}
+
+.sh-card__value {
+	font-size: clamp(1.8rem, 4vw, 2.6rem);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-white);
+}
+
+.sh-card[data-alert='true'] .sh-card__value {
+	color: var(--kbve-status-critical);
+}
+
+.sh-card__unit,
+.sh-card__when {
+	font-size: 0.85rem;
+}
+
+.sh-card__when {
+	color: var(--sl-color-gray-3);
+}
+
+.sh-card__when[data-stale='true'] {
+	color: var(--kbve-status-warning);
+}
+
+@media (max-width: 40rem) {
+	.sh-board {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.sh-refresh[hidden] {
+	display: none;
+}
+
+.sh-refresh__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	font-size: 0.85rem;
+}

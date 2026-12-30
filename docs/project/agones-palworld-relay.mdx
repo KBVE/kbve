@@ -17,14 +17,13 @@ pipeline: docker
 app_name: agones-palworld-relay
 version: "0.0.15"
 source_path: apps/agones/palworld/relay
-version_toml: apps/agones/palworld/relay/version.toml
 runner: ubuntu-latest
 image: kbve/agones-palworld-relay
-deployment_yaml: apps/kube/agones/palworld/manifests/gameserver.yaml
+deployment_yaml: kube/agones/palworld/parked/gameserver.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: agones
     environment: prod
@@ -56,10 +55,6 @@ bento:
         writes telemetry to ClickHouse, so the Palworld container itself can
         stay vanilla.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/palworld/relay
-          primary: true
-          external: true
         - label: Architecture
           href: "#overview"
         - label: Runtime knobs
@@ -107,12 +102,19 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
+
 <BentoProse id="overview" eyebrow="Sidecar" heading="Architecture & roles">
 
-Rust binary that runs as a sidecar container in the Palworld Agones GameServer pod (`apps/kube/agones/palworld/`). It exists so the Palworld container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process, polling the base image's own REST API rather than tailing logs.
+Rust binary that runs as a sidecar container in the Palworld Agones GameServer pod (`kube/agones/palworld/`). It exists so the Palworld container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process, polling the base image's own REST API rather than tailing logs.
 
 Roles, one process:
 
@@ -154,3 +156,9 @@ Roles, one process:
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

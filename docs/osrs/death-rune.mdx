@@ -1,0 +1,74 @@
+---
+title: Death rune | OSRS Price Data
+template: splash
+description: "Death rune: Used for medium level missile spells.. High alch: 108 GP, GE limit: 25,000."
+osrs:
+  id: 560
+  name: Death rune
+  slug: death-rune
+  examine: Used for medium level missile spells.
+  members: false
+  icon: Death rune.png
+  value: 180
+  lowalch: 72
+  highalch: 108
+  limit: 25000
+  material:
+    type: rune
+    tier: high
+  recipes:
+    - skill: runecraft
+      level: 65
+      xp: 10
+      materials:
+        - item_name: Pure essence
+          item_id: 7936
+          quantity: 1
+      product: Death rune
+      product_id: 560
+      product_quantity: 1
+      facility: Death altar (Temple of Light)
+      members_only: true
+      quest_required: Mourning's End Part II
+  related_items:
+    - item_id: 7936
+      item_name: Pure essence
+      slug: pure-essence
+      relationship: component
+      description: Rune essence consumed at the Death altar to craft death runes.
+    - item_name: Death talisman
+      slug: death-talisman
+      relationship: component
+      description: Talisman that grants entry to the Death altar chamber.
+    - item_name: Death tiara
+      slug: death-tiara
+      relationship: component
+      description: Head slot alternative to the Death talisman for accessing the altar.
+    - item_name: Daeyalt essence
+      slug: daeyalt-essence
+      relationship: alternative
+      description: Alternative essence that yields higher Runecraft XP per craft.
+    - item_name: Blood rune
+      slug: blood-rune
+      relationship: alternative
+      description: Even higher-tier combat rune used for top-end Ancient and Lunar spells.
+    - item_name: Chaos rune
+      slug: chaos-rune
+      relationship: downgrade
+      description: Lower-tier combat rune used for mid-level Bolt spells.
+    - item_name: Soul rune
+      slug: soul-rune
+      relationship: upgrade
+      description: Higher-tier rune used for Surge spells and advanced teleports.
+  about: |-
+    Death runes are a high-tier members rune used to cast the Wave-tier elemental spells (Wind Wave, Water Wave, Earth Wave, and Fire Wave), along with Magic Dart, Iban Blast, Slayer Dart, and the Lvl-7 Enchant spell. They are crafted at level 65 Runecrafting at the Death altar inside the Temple of Light, which requires completion of the Mourning's End Part II quest to access. Players who reach 99 Runecrafting craft two death runes per essence, making them a staple Runecrafting training and profit method in the late game.
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

@@ -118,7 +118,7 @@ bento:
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
 
@@ -263,7 +263,7 @@ Flow: [hardware prep](#phase-1-hardware-preparation) → [Talos install](#phase-
    talosctl get mc v1alpha1 -o jsonpath='{.spec}' -n [HETZNER_CONTROL_PLANE_IP] > base-worker.yaml
    
    # Or use the template from the repository
-   cp apps/kube/talos-worker.yaml worker-template.yaml
+   cp kube/talos-worker.yaml worker-template.yaml
    ```
 
 3. **Update WireGuard Configuration**
@@ -416,6 +416,6 @@ To add additional Intel NUC worker nodes:
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

@@ -1,0 +1,29 @@
+---
+title: Dragon bitter(m4) | OSRS Price Data
+template: splash
+description: "Dragon bitter(m4): This keg contains 4 pints of mature Dragon Bitter.. High alch: 1 GP, GE limit: 2,000."
+osrs:
+  id: 5889
+  name: Dragon bitter(m4)
+  slug: dragon-bitter-m4
+  examine: This keg contains 4 pints of mature Dragon Bitter.
+  members: true
+  icon: Dragon bitter(m4).png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 2000
+  material:
+    type: beverage
+    tier: low
+  about: "Dragon bitter(m4) is a members-only item in Old School RuneScape. High alchemy value: 1 coins. Grand Exchange buy limit: 2,000 per 4 hours."
+  mdx_version: 3
+  mdx_updated: "2026-06-05"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

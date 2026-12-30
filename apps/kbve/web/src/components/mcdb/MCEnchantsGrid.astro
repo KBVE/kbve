@@ -1,0 +1,244 @@
+---
+import '@/styles/mcdb.css';
+import { getCollection } from 'astro:content';
+import { enchantGroups, type EnchantGroup } from './enchantGroups';
+import MCTextureImage from './MCTextureImage.astro';
+import { enchantTier, roman, type EnchantTier } from './mc-enchants';
+
+interface Props {
+	lockedGroup?: EnchantGroup;
+	title: string;
+	description: string;
+}
+
+const { lockedGroup, title, description } = Astro.props;
+
+interface Row {
+	ref: string;
+	slug: string;
+	display_name: string;
+	tier: EnchantTier;
+	max_level: number;
+	treasure: boolean;
+	curse: boolean;
+	groups: EnchantGroup[];
+}
+
+const entries = await getCollection(
+	'docs',
+	(entry: { id: string; data: Record<string, unknown> }) =>
+		entry.id.startsWith('mc/enchants/') && Boolean(entry.data?.mc_enchant),
+);
+
+const rows: Row[] = [];
+for (const entry of entries) {
+	const e = (entry.data as { mc_enchant?: Record<string, unknown> })
+		.mc_enchant;
+	if (!e) continue;
+	const treasure = Boolean(e.treasure);
+	const curse = Boolean(e.curse);
+	const targets = Array.isArray(e.targets) ? e.targets.map(String) : [];
+	const groups = enchantGroups({ targets, treasure, curse });
+	if (lockedGroup && !groups.includes(lockedGroup)) continue;
+	rows.push({
+		ref: String(e.ref ?? ''),
+		slug: String(e.slug ?? ''),
+		display_name: String(e.display_name ?? ''),
+		tier: enchantTier(Number(e.weight ?? 1)),
+		max_level: Number(e.max_level ?? 0),
+		treasure,
+		curse,
+		groups,
+	});
+}
+rows.sort((a, b) => a.display_name.localeCompare(b.display_name));
+
+const TIERS: EnchantTier[] = ['common', 'uncommon', 'rare', 'very-rare'];
+const tiers = TIERS.filter((t) => rows.some((r) => r.tier === t));
+const total = rows.length.toLocaleString();
+const GROUPS: EnchantGroup[] = [
+	'armor',
+	'weapon',
+	'tool',
+	'ranged',
+	'fishing',
+	'treasure',
+	'curse',
+];
+const tone = (e: Row) => (e.curse ? 'curse' : e.treasure ? 'treasure' : e.tier);
+---
+
+<div class="mcdb not-content kbve-dashboard-page" data-mc-grid="enchant">
+	<section class="bento-section" aria-labelledby="_top">
+		<div class="bento-frame">
+			<div class="bento-board bento-board--cols-4">
+				<header class="bento-card bento-cell mcdb-head mcdb-cell--wide3">
+					<span class="bento-cell-eyebrow">
+						<a href="/mc/">Minecraft</a>
+						{lockedGroup && <>· <a href="/mc/enchants/">Enchants</a></>}
+					</span>
+					<h1 id="_top" class="mcdb-head__title">{title}</h1>
+					<p class="mcdb-head__lede">{description}</p>
+				</header>
+				<div class="bento-card bento-stat mcdb-stat mcdb-cell--tail">
+					<span class="bento-stat__value" data-mc-count>{total}</span>
+					<span class="bento-stat__label">of {total} shown</span>
+				</div>
+
+				<div class="bento-card bento-cell mcdb-cell--full mcdb-filters">
+					<label class="mcdb-browse__filter mcdb-browse__filter--search">
+						<span>Search</span>
+						<input
+							type="search"
+							data-mc-q
+							placeholder="sharpness, looting, mending…"
+							class="mcdb-browse__input"
+							autocomplete="off"
+						/>
+					</label>
+					{
+						!lockedGroup && (
+							<label class="mcdb-browse__filter">
+								<span>Group</span>
+								<select data-mc-group class="mcdb-browse__input">
+									<option value="all">All</option>
+									{GROUPS.map((g) => (
+										<option value={g}>{g}</option>
+									))}
+								</select>
+							</label>
+						)
+					}
+					<label class="mcdb-browse__filter">
+						<span>Rarity</span>
+						<select data-mc-rarity class="mcdb-browse__input">
+							<option value="all">All</option>
+							{
+								tiers.map((t) => (
+									<option value={t}>{t.replace('-', ' ')}</option>
+								))
+							}
+						</select>
+					</label>
+					<button type="button" class="mcdb-browse__reset" data-mc-reset>
+						Reset
+					</button>
+				</div>
+
+				<p
+					class="bento-card bento-cell mcdb-cell--full mcdb-empty"
+					data-mc-empty
+					hidden={rows.length > 0}>
+					No enchants match.
+				</p>
+
+				<ul class="bento-board mcdb-tiles mcdb-cell--full">
+					{
+						rows.map((e) => (
+							<li
+								class="bento-card mcdb-tile"
+								data-mc-card="enchant"
+								data-mc-slug={e.slug}
+								data-name={e.display_name.toLowerCase()}
+								data-ref={e.ref.toLowerCase()}
+								data-rarity={e.tier}
+								data-groups={e.groups.join(' ')}
+								data-tone={tone(e)}>
+								<a href={`/mc/enchants/${e.slug}/`} class="mcdb-tile__link">
+									<span class="mcdb-tile__icon mcdb-id__icon--glint">
+										<MCTextureImage
+											ref="enchanted_book"
+											category="misc"
+											alt=""
+											size={48}
+										/>
+									</span>
+									<span class="mcdb-tile__name">
+										{e.display_name}
+										<span class="mcdb-id__level">{roman(e.max_level)}</span>
+									</span>
+									<span class="mcdb-tile__meta">
+										<span class="bento-chip mcdb-chip--tone" data-tone={e.tier}>
+											{e.tier.replace('-', ' ')}
+										</span>
+										{e.treasure && (
+											<span class="bento-chip mcdb-chip--tone" data-tone="treasure">
+												treasure
+											</span>
+										)}
+										{e.curse && (
+											<span class="bento-chip mcdb-chip--tone" data-tone="curse">
+												curse
+											</span>
+										)}
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	import { onMount } from '@kbve/astro/utils/clientRouter';
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>(
+			'[data-mc-grid="enchant"]',
+		);
+		if (!root) return;
+
+		const q = root.querySelector<HTMLInputElement>('[data-mc-q]');
+		const group = root.querySelector<HTMLSelectElement>('[data-mc-group]');
+		const rarity = root.querySelector<HTMLSelectElement>('[data-mc-rarity]');
+		const reset = root.querySelector<HTMLButtonElement>('[data-mc-reset]');
+		const count = root.querySelector<HTMLElement>('[data-mc-count]');
+		const empty = root.querySelector<HTMLElement>('[data-mc-empty]');
+		if (!q || !rarity || !count || !empty) return;
+
+		const cards = [
+			...root.querySelectorAll<HTMLElement>('[data-mc-card]'),
+		];
+		const total = cards.length;
+
+		const apply = () => {
+			const term = q.value.trim().toLowerCase();
+			const g = group?.value ?? 'all';
+			const r = rarity.value;
+			let shown = 0;
+
+			for (const card of cards) {
+				const d = card.dataset;
+				const hit =
+					(g === 'all' ||
+						(d.groups ?? '').split(' ').includes(g)) &&
+					(r === 'all' || d.rarity === r) &&
+					(!term ||
+						(d.name ?? '').includes(term) ||
+						(d.ref ?? '').includes(term));
+				card.hidden = !hit;
+				if (hit) shown++;
+			}
+
+			empty.hidden = shown > 0;
+			count.textContent = shown.toLocaleString();
+		};
+
+		q.addEventListener('input', apply);
+		group?.addEventListener('change', apply);
+		rarity.addEventListener('change', apply);
+		reset?.addEventListener('click', () => {
+			q.value = '';
+			if (group) group.value = 'all';
+			rarity.value = 'all';
+			apply();
+		});
+
+		// Text typed or a select restored by the browser before this script
+		// ran must still filter.
+		apply();
+	});
+</script>

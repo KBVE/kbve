@@ -9,7 +9,7 @@ pub const BOT_NAME: &str = "discordsh-bot";
 pub const BOT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Project page URL (clickable embed author link).
-pub const PROJECT_URL: &str = "https://kbve.com/project/discordsh-bot/";
+pub const PROJECT_URL: &str = "https://kbve.com/project/discordsh/";
 
 /// Source repository tree URL.
 pub const SOURCE_URL: &str = "https://github.com/KBVE/kbve/tree/main/apps/discordsh/bot";

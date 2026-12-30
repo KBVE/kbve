@@ -1,0 +1,795 @@
+---
+import { createMarkdownProcessor } from '@astrojs/markdown-remark';
+import type { GetStaticPaths } from 'astro';
+
+import GitIcon from '@/components/git/GitIcon.astro';
+import RepoShell from '@/components/git/RepoShell.astro';
+import { protoIndex, protoLinker, renderCode } from '@/lib/git-code';
+import {
+	type MirrorFile,
+	type MirrorRepo,
+	apiHref,
+	day,
+	dirId,
+	fileHref,
+	fileLang,
+	formatSize,
+	historyHref,
+	mirrorRepos,
+	mirrorSource,
+	mirrorTree,
+	rawHref,
+	repoHref,
+	shortSha,
+	treeOrder,
+} from '@/lib/git-mirror';
+
+export const getStaticPaths = (() =>
+	mirrorRepos().flatMap((repo) => {
+		const order = treeOrder(mirrorTree(repo));
+		return order.map((file, i) => ({
+			params: { repo: repo.repo, path: file.path },
+			props: { repo, file, prev: order[i - 1], next: order[i + 1] },
+		}));
+	})) satisfies GetStaticPaths;
+
+const { repo, file, prev, next } = Astro.props as {
+	repo: MirrorRepo;
+	file: MirrorFile;
+	prev?: MirrorFile;
+	next?: MirrorFile;
+};
+const parts = file.path.split('/');
+const name = parts.pop()!;
+const crumbs = parts.map((part, i) => ({
+	part,
+	href: `${repoHref(repo)}#${dirId(parts.slice(0, i + 1).join('/'))}`,
+}));
+const api = apiHref(repo, file);
+const src = mirrorSource(repo, file);
+const lines = src.replace(/\n$/, '').split('\n').length;
+const isProto = file.path.endsWith('.proto');
+const code = await renderCode(
+	src,
+	fileLang(file),
+	isProto ? protoLinker(repo, file, src) : undefined,
+);
+const preview = file.path.endsWith('.md')
+	? (await (await createMarkdownProcessor()).render(src)).code
+	: null;
+
+const index = isProto ? protoIndex(repo) : null;
+const outline = index?.outlines.get(file.path);
+const byPath = new Map(repo.files.map((f) => [f.path, f]));
+const importers = (index?.importers.get(file.path) ?? []).map((p) => byPath.get(p)!);
+const KIND = { message: 'M', enum: 'E', service: 'S', rpc: 'R', oneof: 'O' };
+---
+
+<RepoShell
+	repo={repo}
+	title={`${name} · kbve/${repo.repo}`}
+	description={`${file.path} in kbve/${repo.repo}`}
+	tab="code"
+	current={file.path}
+	side={!!outline}
+	sideLabel="Outline">
+	<div class="gf">
+		<header class="gf-head not-content">
+			<nav class="gf-path" aria-label="Path">
+				<a href={repoHref(repo)}>{repo.repo}</a>
+				{
+					crumbs.map((c) => (
+						<>
+							<span aria-hidden="true">/</span>
+							<a href={c.href}>{c.part}</a>
+						</>
+					))
+				}
+				<span aria-hidden="true">/</span>
+				<h1>{name}</h1>
+				<button
+					type="button"
+					class="gf-copy-path"
+					data-copy={file.path}
+					aria-label="Copy path"
+					title="Copy path">
+					<GitIcon name="copy" size={14} />
+				</button>
+			</nav>
+			{
+				file.changed && (
+					<p class="gf-changed">
+						<GitIcon name="commit" size={15} />
+						Last changed in
+						<a href={historyHref(repo)}>
+							<code>{shortSha(file.changed.sha)}</code>
+						</a>
+						on <time datetime={file.changed.date}>{day(file.changed.date)}</time>
+					</p>
+				)
+			}
+		</header>
+
+		<section class="gf-view" data-view={preview ? 'preview' : 'code'}>
+			<div class="gf-bar not-content">
+				<div class="gf-bar-l">
+					{
+						preview ? (
+							<div class="gf-seg" role="group" aria-label="View">
+								<button type="button" data-show="preview" aria-pressed="true">
+									Preview
+								</button>
+								<button type="button" data-show="code" aria-pressed="false">
+									Code
+								</button>
+							</div>
+						) : (
+							<GitIcon name={isProto ? 'schema' : 'file'} size={15} />
+						)
+					}
+					<span class="gf-stats">
+						{lines} {lines === 1 ? 'line' : 'lines'}
+						<span aria-hidden="true">·</span>
+						{formatSize(file.size)}
+					</span>
+				</div>
+				<div class="gf-actions">
+					{
+						api && (
+							<a class="gf-act" href={api} title="The published schema at its versioned address">
+								<GitIcon name="api" size={15} />
+								<span>API</span>
+							</a>
+						)
+					}
+					<a class="gf-act" href={rawHref(repo, file)}>
+						<GitIcon name="raw" size={15} />
+						<span>Raw</span>
+					</a>
+					<button
+						type="button"
+						class="gf-act"
+						data-copy-from={rawHref(repo, file)}
+						title="Copy file contents">
+						<GitIcon name="copy" size={15} />
+						<span>Copy</span>
+					</button>
+					<button
+						type="button"
+						class="gf-act gf-wrap"
+						data-wrap
+						aria-pressed="false"
+						title="Wrap long lines">
+						<GitIcon name="wrap" size={15} />
+						<span>Wrap</span>
+					</button>
+				</div>
+			</div>
+			{
+				preview && (
+					<div class="gf-preview" set:html={preview} />
+				)
+			}
+			<div class="gf-code not-content" set:html={code} />
+		</section>
+
+		<nav class="gf-pager not-content" aria-label="Neighbouring files">
+			{
+				prev ? (
+					<a href={fileHref(repo, prev)} rel="prev">
+						<GitIcon name="back" size={16} />
+						<span>
+							<small>Previous</small>
+							{prev.path}
+						</span>
+					</a>
+				) : (
+					<span />
+				)
+			}
+			{
+				next && (
+					<a href={fileHref(repo, next)} rel="next" class="gf-next">
+						<span>
+							<small>Next</small>
+							{next.path}
+						</span>
+						<GitIcon name="arrow" size={16} />
+					</a>
+				)
+			}
+		</nav>
+	</div>
+
+	{
+		outline && (
+			<Fragment slot="side">
+				<section class="gx-side-card go">
+					<h2 class="gx-side-title">
+						Package
+					</h2>
+					<button
+						type="button"
+						class="go-pkg"
+						data-copy={outline.pkg ?? ''}
+						title="Copy package name">
+						<GitIcon name="box" size={15} />
+						<span>{outline.pkg ?? '(none)'}</span>
+					</button>
+				</section>
+				{outline.decls.length > 0 && (
+					<section class="gx-side-card go">
+						<h2 class="gx-side-title">
+							Declarations <span>{outline.decls.length}</span>
+						</h2>
+						<ol class="go-decls" data-outline>
+							{outline.decls.map((d) => (
+								<li style={`--d:${d.depth}`} class={`go-${d.kind}`}>
+									<a href={`#L${d.line}`} data-line={d.line}>
+										<abbr class="go-kind" title={d.kind}>
+											{KIND[d.kind]}
+										</abbr>
+										<span>{d.name}</span>
+									</a>
+								</li>
+							))}
+						</ol>
+					</section>
+				)}
+				{(outline.imports.length > 0 || importers.length > 0) && (
+					<section class="gx-side-card go">
+						{outline.imports.length > 0 && (
+							<>
+								<h2 class="gx-side-title">
+									Imports <span>{outline.imports.length}</span>
+								</h2>
+								<ul class="go-files">
+									{outline.imports.map((imp) => {
+										const target = byPath.get(imp.path);
+										return (
+											<li>
+												{target ? (
+													<a href={fileHref(repo, target)} title={imp.path}>
+														{imp.path}
+													</a>
+												) : (
+													<span title="Outside this repository">{imp.path}</span>
+												)}
+											</li>
+										);
+									})}
+								</ul>
+							</>
+						)}
+						{importers.length > 0 && (
+							<>
+								<h2 class="gx-side-title go-gap">
+									Imported by <span>{importers.length}</span>
+								</h2>
+								<ul class="go-files">
+									{importers.map((f) => (
+										<li>
+											<a href={fileHref(repo, f)} title={f.path}>
+												{f.path}
+											</a>
+										</li>
+									))}
+								</ul>
+							</>
+						)}
+					</section>
+				)}
+			</Fragment>
+		)
+	}
+</RepoShell>
+
+<script>
+	const KEY = 'git-wrap';
+	const view = document.querySelector<HTMLElement>('.gf-view');
+	const wrap = document.querySelector<HTMLButtonElement>('[data-wrap]');
+	const setWrap = (on: boolean) => {
+		view?.classList.toggle('is-wrapped', on);
+		wrap?.setAttribute('aria-pressed', String(on));
+	};
+	try {
+		setWrap(localStorage.getItem(KEY) === '1');
+	} catch {}
+	wrap?.addEventListener('click', () => {
+		const on = !view!.classList.contains('is-wrapped');
+		setWrap(on);
+		try {
+			localStorage.setItem(KEY, on ? '1' : '0');
+		} catch {}
+	});
+
+	document.querySelectorAll<HTMLButtonElement>('[data-show]').forEach((b) =>
+		b.addEventListener('click', () => {
+			view!.dataset.view = b.dataset.show;
+			document
+				.querySelectorAll('[data-show]')
+				.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+		}),
+	);
+	// A line link lands on the code even when the page opened on the preview.
+	if (/^#L\d+$/.test(location.hash) && view?.dataset.view === 'preview') {
+		document.querySelector<HTMLButtonElement>('[data-show="code"]')?.click();
+		document.querySelector(location.hash)?.scrollIntoView();
+	}
+
+	// The outline follows the reader: the declaration whose line was last
+	// scrolled past is the one marked.
+	const outline = document.querySelector<HTMLElement>('[data-outline]');
+	if (outline) {
+		const links = [...outline.querySelectorAll<HTMLAnchorElement>('a[data-line]')];
+		const rows = links.map((a) => document.getElementById(`L${a.dataset.line}`)!);
+		let ticking = false;
+		const mark = () => {
+			ticking = false;
+			const top = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sl-nav-height')) || 64) + 24;
+			let at = -1;
+			rows.forEach((r, i) => {
+				if (r && r.getBoundingClientRect().top <= top) at = i;
+			});
+			links.forEach((a, i) => a.classList.toggle('is-here', i === at));
+		};
+		addEventListener(
+			'scroll',
+			() => {
+				if (!ticking) (ticking = true), requestAnimationFrame(mark);
+			},
+			{ passive: true },
+		);
+		mark();
+	}
+</script>
+
+<style>
+	.gf-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem 1rem;
+		margin-bottom: 1rem;
+	}
+	.gf-path {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.25rem 0.375rem;
+		min-width: 0;
+		font-size: 1rem;
+	}
+	.gf-path a {
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+	}
+	.gf-path a:hover {
+		text-decoration: underline;
+	}
+	.gf-path span {
+		color: var(--sl-color-gray-4);
+	}
+	.gf-path h1 {
+		margin: 0;
+		color: var(--sl-color-white);
+		font-family: inherit;
+		font-size: inherit;
+		font-weight: 700;
+		line-height: 1.4;
+		overflow-wrap: anywhere;
+	}
+	.gf-copy-path {
+		display: inline-grid;
+		place-items: center;
+		width: 1.75rem;
+		height: 1.75rem;
+		border: 0;
+		border-radius: 0.375rem;
+		background: transparent;
+		color: var(--sl-color-gray-3);
+		cursor: pointer;
+	}
+	.gf-copy-path:hover {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+	.gf-changed {
+		display: flex;
+		align-items: center;
+		gap: 0.375rem;
+		margin: 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gf-changed a {
+		color: inherit;
+	}
+	.gf-changed code {
+		padding: 0.0625rem 0.375rem;
+		border-radius: 0.375rem;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+		font-size: 0.75rem;
+	}
+
+	.gf-view {
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+	}
+	.gf-bar {
+		position: sticky;
+		top: var(--sl-nav-height, 4rem);
+		z-index: 5;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		min-height: 2.875rem;
+		padding: 0.375rem 0.5rem 0.375rem 1rem;
+		border-bottom: 1px solid var(--gx-line);
+		border-radius: 0.75rem 0.75rem 0 0;
+		background: var(--sl-color-bg-nav);
+	}
+	.gf-bar-l {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-width: 0;
+		color: var(--sl-color-gray-3);
+	}
+	.gf-stats {
+		display: flex;
+		gap: 0.375rem;
+		color: var(--sl-color-gray-2);
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+	.gf-seg {
+		display: inline-flex;
+		padding: 0.125rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.5rem;
+		background: var(--sl-color-bg);
+	}
+	.gf-seg button {
+		padding: 0.25rem 0.625rem;
+		border: 0;
+		border-radius: 0.375rem;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.gf-seg button[aria-pressed='true'] {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+	.gf-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.25rem;
+	}
+	.gf-act {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2rem;
+		padding: 0 0.625rem;
+		border: 1px solid transparent;
+		border-radius: 0.5rem;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font-size: 0.8125rem;
+		font-weight: 500;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.gf-act:hover {
+		border-color: var(--gx-line);
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+	.gf-act:focus-visible,
+	.gf-seg button:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 1px;
+	}
+	.gf-wrap[aria-pressed='true'] {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+
+	/* Starlight spaces sibling blocks in content; these sit flush in one card. */
+	.gf-view > .gf-code,
+	.gf-view > .gf-preview {
+		margin-top: 0;
+	}
+	.gf-preview {
+		padding: 0.5rem 1.5rem 1.5rem;
+		overflow-wrap: anywhere;
+	}
+	.gf-view[data-view='preview'] .gf-code,
+	.gf-view[data-view='code'] .gf-preview {
+		display: none;
+	}
+	.gf-view[data-view='preview'] .gf-wrap {
+		display: none;
+	}
+
+	.gf-code {
+		--gf-num: 4.25rem;
+		border-radius: 0 0 0.75rem 0.75rem;
+		background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+	.gf-code :global(.git-code-pre) {
+		margin: 0;
+		padding: 0.75rem 0;
+		background: transparent;
+		border: 0;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8125rem;
+		line-height: 1.6;
+		tab-size: 4;
+		white-space: pre;
+		counter-reset: none;
+	}
+	.gf-code :global(code) {
+		display: block;
+		min-width: max-content;
+		padding: 0;
+		background: transparent;
+		font: inherit;
+	}
+	.gf-view.is-wrapped .gf-code :global(.git-code-pre) {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.gf-view.is-wrapped .gf-code :global(code) {
+		min-width: 0;
+	}
+	.gf-code :global(.line) {
+		display: inline-block;
+		box-sizing: border-box;
+		width: 100%;
+		padding-inline: var(--gf-num) 1.25rem;
+		text-indent: calc(var(--gf-num) * -1);
+		scroll-margin-top: calc(var(--sl-nav-height, 4rem) + 4rem);
+	}
+	.gf-code :global(.line span) {
+		color: var(--shiki-dark);
+		text-indent: 0;
+	}
+	:global(:root[data-theme='light']) .gf-code :global(.line span) {
+		color: var(--shiki-light);
+	}
+	.gf-code :global(.git-ln) {
+		display: inline-block;
+		width: calc(var(--gf-num) - 1rem);
+		margin-inline-end: 1rem;
+		padding-inline-end: 0.25rem;
+		color: var(--sl-color-gray-4);
+		text-align: end;
+		text-decoration: none;
+		text-indent: 0;
+		user-select: none;
+		font-variant-numeric: tabular-nums;
+	}
+	.gf-code :global(.git-ln::before) {
+		content: attr(data-n);
+	}
+	.gf-code :global(.git-ln:hover) {
+		color: var(--sl-color-white);
+	}
+	.gf-code :global(.line:hover) {
+		background: color-mix(in srgb, var(--sl-color-gray-5) 22%, transparent);
+	}
+	.gf-code :global(.line:target) {
+		background: color-mix(in srgb, var(--sl-color-accent) 18%, transparent);
+		box-shadow: inset 3px 0 0 var(--sl-color-accent);
+	}
+	.gf-code :global(.line:target .git-ln) {
+		color: var(--sl-color-white);
+		font-weight: 700;
+	}
+	.gf-code :global(a.git-ref) {
+		color: inherit;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+	}
+	.gf-code :global(a.git-ref:hover) {
+		text-decoration-color: currentColor;
+		background: color-mix(in srgb, var(--sl-color-accent) 15%, transparent);
+		border-radius: 0.1875rem;
+	}
+
+	.gf-pager {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+		margin-top: 1.5rem;
+	}
+	.gf-pager a {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		min-width: 0;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8125rem;
+		text-decoration: none;
+		transition: border-color 150ms ease;
+	}
+	.gf-pager a:hover {
+		border-color: var(--sl-color-accent);
+	}
+	.gf-pager a > span {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.gf-pager small {
+		color: var(--sl-color-gray-3);
+		font-family: var(--sl-font);
+		font-size: 0.75rem;
+	}
+	.gf-pager :global(.git-icon) {
+		color: var(--sl-color-gray-3);
+	}
+	.gf-next {
+		grid-column: 2;
+		justify-content: flex-end;
+		text-align: end;
+	}
+
+	.go-pkg {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		width: 100%;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-align: start;
+		cursor: copy;
+		overflow-wrap: anywhere;
+	}
+	.go-pkg :global(.git-icon) {
+		color: var(--sl-color-text-accent);
+	}
+	.go :global(.gx-side-title span) {
+		font-weight: 600;
+		color: var(--sl-color-gray-4);
+	}
+	.go-gap {
+		margin-top: 1rem !important;
+	}
+	.go-decls,
+	.go-files {
+		margin: 0 -0.5rem;
+		padding: 0;
+		list-style: none;
+	}
+	.go-decls li,
+	.go-files li {
+		margin: 0;
+	}
+	.go-decls a {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.25rem 0.5rem 0.25rem calc(0.5rem + var(--d) * 0.875rem);
+		border-radius: 0.375rem;
+		color: var(--sl-color-gray-2);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+		text-decoration: none;
+	}
+	.go-decls a span {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.go-decls a:hover {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+	.go-decls a.is-here {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-white);
+	}
+	.go-kind {
+		flex: none;
+		display: inline-grid;
+		place-items: center;
+		width: 1.125rem;
+		height: 1.125rem;
+		border-radius: 0.25rem;
+		font-family: var(--sl-font);
+		font-size: 0.625rem;
+		font-weight: 700;
+		text-decoration: none;
+		background: color-mix(in srgb, var(--k) 18%, transparent);
+		color: var(--k);
+	}
+	.go-message {
+		--k: var(--sl-color-blue, #60a5fa);
+	}
+	.go-enum {
+		--k: var(--sl-color-orange, #fb923c);
+	}
+	.go-service {
+		--k: var(--sl-color-green, #4ade80);
+	}
+	.go-rpc {
+		--k: var(--sl-color-purple, #c084fc);
+	}
+	.go-oneof {
+		--k: var(--sl-color-gray-3);
+	}
+	.go-files a,
+	.go-files span {
+		display: block;
+		padding: 0.25rem 0.5rem;
+		border-radius: 0.375rem;
+		color: var(--sl-color-gray-2);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.71875rem;
+		text-decoration: none;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.go-files span {
+		color: var(--sl-color-gray-4);
+	}
+	.go-files a:hover {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+
+	@media (max-width: 40rem) {
+		.gf-act span {
+			display: none;
+		}
+		.gf-act {
+			padding: 0 0.5rem;
+		}
+		.gf-bar {
+			padding-inline-start: 0.75rem;
+		}
+		.gf-code {
+			--gf-num: 3rem;
+		}
+		.gf-code :global(.git-code-pre) {
+			font-size: 0.75rem;
+		}
+		.gf-pager {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.gf-next {
+			grid-column: 1;
+		}
+		.gf-preview {
+			padding-inline: 1rem;
+		}
+	}
+</style>

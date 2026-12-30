@@ -1,0 +1,61 @@
+---
+title: Oxidized Copper Lantern
+template: splash
+description: |
+    Minecraft Oxidized Copper Lantern: vanilla 1.21.11 block record.
+sidebar:
+    label: Oxidized Copper Lantern
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 852
+    ref: oxidized_copper_lantern
+    slug: oxidized-copper-lantern
+    content_rev: 1
+    display_name: Oxidized Copper Lantern
+    material: metal
+    hardness: 3.5
+    blast_resistance: 3.5
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 15
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: oxidized_copper_lantern
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The oxidized copper lantern is a lantern with a green flame, fully aged, wearing a teal finish covered in green spots. It shines at light level 15, sits on the ground or hangs from a ceiling, and meets copper chains seamlessly. This is the final stage, so it will not change further. A lightning strike or an axe can strip oxidation off it.
+        lore: |
+            Fully teal, it has gone as far as copper goes.
+    faq:
+        -   question: How do I get an oxidized copper lantern?
+            answer: |
+                Craft a plain copper lantern from a copper torch ringed by eight copper nuggets, then let it oxidize to the oxidized stage.
+        -   question: Is an oxidized copper lantern dimmer than a new one?
+            answer: |
+                No. Unlike copper bulbs, a lantern keeps light level 15 at every oxidation stage.
+        -   question: What else does an oxidized copper lantern do besides give light?
+            answer: |
+                It melts snow layers within 2 blocks and ice within 3 blocks.
+        -   question: How do I place or mine an oxidized copper lantern?
+            answer: |
+                Set it on a block or hang it below one. Any tool breaks it, a pickaxe fastest, and it drops itself if its support goes or a piston pushes into it.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -1,0 +1,73 @@
+---
+title: Parrot
+template: splash
+description: |
+    Minecraft Parrot: vanilla 1.21.11 mob record.
+sidebar:
+    label: Parrot
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 98
+    ref: parrot
+    slug: parrot
+    display_name: Parrot
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 6
+        max: 6
+    movement_speed: 0.2
+    width: 0.5
+    height: 0.9
+    spawn_biomes:
+        - jungle
+        - bamboo_jungle
+    spawn_egg: parrot_spawn_egg
+    drops:
+        -   ref: feather
+            count:
+                min: 1
+                max: 2
+    usable_items:
+        - wheat_seeds
+        - beetroot_seeds
+        - melon_seeds
+        - pumpkin_seeds
+        - torchflower_seeds
+        - pitcher_pod
+        - cookie
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            Parrots are small, colourful birds found in jungles and bamboo jungles. They come in several feather colours and fly around the treetops, landing often to rest. Toss seeds to tame one, and it will follow you, perch on your shoulder and imitate the sounds of nearby monsters, which makes it a handy early warning. Cookies are a trap: they kill a parrot outright.
+        lore: |
+            A bright little spy that repeats whatever is sneaking up on you.
+    faq:
+        -   question: Where do I find parrots?
+            answer: |
+                Parrots live in jungle and bamboo jungle biomes, often flying among the trees or resting above logs and leaves.
+        -   question: How do I tame a parrot?
+            answer: |
+                Hold seeds such as wheat seeds, beetroot seeds, melon seeds, pumpkin seeds, torchflower seeds or a pitcher pod, and feed them to the parrot. It may take a few tries before it is tamed.
+        -   question: Can I breed parrots?
+            answer: |
+                No. Parrots cannot be bred, so the only way to get one is to find and tame a wild one.
+        -   question: Why did my parrot die after I fed it a cookie?
+            answer: |
+                Cookies are poisonous to parrots and will kill them. Only ever use seeds to tame them.
+    wiki:
+        url: https://minecraft.wiki/w/Parrot?oldid=3305384
+        revision_id: 3305384
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -36,7 +36,7 @@ import {
 } from '@astrojs/starlight/components';
 
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <StockLeaf data={frontmatter.stock} lede={frontmatter.description?.trim()}>
 
@@ -248,6 +248,6 @@ Alliant Energy offers investors exposure to the regulated utility sector with cl
 - **Renewable Development**: Progress on wind and solar project development
 - **Regulatory Outcomes**: Rate case decisions and regulatory support for investments
 
-<Giscus />
+<ForumDiscuss />
 
 </StockLeaf>

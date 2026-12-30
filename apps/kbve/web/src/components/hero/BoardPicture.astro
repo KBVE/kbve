@@ -1,0 +1,254 @@
+---
+import type { Crate, Fleet, Tier } from './stackFacts';
+
+export type Picture =
+	| { kind: 'tiers'; tiers: Tier[] }
+	| { kind: 'crates'; crates: Crate[] }
+	| { kind: 'plugins'; plugins: string[] }
+	| { kind: 'fleets'; fleets: Fleet[] }
+	| { kind: 'replicas'; instances: number };
+
+interface Props {
+	picture: Picture;
+}
+
+const { picture } = Astro.props;
+const wide = picture.kind === 'crates' || picture.kind === 'fleets';
+
+const TIER_ROWS = 4;
+const CRATE_ROWS = 12;
+
+const tiers = (() => {
+	if (picture.kind !== 'tiers') return [];
+	const top = picture.tiers.slice(0, TIER_ROWS);
+	const rest = picture.tiers.slice(TIER_ROWS).reduce((n, t) => n + t.count, 0);
+	return rest ? [...top, { tier: 'other', label: 'Everything else', count: rest }] : top;
+})();
+const tierMax = Math.max(1, ...tiers.map((t) => t.count));
+// Derive crates ride with their parent; listing both spends a row on one crate.
+const shownCrates =
+	picture.kind === 'crates'
+		? picture.crates.filter((c) => !c.name.endsWith('-derive')).slice(0, CRATE_ROWS)
+		: [];
+---
+
+<div class:list={['bp', wide ? 'bp--side' : 'bp--inline']}>
+	{
+		picture.kind === 'tiers' && (
+			<ol class="bp-tiers" aria-label="Projects by tier">
+				{tiers.map((t) => (
+					<li style={`--share: ${(t.count / tierMax).toFixed(3)}`}>
+						<span class="bp-tiers__label">{t.label}</span>
+						<span class="bp-tiers__n">{t.count}</span>
+						<span class="bp-tiers__bar" aria-hidden="true" />
+					</li>
+				))}
+			</ol>
+		)
+	}
+	{
+		picture.kind === 'crates' && (
+			<>
+				<ul class="bp-rows bp-rows--two" aria-label="Crates and their versions">
+					{shownCrates.map((c) => (
+						<li>
+							<span class="bp-rows__name">{c.name}</span>
+							<span class="bp-rows__v">{c.version}</span>
+						</li>
+					))}
+				</ul>
+				{picture.crates.length > shownCrates.length && (
+					<p class="bp-more">and {picture.crates.length - shownCrates.length} more</p>
+				)}
+			</>
+		)
+	}
+	{
+		picture.kind === 'plugins' && (
+			<ul class="bp-words" aria-label="Plugins">
+				{picture.plugins.map((p) => (
+					<li>{p}</li>
+				))}
+			</ul>
+		)
+	}
+	{
+		picture.kind === 'fleets' && (
+			<ul class="bp-rows" aria-label="Fleets and the server version each runs">
+				{picture.fleets.map((f) => (
+					<li>
+						<span class="bp-rows__name">{f.name}</span>
+						<span class="bp-rows__v">{f.version ?? 'on ROWS'}</span>
+					</li>
+				))}
+			</ul>
+		)
+	}
+	{
+		picture.kind === 'replicas' && (
+			<ol class="bp-nodes" aria-label={`One primary and ${picture.instances - 1} replicas`}>
+				{Array.from({ length: picture.instances }, (_, i) => (
+					<li class:list={['bp-nodes__node', i === 0 && 'bp-nodes__node--primary']}>
+						{i === 0 ? 'primary' : 'replica'}
+					</li>
+				))}
+			</ol>
+		)
+	}
+</div>
+
+<style>
+	.bp {
+		position: relative;
+		font-size: 0.75rem;
+		color: var(--sl-color-gray-3);
+	}
+
+	.bp ol,
+	.bp ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* Inline pictures fill the gap between a narrow card's figure and its
+	   title; on a phone that gap is gone and so are they. */
+	.bp--inline {
+		display: none;
+		margin-bottom: auto;
+		padding-bottom: 1.25rem;
+	}
+
+	@media (min-width: 640px) {
+		.bp--inline {
+			display: block;
+		}
+	}
+
+	/* Side pictures sit in a wide card's empty right half, as the globe does. */
+	.bp--side {
+		display: none;
+	}
+
+	@media (min-width: 68rem) {
+		.bp--side {
+			display: block;
+			position: absolute;
+			top: 50%;
+			right: 1.5rem;
+			width: min(13rem, calc(100% - 32rem));
+			transform: translateY(-50%);
+		}
+
+		.bp-rows--two .bp-rows__v {
+			display: none;
+		}
+	}
+
+	@media (min-width: 80rem) {
+		.bp--side {
+			right: 4.5rem;
+			width: 17.5rem;
+		}
+
+		.bp-rows--two .bp-rows__v {
+			display: inline;
+		}
+	}
+
+	.bp-tiers {
+		display: grid;
+		gap: 0.375rem;
+	}
+
+	.bp-tiers li {
+		display: grid;
+		grid-template-columns: 6.5rem minmax(0, 1fr) 1.75rem;
+		align-items: center;
+		gap: 0.75rem;
+	}
+
+	.bp-tiers__n {
+		order: 1;
+		text-align: end;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-white);
+	}
+
+	.bp-tiers__bar {
+		height: 3px;
+		background: linear-gradient(
+			to right,
+			var(--sl-color-accent-high) calc(var(--share) * 100%),
+			var(--bento-hairline) 0
+		);
+	}
+
+	.bp-rows {
+		display: grid;
+	}
+
+	.bp-rows--two {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 1.25rem;
+	}
+
+	.bp-rows li {
+		display: flex;
+		justify-content: space-between;
+		gap: 0.75rem;
+		padding: 0.25rem 0;
+		border-bottom: 1px solid var(--bento-hairline);
+	}
+
+	.bp-rows__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		color: var(--sl-color-gray-2);
+	}
+
+	.bp-rows__v {
+		font-family: var(--sl-font-mono);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.bp-more {
+		margin: 0.5rem 0 0;
+	}
+
+	.bp-words {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		color: var(--sl-color-gray-2);
+	}
+
+	.bp-nodes {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.bp-nodes__node {
+		position: relative;
+		padding: 0.5rem 0;
+		border: 1px solid var(--bento-hairline-strong);
+		text-align: center;
+	}
+
+	/* The line from each replica back to the one it streams from. */
+	.bp-nodes__node + .bp-nodes__node::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		right: 100%;
+		width: 0.75rem;
+		border-top: 1px dashed var(--bento-hairline-strong);
+	}
+
+	.bp-nodes__node--primary {
+		border-color: var(--sl-color-accent-high);
+		color: var(--sl-color-white);
+	}
+</style>

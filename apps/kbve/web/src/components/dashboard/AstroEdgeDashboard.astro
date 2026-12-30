@@ -1,0 +1,57 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { DASH, TILES } from './edgeView';
+import './grafanaDashboard.css';
+import './storageDashboard.css';
+import './edgeDashboard.css';
+---
+
+<section class="gf st ed not-content" data-edge data-ed-view="loading" aria-label="Edge functions">
+	<header class="gf__header">
+		<div>
+			<h1 class="gf__title">
+				<span class="gf__title-icon" set:html={iconMarkup('zap', { size: 22 })} />
+				Edge functions
+			</h1>
+			<p class="gf__subtitle">Every Supabase edge function, checked through the site proxy and directly.</p>
+		</div>
+		<div class="gf__toolbar" data-ed-only="ready">
+			<span class="gf__updated" data-ed-updated>{DASH}</span>
+			<button type="button" class="gf__refresh" data-ed-refresh aria-label="Check again" disabled set:html={iconMarkup('loader', { size: 14 })} />
+		</div>
+	</header>
+
+	<DashGate only="data-ed-only" noun="edge functions" refusedBy="The edge proxy" />
+
+	<div class="gf__ready" data-ed-only="ready">
+		<div class="st__tiles">
+			{
+				TILES.map((t) => (
+					<div class="st-tile" data-ed-tile={t.id} data-tone="muted">
+						<span class="st-tile__label">{t.label}</span>
+						<span class="st-tile__value" data-v>
+							{DASH}
+						</span>
+					</div>
+				))
+			}
+		</div>
+
+		<section class="gf-alerts st-panel" aria-label="Functions">
+			<header class="gf-alerts__head">
+				<h2 class="gf-alerts__title">
+					<span set:html={iconMarkup('zap', { size: 16 })} />
+					Functions
+				</h2>
+				<p class="gf__muted ed-legend">Proxy: through kbve.com with your session. Direct: straight to Supabase.</p>
+			</header>
+			<ul class="gf-alerts__list ed-fns" data-ed-fns data-sk></ul>
+			<p class="gf-alerts__empty" data-ed-empty hidden></p>
+		</section>
+	</div>
+</section>
+
+<script>
+	void import('./edgeMount');
+</script>

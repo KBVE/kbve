@@ -1,0 +1,58 @@
+---
+title: Allay
+template: splash
+description: |
+    Minecraft Allay: vanilla 1.21.11 mob record.
+sidebar:
+    label: Allay
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 2
+    ref: allay
+    slug: allay
+    display_name: Allay
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 20
+        max: 20
+    movement_speed: 0.4
+    width: 0.35
+    height: 0.6
+    spawn_egg: allay_spawn_egg
+    usable_items:
+        - amethyst_shard
+        - lead
+        - name_tag
+    about:
+        description: |
+            The allay is a small, glowing flyer that never attacks anything. Give it an item and it follows you, gathering dropped copies of that item and bringing them back to you. It can also be drawn to a nearby note block and deliver there instead. Allays are found caged near pillager outposts and inside woodland mansions, and a dancing allay can be duplicated.
+        lore: |
+            A glowing little errand-runner that treasures whatever you do.
+    faq:
+        -   question: How do I get an allay to collect items for me?
+            answer: |
+                Hold the item you want and use it on the allay. It then follows you and hunts for dropped items of the same kind, returning them to you.
+        -   question: How do I make more allays?
+            answer: |
+                Give an amethyst shard to an allay while it is dancing to a jukebox that is playing a music disc. It splits into two, and the shard is used up.
+        -   question: Where do allays come from?
+            answer: |
+                They only appear when the world is generated, in dark oak cages near pillager outposts and in cells inside woodland mansions. After that, duplication is the way to get more.
+        -   question: Can an allay be leashed or renamed?
+            answer: |
+                Yes, you can tether it with a lead, and a named name tag renames it as usual. Note that a named name tag cannot be handed to it as an item.
+    wiki:
+        url: https://minecraft.wiki/w/Allay?oldid=3288263
+        revision_id: 3288263
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

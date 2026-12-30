@@ -1,0 +1,78 @@
+---
+title: Cave Spider
+template: splash
+description: |
+    Minecraft Cave Spider: vanilla 1.21.11 mob record.
+sidebar:
+    label: Cave Spider
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 22
+    ref: cave_spider
+    slug: cave-spider
+    display_name: Cave Spider
+    kind: neutral
+    behavior: Neutral (if light level 12 or above) Hostile (if light level 11 or below)
+    max_health:
+        min: 12
+        max: 12
+    attacks:
+        -   kind: melee
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    movement_speed: 0.3
+    width: 0.7
+    height: 0.5
+    spawn_egg: cave_spider_spawn_egg
+    drops:
+        -   ref: string
+            count:
+                min: 0
+                max: 2
+        -   ref: spider_eye
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player
+    tags:
+        - monster
+        - arthropod
+    about:
+        description: |
+            The cave spider is a smaller, weaker cousin of the spider that comes only from spawners, such as those in abandoned mineshafts and trial chambers. Its bite poisons you on Normal and Hard, and it can squeeze through very narrow gaps. It is neutral in bright light but hostile in the dark. It drops string and sometimes a spider eye.
+        lore: |
+            Small enough to crawl anywhere, mean enough to make it count.
+    faq:
+        -   question: Where do cave spiders spawn?
+            answer: |
+                From monster spawners in abandoned mineshafts, which sit among cobwebs, and from trial spawners in trial chambers. They do not spawn naturally anywhere else.
+        -   question: How do I deal with the poison?
+            answer: |
+                It only applies on Normal and Hard, and poison never takes your last half heart. Keep your health up and kill the spawner's spiders quickly.
+        -   question: What do cave spiders drop?
+            answer: |
+                Up to two pieces of string, and sometimes a spider eye when a player kills them.
+        -   question: Are cave spiders always hostile?
+            answer: |
+                No. They are neutral in bright light, but once a cave spider turns hostile, the light level no longer calms it.
+    wiki:
+        url: https://minecraft.wiki/w/Cave_Spider?oldid=3298936
+        revision_id: 3298936
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

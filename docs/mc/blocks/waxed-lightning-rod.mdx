@@ -1,0 +1,61 @@
+---
+title: Waxed Lightning Rod
+template: splash
+description: |
+    Minecraft Waxed Lightning Rod: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Lightning Rod
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1099
+    ref: waxed_lightning_rod
+    slug: waxed-lightning-rod
+    content_rev: 1
+    display_name: Waxed Lightning Rod
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_lightning_rod
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The waxed lightning rod pulls nearby lightning strikes to itself and emits a redstone signal when hit. Its surface is bright copper. Mining it needs a stone pickaxe or better. Wax keeps it this way, so a strike will not reduce its oxidation.
+        lore: |
+            Sealed in wax, forever as bright as the day it was made.
+    faq:
+        -   question: How do I get a waxed lightning rod?
+            answer: |
+                Put a lightning rod and a honeycomb together in the crafting grid.
+        -   question: How far does a waxed lightning rod reach?
+            answer: |
+                Lightning is redirected from within a 128 block sphere if the rod is the highest block in its column. If several rods are in range, the one nearest the strike takes it.
+        -   question: What happens when a waxed lightning rod is struck?
+            answer: |
+                It gives a level 15 redstone pulse for 8 game ticks (0.4 seconds), and may set fire to the blocks around the air block above it.
+        -   question: Will lightning change a waxed lightning rod?
+            answer: |
+                No. Unlike unwaxed rods, wax stops strikes from reducing its oxidation.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

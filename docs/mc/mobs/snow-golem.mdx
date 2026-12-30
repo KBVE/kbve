@@ -1,0 +1,62 @@
+---
+title: Snow Golem
+template: splash
+description: |
+    Minecraft Snow Golem: vanilla 1.21.11 mob record.
+sidebar:
+    label: Snow Golem
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 121
+    ref: snow_golem
+    slug: snow-golem
+    display_name: Snow Golem
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 4
+        max: 4
+    movement_speed: 0.2
+    width: 0.7
+    height: 1.9
+    spawn_egg: snow_golem_spawn_egg
+    drops:
+        -   ref: snowball
+            count:
+                min: 0
+                max: 15
+    usable_items:
+        - lead
+        - shears
+    about:
+        description: |
+            A little snowman you build from two stacked snow blocks and a carved pumpkin or jack o'lantern. It throws snowballs at nearby monsters and leaves a trail of snow wherever it walks. It is fragile, and rain, water and hot biomes hurt it, so it suits cold areas best. It drops snowballs when it is defeated.
+        lore: |
+            A small guardian that melts to protect you.
+    faq:
+        -   question: How do I make a snow golem?
+            answer: |
+                Stack two snow blocks and put a carved pumpkin or jack o'lantern on top. The pumpkin has to be the last block you place.
+        -   question: What does a snow golem drop?
+            answer: |
+                Snowballs, up to fifteen of them.
+        -   question: Does it fight monsters?
+            answer: |
+                It throws snowballs at nearby monsters. The snowballs do almost no damage, but they provoke the monsters and knock them back. They only hurt blazes.
+        -   question: Can I use shears on it?
+            answer: |
+                Yes. Shears remove its pumpkin head and it drops the pumpkin. A lead can hold it in place.
+    wiki:
+        url: https://minecraft.wiki/w/Snow_Golem?oldid=3308171
+        revision_id: 3308171
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

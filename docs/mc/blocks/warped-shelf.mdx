@@ -1,0 +1,61 @@
+---
+title: Warped Shelf
+template: splash
+description: |
+    Minecraft Warped Shelf: vanilla 1.21.11 block record.
+sidebar:
+    label: Warped Shelf
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 190
+    ref: warped_shelf
+    slug: warped-shelf
+    content_rev: 1
+    display_name: Warped Shelf
+    material: wood
+    hardness: 2
+    blast_resistance: 3
+    best_tool: axe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: warped_shelf
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - axe_mineable
+    about:
+        description: |
+            The Warped Shelf is a decorative block that stores and displays up to three item stacks on its face. Its recipe takes stripped warped stems. It breaks by hand, but an axe is fastest, and it can be waterlogged. Being Nether wood, it does not burn and cannot fuel a furnace, which sets it apart from the Overworld shelves.
+        lore: |
+            A cool Nether shelf that fire passes over.
+    faq:
+        -   question: How do you craft a Warped Shelf?
+            answer: |
+                Fill the top and bottom rows of a crafting table with stripped warped stems, leaving the middle row empty. That yields six shelves.
+        -   question: Can a Warped Shelf be used as fuel?
+            answer: |
+                No. Nether shelves do not burn and cannot fuel a furnace, unlike the Overworld wood shelves.
+        -   question: What does a Warped Shelf do under a note block?
+            answer: |
+                Placed beneath a note block, any shelf makes it play a bass sound.
+        -   question: How does redstone affect a Warped Shelf?
+            answer: |
+                Powered, it swaps three of your hotbar slots at once, the three rightmost. Up to three powered shelves side by side link up for 6 or 9 slots, and it does not matter which one you use. Shelves on the left get priority when linking.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

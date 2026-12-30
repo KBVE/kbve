@@ -549,7 +549,8 @@ This crate is a user-friendly, easy-to-integrate, immediate-mode GUI library des
 <BentoProse id="bevy" eyebrow="Game engine" heading="Bevy">
 
 Bevy is a data-driven game engine built in Rust, using an Entity Component System (ECS) architecture.
-The KBVE isometric game (`apps/arcade/isometric`) runs on Bevy 0.18 with WGPU as its rendering backend, targeting both native desktop (via Tauri) and WebAssembly (WebGPU).
+The notes below describe the KBVE isometric game, since retired: it ran on Bevy 0.18 with WGPU as its rendering backend, targeting both native desktop (via Tauri) and WebAssembly (WebGPU).
+Its source is not in the monorepo.
 
 ### WGPU Rendering Pipeline
 
@@ -794,8 +795,7 @@ Whether you're building complex systems or optimizing performance, Q is your go-
 
 ### Q Mac
 
-To build the crate on the mac, we have three options, the first is through the Nx monorepo command: `moon run q:build-mac`!
-The other option would be to run a [docker](/application/docker/) image to do the build process and the final option would be a [git workflow](/application/git/), more on those two later on.
+To build the crate on the mac, run `moon run q:build`.
 
 </BentoProse>
 
@@ -831,42 +831,20 @@ Askama then picks up that HTML file as a template and compiles it into type-chec
 Askama templates are compiled at **Rust build time**, not runtime.
 This means the Astro build output **must exist** before `cargo build` runs.
 
-**Local development:**
-```shell
-# 1. Build Astro first
-moon run astro-memes:build
+The profile service (`services/api/profile`) shows the pattern. It commits a stub of each template, so it builds and tests on its own, and its image build lays the site's real output over the stubs:
 
-# 2. Copy the askama page output into Rust's template directory
-cp dist/apps/astro-memes/askama/meme/index.html \
-   apps/memes/axum-memes/templates/askama/meme.html
-
-# 3. Build Rust (askama compiles the template)
-cargo build --manifest-path apps/memes/axum-memes/Cargo.toml
-```
-
-**Dockerfile (multi-stage):**
 ```dockerfile
-# Stage 1: Build Astro
-FROM node:22-alpine AS astro-build
+# The kbve.com image carries the finished Astro build
+FROM ghcr.io/kbve/kbve/kbve-web:${KBVE_WEB} AS site
+
+FROM ghcr.io/kbve/kbve/base-builder:0.2.8 AS builder
 WORKDIR /app
 COPY . .
-RUN pnpm install && moon run astro-memes:build
-
-# Stage 2: Build Rust (askama needs Astro output)
-FROM rust:1.87 AS rust-build
-WORKDIR /app
-COPY . .
-COPY --from=astro-build /app/dist/apps/astro-memes /app/apps/memes/axum-memes/templates/dist
-RUN cargo build --release --manifest-path apps/memes/axum-memes/Cargo.toml
-
-# Stage 3: Runtime
-FROM debian:bookworm-slim
-COPY --from=rust-build /app/target/release/axum-memes /usr/local/bin/
-COPY --from=astro-build /app/dist/apps/astro-memes /app/templates/dist
-CMD ["axum-memes"]
+COPY --from=site /app/dist/askama/profile/index.html services/api/profile/templates/askama/profile/index.html
+RUN cargo build --release -p kbve-profile
 ```
 
-The Rust build stage receives the Astro output via `COPY --from=astro-build`, ensuring askama can find and compile the templates.
+`KBVE_WEB` pins which site release the templates come from, so a restyled page reaches the service when that pin moves.
 
 #### Creating an Askama-Powered Astro Page
 
@@ -995,22 +973,7 @@ The Rust build stage receives the Astro output via `COPY --from=astro-build`, en
 
 5. **Wire the build pipeline** — ensure Astro builds before Rust.
 
-    In the Nx project config, add a dependency:
-    ```json
-    {
-        "targets": {
-            "build": {
-                "dependsOn": ["astro-memes:build"],
-                "executor": "nx:run-commands",
-                "options": {
-                    "command": "cargo build --release"
-                }
-            }
-        }
-    }
-    ```
-
-    Or in the Dockerfile, use multi-stage builds (see above).
+    Commit a stub template so the crate compiles without the site, then copy the built page over it in the Dockerfile (see above).
 
 </Steps>
 
@@ -1085,9 +1048,10 @@ Askama uses Jinja2-style syntax. Here are the most common patterns used in Astro
 
 | App | Route | Template | Provider |
 |-----|-------|----------|----------|
-| kbve | `/@{username}` | `askama/profile.mdx` | `AskamaProfileProvider.astro` |
-| kbve | `/@{username}` (not found) | — | `AskamaProfileNotFoundProvider.astro` |
-| memes | `/meme/{id}` | `askama/meme.mdx` | `AskamaMemeProvider.astro` |
+| `services/api/profile` | `/@{username}` | `docs/askama/profile.mdx` | `AskamaProfileProvider.astro` |
+| `services/api/profile` | `/@{username}` (not found) | `docs/askama/profile_not_found.mdx` | `AskamaProfileNotFoundProvider.astro` |
+| `services/forum` | `/forum/` | `docs/askama/forum/feed.mdx` | `AskamaForumFeedProvider.astro` |
+| `services/forum` | `/forum/t/{id}/{slug}` | `docs/askama/forum/thread.mdx` | `AskamaForumThreadProvider.astro` |
 
 </BentoProse>
 

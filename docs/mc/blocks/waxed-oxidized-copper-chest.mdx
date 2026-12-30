@@ -1,0 +1,61 @@
+---
+title: Waxed Oxidized Copper Chest
+template: splash
+description: |
+    Minecraft Waxed Oxidized Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Oxidized Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1086
+    ref: waxed_oxidized_copper_chest
+    slug: waxed-oxidized-copper-chest
+    content_rev: 1
+    display_name: Waxed Oxidized Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_oxidized_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Oxidized Copper Chest is a fully aged teal chest with wax over it. Oxidation had already run its course before the wax went on. It holds 27 slots, or 54 joined to another copper chest, and needs a stone pickaxe or better to drop whole.
+        lore: |
+            Teal and sealed, the end of the weathering.
+    faq:
+        -   question: How do I get a Waxed Oxidized Copper Chest?
+            answer: |
+                Use honeycomb on an oxidized copper chest.
+        -   question: Does the wax change anything visible?
+            answer: |
+                No. It looks the same as an unwaxed oxidized chest. The difference is that honeycomb marks it as waxed, which matters when it merges with other chests.
+        -   question: Can it be moved by a piston?
+            answer: |
+                No. Copper chests cannot be pushed or pulled by pistons in Java.
+        -   question: Can it merge with a fresher chest?
+            answer: |
+                Yes. The large chest takes the fresher chest's oxidation level and is unwaxed if the other half is.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

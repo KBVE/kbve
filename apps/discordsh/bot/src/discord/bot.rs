@@ -379,7 +379,7 @@ pub async fn start(app_state: Arc<AppState>) -> Result<()> {
         .framework(framework)
         .await?;
 
-    // Store shard manager so HTTP endpoints can trigger shutdown/restart
+    // For `/restart` and the status restart button; the health server has no mutating route.
     *app_state.shard_manager.write().await = Some(client.shard_manager.clone());
 
     // Start with the appropriate sharding mode.

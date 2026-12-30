@@ -1,0 +1,64 @@
+---
+import { getCollection } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+
+const rows = (await getCollection('dialoguedb')).sort((a, b) =>
+	a.data.name.localeCompare(b.data.name),
+);
+
+const description =
+	'The KBVE dialogue database: the conversations characters hold across our games, with who speaks them and every line and choice.';
+
+const hero = {
+	badge: 'kbve dialoguedb · shared catalog',
+	title: 'The KBVE',
+	accent: 'Dialogue Database.',
+	lede: 'The conversations characters hold across our games: who speaks, every line, and where each choice leads.',
+	stats: [
+		{ label: 'Conversations', value: String(rows.length), icon: 'message' },
+	],
+	ctas: [
+		{ label: 'Browse the catalog', href: '#features', primary: true },
+		{ label: 'JSON', href: '/api/registry/dialoguedb.json' },
+	],
+	features_eyebrow: 'Every conversation',
+	features_heading: 'Conversations',
+	features: rows.map(({ id, data }) => ({
+		title: data.name,
+		body: data.description ?? '',
+		icon: 'forum',
+		href: `/dialoguedb/${id}/`,
+	})),
+	related: [
+		{
+			href: '/npcdb/',
+			title: 'NPC Database',
+			copy: 'The people and creatures that hold these conversations.',
+			icon: 'database',
+		},
+		{
+			href: '/questdb/',
+			title: 'Quest Database',
+			copy: 'The quests they are given and finished in.',
+			icon: 'route',
+		},
+	],
+	theme: { accent: '#f59e0b', accent2: '#fbbf24' },
+};
+---
+
+<StarlightPage
+	frontmatter={{
+		title: 'Dialogue Database',
+		description,
+		template: 'splash',
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}>
+	<BentoDoc data={hero} class="dialogue-hub" />
+</StarlightPage>

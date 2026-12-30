@@ -97,7 +97,7 @@ bento:
 
 import { Aside, Steps, FileTree } from '@astrojs/starlight/components';
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 import SpriteSheetBaker from '@/components/blender/SpriteSheetBaker.tsx';
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
@@ -154,17 +154,16 @@ Blender is 100% free with no license fees, subscriptions, or royalties. It's lic
 The ARPG iso renderer draws environment props and vehicles as upright screen
 billboards. To turn a 3D model into a prop, we bake a 360° spin into a sprite
 sheet whose frame index maps directly to a facing. The toolchain lives in the
-**kbve python package** (`kbve.sprite`) and runs via `uv` console entrypoints, so it
+**kbve python package** (`kbve.blender`) and runs via `uv` console entrypoints, so it
 can be invoked from anywhere in the repo; the interactive angle finder stays beside
 the arpg assets.
 
 <FileTree>
-- packages/python/kbve/kbve/sprite/
+- packages/kbve-py/kbve/blender/
   - model_sprites.py       `uv run kbve-model-sprites` — Blender baker (OBJ/FBX → sheet)
   - sprite_postprocess.py  `uv run kbve-sprite-postprocess` — ground shadow + stitch
   - skin_variant.py        `uv run kbve-skin-variant` — kill a glow color → "off" skin
-  - ship_footprint.py      `uv run kbve-ship-footprint` — bake ship collision (.ts + .rs)
-- apps/agones/arpg/web/scripts/
+- apps/arpg/web/scripts/
   - preview-model-sprites.html  Three.js angle finder (mirrors the baker's math)
   - gen-bush-sheet.py           Proc bush baker (shelved — bush env parked)
 </FileTree>
@@ -172,7 +171,7 @@ the arpg assets.
 Enable the toolchain (pulls Pillow + numpy, kept off the core install):
 
 ```bash
-uv sync --project packages/python/kbve --extra sprite
+uv sync --project packages/kbve-py --extra blender
 ```
 
 **What it does** — loads a model + skin texture, lays the hull flat on the ground
@@ -214,21 +213,21 @@ a vehicle resting on the iso floor.
    baker command for the heading you pick.
 
    ```bash
-   cd apps/agones/arpg/web/scripts
+   cd apps/arpg/web/scripts
    python3 -m http.server 8765
    # open: http://localhost:8765/preview-model-sprites.html?model=PATH.obj&skin=PATH.jpg
    ```
 
 2. **Bake the sheet** — paste the copied flags. The entrypoint finds Blender and
-   runs it headless (set `BLENDER_BIN` to override discovery):
+   runs it headless (set `BLENDER` to override discovery):
 
    ```bash
-   uv run --project packages/python/kbve kbve-model-sprites -- \
+   uv run --project packages/kbve-py kbve-model-sprites -- \
      --model fighter1.obj --skin idolknight.jpg --out render_flat \
      --frames 16 --res 256 --elev 35 --pitch 90 --yaw-offset 0
    ```
 
-   Equivalent direct form: `blender -b -P packages/python/kbve/kbve/sprite/model_sprites.py -- <flags>`.
+   Equivalent direct form: `blender -b -P packages/kbve-py/kbve/blender/model_sprites.py -- <flags>`.
 
    For a single static "parked" frame: `--frames 1 --yaw-offset <heading>`.
 
@@ -239,15 +238,15 @@ a vehicle resting on the iso floor.
    `dir * frames + f`), so the `EnvDef` reads it as `frames: 8, directions: 16`:
 
    ```bash
-   uv run --project packages/python/kbve kbve-model-sprites -- \
+   uv run --project packages/kbve-py kbve-model-sprites -- \
      --model fighter1.obj --skin idolknight.jpg \
      --out ship_lift --frames 16 --anim-frames 8 --lift 0.6 --res 256 \
      --elev 30 --pitch 90 --yaw-offset 45 --real-shadow
    ```
 
 3. **Wire the prop** — drop `sheet.png` (or a chosen `frame_NN.png`) under
-   `web/public/assets/...` and register an `EnvDef` in
-   `web/src/game/entities/env.ts`. A static prop uses `frames: 1`; a rotatable
+   `apps/arpg/web/public/assets/` and register an `EnvDef` in
+   `apps/arpg/web/src/game/entities/env.ts`. A static prop uses `frames: 1`; a rotatable
    one uses `directions: 16` and the full sheet (row-major: row = facing).
 
 </Steps>
@@ -303,7 +302,7 @@ glow color in the skin and desaturates + darkens it, so e.g. the parked ship's g
 engines read as **off**:
 
 ```bash
-uv run --project packages/python/kbve kbve-skin-variant \
+uv run --project packages/kbve-py kbve-skin-variant \
   --in idolknight.jpg --out idolknight_off.jpg --hue green
 ```
 
@@ -957,56 +956,20 @@ Community and commercial asset libraries:
 
 Blender can be integrated into KBVE workflows for procedural asset generation, batch rendering, and pipeline automation.
 
-### CI/CD Workflow
+### Headless Tools
 
-The KBVE monorepo runs headless Blender through a **router → flow** pair on the self-hosted `mac-blender` runner:
+The `kbve` Python package (`packages/kbve-py`) launches Blender headless through console commands. Run one with `uv run --project packages/kbve-py <command>`:
 
-- [`.github/workflows/ci-blender-router.yml`](.github/workflows/ci-blender-router.yml) — `workflow_dispatch` entry point. Validates inputs, picks the LFS backend (`forgejo` or `azure`), then hands off to the flow.
-- [`.github/workflows/utils-blender-flow.yml`](.github/workflows/utils-blender-flow.yml) — reusable `workflow_call` builder. Pulls the target object from LFS, runs the task on `[self-hosted, macOS, ARM64, mac-blender]`, and uploads artifacts.
+| Command | What it does |
+|---------|--------------|
+| `kbve-model-sprites` | Bakes a model into a [sprite sheet](#sprite-sheet-baker) |
+| `kbve-blender-turntable` | Renders a turntable of a model |
+| `kbve-blender-glb` | Exports a glTF binary |
+| `kbve-blender-vat` | Bakes a looping skinned animation to a vertex animation texture |
+| `kbve-blender-retarget` | Retargets animations onto another rig |
+| `kbve-blender-turf` | Bakes a tiling turf surface to flat maps |
 
-The object lives in external LFS — Forgejo (`git.kbve.com`, via `FORGEJO_USER`/`FORGEJO_TOKEN`) or Azure DevOps (via `AZURE_PAT`). Tag your runner with the `mac-blender` label so only Blender jobs land on it.
-
-**Available tasks:**
-
-- **`validate`** - Check blend file integrity and test headless launch
-- **`render`** - Render single frames or animation ranges with configurable engine/device
-- **`export`** - Export scene or selected objects to FBX, glTF, OBJ, USD, Alembic, STL
-- **`batch-export`** - Export each mesh object as a separate file
-- **`script`** - Run custom Python scripts in headless mode
-
-**Example workflow dispatch:**
-
-```bash
-# Render with Cycles GPU — object pulled from Forgejo LFS
-gh workflow run ci-blender-router.yml \
-  -f task=render \
-  -f app_name=my-project \
-  -f lfs_backend=forgejo \
-  -f object_glob=assets/blender \
-  -f blend_file=assets/blender/scene.blend \
-  -f render_engine=CYCLES \
-  -f render_device=GPU \
-  -f frame_range=1-100 \
-  -f samples=128
-
-# Export all objects as FBX for Unreal — object pulled from Azure DevOps
-gh workflow run ci-blender-router.yml \
-  -f task=batch-export \
-  -f app_name=game-assets \
-  -f lfs_backend=azure \
-  -f external_repo_url=dev.azure.com/kbve/art/_git/props \
-  -f blend_file=external-blender/props.blend \
-  -f export_format=FBX \
-  -f output_path=/tmp/exports
-```
-
-**Automatic Blender installation:**
-
-The workflow automatically installs Blender via Homebrew if not found:
-
-```bash
-brew install --cask blender
-```
+Each finds Blender from `--blender`, then `$BLENDER`, then `PATH`, then the macOS app.
 
 **Supported render engines:**
 
@@ -1026,34 +989,6 @@ brew install --cask blender
 | `USD` | `.usd` | Pixar USD pipeline |
 | `ALEMBIC` | `.abc` | VFX, baked animation |
 | `STL` | `.stl` | 3D printing |
-
-**Pipeline integration:**
-
-The workflow outputs artifacts via `actions/upload-artifact@v7`, which can be consumed by downstream jobs or downloaded manually.
-
-```yaml
-# Example: Render in Blender, then deploy to Unreal
-jobs:
-  render:
-    uses: KBVE/kbve/.github/workflows/utils-blender-flow.yml@dev
-    with:
-      task: render
-      lfs_backend: forgejo
-      object_glob: assets/blender
-      blend_file: assets/blender/environment.blend
-      output_path: /tmp/renders
-    secrets: inherit
-
-  unreal_import:
-    needs: [render]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: blender-project-render
-          path: ./renders
-      # ... import into Unreal via Python/C++ automation
-```
 
 ### Batch Export Script
 
@@ -1088,7 +1023,7 @@ Run via:
 blender -b scene.blend -P batch_export.py
 ```
 
-### Legacy CI Pipeline Example
+### GitHub Actions Example
 
 ```yaml
 # .github/workflows/blender-render.yml
@@ -1196,6 +1131,6 @@ Use Geometry Nodes to procedurally generate assets, then export to Unreal:
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">
-		<Giscus />
+		<ForumDiscuss />
 	</div>
 </section>

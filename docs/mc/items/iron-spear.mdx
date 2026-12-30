@@ -1,0 +1,60 @@
+---
+title: Iron Spear
+template: splash
+description: |
+    Minecraft Iron Spear: vanilla 1.21.11 item record.
+sidebar:
+    label: Iron Spear
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1299
+    ref: iron_spear
+    slug: iron-spear
+    content_rev: 1
+    display_name: Iron Spear
+    category: weapon
+    rarity: common
+    stack_size: 1
+    max_durability: 250
+    tier: iron
+    enchants:
+        allowed:
+            - bane_of_arthropods
+            - fire_aspect
+            - knockback
+            - looting
+            - lunge
+            - mending
+            - sharpness
+            - smite
+            - unbreaking
+            - vanishing_curse
+    tags: []
+    about:
+        description: |
+            The iron spear is the third-best spear, crafted from an iron ingot and two sticks. It jabs for 3 damage, more than stone, and its charge attack hits harder when you move fast, though it swings slower. It has 250 durability. Zombies, husks and zombie villagers sometimes carry one, and it also appears in generated chests.
+        lore: |
+            Honest iron, thrown into the charge.
+    faq:
+        -   question: How do I craft an iron spear?
+            answer: |
+                Place an iron ingot in the top right of the crafting grid, a stick in the middle, and a stick in the bottom left.
+        -   question: Can mobs drop iron spears?
+            answer: |
+                Yes. Zombies, husks and zombie villagers sometimes spawn holding one and drop it with about an 8.5% chance, higher with Looting.
+        -   question: How does it compare with stone and diamond spears?
+            answer: |
+                It deals more damage and lasts longer than stone, with 250 durability, but swings slower. Diamond is stronger again, at 4 damage per jab.
+        -   question: What is the charge attack?
+            answer: |
+                Hold the button to lower the spear forward. The damage depends on your speed, and it knocks riders off their mounts.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

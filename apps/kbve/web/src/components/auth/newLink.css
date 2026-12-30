@@ -1,0 +1,37 @@
+.new-link {
+	padding: clamp(2rem, 6vw, 4.5rem) 0;
+}
+.new-link__frame {
+	display: flex;
+	justify-content: center;
+	padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+.new-link__card {
+	width: min(100%, 28rem);
+	padding: clamp(1.5rem, 4vw, 2.25rem);
+}
+.new-link h2 {
+	margin: 0.5rem 0 0.75rem;
+	font-size: 1.25rem;
+	color: var(--sl-color-white);
+}
+.new-link p {
+	margin: 0 0 0.75rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--sl-color-gray-3);
+}
+.new-link strong {
+	color: var(--sl-color-white);
+}
+.new-link a {
+	color: var(--sl-color-text-accent, var(--sl-color-accent));
+}
+.new-link__captcha {
+	display: flex;
+	justify-content: center;
+	min-height: 78px;
+}
+.new-link [hidden] {
+	display: none;
+}

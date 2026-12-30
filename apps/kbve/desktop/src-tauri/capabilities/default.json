@@ -1,0 +1,19 @@
+{
+	"$schema": "../gen/schemas/desktop-schema.json",
+	"identifier": "default",
+	"description": "Capability for the main window",
+	"windows": ["main"],
+	"permissions": [
+		"core:default",
+		"opener:default",
+		"shell:allow-open",
+		"store:default",
+		"deep-link:default",
+		"os:default",
+		"fs:default",
+		"process:default",
+		"clipboard-manager:default",
+		"global-shortcut:default",
+		"macos-permissions:default"
+	]
+}

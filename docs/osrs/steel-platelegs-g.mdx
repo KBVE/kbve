@@ -1,0 +1,105 @@
+---
+title: Steel platelegs (g) | OSRS Price Data
+template: splash
+description: "Steel platelegs (g) is a F2P legs slot item requiring 5 Defence. High alch: 600 GP, GE limit: 125."
+osrs:
+  id: 20172
+  name: Steel platelegs (g)
+  slug: steel-platelegs-g
+  examine: Steel platelegs with a gold trim.
+  members: false
+  icon: Steel platelegs (g).png
+  value: 1000
+  lowalch: 400
+  highalch: 600
+  limit: 125
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: steel
+    tier: low
+  properties:
+    release_date: "2016-07-06"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 9.071
+    options:
+      - Drop
+    worn_options:
+      - Wear
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: legs
+    weapon_type: null
+    attack_speed: null
+    weight: 9.071
+    requirements:
+      defence: 5
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 17
+      slash: 16
+      crush: 15
+      magic: -4
+      ranged: 16
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: Easy Treasure Trail reward casket
+        quantity: "1"
+        rarity: 1/1404
+  treasure_trail:
+    tier: easy
+    is_reward: true
+    reward_tiers:
+      - easy
+  related_items:
+    - item_name: Steel platelegs
+      slug: steel-platelegs
+      relationship: variant
+      description: Untrimmed base version with identical stats.
+    - item_name: Steel platebody (g)
+      slug: steel-platebody-g
+      relationship: set-piece
+      description: Matching gold-trimmed platebody from the same clue tier.
+    - item_name: Steel plateskirt (g)
+      slug: steel-plateskirt-g
+      relationship: alternative
+      description: Gold-trimmed skirt alternative for the legs slot.
+  about: |-
+    Steel platelegs (g) are a cosmetic gold-trimmed variant of the standard steel platelegs, awarded from easy Treasure Trail caskets. Stats are identical to the untrimmed version and only 5 Defence is required to wear them.
+  market_strategy:
+    notes:
+      - "Supply is gated entirely by easy clue scroll completion."
+      - "Demand is collector and fashionscape driven, not combat driven."
+  trading_tips:
+    - Pick up cheap during clue scroll giveaway events.
+    - List in costume room sets to capture the matching premium.
+  history:
+    - date: "2016-07-06"
+      description: "Released as part of the Treasure Trail Expansion update."
+    - date: "2021-04-21"
+      description: "Ranged attack bonus decreased from -7 to -11."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

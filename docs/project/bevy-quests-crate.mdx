@@ -13,10 +13,10 @@ key: bevy_quests_crate
 pipeline: crates
 package_name: bevy_quests
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_quests
+source_path: crates/bevy_quests
 version_source: docs/project/bevy-quests-crate.mdx
-version_target: packages/rust/bevy/bevy_quests/Cargo.toml
-version_toml: packages/rust/bevy/bevy_quests/version.toml
+version_target: crates/bevy_quests/Cargo.toml
+version_toml: crates/bevy_quests/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -29,9 +29,9 @@ next: false
 jsonld:
     faq:
         - question: What does the bevy_quests crate do?
-          answer: bevy_quests provides proto-driven quest definitions for Bevy games. It compiles questdb.proto into typed Rust structs via prost and wraps them in a searchable QuestDb Bevy resource, so any game can load the same quest registry and query it by slug, ULID, category, or tags.
+          answer: bevy_quests provides proto-driven quest definitions for Bevy games. It re-exports the shared questdb.proto types from kbve-proto and wraps them in a searchable QuestDb Bevy resource, so any game can load the same quest registry and query it by slug, ULID, category, tag, giver NPC, or zone.
         - question: How are quests loaded into a Bevy game?
-          answer: Load from Astro JSON with QuestDb::from_json, from a proto binary with QuestDb::from_bytes, or from decoded proto with QuestDb::from_proto, then insert the resulting QuestDb as a Bevy resource. BevyQuestsPlugin registers an empty QuestDb that games populate during startup.
+          answer: Decode the baked registry with QuestDb::from_bytes (kbve_registry::QUESTDB in the workspace, https://kbve.com/api/registry/questdb.binpb outside it), or load the /api/questdb.json rows with QuestDb::from_json or a decoded proto with QuestDb::from_proto, then insert the resulting QuestDb as a Bevy resource. BevyQuestsPlugin registers an empty QuestDb that games populate during startup.
         - question: Is bevy_quests tied to a specific game?
           answer: No. It is game-agnostic. Any game can load the same proto quest registry, since quest content lives in the shared questdb proto rather than in the crate.
 bento:
@@ -39,16 +39,13 @@ bento:
     title: Proto-driven quests for
     accent: bevy_quests
     lede: >-
-        A game-agnostic quest registry for Bevy — questdb.proto compiled into
-        typed Rust structs and wrapped in a searchable QuestDb resource
-        queryable by slug, ULID, category, or tags.
+        A game-agnostic quest registry for Bevy — the questdb.proto types
+        wrapped in a searchable QuestDb resource queryable by slug, ULID,
+        category, tag, giver NPC, or zone.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_quests
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
+          primary: true
         - label: Features
           href: "#features"
     aside:
@@ -56,8 +53,8 @@ bento:
         title: One proto, every game
         body: >-
             The crate is game-agnostic — any game can load the same proto quest
-            registry and query it by slug, ULID, category, or tags. It backs the
-            KBVE isometric engine's quest data.
+            registry and query it by slug, ULID, category, tag, giver NPC, or zone. Quest rows
+            live in docs/questdb and are baked into one encoded registry.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
         - { label: Edition, value: "2024", icon: gears }
@@ -66,16 +63,19 @@ bento:
     features:
         - title: Proto-driven
           icon: gears
-          body: build.rs compiles questdb.proto into typed Rust structs with prost and prost-build.
+          body: Quest types come from the shared kbve-proto crate rather than a generated copy, so the crate cannot drift from the schema.
         - title: Searchable registry
           icon: database
-          body: QuestDb indexes quests for lookup by slug, ULID, category, or tags.
+          body: QuestDb indexes quests for lookup by slug, ULID, category, tag, giver NPC, or zone, and holds the registry's quest chains.
         - title: Multiple loaders
           icon: expand
-          body: Populate from Astro JSON (from_json), a proto binary (from_bytes), or decoded proto (from_proto).
+          body: Populate from the baked registry bytes (from_bytes), the JSON rows (from_json), or decoded proto (from_proto).
         - title: Bevy plugin
           icon: box
           body: BevyQuestsPlugin registers an empty QuestDb resource for games to fill at startup.
+        - title: Quest journal
+          icon: book
+          body: "Journal tracks a player's quests as played: accept, count objectives (spoken_to, slain, count), choose, turn in, fail, or abandon, and saves by name to a QuestLog that survives new rows in the table."
     usage:
         label: main.rs
         lang: rust
@@ -84,14 +84,13 @@ bento:
             use bevy_quests::{BevyQuestsPlugin, QuestDb};
 
             fn load_quests(mut commands: Commands) {
-                let json = include_str!("path/to/questdb.json");
-                let db = QuestDb::from_json(json).expect("Failed to parse quest JSON");
+                let db = QuestDb::from_bytes(kbve_registry::QUESTDB).expect("the quest registry decodes");
                 commands.insert_resource(db);
             }
     related:
-        - title: Isometric
-          href: /project/isometric
-          copy: The KBVE isometric engine that consumes this quest registry.
+        - title: Bevy NPC Crate
+          href: /project/bevy-npc-crate
+          copy: The NPC registry that quest givers point into.
           icon: gears
         - title: bevy_behavior
           href: /project/bevy-behavior-crate
@@ -102,5 +101,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

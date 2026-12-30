@@ -1,0 +1,114 @@
+---
+title: Splitbark body | OSRS Price Data
+template: splash
+description: "Splitbark body is a members body slot item requiring 40 Defence. High alch: 27,000 GP, GE limit: 70."
+osrs:
+  id: 3387
+  name: Splitbark body
+  slug: splitbark-body
+  examine: Provides good protection.
+  members: true
+  icon: Splitbark body.png
+  value: 45000
+  lowalch: 18000
+  highalch: 27000
+  limit: 70
+  material:
+    type: splitbark
+    tier: mid
+  equipment:
+    slot: body
+    weight: 4.535
+    requirements:
+      magic: 40
+      defence: 40
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 10
+      ranged: -10
+    defence_bonus:
+      stab: 36
+      slash: 26
+      crush: 42
+      magic: 15
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: crafting
+      level: 62
+      xp: 248
+      materials:
+        - item_name: Bark
+          item_id: 3239
+          quantity: 4
+        - item_name: Fine cloth
+          item_id: 3470
+          quantity: 4
+        - item_name: Thread
+          item_id: 1734
+          quantity: 1
+      tools:
+        - Needle
+      product: Splitbark body
+      product_id: 3387
+  drop_table:
+    sources:
+      - source: Chaos Fanatic
+        quantity: "1"
+        rarity: 5/128
+  related_items:
+    - item_id: 3385
+      item_name: Splitbark helm
+      slug: splitbark-helm
+      relationship: set-piece
+      description: Matching helm piece
+    - item_id: 3389
+      item_name: Splitbark legs
+      slug: splitbark-legs
+      relationship: set-piece
+      description: Matching leg piece
+  about: Splitbark body is a hybrid magic and melee chestplate that requires 40 Magic and 40 Defence; it offers substantial stab, slash, crush, and magic defence at the cost of magic attack compared to mystic robes, and is crafted from bark and fine cloth at 62 Crafting.
+  market_strategy:
+    notes:
+      - Chaos Fanatic is a Wilderness boss so drops carry PvP risk
+      - Crafting recipe is material intensive (4 bark + 4 fine cloth)
+      - Niche hybrid and fashionscape demand keeps daily volume low
+  history:
+    - date: "2004-10-18"
+      description: Splitbark body added with the Splitbark armour update.
+    - date: "2004-10-26"
+      description: Graphical update applied.
+    - date: "2006-05-31"
+      description: Inventory sprite rotated.
+  properties:
+    release_date: "2004-10-18"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    weight: 4.535
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+    quest_item: false
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

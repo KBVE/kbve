@@ -1,0 +1,198 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { LOGIN_HREF } from '../dashboard/dashGate';
+import ContractTermsFields from './ContractTermsFields.astro';
+import '../dashboard/bentoDash.css';
+import './marketProfile.css';
+import './market.css';
+import './contract.css';
+
+const STATS = [
+	['total', 'Total'],
+	['fee', 'Arbiter fee'],
+	['settled', 'Milestones settled'],
+	['deadline', 'Deadline to accept'],
+] as const;
+const PARTIES = [
+	['poster', 'Poster'],
+	['taker', 'Taker'],
+	['arbiter', 'Arbiter'],
+] as const;
+---
+
+<div class="bd mkt ct not-content" data-contract-detail data-ct-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="ct-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card ct-hero">
+					<a class="mkt-back" href="/market/contracts/">
+						<span set:html={iconMarkup('back', { size: 16 })} />
+						My contracts
+					</a>
+					<div class="ct-hero__body" data-ct-hero>
+						<h1 class="bento-title ct-title" id="ct-title"><span>Contract</span></h1>
+						<p class="mkt-item__meta ct-hold" aria-hidden="true">Contract <code>00000000-0000-0000-0000-000000000000</code>, terms version 1, proposed 10d ago</p>
+						<div class="mkt-item__tags ct-hold" aria-hidden="true"><span class="bd-pill" data-tone="info">Proposed</span></div>
+						<p class="mkt-item__who ct-hold" aria-hidden="true">You are the poster.</p>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card ct-next" data-ct-only="loading ready">
+					<span class="mkt-closes__label">Next</span>
+					<p class="ct-next__text" data-ct-next>Loading the contract…</p>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" role="status" data-ct-only="error" hidden>
+					<p data-ct-status-text>This contract could not load.</p>
+					<button type="button" class="bd-btn" data-ct-retry>Try again</button>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-ct-only="missing" hidden>
+					<h2>No contract named</h2>
+					<p>This page needs a contract id. Pick one from your contracts.</p>
+					<a class="bento-btn bento-btn--primary" href="/market/contracts/">My contracts</a>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-ct-only="unauthenticated">
+					<h2>Sign in to see this contract</h2>
+					<p>Only its poster, taker and arbiter can read it.</p>
+					<a class="bento-btn bento-btn--primary" href={LOGIN_HREF}>Sign in</a>
+				</div>
+
+				{
+					STATS.map(([k, label]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-ct-only="loading ready">
+							<span class="bento-stat__value bd-stat__value ct-stat" data-ct-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note ct-stat__note" data-ct-stat-note={k}>&nbsp;</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="ct-ms-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="ct-ms-title">
+							<span set:html={iconMarkup('check', { size: 18 })} />
+							Milestones
+						</h2>
+						<p class="bd-head__sub">The taker submits each one; the poster releases it from escrow, less the marketplace fee.</p>
+					</div>
+				</header>
+				<ol class="bento-cell bento-card mk-rows ct-rows" data-ct-ms data-sk></ol>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ct-late" aria-labelledby="ct-parties-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="ct-parties-title">
+							<span set:html={iconMarkup('users', { size: 18 })} />
+							Who has accepted
+						</h2>
+						<p class="bd-head__sub">A change to the terms or the arbiter makes a new version, and each party accepts it again.</p>
+					</div>
+				</header>
+				{
+					PARTIES.map(([k, label]) => (
+						<div class="bento-cell bento-card ct-party" data-ct-party={k}>
+							<div class="ct-party__role">{label}</div>
+							<code class="ct-party__id">…</code>
+							<span class="bd-pill" data-tone="info">…</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ct-late" aria-labelledby="ct-act-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="ct-act-title">
+							<span set:html={iconMarkup('coins', { size: 18 })} />
+							What you can do
+						</h2>
+						<p class="bd-head__sub">Only the steps your part in this contract allows.</p>
+					</div>
+				</header>
+
+				<div class="bento-cell bento-card mkt-act ct-acts" data-ct-acts>
+					<p class="mkt-act__text" data-ct-none>…</p>
+					<button type="button" class="bento-btn bento-btn--primary" data-ct-accept hidden>Accept these terms</button>
+					<button type="button" class="bd-btn" data-ct-open="terms" hidden>Change terms</button>
+					<button type="button" class="bd-btn" data-ct-open="dispute" hidden>Open a dispute</button>
+					<button type="button" class="bd-btn mkt-danger" data-ct-decline hidden>Decline to arbitrate</button>
+					<button type="button" class="bd-btn mkt-danger" data-ct-cancel hidden>Cancel contract</button>
+				</div>
+
+				<form class="bento-cell bento-card mkt-form" data-ct-form="terms" hidden novalidate>
+					<ContractTermsFields arbiter />
+					<div class="mkt-form__foot">
+						<button type="submit" class="bento-btn bento-btn--primary">Propose these terms</button>
+						<button type="button" class="bd-btn" data-ct-close>Keep the current terms</button>
+					</div>
+				</form>
+
+				<form class="bento-cell bento-card mkt-form" data-ct-form="dispute" hidden novalidate>
+					<label class="mkt-field mkt-field--wide">
+						<span class="mkt-field__label">What went wrong</span>
+						<textarea name="reason" rows="3" maxlength="2000" required></textarea>
+						<span class="mkt-field__note">The arbiter decides each unsettled milestone. Until then, nothing moves out of escrow but what the poster releases.</span>
+					</label>
+					<div class="mkt-form__foot">
+						<button type="submit" class="bento-btn bento-btn--primary">Open the dispute</button>
+						<button type="button" class="bd-btn" data-ct-close>Never mind</button>
+					</div>
+				</form>
+
+				<form class="bento-cell bento-card mkt-form" data-ct-form="decide" hidden novalidate>
+					<p class="mkt-field--wide mkt-act__text" data-ct-decide-what></p>
+					<label class="mkt-field">
+						<span class="mkt-field__label">To the taker</span>
+						<input name="to_taker" type="text" inputmode="numeric" autocomplete="off" />
+						<span class="mkt-field__note" data-ct-decide-note></span>
+					</label>
+					<label class="mkt-field mkt-field--wide">
+						<span class="mkt-field__label">Why</span>
+						<textarea name="reason" rows="3" maxlength="2000" required></textarea>
+					</label>
+					<div class="mkt-form__foot">
+						<button type="submit" class="bento-btn bento-btn--primary">Decide</button>
+						<button type="button" class="bd-btn" data-ct-close>Never mind</button>
+					</div>
+				</form>
+
+				<p class="bento-cell bento-card mkt-msg" role="status" data-ct-msg hidden></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section ct-late" aria-labelledby="ct-ev-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="ct-ev-title">
+							<span set:html={iconMarkup('clock', { size: 18 })} />
+							Timeline
+						</h2>
+						<p class="bd-head__sub">Every change, oldest first. Escrow moves name their ledger row.</p>
+					</div>
+				</header>
+				<ol class="bento-cell bento-card mk-rows ct-rows" data-ct-events data-sk></ol>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./contractDetailMount');
+</script>

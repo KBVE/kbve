@@ -1,0 +1,85 @@
+---
+title: Dragon scimitar ornament kit | OSRS Price Data
+template: splash
+description: "Dragon scimitar ornament kit: Use on the dragon scimitar to trim it with gold.. High alch: 3,000 GP, GE limit: 4."
+osrs:
+  id: 20002
+  name: Dragon scimitar ornament kit
+  slug: dragon-scimitar-ornament-kit
+  examine: Use on the dragon scimitar to trim it with gold.
+  members: true
+  icon: Dragon scimitar ornament kit.png
+  value: 5000
+  lowalch: 2000
+  highalch: 3000
+  limit: 4
+  material:
+    type: ornament-kit
+    tier: high
+  treasure_trail:
+    is_reward: true
+    tier: elite
+    drop_rate: 1/1275
+  recipes:
+    - skill: smithing
+      level: 1
+      xp: 0
+      materials:
+        - item_name: Dragon scimitar
+          item_id: 4587
+          quantity: 1
+        - item_name: Dragon scimitar ornament kit
+          item_id: 20002
+          quantity: 1
+      product: Dragon scimitar (or)
+      product_id: 20000
+      product_quantity: 1
+      members_only: true
+  related_items:
+    - item_id: 4587
+      item_name: Dragon scimitar
+      slug: dragon-scimitar
+      relationship: component
+      description: Base weapon the kit attaches to
+    - item_id: 20000
+      item_name: Dragon scimitar (or)
+      slug: dragon-scimitar-or
+      relationship: product
+      description: Ornamented version after kit applied
+  about: Dragon scimitar ornament kit is an elite clue reward applied to a Dragon scimitar to create the cosmetic-only Dragon scimitar (or); reversible to return both pieces.
+  market_strategy:
+    notes:
+      - Elite clue exclusive supply
+      - Pure cosmetic, no stat change
+      - Fashionscape and collection log demand
+      - Tiny GE buy limit (4) makes price volatile
+  history:
+    - date: "2016-07-06"
+      update: Treasure Trail Expansion
+      description: Item released with the 2016 Treasure Trail Expansion.
+    - date: "2017-06-08"
+      description: The item was graphically updated.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2016-07-06"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.5
+    options:
+      - Drop
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

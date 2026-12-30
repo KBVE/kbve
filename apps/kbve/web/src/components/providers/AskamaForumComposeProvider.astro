@@ -1,0 +1,689 @@
+---
+// AskamaForumComposeProvider — first-class new-thread compose page.
+// Served by services/forum at /forum/compose.
+//
+// Askama placeholders consumed by kbve-forum's ForumComposeTemplate:
+//   {{ compose_title }}             — page heading
+//   {{ compose_meta_description }}  — SEO summary
+//   {{ default_space_slug }}        — pre-fill from `?space=<slug>`
+//
+// Spaces are baked at build time from /api/v1/forum/spaces and brought up to
+// date from it on load, so one added since is offered without a release.
+
+import { getForumSpaces } from '@/data/forum-spaces';
+import ForumEditor from '@/components/forum/ForumEditor.astro';
+import '@/components/forum/forum.css';
+import '@/components/forum/forumThread.css';
+import '@/components/forum/forumCompose.css';
+
+const spaces = await getForumSpaces();
+
+const TYPES = [
+	{
+		value: 'discussion',
+		label: 'Discussion',
+		hint: 'Open a conversation on a topic.',
+		icon: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+	},
+	{
+		value: 'question',
+		label: 'Question',
+		hint: 'Ask for help. Say what you tried and what happened.',
+		icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+	},
+	{
+		value: 'guide',
+		label: 'Guide',
+		hint: 'Teach something step by step.',
+		icon: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+	},
+	{
+		value: 'lfg',
+		label: 'Looking for group',
+		hint: 'Find people to play with. Name the game, region and times.',
+		icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+	},
+	{
+		value: 'showcase',
+		label: 'Showcase',
+		hint: 'Show something you made.',
+		icon: '<path d="M9.94 14.06 5 19"/><path d="m12 3 2.6 5.27 5.82.85-4.21 4.1 1 5.78L12 16.27 6.79 19l1-5.78-4.21-4.1 5.82-.85z"/>',
+	},
+	{
+		value: 'bug_report',
+		label: 'Bug report',
+		hint: 'Steps to reproduce, what you expected, what happened.',
+		icon: '<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/>',
+	},
+	{
+		value: 'announcement',
+		label: 'Announcement',
+		hint: 'News for everyone in the space.',
+		icon: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+	},
+];
+
+const allows = (s: (typeof spaces)[number], type: string) =>
+	!s.allowed_types?.length || s.allowed_types.includes(type);
+const home = spaces.find((s) => s.post_policy !== 'staff') ?? spaces[0];
+const homeType = TYPES.find((t) => !home || allows(home, t.value)) ?? TYPES[0];
+
+// What the form shows follows its own checked inputs, so the first paint is
+// already right and the script never moves anything into place.
+const picked = (name: string, value: string) =>
+	`.compose-layout:has(input[name='${name}'][value='${value}']:checked)`;
+const formCss = [
+	'.forum-compose [data-for-space], .forum-compose [data-hint-for] { display: none; }',
+	...spaces.flatMap((s) => {
+		const off = TYPES.filter((t) => !allows(s, t.value)).map(
+			(t) => `[data-type='${t.value}']`,
+		);
+		return [
+			`${picked('space_slug', s.slug)} [data-for-space='${s.slug}'] { display: block; }`,
+			...(off.length
+				? [`.forum-compose:not([data-live]) ${picked('space_slug', s.slug)} .compose-type:is(${off.join(', ')}) { display: none; }`]
+				: []),
+		];
+	}),
+	...TYPES.map(
+		(t) => `${picked('thread_type', t.value)} [data-hint-for='${t.value}'] { display: inline; }`,
+	),
+].join('\n');
+
+const svg = (paths: string) =>
+	`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+---
+
+<div class="bd fo forum-compose not-content" data-state="checking">
+	<section class="bento-section" aria-labelledby="fo-title">
+		<div class="bento-frame">
+			<header class="fo-head">
+				<nav class="fo-crumbs" aria-label="Breadcrumb">
+					<a href="/forum/">Forum</a>
+					<span aria-hidden="true">/</span>
+					<span aria-current="page">New thread</span>
+				</nav>
+				<h1 class="bento-title" id="fo-title">{`{{ compose_title }}`}</h1>
+				<p class="bento-lede">
+					Pick a space, say what kind of post it is, and write it up.
+				</p>
+			</header>
+		</div>
+	</section>
+
+	<style is:inline set:html={formCss}></style>
+
+	<section class="bento-section" aria-label="New thread">
+	<div class="bento-frame">
+	<div class="fo-board compose-layout">
+		<form
+			id="compose-form"
+			class="compose-form"
+			method="post"
+			action="/api/v1/forum/threads"
+			novalidate>
+			<fieldset class="compose-step">
+				<legend class="compose-step__label">
+					Space
+				</legend>
+				<div
+					class="compose-spaces"
+					data-default-space={`{{ default_space_slug }}`}>
+					<template data-space-card>
+						<label class="compose-space">
+							<input type="radio" name="space_slug" required />
+							<span class="compose-space__name"></span>
+							<span class="compose-space__desc"></span>
+						</label>
+					</template>
+					{
+						spaces.map((s) => (
+							<label class="compose-space">
+								<input
+									type="radio"
+									name="space_slug"
+									value={s.slug}
+									data-types={(s.allowed_types ?? []).join(' ')}
+									checked={s === home}
+									required
+								/>
+								<span class="compose-space__name">
+									{s.name}
+									{s.post_policy === 'staff' && (
+										<span class="compose-space__tag">Staff</span>
+									)}
+								</span>
+								{s.description && (
+									<span class="compose-space__desc">{s.description}</span>
+								)}
+							</label>
+						))
+					}
+				</div>
+			</fieldset>
+
+			<fieldset class="compose-step">
+				<legend class="compose-step__label">
+					Type
+				</legend>
+				<div class="compose-types" role="radiogroup">
+					{
+						TYPES.map((t) => (
+							<label class="compose-type" data-type={t.value}>
+								<input
+									type="radio"
+									name="thread_type"
+									value={t.value}
+									checked={t === homeType}
+								/>
+								<Fragment set:html={svg(t.icon)} />
+								<span>{t.label}</span>
+							</label>
+						))
+					}
+				</div>
+				<p class="compose-step__hint">
+					{TYPES.map((t) => <span data-hint-for={t.value}>{t.hint}</span>)}
+				</p>
+			</fieldset>
+
+			<script is:inline>
+				(() => {
+					const form = document.currentScript.closest('form');
+					let draft = {};
+					try {
+						draft = JSON.parse(localStorage.getItem('forum:compose:draft') || 'null') || draft;
+					} catch (e) {}
+					const one = (name, value) =>
+						value && form.querySelector(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+					const space =
+						one('space_slug', form.querySelector('.compose-spaces').dataset.defaultSpace.trim()) ||
+						one('space_slug', draft.space);
+					if (space) space.checked = true;
+					const chosen = form.querySelector('input[name="space_slug"]:checked');
+					const allowed = (chosen?.dataset.types || '').split(' ').filter(Boolean);
+					const ok = (i) => !allowed.length || allowed.includes(i.value);
+					const type = one('thread_type', draft.type);
+					if (type && ok(type)) type.checked = true;
+					const current = form.querySelector('input[name="thread_type"]:checked');
+					if (!current || !ok(current)) {
+						const first = [...form.querySelectorAll('input[name="thread_type"]')].find(ok);
+						if (first) first.checked = true;
+					}
+				})();
+			</script>
+
+			<fieldset class="compose-step">
+				<legend class="compose-step__label">
+					Post
+				</legend>
+				<label class="compose-title">
+					<span class="sr-only">Title</span>
+					<input
+						type="text"
+						name="title"
+						placeholder="A clear, specific title"
+						required
+						minlength="3"
+						maxlength="180"
+						autocomplete="off"
+					/>
+					<span class="compose-title__count" data-title-count>0 / 180</span>
+				</label>
+
+				<ForumEditor
+					id="compose-body"
+					placeholder="Write your post. Markdown works, and #hashtags become tags."
+					hashtags
+				/>
+				<div class="compose-tags" data-tags hidden></div>
+			</fieldset>
+
+			<div class="compose-form__actions">
+				<div class="compose-author" data-show="ready">
+					<span class="compose-author__avatar" data-author-avatar></span>
+					<span>
+						Posting as <strong data-author-name></strong>
+					</span>
+				</div>
+				<p class="compose-note" data-show="checking">
+					<span class="compose__spinner" aria-hidden="true"></span>
+					Checking your sign-in…
+				</p>
+				<p class="compose-note" data-show="anon no-username error" data-gate-lede></p>
+				<output id="compose-status" class="compose-form__status" aria-live="polite"></output>
+				<a class="bento-btn bento-btn--ghost compose-btn" href="/forum/">Cancel</a>
+				<button class="bento-btn bento-btn--primary compose-btn compose-btn--primary" type="submit" data-show="checking ready">
+					Post thread <kbd>⌘↵</kbd>
+				</button>
+				<a
+					class="bento-btn bento-btn--primary compose-btn compose-btn--primary"
+					data-show="anon no-username error"
+					data-gate-action
+					href="/login/">
+					Sign in
+				</a>
+			</div>
+		</form>
+
+		<aside class="fo-side" aria-label="Help">
+			<section class="fo-side__cell" data-space-about>
+				{
+					spaces.map((s) => (
+						<div data-for-space={s.slug}>
+							<h2 class="fo-side__title">Posting in {s.name}</h2>
+							{s.description && <p class="fo-side__text">{s.description}</p>}
+						</div>
+					))
+				}
+			</section>
+			<section class="fo-side__cell">
+				<h2 class="fo-side__title">Before you post</h2>
+				<ul class="fo-side__list">
+					<li>Search first, since your question may have an answer.</li>
+					<li>Make the title say what the thread is about.</li>
+					<li>One topic per thread.</li>
+					<li>Be kind. Critique ideas, not people.</li>
+				</ul>
+			</section>
+			<section class="fo-side__cell compose-cheats-cell">
+				<h2 class="fo-side__title">Formatting</h2>
+				<dl class="compose-cheats">
+					<dt><code>**bold**</code></dt><dd>bold</dd>
+					<dt><code>_italic_</code></dt><dd>italic</dd>
+					<dt><code>[text](url)</code></dt><dd>link</dd>
+					<dt><code>`code`</code></dt><dd>inline code</dd>
+					<dt><code>&gt; quote</code></dt><dd>quote</dd>
+					<dt><code>#tag</code></dt><dd>tag the thread</dd>
+					<dt><code>@name</code></dt><dd>mention</dd>
+				</dl>
+			</section>
+		</aside>
+	</div>
+	</div>
+	</section>
+</div>
+
+<script>
+	import { claimOnce, onMount } from '@kbve/astro/utils/clientRouter';
+	import type { Caller } from '@kbve/proto/profile-schema';
+	import type { CreateThreadRequest, ThreadCreated } from '@kbve/proto/forum-schema';
+	import { loginHref } from '@/components/auth/gateBounce';
+	import { forumSession } from '@/lib/forum-auth';
+	import { onLiveSpaces, syncRailSpaces, type LiveSpace } from '@/lib/forum-rail';
+	import { mountForumEditor, writeError } from '@/lib/forum-editor';
+
+	type State = 'checking' | 'ready' | 'anon' | 'no-username' | 'error';
+	type Draft = { space?: string; type?: string; title?: string; body?: string };
+
+	const DRAFT_KEY = 'forum:compose:draft';
+	const TITLE_MAX = 180;
+
+	const GATES: Record<
+		Exclude<State, 'checking' | 'ready'>,
+		{ lede: string; action: string; href: string }
+	> = {
+		anon: {
+			lede: 'Sign in to post. Your draft is kept.',
+			action: 'Sign in',
+			href: '/login/',
+		},
+		'no-username': {
+			lede: 'Pick a username to post under.',
+			action: 'Set username',
+			href: '/dashboard/account/',
+		},
+		error: {
+			lede: "Sign-in couldn't load.",
+			action: 'Refresh',
+			href: '',
+		},
+	};
+
+	const readDraft = (): Draft => {
+		try {
+			return JSON.parse(localStorage.getItem(DRAFT_KEY) || '{}') as Draft;
+		} catch {
+			return {};
+		}
+	};
+	const writeDraft = (d: Draft | null) => {
+		try {
+			if (d) localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+			else localStorage.removeItem(DRAFT_KEY);
+		} catch {
+			/* storage blocked: the draft lives only in the page */
+		}
+	};
+
+	onMount(() => {
+		const root = document.querySelector<HTMLElement>('.forum-compose');
+		const form = document.getElementById(
+			'compose-form',
+		) as HTMLFormElement | null;
+		if (!root || !form || !claimOnce(form, 'data-forum-ready')) return;
+		const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel);
+		const status = $<HTMLOutputElement>('#compose-status');
+		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+		const title = form.querySelector<HTMLInputElement>('input[name="title"]')!;
+		const editorRoot = $<HTMLElement>('.compose-editor')!;
+		const tagsBox = $<HTMLElement>('[data-tags]')!;
+		const spaceInputs = () => [
+			...form.querySelectorAll<HTMLInputElement>('input[name="space_slug"]'),
+		];
+		const typeInputs = () => [
+			...form.querySelectorAll<HTMLInputElement>('input[name="thread_type"]'),
+		];
+		const setState = (state: State) => {
+			root.dataset.state = state;
+			if (state === 'checking' || state === 'ready') return;
+			const gate = GATES[state];
+			const l = $('[data-gate-lede]');
+			const a = $<HTMLAnchorElement>('[data-gate-action]');
+			if (l) l.textContent = gate.lede;
+			if (a) {
+				a.textContent = gate.action;
+				a.href = state === 'anon' ? loginHref() : gate.href || location.href;
+			}
+		};
+
+		const setStatus = (kind: 'busy' | 'error' | 'ok' | 'idle', msg: string) => {
+			if (!status) return;
+			status.dataset.kind = kind;
+			status.textContent = msg;
+		};
+
+		const checked = (inputs: HTMLInputElement[]) =>
+			inputs.find((i) => i.checked);
+
+		// A space with no allowed types takes any; the RPC refuses the rest.
+		// The build's CSS hides the same chips; this follows the live list.
+		const syncTypes = () => {
+			const space = checked(spaceInputs());
+			const allowed = (space?.dataset.types || '').split(' ').filter(Boolean);
+			let current = checked(typeInputs());
+			for (const input of typeInputs()) {
+				const ok = !allowed.length || allowed.includes(input.value);
+				input.disabled = !ok;
+				input.closest<HTMLElement>('.compose-type')!.hidden = !ok;
+				if (!ok && input.checked) {
+					input.checked = false;
+					current = undefined;
+				}
+			}
+			if (!current) {
+				const first = typeInputs().find((i) => !i.disabled);
+				if (first) first.checked = true;
+			}
+		};
+
+		// What the form was built with, brought to the live list: types, spaces
+		// added since, and none that have closed.
+		const syncSpaces = (live: LiveSpace[]) => {
+			const list = $<HTMLElement>('.compose-spaces')!;
+			const card = $<HTMLTemplateElement>('[data-space-card]')!;
+			const about = $<HTMLElement>('[data-space-about]')!;
+			root.dataset.live = '';
+			for (const s of live) {
+				let input = spaceInputs().find((i) => i.value === s.slug);
+				if (!input) {
+					const label = (card.content.cloneNode(true) as DocumentFragment)
+						.firstElementChild as HTMLElement;
+					input = label.querySelector('input')!;
+					input.value = s.slug;
+					label.querySelector('.compose-space__name')!.textContent = s.name;
+					label.querySelector('.compose-space__desc')!.textContent =
+						s.description ?? '';
+					if (s.post_policy === 'staff') {
+						const tag = document.createElement('span');
+						tag.className = 'compose-space__tag';
+						tag.textContent = 'Staff';
+						label.querySelector('.compose-space__name')!.append(' ', tag);
+					}
+					list.append(label);
+
+					const box = document.createElement('div');
+					box.dataset.forSpace = s.slug;
+					const h = document.createElement('h2');
+					h.className = 'fo-side__title';
+					h.textContent = `Posting in ${s.name}`;
+					const p = document.createElement('p');
+					p.className = 'fo-side__text';
+					p.textContent = s.description ?? '';
+					box.append(h, p);
+					about.append(box);
+				}
+				input.dataset.types = (s.allowed_types ?? []).join(' ');
+			}
+			const open = new Set(live.map((s) => s.slug));
+			for (const input of spaceInputs())
+				if (!open.has(input.value)) input.closest('.compose-space')!.remove();
+			const asked = list.dataset.defaultSpace?.trim() || readDraft().space;
+			const wanted = spaceInputs().find((i) => i.value === asked);
+			const inputs = spaceInputs();
+			if (wanted && !touchedSpace) wanted.checked = true;
+			else if (!checked(inputs) && inputs[0]) inputs[0].checked = true;
+			syncAbout();
+			const chosen = checked(spaceInputs())?.closest('.compose-space');
+			if (chosen)
+				list.scrollTop +=
+					chosen.getBoundingClientRect().top -
+					list.getBoundingClientRect().top -
+					list.clientHeight / 3;
+		};
+
+		// The build's CSS shows the block for a space it knew; this is every one.
+		const syncAbout = () => {
+			const slug = checked(spaceInputs())?.value;
+			for (const el of root.querySelectorAll<HTMLElement>('[data-for-space]'))
+				el.style.display = el.dataset.forSpace === slug ? 'block' : 'none';
+		};
+		let touchedSpace = false;
+
+		const renderTags = (tags: string[]) => {
+			tagsBox.replaceChildren(
+				...tags.map((t) => {
+					const chip = document.createElement('span');
+					chip.className = 'compose-tag';
+					chip.textContent = `#${t}`;
+					return chip;
+				}),
+			);
+			tagsBox.hidden = !tags.length;
+		};
+		const editor = mountForumEditor(editorRoot, {
+			token: async () => (await forumSession().catch(() => null))?.access_token ?? '',
+			extra: () => ({ space_slug: checked(spaceInputs())?.value ?? '' }),
+			onTags: renderTags,
+		});
+		const body = editor.body;
+
+		const counts = () => {
+			const tc = $<HTMLElement>('[data-title-count]');
+			if (tc) {
+				tc.textContent = `${title.value.length} / ${TITLE_MAX}`;
+				tc.dataset.near = String(title.value.length > TITLE_MAX - 20);
+			}
+			editor.refresh();
+		};
+
+		let saveTimer: ReturnType<typeof setTimeout> | undefined;
+		const save = () => {
+			clearTimeout(saveTimer);
+			saveTimer = undefined;
+			const empty = !title.value.trim() && !body.value.trim();
+			writeDraft(
+				empty
+					? null
+					: {
+							space: checked(spaceInputs())?.value,
+							type: checked(typeInputs())?.value,
+							title: title.value,
+							body: body.value,
+						},
+			);
+			return !empty;
+		};
+		const saveSoon = () => {
+			clearTimeout(saveTimer);
+			saveTimer = setTimeout(() => {
+				if (save()) setStatus('idle', 'Draft saved');
+			}, 600);
+		};
+		window.addEventListener('pagehide', () => saveTimer && save());
+		// The address names the space the form opens on, over the draft's own.
+		const keepSpace = () => {
+			const url = new URL(location.href);
+			url.searchParams.set('space', checked(spaceInputs())?.value ?? '');
+			history.replaceState(history.state, '', url);
+			if (root.dataset.state === 'anon') setState('anon');
+		};
+
+		const draft = readDraft();
+		if (draft.title) title.value = draft.title;
+		if (draft.body) body.value = draft.body;
+		if (draft.title || draft.body) setStatus('idle', 'Draft restored');
+		// A doc page's "Start a thread" passes its tags, so the thread lands
+		// back on that page's forum card.
+		const seeded = (new URLSearchParams(location.search).get('tags') ?? '')
+			.split(',')
+			.map((t) => t.trim().toLowerCase().replace(/[^a-z0-9-]/g, ''))
+			.filter((t) => t && !new RegExp(`#${t}\\b`, 'i').test(body.value));
+		if (seeded.length) {
+			const line = seeded.map((t) => `#${t}`).join(' ');
+			body.value = body.value.trim() ? `${body.value.trimEnd()}\n\n${line}` : `\n\n${line}`;
+		}
+		syncTypes();
+		counts();
+
+		void onLiveSpaces((live) => {
+			syncSpaces(live);
+			syncTypes();
+			syncRailSpaces(live);
+		});
+
+		form.addEventListener('change', (ev) => {
+			const t = ev.target as HTMLInputElement;
+			if (t.name === 'space_slug') {
+				touchedSpace = true;
+				keepSpace();
+				syncAbout();
+			}
+			if (t.name === 'space_slug' || t.name === 'thread_type') syncTypes();
+			saveSoon();
+		});
+		form.addEventListener('input', () => {
+			counts();
+			saveSoon();
+		});
+
+		form.addEventListener('keydown', (ev) => {
+			if ((ev.metaKey || ev.ctrlKey) && ev.key === 'Enter') {
+				ev.preventDefault();
+				form.requestSubmit();
+			}
+		});
+
+		(async () => {
+			let session;
+			try {
+				session = await forumSession();
+			} catch {
+				setState('error');
+				return;
+			}
+			if (!session) {
+				setState('anon');
+				return;
+			}
+			try {
+				const res = await fetch('/api/v1/me', {
+					headers: { Authorization: `Bearer ${session.access_token}` },
+				});
+				if (res.ok) {
+					const me = (await res.json()) as Caller;
+					if (!me.username) {
+						setState('no-username');
+						return;
+					}
+					const name = $('[data-author-name]');
+					if (name) name.textContent = `@${me.username}`;
+					const avatar = $<HTMLElement>('[data-author-avatar]');
+					if (avatar) avatar.textContent = me.username.charAt(0).toUpperCase();
+				}
+			} catch (err) {
+				// The post itself is refused without a username, so a failed
+				// probe only costs the early warning.
+				console.warn('compose: /api/v1/me probe failed', err);
+			}
+			if (!$('[data-author-name]')?.textContent)
+				$('.compose-author')?.setAttribute('hidden', '');
+			setState('ready');
+		})();
+
+		form.addEventListener('submit', async (ev) => {
+			ev.preventDefault();
+			const payload: CreateThreadRequest = {
+				space_slug: checked(spaceInputs())?.value || '',
+				thread_type: checked(typeInputs())?.value || 'discussion',
+				title: title.value.trim(),
+				body: body.value,
+			};
+			if (!payload.space_slug) {
+				setStatus('error', 'Pick a space for the thread.');
+				return;
+			}
+			if (payload.title.length < 3) {
+				setStatus('error', 'The title needs at least 3 characters.');
+				title.focus();
+				return;
+			}
+			if (!payload.body.trim()) {
+				setStatus('error', 'Write something in the body first.');
+				if (editorRoot.dataset.mode !== 'write') void editor.showTab('write');
+				body.focus();
+				return;
+			}
+
+			save();
+			const session = await forumSession().catch(() => null);
+			if (!session) {
+				setState('anon');
+				return;
+			}
+
+			if (submit) submit.disabled = true;
+			setStatus('busy', 'Posting…');
+			try {
+				const res = await fetch('/api/v1/forum/threads', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${session.access_token}`,
+					},
+					body: JSON.stringify(payload),
+				});
+				if (!res.ok) {
+					setStatus('error', await writeError(res));
+					if (res.status === 401) setState('anon');
+					if (submit) submit.disabled = false;
+					return;
+				}
+				const data = (await res.json().catch(() => ({}))) as Partial<ThreadCreated>;
+				const target = data.url || (data.thread_id && `/forum/t/${data.thread_id}`);
+				if (!target) {
+					setStatus('error', 'Posted, but the thread link was missing.');
+					return;
+				}
+				clearTimeout(saveTimer);
+				saveTimer = undefined;
+				writeDraft(null);
+				setStatus('ok', 'Posted. Opening your thread…');
+				window.location.assign(target);
+			} catch (err) {
+				setStatus('error', 'Could not reach the forum. Check your connection; your draft is kept.');
+				if (submit) submit.disabled = false;
+			}
+		});
+	});
+</script>

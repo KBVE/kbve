@@ -1,0 +1,102 @@
+---
+title: Spined body | OSRS Price Data
+template: splash
+description: "Spined body is a members body slot item requiring 40 Defence. High alch: 4,680 GP, GE limit: 70."
+osrs:
+  id: 6133
+  name: Spined body
+  slug: spined-body
+  examine: A constant reminder that I'm above a Dagannoth in the food chain.
+  members: true
+  icon: Spined body.png
+  value: 7800
+  lowalch: 3120
+  highalch: 4680
+  limit: 70
+  material:
+    type: hide
+    tier: mid
+  equipment:
+    slot: body
+    requirements:
+      defence: 40
+      ranged: 40
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: -15
+      ranged: 15
+    defence_bonus:
+      stab: 40
+      slash: 32
+      crush: 45
+      magic: 20
+      ranged: 40
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+    weight: 6.803
+  drop_table:
+    sources:
+      - source: Dagannoth Supreme
+        quantity: "1"
+        rarity: 1/128
+  related_items:
+    - item_id: 6131
+      item_name: Spined helm
+      slug: spined-helm
+      relationship: set-piece
+      description: Matching helm piece
+    - item_id: 6135
+      item_name: Spined chaps
+      slug: spined-chaps
+      relationship: set-piece
+      description: Matching leg piece
+    - item_id: 1135
+      item_name: Green d'hide body
+      slug: green-dhide-body
+      relationship: alternative
+      description: Easier to obtain, no Defence requirement
+  about: "Fremennik ranged body with stats close to green d'hide body and slightly better crush defence; drops from Dagannoth Supreme at 1/128 or crafted by Sigli the Huntsman from three dagannoth hides plus a flattened hide and 10,000 coins."
+  market_strategy:
+    notes:
+      - Dagannoth Supreme drop, passive supply from DK trips
+      - Green d'hide body usually preferred (no Defence req)
+      - Low trade volume; rely on limit orders
+  trading_tips:
+    - Trade volume thin, set wide spreads
+    - Watch The Fremennik Trials completion supply pulses
+  history:
+    - date: "2005-08-01"
+      description: Released with the Waterbirth Island update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2005-08-01"
+    update: Waterbirth Island
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    quest: The Fremennik Trials
+    weight: 6.803
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

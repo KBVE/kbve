@@ -1,0 +1,50 @@
+---
+import { mcTextureUrls } from './texture';
+
+interface Props {
+	ref: string;
+	category?: string | null;
+	size?: number;
+	alt?: string;
+	class?: string;
+}
+
+const { ref, category, size = 32, alt, class: className } = Astro.props;
+const { primary, fallback } = mcTextureUrls(ref, category);
+---
+
+<img
+	src={primary}
+	alt={alt ?? ref}
+	width={size}
+	height={size}
+	loading="lazy"
+	class:list={['kbve-mc-tex', className]}
+	style="image-rendering: pixelated;"
+	data-mc-texture
+	data-mc-ref={ref}
+	data-mc-fallback={fallback}
+/>
+
+<script>
+	import { handleTextureError, sweepFailedTextures } from './textureFallback';
+
+	// `error` does not bubble, so a capture listener on document is the one
+	// way a single handler covers images added after this script ran.
+	document.addEventListener(
+		'error',
+		(e) => {
+			if (e.target instanceof HTMLImageElement) {
+				handleTextureError(e.target);
+			}
+		},
+		true,
+	);
+
+	// A bundled module runs after parsing, so an image can have failed before
+	// the listener existed; its error event is gone and only `complete` shows it.
+	sweepFailedTextures(document);
+	document.addEventListener('astro:page-load', () =>
+		sweepFailedTextures(document),
+	);
+</script>

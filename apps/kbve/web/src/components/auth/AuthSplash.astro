@@ -1,0 +1,200 @@
+---
+interface Cell {
+	label: string;
+	meta: string;
+	icon: string;
+}
+
+interface Props {
+	cells: readonly Cell[];
+	image?: string;
+	/** Height held for a client-only form, so hydrating it does not shift the page. */
+	coreMin?: string;
+	coreMinWide?: string;
+}
+
+const {
+	cells,
+	image = 'https://images.unsplash.com/photo-1714334544493-8b25805a96e3?q=80&w=2904&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D',
+	coreMin,
+	coreMinWide,
+} = Astro.props;
+
+const style = [
+	`--auth-backdrop: url('${image}')`,
+	coreMin && `--auth-core-min: ${coreMin}`,
+	coreMinWide && `--auth-core-min-wide: ${coreMinWide}`,
+]
+	.filter(Boolean)
+	.join('; ');
+---
+
+<div class="auth-splash bento-section not-content" style={style}>
+	<div class="auth-splash__frame bento-frame">
+		<div class="auth-splash__glow" aria-hidden="true"></div>
+		<div class="auth-splash__grid">
+			<div class="auth-core bento-card bento-card--glass">
+				<slot />
+			</div>
+			{
+				cells.map((cell) => (
+					<div class="auth-cell bento-card bento-card--interactive">
+						<span class="auth-cell__icon bento-icon-tile">
+							<svg
+								viewBox="0 0 24 24"
+								width="16"
+								height="16"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.75"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true">
+								<path d={cell.icon} />
+							</svg>
+						</span>
+						<span class="auth-cell__label">{cell.label}</span>
+						<span class="auth-cell__meta">{cell.meta}</span>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</div>
+
+<style is:global>
+	.auth-splash {
+		position: relative;
+		padding: clamp(2rem, 6vw, 4.5rem) 0;
+		overflow: hidden;
+	}
+
+	.auth-splash__frame {
+		position: relative;
+		padding-inline: clamp(1rem, 4vw, 2.5rem);
+	}
+
+	.auth-splash__glow {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		background: radial-gradient(
+			42rem 26rem at 50% 30%,
+			color-mix(in srgb, var(--sl-color-accent-high) 14%, transparent),
+			transparent 70%
+		);
+	}
+
+	.auth-splash__grid {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1rem;
+		align-items: stretch;
+	}
+
+	.auth-core {
+		grid-column: 2 / 4;
+		grid-row: 1 / 3;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: clamp(1.25rem, 3vw, 2rem);
+		min-height: var(--auth-core-min, auto);
+	}
+
+	@media (min-width: 60rem) {
+		.auth-core {
+			min-height: var(--auth-core-min-wide, var(--auth-core-min, auto));
+		}
+	}
+
+	.auth-cell {
+		position: relative;
+		overflow: hidden;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding: 1.125rem;
+	}
+
+	.auth-cell::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background-image: var(--auth-backdrop);
+		background-size: cover;
+		background-position: center;
+		opacity: 0.26;
+		filter: saturate(0.75) brightness(0.65) contrast(1.05);
+		pointer-events: none;
+	}
+
+	.auth-cell > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	.auth-cell:nth-of-type(1) {
+		grid-column: 1;
+		grid-row: 1;
+	}
+	.auth-cell:nth-of-type(2) {
+		grid-column: 4;
+		grid-row: 1;
+	}
+	.auth-cell:nth-of-type(3) {
+		grid-column: 1;
+		grid-row: 2;
+	}
+	.auth-cell:nth-of-type(4) {
+		grid-column: 4;
+		grid-row: 2;
+	}
+
+	.auth-cell__icon {
+		width: 2rem;
+		height: 2rem;
+	}
+
+	.auth-cell__label {
+		font-size: 0.875rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		color: var(--sl-color-white);
+	}
+
+	.auth-cell__meta {
+		font-size: 0.75rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-3);
+	}
+
+	@media (max-width: 60rem) {
+		.auth-splash__grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.auth-core {
+			grid-column: 1 / 3;
+			grid-row: auto;
+		}
+		.auth-cell:nth-of-type(n) {
+			grid-column: auto;
+			grid-row: auto;
+		}
+	}
+
+	@media (max-width: 34rem) {
+		.auth-splash__grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.auth-core {
+			grid-column: 1;
+		}
+	}
+
+</style>

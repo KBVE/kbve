@@ -1,0 +1,78 @@
+---
+title: Trader Llama
+template: splash
+description: |
+    Minecraft Trader Llama: vanilla 1.21.11 mob record.
+sidebar:
+    label: Trader Llama
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 134
+    ref: trader_llama
+    slug: trader-llama
+    display_name: Trader Llama
+    kind: neutral
+    behavior: Neutral
+    max_health:
+        min: 15
+        max: 30
+    attacks:
+        -   kind: attack
+            easy:
+                min: 1
+                max: 1
+            normal:
+                min: 1
+                max: 1
+            hard:
+                min: 1.5
+                max: 1.5
+    movement_speed: 0.175
+    width: 0.9
+    height: 1.87
+    spawn_egg: trader_llama_spawn_egg
+    drops:
+        -   ref: leather
+            count:
+                min: 0
+                max: 2
+    usable_items:
+        - chest
+        - lead
+        - shears
+        - wheat
+        - hay_block
+    tags:
+        - animal
+    about:
+        description: |
+            A pack animal that arrives with a wandering trader, which spawns with two of them on leads. It is neutral, but retaliates by spitting if it or its trader is attacked. A llama still tied to its trader cannot be tamed. Once unleashed it can be tamed, and a tamed one can carry a chest. It drops leather when killed.
+        lore: |
+            Dressed for the road, and loyal to a stranger.
+    faq:
+        -   question: Where do trader llamas come from?
+            answer: |
+                Every wandering trader spawns with two of them on leads.
+        -   question: What do trader llamas drop?
+            answer: |
+                Leather, up to two pieces.
+        -   question: Can I tame or feed one?
+            answer: |
+                Once unleashed from the trader, it can be tamed by repeatedly riding it until hearts appear. Wheat and hay bales feed it and make it easier to tame.
+        -   question: Will it attack me?
+            answer: |
+                It is neutral and spits only if you or something else attacks it or its trader.
+    wiki:
+        url: https://minecraft.wiki/w/Trader_Llama?oldid=3270807
+        revision_id: 3270807
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

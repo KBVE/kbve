@@ -110,18 +110,15 @@ projects:
         chuckrpg-web: 'apps/chuckrpg/web'
         astro-kbve: 'apps/kbve/astro-kbve'
         astro-cryptothrone: 'apps/cryptothrone/web'
-        astro-rareicon: 'apps/rareicon/web'
+        rareicon-web: 'apps/rareicon/web'
 
         # Browser suites for those sites
         astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
-        astro-rareicon-e2e: 'apps/rareicon/web/e2e'
         irc-e2e: 'services/chat/e2e'
 
         # A site and its own suite in one project
         astro-e2e: 'packages/npm/astro-e2e'
 
-        # Writes the icon catalogue into astro-rareicon's content directory
-        icons-codegen: 'apps/rareicon/codegen'
         # Named 'protobuf' because the crates that came from KBVE/workspace
         # declare dependsOn: ['protobuf']; the directory is packages/proto.
         protobuf: 'packages/proto'
@@ -129,7 +126,7 @@ projects:
 
         # Desktop shells (tauri)
         chuck-launcher: 'apps/chuckrpg/launcher'
-        desktop-kbve: 'apps/kbve/desktop-kbve'
+        kbve-desktop: 'apps/kbve/desktop'
 
         # isometric itself is no longer named here: it lives under apps/arcade,
         # which the glob above already registers by shape. Its rust crate still
@@ -180,7 +177,7 @@ projects:
         arpg-server: 'apps/arpg/server'
         axum-cryptothrone: 'apps/cryptothrone/api'
         axum-kbve: 'apps/kbve/axum-kbve'
-        axum-rareicon: 'apps/rareicon/api'
+        kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
         cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
@@ -251,9 +248,7 @@ projects:
         arpg-e2e: 'apps/arpg/e2e'
         astro-kbve-e2e: 'apps/kbve/astro-kbve-e2e'
         axum-kbve-e2e: 'apps/kbve/axum-kbve-e2e'
-        axum-rareicon-e2e: 'apps/rareicon/api/e2e'
         devops-e2e: 'packages/npm/devops-e2e'
-        discordsh-bot-e2e: 'apps/discordsh/bot/e2e'
         droid-e2e: 'packages/npm/droid-e2e'
         firecracker-ctl-e2e: 'services/firecracker/e2e'
         khashvault-e2e: 'packages/npm/khashvault-e2e'
@@ -283,7 +278,6 @@ projects:
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
         memesh: 'apps/memesh'
-        rareicon: 'apps/rareicon'
 
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'

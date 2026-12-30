@@ -1,0 +1,127 @@
+---
+title: Longbow | OSRS Price Data
+template: splash
+description: "Longbow is a F2P two-handed weapon. High alch: 48 GP, GE limit: 18,000."
+osrs:
+  id: 839
+  name: Longbow
+  slug: longbow
+  examine: A nice sturdy bow.
+  members: false
+  icon: Longbow.png
+  value: 80
+  lowalch: 32
+  highalch: 48
+  limit: 18000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: wood
+    tier: low
+  properties:
+    release_date: "2001-01-04"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 1.814
+    options:
+      - "Wield"
+      - "Drop"
+    worn_options:
+      - "Remove"
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: 2h
+    weapon_type: bow
+    attack_speed: 6
+    weight: 1.814
+    requirements:
+      ranged: 1
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 8
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  recipes:
+    - skill: fletching
+      level: 10
+      xp: 10
+      materials:
+        - item_name: Longbow (u)
+          quantity: 1
+        - item_name: Bow string
+          quantity: 1
+      tools: []
+      output_quantity: 1
+  shops:
+    - shop_name: "Lowe's Archery Emporium"
+      location: Varrock
+      price: 80
+      currency: Coins
+      stock: 5
+    - shop_name: "Hickton's Archery Emporium"
+      location: Catherby
+      price: 80
+      currency: Coins
+      stock: 5
+    - shop_name: "Dargaud's Bow and Arrows"
+      location: Ranging Guild
+      price: 80
+      currency: Coins
+      stock: 5
+  related_items:
+    - item_name: Oak longbow
+      slug: oak-longbow
+      relationship: upgrade
+      description: Higher tier longbow
+    - item_name: Shortbow
+      slug: shortbow
+      relationship: alternative
+      description: Faster attack speed bow
+    - item_name: Longbow (u)
+      slug: longbow-u
+      relationship: component
+      description: Unstrung version
+    - item_name: Bow string
+      slug: bow-string
+      relationship: component
+      description: Stringing material
+  about: |-
+    The longbow is a basic F2P two-handed bow. Crafted at 10 Fletching by stringing a longbow (u) with bow string for 10 XP. Longer range than a shortbow but slower attack speed (6 ticks vs 5 ticks on Rapid).
+  market_strategy:
+    notes:
+      - "Buy limit of 18,000 supports bulk Fletching XP flippers"
+      - "Fletching from longbow (u) is the main supply lever"
+      - "High alch loss vs material cost makes alch buy-back niche"
+  trading_tips:
+    - "Track logs and bow string price; the longbow (u) + string margin sets ceiling"
+    - "Stock during F2P training meta posts"
+  history:
+    - date: "2001-01-04"
+      description: "Released in the original RuneScape game."
+    - date: "2004-06-01"
+      description: "Graphics recolored as part of bow art updates."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

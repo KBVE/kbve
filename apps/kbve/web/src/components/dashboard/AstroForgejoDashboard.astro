@@ -1,0 +1,117 @@
+---
+import DashGate from './DashGate.astro';
+import { iconMarkup } from '../icons/Icon';
+import { FILTERS } from './forgejoView';
+import './bentoDash.css';
+import './forgejo.css';
+
+const STATS = [
+	['repos', 'Repositories', 'Private and mirrored counted in'],
+	['pulls', 'Open pull requests', 'Waiting on review'],
+	['issues', 'Open issues', 'Pull requests not included'],
+	['storage', 'Storage', 'Git data on the forge'],
+] as const;
+---
+
+<div class="bd fj not-content" data-forgejo data-fj-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="fj-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="fj-title">
+						<span class="bd-title__icon" set:html={iconMarkup('gitFork')} />
+						Forgejo
+					</h1>
+					<p class="bento-lede">The in-house git server: every repository, its open work and the space it takes. Read only, for staff.</p>
+					<div class="bento-cta" data-fj-only="ready">
+						<a class="bento-btn bento-btn--primary" href="https://git.kbve.com/" target="_blank" rel="noopener noreferrer">Open Forgejo</a>
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/workflows/">Workflows</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card fj-latest" data-fj-only="ready">
+					<h2 class="fj-latest__title">Recently updated</h2>
+					<div data-fj-latest>
+						<p class="fj-latest__none">…</p>
+					</div>
+				</div>
+				<DashGate only="data-fj-only" noun="repositories" refusedBy="Forgejo" class="bento-hero-aside" />
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-fj-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-fj-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-fj-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="fj-repos-title" data-fj-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="fj-repos-title">
+							<span set:html={iconMarkup('gitBranch', { size: 18 })} />
+							Repositories
+						</h2>
+						<p class="bd-head__sub">Most recently updated first, with size and default branch.</p>
+					</div>
+					<div class="fj-toolbar">
+						<span class="fj-updated" data-fj-updated aria-live="polite">…</span>
+						<button type="button" class="bd-btn" data-fj-refresh disabled>Refresh</button>
+					</div>
+				</header>
+
+				<div class="bento-cell bento-card fj-controls">
+					<input class="fj-search" type="search" placeholder="Search repositories" aria-label="Search repositories" data-fj-search />
+					<div class="bd-seg" role="group" aria-label="Show">
+						{
+							FILTERS.map(([k, label]) => (
+								<button type="button" class="bd-seg__btn" data-fj-filter={k} aria-pressed={k === 'all' ? 'true' : 'false'}>
+									{label}
+									<span class="bd-seg__n" data-fj-count />
+								</button>
+							))
+						}
+					</div>
+				</div>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-fj-error hidden>
+					<span data-fj-error-text></span>
+					<button type="button" class="bd-btn" data-fj-retry>Try again</button>
+				</p>
+
+				<ul class="bento-cell bento-card fj-repos" data-fj-repos data-sk></ul>
+				<p class="bento-cell bento-card fj-note" data-fj-empty hidden></p>
+				<p class="bento-cell bento-card fj-note" data-fj-more hidden></p>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="fj-storage-title" data-fj-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="fj-storage-title">
+							<span set:html={iconMarkup('hardDrive', { size: 18 })} />
+							Where the space goes
+						</h2>
+						<p class="bd-head__sub">The largest repositories and their share of the forge’s git data.</p>
+					</div>
+				</header>
+				<ul class="bento-cell bento-card fj-shares" data-fj-storage data-sk></ul>
+				<p class="bento-cell bento-card fj-note" data-fj-storage-empty hidden></p>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./forgejoMount');
+</script>

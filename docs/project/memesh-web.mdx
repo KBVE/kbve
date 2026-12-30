@@ -1,0 +1,185 @@
+---
+title: Memesh Web — the meme.sh front end
+description: Memesh Web is the meme.sh front end — the Astro/Starlight site in apps/memesh and the axum that serves it, released by bumping the version in this doc and served through kbve-gateway on Kubernetes.
+sem: 1
+sidebar:
+    label: Memesh Web
+    order: 50
+tags:
+    - docker
+    - web
+key: memesh_web
+pipeline: docker
+app_name: memesh-web
+version: "0.2.8"
+source_path: apps/memesh
+version_toml: apps/memesh/version.toml
+version_target: apps/memesh/server/Cargo.toml
+runner: arc-runner-set
+image: ghcr.io/kbve/kbve/memesh-web
+e2e_name: memesh
+deployment_yaml: kube/memes/manifests/memes-deployment.yaml
+has_test: true
+author: h0lybyte
+license: KBVE
+status: active
+kube:
+    stack: application
+    environment: prod
+    tier: web
+    owner: h0lybyte
+    criticality: high
+template: splash
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+prev: false
+next: false
+jsonld:
+    faq:
+        - question: What is the Memesh Web application?
+          answer: Memesh Web is the KBVE web service serving meme.sh and www.meme.sh. The site is the Astro/Starlight build in apps/memesh, served by the axum in apps/memesh/server and packaged into the memesh-web image.
+        - question: How does traffic reach the Memes service?
+          answer: Public traffic enters via Cloudflare, CNAMEs to gateway.kbve.com, hits the shared LoadBalancer IP in front of kbve-gateway (an Envoy Gateway), then the https-memes or https-memes-www listener (cert memes-tls covering meme.sh and www.meme.sh), routes through memes-route, and lands on memes-service:4321 — except /mail, which goes to the shared mail service.
+        - question: Why should apex and www not be split across gateway listeners on Cilium?
+          answer: Cilium derives the Envoy filter chain SNI list from the cert SAN, not the listener hostname. Two listeners sharing one multi-SAN cert emit duplicate filter chain matches, which Envoy rejects, causing a fall-through 404. Use one listener with the apex hostname and let the HTTPRoute enumerate every hostname.
+bento:
+    badge: docker · web
+    title: The web service behind
+    accent: meme.sh
+    lede: >-
+        The KBVE web service behind meme.sh — an Astro/Starlight front end and
+        the axum that serves it, released by bumping the version in this doc and
+        served through kbve-gateway on Kubernetes.
+    ctas:
+        - label: Routing
+          href: "#routing"
+          primary: true
+        - label: Gateway gotcha
+          href: "#gotcha"
+    aside:
+        icon: shield
+        title: One listener per multi-SAN cert
+        body: >-
+            Cilium derives the Envoy filter chain SNI list from the
+            <strong>cert SAN</strong>, not the listener hostname. Splitting apex
+            and www across two listeners on one cert emits duplicate filter chain
+            matches that Envoy rejects — a silent fall-through 404.
+        points:
+            - <strong>Do</strong> — one listener, HTTPRoute enumerates hostnames.
+            - <strong>Or</strong> — one cert per hostname so SNI lists don't collide.
+    stats:
+        - { label: App, value: memesh-web, icon: server }
+        - { label: Domain, value: meme.sh, icon: network }
+        - { label: Stack, value: 'Astro + axum', icon: rust }
+        - { label: Service, value: 'memes-service:4321', icon: activity }
+    features:
+        - title: One project, one version
+          icon: code
+          body: apps/memesh holds web/, e2e/ and the server that serves them; the version in this doc is the tag, the image and the number in the site footer.
+        - title: Astro static frontend
+          icon: box
+          body: apps/memesh/web builds static to web/dist, which the server packages into the memesh-web image.
+        - title: Gateway routing
+          icon: network
+          body: Cloudflare → gateway.kbve.com → shared LB IP → kbve-gateway https-memes listener → memes-route → memes-service:4321.
+        - title: Cross-namespace TLS
+          icon: lock
+          body: memes-cert (RSA 2048, letsencrypt-http HTTP-01) lives in memes/memes-tls and is consumed by kbve-gateway via a ReferenceGrant.
+    related:
+        - title: Firecracker Node Web
+          href: /project/firecracker-node-web/
+          copy: A sibling Docker-pipeline service in the KBVE stack.
+          icon: box
+    related_heading: Related
+---
+
+import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
+
+<BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="overview" eyebrow="What it is" heading="Overview">
+
+Application service serving [meme.sh](https://meme.sh) and `www.meme.sh`. The site is the Astro/Starlight build in `apps/memesh/web`, packaged with the axum that serves it into the `memesh-web` image. Deployment lives at `kube/memes/manifests/`.
+
+</BentoProse>
+
+<BentoProse id="release" eyebrow="Release" heading="Bumping the version">
+
+A release is one edit:
+
+```bash
+moon run version-sync:sync -- bump memesh-web 0.2.1
+```
+
+That writes `version:` here, `apps/memesh/version.toml` and the `version` in
+`apps/memesh/server/Cargo.toml` -- the site footer reads the first, the binary
+reports the second on `/api/health`, and nothing else moves. Pushing it to `main` fires
+`memesh-web` in `apps/memesh/ci.yml`, which stamps the same
+number back over those files in its own working tree, refuses the build if the
+tag already exists, and publishes `memesh-web:0.2.1`. `memesh-web-deploy` then
+opens a merge request repointing the manifests, which merges itself once
+`memesh-deploy-check` agrees the diff is only that.
+
+The site reads `version.toml` at build time — `web/src/lib/version.ts`, inlined
+by vite, nothing read at runtime — and prints it in the footer, so what a
+visitor sees is the tag that was published.
+
+The image carries both halves: the Astro build, and the axum in
+`apps/memesh/server` that serves it and answers `/api/v1`. That API is a
+gateway in front of the `meme` edge function, which refuses any caller that is
+not `service_role` and takes the acting user from `user_id` in the body -- so
+the service key stays in this process and the caller's own token is verified
+against GoTrue before a user id is put in front of it.
+
+`memes-deployment.yaml` runs `ghcr.io/kbve/kbve/memesh-web`
+with the `gitlab-registry` pull secret (rendered by
+`gitlab-registry-externalsecret.yaml`), since this workspace's registry is
+private.
+
+</BentoProse>
+
+<BentoProse id="routing" eyebrow="Traffic path" heading="Routing & TLS">
+
+Public traffic enters via Cloudflare → CNAME to `gateway.kbve.com` → `142.132.206.71` (the shared LoadBalancer IP, assigned by Cilium LB IPAM) → `kbve-gateway` (`kube/kbve/manifests/kbve-gateway.yaml`, an Envoy Gateway of class `envoy-internal`) `https-memes` / `https-memes-www` listeners (cert `memes-tls` covers both `meme.sh` and `www.meme.sh` via SAN) → `memes-route` (`kube/memes/manifests/httproute.yaml`, spec.hostnames = `[meme.sh, www.meme.sh]`) → `memes-service:4321`. The same route sends `/mail` to `mail-service` in the `mail` namespace.
+
+The cert lives in `memes/memes-tls` and is consumed cross-namespace by `kbve-gateway` via the `memes-tls-from-kbve-gateway` ReferenceGrant (`kube/memes/manifests/memes-refgrant.yaml`).
+
+### TLS / certificate
+
+`memes-cert` (`kube/memes/manifests/memes-cert.yaml`) is **RSA 2048**, issued by the `letsencrypt-http` ClusterIssuer (HTTP-01). The algorithm matches the cert already in `memes-tls`; do not change to ECDSA without first verifying that the ACME HTTP-01 challenge path on Cilium gateway is healthy (see runbook below) — otherwise cert-manager flags `IncorrectCertificate` and queues a reissue that can never complete.
+
+</BentoProse>
+
+<BentoProse id="gotcha" eyebrow="Cilium gateway" heading="Never split apex + www across listeners with one cert">
+
+> History: this happened while `kbve-gateway` ran on Cilium's own Gateway API implementation. It now runs on Envoy Gateway, and the `https-memes` / `https-memes-www` pair sharing `memes-tls` is back in `kbve-gateway.yaml`. The rule below is Cilium's, and the runbook's `cilium-dbg` and `cilium-envoy` steps were written for that gateway, not this one.
+
+The original setup had two listeners (`https-memes` for `meme.sh`, `https-memes-www` for `www.meme.sh`) both pointing at the same `memes-tls` Secret. Cilium derives the Envoy filter chain SNI list from the **cert SAN** (not the listener `hostname`), so each listener emitted a filter chain with the same SNI array `[meme.sh, www.meme.sh]`. Envoy rejects duplicate filter chain match → falls through to the default 404 handler → 73 days of `meme.sh` returning nginx-style 404s while `kubectl get gateway` reported `Programmed=True / Accepted=True / ResolvedRefs=True` and the `memes-service` cluster sat healthy with zero `cx_total`.
+
+A second-order victim was ACME HTTP-01 — `cm-acme-http-solver-*` HTTPRoutes share the same listener, so the cert reissue loop also couldn't complete (`Ready=False, Reason=IncorrectCertificate`).
+
+**Rule for this gateway:** if one cert covers multiple SANs, use **one listener** with the apex hostname and let the HTTPRoute `spec.hostnames` enumerate every hostname the route serves. If you need per-host listeners, issue one cert per hostname so the SNI lists don't collide.
+
+</BentoProse>
+
+<BentoProse id="runbook" eyebrow="Diagnose" heading="Runbook — meme.sh returns 404">
+
+1. Confirm origin is the actual culprit (not Cloudflare): `curl -s https://meme.sh/ | head` — an `nginx`-flavored 404 body means the request reached origin and the gateway returned it.
+2. Compare against a sibling host on the same gateway, e.g. `curl -sk --resolve kbve.com:443:142.132.206.71 -H 'Host: kbve.com' https://kbve.com/` — if that's 200, the gateway is healthy and the breakage is memes-specific.
+3. Dump the Envoy filter chains and look for two with overlapping SNI arrays: `kubectl exec -n kube-system <cilium-pod> -- cilium-dbg envoy admin config | jq '.. | objects | select(.filter_chains) | .filter_chains[] | select(.filter_chain_match.server_names[]? | contains("meme")) | .filter_chain_match.server_names'` — if you see the SAN list duplicated across two chains, the listener split is the bug.
+4. Collapse to one listener, reapply via ArgoCD, and `kubectl rollout restart -n kube-system ds/cilium-envoy` to flush the stale filter chains.
+5. The stuck `cm-acme-http-solver-*` HTTPRoutes drain automatically once the cert can validate; if they don't, `kubectl delete httproute -l acme.cert-manager.io/http01-solver -n memes` to force cert-manager to recreate fresh ones.
+6. Re-curl `meme.sh` — should return 200.
+
+</BentoProse>
+
+</BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

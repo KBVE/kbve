@@ -1,0 +1,52 @@
+---
+title: Netherite Nautilus Armor
+template: splash
+description: |
+    Minecraft Netherite Nautilus Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Netherite Nautilus Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1336
+    ref: netherite_nautilus_armor
+    slug: netherite-nautilus-armor
+    content_rev: 1
+    display_name: Netherite Nautilus Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: netherite
+    equipment:
+        slot: ''
+        armor_points: 19
+        toughness: 3
+        knockback_resistance: 1
+    tags: []
+    about:
+        description: |
+            Netherite nautilus armor is the strongest a tamed nautilus can wear: 19 armor points, 3 toughness and 10% knockback resistance, the most of any tier. You get it by upgrading diamond nautilus armor at a smithing table with a netherite ingot and a netherite upgrade template. Baby nautiluses are not rideable and cannot be fitted with it.
+        lore: |
+            The deepest dive of all, armored in the Nether's hardest metal.
+    faq:
+        -   question: How do I get netherite nautilus armor?
+            answer: |
+                Take diamond nautilus armor to a smithing table and combine it with a netherite ingot and a netherite upgrade template.
+        -   question: How do I put it on?
+            answer: |
+                Use it on a tamed nautilus while holding it, or mount the nautilus and place it in the armor slot of its inventory.
+        -   question: What does it add over diamond?
+            answer: |
+                It has higher armor points and toughness than diamond nautilus armor, plus 10% knockback resistance.
+        -   question: Can a wild nautilus wear it?
+            answer: |
+                No, the nautilus has to be tamed first.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

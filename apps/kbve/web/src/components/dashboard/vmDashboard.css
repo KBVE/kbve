@@ -1,0 +1,234 @@
+/* Virtual machines page. Shares the frames of grafanaDashboard.css and
+   storageDashboard.css; every machine card has one height, and the list keeps
+   a row of them reserved, so the first poll lands in place. */
+
+.vmd:not([data-vm-view='loading']) [data-vm-only='loading'],
+html[data-staff-hint] .vmd [data-vm-only='loading'],
+.vmd:not([data-vm-view='unauthenticated']) [data-vm-only='unauthenticated'],
+.vmd:not([data-vm-view='forbidden']) [data-vm-only='forbidden'],
+html:not([data-staff-hint])
+	.vmd:not([data-vm-view='ready'])
+	[data-vm-only='ready'],
+html[data-staff-hint]
+	.vmd:not([data-vm-view='ready']):not([data-vm-view='loading'])
+	[data-vm-only='ready'] {
+	display: none;
+}
+
+.vmd [data-tone='info'] {
+	--st-tone: var(--kbve-status-info, var(--sl-color-accent-high));
+}
+
+.vm-screen {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 0.85rem 1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: var(--bento-radius, 0.625rem);
+	background: var(--bento-cell-bg, var(--sl-color-black));
+}
+
+.vm-screen[hidden] {
+	display: none;
+}
+
+.vm-screen__bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+}
+
+.vm-screen__title,
+.vm-screen__text {
+	margin: 0;
+	font-size: 0.8rem;
+	color: var(--sl-color-gray-2);
+	overflow-wrap: anywhere;
+}
+
+.vm-screen__title {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+
+.vm-screen__stage {
+	aspect-ratio: 16 / 9;
+	max-height: 75vh;
+	overflow: hidden;
+	border-radius: 0.5rem;
+	background: #000;
+}
+
+.vm-screen__stage:focus-within {
+	outline: 2px solid var(--sl-color-accent-high);
+	outline-offset: 2px;
+}
+
+.vm-screen button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.vm-screen:fullscreen {
+	border: 0;
+	border-radius: 0;
+}
+
+.vm-screen:fullscreen .vm-screen__stage {
+	flex: 1;
+	min-height: 0;
+	max-height: none;
+	aspect-ratio: auto;
+}
+
+.vm-list-box {
+	position: relative;
+	min-height: 12.5rem;
+}
+
+.vm-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.vm-empty {
+	inset: 0;
+}
+
+.vm-card {
+	display: grid;
+	grid-template-rows: auto 1fr auto;
+	gap: 0.6rem;
+	height: 12.5rem;
+	padding: 0.85rem 1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: var(--bento-radius, 0.625rem);
+	background: var(--bento-cell-bg, var(--sl-color-black));
+	box-shadow: var(--bento-shadow);
+}
+
+.vm-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem;
+	min-width: 0;
+}
+
+.vm-card__head .st-dot {
+	margin-top: 0;
+}
+
+.vm-card__name {
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	overflow-wrap: anywhere;
+}
+
+.vm-card__facts {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.35rem 0.75rem;
+	margin: 0;
+	align-content: start;
+}
+
+.vm-card__facts dt {
+	font-size: 0.65rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--sl-color-gray-3);
+}
+
+.vm-card__facts dd {
+	margin: 0 0 0.25rem;
+	font-size: 0.8rem;
+	color: var(--sl-color-white);
+	text-transform: capitalize;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.vm-card__actions {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.vm-card__actions button:disabled {
+	opacity: 0.45;
+	cursor: default;
+}
+
+.vmd .vm-note {
+	margin-top: 1.25rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--bento-hairline-strong);
+	border-radius: 0.5rem;
+	font-size: 0.8rem;
+	line-height: 1.5;
+	color: var(--sl-color-gray-3);
+}
+
+.vmd .vm-note summary {
+	cursor: pointer;
+	color: var(--sl-color-gray-2);
+	font-weight: 500;
+}
+
+.vm-card--sk {
+	align-content: start;
+	animation: gf-sk 1.1s ease-in-out infinite alternate;
+}
+
+.vm-card--sk span {
+	height: 0.6rem;
+	border-radius: 0.3rem;
+	background: color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+}
+
+.vm-card--sk span:nth-child(1) {
+	width: 40%;
+	height: 0.8rem;
+}
+
+.vm-card--sk span:nth-child(2) {
+	width: 85%;
+	height: 4.5rem;
+	background: none;
+	border-top: 0.6rem solid
+		color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+	border-bottom: 0.6rem solid
+		color-mix(in srgb, var(--sl-color-gray-5) 70%, transparent);
+	border-radius: 0;
+}
+
+.vm-card--sk span:nth-child(3) {
+	width: 55%;
+	height: 1.6rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.vm-card--sk {
+		animation: none;
+	}
+}
+
+@media (max-width: 50rem) {
+	.vm-card--sk + .vm-card--sk {
+		display: none;
+	}
+}
+
+.vmd-open {
+	text-decoration: none;
+}

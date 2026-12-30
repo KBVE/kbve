@@ -1,0 +1,61 @@
+---
+title: Oxidized Copper Chest
+template: splash
+description: |
+    Minecraft Oxidized Copper Chest: vanilla 1.21.11 block record.
+sidebar:
+    label: Oxidized Copper Chest
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1082
+    ref: oxidized_copper_chest
+    slug: oxidized-copper-chest
+    content_rev: 1
+    display_name: Oxidized Copper Chest
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 2
+    light_emission: 0
+    light_opacity: 0
+    transparent: false
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: oxidized_copper_chest
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Oxidized Copper Chest is the final stage of aging, teal with several green spots. It still holds 27 slots, or 54 when paired into a large chest, and golems still empty it. It is the end of the line, so it cannot oxidize further. Break it with a stone pickaxe or better to collect the chest; otherwise only the items inside drop.
+        lore: |
+            Time has turned the copper teal.
+    faq:
+        -   question: How do I get an Oxidized Copper Chest?
+            answer: |
+                Wait for an unwaxed copper chest to finish oxidizing, or build a copper golem from a fully oxidized block of copper and a chest appears at that stage.
+        -   question: What if I join it with a fresher chest?
+            answer: |
+                They still merge. The large chest takes the oxidation of the less oxidized half, and is unwaxed if either half is.
+        -   question: Do golems skip it because it is old?
+            answer: |
+                No. Golems visit copper chests whatever their oxidation or wax state.
+        -   question: Can I get its colour back?
+            answer: |
+                Yes. A lightning bolt or an axe removes oxidation from it.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

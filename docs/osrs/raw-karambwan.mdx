@@ -1,0 +1,93 @@
+---
+title: Raw karambwan | OSRS Price Data
+template: splash
+description: "Raw karambwan is a members food item healing 18 HP. High alch: 120 GP, GE limit: 13,000."
+osrs:
+  id: 3142
+  name: Raw karambwan
+  slug: raw-karambwan
+  examine: A raw green octopus.
+  members: true
+  icon: Raw karambwan.png
+  value: 200
+  lowalch: 80
+  highalch: 120
+  limit: 13000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: fish
+    tier: mid
+  properties:
+    release_date: "2004-09-14"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.7
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  recipes:
+    - skill: cooking
+      level: 30
+      xp: 190
+      materials:
+        - item_name: Raw karambwan
+          quantity: 1
+      tools:
+        - Range or Fire
+      output_quantity: 1
+    - skill: cooking
+      level: 1
+      xp: 80
+      materials:
+        - item_name: Raw karambwan
+          quantity: 1
+      tools:
+        - Range or Fire
+      output_quantity: 1
+  related_items:
+    - item_name: Cooked karambwan
+      slug: cooked-karambwan
+      relationship: product
+      description: Cooked version eaten as a one-tick combo food
+    - item_name: Raw karambwanji
+      slug: raw-karambwanji
+      relationship: component
+      description: Bait used to fish raw karambwan
+    - item_name: Poison karambwan
+      slug: poison-karambwan
+      relationship: variant
+      description: Improperly cooked variant
+    - item_name: Karambwan paste
+      slug: karambwan-paste
+      relationship: product
+      description: Quest item derived from karambwan
+  about: "Raw karambwan is fished with a karambwan vessel and raw karambwanji bait north of the Karamja Shipyard after Tai Bwo Wannai Trio. It is cooked into the staple combo food cooked karambwan or, at low Cooking levels, into poison karambwan."
+  market_strategy:
+    notes:
+      - "High-throughput combo eating staple"
+      - "Demand driven by PvM and PvP one-tick eating"
+      - "Tai Bwo Wannai Trio gates fishing supply"
+  trading_tips:
+    - "Watch GE flow during Bandos and Zulrah trip resets"
+    - "Margin sits between raw price and the cooked karambwan break-even"
+  history:
+    - date: "2004-09-14"
+      description: "Released with the Tai Bwo Wannai Trio quest update."
+    - date: "2024-02-14"
+      description: "Cooked karambwan became the default cooking option over poison karambwan."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

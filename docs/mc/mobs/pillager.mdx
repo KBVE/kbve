@@ -1,0 +1,70 @@
+---
+title: Pillager
+template: splash
+description: |
+    Minecraft Pillager: vanilla 1.21.11 mob record.
+sidebar:
+    label: Pillager
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 103
+    ref: pillager
+    slug: pillager
+    display_name: Pillager
+    kind: hostile
+    behavior: Hostile Passive (only if without a crossbow)
+    max_health:
+        min: 24
+        max: 24
+    attacks:
+        -   kind: 'ranged: crossbow'
+            easy:
+                min: 2
+                max: 3
+            normal:
+                min: 3
+                max: 5
+            hard:
+                min: 5
+                max: 7
+    width: 0.6
+    height: 1.95
+    spawn_egg: pillager_spawn_egg
+    drops:
+        -   ref: ominous_bottle
+            condition: Only when the pillager is a raid captain and is not participating in a raid. Its level is randomized from 1 to 5
+    tags:
+        - illager
+        - monster
+    about:
+        description: |
+            Pillagers are illagers armed with crossbows who raid villages and guard pillager outposts. They also spawn in wandering patrols, and they shoot from several blocks away. Their crossbows hit hard, so approach with a shield or cover. A patrol captain wears an ominous banner, and killing one drops an ominous bottle that can start a raid.
+        lore: |
+            A hired crossbow in a patch of grey cloth, always at the edge of town.
+    faq:
+        -   question: Where do pillagers spawn?
+            answer: |
+                They spawn in patrols across the overworld and keep appearing around pillager outposts. They also arrive in waves during village raids.
+        -   question: What does a pillager drop?
+            answer: |
+                A raid captain that is not taking part in a raid can drop an ominous bottle. Pillagers can also drop the crossbows and gear they carry.
+        -   question: How do I fight a pillager?
+            answer: |
+                Raise a shield to block bolts and close in quickly, or fight from behind cover. They only fire from a limited distance.
+        -   question: What is Bad Omen and how do I get it?
+            answer: |
+                Kill a pillager captain and pick up the ominous bottle it drops. Drinking it gives you Bad Omen, and walking into a village with it starts a raid.
+    wiki:
+        url: https://minecraft.wiki/w/Pillager?oldid=3298968
+        revision_id: 3298968
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

@@ -1,0 +1,108 @@
+---
+title: Diamond Axe
+template: splash
+description: |
+    Diamond Axe — high damage weapon + tier 5 wood-mining tool. 9 attack
+    damage, 1561 durability.
+sidebar:
+    label: Diamond Axe
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 826
+    ref: diamond_axe
+    slug: diamond-axe
+    content_rev: 1
+    display_name: Diamond Axe
+    category: tool
+    rarity: common
+    stack_size: 1
+    max_durability: 1561
+    tier: diamond
+    damage:
+        attack_damage: 9
+        attack_speed: 1.0
+    mining:
+        tool_type: axe
+        tier: 5
+    enchants:
+        allowed:
+            - efficiency
+            - fortune
+            - silk_touch
+            - sharpness
+            - smite
+            - bane_of_arthropods
+            - unbreaking
+            - mending
+            - vanishing_curse
+    tags:
+        - melee
+        - mining
+        - tier_diamond
+    recipes:
+        - kind: shaped
+          station: crafting_table
+          yields: 1
+          width: 2
+          height: 3
+          ingredients:
+              - ref: diamond
+                qty: 1
+                row: 0
+                col: 0
+              - ref: diamond
+                qty: 1
+                row: 0
+                col: 1
+              - ref: diamond
+                qty: 1
+                row: 1
+                col: 0
+              - ref: stick
+                qty: 1
+                row: 1
+                col: 1
+              - ref: stick
+                qty: 1
+                row: 2
+                col: 1
+    about:
+        description: |
+            The Diamond Axe deals more damage per hit than the Diamond
+            Sword (9 vs 7), trading attack speed (1.0 vs 1.6). Also chops
+            wood and harvests pumpkins / melons faster than swords.
+        lore: |
+            Striking a shield-wielding enemy with an axe disables their
+            shield for 5 seconds, making the axe a favorite tool for
+            breaking through PvP turtling.
+    faq:
+        - question: How do you craft a diamond axe?
+          answer: |
+              Place 3 diamonds and 2 sticks in the shape shown on a
+              crafting table: two diamonds on top, one diamond and one
+              stick below them, and a final stick underneath.
+        - question: Is a diamond axe better than a diamond sword?
+          answer: |
+              It hits harder per swing (9 damage vs 7) but swings slower
+              (1.0 attacks/second vs 1.6), so overall sword DPS is
+              usually higher against a single target.
+        - question: What happens when you hit a shield with a diamond axe?
+          answer: |
+              The blow disables the target's shield for 5 seconds,
+              leaving them unable to block during that window.
+        - question: Can a diamond axe be upgraded further?
+          answer: |
+              Yes. Combining it with a netherite ingot at a smithing
+              table with a netherite upgrade template produces a
+              netherite axe with higher damage and knockback resistance
+              on drop.
+    data_version: "1.21.5"
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

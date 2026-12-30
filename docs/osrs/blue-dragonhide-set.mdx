@@ -1,0 +1,80 @@
+---
+title: Blue dragonhide set | OSRS Price Data
+template: splash
+description: "Blue dragonhide set: A set containing a blue dragonhide body, chaps and vambraces.. High alch: 3,000 GP, GE limit: 125."
+osrs:
+  id: 12867
+  name: Blue dragonhide set
+  slug: blue-dragonhide-set
+  examine: A set containing a blue dragonhide body, chaps and vambraces.
+  members: true
+  icon: Blue dragonhide set.png
+  value: 5000
+  lowalch: 2000
+  highalch: 3000
+  limit: 125
+  material:
+    type: dragonhide
+    tier: mid
+  recipes:
+    - materials:
+        - item_name: Blue d'hide body
+          quantity: 1
+        - item_name: Blue d'hide chaps
+          quantity: 1
+        - item_name: Blue d'hide vambraces
+          quantity: 1
+      tools: []
+      output_quantity: 1
+      notes: Exchange the three components with a Grand Exchange clerk via the Sets option.
+  related_items:
+    - name: Blue d'hide body
+      relationship: component
+    - name: Blue d'hide chaps
+      relationship: component
+    - name: Blue d'hide vambraces
+      relationship: component
+    - name: Green dragonhide set
+      relationship: variant
+    - name: Red dragonhide set
+      relationship: variant
+    - name: Black dragonhide set
+      relationship: variant
+  about: "Blue dragonhide set is a members-only Grand Exchange Sets bundle in Old School RuneScape. High alchemy value: 3,000 coins. Grand Exchange buy limit: 125 per 4 hours."
+  market_strategy:
+    notes:
+      - GE Sets exist purely for one-click flipping; price tracks the three components plus a typical premium.
+      - Useful for merchants accumulating large stacks of d'hide armour without filling bank slots.
+      - Set price minus component price spread closes during high liquidity periods.
+  trading_tips:
+    - Compare the set price to the sum of body/chaps/vambraces; buy and break the cheaper side.
+    - High alch is unprofitable; sets are flipped, not alched.
+  history:
+    - date: "2007-08-01"
+      description: Released with the Grand Exchange armour Sets update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2007-08-01"
+    update: Grand Exchange Sets
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.05
+    options:
+      - Exchange
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

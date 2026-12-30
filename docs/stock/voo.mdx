@@ -36,7 +36,7 @@ import {
 } from '@astrojs/starlight/components';
 
 import Adsense from '@/components/ads/Adsense.astro';
-import { Giscus } from '@/components/astropad';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <StockLeaf data={frontmatter.stock} lede={frontmatter.description?.trim()}>
 
@@ -166,6 +166,6 @@ For the most accurate and up-to-date yield data:
 - **SEC 30-Day Yield**: Standardized yield calculation updated monthly
 - **Distribution History**: Available on Vanguard's website for historical dividend payments
 
-<Giscus />
+<ForumDiscuss />
 
 </StockLeaf>

@@ -1,0 +1,93 @@
+---
+title: Ham joint | OSRS Price Data
+template: splash
+description: "Ham joint: A delicious joint of ham. F2P 3-tick crush weapon. High alch: 900 GP, GE limit: 100."
+osrs:
+  id: 23360
+  name: Ham joint
+  slug: ham-joint
+  examine: A delicious joint of ham.
+  members: false
+  icon: Ham joint.png
+  value: 1500
+  lowalch: 600
+  highalch: 900
+  limit: 100
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  material:
+    type: cosmetic-weapon
+    tier: high
+  properties:
+    release_date: "2019-04-11"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: false
+    quest_item: false
+    weight: 2
+    options:
+      - Wield
+    worn_options:
+      - Remove
+    alchable: true
+    destroy: "Drop"
+  equipment:
+    slot: weapon
+    weapon_type: blunt
+    attack_speed: 3
+    weight: 2
+    requirements: {}
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  drop_table:
+    sources:
+      - source: "Reward casket (easy)"
+        quantity: "1"
+        rarity: "1/1,404"
+  related_items:
+    - item_name: "Swift blade"
+      slug: "swift-blade"
+      relationship: alternative
+      description: "Another 3-tick attack speed melee novelty weapon."
+    - item_name: "Reward casket (easy)"
+      slug: "reward-casket-easy"
+      relationship: component
+      description: "Sole source — rare reward from easy Treasure Trails."
+  about: "Ham joint is a free-to-play one-handed crush weapon obtained as a rare reward from easy Treasure Trails (1/1,404 from a Reward casket (easy)). It has zero offensive and defensive bonuses, but its 3-tick attack speed (1.8 seconds) ties it with the swift blade as one of the fastest melee weapons in the game. Primarily a fashionscape and collector item; storable in the costume room treasure chest."
+  market_strategy:
+    notes:
+      - "Supply is fully clue-bottlenecked — only enters circulation through easy clue completion."
+      - "Collector demand drives the price far above alch and base utility value."
+      - "F2P accessibility broadens the buyer pool versus members-only clue rares."
+  trading_tips:
+    - "Watch for easy-clue meta shifts (events, Twisted League echoes) that flood supply."
+    - "Buy limit of 100 / 4h makes bulk accumulation slow but predictable."
+    - "Trim margins are tight relative to price — flip on volume, not spread."
+  history:
+    - date: "2019-04-11"
+      description: "Added to the easy clue Reward casket loot table."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

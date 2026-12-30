@@ -1,0 +1,2049 @@
+---
+/**
+ * The page the wasm game runs in.
+ *
+ * An Astro route with no layout, which is a narrower thing than it sounds.
+ * This document is served cross-origin-isolated -- see `cross_origin_isolation`
+ * in the web server -- and `COEP: require-corp` blocks every subresource that
+ * does not opt in. That was the reason it used to be plain HTML in `public/`,
+ * and the reason it no longer has to be is `corp_static_assets`: `/_astro` is
+ * served with `CORP: same-origin` and `COEP: require-corp`, the site's fonts
+ * are self-hosted, and nothing here comes from anywhere else.
+ *
+ * What it buys is the one import below. Sign-in needs the auth bridge, and the
+ * bridge is the only thing in a browser allowed to refresh this session -- see
+ * `src/lib/play-auth.ts`. Everything else about this page is what it was: a
+ * canvas, a module, and an inline script that touches neither bundler nor
+ * framework.
+ *
+ * The two `<Font>` tags below are the reason the frontmatter is no longer
+ * empty. This page has no layout, so nothing else on it would emit the
+ * `@font-face` rules the rest of the site is set in -- and the files they
+ * point at are under `/_astro`, which `corp_static_assets` serves with the
+ * CORP and COEP headers an isolated document needs before it may load them.
+ */
+import { Font } from 'astro:assets';
+import { WORDS, t } from '@/lib/play-words';
+import Observ from '@/components/observ/Observ.astro';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      `viewport-fit=cover` plus the `interactive-widget` hint keep the stage the
+      size of the visible viewport on phones: no pinch zoom to fight the game's
+      own scroll-wheel zoom, and a keyboard opening resizes the visual viewport
+      rather than shoving the canvas up out of it.
+    -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-visual"
+    />
+    <title>Play RareIcon free in your browser</title>
+    <!--
+      Indexed: "play rareicon" should land on the play button, and the launcher
+      is text (the modes, sign-in) even though the game is not.
+    -->
+    <meta
+      name="description"
+      content="Play RareIcon free in your browser, no install: a pixel-art fantasy kingdom that keeps its own hours. Solo offline, or online in the Realm."
+    />
+    <link rel="canonical" href="https://rareicon.com/play/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RareIcon" />
+    <meta property="og:url" content="https://rareicon.com/play/" />
+    <meta property="og:title" content="Play RareIcon free in your browser" />
+    <meta
+      property="og:description"
+      content="A pixel-art fantasy kingdom that keeps its own hours. No install: Solo offline, or online in the Realm."
+    />
+    <meta property="og:image" content="https://rareicon.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!--
+      A phone's browser keeps its bars over the game, and an iPhone's will not
+      give a page fullscreen at all. Added to the home screen it opens here,
+      sideways, with nothing over it.
+    -->
+    <link rel="manifest" href="/play.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Named, or the browser asks for /favicon.ico on its own: 79 KB for a tab icon. -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RareIcon" />
+    <meta name="theme-color" content="#0d0f12" />
+
+    <!-- Both preloaded: the headline paints in the display face, and the
+         menu note -- the screen's largest paint -- in upright Lora. -->
+    <Font cssVariable="--ri-font-display" preload />
+    <Font cssVariable="--ri-font-body" preload={[{ style: 'normal' }]} />
+
+    <!--
+      No server is named here, and that absence is the offline game.
+
+      The module carries a socket either way -- see `net::wanted` -- and asks
+      the document whether to open one. A tab that lands on this page plays
+      alone; the loader writes a `rareicon:server-url` when, and only when, a
+      player has asked to go online, and the addresses it writes are in the
+      script below.
+    -->
+    <!--
+      `is:global`, because this stylesheet was written for a standalone
+      document and half of what it styles does not exist when Astro scopes it:
+      the sign-in panel's buttons are built at runtime by `play-auth.ts`, and
+      scoped rules would leave exactly those unstyled.
+    -->
+    <style is:global>
+      /*
+        The palette is `game/src/ui/theme.rs`, transcribed.
+
+        A loader that does not look like the thing it is loading is a second
+        interface a player has to learn, ten seconds before the first one. So
+        these are the game's own colours -- `Color::srgb(r, g, b)` is
+        non-linear sRGB, so each channel is the byte below divided by 255 --
+        and the geometry below is its `RADIUS`, `EDGE`, `PAD` and gaps. When
+        that file changes, this block is what has gone stale.
+
+        Three states out of four colours, because the game has no fourth:
+        `ok` is INK, the colour of an ordinary word; `warn` is ACCENT, which
+        in the HUD is what asks to be looked at; `bad` is DANGER. Every row
+        also writes the state as a word -- see `mark` -- so none of this
+        carries meaning on its own.
+      */
+      :root {
+        color-scheme: dark;
+
+        --ink: #d6dbd1;
+        --faint: #8a8f8a;
+        /* FAINT, five steps lighter, for a word on CELL rather than PANEL:
+           there FAINT itself is 4.29:1, under the 4.5 small text needs, and
+           an unpicked choice is still a word the player has to read. */
+        --faint-on-cell: #939893;
+        --accent: #b8a35c;
+        --danger: #cc3d33;
+
+        --panel: rgba(23, 26, 31, 0.94);
+        --panel-edge: #4d525c;
+        --title-bar: #262930;
+        --cell: #292b33;
+        --cell-empty: #1f2126;
+        --cell-edge: #424752;
+        --cell-hover: #3d4252;
+
+        /* Under PANEL, so a panel drawn on it reads as a surface rather than
+           as the page. The game never needs this colour: there is a world
+           behind its windows and here there is not. */
+        --void: #0d0f12;
+
+        /* The site's two faces, so the loader is set in what the pages
+           around it are. Monospace stays, but only where it is doing work:
+           the right-hand column of the readout is a changing value under a
+           fixed label, and a proportional face makes it jump on every byte. */
+        --face-display: var(--ri-font-display), Georgia, serif;
+        --face-body: var(--ri-font-body), Georgia, serif;
+        --face-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --radius: 4px;
+        --edge: 1px;
+        --pad: 10px;
+        --gap: 4px;
+        --row-gap: 6px;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: var(--void);
+        color: var(--ink);
+        font: 14px/1.6 var(--face-body);
+        overflow: hidden;
+        /* The canvas takes the pointer; the page has nothing to pan or select. */
+        overscroll-behavior: none;
+        touch-action: none;
+      }
+      /* The canvas's parent, and the one thing that decides how big the game is.
+         It is fixed to the viewport rather than sized by the canvas inside it:
+         the loader sizes the game to this box and follows it, and a parent
+         whose box does not depend on its children cannot grow a little on
+         every resize.
+
+         `dvh` over `vh` on purpose. Mobile `vh` is the tallest the viewport ever
+         gets -- toolbars retracted -- so a `100vh` canvas is taller than what is
+         on screen and the bottom of the game is scrolled off under the browser
+         chrome. `dvh` tracks the viewport as it actually is. */
+      /* Inset by the safe area, so a notch or a home bar never sits over the
+         thumb controls the game draws at its edges. Zero where there is none. */
+      #stage {
+        position: fixed;
+        top: env(safe-area-inset-top, 0px);
+        left: env(safe-area-inset-left, 0px);
+        width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+        height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+        height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      }
+      /* Upright, a phone has no room for the stick, the buttons and the hotbar
+         side by side. Under the loading screen, which has room for itself. */
+      #turn {
+        display: none;
+      }
+      @media (orientation: portrait) and (pointer: coarse) {
+        #turn {
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-content: center;
+          padding: 2rem;
+          text-align: center;
+          background: var(--void);
+          color: var(--ink);
+          font-family: var(--face-display);
+          letter-spacing: 0.08em;
+        }
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        /* The art is pixel art. A browser that smooths it on the way to the
+           screen undoes the whole of it. */
+        image-rendering: pixelated;
+        outline: none;
+        /* No tap-highlight flash, no text cursor, no callout menu on long press:
+           every one of those is the browser answering an input meant for the
+           game. */
+        -webkit-tap-highlight-color: transparent;
+        -webkit-touch-callout: none;
+        user-select: none;
+        touch-action: none;
+      }
+      /* ---- the loading screen ------------------------------------------- */
+      /*
+        It sits over the canvas, not in place of it: the canvas has to exist and
+        be laid out before bevy attaches, so it cannot wait behind a spinner.
+      */
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        display: grid;
+        /* `safe`, and a scroll container: on a phone the panels are taller
+           than the screen, and plain centring pushed the Play button off both
+           ends with nothing to scroll. `start` where `safe` is unknown. */
+        justify-content: center;
+        align-content: start;
+        align-content: safe center;
+        justify-items: center;
+        gap: 1.25em;
+        padding: 2rem max(2rem, env(safe-area-inset-right)) 2rem max(2rem, env(safe-area-inset-left));
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        text-align: center;
+        background: radial-gradient(120% 90% at 50% 0%, #1a1d23 0%, var(--void) 60%);
+        transition: opacity 400ms ease;
+
+        /*
+          **One knob for the whole screen.**
+
+          Everything below is sized in `em`, so this line is the only place the
+          loader's scale is decided. It was a flat 12px panel, which on a wide
+          or a HiDPI display is a stamp in the middle of an empty page -- the
+          text does not grow with the window it is centred in, and there is
+          nothing else on screen to read it against.
+
+          Viewport-relative rather than `devicePixelRatio`, because the
+          complaint is legibility at a distance and that follows how large the
+          window is, not how many device pixels are behind it.
+        */
+        font-size: clamp(0.9375rem, 0.42vw + 0.55rem, 1.375rem);
+
+        /* Shared by the bar, the panel and the menu, so the three read as one
+           column. Held in a length rather than `em` so it means the same thing
+           in each of them, whatever their own font-size is. */
+        --column: clamp(20rem, 36vw + 10rem, 50rem);
+      }
+      #boot[hidden] {
+        display: none;
+      }
+      /* Play before the diagnostics when the diagnostics stay open, since the
+         menu is what a player came for. Folded, the panel is one line and
+         keeps its place: moving it was the one jump on this screen. */
+      #boot:has(#menu.shown) #checks[open] {
+        order: 1;
+      }
+      /* A phone on its side is the one screen that must reach Play and has
+         the least height to do it in: the title and checks take the left,
+         the menu the right, and Play stays pinned to the bottom edge. */
+      @media (orientation: landscape) and (max-height: 560px) {
+        #boot {
+          gap: 0.75em;
+          padding-top: max(1rem, env(safe-area-inset-top));
+          padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        #boot:has(#menu.shown) {
+          --column: min(
+            26rem,
+            calc((100vw - 5rem - env(safe-area-inset-left) - env(safe-area-inset-right)) / 2)
+          );
+          grid-template-columns: repeat(2, var(--column));
+          grid-template-rows: auto auto auto auto 1fr;
+          column-gap: 1rem;
+        }
+        #boot:has(#menu.shown) > :not(#menu) {
+          grid-column: 1;
+        }
+        #boot:has(#menu.shown) #checks {
+          align-self: start;
+        }
+        #boot:has(#menu.shown) #menu {
+          grid-column: 2;
+          grid-row: 1 / -1;
+          align-self: start;
+        }
+        #boot #marks img {
+          height: 1.3em;
+        }
+        #boot h1 {
+          font-size: 1.3em;
+        }
+        #start {
+          position: sticky;
+          bottom: 0;
+          box-shadow: 0 0 0 var(--pad) var(--panel);
+        }
+      }
+      /* Faded out rather than hidden outright, so the first frame of the game
+         does not arrive as a flash cut. `hidden` follows on transitionend. */
+      #boot.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      h1 {
+        margin: 0;
+        font-family: var(--face-display);
+        font-size: 1.6em;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      #why {
+        max-width: 44ch;
+        margin: 0 auto;
+        min-height: 1.6em;
+        color: var(--faint);
+      }
+      #why.bad {
+        color: var(--danger);
+      }
+
+      /* Built with. Sized by height because the three wordmarks have three
+         different aspect ratios, and held at low opacity so the panel below
+         them stays the thing being read. */
+      #marks {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 1.75em;
+        opacity: 0.72;
+      }
+      #marks img {
+        height: 1.85em;
+        width: auto;
+        /* The three are drawn for dark backgrounds already; this only keeps a
+           stray pure-white mark from out-shouting the rest. */
+        filter: saturate(0.9);
+      }
+      /* The bar. Determinate when the response says how many bytes are coming,
+         and a sweep when it does not -- see `total` in the script. */
+      #bar {
+        width: var(--column);
+        height: 4px;
+        border-radius: 999px;
+        background: var(--cell-empty);
+        overflow: hidden;
+      }
+      #fill {
+        height: 100%;
+        width: 0%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #8f7c45, var(--accent));
+        transition: width 180ms linear;
+      }
+      #bar.unknown #fill {
+        width: 35%;
+        animation: sweep 1.1s ease-in-out infinite;
+      }
+      @keyframes sweep {
+        from {
+          transform: translateX(-100%);
+        }
+        to {
+          transform: translateX(285%);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #bar.unknown #fill {
+          animation: none;
+          width: 100%;
+          opacity: 0.4;
+        }
+        #boot {
+          transition: none;
+        }
+      }
+
+      /* The game's window, drawn in CSS: PANEL behind, PANEL_EDGE around, PAD
+         inside. Both the readout and the menu are one, for the same reason
+         they are one in the game -- a bordered box is how this interface says
+         "this is a thing you are being shown". */
+      #checks,
+      #menu {
+        width: var(--column);
+        box-sizing: border-box;
+        padding: var(--pad);
+        border: var(--edge) solid var(--panel-edge);
+        border-radius: var(--radius);
+        background: var(--panel);
+      }
+
+      /* What this browser can and cannot do, spelled out. Every row is written
+         before anything is checked, so a check that never reports reads as
+         "pending" rather than as absent. */
+      #checks {
+        font-size: 0.85em;
+        text-align: left;
+      }
+      /* Folded once the menu is up and nothing is wrong: nine rows of "ok"
+         stood between a player and Play. The summary carries the verdict. */
+      #checks summary {
+        cursor: pointer;
+        color: var(--faint);
+      }
+      #checks summary[data-state='bad'] {
+        color: var(--danger);
+      }
+      #checks[open] summary {
+        margin-bottom: var(--gap);
+      }
+      #checks .rows {
+        display: grid;
+        gap: var(--gap);
+      }
+      #checks [data-check] {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1em;
+        align-items: baseline;
+        padding: 0.3em 0.6em;
+        border: var(--edge) solid var(--cell-edge);
+        border-radius: var(--radius);
+        background: var(--cell-empty);
+        color: var(--faint);
+      }
+      #checks b {
+        font-weight: 500;
+        color: var(--ink);
+      }
+      #checks span {
+        font-family: var(--face-mono);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #checks [data-check][data-state='ok'] span {
+        color: var(--ink);
+      }
+      #checks [data-check][data-state='warn'] span {
+        color: var(--accent);
+      }
+      #checks [data-check][data-state='bad'] span {
+        color: var(--danger);
+      }
+      #checks [data-check][data-state='bad'] {
+        background: #2a1614;
+        border-color: #5c2a24;
+      }
+
+      /* The choices, before anything is downloaded.
+         Laid out like `#checks` on purpose -- same width, same panel, same
+         palette -- because it is the same window answering a different
+         question: that one says what this browser can do, this one asks what
+         to do with it. */
+      #menu {
+        display: none;
+        gap: var(--row-gap);
+        text-align: left;
+      }
+      #menu.shown {
+        display: grid;
+      }
+      #menu fieldset {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: var(--gap);
+      }
+      #menu fieldset[hidden] {
+        display: none;
+      }
+      #menu legend {
+        padding: 0;
+        font-size: 0.85em;
+        color: var(--faint);
+      }
+      .picks {
+        display: flex;
+        gap: var(--gap);
+        flex-wrap: wrap;
+      }
+      .picks button {
+        /* A zero basis, not `auto`. Sized by their own labels the three
+           buttons in one row came out at three different widths from the
+           three in the row above, and two rows of unequal columns is the
+           whole of what looked wrong here. */
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0.45em 0.7em;
+        border: var(--edge) solid var(--cell-edge);
+        border-radius: var(--radius);
+        background: var(--cell);
+        color: var(--faint-on-cell);
+        font: inherit;
+        font-size: 0.85em;
+        cursor: pointer;
+      }
+      .picks button:hover:not(:disabled) {
+        border-color: var(--panel-edge);
+        background: var(--cell-hover);
+        color: var(--ink);
+      }
+      /* `aria-pressed` carries the state and the styling follows it, rather
+         than a class saying one thing and the accessibility tree another. */
+      .picks button[aria-pressed='true'] {
+        border-color: var(--accent);
+        background: #322c1c;
+        color: var(--ink);
+      }
+      .picks button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      /* Who is playing, once there is somebody to name. Built by
+         `play-auth.ts`, which is why these two rules live in a global block
+         and not a scoped one. A cell, like everything else that holds a value
+         on this screen. */
+      .whoami {
+        display: flex;
+        align-items: center;
+        gap: 0.6em;
+        padding: 0.35em 0.4em 0.35em 0.6em;
+        border: var(--edge) solid var(--cell-edge);
+        border-radius: var(--radius);
+        background: var(--cell-empty);
+        font-size: 0.85em;
+        color: var(--ink);
+      }
+      .whoami span {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .whoami img {
+        width: 2.2em;
+        height: 2.2em;
+        border-radius: var(--radius);
+        border: var(--edge) solid var(--panel-edge);
+        object-fit: cover;
+        /* A photograph, unlike everything else on this page. The `canvas`
+           rule above does not reach it, and nothing should smooth-scale it
+           back. */
+        image-rendering: auto;
+      }
+      .signout {
+        /* Pushed to the far edge of the row it now sits in. */
+        margin-left: auto;
+        flex: 0 0 auto;
+        padding: 0.35em 0.7em;
+        border: var(--edge) solid var(--cell-edge);
+        border-radius: var(--radius);
+        background: var(--cell);
+        color: var(--faint-on-cell);
+        font: inherit;
+        font-size: 0.85em;
+        cursor: pointer;
+      }
+      .signout:hover:not(:disabled) {
+        border-color: var(--panel-edge);
+        background: var(--cell-hover);
+        color: var(--ink);
+      }
+      .signout:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      #menu .note {
+        font-size: 0.8em;
+        color: var(--faint);
+        opacity: 0.85;
+        margin: 0;
+      }
+      #start {
+        padding: 0.6em 0.9em;
+        border: var(--edge) solid var(--accent);
+        border-radius: var(--radius);
+        background: linear-gradient(180deg, var(--accent), #8f7c45);
+        color: #17110a;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #start:hover {
+        background: linear-gradient(180deg, #c9b36a, var(--accent));
+      }
+    </style>
+    <Observ />
+  </head>
+  <body>
+    <!--
+      The canvas is the page's, handed to the game's worker once the module is
+      in: see the loader below and `game/src/offscreen`. The page keeps the
+      element, which is what still hears the player's input.
+    -->
+    <!-- The page's one landmark: the game, and the screen over it while it loads. -->
+    <main>
+    <div id="stage">
+      <canvas id="game" width="0" height="0"></canvas>
+    </div>
+
+    <div id="turn" data-say="turn">{t('turn')}</div>
+    <script is:inline>
+      // Both asks need a gesture, and the Play button's is spent on a reload.
+      // `pointerup`, because a touch's `pointerdown` does not count as one.
+      let asked = false;
+      document.getElementById('stage').addEventListener('pointerup', (event) => {
+        if (asked || event.pointerType !== 'touch') return;
+        asked = true;
+        const whole = document.documentElement.requestFullscreen?.({ navigationUI: 'hide' });
+        Promise.resolve(whole)
+          .then(() => screen.orientation?.lock?.('landscape'))
+          .catch(() => {});
+      });
+    </script>
+
+    <div id="boot">
+      <!--
+        Built with, and every file is served from this origin. A logo on a CDN
+        would be a cross-origin subresource without CORP, which `require-corp`
+        blocks -- the loading screen would lose its art on the one page where
+        the headers are strictest. `godot.svg` is here because Godot is what the
+        sprite work is checked in, even though the shipped client is bevy.
+      -->
+      <div id="marks">
+        <img src="./logos/bevy.svg" alt="Bevy" width="147" height="37" />
+        <img src="./logos/godot.svg" alt="Godot Engine" width="1024" height="414" />
+        <img src="./logos/kbve.svg" alt="KBVE" width="150" height="50" />
+      </div>
+
+      <h1>RareIcon</h1>
+
+      <!--
+        `aria-live` on the one line that changes, so a screen reader follows the
+        boot without re-reading the panel underneath on every byte.
+      -->
+      <p id="why" role="status" aria-live="polite" data-say="status.checking">{t('status.checking')}</p>
+
+      <div id="bar" class="unknown"><div id="fill"></div></div>
+
+      <!--
+        The rows exist before any of them is answered. A check that throws, or
+        one the script never reaches because an earlier step stopped it, is then
+        visibly "pending" instead of missing.
+      -->
+      <details id="checks" open>
+        <summary data-say="checks.title">{t('checks.title')}</summary>
+        <div class="rows">
+          <div data-check="renderer" data-state="wait"><b data-say="checks.row.renderer">{t('checks.row.renderer')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="webgpu" data-state="wait"><b>WebGPU</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="adapter" data-state="wait"><b data-say="checks.row.adapter">{t('checks.row.adapter')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="isolation" data-state="wait">
+            <b data-say="checks.row.isolation">{t('checks.row.isolation')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span>
+          </div>
+          <div data-check="sab" data-state="wait"><b>SharedArrayBuffer</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="wasm" data-state="wait"><b>WebAssembly</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="module" data-state="wait"><b data-say="checks.row.module">{t('checks.row.module')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="net" data-state="wait"><b data-say="checks.row.net">{t('checks.row.net')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+          <div data-check="signin" data-state="wait"><b data-say="checks.row.signin">{t('checks.row.signin')}</b><span data-say="checks.mark.pending">{t('checks.mark.pending')}</span></div>
+        </div>
+      </details>
+
+      <!--
+        Shown only when the URL did not already say what to do, so every deep
+        link keeps working and `?renderer=webgpu` stays the escape hatch it
+        was. Nothing is downloaded until Play is pressed: the module is tens of
+        megabytes, and a player who wanted WebGL2 should not have to fetch the
+        WebGPU one first to say so.
+      -->
+      <div id="menu" hidden>
+        <fieldset>
+          <legend data-say="menu.renderer">{t('menu.renderer')}</legend>
+          <div class="picks" id="pick-renderer">
+            <button type="button" data-value="webgpu" aria-pressed="false">WebGPU</button>
+            <button type="button" data-value="webgl2" aria-pressed="false">WebGL2</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-say="menu.players">{t('menu.players')}</legend>
+          <div class="picks" id="pick-net">
+            <button type="button" data-value="1" aria-pressed="false" data-say="menu.online">{t('menu.online')}</button>
+            <button type="button" data-value="off" aria-pressed="false" data-say="menu.offline">{t('menu.offline')}</button>
+            <button type="button" data-value="local" aria-pressed="false" hidden data-say="menu.local">{t('menu.local')}</button>
+            <button type="button" data-value="museum" aria-pressed="false" data-say="menu.museum">{t('menu.museum')}</button>
+            <button type="button" data-value="war" aria-pressed="false" disabled title={t('menu.title.war_soon')} data-say="menu.war">{t('menu.war')}</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-say="menu.gore">{t('menu.gore')}</legend>
+          <div class="picks" id="pick-gore">
+            <button type="button" data-value="on" aria-pressed="true" data-say="menu.on">{t('menu.on')}</button>
+            <button type="button" data-value="off" aria-pressed="false" data-say="menu.off">{t('menu.off')}</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend data-say="menu.you">{t('menu.you')}</legend>
+          <!--
+            Redrawn by `src/lib/play-auth.ts`. It starts as the guest panel
+            rather than empty: the box used to fill in only once the session
+            was known, seconds after the menu was up, and pushed Play down
+            under the player's thumb. The row in the panel above says what
+            happened either way.
+          -->
+          <div id="signin-panel">
+            <p class="note" data-say="signin.guest_note">{t('signin.guest_note')}</p>
+            <div class="picks">
+              <button type="button" data-value="discord">Discord</button>
+              <button type="button" data-value="github">GitHub</button>
+              <button type="button" data-value="twitch">Twitch</button>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Endonyms, never translated: read by somebody who cannot yet read
+             the rest of this screen. Hidden while English is all there is. -->
+        <fieldset id="language" hidden>
+          <legend data-say="menu.language">{t('menu.language')}</legend>
+          <div class="picks" id="pick-lang"></div>
+        </fieldset>
+
+        <p class="note" id="menu-note"></p>
+        <button type="button" id="start" data-say="menu.play">{t('menu.play')}</button>
+      </div>
+    </div>
+    </main>
+
+    <script is:inline type="application/json" id="words" set:html={JSON.stringify(WORDS)} />
+
+    <script type="module" is:inline>
+      // One async function rather than awaits at the top of the module:
+      // Safari's JavaScriptCore can lose a module's own `const` across a
+      // top-level await, and calling one threw "stop_listening is not a
+      // function ... is an instance of JSLexicalEnvironment".
+      const load = async () => {
+        // **Which language.** `?lang=`, then what the player picked before,
+        // then what the browser prefers, then English -- and only among the
+        // locales the game itself has words for, so the page never claims a
+        // language in `<html lang>` that it is not showing.
+        const { offered: spoken, words } = JSON.parse(document.getElementById('words').textContent);
+        const LANG_KEPT = 'rareicon:lang';
+        const known = (code) =>
+          spoken.find(({ code: offer }) => offer === String(code ?? '').toLowerCase())?.code;
+        const preferred = () => {
+          for (const tag of navigator.languages ?? [navigator.language]) {
+            const exact = known(tag);
+            if (exact) return exact;
+            const base = known(String(tag).split('-')[0]);
+            if (base) return base;
+          }
+          return null;
+        };
+        let lang_kept = null;
+        try {
+          lang_kept = localStorage.getItem(LANG_KEPT);
+        } catch {}
+        const lang =
+          known(new URLSearchParams(location.search).get('lang')) ?? known(lang_kept) ?? preferred() ?? 'en';
+        document.documentElement.lang = lang;
+
+        const plural = new Intl.PluralRules(lang);
+        /** The text under `key`, its `{{slots}}` filled; English where this locale has none. */
+        const w = (key, slots = {}) =>
+          (words[lang]?.[key] ?? words.en[key] ?? key).replace(/\{\{(\w+)\}\}/g, (whole, name) =>
+            name in slots ? String(slots[name]) : whole,
+          );
+        /** `key_one`, `key_other` and the rest, picked by CLDR category for `count`. */
+        const w_count = (key, count, slots = {}) => {
+          const form = `${key}_${plural.select(count)}`;
+          const chosen = (words[lang]?.[form] ?? words.en[form]) ? form : `${key}_other`;
+          return w(chosen, { count, ...slots });
+        };
+        if (lang !== 'en') {
+          for (const node of document.querySelectorAll('[data-say]')) node.textContent = w(node.dataset.say);
+        }
+
+        // Read by the game as `rareicon:lang`, through the same tags it is
+        // handed in its worker; see `game/src/i18n.rs`.
+        {
+          const tag = document.createElement('meta');
+          tag.name = 'rareicon:lang';
+          tag.content = lang;
+          document.head.append(tag);
+        }
+
+        const boot = document.getElementById('boot');
+        const why = document.getElementById('why');
+        const bar = document.getElementById('bar');
+        const fill = document.getElementById('fill');
+
+        const say = (text, bad = false) => {
+          why.textContent = text;
+          why.classList.toggle('bad', bad);
+        };
+
+        /**
+         * Answers one row of the panel.
+         *
+         * The word is the answer; the colour only agrees with it. Every state a
+         * check can reach says something -- there is no row that goes quiet on
+         * success -- because "pending" left on screen is the signal that a check
+         * never ran, and that only reads as a signal if the others changed.
+         */
+        const mark = (name, state, note) => {
+          const row = document.querySelector(`[data-check="${name}"]`);
+          if (!row) return;
+          row.dataset.state = state;
+          row.querySelector('span').textContent = note;
+        };
+
+        /** Bytes as the player would say them, not as a computer would. */
+        const mb = (bytes) => `${(bytes / 1_000_000).toFixed(1)} MB`;
+
+        /** Moves the bar, and turns off the sweep the first time it is called. */
+        const progress = (fraction) => {
+          bar.classList.remove('unknown');
+          fill.style.width = `${Math.max(0, Math.min(1, fraction)) * 100}%`;
+        };
+
+        // A load that failed was invisible to the release's numbers: the
+        // game's own reports start only once it runs. Same collector, same
+        // signed-in path, and only from the live site, as `rareicon:report`.
+        let told_failure = false;
+        const tell_failure = (text) => {
+          if (told_failure || location.hostname !== 'rareicon.com') return;
+          told_failure = true;
+          const release = document.querySelector("meta[name='rareicon:release']")?.content ?? '';
+          const body = JSON.stringify({
+            events: [
+              {
+                project: 'rareicon',
+                platform: 'web',
+                release,
+                name: 'play_load_failed',
+                url: '/play',
+                extra: { renderer, reason: String(text).slice(0, 500), agent: navigator.userAgent },
+              },
+            ],
+          });
+          Promise.resolve(window.rareiconReport?.('https://metrics.rareicon.com/api/v1/ingest/events', body)).catch(
+            () => {},
+          );
+        };
+
+        /** Stops here, with the screen left up and the reason on it. */
+        const give_up = (text) => {
+          tell_failure(text);
+          say(text, true);
+          bar.classList.remove('unknown');
+          fill.style.width = '100%';
+          fill.style.background = '#6b3a34';
+          throw new Error(text);
+        };
+
+        // **Say why, before trying anyway.**
+        //
+        // Both of the hard requirements below fail in ways the page cannot catch
+        // after the fact. WebGPU's absence surfaces inside wgpu as an adapter
+        // request that never resolves, and isolation's absence surfaces as
+        // `SharedArrayBuffer` simply not being on the global object -- neither
+        // reaches a `catch` here as anything a player could act on. Asking first
+        // is the only point at which a useful sentence can be written.
+        // **Two games, one page.**
+        //
+        // wgpu picks its backend when it is compiled, so the WebGPU build and the
+        // WebGL2 build are separate modules in separate directories -- see
+        // `wasm.sh`. Choosing a renderer here is choosing which directory to
+        // import from, and a player downloads one of them, never both.
+        //
+        // Multiplayer is *not* one of the things that varies between them. Both
+        // carry a socket and neither opens one until this page names a server,
+        // because which renderer a browser gets is a fact about its GPU and
+        // whether a player wants other people is not. An earlier version had an
+        // online module for WebGPU alone, which left every player demoted to
+        // WebGL2 with no way online at all.
+        const MODULES = { webgpu: './build/', webgl2: './build-gl2/' };
+
+        /** The renderer a failed attempt asked the next load to use. */
+        const DEMOTED = 'rareicon:renderer';
+
+        // **A demotion expires.**
+        //
+        // It did not, and that was wrong in a way that is hard to see from the
+        // inside: one bad load wrote `webgl2` here and every load afterwards
+        // read it back and never tried WebGPU again. The player is not told, the
+        // page looks like it decided something about their machine, and the
+        // thing that actually happened may have been a cold cache and a
+        // twenty-five second deadline.
+        //
+        // A fortnight is long enough that a machine which genuinely cannot do
+        // WebGPU is not re-testing it on every visit, and short enough that a
+        // transient failure is not a permanent verdict.
+        const DEMOTION_LASTS = 14 * 24 * 60 * 60 * 1000;
+
+        const remember = (name) => {
+          try {
+            localStorage.setItem(DEMOTED, JSON.stringify({ r: name, at: Date.now() }));
+          } catch {
+            // Private windows and blocked site data. The fallback still happens
+            // on this load; it is only the memory of it that does not survive.
+          }
+        };
+        const forget = () => {
+          try {
+            localStorage.removeItem(DEMOTED);
+          } catch {
+            // Same as `remember`: the load in hand is unaffected either way.
+          }
+        };
+        const remembered = () => {
+          try {
+            const raw = localStorage.getItem(DEMOTED);
+            if (!raw) return null;
+            // Written as a bare string before this carried a date. Read once,
+            // and treated as expired so the next load re-tests WebGPU rather
+            // than honouring a demotion of unknown age.
+            if (raw[0] !== '{') return null;
+            const { r, at } = JSON.parse(raw);
+            if (!at || Date.now() - at > DEMOTION_LASTS) return null;
+            return r;
+          } catch {
+            // Unparseable is the same as unknown, and unknown re-tests.
+            return null;
+          }
+        };
+
+        const query = new URLSearchParams(location.search);
+
+        // **Online is opt-in in the URL.**
+        //
+        // `?net=1` plays against the deployed server, `?net=local` against one on
+        // this machine, and anything else -- including nothing at all -- is the
+        // offline game, because a fleet that is down, or a token request that
+        // never answers, would otherwise be a broken link for everybody. The
+        // menu below picks Online for the player only after the server has
+        // answered it, which is the same guarantee asked a different way.
+        //
+        // It selects between the two fixed sets below and is never an address
+        // itself. See the note there.
+        //
+        // Both renderers can do either. Whether a player gets other people used
+        // to depend on whether their GPU could do WebGPU, which is two unrelated
+        // questions tied together.
+        const wants = query.get('net');
+        // The museum hosts no world, so it never asks a server for one.
+        const museum = query.get('museum') === '1';
+        const online = !museum && (wants === '1' || wants === 'local');
+
+        // **Where the servers are.**
+        //
+        // Two fixed sets, and which one a player gets is the whole of what `net`
+        // selects. Written here rather than in the document's head because the
+        // absence of these tags is what the offline game *is*: a page that
+        // carried them would be a page that always opened a socket.
+        //
+        // The whole URL, scheme included. An https page may not open a plain
+        // `ws://` socket -- the browser refuses it as mixed content, with an
+        // error naming neither side -- so the scheme belongs with the host that
+        // decides it rather than being guessed in Rust.
+        //
+        // `wss.rareicon.com` and not this host: the game's door has a hostname of
+        // its own, routed and revocable separately from the site. See
+        // kube/agones/rareicon/manifests/game-httproute.yaml, which is the route
+        // that exists -- the address written here before was play.rareicon.com,
+        // which never has been.
+        const on_loopback = ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname);
+        const SERVERS = {
+          '1': {
+            'rareicon:token-url': 'https://wss.rareicon.com/token',
+            'rareicon:server-url': 'wss://wss.rareicon.com/ws',
+          },
+          // A server on this machine: `moon run rareicon:server-dev`. 5011 and
+          // not 5010 -- it opens both, and the one on 5010 is UDP, which a page
+          // cannot speak at all.
+          //
+          // Opened from another device through `web-share`, "this machine" is
+          // the one that served the page, and the page is https: its door and
+          // socket are reached through that same origin, which share.mjs
+          // forwards to these ports.
+          local: on_loopback
+            ? {
+                'rareicon:token-url': 'http://127.0.0.1:7992/token',
+                'rareicon:server-url': 'ws://127.0.0.1:5011',
+              }
+            : {
+                'rareicon:token-url': `${location.origin}/token`,
+                'rareicon:server-url': `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`,
+              },
+        };
+
+        // netcode drops a client on the wrong protocol without a word, so the
+        // door's /version is compared with this build's build.json first.
+        const version_url = (net) =>
+          SERVERS[net]['rareicon:token-url'].replace(/\/token$/, '/version');
+        const ask = async (url) => {
+          try {
+            const response = await fetch(url, {
+              cache: 'no-store',
+              signal: AbortSignal.timeout(3000),
+            });
+            return response.ok ? await response.json() : null;
+          } catch {
+            return null;
+          }
+        };
+        // A build.json from before the field existed cannot disagree.
+        const agree = (client, server) =>
+          !client?.protocol || !server?.protocol || client.protocol === server.protocol;
+        const mismatch = (client, server) =>
+          w('fail.mismatch', {
+            client_version: client.version,
+            client_protocol: client.protocol,
+            server_version: server.version,
+            server_protocol: server.protocol,
+          });
+
+        if (online) {
+          // Written before the import below, which is when the wasm module reads
+          // the document. Constants from this file and never a URL off the end of
+          // the query string: `net::admission` refuses to read a door out of one,
+          // and it refuses for a reason worth not undoing from this side -- a
+          // link is something anyone can send a player, and a URL that quietly
+          // joined them to somebody else's shard is exactly what that is for.
+          for (const [name, content] of Object.entries(SERVERS[wants])) {
+            const tag = document.createElement('meta');
+            tag.name = name;
+            tag.content = content;
+            document.head.append(tag);
+          }
+        }
+
+        // `front::decided` reads it where a native run reads `RAREICON_PLAY`.
+        if (museum) {
+          const tag = document.createElement('meta');
+          tag.name = 'rareicon:play';
+          tag.content = 'museum';
+          document.head.append(tag);
+        }
+
+        // `?probe=1` turns on `net::probe`, which writes where the client drew
+        // its body onto this window for `web/e2e` to read. A tag rather than the
+        // query string itself, so the client keeps its one rule about where it
+        // will take instructions from, and off by default because a page nobody
+        // asked writes nothing.
+        if (query.get('probe') === '1') {
+          const tag = document.createElement('meta');
+          tag.name = 'rareicon:probe';
+          tag.content = '1';
+          document.head.append(tag);
+        }
+
+        // A phone is told it is one before its first touch, so its controls
+        // are on screen from the first frame. See `touch::told`.
+        if (matchMedia('(pointer: coarse)').matches) {
+          const tag = document.createElement('meta');
+          tag.name = 'rareicon:touch';
+          tag.content = '1';
+          document.head.append(tag);
+        }
+
+        // The measuring tools in `dev/`, which were native-only until the page
+        // could name them: a tab has no environment for `RAREICON_CLOCK` to be
+        // in, and the browser is where the frames are hardest to hold.
+        //
+        //   ?frames=1    a row per frame on `window.rareiconFrames`
+        //   ?clock=1     the per-set table in the console, every N seconds
+        //
+        // Both cost a build that carries them nothing until asked; see
+        // `dev::asked`.
+        //   ?log=<filter>  an `EnvFilter` for the client's own log
+        //   ?delay=N       ticks of input this client holds back before predicting
+        //   ?interp=MS     how far behind the server other players are drawn
+        //   ?spawn=X,Y     where the player starts, in world units
+        //   ?dragon_live=1 the dragon drawn live from its model (or =swap)
+        //   ?bake=0        every figure drawn from its layers, not its baked page
+        for (const name of ['frames', 'clock', 'log', 'delay', 'interp', 'spawn', 'dragon_live', 'bake']) {
+          const value = query.get(name);
+          if (!value) continue;
+          const tag = document.createElement('meta');
+          tag.name = `rareicon:${name}`;
+          tag.content = value;
+          document.head.append(tag);
+        }
+
+        // `?renderer=webgpu` is also how a player who was demoted asks to be
+        // tried on WebGPU again -- a driver update is not something this page can
+        // notice, so the door has to be openable from outside.
+        const asked = query.get('renderer');
+        if (asked === 'webgpu' || asked === 'webgl2') {
+          remember(asked);
+        }
+        const forced = asked === 'webgpu' || asked === 'webgl2' ? asked : null;
+
+
+        let renderer = forced ?? (remembered() === 'webgl2' ? 'webgl2' : 'webgpu');
+
+        /** Says which renderer is being used, and whether it was the first choice. */
+        const renderer_is = (name, state, note) => {
+          renderer = name;
+          mark('renderer', state, note);
+        };
+
+        // Whether this browser could draw through WebGPU, which is not the same
+        // question as whether this load is going to. A demotion answers the
+        // second and says nothing about the first, and the menu below offers the
+        // renderer on this rather than on what was picked for today.
+        let webgpu_possible = 'gpu' in navigator;
+
+        if (!webgpu_possible) {
+          mark('webgpu', 'bad', w('checks.mark.not_supported'));
+          mark('adapter', 'bad', w('checks.mark.needs_webgpu'));
+          renderer_is('webgl2', 'warn', w('checks.mark.webgl2_no_webgpu'));
+        } else {
+          mark('webgpu', 'ok', w('checks.mark.available'));
+          // Safari's WGSL compiler refuses bevy 0.20's own PBR shader, which binds
+          // a texture to a `let` (bevyengine/bevy#26378). It fails after the first
+          // frame, when the shader fallback below has stopped listening, so it is
+          // decided here instead. Every iOS browser is WebKit too.
+          const ua = navigator.userAgent;
+          const webkit = /AppleWebKit/.test(ua) && !/Chrome\/|Chromium\//.test(ua);
+          if (webkit && !forced) {
+            mark('adapter', 'warn', w('checks.mark.not_asked'));
+            renderer_is('webgl2', 'warn', w('checks.mark.webgl2_webkit'));
+          }
+        }
+
+        // Answered together and before the first `await`, so the panel arrives
+        // filled in rather than resolving a row at a time.
+        //
+        // Neither of these two is fatal today: bevy 0.20 runs its schedule on one
+        // thread on wasm whatever the page is allowed to do. They are reported at
+        // all because the headers that grant isolation are easy to lose in a proxy
+        // or a CDN rule, and the day threads land is a bad day to discover they
+        // went missing months ago. A warning on screen is how that gets noticed
+        // by whoever is standing in front of it.
+        if (self.crossOriginIsolated) {
+          mark('isolation', 'ok', w('checks.mark.isolated'));
+        } else {
+          mark('isolation', 'warn', w('checks.mark.not_isolated'));
+          console.warn(
+            'not cross-origin isolated: the server should be sending COOP: ' +
+              'same-origin and COEP: require-corp on this page.',
+          );
+        }
+        mark(
+          'sab',
+          typeof SharedArrayBuffer === 'function' ? 'ok' : 'warn',
+          typeof SharedArrayBuffer === 'function'
+            ? w('checks.mark.threads', { threads: navigator.hardwareConcurrency ?? '?' })
+            : w('checks.mark.unavailable'),
+        );
+        mark(
+          'wasm',
+          typeof WebAssembly.instantiateStreaming === 'function' ? 'ok' : 'warn',
+          typeof WebAssembly.instantiateStreaming === 'function' ? w('checks.mark.streaming') : w('checks.mark.buffered'),
+        );
+
+        // An adapter this page asks for is not the one wgpu will end up with --
+        // it is asked for because "WebGPU exists but there is no device behind
+        // it" is a real state, common on virtual machines and on old drivers, and
+        // it is otherwise indistinguishable from a game that hangs on startup.
+        if (renderer === 'webgpu') {
+          say(w('status.gpu'));
+          // Asked inside the `try`, judged outside it: a throw from in here is
+          // the adapter request failing, and catching it anywhere else turns a
+          // clear "no adapter" into a sentence about itself.
+          let adapter = null;
+          let refused = null;
+          try {
+            adapter = await navigator.gpu.requestAdapter();
+          } catch (error) {
+            refused = error;
+            console.error(error);
+          }
+          if (refused) {
+            webgpu_possible = false;
+            mark('adapter', 'bad', w('checks.mark.refused'));
+            renderer_is('webgl2', 'warn', w('checks.mark.webgl2_refused'));
+          } else if (!adapter) {
+            // A real state, common on virtual machines and on old drivers: the
+            // browser has WebGPU and cannot reach a device behind it. It used to
+            // end the page; now it is the first reason to draw through WebGL2.
+            webgpu_possible = false;
+            mark('adapter', 'bad', w('checks.mark.none'));
+            renderer_is('webgl2', 'warn', w('checks.mark.webgl2_no_adapter'));
+          } else {
+            const gpu = adapter.info ?? {};
+            mark('adapter', 'ok', gpu.vendor || gpu.architecture || w('checks.mark.ready'));
+            renderer_is('webgpu', 'ok', 'WebGPU');
+          }
+        } else {
+          mark('adapter', 'warn', w('checks.mark.not_asked'));
+        }
+
+        if (renderer === 'webgl2') {
+          // The last thing that can go wrong before the download: a browser with
+          // neither backend has nothing left to try.
+          const probe = document.createElement('canvas').getContext('webgl2');
+          if (!probe) {
+            mark('renderer', 'bad', w('checks.mark.none'));
+            give_up(w('fail.no_renderer'));
+          }
+          // Released at once. This context exists to answer one question, and a
+          // second live context is one the game may not be given.
+          probe.getExtension('WEBGL_lose_context')?.loseContext();
+          // Still 'pending' means nothing above gave a reason: this is a
+          // browser that was demoted on an earlier visit and is being taken at
+          // its word rather than asked again.
+          if (document.querySelector('[data-check="renderer"]').dataset.state === 'wait') {
+            mark('renderer', 'warn', w(forced ? 'checks.mark.webgl2_asked' : 'checks.mark.webgl2_remembered'));
+          }
+        }
+
+        // Whether there are other people in it, which no longer has anything to
+        // do with which renderer got chosen above.
+        if (online) {
+          mark('net', 'ok', w(wants === 'local' ? 'checks.mark.localhost' : 'checks.mark.online'));
+          // The sign-in row is answered by `src/lib/play-auth.ts`, which is the
+          // only thing here that may touch a session, and which knows the answer
+          // a moment later than this line runs.
+        } else {
+          mark('net', 'warn', w('checks.mark.offline'));
+          // The offline world has nobody to be known by, so there is nothing for
+          // a session to buy here. Said rather than left pending: a row that
+          // never changes is how this panel reports a check that never ran.
+          mark('signin', 'warn', w('checks.mark.not_used_offline'));
+        }
+
+        /**
+         * Fetches the wasm and counts it on the way past.
+         *
+         * The bytes are counted in a `TransformStream` rather than buffered with
+         * `arrayBuffer()`, which matters at this size: the response is handed on
+         * as a `Response` so the glue can still use `instantiateStreaming` and
+         * compile the module while it is downloading. Buffering 29 MB first would
+         * trade a progress bar for a slower start, which is the wrong way round.
+         */
+        const fetch_module = async (url) => {
+          const response = await fetch(url);
+          if (!response.ok) {
+            mark('module', 'bad', w('checks.mark.http', { status: response.status }));
+            give_up(w('fail.module_http', { status: response.status }));
+          }
+
+          // `content-length` describes what went over the wire; the stream below
+          // hands back what came out of the decoder. With `content-encoding` set
+          // those are different numbers, and dividing one by the other draws a
+          // bar that flies past 100% and stops meaning anything -- so when the
+          // body is compressed the bar stays a sweep and the megabyte count does
+          // the talking.
+          const encoded = response.headers.has('content-encoding');
+          const total = encoded ? 0 : Number(response.headers.get('content-length')) || 0;
+
+          // The download runs *inside* the compile, not before it: what this
+          // returns is a `Response` whose body has not been read yet, and
+          // `compileStreaming` is what pulls it. So the end of the download is
+          // reported from `flush` -- a line after the `await` below would be
+          // printed while the first chunk was still in flight, and then
+          // overwritten by it.
+          let seen = 0;
+          const counter = new TransformStream({
+            transform(chunk, controller) {
+              seen += chunk.byteLength;
+              mark('module', 'wait', total ? `${mb(seen)} / ${mb(total)}` : mb(seen));
+              if (total) progress(seen / total);
+              controller.enqueue(chunk);
+            },
+            flush() {
+              mark('module', 'ok', mb(seen));
+              progress(1);
+              say(w('status.starting'));
+            },
+          });
+
+          // The type has to be carried over by hand: `instantiateStreaming`
+          // rejects anything that is not `application/wasm`, and a `Response`
+          // built here inherits no headers from the one above.
+          return new Response(response.body.pipeThrough(counter), {
+            headers: { 'content-type': 'application/wasm' },
+          });
+        };
+
+        /**
+         * What the game's worker has said so far, and who is waiting on it.
+         *
+         * `drew` once frames reach the canvas: the renderer works, which is
+         * what the fallback below hangs off, and it is answered long before
+         * there is a world. `ready` once the ground around the player is built
+         * and drawn, which is when the screen comes down. Kept apart for the
+         * reason they always were: a ring that took too long must not read as
+         * a renderer that never drew, and the answer to that is a reload onto
+         * WebGL2 -- a slow start turned into a wrong one.
+         *
+         * Each wait has a deadline. It is not a fix for anything; it is the
+         * promise that the screen cannot become the thing standing between a
+         * running game and the player.
+         */
+        const said = { drew: false, ready: false };
+        const waiting = { drew: [], ready: [] };
+        const heard_of = (kind, deadline) =>
+          new Promise((resolve) => {
+            if (said[kind]) return resolve(true);
+            const give = setTimeout(() => resolve(false), deadline);
+            waiting[kind].push(() => {
+              clearTimeout(give);
+              resolve(true);
+            });
+          });
+        const first_frame = (deadline) => heard_of('drew', deadline);
+        const settled = (deadline) => heard_of('ready', deadline);
+
+        /**
+         * Gives up on WebGPU and reloads on WebGL2.
+         *
+         * A reload rather than a second import: by the time any of this is known
+         * bevy owns a canvas, a device and an event loop, and there is no
+         * supported way to hand those back. The choice is remembered first, so
+         * the load that follows goes straight to the other module.
+         *
+         * Returns false when there is nothing to fall back to -- already on
+         * WebGL2, or the player asked for this renderer by name, in which case
+         * silently overriding them is worse than showing the failure.
+         */
+        /** Whether the module has been sent for. Before that, see `collapse`. */
+        let starting = false;
+        // Set once play has been left for the menu: the renderer has proved
+        // itself, so a death from here on is the game's, not the GPU's.
+        let played = false;
+
+        /**
+         * **A demotion does not outlive the renderer it chose.**
+         *
+         * Both ways a load can end here -- a module that never started, and a
+         * game that died before its first frame -- mean the same thing when
+         * nobody asked for WebGL2: the stored choice sent the player to a
+         * renderer that cannot work, and the next load would read it back and
+         * fail the same way for a fortnight. Whatever wrote it, a cold cache
+         * against the deadline or a stray error on the page, it is not a verdict
+         * worth keeping once the renderer it picked is the one that failed.
+         *
+         * Safari is where this was found: wgpu's GLES backend panics outright
+         * when `createSampler` returns null, and clearing the cache does not
+         * help because none of this is in the cache.
+         *
+         * Returns whether it forgot one, so the player can be told to reload.
+         */
+        const dead_end = () => {
+          const stale = renderer === 'webgl2' && !forced && remembered() === 'webgl2';
+          if (stale) forget();
+          return stale;
+        };
+
+        let falling_back = false;
+        const fall_back = (reason) => {
+          if (!starting || renderer !== 'webgpu' || forced || falling_back) return false;
+          falling_back = true;
+          console.warn(`falling back to WebGL2: ${reason}`);
+          remember('webgl2');
+          mark('renderer', 'warn', w('checks.mark.webgpu_failed'));
+          say(w('status.falling_back'));
+          // The URL is left alone: the choice lives in storage, so reloading is
+          // enough and the player's address bar does not grow an option they did
+          // not pick.
+          location.reload();
+          return true;
+        };
+
+        /**
+         * What a shader the browser refuses looks like from up here.
+         *
+         * wgpu reports a device error by logging it, and the game carries on
+         * drawing everything that did not depend on the pipeline that failed --
+         * so a canopy the compiler rejected is a frame, a running game, and a
+         * missing tree, which no check of "did it draw" can see. The game is
+         * worth more on the renderer that compiles than on the one that half
+         * does.
+         *
+         * Two vocabularies, because the shader compiler is not the same program
+         * in each browser: `Tint` is Dawn's and only Chrome says it, while
+         * WebKit names `WGSL` and the pipeline it was compiling. The WebGPU API
+         * names in the middle are the part both agree on.
+         */
+        const RENDER_BROKEN =
+          /CreateRenderPipeline|ShaderModule|createShaderModule|Tint WGSL reader|WGSL|compilationInfo/i;
+        // Read off the game's own console, which is the worker's: it sends
+        // each error line here. Not read once the game is up: after the first
+        // frames this is a player's console, not the loader's.
+        let listening = true;
+        const broken_shader = (text) => {
+          if (!listening || renderer !== 'webgpu' || falling_back) return;
+          if (RENDER_BROKEN.test(text)) fall_back('the GPU refused a shader');
+        };
+
+        /**
+         * What the player does, sent to the game: the canvas belongs to the
+         * worker now, but its element still hears the DOM. Batched once a
+         * frame, so a burst of pointer moves is one message. See
+         * `game/src/offscreen/input.rs`.
+         */
+        const forward = (game, canvas, stage, size) => {
+          let pending = [];
+          const send = () => {
+            if (pending.length) {
+              game.postMessage({ input: pending });
+              pending = [];
+            }
+            requestAnimationFrame(send);
+          };
+          requestAnimationFrame(send);
+
+          // Keys typed into the page's own fields -- the sign-in panel -- are
+          // theirs. Everything else is the game's, and must not scroll the
+          // page or move focus.
+          const typing = (event) =>
+            event.target instanceof HTMLElement &&
+            (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName));
+          const key = (down) => (event) => {
+            if (typing(event)) return;
+            pending.push({ kind: 'key', down, code: event.code, key: event.key, repeat: event.repeat });
+            event.preventDefault();
+          };
+          addEventListener('keydown', key(true));
+          addEventListener('keyup', key(false));
+
+          const at = (event) => ({ x: event.offsetX, y: event.offsetY });
+          const touch = (phase) => (event) =>
+            pending.push({ kind: 'touch', phase, id: event.pointerId, ...at(event) });
+          canvas.addEventListener('pointermove', (event) => {
+            if (event.pointerType === 'touch') return touch('move')(event);
+            pending.push({ kind: 'move', ...at(event) });
+          });
+          canvas.addEventListener('pointerdown', (event) => {
+            canvas.setPointerCapture(event.pointerId);
+            if (event.pointerType === 'touch') return touch('start')(event);
+            pending.push({ kind: 'move', ...at(event) }, { kind: 'button', down: true, button: event.button });
+          });
+          canvas.addEventListener('pointerup', (event) => {
+            if (event.pointerType === 'touch') return touch('end')(event);
+            pending.push({ kind: 'button', down: false, button: event.button });
+          });
+          canvas.addEventListener('pointercancel', touch('cancel'));
+          canvas.addEventListener('pointerleave', () => pending.push({ kind: 'leave' }));
+          canvas.addEventListener(
+            'wheel',
+            (event) => {
+              pending.push({ kind: 'wheel', dx: event.deltaX, dy: event.deltaY, mode: event.deltaMode });
+              event.preventDefault();
+            },
+            { passive: false },
+          );
+          canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+          // Sent at once rather than with the batch: the batch goes out on
+          // this page's frames, which a hidden page does not get.
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) game.postMessage({ input: [{ kind: 'hidden' }] });
+          });
+          addEventListener('focus', () => pending.push({ kind: 'focus', focused: true }));
+          addEventListener('blur', () => pending.push({ kind: 'focus', focused: false }));
+          new ResizeObserver(() => {
+            const [width, height] = size();
+            pending.push({ kind: 'resize', width, height });
+          }).observe(stage);
+        };
+
+        /** Fades the screen out, and takes it out of the layout once it has. */
+        const stand_down = () => {
+          boot.addEventListener('transitionend', () => (boot.hidden = true), { once: true });
+          boot.classList.add('done');
+          // A display that never fires the transition -- reduced motion, a
+          // backgrounded tab -- would otherwise leave the screen up for good.
+          setTimeout(() => (boot.hidden = true), 1000);
+        };
+
+        // A panic inside bevy lands here, not in the `catch` below: by then the
+        // module has been handed to the event loop and the failure arrives on a
+        // frame of its own. Without this the screen sits on "starting the world"
+        // for a minute and then uncovers a canvas that will never draw.
+        const collapse = (detail) => {
+          // **Only the game's own death counts.**
+          //
+          // These two listeners are on the window, so every error on the page
+          // arrives here -- an extension, a dev-server prelude, the sign-in
+          // module next door. One of those was read as bevy dying before its
+          // first frame, which wrote `webgl2` into storage and reloaded, and the
+          // demotion then outlived the error by a fortnight on a machine whose
+          // GPU was never the problem. Nothing is the game's fault until the
+          // game has been asked to start.
+          if (!starting) return;
+          if (boot.hidden || why.classList.contains('bad') || falling_back) return;
+          // A game that died before its first frame on WebGPU is the case the
+          // other module exists for. One that died after is a bug in the game,
+          // and drawing it differently will not fix it.
+          if (!played && fall_back(`the game stopped while starting: ${detail}`)) return;
+          const stale = dead_end();
+          mark('module', 'bad', w('checks.mark.stopped'));
+          // The wasm trap reads as "unreachable" and nothing else; the panic it
+          // came from is printed to the console by the panic hook, so send the
+          // reader there rather than leaving them with the trap.
+          tell_failure(`stopped: ${detail}`);
+          say(w('fail.stopped', { detail }) + (stale ? ` ${w('fail.retry_webgpu')}` : ''), true);
+        };
+        addEventListener('error', (event) => collapse(event.message || event.error));
+        addEventListener('unhandledrejection', (event) => collapse(event.reason));
+
+        const stop_listening = () => {
+          listening = false;
+        };
+
+        // **Ask, unless the URL already answered.**
+        //
+        // Every check above has reported by now, so the menu can grey out what
+        // this browser cannot do instead of offering it and failing later. And
+        // nothing has been downloaded yet, which is the reason it sits here: the
+        // module is tens of megabytes, and a player who wants WebGL2 should not
+        // have to fetch the WebGPU one first in order to say so.
+        //
+        // Skipped entirely when the URL carries an intent, so shared links keep
+        // working and `?renderer=webgpu` stays the escape hatch it was.
+        const menu = document.getElementById('menu');
+        const checks = document.getElementById('checks');
+        const decided =
+          query.has('renderer') || query.has('net') || query.has('play') || query.has('museum');
+
+        // Wired once and raised as often as play is left for it: the game a
+        // player left goes on running under it, and is told what they chose.
+        let wired = null;
+        const wire = () => {
+          // Each group opens on what the checks above found would work, so
+          // Play with nothing touched is the best this browser can do. Only a
+          // pressed renderer goes into the URL: a forced one gives up the
+          // WebGPU-to-WebGL2 fallback, which an untouched pick should keep.
+          const picked = { renderer, net: 'off' };
+          const touched = new Set();
+          const press = (box, value) => {
+            for (const pick of box.querySelectorAll('button')) {
+              pick.setAttribute('aria-pressed', String(pick.dataset.value === value));
+            }
+          };
+
+          // A group of buttons behaving as one choice. `aria-pressed` is the
+          // state -- the styling follows it rather than a class saying one thing
+          // and the accessibility tree another.
+          const group = (id, key) => {
+            const box = document.getElementById(id);
+            box.addEventListener('click', (event) => {
+              const hit = event.target.closest('button');
+              if (!hit || hit.disabled) return;
+              press(box, hit.dataset.value);
+              picked[key] = hit.dataset.value;
+              touched.add(key);
+            });
+            return box;
+          };
+          const renderers = group('pick-renderer', 'renderer');
+          const nets = group('pick-net', 'net');
+
+          // Kept in storage as it is picked rather than put in the URL: the
+          // game reads it there, so a deep link skipping this menu keeps it.
+          const gore = document.getElementById('pick-gore');
+          let gore_kept = null;
+          try {
+            gore_kept = localStorage.getItem('rareicon:gore');
+          } catch {}
+          const gore_shown = gore_kept === 'off' ? 'off' : 'on';
+          for (const pick of gore.querySelectorAll('button')) {
+            pick.setAttribute('aria-pressed', String(pick.dataset.value === gore_shown));
+          }
+          gore.addEventListener('click', (event) => {
+            const hit = event.target.closest('button');
+            if (!hit) return;
+            for (const other of gore.querySelectorAll('button')) {
+              other.setAttribute('aria-pressed', String(other === hit));
+            }
+            try {
+              localStorage.setItem('rareicon:gore', hit.dataset.value);
+            } catch {}
+          });
+
+          // A reload rather than a swap in place: the game reads its language
+          // once, at start, and this page is still before the start.
+          if (spoken.length > 1) {
+            const langs = document.getElementById('pick-lang');
+            for (const { code, name } of spoken) {
+              const pick = document.createElement('button');
+              pick.type = 'button';
+              pick.dataset.value = code;
+              pick.lang = code;
+              pick.textContent = name;
+              pick.setAttribute('aria-pressed', String(code === lang));
+              langs.append(pick);
+            }
+            langs.addEventListener('click', (event) => {
+              const hit = event.target.closest('button');
+              if (!hit || hit.dataset.value === lang) return;
+              try {
+                localStorage.setItem(LANG_KEPT, hit.dataset.value);
+              } catch {}
+              const next = new URLSearchParams(location.search);
+              next.set('lang', hit.dataset.value);
+              location.search = `?${next}`;
+            });
+            document.getElementById('language').hidden = false;
+          }
+
+          return { picked, touched, press, renderers, nets };
+        };
+
+        // The museum is a visit, not how this player plays: the next menu
+        // opens on the way they last played.
+        const keep_net = (net) => {
+          if (net === 'museum') return;
+          try {
+            localStorage.setItem('rareicon:net', net);
+          } catch {}
+        };
+        const put_way = (next, net) => {
+          next.delete('net');
+          next.delete('museum');
+          if (net === 'museum') next.set('museum', '1');
+          else if (net !== 'off') next.set('net', net);
+        };
+
+        /**
+         * The player's pick of how to play. With `kept`, a game is already
+         * running under the menu, and it carries on in the way picked unless the
+         * renderer changed, which is another module and so a reload.
+         */
+        const choose = async (kept) => {
+          wired ??= wire();
+          const { picked, touched, press, renderers, nets } = wired;
+          touched.clear();
+          picked.renderer = renderer;
+          if (kept) {
+            boot.hidden = false;
+            boot.classList.remove('done');
+          }
+
+          // Offer only what is actually there. WebGPU with no adapter behind it
+          // is the state that looks like a hung game, and it has already been
+          // detected above.
+          //
+          // On what the browser can do, not on what this load chose: a demoted
+          // page is already running as WebGL2 before the adapter is ever asked
+          // for, and testing the choice disabled the button on no evidence, told
+          // the player their browser could not do WebGPU, and then printed the
+          // note below asking them to press it. The demotion became a door that
+          // only ?renderer=webgpu could open.
+          const notes = [];
+          if (!webgpu_possible) {
+            const gpu = renderers.querySelector('[data-value="webgpu"]');
+            gpu.disabled = true;
+            gpu.title = w('menu.title.no_webgpu');
+            notes.push(w('note.no_webgpu'));
+          }
+          press(renderers, renderer);
+
+          // The demotion, said out loud. It used to be invisible: the page
+          // quietly started on WebGL2 and looked like it had decided something
+          // about the machine.
+          if (!forced && remembered() === 'webgl2' && renderer === 'webgl2') {
+            notes.push(w('note.demoted'));
+          }
+
+          say(w('status.server'));
+          const [client, server, local] = await Promise.all([
+            ask(new URL('build.json', new URL(MODULES[renderer], import.meta.url))),
+            ask(version_url('1')),
+            // The live site has no door of its own, and asking it is a 404.
+            location.hostname === 'rareicon.com' ? null : ask(version_url('local')),
+          ]);
+          const go_online = nets.querySelector('[data-value="1"]');
+          const go_local = nets.querySelector('[data-value="local"]');
+          if (!server) {
+            go_online.disabled = true;
+            go_online.title = w('menu.title.server_silent');
+            notes.push(w('note.server_silent'));
+            mark('net', 'warn', w('checks.mark.server_silent'));
+          } else if (!agree(client, server)) {
+            go_online.disabled = true;
+            go_online.title = w('menu.title.different_release');
+            notes.push(w('note.mismatch_online', { mismatch: mismatch(client, server) }));
+            mark('net', 'warn', w('checks.mark.different_release'));
+          } else {
+            mark('net', 'ok', w('checks.mark.server_version', { version: server.version }));
+          }
+          // A door on this machine, or the one `web-share` forwards to. Nobody
+          // else has one, so nobody else is offered it.
+          go_local.hidden = !(local && agree(client, local));
+
+          // The last pick, if it is still on offer; otherwise a server on this
+          // machine, which is why a developer opened it, then the live one.
+          let net_kept = null;
+          try {
+            net_kept = localStorage.getItem('rareicon:net');
+          } catch {}
+          const offered = (value) => {
+            const pick = nets.querySelector(`[data-value="${value}"]`);
+            return pick && !pick.disabled && !pick.hidden;
+          };
+          picked.net = [net_kept, 'local', '1'].find((value) => value && offered(value)) ?? 'off';
+          press(nets, picked.net);
+
+          // Only an iPhone answers `standalone`, and only it has no fullscreen
+          // for a page to ask for.
+          if (navigator.standalone === false && matchMedia('(pointer: coarse)').matches) {
+            notes.push(w('note.home_screen'));
+          }
+          notes.push(
+            server
+              ? w('note.versions', { game: client?.version ?? '?', server: server.version })
+              : w('note.versions_offline', { game: client?.version ?? '?' }),
+          );
+          document.getElementById('menu-note').textContent = notes.join(' ');
+
+          // A WebGPU row in red is no problem once WebGL2 has taken over.
+          const drawn = checks.querySelector('[data-check="renderer"]').dataset.state !== 'bad';
+          const wrong = [...checks.querySelectorAll('[data-check][data-state="bad"]')].filter(
+            (row) => !(drawn && ['webgpu', 'adapter'].includes(row.dataset.check)),
+          ).length;
+          const verdict = checks.querySelector('summary');
+          verdict.textContent = wrong ? w_count('checks.problems', wrong) : w('checks.ready');
+          verdict.dataset.state = wrong ? 'bad' : 'ok';
+          checks.open = wrong > 0;
+
+          menu.hidden = false;
+          menu.classList.add('shown');
+          bar.classList.remove('unknown');
+          say(w('status.ready'));
+
+          await new Promise((go) => {
+            document.getElementById('start').addEventListener('click', go, { once: true });
+          });
+
+          if (kept && picked.renderer === renderer) {
+            keep_net(picked.net);
+            // So a reload from here comes back to the way picked, not the
+            // one the page first loaded in.
+            const next = new URLSearchParams(location.search);
+            put_way(next, picked.net);
+            next.set('play', '1');
+            history.replaceState(null, '', `?${next}`);
+            menu.classList.remove('shown');
+            menu.hidden = true;
+            stand_down();
+            return picked.net;
+          }
+
+          // Applied through the URL and a reload rather than by carrying the
+          // choice into the code below. The boot path already reads exactly
+          // these parameters, so this adds a menu without teaching the rest of
+          // the page a second way to be configured -- and it costs nothing,
+          // because the reload happens before a byte of the module is fetched.
+          // From the URL it came in on, so `?bake=0` and the other tools named
+          // below survive the press: built fresh, it dropped them unseen.
+          const next = new URLSearchParams(location.search);
+          if (touched.has('renderer')) next.set('renderer', picked.renderer);
+          put_way(next, picked.net);
+          keep_net(picked.net);
+          // Says "a choice was made" even when the choice was every default,
+          // so the reload does not come straight back to this menu.
+          next.set('play', '1');
+          location.search = `?${next}`;
+          // The reload is already scheduled; nothing below should run.
+          await new Promise(() => {});
+        };
+
+        if (!decided) await choose(false);
+
+        try {
+          starting = true;
+          say(w('status.downloading'));
+
+          // **build.json names the files; nothing else may assume them.**
+          //
+          // The glue and the module are content-hashed, because they change
+          // together every build and call each other by generated symbol names.
+          // A cache that pairs one build's glue with another's module throws
+          // `wasm.__wasm_bindgen_func_elem_NNNNN is not a function`, which has
+          // already reached a player. This manifest is the only file here at a
+          // name known in advance, which makes it the only one that must not be
+          // cached hard -- see `cache_headers` in web/server/src/http.rs.
+          const base = new URL(MODULES[renderer], import.meta.url).href;
+          const manifest = await fetch(new URL('build.json', base));
+          if (!manifest.ok) {
+            mark('module', 'bad', w('checks.mark.http', { status: manifest.status }));
+            give_up(w('fail.manifest_http', { status: manifest.status }));
+          }
+          // Judged before anything it names is fetched. A manifest from before
+          // a field existed sent the page for `build/undefined`, and the
+          // worker's 404 then read as WebGPU dying -- a stale local build
+          // demoted the player to WebGL2 for a fortnight and failed there too.
+          // `give_up` throws, and nothing below reaches `fall_back` from it.
+          let build = null;
+          try {
+            build = await manifest.json();
+          } catch {}
+          const named = (field) => typeof build?.[field] === 'string' && build[field] !== '';
+          const missing = ['glue', 'wasm', 'game'].filter((field) => !named(field));
+          if (build && typeof build.worker !== 'string') missing.push('worker');
+          if (missing.length) {
+            console.error(`${new URL('build.json', base)} is missing ${missing.join(', ')}`, build);
+            mark('module', 'bad', w('checks.mark.stale'));
+            give_up(
+              w('fail.manifest_stale', {
+                version: build?.version ?? '?',
+                missing: missing.join(', '),
+              }),
+            );
+          }
+
+          if (online) {
+            const server = await ask(version_url(wants));
+            if (server && !agree(build, server)) {
+              mark('net', 'bad', w('checks.mark.different_release'));
+              give_up(w('fail.mismatch_reload', { mismatch: mismatch(build, server) }));
+            }
+            if (server) {
+              mark(
+                'net',
+                'ok',
+                w('checks.mark.where_version', {
+                  where: w(wants === 'local' ? 'checks.mark.localhost' : 'checks.mark.online'),
+                  version: server.version,
+                }),
+              );
+            }
+          }
+
+          // Frame times from real sessions, for `game/src/report.rs`. Only from
+          // the live site, so a local run never lands in the release's numbers.
+          if (location.hostname === 'rareicon.com') {
+            for (const [name, content] of Object.entries({
+              'rareicon:report': 'https://metrics.rareicon.com/api/v1/ingest/perf',
+              // The museum's "something looks wrong", for `museum/report.rs`.
+              'rareicon:feedback': 'https://metrics.rareicon.com/api/v1/ingest/events',
+              'rareicon:release': String(build.version ?? ''),
+              'rareicon:renderer': renderer,
+            })) {
+              const tag = document.createElement('meta');
+              tag.name = name;
+              tag.content = content;
+              document.head.append(tag);
+            }
+          }
+
+          // **The game runs in a worker of its own.**
+          //
+          // The page keeps only what a worker cannot have -- the DOM, the
+          // player's input, this screen -- and hands the game the canvas.
+          // Nothing the page does, sign-in or layout or a collection, can hold
+          // a frame. See `game/src/offscreen`.
+          //
+          // Compiled here rather than there, so the download is still counted
+          // on this screen; a compiled module is posted, not copied.
+          const module = await WebAssembly.compileStreaming(
+            fetch_module(new URL(build.wasm, base)),
+          );
+          const canvas = document.getElementById('game');
+          const stage = document.getElementById('stage');
+          // One backbuffer pixel per CSS pixel, as the game has always asked
+          // for: the `pixelated` rule upscales, and a HiDPI screen shades
+          // four to nine times fewer pixels for pixel art.
+          const size = () => [
+            Math.max(1, Math.round(stage.clientWidth)),
+            Math.max(1, Math.round(stage.clientHeight)),
+          ];
+          [canvas.width, canvas.height] = size();
+          const offscreen = canvas.transferControlToOffscreen();
+
+          // What a saved run is named by; see `lib/play-hitches.ts`.
+          window.rareiconRun = { version: build.version, wasm: build.wasm, renderer };
+          const game = new Worker(new URL(build.game, base), { type: 'module' });
+          game.addEventListener('error', (event) => collapse(event.message || 'the game did not load'));
+          game.onmessage = ({ data }) => {
+            switch (data.kind) {
+              case 'drew':
+              case 'ready':
+                said[data.kind] = true;
+                // Where `web/e2e` has always looked for it.
+                if (data.kind === 'ready') window.rareiconReady = true;
+                for (const resume of waiting[data.kind].splice(0)) resume();
+                break;
+              // A dev trace the game keeps on its own global, copied onto this
+              // one for whatever reads it here: `web/e2e`, a console.
+              case 'trace':
+                if (data.push) {
+                  const rows = Array.isArray(window[data.name]) ? window[data.name] : (window[data.name] = []);
+                  rows.push(data.value);
+                  while (rows.length > data.cap) rows.shift();
+                } else {
+                  window[data.name] = data.value;
+                }
+                break;
+              case 'store':
+                try {
+                  localStorage.setItem(data.key, data.value);
+                } catch {}
+                break;
+              // The session is the page's: the game asks for it to knock at
+              // the door as the signed-in player rather than a guest.
+              case 'token':
+                Promise.resolve(window.rareiconToken?.() ?? null)
+                  .catch(() => null)
+                  .then((token) => game.postMessage({ token_for: data.id, token: token ?? null }));
+                break;
+              // Without its query the page asks again, which is the main menu.
+              case 'leave':
+                location.assign(location.pathname);
+                break;
+              // Play left for the menu with the game kept: what is picked is
+              // sent back with the server's tags for it, none for offline.
+              case 'menu':
+                played = true;
+                choose(true).then((net) =>
+                  game.postMessage({ play: net, meta: SERVERS[net] ?? {} }),
+                );
+                break;
+              // The session is the page's, so a report goes from here.
+              case 'report':
+                window.rareiconReport?.(data.url, data.body);
+                break;
+              // The letters window: the mailbox is read with the session too.
+              case 'mail':
+                Promise.resolve(window.rareiconMail?.(data.method, data.path, data.body) ?? null)
+                  .catch(() => null)
+                  .then((answer) => game.postMessage({ mail_for: data.id, answer: answer ?? null }));
+                break;
+              case 'log':
+                broken_shader(data.text);
+                break;
+              case 'failed':
+                collapse(data.reason);
+                break;
+            }
+          };
+
+          // **What a worker cannot look up.** This page's `rareicon:` tags --
+          // the server, the token door, every dev setting asked for above --
+          // and what it keeps for this player. See `game/src/page.rs`.
+          const kept = (key) => {
+            try {
+              return localStorage.getItem(key);
+            } catch {
+              return null;
+            }
+          };
+          game.postMessage(
+            {
+              glue: new URL(build.glue, base).href,
+              module,
+              canvas: offscreen,
+              // Where the pool's workers come from: only this page knows which
+              // directory it settled on and which hashed files are in it. See
+              // `game/src/threads.rs`.
+              build: base,
+              bundle: new URL(build.glue, base).href,
+              worker: build.worker ? new URL(build.worker, base).href : '',
+              page: {
+                meta: Object.fromEntries(
+                  [...document.querySelectorAll("meta[name^='rareicon:']")].map((tag) => [
+                    tag.name,
+                    tag.content,
+                  ]),
+                ),
+                storage: {
+                  'rareicon:guest': kept('rareicon:guest'),
+                  'rareicon:gore': kept('rareicon:gore'),
+                },
+              },
+            },
+            [offscreen],
+          );
+          forward(game, canvas, stage, size);
+
+          // Not `progress`: the bar has nothing left to measure, and the wait
+          // from here is the world generating.
+          bar.classList.add('unknown');
+          // Twenty-five seconds on WebGPU against the full minute on WebGL2. The
+          // short deadline is affordable only because there is somewhere to go
+          // when it fires; on the last renderer there is not, and cutting the
+          // world's first generation pass short would replace a slow start with
+          // no start at all.
+          const drew = await first_frame(renderer === 'webgpu' && !forced ? 25_000 : 60_000);
+          stop_listening();
+          // A frame, or nowhere left to go: either way the screen comes down and
+          // what is under it is what there is.
+          if (drew || !fall_back('no frame arrived')) {
+            // Only once the renderer has proved itself, so a slow ring is never
+            // mistaken for a dead one. Ten seconds against the ring's measured
+            // couple, and what is under the screen is a running game either way.
+            if (drew) {
+              say(w('status.ground'));
+              await settled(10_000);
+            }
+            stand_down();
+          }
+        } catch (error) {
+          stop_listening();
+          console.error(error);
+          if (falling_back) {
+            // The reload is already on its way; saying anything here would be a
+            // message the player reads for a tenth of a second.
+          } else if (why.classList.contains('bad')) {
+            throw error; // `give_up` already said it.
+          } else if (!fall_back(`the module did not start: ${error}`)) {
+            const stale = dead_end();
+            mark('module', 'bad', w('checks.mark.failed'));
+            tell_failure(`did not start: ${error}`);
+            say(w('fail.did_not_start', { error }) + (stale ? ` ${w('fail.retry_webgpu')}` : ''), true);
+          }
+        }
+      };
+      load();
+    </script>
+    <script>
+      import '@/lib/play-auth';
+      import { listen } from '@/lib/play-hitches';
+
+      listen();
+    </script>
+  </body>
+</html>

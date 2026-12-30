@@ -1,6 +1,6 @@
 ---
-title: Chisel Ubuntu Axum — Minimal Runtime Base Image
-description: Shared chiseled Ubuntu 24.04 runtime base image for all KBVE Axum services, bundling jemalloc, libpq5, and CA certificates in a scratch-based image.
+title: Chisel Base — Runtime and Builder Base Images
+description: docker/base, the chiseled Ubuntu 24.04 runtime and Debian builder images every KBVE Rust service builds from; renamed from chisel-ubuntu-axum.
 sem: 1
 sidebar:
     label: Chisel Base
@@ -15,8 +15,7 @@ key: chisel_ubuntu_axum
 pipeline: docker
 app_name: chisel-ubuntu-axum
 version: "24.04.11"
-version_toml: packages/docker/chisel-ubuntu-axum/version.toml
-source_path: packages/docker/chisel-ubuntu-axum
+source_path: docker/base
 runner: ubuntu-latest
 image: kbve/chisel-ubuntu-axum
 has_test: false
@@ -31,117 +30,117 @@ prev: false
 next: false
 jsonld:
     faq:
-        - question: What is the chisel-ubuntu-axum base image?
-          answer: It is a shared chiseled Ubuntu 24.04 runtime base image for all KBVE Axum services, built with Canonical's chisel so it contains only the runtime libraries — jemalloc, libpq5, and CA certificates — on a scratch-based, shell-less rootfs.
+        - question: What became of the chisel-ubuntu-axum image?
+          answer: It lives in docker/base as two images, base-runtime and base-builder, published to registry.github.com/KBVE/kbve. The runtime is the chiseled Ubuntu 24.04 rootfs with jemalloc, libpq and CA certificates; the builder is a Debian rust:1.100-slim image, so the old name no longer fit either.
         - question: Why use a chiseled image instead of full Ubuntu?
-          answer: Chisel slices Ubuntu packages into minimal filesystem layers, extracting only the exact files needed. This yields a much smaller image than the ~80MB+ full Ubuntu base and removes the shell and package manager, shrinking the attack surface.
-        - question: How does it simplify service Dockerfiles?
-          answer: Services reference it as their runtime base with FROM ghcr.io/kbve/chisel-ubuntu-axum, which eliminates about three build stages (chisel, jemalloc, libpq) per service and saves build time and disk space in CI.
+          answer: Canonical's chisel slices Ubuntu packages and extracts only the files needed, on a scratch base. The runtime image has no shell and no package manager, which keeps it small and leaves little to attack.
+        - question: How do service Dockerfiles use it?
+          answer: A service builds FROM ghcr.io/kbve/kbve/base-builder and copies its binary into an image FROM ghcr.io/kbve/kbve/base-runtime, so the chisel, jemalloc and libpq stages live in one Dockerfile instead of every service's.
 bento:
     badge: docker · infrastructure · chisel
-    title: Minimal runtime base for
-    accent: Axum services
+    title: Base images for
+    accent: Rust services
     lede: >-
-        A shared chiseled Ubuntu 24.04 runtime base image for every KBVE Axum
-        service. Built with Canonical's chisel so it carries only the runtime
-        libraries — jemalloc, libpq5, and CA certificates — on a scratch-based,
-        shell-less rootfs.
+        The runtime and builder images every KBVE Rust service builds from.
+        The runtime is a chiseled Ubuntu 24.04 rootfs on scratch carrying only
+        jemalloc, libpq and CA certificates; the builder is Debian with the
+        Rust and Node toolchains.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/chisel-ubuntu-axum
-          primary: true
-          external: true
         - label: Usage
           href: "#usage"
     aside:
         icon: shield
         title: Shell-less, smaller, safer
         body: >-
-            Chisel slices Ubuntu packages into minimal filesystem layers,
-            extracting only the exact files needed — far smaller than the
-            <code>~80MB+</code> full Ubuntu base, with no shell or package
-            manager to shrink the attack surface.
+            Chisel slices Ubuntu packages and extracts only the exact files
+            needed. The runtime has no shell or package manager, and runs as a
+            non-root user.
         points:
-            - <strong>jemalloc</strong> — preconfigured via <code>LD_PRELOAD</code>.
-            - <strong>Non-root</strong> — runs as <code>appuser:10001</code>.
+            - <strong>jemalloc</strong> — preloaded via <code>LD_PRELOAD</code>.
+            - <strong>Non-root</strong> — runs as <code>10001:10001</code> (<code>appuser</code>).
+            - <strong>Two arches</strong> — each tag is an amd64 + arm64 manifest list.
     stats:
-        - { label: Image, value: kbve/chisel-ubuntu-axum, icon: package }
-        - { label: Base, value: Ubuntu 24.04, icon: box }
-        - { label: User, value: appuser:10001, icon: lock }
-        - { label: License, value: KBVE, icon: license }
+        - { label: Runtime image, value: base-runtime, icon: package }
+        - { label: Builder image, value: base-builder, icon: gears }
+        - { label: Runtime base, value: Ubuntu 24.04, icon: box }
+        - { label: User, value: "10001:10001", icon: lock }
     features:
         - title: Minimal rootfs
           icon: box
-          body: Chiseled Ubuntu 24.04 rootfs — no shell, no package manager, just the exact files needed on a scratch base.
+          body: Chiseled Ubuntu 24.04 slices on scratch — no shell, no package manager, just the files a Rust binary needs.
         - title: jemalloc preloaded
           icon: zap
-          body: Memory allocator pre-configured via LD_PRELOAD for every service that inherits the base.
+          body: The runtime sets LD_PRELOAD and MALLOC_CONF for jemalloc, so every service that builds on it inherits the allocator.
         - title: Postgres + TLS ready
           icon: shield
-          body: Bundles libpq5, the PostgreSQL client library, and CA certificates for HTTPS/TLS connections.
-        - title: Fewer build stages
+          body: Carries libpq5, the PostgreSQL client library, and CA certificates for TLS.
+        - title: Builder toolchain
+          icon: gears
+          body: rust:1.100-slim with cargo-chef, sccache, mold, protoc, and Node + pnpm read from .prototools, so Astro front ends build in the same image.
+        - title: Released on a version bump
           icon: check
-          body: Eliminates ~3 Docker stages (chisel + jemalloc + libpq) from each service Dockerfile, saving build time and disk in CI.
+          body: The base-images CI job publishes both images when docker/base/version.toml changes on main; any other change is a manual trigger.
     related:
         - title: API
           href: /project/api/
-          copy: Axum service that runs on this runtime base.
+          copy: Axum services that run on this runtime base.
           icon: server
         - title: Herbmail
           href: /project/herbmail/
-          copy: Another KBVE Axum service targeting this image.
+          copy: Another KBVE Axum service built on this image.
           icon: message
     related_heading: Related
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
 
-<BentoProse id="usage" eyebrow="Runtime base" heading="Chisel, contents & usage">
+<BentoProse id="usage" eyebrow="Base images" heading="Chisel, contents & usage">
 
-Shared chiseled Ubuntu 24.04 runtime base image for all KBVE Axum services.
+The builder and runtime images every Rust service in this workspace builds from. One Dockerfile, [`docker/base/Dockerfile`](https://github.com/KBVE/kbve/blob/main/docker/base/Dockerfile), two targets, two published images. The pair was `chisel-ubuntu-axum` (`:24.04` and `:24.04-builder`) before it moved here and was renamed for what it is.
 
 ### What is Chisel?
 
-[Chisel](https://github.com/canonical/chisel) is a tool from Canonical that slices Ubuntu packages into minimal filesystem layers. Instead of a full Ubuntu image (~80MB+), chisel extracts only the exact files needed — resulting in a scratch-based image with just the runtime libraries.
+[Chisel](https://github.com/canonical/chisel) is a tool from Canonical that slices Ubuntu packages into minimal filesystem layers. Instead of a full Ubuntu image, chisel extracts only the exact files needed, giving a scratch-based image with just the runtime libraries.
 
 ### Contents
 
-- **Chiseled Ubuntu 24.04 rootfs** — minimal, no shell, no package manager
-- **jemalloc** — memory allocator pre-configured via `LD_PRELOAD`
-- **libpq5** — PostgreSQL client library
-- **CA certificates** — for HTTPS/TLS connections
-- **Non-root user** — `appuser:10001`
+| Image | Base | Carries |
+|---|---|---|
+| `ghcr.io/kbve/kbve/base-runtime` | `scratch` + chiseled Ubuntu 24.04 | jemalloc via `LD_PRELOAD`, `libpq5`, CA certificates, non-root user `10001:10001` |
+| `ghcr.io/kbve/kbve/base-builder` | `rust:1.100-slim` (Debian) | cargo-chef, sccache, mold, protoc, `libssl`/`libpq`/`jemalloc` headers, git, g++ and bevy's desktop headers, clippy + rustfmt, brotli, gzip, Node + pnpm |
 
 ### Usage
 
-Service Dockerfiles reference this as their runtime base:
-
 ```dockerfile
-FROM ghcr.io/kbve/chisel-ubuntu-axum:24.04 AS runtime
+FROM ghcr.io/kbve/kbve/base-builder:0.2.8 AS builder
+COPY src/ src/
+RUN cargo build --release -p my-service
 
-COPY --from=builder --chown=10001:10001 /app/target/release/my-service /app/my-service
-
-EXPOSE 4321
-USER 10001:10001
+FROM ghcr.io/kbve/kbve/base-runtime:0.2.8
+COPY --from=builder /app/target/release/my-service /app/my-service
 ENTRYPOINT ["/app/my-service"]
 ```
 
-This eliminates ~3 Docker stages (chisel + jemalloc + libpq) from each service Dockerfile, saving build time and disk space in CI.
+The tag is the version in `docker/base/version.toml`.
+
+### Publishing
+
+The `base-images` job in [`docker/base/ci.yml`](https://github.com/KBVE/kbve/blob/main/docker/base/ci.yml) builds both targets for amd64 and arm64 and pushes them only after both build. It publishes on its own when `docker/base/version.toml` changes on `main`; a Dockerfile edit without a bump is a manual trigger. `moon run base:containerx-publish` does the same from a machine with a Docker daemon.
 
 ### Services
 
-| Service | Status |
-|---|---|
-| `discordsh-api` | planned |
-| `axum-kbve` | planned |
-| `axum-memes` | planned |
-| `herbmail-api` | planned |
-| `axum-chuckrpg` | planned |
-| `axum-cryptothrone` | planned |
+Service Dockerfiles across `apps/` and `services/` build on `base-runtime`, among them `services/api/gate`, `services/chat`, `services/rows`, `services/dashboard-proxy`, `apps/herbmail` and `apps/chuckrpg`.
 
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

@@ -1,0 +1,92 @@
+/* Runner panel. Shares the frames of grafanaDashboard.css and
+   storageDashboard.css; each list scrolls in a fixed box, so a poll never
+   moves the page. */
+
+.rn:not([data-rn-view='loading']) [data-rn-only='loading'],
+html[data-staff-hint] .rn [data-rn-only='loading'],
+.rn:not([data-rn-view='unauthenticated']) [data-rn-only='unauthenticated'],
+.rn:not([data-rn-view='forbidden']) [data-rn-only='forbidden'],
+html:not([data-staff-hint])
+	.rn:not([data-rn-view='ready'])
+	[data-rn-only='ready'],
+html[data-staff-hint]
+	.rn:not([data-rn-view='ready']):not([data-rn-view='loading'])
+	[data-rn-only='ready'] {
+	display: none;
+}
+
+.rn__jobs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+	gap: 0.75rem;
+}
+
+.rn .rn-list {
+	height: 17rem;
+}
+
+.rn .rn-list--jobs {
+	height: 27.2rem;
+}
+
+.rn-row {
+	display: flex;
+	align-items: center;
+	gap: 0.65rem;
+	height: 3.4rem;
+	padding: 0 0.25rem;
+	border-bottom: 1px solid var(--bento-hairline-strong);
+}
+
+.rn-row .st-dot {
+	margin-top: 0;
+}
+
+.rn-row__body {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+
+.rn-row__name,
+.rn-row__meta {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.rn-row__name {
+	font-size: 0.85rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+a.rn-row__name:hover {
+	text-decoration: underline;
+}
+
+.rn-row__meta,
+.rn-row--more {
+	font-size: 0.74rem;
+	color: var(--sl-color-gray-3);
+}
+
+.rn-row__end {
+	flex: none;
+	font-size: 0.78rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-2);
+}
+
+.rn-tag {
+	margin-right: 0.35rem;
+	padding: 0 0.35rem;
+	font-size: 0.68rem;
+}
+
+.rn .rn-list[data-sk] {
+	--sk-pitch: 3.4rem;
+	--sk-a: 1rem;
+	--sk-b: 2rem;
+}

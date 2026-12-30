@@ -1,0 +1,102 @@
+---
+title: Rabbit
+template: splash
+description: |
+    Minecraft Rabbit: vanilla 1.21.11 mob record.
+sidebar:
+    label: Rabbit
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 108
+    ref: rabbit
+    slug: rabbit
+    display_name: Rabbit
+    kind: passive
+    behavior: Passive (normal) Hostile (killer bunny)
+    max_health:
+        min: 3
+        max: 3
+    attacks:
+        -   kind: the killer bunny only
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+    movement_speed: 0.3
+    width: 0.4
+    height: 0.5
+    spawn_biomes:
+        - snowy_plains
+        - ice_spikes
+        - snowy_slopes
+        - grove
+        - snowy_taiga
+        - taiga
+        - flower_forest
+        - meadow
+        - desert
+        - cherry_grove
+        - old_growth_pine_taiga
+        - old_growth_spruce_taiga
+    spawn_egg: rabbit_spawn_egg
+    drops:
+        -   ref: rabbit_hide
+            count:
+                min: 0
+                max: 1
+        -   ref: rabbit
+            count:
+                min: 1
+                max: 1
+            condition: notburn
+        -   ref: cooked_rabbit
+            count:
+                min: 1
+                max: 1
+            condition: killed while on fire
+        -   ref: rabbit_foot
+            condition: killed by a player; 10% chance
+    usable_items:
+        - dandelion
+        - carrot
+        - golden_carrot
+        - lead
+    tags:
+        - animal
+    about:
+        description: |
+            Rabbits are small, jumpy animals that hop around snowy areas, taigas, meadows, flower forests and deserts. Their fur colour depends on the biome. They keep away from players and wolves, but they will slowly approach you if you hold a carrot or dandelion. They can drop a rabbit's foot, hide and raw rabbit. A hostile killer bunny variant also exists, but it only appears through commands.
+        lore: |
+            A pocketful of forest, ready to dart away the moment it lands.
+    faq:
+        -   question: Where do I find rabbits?
+            answer: |
+                Look in snowy plains, ice spikes, taiga, meadow, cherry grove, flower forest and desert biomes. The coat colour matches the terrain.
+        -   question: How do I get a rabbit's foot?
+            answer: |
+                Kill rabbits yourself and hope for the rare drop. It only comes when a player makes the kill, and it is not common.
+        -   question: How do I breed rabbits?
+            answer: |
+                Feed two rabbits carrots, golden carrots or dandelions. A baby will follow.
+        -   question: What is the killer bunny?
+            answer: |
+                A rare white rabbit with red eyes that is hostile to players and wolves. It never spawns naturally and has to be summoned with a command.
+    wiki:
+        url: https://minecraft.wiki/w/Rabbit?oldid=3305664
+        revision_id: 3305664
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

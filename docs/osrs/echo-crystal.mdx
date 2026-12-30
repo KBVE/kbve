@@ -1,0 +1,87 @@
+---
+title: Echo crystal | OSRS Price Data
+template: splash
+description: "Echo crystal: A crystal of rebounding potential. High alch: 90,000 GP, GE limit: 8."
+osrs:
+  id: 28942
+  name: Echo crystal
+  slug: echo-crystal
+  examine: A crystal of rebounding potential.
+  members: true
+  icon: Echo crystal.png
+  value: 150000
+  lowalch: 60000
+  highalch: 90000
+  limit: 8
+  material:
+    type: crystal
+    tier: high
+  drop_table:
+    sources:
+      - source: Fortis Colosseum reward chest
+        quantity: "1"
+        rarity: varies
+        members_only: true
+  recipes:
+    - skill: smithing
+      level: 1
+      xp: 0
+      materials:
+        - item_name: Guardian boots
+          item_id: 21733
+          quantity: 1
+        - item_name: Echo crystal
+          item_id: 28942
+          quantity: 1
+      product: Echo boots
+      product_id: 28945
+  related_items:
+    - item_id: 28945
+      item_name: Echo boots
+      slug: echo-boots
+      relationship: product
+      description: Upgrades guardian boots to BiS prayer melee boots
+    - item_id: 21733
+      item_name: Guardian boots
+      slug: guardian-boots
+      relationship: component
+      description: Base item for upgrade
+  about: Rare Fortis Colosseum material; combine with Guardian boots to create Echo boots (+2 prayer, 6,000-charge recoil).
+  market_strategy:
+    title: Echo crystal trading
+    notes:
+      - Price largely determined by Guardian boots price
+      - "Calculate total upgrade cost: Echo crystal + Guardian boots"
+      - Consider if untradeable result is worth investment
+      - High demand from players seeking BiS prayer melee boots
+      - Price fluctuates with Colosseum activity levels
+      - More valuable earlier in the week (fresh restocks)
+  history:
+    - date: "2024-04-10"
+      update: Varlamore Hotfix
+      description: Charges per crystal raised from 2,500 to 6,000; multi-crystal charging enabled; item value raised from 500 to 150,000.
+    - date: "2024-03-20"
+      update: "Varlamore: Part One"
+      description: Echo crystal added with the Fortis Colosseum release.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "20 Mar 2024"
+    update: "Varlamore: Part One"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.5
+    options: [Drop]
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

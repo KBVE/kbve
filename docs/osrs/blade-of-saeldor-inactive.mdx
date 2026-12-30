@@ -1,0 +1,112 @@
+---
+title: Blade of saeldor (inactive) | OSRS Price Data
+template: splash
+description: "Blade of saeldor (inactive) is a members weapon slot item requiring 80 Attack. High alch: 3,000,000 GP, GE limit: 8."
+osrs:
+  id: 23997
+  name: Blade of saeldor (inactive)
+  slug: blade-of-saeldor-inactive
+  examine: A magical elven sword.
+  members: true
+  icon: Blade of saeldor (inactive).png
+  value: 5000000
+  lowalch: 2000000
+  highalch: 3000000
+  limit: 8
+  equipment:
+    slot: weapon
+    weapon_type: slash-sword
+    attack_speed: 4
+    weight: 1.814
+    requirements:
+      attack: 80
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  charges:
+    material: Crystal shard
+    charges_per_100_shards: 10000
+    max_charges: 20000
+    corrupting_shards: 1000
+    note: Inactive form provides no combat bonuses until charged.
+  recipes:
+    - name: Blade of saeldor
+      skill: Smithing
+      level: 82
+      xp: 5000
+      facility: Singing bowl
+      materials:
+        - item_name: Enhanced crystal weapon seed
+          quantity: 1
+        - item_name: Crystal shard
+          quantity: 100
+  related_items:
+    - item_id: 25879
+      item_name: Blade of saeldor (c)
+      slug: blade-of-saeldor-c
+      relationship: upgrade
+      description: Charged/corrupted version
+    - item_id: 25859
+      item_name: Enhanced crystal weapon seed
+      slug: enhanced-crystal-weapon-seed
+      relationship: component
+      description: Creation material from Corrupted Gauntlet
+    - item_id: 23962
+      item_name: Crystal shard
+      slug: crystal-shard
+      relationship: component
+      description: Charging material
+    - item_id: 22324
+      item_name: Ghrazi rapier
+      slug: ghrazi-rapier
+      relationship: alternative
+      description: Stab alternative weapon
+  about: Blade of saeldor (inactive) is an elven slash sword crafted from an enhanced crystal weapon seed; it must be charged with crystal shards before it provides combat bonuses.
+  market_strategy:
+    notes:
+      - Enhanced seed from Corrupted Gauntlet
+      - Buy inactive, charge yourself for savings
+      - Consider corrupting for convenience
+  history:
+    - date: "2019-07-25"
+      description: Released with the Song of the Elves update.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2019-07-25"
+    update: Song of the Elves
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1.814
+    options:
+      - Wield
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

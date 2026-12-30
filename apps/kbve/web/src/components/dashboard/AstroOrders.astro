@@ -1,0 +1,108 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import './bentoDash.css';
+import './orders.css';
+
+const STATS = [
+	['spent', 'Credits spent', 'Re-buys and refunds left out'],
+	['receipts', 'Digital items', 'Minted into your inventory'],
+	['shipments', 'Shipments', 'Physical orders, all time'],
+	['moving', 'On the way', 'Paid, being made or shipped'],
+] as const;
+
+const FILTERS = [
+	['all', 'All'],
+	['digital', 'Digital'],
+	['shipped', 'Shipped'],
+] as const;
+---
+
+<div class="bd or not-content" data-orders data-or-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="or-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="or-title">
+						<span class="bd-title__icon" set:html={iconMarkup('bag')} />
+						Orders
+					</h1>
+					<p class="bento-lede">Digital items and shipped goods, with what each cost in credits.</p>
+					<div class="bento-cta">
+						<a class="bento-btn bento-btn--primary" href="/store/">Browse the store</a>
+						<a class="bento-btn bento-btn--ghost" href="/dashboard/inventory/">Your inventory</a>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card or-latest" data-or-only="ready">
+					<h2 class="or-latest__title">Latest</h2>
+					<div data-or-latest>
+						<p class="or-latest__none">Nothing yet.</p>
+					</div>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-or-only="loading">
+					<p>Loading your orders…</p>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-or-only="unauthenticated">
+					<h2>Sign in to see your orders</h2>
+					<p>Your receipts and shipped orders live here once you are signed in.</p>
+					<a class="bento-btn bento-btn--primary" href="/login/">Sign in</a>
+				</div>
+
+				{
+					STATS.map(([k, label, note]) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-or-only="ready">
+							<span class="bento-stat__value bd-stat__value" data-or-stat={k}>…</span>
+							<span class="bd-stat__label">{label}</span>
+							<span class="bd-stat__note" data-or-stat-note={k}>{note}</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="or-history-title" data-or-only="ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="or-history-title">
+							<span set:html={iconMarkup('clock', { size: 18 })} />
+							History
+						</h2>
+						<p class="bd-head__sub">Newest first, grouped by month.</p>
+					</div>
+					<div class="bd-seg" role="group" aria-label="Show">
+						{
+							FILTERS.map(([k, label], i) => (
+								<button type="button" class="bd-seg__btn" data-or-filter={k} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{label}
+									<span class="bd-seg__n" data-or-count={k} />
+								</button>
+							))
+						}
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-or-error hidden>
+					<span data-or-error-text></span>
+					<button type="button" class="bd-btn" data-or-retry>Try again</button>
+				</p>
+
+				<ul class="or-timeline" data-or-list data-sk></ul>
+
+				<div class="bento-cell bento-card bd-empty" data-or-empty hidden>
+					<p data-or-empty-text>No purchases yet.</p>
+					<a class="bento-btn bento-btn--ghost" href="/store/">Browse the store</a>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<template data-or-icon="digital" set:html={iconMarkup('sparkles', { size: 17 })} />
+	<template data-or-icon="shipped" set:html={iconMarkup('package', { size: 17 })} />
+</div>
+
+<script>
+	void import('./ordersMount');
+</script>

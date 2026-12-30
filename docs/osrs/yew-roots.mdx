@@ -1,0 +1,84 @@
+---
+title: Yew roots | OSRS Price Data
+template: splash
+description: "Yew roots: The roots of the Yew tree. GE limit: 11,000. Used in Herblore for Antidote+."
+osrs:
+  id: 6049
+  name: Yew roots
+  slug: yew-roots
+  examine: The roots of the Yew tree.
+  members: true
+  icon: Yew roots.png
+  value: 1
+  lowalch: null
+  highalch: null
+  limit: 11000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: secondary
+    tier: mid
+  properties:
+    release_date: "2005-07-11"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.001
+    options:
+      - Drop
+    worn_options: []
+    alchable: false
+    destroy: "Drop"
+  recipes:
+    - skill: herblore
+      level: 68
+      xp: 155
+      materials:
+        - item_name: Antidote+ (unf)
+          quantity: 1
+        - item_name: Yew roots
+          quantity: 1
+      tools: []
+      output_quantity: 1
+  related_items:
+    - item_name: Antidote+(4)
+      slug: antidote-plus-4
+      relationship: product
+      description: Crafted using yew roots and coconut milk
+    - item_name: Magic roots
+      slug: magic-roots
+      relationship: upgrade
+      description: Higher-tier farming root used in Antidote++
+    - item_name: Yew logs
+      slug: yew-logs
+      relationship: alternative
+      description: Logs from chopping the same yew tree
+  about: |-
+    > *"The roots of the Yew tree."*
+
+    Yew roots are obtained by digging up a fully grown yew tree planted via Farming. A minimum of 60 Farming is required to plant the tree, with root yields scaling with Farming level: 1 root at 60, 2 at 68, 3 at 76, and 4 at 84.
+
+    Their main use is as the secondary ingredient for the Antidote+ Herblore potion, providing extended poison immunity. Yew roots can also be combined with crossbow stocks and string in Crafting, or used to make supercompost.
+  market_strategy:
+    notes:
+      - "Steady demand from Herblore (Antidote+ production)"
+      - "Supply comes from Farming tree runs — limited each game tick"
+      - "Buy limit of 11,000 supports bulk trading"
+      - "Often paired with coconut milk and unfinished potions for full Antidote+ flips"
+  trading_tips:
+    - Track antidote+ market when planning bulk purchases
+    - Stockpile during tree-run resets when supply spikes
+  history:
+    - date: "2005-07-11"
+      description: "Released with the Farming and Herblore update introducing tree roots."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

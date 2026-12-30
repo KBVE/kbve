@@ -1,0 +1,46 @@
+---
+title: Happy Ghast Spawn Egg
+template: splash
+description: |
+    Minecraft Happy Ghast Spawn Egg: vanilla 1.21.11 item record.
+sidebar:
+    label: Happy Ghast Spawn Egg
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1205
+    ref: happy_ghast_spawn_egg
+    slug: happy-ghast-spawn-egg
+    content_rev: 1
+    display_name: Happy Ghast Spawn Egg
+    category: spawn_egg
+    rarity: common
+    stack_size: 64
+    tags: []
+    about:
+        description: |
+            The happy ghast spawn egg summons a happy ghast, the gentle, enormous cousin of the hostile ghast. It is only available in Creative mode or with commands. The ghast arrives without a harness, so you need to fit one yourself before anyone can ride it. The egg also works on monster spawners and trial spawners to change which mob they produce.
+        lore: |
+            A cloud with a smile, hatched on demand.
+    faq:
+        -   question: How do I get a happy ghast spawn egg?
+            answer: |
+                Creative mode or commands only. In Creative you can also pick-block an existing happy ghast.
+        -   question: Does the spawned happy ghast wear a harness?
+            answer: |
+                No, it spawns bare. Fit a harness to it before anyone mounts it.
+        -   question: Is this the same as hatching a dried ghast?
+            answer: |
+                No. Soaking a dried ghast in water is the survival route and gives you a ghastling. The egg skips that and spawns the happy ghast directly.
+        -   question: Can I use it on a spawner?
+            answer: |
+                Yes. It changes the mob of any monster spawner or trial spawner you use it on.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

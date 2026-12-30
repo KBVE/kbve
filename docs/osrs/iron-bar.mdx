@@ -1,0 +1,60 @@
+---
+title: Iron bar | OSRS Price Data
+template: splash
+description: "Iron bar: It's a bar of iron.. High alch: 16 GP, GE limit: 10,000."
+osrs:
+  id: 2351
+  name: Iron bar
+  slug: iron-bar
+  examine: It's a bar of iron.
+  members: false
+  icon: Iron bar.png
+  value: 28
+  lowalch: 11
+  highalch: 16
+  limit: 10000
+  about: Iron bar is smelted from one iron ore at Smithing level 15 for 12.5 XP. The base smelt success at a regular furnace is only 50% — Ring of forging or 58 Smithing at Blast Furnace eliminates the failure rate. Iron bars are used for iron weapons, armour, dart tips, and iron nails for early Construction, making them a steady mid-tier Smithing input.
+  material:
+    type: bar
+    tier: mid-low
+  recipes:
+    - skill: smithing
+      level: 15
+      xp: 12.5
+      facility: Furnace
+      materials:
+        - item_name: Iron ore
+          item_id: 440
+          quantity: 1
+      product: Iron bar
+      product_id: 2351
+      product_quantity: 1
+  related_items:
+    - item_id: 440
+      item_name: Iron ore
+      slug: iron-ore
+      relationship: component
+    - item_id: 2349
+      item_name: Bronze bar
+      slug: bronze-bar
+      relationship: downgrade
+    - item_id: 2353
+      item_name: Steel bar
+      slug: steel-bar
+      relationship: upgrade
+  market_strategy:
+    notes:
+      - 50% smelt success without Ring of forging or 58 Smithing creates two distinct supply curves
+      - Iron darts (Fletching) and iron nails (Construction) are bulk consumers
+      - Blast Furnace iron bar smelting with Ring of forging is a profitable early-Smithing method
+      - Bot supply keeps prices close to the ore-plus-cost floor
+  mdx_version: 3
+  mdx_updated: "2026-04-10"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

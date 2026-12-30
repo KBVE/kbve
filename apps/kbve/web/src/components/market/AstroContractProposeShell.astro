@@ -1,0 +1,90 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { LOGIN_HREF } from '../dashboard/dashGate';
+import ContractTermsFields from './ContractTermsFields.astro';
+import '../dashboard/bentoDash.css';
+import './marketProfile.css';
+import './market.css';
+import './contract.css';
+---
+
+<div class="bd mkt ct not-content" data-contract-propose data-ct-view="loading">
+	<section class="bento-hero bento-section" aria-labelledby="ct-new-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<a class="mkt-back" href="/market/contracts/">
+						<span set:html={iconMarkup('back', { size: 16 })} />
+						My contracts
+					</a>
+					<h1 class="bento-title bd-title" id="ct-new-title">Propose a contract</h1>
+					<p class="bento-lede">
+						Name the other party and an arbiter you both trust, and split the work into milestones. Proposing accepts the terms for you; the contract starts
+						once the other two accept, and the poster's total goes into escrow then.
+					</p>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card bd-gate" data-ct-only="unauthenticated">
+					<h2>Sign in to propose a contract</h2>
+					<a class="bento-btn bento-btn--primary" href={LOGIN_HREF}>Sign in</a>
+				</div>
+				<div class="bento-cell bento-hero-aside bento-card ct-next" data-ct-only="loading ready">
+					<span class="mkt-closes__label">Rules</span>
+					<ul class="mkt-rules__list">
+						<li>Only someone KBVE staff named an arbiter can arbitrate.</li>
+						<li>Any change to the terms asks all three to accept again.</li>
+						<li>The marketplace fee comes out of each release.</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="ct-form-title" data-ct-only="loading ready">
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="ct-form-title">
+							<span set:html={iconMarkup('pen', { size: 18 })} />
+							Terms
+						</h2>
+						<p class="bd-head__sub">User ids are on each person's KBVE profile.</p>
+					</div>
+				</header>
+				<form class="bento-cell bento-card mkt-form" data-ct-propose-form novalidate>
+					<label class="mkt-field">
+						<span class="mkt-field__label">You are</span>
+						<select name="as_role">
+							<option value="poster">The poster, who pays</option>
+							<option value="taker">The taker, who does the work</option>
+						</select>
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Paid in</span>
+						<select name="currency">
+							<option value="credits" selected>Credits</option>
+							<option value="khash">KHash</option>
+						</select>
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">The other party's user id</span>
+						<input name="counterparty" type="text" autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+					</label>
+					<label class="mkt-field">
+						<span class="mkt-field__label">Arbiter's user id</span>
+						<input name="arbiter" type="text" autocomplete="off" spellcheck="false" placeholder="00000000-0000-0000-0000-000000000000" />
+					</label>
+					<ContractTermsFields />
+					<p class="mkt-msg" role="status" data-ct-msg hidden></p>
+					<div class="mkt-form__foot">
+						<button type="submit" class="bento-btn bento-btn--primary" data-ct-propose>Propose</button>
+					</div>
+				</form>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./contractProposeMount');
+</script>

@@ -1,0 +1,76 @@
+---
+title: Piglin Brute
+template: splash
+description: |
+    Minecraft Piglin Brute: vanilla 1.21.11 mob record.
+sidebar:
+    label: Piglin Brute
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 102
+    ref: piglin_brute
+    slug: piglin-brute
+    display_name: Piglin Brute
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 50
+        max: 50
+    attacks:
+        -   kind: 'armed: golden axe'
+            easy:
+                min: 7.5
+                max: 7.5
+            normal:
+                min: 13
+                max: 13
+            hard:
+                min: 19.5
+                max: 19.5
+        -   kind: unarmed
+            easy:
+                min: 4.5
+                max: 4.5
+            normal:
+                min: 7
+                max: 7
+            hard:
+                min: 10.5
+                max: 10.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: piglin_brute_spawn_egg
+    tags:
+        - monster
+    about:
+        description: |
+            Piglin brutes are the heavily muscled guards of bastion remnants in the Nether. Unlike ordinary piglins they are always hostile, and gold armor does nothing to calm them. They hit hard with golden axes and soak up a lot of punishment, so they are among the most dangerous things you will meet early in the Nether. Come prepared with good armor and a strong weapon.
+        lore: |
+            The bastion's last argument, and it is never in the mood to bargain.
+    faq:
+        -   question: Where do I find piglin brutes?
+            answer: |
+                They live inside bastion remnants in the Nether. They are placed there only when the structure generates, so you will not find them roaming the open wastes.
+        -   question: Does gold armor protect me from piglin brutes?
+            answer: |
+                No. They attack regardless of whether you wear gold, unlike regular piglins.
+        -   question: How do I beat a piglin brute?
+            answer: |
+                Wear strong armor, bring a good sword or axe, and fight in a spot where only one can reach you. Retreat to heal when needed.
+        -   question: Do piglin brutes drop anything special?
+            answer: |
+                Rarely, they drop the golden axe they carry. They always give a generous amount of experience, and they cannot be traded with.
+    wiki:
+        url: https://minecraft.wiki/w/Piglin_Brute?oldid=3298967
+        revision_id: 3298967
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

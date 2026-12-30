@@ -13,10 +13,9 @@ package_name: python-fudster
 pypi_name: fudster
 version: "1.0.3"
 source_path: packages/python/fudster
-version_toml: packages/python/fudster/version.toml
 author: h0lybyte
 license: MIT
-status: active
+status: archived
 template: splash
 tableOfContents: false
 editUrl: false
@@ -42,10 +41,6 @@ bento:
         application clients (RuneLite, Chrome, Discord, screen, noVNC), all
         exposed through the fudster command-line entry point.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/python/fudster
-          primary: true
-          external: true
         - label: Features
           href: "#features"
         - label: Usage
@@ -102,5 +97,19 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

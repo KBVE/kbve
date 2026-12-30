@@ -1,0 +1,61 @@
+---
+title: Waxed Weathered Copper Golem Statue
+template: splash
+description: |
+    Minecraft Waxed Weathered Copper Golem Statue: vanilla 1.21.11 block record.
+sidebar:
+    label: Waxed Weathered Copper Golem Statue
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-block
+mc_block:
+    id: 1093
+    ref: waxed_weathered_copper_golem_statue
+    slug: waxed-weathered-copper-golem-statue
+    content_rev: 1
+    display_name: Waxed Weathered Copper Golem Statue
+    material: metal
+    hardness: 3
+    blast_resistance: 6
+    best_tool: pickaxe
+    required_tool_tier: 0
+    light_emission: 0
+    light_opacity: 0
+    transparent: true
+    placeable: true
+    solid: true
+    diggable: true
+    drops:
+        -   ref: waxed_weathered_copper_golem_statue
+            qty_min: 1
+            qty_max: 1
+            silk_touch_only: false
+            affected_by_fortune: false
+    tags:
+        - pickaxe_mineable
+    about:
+        description: |
+            The Waxed Weathered Copper Golem Statue is a green-and-brown statue locked at the weathered stage by wax. It never reaches the oxidized teal. Interact with it to choose among four poses, and mine it by hand or fastest with a pickaxe; it keeps its pose.
+        lore: |
+            Wax keeps the golem green and brown.
+    faq:
+        -   question: How do I get a Waxed Weathered Copper Golem Statue?
+            answer: |
+                Use honeycomb on a weathered copper golem statue.
+        -   question: Can it be reanimated?
+            answer: |
+                No. Axes reanimate only unoxidized, unwaxed statues.
+        -   question: Can pistons pull it?
+            answer: |
+                No. Pistons break it when pushing and cannot pull it.
+        -   question: What pose does it start in?
+            answer: |
+                Statues take a random pose when they petrify, and you can then cycle poses by interacting.
+    data_version: 1.21.11
+---
+
+import MCBlockPanel from '@/components/mcdb/MCBlockPanel.astro';
+
+<MCBlockPanel data={frontmatter.mc_block} />

@@ -36,12 +36,13 @@ jsonld:
         - question: Can I contribute a guide or a fix?
           answer: Yes — every page is an MDX file in the open monorepo. Open a pull request against KBVE on GitHub and the change ships with the next deploy.
         - question: Where do the project-specific docs live?
-          answer: Application guides cover third-party tools. KBVE's own services, games, and libraries are documented under /project/ and the broader project hub at /projects/.
+          answer: Application guides cover third-party tools. KBVE's own services, games, and libraries are documented under /project/, which opens on the project gallery.
 ---
 
 import BentoShell from '@/components/hero/BentoShell.astro';
 import Adsense from '@/components/ads/Adsense.astro';
 import { APPLICATION_NAV } from '@/components/dashboard/applicationNav';
+import { ICONS } from '@/components/icons/paths';
 
 export const backdrop = 'https://images.unsplash.com/photo-1688413399498-e35ed74b554f?q=80&w=2400&auto=format&fit=crop';
 
@@ -58,16 +59,16 @@ export const stats = [
 
 export const related = [
 	{
-		href: '/projects/',
+		href: '/project/',
 		title: 'KBVE Projects',
-		copy: 'Everything we build — games, services, and libraries in one tagged index.',
+		copy: 'Everything we build — games, services, and libraries, each with its own docs.',
 		icon: 'M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z',
 	},
 	{
-		href: '/project/',
-		title: 'Project Docs',
-		copy: 'Deep documentation for each KBVE service, game, and package.',
-		icon: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z',
+		href: '/theory/',
+		title: 'Theory',
+		copy: 'Essays on the craft and the stances behind how KBVE builds.',
+		icon: 'M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.74V17h8v-2.26A7 7 0 0 0 12 2z',
 	},
 	{
 		href: '/api/',
@@ -77,12 +78,15 @@ export const related = [
 	},
 ];
 
+export const glyph = (d, name) =>
+	d ? <path d={d} /> : (ICONS[name] ?? []).map(([Tag, attrs]) => <Tag {...attrs} />);
+
 export const Section = ({ group }) => (
 	<div class="bento-board bento-board--auto">
 		{group.items.map((g) => (
 			<a class="bento-cell bento-linkcard bento-card bento-card--glass bento-card--interactive" href={g.href}>
 				<span class="bento-icon-tile">
-					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={g.icon ?? group.icon} /></svg>
+					<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{glyph(g.icon, group.icon)}</svg>
 				</span>
 				<span class="bento-linkcard__title">{g.label}</span>
 				<span class="bento-linkcard__copy">{g.copy}</span>
@@ -120,7 +124,7 @@ export const Section = ({ group }) => (
 						Browse the guides
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
 					</a>
-					<a class="bento-btn bento-btn--ghost" href="/projects/">KBVE projects</a>
+					<a class="bento-btn bento-btn--ghost" href="/project/">KBVE projects</a>
 					<a class="bento-btn bento-btn--ghost" href="/api/">API hub</a>
 				</div>
 			</div>

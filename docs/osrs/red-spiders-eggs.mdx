@@ -1,0 +1,127 @@
+---
+title: Red spiders' eggs | OSRS Price Data
+template: splash
+description: "Red spiders' eggs: Ewww!. High alch: 4 GP, GE limit: 13,000."
+osrs:
+  id: 223
+  name: Red spiders' eggs
+  slug: red-spiders-eggs
+  examine: Ewww!
+  members: false
+  icon: Red spiders' eggs.png
+  value: 7
+  lowalch: 2
+  highalch: 4
+  limit: 13000
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: secondary
+    tier: mid-high
+  properties:
+    release_date: "2001-02-05"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0.007
+    options:
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Spidine
+        quantity: "1"
+        rarity: Always
+      - source: Temple Spider
+        quantity: "1"
+        rarity: 8/100
+      - source: Araxxor
+        quantity: "1"
+        rarity: 2/115
+      - source: Venenatis
+        quantity: "1"
+        rarity: 3/126
+  recipes:
+    - skill: herblore
+      level: 22
+      xp: 62.5
+      materials:
+        - item_name: Harralander potion (unf)
+          quantity: 1
+        - item_name: Red spiders' eggs
+          quantity: 1
+      tools: []
+      output_quantity: 1
+    - skill: herblore
+      level: 63
+      xp: 142.5
+      materials:
+        - item_name: Snapdragon potion (unf)
+          quantity: 1
+        - item_name: Red spiders' eggs
+          quantity: 1
+      tools: []
+      output_quantity: 1
+    - skill: herblore
+      level: 73
+      xp: 190
+      materials:
+        - item_name: Coconut milk
+          quantity: 1
+        - item_name: Cactus spine
+          quantity: 1
+        - item_name: Red spiders' eggs
+          quantity: 1
+      tools: []
+      output_quantity: 1
+  related_items:
+    - item_name: Snapdragon
+      slug: snapdragon
+      relationship: component
+      description: Super restore herb pairing
+    - item_name: Super restore(4)
+      slug: super-restore-4
+      relationship: product
+      description: Primary end product driving demand
+    - item_name: Harralander
+      slug: harralander
+      relationship: component
+      description: Restore potion herb pairing
+    - item_name: Weapon poison(+)
+      slug: weapon-poison-plus
+      relationship: product
+      description: PvP weapon poison product
+  about: |-
+    Red spiders' eggs are a key secondary potion ingredient used in Restore potion, Super restore, and Weapon poison(+). Demand is driven by raid consumption of super restores, making this one of the more reliable secondaries to flip. Tower of Life is the best gathering location, with collectors averaging around 1,500 eggs per hour.
+  market_strategy:
+    notes:
+      - "Tower of Life best method"
+      - "1500 per hour manually"
+      - "Low competition spots"
+      - "Super restore drives demand"
+      - "Price tied to snapdragon market"
+      - "Raid consumption creates sink"
+      - "Super restore chain drives price"
+      - "Tower of Life spawns fastest"
+      - "Ironmen need collection methods"
+      - "Check restore vs eggs margin"
+  trading_tips:
+    - Bulk buy at low alch and resell during raid spikes
+    - Pair-flip with snapdragon for super restore arbitrage
+    - Watch DMM and league seasons for demand surges
+  history:
+    - date: "2001-02-05"
+      description: "Released as a Herblore secondary ingredient."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

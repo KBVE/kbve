@@ -1,0 +1,85 @@
+---
+title: Adamantite nails | OSRS Price Data
+template: splash
+description: "Adamantite nails: Keeps things in place fairly permanently.. High alch: 27 GP, GE limit: 13,000."
+osrs:
+  id: 4823
+  name: Adamantite nails
+  slug: adamantite-nails
+  examine: Keeps things in place fairly permanently.
+  members: true
+  icon: Adamantite nails.png
+  value: 45
+  lowalch: 18
+  highalch: 27
+  limit: 13000
+  mdx_version: 3
+  mdx_updated: "2026-06-04"
+  material:
+    type: nails
+    tier: mid-high
+  properties:
+    release_date: "2005-05-17"
+    tradeable: true
+    stackable: true
+    noteable: false
+    equipable: false
+    members: false
+    quest_item: false
+    weight: 0
+    options:
+      - Use
+      - Drop
+    worn_options: []
+    alchable: true
+    destroy: "Drop"
+  recipes:
+    - skill: smithing
+      level: 74
+      xp: 62.5
+      materials:
+        - item_name: Adamantite bar
+          quantity: 1
+      tools:
+        - Hammer
+      output_quantity: 15
+  related_items:
+    - item_name: Adamantite bar
+      slug: adamantite-bar
+      relationship: component
+      description: "Smithed on an anvil at level 74 Smithing to produce 15 nails per bar"
+    - item_name: Mithril nails
+      slug: mithril-nails
+      relationship: downgrade
+      description: "Lower-tier nail with higher bend rate during Construction"
+    - item_name: Rune nails
+      slug: rune-nails
+      relationship: upgrade
+      description: "Top-tier nail that never bends during Construction"
+    - item_name: Plank
+      slug: plank
+      relationship: component
+      description: "Used together with nails in Construction projects (e.g. crude wooden chair)"
+  about: "Adamantite nails are a Construction supply with a very low bend rate, smithed from one adamantite bar into 15 nails at 74 Smithing for 62.5 xp. They are the second-best nail tier behind rune nails, balancing reliability against cost when training Construction with planks."
+  market_strategy:
+    notes:
+      - "Demand is driven by Construction trainers using nails-and-planks methods (e.g. crude wooden chair) instead of butler-served planks"
+      - "Supply comes from Smithing trainers turning adamantite bars into nails for xp, plus occasional shop restocks"
+      - "Large GE limit of 13,000 per 4 hours supports bulk Construction sessions"
+  trading_tips:
+    - "Compare GE price vs (Adamantite bar price / 15): if nails trade above 1/15th of a bar plus tax, smithing nails is profitable"
+    - "Watch Construction XP boost weekends or DXP — demand spikes for low-bend nails like adamant and rune"
+    - "Members-required tag is effectively soft (nails are usable on F2P Construction, but the item is tagged members on the wiki)"
+  history:
+    - date: "2005-05-17"
+      description: "Released with the Zogre Flesh Eaters quest update, alongside the broader nail tier line"
+    - date: "2005-07-05"
+      description: "Base value increased from 0 to 45 coins"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

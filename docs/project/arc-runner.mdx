@@ -14,17 +14,16 @@ pipeline: docker
 app_name: arc-runner
 version: "0.1.7"
 source_path: packages/docker/arc-runner
-version_toml: packages/docker/arc-runner/version.toml
 runner: ubuntu-latest
 image: kbve/arc-runner
 deployment_yamls:
-    - apps/kube/github/runners/manifests/values-kbve.yaml
-    - apps/kube/github/runners/manifests/values.yaml
-    - apps/kube/github/runners/manifests/values-ue.yaml
+    - kube/github/runners/manifests/values-kbve.yaml
+    - kube/github/runners/manifests/values.yaml
+    - kube/github/runners/manifests/values-ue.yaml
 has_test: false
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: infrastructure
     environment: prod
@@ -56,10 +55,6 @@ bento:
         jobs do not have to apt-get install the same packages on every cold
         start.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/docker/arc-runner
-          primary: true
-          external: true
         - label: Image layout
           href: "#layout"
         - label: Rollout
@@ -96,7 +91,7 @@ bento:
           copy: The Postgres image migrated by the dbmate tooling baked into this runner.
           icon: database
         - title: DiscordSH Bot
-          href: /project/discordsh-bot/
+          href: /project/discordsh/
           copy: One of the workflows that runs on the arc-runner-set scale set.
           icon: discord
     related_heading: Related
@@ -104,8 +99,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. Its image was not copied to the GitLab registry, so the `ghcr.io/kbve` names below are history. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="layout" eyebrow="What's baked in" heading="Image layout & build args">
 
@@ -157,7 +159,7 @@ The image runs as the upstream `runner` user by default. The pod spec sets `runA
 
 ### Used by
 
-- `apps/kube/github/runners/manifests/values.yaml` — `template.spec.containers[].image` and `template.spec.initContainers[].image` will flip to `ghcr.io/kbve/arc-runner:<tag>` in a follow-up PR. The first publish of this image happens on the upstream runner image; subsequent rebuilds run on the custom image itself.
+- The `arc-runner-set` Helm values (`values.yaml`, which `kube/github/runners/` no longer carries) — `template.spec.containers[].image` and `template.spec.initContainers[].image` will flip to `ghcr.io/kbve/arc-runner:<tag>` in a follow-up PR. The first publish of this image happens on the upstream runner image; subsequent rebuilds run on the custom image itself.
 
 ### Rollout sequence
 
@@ -175,3 +177,9 @@ This page tracks the image artefact only. The full migration runs across three P
 </BentoProse>
 
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

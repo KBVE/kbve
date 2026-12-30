@@ -1,0 +1,94 @@
+---
+title: Twisted hat (t3) | OSRS Price Data
+template: splash
+description: "Twisted hat (t3): The headgear of a twisted relic hunter.. High alch: 60,000 GP, GE limit: 5."
+osrs:
+  id: 24387
+  name: Twisted hat (t3)
+  slug: twisted-hat-t3
+  examine: The headgear of a twisted relic hunter.
+  members: true
+  icon: Twisted hat (t3).png
+  value: 100000
+  lowalch: 40000
+  highalch: 60000
+  limit: 5
+  equipment:
+    slot: head
+    weight: 0.453
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    defence_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 0
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 0
+  shops:
+    - shop_name: Leagues Reward Shop
+      location: Leagues Reward Hall
+      currency: league_points
+      price: 10000
+      notes: Tier 3 Twisted Relic Hunter outfit reward
+  related_items:
+    - item_id: 24389
+      item_name: Twisted coat (t3)
+      slug: twisted-coat-t3
+      relationship: alternative
+      description: Body piece of the t3 outfit
+    - item_id: 24391
+      item_name: Twisted trousers (t3)
+      slug: twisted-trousers-t3
+      relationship: alternative
+      description: Legs piece of the t3 outfit
+    - item_id: 24393
+      item_name: Twisted boots (t3)
+      slug: twisted-boots-t3
+      relationship: alternative
+      description: Boots piece of the t3 outfit
+  market_strategy:
+    notes:
+      - Prestige cosmetic from the Twisted League
+      - GE buy limit of 5 keeps supply scarce
+      - Storeable in Costume Room armour case or League hall
+  history:
+    - date: "2020-01-16"
+      description: Made obtainable; value increased to 100,000 coins; made tradeable on GE and banknoteable.
+    - date: "2019-11-14"
+      description: Item added to game.
+  properties:
+    release_date: "2020-01-16"
+    update: Twisted League Reward Shop and Game Improvements
+    tradeable: true
+    stackable: false
+    noteable: false
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 0.453
+    options:
+      - Wear
+      - Drop
+    worn_options:
+      - Remove
+    alchable: true
+  about: Twisted hat (t3) is the head piece of the Tier 3 Twisted Relic Hunter cosmetic outfit purchased from the Leagues Reward Shop for 10,000 League points.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

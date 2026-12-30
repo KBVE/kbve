@@ -1,0 +1,52 @@
+---
+title: Copper Nautilus Armor
+template: splash
+description: |
+    Minecraft Copper Nautilus Armor: vanilla 1.21.11 item record.
+sidebar:
+    label: Copper Nautilus Armor
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-item
+mc_item:
+    id: 1337
+    ref: copper_nautilus_armor
+    slug: copper-nautilus-armor
+    content_rev: 1
+    display_name: Copper Nautilus Armor
+    category: armor
+    rarity: common
+    stack_size: 1
+    tier: copper
+    equipment:
+        slot: ''
+        armor_points: 4
+        toughness: 0
+        knockback_resistance: 0
+    tags: []
+    about:
+        description: |
+            Copper nautilus armor is worn by a tamed nautilus to cut the damage it takes. It gives 4 armor points and no toughness, which makes it the weakest of the five nautilus armor tiers. It cannot be crafted and turns up only in generated chests. Baby nautiluses cannot wear it, since they are not rideable.
+        lore: |
+            A dull sheen for a patient swimmer.
+    faq:
+        -   question: How do I get copper nautilus armor?
+            answer: |
+                It cannot be crafted. You have to find it as loot in generated chests.
+        -   question: How do I equip it?
+            answer: |
+                Hold it and use it on a tamed nautilus, or mount the nautilus and place the armor in its armor slot from the inventory.
+        -   question: How strong is it?
+            answer: |
+                It gives 4 armor points and no toughness. That is the fifth-strongest tier, below iron nautilus armor.
+        -   question: What happens if I smelt it?
+            answer: |
+                Smelting it in a furnace can return a copper nugget.
+    data_version: 1.21.11
+---
+
+import MCItemPanel from '@/components/mcdb/MCItemPanel.astro';
+
+<MCItemPanel data={frontmatter.mc_item} />

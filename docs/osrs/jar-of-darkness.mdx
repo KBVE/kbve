@@ -1,0 +1,83 @@
+---
+title: Jar of darkness | OSRS Price Data
+template: splash
+description: "Jar of darkness: It smells like it's been where the sun doesn't shine. High alch: 1 GP, GE limit: 4."
+osrs:
+  id: 19701
+  name: Jar of darkness
+  slug: jar-of-darkness
+  examine: It smells like it's been where the sun doesn't shine.
+  members: true
+  icon: Jar of darkness.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 4
+  mdx_version: 3
+  mdx_updated: "2026-06-03"
+  material:
+    type: collectible
+    tier: high
+  properties:
+    release_date: "2016-06-16"
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: false
+    members: true
+    quest_item: false
+    weight: 0.04
+    options: ["View", "Drop"]
+    worn_options: []
+    alchable: false
+    destroy: "Drop"
+  drop_table:
+    sources:
+      - source: Skotizo
+        quantity: "1"
+        rarity: 1/200
+  related_items:
+    - item_name: Jar of souls
+      slug: jar-of-souls
+      relationship: alternative
+      description: Similar boss jar drop
+    - item_name: Dark totem
+      slug: dark-totem
+      relationship: component
+      description: Required to summon Skotizo
+    - item_name: Skotizo's club
+      slug: skotos
+      relationship: alternative
+      description: Other unique drop from Skotizo
+  about: |-
+    | Property | Value |
+    |----------|-------|
+    | Slot | N/A |
+    | Type | Boss jar |
+    | Tradeable | Yes |
+    | Weight | 0.04 kg |
+    | Source | Skotizo |
+    | Drop rate | 1/200 |
+
+    Collectible jar drop from Skotizo. Viewing it briefly blacks the screen with "You view the darkness." Can be displayed in the Achievement Gallery boss lair after defeating Skotizo at least once.
+  market_strategy:
+    notes:
+      - "Skotizo collectible — low buy limit (4)"
+      - "Drop rate buffed from 1/2,500 to 1/200 in November 2022"
+      - "Demand driven by Achievement Gallery completionists"
+  trading_tips:
+    - Supply rises in tandem with Dark totem trade volume
+    - Price floor follows nostalgia / completionist cycles
+  history:
+    - date: "2016-06-16"
+      description: "Released as a rare Skotizo drop with the Catacombs of Kourend update."
+    - date: "2022-11-30"
+      description: "Drop rate buffed from 1/2,500 to 1/200 after community poll."
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

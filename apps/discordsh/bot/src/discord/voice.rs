@@ -23,7 +23,7 @@ use tokio_tungstenite::tungstenite::Message;
 use tracing::{info, warn};
 
 /// Guild the bot parks its voice presence in. Override with `VOICE_GUILD_ID`.
-const DEFAULT_VOICE_GUILD_ID: u64 = 342732838598082562;
+const DEFAULT_VOICE_GUILD_ID: u64 = crate::discord::access::HOME_GUILD_ID;
 /// Voice channel the bot joins on boot. Override with `VOICE_CHANNEL_ID`.
 const DEFAULT_VOICE_CHANNEL_ID: u64 = 733345228471140445;
 

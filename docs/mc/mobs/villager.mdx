@@ -1,0 +1,111 @@
+---
+title: Villager
+template: splash
+description: |
+    Minecraft Villager: vanilla 1.21.11 mob record.
+sidebar:
+    label: Villager
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 139
+    ref: villager
+    slug: villager
+    display_name: Villager
+    kind: passive
+    behavior: Passive
+    max_health:
+        min: 20
+        max: 20
+    attacks:
+        -   kind: firework rocket
+            easy:
+                min: 5
+                max: 5
+            normal:
+                min: 8
+                max: 8
+            hard:
+                min: 12
+                max: 12
+    movement_speed: 0.5
+    width: 0.6
+    height: 1.95
+    spawn_egg: villager_spawn_egg
+    variants:
+        -   slug: armorer
+            display_name: Armorer
+            note: Claims a blast furnace as its workstation.
+        -   slug: butcher
+            display_name: Butcher
+            note: Claims a smoker as its workstation.
+        -   slug: cartographer
+            display_name: Cartographer
+            note: Claims a cartography table as its workstation.
+        -   slug: cleric
+            display_name: Cleric
+            note: Claims a brewing stand as its workstation.
+        -   slug: farmer
+            display_name: Farmer
+            note: Claims a composter as its workstation, and also plants crops around the village.
+        -   slug: fisherman
+            display_name: Fisherman
+            note: Claims a barrel as its workstation.
+        -   slug: fletcher
+            display_name: Fletcher
+            note: Claims a fletching table as its workstation.
+        -   slug: leatherworker
+            display_name: Leatherworker
+            note: Claims a cauldron as its workstation.
+        -   slug: librarian
+            display_name: Librarian
+            note: Claims a lectern as its workstation, and sometimes inspects bookshelves.
+        -   slug: mason
+            display_name: Mason
+            note: Claims a stonecutter as its workstation.
+        -   slug: shepherd
+            display_name: Shepherd
+            note: Claims a loom as its workstation.
+        -   slug: toolsmith
+            display_name: Toolsmith
+            note: Claims a smithing table as its workstation.
+        -   slug: weaponsmith
+            display_name: Weaponsmith
+            note: Claims a grindstone as its workstation.
+        -   slug: nitwit
+            display_name: Nitwit
+            note: Wears a robe that is green on top, never takes a job and cannot trade, so it simply wanders, though it can still breed.
+        -   slug: unemployed
+            display_name: Unemployed
+            note: Has no profession yet and nothing to trade, and actively looks for an unclaimed workstation to take a job from.
+    about:
+        description: |
+            Villagers are the peaceful townsfolk that fill villages. They wander by day, flee from zombies and illagers, and shelter in houses when a raid or siege hits. Each one can take a profession by claiming a nearby workstation block, after which it trades goods for emeralds. They breed when they have enough food and free beds, and a villager you have traded with keeps its profession for good.
+        lore: |
+            Hmm, hrrm, and a ledger full of debts you did not know you owed.
+    faq:
+        -   question: Where do I find villagers?
+            answer: |
+                Villages in plains, snowy plains, savanna, desert and taiga areas generate with them. You can also cure a zombie villager to get one, or breed new ones in a safe pen with enough beds.
+        -   question: How do I get a villager to trade?
+            answer: |
+                An unemployed adult villager looks for a free workstation nearby and takes the matching job. Place the workstation, wait for it to claim it, then use the villager to open its trade list and pay with emeralds.
+        -   question: How do I breed villagers?
+            answer: |
+                A villager becomes willing to breed once it holds enough bread, carrots, potatoes or beetroot, and you can toss it some food yourself. Two willing villagers produce a child as long as there are unclaimed beds they can reach.
+        -   question: What attacks villagers?
+            answer: |
+                Zombies and their variants, illagers, ravagers, vexes, zoglins and withers all go after them. Villagers can summon an iron golem when they panic or gossip together, so a golem or two helps keep a village safe.
+    wiki:
+        url: https://minecraft.wiki/w/Villager?oldid=3309029
+        revision_id: 3309029
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

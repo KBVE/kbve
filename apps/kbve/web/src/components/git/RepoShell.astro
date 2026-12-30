@@ -1,0 +1,781 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+
+import GitIcon from './GitIcon.astro';
+import MirrorTree from './MirrorTree.astro';
+import {
+	type MirrorRepo,
+	NAMESPACE,
+	archiveHref,
+	cloneUrl,
+	graphHref,
+	historyHref,
+	mirrorTree,
+	repoHref,
+} from '@/lib/git-mirror';
+
+interface Props {
+	repo: MirrorRepo;
+	title: string;
+	description: string;
+	tab: 'code' | 'history';
+	current?: string;
+	pagefind?: boolean;
+	// The side column starts folded on narrow screens unless it is short.
+	sideOpen?: boolean;
+	sideLabel?: string;
+	// A side slot passed conditionally still counts as passed, so a page whose
+	// side may be empty says so.
+	side?: boolean;
+}
+
+const {
+	repo,
+	title,
+	description,
+	tab,
+	current,
+	pagefind = false,
+	sideOpen = false,
+	sideLabel = 'Details',
+	side,
+} = Astro.props;
+const tree = mirrorTree(repo);
+const archive = archiveHref(repo);
+const hasSide = side ?? Astro.slots.has('side');
+const snapshots = repo.history?.length ?? 0;
+---
+
+<StarlightPage
+	frontmatter={{
+		title,
+		description,
+		template: 'splash',
+		pagefind,
+		tableOfContents: false,
+		editUrl: false,
+		lastUpdated: false,
+		prev: false,
+		next: false,
+	}}
+	hasSidebar={false}>
+	<div class="gx">
+		<header class="gx-bar not-content">
+			<div class="gx-wrap">
+				<div class="gx-bar-top">
+					<div class="gx-id">
+						<GitIcon name="repo" size={20} class="gx-id-icon" />
+						<nav class="gx-crumbs" aria-label="Repository">
+							<a href="/git/">{NAMESPACE}</a>
+							<span aria-hidden="true">/</span>
+							<a href={repoHref(repo)} class="gx-name">{repo.repo}</a>
+						</nav>
+						<span
+							class="gx-tag"
+							title={`A read-only copy of ${repo.path} in the KBVE monorepo, published with each kbve.com release`}>
+							<GitIcon name="lock" size={12} />
+							Mirror
+						</span>
+					</div>
+					<details class="gx-clone" data-menu>
+						<summary class="gx-btn gx-btn-primary">
+							<GitIcon name="code" size={15} />
+							Clone
+							<GitIcon name="down" size={14} />
+						</summary>
+						<div class="gx-menu" role="group" aria-label="Clone">
+							<p class="gx-menu-label">Clone over HTTPS</p>
+							<div class="gx-field">
+								<input
+									readonly
+									value={cloneUrl(repo)}
+									aria-label="Clone URL"
+									spellcheck="false"
+								/>
+								<button
+									type="button"
+									class="gx-icon-btn"
+									data-copy={`git clone ${cloneUrl(repo)}`}
+									aria-label="Copy clone command">
+									<GitIcon name="copy" size={15} />
+								</button>
+							</div>
+							<p class="gx-menu-note">
+								No sign-in. Pulls work; pushes go upstream to the monorepo.
+							</p>
+							{
+								archive && (
+									<a class="gx-menu-item" href={archive} download>
+										<GitIcon name="download" size={15} />
+										Download .tar.gz
+									</a>
+								)
+							}
+						</div>
+					</details>
+				</div>
+				<p class="gx-desc">{repo.description}</p>
+				<nav class="gx-tabs" aria-label="Repository views">
+					<a
+						href={repoHref(repo)}
+						aria-current={tab === 'code' ? 'page' : undefined}>
+						<GitIcon name="code" size={15} />
+						Code
+						<span class="gx-tab-n">{repo.files.length}</span>
+					</a>
+					<a
+						href={historyHref(repo)}
+						aria-current={tab === 'history' ? 'page' : undefined}>
+						<GitIcon name="history" size={15} />
+						History
+						{snapshots > 0 && <span class="gx-tab-n">{snapshots}</span>}
+					</a>
+					<a href={graphHref(repo)}>
+						<GitIcon name="graph" size={15} />
+						Graph
+					</a>
+				</nav>
+			</div>
+		</header>
+
+		<div class:list={['gx-wrap gx-body', { 'has-side': hasSide }]}>
+			<aside class="gx-rail not-content" aria-label="Files">
+				<details class="gx-fold" data-fold="rail">
+					<summary class="gx-fold-head">
+						<GitIcon name="folder" size={15} />
+						Files
+						<span class="gx-fold-n">{repo.files.length}</span>
+						<GitIcon name="down" size={14} class="gx-fold-caret" />
+					</summary>
+					<div class="gx-panel gx-rail-panel">
+						<label class="gx-filter">
+							<GitIcon name="search" size={14} />
+							<input
+								type="search"
+								placeholder="Go to file"
+								aria-label="Filter files"
+								data-filter
+								autocomplete="off"
+								spellcheck="false"
+							/>
+						</label>
+						<div class="gx-tree" data-tree>
+							<MirrorTree repo={repo} dir={tree} current={current} />
+							<p class="gx-empty" hidden data-empty>No file matches.</p>
+						</div>
+					</div>
+				</details>
+			</aside>
+
+			<div class="gx-main">
+				<slot />
+			</div>
+
+			{
+				hasSide && (
+					<aside class="gx-side not-content" aria-label={sideLabel}>
+						<details
+							class:list={['gx-fold', { 'gx-fold-plain': sideOpen }]}
+							data-fold="side"
+							open={sideOpen}
+							data-open-narrow={sideOpen ? '' : undefined}>
+							<summary class="gx-fold-head">
+								<GitIcon name="list" size={15} />
+								{sideLabel}
+								<GitIcon name="down" size={14} class="gx-fold-caret" />
+							</summary>
+							<div class="gx-side-panel">
+								<slot name="side" />
+							</div>
+						</details>
+					</aside>
+				)
+			}
+		</div>
+	</div>
+</StarlightPage>
+
+<script>
+	// Folded panels are a narrow-screen affordance; where they are columns they
+	// are always open. The side column stops being one sooner than the rail.
+	const WIDE = {
+		rail: matchMedia('(min-width: 60.001rem)'),
+		side: matchMedia('(min-width: 75.001rem)'),
+	};
+	function fold() {
+		document.querySelectorAll<HTMLDetailsElement>('[data-fold]').forEach((d) => {
+			const wide = WIDE[d.dataset.fold as keyof typeof WIDE];
+			d.open = wide.matches || d.hasAttribute('data-open-narrow');
+		});
+	}
+	fold();
+	Object.values(WIDE).forEach((m) => m.addEventListener('change', fold));
+
+	const current = document.querySelector<HTMLElement>(
+		'.gx-tree [aria-current="page"]',
+	);
+	const tree = document.querySelector<HTMLElement>('[data-tree]');
+	const panel = tree?.closest<HTMLElement>('.gx-rail-panel');
+	if (current && panel) {
+		const box = panel.getBoundingClientRect();
+		const row = current.getBoundingClientRect();
+		panel.scrollTop += row.top - box.top - box.height / 3;
+	}
+
+	// A path crumb names a folder by its anchor; unfold the way to it.
+	const folder = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+	if (folder && panel && tree?.contains(folder)) {
+		for (let d = folder.closest('details'); d; d = d.parentElement!.closest('details'))
+			d.open = true;
+		folder.closest('details')?.querySelector('summary')?.classList.add('is-target');
+		const box = panel.getBoundingClientRect();
+		panel.scrollTop += folder.getBoundingClientRect().top - box.top - 8;
+	}
+
+	const filter = document.querySelector<HTMLInputElement>('[data-filter]');
+	const empty = document.querySelector<HTMLElement>('[data-empty]');
+	filter?.addEventListener('input', () => {
+		const q = filter.value.trim().toLowerCase();
+		const files = tree!.querySelectorAll<HTMLElement>('.gt-file');
+		let shown = 0;
+		files.forEach((li) => {
+			const hit = !q || li.dataset.path!.includes(q);
+			li.hidden = !hit;
+			if (hit) shown++;
+		});
+		tree!.querySelectorAll<HTMLDetailsElement>('details').forEach((d) => {
+			const any = d.querySelector('.gt-file:not([hidden])');
+			d.parentElement!.hidden = !!q && !any;
+			d.open = q ? !!any : d.hasAttribute('data-open');
+		});
+		empty!.hidden = shown > 0;
+	});
+	filter?.addEventListener('keydown', (e) => {
+		if (e.key !== 'Enter') return;
+		const first = tree!.querySelector<HTMLAnchorElement>('.gt-file:not([hidden]) a');
+		if (first) location.href = first.href;
+	});
+	document.addEventListener('keydown', (e) => {
+		const t = e.target as HTMLElement;
+		if (e.key !== '/' || t.closest('input, textarea, [contenteditable]')) return;
+		e.preventDefault();
+		const rail = filter?.closest<HTMLDetailsElement>('details');
+		if (rail) rail.open = true;
+		filter?.focus();
+	});
+
+	document.querySelectorAll<HTMLDetailsElement>('[data-menu]').forEach((menu) => {
+		document.addEventListener('click', (e) => {
+			if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+		});
+		menu.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && menu.open) {
+				menu.open = false;
+				menu.querySelector('summary')?.focus();
+			}
+		});
+	});
+
+	document.addEventListener('click', async (e) => {
+		const btn = (e.target as HTMLElement).closest<HTMLButtonElement>(
+			'[data-copy], [data-copy-from]',
+		);
+		if (!btn) return;
+		try {
+			const text =
+				btn.dataset.copy ??
+				(await (await fetch(btn.dataset.copyFrom!)).text());
+			await navigator.clipboard.writeText(text);
+			btn.dataset.done = '';
+			setTimeout(() => delete btn.dataset.done, 1600);
+		} catch {
+			btn.dataset.failed = '';
+			setTimeout(() => delete btn.dataset.failed, 1600);
+		}
+	});
+</script>
+
+<style>
+	.gx {
+		--gx-rail: 16.5rem;
+		--gx-side: 15.5rem;
+		--gx-top: calc(var(--sl-nav-height, 4rem) + 1rem);
+		--gx-line: var(--sl-color-hairline, var(--sl-color-gray-5));
+		--gx-card: var(--sl-color-bg);
+		padding-bottom: 4rem;
+	}
+	.gx-wrap {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 96rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+
+	.gx-bar {
+		background: var(--sl-color-bg-nav);
+		border-bottom: 1px solid var(--gx-line);
+	}
+	.gx-bar-top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: 1.25rem;
+	}
+	.gx-id {
+		display: flex;
+		align-items: center;
+		gap: 0.625rem;
+		min-width: 0;
+	}
+	.gx-id :global(.gx-id-icon) {
+		color: var(--sl-color-gray-3);
+	}
+	.gx-crumbs {
+		display: flex;
+		align-items: baseline;
+		gap: 0.375rem;
+		min-width: 0;
+		font-size: 1.25rem;
+		line-height: 1.3;
+		white-space: nowrap;
+	}
+	.gx-crumbs a {
+		color: var(--sl-color-text-accent);
+		text-decoration: none;
+	}
+	.gx-crumbs a:hover {
+		text-decoration: underline;
+	}
+	.gx-crumbs span {
+		color: var(--sl-color-gray-4);
+	}
+	.gx-crumbs .gx-name {
+		color: var(--sl-color-white);
+		font-weight: 650;
+	}
+	.gx-tag {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.125rem 0.5rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 999px;
+		color: var(--sl-color-gray-3);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		cursor: help;
+	}
+	.gx-desc {
+		margin: 0.375rem 0 0;
+		color: var(--sl-color-gray-2);
+		font-size: 0.9375rem;
+	}
+
+	.gx-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		height: 2.125rem;
+		padding: 0 0.75rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.5rem;
+		background: var(--sl-color-bg);
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		list-style: none;
+		transition:
+			background 150ms ease,
+			border-color 150ms ease;
+	}
+	.gx-btn::-webkit-details-marker {
+		display: none;
+	}
+	.gx-btn:hover {
+		border-color: var(--sl-color-gray-4);
+		background: var(--sl-color-gray-6);
+	}
+	.gx-btn-primary {
+		border-color: transparent;
+		background: var(--sl-color-accent);
+		color: var(--sl-color-black);
+	}
+	.gx-btn-primary:hover {
+		border-color: transparent;
+		background: var(--sl-color-accent-high);
+	}
+	.gx-btn:focus-visible,
+	.gx-icon-btn:focus-visible,
+	.gx-tabs a:focus-visible {
+		outline: 2px solid var(--sl-color-accent);
+		outline-offset: 2px;
+	}
+
+	.gx-clone {
+		position: relative;
+		flex: none;
+	}
+	.gx-menu {
+		position: absolute;
+		inset-inline-end: 0;
+		top: calc(100% + 0.5rem);
+		z-index: 20;
+		width: min(24rem, calc(100vw - 2rem));
+		padding: 0.875rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--sl-color-bg);
+		box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.45);
+	}
+	.gx-menu-label {
+		margin: 0 0 0.5rem;
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+	.gx-field {
+		display: flex;
+		align-items: stretch;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.5rem;
+		overflow: hidden;
+	}
+	.gx-field input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.5rem 0.625rem;
+		border: 0;
+		background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		color: var(--sl-color-white);
+		font-family: var(--__sl-font-mono);
+		font-size: 0.75rem;
+	}
+	.gx-field input:focus {
+		outline: none;
+	}
+	.gx-icon-btn {
+		display: inline-grid;
+		place-items: center;
+		width: 2.25rem;
+		border: 0;
+		border-inline-start: 1px solid var(--gx-line);
+		background: var(--sl-color-bg);
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.gx-icon-btn:hover {
+		color: var(--sl-color-white);
+		background: var(--sl-color-gray-6);
+	}
+	:global([data-copy][data-done]),
+	:global([data-copy-from][data-done]) {
+		color: var(--sl-color-green) !important;
+	}
+	:global([data-copy][data-failed]),
+	:global([data-copy-from][data-failed]) {
+		color: var(--sl-color-red) !important;
+	}
+	.gx-menu-note {
+		margin: 0.5rem 0 0;
+		color: var(--sl-color-gray-3);
+		font-size: 0.75rem;
+	}
+	.gx-menu-item {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0.75rem -0.875rem -0.875rem;
+		padding: 0.625rem 0.875rem;
+		border-top: 1px solid var(--gx-line);
+		border-radius: 0 0 0.75rem 0.75rem;
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+		text-decoration: none;
+	}
+	.gx-menu-item:hover {
+		background: var(--sl-color-gray-6);
+	}
+
+	.gx-tabs {
+		display: flex;
+		gap: 0.25rem;
+		margin-top: 0.875rem;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.gx-tabs a {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4375rem;
+		padding: 0.5rem 0.75rem 0.75rem;
+		color: var(--sl-color-gray-2);
+		font-size: 0.875rem;
+		text-decoration: none;
+		white-space: nowrap;
+	}
+	.gx-tabs a:hover {
+		color: var(--sl-color-white);
+	}
+	.gx-tabs a[aria-current='page'] {
+		color: var(--sl-color-white);
+		font-weight: 600;
+	}
+	.gx-tabs a[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset-inline: 0.5rem;
+		bottom: -1px;
+		height: 2px;
+		border-radius: 2px;
+		background: var(--sl-color-accent);
+	}
+	.gx-tab-n {
+		padding: 0 0.4375rem;
+		border-radius: 999px;
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-gray-2);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.gx-body {
+		display: grid;
+		grid-template-columns: var(--gx-rail) minmax(0, 1fr);
+		grid-template-areas: 'rail main';
+		gap: 1.5rem;
+		align-items: start;
+		margin-top: 1.5rem;
+	}
+	.gx-body.has-side {
+		grid-template-columns: var(--gx-rail) minmax(0, 1fr) var(--gx-side);
+		grid-template-areas: 'rail main side';
+	}
+	.gx-rail {
+		grid-area: rail;
+	}
+	.gx-main {
+		grid-area: main;
+		min-width: 0;
+	}
+	.gx-side {
+		grid-area: side;
+	}
+	.gx-rail,
+	.gx-side {
+		position: sticky;
+		top: var(--gx-top);
+		min-width: 0;
+	}
+	.gx-fold-head {
+		display: none;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.625rem 0.875rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+		color: var(--sl-color-white);
+		font-size: 0.875rem;
+		font-weight: 600;
+		cursor: pointer;
+		list-style: none;
+	}
+	.gx-fold-head::-webkit-details-marker {
+		display: none;
+	}
+	.gx-fold-n {
+		color: var(--sl-color-gray-3);
+		font-weight: 500;
+	}
+	.gx-fold-head :global(.gx-fold-caret) {
+		margin-inline-start: auto;
+		color: var(--sl-color-gray-3);
+		transition: transform 150ms ease;
+	}
+	.gx-fold[open] > .gx-fold-head :global(.gx-fold-caret) {
+		transform: rotate(180deg);
+	}
+	.gx-panel {
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+	}
+	.gx-rail-panel {
+		display: flex;
+		flex-direction: column;
+		max-height: calc(100dvh - var(--gx-top) - 1rem);
+		overflow: hidden;
+	}
+	.gx-filter {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0.625rem;
+		padding: 0 0.625rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.5rem;
+		background: var(--sl-color-gray-7, var(--sl-color-gray-6));
+		color: var(--sl-color-gray-3);
+	}
+	.gx-filter:focus-within {
+		border-color: var(--sl-color-accent);
+	}
+	.gx-filter input {
+		flex: 1;
+		min-width: 0;
+		height: 2rem;
+		border: 0;
+		background: transparent;
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+	}
+	.gx-filter input:focus {
+		outline: none;
+	}
+	.gx-filter::after {
+		content: '/';
+		padding: 0 0.3125rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.25rem;
+		font-family: var(--__sl-font-mono);
+		font-size: 0.6875rem;
+	}
+	.gx-tree {
+		flex: 1;
+		min-height: 0;
+		padding: 0 0.375rem 0.5rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+	}
+	.gx-tree :global(summary.is-target) {
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-white);
+	}
+	.gx-empty {
+		margin: 0.5rem;
+		color: var(--sl-color-gray-3);
+		font-size: 0.8125rem;
+	}
+	.gx-side-panel > :global(*) {
+		min-width: 0;
+	}
+	.gx-fold-plain > .gx-fold-head {
+		display: none !important;
+	}
+	.gx-fold-plain > .gx-side-panel {
+		margin-top: 0 !important;
+	}
+	.gx-side-panel {
+		display: grid;
+		gap: 1rem;
+		max-height: calc(100dvh - var(--gx-top) - 1rem);
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	/* Pieces every repo page's main column is made of. */
+	.gx-main :global(.gx-card) {
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+		overflow: hidden;
+	}
+	.gx-main :global(.gx-card + .gx-card),
+	.gx-main :global(.gx-card + .gx-section),
+	.gx-main :global(.gx-section + .gx-card) {
+		margin-top: 1.5rem;
+	}
+	.gx-main :global(.gx-card-head) {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		margin: 0;
+		padding: 0.5rem 1rem;
+		border-bottom: 1px solid var(--gx-line);
+		background: var(--sl-color-bg-nav);
+		color: var(--sl-color-white);
+		font-size: 0.8125rem;
+		font-weight: 600;
+	}
+	.gx-main :global(.gx-card-head .git-icon) {
+		color: var(--sl-color-gray-3);
+	}
+	.gx :global(.gx-side-card) {
+		padding: 1rem;
+		border: 1px solid var(--gx-line);
+		border-radius: 0.75rem;
+		background: var(--gx-card);
+	}
+	.gx :global(.gx-side-title) {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		margin: 0 0 0.75rem;
+		color: var(--sl-color-gray-3);
+		font-size: 0.6875rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+
+	@media (max-width: 75rem) {
+		.gx-body.has-side {
+			grid-template-columns: var(--gx-rail) minmax(0, 1fr);
+			grid-template-areas: 'rail side' 'rail main';
+		}
+		.gx-side {
+			position: static;
+		}
+		.gx-side .gx-fold-head {
+			display: flex;
+		}
+		.gx-side-panel {
+			max-height: none;
+			margin-top: 0.5rem;
+		}
+	}
+	@media (max-width: 60rem) {
+		.gx-wrap {
+			padding-inline: 1rem;
+		}
+		.gx-body,
+		.gx-body.has-side {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: 'rail' 'side' 'main';
+			gap: 0.75rem;
+			margin-top: 1rem;
+		}
+		.gx-rail {
+			position: static;
+		}
+		.gx-fold-head {
+			display: flex;
+		}
+		.gx-rail-panel {
+			margin-top: 0.5rem;
+			max-height: 60dvh;
+		}
+		.gx-bar-top {
+			padding-top: 1rem;
+		}
+		.gx-crumbs {
+			font-size: 1.0625rem;
+		}
+	}
+	@media (max-width: 30rem) {
+		.gx-tag {
+			display: none;
+		}
+	}
+</style>

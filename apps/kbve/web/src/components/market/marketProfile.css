@@ -1,0 +1,189 @@
+/* Hallmark · checked: 2026-11-22 · genre: modern-minimal (inferred) · scope: app · brand: kbve tokens and bento kept
+   built: the project · redesign: full */
+/* Hallmark · waive 26b · unwatch and filters are bd-btn and bd-seg · marketplace listings take disabled styling from bentoDash.css */
+/* My Marketplace on the bento board. The hero holds what closes next and
+   the four counts; listings, bids and the watchlist are a flush board each,
+   their rows one cell so the seams frame the list rather than every row. */
+
+.mk:not([data-mk-view='loading']) [data-mk-only='loading'],
+html[data-session-hint] .mk [data-mk-only='loading'],
+.mk:not([data-mk-view='unauthenticated']) [data-mk-only='unauthenticated'],
+html:not([data-session-hint]) .mk:not([data-mk-view='ready']) [data-mk-only='ready'],
+html[data-session-hint]
+	.mk:not([data-mk-view='ready']):not([data-mk-view='loading'])
+	[data-mk-only='ready'] {
+	display: none;
+}
+
+.mk-ending__title {
+	margin: 0;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: var(--sl-color-gray-2);
+}
+
+.mk-ending__none {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+}
+
+.mk-ends {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.mk-end {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-areas:
+		'name left'
+		'what left';
+	align-items: center;
+	gap: 0.1rem 1rem;
+	padding: 0.7rem 0;
+}
+
+.mk-end + .mk-end {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.mk-end__name {
+	grid-area: name;
+	overflow-wrap: anywhere;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+.mk-end__what {
+	grid-area: what;
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+}
+
+.mk-end__left {
+	grid-area: left;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	color: var(--sl-color-accent-high);
+}
+
+.mk-n {
+	font-size: 0.85rem;
+	font-weight: 400;
+}
+
+.mk-rows {
+	display: block;
+	margin: 0;
+	padding-block: 0;
+	list-style: none;
+}
+
+.mk-rows[data-sk] {
+	min-height: 8rem;
+}
+
+.mk-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 7rem 6.5rem;
+	align-items: center;
+	gap: 0.3rem 1rem;
+	padding: 1rem 0;
+}
+
+.mk-row + .mk-row {
+	border-top: 1px solid var(--bento-hairline);
+}
+
+.mk-row[data-watch] {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mk-row__main {
+	display: grid;
+	gap: 0.15rem;
+	min-width: 0;
+}
+
+.mk-row__title {
+	overflow-wrap: anywhere;
+	font-size: 0.98rem;
+	font-weight: 600;
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+a.mk-row__title:hover,
+.mk-end__name:hover {
+	color: var(--sl-color-accent-high);
+}
+
+.mk-row__meta {
+	font-size: 0.82rem;
+	color: var(--sl-color-gray-3);
+}
+
+.mk-row__price {
+	font-size: 0.88rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--sl-color-gray-2);
+}
+
+.mk-row .bd-pill {
+	justify-self: end;
+}
+
+.mk-row__when {
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+	white-space: nowrap;
+	color: var(--sl-color-gray-3);
+}
+
+.mk-row__title:focus-visible,
+.mk-end__name:focus-visible {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+	border-radius: 2px;
+}
+
+.mk-row__title:active,
+.mk-end__name:active {
+	color: var(--sl-color-accent);
+}
+
+@media (max-width: 40rem) {
+	/* Words on the first line; status and time share the second. */
+	.mk-row {
+		grid-template-columns: auto minmax(0, 1fr);
+		grid-template-areas:
+			'main main'
+			'pill when';
+	}
+
+	.mk-row__main {
+		grid-area: main;
+	}
+
+	.mk-row .bd-pill {
+		grid-area: pill;
+		justify-self: start;
+	}
+
+	.mk-row__when {
+		grid-area: when;
+	}
+
+	.mk-row[data-watch] {
+		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-areas: none;
+	}
+
+	.mk-row[data-watch] .mk-row__main {
+		grid-area: auto;
+	}
+}

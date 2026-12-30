@@ -1,0 +1,96 @@
+---
+title: Cabbage | OSRS Price Data
+template: splash
+description: "Cabbage: Yuck I don't like cabbage. High alch: 1 GP, GE limit: 6,000."
+osrs:
+  id: 1965
+  name: Cabbage
+  slug: cabbage
+  examine: Yuck I don't like cabbage.
+  members: false
+  icon: Cabbage.png
+  value: 1
+  lowalch: 1
+  highalch: 1
+  limit: 6000
+  food:
+    heals: 1
+    eat_message: You eat the cabbage. Yuck!
+  farming:
+    seed_id: 5324
+    seed_name: Cabbage seed
+    farming_level: 7
+    xp_plant: 10
+    xp_harvest: 11.5
+    growth_time: 40
+    patches: 8
+  shops:
+    - shop_name: Grand Tree Groceries
+      location: Grand Tree
+      stock: 10
+      price: 1
+    - shop_name: Food Store
+      location: Port Sarim
+      stock: 3
+      price: 1
+    - shop_name: Cook (Blue Moon Inn)
+      location: Varrock
+      price: 1
+      notes: Unlimited stock
+  related_items:
+    - item_id: 5324
+      item_name: Cabbage seed
+      slug: cabbage-seed
+      relationship: component
+      description: Planted to grow cabbage
+    - item_id: 1957
+      item_name: Onion
+      slug: onion
+      relationship: alternative
+      description: Alternative allotment produce
+    - item_id: 1982
+      item_name: Tomato
+      slug: tomato
+      relationship: alternative
+      description: Alternative allotment produce
+  about: Cabbage is a free-to-play allotment crop that heals 1 hitpoint when eaten, grown from cabbage seeds at 7 Farming and used as a Farming protection payment for onion seeds.
+  market_strategy:
+    notes:
+      - Low-tier crop
+      - Very low value
+      - Good for early farming training
+      - Required for some quests
+      - Draynor Manor cabbage has a unique role in Black Knights' Fortress
+  history:
+    - date: "2005-07-11"
+      description: Graphically updated with the release of Farming.
+    - date: "2005-04-18"
+      description: Graphically updated with the release of Desert Treasure.
+    - date: "2001-01-04"
+      update: Runescape beta is now online!
+      description: Added to the game.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+  properties:
+    release_date: "2001-01-04"
+    update: Runescape beta is now online!
+    tradeable: true
+    equipable: false
+    stackable: false
+    noteable: true
+    members: false
+    quest_item: false
+    weight: 0.453
+    alchable: false
+    destroy: Drop
+    options:
+      - Eat
+      - Drop
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

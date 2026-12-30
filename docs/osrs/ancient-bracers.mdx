@@ -1,0 +1,99 @@
+---
+title: Ancient bracers | OSRS Price Data
+template: splash
+description: "Ancient bracers is a members hands slot item requiring 70 Ranged. High alch: 2,400 GP, GE limit: 8."
+osrs:
+  id: 12490
+  name: Ancient bracers
+  slug: ancient-bracers
+  examine: Ancient blessed dragonhide vambraces.
+  members: true
+  icon: Ancient bracers.png
+  value: 4000
+  lowalch: 1600
+  highalch: 2400
+  limit: 8
+  equipment:
+    slot: hands
+    weight: 1
+    requirements:
+      ranged: 70
+    attack_bonus:
+      stab: 0
+      slash: 0
+      crush: 0
+      magic: 0
+      ranged: 11
+    defence_bonus:
+      stab: 6
+      slash: 5
+      crush: 7
+      magic: 6
+      ranged: 8
+    other_bonus:
+      melee_strength: 0
+      ranged_strength: 0
+      magic_damage: 0
+      prayer: 1
+  treasure_trail:
+    tier: hard
+    is_reward: true
+    reward_tiers:
+      - hard
+  related_items:
+    - item_id: 10376
+      item_name: Guthix bracers
+      slug: guthix-bracers
+      relationship: variant
+    - item_id: 10368
+      item_name: Zamorak bracers
+      slug: zamorak-bracers
+      relationship: variant
+    - item_id: 12498
+      item_name: Bandos bracers
+      slug: bandos-bracers
+      relationship: variant
+    - item_id: 12506
+      item_name: Armadyl bracers
+      slug: armadyl-bracers
+      relationship: variant
+    - item_id: 2491
+      item_name: Black d'hide vambraces
+      slug: black-d-hide-vambraces
+      relationship: downgrade
+      description: Standard version requiring 40 Defence
+  about: Ancient bracers are a hard clue scroll reward providing best-in-slot ranged glove stats for pures with no Defence requirement and a bonus +1 prayer.
+  market_strategy:
+    notes:
+      - Hard clue exclusive
+      - Best-in-slot ranged gloves for pures
+      - All god variants are functionally identical
+  properties:
+    release_date: "2014-06-12"
+    update: Treasure Trail Expansion
+    tradeable: true
+    stackable: false
+    noteable: true
+    equipable: true
+    members: true
+    quest_item: false
+    weight: 1
+    options:
+      - Wear
+      - Drop
+    alchable: true
+  history:
+    - date: "2014-06-12"
+      description: Released as a hard clue scroll reward in the Treasure Trail Expansion.
+    - date: "2021-09-22"
+      description: The 40 Defence requirement was removed.
+  mdx_version: 3
+  mdx_updated: "2026-06-02"
+---
+
+import OSRSItemPanel from '@/components/osrs/OSRSItemPanel.astro';
+import OSRSAdsenseCard from '@/components/osrs/OSRSAdsenseCard.astro';
+
+<OSRSItemPanel data={frontmatter.osrs} />
+
+<OSRSAdsenseCard />

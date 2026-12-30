@@ -1,0 +1,118 @@
+---
+import { iconMarkup } from '../icons/Icon';
+import { STATS, rowsHtml } from './gameFleet';
+import { TILES } from './gameOps';
+import DashGate from './DashGate.astro';
+import './bentoDash.css';
+import './gameOps.css';
+---
+
+<div class="bd go not-content" data-gameops data-go-state="loading">
+	<section class="bento-hero bento-section" aria-labelledby="go-title">
+		<div class="bento-hero__frame bento-frame">
+			<div class="bento-board bento-board--hero">
+				<div class="bento-cell bento-hero-copy bento-card">
+					<h1 class="bento-title bd-title" id="go-title">
+						<span class="bd-title__icon" set:html={iconMarkup('gamepad')} />
+						GameOps
+					</h1>
+					<p class="bento-lede">Every game server KBVE runs, and the console for each.</p>
+					<div class="go-toolbar" data-go-view="staff" hidden>
+						<span class="go-toolbar__updated" data-go-updated aria-live="polite">…</span>
+						<button type="button" class="bd-btn" data-go-refresh disabled>Refresh</button>
+					</div>
+				</div>
+
+				<div class="bento-cell bento-hero-aside bento-card go-aside" data-go-view="staff" hidden>
+					<span class="bd-pill go-aside__pill" data-go-verdict>…</span>
+					<h2 class="go-aside__title" data-go-verdict-title>Asking the cluster…</h2>
+					<p class="go-aside__text" data-go-verdict-text></p>
+				</div>
+				<DashGate
+					only="data-go-view"
+					noun="GameOps"
+					refusedBy="GameOps"
+					states={['loading', 'unauthenticated', 'checking', 'forbidden']}
+					names={{ forbidden: 'denied' }}
+					initial="loading"
+					class="bento-hero-aside"
+				/>
+
+				{
+					STATS.map((s) => (
+						<div class="bento-cell bento-stat bento-card bd-stat" data-go-view="staff" hidden>
+							<span class="bento-stat__value bd-stat__value go-stat" data-go-stat={s.id}>…</span>
+							<span class="bd-stat__label">{s.label}</span>
+							<span class="bd-stat__note" data-go-stat-note={s.id} />
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="go-games-title" data-go-view="staff" hidden>
+		<div class="bento-frame">
+			<div class="bento-board">
+				<header class="bento-cell bento-card bd-head">
+					<div>
+						<h2 class="bd-head__title" id="go-games-title">
+							<span set:html={iconMarkup('server', { size: 18 })} />
+							Games
+						</h2>
+						<p class="bd-head__sub">Each game and the processes behind it, as the cluster reports them.</p>
+					</div>
+				</header>
+
+				<p class="bento-cell bento-card bd-error" role="status" data-go-error hidden>
+					<span data-go-error-text></span>
+					<button type="button" class="bd-btn" data-go-retry>Try again</button>
+				</p>
+
+				<div class="bento-cell bento-card go-tablecell">
+					<table class="go-table">
+						<thead>
+							<tr>
+								<th scope="col">Game</th>
+								<th scope="col">State</th>
+								<th scope="col" class="go-num">Players</th>
+								<th scope="col" class="go-num">Up for</th>
+								<th scope="col" class="go-num">Restarts</th>
+								<th scope="col" class="go-num">CPU cores</th>
+								<th scope="col" class="go-num">Memory</th>
+								<th scope="col"><span class="sr-only">Open</span></th>
+							</tr>
+						</thead>
+						<tbody data-go-rows set:html={rowsHtml(null)} />
+					</table>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="bento-section" aria-labelledby="go-consoles-title" data-go-view="staff" hidden>
+		<div class="bento-frame">
+			<h2 class="sr-only" id="go-consoles-title">Consoles</h2>
+			<div class="bento-board bento-board--cols-3">
+				{
+					TILES.map((tile) => (
+						<a class="bento-cell bento-card bento-card--interactive go-console" href={tile.href}>
+							<span class="go-console__head">
+								<span class="go-console__icon" set:html={iconMarkup(tile.icon, { size: 20 })} />
+								<h3 class="go-console__title">{tile.label}</h3>
+								<span class="bd-pill" data-tone={tile.status === 'wip' ? 'warn' : undefined}>
+									{tile.statusNote}
+								</span>
+							</span>
+							<span class="go-console__text">{tile.description}</span>
+						</a>
+					))
+				}
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+	void import('./gameOpsMount');
+</script>

@@ -1,0 +1,33 @@
+[package]
+name = "kbve-desktop-core"
+version = "0.1.0"
+edition = "2021"
+rust-version.workspace = true
+description = "The parts of the KBVE desktop app that need no window, no Tauri and no speech engine"
+repository = "https://github.com/KBVE/kbve"
+license = "MIT"
+
+# Never kbve-handy: only its own tests get a throwaway tmux socket.
+[dependencies]
+base64 = "0.22"
+chrono = "0.4"
+dashmap = "6"
+erust = { path = "../../../../../crates/erust", default-features = false, features = ["tauri"] }
+kbve-context = { path = "../../../../../crates/kbve-context", features = ["memory"] }
+log = "0.4"
+natural = "0.5.0"
+portable-pty = "0.9"
+regex = "1"
+reqwest = { version = "0.13", features = ["json", "stream", "blocking"] }
+rubato = "0.16.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# In step with the app's: its bindings export needs the same `Type`.
+specta = { version = "=2.0.0-rc.22", features = ["derive", "serde_json"] }
+strsim = "0.11.0"
+tokio = { version = "1.49", features = ["full"] }
+tokio-util = { version = "0.7", features = ["rt"] }
+uuid = { version = "1", features = ["v4", "macro-diagnostics"] }
+
+[dev-dependencies]
+tempfile = "3.8"

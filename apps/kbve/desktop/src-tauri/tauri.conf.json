@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schema.tauri.app/config/2",
+	"productName": "kbve-desktop",
+	"version": "0.1.0",
+	"identifier": "com.kbve.desktop",
+	"build": {
+		"beforeDevCommand": "pnpm exec vite",
+		"devUrl": "http://localhost:1421",
+		"beforeBuildCommand": "pnpm exec vite build",
+		"frontendDist": "../dist"
+	},
+	"app": {
+		"macOSPrivateApi": true,
+		"windows": [
+			{
+				"label": "main",
+				"title": "KBVE Desktop",
+				"width": 1000,
+				"height": 700,
+				"minWidth": 640,
+				"minHeight": 480,
+				"resizable": true,
+				"visible": true
+			}
+		],
+		"security": {
+			"csp": null,
+			"assetProtocol": {
+				"enable": true,
+				"scope": {
+					"allow": ["**"],
+					"requireLiteralLeadingDot": false
+				}
+			}
+		}
+	},
+	"plugins": {
+		"deep-link": {
+			"desktop": {
+				"schemes": ["kbve-desktop"]
+			}
+		}
+	},
+	"bundle": {
+		"active": true,
+		"targets": "all",
+		"resources": ["resources/**/*"],
+		"icon": [
+			"icons/32x32.png",
+			"icons/128x128.png",
+			"icons/128x128@2x.png",
+			"icons/icon.icns",
+			"icons/icon.ico"
+		]
+	}
+}

@@ -13,10 +13,10 @@ key: bevy_behavior_crate
 pipeline: crates
 package_name: bevy_behavior
 version: "0.1.0"
-source_path: packages/rust/bevy/bevy_behavior
+source_path: crates/bevy_behavior
 version_source: docs/project/bevy-behavior-crate.mdx
-version_target: packages/rust/bevy/bevy_behavior/Cargo.toml
-version_toml: packages/rust/bevy/bevy_behavior/version.toml
+version_target: crates/bevy_behavior/Cargo.toml
+version_toml: crates/bevy_behavior/version.toml
 author: h0lybyte
 license: MIT
 status: active
@@ -29,11 +29,11 @@ next: false
 jsonld:
     faq:
         - question: What is the bevy_behavior crate?
-          answer: bevy_behavior is a game-agnostic behavior tree engine for Bevy. It provides the core BehaviorNode trait, Selector and Sequence composite nodes, a tick-based cooldown system, and observation traits so the same tree logic can drive NPCs across Minecraft, Bevy Isometric, Discord MUD, and Unity.
+          answer: bevy_behavior is a game-agnostic behavior tree engine for Bevy. It provides the core BehaviorNode trait, Selector and Sequence composite nodes, a tick-based cooldown system, built-in leaves, and observation traits so the same tree logic can drive NPCs in different games.
         - question: How is a behavior tree parameterized?
           answer: The tree is generic over an Observation type (an immutable snapshot the NPC can see, implementing Positioned, Healthed, Aware, and Ticked) and an Action type (a game-defined command enum). A mutable BehaviorContext carries the current tick and cooldown handles per evaluation.
         - question: Does bevy_behavior require Bevy?
-          answer: No. The core crate is pure Rust with zero framework dependency. Enabling the optional bevy feature adds Bevy Resource and Component derives for in-ECS tree evaluation.
+          answer: No. The crate is pure Rust with no framework dependency (serde only). An optional bevy feature is declared for a future in-ECS integration but adds nothing yet; the tree never needs it.
 bento:
     badge: crates · rust · bevy
     title: Behavior trees for
@@ -43,12 +43,9 @@ bento:
         Selector / Sequence nodes, tick-based cooldown tracking, and observation
         traits so one tree can drive NPCs across many games.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/packages/rust/bevy/bevy_behavior
-          primary: true
-          external: true
         - label: Features
           href: "#features"
+          primary: true
     aside:
         icon: branch
         title: Game-agnostic trees
@@ -56,11 +53,11 @@ bento:
             BehaviorNode is generic over an Observation snapshot and an Action
             enum, so the same tree logic drives NPCs without game-specific coupling.
         points:
-            - <strong>Reused across</strong> — Minecraft, Bevy Isometric, Discord MUD, and Unity.
-            - <strong>Zero-dep core</strong> — pure Rust; the optional bevy feature adds ECS integration.
+            - <strong>Used by</strong> — bevy_battle enemy turns, bevy_dungeon, mmorpg and mmorpg_ai, the Discord bot, the Minecraft server's state tree, and rareicon.
+            - <strong>Framework-free</strong> — pure Rust; Bevy is never required to evaluate a tree.
     stats:
         - { label: Bevy crate, value: Rust, icon: rust }
-        - { label: Core, value: Zero-dep, icon: box }
+        - { label: Core, value: Framework-free, icon: box }
         - { label: Nodes, value: Composable, icon: branch }
         - { label: License, value: MIT, icon: license }
     features:
@@ -76,15 +73,16 @@ bento:
         - title: Observation traits
           icon: info
           body: Positioned, Healthed, Aware, and Ticked let built-in leaves query an NPC's world without knowing the concrete struct.
-        - title: Zero-dep core
+        - title: Built-in leaves
+          icon: bolt
+          body: IsHealthLow, HasHostileNearby, Wander, Flee, AttackNearest, and CallAllies work on any observation that implements the traits.
+        - title: Framework-free core
           icon: box
-          body: >-
-            Pure Rust by default; the optional <strong>bevy</strong> feature adds
-            Resource / Component derives for in-ECS evaluation.
+          body: Pure Rust with serde as its only dependency, so trees run in a headless server or a non-Bevy host as easily as in an ECS.
     related:
-        - title: Isometric
-          href: /project/isometric
-          copy: The KBVE isometric engine whose NPC AI uses this behavior engine.
+        - title: Bevy Battle Crate
+          href: /project/bevy-battle-crate
+          copy: Turn-based combat whose enemy turns can be driven by a behavior tree.
           icon: box
         - title: bevy_quests
           href: /project/bevy-quests-crate
@@ -95,5 +93,12 @@ bento:
 ---
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq} />
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>

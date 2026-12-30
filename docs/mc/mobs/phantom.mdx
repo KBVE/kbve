@@ -1,0 +1,74 @@
+---
+title: Phantom
+template: splash
+description: |
+    Minecraft Phantom: vanilla 1.21.11 mob record.
+sidebar:
+    label: Phantom
+    hidden: true
+tags:
+    - minecraft
+    - mc
+    - mc-mob
+mc_mob:
+    id: 99
+    ref: phantom
+    slug: phantom
+    display_name: Phantom
+    kind: hostile
+    behavior: Hostile
+    max_health:
+        min: 20
+        max: 20
+    attacks:
+        -   kind: attack
+            easy:
+                min: 2
+                max: 2
+            normal:
+                min: 2
+                max: 2
+            hard:
+                min: 3
+                max: 3
+    movement_speed: 0.7
+    width: 0.9
+    height: 0.5
+    spawn_egg: phantom_spawn_egg
+    drops:
+        -   ref: phantom_membrane
+            count:
+                min: 0
+                max: 1
+            condition: killed by a player
+    tags:
+        - undead
+        - monster
+    about:
+        description: |
+            Phantoms are flying undead that haunt the night sky after a player has gone too long without sleeping. They arrive in groups, circle overhead and then swoop down at you. They catch fire in daylight, so they vanish with the sunrise unless something shelters them. A phantom killed by a player can drop a phantom membrane.
+        lore: |
+            Sleep is a debt, and these are the collectors.
+    faq:
+        -   question: Why are phantoms attacking me?
+            answer: |
+                They spawn when you have not slept for several in-game days. Sleeping in a bed resets that timer and stops new ones from showing up.
+        -   question: What do phantoms drop?
+            answer: |
+                A phantom can drop a phantom membrane when a player kills it. It is the only item they drop.
+        -   question: How do I stop phantoms from spawning?
+            answer: |
+                Sleep in a bed regularly. They also only spawn above a player who has open sky overhead, so staying under cover helps.
+        -   question: Do phantoms burn in the sun?
+            answer: |
+                Yes, they catch fire in daylight, so they are only a night problem unless they are under cover.
+    wiki:
+        url: https://minecraft.wiki/w/Phantom?oldid=3307901
+        revision_id: 3307901
+        fetched_at: '2026-12-14'
+    data_version: 1.21.11
+---
+
+import MCMobPanel from '@/components/mcdb/MCMobPanel.astro';
+
+<MCMobPanel data={frontmatter.mc_mob} />

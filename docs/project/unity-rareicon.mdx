@@ -13,12 +13,11 @@ key: unity_rareicon
 pipeline: unity
 app_name: rareicon
 source_path: apps/rareicon/unity
-version_toml: apps/rareicon/unity/version.toml
 version: "0.1.9"
 runner: ubuntu-latest
 author: h0lybyte
 license: KBVE
-status: beta
+status: archived
 homepage_url: https://kbve.itch.io/rareicon
 template: splash
 tableOfContents: false
@@ -63,10 +62,6 @@ bento:
         A Unity DOTS hex-world game client with a Burst-driven simulation —
         shipping to itch.io as Win/Linux/macOS standalone and to Steam as a demo.
     ctas:
-        - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/rareicon/unity
-          primary: true
-          external: true
         - label: Build
           href: "#build"
         - label: itch.io
@@ -100,10 +95,6 @@ bento:
           icon: gears
           body: The unity pipeline dispatches ci-main.yml to ci-unity.yml whenever the MDX version outpaces version.toml.
     related:
-        - title: CryptoThrone.com
-          href: /project/cryptothrone/
-          copy: Another KBVE game client.
-          icon: crown
         - title: Metrics
           href: /project/metrics/
           copy: Observability pipeline that ingests telemetry from Unity clients.
@@ -113,8 +104,15 @@ bento:
 
 import BentoDoc from '@/components/hero/BentoDoc.astro';
 import BentoProse from '@/components/hero/BentoProse.astro';
+import ForumDiscuss from '@/components/forum/ForumDiscuss.astro';
 
 <BentoDoc data={frontmatter.bento} faq={frontmatter.jsonld?.faq}>
+
+<BentoProse id="archived" eyebrow="Status" heading="Archived">
+
+This project's code was not carried into kbve/workspace when KBVE moved off GitHub, and nothing of it runs today. The page is kept as a record of what it was; paths on it are where it lived in the old KBVE/kbve repository.
+
+</BentoProse>
 
 <BentoProse id="overview" eyebrow="The client" heading="Overview">
 
@@ -175,4 +173,35 @@ Tag-driven via the standard manifest dispatch. Bump `version` here, run `moon ru
 
 </BentoProse>
 
+
+<BentoProse id="devlog" eyebrow="Progress" heading="DevLog">
+
+#### v0.1
+
+Preparing the healing but added Chip with basic animations! Updating the title scene — most of these starter dev logs will be a bit useless because we are still learning. Making sure that the new build is fine.
+
+#### v0.2
+
+Remember to double check the weapon flips when adding them into the game.
+
+#### v0.3
+
+Added AI brain state switching depending on weapon pick up. Triggering another build to grab the worker url location. Multi thread deployment did not work, now testing the shader loading and unloading. Added blueprint build system and now testing the VContainer, next patch is ready to be tested. Next build test with the new items + javascript bridge test, also making sure that the steamworks does not break the imports. Build might have failed because of the link.xml that was added in my accident, lets just run it back without those files. Added additional tags around the scripts, trying the build process again, windows works but webgl does not, trying to add more guards? Okay, so the additional guards were not the issue, but maybe we need to have nested wrappers, that is my next move. Still having that build failure, decided to split the extension for the steam, maybe that might help resolve it.
+
+#### v0.4.0
+
+This is a test build of the supabase integration, making sure that we can see the first failpoint during the remote build process.
+
+#### v0.4.1
+
+Upgraded the unity version to 6000.2.6f2, to resolve the unity cve issue.
+
+</BentoProse>
+
 </BentoDoc>
+
+<section class="bento-section not-content">
+	<div class="bento-frame bento-band">
+		<ForumDiscuss />
+	</div>
+</section>
