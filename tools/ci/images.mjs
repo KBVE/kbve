@@ -61,7 +61,7 @@ export function isPublished(ref, inspect) {
 
 function run() {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).split('\n').filter(Boolean);
+    const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
     const images = findImages(
         git('ls-files', '--', 'version.toml', '*/version.toml'),
         (f) => readFileSync(join(root, f), 'utf8'),
