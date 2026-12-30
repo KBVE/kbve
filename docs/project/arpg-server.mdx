@@ -125,7 +125,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 ### Relationship to the client
 
-The browser client lives at `apps/agones/arpg/web/src/game/` (the standalone vite app — see [ARPG Web](/project/arpg-web/)) and connects over `PUBLIC_ARPG_GAME_WS` (default `wss://arpg.kbve.com/ws`). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14).
+The browser client lives at `apps/arpg/web/src/game/` (the standalone vite app — see [ARPG Web](/project/arpg-web/)) and connects over `PUBLIC_ARPG_GAME_WS` (default `wss://arpg.kbve.com/ws`). Isometric projection is a client-side render transform only; the server keeps everything in orthogonal tile `(x, y)` space and speaks the shared simgrid JSON protocol (`PROTOCOL_VERSION` 14).
 
 ### Layout
 

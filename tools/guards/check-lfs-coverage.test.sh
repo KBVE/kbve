@@ -32,7 +32,7 @@ expect lfs apps/friendslop/godot-rewrite/assets/props/crate.glb
 expect lfs apps/herbmail/game/public/models/gem.glb
 expect lfs apps/herbmail/game-herbmail/public/models/gem.glb
 expect lfs apps/cryptothrone/web-cryptothrone/public/assets/tiles/grass.png
-expect lfs apps/agones/arpg/web-arpg/public/assets/arcade/arpg/sprites/hero.png
+expect lfs apps/arpg/web-arpg/public/assets/arcade/arpg/sprites/hero.png
 
 expect unspecified packages/unreal/KBVEROWS/Source/ThirdParty/lib/libkbve.a
 expect unspecified apps/rareicon/unreal-rareicon/Config/DefaultEngine.ini

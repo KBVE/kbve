@@ -13,16 +13,13 @@ tags:
 key: arpg_web
 pipeline: docker
 app_name: arpg-web
-version: "0.1.30"
-source_path: apps/agones/arpg
-version_toml: apps/agones/arpg/web/version.toml
+version: "0.1.32"
+source_path: apps/arpg/web
+version_toml: apps/arpg/web/version.toml
 version_source: docs/project/arpg-web.mdx
-version_target: apps/agones/arpg/web/version.toml
+version_target: apps/arpg/web/version.toml
 runner: arc-runner-set
 image: kbve/arpg-web
-nx_project: arpg
-target: container-web
-e2e_name: arpg
 deployment_yaml: apps/kube/agones/arpg/manifests/web-deployment.yaml
 has_test: true
 author: h0lybyte
@@ -43,7 +40,7 @@ next: false
 jsonld:
     faq:
         - question: What is arpg-web?
-          answer: arpg-web is a standalone Vite + React client for the ARPG, served as static files behind nginx at arpg.kbve.com. It is the single source of truth for the game, with source under apps/agones/arpg/web/src/game/.
+          answer: arpg-web is a standalone Vite + React client for the ARPG, served as static files behind nginx at arpg.kbve.com. It is the single source of truth for the game, with source under apps/arpg/web/src/game/.
         - question: How do the three ARPG play surfaces share one build?
           answer: The Vite source builds three modes — the standalone app for arpg.kbve.com, an embed IIFE bundle loaded cross-origin by kbve.com/arcade/arpg, and a Discord Activity bundle. arpg.kbve.com acts as the CDN that serves all of them plus the Git-LFS sprite art.
         - question: Does arpg-web support guest play?
@@ -58,7 +55,7 @@ bento:
         game — and the CDN that feeds the arcade page and Discord Activity embed.
     ctas:
         - label: View source
-          href: https://github.com/KBVE/kbve/tree/main/apps/agones/arpg/web
+          href: https://github.com/KBVE/kbve/tree/main/apps/arpg/web
           primary: true
           external: true
         - label: Build
@@ -70,7 +67,7 @@ bento:
         title: One source, three surfaces
         body: >-
             The game source, embed entries, and sprite art all live under
-            <code>apps/agones/arpg/web/</code>. Three build modes share it — the
+            <code>apps/arpg/web/</code>. Three build modes share it — the
             standalone app, an embed IIFE for <a href="/project/api/">kbve.com/arcade</a>,
             and a Discord Activity bundle.
         points:
@@ -84,7 +81,7 @@ bento:
     features:
         - title: Single source of truth
           icon: box
-          body: The game source lives at <code>apps/agones/arpg/web/src/game/</code>; the arcade page and Discord embed consume a built bundle, not the source.
+          body: The game source lives at <code>apps/arpg/web/src/game/</code>; the arcade page and Discord embed consume a built bundle, not the source.
         - title: Three build modes
           icon: expand
           body: <code>vite build</code> emits the standalone app, an <code>--mode embed</code> IIFE bundle, and an <code>--mode discord</code> Activity bundle from one source.
@@ -113,7 +110,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoProse id="overview" eyebrow="Why it exists" heading="Overview">
 
-`arpg-web` is a standalone [Vite](https://vite.dev) + React client for the **ARPG**, served as static files behind nginx. It **is** the single source of truth for the game — the source lives at `apps/agones/arpg/web/src/game/`. The two other play surfaces (the Astro page at `kbve.com/arcade/arpg/` and the Discord Activity embed) consume a built **bundle** emitted from this app rather than the game source, so all three surfaces run one build.
+`arpg-web` is a standalone [Vite](https://vite.dev) + React client for the **ARPG**, served as static files behind nginx. It **is** the single source of truth for the game — the source lives at `apps/arpg/web/src/game/`. The two other play surfaces (the Astro page at `kbve.com/arcade/arpg/` and the Discord Activity embed) consume a built **bundle** emitted from this app rather than the game source, so all three surfaces run one build.
 
 ### Why a separate app
 
@@ -121,7 +118,7 @@ Booting the full `astro-kbve` site (Starlight + hundreds of content pages + the 
 
 ### Single source of truth
 
-The game source, embed entries, and sprite art all live under `apps/agones/arpg/web/`. The only cross-repo dependency is `@kbve/laser` (net + phaser helpers), aliased to its package source; the optional r3f layer is stubbed since the game never uses three.js. Three build modes share that one source:
+The game source, embed entries, and sprite art all live under `apps/arpg/web/`. The only cross-repo dependency is `@kbve/laser` (net + phaser helpers), aliased to its package source; the optional r3f layer is stubbed since the game never uses three.js. Three build modes share that one source:
 
 - default (`vite build`) → the standalone app for `arpg.kbve.com` (`dist/`)
 - `--mode embed` → `window.ArpgEmbed` IIFE → `dist/arpg-embed.js`, served by `arpg.kbve.com` and loaded cross-origin by `kbve.com/arcade/arpg`
@@ -139,7 +136,7 @@ nx run arpg:web-build-embed     # embed bundle only -> dist/arpg-embed.js
 nx run arpg:web-build-discord   # Discord bundle -> dist/discord/arpg/arpg.js
 ```
 
-`web-build` runs `vite build && vite build --mode embed && vite build --mode discord`, so `apps/agones/arpg/web/dist` holds the standalone app (`index.html`), the embed bundle (`arpg-embed.js`), and the Discord Activity bundle (`discord/arpg/arpg.js`). The container bakes all of it behind nginx, so **arpg.kbve.com is the CDN**.
+`web-build` runs `vite build && vite build --mode embed && vite build --mode discord`, so `apps/arpg/web/dist` holds the standalone app (`index.html`), the embed bundle (`arpg-embed.js`), and the Discord Activity bundle (`discord/arpg/arpg.js`). The container bakes all of it behind nginx, so **arpg.kbve.com is the CDN**.
 
 ```bash
 nx run arpg:container-web
@@ -155,7 +152,7 @@ Multi-stage: a Node stage runs the Vite build with prod endpoints baked in (`PUB
 
 <BentoProse id="testing" eyebrow="Quality" heading="Testing">
 
-Playwright e2e for the whole stack lives in `apps/agones/arpg/arpg-e2e` (Nx project `arpg-e2e`):
+Playwright e2e for the whole stack lives in `apps/arpg/arpg-e2e` (Nx project `arpg-e2e`):
 
 ```bash
 nx run arpg-e2e:e2e          # boots arpg-server + this web app, runs server + web specs

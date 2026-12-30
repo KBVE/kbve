@@ -2,6 +2,8 @@
 # old copy that installs from the root package.json.
 packages:
     - 'apps/arcade'
+    - 'apps/arpg/e2e'
+    - 'apps/arpg/web'
     - 'apps/cityvote'
     - 'packages/astro'
     - 'packages/chat'

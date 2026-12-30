@@ -1,0 +1,25 @@
+{
+	"compilerOptions": {
+		"target": "ES2022",
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"jsx": "react-jsx",
+		"strict": true,
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"noUncheckedSideEffectImports": false,
+		"types": ["node", "vite/client"],
+		"baseUrl": "../../..",
+		"paths": {
+			"@kbve/laser/wire": ["packages/laser/src/lib/net/protocol.ts"]
+		},
+		"ignoreDeprecations": "6.0"
+	},
+	"include": [
+		"e2e/**/*.ts",
+		"ct/**/*.tsx",
+		"playwright/**/*.tsx",
+		"*.config.ts",
+		"../web/src/registry-data.d.ts"
+	]
+}
