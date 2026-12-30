@@ -209,7 +209,7 @@
 		"openpgp": "^6.3.1",
 		"phaser": "^4.2.1",
 		"pngjs": "^7.0.0",
-		"postprocessing": "^6.39.4",
+		"postprocessing": "^6.39.6",
 		"react-hook-form": "^7.87.0",
 		"react-is": "19.2.4",
 		"react-native": "0.86.2",
