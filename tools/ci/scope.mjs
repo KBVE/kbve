@@ -50,7 +50,7 @@ export function scope({ affected, projects, changedFiles, current, lockIsLocal =
     const cratesOnly = changedFiles.every(
         (f) => f === 'Cargo.lock' || owner(projects, f)?.source.startsWith('crates/'),
     );
-    const reached = lockIsLocal && cratesOnly ? reach(projects, changed) : null;
+    const reached = lockIsLocal && cratesOnly && changed.size > 0 ? reach(projects, changed) : null;
     const keep = [];
     const skipped = [];
     for (const id of affected) {
