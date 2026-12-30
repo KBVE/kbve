@@ -1,0 +1,18 @@
+[package]
+name = "steam_webapi"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Steam's partner Web API, server to server: who a Web API auth ticket belongs to, and a player's persona."
+homepage = "https://kbve.com/"
+repository.workspace = true
+publish = false
+
+[dependencies]
+reqwest = { workspace = true, features = ["rustls"] }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt"] }

@@ -1,0 +1,6 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Steam ticket verification, shared by the rareicon door and the OIDC bridge.
+layer: 'library'
+language: 'rust'
+stack: 'systems'
