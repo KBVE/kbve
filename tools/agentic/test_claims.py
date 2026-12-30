@@ -555,6 +555,10 @@ class Harness(Case):
 @unittest.skipUnless(
     sys.platform == "darwin" and shutil.which("git"), "needs git on macOS"
 )
+# tools/reclaim comes over after this folder does.
+@unittest.skipUnless(
+    (HERE.parent / "reclaim/reclaim.sh").exists(), "tools/reclaim is not in this tree"
+)
 class Reclaim(Case):
     def setUp(self):
         super().setUp()
