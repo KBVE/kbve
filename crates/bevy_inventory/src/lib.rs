@@ -28,6 +28,8 @@
 //! suitable for FFI cdylibs (uniti) and non-Bevy consumers (discordsh-bot).
 #![deny(missing_docs)]
 
+pub mod grid;
+
 use std::fmt::Debug;
 use std::hash::Hash;
 
