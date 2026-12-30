@@ -56,7 +56,7 @@
 		"@types/topojson-client": "^3.1.5",
 		"@typescript-eslint/eslint-plugin": "8.69.0",
 		"@typescript-eslint/parser": "8.69.0",
-		"@vite-pwa/astro": "^1.2.0",
+		"@vite-pwa/astro": "^2.0.5",
 		"@vitejs/plugin-react": "6.1.1",
 		"@vitest/coverage-v8": "5.0.5",
 		"@vitest/ui": "5.0.5",
