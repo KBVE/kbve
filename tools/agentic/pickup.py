@@ -204,17 +204,17 @@ class GitHub:
     def prs(self, prefix):
         """The pull requests whose branch starts with prefix, open, closed or merged."""
         if self._prs is None:
-            # One search for every bug's branches, not one per bug.
-            out = self.run(
-                [
-                    "gh", "pr", "list", "--state", "all", "--search", f"head:{BRANCH_ROOT}",
-                    "--limit", "1000", "--json", "number,state,headRefName",
-                ],
-                "gh pr list",
-            )  # fmt: skip
+            # Search stops at 1,000 results; the pull request endpoint does not.
+            found = self.api(
+                f"{self.base}/pulls?state=all&sort=created&direction=asc&per_page=100",
+                "--jq",
+                f"map(select(.head.ref | startswith({json.dumps(BRANCH_ROOT)})) | "
+                "{number, state, branch: .head.ref, merged: (.merged_at != null)})",
+                paginate=True,
+            )
             self._prs = [
-                {"number": p["number"], "state": p["state"].lower(), "branch": p["headRefName"]}
-                for p in json.loads(out)
+                {"number": p["number"], "state": "merged" if p["merged"] else p["state"], "branch": p["branch"]}
+                for p in found
             ]
         return [p for p in self._prs if p["branch"].startswith(prefix)]
 

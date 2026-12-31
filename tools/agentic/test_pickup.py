@@ -287,16 +287,36 @@ class GitHubTracker(unittest.TestCase):
         [got] = self.tracker(json.dumps(comments)).notes(1)
         self.assertEqual((got["author"], got["body"]), (FILER, "x"))
 
-    def test_one_search_answers_every_bugs_branches(self):
+    def test_one_listing_answers_every_bugs_branches(self):
         found = [
-            {"number": 5, "state": "MERGED", "headRefName": "trunk/claude-bug-1-17"},
-            {"number": 6, "state": "OPEN", "headRefName": "trunk/claude-bug-12-17"},
+            {"number": 5, "state": "closed", "merged": True, "branch": "trunk/claude-bug-1-17"},
+            {"number": 6, "state": "open", "merged": False, "branch": "trunk/claude-bug-12-17"},
         ]
         t = self.tracker(json.dumps(found))
         self.assertEqual([(p["number"], p["state"]) for p in t.prs(pickup.branch_prefix(1))], [(5, "merged")])
         # bug-1- is not bug-12-.
         self.assertEqual([p["number"] for p in t.prs(pickup.branch_prefix(12))], [6])
         t.run.assert_called_once()
+
+    def test_pr_listing_finds_a_match_after_one_thousand_results(self):
+        found = [
+            {"number": n, "state": "closed", "merged": False, "branch": f"trunk/claude-bug-{n + 10}-17"}
+            for n in range(1, 1001)
+        ]
+        found.append({"number": 1001, "state": "open", "merged": False, "branch": "trunk/claude-bug-1-17"})
+        pages = "\n".join(json.dumps(found[i:i + 100]) for i in range(0, len(found), 100))
+        t = self.tracker(pages)
+        self.assertEqual([p["number"] for p in t.prs(pickup.branch_prefix(1))], [1001])
+        args = t.run.call_args.args[0]
+        self.assertIn("--paginate", args)
+        self.assertIn("sort=created&direction=asc", args[-1])
+
+    def test_a_failed_pr_listing_does_not_cache_an_empty_result(self):
+        found = [{"number": 5, "state": "open", "merged": False, "branch": "trunk/claude-bug-1-17"}]
+        t = self.tracker(RuntimeError("pagination failed"), json.dumps(found))
+        with self.assertRaisesRegex(RuntimeError, "pagination failed"):
+            t.prs(pickup.branch_prefix(1))
+        self.assertEqual([p["number"] for p in t.prs(pickup.branch_prefix(1))], [5])
 
 
 if __name__ == "__main__":
