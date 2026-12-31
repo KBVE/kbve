@@ -1,50 +1,33 @@
-# PaperMC lobby server — Velocity's default landing target and fallback when
-# the Fabric backend goes offline. Plugins downloaded at runtime via itzg's
-# MODRINTH_PROJECTS env var, plus a single source-built plugin
-# (kbve-mc-uplink) that forwards backend gameplay events to the Velocity-side
-# discord relay. Cross-server teleport commands (/lobby, /hub, /mc, /survival)
-# live on the Velocity proxy plugin, not here.
-
-# ── Stage 1 — Build the kbve-mc-uplink Paper plugin ───────────────────
-FROM gradle:jdk21 AS plugin-builder
+FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk21@sha256:21bd311ed01360c189b8870c6b6e988199ff10f72d445d02fb39d3cff9da91d7 AS plugin-builder
 WORKDIR /build
 COPY apps/mc/lobby/plugin/ .
 RUN gradle shadowJar --no-daemon --stacktrace
 
-# ── Stage 2 — Runtime (itzg/minecraft-server with TYPE=PAPER) ─────────
-FROM itzg/minecraft-server:java25
+FROM itzg/minecraft-server:2026.11.1-java25@sha256:0634ff76eee896c7e9760a35117d24fad394857d10bc8c1d9bc7f7ff7deef3c2
 
 ENV TYPE=PAPER
 ENV VERSION=1.21.11
 ENV EULA=TRUE
-
 ENV MEMORY=1G
-
 ENV ENABLE_RCON=true
 ENV RCON_PORT=25575
-
 ENV MOTD="KBVE Lobby"
 ENV MAX_PLAYERS=50
 
-# KBVE branded server-icon (64x64 PNG). Sourced from apps/mc/branding/.
-# itzg/minecraft-server reads $ICON on first boot and copies it to
-# /data/server-icon.png — OVERRIDE_ICON=TRUE reapplies on every restart.
-COPY apps/mc/branding/server-icon.png /usr/local/share/server-icon.png
+COPY apps/mc/lobby/server-icon.png /usr/local/share/server-icon.png
 ENV ICON=/usr/local/share/server-icon.png
 ENV OVERRIDE_ICON=TRUE
+
 ENV DIFFICULTY=peaceful
 ENV VIEW_DISTANCE=8
 ENV SIMULATION_DISTANCE=4
 ENV SPAWN_PROTECTION=16
-# Velocity handles Mojang auth; backend must be offline-mode to accept
-# forwarded sessions (same pattern as apps/mc Fabric backend).
+# Velocity does the Mojang login; a backend must be offline to take its sessions.
 ENV ONLINE_MODE=false
 ENV SERVER_PORT=25565
+# Vanilla stops ticking after 60s empty, which kills Velocity's handshakes.
 ENV PAUSE_WHEN_EMPTY_SECONDS=0
 
-# ── Superflat peaceful world ──────────────────────────────────────────
-# Vanilla flat preset: bedrock + 2 dirt + grass, plains biome, no
-# structures, no mob spawning, no damage (peaceful).
 ENV LEVEL_TYPE=minecraft:flat
 ENV GENERATE_STRUCTURES=false
 ENV SPAWN_ANIMALS=false
@@ -53,69 +36,16 @@ ENV SPAWN_NPCS=false
 ENV ALLOW_NETHER=false
 ENV ALLOW_END=false
 
-# ── Velocity modern forwarding ────────────────────────────────────────
-# itzg patches paper-global.yml with these CFG_VELOCITY_* env vars on
-# boot. Secret must match apps/kube/agones/mc/velocity-configmap.yaml
-# and apps/mc/config/FabricProxy-Lite.toml.
-ENV CFG_VELOCITY_ENABLED=true
-ENV CFG_VELOCITY_ONLINE_MODE=true
-ENV CFG_VELOCITY_SECRET="kbve-velocity-forwarding-secret-change-me"
-
-# ── Plugins ────────────────────────────────────────────────────────────
-# All plugins the lobby needs. itzg's MODRINTH_PROJECTS pulls the latest
-# Paper-compatible release of each slug at container start.
-#
-#   luckperms          — permission backbone; syncs cross-server via
-#                        the pluginmsg channel with the Velocity proxy
-#                        and the Fabric backend.
-#   essentialsx        — /tpa, /sethome, /back, kit system, and the
-#                        dependency for every EssentialsX addon.
-#   essentialsx-spawn  — /spawn, /setspawn, spawn-on-join. Separate
-#                        module from the main EssentialsX jar.
-#   essentialsx-antibuild — blocks build/break/interact for non-permissioned
-#                        players. Grief-proof the lobby by default.
-#   worldedit          — admin building tool, same version line as the
-#                        Fabric backend so commands are consistent.
-#
-# Portal handling lives in the source-built kbve-mc-uplink plugin below —
-# it loads portals.yml at boot and sends BungeeCord `Connect` plugin-
-# messages on entry, which Velocity translates natively via
-# bungee-plugin-message-channel = true. AdvancedPortals was replaced
-# because the dual-jar (Spigot + Velocity) arrangement and the
-# enableProxySupport default-off were both silent footguns.
-#
-# EssentialsX + AntiBuild are pinned to v2.21.2 (Modrinth IDs Oa9ZDzZq +
-# gjXSrVNQ) because the project tops out at MC 1.21.8 on Modrinth, but
-# the Bukkit BlockBreak/BlockPlace/PlayerInteract APIs they hook are
-# stable across the 1.21.x line and the plugins enable cleanly on Paper
-# 1.21.11 (verified by smoke test). Drop the pins once upstream tags
-# 1.21.11 builds.
+# EssentialsX has no 1.21.11 build on Modrinth; these pins enable cleanly on it.
 ENV MODRINTH_PROJECTS=luckperms,essentialsx:Oa9ZDzZq,essentialsx-spawn:RVbLg2Am,essentialsx-antibuild:gjXSrVNQ,worldedit
 ENV LUCKPERMS_MESSAGING_SERVICE=pluginmsg
 ENV LUCKPERMS_STORAGE_METHOD=h2
 
-# ── Ops list (same UUIDs as apps/mc) ───────────────────────────────────
-# EXISTING_OPS_FILE=SYNCHRONIZE keeps ops.json in sync with this env on
-# every boot — source of truth lives here, not in the PVC.
 ENV OPS=b1897cef-8c27-45cb-b7fd-af139291ed6e,7e7b3993-e79a-41a9-9b26-fe90997cc273
 ENV EXISTING_OPS_FILE=SYNCHRONIZE
 
-# ── JVM tuning ─────────────────────────────────────────────────────────
-# ZGC with generational mode — same choice as the Fabric backend. Paper's
-# default GC flags don't matter much for an always-idle superflat lobby,
-# but keeping them consistent avoids surprises.
 ENV USE_AIKAR_FLAGS=false
 ENV JVM_XX_OPTS="-XX:+UseZGC -XX:+ZGenerational -XX:+AlwaysPreTouch -XX:+DisableExplicitGC"
 
-# Bundled config fallback — paper-global.yml is also shipped so that if
-# itzg's CFG_VELOCITY_* patch path changes in the future, the forwarding
-# section is still present at /config/paper-global.yml on first boot.
 COPY apps/mc/lobby/config/ /config/
-
-# Source-built kbve-mc-uplink plugin — forwards death/advancement events
-# to the Velocity-side discord relay over the kbve:relay-events channel
-# AND owns lobby→backend portals via the BungeeCord plugin-message
-# channel (portals.yml is bundled inside the jar; saveResource copies
-# it to /data/plugins/kbve-mc-uplink/portals.yml on first boot).
-COPY --from=plugin-builder /build/build/libs/kbve-mc-uplink-*.jar \
-    /plugins/kbve-mc-uplink.jar
+COPY --from=plugin-builder /build/build/libs/kbve-mc-uplink-*.jar /plugins/kbve-mc-uplink.jar
