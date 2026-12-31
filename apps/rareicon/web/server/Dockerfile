@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,id=rareicon-wasm-cargo-r
     rustup toolchain install "$NIGHTLY" --profile minimal --component rust-src && \
     rustup target add wasm32-unknown-unknown --toolchain "$NIGHTLY" && \
     RUSTC_WRAPPER= cargo install wasm-bindgen-cli \
-        --version "$(sed -n "s/^wasm-bindgen = .*version = '=\([0-9.]*\)'.*/\1/p" Cargo.toml)" \
+        --version "$(sed -n "s/^wasm-bindgen = .*version = .=\([0-9.]*\).*/\1/p" Cargo.toml)" \
         --locked && \
     OUT_DIR=/game OUT_DIR_GL2=/game-gl2 sh apps/rareicon/game/wasm.sh
 

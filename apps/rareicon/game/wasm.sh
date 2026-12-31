@@ -96,7 +96,7 @@ fi
 
 # wasm-bindgen's CLI and crate share an ABI that changes between patch
 # releases; check here so the error says what to install.
-want=$(sed -n "s/^wasm-bindgen = .*version = '=\\([0-9.]*\\)'.*/\\1/p" "$root/Cargo.toml")
+want=$(sed -n "s/^wasm-bindgen = .*version = .=\\([0-9.]*\\).*/\\1/p" "$root/Cargo.toml")
 if ! command -v wasm-bindgen >/dev/null 2>&1; then
     echo "wasm.sh: wasm-bindgen is not installed." >&2
     echo "  cargo install wasm-bindgen-cli --version $want --locked" >&2
