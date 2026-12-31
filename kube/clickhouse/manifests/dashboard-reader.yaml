@@ -70,6 +70,145 @@ subjects:
       name: kbve-external-secrets
       namespace: kbve
 ---
+# kbve_logs_reader: the login the `logs` edge function reads with
+# (kube/functions/manifests/functions-externalsecret.yaml).
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+    name: clickhouse-logs-reader
+    namespace: clickhouse
+    labels:
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+spec:
+    length: 40
+    # Inlined into CREATE USER as a SQL literal.
+    symbols: 0
+    noUpper: false
+    allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: clickhouse-logs-reader-credentials
+    namespace: clickhouse
+    labels:
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+spec:
+    refreshPolicy: CreatedOnce
+    target:
+        name: clickhouse-logs-reader-credentials
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                endpoint: http://clickhouse-clickhouse-cluster.clickhouse.svc.cluster.local:8123
+                username: kbve_logs_reader
+                password: '{{ .password }}'
+    dataFrom:
+        - sourceRef:
+              generatorRef:
+                  apiVersion: generators.external-secrets.io/v1alpha1
+                  kind: Password
+                  name: clickhouse-logs-reader
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: clickhouse-logs-reader-for-kilobase
+    namespace: clickhouse
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['clickhouse-logs-reader-credentials']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: kilobase-read-clickhouse-logs-reader
+    namespace: clickhouse
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: clickhouse-logs-reader-for-kilobase
+subjects:
+    - kind: ServiceAccount
+      name: functions-external-secrets
+      namespace: kilobase
+---
+# kbve_ingest: the login every writer uses. The user itself predates this file.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+    name: clickhouse-ingest
+    namespace: clickhouse
+    labels:
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+spec:
+    length: 40
+    # Inlined into CREATE USER as a SQL literal.
+    symbols: 0
+    noUpper: false
+    allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: clickhouse-ingest-credentials
+    namespace: clickhouse
+    labels:
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+        kbve.com/managed-by: argocd
+spec:
+    refreshPolicy: CreatedOnce
+    target:
+        name: clickhouse-ingest-credentials
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                endpoint: http://clickhouse-clickhouse-cluster.clickhouse.svc.cluster.local:8123
+                username: kbve_ingest
+                password: '{{ .password }}'
+    dataFrom:
+        - sourceRef:
+              generatorRef:
+                  apiVersion: generators.external-secrets.io/v1alpha1
+                  kind: Password
+                  name: clickhouse-ingest
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: clickhouse-ingest-for-vector
+    namespace: clickhouse
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['clickhouse-ingest-credentials']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: vector-read-clickhouse-ingest
+    namespace: clickhouse
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: clickhouse-ingest-for-vector
+subjects:
+    - kind: ServiceAccount
+      name: vector-external-secrets
+      namespace: vector
+---
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -96,19 +235,27 @@ data:
           echo "ok: $2"
         }
 
-        U=kbve_dashboard_reader
-        AUTH="IDENTIFIED WITH sha256_password BY '${READER_PASSWORD}' HOST IP '10.244.0.0/16'"
-
-        ch "SELECT 1" "connect to ${CH_ADMIN_URL}"
         # Dropped and made afresh so it holds exactly what is granted below:
         # REVOKE ALL needs every privilege with grant option, which admin lacks
         # (NAMED COLLECTION ADMIN), while DROP/CREATE USER need only access
         # management.
-        ch "DROP USER IF EXISTS ${U} ON CLUSTER 'cluster'" "drop user"
-        ch "CREATE USER ${U} ON CLUSTER 'cluster' ${AUTH}" "create user"
-        ch "GRANT ON CLUSTER 'cluster' SELECT ON observability.* TO ${U}" "select observability"
-        ch "GRANT ON CLUSTER 'cluster' SELECT ON gameops.* TO ${U}" "select gameops"
-        ch "GRANT ON CLUSTER 'cluster' SELECT ON advisor.* TO ${U}" "select advisor"
+        reader() {
+          user=$1 password=$2
+          shift 2
+          ch "DROP USER IF EXISTS ${user} ON CLUSTER 'cluster'" "drop ${user}"
+          ch "CREATE USER ${user} ON CLUSTER 'cluster' IDENTIFIED WITH sha256_password BY '${password}' HOST IP '10.244.0.0/16'" "create ${user}"
+          for db in "$@"; do
+            ch "GRANT ON CLUSTER 'cluster' SELECT ON ${db}.* TO ${user}" "${user}: select ${db}"
+          done
+        }
+
+        ch "SELECT 1" "connect to ${CH_ADMIN_URL}"
+        reader kbve_dashboard_reader "${READER_PASSWORD}" observability gameops advisor
+        reader kbve_logs_reader "${LOGS_READER_PASSWORD}" observability
+        # Leaves this password and no other.
+        ch "ALTER USER kbve_ingest ON CLUSTER 'cluster' IDENTIFIED WITH sha256_password BY '${INGEST_PASSWORD}'" "kbve_ingest: password"
+        # An old login that nothing uses.
+        ch "DROP USER IF EXISTS logflare ON CLUSTER 'cluster'" "drop logflare"
 ---
 apiVersion: batch/v1
 kind: Job
@@ -163,6 +310,16 @@ spec:
                         valueFrom:
                             secretKeyRef:
                                 name: clickhouse-dashboard-reader-credentials
+                                key: password
+                      - name: LOGS_READER_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-logs-reader-credentials
+                                key: password
+                      - name: INGEST_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-ingest-credentials
                                 key: password
                   volumeMounts:
                       - name: reader-script
