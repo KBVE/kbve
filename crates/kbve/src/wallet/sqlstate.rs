@@ -60,6 +60,7 @@ pub(super) const RAISED: &[(&str, &str)] = &[
     ("22003", "milestone total overflows"),
     ("22003", "order amount overflow"),
     ("22003", "total plus arbiter_fee overflows"),
+    ("22004", "account, bridge_request_id are required"),
     ("22004", "account, idempotency_key are required"),
     ("22004", "account, item_id, idempotency_key are required"),
     ("22004", "account, slug and idempotency_key are required"),
@@ -301,6 +302,10 @@ pub(super) const RAISED: &[(&str, &str)] = &[
         "INV08",
         "idempotency_key % replay parameter mismatch on bridge_request %",
     ),
+    (
+        "INV04",
+        "bridge_request % can no longer be cancelled (status=%)",
+    ),
     ("INV10", "item % not found"),
     ("INV11", "item % not owned by caller"),
     ("INV11", "item % not owned by seller"),
@@ -336,6 +341,10 @@ pub(super) const RAISED: &[(&str, &str)] = &[
     (
         "INV16",
         "stack merge would overflow qty on deposit (kind=%, ref=%, delta=%)",
+    ),
+    (
+        "INV16",
+        "withdraw return would overflow qty on merge target (existing=%, delta=%)",
     ),
     (
         "INV20",
