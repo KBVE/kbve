@@ -16,8 +16,12 @@ pub type WalletConn<'a> = PooledConnection<'a, AsyncPgConnection>;
 
 pub(super) async fn build_pool(url: String) -> Result<WalletPool> {
     let manager = AsyncDieselConnectionManager::<AsyncPgConnection>::new(url);
+    // bb8's default checkout wait is 30s, three times the services' request
+    // timeout: a saturated pool showed up as 408s after the full wait, not
+    // as a quick refusal the caller could retry.
     Pool::builder()
         .max_size(8)
+        .connection_timeout(std::time::Duration::from_secs(3))
         .build(manager)
         .await
         .map_err(|e| WalletError::Pool(e.to_string()))

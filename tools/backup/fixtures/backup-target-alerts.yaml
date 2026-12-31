@@ -1,0 +1,163 @@
+# Generated from the backup rows by `cargo run -p backup -- alerts`; do not edit.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: backup-targets
+    namespace: monitoring
+    labels:
+        release: monitoring
+        app.kubernetes.io/part-of: backup
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: backup-targets.overdue
+          interval: 5m
+          rules:
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup appdb-postgres has no good copy on the object store within 36h'
+                    description: |
+                        appdb-postgres is due on the cron 0 2 * * * (UTC). Its newest good copy on
+                        the object store is older than 36h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="appdb",pod=~"appdb-cluster-[0-9]+"}[9d]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="appdb",pod=~"appdb-cluster-[0-9]+"}[9d])) > 129600
+                    or
+                    max(absent_over_time(barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="appdb",pod=~"appdb-cluster-[0-9]+"}[9d]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: appdb-postgres
+                    destination: object-store
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup game-alpha-world has no good copy on host-a within 36h'
+                    description: |
+                        game-alpha-world is due on the cron 30 9 * * * (UTC). Its newest good copy on
+                        host-a is older than 36h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time(backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}[9d]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time(backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}[9d])) > 129600
+                    or
+                    max(absent_over_time(backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}[9d]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: game-alpha-world
+                    destination: host-a
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup game-beta-world has no good copy on host-a within 36h'
+                    description: |
+                        game-beta-world is due on the cron 45 9 * * * (UTC). Its newest good copy on
+                        host-a is older than 36h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time(backup_last_success_timestamp_seconds{target="game-beta-world",destination="host-a"}[9d]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time(backup_last_success_timestamp_seconds{target="game-beta-world",destination="host-a"}[9d])) > 129600
+                    or
+                    max(absent_over_time(backup_last_success_timestamp_seconds{target="game-beta-world",destination="host-a"}[9d]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: game-beta-world
+                    destination: host-a
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup gitsrv-lfs has no good copy on host-a within 36h'
+                    description: |
+                        gitsrv-lfs is due on the cron 0 10 * * * (UTC). Its newest good copy on
+                        host-a is older than 36h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time(backup_last_success_timestamp_seconds{target="gitsrv-lfs",destination="host-a"}[9d]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time(backup_last_success_timestamp_seconds{target="gitsrv-lfs",destination="host-a"}[9d])) > 129600
+                    or
+                    max(absent_over_time(backup_last_success_timestamp_seconds{target="gitsrv-lfs",destination="host-a"}[9d]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: gitsrv-lfs
+                    destination: host-a
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-b within 192h'
+                    description: |
+                        member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                        usb-drive-1 from host-b is older than 192h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-b",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-b",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-b",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-b",drive="usb-drive-1",outcome="succeeded"})[9d:15m])) > 691200
+                    or
+                    max(absent_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-b",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-b",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: member-secrets
+                    destination: usb-drive-1
+                    member: host-b
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-c within 192h'
+                    description: |
+                        member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                        usb-drive-1 from host-c is older than 192h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-c",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-c",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-c",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-c",drive="usb-drive-1",outcome="succeeded"})[9d:15m])) > 691200
+                    or
+                    max(absent_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-c",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-c",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: member-secrets
+                    destination: usb-drive-1
+                    member: host-c
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-d within 192h'
+                    description: |
+                        member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                        usb-drive-1 from host-d is older than 192h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-d",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-d",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-d",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-d",drive="usb-drive-1",outcome="succeeded"})[9d:15m])) > 691200
+                    or
+                    max(absent_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-d",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-d",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: member-secrets
+                    destination: usb-drive-1
+                    member: host-d
+              - alert: BackupTargetOverdue
+                annotations:
+                    summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-a within 192h'
+                    description: |
+                        member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                        usb-drive-1 from host-a is older than 192h, or there has never been one.
+                    last_good_copy: '{{ with query `max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-a",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-a",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))` }}{{ . | first | value | humanizeTimestamp }}{{ else }}none reported in the last 9 days{{ end }}'
+                expr: |
+                    time() - max(max_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-a",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-a",drive="usb-drive-1",outcome="succeeded"})[9d:15m])) > 691200
+                    or
+                    max(absent_over_time((backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-a",drive="usb-drive-1"} and on() backup_drive_copy_outcome{target="member-secrets",member="host-a",drive="usb-drive-1",outcome="succeeded"})[9d:15m]))
+                for: 1h
+                labels:
+                    severity: warning
+                    target: member-secrets
+                    destination: usb-drive-1
+                    member: host-a
+        - name: backup-targets.credential
+          interval: 5m
+          rules:
+              - alert: BackupCredentialExpiring
+                annotations:
+                    summary: 'The backup credential on {{ $labels.destination }} needs replacing'
+                    description: |
+                        The cluster credential the host backups use expires within 14 days, or
+                        never expires. The owner runs moon run backup:install-host.
+                    expires: '{{ with query (printf `max(last_over_time(backup_credential_expires_timestamp_seconds{destination="%s"}[9d]))` $labels.destination) }}{{ $at := . | first | value }}{{ if eq $at 0.0 }}never{{ else }}{{ humanizeTimestamp $at }}{{ end }}{{ end }}'
+                expr: |
+                    max by (destination) (last_over_time(backup_credential_expires_timestamp_seconds[9d])) - time() < 1209600
+                for: 1h
+                labels:
+                    severity: warning
+                    target: backup-credential
