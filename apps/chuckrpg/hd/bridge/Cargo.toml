@@ -1,0 +1,17 @@
+[package]
+name = "chuckrpg-hd"
+description = "ChuckRPG HD's end of a zone, for Godot: the same prediction and wire as the page's, and the valley they share."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psx-client = { path = "../../game/client" }
+psx-sim = { path = "../../game/sim" }
+kbve-proto = { path = "../../../../crates/kbve-proto" }
+godot = { workspace = true }
