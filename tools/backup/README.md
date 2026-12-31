@@ -105,16 +105,46 @@ The GitLab `ci.yml` of this folder had these jobs, none of which is copied:
 | `backup-test` | `test` and `check` |
 | `backup-alerts-test` | `alerts-test`, with docker in place of the job's image |
 | `backup-scripts-test` | `scripts-test` |
-| `backup-host-<member>` | `host-run` and `host-post`, not run in CI; the hourly schedule and the private runners stay on GitLab |
+| `backup-host-<member>` | `host-run` and `host-post`; the opt-in GitHub `backup-host` workflow needs private runners and cutover |
 | `backup-windows` | `test-windows`, not run in CI; it needed a private Windows runner |
 
 ### Host copies and `install-host.sh`
 
 The host copy is a scheduled job on a member's own runner, with a cluster credential that only that
-job can read. None of it runs on GitHub: nothing here schedules a job, and no secret is stored here.
-`install-host.sh` still provisions that credential for the GitLab project in `REPO`: a token for the
+job can read. `install-host.sh` still provisions that credential for the GitLab project in `REPO`: a token for the
 ServiceAccount the HOST rows name, stored as the CI variable they name, plus the hourly schedule.
 It reads those three names from the rows, so they are the rows' and not the script's.
+
+### GitHub host schedule
+
+The `backup-host` workflow is disabled unless `BACKUP_HOST_ENABLED=true`. Before enabling:
+
+1. Promote the workflow to `main`, protect `main`, and create the `backup-host` environment with
+   deployment restricted to protected `main`. Store the scoped kubeconfig as its
+   `BACKUP_HOST_GITHUB_KUBECONFIG` secret. Do not define that name at repository or organization
+   scope: GitHub falls back to broader secrets when the environment secret is missing.
+2. Register one dedicated self-hosted runner per member, all with the `backup-host` label and each
+   with a distinct non-sensitive label. Set `BACKUP_RUNNER_LABELS` to a JSON array of those unique
+   labels. Runner names and labels appear in GitHub Actions; do not put private hostnames in them.
+3. On each host, install Python 3, the pinned Rust toolchain, and a verified kubectl. Put the real
+   `targets.json`, `drives.json`, and `inventory.toml` outside the checkout. Create the private
+   `~/.config/kbve/backup-github.json` with mode `0600`:
+
+   ```json
+   {"host":"host-a","data_dir":"/private/backup-data","kubectl":"/private/bin/kubectl"}
+   ```
+
+   The names and paths above are examples. An optional `target` forces one row; remove it afterward.
+4. Stop the corresponding GitLab schedules and coordinate any other users of the hosts before
+   enabling the GitHub schedule. GitHub concurrency does not lock GitLab. Enable the workflow,
+   dispatch it manually, and verify the host's private report and logs; the hourly schedule may
+   also start as soon as it is enabled.
+
+The job keeps output and its report under `~/.local/state/kbve-backup`, not GitHub artifacts, because
+they may contain private infrastructure details. Protect and rotate those local logs. On failure or
+cancellation it stops the copy's process group and retries the post hooks; a machine crash or forced
+runner termination cannot guarantee cleanup. The GitLab-specific `install-host.sh` does not provision
+GitHub secrets or turn on the GitHub schedule.
 
 The schedule is the one described `backup hosts, hourly`, active on the default branch, hourly in UTC,
 with the one variable `BACKUP_HOST=due`. A schedule made earlier under another description that
