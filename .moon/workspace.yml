@@ -28,11 +28,10 @@ projects:
         - 'crates/*'
         - 'schemas/*'
 
-        # The Unreal plugins. Same reasoning: packages/unreal is flat, every
-        # directory in it is a plugin with a .uplugin and a moon.yml, and the
-        # names are unique across the graph. They were never registered at all
-        # -- the plugin build matrix read them out of the dispatch manifest.
-        - 'packages/unreal/*'
+        # The Unreal plugins. Same reasoning: unreal/ is flat and the names are
+        # unique across the graph. packages/unreal holds the older copies, which
+        # only the old RareIcon and RentEarth Unreal projects load.
+        - 'unreal/*'
 
         # The arcade. Same three properties as the two above -- flat, every
         # directory is a project with a moon.yml, names unique across the graph

@@ -14,7 +14,7 @@
 		}
 	],
 	"AdditionalPluginDirectories": [
-		"../../../packages/unreal"
+		"../../../unreal"
 	],
 	"Plugins": [
 		{

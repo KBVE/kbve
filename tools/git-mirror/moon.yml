@@ -13,7 +13,7 @@ fileGroups:
     # listed folder is missing here.
     published:
         - '/schemas/proto/**/*'
-        - '/packages/unreal/KBVEULID/**/*'
+        - '/unreal/KBVEULID/**/*'
 
 tasks:
     # Lists exactly which files each listed folder holds and screens them, from

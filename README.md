@@ -61,7 +61,7 @@ moon query projects            # what is in the graph
 | `apps/`            | Deployable products, grouped by product: `web`, `api`, `gameserver`, `e2e`  |
 | `crates/`          | Rust crates — engine pillars, Bevy plugins, shared libraries                |
 | `packages/npm/`    | Published `@kbve/*` TypeScript packages                                     |
-| `packages/unreal/` | Unreal Engine plugins (`KBVE*`)                                             |
+| `unreal/`          | Unreal Engine plugins (`KBVE*`)                                             |
 | `packages/unity/`  | Unity packages — `kilonet`, `mmextensions`, `ssdb`                          |
 | `packages/python/` | Python packages — `kbve`, `fudster`, `graphify-wrapper`                     |
 | `schemas/proto/`   | Protobuf schemas shared across languages                                    |

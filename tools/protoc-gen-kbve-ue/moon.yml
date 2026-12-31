@@ -5,9 +5,7 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 #
 # `test` is what the GitLab protoc-gen-kbve-ue-test job became. It fails where the
 # plugin's committed files are behind the protos, and runs their decoders over the
-# registries in crates/kbve-registry/data without an engine. The plugin is not in this
-# repository yet, so those tests skip and say so; add
-# /packages/unreal/KBVERegistry/Source/**/* to the inputs below when it moves here.
+# registries in crates/kbve-registry/data without an engine.
 layer: 'tool'
 language: 'rust'
 stack: 'infrastructure'
@@ -22,5 +20,6 @@ tasks:
     test:
         inputs:
             - '/crates/kbve-registry/data/*.binpb'
+            - '/unreal/KBVERegistry/Source/**/*'
             - '/crates/kbve-proto/**/*'
             - '/schemas/proto/**/*'

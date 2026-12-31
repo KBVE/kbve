@@ -193,6 +193,15 @@ packages/unreal/*/Build/
 packages/unreal/*/Intermediate/
 packages/unreal/*/Saved/
 packages/unreal/*/DerivedDataCache/
+/unreal/*/Binaries/**
+!/unreal/*/Binaries/**/
+!/unreal/*/Binaries/**/*.dylib
+!/unreal/*/Binaries/**/*.dll
+!/unreal/*/Binaries/**/*.so
+/unreal/*/Build/
+/unreal/*/Intermediate/
+/unreal/*/Saved/
+/unreal/*/DerivedDataCache/
 apps/**/unreal-*/Binaries/
 apps/**/unreal-*/Build/
 apps/**/unreal-*/Intermediate/

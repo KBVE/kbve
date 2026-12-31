@@ -16,7 +16,7 @@ exclude = ["moon.yml", "package.json", "ci.yml", "LICENSE"]
 
 [[mirror]]
 repo = "unreal-ulid"
-path = "packages/unreal/KBVEULID"
+path = "unreal/KBVEULID"
 description = "ULID generator plugin for Unreal Engine 5."
 license = "SUL"
 exclude = ["moon.yml", "ci.yml", "LICENSE"]
