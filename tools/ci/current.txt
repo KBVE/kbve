@@ -38,6 +38,7 @@ tools/errors
 tools/git-mirror
 tools/guards
 tools/item-art
+tools/kit
 tools/kube-policy
 tools/labels
 tools/openrouter

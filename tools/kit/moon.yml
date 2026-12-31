@@ -1,0 +1,135 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# rareicon's building kit: every piece modelled in Blender on the game's grid
+# and camera, at the sizes in rareicon_world::sizing, pixelled into one atlas.
+# Blender is not provisioned by proto, so it is found on PATH (or $BLENDER),
+# and nothing that renders runs in CI: only `check` (syntax) and `test` (the
+# row reader, which needs neither Blender nor Pillow) are named for the CI
+# plan. Python beyond Blender's own runs through uv.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # What GitLab ran as the kit-check job. Every module under tools/kit is
+    # byte-compiled (found by glob, so a piece added later is covered without
+    # editing this) and each shell script is parsed. Syntax only: the pieces
+    # import bpy and verify needs Pillow as well, and neither is installed in
+    # CI. -f recompiles even where a stale .pyc would be accepted.
+    check:
+        script: 'uv run --no-project python -m compileall -q -f tools/kit && for f in tools/kit/*.sh; do bash -n "$f" || exit 1; done'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    render:
+        command: 'sh tools/kit/render.sh'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Fails rather than write an atlas a WebGL2 device may refuse.
+    #   moon run kit:pack -- --colors 64
+    pack:
+        command: 'uv run --script tools/kit/pack.py'
+        toolchain: 'system'
+        deps: ['render']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Raises every docs/mapdb layout in Blender and fails on a stand-in that
+    # touches anything, a control that touches nothing, or a piece a plan
+    # needs that the kit has not got. Not called `check`: the CI plan runs every
+    # task of that name, and this one needs Blender and Pillow.
+    verify:
+        command: 'uv run --script tools/kit/check.py'
+        toolchain: 'system'
+        deps: ['pack']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The row reader on every docs/mapdb row. Needs pyyaml (fetched by uv from
+    # the script's own header) and nothing from Blender.
+    test:
+        command: 'uv run --script tools/kit/test_rows.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Into apps/rareicon/game/assets/kit, which the game's own .gitignore keeps
+    # out of git: the game's copy is only ever one that passed verify.
+    # KIT_INSTALL_DIR installs somewhere else; see install.sh.
+    install:
+        command: 'sh tools/kit/install.sh'
+        toolchain: 'system'
+        deps: ['verify']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Every boulder grown from a seed in Blender, into out/rocks.
+    rocks-render:
+        command: 'blender -b --factory-startup --python-exit-code 1 --python tools/kit/render.py -- --out tools/kit/out/rocks --mode rocks'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Into the game's src/iso, which builds them in: a few kilobytes of
+    # tones, not worth a published art container.
+    rocks-pack:
+        command: 'uv run --script tools/kit/pack_rocks.py'
+        toolchain: 'system'
+        deps: ['rocks-render']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # A cliff's face modelled in Blender, three layers lit, by kind and by
+    # depth, into out/face.
+    face-render:
+        command: 'blender -b --factory-startup --python-exit-code 1 --python tools/kit/render.py -- --out tools/kit/out/face --mode face'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Into the game's src/iso/rock_face.png, which builds it in.
+    face-pack:
+        command: 'uv run --script tools/kit/pack_face.py'
+        toolchain: 'system'
+        deps: ['face-render']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    bed-render:
+        command: 'blender -b --factory-startup --python-exit-code 1 --python tools/kit/render.py -- --out tools/kit/out/bed --mode bed'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Into the game's src/world/river_bed.png, which builds it in.
+    bed-pack:
+        command: 'uv run --script tools/kit/pack_bed.py'
+        toolchain: 'system'
+        deps: ['bed-render']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
