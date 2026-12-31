@@ -10,6 +10,9 @@ export const MAINTAINERS = new Map([
     [5642609, 'Fudster'],
     [5599058, 'h0lybyte'],
     [6305767, 'jStevie'],
+    [10345051, 'BChip'],
+    [5069550, 'Ziggy9263'],
+    [90814067, 'jzanecook'],
 ]);
 
 const PASSED = new Set(['success', 'skipped', 'neutral']);
