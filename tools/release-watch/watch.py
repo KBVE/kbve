@@ -182,6 +182,16 @@ def load_pins():
     return tomllib.loads(Path(HERE, "watch.toml").read_text())["pin"]
 
 
+def missing_files(root, pins):
+    return sorted(
+        {
+            p["file"]
+            for p in pins
+            if dormant(root, p) or not Path(root, p["file"]).is_file()
+        }
+    )
+
+
 def source_root(path):
     """Validate --source-root from the filesystem alone, before any query."""
     # An empty path would otherwise mean the current directory.
@@ -192,13 +202,7 @@ def source_root(path):
     root = os.path.abspath(path)
     # A partial tree would give a report that silently leaves components out.
     missing = [] if os.path.isdir(os.path.join(root, "kube")) else ["kube/"]
-    missing += sorted(
-        {
-            p["file"]
-            for p in load_pins()
-            if dormant(root, p) or not Path(root, p["file"]).is_file()
-        }
-    )
+    missing += missing_files(root, [p for p in load_pins() if tree(p) == "kube"])
     if missing:
         raise argparse.ArgumentTypeError(
             f"source root is not compatible, missing: {', '.join(missing)}"
@@ -206,10 +210,11 @@ def source_root(path):
     return root
 
 
-def scan_pins(root):
+def scan_pins(root, source=None):
     found = {}
     for p in load_pins():
-        if dormant(root, p):
+        base = source if source and tree(p) == "kube" else root
+        if dormant(base, p):
             SKIPPED.append(p["name"])
             continue
         cur = live_version(p["live"]) if "live" in p else None
@@ -217,7 +222,7 @@ def scan_pins(root):
         if cur is None:
             if "live" in p:
                 ASSUMED.add(p["name"])
-            m = re.search(p["match"], Path(root, p["file"]).read_text())
+            m = re.search(p["match"], Path(base, p["file"]).read_text())
             cur, where = (m.group(1) if m else None), p["file"]
         found[p["name"]] = (cur, where, partial(github_versions, p["github"]))
     return found
@@ -227,15 +232,19 @@ def fmt(v):
     return ".".join(map(str, v)) if v else "-"
 
 
-def compare(root=None):
-    if root is None:
-        root = subprocess.run(
-            ["git", "rev-parse", "--show-toplevel"],
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-    targets = {**scan_applications(root), **scan_pins(root)}
+def compare(source=None):
+    root = subprocess.run(
+        ["git", "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+    if source:
+        # Opting in asks for a whole report, so nothing is skipped here either.
+        pins = [p for p in load_pins() if tree(p) != "kube"]
+        if missing := missing_files(root, pins):
+            sys.exit(f"watch.py: checkout is missing: {', '.join(missing)}")
+    targets = {**scan_applications(source or root), **scan_pins(root, source)}
     # Once, before the threads below all ask for it at the same moment.
     github_token()
 
@@ -284,12 +293,13 @@ def main():
         type=source_root,
         metavar="DIR",
         help=(
-            "read the Application manifests and every pin file from this local "
-            "directory, laid out as watch.toml expects, instead of this "
-            "checkout. It chooses what is sent in upstream queries (chart "
-            "repository URLs, GitHub repository names) and what is reported, "
-            "and the local cluster may still be asked, so pass only data you "
-            "trust and that is appropriate to query and publish"
+            "read the kube/ Application manifests, and every pin that depends "
+            "on kube (by file or requires), from this local directory; all "
+            "other pins still come from this checkout. It chooses what is sent "
+            "in upstream queries (chart repository URLs, GitHub repository "
+            "names) and what is reported, and your local cluster may be asked "
+            "its versions, so pass only data you trust and that is appropriate "
+            "to query and publish"
         ),
     )
     args = ap.parse_args()

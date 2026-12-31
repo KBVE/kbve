@@ -34,14 +34,19 @@ tasks:
     # Without one the API is anonymous, 60 requests an hour, which a full run
     # can use up. No GitHub workflow runs it.
     #
-    # It reads this checkout. To read another local tree instead, opt in with
+    # It reads this checkout. To take the kube side from another local tree,
+    # opt in with
     #   moon run release-watch:check -- --source-root <absolute-dir>
-    # The tree needs kube/ and every file watch.toml names, or it is refused.
-    # It supplies both the Application manifests and the pin files, so it decides
-    # which chart repositories and GitHub projects are queried and which names
-    # and versions are printed, including by --json; the local cluster is still
-    # asked its versions. Pass only a tree you trust, with data that is fine to
-    # send upstream and, if the output is published, to publish.
+    # From that tree: the kube/**/*.y*ml Application manifests, and every pin in
+    # watch.toml that depends on kube, by its `file` or its `requires` (so the
+    # .prototools pins too). From this checkout: every other pin, such as
+    # docker/runner/Dockerfile. A file missing from the tree that should supply
+    # it stops the run; there is no skip and no fallback to the other.
+    # The tree decides which chart repositories and GitHub projects are queried
+    # and which names and versions are printed, including by --json, and your
+    # local cluster may be asked its versions. Pass only a tree you trust, with
+    # data that is fine to send upstream and, if the output is published, to
+    # publish.
     check:
         command: 'uv run --script tools/release-watch/watch.py'
         type: 'run'

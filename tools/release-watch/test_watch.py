@@ -156,6 +156,9 @@ class SourceRoot(unittest.TestCase):
         self.other = self.temp / "other[1]"
         synthetic_tree(self.checkout, "default-chart", "1.0.0")
         synthetic_tree(self.other, "other-chart", "2.0.0")
+        # Only the checkout has the file outside kube/.
+        (self.other / "docker/Dockerfile").unlink()
+        (self.other / "docker").rmdir()
         (self.temp / "watch.toml").write_text(SYNTHETIC_PINS)
 
         self.commands = []
@@ -210,10 +213,12 @@ class SourceRoot(unittest.TestCase):
         self.assertEqual(self.currents(out), self.expected("default-chart", "1.0.0"))
         self.assertIn("git", self.commands)
 
-    def test_a_source_root_supplies_manifests_and_pins(self):
+    def test_a_source_root_supplies_only_what_depends_on_kube(self):
         out, err = self.run_main("--json", "--source-root", str(self.other))
-        self.assertEqual(self.currents(out), self.expected("other-chart", "2.0.0"))
-        self.assertNotIn("git", self.commands)
+        self.assertEqual(
+            self.currents(out),
+            {**self.expected("other-chart", "2.0.0"), "outside-pin": "1.0.0"},
+        )
         self.assertEqual(err, "")
         rows = json.loads(out)
         for row in rows:
@@ -234,6 +239,9 @@ class SourceRoot(unittest.TestCase):
         self.assertEqual(exit_.exception.code, 2)
         self.assertIn(message, err.getvalue())
         self.assertEqual(self.commands, [])
+        self.assert_nothing_queried()
+
+    def assert_nothing_queried(self):
         watch.helm_versions.assert_not_called()
         watch.github_versions.assert_not_called()
 
@@ -242,12 +250,26 @@ class SourceRoot(unittest.TestCase):
         self.assert_refused(str(self.temp / "absent"), "does not exist")
         self.assert_refused(str(self.temp / "watch.toml"), "is not a directory")
 
-    def test_an_incomplete_source_root_is_refused(self):
-        (self.other / "docker/Dockerfile").unlink()
-        self.assert_refused(str(self.other), "missing: docker/Dockerfile")
+    def test_a_missing_kube_side_file_does_not_fall_back(self):
+        for name in ("kube/thing/values.txt", ".tools"):
+            with self.subTest(name):
+                text = (self.other / name).read_text()
+                (self.other / name).unlink()
+                self.assert_refused(str(self.other), f"missing: {name}")
+                (self.other / name).write_text(text)
         empty = self.temp / "empty"
         empty.mkdir()
         self.assert_refused(str(empty), "missing: kube/, .tools")
+
+    def test_a_missing_checkout_file_is_not_taken_from_the_source_root(self):
+        synthetic_tree(self.other, "other-chart", "2.0.0")
+        (self.checkout / "docker/Dockerfile").unlink()
+        (self.checkout / "docker").rmdir()
+        with self.assertRaises(SystemExit) as exit_:
+            self.run_main("--source-root", str(self.other))
+        self.assertIn("checkout is missing: docker/Dockerfile", exit_.exception.code)
+        self.assertEqual(self.commands, ["git"])
+        self.assert_nothing_queried()
 
 
 if __name__ == "__main__":
