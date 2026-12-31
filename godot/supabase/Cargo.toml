@@ -1,0 +1,23 @@
+[package]
+name = "godot-supabase"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "KBVE sign-in for Godot apps: bevy_supa's GoTrue client as a node."
+publish = false
+
+[lib]
+name = "godot_supabase"
+crate-type = ["rlib"]
+
+[dependencies]
+bevy_supa = { path = "../../crates/bevy_supa", default-features = false, features = ["pkce"] }
+base64.workspace = true
+godot = { version = "0.5.6", features = ["api-4-7"] }
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

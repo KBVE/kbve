@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { changedProjects, reach, sameOutsidePackages, scope } from './scope.mjs';
+import { changedProjects, deciding, reach, scope } from './scope.mjs';
 
 const project = (id, source, ...dependencies) => ({ id, source, dependencies });
 const projects = [
@@ -55,46 +55,16 @@ test('an old game is left out when a moved crate it uses changes', () => {
     assert.ok(keep('apps/old-game/src/main.rs').includes('old-game'));
 });
 
-const lock = (version, ...dependencies) => `version = 4
-
-[[package]]
-name = "a"
-version = "0.1.0"
-dependencies = [${dependencies.map((d) => `"${d}"`)}]
-
-[[package]]
-name = "serde"
-version = "${version}"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-`;
-
-test('a lockfile is local when only our own crates changed in it', () => {
-    assert.ok(sameOutsidePackages(lock('1.0.1'), lock('1.0.1', 'serde')));
-    assert.ok(!sameOutsidePackages(lock('1.0.1'), lock('1.0.2')));
+test('the lists every project is in do not decide what is checked', () => {
+    const code = ['crates/a/src/lib.rs', 'crates/b/Cargo.toml'];
+    const lists = ['Cargo.lock', 'Cargo.toml', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'];
+    assert.deepEqual(deciding([...lists, 'apps/c/Cargo.workspace.toml', ...code]), code);
 });
 
-test('a local lockfile change follows the crate and what is built on it', () => {
-    const moved = [
-        project('root', '.'),
-        project('a', 'crates/a'),
-        project('b', 'crates/b', 'a'),
-        project('c', 'crates/c', 'b'),
-        project('other', 'crates/other'),
-        project('site', 'packages/site'),
-    ];
-    const run = (lockIsLocal, ...changedFiles) =>
-        scope({
-            affected: moved.map((p) => p.id),
-            projects: moved,
-            changedFiles,
-            current: ['crates/', 'packages/'],
-            lockIsLocal,
-        }).keep;
-    assert.deepEqual(run(true, 'Cargo.lock', 'crates/a/src/lib.rs'), ['root', 'a', 'b', 'c']);
-    const all = moved.map((p) => p.id);
-    assert.deepEqual(run(true, 'Cargo.lock'), all);
-    assert.deepEqual(run(false, 'Cargo.lock', 'crates/a/src/lib.rs'), all);
-    assert.deepEqual(run(true, 'Cargo.lock', 'Cargo.toml', 'crates/a/src/lib.rs'), all);
+test('a change to dependencies alone is checked in full', () => {
+    const files = ['Cargo.lock', 'crates/a/Cargo.toml', 'apps/c/Cargo.workspace.toml'];
+    assert.deepEqual(deciding(files), files);
+    assert.deepEqual(deciding(['Cargo.lock']), ['Cargo.lock']);
 });
 
 test('what is built on a changed project is found at any depth', () => {

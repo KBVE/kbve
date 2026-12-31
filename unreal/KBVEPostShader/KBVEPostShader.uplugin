@@ -1,0 +1,22 @@
+{
+	"FileVersion": 3,
+	"Version": 1000,
+	"VersionName": "0.1.0",
+	"FriendlyName": "KBVE Post Shader",
+	"Description": "Stylized post-process pipeline: an anisotropic Kuwahara watercolor wash, cel banding and Sobel ink outlines for a Breath of the Wild / Studio Ghibli painterly look. Reads scene color and custom stencil in a SceneViewExtension, runs as chained RDG passes on SM5 and up, gated by CVars.",
+	"Category": "KBVE",
+	"CreatedBy": "KBVE",
+	"CreatedByURL": "https://kbve.com",
+	"DocsURL": "https://kbve.com/project/kbvepostshader/",
+	"SupportURL": "https://kbve.com/project/kbvepostshader/",
+	"CanContainContent": false,
+	"IsBetaVersion": true,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "KBVEPostShader",
+			"Type": "Runtime",
+			"LoadingPhase": "PostConfigInit"
+		}
+	]
+}

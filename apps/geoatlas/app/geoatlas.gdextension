@@ -1,0 +1,11 @@
+[configuration]
+
+entry_symbol = "gdext_rust_init"
+compatibility_minimum = "4.7"
+reloadable = true
+
+[libraries]
+
+macos = "res://bin/macos/libgeoatlas.dylib"
+linux.x86_64 = "res://bin/linux/libgeoatlas.so"
+android.arm64 = "res://bin/android/arm64-v8a/libgeoatlas.so"

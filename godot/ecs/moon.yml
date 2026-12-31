@@ -1,0 +1,16 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# An entity component system for Godot projects, in GDScript.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    # Not `test`: CI runs every task of that name, and its machines have no Godot 4.8.
+    test-engine:
+        command: 'sh test.sh'
+        inputs: ['addons/**/*', 'tests/**/*', 'project.godot', 'test.sh']
+        options:
+            runInCI: false

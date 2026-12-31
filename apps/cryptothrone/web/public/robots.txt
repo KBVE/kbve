@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://cryptothrone.com/sitemap-index.xml

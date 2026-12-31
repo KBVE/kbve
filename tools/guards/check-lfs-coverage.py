@@ -2,10 +2,10 @@
 """Fail when a tracked binary under a game's LFS prefix has no LFS filter.
 
 The `.gitattributes` rules name product directories literally, and the repo
-renames product directories: `apps/rareicon/unreal` becomes
-`apps/rareicon/unreal-rareicon`, and every `.uasset` rule pinned to the old
+renames product directories: `apps/herbmail/game` becomes
+`apps/herbmail/game-herbmail`, and every `.glb` rule pinned to the old
 name stops matching. Nothing announces that. The rename commit is green, the
-next art commit writes real `.umap` bytes into plain git on GitHub, and the
+next art commit writes real `.glb` bytes into plain git on GitHub, and the
 only fix left is a history rewrite.
 
 The check reads `tools/lfs/remotes.tsv` for what each game owns, then asks

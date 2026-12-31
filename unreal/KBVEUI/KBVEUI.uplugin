@@ -1,0 +1,34 @@
+{
+	"FileVersion": 3,
+	"Version": 1000,
+	"VersionName": "0.1.0",
+	"FriendlyName": "KBVE UI",
+	"Description": "Shared Slate UI component library for KBVE Unreal games — movable frames, drag handles, custom draw helpers (bars, slanted quads, text). Game-agnostic visual primitives that depend only on Core + Slate, plus login, account and chat widgets over backend interfaces the game supplies.",
+	"Category": "KBVE",
+	"CreatedBy": "KBVE",
+	"CreatedByURL": "https://kbve.com",
+	"DocsURL": "https://kbve.com",
+	"SupportURL": "https://kbve.com/project/kbveui/",
+	"CanContainContent": false,
+	"IsBetaVersion": false,
+	"IsExperimentalVersion": false,
+	"Installed": false,
+	"EnabledByDefault": false,
+	"Modules": [
+		{
+			"Name": "KBVEUI",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEUIAuth",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "KBVEUIChat",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	]
+}

@@ -14,7 +14,7 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   apps/kbve/web, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
-#   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
+#   outright on apps/agones/arpg/server. A glob would also pull
 #   in every project that has not been ported yet, as an empty task-less entry
 #   that turns up in `moon check --all`.
 #
@@ -28,11 +28,9 @@ projects:
         - 'crates/*'
         - 'schemas/*'
 
-        # The Unreal plugins. Same reasoning: packages/unreal is flat, every
-        # directory in it is a plugin with a .uplugin and a moon.yml, and the
-        # names are unique across the graph. They were never registered at all
-        # -- the plugin build matrix read them out of the dispatch manifest.
-        - 'packages/unreal/*'
+        # The Unreal plugins. Same reasoning: unreal/ is flat and the names are
+        # unique across the graph.
+        - 'unreal/*'
 
         # The arcade. Same three properties as the two above -- flat, every
         # directory is a project with a moon.yml, names unique across the graph
@@ -58,8 +56,6 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
-        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
-        git-mirror: 'tools/git-mirror'
 
         # Writes the KBVERegistry plugin's USTRUCTs and decoders from kbve-proto's descriptor set.
         protoc-gen-kbve-ue: 'tools/protoc-gen-kbve-ue'
@@ -109,13 +105,14 @@ projects:
         # The label vocabulary and its sync to GitHub.
         labels: 'tools/labels'
 
+        # Moves a published image version into the manifests that deploy it, and
+        # holds the toolchain pins that two files each claim equal.
+        version-sync: 'tools/version-sync'
+
         # Renders the kube manifests the way Argo does and fails a change that a
         # Kyverno Deny policy would refuse; keeps the copies of Cloudflare's
         # ranges equal.
         kube-policy: 'tools/kube-policy'
-        # Moves a published image version into the manifests that deploy it, and
-        # holds the toolchain pins that two files each claim equal.
-        version-sync: 'tools/version-sync'
 
         # Validates the workflow call graph -- the permission ceiling actionlint
         # cannot model.
@@ -175,15 +172,12 @@ projects:
         # pointing at a fork; both had a dispatch manifest entry and no moon.yml,
         # so no release tag could name them.
         unreal-chuck: 'apps/chuckrpg/unreal'
-        unreal-rareicon: 'apps/rareicon/unreal'
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
-        astro-cryptothrone: 'apps/cryptothrone/web'
         rareicon-web: 'apps/rareicon/web'
 
         # Browser suites for those sites
-        astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
         irc-e2e: 'services/chat/e2e'
 
         # A site and its own suite in one project
@@ -241,6 +235,11 @@ projects:
         kbve-osrs: 'services/api/osrs'
         kbve-profile: 'services/api/profile'
         agent: 'services/agent'
+        geoatlas: 'apps/geoatlas'
+        godot-ecs: 'godot/ecs'
+        godot-supabase: 'godot/supabase'
+        base-browser: 'docker/browser'
+        base-godot: 'docker/godot'
         forum: 'services/forum'
         wallet: 'services/wallet'
         irc-relay: 'services/chat/irc-relay'
@@ -252,10 +251,8 @@ projects:
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
-        axum-cryptothrone: 'apps/cryptothrone/api'
         kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
-        cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
         factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
@@ -349,7 +346,6 @@ projects:
         cityvote: 'apps/cityvote'
         postgres-meta: 'services/postgres-meta'
         chuckrpg: 'apps/chuckrpg'
-        cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
         memesh: 'apps/memesh'
@@ -357,9 +353,7 @@ projects:
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
         kbve-react-native: 'apps/kbve/kbve-react-native'
-        unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'
-        unreal-rentearth: 'apps/rentearth/unreal-rentearth'
 
         # Remaining
         graph: 'services/graph'

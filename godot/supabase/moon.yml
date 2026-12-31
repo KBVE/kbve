@@ -1,0 +1,15 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# KBVE sign-in for Godot apps. `src/` is linked by each app's GDExtension,
+# `addon/` by its project. build, test and lint come from .moon/tasks/rust.yml.
+id: 'godot-supabase'
+layer: 'library'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+stack: 'frontend'
+tags: ['godot']
+
+dependsOn:
+    - 'bevy_supa'

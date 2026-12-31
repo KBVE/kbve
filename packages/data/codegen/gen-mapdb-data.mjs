@@ -11,8 +11,6 @@
  * Outputs:
  *   packages/data/codegen/generated/mapdb-data.json    (proto-canonical camelCase JSON)
  *   packages/data/codegen/generated/mapdb-data.binpb   (wire-format proto binary)
- *   apps/rareicon/unity/Assets/StreamingAssets/mapdb.json   (same JSON, mirrored)
- *   apps/rareicon/unity/Assets/StreamingAssets/mapdb.binpb  (same binary, mirrored)
  *
  * Usage:
  *   node packages/data/codegen/gen-mapdb-data.mjs
@@ -162,35 +160,7 @@ function main() {
 	writeFileSync(outputBinPath, wire);
 	console.log(`Wrote ${outputBinPath} (${wire.length} bytes)`);
 
-	// Per-game sync targets — each Unity game mirrors the two artifacts into
-	// its StreamingAssets so the runtime loader finds them at boot. Add a new
-	// entry here when a second game starts consuming the mapdb.
-	const localeArtifacts = encodeLocaleTables(locales, 'mapdb');
-
-	const syncTargets = [
-		{
-			name: 'rareicon',
-			dir: resolve(
-				repoRoot,
-				'apps/rareicon/unity/Assets/StreamingAssets',
-			),
-		},
-	];
-	for (const t of syncTargets) {
-		if (!existsSync(t.dir)) mkdirSync(t.dir, { recursive: true });
-		writeFileSync(resolve(t.dir, 'mapdb.json'), JSON.stringify(registryJson));
-		writeFileSync(resolve(t.dir, 'mapdb.binpb'), wire);
-		for (const { table, encoded } of localeArtifacts) {
-			writeFileSync(
-				resolve(t.dir, `mapdb.${table.locale}.json`),
-				JSON.stringify(table),
-			);
-			writeFileSync(resolve(t.dir, `mapdb.${table.locale}.binpb`), encoded);
-		}
-		console.log(`Synced ${t.name} → ${t.dir}`);
-	}
-
-	// JSON-only sync targets — non-Unity consumers (e.g. discordsh-bot embeds
+	// JSON-only sync targets (e.g. discordsh-bot embeds
 	// the JSON via include_str! at compile time and uses bevy_mapdb::MapDb::from_json).
 	const jsonOnlyTargets = [
 		{

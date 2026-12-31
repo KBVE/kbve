@@ -26,8 +26,7 @@ fn here() -> &'static Path {
 }
 
 /// Where the KBVERegistry plugin keeps its sources among this repository's plugins.
-/// It has not moved here yet, so the tests that read it skip until it does.
-const SOURCE: &str = "packages/unreal/KBVERegistry/Source";
+const SOURCE: &str = "unreal/KBVERegistry/Source";
 
 fn source() -> Option<PathBuf> {
     let path = here().join("../..").join(SOURCE);
