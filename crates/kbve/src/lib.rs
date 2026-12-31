@@ -35,6 +35,9 @@ pub mod web;
 pub mod markdown;
 
 #[cfg(feature = "wallet")]
+pub mod timestamptz;
+
+#[cfg(feature = "wallet")]
 pub mod wallet;
 
 // Referral piggybacks on the wallet pool, so it shares the feature gate.

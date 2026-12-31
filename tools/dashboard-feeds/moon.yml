@@ -1,0 +1,119 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Regenerates the dashboard feeds into apps/kbve/web/public/data/dashboard
+# (and platform/, through the site's platform-feed script). The site only sees
+# them after its next build, which is delivery's concern, not this tier's.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+fileGroups:
+    sources:
+        - 'feeds.py'
+        - 'regenerate.sh'
+    tests:
+        - 'tests/**/*'
+
+tasks:
+    # Pure transforms, and regenerate.sh against stand-in tools; none of the
+    # tools the feeds shell out to is needed. protobuf reads security and
+    # releases as kbve.feeds.v1.
+    test:
+        command: 'uv run --no-project --with protobuf==7.37.1 python -m unittest discover -s tools/dashboard-feeds/tests'
+        toolchain: 'system'
+        inputs:
+            - '@group(sources)'
+            - '@group(tests)'
+            - '/crates/kbve-proto/src/descriptor.binpb'
+            - '/apps/kbve/web/public/data/dashboard/{releases,security}.json'
+            - '/.cargo/audit.toml'
+            - '/pnpm-workspace.yaml'
+        options:
+            runFromWorkspaceRoot: true
+
+    # The weekly run: deps, releases, security, kanban and platform, then the
+    # site's platform-feed script. regenerate.sh says what it needs and which
+    # feeds it leaves out, and why. On GitLab a pipeline schedule ran it on a
+    # private runner and landed the result through a merge request that merged
+    # itself. Nothing schedules it on GitHub yet and no workflow is added.
+    regenerate:
+        command: 'bash tools/dashboard-feeds/regenerate.sh'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Each reads the live tree and tools (moon, pnpm, cargo-audit, the GitHub
+    # API, git history), so none can be cached against its declared inputs.
+    deps:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py deps'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Reads the tags, so it needs a full clone with them.
+    releases:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py releases'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    security:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py security'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # GitHub API: GH_TOKEN or GITHUB_TOKEN when set, else anonymous, else gh's
+    # sign-in. regenerate leaves this out: it publishes the branch of every
+    # failing run.
+    ci-health:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py ci-health'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # regenerate leaves this out as well: it publishes commit messages and
+    # who wrote them.
+    activity:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py activity'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    kanban:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py kanban'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Every feed this tool builds, the two regenerate leaves out included; one
+    # that fails keeps its last copy and the rest are still written.
+    all:
+        command: 'uv run --no-project python tools/dashboard-feeds/feeds.py all'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

@@ -79,6 +79,35 @@ fn req_credit(account: Uuid, amount: i64, key: Uuid) -> CreditRequest {
 
 #[tokio::test]
 #[serial]
+async fn saturated_pool_times_out_and_recovers_after_release() {
+    use std::time::{Duration as StdDuration, Instant};
+
+    let Some(client) = client().await else {
+        return;
+    };
+    let mut held = Vec::new();
+    for _ in 0..8 {
+        held.push(client.write().await.expect("reserve a wallet connection"));
+    }
+
+    // With no read replica, readers and writers share the same eight slots.
+    let start = Instant::now();
+    let checkout = tokio::time::timeout(StdDuration::from_secs(6), client.ro_pool().get())
+        .await
+        .expect("pool must time out before the request deadline");
+    assert!(matches!(checkout, Err(bb8::RunError::TimedOut)));
+    assert!(start.elapsed() >= StdDuration::from_secs(3));
+
+    drop(held.pop().unwrap());
+    let mut recovered = client.read().await.expect("reuse the released slot");
+    sql_query("SELECT 1")
+        .execute(&mut recovered)
+        .await
+        .expect("recovered connection must still be usable");
+}
+
+#[tokio::test]
+#[serial]
 async fn test_client_reads_its_own_writes() {
     let Some(client) = client().await else {
         return;

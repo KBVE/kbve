@@ -5,6 +5,7 @@
 //! match the Postgres `SMALLINT` returns.
 
 use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -214,6 +215,26 @@ pub struct ClaimedBuildRow {
     pub dims_x: Option<i16>,
     pub dims_y: Option<i16>,
     pub dims_z: Option<i16>,
+}
+
+// ---------------------------------------------------------------------------
+// The caller's own builds
+// ---------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerBuildRow {
+    pub build_id: String,
+    pub lot_id: String,
+    pub action_kind: BuildActionKind,
+    pub schematic_id: Option<String>,
+    pub apply_state: BuildApplyState,
+    pub price_credits: i64,
+    pub price_khash: i64,
+    pub queued_at: Timestamp,
+    pub applied_at: Option<Timestamp>,
+    pub failed_at: Option<Timestamp>,
+    /// Set once the price was paid back; such a build is never tried again.
+    pub refunded_at: Option<Timestamp>,
 }
 
 // ---------------------------------------------------------------------------
