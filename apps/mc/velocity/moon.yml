@@ -1,34 +1,21 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# The Velocity proxy in front of the Minecraft servers, and its plugins.
 layer: 'application'
-language: 'typescript'
-tags: ['docker', 'vitest']
+language: 'kotlin'
 
-# The specs under e2e/ are this project's only vitest suite, and they need the
-# service the `e2e` task starts. The vitest preset's inherited `test` runs the
-# same files with nothing behind them, so it fails on a refused connection or a
-# missing container -- which reads as a broken suite rather than a task that was
-# never meant to run on its own. `e2e` runs vitest itself, so nothing is lost.
-workspace:
-    inheritedTasks:
-        exclude: ['test']
+owners:
+    defaultOwner: '@h0lybyte'
 
 tasks:
-    container-publish:
-        script: 'docker buildx build --push --cache-from=type=registry,ref=ghcr.io/kbve/mc-velocity:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/mc-velocity:buildcache,mode=max -f apps/mc/velocity/Dockerfile -t ghcr.io/kbve/mc-velocity:latest .'
+    image:
+        command: 'docker build --platform linux/amd64 -f apps/mc/velocity/Dockerfile -t mc-velocity:dev .'
+        toolchains: ['system']
         options:
             runFromWorkspaceRoot: true
             cache: false
-            runInCI: true
-    e2e:
-        script: 'docker rm -f mc-velocity-e2e 2>/dev/null || true && docker run -d --name mc-velocity-e2e -p 25578:25577 -e TYPE=VELOCITY -e MEMORY=512M -e PLUGINS=''https://cdn.modrinth.com/data/Vebnzrzj/versions/GZjsuCmU/LuckPerms-Velocity-5.5.17.jar'' kbve/mc-velocity:latest && echo ''Waiting for Velocity to come up...'' && for i in $(seq 1 300); do if docker logs mc-velocity-e2e 2>&1 | grep -q ''Done (''; then echo ''Velocity ready after ''"$i"''s''; break; fi; if [ $i -eq 300 ]; then echo ''Velocity did not start in 300s''; docker logs mc-velocity-e2e 2>&1 | tail -80; docker rm -f mc-velocity-e2e 2>/dev/null || true; exit 1; fi; sleep 1; done && VELOCITY_HOST=127.0.0.1 VELOCITY_PORT=25578 VELOCITY_CONTAINER=mc-velocity-e2e npx vitest run; EC=$?; echo ''--- container logs ---''; docker logs mc-velocity-e2e 2>&1 | tail -80; docker rm -f mc-velocity-e2e 2>/dev/null || true; exit $EC'
-        deps: ['~:container']
-        options:
-            cache: false
+            runInCI: false
 
 env:
     # The kube manifests whose image tag a release of this project pins.
-    # Publishing an image does not change what the cluster runs; ArgoCD deploys
-    # what the manifest says, so the tag has to be written into it. This was the
-    # dispatch manifest's deployment_yaml/deployment_yamls field.
     KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/mc/manifests/velocity-deployment.yaml"]'

@@ -1,39 +1,21 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
+# The Paper lobby players land on and fall back to, and its uplink plugin.
 layer: 'application'
-language: 'typescript'
-tags: ['docker', 'vitest']
+language: 'kotlin'
 
-# The specs under e2e/ are this project's only vitest suite, and they need the
-# service the `e2e` task starts. The vitest preset's inherited `test` runs the
-# same files with nothing behind them, so it fails on a refused connection or a
-# missing container -- which reads as a broken suite rather than a task that was
-# never meant to run on its own. `e2e` runs vitest itself, so nothing is lost.
-workspace:
-    inheritedTasks:
-        exclude: ['test']
+owners:
+    defaultOwner: '@h0lybyte'
 
 tasks:
-    container-publish:
-        script: 'docker buildx build --push --cache-from=type=registry,ref=ghcr.io/kbve/mc-lobby:buildcache --cache-to=type=registry,ref=ghcr.io/kbve/mc-lobby:buildcache,mode=max -f apps/mc/lobby/Dockerfile -t ghcr.io/kbve/mc-lobby:latest .'
+    image:
+        command: 'docker build --platform linux/amd64 -f apps/mc/lobby/Dockerfile -t mc-lobby:dev .'
+        toolchains: ['system']
         options:
             runFromWorkspaceRoot: true
             cache: false
-            runInCI: true
-    dev:
-        script: "echo '=== Starting standalone mc-lobby container ===' && echo '  Game:  localhost:25565' && echo '  RCON:  localhost:25574 (password: dev)' && echo '  Note:  bypasses Velocity — set ONLINE_MODE=false on your client' && docker rm -f kbve-mc-lobby-dev 2>/dev/null || true && docker run --rm --name kbve-mc-lobby-dev -p 25565:25565 -p 25574:25575 -e EULA=TRUE -e ONLINE_MODE=false -e ENABLE_RCON=true -e RCON_PASSWORD=dev kbve/mc-lobby:latest"
-        deps: ['~:container']
-        options:
-            cache: false
-    e2e:
-        script: 'docker rm -f mc-lobby-e2e 2>/dev/null || true && docker run -d --name mc-lobby-e2e -p 25574:25575 -p 25566:25565 -e EULA=TRUE -e RCON_PASSWORD=test -e ENABLE_RCON=true -e ONLINE_MODE=false kbve/mc-lobby:latest && echo ''Waiting for MC lobby RCON...'' && for i in $(seq 1 300); do if docker logs mc-lobby-e2e 2>&1 | grep -q ''RCON running''; then echo ''RCON ready after ''"$i"''s''; break; fi; if [ $i -eq 300 ]; then echo ''Server did not start in 300s''; docker logs mc-lobby-e2e 2>&1 | tail -50; docker rm -f mc-lobby-e2e 2>/dev/null || true; exit 1; fi; sleep 1; done && RCON_PORT=25574 RCON_PASSWORD=test npx vitest run; EC=$?; echo ''--- container logs ---''; docker logs mc-lobby-e2e 2>&1 | tail -50; docker rm -f mc-lobby-e2e 2>/dev/null || true; exit $EC'
-        deps: ['~:container']
-        options:
-            cache: false
+            runInCI: false
 
 env:
     # The kube manifests whose image tag a release of this project pins.
-    # Publishing an image does not change what the cluster runs; ArgoCD deploys
-    # what the manifest says, so the tag has to be written into it. This was the
-    # dispatch manifest's deployment_yaml/deployment_yamls field.
     KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/mc/manifests/lobby-deployment.yaml"]'

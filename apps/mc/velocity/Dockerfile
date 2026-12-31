@@ -1,36 +1,15 @@
-# Custom Velocity proxy image for the KBVE MC stack.
-#
-# This is itzg/bungeecord (TYPE=VELOCITY runtime) with two pre-baked
-# Kotlin plugins:
-#   - kbve-velocity-commands: teleport aliases, cross-server chat bridge,
-#     last-server persistence. Source: apps/mc/velocity/plugin/.
-#   - kbve-discord-relay: Discord <-> MC chat relay with prefix routing,
-#     reply context, and role-gated console commands.
-#     Source: apps/mc/velocity/plugin-discord/.
-#
-# Each plugin builds in its own Gradle stage and the resulting JARs are
-# copied into /plugins/, where itzg/bungeecord auto-loads them at boot.
-#
-# All other Velocity runtime wiring (PLUGINS env var for LuckPerms
-# download, LUCKPERMS_MESSAGING_SERVICE=pluginmsg, DISCORD_BOT_TOKEN,
-# etc) still happens at container start time via env vars.
-
-# ── Stage 1 — Build kbve-velocity-commands ────────────────────────────
-FROM gradle:jdk21 AS plugin-commands-builder
+FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk21@sha256:21bd311ed01360c189b8870c6b6e988199ff10f72d445d02fb39d3cff9da91d7 AS commands-builder
 WORKDIR /build
 COPY apps/mc/velocity/plugin/ .
 RUN gradle shadowJar --no-daemon --stacktrace
 
-# ── Stage 2 — Build kbve-discord-relay ────────────────────────────────
-FROM gradle:jdk21 AS plugin-discord-builder
+FROM --platform=$BUILDPLATFORM gradle:8.14.3-jdk21@sha256:21bd311ed01360c189b8870c6b6e988199ff10f72d445d02fb39d3cff9da91d7 AS relay-builder
 WORKDIR /build
-COPY apps/mc/velocity/plugin-discord/ .
-RUN gradle shadowJar --no-daemon --stacktrace
+COPY apps/mc/velocity/plugin-relay/ .
+RUN gradle test shadowJar --no-daemon --stacktrace
 
-# ── Stage 3 — Runtime (itzg/bungeecord with TYPE=VELOCITY) ────────────
-FROM itzg/bungeecord:latest
+# Everything else about the proxy (TYPE, LuckPerms, the relay and control settings) is pod env.
+FROM itzg/bungeecord:2026.11.2-java25@sha256:22ef1ffdf59ee18ef5555b828759b58dbf92e3365eac8fa0e257ff3c35c377ee
 
-COPY --from=plugin-commands-builder /build/build/libs/kbve-velocity-commands-*.jar \
-    /plugins/kbve-velocity-commands.jar
-COPY --from=plugin-discord-builder /build/build/libs/kbve-discord-relay-*.jar \
-    /plugins/kbve-discord-relay.jar
+COPY --from=commands-builder /build/build/libs/kbve-velocity-commands-*.jar /plugins/kbve-velocity-commands.jar
+COPY --from=relay-builder /build/build/libs/kbve-mc-relay-*.jar /plugins/kbve-mc-relay.jar

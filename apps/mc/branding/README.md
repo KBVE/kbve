@@ -21,9 +21,9 @@ so consumers don't need ImageMagick to build the Docker images.
 
 ## Where the server-icon ends up at runtime
 
-`apps/mc/Dockerfile` and `apps/mc/lobby/Dockerfile` each:
+`apps/mc/server/Dockerfile` and `apps/mc/lobby/Dockerfile` each:
 
-1. `COPY apps/mc/branding/server-icon.png /usr/local/share/server-icon.png`
+1. `COPY` their own folder's `server-icon.png`, a copy of the one here, to `/usr/local/share/server-icon.png`
 2. `ENV ICON=/usr/local/share/server-icon.png`
 
 The `itzg/minecraft-server` startup script reads `$ICON` and copies the file
