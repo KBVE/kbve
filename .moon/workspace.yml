@@ -127,6 +127,9 @@ projects:
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
 
+        # The building kit: town and building pieces rendered in Blender and
+        # pixelled into the atlas the rareicon game reads.
+        kit: 'tools/kit'
         # The pictures of items, exported from their Aseprite sources.
         item-art: 'tools/item-art'
 
