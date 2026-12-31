@@ -20,8 +20,6 @@ import {
 	readFileSync,
 	writeFileSync,
 	readdirSync,
-	mkdirSync,
-	existsSync,
 } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +29,6 @@ import { kbveProtoDescriptor } from './lib/proto-descriptor.mjs';
 import {
 	takeI18n,
 	collectLocales,
-	encodeLocaleTables,
 	assertLocaleParity,
 } from './lib/i18n-slice.mjs';
 
@@ -181,30 +178,6 @@ function main() {
 	);
 	writeFileSync(outputBinPath, wire);
 	console.log(`Wrote ${outputBinPath} (${wire.length} bytes)`);
-
-	// Locale tables ride alongside the registry: same mirrors, one file per language,
-	// so a runtime loads only the language it is showing.
-	const localeArtifacts = encodeLocaleTables(locales, DB);
-
-	const syncTargets = [
-		{
-			name: 'friendslop',
-			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/npcdb'),
-		},
-	];
-	for (const t of syncTargets) {
-		if (!existsSync(t.dir)) mkdirSync(t.dir, { recursive: true });
-		writeFileSync(resolve(t.dir, 'npcdb.json'), JSON.stringify(registryJson));
-		writeFileSync(resolve(t.dir, 'npcdb.binpb'), wire);
-		for (const { table, encoded } of localeArtifacts) {
-			writeFileSync(
-				resolve(t.dir, `npcdb.${table.locale}.json`),
-				JSON.stringify(table),
-			);
-			writeFileSync(resolve(t.dir, `npcdb.${table.locale}.binpb`), encoded);
-		}
-		console.log(`Synced ${t.name} → ${t.dir}`);
-	}
 
 }
 

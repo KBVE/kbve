@@ -158,11 +158,6 @@ projects:
         # The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
         protoc-gen-prost: 'tools/protoc-gen-prost'
 
-        # ToCloud9 images. Registered late: both had a Dockerfile and a manifest
-        # entry but no moon.yml, so neither was in the graph at all.
-        tocloud9-gameserver: 'apps/agones/tocloud9/gameserver'
-        tocloud9-services: 'apps/agones/tocloud9/services'
-
         # The Factorio mod that is authored as mod source rather than built by a
         # python project. Its two siblings under mods-src were already in the
         # graph; this one was only ever named by the dispatch manifest.
@@ -191,14 +186,6 @@ projects:
         # Desktop shells (tauri)
         chuck-launcher: 'apps/chuckrpg/launcher'
         kbve-desktop: 'apps/kbve/desktop'
-
-        # isometric itself is no longer named here: it lives under apps/arcade,
-        # which the glob above already registers by shape. Its rust crate still
-        # is, because that glob is one level deep and the crate is nested. The
-        # TypeScript project owns the bundle and the release lane; this one owns
-        # the compile, and only a rust project gets its cargo dependencies
-        # inferred.
-        isometric-game: 'apps/arcade/isometric/src-tauri'
 
         # The arcade games are not listed here: apps/arcade/* is globbed
         # above, which registers colony and kbve-mmorpg under the same ids these
@@ -245,29 +232,22 @@ projects:
         irc-relay: 'services/chat/irc-relay'
 
         # Rust services still under apps/; the libraries moved to crates/.
-        agones-shim: 'apps/agones/shim'
         mail: 'services/mail'
         met: 'services/metrics'
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
         kbve-web: 'apps/kbve/web'
-        axum-rentearth: 'apps/rentearth/axum-rentearth'
         discordsh-bot: 'apps/discordsh/bot'
         factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
-        friendslop-server: 'apps/agones/friendslop/server'
         kbve-mmorpg-server: 'apps/arcade/kbve-mmorpg/server'
-        herbmail-server: 'apps/agones/herbmail/server'
         irc-gateway: 'services/chat'
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
         kilobase: 'services/kilobase'
         reel: 'services/media/reel'
         rows: 'services/rows'
-
-        # Godot
-        godot-friendslop: 'apps/friendslop/godot-friendslop'
 
         # Docker images
         arc-runner: 'packages/docker/arc-runner'
@@ -283,7 +263,6 @@ projects:
         agones-factorio: 'apps/agones/factorio'
         agones-palworld: 'apps/agones/palworld'
         agones-palworld-savetool: 'apps/agones/palworld/savetool'
-        agones-tocloud9: 'apps/agones/tocloud9'
         kbve-orc: 'apps/agones/factorio/mods-src/kbve-orc'
         kbve-spider: 'apps/agones/factorio/mods-src/kbve-spider'
         mc: 'apps/mc'
@@ -300,8 +279,6 @@ projects:
         chuckrpg-server: 'apps/chuckrpg/gameserver'
         aria2-proxy: 'services/aria2'
         arpg-web: 'apps/arpg/web'
-        herbmail-game: 'apps/herbmail/game'
-        rentearth-web: 'apps/rentearth/axum-rentearth/web'
 
         # Firmware. Top-level like crates/, but named rather than globbed:
         # one project so far, and a glob would register any stray directory.
@@ -328,7 +305,6 @@ projects:
 
         # Shared data and schemas
         data-codegen: 'packages/data/codegen'
-        data-i18n: 'packages/data/i18n'
         data-proto: 'packages/data/proto'
         data-sql: 'packages/data/sql'
 
@@ -352,8 +328,6 @@ projects:
 
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
-        kbve-react-native: 'apps/kbve/kbve-react-native'
-        unreal-cleanroom: 'apps/chuckrpg/cleanroom'
 
         # Remaining
         graph: 'services/graph'

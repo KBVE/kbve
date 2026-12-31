@@ -67,9 +67,7 @@ gameservers:
         - factorio
         - arpg
         - palworld
-        - friendslop
         - kbve-mmorpg
-        - tocloud9
 
     # Port range for game server host ports.
     minPort: 7000

@@ -1,7 +1,0 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
-
-[ext_resource type="Shader" path="res://assets/environment/props/rocks/rock.gdshader" id="1_rock"]
-
-[resource]
-shader = ExtResource("1_rock")
-shader_parameter/albedo_tint = Color(1, 1, 1, 1)

@@ -79,9 +79,6 @@ subjects:
       name: firecracker-external-secrets
       namespace: firecracker
     - kind: ServiceAccount
-      name: herbmail-game-external-secrets
-      namespace: herbmail-game
-    - kind: ServiceAccount
       name: stalwart-external-secrets
       namespace: stalwart
 ---

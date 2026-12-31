@@ -54,10 +54,8 @@ extra:
     # Game and product families, where a change spans a family's projects
     - 'agones'
     - 'godot'
-    - 'friendslop'
     - 'chuck'
     - 'rentearth'
-    - 'tocloud9'
     - 'palworld'
     - 'palforge'
     - 'dungeon'
@@ -77,8 +75,6 @@ extra:
     - 'claude'
     - 'dash'
     - 'gameops'
-    - 'mod-dragon-wars'
-    - 'tocloud9-db-import'
 
     # The remainder of what this repository's three thousand commits actually
     # use. Added wholesale rather than curated: a scope that has been used a
