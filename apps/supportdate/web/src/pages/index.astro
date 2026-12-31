@@ -1,0 +1,94 @@
+---
+import Layout from '../layouts/Layout.astro';
+import ChatAd from '../components/ChatAd.astro';
+import GameGrid from '../components/GameGrid.astro';
+import QuestionDeck from '../components/QuestionDeck.astro';
+import { tear } from '../lib/tear';
+---
+
+<Layout
+	title="SupportDate: play first, date later"
+	description="Free browser games and date questions for singles and couples. Dating comes next.">
+	<div class="container hero">
+		<div class="hero__text">
+			<h1>Play first. Date when you’re ready.</h1>
+			<p class="lead">
+				The arcade is open now. Dating for adults comes next.
+			</p>
+			<div class="hero__actions">
+				<a class="btn btn--primary" href="/arcade/">Play a game</a>
+			</div>
+		</div>
+		<QuestionDeck />
+	</div>
+
+	<section class="container games-section">
+		<div class="headed">
+			<h2>Four games, open now</h2>
+			<p class="lead">Free in your browser, no account.</p>
+		</div>
+		<GameGrid />
+	</section>
+
+	<section class="container who">
+		<div class="headed"><h2>Come alone or come together</h2></div>
+		<dl class="rows">
+			<div>
+				<dt>On your own</dt><dd>
+					Start with a game instead of a perfect opening line.
+				</dd>
+			</div>
+			<div>
+				<dt>Already a couple</dt><dd>
+					You belong here too. Draw a question, then take turns at a
+					game.
+				</dd>
+			</div>
+			<div>
+				<dt>Always the healer</dt><dd>
+					For support mains, who look after everyone else first.
+				</dd>
+			</div>
+			<div>
+				<dt>Having a hard time</dt><dd>
+					Illness, grief, recovery. Go at your pace and share only
+					what you choose.
+				</dd>
+			</div>
+		</dl>
+	</section>
+
+	<section class="band" id="dating">
+		<div
+			class="band__paper"
+			style={`clip-path: ${tear(21, { top: true, bottom: true }, 20, 110)}`}>
+			<div class="container band__grid">
+				<div class="band__head">
+					<h2>Dating isn’t open yet</h2>
+					<p class="lead">These three rules come first.</p>
+				</div>
+				<dl class="rules">
+					<div>
+						<dt>Adults only</dt><dd>
+							Dating is for people 18 and over. You give your date
+							of birth before you can make a profile.
+						</dd>
+					</div>
+					<div>
+						<dt>A separate profile</dt><dd>
+							You sign in with KBVE, and your public KBVE profile
+							never shows that you date here.
+						</dd>
+					</div>
+					<div>
+						<dt>Block and report from day one</dt><dd>
+							Both have to work before the first match does.
+						</dd>
+					</div>
+				</dl>
+			</div>
+		</div>
+	</section>
+
+	<ChatAd />
+</Layout>

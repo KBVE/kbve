@@ -47,7 +47,8 @@ tasks:
     # steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31,
     # inside the upload's resource group so the two never logged in at once; a
     # push that touched this folder ran it too, allowed to fail. GitHub's
-    # steam-login-watch.yml runs daily after promotion to the default branch.
+    # steam-login-watch.yml runs daily after promotion to the default branch;
+    # its matching push trigger also requires STEAM_WATCH_PUSH_ENABLED=true.
     # Before enabling it, create the steam-login environment, restrict its
     # deployment branches to protected main, and set its
     # STEAM_LOGIN_ENV_USERNAME and STEAM_LOGIN_ENV_CONFIG_VDF secrets. Never set

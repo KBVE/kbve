@@ -1,0 +1,68 @@
+---
+import { DECKS } from '../lib/questions';
+import { tear } from '../lib/tear';
+---
+
+<section
+	class="deck"
+	aria-label="Date questions"
+	data-deck={JSON.stringify(DECKS)}>
+	<div class="deck__mat" aria-hidden="true">
+		<i style={`clip-path: ${tear(5, { top: true, bottom: true }, 12)}`}></i>
+	</div>
+	<div class="deck__card">
+		<fieldset class="seg needs-js">
+			<legend class="visually-hidden">Who are you playing with?</legend>
+			<input
+				type="radio"
+				name="deck"
+				id="deck-met"
+				value="met"
+				checked
+			/><label for="deck-met">We just met</label>
+			<input
+				type="radio"
+				name="deck"
+				id="deck-together"
+				value="together"
+			/><label for="deck-together">We’re together</label>
+		</fieldset>
+		<p class="deck__q" aria-live="polite" data-question>{DECKS.met[0]}</p>
+		<div class="deck__foot needs-js">
+			<button class="btn" type="button" data-draw>Draw another</button>
+			<p class="deck__count" data-count>Card 1 of {DECKS.met.length}</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-deck]')) {
+		const decks = JSON.parse(root.dataset.deck!) as Record<
+			string,
+			string[]
+		>;
+		const question = root.querySelector<HTMLElement>('[data-question]')!;
+		const count = root.querySelector<HTMLElement>('[data-count]')!;
+		const chosen = () =>
+			root.querySelector<HTMLInputElement>('input[name="deck"]:checked')!
+				.value;
+		let at = 0;
+		const show = (next: number) => {
+			const deck = decks[chosen()];
+			at = next % deck.length;
+			question.textContent = deck[at];
+			count.textContent = `Card ${at + 1} of ${deck.length}`;
+			question.classList.remove('is-new');
+			void question.offsetWidth;
+			question.classList.add('is-new');
+		};
+		root.querySelector('[data-draw]')!.addEventListener('click', () =>
+			show(at + 1),
+		);
+		root.querySelectorAll('input[name="deck"]').forEach((i) =>
+			i.addEventListener('change', () => show(0)),
+		);
+		// A reload may restore the other choice.
+		if (chosen() !== 'met') show(0);
+	}
+</script>

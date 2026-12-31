@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/lewdchat.webp';
+---
+
+<aside class="container ad" aria-label="Advertisement">
+	<a
+		class="ad__link"
+		href="https://lewdchat.com/"
+		target="_blank"
+		rel="sponsored noopener">
+		<Image
+			class="ad__logo"
+			src={logo}
+			alt="LewdChat"
+			width={330}
+			height={110}
+		/>
+		<span class="ad__words">
+			Free adult chat rooms. No sign-up, just pick a nickname.
+		</span>
+		<span class="ad__tag">Ad, 18+</span>
+	</a>
+</aside>

@@ -1,0 +1,38 @@
+name: Agentic Windows tests
+
+on:
+    pull_request:
+        branches: [dev]
+        paths:
+            - 'tools/agentic/**'
+            - 'tools/hooks/claim_guard.py'
+            - '.github/workflows/agentic-windows.yml'
+    push:
+        branches: [dev, main]
+        paths:
+            - 'tools/agentic/**'
+            - 'tools/hooks/claim_guard.py'
+            - '.github/workflows/agentic-windows.yml'
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    process-and-lock:
+        runs-on: windows-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: astral-sh/setup-uv@v7
+            - name: Test Windows processes and locks
+              shell: pwsh
+              run: |
+                  uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py -v
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  if (-not (Test-Path tools/hooks/claim_guard.py)) {
+                      throw 'The claim guard is missing; the full Windows test cannot run.'
+                  }

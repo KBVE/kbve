@@ -4,15 +4,23 @@ on:
     schedule:
         - cron: '37 6 * * *'
     workflow_dispatch:
+    push:
+        branches: [main]
+        paths:
+            - 'tools/steam/**'
 
-permissions:
-    contents: read
+permissions: {}
 
 jobs:
     watch:
-        if: vars.STEAM_WATCH_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.ref_protected
+        if: >-
+            vars.STEAM_WATCH_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.ref_protected &&
+            (github.event_name != 'push' || vars.STEAM_WATCH_PUSH_ENABLED == 'true')
         runs-on: ubuntu-latest
         timeout-minutes: 15
+        continue-on-error: ${{ github.event_name == 'push' }}
+        permissions:
+            contents: read
         environment: steam-login
         concurrency:
             group: steam-builder-login

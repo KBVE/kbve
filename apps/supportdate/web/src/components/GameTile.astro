@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Game } from '../lib/games';
+import { tear } from '../lib/tear';
+
+interface Props {
+	game: Game;
+	seed: number;
+	level?: 'h2' | 'h3';
+	sizes?: string;
+}
+
+const {
+	game,
+	seed,
+	level: Head = 'h3',
+	sizes = '(min-width: 40rem) 55vw, 100vw',
+} = Astro.props;
+const shots = import.meta.glob<{ default: ImageMetadata }>(
+	'../assets/games/*.webp',
+	{ eager: true },
+);
+const shot = shots[`../assets/games/${game.slug}.webp`].default;
+---
+
+<a class="game" href={game.href}>
+	<div class="game__shot">
+		<Image
+			src={shot}
+			alt=""
+			widths={[480, 800, 1200]}
+			sizes={sizes}
+			style={`clip-path: ${tear(seed, { bottom: true }, 12)}`}
+		/>
+	</div>
+	<div class="game__words">
+		<Head>{game.title}</Head>
+		<p>{game.line}</p>
+	</div>
+</a>

@@ -1,0 +1,12 @@
+---
+import GameLayout from '../../layouts/GameLayout.astro';
+import AstroSolitaire from '@kbve/arcade/solitaire/AstroSolitaire.astro';
+---
+
+<GameLayout slug="solitaire" ratio="22 / 15">
+	{/* No npcdb here, so the monsters keep their built-in names. */}
+	<script is:inline>
+		globalThis.__SOLITAIRE_INLINE_NPCDB__ = null;
+	</script>
+	<AstroSolitaire />
+</GameLayout>
