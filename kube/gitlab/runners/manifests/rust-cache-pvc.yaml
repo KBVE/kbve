@@ -1,0 +1,24 @@
+# Mounted at /rust-cache in every job pod by the runner config in values.yaml.
+# longhorn-sdb because this is the volatile, rewritten-constantly kind of cache
+# that class exists for; 60Gi leaves room over sccache's 40G cap for the
+# registry and for sccache overshooting its cap between evictions.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: gitlab-rust-cache
+    namespace: gitlab-ci
+    labels:
+        app.kubernetes.io/part-of: gitlab-runner
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+    annotations:
+        # Before the runner rolls onto the config that mounts it.
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn-sdb
+    resources:
+        requests:
+            storage: 60Gi

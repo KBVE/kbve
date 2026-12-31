@@ -1,0 +1,209 @@
+grafana:
+    ingress:
+        enabled: false
+
+    # Dashboards are editable and auth.proxy users get Editor, so edits,
+    # annotations and preferences live only in grafana.db. A StatefulSet
+    # rather than a Recreate Deployment: under SSA the apiserver-defaulted
+    # rollingUpdate survives a switch to Recreate and the apply is rejected.
+    persistence:
+        enabled: true
+        type: sts
+        storageClassName: longhorn-primary
+        size: 2Gi
+    initChownData:
+        enabled: false
+
+    # Chart 92 labelled this monitor release=monitoring, so it is scraped for the
+    # first time, and Grafana 13 answers /metrics with 401 behind auth.proxy.
+    serviceMonitor:
+        enabled: false
+
+    grafana.ini:
+        server:
+            root_url: 'https://kbve.com/dashboard/grafana/proxy'
+            serve_from_sub_path: true
+        auth.anonymous:
+            enabled: true
+            org_role: Viewer
+        auth:
+            disable_login_form: true
+        auth.proxy:
+            enabled: true
+            header_name: X-WEBAUTH-USER
+            header_property: username
+            auto_sign_up: true
+            sync_ttl: 60
+        users:
+            auto_assign_org_role: Editor
+
+    rbac:
+        useExistingClusterRole: monitoring-grafana-configmaps
+
+    sidecar:
+        dashboards:
+            resource: configmap
+        datasources:
+            resource: configmap
+
+    admin:
+        existingSecret: grafana-admin
+        userKey: admin-user
+        passwordKey: admin-password
+
+    dashboardProviders:
+        dashboardproviders.yaml:
+            apiVersion: 1
+            providers:
+                - name: 'default'
+                  orgId: 1
+                  folder: 'KBVE'
+                  type: file
+                  disableDeletion: false
+                  editable: true
+                  options:
+                      path: /var/lib/grafana/dashboards/default
+                      foldersFromFilesStructure: false
+
+    dashboardsConfigMaps:
+        default: 'grafana-dashboards'
+
+# Longhorn's own metrics do not say that a snapshot is removed or how old it is.
+# LonghornSnapshotRemovedStale reads both from here.
+kube-state-metrics:
+    rbac:
+        extraRules:
+            - apiGroups: ['longhorn.io']
+              resources: ['snapshots']
+              verbs: ['list', 'watch']
+    customResourceState:
+        enabled: true
+        config:
+            kind: CustomResourceStateMetrics
+            spec:
+                resources:
+                    - groupVersionKind:
+                          group: longhorn.io
+                          version: v1beta2
+                          kind: Snapshot
+                      metricNamePrefix: kube_longhorn_snapshot
+                      labelsFromPath:
+                          snapshot: [metadata, name]
+                          volume: [spec, volume]
+                      metrics:
+                          - name: removed
+                            help: Whether the snapshot is marked removed and waits for a purge.
+                            each:
+                                type: Gauge
+                                # From the root: a snapshot without a status yet has no series, and no error.
+                                # nilIsZero would hide a renamed field from LonghornSnapshotStateMissing.
+                                gauge:
+                                    path: []
+                                    valueFrom: [markRemoved]
+                          - name: created
+                            help: Unix time the Snapshot object was created, at or after the snapshot was taken.
+                            each:
+                                type: Gauge
+                                # status.creationTime is "" until Longhorn has taken the snapshot.
+                                gauge:
+                                    path: [metadata, creationTimestamp]
+
+prometheus-node-exporter:
+    tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+        - operator: Exists
+          effect: NoSchedule
+        - operator: Exists
+          effect: NoExecute
+    podAnnotations:
+        pod-security.kubernetes.io/enforce: privileged
+        pod-security.kubernetes.io/audit: privileged
+        pod-security.kubernetes.io/warn: privileged
+
+    hostNetwork: true
+    hostPID: true
+
+    securityContext:
+        fsGroup: 65534
+        runAsGroup: 65534
+        runAsNonRoot: true
+        runAsUser: 65534
+
+    containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+            drop:
+                - ALL
+        readOnlyRootFilesystem: true
+
+    # hostNetwork puts :9100 on the node's public IP, and the internet was
+    # scraping it. node-exporter now listens on 127.0.0.1 only; :9100 is
+    # kube-rbac-proxy, which answers nothing without a token allowed by
+    # node-exporter-rbac.yaml.
+    kubeRBACProxy:
+        enabled: true
+        containerSecurityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+                drop:
+                    - ALL
+            readOnlyRootFilesystem: true
+
+    prometheus:
+        monitor:
+            scheme: https
+            bearerTokenFile: /var/run/secrets/kubernetes.io/serviceaccount/token
+            tlsConfig:
+                insecureSkipVerify: true
+
+alertmanager:
+    alertmanagerSpec:
+        # Prometheus Operator defaults this to OnNamespace, which silently
+        # appends `namespace="monitoring"` to every route in an
+        # AlertmanagerConfig -- the tenancy guard that stops one namespace's
+        # config from capturing another's alerts. There is exactly one
+        # AlertmanagerConfig in this cluster (monitoring/vector-sink) and it is
+        # the only path to a receiver, so that guard bought nothing and cost
+        # everything: alerts from every other namespace fell through to the
+        # default `null` receiver and were discarded. That is every
+        # PrometheusRule in this repo outside monitoring -- argocd app health,
+        # metrics ingest, all four kilobase rules, firecracker, vector, rows.
+        alertmanagerConfigMatcherStrategy:
+            type: 'None'
+        storage:
+            volumeClaimTemplate:
+                spec:
+                    storageClassName: longhorn-primary
+                    accessModes: ['ReadWriteOnce']
+                    resources:
+                        requests:
+                            storage: 1Gi
+
+prometheus:
+    prometheusSpec:
+        # ~7.1k samples/s measured at 42MB/h of blocks: 10d is ~10GB. The size
+        # cap is a fuse under the volume, leaving room for compaction and WAL.
+        retentionSize: 16GB
+        storageSpec:
+            volumeClaimTemplate:
+                spec:
+                    storageClassName: longhorn-primary
+                    accessModes: ['ReadWriteOnce']
+                    resources:
+                        requests:
+                            storage: 20Gi
+
+prometheusOperator:
+    admissionWebhooks:
+        enabled: false
+
+kubeProxy:
+    enabled: false
+
+kubeScheduler:
+    enabled: false
+
+kubeControllerManager:
+    enabled: false

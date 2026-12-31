@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+    - recurring-jobs.yaml
+    - longhorn-primary-storageclass.yaml
+    - longhorn-retain-storageclass.yaml
+    - longhorn-sdb-local-storageclass.yaml
+    - longhorn-gate-externalsecret.yaml
+    - longhorn-gate-deployment.yaml
+    - longhorn-gate-service.yaml
+    - longhorn-gate-monitoring.yaml
+    - longhorn-gate-httproute.yaml
+    - longhorn-dashboard-httproute.yaml
+    - cloudflare-only.yaml
+    - longhorn-network-policy.yaml
+    - longhorn-monitoring.yaml
+    - longhorn-selinux.yaml
+    - snapshot/crd-volumesnapshotclasses.yaml
+    - snapshot/crd-volumesnapshotcontents.yaml
+    - snapshot/crd-volumesnapshots.yaml
+    - snapshot/rbac-snapshot-controller.yaml
+    - snapshot/setup-snapshot-controller.yaml
+
+configMapGenerator:
+    - name: longhorn-values
+      files:
+          - values.yaml
+    # Mounted by name from a MutatingPolicy, which kustomize does not rewrite.
+    - name: longhorn-csi-nsmounter
+      namespace: longhorn-system
+      options:
+          disableNameSuffixHash: true
+      files:
+          - nsmounter=longhorn-nsmounter.sh

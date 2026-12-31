@@ -52,7 +52,7 @@ export const SELECTORS: Selector[] = [
 		name: 'firecracker-ctl',
 		file: 'kube/firecracker/manifests/firecracker-deployment.yaml',
 		source: PIN_SOURCE_IMAGE,
-		image: 'ghcr.io/kbve/kbve/firecracker-ctl',
+		image: 'registry.gitlab.com/kbve/workspace/firecracker-ctl',
 	},
 	{
 		id: 'argo-cd',
@@ -294,10 +294,7 @@ export function readPlatformPins(root = findRepoRoot()): PlatformPins {
 		seen.add(pin.id);
 		pins.push(pin);
 	};
-	// kube/ has not moved to this repository yet, so only the build arguments
-	// of our own images are listed until it does.
-	const hasKube = existsSync(join(root, 'kube'));
-	const files = (hasKube ? yamlFiles(join(root, 'kube')) : [])
+	const files = yamlFiles(join(root, 'kube'))
 		.sort()
 		.map((path) => ({
 			file: relative(root, path),
@@ -306,8 +303,7 @@ export function readPlatformPins(root = findRepoRoot()): PlatformPins {
 	const covers = files.flatMap(
 		({ text, file }) => applicationCoverage(text, file) ?? [],
 	);
-	SELECTORS.filter((s) => hasKube || s.source === PIN_SOURCE_BUILD_ARG)
-		.map((s) => select(root, s))
+	SELECTORS.map((s) => select(root, s))
 		.map((pin) => ({
 			...pin,
 			application: coveringApplication(pin.pinned_in, covers),

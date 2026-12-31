@@ -1,0 +1,95 @@
+# Who may reach the mail pod at all.
+#
+# mail carries SUPABASE_SERVICE_ROLE_KEY and serves /hooks/stalwart, whose only
+# guard is a shared bearer. Without a policy, every pod in the cluster can open
+# a connection to mail-service.mail.svc.cluster.local:5600 and try that secret,
+# or sit on the endpoint looking for a way in. Nothing outside this list has any
+# business talking to it.
+#
+# A CiliumNetworkPolicy with an endpointSelector makes ingress DEFAULT DENY for
+# the endpoints it selects, so this list has to be complete or mail goes dark.
+# What is on it and why:
+#
+#   stalwart  - the MTA hook. The whole point.
+#   kbve-gateway's Envoy proxy pods, which is how /mail arrives: this
+#               service has no HTTPRoute of its own, each site's route sends
+#               the prefix here across namespaces.
+#   host      - kubelet, for the readiness and liveness probes. Probes come from
+#               the node, not from a pod, and omitting this is the classic way
+#               to make a policy look fine and then CrashLoop on rollout.
+#
+# L3/L4 only, deliberately. Cilium can filter on HTTP path, which would let the
+# gateway reach /mail/* while only stalwart reaches /hooks/stalwart -- but that
+# routes the pod's traffic through Envoy, and getting it wrong drops mail
+# silently. The hook secret is what separates the two paths; this policy is
+# about who can reach the port.
+#
+# VERIFY AT CUTOVER (the mail namespace does not exist yet, so none of this is
+# live; these are the checks to run once it is stood up and the route moves):
+#   kubectl -n mail get cnp mail-ingress-allowlist
+#   kubectl -n mail rollout status deploy/mail-deployment   # pod still healthy
+#   kubectl -n stalwart exec deploy/stalwart -- \
+#     curl -sS -o /dev/null -w '%{http_code}\n' \
+#     http://mail-service.mail.svc.cluster.local:5600/health   # expect 200
+#   kubectl -n default run probe --rm -it --image=curlimages/curl --restart=Never -- \
+#     curl -sS --max-time 5 http://mail-service.mail.svc.cluster.local:5600/health
+#     # expect a timeout, not a 200
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: mail-ingress-allowlist
+    namespace: mail
+    labels:
+        app.kubernetes.io/name: mail
+        app.kubernetes.io/component: network-policy
+        app.kubernetes.io/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: mail
+    ingress:
+        # The Stalwart MTA, which calls /hooks/stalwart.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: stalwart
+                    app: stalwart
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # Windmill's f/mail/discord_threads, for the bot's /mail.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: windmill
+                    app: windmill-workers
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # services/mcp, whose tools call /mail as the caller.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: mcp
+                    app: mcp
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # kbve-gateway's Envoy proxy pods. They forward only /mail, so
+        # /internal and /hooks are reachable from inside the cluster alone.
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP
+        # kubelet health probes, which originate on the node.
+        - fromEntities:
+              - host
+              - remote-node
+          toPorts:
+              - ports:
+                    - port: '5600'
+                      protocol: TCP

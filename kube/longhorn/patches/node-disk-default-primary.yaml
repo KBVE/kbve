@@ -1,0 +1,21 @@
+## Longhorn node disk patch — tag the system disk `primary`
+## Node: talos-4bn-whr
+##
+## Runtime patch (not managed by ArgoCD), the counterpart of node-disk-sdb.yaml.
+## The longhorn-primary StorageClass selects this tag; until it is on the disk,
+## volumes of that class cannot be scheduled.
+##
+## To apply:
+##   kubectl -n longhorn-system patch nodes.longhorn.io talos-4bn-whr \
+##     --type merge --patch-file node-disk-default-primary.yaml
+
+apiVersion: longhorn.io/v1beta2
+kind: Node
+metadata:
+    name: talos-4bn-whr
+    namespace: longhorn-system
+spec:
+    disks:
+        default-disk-080500000000:
+            tags:
+                - primary

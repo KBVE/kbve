@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+    # A tag, not stable: following stable upgraded the controllers unseen
+    # while the server stayed behind. An upgrade is a reviewed commit.
+    - https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.13/manifests/install.yaml
+    - argocd-server-cert.yaml
+    - httproute.yaml
+    - cloudflare-only.yaml
+    - argocd-gate-externalsecret.yaml
+    - argocd-gate-dashboard-token-sealedsecret.yaml
+    - dashboard-proxy-token-rbac.yaml
+    - argocd-gate-deployment.yaml
+    - argocd-gate-service.yaml
+    - argocd-gate-monitoring.yaml
+    - servicemonitor.yaml
+    - prometheusrule.yaml
+patches:
+    - path: patch-argocd-cm-cert-health.yaml
+      target:
+          kind: ConfigMap
+          name: argocd-cm
+    - path: patch-argocd-rbac-cm.yaml
+      target:
+          kind: ConfigMap
+          name: argocd-rbac-cm
+    - path: patch-argocd-server-clusterrole.yaml
+      target:
+          kind: ClusterRole
+          name: argocd-server
+    - path: patch-repo-server-revision-cache.yaml
+      target:
+          kind: Deployment
+          name: argocd-repo-server
+    - path: patch-application-controller-reconciliation.yaml
+      target:
+          kind: StatefulSet
+          name: argocd-application-controller

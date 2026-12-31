@@ -1,0 +1,23 @@
+# Every site shares this listener, so a client that opens connections and
+# never finishes its headers or handshake must not hold them for long. Only
+# headers are timed: request bodies (git and LFS pushes) can take minutes.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+    name: kbve-gateway-clients
+    namespace: kbve
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: kbve-gateway
+    timeout:
+        tcp:
+            tlsHandshakeTimeout: 10s
+        http:
+            requestHeadersReceivedTimeout: 20s
+            # Above Cloudflare's 900 s keep-alive to the origin, so it never
+            # reuses a connection this side has just closed.
+            idleTimeout: 16m

@@ -1,0 +1,62 @@
+# Longhorn's manager API, the UI that proxies it, and the instance-manager gRPC
+# carry no auth of their own: anything that reaches them can delete volumes,
+# snapshots and backups. Every legitimate caller lives in longhorn-system (UI,
+# CSI, gate, the README's purge pod) or is the node itself (kubelet probes, the
+# apiserver calling the admission and conversion webhooks), so that is all that
+# is let in. share-manager is left out on purpose: RWX volumes in other
+# namespaces mount its NFS export.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: longhorn-control-plane
+    namespace: longhorn-system
+    labels:
+        kbve.com/managed-by: argocd
+specs:
+    - endpointSelector:
+          matchLabels:
+              app: longhorn-manager
+      ingress:
+          - fromEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: longhorn-system
+          # Metrics share the API's port, so Prometheus gets the one path and
+          # method it needs rather than the port.
+          - fromEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: monitoring
+                      app.kubernetes.io/name: prometheus
+            toPorts:
+                - ports:
+                      - port: '9500'
+                        protocol: TCP
+                  rules:
+                      http:
+                          - method: GET
+                            path: /metrics
+          - fromEntities:
+                - host
+                - remote-node
+                - kube-apiserver
+    - endpointSelector:
+          matchLabels:
+              app: longhorn-ui
+      ingress:
+          - fromEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: longhorn-system
+          - fromEntities:
+                - host
+                - remote-node
+                - kube-apiserver
+    - endpointSelector:
+          matchLabels:
+              longhorn.io/component: instance-manager
+      ingress:
+          - fromEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: longhorn-system
+          - fromEntities:
+                - host
+                - remote-node
+                - kube-apiserver

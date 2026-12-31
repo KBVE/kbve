@@ -1,0 +1,71 @@
+persistence:
+  defaultClass: true
+  defaultClassReplicaCount: 1
+
+csi:
+  kubeletRootDir: /var/lib/kubelet
+
+# Add this section to disable the pre-upgrade hook
+preUpgradeChecker:
+  jobEnabled: false
+
+defaultSettings:
+  defaultDataPath: "/var/lib/longhorn"
+  replicaSoftAntiAffinity: false
+  # Sizes on a disk never add up past the disk, so only snapshots can fill
+  # one; a volume that would breach it fails at create time instead.
+  storageOverProvisioningPercentage: 100
+  storageMinimalAvailablePercentage: 25
+  upgradeChecker: false
+  defaultReplicaCount: 1
+  defaultLonghornStaticStorageClass: "longhorn"
+  backupstorePollInterval: 300
+  taintToleration: "node-role.kubernetes.io/control-plane:NoSchedule"
+  systemManagedComponentsNodeSelector: ""
+  priorityClass: ""
+  autoSalvage: true
+  autoDeletePodWhenVolumeDetachedUnexpectedly: true
+  disableSchedulingOnCordonedNode: true
+  replicaZoneSoftAntiAffinity: false
+  nodeDownPodDeletionPolicy: "delete-both-statefulset-and-deployment-pod"
+  allowNodeDrainWithLastHealthyReplica: false
+  mkfsExt4Parameters: "-O ^metadata_csum,^64bit"
+  disableSnapshotPurge: false
+  # Let a filesystem-trim mark snapshots in the chain as removed so freed
+  # blocks are actually unmapped from the volume's actualSize. Without this,
+  # trimming the live filesystem leaves reclaimed space pinned in older
+  # snapshots (the ~18.5 GiB stuck case in #11930). Global equivalent of the
+  # per-volume unmapMarkSnapChainRemoved=enabled. Paired with the
+  # filesystem-trim RecurringJob (recurring-jobs.yaml). See issue #12793.
+  removeSnapshotsDuringFilesystemTrim: true
+  # Every Longhorn minor supports engines only a few versions back, so
+  # volumes must follow the manager. One at a time: a single-replica live
+  # upgrade was verified on 1.9.2 (buildkitd-cache stayed attached and
+  # healthy), but this node carries every volume.
+  concurrentAutomaticEngineUpgradePerNodeLimit: 1
+
+# 1.12 renders internal NetworkPolicies by default even with
+# networkPolicies.enabled false; the longhorn-manager one admits only
+# Longhorn's own pods, which would cut off longhorn-gate and scraping.
+networkPolicies:
+  restrictInternalTraffic: false
+
+longhornManager:
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+longhornDriver:
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
+
+longhornUI:
+  enabled: true
+  replicas: 1
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule

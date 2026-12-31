@@ -1,0 +1,89 @@
+# Daily: a run that finds main where the last one left it exits after a
+# shallow clone, so a quiet day costs nothing and the graph is never a week old.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: graph-build
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+        app.kubernetes.io/component: build
+        kbve.com/managed-by: argocd
+spec:
+    schedule: '0 6 * * *'
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 2
+    jobTemplate:
+        spec:
+            backoffLimit: 1
+            activeDeadlineSeconds: 1800
+            ttlSecondsAfterFinished: 172800
+            template:
+                metadata:
+                    labels:
+                        app.kubernetes.io/name: graph
+                        app.kubernetes.io/component: build
+                        # A failed build stays readable until its Job expires.
+                        kbve.com/keep-failed: 'true'
+                spec:
+                    restartPolicy: Never
+                    automountServiceAccountToken: false
+                    imagePullSecrets:
+                        - name: gitlab-registry
+                    securityContext:
+                        runAsNonRoot: true
+                        runAsUser: 10001
+                        runAsGroup: 10001
+                        fsGroup: 10001
+                        seccompProfile:
+                            type: RuntimeDefault
+                    containers:
+                        - name: build
+                          image: registry.gitlab.com/kbve/workspace/graph:0.1.14
+                          env:
+                              # moon gives its offline probe 750ms and fails the build on
+                              # one slow connect; false skips the probe, and a real
+                              # outage then fails the plugin download by name.
+                              - name: PROTO_OFFLINE
+                                value: 'false'
+                              # graphify sizes its extraction pool from cpu_count, which
+                              # in a pod is the node's 64 cores: 64 workers ran the job
+                              # out of its memory limit.
+                              - name: GRAPHIFY_MAX_WORKERS
+                                value: '4'
+                              - name: GRAPH_USER
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: graph-repo-token
+                                        key: username
+                              - name: GRAPH_TOKEN
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: graph-repo-token
+                                        key: token
+                          resources:
+                              requests:
+                                  cpu: 2000m
+                                  memory: 1536Mi
+                              # The clustering peaks near 2550Mi (2313Mi of it anonymous) over 17k files on
+                              # 2026-12-23, and grows with the repository.
+                              limits:
+                                  memory: 4Gi
+                          securityContext:
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop: ['ALL']
+                          volumeMounts:
+                              - name: data
+                                mountPath: /data
+                              - name: tmp
+                                mountPath: /tmp
+                    volumes:
+                        - name: data
+                          persistentVolumeClaim:
+                              claimName: graph-data
+                        - name: tmp
+                          emptyDir:
+                              sizeLimit: 4Gi

@@ -1,0 +1,99 @@
+# herbmail.com, split between the site and the mail API.
+#
+# /mail is answered by mail-service in the mail namespace -- the one API that
+# every surface sending mail shares -- and everything else by the Caddy image
+# in this namespace. Splitting here rather than in the client is what keeps the
+# browser same-origin: web/src/lib/api.ts fetches /mail/inbox as a relative
+# path, the session bearer never crosses an origin, and no CORS allowlist has
+# to learn about a new site before that site can read a mailbox.
+#
+# Gateway API matches the longest path prefix first regardless of the order the
+# rules are written in, so / does not shadow /mail.
+#
+# The cross-namespace backendRef is permitted by allow-herbmail-route in
+# kube/mail/manifests/reference-grant.yaml. Without it the rule is accepted and
+# resolves to a 500, which looks like the API being down.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: herbmail-route
+    namespace: herbmail
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - herbmail.com
+    rules:
+        # Plain http to https. Cloudflare speaks to this gateway itself, so the
+        # visitor's scheme arrives only as its CF-Visitor header. Matched on /
+        # and /mail both: a rule with a header outranks one with the same path
+        # and none, but not one with a longer path. Until the zone's Always Use
+        # HTTPS is on, this is the redirect.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+                headers:
+                    - name: CF-Visitor
+                      type: Exact
+                      value: '{"scheme":"http"}'
+              - path:
+                    type: PathPrefix
+                    value: /mail
+                headers:
+                    - name: CF-Visitor
+                      type: Exact
+                      value: '{"scheme":"http"}'
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    statusCode: 301
+        # A person who opens /mail itself wants the inbox, not the API's 404;
+        # Exact outranks the prefix below.
+        - matches:
+              - path:
+                    type: Exact
+                    value: /mail
+              - path:
+                    type: Exact
+                    value: /mail/
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /inbox/
+                    statusCode: 302
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mail
+          backendRefs:
+              - name: mail-service
+                namespace: mail
+                port: 5600
+        # The KBVE MCP server, granted by reference-grant-herbmail.yaml in kube/mcp.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mcp
+          backendRefs:
+              - name: mcp-service
+                namespace: mcp
+                port: 5700
+        # The site, now that herbmail-web 0.1.4 is pullable and its pod is
+        # ready. A manifest may name a tag before the registry has it -- ArgoCD
+        # syncs on merge, CI publishes on its own schedule -- so this rule
+        # moves in the change *after* the one that proves the image runs.
+        # Moving both at once is what answered 503 here on 2026-09-25, for as
+        # long as it took someone to look.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: herbmail-web-service
+                port: 8080

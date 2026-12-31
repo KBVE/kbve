@@ -1,0 +1,27 @@
+# /referral on every site but kbve.com, which routes it in kbve-gateway.yaml
+# beside the rest of the wallet's paths.
+#
+# One route in the wallet's own namespace, so a site joins by adding its
+# hostname here: no rule in the site's route and no ReferenceGrant for the
+# cross-namespace backendRef. The site's own catch-all does not shadow this,
+# since Gateway API picks the longest path prefix across every route on the
+# listener.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: kbve-referral
+    namespace: kbve
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - rareicon.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /referral
+          backendRefs:
+              - name: kbve-wallet-service
+                port: 8080

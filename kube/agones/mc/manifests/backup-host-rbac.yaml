@@ -1,0 +1,113 @@
+# Generated from tools/backup/targets.json by `cargo run -p backup -- rbac > kube/agones/mc/manifests/backup-host-rbac.yaml`; do not edit.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: backup-copy
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+---
+# Retiring: install-host deletes these two once backup-copy has replaced them, and Skip
+# keeps Argo CD from making or pruning them.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: backup-host
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+    annotations:
+        argocd.argoproj.io/hook: Skip
+---
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/service-account-token
+metadata:
+    name: backup-host-token
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+    annotations:
+        argocd.argoproj.io/hook: Skip
+        kubernetes.io/service-account.name: backup-host
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: backup-copy
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+rules:
+    - apiGroups: ['']
+      resources: ['pods']
+      verbs: ['get']
+      resourceNames: ['backup-reader-mc-fabric-0']
+    - apiGroups: ['']
+      resources: ['pods/exec']
+      verbs: ['create']
+      resourceNames: ['backup-reader-mc-fabric-0']
+    - apiGroups: ['']
+      resources: ['pods']
+      verbs: ['get']
+      resourceNames: ['backup-reader-mc-lobby-0']
+    - apiGroups: ['']
+      resources: ['pods/exec']
+      verbs: ['create']
+      resourceNames: ['backup-reader-mc-lobby-0']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: backup-copy
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: backup-copy
+subjects:
+    - kind: ServiceAccount
+      name: backup-copy
+      namespace: arc-runners
+    - kind: ServiceAccount
+      name: backup-host
+      namespace: arc-runners
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: backup-copy
+    namespace: forgejo
+    labels:
+        app.kubernetes.io/part-of: backup
+rules:
+    - apiGroups: ['']
+      resources: ['pods']
+      verbs: ['get']
+      resourceNames: ['backup-reader-0']
+    - apiGroups: ['']
+      resources: ['pods/exec']
+      verbs: ['create']
+      resourceNames: ['backup-reader-0']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: backup-copy
+    namespace: forgejo
+    labels:
+        app.kubernetes.io/part-of: backup
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: backup-copy
+subjects:
+    - kind: ServiceAccount
+      name: backup-copy
+      namespace: arc-runners
+    - kind: ServiceAccount
+      name: backup-host
+      namespace: arc-runners

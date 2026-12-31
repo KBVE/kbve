@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: kbve-kubevirt-manager
+# Read only, cluster-wide: the dashboard lists machines without naming a
+# namespace. What it may change is granted per namespace, beside the thing it
+# changes (kube/angelscript, kube/kasm).
+rules:
+    - apiGroups: ['kubevirt.io']
+      resources:
+          - virtualmachines
+          - virtualmachineinstances
+      verbs: ['get', 'list', 'watch']

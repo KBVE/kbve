@@ -1,0 +1,90 @@
+# meta has no auth of its own and /query runs any SQL as supabase_admin, so any
+# route or extra Service that reaches it is a superuser SQL endpoint. /pg once
+# put it on api.kbve.com behind a single apikey. Studio calls meta:8080 directly
+# and nothing else is meant to. Native admission policy rather than Kyverno so
+# the API server enforces it in-process: it holds while Kyverno is down, and a
+# Kyverno outage cannot stall every Service write in the cluster.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    name: meta-no-routes
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    failurePolicy: Fail
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['gateway.networking.k8s.io']
+              apiVersions: ['*']
+              operations: ['CREATE', 'UPDATE']
+              resources: ['httproutes', 'grpcroutes', 'tcproutes', 'tlsroutes', 'udproutes']
+    validations:
+        - expression: >-
+              !has(object.spec.rules) || !object.spec.rules.exists(r,
+                (has(r.backendRefs) && r.backendRefs.exists(b,
+                  b.name == 'meta' &&
+                  (!has(b.kind) || b.kind == 'Service') &&
+                  (!has(b.group) || b.group == '') &&
+                  (has(b.namespace) ? b.namespace : request.namespace) == 'kilobase'))
+                ||
+                (has(r.filters) && r.filters.exists(f,
+                  has(f.requestMirror) &&
+                  f.requestMirror.backendRef.name == 'meta' &&
+                  (!has(f.requestMirror.backendRef.kind) || f.requestMirror.backendRef.kind == 'Service') &&
+                  (!has(f.requestMirror.backendRef.group) || f.requestMirror.backendRef.group == '') &&
+                  (has(f.requestMirror.backendRef.namespace) ? f.requestMirror.backendRef.namespace : request.namespace) == 'kilobase')))
+          message: >-
+              Routes may not send traffic to kilobase/meta (postgres-meta).
+              It has no auth and runs SQL as supabase_admin; Studio reaches it
+              directly at meta:8080. See kube/meta/manifests/meta-exposure-guard.yaml.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    name: meta-no-routes
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    policyName: meta-no-routes
+    validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    name: meta-single-service
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    failurePolicy: Fail
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: ['v1']
+              operations: ['CREATE', 'UPDATE']
+              resources: ['services']
+    matchConditions:
+        - name: selects-meta-pods
+          expression: >-
+              has(object.spec.selector) &&
+              'app' in object.spec.selector &&
+              object.spec.selector['app'] == 'supabase-meta'
+    validations:
+        - expression: >-
+              object.metadata.name == 'meta' &&
+              request.namespace == 'kilobase' &&
+              (!has(object.spec.type) || object.spec.type == 'ClusterIP')
+          message: >-
+              The only Service allowed to select postgres-meta pods is the
+              ClusterIP kilobase/meta. A second Service, a NodePort or a
+              LoadBalancer would expose an unauthenticated superuser SQL API.
+              See kube/meta/manifests/meta-exposure-guard.yaml.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    name: meta-single-service
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    policyName: meta-single-service
+    validationActions: [Deny]

@@ -1,0 +1,268 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kasm-vpn
+    namespace: kasm
+    labels:
+        app: kasm-vpn
+        app.kubernetes.io/part-of: kasm
+        app.kubernetes.io/component: workspace
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        secret.reloader.stakater.com/reload: vpn-wireguard-kasm
+spec:
+    # replicas stays 0 here on purpose -- the live pod is scaled up out of band
+    # and the Application ignores /spec/replicas. This only sets the strategy:
+    # kasm-discord-profile is ReadWriteOnce, so a rolling update would leave the
+    # replacement stuck on a multi-attach error while the incumbent holds the
+    # volume. Changing the strategy does not touch the pod template, so nothing
+    # restarts and the logged-in Discord session survives.
+    replicas: 0
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: kasm-vpn
+    template:
+        metadata:
+            labels:
+                app: kasm-vpn
+                app.kubernetes.io/part-of: kasm
+                app.kubernetes.io/component: workspace
+        spec:
+            serviceAccountName: kasm-init-sa
+            terminationGracePeriodSeconds: 30
+            dnsPolicy: None
+            dnsConfig:
+                nameservers:
+                    - 1.1.1.1
+                    - 1.0.0.1
+            hostAliases:
+                - ip: 10.96.0.1
+                  hostnames:
+                      - kubernetes.default.svc
+                      - kubernetes.default
+                      - kubernetes
+            securityContext:
+                fsGroup: 1000
+                seccompProfile:
+                    type: RuntimeDefault
+            imagePullSecrets:
+                - name: gitlab-registry
+            initContainers:
+                - name: fix-pvc-perms
+                  image: busybox:1.38
+                  command:
+                      - sh
+                      - -c
+                      - chown -R 1000:1000 /home/kasm-user
+                  securityContext:
+                      runAsUser: 0
+                      runAsGroup: 0
+                      runAsNonRoot: false
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                          add:
+                              - CHOWN
+                              - DAC_OVERRIDE
+                              - FOWNER
+                  volumeMounts:
+                      - name: discord-profile
+                        mountPath: /home/kasm-user
+                - name: gen-vnc-pw
+                  image: curlimages/curl:8.23.0
+                  command:
+                      - sh
+                      - -c
+                      - "set -eu\nPASSWORD=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9'\
+                        \ | head -c 32)\nB64=$(printf '%s' \"$PASSWORD\" | base64 | tr -d '\\n')\n\
+                        TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)\nNS=$(cat\
+                        \ /var/run/secrets/kubernetes.io/serviceaccount/namespace)\ncurl -sf -X\
+                        \ PATCH \\\n  -H \"Authorization: Bearer $TOKEN\" \\\n  -H \"Content-Type:\
+                        \ application/strategic-merge-patch+json\" \\\n  --cacert /var/run/secrets/kubernetes.io/serviceaccount/ca.crt\
+                        \ \\\n  -d \"{\\\"data\\\":{\\\"password\\\":\\\"$B64\\\"}}\" \\\n  \"https://kubernetes.default.svc/api/v1/namespaces/$NS/secrets/kasm-vnc-pw\"\
+                        \ >/dev/null\necho \"kasm-vnc-pw rotated for new session\"\n"
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 65532
+                      runAsGroup: 65532
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            containers:
+                - name: gluetun
+                  image: ghcr.io/qdm12/gluetun:v3.41.3
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      capabilities:
+                          drop:
+                              - ALL
+                          add:
+                              - NET_ADMIN
+                              - MKNOD
+                  volumeMounts:
+                      - name: dev-net-tun
+                        mountPath: /dev/net/tun
+                  ports:
+                      - name: kasm-web
+                        containerPort: 6901
+                        protocol: TCP
+                      - name: gluetun-http
+                        containerPort: 8000
+                        protocol: TCP
+                  envFrom:
+                      - secretRef:
+                            name: vpn-wireguard-kasm
+                  env:
+                      - name: UPDATER_PERIOD
+                        value: 24h
+                      - name: TZ
+                        value: UTC
+                      - name: HTTPPROXY
+                        value: 'on'
+                      - name: HTTPPROXY_LOG
+                        value: 'off'
+                      - name: FIREWALL_INPUT_PORTS
+                        value: 6901,9998,9999
+                      - name: FIREWALL_OUTBOUND_SUBNETS
+                        value: 10.0.0.0/8,172.16.0.0/12
+                      - name: DOT
+                        value: 'off'
+                      - name: DNS_ADDRESS
+                        value: 1.1.1.1
+                      - name: HEALTH_VPN_DURATION_INITIAL
+                        value: 30s
+                      - name: HEALTH_SERVER_ADDRESS
+                        value: 0.0.0.0:9999
+                  livenessProbe:
+                      httpGet:
+                          path: /
+                          port: 9999
+                      initialDelaySeconds: 30
+                      periodSeconds: 30
+                      timeoutSeconds: 10
+                      failureThreshold: 5
+                  readinessProbe:
+                      httpGet:
+                          path: /
+                          port: 9999
+                      initialDelaySeconds: 15
+                      periodSeconds: 15
+                      timeoutSeconds: 10
+                  resources:
+                      requests:
+                          memory: 128Mi
+                          cpu: 100m
+                      limits:
+                          memory: 384Mi
+                          cpu: 500m
+                - name: workspace
+                  image: registry.gitlab.com/kbve/workspace/kasm-void:0.0.6
+                  imagePullPolicy: IfNotPresent
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 1000
+                      runAsGroup: 1000
+                      allowPrivilegeEscalation: false
+                      capabilities:
+                          drop:
+                              - ALL
+                  ports:
+                      - name: nav-shim
+                        containerPort: 9998
+                        protocol: TCP
+                  startupProbe:
+                      httpGet:
+                          path: /healthz
+                          port: 9998
+                      initialDelaySeconds: 30
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                      failureThreshold: 30
+                  readinessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: 9998
+                      periodSeconds: 30
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  env:
+                      - name: KASM_PORT
+                        value: '6901'
+                      - name: KASM_SVC_SMARTCARD
+                        value: '0'
+                      - name: VNC_PW
+                        valueFrom:
+                            secretKeyRef:
+                                name: kasm-vnc-pw
+                                key: password
+                      - name: URL_LAUNCHER_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: kasm-vnc-pw
+                                key: password
+                      - name: APP_ARGS
+                        value:
+                            --no-sandbox --disable-gpu --disable-dev-shm-usage --user-agent="Mozilla/5.0
+                            (X11; Linux x86_64; rv:144.0) Gecko/20100101 Firefox/144.0"
+                      - name: START_URL
+                        value: https://kbve.com
+                      - name: LAUNCH_DISCORD
+                        value: '1'
+                      - name: LAUNCH_CLOAK
+                        value: '1'
+                      - name: LAUNCH_NAV_SHIM
+                        value: '1'
+                      - name: NAV_SHIM_PORT
+                        value: '9998'
+                      - name: CDP_PORT
+                        value: '9222'
+                  volumeMounts:
+                      - name: discord-profile
+                        mountPath: /home/kasm-user
+                  resources:
+                      requests:
+                          memory: 4Gi
+                          cpu: 250m
+                      limits:
+                          memory: 8Gi
+                          cpu: '4'
+            volumes:
+                - name: discord-profile
+                  persistentVolumeClaim:
+                      claimName: kasm-discord-profile
+                - name: dev-net-tun
+                  hostPath:
+                      path: /dev/net/tun
+                      type: CharDevice
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kasm-vpn-service
+    namespace: kasm
+    labels:
+        app: kasm-vpn
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kasm-vpn
+    ports:
+        - name: web
+          port: 6901
+          targetPort: 6901
+          protocol: TCP
+        - name: nav-shim
+          port: 9998
+          targetPort: 9998
+          protocol: TCP

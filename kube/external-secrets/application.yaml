@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: external-secrets
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/external-secrets/manifests;/kube/external-secrets/values.yaml
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+        kbve.com/source-path: kube/external-secrets
+        kbve.com/manifest-path: kube/external-secrets/manifests
+        kbve.com/application-file: kube/external-secrets/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: security
+        kbve.com/stack: core
+spec:
+    project: platform
+    sources:
+        - repoURL: https://charts.external-secrets.io
+          chart: external-secrets
+          targetRevision: 2.14.0
+          helm:
+              releaseName: external-secrets
+              valueFiles:
+                  - $values/kube/external-secrets/values.yaml
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/external-secrets/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: external-secrets-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            # The chart's CRDs are too large for client-side apply.
+            - ServerSideApply=true

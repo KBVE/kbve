@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: longhorn-gate
+    namespace: longhorn-system
+    labels:
+        app: longhorn-gate
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: longhorn-gate
+    endpoints:
+        - port: metrics
+          path: /metrics
+          interval: 30s
+          metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: gate_.*
+                action: keep
+---
+# 5678 is open to every caller; only Prometheus reads 9090.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: longhorn-gate
+    namespace: longhorn-system
+    labels:
+        app: longhorn-gate
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: longhorn-gate
+    ingress:
+        - fromEntities:
+              - all
+          toPorts:
+              - ports:
+                    - port: '5678'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: monitoring
+                    app.kubernetes.io/name: prometheus
+          toPorts:
+              - ports:
+                    - port: '9090'
+                      protocol: TCP

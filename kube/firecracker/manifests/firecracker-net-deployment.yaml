@@ -1,0 +1,203 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: firecracker-ctl-net
+    namespace: firecracker
+    labels:
+        app: firecracker-ctl-net
+        app.kubernetes.io/part-of: firecracker
+        app.kubernetes.io/component: vm-runtime-net
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        secret.reloader.stakater.com/reload: vpn-wireguard
+spec:
+    # Parked: its Proton key is shared with another consumer, so the tunnel
+    # drops every few minutes. firecracker-ctl-direct serves until it has its own.
+    replicas: 0
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: firecracker-ctl-net
+    template:
+        metadata:
+            labels:
+                app: firecracker-ctl-net
+                app.kubernetes.io/part-of: firecracker
+                app.kubernetes.io/component: vm-runtime-net
+        spec:
+            nodeSelector:
+                kvm: 'true'
+            automountServiceAccountToken: false
+            initContainers:
+                - name: wait-rootfs
+                  image: busybox:1.38
+                  command:
+                      - /bin/sh
+                      - -c
+                      - "for i in $(seq 1 60); do\n  if [ -f /var/lib/firecracker/rootfs/vmlinux\
+                        \ ] && \\\n     [ -f /var/lib/firecracker/rootfs/alpine-minimal.ext4 ];\
+                        \ then\n    echo \"rootfs ready after ${i}s\"\n    exit 0\n  fi\n  echo\
+                        \ \"waiting for rootfs init job... ${i}/60\"\n  sleep 2\ndone\necho \"rootfs\
+                        \ not ready after 120s, proceeding anyway\"\nexit 0\n"
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 10001
+                      runAsGroup: 10001
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                      seccompProfile:
+                          type: RuntimeDefault
+                  volumeMounts:
+                      - name: rootfs-cache
+                        mountPath: /var/lib/firecracker/rootfs
+                        readOnly: true
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          cpu: 100m
+                          memory: 32Mi
+            # Named before the image moves, and harmless until it does: a pull
+            # secret that does not match the registry in use is ignored, and
+            # ghcr.io is pulled anonymously. Landing it first means the
+            # credential is in place when the image line changes.
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: gluetun
+                  image: ghcr.io/qdm12/gluetun:v3.41.3
+                  securityContext:
+                      capabilities:
+                          add:
+                              - NET_ADMIN
+                  ports:
+                      - name: api
+                        containerPort: 9001
+                        protocol: TCP
+                      - name: gluetun-http
+                        containerPort: 9999
+                        protocol: TCP
+                  envFrom:
+                      - secretRef:
+                            name: vpn-wireguard
+                  env:
+                      - name: UPDATER_PERIOD
+                        value: 24h
+                      - name: TZ
+                        value: UTC
+                      - name: FIREWALL_INPUT_PORTS
+                        value: 9001,9999
+                      - name: FIREWALL_OUTBOUND_SUBNETS
+                        value: 10.0.0.0/8,172.16.0.0/12
+                      - name: DOT
+                        value: 'off'
+                      - name: DNS_ADDRESS
+                        value: 127.0.0.1
+                      - name: DNS_UPSTREAM_RESOLVER_TYPE
+                        value: DoH
+                      - name: DNS_UPSTREAM_RESOLVERS
+                        value: cloudflare
+                      - name: HEALTH_VPN_DURATION_INITIAL
+                        value: 30s
+                      - name: HEALTH_SERVER_ADDRESS
+                        value: 0.0.0.0:9999
+                  livenessProbe:
+                      httpGet:
+                          path: /
+                          port: 9999
+                      initialDelaySeconds: 30
+                      periodSeconds: 30
+                      timeoutSeconds: 10
+                      failureThreshold: 5
+                  readinessProbe:
+                      httpGet:
+                          path: /
+                          port: 9999
+                      initialDelaySeconds: 15
+                      periodSeconds: 15
+                      timeoutSeconds: 10
+                  resources:
+                      requests:
+                          cpu: 100m
+                          memory: 128Mi
+                      limits:
+                          cpu: 500m
+                          memory: 384Mi
+                - name: firecracker-ctl
+                  image: registry.gitlab.com/kbve/workspace/firecracker-ctl:0.1.52
+                  resources:
+                      requests:
+                          cpu: 250m
+                          memory: 512Mi
+                          devices.kubevirt.io/kvm: '1'
+                      limits:
+                          cpu: '2'
+                          memory: 2Gi
+                          devices.kubevirt.io/kvm: '1'
+                  env:
+                      - name: FC_USE_JAILER
+                        value: 'true'
+                      - name: FC_JAILER_UID
+                        value: '10001'
+                      - name: FC_JAILER_GID
+                        value: '10001'
+                      - name: FC_PERSISTENT_ENDPOINTS_ENABLED
+                        value: 'true'
+                      - name: FC_TUNNEL_IFACE
+                        value: tun0
+                      - name: FC_BILLING_ENABLED
+                        value: 'false'
+                  securityContext:
+                      # The jailer cannot change uid, so this is FC_JAILER_UID too.
+                      runAsNonRoot: true
+                      runAsUser: 10001
+                      runAsGroup: 10001
+                      # The process starts with no capabilities and can gain only
+                      # the image's file capabilities, which exec grants solely when
+                      # escalation is allowed. The image has no setuid binaries.
+                      allowPrivilegeEscalation: true
+                      seccompProfile:
+                          type: Localhost
+                          localhostProfile: operator/firecracker-jailer.json
+                      readOnlyRootFilesystem: true
+                      # Bounds the file capabilities: the jailer's MKNOD, SYS_ADMIN and
+                      # SYS_CHROOT, and firecracker-ctl's NET_ADMIN for ip and iptables.
+                      capabilities:
+                          drop:
+                              - ALL
+                          add:
+                              - MKNOD
+                              - NET_ADMIN
+                              - SYS_ADMIN
+                              - SYS_CHROOT
+                  volumeMounts:
+                      - name: rootfs-cache
+                        mountPath: /var/lib/firecracker/rootfs
+                        readOnly: true
+                      - name: vm-scratch
+                        mountPath: /var/lib/firecracker/scratch
+                      - name: tmp
+                        mountPath: /tmp
+                      - name: tun-device
+                        mountPath: /dev/net/tun
+            volumes:
+                - name: rootfs-cache
+                  persistentVolumeClaim:
+                      claimName: firecracker-rootfs
+                - name: vm-scratch
+                  emptyDir:
+                      sizeLimit: 8Gi
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 64Mi
+                - name: tun-device
+                  hostPath:
+                      path: /dev/net/tun
+                      type: CharDevice

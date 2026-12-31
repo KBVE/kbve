@@ -40,8 +40,7 @@ def open_hosts():
     """Names exempt from the limit, one per line of the file OPEN_HOSTS names.
 
     Every other name there must be limited; a site whose limit is reverted belongs in
-    the file until it is back. The file belongs to a deployment, so it is not in the
-    repository. Without it, two made-up names stand in.
+    the file until it is back. Without it, two made-up names stand in.
     """
     path = os.environ.get(OPEN_HOSTS)
     if not path:

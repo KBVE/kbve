@@ -1,0 +1,192 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+    name: supabase-vector
+    namespace: vector
+    labels:
+        app: supabase-vector
+        component: vector
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+        argocd.argoproj.io/sync-wave: '1'
+spec:
+    selector:
+        matchLabels:
+            app: supabase-vector
+    template:
+        metadata:
+            labels:
+                app: supabase-vector
+                component: vector
+            annotations:
+                kbve.sh/config-updated: '2026-09-15T00:00:00Z'
+        spec:
+            serviceAccountName: vector
+            containers:
+                - name: vector
+                  image: timberio/vector:0.62.0-alpine
+                  ports:
+                      - containerPort: 9001
+                        name: api
+                      - containerPort: 9002
+                        name: alertmanager
+                      - containerPort: 4317
+                        name: otel-grpc
+                      - containerPort: 4318
+                        name: otel-http
+                      - containerPort: 6050
+                        name: talos
+                      - containerPort: 9598
+                        name: metrics
+                  env:
+                      - name: VECTOR_SELF_NODE_NAME
+                        valueFrom:
+                            fieldRef:
+                                fieldPath: spec.nodeName
+                      - name: VECTOR_SELF_POD_NAME
+                        valueFrom:
+                            fieldRef:
+                                fieldPath: metadata.name
+                      - name: VECTOR_SELF_POD_NAMESPACE
+                        valueFrom:
+                            fieldRef:
+                                fieldPath: metadata.namespace
+                      - name: CLICKHOUSE_ENDPOINT
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-vector-credentials
+                                key: endpoint
+                      - name: CLICKHOUSE_USER
+                        value: kbve_ingest
+                      - name: CLICKHOUSE_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-vector-credentials
+                                key: password
+                      - name: ALERTMANAGER_WEBHOOK_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: vector-alertmanager-webhook
+                                key: password
+                  args:
+                      - --config-dir
+                      - /etc/vector/
+                      # 0.57 stopped expanding ${VAR} in config by default; the
+                      # ClickHouse and webhook credentials arrive that way.
+                      - --dangerously-allow-env-var-interpolation
+                  volumeMounts:
+                      - name: vector-config
+                        mountPath: /etc/vector/
+                        readOnly: true
+                      - name: data
+                        mountPath: /vector-data-dir
+                      - name: var-log-pods
+                        mountPath: /var/log/pods
+                        readOnly: true
+                  resources:
+                      requests:
+                          memory: 256Mi
+                          cpu: 500m
+                      limits:
+                          memory: 4096Mi
+                          cpu: 6000m
+                  securityContext:
+                      runAsUser: 0
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: [ALL]
+                      seccompProfile:
+                          type: RuntimeDefault
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: 9001
+                      initialDelaySeconds: 30
+                      periodSeconds: 30
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 9001
+                      initialDelaySeconds: 10
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+            volumes:
+                - name: vector-config
+                  projected:
+                      sources:
+                          - configMap:
+                                name: vector-config
+                - name: data
+                  hostPath:
+                      path: /var/lib/vector
+                      type: DirectoryOrCreate
+                - name: var-log-pods
+                  hostPath:
+                      path: /var/log/pods
+                      type: Directory
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: vector
+    namespace: vector
+    labels:
+        app: supabase-vector
+        component: vector
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    ports:
+        - port: 9001
+          targetPort: 9001
+          protocol: TCP
+          name: api
+        - port: 9002
+          targetPort: 9002
+          protocol: TCP
+          name: alertmanager
+        - port: 4317
+          targetPort: 4317
+          protocol: TCP
+          name: otel-grpc
+        - port: 4318
+          targetPort: 4318
+          protocol: TCP
+          name: otel-http
+    selector:
+        app: supabase-vector
+---
+# Talos machined ships kubelet, etcd, containerd and its own logs here from
+# the host network namespace, so the address has to be known before the
+# cluster is: a pinned ClusterIP, not a hostPort on the public interface.
+apiVersion: v1
+kind: Service
+metadata:
+    name: vector-talos
+    namespace: vector
+    labels:
+        app: supabase-vector
+        component: vector
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    clusterIP: 10.96.0.60
+    internalTrafficPolicy: Local
+    ports:
+        - port: 6050
+          targetPort: 6050
+          protocol: TCP
+          name: talos
+    selector:
+        app: supabase-vector

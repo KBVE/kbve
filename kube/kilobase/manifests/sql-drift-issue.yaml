@@ -1,0 +1,120 @@
+# The restore drill's SQL drift result kept in one GitLab issue, by met triage's
+# rules: one issue found by its marker, a note only when the difference
+# changes, a reopen when drift comes back after it was closed. With
+# SQL_DRIFT_ISSUE_DRY_RUN=1 it logs what it would do and writes nothing. It runs
+# in the replica pod's report container (sql-drift-replica.yaml).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: sql-drift-issue
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: sql-drift
+        app.kubernetes.io/component: issue
+        kbve.com/managed-by: argocd
+data:
+    issue.sh: |
+        #!/bin/bash
+        # issue.sh <none|drift|error> <body-file>
+        set -euo pipefail
+        status=$1
+        body=$2
+        api=https://gitlab.com/api/v4
+        project=$api/projects/kbve%2Fworkspace
+        mark='<!-- sql-drift: prod -->'
+        dry=${SQL_DRIFT_ISSUE_DRY_RUN:-}
+
+        if [ "$status" = none ]; then
+            hash=none
+        else
+            hash=$({ echo "$status"; cat "$body"; } | sha256sum | cut -c1-16)
+        fi
+        hash_mark="<!-- sql-drift-hash: $hash -->"
+
+        gl() { curl -fsS --max-time 30 -H "PRIVATE-TOKEN: $GITLAB_TOKEN" "$@"; }
+        write() {
+            if [ -n "$dry" ]; then
+                echo "SQL DRIFT ISSUE (dry run): would $1"
+                return 0
+            fi
+            shift
+            gl "$@" > /dev/null
+        }
+
+        me=$(gl "$api/user" | jq -r .id)
+        issue=$(gl -G "$project/issues" --data-urlencode 'search=sql-drift: prod' \
+            --data-urlencode in=description --data-urlencode per_page=20 \
+            | jq -c --arg m "$mark" --argjson me "$me" \
+                '[.[] | select(.author.id == $me and (.description // "" | contains($m)))] | first // empty')
+
+        if [ "$status" = error ]; then
+            summary="The weekly restore drill could not finish its SQL drift check:"
+        else
+            summary="The weekly restore drill found production's schema differs from what its applied migrations build (< only in the migrations, > only in production):"
+        fi
+        text=$(printf '%s\n%s\n%s\n\n```\n%s\n```\n' "$mark" "$hash_mark" "$summary" "$(head -60 "$body")")
+
+        if [ -z "$issue" ]; then
+            if [ "$status" = none ]; then
+                echo "SQL DRIFT ISSUE: none open, nothing to do"
+                exit 0
+            fi
+            description=$(printf '%s\n\nSee kube/kilobase/manifests/backup-restore-test.yaml; locally, `moon run sql:mirror-check -- --keep` then `moon run sql:prod-parity`. A note is added only when the difference changes.\n' "$text")
+            write "open an issue ($status, $hash)" -X POST "$project/issues" \
+                --data-urlencode 'title=SQL drift: production differs from its migrations' \
+                --data-urlencode "description=$description" \
+                --data-urlencode 'labels=type::bug,priority::medium,area::schemas'
+            exit 0
+        fi
+
+        iid=$(jq -r .iid <<< "$issue")
+        state=$(jq -r .state <<< "$issue")
+        last=$(gl "$project/issues/$iid/notes?sort=desc&order_by=created_at&per_page=100" \
+            | jq -r --argjson me "$me" \
+                '[.[] | select(.system | not) | select(.author.id == $me) | .body
+                  | capture("<!-- sql-drift-hash: (?<h>[0-9a-z]+) -->").h] | first // empty')
+        [ -n "$last" ] || last=$(jq -r '.description // "" | capture("<!-- sql-drift-hash: (?<h>[0-9a-z]+) -->").h // empty' <<< "$issue")
+
+        if [ "$state" = closed ]; then
+            if [ "$status" = none ]; then
+                echo "SQL DRIFT ISSUE: #$iid closed and clean"
+                exit 0
+            fi
+            write "reopen #$iid ($status, $hash)" -X PUT "$project/issues/$iid" --data-urlencode state_event=reopen
+            write "note #$iid" -X POST "$project/issues/$iid/notes" --data-urlencode "body=$text"
+            exit 0
+        fi
+
+        if [ "$hash" = "$last" ]; then
+            echo "SQL DRIFT ISSUE: #$iid unchanged ($hash)"
+            exit 0
+        fi
+        if [ "$status" = none ]; then
+            text=$(printf '%s\n%s\nThe weekly restore drill found no drift.\n' "$mark" "$hash_mark")
+        fi
+        write "note #$iid ($status, $hash)" -X POST "$project/issues/$iid/notes" --data-urlencode "body=$text"
+---
+# met triage's GitLab token (Reporter, api on kbve/workspace), the Secret
+# metrics-triage-gitlab-token in default.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: sql-drift-gitlab
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: sql-drift
+        app.kubernetes.io/component: issue
+        kbve.com/managed-by: argocd
+spec:
+    refreshInterval: 1h
+    secretStoreRef:
+        name: kubernetes-secret-store
+        kind: ClusterSecretStore
+    target:
+        name: sql-drift-gitlab
+        creationPolicy: Owner
+    data:
+        - secretKey: token
+          remoteRef:
+              key: metrics-triage-gitlab-token
+              property: token

@@ -1,0 +1,28 @@
+# TLS for the game server's hostname.
+#
+# In the `rareicon` namespace, beside the site's own `rareicon-tls` and
+# `rareicon-api-tls`, because that is where the Gateway is granted to read from:
+# kube/rareicon/manifests/reference-grant.yaml lets the kbve Gateway read any
+# Secret here, so this needs no grant of its own.
+#
+# It lives with the fleet rather than with the website because it exists for the
+# fleet -- the hostname is meaningless without something answering on it.
+#
+# `letsencrypt-http` is HTTP-01, so wss.rareicon.com must already resolve to the
+# gateway address before this can issue. A Certificate whose name does not
+# resolve sits in `False/Pending` and the listener serves nothing.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+    name: rareicon-wss-tls
+    namespace: rareicon
+    labels:
+        app.kubernetes.io/part-of: rareicon
+spec:
+    secretName: rareicon-wss-tls
+    dnsNames:
+        - wss.rareicon.com
+    issuerRef:
+        name: letsencrypt-http
+        kind: ClusterIssuer
+        group: cert-manager.io

@@ -1,0 +1,13 @@
+## Talos machine config patch — kubelet image GC below Longhorn's floor (#101)
+## Apply: talosctl patch machineconfig --nodes <node> --patch @kubelet-image-gc.yaml
+##
+## Images fill the default disk, which Longhorn shares and stops scheduling on
+## past 75%; the kubelet's default GC starts at 85%, the same point as image
+## eviction. Talos merges extraConfig, so maxPods from kubelet-max-pods.yaml stays.
+## Talos restarts the kubelet to pick this up. Running containers survive that.
+
+machine:
+    kubelet:
+        extraConfig:
+            imageGCHighThresholdPercent: 65
+            imageGCLowThresholdPercent: 55

@@ -1,0 +1,57 @@
+# Keeps gitlab-rust-cache attached between jobs; RWO allows it beside the job
+# pods because the cluster is one node.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: gitlab-rust-cache-holder
+    namespace: gitlab-ci
+    labels:
+        app.kubernetes.io/name: gitlab-rust-cache-holder
+        app.kubernetes.io/part-of: gitlab-runner
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: gitlab-rust-cache-holder
+    template:
+        metadata:
+            labels:
+                app.kubernetes.io/name: gitlab-rust-cache-holder
+                app.kubernetes.io/part-of: gitlab-runner
+        spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            terminationGracePeriodSeconds: 5
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65535
+                runAsGroup: 65535
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: pause
+                  image: registry.k8s.io/pause:3.10
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                  resources:
+                      requests:
+                          cpu: 1m
+                          memory: 8Mi
+                      limits:
+                          memory: 16Mi
+                  volumeMounts:
+                      - name: rust-cache
+                        mountPath: /rust-cache
+                        readOnly: true
+            volumes:
+                - name: rust-cache
+                  persistentVolumeClaim:
+                      claimName: gitlab-rust-cache

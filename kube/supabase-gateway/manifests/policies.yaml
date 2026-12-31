@@ -1,0 +1,127 @@
+# Kong ran cors globally, so it sits on the Gateway; route policies merge
+# their key checks into it rather than replacing it.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+    name: supabase-cors
+spec:
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: supabase-gateway
+    cors:
+        allowOrigins:
+            - https://discord.sh
+            - https://*.discord.sh
+            - https://meme.sh
+            - https://*.meme.sh
+            - https://kbve.com
+            - https://*.kbve.com
+            - https://chuckrpg.com
+            - https://*.chuckrpg.com
+            - https://rareicon.com
+            - https://*.rareicon.com
+            - https://herbmail.com
+            - https://*.herbmail.com
+            - https://supportdate.com
+        allowMethods:
+            - GET
+            - POST
+            - PUT
+            - DELETE
+            - OPTIONS
+            - PATCH
+            - HEAD
+        allowHeaders:
+            - Accept
+            - Accept-Version
+            - Accept-Profile
+            - Content-Profile
+            - Authorization
+            - Content-Length
+            - Content-MD5
+            - Content-Type
+            - Date
+            - Origin
+            - User-Agent
+            - X-Auth-Token
+            - X-Requested-With
+            - x-client-info
+            - x-supabase-api-version
+            - apikey
+            - DNT
+            - Cache-Control
+            - X-Mx-ReqToken
+            - Keep-Alive
+            - If-Modified-Since
+            - Range
+        exposeHeaders:
+            - '*'
+        allowCredentials: true
+        maxAge: 86400s
+---
+# Kong key-auth with hide_credentials: false.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+    name: supabase-apikey
+spec:
+    mergeType: StrategicMerge
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: supabase-auth
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: supabase-storage
+    apiKeyAuth:
+        credentialRefs:
+            - name: supabase-gateway-apikeys
+        extractFrom:
+            - headers:
+                  - apikey
+            - params:
+                  - apikey
+        sanitize: false
+---
+# hide_credentials: true. PostgREST would read a stray ?apikey= as a column
+# filter.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+    name: supabase-apikey-hidden
+spec:
+    mergeType: StrategicMerge
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: supabase-rest
+    apiKeyAuth:
+        credentialRefs:
+            - name: supabase-gateway-apikeys
+        extractFrom:
+            - headers:
+                  - apikey
+            - params:
+                  - apikey
+        sanitize: true
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+    name: supabase-apikey-admin-hidden
+spec:
+    mergeType: StrategicMerge
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: supabase-rest-root
+    apiKeyAuth:
+        credentialRefs:
+            - name: supabase-gateway-apikeys-admin
+        extractFrom:
+            - headers:
+                  - apikey
+            - params:
+                  - apikey
+        sanitize: true

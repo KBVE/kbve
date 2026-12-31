@@ -1,0 +1,156 @@
+# The RBAC manager is off (it held escalate/bind cluster-wide), so provider
+# identities are fixed names granted here instead of per-revision hashes.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: provider-kubernetes
+    namespace: crossplane-system
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: provider-aws
+    namespace: crossplane-system
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+---
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+    name: provider-kubernetes
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    deploymentTemplate:
+        spec:
+            selector: {}
+            template:
+                spec:
+                    serviceAccountName: provider-kubernetes
+                    containers:
+                        - name: package-runtime
+---
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+    name: provider-aws
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    deploymentTemplate:
+        spec:
+            selector: {}
+            template:
+                spec:
+                    serviceAccountName: provider-aws
+                    containers:
+                        - name: package-runtime
+---
+# Mirrors the crossplane:provider:<rev>:system role the RBAC manager generated.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: crossplane:provider:kubernetes
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+rules:
+    - apiGroups: ['kubernetes.crossplane.io', 'kubernetes.m.crossplane.io']
+      resources: ['*']
+      verbs: ['get', 'list', 'watch', 'update', 'patch', 'create']
+    - apiGroups: ['kubernetes.crossplane.io', 'kubernetes.m.crossplane.io']
+      resources: ['*/finalizers']
+      verbs: ['update']
+    - apiGroups: ['', 'coordination.k8s.io']
+      resources: ['secrets', 'configmaps', 'events', 'leases']
+      verbs: ['*']
+    - apiGroups: ['apiextensions.k8s.io']
+      resources: ['customresourcedefinitions']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+    name: crossplane:provider:kubernetes
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: crossplane:provider:kubernetes
+subjects:
+    - kind: ServiceAccount
+      name: provider-kubernetes
+      namespace: crossplane-system
+---
+# provider-family-aws and provider-aws-s3 were generated identical roles.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: crossplane:provider:aws
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+rules:
+    - apiGroups: ['aws.upbound.io', 'aws.m.upbound.io', 's3.aws.upbound.io', 's3.aws.m.upbound.io']
+      resources: ['*']
+      verbs: ['get', 'list', 'watch', 'update', 'patch', 'create']
+    - apiGroups: ['aws.upbound.io', 'aws.m.upbound.io', 's3.aws.upbound.io', 's3.aws.m.upbound.io']
+      resources: ['*/finalizers']
+      verbs: ['update']
+    - apiGroups: ['', 'coordination.k8s.io']
+      resources: ['secrets', 'configmaps', 'events', 'leases']
+      verbs: ['*']
+    - apiGroups: ['apiextensions.k8s.io']
+      resources: ['customresourcedefinitions']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+    name: crossplane:provider:aws
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: crossplane:provider:aws
+subjects:
+    - kind: ServiceAccount
+      name: provider-aws
+      namespace: crossplane-system
+---
+# Crossplane core used to aggregate each provider's edit role; without the
+# RBAC manager its ClusterRole is static, so the managed-resource access it
+# had is kept here.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: crossplane:managed-resources
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+rules:
+    - apiGroups:
+          - kubernetes.crossplane.io
+          - kubernetes.m.crossplane.io
+          - aws.upbound.io
+          - aws.m.upbound.io
+          - s3.aws.upbound.io
+          - s3.aws.m.upbound.io
+      resources: ['*']
+      verbs: ['*']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+    name: crossplane:managed-resources
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: crossplane:managed-resources
+subjects:
+    - kind: ServiceAccount
+      name: crossplane
+      namespace: crossplane-system

@@ -1,0 +1,476 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: backup-restore-test
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: backup-testing
+        app.kubernetes.io/managed-by: argocd
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: backup-restore-test
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: backup-testing
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups:
+          - postgresql.cnpg.io
+      resources:
+          - clusters
+      verbs:
+          - create
+          - get
+          - list
+          - watch
+          - delete
+          - patch
+    - apiGroups:
+          - ''
+      resources:
+          - secrets
+      verbs:
+          - get
+          - list
+    - apiGroups:
+          - ''
+      resources:
+          - pods
+      verbs:
+          - get
+          - list
+          - watch
+          - create
+          - delete
+    - apiGroups:
+          - ''
+      resources:
+          - pods/exec
+      verbs:
+          - create
+    - apiGroups:
+          - ''
+      resources:
+          - persistentvolumeclaims
+      verbs:
+          - get
+          - list
+          - watch
+          - delete
+    - apiGroups:
+          - ''
+      resources:
+          - configmaps
+      verbs:
+          - get
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: backup-restore-test
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: backup-testing
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: backup-restore-test
+subjects:
+    - kind: ServiceAccount
+      name: backup-restore-test
+      namespace: kilobase
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: backup-restore-test
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: backup-testing
+        app.kubernetes.io/managed-by: argocd
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    schedule: 0 4 * * 0
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+    jobTemplate:
+        metadata:
+            labels:
+                app.kubernetes.io/name: kilobase
+                app.kubernetes.io/component: backup-testing
+        spec:
+            ttlSecondsAfterFinished: 86400
+            backoffLimit: 0
+            template:
+                metadata:
+                    labels:
+                        app.kubernetes.io/name: kilobase
+                        app.kubernetes.io/component: backup-testing
+                spec:
+                    serviceAccountName: backup-restore-test
+                    restartPolicy: Never
+                    # registry.gitlab.com is private. Delivered into this namespace by the
+                    # ClusterExternalSecret in kube/gitlab/system -- the kubelet reads a pull
+                    # credential only from the pod's own namespace.
+                    imagePullSecrets:
+                        - name: gitlab-registry
+                    containers:
+                        - name: restore-test
+                          image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                          resources:
+                              limits:
+                                  cpu: 200m
+                                  memory: 256Mi
+                              requests:
+                                  cpu: 100m
+                                  memory: 128Mi
+                          volumeMounts:
+                              - name: sql
+                                mountPath: /sql
+                                readOnly: true
+                          command:
+                              - /bin/bash
+                              - -c
+                              - |
+                                set -euo pipefail
+
+                                TEST_CLUSTER="supabase-cluster-restore-test"
+                                NAMESPACE="kilobase"
+                                TIMEOUT=900
+                                POLL_INTERVAL=15
+
+                                echo "=== Backup Restore Fire Drill ==="
+                                echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+                                echo ""
+
+                                # ── Cleanup function (always runs via trap) ──────────
+                                cleanup() {
+                                    echo ""
+                                    echo "=== Cleanup ==="
+                                    echo "Deleting test cluster ${TEST_CLUSTER}..."
+                                    kubectl delete cluster "${TEST_CLUSTER}" \
+                                        -n "${NAMESPACE}" --ignore-not-found --wait=false || true
+
+                                    local i=0
+                                    while kubectl get cluster "${TEST_CLUSTER}" -n "${NAMESPACE}" &>/dev/null; do
+                                        sleep 5
+                                        i=$((i + 5))
+                                        if [ $i -ge 120 ]; then
+                                            echo "WARNING: Cluster CR still exists after 120s, removing finalizers"
+                                            kubectl patch cluster "${TEST_CLUSTER}" -n "${NAMESPACE}" \
+                                                --type=merge -p '{"metadata":{"finalizers":[]}}' 2>/dev/null || true
+                                            sleep 5
+                                            break
+                                        fi
+                                    done
+
+                                    echo "Deleting test cluster PVCs..."
+                                    kubectl delete pvc -n "${NAMESPACE}" \
+                                        -l "cnpg.io/cluster=${TEST_CLUSTER}" \
+                                        --ignore-not-found || true
+
+                                    kubectl delete pod sql-drift-replica -n "${NAMESPACE}" \
+                                        --ignore-not-found --wait=false || true
+
+                                    echo "Cleanup complete."
+                                }
+                                trap cleanup EXIT
+
+                                # ── Step 0: Capture production baselines ────────────
+                                echo "Step 0: Capturing production data baselines..."
+
+                                PROD_PRIMARY=$(kubectl get cluster supabase-cluster \
+                                    -n "${NAMESPACE}" \
+                                    -o jsonpath='{.status.currentPrimary}')
+                                echo "  Production primary pod: ${PROD_PRIMARY}"
+
+                                prod_sql() {
+                                    local db="${1}"
+                                    local query="${2}"
+                                    kubectl exec "${PROD_PRIMARY}" -n "${NAMESPACE}" \
+                                        -c postgres -- \
+                                        psql -U postgres -d "${db}" -t -A -c "${query}" 2>&1
+                                }
+
+                                PROD_USER_COUNT=$(prod_sql supabase "SELECT count(*) FROM auth.users;")
+                                PROD_TABLE_COUNT=$(prod_sql supabase "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema');")
+                                PROD_CRON_COUNT=$(prod_sql supabase "SELECT count(*) FROM cron.job;")
+                                echo "  Production tables: ${PROD_TABLE_COUNT}, cron jobs: ${PROD_CRON_COUNT}"
+                                echo "  Production auth.users count: ${PROD_USER_COUNT}"
+
+                                if ! [[ "${PROD_USER_COUNT}" =~ ^[0-9]+$ ]]; then
+                                    echo "ERROR: Could not read production user count (got: ${PROD_USER_COUNT})"
+                                    echo "Continuing with threshold of 1 (at least some data must exist)"
+                                    PROD_USER_COUNT=1
+                                fi
+                                echo ""
+
+                                # ── Pre-cleanup: remove leftover resources ───────────
+                                echo "Pre-cleanup: removing any leftover test resources..."
+                                kubectl delete cluster "${TEST_CLUSTER}" \
+                                    -n "${NAMESPACE}" --ignore-not-found --wait=false || true
+                                kubectl delete pvc -n "${NAMESPACE}" \
+                                    -l "cnpg.io/cluster=${TEST_CLUSTER}" \
+                                    --ignore-not-found || true
+                                sleep 10
+
+                                # ── Step 1: Apply test cluster ──────────────────────
+                                echo "Step 1: Creating test cluster from S3 backup..."
+                                # Built from the live supabase-cluster so the drill restores onto
+                                # what production runs. One instance, no WAL archiver, and the
+                                # restored cron jobs, pg_net queue and pg_durable workflows point
+                                # at a database that does not exist, so nothing runs or writes back.
+                                kubectl get cluster supabase-cluster -n "${NAMESPACE}" -o json | jq --arg name "${TEST_CLUSTER}" '
+                                    .spec as $p
+                                    | {apiVersion, kind,
+                                       metadata: {name: $name, namespace: "kilobase",
+                                                  labels: {"app.kubernetes.io/name": "kilobase",
+                                                           "app.kubernetes.io/component": "backup-testing",
+                                                           "kilobase/fire-drill": "true"}},
+                                       spec: (($p | {imageName, imagePullPolicy, imagePullSecrets, postgresUID, postgresGID,
+                                                    enableSuperuserAccess, superuserSecret, projectedVolumeTemplate, env,
+                                                    postgresql: (.postgresql | {parameters, pg_hba, pg_ident, shared_preload_libraries})})
+                                             + {instances: 1,
+                                                storage: {size: "10Gi", storageClass: "longhorn"},
+                                                bootstrap: {recovery: {source: "kilobase-postgres-backup", database: "postgres",
+                                                                       owner: "supabase_admin", secret: {name: "supabase-superuser"}}},
+                                                externalClusters: [{name: "kilobase-postgres-backup",
+                                                                     plugin: {name: "barman-cloud.cloudnative-pg.io",
+                                                                              parameters: {barmanObjectName: "kilobase-backup-store",
+                                                                                           serverName: "kilobase-postgres-backup"}}}]})}
+                                    | .spec.postgresql.parameters += {"cron.database_name": "restore_drill_idle",
+                                                                      "cron.launch_active_jobs": "off",
+                                                                      "pg_net.database_name": "restore_drill_idle",
+                                                                      "pg_durable.database": "restore_drill_idle",
+                                                                      "kilobase.database": "restore_drill_idle"}' \
+                                    | kubectl apply -f -
+                                echo "Test cluster CR created."
+
+                                # ── Step 2: Wait for Ready ─────────────────────────
+                                echo ""
+                                echo "Step 2: Waiting for test cluster to become Ready (timeout: ${TIMEOUT}s)..."
+                                elapsed=0
+                                while true; do
+                                    phase=$(kubectl get cluster "${TEST_CLUSTER}" \
+                                        -n "${NAMESPACE}" \
+                                        -o jsonpath='{.status.phase}' 2>/dev/null || echo "NotFound")
+
+                                    ready=$(kubectl get cluster "${TEST_CLUSTER}" \
+                                        -n "${NAMESPACE}" \
+                                        -o jsonpath='{.status.readyInstances}' 2>/dev/null || echo "0")
+
+                                    echo "  [${elapsed}s] Phase: ${phase}, Ready: ${ready}/1"
+
+                                    if [ "${phase}" = "Cluster in healthy state" ] && [ "${ready}" = "1" ]; then
+                                        echo "Test cluster is Ready!"
+                                        break
+                                    fi
+
+                                    if [ ${elapsed} -ge ${TIMEOUT} ]; then
+                                        echo "ERROR: Timeout waiting for test cluster"
+                                        echo "Final phase: ${phase}"
+                                        kubectl get cluster "${TEST_CLUSTER}" -n "${NAMESPACE}" \
+                                            -o jsonpath='{.status.conditions}' 2>/dev/null || true
+                                        echo ""
+                                        exit 1
+                                    fi
+
+                                    sleep ${POLL_INTERVAL}
+                                    elapsed=$((elapsed + POLL_INTERVAL))
+                                done
+
+                                # ── Step 3: SQL Health Checks ───────────────────────
+                                echo ""
+                                echo "Step 3: Running SQL health checks..."
+
+                                TEST_POD="${TEST_CLUSTER}-1"
+                                kubectl wait pod "${TEST_POD}" \
+                                    -n "${NAMESPACE}" \
+                                    --for=condition=Ready \
+                                    --timeout=60s
+
+                                run_sql() {
+                                    local db="${1}"
+                                    local query="${2}"
+                                    kubectl exec "${TEST_POD}" -n "${NAMESPACE}" \
+                                        -c postgres -- \
+                                        psql -U postgres -d "${db}" -t -A -c "${query}" 2>&1
+                                }
+
+                                CHECKS_PASSED=0
+                                CHECKS_TOTAL=0
+
+                                check() {
+                                    local name="${1}"
+                                    local result="${2}"
+                                    local expected="${3}"
+                                    CHECKS_TOTAL=$((CHECKS_TOTAL + 1))
+                                    if [ "${result}" = "${expected}" ]; then
+                                        echo "  PASS: ${name}"
+                                        CHECKS_PASSED=$((CHECKS_PASSED + 1))
+                                    else
+                                        echo "  FAIL: ${name} (got '${result}', expected '${expected}')"
+                                    fi
+                                }
+
+                                # Check 1: Basic connectivity
+                                result=$(run_sql postgres "SELECT 1;")
+                                check "SELECT 1" "${result}" "1"
+
+                                # Check 2: supabase database exists
+                                result=$(run_sql postgres "SELECT 1 FROM pg_database WHERE datname = 'supabase';")
+                                check "supabase database exists" "${result}" "1"
+
+                                # Check 3: Key extensions installed (they are created in supabase, not postgres)
+                                for ext in pgsodium pg_cron pg_net kilobase pg_durable; do
+                                    result=$(run_sql supabase "SELECT count(*) FROM pg_extension WHERE extname = '${ext}';")
+                                    check "extension ${ext} installed" "${result}" "1"
+                                done
+
+                                # Check 4: auth.users table exists in supabase db
+                                result=$(run_sql supabase \
+                                    "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'auth' AND table_name = 'users';")
+                                check "auth.users table exists" "${result}" "1"
+
+                                # Check 5: shared_preload_libraries
+                                libs=$(run_sql postgres "SHOW shared_preload_libraries;")
+                                echo "  Libraries: ${libs}"
+                                echo "${libs}" | grep -q "pgsodium"
+                                check "pgsodium in shared_preload_libraries" "$?" "0"
+                                echo "${libs}" | grep -q "kilobase"
+                                check "kilobase in shared_preload_libraries" "$?" "0"
+
+                                # Check 6: Data integrity — auth.users count close to production
+                                echo ""
+                                echo "  --- Data Integrity Checks ---"
+                                restored_user_count=$(run_sql supabase "SELECT count(*) FROM auth.users;")
+                                echo "  Restored auth.users count: ${restored_user_count}"
+                                echo "  Production auth.users count: ${PROD_USER_COUNT}"
+                                CHECKS_TOTAL=$((CHECKS_TOTAL + 1))
+                                if [[ "${restored_user_count}" =~ ^[0-9]+$ ]] && [ "${restored_user_count}" -gt 0 ]; then
+                                    min_expected=$(( PROD_USER_COUNT * 80 / 100 ))
+                                    if [ "${min_expected}" -lt 1 ]; then min_expected=1; fi
+                                    if [ "${restored_user_count}" -ge "${min_expected}" ]; then
+                                        echo "  PASS: auth.users data integrity (${restored_user_count} >= 80% of ${PROD_USER_COUNT})"
+                                        CHECKS_PASSED=$((CHECKS_PASSED + 1))
+                                    else
+                                        echo "  FAIL: auth.users data integrity (${restored_user_count} < 80% of ${PROD_USER_COUNT}, min expected: ${min_expected})"
+                                    fi
+                                else
+                                    echo "  FAIL: auth.users data integrity (got invalid count: '${restored_user_count}')"
+                                fi
+
+                                # Check 7: Schema and jobs came back whole (production has no storage
+                                # buckets, so bucket rows prove nothing)
+                                restored_table_count=$(run_sql supabase "SELECT count(*) FROM information_schema.tables WHERE table_schema NOT IN ('pg_catalog', 'information_schema');")
+                                check "table count matches production" "${restored_table_count}" "${PROD_TABLE_COUNT}"
+                                restored_cron_count=$(run_sql supabase "SELECT count(*) FROM cron.job;")
+                                check "cron.job count matches production" "${restored_cron_count}" "${PROD_CRON_COUNT}"
+
+                                echo ""
+                                echo "=== Results: ${CHECKS_PASSED}/${CHECKS_TOTAL} checks passed ==="
+
+                                if [ ${CHECKS_PASSED} -lt ${CHECKS_TOTAL} ]; then
+                                    echo "FAILED: Some health checks did not pass"
+                                    exit 1
+                                fi
+
+                                echo "Backup restore fire drill SUCCEEDED"
+                                echo "Timestamp: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+
+                                # ── Step 4: SQL drift (report only) ────────────────
+                                # The restored schema against a replica built from only the
+                                # migrations it has applied (sql-drift-replica.yaml). Its
+                                # outcome never changes the drill's.
+                                REPLICA="sql-drift-replica"
+                                in_replica() { kubectl exec -i "${REPLICA}" -n "${NAMESPACE}" -c "$@"; }
+                                sql_drift() {
+                                    kubectl delete pod "${REPLICA}" -n "${NAMESPACE}" --ignore-not-found --wait=true
+                                    kubectl get configmap sql-drift-replica-template -n "${NAMESPACE}" \
+                                        -o jsonpath='{.data.pod\.yaml}' | kubectl apply -f -
+
+                                    kubectl exec -i "${TEST_POD}" -n "${NAMESPACE}" -c postgres -- \
+                                        psql -d supabase -XAtq -v ON_ERROR_STOP=1 < /sql/facts.sql > /tmp/restored.txt
+                                    run_sql supabase "SELECT version FROM dbmate.schema_migrations ORDER BY 1;" > /tmp/versions.txt
+                                    echo "  restored: $(wc -l < /tmp/restored.txt) facts, $(wc -l < /tmp/versions.txt) versions"
+
+                                    local i
+                                    for i in $(seq 1 180); do
+                                        if [ "$(kubectl get pod "${REPLICA}" -n "${NAMESPACE}" -o jsonpath='{.status.phase}')" = Failed ]; then
+                                            echo "  replica pod failed"; return 1
+                                        fi
+                                        in_replica migrate -- test -f /work/waiting 2>/dev/null && break
+                                        sleep 10
+                                    done
+                                    in_replica migrate -- test -f /work/waiting || { echo "  replica never came up"; return 1; }
+                                    in_replica migrate -- sh -c 'cat > /work/versions.tmp && mv /work/versions.tmp /work/versions.txt' < /tmp/versions.txt
+
+                                    for i in $(seq 1 180); do
+                                        in_replica migrate -- test -f /work/migrated 2>/dev/null && break
+                                        if in_replica migrate -- test -f /work/failed 2>/dev/null; then
+                                            in_replica migrate -- tail -20 /work/migrate.log; return 1
+                                        fi
+                                        sleep 5
+                                    done
+                                    in_replica migrate -- tail -1 /work/migrate.log | sed 's/^/  replica: /'
+
+                                    in_replica postgres -- psql -h 127.0.0.1 -U supabase_admin -d supabase -XAtq -v ON_ERROR_STOP=1 \
+                                        < /sql/facts.sql > /tmp/replica.txt
+                                    local ignore
+                                    ignore=$(in_replica migrate -- cat /src/repo/schemas/sql/dbmate/prod-parity-ignore.txt \
+                                        | grep -vE '^[[:space:]]*(#|$)' | paste -sd'|' -)
+                                    grep -Ev "${ignore}" /tmp/restored.txt | LC_ALL=C sort > /tmp/prod.txt
+                                    grep -Ev "${ignore}" /tmp/replica.txt | LC_ALL=C sort > /tmp/migrations.txt
+
+                                    if diff /tmp/migrations.txt /tmp/prod.txt > /tmp/drift.txt; then
+                                        echo "SQL DRIFT: none, $(wc -l < /tmp/prod.txt) facts match"
+                                        echo none > /tmp/drift-status
+                                    else
+                                        echo "SQL DRIFT: < only in the migrations, > only in production"
+                                        grep -E '^[<>]' /tmp/drift.txt | head -100 | tee /tmp/drift-body
+                                        echo drift > /tmp/drift-status
+                                    fi
+                                }
+                                echo ""
+                                echo "Step 4: SQL drift against the migrations (report only)..."
+                                : > /tmp/drift-body
+                                set +e
+                                ( set -euo pipefail; sql_drift ) 2>&1 | tee /tmp/drift.log
+                                if [ "${PIPESTATUS[0]}" -ne 0 ]; then
+                                    echo "SQL DRIFT: check did not finish"
+                                    echo error > /tmp/drift-status
+                                    grep -v '^Warning: would violate PodSecurity' /tmp/drift.log | tail -20 > /tmp/drift-body
+                                fi
+                                # This pod reaches only the API server; the replica's report
+                                # container holds the GitLab token and files the issue.
+                                if in_replica report -- test -f /work/report-waiting 2>/dev/null; then
+                                    in_replica report -- sh -c 'cat > /work/report-body' < /tmp/drift-body
+                                    in_replica report -- sh -c 'cat > /work/report-status.tmp && mv /work/report-status.tmp /work/report-status' < /tmp/drift-status
+                                    for i in $(seq 1 24); do
+                                        in_replica report -- test -f /work/report-exit 2>/dev/null && break
+                                        sleep 5
+                                    done
+                                    in_replica report -- cat /work/report-log 2>/dev/null || true
+                                    [ "$(in_replica report -- cat /work/report-exit 2>/dev/null)" = 0 ] \
+                                        || echo "SQL DRIFT: issue update failed"
+                                else
+                                    echo "SQL DRIFT: issue not updated, the replica's report container is not running"
+                                fi
+                                exit 0
+                    volumes:
+                        - name: sql
+                          configMap:
+                              name: sql-drift-sql
+                              items:
+                                  - key: facts.sql
+                                    path: facts.sql

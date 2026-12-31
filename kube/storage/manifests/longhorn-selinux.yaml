@@ -1,0 +1,162 @@
+# #30: Longhorn volumes mount unlabeled_t, so every pod write is an AVC and the
+# flood drops real audit events. Talos labels CSI volumes through a context=
+# mount option, but libmount in the CSI plugin strips it: the image has no
+# /etc/selinux/config, so libselinux reports SELinux off. These hand the
+# plugin that file and give new RWO volumes the option. Both fail open.
+# RWX volumes are labelled by the plugin's nsmounter instead, at mount time.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: longhorn-csi-selinux-config
+    namespace: longhorn-system
+data:
+    config: |
+        SELINUX=permissive
+        SELINUXTYPE=targeted
+---
+# The DaemonSet belongs to longhorn-driver-deployer, which would undo an edit
+# to it, so the files go onto the pods as they are created. The nsmounter
+# replaces Longhorn's RWX mounter, whose mount ran where SELinux looks off
+# (longhorn-nsmounter.sh).
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+    name: longhorn-csi-selinux-config
+spec:
+    failurePolicy: Ignore
+    matchConstraints:
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: longhorn-system
+        objectSelector:
+            matchLabels:
+                app: longhorn-csi-plugin
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: [v1]
+              operations: [CREATE]
+              resources: [pods]
+    mutations:
+        - patchType: ApplyConfiguration
+          applyConfiguration:
+              expression: >-
+                  Object{
+                    spec: Object.spec{
+                      volumes: [Object.spec.volumes{
+                        name: "selinux-config",
+                        configMap: Object.spec.volumes.configMap{name: "longhorn-csi-selinux-config"}
+                      }, Object.spec.volumes{
+                        name: "nsmounter",
+                        configMap: Object.spec.volumes.configMap{name: "longhorn-csi-nsmounter", defaultMode: 493}
+                      }],
+                      containers: [Object.spec.containers{
+                        name: "longhorn-csi-plugin",
+                        volumeMounts: [Object.spec.containers.volumeMounts{
+                          name: "selinux-config",
+                          mountPath: "/etc/selinux/config",
+                          subPath: "config",
+                          readOnly: true
+                        }, Object.spec.containers.volumeMounts{
+                          name: "nsmounter",
+                          mountPath: "/usr/local/sbin/nsmounter",
+                          subPath: "nsmounter",
+                          readOnly: true
+                        }]
+                      }]
+                    }
+                  }
+---
+# An RWX volume is served by a share-manager pod that mounts the block device
+# itself, so ganesha reads and writes unlabeled_t (#35). share-manager takes
+# extra mount options through --mount, which longhorn-manager never sets, and
+# its libmount needs the same config file as the CSI plugin to keep context=.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+    name: longhorn-share-manager-selinux-context
+spec:
+    failurePolicy: Ignore
+    matchConstraints:
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: longhorn-system
+        objectSelector:
+            matchLabels:
+                longhorn.io/component: share-manager
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: [v1]
+              operations: [CREATE]
+              resources: [pods]
+    matchConditions:
+        - name: no-mount-option-yet
+          expression: >-
+              size(object.spec.containers) == 1 &&
+              !('--mount' in object.spec.containers[0].?args.orValue([]))
+    mutations:
+        # args is an atomic list, which an apply configuration would replace.
+        - patchType: JSONPatch
+          jsonPatch:
+              expression: >-
+                  [
+                    JSONPatch{op: "add", path: "/spec/volumes/-", value: Object.spec.volumes{
+                      name: "selinux-config",
+                      configMap: Object.spec.volumes.configMap{name: "longhorn-csi-selinux-config"}
+                    }},
+                    JSONPatch{op: "add", path: "/spec/containers/0/volumeMounts/-", value: Object.spec.containers.volumeMounts{
+                      name: "selinux-config",
+                      mountPath: "/etc/selinux/config",
+                      subPath: "config",
+                      readOnly: true
+                    }},
+                    JSONPatch{op: "add", path: "/spec/containers/0/args/-", value: "--mount"},
+                    JSONPatch{op: "add", path: "/spec/containers/0/args/-", value: "context=system_u:object_r:ephemeral_t:s0"}
+                  ]
+---
+# The default class is rendered by longhorn-manager from the chart, which has
+# no mountOptions, so the option goes on the PV the provisioner creates. RWX
+# volumes mount over NFS, where Longhorn ignores PV mountOptions; the
+# nsmounter labels those.
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+    name: longhorn-pv-selinux-context
+spec:
+    failurePolicy: Ignore
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['']
+              apiVersions: [v1]
+              operations: [CREATE]
+              resources: [persistentvolumes]
+    matchConditions:
+        - name: longhorn-filesystem-rwo
+          expression: >-
+              object.spec.?csi.driver.orValue('') == 'driver.longhorn.io' &&
+              object.spec.?volumeMode.orValue('Filesystem') == 'Filesystem' &&
+              !('ReadWriteMany' in object.spec.?accessModes.orValue([]))
+        - name: no-mount-options-yet
+          expression: size(object.spec.?mountOptions.orValue([])) == 0
+    mutations:
+        # mountOptions is an atomic list, which an apply configuration may
+        # not set; the conditions above make the add safe.
+        - patchType: JSONPatch
+          jsonPatch:
+              expression: >-
+                  [JSONPatch{op: "add", path: "/spec/mountOptions",
+                    value: ["context=system_u:object_r:ephemeral_t:s0"]}]
+---
+# Without read on PersistentVolumes the PV policy stays not-ready for
+# reporting, as nodes-proxy-grant did for ClusterRoles (rbac-read.yaml).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: kyverno:policies:read-persistentvolumes
+    labels:
+        rbac.kyverno.io/aggregate-to-admission-controller: 'true'
+        rbac.kyverno.io/aggregate-to-reports-controller: 'true'
+        rbac.kyverno.io/aggregate-to-background-controller: 'true'
+rules:
+    - apiGroups: ['']
+      resources: ['persistentvolumes']
+      verbs: ['get', 'list', 'watch']

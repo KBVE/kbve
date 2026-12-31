@@ -1,0 +1,73 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+    name: rabbitmq
+    namespace: rabbitmq-system
+    labels:
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: rabbitmq
+    podMetricsEndpoints:
+        - port: prometheus
+          path: /metrics/detailed
+          params:
+              family: [queue_consumer_count]
+          interval: 30s
+          metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: rabbitmq_detailed_queue_consumers
+                action: keep
+---
+# Tested by `moon run kube-policy:rabbitmq-alerts-test`.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: rabbitmq
+    namespace: rabbitmq-system
+    labels:
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: rabbitmq.clients
+          rules:
+              # The rows queue is auto-delete: without a consumer its series is gone,
+              # not 0. Each rows pod holds one consumer on it.
+              - alert: RabbitmqRowsConsumersLost
+                annotations:
+                    summary: 'rows is running but has lost its RabbitMQ consumer'
+                    description: |
+                        The rows.shutdown queue has {{ $value }} consumers, fewer than one
+                        for each rows pod asked for. rows stays Ready without the broker, so
+                        nothing else reports this. Read the
+                        "RabbitMQ" lines in the rows log, then the network policies in
+                        rabbitmq-system.
+                expr: |
+                    (
+                      sum(rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",queue=~"rows[.]shutdown[.][0-9]+"})
+                      or
+                      vector(0)
+                    )
+                    < sum(kube_deployment_spec_replicas{namespace=~"rows(-.+)?",deployment="rows"})
+                    and on()
+                    sum(up{job="rabbitmq-system/rabbitmq"}) > 0
+                for: 5m
+                labels:
+                    severity: warning
+              - alert: RabbitmqScrapeMissing
+                annotations:
+                    summary: 'Prometheus cannot read the RabbitMQ broker'
+                    description: |
+                        The broker should be running, but Prometheus has not read its metrics
+                        for 10 minutes. It is down, or port 15692 is closed to Prometheus.
+                        RabbitmqRowsConsumersLost cannot fire until this clears.
+                expr: |
+                    sum(kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}) > 0
+                    unless on()
+                    sum(up{job="rabbitmq-system/rabbitmq"}) > 0
+                for: 10m
+                labels:
+                    severity: warning

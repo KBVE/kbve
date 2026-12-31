@@ -1,0 +1,37 @@
+# Lets a job on the protected deploy runner start the VM before a windows job
+# queues behind it. Start only: stopping stays with the idle check, which knows
+# whether a build is running.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: gitlab-ci-vm-start
+    namespace: angelscript
+    labels:
+        app: angelscript
+        component: vm-runner
+rules:
+    - apiGroups: ['kubevirt.io']
+      resources: ['virtualmachines', 'virtualmachineinstances']
+      resourceNames: ['windows-builder']
+      verbs: ['get']
+    - apiGroups: ['subresources.kubevirt.io']
+      resources: ['virtualmachines/start']
+      resourceNames: ['windows-builder']
+      verbs: ['update']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: gitlab-ci-vm-start
+    namespace: angelscript
+    labels:
+        app: angelscript
+        component: vm-runner
+subjects:
+    - kind: ServiceAccount
+      name: gitlab-ci-vm-start
+      namespace: gitlab-ci
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: gitlab-ci-vm-start

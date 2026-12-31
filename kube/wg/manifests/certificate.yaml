@@ -1,0 +1,20 @@
+# The names of our own machines on the WireGuard network. DNS-01, because the
+# names point at 10.10.x.x and nothing public could answer an HTTP-01 check.
+#
+# Its key is copied onto every machine that serves (`moon run wg:cert`), so
+# nothing public may ever be served under wg.kbve.com.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+    name: wg-wildcard
+    namespace: wg
+    labels:
+        app.kubernetes.io/part-of: wg
+spec:
+    secretName: wg-wildcard-tls
+    dnsNames:
+        - '*.wg.kbve.com'
+    issuerRef:
+        name: letsencrypt-dns
+        kind: ClusterIssuer
+        group: cert-manager.io

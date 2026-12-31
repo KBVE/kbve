@@ -1,0 +1,28 @@
+# Minecraft on the shared public IP, so mc.kbve.com points at the edge and its
+# web routes on 443 resolve too.
+apiVersion: v1
+kind: Service
+metadata:
+    name: mc-velocity-lb
+    namespace: arc-runners
+    annotations:
+        lbipam.cilium.io/ips: '142.132.206.71'
+        lbipam.cilium.io/sharing-key: public-71
+        lbipam.cilium.io/sharing-cross-namespace: '*'
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/lb-pool: public
+        kbve.com/category: game-server
+        kbve.com/stack: agones
+        kbve.com/managed-by: argocd
+spec:
+    type: LoadBalancer
+    externalTrafficPolicy: Cluster
+    selector:
+        app: mc-velocity
+    ports:
+        - name: minecraft
+          port: 25565
+          targetPort: 25565
+          protocol: TCP

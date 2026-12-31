@@ -1,0 +1,102 @@
+# herbmail.com, served on its own.
+#
+# The Astro site that herbmail-api used to bundle, built from apps/herbmail and
+# served by the axum in apps/herbmail/server. herbmail-route sends everything
+# but /mail here; /mail goes to mail-service in the mail namespace, which is the
+# one API every surface that sends mail now shares.
+#
+# No Supabase env and no hook secret: it is a file server. Anything here that
+# needed a credential would mean the split had not actually happened.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: herbmail-web-deployment
+    namespace: herbmail
+    labels:
+        app: herbmail-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: herbmail-web
+    template:
+        metadata:
+            labels:
+                app: herbmail-web
+                version: '0.1.2'
+        spec:
+            # Rendered into this namespace by gitlab-registry-externalsecret.yaml;
+            # without it the pull fails as an anonymous 401, which reads like a
+            # missing image rather than a missing credential.
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: herbmail-web
+                  image: registry.gitlab.com/kbve/workspace/herbmail-web:0.1.36
+                  imagePullPolicy: Always
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 3
+                      periodSeconds: 10
+                  livenessProbe:
+                      # TCP, not /health: /health sits under the request limit, and a busy
+                      # pod must not be restarted for it.
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  # A file server, sized like one. herbmail-api's request was
+                  # dominated by the Supabase client and the mail relay, none of
+                  # which is here.
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: herbmail-web-service
+    namespace: herbmail
+    labels:
+        app: herbmail-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: herbmail-web
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

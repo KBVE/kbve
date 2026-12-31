@@ -1,0 +1,162 @@
+# /api/v1/{wallet,store,market,inventory,referral} and /referral for kbve.com,
+# read from the same secrets axum-kbve reads them from.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-wallet-deployment
+    namespace: kbve
+    labels:
+        app: kbve-wallet
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: kbve-wallet
+    template:
+        metadata:
+            labels:
+                app: kbve-wallet
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-wallet
+                  image: registry.gitlab.com/kbve/workspace/kbve-wallet:0.1.16
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      - name: SUPABASE_JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                      - name: WALLET_DATABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url
+                      - name: WALLET_DATABASE_URL_RO
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url-ro
+                      - name: KBVE_PG_RW_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url
+                      - name: KBVE_PG_RO_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url-ro
+                      - name: KBVE_PG_ANY_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url-any
+                      - name: KBVE_PG_CA_PEM_FILE
+                        value: /etc/ssl/pgca/ca.crt
+                      - name: VALKEY_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: valkey-auth
+                                key: valkey-password
+                      - name: KBVE_KV_URL
+                        value: redis://default:$(VALKEY_PASSWORD)@valkey.valkey.svc.cluster.local:6379/3
+                      - name: REFERRAL_HASH_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: referral-config
+                                key: hash-secret
+                                optional: true
+                      - name: REEL_BILLING_ENABLED
+                        value: 'true'
+                      - name: REEL_UPSTREAM_URL
+                        value: http://reel.reel.svc.cluster.local:8080
+                      - name: REEL_API_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: reel-config
+                                key: api-token
+                                optional: true
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  volumeMounts:
+                      - name: pg-ca
+                        mountPath: /etc/ssl/pgca
+                        readOnly: true
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: pg-ca
+                  secret:
+                      secretName: supabase-shared
+                      items:
+                          - key: db-ca-crt
+                            path: ca.crt
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-wallet-service
+    namespace: kbve
+    labels:
+        app: kbve-wallet
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-wallet
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

@@ -146,12 +146,11 @@ cp "$tmp/edited" "$tmp/tree/.prototools"
 expect 'no kubectl pin is no kubectl claim' 0 '^n/a   kubectl '
 
 copy_tree
-printf 'kubectl = "%s"\n' "$(sed -n 's/^ARG KUBECTL_VERSION=\(.*\)/\1/p' "$tmp/tree/services/kubectl/Dockerfile")" \
-    >>"$tmp/tree/.prototools"
 expect 'a kubectl pin the Dockerfile follows agrees' 0 '^ok    kubectl '
 
 copy_tree
-printf 'kubectl = "99.0.0"\n' >>"$tmp/tree/.prototools"
+sed 's/^kubectl = .*/kubectl = "99.0.0"/' "$tmp/tree/.prototools" >"$tmp/edited"
+cp "$tmp/edited" "$tmp/tree/.prototools"
 expect 'a kubectl pin the Dockerfile does not follow is drift' 1 '^DRIFT kubectl '
 
 [ "$failed" -eq 0 ] || exit 1
