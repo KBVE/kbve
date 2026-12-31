@@ -33,6 +33,7 @@ tools/docs-claims
 tools/errors
 tools/git-mirror
 tools/item-art
+tools/kube-policy
 tools/labels
 tools/protoc-gen-prost
 tools/release-watch

@@ -253,6 +253,7 @@
 		"kinetree",
 		"kong",
 		"kube",
+		"kube-policy",
 		"kubectl",
 		"kubectl-e2e",
 		"kubectl-rotator",
