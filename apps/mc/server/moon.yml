@@ -26,6 +26,12 @@ tasks:
         toolchains: ['rust']
         options:
             runFromWorkspaceRoot: true
+    format:
+        command: 'cargo fmt -p behavior_statetree -p mc_auth --check'
+        toolchains: ['rust']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
     image:
         command: 'docker build --platform linux/amd64 -f apps/mc/server/Dockerfile -t mc:dev .'
         toolchains: ['system']

@@ -3,6 +3,8 @@
 FROM rust:1.100.0-bookworm@sha256:ade39a710ef85f3506cffcfec3e8a24ba090badef1dff2fb798f71d878833fea AS rust-builder
 RUN apt-get update && apt-get install -y --no-install-recommends protobuf-compiler libprotobuf-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
+# .cargo/config.toml names another folder; the copy below uses this one.
+ENV CARGO_TARGET_DIR=/build/target
 COPY . .
 RUN cargo build --release --locked -p behavior_statetree -p mc_auth && \
     mkdir -p /out && cp target/release/libbehavior_statetree.so target/release/libmc_auth.so /out/
