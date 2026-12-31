@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://main.gd" id="1"]
+[ext_resource type="Script" path="res://company.gd" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_paint"]
+sky_top_color = Color(0.2, 0.36, 0.6, 1)
+sky_horizon_color = Color(0.72, 0.74, 0.72, 1)
+ground_horizon_color = Color(0.72, 0.74, 0.72, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_paint")
+
+[sub_resource type="Environment" id="air"]
+background_mode = 2
+sky = SubResource("sky")
+tonemap_mode = 3
+ssao_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.72, 0.74, 0.72, 1)
+fog_density = 0.002
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("air")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.8, 0.6, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Land" type="Land" parent="."]
+
+[node name="Link" type="ZoneLink" parent="."]
+
+[node name="Company" type="Node3D" parent="."]
+script = ExtResource("2")
+
+[node name="Eyes" type="Camera3D" parent="."]
+rotation_order = 2
+fov = 70.0
+
+[node name="Word" type="Label" parent="."]
+offset_left = 16.0
+offset_top = 12.0
