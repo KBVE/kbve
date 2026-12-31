@@ -24,8 +24,12 @@ services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
+tools/agentic
+tools/agy
 tools/backup
 tools/ci
+tools/claude
+tools/codex
 tools/commit
 tools/dashboard-feeds
 tools/devstack
@@ -35,6 +39,7 @@ tools/git-mirror
 tools/item-art
 tools/kube-policy
 tools/labels
+tools/openrouter
 tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
 tools/release-watch

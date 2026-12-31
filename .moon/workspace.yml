@@ -83,6 +83,16 @@ projects:
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
+        # The agent harness: worktrees, checks, draft pull requests, clean-up and
+        # the runner queue. A separate Python tool, not agent-issues above.
+        agentic: 'tools/agentic'
+
+        # Its four CLI clients: each hands a task to one engine through agentic.
+        agy: 'tools/agy'
+        claude: 'tools/claude'
+        codex: 'tools/codex'
+        openrouter: 'tools/openrouter'
+
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
 
