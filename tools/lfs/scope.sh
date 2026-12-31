@@ -5,9 +5,7 @@
 # assets, and each game's blobs live on its own Forgejo repo. So "pull the LFS
 # under this directory" is a loop over the remotes table, not a single pull.
 #
-# The loop it replaces named five games inline while the table listed eight, so
-# a build whose source_path covered cleanroom, herbmail or friendslop assets
-# pulled nothing for them and shipped ~130-byte pointer stubs into the image.
+# The remote table is the source of truth for the asset paths this loop checks.
 #
 # Reads:
 #   LFS_SCOPE       required, the path being built, e.g. apps/herbmail

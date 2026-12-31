@@ -1,32 +1,7 @@
-# Tracked binaries under a game's LFS prefix that carry no LFS filter.
-#
-# Two kinds of entry, and they are not the same thing:
-#
-#   meant to stay plain   vendored third-party payloads (Unity's NuGet DLLs
-#                         and their package icons, gdUnit4's bundled UI art),
-#                         tauri bundler icons, playwright screenshot
-#                         baselines, and the favicon/og/manifest icons an
-#                         astro site serves from public/. These are build
-#                         inputs read before any LFS hydrate runs; a pointer
-#                         stub here fails the build, not the asset.
-#                         ChuckRPG's public baked textures, font, and sim data
-#                         are also plain build inputs; its 3D models use LFS.
-#
-#   real gaps, unmigrated the rule for the game covers a narrower set of
-#                         extensions or a narrower root than the game
-#                         actually uses: arpg has .obj/.jpg models outside
-#                         its png/webp rule, herbmail keeps shader plates
-#                         under src/ rather than public/, rareicon's texture
-#                         rule pins Textures/Environment while the atlases
-#                         sit in StreamingAssets and Resources/Ocean, and
-#                         isometric's art is a level deeper than the
-#                         apps/arcade/*/assets glob reaches.
-#
-# Migrating the second kind is not a .gitattributes edit alone: renormalizing
-# writes pointers, and the blobs have to reach each game's Forgejo endpoint
-# first or every hydrate 404s. Do it per game, with the push, then drop the
-# lines here -- a baseline entry that stops matching fails the guard, so the
-# file cannot outlive the gap.
+# Existing direct Git blobs under LFS prefixes. Desktop icons and game build
+# inputs used before hydration stay plain. Arcade sprites and ARPG source art
+# need object transfer before they can be renormalized into LFS pointers. New
+# uncovered paths fail the guard, and stale entries must be removed.
 #
 # Regenerate after an intentional change: moon run guards:sync-lfs-baseline
 
@@ -70,8 +45,9 @@ apps/arcade/src/runner/sprites/parallax/07_Forest.png
 apps/arcade/src/runner/sprites/parallax/08_Forest.png
 apps/arcade/src/runner/sprites/parallax/09_Forest.png
 apps/arcade/src/runner/sprites/parallax/10_Sky.png
-apps/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
 apps/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
+apps/arpg/web/scripts/ship-src/idolknight.jpg
+apps/arpg/web/scripts/ship-src/idolknight_off.jpg
 apps/chuckrpg/game/public/textures/apples.png
 apps/chuckrpg/game/public/textures/bark.png
 apps/chuckrpg/game/public/textures/books.png
@@ -86,6 +62,18 @@ apps/chuckrpg/game/public/title.webp
 apps/chuckrpg/game/sim/src/valley.bin
 apps/chuckrpg/game/src/fonts/alagard.ttf
 apps/chuckrpg/game/zone/src/sources.bin
+apps/kbve/desktop/src-tauri/icons/128x128.png
+apps/kbve/desktop/src-tauri/icons/128x128@2x.png
+apps/kbve/desktop/src-tauri/icons/32x32.png
+apps/kbve/desktop/src-tauri/resources/handy.png
+apps/kbve/desktop/src-tauri/resources/recording.png
+apps/kbve/desktop/src-tauri/resources/transcribing.png
+apps/kbve/desktop/src-tauri/resources/tray_idle.png
+apps/kbve/desktop/src-tauri/resources/tray_idle_dark.png
+apps/kbve/desktop/src-tauri/resources/tray_recording.png
+apps/kbve/desktop/src-tauri/resources/tray_recording_dark.png
+apps/kbve/desktop/src-tauri/resources/tray_transcribing.png
+apps/kbve/desktop/src-tauri/resources/tray_transcribing_dark.png
 apps/rareicon/game/src/iso/rock_face.png
 apps/rareicon/game/src/iso/rocks.png
 apps/rareicon/game/src/ui/fonts/Lora.ttf
@@ -93,33 +81,8 @@ apps/rareicon/game/src/ui/fonts/PlayfairDisplay.ttf
 apps/rareicon/game/src/world/river_bed.png
 apps/rareicon/game/tools/relic-art/overrides/sigil-of-crossed-blades.png
 apps/rareicon/game/tools/relic-art/overrides/sigil-of-the-shade.png
-apps/rareicon/web/astro/public/apple-touch-icon.png
-apps/rareicon/web/astro/public/assets/icon/rareicon_low_res_256px.png
-apps/rareicon/web/astro/public/assets/screens/demonic-slime-720.webp
-apps/rareicon/web/astro/public/assets/screens/demonic-slime.png
-apps/rareicon/web/astro/public/assets/screens/rareford-gate-hero.webp
-apps/rareicon/web/astro/public/assets/screens/rareford-gate.png
-apps/rareicon/web/astro/public/assets/screens/rareford-portal-720.webp
-apps/rareicon/web/astro/public/assets/screens/rareford-portal.png
-apps/rareicon/web/astro/public/assets/screens/the-shop-720.webp
-apps/rareicon/web/astro/public/assets/screens/the-shop.png
-apps/rareicon/web/astro/public/assets/steam/rareicon_card_368x172.webp
-apps/rareicon/web/astro/public/assets/steam/rareicon_demo_icon.jpg
-apps/rareicon/web/astro/public/assets/steam/rareicon_library_header_920_x_430px.png
-apps/rareicon/web/astro/public/assets/steam/rareicon_library_header_920_x_430px.webp
-apps/rareicon/web/astro/public/icon-192.png
-apps/rareicon/web/astro/public/icon-512.png
-apps/rareicon/web/astro/public/og.png
 apps/rentearth/game/assets/fonts/ComicNeue-Bold.ttf
 apps/rentearth/game/assets/fonts/FiraMono-Medium.ttf
 apps/rentearth/game/assets/fonts/NotoSansDevanagari-Bold.ttf
 apps/rentearth/game/assets/fonts/NotoSansJP-Bold.ttf
 apps/rentearth/game/assets/fonts/Rajdhani-SemiBold.ttf
-apps/rentearth/web/astro/public/shots/city.jpg
-apps/rentearth/web/astro/public/shots/close.jpg
-apps/rentearth/web/astro/public/shots/coast.jpg
-apps/rentearth/web/astro/public/shots/flight.jpg
-apps/rentearth/web/astro/public/shots/hero.jpg
-apps/rentearth/web/astro/public/shots/social.jpg
-apps/rentearth/web/astro/public/shots/story.jpg
-apps/rentearth/web/astro/public/shots/what.jpg

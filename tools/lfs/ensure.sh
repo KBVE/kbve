@@ -116,18 +116,12 @@ if ! grep -q "^$include" "$listing"; then
 	exit 0
 fi
 
-# Where the objects live decides how they are authenticated. A url pointing at
-# a kbve host means Forgejo, which needs credentials GitHub's checkout never
-# supplied; anything else is GitHub-native and already authenticated.
+# Every LFS object lives on git.kbve.com and needs Forgejo credentials.
 #
-# Resolution is LFS_ENDPOINT, then the repo-root .lfsconfig -- deliberately NOT
-# the .lfsconfig sitting inside the project. Seven of those exist, each naming
-# a different Forgejo repo, and stock git-lfs ignores every one of them: it
-# reads lfs.url from the repo root only. They document intent and route no
-# traffic, so honouring one here would silently change which endpoint a pull
-# goes to. The root file names KBVE/rareicon, which is why a project whose
-# blobs live elsewhere has to pass LFS_ENDPOINT (ci-unreal-build reads the
-# project's own file and does exactly that).
+# Resolution is LFS_ENDPOINT, then the repo-root .lfsconfig. Stock git-lfs
+# ignores project-local .lfsconfig files, so callers with a separate asset
+# store pass their endpoint explicitly. The root config excludes all LFS
+# objects during checkout; the selected pull below clears that exclusion.
 raw_url="${LFS_ENDPOINT:-}"
 if [ -z "$raw_url" ] && [ -f .lfsconfig ]; then
 	raw_url=$(git config -f .lfsconfig lfs.url 2>/dev/null || true)
@@ -186,7 +180,7 @@ case "$raw_url" in
 	# Forgejo is single-replica, so a rollout or an LFS-store IO stall
 	# during the pull is a transient 503 rather than a real failure.
 	n=0
-	until git -c lfs.url="$auth_url" lfs pull --include="$pathspec"; do
+	until git -c lfs.url="$auth_url" -c lfs.fetchexclude= lfs pull --include="$pathspec"; do
 		n=$((n + 1))
 		[ "$n" -ge "$retries" ] &&
 			die "LFS pull from git.kbve.com failed after $n tries (transient 503/ingress hiccup — single-replica Forgejo rolled, or the LFS store stalled). Re-run the job."
@@ -195,13 +189,7 @@ case "$raw_url" in
 	done
 	;;
 *)
-	if [ "$dry" = "1" ]; then
-		echo "dry run: would pull $label from origin (github-native)"
-		exit 0
-	fi
-	echo "::notice::Pulling $label from origin (GitHub-native)"
-	lfs_install_local git
-	git lfs pull --include="$pathspec"
+	die "No git.kbve.com LFS endpoint configured for $label. Refusing to pull from the Git remote."
 	;;
 esac
 
