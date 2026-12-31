@@ -11,6 +11,10 @@
 # `requires` for a pin whose file is elsewhere but only means something beside
 # that tree. Once the path exists the pin is live, and a file that is missing
 # or no longer matches fails the tests instead of being skipped.
+#
+# `--source-root DIR` reads the pins that depend on kube (by `file` or
+# `requires`) from DIR, and the rest still from this checkout. A file missing
+# from the side that supplies it is an error there, not a skip.
 
 [[pin]]
 name = "argo-cd"
