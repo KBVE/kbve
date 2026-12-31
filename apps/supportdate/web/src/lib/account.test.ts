@@ -64,11 +64,11 @@ test('the sign-in form waits for its script', () => {
 		'utf8',
 	);
 	const markup = page.slice(0, page.indexOf('<script>'));
-	for (const form of markup.match(/<form [^>]*>/g)!)
+	for (const form of markup.match(/<form\b[^>]*>/g)!)
 		assert.match(form, /method="post"/);
-	const buttons = markup.match(/<button [^>]*>/g)!;
+	const buttons = markup.match(/<button\b[^>]*>/g)!;
 	assert.equal(buttons.length, 2);
-	for (const button of buttons) assert.match(button, / disabled>/);
+	for (const button of buttons) assert.match(button, /\bdisabled\b/);
 });
 
 test('an error in the return address is seen, in the fragment and in the query', () => {

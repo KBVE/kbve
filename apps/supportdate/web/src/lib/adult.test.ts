@@ -124,21 +124,19 @@ test('every page is behind the question, with or without the stylesheet', () => 
 		layout.indexOf('<head>'),
 		layout.indexOf('</head>'),
 	);
-	assert.ok(
-		head.includes('<style is:inline set:html={ADULT_STYLE} />') &&
-			head.includes('<script is:inline set:html={ADULT_HEAD} />'),
-	);
+	assert.match(head, /<style\b[^>]*set:html=\{ADULT_STYLE\}/);
+	assert.match(head, /<script\b[^>]*set:html=\{ADULT_HEAD\}/);
 	assert.match(
 		ADULT_STYLE,
 		/html:not\(\.adult\) body > :not\(\.gate\).*display: none !important/,
 	);
 	assert.match(layout, /<body>\s*<AgeGate \/>/);
-	assert.match(read('layouts/GameLayout.astro'), /<Layout /);
+	assert.match(read('layouts/GameLayout.astro'), /<Layout\b/);
 	const pages = readdirSync(new URL('pages/', src), {
 		recursive: true,
 		encoding: 'utf8',
 	}).filter((path) => /\.\w+$/.test(path));
 	assert.ok(pages.length >= 7);
 	for (const page of pages)
-		assert.match(read(`pages/${page}`), /<(Layout|GameLayout) /, page);
+		assert.match(read(`pages/${page}`), /<(Layout|GameLayout)\b/, page);
 });
