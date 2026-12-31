@@ -1,0 +1,36 @@
+name: Agentic macOS tests
+
+on:
+    pull_request:
+        branches: [dev]
+        paths:
+            - 'tools/agentic/**'
+            - 'tools/reclaim/**'
+            - '.github/workflows/agentic-macos.yml'
+    push:
+        branches: [dev, main]
+        paths:
+            - 'tools/agentic/**'
+            - 'tools/reclaim/**'
+            - '.github/workflows/agentic-macos.yml'
+    workflow_dispatch:
+
+permissions: {}
+
+jobs:
+    reclaim:
+        runs-on: macos-latest
+        timeout-minutes: 15
+        permissions:
+            contents: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: astral-sh/setup-uv@v7
+            - name: Test reclaim against live claims and locks
+              run: |
+                  test "$(uname -s)" = Darwin
+                  command -v git
+                  test -f tools/reclaim/reclaim.sh
+                  uv run --no-project --managed-python --python 3.14 python tools/agentic/test_claims.py Reclaim -v
