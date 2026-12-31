@@ -1,0 +1,29 @@
+# Lyra's footwork and fidgets: unarmed and rifle starts, stops, pivot and turns,
+# idle breaks, the rifle drawn, and talking and shifting on a bench.
+lyra_walk_start=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_Walk_Fwd_Start.FBX
+lyra_walk_stop=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_Walk_Fwd_Stop.FBX
+lyra_jog_start=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_Jog_Fwd_Start.FBX
+lyra_jog_stop=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_Jog_Fwd_Stop.FBX
+lyra_jog_pivot=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_Jog_Fwd_Pivot.FBX
+lyra_turn_90_l=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_TurnLeft_90.FBX
+lyra_turn_90_r=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_TurnRight_90.FBX
+lyra_turn_180_l=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_TurnLeft_180.FBX
+lyra_turn_180_r=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_TurnRight_180.FBX
+lyra_fidget=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_IdleBreak_Fidget.FBX
+lyra_scan=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Unarmed/MM_Unarmed_IdleBreak_Scan.FBX
+rifle_walk_start=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_Walk_Fwd_Start.FBX
+rifle_walk_stop=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_Walk_Fwd_Stop.FBX
+rifle_jog_start=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_Jog_Fwd_Start.FBX
+rifle_jog_stop=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_Jog_Fwd_Stop.FBX
+rifle_turn_90_l=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_TurnLeft_90.FBX
+rifle_turn_90_r=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_TurnRight_90.FBX
+rifle_turn_180_l=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_TurnLeft_180.FBX
+rifle_turn_180_r=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_TurnRight_180.FBX
+rifle_fidget=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_IdleBreak_Fidget.FBX
+rifle_scan=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Locomotion/Rifle/MM_Rifle_IdleBreak_Scan.FBX
+rifle_equip=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Actions/MM_Rifle_Equip.FBX
+bench_talk_l=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Interactions/Bench/int_sit_bench_sit_convo_L.FBX
+bench_talk_r=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Interactions/Bench/int_sit_bench_sit_convo_R.FBX
+bench_twitch_1=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Interactions/Bench/int_sit_bench_sit_idle_twitch_v1.FBX
+bench_twitch_2=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Interactions/Bench/int_sit_bench_sit_idle_twitch_v2.FBX
+bench_twitch_3=drive:lyra-starter-game/fbx/Game/Characters/Heroes/Mannequin/Animations/Interactions/Bench/int_sit_bench_sit_idle_twitch_v3.FBX

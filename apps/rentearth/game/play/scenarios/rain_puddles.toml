@@ -1,0 +1,38 @@
+# Rain on the city's deck from dry: the puddles start as nothing and
+# spread over the low spots across the four minutes they take to fill.
+
+[env]
+RENTEARTH_CITY_SPOT = "0,0"
+RENTEARTH_HOUR = "11"
+
+[[step]]
+press = "Enter"
+until = "state.screen == \"Playing\""
+within = 20
+
+[[step]]
+say = "dry"
+weather = "fair"
+for = 5
+shot = "dry"
+
+[[step]]
+say = "it starts to rain"
+weather = "rain"
+for = 5
+shot = "rain_5s"
+
+[[step]]
+say = "a minute in"
+for = 55
+shot = "rain_60s"
+
+[[step]]
+say = "two minutes in"
+for = 60
+shot = "rain_120s"
+
+[[step]]
+say = "four minutes in, full"
+for = 120
+shot = "rain_240s"

@@ -7,6 +7,7 @@ apps/discordsh/bot
 apps/geoatlas/
 apps/rareicon/game
 apps/rareicon/server
+apps/rentearth/game
 docker/
 docker/browser
 docker/godot

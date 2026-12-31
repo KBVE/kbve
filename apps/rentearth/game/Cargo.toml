@@ -1,0 +1,111 @@
+[package]
+name = "rentearth"
+authors = ["kbve", "h0lybyte"]
+version = "0.0.1"
+edition.workspace = true
+rust-version.workspace = true
+# Not the workspace MIT: RentEarth is proprietary, terms at https://kbve.com/legal/.
+license-file = "../LICENSE.md"
+repository.workspace = true
+description = "RentEarth: a low-poly 3D world with baked character cards, built on Bevy."
+publish = false
+
+[[bin]]
+name = "rentearth"
+path = "src/main.rs"
+
+# Gives the city's pieces their collision; see its header.
+[[bin]]
+name = "city_collision"
+path = "src/bin/city_collision.rs"
+
+# Bakes the city's opaque pieces into meshlet meshes; see its header.
+# Bakes the light the city's glows throw over its deck; see its header.
+[[bin]]
+name = "city_light"
+path = "src/bin/city_light.rs"
+
+# Bakes the starship's light by circuit; see its header.
+[[bin]]
+name = "ship_light"
+path = "src/bin/ship_light.rs"
+
+[[bin]]
+name = "city_meshlets"
+path = "src/bin/city_meshlets.rs"
+required-features = ["meshlet-bake"]
+
+[dependencies]
+# ktx2, zstd_rust and basis-universal: the city's maps are Basis UASTC KTX2,
+# transcoded to the GPU's compressed formats as they load. area_light_luts:
+# the scene's rect lights. webp: the story's sprites. bevy_audio: the
+# sound device, which the game's own mixer plays through.
+bevy = { workspace = true, features = ["3d", "bevy_audio", "jpeg", "keyboard", "mouse", "png", "ui_api", "ui_bevy_render", "webp", "ktx2", "zstd_rust", "basis-universal", "area_light_luts"] }
+# One small level of an emissive map read on the CPU (`places/glow`): bevy's
+# own transcode to plain pixels miscounts the levels' sizes.
+basis-universal = "0.3.1"
+ruzstd = "0.9.1"
+avian3d = { workspace = true, features = ["3d", "parry-f32", "parallel", "collider-from-mesh", "bevy_scene"] }
+bitflags = { workspace = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+dirs = { workspace = true }
+# npcdb, for the player's vitals.
+kbve-registry = { path = "../../../crates/kbve-registry", version = "0.1.0" }
+kbve-proto = { path = "../../../crates/kbve-proto", version = "0.1.0", features = ["json"] }
+prost = { workspace = true }
+# What the city was when a screenshot of it was framed.
+sha2 = { workspace = true }
+# The costs port's token.
+getrandom = { workspace = true }
+# Story scenes: the conversations walked, and their lines in other languages.
+bevy_quests = { path = "../../../crates/bevy_quests", version = "0.1.0" }
+bevy_kbve_dialogue = { path = "../../../crates/bevy_kbve_dialogue", version = "0.1.0", default-features = false, features = ["serde"] }
+kbve-i18n = { path = "../../../crates/kbve-i18n", version = "0.1.0", features = ["bevy"] }
+# The machine's own language, for the game's until one is picked.
+sys-locale = "0.3.2"
+# Where a letter ends: a Devanagari one is several chars.
+unicode-segmentation = "1.13.3"
+# The bag: items taking blocks of cells, as in Diablo.
+bevy_inventory = { path = "../../../crates/bevy_inventory", version = "0.1.0", default-features = false }
+bevy_skills = { path = "../../../crates/bevy_skills", version = "0.1.0", default-features = false }
+# Routes over a grid of the ground: A*, and a route pulled straight.
+bevy_pathfinder = { path = "../../../crates/bevy_pathfinder", version = "0.1.2" }
+# A navmesh of what is built, for ways from one floor to another: Recast's
+# mesh from the props' colliders, and polyanya's way over it.
+bevy_rerecast = { version = "0.6.1", default-features = false }
+avian_rerecast = "0.7.1"
+polyanya = "0.18"
+# The planet as a hex grid: which cell a place is in.
+hexglobe = { path = "../../../crates/hexglobe", version = "0.1.0" }
+
+[dev-dependencies]
+# That every letter a translation says is one the story's faces have.
+ttf-parser = "0.25.1"
+# The cloud shaders linked as bevy links them, and validated (`world/cloud_shaders`).
+wesl = { version = "0.6.0", features = ["naga-ext"] }
+naga = { version = "30", features = ["wgsl-in"] }
+
+[features]
+# A span round every system, which `costs` times: with RENTEARTH_COSTS set,
+# each system's own time is in the log and the profile.
+profile = ["bevy/trace", "bevy/debug"]
+# Bevy's virtual geometry (Nanite-like): dense static meshes broken into
+# GPU-culled clusters with seamless LOD, which the city's opaque pieces are
+# drawn as. Off by default: bevy_pbr 0.20.1's meshlet prepass and deferred
+# prepass bind the material at group 2, where its pipeline wants it at 3, so
+# every frame with a prepass (TAA has one) fails validation, and custom
+# materials stop drawing. Needs 64-bit texture atomics (RENTEARTH_DIAG=1
+# says) and MSAA off.
+meshlets = ["bevy/meshlet"]
+# Ray-traced lighting (`bevy_solari`), offered in Settings where the GPU has
+# ray queries. Off for web: WebGPU has none.
+solari = ["bevy/bevy_solari"]
+# The costs port also takes keys and serves the state, for `play/run.py`.
+drive = []
+# Building meshlet meshes, for `bin/city_meshlets` alone: the game loads
+# them already built.
+meshlet-bake = ["meshlets", "bevy/meshlet_processor"]
+
+[build-dependencies]
+kbve-i18n = { path = "../../../crates/kbve-i18n", version = "0.1.0" }

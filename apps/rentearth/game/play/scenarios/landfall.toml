@@ -1,0 +1,41 @@
+# Into Ochre's air on a course from home's side, then let go: the aim the
+# course held is handed back level, so it settles in the air.
+
+save = "near-ochre"
+
+[[step]]
+say = "play from the title"
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "aboard, out of the air short of Ochre"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "turn until Ochre is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"ochre\""
+within = 40
+
+[[step]]
+say = "set a course for it"
+press = "KeyC"
+expect = "state.course == \"ochre\""
+
+[[step]]
+say = "fly it into Ochre's air"
+hold = ["KeyW", "ShiftLeft"]
+until = "state.body == 1"
+within = 120
+let_go = false
+
+[[step]]
+say = "let go: it slows in the air, the course done"
+release = "all"
+until = "state.speed < 50"
+within = 60
+expect = ["state.out == false", "state.course == null", "state.clear_m < 20000"]
+shot = "settled"

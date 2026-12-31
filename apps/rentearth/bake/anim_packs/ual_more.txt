@@ -1,0 +1,41 @@
+# More of Quaternius's, retargeted in Unreal by export_fbx.sh: crawling, pushing,
+# lying down and up, a shambling walk for creatures, chores, fishing, farming,
+# punches, a kick, a roll, dodges, hits, driving, reading.
+crawl_down=fbx:crawl_down.fbx
+crawl_idle=fbx:crawl_idle.fbx
+crawl=fbx:crawl.fbx
+crawl_up=fbx:crawl_up.fbx
+push_start=fbx:push_start.fbx
+push=fbx:push.fbx
+push_stop=fbx:push_stop.fbx
+kip_up=fbx:kip_up.fbx
+lie_down=fbx:lie_down.fbx
+lie_up=fbx:lie_up.fbx
+shamble_idle=fbx:shamble_idle.fbx
+shamble=fbx:shamble.fbx
+shamble_run=fbx:shamble_run.fbx
+shamble_bite=fbx:shamble_bite.fbx
+shamble_scratch=fbx:shamble_scratch.fbx
+bandage=fbx:bandage.fbx
+eat=fbx:eat.fbx
+chest_open=fbx:chest_open.fbx
+lantern=fbx:lantern.fbx
+torch=fbx:torch.fbx
+harvest=fbx:harvest.fbx
+plant=fbx:plant.fbx
+water=fbx:water.fbx
+fish_cast=fbx:fish_cast.fbx
+fish_reel=fbx:fish_reel.fbx
+chop=fbx:chop.fbx
+jab=fbx:jab.fbx
+cross=fbx:cross.fbx
+kick=fbx:kick.fbx
+roll=fbx:roll.fbx
+dodge_left=fbx:dodge_left.fbx
+dodge_right=fbx:dodge_right.fbx
+hit_chest=fbx:hit_chest.fbx
+hit_head=fbx:hit_head.fbx
+hit_stomach=fbx:hit_stomach.fbx
+knocked_back=fbx:knocked_back.fbx
+drive=fbx:drive.fbx
+read=fbx:read.fbx

@@ -1,0 +1,15 @@
+# Bakes of a model other than the ones the game loads: trials, and the
+# per-sequence files from before a character was one .glb. The game's own
+# (the player, and Lucky, the ally) are kept, in LFS:
+# `git lfs pull -I 'apps/rentearth/game/assets/models/**'`.
+/assets/models/*
+!/assets/models/rentearth-technician/
+!/assets/models/rentearth-lucky/
+!/assets/models/smoke-grenade/
+!/assets/models/carriages.json
+# Card packs from before the cards were dropped; renders of the same character.
+/assets/cards/
+# Poly Haven textures are CC0 but large; bake/polyhaven.py fetches them.
+/assets/textures/
+# Bakes to be looked at in the museum before they replace the game's own.
+/assets/preview/

@@ -1,0 +1,69 @@
+# A berth taken out of the starship, and put back where the preview shows it
+# would go: held out of the bag over its empty mount, then clicked in.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = ["state.mode == \"OnFoot\"", "state.berthed"]
+
+[[step]]
+say = "by the fore berth"
+release = "all"
+ask = "/put?near=bed__sm_bed_01&x=0&y=0.3&z=1.8"
+for = 2
+
+[[step]]
+ask = "/face?near=bed__sm_bed_01"
+for = 2
+shot = "berth"
+
+[[step]]
+say = "its Refit window"
+ask = "/use?near=bed__sm_bed_01"
+for = 1
+
+[[step]]
+say = "taken out"
+click = "Out"
+until = "state.berthed == false"
+within = 10
+
+[[step]]
+press = "Escape"
+for = 1
+shot = "out"
+
+[[step]]
+say = "the bag opened"
+press = "KeyI"
+for = 1
+shot = "bag"
+
+[[step]]
+say = "the berth held"
+click = "Ship Berth"
+for = 1
+
+[[step]]
+say = "over its mount"
+ask = "/point?near=bed__sm_bed_01"
+until = "state.snapped == \"berth-fore\""
+within = 5
+
+[[step]]
+for = 1
+shot = "preview"
+
+[[step]]
+say = "and put in"
+click_near = "bed__sm_bed_01"
+until = "state.berthed"
+within = 5
+shot = "fitted"

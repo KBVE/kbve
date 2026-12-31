@@ -1,0 +1,54 @@
+{
+ "lyra": {
+  "project": "Lyra/Lyra.uproject",
+  "root": "/Game/Characters/Heroes/Mannequin/Animations",
+  "sequences": [
+   "Actions/MM_Dash_Backward",
+   "Actions/MM_Dash_Left",
+   "Actions/MM_Dash_Right",
+   "Actions/MM_Rifle_DryFire",
+   "Actions/MM_Rifle_GrenadeToss",
+   "Actions/MM_Rifle_Reload",
+   "Actions/MM_Rifle_Melee",
+   "Actions/MM_Pistol_Melee",
+   "Actions/MM_Shotgun_Melee",
+   "Actions/MM_HitReact_Front_Lgt_01",
+   "Actions/MM_HitReact_Front_Lgt_02",
+   "Actions/MM_HitReact_Front_Med_01",
+   "Actions/MM_HitReact_Front_Med_02",
+   "Actions/MM_HitReact_Front_Hvy_01",
+   "Actions/MM_HitReact_Back_Lgt_01",
+   "Actions/MM_HitReact_Back_Med_01",
+   "Actions/MM_HitReact_Left_Lgt_01",
+   "Actions/MM_HitReact_Left_Med_01",
+   "Actions/MM_HitReact_Right_Lgt_01",
+   "Actions/MM_HitReact_Right_Med_01",
+   "Locomotion/Rifle/MM_Rifle_Idle_ADS"
+  ]
+ },
+ "gasp": {
+  "project": "GameAnimationSample/GameAnimationSample.uproject",
+  "root": "/Game/Characters/UEFN_Mannequin/Animations",
+  "sequences": [
+   "Walk/M_Neutral_Walk_Start_F_Lfoot",
+   "Walk/M_Neutral_Walk_Stop_F_Lfoot",
+   "Walk/M_Neutral_Walk_Pivot_F_B_Lfoot",
+   "Run/M_Neutral_Run_Start_F_Lfoot",
+   "Run/M_Neutral_Run_Stop_F_Lfoot",
+   "Run/M_Neutral_Run_Pivot_F_B_Lfoot",
+   "Walk/M_Relaxed_Walk_Start_F_Lfoot",
+   "Walk/M_Relaxed_Walk_Stop_F_Lfoot",
+   "Idle/M_Neutral_Stand_Turn_090_L",
+   "Idle/M_Neutral_Stand_Turn_090_R",
+   "Idle/M_Neutral_Stand_Turn_180_L",
+   "Idle/M_Neutral_Stand_Turn_180_R",
+   "Traversal/Vault/M_Neutral_Traversal_Vault_1_0_run_F_Lfoot",
+   "Traversal/Hurdle/M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot",
+   "Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_stand_F_Lfoot",
+   "Ragdoll/M_ragdoll_getup_stand_F",
+   "Ragdoll/M_ragdoll_getup_stand_B",
+   "Ragdoll/M_ragdoll_getup_stand_L",
+   "Ragdoll/M_ragdoll_getup_stand_R"
+  ]
+ }
+}

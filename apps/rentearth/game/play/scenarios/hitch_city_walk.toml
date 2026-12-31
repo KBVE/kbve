@@ -1,0 +1,18 @@
+# A walk down a city street at a run.
+
+profile = true
+
+[env]
+RENTEARTH_CITY_SPOT = "350,-392"
+RENTEARTH_YAW = "0"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "run down the street"
+hold = ["KeyW", "ShiftLeft"]
+for = 45
+shot = "walk"

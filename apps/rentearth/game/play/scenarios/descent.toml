@@ -1,0 +1,40 @@
+# Dived out of space onto home: braked all the way down by how far it has to
+# go, glowing as it comes into the air fast, and set down at a touch.
+
+save = "over-home"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "out over home"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "dive into the air, never faster than it can brake from"
+hold = ["ControlLeft", "ShiftLeft"]
+until = "state.out == false"
+within = 30
+let_go = false
+expect = "state.speed < 8000"
+shot = "into_the_air"
+
+[[step]]
+say = "down through it"
+until = "state.clear_m < 3000"
+within = 30
+let_go = false
+expect = "state.speed < 3000"
+
+[[step]]
+say = "set down at a touch"
+until = "state.clear_m < 1"
+within = 30
+expect = "state.speed < 20"
+
+[[step]]
+release = "all"
+for = 1

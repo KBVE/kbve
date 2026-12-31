@@ -1,0 +1,19 @@
+# A save kept on the station: the game opens on Meridian's pads by the
+# cantina, the starship parked across them and the player at its helm, the
+# setting up behind the loading screen.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+expect = ["state.out", "state.seated", "state.aboard == false", "state.mode == \"Seated\""]
+shot = "helm"
+
+[[step]]
+say = "up and back toward the ramp"
+hold = "KeyS"
+for = 10
+expect = "state.mode == \"OnFoot\""
+shot = "aboard"

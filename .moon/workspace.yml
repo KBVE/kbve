@@ -163,6 +163,7 @@ projects:
         rareicon: 'apps/rareicon/game'
         rareicon-server: 'apps/rareicon/server'
         rareicon-web: 'apps/rareicon/web'
+        rentearth: 'apps/rentearth/game'
         rentearth-web: 'apps/rentearth/web'
         supportdate: 'apps/supportdate'
 

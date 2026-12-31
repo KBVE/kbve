@@ -1,0 +1,54 @@
+# Out of the air, flown by hand, the starship turns on all its axes: the up
+# arrow takes it right round a loop, Q right round a roll, and the eye rides
+# behind it all the way.
+
+save = "over-ochre"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "taken up out over Ochre, turned on all its axes"
+until = ["state.out", "state.free"]
+within = 120
+
+[[step]]
+say = "pull up over the top: upside down"
+hold = "ArrowUp"
+until = "state.upright < -0.9"
+within = 10
+let_go = false
+shot = "looping"
+
+[[step]]
+say = "and on round, upright again"
+until = "state.upright > 0.9"
+within = 10
+
+[[step]]
+say = "roll over onto its back"
+release = "all"
+hold = "KeyQ"
+until = "state.upright < -0.9"
+within = 10
+let_go = false
+shot = "rolled"
+
+[[step]]
+say = "and on round, upright again"
+until = "state.upright > 0.9"
+within = 10
+
+[[step]]
+say = "set a course: the nose goes back to its course's way"
+release = "all"
+hold = "KeyD"
+until = "state.ahead == \"home\""
+within = 40
+
+[[step]]
+press = "KeyC"
+for = 3
+expect = ["state.course == \"home\"", "state.free == false", "state.out"]

@@ -1,0 +1,18 @@
+# A save kept on the station seen from above it through the framing eye (Z):
+# its pads, the grown ones and the starship berthed on one.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+press = "KeyZ"
+for = 1
+
+[[step]]
+ask = "/eye?y=420&pitch=-89"
+for = 2
+shot = "top"

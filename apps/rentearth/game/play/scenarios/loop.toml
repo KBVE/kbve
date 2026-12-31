@@ -1,0 +1,121 @@
+# Out of home's air to the station on a course, on to Ochre, down onto its
+# land, back out and home again: home's things are put away while gone and
+# back after.
+
+save = "over-home"
+
+[[step]]
+say = "play from the title"
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "aboard the starship, launched and taken up to where the save has it"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "out of the air at the controls"
+expect = ["state.aboard", "state.out", "state.body == 0"]
+shot = "out"
+
+[[step]]
+say = "turn until the station is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"station\""
+within = 40
+
+[[step]]
+say = "set a course for it"
+press = "KeyC"
+expect = "state.course == \"station\""
+
+[[step]]
+say = "the drive lights with the course"
+expect = "state.drive"
+
+[[step]]
+say = "hands off, it is flown to the station"
+release = "all"
+until = "state.docked"
+within = 300
+
+[[step]]
+say = "by the station, the course done and the drive dropped out"
+release = "all"
+for = 3
+expect = ["state.course == null", "state.drive == false"]
+shot = "station"
+
+[[step]]
+say = "climb away from it"
+hold = ["Space", "ShiftLeft"]
+until = "state.docked == false"
+within = 60
+
+[[step]]
+say = "turn until Ochre is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"ochre\""
+within = 40
+
+[[step]]
+say = "set a course for it"
+press = "KeyC"
+expect = "state.course == \"ochre\""
+
+[[step]]
+say = "the drive lights with the course"
+expect = "state.drive"
+
+[[step]]
+say = "fly it into Ochre's air"
+hold = ["KeyW", "ShiftLeft"]
+until = "state.body == 1"
+within = 420
+let_go = false
+
+[[step]]
+say = "down into its air"
+release = "all"
+hold = "ControlLeft"
+until = "state.out == false"
+within = 60
+
+[[step]]
+say = "on Ochre, home put away"
+expect = ["state.out == false", "state.stowed > 0"]
+for = 3
+shot = "ochre"
+
+[[step]]
+say = "climb out of Ochre's air"
+hold = ["Space", "ShiftLeft"]
+until = "state.out"
+within = 180
+
+[[step]]
+say = "turn until home is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"home\""
+within = 40
+
+[[step]]
+say = "set a course home"
+press = "KeyC"
+expect = "state.course == \"home\""
+
+[[step]]
+say = "fly it home"
+hold = ["KeyW", "ShiftLeft"]
+until = ["state.body == 0", "state.out == false"]
+within = 420
+let_go = false
+
+[[step]]
+say = "home as it was left"
+release = "all"
+for = 3
+expect = ["state.stowed == 0", "state.course == null"]
+shot = "home"

@@ -1,0 +1,13 @@
+{
+  "about": "Which of the pack's base materials behaves as which surface effect (bake/surfaces_to_game.py). A base material not listed is drawn as baked.",
+  "families": {
+    "M_hologram": "hologram",
+    "M_emissive_02": "panning_glow",
+    "M_Master_kit_detail_OP": "flutter",
+    "M_grass": "grass_wind",
+    "M_master_vegetation": "grass_wind"
+  },
+  "instances": {
+    "MI_flag_2": "banner"
+  }
+}

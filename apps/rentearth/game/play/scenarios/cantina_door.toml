@@ -1,0 +1,34 @@
+# Off the starship berthed on Meridian to outside the cantina, along its
+# wall from the door, then in: the drone, walled off outside, comes round
+# by the door, which opens for it, and is back at the shoulder inside.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "outside, along the wall from the door, the drone at the shoulder"
+release = "all"
+ask = "/put?near=door__sm_door_frame&x=-3.4&y=0.3&z=-5"
+for = 6
+expect = ["state.drone_m < 4", "state.under.piece == \"floor__sm_floor\""]
+
+[[step]]
+say = "inside, the wall between"
+ask = "/put?near=table__sm_round_table&x=0.95&y=0.3&z=0.95"
+for = 1
+expect = "state.drone_m > 8"
+
+[[step]]
+say = "the drone comes round by the door"
+until = "state.drone_m < 4"
+within = 30
+shot = "inside"
