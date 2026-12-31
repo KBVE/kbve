@@ -65,18 +65,6 @@ spec:
                             kind: Gateway
                             group: gateway.networking.k8s.io
 
-            # --- Solver 5: CRYPTOTHRONE.COM domains ---
-            - selector:
-                  dnsZones:
-                      - cryptothrone.com
-              http01:
-                  gatewayHTTPRoute:
-                      parentRefs:
-                          - name: kbve-gateway
-                            namespace: kbve
-                            kind: Gateway
-                            group: gateway.networking.k8s.io
-
             # --- Solver 6: CHUCKRPG.COM domains ---
             - selector:
                   dnsZones:

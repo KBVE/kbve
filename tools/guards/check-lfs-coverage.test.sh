@@ -27,7 +27,6 @@ expect lfs apps/friendslop/godot-friendslop/assets/props/crate.glb
 expect lfs apps/friendslop/godot-rewrite/assets/props/crate.glb
 expect lfs apps/herbmail/game/public/models/gem.glb
 expect lfs apps/herbmail/game-herbmail/public/models/gem.glb
-expect lfs apps/cryptothrone/web-cryptothrone/public/assets/tiles/grass.png
 expect lfs apps/arpg/web-arpg/public/assets/arcade/arpg/sprites/hero.png
 
 expect unspecified unreal/KBVEROWS/Source/ThirdParty/lib/libkbve.a

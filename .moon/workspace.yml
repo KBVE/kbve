@@ -14,7 +14,7 @@ $schema: 'https://moonrepo.dev/schemas/workspace.json'
 #   apps/kbve/web, apps/arpg/server -- so covering them takes
 #   globs two to four segments deep, and those match four directory basenames
 #   that repeat: kbve, relay, server, web. 'apps/*/*/*' alone fails the graph
-#   outright on apps/agones/{arpg,cryptothrone}/server. A glob would also pull
+#   outright on apps/agones/arpg/server. A glob would also pull
 #   in every project that has not been ported yet, as an empty task-less entry
 #   that turns up in `moon check --all`.
 #
@@ -174,11 +174,9 @@ projects:
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
-        astro-cryptothrone: 'apps/cryptothrone/web'
         rareicon-web: 'apps/rareicon/web'
 
         # Browser suites for those sites
-        astro-cryptothrone-e2e: 'apps/cryptothrone/web/e2e'
         irc-e2e: 'services/chat/e2e'
 
         # A site and its own suite in one project
@@ -252,10 +250,8 @@ projects:
         agones-factorio-relay: 'apps/agones/factorio/relay'
         agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
-        axum-cryptothrone: 'apps/cryptothrone/api'
         kbve-web: 'apps/kbve/web'
         axum-rentearth: 'apps/rentearth/axum-rentearth'
-        cryptothrone-server: 'apps/cryptothrone/gameserver'
         discordsh-bot: 'apps/discordsh/bot'
         factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
@@ -349,7 +345,6 @@ projects:
         cityvote: 'apps/cityvote'
         postgres-meta: 'services/postgres-meta'
         chuckrpg: 'apps/chuckrpg'
-        cryptothrone: 'apps/cryptothrone'
         discordsh: 'apps/discordsh'
         herbmail: 'apps/herbmail'
         memesh: 'apps/memesh'
@@ -357,7 +352,6 @@ projects:
         # Game clients and engines
         agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
         kbve-react-native: 'apps/kbve/kbve-react-native'
-        unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'
 
         # Remaining

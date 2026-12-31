@@ -4,7 +4,7 @@
  *
  * Unlike every other gen-*-data.mjs this one emits no canonical registry. The
  * English name and description of an ability stay inline on `npc.NpcAbility`
- * inside npcdb, where rareicon (Unity), cryptothrone, the arpg Rust server and
+ * inside npcdb, where the arpg Rust server and
  * friendslop already read them; nothing about their wire shape changes. What is
  * shared here is only the translation, because a handful of abilities are reused
  * across dozens of creatures:
@@ -29,7 +29,6 @@
  *
  * Outputs:
  *   packages/data/codegen/generated/abilitydb.<locale>.json|.binpb
- *   apps/rareicon/unity/Assets/StreamingAssets/abilitydb.<locale>.json|.binpb
  *   apps/friendslop/godot-friendslop/assets/abilitydb/abilitydb.<locale>.json|.binpb
  *
  * Usage:
@@ -168,13 +167,6 @@ function main() {
 
 	const targets = [
 		{ name: 'generated', dir: generatedDir },
-		{
-			name: 'rareicon',
-			dir: resolve(
-				repoRoot,
-				'apps/rareicon/unity/Assets/StreamingAssets',
-			),
-		},
 		{
 			name: 'friendslop',
 			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/abilitydb'),

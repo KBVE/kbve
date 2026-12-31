@@ -80,7 +80,6 @@ moon query projects            # what is in the graph
 | **herbmail**     | [herbmail.com](https://herbmail.com)         | Astro + Axum, PSX-style R3F game     |
 | **discordsh**    | [discord.sh](https://discord.sh)             | Astro + Axum + Discord bot           |
 | **rareicon**     | [rareicon.com](https://rareicon.com)         | Astro + Unreal + Unity DOTS          |
-| **cryptothrone** | [cryptothrone.com](https://cryptothrone.com) | Bevy isometric ARPG, WASM + Agones   |
 | **chuckrpg**     | [chuckrpg.com](https://chuckrpg.com)         | Unreal MMO + Tauri launcher          |
 | **irc**          | [chat.kbve.com](https://chat.kbve.com)       | Astro + Rust gateway over NATS       |
 | **memes**        | [meme.sh](https://meme.sh)                   | Astro + Axum                         |

@@ -204,7 +204,6 @@ check_item "irc-gateway"   docker   "services/chat/Cargo.toml"             cargo
 check_item "discordsh"     docker   "apps/discordsh/web/server/Cargo.toml" cargo  "apps/discordsh/version.toml"       "ghcr"         "kbve/discordsh-web"
 check_item "mc"            docker   "apps/mc/plugins/kbve-mc-plugin/Cargo.toml"    cargo  "apps/mc/version.toml"              "ghcr"         "kbve/mc"
 check_item "edge"          docker   "services/functions/deno/version.toml"                  toml   "services/functions/deno/version.toml"       "ghcr"         "kbve/edge"
-check_item "cryptothrone"  docker   "apps/cryptothrone/api/Cargo.toml" cargo "apps/cryptothrone/version.toml"    "ghcr"         "kbve/cryptothrone"
 check_item "kilobase"      docker   ""                                             cargo  ""                                  ""             ""
 
 echo ""

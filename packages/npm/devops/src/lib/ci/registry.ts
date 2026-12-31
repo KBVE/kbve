@@ -130,19 +130,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		tags: ['docker', 'serverless'],
 	},
 	{
-		key: 'cryptothrone',
-		name: 'CryptoThrone',
-		pipeline: 'docker',
-		app_name: 'cryptothrone',
-		test_framework: 'rust',
-		description: 'King of the Hill game',
-		source_path: 'apps/cryptothrone',
-		author: 'h0lybyte',
-		license: 'KBVE',
-		status: 'active',
-		tags: ['docker', 'gaming'],
-	},
-	{
 		key: 'kilobase',
 		name: 'Kilobase',
 		pipeline: 'docker',
@@ -171,23 +158,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		license: 'KBVE',
 		status: 'active',
 		tags: ['docker', 'gaming'],
-	},
-	{
-		key: 'cryptothrone_server',
-		name: 'CryptoThrone Server',
-		pipeline: 'docker',
-		app_name: 'cryptothrone-server',
-		test_framework: 'rust',
-		description:
-			'CryptoThrone authoritative grid game server (axum + simgrid bevy sim)',
-		source_path: 'apps/cryptothrone/gameserver',
-		version_toml: 'apps/cryptothrone/gameserver/version.toml',
-		runner: 'arc-runner-set',
-		image: 'kbve/cryptothrone-server',
-		author: 'h0lybyte',
-		license: 'MIT',
-		status: 'beta',
-		tags: ['docker', 'game-server', 'cryptothrone'],
 	},
 
 	{

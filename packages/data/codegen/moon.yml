@@ -41,67 +41,11 @@ tasks:
             ]
         options:
             runFromWorkspaceRoot: true
-    sync-tilemaps:
-        script: 'node packages/data/codegen/gen-tilemaps.mjs'
-        inputs:
-            [
-                '/packages/data/codegen/gen-tilemaps.mjs',
-                '/packages/data/codegen/maps/*.json',
-            ]
-        outputs:
-            [
-                '/apps/cryptothrone/web/public/assets/map/cloud_city.tilemap.json',
-                '/apps/cryptothrone/gameserver/assets/cloud_city.tilemap.json',
-            ]
-        options:
-            runFromWorkspaceRoot: true
-    sync-tiles:
-        script: 'node packages/data/codegen/gen-tile-slices.mjs'
-        inputs:
-            [
-                '/packages/data/codegen/gen-tile-slices.mjs',
-                '/packages/data/codegen/tiles/tiles.manifest.json',
-                '/apps/cryptothrone/web/public/assets/map/cloud_tileset.png',
-            ]
-        outputs: ['/apps/kbve/web/public/assets/tiledb', '/docs/tiledb']
-        options:
-            runFromWorkspaceRoot: true
     sync-tiledb:
         script: 'node packages/data/codegen/gen-tiledb-data.mjs'
         inputs:
             ['/packages/data/codegen/gen-tiledb-data.mjs', '/docs/tiledb/*.mdx']
         outputs: ['/packages/data/codegen/generated/tiledb-data.json']
-        options:
-            runFromWorkspaceRoot: true
-    sync-palettes:
-        script: 'node packages/data/codegen/gen-palette-atlas.mjs'
-        inputs:
-            [
-                '/packages/data/codegen/gen-palette-atlas.mjs',
-                '/packages/data/codegen/palettes/*.json',
-                '/packages/data/codegen/generated/tiledb-data.json',
-                '/apps/kbve/web/public/assets/tiledb',
-            ]
-        outputs:
-            [
-                '/apps/cryptothrone/web/public/assets/map/palettes',
-                '/apps/cryptothrone/web/src/components/game/data/palettes',
-            ]
-        options:
-            runFromWorkspaceRoot: true
-    # One owner for the Unity Generated/Proto folder. The content generators
-    # used to each run protoc into it, which is how Unity ended up parsing one
-    # schema's bytes with another schema's classes; only a step that knows every
-    # closure can tell a class still in use from one a moved schema left behind.
-    sync-unity-proto:
-        script: 'node packages/data/codegen/sync-unity-proto.mjs'
-        inputs:
-            [
-                '/packages/data/codegen/sync-unity-proto.mjs',
-                '/packages/data/codegen/lib/csharp-sync.mjs',
-                '/packages/proto/kbve/**/*.proto',
-            ]
-        outputs: ['/apps/rareicon/unity/Assets/_RareIcon/Generated/Proto']
         options:
             runFromWorkspaceRoot: true
     sync-mapdb:
@@ -116,8 +60,6 @@ tasks:
             [
                 '/packages/data/codegen/generated/mapdb-data.json',
                 '/packages/data/codegen/generated/mapdb-data.binpb',
-                '/apps/rareicon/unity/Assets/StreamingAssets/mapdb.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/mapdb.binpb',
                 '/apps/discordsh/bot/data/mapdb.json',
             ]
         options:
@@ -168,8 +110,6 @@ tasks:
                 '/packages/data/codegen/generated/itemdb-data.json',
                 '/packages/data/codegen/generated/itemdb-data.binpb',
                 '/packages/data/codegen/generated/itemdb.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/itemdb.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/itemdb.binpb',
             ]
         options:
             runFromWorkspaceRoot: true
@@ -191,7 +131,6 @@ tasks:
                 '/packages/data/codegen/generated/professiondb-data.binpb',
                 '/packages/data/codegen/generated/professiondb-runtime.json',
                 '/packages/data/codegen/generated/xref-index.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/professiondb-runtime.json',
             ]
         options:
             runFromWorkspaceRoot: true
@@ -207,8 +146,6 @@ tasks:
             [
                 '/packages/data/codegen/generated/questdb-data.json',
                 '/packages/data/codegen/generated/questdb-data.binpb',
-                '/apps/rareicon/unity/Assets/StreamingAssets/questdb.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/questdb.binpb',
             ]
         options:
             runFromWorkspaceRoot: true
@@ -225,8 +162,6 @@ tasks:
             [
                 '/packages/data/codegen/generated/npcdb-data.json',
                 '/packages/data/codegen/generated/npcdb-data.binpb',
-                '/apps/rareicon/unity/Assets/StreamingAssets/npcdb.json',
-                '/apps/rareicon/unity/Assets/StreamingAssets/npcdb.binpb',
             ]
         options:
             runFromWorkspaceRoot: true
@@ -274,24 +209,8 @@ tasks:
             ]
         outputs:
             [
-                '/apps/rareicon/unity/Assets/StreamingAssets/itemdb-atlas.png',
-                '/apps/rareicon/unity/Assets/_RareIcon/Scripts/ECS/DB/Items/Data/ItemSpriteAtlas.Generated.cs',
-                '/apps/cryptothrone/web/public/assets/items/itemdb-atlas.png',
-                '/apps/cryptothrone/web/src/components/game/data/itemAtlas.generated.ts',
-            ]
-        options:
-            runFromWorkspaceRoot: true
-    sync-hextile-atlas:
-        script: 'node packages/data/codegen/gen-hextile-atlas.mjs'
-        inputs:
-            [
-                '/apps/rareicon/unity/Assets/_RareIcon/Textures/Environment/**/*.png',
-                '/packages/data/codegen/gen-hextile-atlas.mjs',
-            ]
-        outputs:
-            [
-                '/apps/rareicon/unity/Assets/StreamingAssets/hextile-atlas.png',
-                '/apps/rareicon/unity/Assets/_RareIcon/Scripts/ECS/Hex/HexTileAtlas.Generated.cs',
+                '/apps/arpg/web/public/assets/items/itemdb-atlas.png',
+                '/apps/arpg/web/src/game/entities/itemAtlas.generated.ts',
             ]
         options:
             runFromWorkspaceRoot: true
