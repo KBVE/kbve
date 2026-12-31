@@ -46,9 +46,9 @@ Actions it runs `install-tools.sh`, which downloads them (Linux x86-64) and chec
 archive against a pinned sha256. Helm and kustomize are the versions Argo's repo server
 runs, kyverno the cluster's: change a version together with its sum.
 
-The alert tests, `cloudflare-ranges-live` and `api-versions` are run by hand
-(`runInCI: false`). GitLab ran the live check daily from a schedule; nothing schedules it on
-GitHub.
+The alert tests and `api-versions` are run by hand (`runInCI: false`).
+`cloudflare-ranges-live` can also be run by hand; GitHub's `cloudflare-ranges.yml` runs the
+live check daily from the default branch. Without a kube tree, it checks only the copies in code.
 
 ## Environment
 

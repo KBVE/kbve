@@ -1,7 +1,7 @@
 pub mod triangle;
 
 #[cfg(feature = "bevy")]
-pub mod bevy;
+pub mod bevy_host;
 
 #[derive(Clone, Copy, Debug)]
 pub struct InputEvent {

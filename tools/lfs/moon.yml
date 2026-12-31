@@ -15,7 +15,7 @@ tasks:
         # arrive as pointer stubs. This materializes one game's prefix against
         # one game's endpoint:
         #
-        #   LFS_GAME=chuck moon run lfs-tools:hydrate
+        #   LFS_GAME=arcade moon run lfs-tools:hydrate
         #
         # The game comes in as LFS_GAME rather than a positional: moon appends
         # `--` args after the script, which would land the name after the

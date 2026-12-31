@@ -25,6 +25,10 @@ buildkit_pins() {
     sed -n 's|^[^#]*moby/buildkit:v\([0-9.]*\).*|\1|p' "$1" | sort -u | xargs
 }
 
+buildkit_client_pin() {
+    sed -n 's/^ARG BUILDKIT_VERSION=\([0-9][0-9.]*\)[[:space:]]*$/\1/p' "$1" | sort -u | xargs
+}
+
 # The `version:` under a top-level key in .moon/toolchains.yml.
 toolchain_pin() {
     awk -v k="$1:" '
@@ -91,11 +95,11 @@ else
 fi
 
 # the cluster's buildkitd <-> the buildctl every image job runs
-if [ -f kube/buildkit/manifests/buildkitd.yaml ] && [ -f .gitlab/ci/templates.yml ]; then
+if [ -f kube/buildkit/manifests/buildkitd.yaml ] && [ -f docker/runner/Dockerfile ]; then
     check buildkit "$(buildkit_pins kube/buildkit/manifests/buildkitd.yaml)" buildkitd.yaml \
-        "$(buildkit_pins .gitlab/ci/templates.yml)" .gitlab/ci/templates.yml
+        "$(buildkit_client_pin docker/runner/Dockerfile)" docker/runner/Dockerfile
 else
-    absent buildkit 'kube/buildkit/manifests/buildkitd.yaml or .gitlab/ci/templates.yml is not in this tree'
+    absent buildkit 'kube/buildkit/manifests/buildkitd.yaml or docker/runner/Dockerfile is not in this tree'
 fi
 
 [ "$fail" -eq 0 ] || { echo "check-drift: pins disagree -- see above." >&2; exit 1; }

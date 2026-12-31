@@ -7,31 +7,6 @@ language: 'javascript'
 stack: 'infrastructure'
 
 tasks:
-    test:
-        command: 'node --test palworld/*.test.mjs'
-        inputs: ['palworld/*.mjs']
-
-    gen-palworld-shops:
-        script: 'node palworld/validate-palworld-shops.mjs && node palworld/generate-palworld-shops.mjs'
-        inputs:
-            [
-                '/docs/palworld/palshop/*.mdx',
-                'palworld/generate-palworld-shops.mjs',
-                'palworld/validate-palworld-shops.mjs',
-            ]
-        outputs:
-            [
-                '/apps/agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
-            ]
-    gen-palworld-shops-check:
-        script: 'node palworld/validate-palworld-shops.mjs && node palworld/generate-palworld-shops.mjs --check'
-        inputs:
-            [
-                '/docs/palworld/palshop/*.mdx',
-                'palworld/generate-palworld-shops.mjs',
-                'palworld/validate-palworld-shops.mjs',
-                '/apps/agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
-            ]
     gen-dungeon:
         script: 'python3 packages/data/codegen/gen_dungeon.py'
         inputs: ['/packages/data/codegen/gen_dungeon.py']
@@ -180,7 +155,6 @@ tasks:
                 '/packages/data/codegen/generated/abilitydb.es.binpb',
                 '/packages/data/codegen/generated/abilitydb.ja.json',
                 '/packages/data/codegen/generated/abilitydb.ja.binpb',
-                '/apps/friendslop/godot-friendslop/assets/abilitydb',
             ]
         options:
             runFromWorkspaceRoot: true

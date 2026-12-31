@@ -1,9 +1,8 @@
 #!/bin/sh
 # Runs check-drift.sh on a copy of the files it reads, with the rust and
 # buildkit pins agreeing and then broken one way at a time. A file this
-# repository does not have (no kube/, no .gitlab/, no ci.yml beside the deno
-# function) gets a stand-in that agrees with the pins, so the claims it carries
-# are exercised whether or not the real file is in the tree.
+# repository does not have gets a stand-in that agrees with the pins, so the
+# claims it carries are exercised whether or not the real file is in the tree.
 set -eu
 
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
@@ -12,7 +11,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 daemon=kube/buildkit/manifests/buildkitd.yaml
-client=.gitlab/ci/templates.yml
+client=docker/runner/Dockerfile
 deno_ci=services/functions/deno/ci.yml
 tag='moby/buildkit:v[0-9.]*'
 bumped='moby/buildkit:v99.0.0'
@@ -32,9 +31,7 @@ EOF
         ;;
     "$client")
         cat <<'EOF'
-.build:
-    image:
-        name: moby/buildkit:v0.23.2
+ARG BUILDKIT_VERSION=0.23.2
 EOF
         ;;
     "$deno_ci")
@@ -49,7 +46,9 @@ copy_tree() {
         uv.toml services/kubectl/Dockerfile docker/base/Dockerfile \
         "$deno_ci" "$daemon" "$client" tools/version-sync/check-drift.sh; do
         mkdir -p "$tmp/tree/$(dirname "$f")"
-        if [ -f "$root/$f" ]; then
+        if [ "$f" = "$daemon" ] || [ "$f" = "$client" ]; then
+            stand_in "$f" >"$tmp/tree/$f"
+        elif [ -f "$root/$f" ]; then
             cp "$root/$f" "$tmp/tree/$f"
         else
             stand_in "$f" >"$tmp/tree/$f"
@@ -80,23 +79,38 @@ expect() {
 }
 
 copy_tree
-expect 'the tree as it stands agrees' 0 '^ok    buildkit '
+expect 'matching BuildKit pins agree' 0 '^ok    buildkit '
+
+copy_tree
+cp "$root/$client" "$tmp/tree/$client"
+client_version=$(sed -n 's/^ARG BUILDKIT_VERSION=\([0-9.]*\)$/\1/p' "$root/$client")
+sed "s#0.23.2#$client_version#g" "$tmp/tree/$daemon" >"$tmp/edited"
+cp "$tmp/edited" "$tmp/tree/$daemon"
+expect 'the runner Dockerfile pin is recognized' 0 '^ok    buildkit '
 
 copy_tree
 edit "$daemon" "s#$tag#$bumped#"
 expect 'a daemon bump alone is drift' 1 '^DRIFT buildkit buildkitd.yaml=99.0.0 != '
 
 copy_tree
-edit "$client" "s#$tag#$bumped#"
-expect 'a client bump alone is drift' 1 '^DRIFT buildkit .*templates.yml=99.0.0$'
+edit "$client" 's/^ARG BUILDKIT_VERSION=.*/ARG BUILDKIT_VERSION=99.0.0/'
+expect 'a client bump alone is drift' 1 '^DRIFT buildkit .*docker/runner/Dockerfile=99.0.0$'
 
 copy_tree
 edit "$daemon" "/name: cache-watchdog/,\$s#$tag#$bumped#"
 expect 'a daemon manifest moved by half is drift' 1 '^DRIFT buildkit '
 
 copy_tree
-edit "$client" "s|name: $tag|name: other # $bumped|"
+edit "$client" 's/^ARG BUILDKIT_VERSION=/# ARG BUILDKIT_VERSION=/'
 expect 'a client pin left only in a comment is missing' 1 '^SKIP  buildkit '
+
+copy_tree
+edit "$client" 's/^ARG BUILDKIT_VERSION=.*/ARG BUILDKIT_VERSION=invalid/'
+expect 'a malformed client pin is missing' 1 '^SKIP  buildkit '
+
+copy_tree
+printf 'ARG BUILDKIT_VERSION=99.0.0\n' >>"$tmp/tree/$client"
+expect 'conflicting client pins are drift' 1 '^DRIFT buildkit '
 
 copy_tree
 edit "$daemon" "s#$tag#&-rootless#"
@@ -121,6 +135,10 @@ expect 'a base image that names no rust is missing' 1 '^SKIP  rust  *'
 copy_tree
 rm "$tmp/tree/$daemon"
 expect 'a pin whose other file is not in the tree is named, not failed' 0 '^n/a   buildkit '
+
+copy_tree
+rm "$tmp/tree/$client"
+expect 'a missing client file is named, not failed' 0 '^n/a   buildkit '
 
 copy_tree
 sed '/^kubectl = /d' "$tmp/tree/.prototools" >"$tmp/edited"

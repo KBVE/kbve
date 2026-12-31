@@ -20,6 +20,7 @@ with (out / "calls").open("a") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
 if sys.argv[1] == "run":
     (out / "kube-path").write_text(os.environ["KUBECONFIG"])
+    (out / "job-url").write_text(os.environ.get("CI_JOB_URL", ""))
     print(Path(os.environ["KUBECONFIG"]).read_text(), flush=True)
     if os.environ.get("FAKE_WAIT"):
         (out / "started").touch()
@@ -61,6 +62,12 @@ class GithubHost(unittest.TestCase):
             "TMPDIR": str(root),
             "FAKE_OUT": str(self.out),
             "BACKUP_HOST_GITHUB_KUBECONFIG": SECRET,
+            "CI_JOB_URL": "",
+            "GITHUB_ACTIONS": "",
+            "GITHUB_SERVER_URL": "",
+            "GITHUB_REPOSITORY": "",
+            "GITHUB_RUN_ID": "",
+            "GITHUB_RUN_ATTEMPT": "",
         }
 
     def launch(self, **env):
@@ -82,6 +89,32 @@ class GithubHost(unittest.TestCase):
         self.assertIn("--target one", (self.out / "calls").read_text())
         self.assertIn(SECRET, (self.home / ".local/state/kbve-backup/github-host.log").read_text())
         self.assertFalse(Path((self.out / "kube-path").read_text()).exists())
+
+    def test_github_run_url_reaches_the_backup_process(self):
+        process = self.launch(
+            GITHUB_ACTIONS="true", GITHUB_SERVER_URL="https://github.com",
+            GITHUB_REPOSITORY="example/project", GITHUB_RUN_ID="42", GITHUB_RUN_ATTEMPT="2",
+        )
+        _, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual(
+            (self.out / "job-url").read_text(),
+            "https://github.com/example/project/actions/runs/42/attempts/2",
+        )
+
+    def test_existing_job_url_wins_and_incomplete_context_does_not_invent_one(self):
+        process = self.launch(
+            CI_JOB_URL="https://ci.example.invalid/job/7", GITHUB_ACTIONS="true",
+            GITHUB_SERVER_URL="https://github.com", GITHUB_REPOSITORY="example/project",
+            GITHUB_RUN_ID="42",
+        )
+        _, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual((self.out / "job-url").read_text(), "https://ci.example.invalid/job/7")
+        process = self.launch(GITHUB_ACTIONS="true", GITHUB_RUN_ID="42")
+        _, stderr = process.communicate(timeout=10)
+        self.assertEqual(process.returncode, 0, stderr)
+        self.assertEqual((self.out / "job-url").read_text(), "")
 
     def test_failed_backup_retries_post_hooks_without_public_details(self):
         process = self.launch(FAKE_EXIT="1")

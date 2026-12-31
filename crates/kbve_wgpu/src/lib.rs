@@ -2,8 +2,14 @@ pub mod ffi;
 pub mod handle;
 pub mod renderer;
 
-pub use ffi::{FfiInputEvent, WgpuSurface};
-pub use handle::{SurfaceKind, SurfaceSource};
+#[cfg(feature = "tauri")]
+pub mod desktop;
+
+pub use ffi::{FfiInputEvent, WgpuSurface, register_renderer_factory};
+
+pub use handle::{NativeWindow, SurfaceKind, SurfaceSource};
+#[cfg(feature = "bevy")]
+pub use renderer::bevy_host::{BevyHost, HostConfig};
 pub use renderer::{InputEvent, SurfaceRenderer};
 
 // The `android-activity` `native-activity` backend (pulled by bevy_winit on
@@ -13,7 +19,7 @@ pub use renderer::{InputEvent, SurfaceRenderer};
 // lib as a plain JNI library, never as a NativeActivity, so a no-op stub just
 // satisfies the linker; it is never called.
 #[cfg(all(target_os = "android", feature = "bevy"))]
-#[no_mangle]
+#[unsafe(no_mangle)]
 pub extern "C" fn android_main() {}
 
 #[cfg(target_os = "android")]
@@ -31,7 +37,7 @@ mod android_jni {
         }
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeCreate(
         env: JNIEnv,
         _class: JObject,
@@ -58,7 +64,7 @@ mod android_jni {
     }
 
     #[cfg(feature = "bevy")]
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeCreateGame(
         mut env: JNIEnv,
         _class: JObject,
@@ -92,7 +98,7 @@ mod android_jni {
         ptr as jlong
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeRender(
         _env: JNIEnv,
         _class: JObject,
@@ -101,7 +107,7 @@ mod android_jni {
         unsafe { kbve_wgpu_render(ptr as *mut _) as jint }
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeInput(
         _env: JNIEnv,
         _class: JObject,
@@ -124,7 +130,7 @@ mod android_jni {
         }
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeResize(
         _env: JNIEnv,
         _class: JObject,
@@ -135,7 +141,7 @@ mod android_jni {
         unsafe { kbve_wgpu_resize(ptr as *mut _, width as u32, height as u32) }
     }
 
-    #[no_mangle]
+    #[unsafe(no_mangle)]
     pub extern "system" fn Java_expo_modules_kbvewgpu_KbveWgpuView_nativeDestroy(
         _env: JNIEnv,
         _class: JObject,
@@ -174,6 +180,7 @@ fn fs_main() -> @location(0) vec4<f32> {
                 power_preference: wgpu::PowerPreference::HighPerformance,
                 compatible_surface: None,
                 force_fallback_adapter: false,
+                apply_limit_buckets: false,
             })) {
                 Ok(adapter) => adapter,
                 Err(_) => return,
@@ -296,7 +303,7 @@ fn fs_main() -> @location(0) vec4<f32> {
                 timeout: None,
             })
             .expect("poll");
-        let data = slice.get_mapped_range();
+        let data = slice.get_mapped_range().expect("mapped");
 
         let center = ((size / 2 * size + size / 2) * 4) as usize;
         assert!(data[center] > 200, "triangle center should be red");

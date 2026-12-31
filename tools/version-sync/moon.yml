@@ -44,7 +44,7 @@ tasks:
             - '/services/functions/deno/ci.yml'
             - '/services/kubectl/Dockerfile'
             - '/kube/buildkit/manifests/buildkitd.yaml'
-            - '/.gitlab/ci/templates.yml'
+            - '/docker/runner/Dockerfile'
             - 'check-drift.sh'
         options:
             runFromWorkspaceRoot: true
@@ -64,7 +64,7 @@ tasks:
             - '/services/functions/deno/ci.yml'
             - '/services/kubectl/Dockerfile'
             - '/kube/buildkit/manifests/buildkitd.yaml'
-            - '/.gitlab/ci/templates.yml'
+            - '/docker/runner/Dockerfile'
             - 'check-drift.sh'
             - 'test-check-drift.sh'
         options:

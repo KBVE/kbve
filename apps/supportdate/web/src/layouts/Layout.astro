@@ -1,0 +1,83 @@
+---
+import '../styles/page.css';
+import { Font } from 'astro:assets';
+import AgeGate from '../components/AgeGate.astro';
+import { ADULT_HEAD, ADULT_STYLE } from '../lib/adult';
+import { version } from '../lib/version';
+
+interface Props {
+	title: string;
+	description: string;
+	noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const onAccount = ['/account/', '/login/'].includes(Astro.url.pathname);
+const inArcade = Astro.url.pathname.startsWith('/arcade/');
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<style is:inline set:html={ADULT_STYLE}></style>
+		<script is:inline set:html={ADULT_HEAD} />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		{noindex && <meta name="robots" content="noindex, follow" />}
+		<meta property="og:site_name" content="SupportDate" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonical} />
+		<meta name="theme-color" content="#f8f5ec" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<Font cssVariable="--font-chillax" preload />
+	</head>
+	<body>
+		<AgeGate />
+		<a class="skip" href="#main">Skip to content</a>
+		<header class="container nav__inner">
+			<a class="wordmark" href="/" aria-label="SupportDate, home">
+				supportdate
+			</a>
+			<nav class="nav__links" aria-label="Main">
+				<a href="/arcade/" aria-current={inArcade ? 'page' : undefined}>
+					Arcade
+				</a>
+				<a href="/#dating">Dating</a>
+				<a
+					href="/account/"
+					aria-current={onAccount ? 'page' : undefined}>
+					Account
+				</a>
+			</nav>
+		</header>
+		<main id="main" tabindex="-1"><slot /></main>
+		<footer class="foot">
+			<div class="container foot__inner">
+				<p class="foot__mark" aria-hidden="true">supportdate</p>
+				<div class="foot__line">
+					<nav class="foot__links" aria-label="Footer">
+						<a href="/arcade/">Arcade</a>
+						<a
+							href="https://kbve.com/legal/privacy/"
+							rel="privacy-policy">
+							Privacy
+						</a>
+						<a
+							href="https://kbve.com/legal/tos/"
+							rel="terms-of-service">
+							Terms
+						</a>
+						<a href="https://kbve.com/">KBVE</a>
+					</nav>
+					<small>Made by KBVE. Version {version}</small>
+				</div>
+			</div>
+		</footer>
+	</body>
+</html>

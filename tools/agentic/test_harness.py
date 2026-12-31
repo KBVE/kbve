@@ -1071,6 +1071,11 @@ class RunStart(unittest.TestCase):
         self.assertEqual(s["subject"], "chore: t")
         self.assertEqual(s["base"], "origin/dev")
 
+    def test_explicit_base_does_not_discover_a_stack(self):
+        with mock.patch.object(harness, "step_base") as discover:
+            self.run_task(free=2**50)
+        discover.assert_not_called()
+
     def test_a_task_branch_keeps_to_the_characters_agents_md_allows(self):
         e = claude.Claude()
         self.assertEqual(harness.task_branch(e, "Issue_55.Step2", 7), "trunk/claude-issue-55-step2-7")
@@ -1187,7 +1192,7 @@ class StepBase(unittest.TestCase):
             mock.patch.object(harness, "root", return_value=t),
             mock.patch.object(harness, "checkout", return_value=t),
             mock.patch.object(harness, "git", side_effect=fake_git),
-            mock.patch.object(harness, "pr_view_state", return_value=pr) as view,
+            mock.patch.object(harness, "stack_pr", return_value=self.info(pr)) as view,
             mock.patch.object(harness, "logs", return_value=t / "logs"),
             mock.patch.object(harness, "worktrees", return_value=t / "trees"),
             mock.patch.object(harness, "sweep"),
@@ -1201,7 +1206,7 @@ class StepBase(unittest.TestCase):
 
     def test_open_previous_step_is_the_base(self):
         state, calls, view = self.start(remote=True, pr="open")
-        view.assert_called_once_with(self.PREV)
+        self.assertEqual(view.call_args.args[0], self.PREV)
         self.assertEqual(state["base"], f"origin/{self.PREV}")
         self.assertEqual(state["stacked_on"], self.PREV)
         self.assertIn(("rev-parse", f"origin/{self.PREV}"), calls)
@@ -1233,19 +1238,48 @@ class StepBase(unittest.TestCase):
 
         return mock.patch.object(harness, "git", side_effect=fake_git)
 
-    def test_the_newest_epoch_of_the_previous_step_is_the_base(self):
-        old, new = "trunk/claude-issue-55-step2-1700000000", "trunk/claude-issue-55-step2-1700000500"
-        with self.heads(old, new), mock.patch.object(harness, "pr_view_state", return_value="open"):
-            b = harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
-        self.assertEqual(b, new)
+    def info(self, state="open", slug="issue-55-step2"):
+        return {"state": state, "body": f"Task `{slug}`, 1 turn(s)."}
 
-    def test_another_slug_or_engine_that_shares_the_prefix_is_not_the_previous_step(self):
+    def test_closed_newest_does_not_hide_an_older_open_step(self):
+        old, new = (
+            "trunk/claude-issue-55-step2-1700000000",
+            "trunk/claude-issue-55-step2-1700000500",
+        )
+        with (
+            self.heads(old, new),
+            mock.patch.object(
+                harness,
+                "stack_pr",
+                side_effect=lambda branch, top: self.info(
+                    "closed" if branch == new else "open"
+                ),
+            ),
+        ):
+            b = harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
+        self.assertEqual(b, old)
+
+    def test_multiple_open_steps_require_a_choice(self):
+        old, new = (
+            "trunk/claude-issue-55-step2-1700000000",
+            "trunk/claude-issue-55-step2-1700000500",
+        )
+        with (
+            self.heads(old, new),
+            mock.patch.object(harness, "stack_pr", return_value=self.info()),
+        ):
+            with self.assertRaisesRegex(SystemExit, "multiple open"):
+                harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
+
+    def test_another_slug_or_engine_that_shares_the_prefix_is_not_the_previous_step(
+        self,
+    ):
         lookalikes = (
             "trunk/claude-issue-55-step2-retry-1700000999",
             "trunk/claude-issue-55-step22-1700000999",
             "trunk/agy-issue-55-step2-1700000999",
         )
-        with self.heads(*lookalikes), mock.patch.object(harness, "pr_view_state") as view:
+        with self.heads(*lookalikes), mock.patch.object(harness, "stack_pr") as view:
             b = harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
         self.assertIsNone(b)
         view.assert_not_called()
@@ -1255,24 +1289,114 @@ class StepBase(unittest.TestCase):
         first = "trunk/claude-issue-55-step1-1700000000"
         with (
             self.heads(first, seen=seen),
-            mock.patch.object(harness, "pr_view_state", return_value="open"),
+            mock.patch.object(
+                harness, "stack_pr", return_value=self.info(slug="issue-55-step1")
+            ),
         ):
             b = harness.step_base(claude.Claude(), "issue-55-step2", Path("."))
         self.assertEqual(b, first)
         self.assertEqual(
             seen,
-            ["refs/heads/trunk/claude-issue-55-step-*", "refs/heads/trunk/claude-issue-55-step1-*"],
+            [
+                "refs/heads/trunk/claude-issue-55-step-*",
+                "refs/heads/trunk/claude-issue-55-step1-*",
+            ],
         )
 
-    def test_unknown_pr_state_warns(self):
+    def test_colliding_slug_is_not_selected(self):
+        for requested, actual in (
+            ("issue-55-step3", "issue_55-step2"),
+            ("issue_55-step3", "issue-55-step2"),
+            ("issue-55-step3", None),
+        ):
+            with (
+                self.subTest(requested=requested, actual=actual),
+                self.heads(self.PREV),
+                mock.patch.object(
+                    harness, "stack_pr", return_value=self.info(slug=actual)
+                ),
+                self.assertRaisesRegex(SystemExit, "ambiguous task identity"),
+            ):
+                harness.step_base(claude.Claude(), requested, Path("."))
+
+    def test_step_and_step1_are_both_checked(self):
+        first = "trunk/claude-issue-55-step-1700000000"
+        second = "trunk/claude-issue-55-step1-1700000500"
+        with (
+            self.heads(first, second),
+            mock.patch.object(
+                harness,
+                "stack_pr",
+                side_effect=lambda branch, top: self.info(
+                    "closed" if branch == first else "open", "issue-55-step1"
+                ),
+            ),
+        ):
+            self.assertEqual(
+                harness.step_base(claude.Claude(), "issue-55-step2", Path(".")), second
+            )
+
+    def test_unreadable_or_fork_pr_cannot_be_used(self):
+        good = {
+            "state": "OPEN",
+            "body": "Task `issue-55-step2`, 1 turn(s).",
+            "headRefName": self.PREV,
+            "headRepository": {"name": "repo"},
+            "headRepositoryOwner": {"login": "owner"},
+        }
+        cases = [
+            (1, ""),
+            (0, json.dumps({**good, "headRepositoryOwner": {"login": "fork"}})),
+            (0, json.dumps({**good, "headRefName": "other"})),
+            (0, json.dumps({**good, "state": None})),
+        ]
+        for code, output in cases:
+            with (
+                self.subTest(output=output),
+                mock.patch.object(harness, "project", return_value="owner/repo"),
+                mock.patch.object(
+                    harness.subprocess,
+                    "run",
+                    return_value=mock.Mock(returncode=code, stdout=output),
+                ),
+                self.assertRaisesRegex(SystemExit, "cannot verify"),
+            ):
+                harness.stack_pr(self.PREV, Path("."))
+
+    def test_matching_pr_metadata_is_accepted(self):
+        info = {
+            "state": "OPEN",
+            "body": "Task `issue-55-step2`, 1 turn(s).",
+            "headRefName": self.PREV,
+            "headRepository": {"name": "repo"},
+            "headRepositoryOwner": {"login": "owner"},
+        }
+        with (
+            mock.patch.object(harness, "project", return_value="owner/repo"),
+            mock.patch.object(
+                harness.subprocess,
+                "run",
+                return_value=mock.Mock(returncode=0, stdout=json.dumps(info)),
+            ),
+        ):
+            self.assertEqual(harness.stack_pr(self.PREV, Path(".")), self.info())
+
+    def test_unreadable_pr_does_not_fall_back_to_dev(self):
         with (
             self.heads(self.PREV),
-            mock.patch.object(harness, "pr_view_state", return_value=None),
-            mock.patch("sys.stderr", new_callable=io.StringIO) as err,
+            mock.patch.object(
+                harness, "stack_pr", side_effect=SystemExit("cannot verify")
+            ),
+            self.assertRaisesRegex(SystemExit, "cannot verify"),
         ):
-            b = harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
-        self.assertIsNone(b)
-        self.assertIn("basing on dev", err.getvalue())
+            harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
+
+    def test_remote_failure_does_not_fall_back_to_dev(self):
+        with (
+            mock.patch.object(harness, "git", side_effect=SystemExit("remote failed")),
+            self.assertRaisesRegex(SystemExit, "remote failed"),
+        ):
+            harness.step_base(claude.Claude(), "issue-55-step3", Path("."))
 
     def test_restack_drops_a_squashed_step(self):
         tmp = tempfile.TemporaryDirectory()
