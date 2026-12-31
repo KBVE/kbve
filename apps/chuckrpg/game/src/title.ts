@@ -14,7 +14,7 @@ import { floorOf } from './stairs';
 import { chat } from './talk';
 import { tally } from './tally';
 import { Face } from './ui';
-import RELEASE from '../zone/version.toml?raw';
+import RELEASE from '../version.toml?raw';
 import { words } from './words';
 
 /** How long ago something was, in words. */
