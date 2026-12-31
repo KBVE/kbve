@@ -93,6 +93,7 @@ affected project, and nothing else, so `alerts-test` and `scripts-test` are in C
 | `drives`, `drive-report`, `enroll`, `eject` | the enrolled drives: where they are, their copies for the dashboard, a new one, power off | no |
 | `whoami` | which inventory member this machine is | no |
 | `install-host` | the host credential and its schedule, on GitLab (owner only) | no |
+| `install-host-github` | provision the GitHub environment credential (owner only) | no |
 
 The Python tests that run the scripts need a Unix shell and skip on Windows.
 
@@ -150,3 +151,26 @@ The schedule is the one described `backup hosts, hourly`, active on the default 
 with the one variable `BACKUP_HOST=due`. A schedule made earlier under another description that
 starts the host jobs is found too, but is not that one: the script stops and shows what it has, and
 renaming it once is enough.
+
+### GitHub credential provisioning
+
+After the GitHub host workflow and this installer have been promoted to protected `main`, an owner
+with cluster-admin kubectl and GitHub administrative access can set `BACKUP_GITHUB_REPO` to the
+GitHub `owner/name`, `BACKUP_HOST_SERVER` to the cluster's HTTPS origin, and `BACKUP_DATA_DIR` to
+the absolute path of the private deployment inventory outside the checkout. Then run
+`moon run backup:install-host-github`. `BACKUP_CREDENTIAL_DAYS` defaults to 90 (15–365).
+
+The installer requires a pre-existing `backup-host` GitHub environment restricted to protected
+branches, no environment approvals or wait, and no secret named `BACKUP_HOST_GITHUB_KUBECONFIG`
+at repository scope or among organization secrets available to this repository. Do not define that
+name at any broader scope: GitHub can fall back to it if the environment secret is absent. It
+checks the checkout against `origin/main`, creates a separate time-limited, Secret-bound service
+account token, checks named-pod access and rejects cluster-wide pod exec, then writes the kubeconfig
+to that environment secret. Values are not printed.
+
+GitHub does not expose the stored secret value or an atomic compare-and-swap for secret updates.
+Unlike the GitLab installer, this command **does not revoke earlier credentials**: active jobs may
+still use them, and an uncertain upload must not strand backups. After confirming a successful
+GitHub backup and that no jobs use an old credential, an administrator must retire old GitHub-labeled
+anchors separately. Failed or concurrent installations may leave unused anchors until retired or
+expired. This command neither enables the GitHub schedule nor disables GitLab.
