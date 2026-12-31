@@ -1,0 +1,31 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The biggest errors in the cluster, from the pod logs vector ships into
+# ClickHouse and the error reports clients send to telemetry. Needs kubectl on
+# the cluster; the only task CI runs is `check`, which parses the script.
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    # The GitLab job `errors-check` ran this and nothing else: the script reads a
+    # live cluster, and CI has no kubeconfig for one.
+    check:
+        command: 'bash -n errors.sh'
+        toolchain: 'system'
+
+    top:
+        command: 'bash tools/errors/errors.sh top'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    app:
+        command: 'bash tools/errors/errors.sh app'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
