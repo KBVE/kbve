@@ -5,17 +5,34 @@ version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-description = "Shared lightyear protocol for the KBVE mmorpg — replicated components, inputs, channels."
+description = "Shared lightyear protocol for the KBVE mmorpgs — replicated components, inputs, channels, in 2D or 3D."
 homepage = "https://kbve.com/"
 repository.workspace = true
 keywords = ["bevy", "lightyear", "multiplayer", "networking", "gamedev"]
 categories = ["game-development", "network-programming"]
 readme = "README.md"
 
+# A dimension is chosen, never defaulted. The two halves replicate different
+# component types over different wire shapes, so a crate that picked one
+# silently would hand a game the other game's protocol and only say so at the
+# first connect. Neither is on by default and the root exports no bare
+# `ProtocolPlugin`: a consumer names `dim2::` or `dim3::` and the path is the
+# choice. Both may be enabled at once -- cargo features are additive, and a
+# workspace where one crate wants each must still resolve -- which is why the
+# plugins are two types rather than one that reads a flag.
+[features]
+default = []
+# The 2D world is rareicon's, and the overlay it sends is rareicon's own type.
+# Gated here rather than taken unconditionally so that the 3D game, which links
+# this same crate, never compiles a tile grid it has no use for.
+2d = ["dep:rareicon_world", "rareicon_world/serde", "rareicon_world/bevy"]
+3d = ["dep:avian3d"]
+
 [dependencies]
 # No renderer. This crate is linked by a headless server and by a wasm client,
 # and every feature here is paid for twice.
 bevy = { workspace = true, default-features = false, features = ["std", "bevy_state"] }
+rareicon_world = { path = "../rareicon_world", version = "0.1.0", default-features = false, optional = true }
 lightyear = { workspace = true, features = [
 	"replication",
 	"prediction",
@@ -27,7 +44,7 @@ avian3d = { workspace = true, default-features = false, features = [
 	"3d",
 	"parry-f32",
 	"serialize",
-] }
+], optional = true }
 serde = { workspace = true, features = ["derive"] }
 
 [dev-dependencies]
@@ -44,6 +61,8 @@ lightyear = { workspace = true, features = [
 	"input_native",
 	"netcode",
 ] }
+# What lightyear encodes a message with, so a test can weigh one.
+postcard = { workspace = true, features = ["alloc"] }
 
 [package.metadata.docs.rs]
 all-features = true

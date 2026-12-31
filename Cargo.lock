@@ -12488,6 +12488,8 @@ dependencies = [
  "avian3d",
  "bevy",
  "lightyear",
+ "postcard",
+ "rareicon_world",
  "serde",
 ]
 

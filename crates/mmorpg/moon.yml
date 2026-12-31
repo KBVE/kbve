@@ -1,17 +1,23 @@
-# The MMORPG umbrella. Re-exports the bevy_* subsystem crates and mmorpg_net
-# behind features so a game takes one dependency instead of eleven.
-#
-# No sources of its own beyond lib.rs: everything here is a re-export, and the
-# per-feature build is what proves the cfg gates line up.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The mmorpg's plugin set: thirteen optional dependencies and almost no code of
+# its own. Every domain is a feature, so a dedicated server can take the rules
+# without the camera and a client can take both.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
-owners:
-    defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: a `mmorpg@<semver>` tag publishes this to
-# crates.io. Tag mmorpg_net first -- cargo refuses to package a crate whose
-# path dependency is not on the registry yet.
-tags: ['crates']
+dependsOn:
+    - 'bevy_battle'
+    - 'bevy_behavior'
+    - 'bevy_cam'
+    - 'bevy_chat'
+    - 'bevy_inventory'
+    - 'bevy_items'
+    - 'bevy_kbve_dialogue'
+    - 'bevy_npc'
+    - 'bevy_player'
+    - 'bevy_quests'
+    - 'bevy_skills'
+    - 'bevy_statemachine'
+    - 'mmorpg_net'
