@@ -112,6 +112,10 @@ gh pr create --draft --base dev
 - In the PR, say what changed, what you ran and how it ended, and what you could
   not check.
 - **`All passed`** is the check that counts. Do not merge while it is red.
+- A maintainer's PR merges itself once it is ready for review and every check
+  is green. Keep it a draft while it should wait, or when it needs a merge
+  commit: the automatic merge is a squash. `tools/ci/auto-merge.mjs` lists the
+  maintainers. Paths in `.github/CODEOWNERS` still wait for their owner.
 - `area::` labels come from the paths you touch. The full list is
   `tools/labels/labels.toml`; change labels there, never in GitHub's settings.
 - No attribution: no `Co-Authored-By`, no "Generated with", no link to an AI
