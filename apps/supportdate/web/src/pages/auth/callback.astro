@@ -1,0 +1,67 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout
+	title="Signing in | SupportDate"
+	description="Finishing your sign-in."
+	noindex>
+	<div class="container lost" role="status">
+		<h1 data-title>Signing you in</h1>
+		<p class="lead" data-text>One moment.</p>
+		<a class="btn btn--primary" href="/login/" data-again hidden>
+			Try again
+		</a>
+	</div>
+</Layout>
+
+<script>
+	import { isDeadLink, newLinkHref } from '@kbve/astro/auth/confirmLink';
+	import { onReturn } from '@kbve/astro/auth/onReturn';
+	import { auth, newAuth } from '../../lib/auth';
+	import { forgetReturn, isFrom, readReturn } from '../../lib/account';
+	import {
+		NOT_KEPT,
+		SLOW,
+		keepOrForget,
+		patient,
+		readSession,
+	} from '../../lib/session';
+
+	const text = document.querySelector('[data-text]')!;
+
+	async function finish() {
+		if (isDeadLink(location.hash))
+			return location.replace(newLinkHref('supportdate'));
+		// Read first: AuthBridge clears the token from the address.
+		const back = readReturn(location.hash, location.search);
+		const signIn = () =>
+			auth.handleCallback().finally(() => forgetReturn(window));
+		const session =
+			back.came === 'error'
+				? null
+				: await patient(
+						signIn(),
+						() => (text.textContent = SLOW),
+					).catch(() => null);
+		let said = 'The sign-in was not finished.';
+		const again =
+			document.querySelector<HTMLAnchorElement>('[data-again]')!;
+		if (session && isFrom(back, session)) {
+			if (await keepOrForget(auth, newAuth()))
+				return location.replace('/account/');
+			said = NOT_KEPT;
+		} else if ((await readSession(auth)).state === 'in') {
+			said += ' This browser is already signed in to an account.';
+			again.href = '/account/';
+			again.textContent = 'Open your account';
+		}
+		document.querySelector('[data-title]')!.textContent =
+			'That did not work';
+		text.textContent = said;
+		again.hidden = false;
+		// Back must not say this to someone who has signed in since.
+		onReturn(() => location.reload());
+	}
+	void finish();
+</script>

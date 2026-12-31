@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ChatAd from '../../components/ChatAd.astro';
+import GameGrid from '../../components/GameGrid.astro';
+---
+
+<Layout
+	title="Arcade: free browser games | SupportDate"
+	description="Tower defense, turn-based tactics, solitaire with monsters and an endless runner. Free in your browser, no account.">
+	<div class="container">
+		<div class="page-head">
+			<h1>Pick a game</h1>
+			<p class="lead">Free in your browser, no account.</p>
+		</div>
+		<div class="hub"><GameGrid level="h2" /></div>
+	</div>
+	<ChatAd />
+</Layout>
