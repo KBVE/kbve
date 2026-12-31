@@ -139,12 +139,9 @@ the listeners.
 
 ## Releasing
 
-Bump `version:` above, and nothing else: `sh tools/version-sync/sync.sh bump
-kbve-bbs <next>` writes it and `version.toml`. The `kbve-bbs` job stamps
-`Cargo.toml` from it and publishes the image, and `kbve-bbs-deploy` opens the
-merge request that repoints `kbve-bbs-deployment.yaml`. Cut the bump from the
-default branch's current version: a newer bump supersedes an older one still
-queued, and a bump that lands below a published tag publishes nothing.
+`sh tools/version-sync/sync.sh bump kbve-bbs <version>` writes the version here, in
+`version.toml` and in the manifest this doc names. Merging that to `dev`
+publishes the image, and it goes live when `dev` is released to `main`.
 
 <section class="bento-section not-content">
 	<div class="bento-frame bento-band">

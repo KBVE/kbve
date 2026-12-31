@@ -17,6 +17,7 @@ source_path: apps/supportdate
 version_toml: apps/supportdate/version.toml
 runner: ubuntu-latest
 image: ghcr.io/kbve/kbve/supportdate-web
+deployment_yaml: kube/supportdate/manifests/supportdate-deployment.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -40,7 +41,8 @@ and answers `/health`.
 
 The version above and `apps/supportdate/version.toml` identify the same image.
 GitHub checks the image on a pull request and publishes the versioned tag to
-GHCR after the change reaches `main`.
+GHCR after the change reaches `dev`.
 
-The Kubernetes deployment manifests have not moved into this repository yet.
-This page does not name a deployment target until they do.
+`moon run version-sync:sync -- bump supportdate-web <version>` writes the version
+here, in `version.toml` and in the deployment. It goes live when `dev` is released
+to `main`.

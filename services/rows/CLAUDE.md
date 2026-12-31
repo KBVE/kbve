@@ -73,8 +73,8 @@ Tracking issue for the lifecycle work: [#13281](https://github.com/KBVE/kbve/iss
   change git, never the cluster. SealedSecrets are per-namespace (`kubeseal --raw`); controller in
   `kube-system`.
 - **Versioning:** bump with `moon run version-sync:sync -- bump rows <version>`, which moves
-  `docs/project/rows.mdx`, `version.toml` and `Cargo.toml` together. CI builds on the
-  `version.toml` change and its deploy job then repoints both kube trees at the published tag.
+  `docs/project/rows.mdx`, `version.toml` and both kube trees together. Merging it to `dev`
+  publishes the image, and it goes live when `dev` is released to `main`.
 - **The chuck UE server binary is a PVC path, not an image tag** (`ows-server-build` PVC,
   `/server/latest/...` — mutable `latest/` is the known R0 hazard). Bumping the fleet `image:`
   only rolls the kubectl sidecar.

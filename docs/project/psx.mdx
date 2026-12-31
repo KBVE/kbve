@@ -69,7 +69,8 @@ other when their valleys differ. Raise the version with
 The model pointers are public; their blobs are held by `git.kbve.com` LFS.
 Run `./kbve.sh -lfs chuckrpg pull` before building the image, then
 `sh apps/chuckrpg/game/models.sh check` to verify the models were fetched.
-The GitHub image is not published while production releases still run from GitLab.
+Merging the bump to `dev` publishes the image, and it goes live when `dev` is
+released to `main`.
 
 </BentoProse>
 

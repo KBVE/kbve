@@ -31,5 +31,5 @@ app name and version-sync edits the right line:
 moon run version-sync:sync -- bump mc-velocity 1.5.3
 ```
 
-Each folder's `version.toml` names its image, and `main` publishes a new version
+Each folder's `version.toml` names its image, and `dev` publishes a new version
 once as `ghcr.io/kbve/kbve/<app>:<version>`.
