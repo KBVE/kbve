@@ -6,9 +6,13 @@ issues: [99, 50]
 
 # crates-publish — our public Rust crates on crates.io
 
+**Update, 2026-12-31:** the separate git mirror is retired, because this whole
+repository is public. Where this plan waits for the mirror or lists crates in
+`tools/git-mirror/public.toml`, that part needs a new decision.
+
 Tracked in [#99](https://gitlab.com/kbve/workspace/-/work_items/99). Blocked on
 the public mirror, [#50](https://gitlab.com/kbve/workspace/-/work_items/50).
-Related: `docs/plans/git-mirror/README.md`, `docs/plans/chrono-to-jiff/README.md`.
+Related: `docs/plans/chrono-to-jiff/README.md`.
 
 Decision document. No code changes yet. Merging it settles the four "To decide"
 items in #99; closing it sends them back to the issue.
