@@ -39,33 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { currentFolders } from '../ci/current.mjs';
 import { cargoImpact, changedProjects, deciding, reach, scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
-
-// The static-analysis lane. Everything else -- e2e, container, containerx,
-// publish -- has a workflow of its own with the registry credentials, the
-// docker daemon or the Playwright browsers it needs.
-//
-// `format` belongs here and was missing: `cargo fmt --check` and `ruff format
-// --check` need nothing a lint shard does not already have, and without them
-// nothing in CI ever looked at formatting. It had drifted in 46 Rust files and
-// 13 Python ones by the time anyone checked, and a contributor running
-// `cargo fmt` locally made it worse rather than better -- rustfmt.toml set
-// `edition` but not `style_edition`, so the formatter disagreed with the tree.
-//
-// `check-links` builds the astro site it checks, which no other lane does.
-// That is the cost of resolving an href against real output: nothing else
-// sees a link written as a string literal, which is how the chuckrpg footer
-// shipped two dead ones on every page.
-const CI_TASKS = new Set([
-    'lint',
-    'test',
-    'typecheck',
-    'check',
-    'format',
-    'check-links',
-    // A crate without its default features, and built for the browser.
-    'check-core',
-    'check-wasm',
-]);
+import { ciTask } from './ci-targets.mjs';
 
 // The most shards to split the plan across. Fewer are used when there is less
 // to run than this.
@@ -235,7 +209,7 @@ if (scoped && changedFiles) {
 const needs = new Map();
 for (const [project, tasks] of Object.entries(byProject)) {
     for (const [id, task] of Object.entries(tasks)) {
-        if (!CI_TASKS.has(id)) continue;
+        if (!ciTask(project, id)) continue;
         const t = new Set(task.toolchains ?? []);
         // uv projects declare `toolchain: system` and shell out, so the task
         // does not name python. The command is the only signal.

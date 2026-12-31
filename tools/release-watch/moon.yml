@@ -10,7 +10,7 @@ stack: 'infrastructure'
 tasks:
     # Byte-compiles watch.py and parses watch.toml. Offline: the watch itself
     # needs the GitHub API, and PyYAML for the manifests it scans.
-    check:
+    check-offline:
         script: >-
             uv run --no-project python -m py_compile tools/release-watch/watch.py &&
             uv run --no-project python -c "import tomllib; tomllib.load(open('tools/release-watch/watch.toml', 'rb'))"
@@ -33,6 +33,15 @@ tasks:
     # Its GitHub token is optional: GH_TOKEN, GITHUB_TOKEN or `gh auth token`.
     # Without one the API is anonymous, 60 requests an hour, which a full run
     # can use up. No GitHub workflow runs it.
+    check:
+        command: 'uv run --script tools/release-watch/watch.py'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
     watch:
         command: 'uv run --script tools/release-watch/watch.py'
         type: 'run'

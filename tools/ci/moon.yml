@@ -52,3 +52,4 @@ tasks:
         toolchains: ['node']
         inputs:
             - '*.mjs'
+            - '/tools/moon/ci-targets.mjs'
