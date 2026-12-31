@@ -195,6 +195,17 @@ tasks:
             cache: false
             runInCI: false
 
+    # Owner, with admin kubectl and gh: provision the GitHub backup-host
+    # environment secret. It never revokes earlier credentials.
+    install-host-github:
+        command: 'python3 tools/backup/github_credential.py'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            interactive: true
+            cache: false
+            runInCI: false
+
     # Which inventory member this machine is.
     whoami:
         command: 'cargo run -q -p backup -- whoami'
