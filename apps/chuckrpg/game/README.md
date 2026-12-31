@@ -8,6 +8,7 @@ A valley with its village, farms and barrows, endless dungeons under it, and the
 ./kbve.sh -lfs chuckrpg pull                   # models from git.kbve.com
 moon run chuckrpg-game:dev                      # http://127.0.0.1:5230
 moon run chuckrpg-game:test
+moon run chuckrpg-game:test-models               # full asset checks after LFS pull
 ```
 
 WASD walks, space jumps, click swings, right-click blocks, holding Q draws blood to the

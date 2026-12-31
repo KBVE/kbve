@@ -274,9 +274,16 @@ tasks:
         inputs: ['src/**/*', 'vite.config.ts', 'cuts.vite.ts', 'files.vite.ts', 'tsconfig.json', '/schemas/i18n/locales/**/*', '@group(packages)']
 
     test:
+        command: 'vitest run --exclude src/armour.test.ts --exclude src/arms.test.ts --exclude src/cuts.test.ts --exclude src/first-look.test.ts --exclude src/glass.test.ts --exclude src/hair.test.ts --exclude src/roll.test.ts --exclude src/systems/mounting.test.ts'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'public/**/*', 'client/**/*', 'sim/**/*', 'zone/**/*', 'vitest.config.ts', 'cuts.vite.ts', 'files.vite.ts', '/schemas/i18n/locales/**/*', '@group(packages)']
+
+    test-models:
         command: 'vitest run'
         toolchains: ['node']
         inputs: ['src/**/*', 'public/**/*', 'client/**/*', 'sim/**/*', 'zone/**/*', 'vitest.config.ts', 'cuts.vite.ts', 'files.vite.ts', '/schemas/i18n/locales/**/*', '@group(packages)']
+        options:
+            runInCI: false
 
     build:
         command: 'vite build'

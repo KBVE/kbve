@@ -37,6 +37,14 @@ tasks:
             runFromWorkspaceRoot: true
             mergeArgs: 'replace'
 
+    format:
+        command: 'cargo fmt -p chuckrpg-hd --check'
+        toolchains: ['rust']
+        inputs: ['bridge/**/*']
+        options:
+            runFromWorkspaceRoot: true
+            mergeArgs: 'replace'
+
     # Two players in a zone, in Godot with no window. Needs Godot 4.8; CI runs it as chuckrpg-hd-smoke.
     smoke:
         command: 'sh apps/chuckrpg/hd/smoke.sh'
