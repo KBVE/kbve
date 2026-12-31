@@ -176,6 +176,7 @@ projects:
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
         rareicon-web: 'apps/rareicon/web'
+        supportdate: 'apps/supportdate'
 
         # Browser suites for those sites
         irc-e2e: 'services/chat/e2e'

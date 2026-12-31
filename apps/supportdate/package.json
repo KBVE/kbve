@@ -1,0 +1,25 @@
+{
+	"name": "@kbve/supportdate",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@astrojs/react": "catalog:",
+		"@astrojs/sitemap": "catalog:",
+		"@kbve/arcade": "workspace:*",
+		"@kbve/astro": "workspace:*",
+		"@supabase/supabase-js": "catalog:",
+		"@tailwindcss/vite": "catalog:",
+		"astro": "catalog:",
+		"react": "catalog:",
+		"react-dom": "catalog:",
+		"tailwindcss": "catalog:"
+	},
+	"devDependencies": {
+		"@astrojs/check": "catalog:",
+		"@types/node": "catalog:",
+		"@types/react": "catalog:",
+		"@types/react-dom": "catalog:",
+		"typescript": "catalog:"
+	}
+}

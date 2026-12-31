@@ -1,0 +1,43 @@
+---
+import '../styles/arcade.css';
+import Layout from './Layout.astro';
+import ChatAd from '../components/ChatAd.astro';
+import GameTile from '../components/GameTile.astro';
+import { GAMES, gameFor } from '../lib/games';
+
+const { slug, ratio } = Astro.props as { slug: string; ratio?: string };
+const game = gameFor(slug);
+const others = GAMES.filter((g) => g.slug !== slug);
+---
+
+<Layout
+	title={`Play ${game.title} | SupportDate`}
+	description={`${game.line} Free in your browser, no account.`}>
+	<section class="container play">
+		<div class="play__head">
+			<h1>{game.title}</h1>
+			<p class="lead">{game.how}</p>
+		</div>
+		<div class="play__stage" style={ratio && `--ratio: ${ratio}`}>
+			<slot />
+		</div>
+		<slot name="credit" />
+	</section>
+	<ChatAd />
+	<section class="container more">
+		<h2>Play something else</h2>
+		<ul>
+			{
+				others.map((g, i) => (
+					<li>
+						<GameTile
+							game={g}
+							seed={31 + i * 5}
+							sizes="(min-width: 40rem) 30vw, 100vw"
+						/>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+</Layout>

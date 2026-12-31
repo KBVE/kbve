@@ -13,6 +13,7 @@ packages:
     - 'apps/kbve/web'
     - 'apps/memesh'
     - 'apps/rareicon/web'
+    - 'apps/supportdate'
     - 'packages/astro'
     - 'packages/chat'
     - 'packages/core'
@@ -44,6 +45,7 @@ catalog:
     '@react-three/drei': 10.7.9
     '@react-three/fiber': 9.8.2
     '@supabase/supabase-js': ^2.118.0
+    '@tailwindcss/vite': ^4.3.3
     '@tanstack/react-virtual': ^3.14.34
     '@testing-library/react': 16.3.3
     '@types/d3-force': ^3.0.10
@@ -70,6 +72,7 @@ catalog:
     phaser: 4.2.1
     react: 19.3.1
     react-dom: 19.3.1
+    tailwindcss: ^4.3.3
     recharts: ^3.10.1
     tailwind-merge: ^3.6.0
     three: 0.187.0
