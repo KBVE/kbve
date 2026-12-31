@@ -1,0 +1,227 @@
+# promtool test rules, over the PrometheusRule with its wrapper cut off:
+# `moon run kube-policy:rabbitmq-alerts-test`. A scrape that no longer has a series
+# writes `stale`; `_` alone would keep the old value for five minutes.
+rule_files:
+    - rules.yaml
+
+evaluation_interval: 30s
+
+tests:
+    - name: one consumer for one rows pod reports nothing
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x80'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x80'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 39m
+
+    - name: a lost client is reported though other rows queues have a consumer, and its return clears the alert
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x80'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '2x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.0"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale _x29 1x30'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 13m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 16m
+            exp_samples:
+                - labels: '{alertname="RabbitmqRowsConsumersLost"}'
+                  value: 1
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 27m
+
+    - name: rows away for a minute reports nothing
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x80'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale 1x59'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 11m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 16m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 39m
+
+    - name: the broker away for a minute, and rows back a minute after it, reports nothing
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x19 0x1 1x59'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x19 stale 0x59'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale _x2 1x57'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 12m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 16m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 39m
+
+    - name: rows scaled to zero on purpose reports nothing
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x80'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x19 0x60'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale _x59'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 16m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 39m
+
+    - name: one of two tenants loses its client
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x80'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-prod",deployment="rows"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '2x19 1x60'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 9m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 16m
+            exp_samples:
+                - labels: '{alertname="RabbitmqRowsConsumersLost"}'
+                  value: 1
+
+    - name: a broker that cannot be read is reported as that alone
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x19 0x60'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x19 stale _x59'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale _x59'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 18m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 21m
+            exp_samples:
+                - labels: '{alertname="RabbitmqScrapeMissing"}'
+                  value: 1
+
+    - name: a broker that is no target at all is reported
+      interval: 30s
+      input_series:
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 9m
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 11m
+            exp_samples:
+                - labels: '{alertname="RabbitmqScrapeMissing"}'
+                  value: 1
+
+    - name: the broker scaled to zero on purpose reports nothing
+      interval: 30s
+      input_series:
+          - series: 'up{job="rabbitmq-system/rabbitmq",namespace="rabbitmq-system"}'
+            values: '1x19 stale _x59'
+          - series: 'kube_statefulset_replicas{namespace="rabbitmq-system",statefulset="rabbitmq-server"}'
+            values: '1x19 0x60'
+          - series: 'kube_deployment_spec_replicas{namespace="rows-chuckrpg-beta",deployment="rows"}'
+            values: '1x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="rows"}'
+            values: '0x80'
+          - series: 'kube_deployment_spec_replicas{namespace="rows",deployment="ows-valkey"}'
+            values: '1x80'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.spinup.dlq"}'
+            values: '0x19 stale _x59'
+          - series: 'rabbitmq_detailed_queue_consumers{namespace="rabbitmq-system",vhost="/",queue="rows.shutdown.0"}'
+            values: '1x19 stale _x59'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertstate="firing"})
+            eval_time: 39m

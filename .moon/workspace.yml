@@ -61,6 +61,9 @@ projects:
         # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
         git-mirror: 'tools/git-mirror'
 
+        # Holds the Unreal plugins to one license, version and URL baseline.
+        unreal-check: 'tools/unreal-check'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
@@ -77,6 +80,16 @@ projects:
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
+        # The agent harness: worktrees, checks, draft pull requests, clean-up and
+        # the runner queue. A separate Python tool, not agent-issues above.
+        agentic: 'tools/agentic'
+
+        # Its four CLI clients: each hands a task to one engine through agentic.
+        agy: 'tools/agy'
+        claude: 'tools/claude'
+        codex: 'tools/codex'
+        openrouter: 'tools/openrouter'
+
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
 
@@ -89,6 +102,11 @@ projects:
         # Moves a published image version into the manifests that deploy it, and
         # holds the toolchain pins that two files each claim equal.
         version-sync: 'tools/version-sync'
+
+        # Renders the kube manifests the way Argo does and fails a change that a
+        # Kyverno Deny policy would refuse; keeps the copies of Cloudflare's
+        # ranges equal.
+        kube-policy: 'tools/kube-policy'
 
         # Validates the workflow call graph -- the permission ceiling actionlint
         # cannot model.
@@ -113,6 +131,9 @@ projects:
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
 
+        # The building kit: town and building pieces rendered in Blender and
+        # pixelled into the atlas the rareicon game reads.
+        kit: 'tools/kit'
         # The pictures of items, exported from their Aseprite sources.
         item-art: 'tools/item-art'
 

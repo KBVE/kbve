@@ -44,6 +44,7 @@ describe('itemdb adapter', () => {
 			'common',
 			'uncommon',
 			'rare',
+			'very_rare',
 			'epic',
 			'legendary',
 			'mythic',

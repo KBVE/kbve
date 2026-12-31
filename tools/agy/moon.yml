@@ -1,0 +1,77 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Hands a narrow task to the Antigravity CLI (Gemini) in its own worktree, so a
+# second agent can work beside Claude without touching the shared main tree.
+# The work comes back as a draft pull request; agy never commits or pushes itself.
+# The scripts have a shebang for uv; the tasks call uv themselves, so they run
+# where there is none.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    #   moon run agy:run -- <slug> "<prompt>" [--allow 'pnpm vitest']
+    run:
+        command: 'uv run --quiet --script tools/agy/agy.py run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    #   moon run agy:review -- origin/dev..HEAD
+    review:
+        command: 'uv run --quiet --script tools/agy/agy.py review'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    list:
+        command: 'uv run --quiet --script tools/agy/agy.py list'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    drop:
+        command: 'uv run --quiet --script tools/agy/agy.py drop'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    continue:
+        command: 'uv run --quiet --script tools/agy/agy.py continue'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    show:
+        command: 'uv run --quiet --script tools/agy/agy.py show'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    pr:
+        command: 'uv run --quiet --script tools/agy/agy.py pr'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    prune:
+        command: 'uv run --quiet --script tools/agy/agy.py prune'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
