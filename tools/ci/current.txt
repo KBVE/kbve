@@ -47,6 +47,7 @@ tools/devstack
 tools/docs-claims
 tools/errors
 tools/git-mirror
+tools/guards
 tools/hooks
 tools/item-art
 tools/kit
