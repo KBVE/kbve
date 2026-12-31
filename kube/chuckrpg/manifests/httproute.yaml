@@ -1,0 +1,29 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: chuckrpg-routes
+    namespace: chuckrpg
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - chuckrpg.com
+    rules:
+        # apps/chuckrpg/game: the page, and its socket, which stays open for hours.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /play
+          timeouts:
+              backendRequest: 3600s
+          backendRefs:
+              - name: psx
+                port: 7211
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: chuckrpg-service
+                port: 4322

@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kbve
+
+resources:
+    - kbve-serviceaccount.yaml
+    - kbve-externalsecret.yaml
+    - mc-rcon-externalsecret.yaml
+    - clickhouse-externalsecret.yaml
+    - rows-customer-guid-externalsecret.yaml
+    - forgejo-externalsecret.yaml
+    - arpg-discord-externalsecret.yaml
+    - vibeshine-sealedsecret.yaml
+    - reel-externalsecret.yaml
+    - cube-credentials-sealed.yaml
+    - kbve-bbs-ssh-host-key-sealed.yaml
+    - kbve-internal-ca-cert.yaml
+    - kbve-wt-cert.yaml
+    - direct-git-cert.yaml
+    - kubevirt-rbac.yaml
+    - kbve-web-deployment.yaml
+    - kbve-osrs-deployment.yaml
+    - kbve-profile-deployment.yaml
+    - kbve-mc-deployment.yaml
+    - kbve-forum-deployment.yaml
+    - kbve-cdn-deployment.yaml
+    - kbve-wallet-deployment.yaml
+    - dashboard-proxy-externalsecret.yaml
+    - dashboard-proxy-deployment.yaml
+    - dashboard-proxy-monitoring.yaml
+    - kbve-agent-deployment.yaml
+    - desktop-proxy-externalsecret.yaml
+    - desktop-proxy-deployment.yaml
+    - kbve-workflows-externalsecret.yaml
+    - kbve-workflows-deployment.yaml
+    - kbve-bbs-deployment.yaml
+    - kbve-bbs-lb.yaml
+    - kbve-bbs-network-policy.yaml
+    - kbve-gateway-clients.yaml
+    - kbve-gateway.yaml
+    - kbve-mc-redirect-httproute.yaml
+    - kbve-referral-httproute.yaml
+    - cloudflare-only.yaml
+    - cf-cache-purge-externalsecret.yaml
+    - cf-cache-purge-postsync.yaml
+    - mc-presence-ch-setup-job.yaml

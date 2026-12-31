@@ -1,0 +1,32 @@
+# Forgejo's ROOT_URL is git.kbve.com, so a KBVE sign-in started on another host
+# returns there without its session cookie and fails. Browser pages only: git,
+# LFS and the API stay on forgejo-route. Exact, because on an equal path prefix
+# the older route wins.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: forgejo-web-redirect
+    namespace: forgejo
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - forgejo.kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: Exact
+                    value: /
+              - path:
+                    type: Exact
+                    value: /user/login
+              - path:
+                    type: Exact
+                    value: /user/oauth2/kbve
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    hostname: git.kbve.com
+                    statusCode: 302

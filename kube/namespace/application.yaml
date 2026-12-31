@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: namespace-management
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/namespace/manifests
+        kbve.com/source-path: kube/namespace
+        kbve.com/manifest-path: kube/namespace/manifests
+        kbve.com/application-file: kube/namespace/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: infrastructure
+        kbve.com/stack: core
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/namespace/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kube-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=false

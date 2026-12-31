@@ -1,0 +1,20 @@
+# Where both GitLab runners start their job pods. The managers stay in
+# arc-runners, but their pod rights live only here, so a stolen manager or job
+# token cannot start a privileged pod next to buildkitd.
+#
+# Baseline, not restricted: job images (alpine, base-builder, moby/buildkit,
+# playwright) run as root and install packages, which restricted's runAsNonRoot
+# and drop-ALL would break. warn/audit at restricted keep that gap visible.
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: gitlab-ci
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+        pod-security.kubernetes.io/enforce: baseline
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted
+    annotations:
+        argocd.argoproj.io/sync-wave: '-2'

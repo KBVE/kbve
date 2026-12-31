@@ -72,19 +72,15 @@ apps/arcade/src/runner/sprites/parallax/09_Forest.png
 apps/arcade/src/runner/sprites/parallax/10_Sky.png
 apps/arpg/web/public/assets/arcade/arpg/models/ship/fighter1.obj
 apps/arpg/web/public/assets/arcade/arpg/models/ship/idolknight.jpg
-apps/chuckrpg/game/public/models/wolf-arctic.png
-apps/chuckrpg/game/public/models/wolf-dark.png
 apps/chuckrpg/game/public/textures/apples.png
 apps/chuckrpg/game/public/textures/bark.png
 apps/chuckrpg/game/public/textures/books.png
 apps/chuckrpg/game/public/textures/crags-relief.png
 apps/chuckrpg/game/public/textures/crags.png
-apps/chuckrpg/game/public/textures/flowers.png
 apps/chuckrpg/game/public/textures/items.png
 apps/chuckrpg/game/public/textures/lobster.png
 apps/chuckrpg/game/public/textures/panes.png
 apps/chuckrpg/game/public/textures/pointers.png
-apps/chuckrpg/game/public/textures/reeds.png
 apps/chuckrpg/game/public/textures/stones.png
 apps/chuckrpg/game/public/title.webp
 apps/chuckrpg/game/sim/src/valley.bin
@@ -114,3 +110,9 @@ apps/rareicon/web/astro/public/assets/steam/rareicon_library_header_920_x_430px.
 apps/rareicon/web/astro/public/icon-192.png
 apps/rareicon/web/astro/public/icon-512.png
 apps/rareicon/web/astro/public/og.png
+# RentEarth's openly licensed fonts remain plain Git build inputs.
+apps/rentearth/game/assets/fonts/ComicNeue-Bold.ttf
+apps/rentearth/game/assets/fonts/FiraMono-Medium.ttf
+apps/rentearth/game/assets/fonts/NotoSansDevanagari-Bold.ttf
+apps/rentearth/game/assets/fonts/NotoSansJP-Bold.ttf
+apps/rentearth/game/assets/fonts/Rajdhani-SemiBold.ttf

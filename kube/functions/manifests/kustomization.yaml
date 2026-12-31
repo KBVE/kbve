@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: kilobase
+
+resources:
+    - functions-deployment.yaml
+    - functions-service.yaml
+    - functions-externalsecret.yaml
+    - gitlab-registry-externalsecret.yaml
+    - sealed-clickhouse-logs.yaml
+    - mc-rcon-externalsecret.yaml
+    - gl-webhook-secret.yaml
+    - functions-network-policy.yaml

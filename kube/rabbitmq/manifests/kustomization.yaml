@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+    # Upstream's release manifest, unmodified:
+    # github.com/rabbitmq/cluster-operator/releases/download/<version>/cluster-operator.yml
+    - cluster-operator.yaml
+    - rabbitmq-cluster.yaml
+    - network-policy.yaml
+    - rabbitmq-monitoring.yaml
+
+patches:
+    - patch: |
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+              name: rabbitmq-system
+              labels:
+                  pod-security.kubernetes.io/enforce: restricted
+                  pod-security.kubernetes.io/audit: restricted
+                  pod-security.kubernetes.io/warn: restricted

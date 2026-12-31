@@ -1,0 +1,47 @@
+# A get on nodes/proxy execs in any pod through the kubelet with no audit
+# record, and upstream calls that intended (#18). Monitoring charts ask for it
+# by default, so a chart bump can add a holder silently; this refuses it.
+# failurePolicy Ignore: a broken Kyverno must never block an RBAC fix.
+# Kubernetes' own roles are exempt only when label and name both say so, so a
+# chart cannot borrow the label; the argocd pair holds get on every kind.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+    name: nodes-proxy-grant
+    annotations:
+        policies.kyverno.io/title: nodes-proxy-grant
+        policies.kyverno.io/category: Security
+        policies.kyverno.io/severity: high
+spec:
+    validationActions: [Deny, Audit]
+    failurePolicy: Ignore
+    evaluation:
+        background:
+            enabled: true
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['rbac.authorization.k8s.io']
+              apiVersions: ['v1']
+              operations: ['CREATE', 'UPDATE']
+              resources: ['clusterroles']
+    matchConditions:
+        - name: not-kubernetes-bootstrap
+          expression: >-
+              !(has(object.metadata.labels) &&
+                object.metadata.labels[?'kubernetes.io/bootstrapping'].orValue('') == 'rbac-defaults' &&
+                (object.metadata.name.startsWith('system:') ||
+                 object.metadata.name in ['cluster-admin', 'admin', 'edit', 'view']))
+        - name: not-a-known-holder
+          expression: >-
+              !(object.metadata.name in ['argocd-server', 'argocd-application-controller'])
+    validations:
+        - message: >-
+              ClusterRole grants get on nodes/proxy, directly or through a
+              core-group wildcard, which is exec in any pod without audit.
+          expression: >-
+              !has(object.rules) ||
+              !object.rules.exists(r,
+                  has(r.apiGroups) && has(r.resources) &&
+                  r.apiGroups.exists(g, g == '' || g == '*') &&
+                  r.resources.exists(x, x == 'nodes/proxy' || x == 'nodes/*' || x == '*') &&
+                  r.verbs.exists(v, v == 'get' || v == '*'))

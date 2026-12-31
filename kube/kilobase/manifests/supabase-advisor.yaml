@@ -1,0 +1,222 @@
+# Supabase's advisor lints (splinter, schemas/sql/advisor) against the live
+# database every six hours, each finding kept in ClickHouse advisor.lints, so a
+# lint that appears, or one a migration was meant to clear, shows up as a change
+# between runs instead of waiting on someone to open the dashboard.
+#
+# It lives here rather than in clickhouse because the database password is made
+# here; only the ClickHouse ingest login has to cross namespaces, and that copy
+# already has a pattern (kube/kbve/manifests/clickhouse-externalsecret.yaml).
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: supabase-advisor-external-secrets
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: supabase-advisor
+        app.kubernetes.io/component: advisor
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+    name: supabase-advisor-vector-store
+    namespace: kilobase
+spec:
+    provider:
+        kubernetes:
+            remoteNamespace: vector
+            auth:
+                serviceAccount:
+                    name: supabase-advisor-external-secrets
+                    namespace: kilobase
+            server:
+                url: https://kubernetes.default.svc
+                caProvider:
+                    type: ConfigMap
+                    name: kube-root-ca.crt
+                    key: ca.crt
+---
+# Source of truth stays vector/clickhouse-vector-credentials; the Role that
+# lets this read it is kube/vector/manifests/kilobase-ch-credentials-rbac.yaml.
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: supabase-advisor-clickhouse
+    namespace: kilobase
+spec:
+    refreshInterval: 1h
+    secretStoreRef:
+        name: supabase-advisor-vector-store
+        kind: SecretStore
+    target:
+        name: supabase-advisor-clickhouse
+        creationPolicy: Owner
+    data:
+        - secretKey: username
+          remoteRef:
+              key: clickhouse-vector-credentials
+              property: username
+        - secretKey: password
+          remoteRef:
+              key: clickhouse-vector-credentials
+              property: password
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: supabase-advisor
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: supabase-advisor
+        app.kubernetes.io/component: advisor
+        app.kubernetes.io/managed-by: argocd
+spec:
+    # Off the hour, away from the jobs that cluster on :00.
+    schedule: '17 */6 * * *'
+    timeZone: Etc/UTC
+    concurrencyPolicy: Forbid
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 3
+    jobTemplate:
+        spec:
+            activeDeadlineSeconds: 900
+            # A retry is a fresh run with its own run_at, so it cannot double
+            # rows from a run that already landed.
+            backoffLimit: 1
+            ttlSecondsAfterFinished: 86400
+            template:
+                metadata:
+                    labels:
+                        app.kubernetes.io/name: supabase-advisor
+                        app.kubernetes.io/component: advisor
+                spec:
+                    restartPolicy: Never
+                    automountServiceAccountToken: false
+                    securityContext:
+                        runAsNonRoot: true
+                        seccompProfile:
+                            type: RuntimeDefault
+                    # Two containers so the insert gets curl's error body (busybox
+                    # wget drops it) and never starts on a partial file: an init
+                    # container that exits non-zero fails the pod.
+                    initContainers:
+                        - name: lint
+                          image: postgres:17.10-alpine
+                          command:
+                              - /bin/sh
+                              - -c
+                              - |
+                                  set -eu
+                                  psql -X -q -At -v ON_ERROR_STOP=1 \
+                                    -v schemas="$PGRST_DB_SCHEMAS" \
+                                    -f /sql/advisor.sql > /work/lints.ndjson
+                                  echo "advisor: $(wc -l < /work/lints.ndjson) lints"
+                          env:
+                              - name: PGHOST
+                                value: kilobase-rw.kilobase.svc.cluster.local
+                              - name: PGPORT
+                                value: '5432'
+                              - name: PGDATABASE
+                                value: supabase
+                              - name: PGSSLMODE
+                                value: require
+                              - name: PGAPPNAME
+                                value: supabase-advisor
+                              - name: PGCONNECT_TIMEOUT
+                                value: '15'
+                              - name: PGUSER
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: advisor-reader-db-password
+                                        key: username
+                              - name: PGPASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: advisor-reader-db-password
+                                        key: password
+                              # PostgREST's PGRST_DB_SCHEMAS
+                              # (kube/postgrest/manifests/postgrest-deployment.yaml)
+                              # less graphql_public, which goes with pg_graphql. The
+                              # security lints look only at exposed schemas, so one
+                              # left off here is one never checked.
+                              - name: PGRST_DB_SCHEMAS
+                                value: public,storage,tracker,profile,rentearth,meme,discordsh,forum,mc,gh,authz,workflows
+                          volumeMounts:
+                              - name: sql
+                                mountPath: /sql
+                                readOnly: true
+                              - name: work
+                                mountPath: /work
+                          resources:
+                              requests:
+                                  memory: 32Mi
+                                  cpu: 20m
+                              limits:
+                                  memory: 128Mi
+                                  cpu: 200m
+                          securityContext:
+                              runAsUser: 70
+                              runAsGroup: 70
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop:
+                                      - ALL
+                    containers:
+                        - name: insert
+                          image: curlimages/curl:8.23.0
+                          command:
+                              - /bin/sh
+                              - -c
+                              - |
+                                  set -eu
+                                  grep -o '"level":"[A-Z]*"' /work/lints.ndjson | sort | uniq -c || true
+                                  if [ ! -s /work/lints.ndjson ]; then
+                                    echo "advisor: no lints, nothing to insert"
+                                    exit 0
+                                  fi
+                                  curl -sS --fail-with-body --max-time 60 \
+                                    -H "X-ClickHouse-User: ${CLICKHOUSE_USER}" \
+                                    -H "X-ClickHouse-Key: ${CLICKHOUSE_PASSWORD}" \
+                                    --data-binary @/work/lints.ndjson \
+                                    "${CLICKHOUSE_ENDPOINT}/?query=INSERT%20INTO%20advisor.lints%20FORMAT%20JSONEachRow"
+                                  echo "advisor: inserted"
+                          env:
+                              - name: CLICKHOUSE_ENDPOINT
+                                value: http://clickhouse-clickhouse-cluster.clickhouse.svc.cluster.local:8123
+                              - name: CLICKHOUSE_USER
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: supabase-advisor-clickhouse
+                                        key: username
+                              - name: CLICKHOUSE_PASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: supabase-advisor-clickhouse
+                                        key: password
+                          volumeMounts:
+                              - name: work
+                                mountPath: /work
+                                readOnly: true
+                          resources:
+                              requests:
+                                  memory: 16Mi
+                                  cpu: 10m
+                              limits:
+                                  memory: 64Mi
+                                  cpu: 100m
+                          securityContext:
+                              runAsUser: 100
+                              runAsGroup: 101
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop:
+                                      - ALL
+                    volumes:
+                        - name: sql
+                          configMap:
+                              name: supabase-advisor-sql
+                        - name: work
+                          emptyDir:
+                              sizeLimit: 64Mi

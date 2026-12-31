@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: rareicon
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/rareicon/manifests
+        kbve.com/source-path: kube/rareicon
+        kbve.com/manifest-path: kube/rareicon/manifests
+        kbve.com/application-file: kube/rareicon/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: core
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/rareicon/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: rareicon
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+            - RespectIgnoreDifferences=true
+    revisionHistoryLimit: 3

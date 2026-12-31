@@ -1,0 +1,41 @@
+## Not listed in kube/kustomization.yaml, deliberately.
+##
+## The isometric game is retired: kbve-web redirects /isometric/ to /arcade/.
+## manifests/kustomization.yaml has an empty resources list, so this would
+## render nothing even if it were listed.
+##
+## Add it to the root kustomization in the same commit that gives
+## manifests/kustomization.yaml real resources.
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: isometric
+    namespace: argocd
+    annotations:
+        kbve.com/source-path: kube/isometric
+        kbve.com/manifest-path: kube/isometric/manifests
+        kbve.com/application-file: kube/isometric/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: core
+spec:
+    project: default
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/isometric/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kbve
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+            - RespectIgnoreDifferences=true
+            - Replace=false

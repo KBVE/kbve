@@ -1,0 +1,21 @@
+name = "talosctl"
+type = "cli"
+
+[platform.linux]
+download-file = "talosctl-linux-{arch}"
+checksum-file = "sha256sum.txt"
+
+[platform.macos]
+download-file = "talosctl-darwin-{arch}"
+checksum-file = "sha256sum.txt"
+
+[install]
+download-url = "https://github.com/siderolabs/talos/releases/download/v{version}/{download_file}"
+checksum-url = "https://github.com/siderolabs/talos/releases/download/v{version}/{checksum_file}"
+
+[install.arch]
+aarch64 = "arm64"
+x86_64 = "amd64"
+
+[resolve]
+git-url = "https://github.com/siderolabs/talos"

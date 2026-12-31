@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-api-read-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_READ_TOKEN: AgBTIyKM6WeCmtGkoGBsMsaeYiYuOd2e9ArZ5RPeDsoWKeDCyNVjokVXTrO+eqPoxp6x6jeuT7t9pMIOHL36TMauWCeYllcyTj1soS7i+iO+d5HyVmioQ75HdVvMfl1T0BKkI/4DV2S0ECSajIFmJLXMEISzseS6KJDJZH63Rr3LmBMoLp73xBWpicyjqO8PQPOg5g6tnK7hKopYE8EpniT3BfgvWqWSt2H3ZCNuTk/YR4S2zCzp2RwVOSFjNsDf+Dw+Peh5Y9W/H7XZWsBunmhRrHHqX4GFGq62ghQVaTc0aDaJZFcy+xxtlKOlIhJtshfChr963DHJyNOTFhKr/2S8oqvJyAVYPdz/JGP+oGe84ixhmAfYBTP4rJPB0Fl2k8DONaJ3O4Ps0Npgk+BpCSF3kmscKQ1Ogos/EIIw7gT6Q+w/wxs6v4Nx3Z8CeM/RcQzN3EaP2YZUF3sAhHnT0DUVD5r+6JXVv3ifpcQKQfdgb3dUaYmHfcxCNW8AFexF9qrMu0hD4+xr1Sqj82UJk8j6RnHip5X9pzPDpptKm9HAjkqK6cqiuYj9HrnSdHSzJ+kw417oKRJyjdhffik0G0uEIui7/OjxhX8QcLqSz+I0dp71cxDt6Xo5HppsFX2r1nkY8BvGZ8GtDa+2rAlddAGIBzKXq+HEuM9fR9ZJ4GzutspkaX4XyUxVUHjHBdfLVoC1qMBOsy/5NK2v2O2eoVh90GS/lFPQW2fc8FpXoYr5GrVzFmT5OgT/Au+GO7fh/6oZwryrdQfz49Yp4tU5fA==
+  template:
+    metadata:
+      name: gitlab-api-read-token
+      namespace: gitlab-system

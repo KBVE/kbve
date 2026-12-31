@@ -1,0 +1,81 @@
+{
+ "lit": [
+  {
+   "piece": "ship_parts__sm_reactor_left__vcabc62",
+   "material": "MI_emission_off",
+   "colour": [
+    0.0,
+    0.3008059859275818,
+    1.0
+   ],
+   "intensity": 10.0
+  },
+  {
+   "piece": "ship_parts__sm_reactor_right__vcabc62",
+   "material": "MI_emission_off",
+   "colour": [
+    0.0,
+    0.3008059859275818,
+    1.0
+   ],
+   "intensity": 10.0
+  }
+ ],
+ "gas": {
+  "mesh": "fx/sm_reactor_fx.gltf",
+  "texture": "fx/T_Reactor_FX.png",
+  "material": "MI_reactor",
+  "colours": [
+   [
+    0.40625,
+    0.6200000047683716,
+    2.0
+   ],
+   [
+    0.234375,
+    0.9257810115814209,
+    3.0
+   ]
+  ],
+  "power": 56.18605041503906,
+  "contrast": 1.0128810405731201,
+  "at": [
+   [
+    -6.635313225781518,
+    7.426053430000003,
+    -14.936969443987309
+   ],
+   [
+    16.535938114636167,
+    7.426053430928372,
+    -14.936969616027406
+   ]
+  ]
+ },
+ "jets": {
+  "core": [
+   0.203125,
+   0.3100000023841858,
+   1.0
+  ],
+  "outer": [
+   0.078125,
+   0.3085936705271403,
+   1.0
+  ]
+ },
+ "turrets": {
+  "head": "ship_parts__sm_turret_top",
+  "base": "ship_parts__sm_turret_bottoom",
+  "pivot": [
+   0.0,
+   0.403,
+   0.0
+  ],
+  "muzzle": [
+   0.0,
+   0.403,
+   4.908
+  ]
+ }
+}

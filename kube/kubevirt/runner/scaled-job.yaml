@@ -1,0 +1,75 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+    name: vm-runner-windows-on-boot
+    namespace: angelscript
+    labels:
+        app: angelscript
+        component: vm-runner
+spec:
+    pollingInterval: 30
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 2
+    maxReplicaCount: 1
+    triggers:
+        - type: kubernetes-workload
+          metadata:
+              podSelector: 'vm.kubevirt.io/name=windows-builder'
+              value: '1'
+    jobTargetRef:
+        parallelism: 1
+        completions: 1
+        backoffLimit: 3
+        ttlSecondsAfterFinished: 600
+        template:
+            metadata:
+                labels:
+                    component: vm-runner
+            spec:
+                serviceAccountName: vm-scaler
+                restartPolicy: OnFailure
+                securityContext:
+                    runAsNonRoot: true
+                    runAsUser: 10001
+                    runAsGroup: 10001
+                    seccompProfile:
+                        type: RuntimeDefault
+                imagePullSecrets:
+                    - name: gitlab-registry
+                containers:
+                    - name: install-runner
+                      image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                      command: ['/bin/sh', '/scripts/install-runner.sh']
+                      securityContext:
+                          allowPrivilegeEscalation: false
+                          readOnlyRootFilesystem: true
+                          capabilities:
+                              drop: ['ALL']
+                      env:
+                          - name: VM_NAME
+                            value: windows-builder
+                          - name: NAMESPACE
+                            value: angelscript
+                          # Matches the minor of the cluster runner's chart
+                          # (kube/gitlab/runners, 0.94 -> 19.4).
+                          - name: RUNNER_VERSION
+                            value: '19.4.3'
+                          - name: RUNNER_SHA256
+                            value: 'C7F30010B2AB1870E92B8F143F103AD15F49F6D38C36787ADA619533F7BF8B64'
+                          - name: RUNNER_TOKEN
+                            valueFrom:
+                                secretKeyRef:
+                                    name: gitlab-runner-windows-token
+                                    key: runner-token
+                      volumeMounts:
+                          - name: script
+                            mountPath: /scripts
+                          - name: tmp
+                            mountPath: /tmp
+                volumes:
+                    - name: script
+                      configMap:
+                          name: vm-runner-install-script
+                          defaultMode: 0755
+                    - name: tmp
+                      emptyDir: {}

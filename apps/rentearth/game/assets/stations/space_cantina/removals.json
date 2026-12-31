@@ -1,0 +1,173 @@
+[
+ {
+  "piece": "__game__space_cantina__sky_system__asset__sm_skysphere__vdf9ecf"
+ },
+ {
+  "piece": "antenna__sm_antenna_03",
+  "at": [
+   15.9,
+   1.6,
+   -9.3
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   88.4036,
+   -2.8158,
+   3.6178
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   88.4036,
+   -2.8158,
+   5.6178
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   88.3679,
+   -2.8158,
+   -27.7623
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   88.3679,
+   -2.8158,
+   -23.7623
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   88.3679,
+   -2.8158,
+   -25.7623
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   1.3558,
+   -2.8158,
+   59.8499
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -0.6442,
+   -2.8158,
+   59.8499
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   32.7359,
+   -2.8158,
+   59.8143
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   28.7359,
+   -2.8158,
+   59.8143
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   30.7359,
+   -2.8158,
+   59.8143
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -61.1763,
+   -2.8158,
+   -23.9979
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -61.1763,
+   -2.8158,
+   -25.9979
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -61.1407,
+   -2.8158,
+   7.3822
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -61.1407,
+   -2.8158,
+   3.3822
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -61.1407,
+   -2.8158,
+   5.3822
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   30.2809,
+   -2.8158,
+   -79.73
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   32.2809,
+   -2.8158,
+   -79.73
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   -1.0992,
+   -2.8158,
+   -79.6944
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   2.9008,
+   -2.8158,
+   -79.6944
+  ]
+ },
+ {
+  "piece": "fence__sm_fence",
+  "at": [
+   0.9008,
+   -2.8158,
+   -79.6944
+  ]
+ }
+]

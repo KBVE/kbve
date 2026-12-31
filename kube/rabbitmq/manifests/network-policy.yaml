@@ -1,0 +1,106 @@
+# enableDefaultDeny is off throughout, so these only name the known traffic.
+# network-policy-default-deny.yaml is what enforces them.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: rabbitmq
+    namespace: rabbitmq-system
+    labels:
+        kbve.com/managed-by: argocd
+specs:
+    - endpointSelector:
+          matchLabels:
+              app.kubernetes.io/name: rabbitmq
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      ingress:
+          - fromEndpoints:
+                - matchLabels:
+                      app: rows
+                  matchExpressions:
+                      - key: k8s:io.kubernetes.pod.namespace
+                        operator: In
+                        values: [rows, rows-chuckrpg-beta, rows-chuckrpg-prod, rows-rentearth-release]
+            toPorts:
+                - ports:
+                      - port: '5672'
+                        protocol: TCP
+          - fromEndpoints:
+                - matchLabels:
+                      app.kubernetes.io/name: rabbitmq-cluster-operator
+            toPorts:
+                - ports:
+                      - port: '15672'
+                        protocol: TCP
+          - fromEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: monitoring
+                      app.kubernetes.io/name: prometheus
+            toPorts:
+                - ports:
+                      - port: '15692'
+                        protocol: TCP
+          - fromEndpoints:
+                - matchLabels:
+                      app.kubernetes.io/name: rabbitmq
+            toPorts:
+                - ports:
+                      - port: '4369'
+                        protocol: TCP
+                      - port: '25672'
+                        protocol: TCP
+          - fromEntities: [host]
+      egress:
+          - toEndpoints:
+                - matchLabels:
+                      app.kubernetes.io/name: rabbitmq
+            toPorts:
+                - ports:
+                      - port: '4369'
+                        protocol: TCP
+                      - port: '25672'
+                        protocol: TCP
+    - endpointSelector:
+          matchLabels:
+              app.kubernetes.io/name: rabbitmq-cluster-operator
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      ingress:
+          - fromEntities: [kube-apiserver]
+            toPorts:
+                - ports:
+                      - port: '9443'
+                        protocol: TCP
+          - fromEntities: [host]
+      egress:
+          - toEntities: [kube-apiserver]
+            toPorts:
+                - ports:
+                      - port: '443'
+                        protocol: TCP
+                      - port: '6443'
+                        protocol: TCP
+          - toEndpoints:
+                - matchLabels:
+                      app.kubernetes.io/name: rabbitmq
+            toPorts:
+                - ports:
+                      - port: '15672'
+                        protocol: TCP
+    - endpointSelector: {}
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      egress:
+          - toEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: kube-system
+                      k8s-app: kube-dns
+            toPorts:
+                - ports:
+                      - port: '53'
+                        protocol: UDP
+                      - port: '53'
+                        protocol: TCP

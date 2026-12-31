@@ -1,0 +1,35 @@
+# Lets Windmill's ExternalSecret copy the Discord inbox bearer out of this
+# namespace, so the value is sealed once (sealed-mail-discord-secret.yaml) and
+# both ends of the check read the same secret.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: mail-discord-secret-reader
+    namespace: mail
+    labels:
+        app.kubernetes.io/name: mail
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['mail-discord-secret']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: windmill-read-mail-discord-secret
+    namespace: mail
+    labels:
+        app.kubernetes.io/name: mail
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: mail-discord-secret-reader
+subjects:
+    - kind: ServiceAccount
+      name: windmill-external-secrets
+      namespace: windmill

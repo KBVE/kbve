@@ -1,0 +1,16 @@
+# The last two builds. RWO is enough: the cluster is one node, and the builder
+# and the server mount it there together.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: graph-data
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+        kbve.com/managed-by: argocd
+spec:
+    accessModes: ['ReadWriteOnce']
+    storageClassName: longhorn
+    resources:
+        requests:
+            storage: 1Gi

@@ -1,0 +1,128 @@
+# kbve-mc-relay's control endpoint (schemas/proto/kbve/platform/v1/gameops.proto):
+# console commands, kicks, bans and announcements for discord.sh's /mc.
+#
+# The bearer token is made in the cluster by ESO's password generator, once.
+# kube/discordsh copies it into its own namespace through the Role below.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+    name: mc-control-token
+    namespace: arc-runners
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+spec:
+    length: 32
+    symbols: 0
+    noUpper: false
+    allowRepeat: true
+    encoding: hex
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: mc-control-token
+    namespace: arc-runners
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+spec:
+    refreshPolicy: CreatedOnce
+    target:
+        name: mc-control-token
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                token: '{{ .password }}'
+    dataFrom:
+        - sourceRef:
+              generatorRef:
+                  apiVersion: generators.external-secrets.io/v1alpha1
+                  kind: Password
+                  name: mc-control-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: mc-control-token-reader
+    namespace: arc-runners
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['mc-control-token']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: discordsh-read-mc-control-token
+    namespace: arc-runners
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+subjects:
+    - kind: ServiceAccount
+      name: discordsh-external-secrets
+      namespace: discordsh
+roleRef:
+    kind: Role
+    name: mc-control-token-reader
+    apiGroup: rbac.authorization.k8s.io
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: mc-velocity-control
+    namespace: arc-runners
+    labels:
+        app: mc-velocity
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: mc-velocity
+    ports:
+        - name: control
+          port: 8090
+          targetPort: 8090
+          protocol: TCP
+---
+# Players reach 25565 from anywhere; only the discord.sh bot reaches the
+# control port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: mc-velocity-ingress
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: mc
+        kbve.com/managed-by: argocd
+spec:
+    podSelector:
+        matchLabels:
+            app: mc-velocity
+    policyTypes:
+        - Ingress
+    ingress:
+        - ports:
+              - port: 25565
+                protocol: TCP
+        - from:
+              - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: discordsh
+                podSelector:
+                    matchLabels:
+                        app: discordsh-bot
+          ports:
+              - port: 8090
+                protocol: TCP

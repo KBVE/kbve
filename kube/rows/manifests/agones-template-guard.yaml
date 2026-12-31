@@ -1,0 +1,83 @@
+# The rows launcher may patch Fleets and GameServers in the privileged arc-runners
+# namespace; it only ever scales fleets and labels GameServers, so a pod template
+# change from it is an escape onto the node and is refused.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    name: rows-launcher-fleet-template
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    failurePolicy: Fail
+    matchConstraints:
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: arc-runners
+        resourceRules:
+            - apiGroups: ['agones.dev']
+              apiVersions: ['*']
+              operations: ['UPDATE']
+              resources: ['fleets']
+    matchConditions:
+        - name: rows-launcher
+          expression: >-
+              request.userInfo.username == 'system:serviceaccount:rows:ows-instancelauncher' ||
+              (request.userInfo.username.startsWith('system:serviceaccount:rows-') &&
+               request.userInfo.username.endsWith(':rows-instancelauncher'))
+    validations:
+        - expression: object.spec.template == oldObject.spec.template
+          message: >-
+              The rows launcher may scale a Fleet but not change its GameServer
+              template. See kube/rows/manifests/agones-template-guard.yaml.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    name: rows-launcher-fleet-template
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    policyName: rows-launcher-fleet-template
+    validationActions: [Deny]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+    name: rows-launcher-gameserver-metadata
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    failurePolicy: Fail
+    matchConstraints:
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: arc-runners
+        resourceRules:
+            - apiGroups: ['agones.dev']
+              apiVersions: ['*']
+              operations: ['UPDATE']
+              resources: ['gameservers']
+    matchConditions:
+        - name: rows-launcher
+          expression: >-
+              request.userInfo.username == 'system:serviceaccount:rows:ows-instancelauncher' ||
+              (request.userInfo.username.startsWith('system:serviceaccount:rows-') &&
+               request.userInfo.username.endsWith(':rows-instancelauncher'))
+    validations:
+        - expression: >-
+              object.spec == oldObject.spec &&
+              has(object.status) == has(oldObject.status) &&
+              (!has(object.status) || object.status == oldObject.status)
+          message: >-
+              The rows launcher may change only a GameServer's labels and
+              annotations. See kube/rows/manifests/agones-template-guard.yaml.
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+    name: rows-launcher-gameserver-metadata
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    policyName: rows-launcher-gameserver-metadata
+    validationActions: [Deny]

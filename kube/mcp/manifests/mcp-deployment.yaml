@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: mcp-deployment
+    namespace: mcp
+    labels:
+        app: mcp
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: mcp
+    template:
+        metadata:
+            labels:
+                app: mcp
+        spec:
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 20
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: mcp
+                  image: registry.gitlab.com/kbve/workspace/mcp:0.1.4
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - containerPort: 5700
+                        protocol: TCP
+                  env:
+                      - name: PORT
+                        value: '5700'
+                      - name: MAIL_URL
+                        value: http://mail-service.mail.svc.cluster.local:5600
+                      - name: DASHBOARD_URL
+                        value: http://dashboard-proxy-service.kbve.svc.cluster.local:8080
+                      - name: METRICS_URL
+                        value: http://metrics-service.kbve.svc.cluster.local:5500
+                      - name: MCP_ALLOWED_HOSTS
+                        value: 'herbmail.com,kbve.com'
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 5700
+                      initialDelaySeconds: 2
+                      periodSeconds: 10
+                      timeoutSeconds: 2
+                      failureThreshold: 3
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: 5700
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                      timeoutSeconds: 3
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 20m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: mcp-service
+    namespace: mcp
+    labels:
+        app: mcp
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: mcp
+    ports:
+        - port: 5700
+          targetPort: 5700
+          protocol: TCP

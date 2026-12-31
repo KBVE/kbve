@@ -1,0 +1,12 @@
+## Talos machine config patch — ship host service logs to vector.
+## Apply: talosctl -n <node> patch machineconfig --patch @logging-vector.yaml
+##
+## kubelet, etcd, containerd, apid and machined never reach /var/log/pods,
+## so vector only saw the cluster from inside its pods. 10.96.0.60 is the
+## pinned vector-talos Service; the host reaches it through cilium.
+
+machine:
+    logging:
+        destinations:
+            - endpoint: tcp://10.96.0.60:6050/
+              format: json_lines

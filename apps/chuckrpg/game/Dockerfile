@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,id=psx-cargo-registry \
     --mount=type=cache,target=/usr/local/sccache,id=psx-sccache \
     rustup target add wasm32-unknown-unknown && \
     RUSTC_WRAPPER= cargo install wasm-bindgen-cli \
-        --version "$(sed -n "s/^wasm-bindgen = .*version = '=\([0-9.]*\)'.*/\1/p" Cargo.toml)" \
+        --version "$(sed -n "s/^wasm-bindgen = .*version = .=\([0-9.]*\).*/\1/p" Cargo.toml)" \
         --locked && \
     cargo build --release -p psx-zone && \
     strip target/release/psx-zone && \

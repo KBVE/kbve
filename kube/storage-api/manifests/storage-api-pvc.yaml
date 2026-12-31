@@ -1,0 +1,26 @@
+# storage.objects rows live in postgres and outlive the pod, so the bytes they
+# point at must too. 20Gi against a 50Mi FILE_SIZE_LIMIT; Longhorn expands in
+# place when it runs short. longhorn-primary, because plain longhorn would land
+# on sdb, already near its scheduling cutoff, and the class cannot change later.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: storage-api-data
+    namespace: kilobase
+    labels:
+        kbve.com/durability: irreplaceable
+        app: storage-api
+        component: storage
+        kbve.com/category: application
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+    annotations:
+        # reclaimPolicy is Delete: a prune would take every object with it.
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn-primary
+    resources:
+        requests:
+            storage: 20Gi

@@ -1,0 +1,218 @@
+---
+# Cross-namespace RBAC for external services to access kilobase secrets.
+# Lets External Secrets Operator service accounts in other namespaces read
+# specific secrets in the kilobase namespace.
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: kilobase-secrets-reader-for-discord
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames:
+          [
+              'supabase-jwt',
+              'supabase-postgres',
+              'supabase-db',
+              'supabase-server-tls',
+              'twitch-oauth-config',
+              'ows-db-password',
+              'stalwart-db-password',
+              'referral-hash',
+          ]
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: notification-bot-read-secrets
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: kilobase-secrets-reader-for-discord
+subjects:
+    - kind: ServiceAccount
+      name: kbve-external-secrets
+      namespace: kbve
+    - kind: ServiceAccount
+      name: herbmail-external-secrets
+      namespace: herbmail
+    - kind: ServiceAccount
+      name: mail-external-secrets
+      namespace: mail
+    - kind: ServiceAccount
+      name: memes-external-secrets
+      namespace: memes
+    - kind: ServiceAccount
+      name: irc-gateway-external-secrets
+      namespace: irc
+    - kind: ServiceAccount
+      name: rentearth-external-secrets
+      namespace: rentearth
+    - kind: ServiceAccount
+      name: ows-external-secrets
+      namespace: rows
+    - kind: ServiceAccount
+      name: rows-external-secrets
+      namespace: rows-chuckrpg-beta
+    - kind: ServiceAccount
+      name: rows-external-secrets
+      namespace: rows-rentearth-release
+    - kind: ServiceAccount
+      name: arpg-external-secrets
+      namespace: arpg
+    - kind: ServiceAccount
+      name: stalwart-external-secrets
+      namespace: stalwart
+    - kind: ServiceAccount
+      name: rareicon-external-secrets
+      namespace: rareicon
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: supabase-service-key-reader-for-rows-tenants
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['supabase-service-key']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: rows-tenants-read-service-key
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: supabase-service-key-reader-for-rows-tenants
+subjects:
+    - kind: ServiceAccount
+      name: ows-external-secrets
+      namespace: rows
+    - kind: ServiceAccount
+      name: rows-external-secrets
+      namespace: rows-chuckrpg-beta
+---
+# Its own Role rather than a name on kilobase-secrets-reader-for-discord: that
+# Role is shared by several namespaces, and this password must reach mail alone.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: mail-discord-db-password-reader
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['mail-discord-db-password']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: mail-read-mail-discord-db-password
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: mail-discord-db-password-reader
+subjects:
+    - kind: ServiceAccount
+      name: mail-external-secrets
+      namespace: mail
+---
+# Its own Role for the same reason: the Steam publisher key is rareicon's alone.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: rareicon-steam-reader
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['rareicon-steam']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: rareicon-read-rareicon-steam
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: rareicon-steam-reader
+subjects:
+    - kind: ServiceAccount
+      name: rareicon-external-secrets
+      namespace: rareicon
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: machine-reader-db-password-reader
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['machine-reader-db-password']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: kbve-read-machine-reader-db-password
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: kilobase
+        app.kubernetes.io/component: rbac
+        app.kubernetes.io/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: machine-reader-db-password-reader
+subjects:
+    - kind: ServiceAccount
+      name: kbve-external-secrets
+      namespace: kbve

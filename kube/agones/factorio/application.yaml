@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: agones-factorio
+    namespace: argocd
+    labels:
+        app.kubernetes.io/part-of: factorio
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/agones/factorio/manifests
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+        kbve.com/source-path: kube/agones/factorio
+        kbve.com/manifest-path: kube/agones/factorio/manifests
+        kbve.com/application-file: kube/agones/factorio/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: game-server
+        kbve.com/stack: agones
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/agones/factorio/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: factorio
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true

@@ -1,0 +1,29 @@
+apiVersion: autoscaling.agones.dev/v1
+kind: FleetAutoscaler
+metadata:
+    name: rareicon-server-autoscaler
+    namespace: rareicon
+    labels:
+        app: rareicon-server
+        app.kubernetes.io/part-of: rareicon
+spec:
+    fleetName: rareicon-server
+    policy:
+        type: Buffer
+        buffer:
+            # One server, always up. Everyone who opens the page lands in the
+            # same world, and a buffer that allocated a fresh instance per
+            # player would put each of them alone in it.
+            #
+            # This is also what the single public UDP address assumes: tokens
+            # name 142.132.206.71:7985, which is one LoadBalancer in front of
+            # whatever pods match. Raising maxReplicas without giving each pod
+            # its own address hands half the players a token for a world they
+            # are not routed to.
+            bufferSize: 1
+            minReplicas: 1
+            maxReplicas: 1
+    sync:
+        type: FixedInterval
+        fixedInterval:
+            seconds: 30

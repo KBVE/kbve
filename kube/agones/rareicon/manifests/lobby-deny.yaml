@@ -1,0 +1,25 @@
+# Players the door never lists on rareicon.com/lobbies and refuses a token at
+# `/token`, one a line: a SteamID, optionally the last day of the ban (UTC,
+# YYYY-MM-DD), and optionally `#` and the reason. With no day, or one the door
+# cannot read, the ban holds until the line is removed. Mounted as a directory
+# rather than with subPath, so an edit reaches the running pod without a
+# restart; the door reads it again every minute (`lobbies::DENY_EVERY`) and
+# takes a listed host's room down.
+#
+# Only a player who signs in with Steam is refused at the door. It does not
+# stop them hosting, or friends joining them through Steam.
+#
+# Reports from the game and the site arrive in the door's log under
+# `rareicon::report`; a reviewed one becomes a line here. A denied player's
+# own reports are refused.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: rareicon-lobby-deny
+    namespace: rareicon
+    labels:
+        app.kubernetes.io/part-of: rareicon
+data:
+    steamids: |
+        # 76561197960287930  # why, and when
+        # 76561197960287930 2027-01-31  # why

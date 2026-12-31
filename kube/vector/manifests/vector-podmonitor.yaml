@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+    name: vector
+    namespace: vector
+    labels:
+        release: monitoring
+        app: supabase-vector
+        component: vector
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: supabase-vector
+    podMetricsEndpoints:
+        - port: metrics
+          interval: 30s
+          # Vector exports over a thousand series; the alert reads this one.
+          metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: vector_component_sent_events_total
+                action: keep
+              - sourceLabels: [component_id]
+                regex: clickhouse.*
+                action: keep

@@ -1,0 +1,106 @@
+---
+# kilobase-jobs-restricted — Kyverno ValidatingPolicy that locks down
+# what Jobs the GitLab deploy runner ServiceAccount can create in the
+# kilobase namespace. Even with the (already-tight) Role binding,
+# this is the second wall: an attacker who picks up the runner SA
+# token still can't create an arbitrary privileged Job in kilobase
+# because the admission controller rejects Jobs that don't match
+# the dbmate-runner template shape.
+#
+# Pre-req: kyverno installed (kube/kyverno).
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+    name: kilobase-jobs-restricted
+    annotations:
+        policies.kyverno.io/title: kilobase-jobs-restricted
+        policies.kyverno.io/category: Security
+        policies.kyverno.io/severity: high
+        policies.kyverno.io/description: >-
+            Restricts Jobs created in the kilobase namespace by the
+            gitlab-ci-dbmate ServiceAccount (the dbmate CI jobs) to ones that match the
+            dbmate-runner contract: must use the dbmate-runner
+            ServiceAccount, must drop ALL capabilities, must run as
+            non-root with a read-only rootfs, and must mount only the
+            dbmate-migrations ConfigMap + dbmate-creds Secret. Applies
+            on CREATE; UPDATE on existing Jobs is not covered (Job
+            specs are immutable post-create anyway). Jobs created by
+            other principals (cronjob-controller, operators) are out
+            of scope.
+spec:
+    validationActions: [Deny]
+    failurePolicy: Fail
+    evaluation:
+        background:
+            enabled: false
+    # CREATE only: the v1 rule also saw UPDATE, but the pod template is
+    # immutable and allowExistingViolations let a violating Job through, so
+    # an UPDATE could never be denied.
+    matchConstraints:
+        resourceRules:
+            - apiGroups: ['batch']
+              apiVersions: ['v1']
+              operations: ['CREATE']
+              resources: ['jobs']
+        namespaceSelector:
+            matchLabels:
+                kubernetes.io/metadata.name: kilobase
+    # Scoped to the runner SA: this policy exists to stop a stolen runner
+    # token from creating arbitrary Jobs, not to constrain the
+    # cronjob-controller. An unscoped match blocked every Job in the
+    # namespace and silently killed the backup-watchdog /
+    # backup-restore-test CronJobs (#16009).
+    matchConditions:
+        - name: gitlab-ci-dbmate
+          expression: >-
+              request.userInfo.username ==
+              'system:serviceaccount:gitlab-ci:gitlab-ci-dbmate'
+        # Skip CNPG operator-managed Jobs (backups, restores) so we don't
+        # break the database itself. They live in cnpg-system but
+        # operator-spawned Jobs land in kilobase under the CNPG owner
+        # reference.
+        - name: not-cnpg-operator-job
+          expression: >-
+              !has(object.metadata.labels) ||
+              !(object.metadata.labels[?'cnpg.io/cluster'].orValue('') == 'supabase-cluster' ||
+              'cnpg.io/jobRole' in object.metadata.labels)
+    variables:
+        - name: pod
+          expression: object.spec.template.spec
+        # initContainers (added when migrations ship as a gzipped tarball —
+        # the untar step extracts into an emptyDir) must match the same
+        # hardening contract.
+        - name: containers
+          expression: >-
+              variables.pod.containers +
+              (has(variables.pod.initContainers) ? variables.pod.initContainers : [])
+    validations:
+        - message: >-
+              Jobs in kilobase must use the dbmate-runner SA, drop ALL
+              capabilities, run non-root with a read-only rootfs, and
+              mount only the dbmate-migrations ConfigMap + dbmate-creds
+              Secret.
+          expression: >-
+              has(variables.pod.serviceAccountName) &&
+              variables.pod.serviceAccountName == 'dbmate-runner' &&
+              has(variables.pod.automountServiceAccountToken) &&
+              variables.containers.all(c,
+                  has(c.securityContext) &&
+                  has(c.securityContext.runAsNonRoot) && c.securityContext.runAsNonRoot == true &&
+                  has(c.securityContext.readOnlyRootFilesystem) && c.securityContext.readOnlyRootFilesystem == true &&
+                  has(c.securityContext.allowPrivilegeEscalation) && c.securityContext.allowPrivilegeEscalation == false &&
+                  has(c.securityContext.capabilities) &&
+                  has(c.securityContext.capabilities.drop) &&
+                  c.securityContext.capabilities.drop.all(d, d == 'ALL'))
+        - message: >-
+              Job volumes must use only the dbmate-runner contract:
+              `migrations-cm` (ConfigMap dbmate-migrations, gzip
+              tarball), `dbmate-creds` (Secret), or `migrations-work`
+              (emptyDir untar scratch). hostPath / PVC / arbitrary
+              mounts blocked. Source kinds are pinned to the Job
+              template; container hardening (readOnlyRootFilesystem +
+              drop ALL caps) prevents lateral abuse of an emptyDir.
+          expression: >-
+              !has(variables.pod.volumes) ||
+              variables.pod.volumes.all(v,
+                  v.name in ['migrations-cm', 'migrations-work', 'dbmate-creds'])

@@ -1,0 +1,19 @@
+{
+ "source": "/Game/Spaceship_Kit/Blueprint/BP_ship_pawn",
+ "cruise": 60.0,
+ "turn": {
+  "roll": -50.0,
+  "pitch": 50.0,
+  "yaw": 80.0
+ },
+ "angular_damping": 0.699999988079071,
+ "linear_damping": 0.009999999776482582,
+ "mass": 100.0,
+ "camera": {
+  "arm": 35.0,
+  "rise": 15.0,
+  "lag": 3.0,
+  "turn_lag": 5.0,
+  "fov": 90.0
+ }
+}

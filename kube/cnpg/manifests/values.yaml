@@ -1,0 +1,67 @@
+replicaCount: 1
+
+image:
+    repository: ghcr.io/cloudnative-pg/cloudnative-pg
+    # Kept at the chart's own appVersion: an image patch past it can need RBAC
+    # the chart does not grant (1.28.4 on chart 0.27.1 crash-looped listing
+    # EndpointSlices).
+    tag: '1.30.2'
+    pullPolicy: IfNotPresent
+
+webhook:
+    port: 9443
+    mutating:
+        create: true
+        failurePolicy: Fail
+    validating:
+        create: true
+        failurePolicy: Fail
+
+monitoring:
+    podMonitorEnabled: true
+    # This Prometheus selects PodMonitors on release=monitoring.
+    podMonitorAdditionalLabels:
+        release: monitoring
+
+resources:
+    requests:
+        cpu: 100m
+        memory: 200Mi
+    limits:
+        cpu: 500m
+        memory: 500Mi
+
+securityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    capabilities:
+        drop:
+            - ALL
+
+podSecurityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+
+serviceAccount:
+    create: true
+    name: ''
+
+config:
+    data:
+        INHERITED_ANNOTATIONS: ''
+        INHERITED_LABELS: ''
+        WATCH_NAMESPACE: ''
+        # An operator upgrade swaps the instance manager binary inside the
+        # running pods instead of rolling them, so the kilobase cluster on this
+        # one node does not switch over for each of the 1.27 and 1.28 steps.
+        ENABLE_INSTANCE_MANAGER_INPLACE_UPDATES: 'true'
+
+nodeSelector: {}
+affinity: {}
+tolerations: []
+

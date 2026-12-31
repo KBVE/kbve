@@ -1,0 +1,86 @@
+# The board is internet-facing and holds the service-role key, so it reaches
+# only what it calls: supabase through its gateway, valkey, the IRC relay,
+# and the forum and wallet services.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: kbve-bbs
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: kbve-bbs
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: kbve-bbs
+    ingress:
+        - fromEntities:
+              - all
+          toPorts:
+              - ports:
+                    - port: '2222'
+                      protocol: TCP
+                    - port: '6400'
+                      protocol: TCP
+                    - port: '6401'
+                      protocol: TCP
+        - fromEntities:
+              - host
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+    egress:
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+          toPorts:
+              - ports:
+                    - port: '53'
+                      protocol: UDP
+                    - port: '53'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kilobase
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+          toPorts:
+              - ports:
+                    - port: '8000'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: valkey
+                    app.kubernetes.io/name: valkey
+          toPorts:
+              - ports:
+                    - port: '6379'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: irc
+                    app: ergo-irc
+          toPorts:
+              - ports:
+                    - port: '6667'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    app: kbve-forum
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    app: kbve-wallet
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP

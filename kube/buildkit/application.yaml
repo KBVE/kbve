@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: buildkit
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/buildkit/manifests
+        argocd.argoproj.io/sync-wave: '1'
+        kbve.com/source-path: kube/buildkit
+        kbve.com/manifest-path: kube/buildkit
+        kbve.com/application-file: kube/buildkit/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+spec:
+    project: platform
+    sources:
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/buildkit/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: buildkit
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

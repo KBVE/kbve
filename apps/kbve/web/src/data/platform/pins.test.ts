@@ -1,11 +1,9 @@
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PinSourceCodes } from '@kbve/proto/platform-schema';
 import {
 	applicationPins,
 	coveringApplication,
-	findRepoRoot,
 	readPlatformPins,
 	SELECTORS,
 } from './pins';
@@ -100,8 +98,7 @@ describe('applicationPins', () => {
 	});
 });
 
-// kube/ has not moved to this repository yet.
-describe.skipIf(!existsSync(join(findRepoRoot(), 'kube')))('readPlatformPins against the tree', () => {
+describe('readPlatformPins against the tree', () => {
 	const { pins = [] } = readPlatformPins();
 
 	it('carries every selector and some charts', () => {

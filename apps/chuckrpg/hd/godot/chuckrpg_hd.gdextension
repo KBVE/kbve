@@ -6,9 +6,9 @@ reloadable = true
 
 [libraries]
 
-macos.debug = "res://../../../../target/debug/libchuckrpg_hd.dylib"
-macos.release = "res://../../../../target/release/libchuckrpg_hd.dylib"
-linux.debug.x86_64 = "res://../../../../target/debug/libchuckrpg_hd.so"
-linux.release.x86_64 = "res://../../../../target/release/libchuckrpg_hd.so"
-windows.debug.x86_64 = "res://../../../../target/debug/chuckrpg_hd.dll"
-windows.release.x86_64 = "res://../../../../target/release/chuckrpg_hd.dll"
+macos.debug = "res://../../../../dist/target/debug/libchuckrpg_hd.dylib"
+macos.release = "res://../../../../dist/target/release/libchuckrpg_hd.dylib"
+linux.debug.x86_64 = "res://../../../../dist/target/debug/libchuckrpg_hd.so"
+linux.release.x86_64 = "res://../../../../dist/target/release/libchuckrpg_hd.so"
+windows.debug.x86_64 = "res://../../../../dist/target/debug/chuckrpg_hd.dll"
+windows.release.x86_64 = "res://../../../../dist/target/release/chuckrpg_hd.dll"

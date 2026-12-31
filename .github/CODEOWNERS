@@ -20,3 +20,7 @@ apps/kube/kilobase/                       @h0lybyte
 apps/kube/cnpg/                           @h0lybyte
 apps/kube/external-secrets/               @h0lybyte
 apps/kube/sealed-secrets/                 @h0lybyte
+kube/kilobase/                            @h0lybyte
+kube/cnpg/                                @h0lybyte
+kube/external-secrets/                    @h0lybyte
+kube/sealed-secrets/                      @h0lybyte

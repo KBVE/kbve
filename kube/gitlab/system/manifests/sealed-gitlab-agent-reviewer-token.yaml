@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-agent-reviewer-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_TOKEN: AgCTu1Sm9sfUaOZi4oZuk2h2K8if8VFZJHAihnLxA7dir3Gcs+F4IkWLi/D8UmM1fj3sR2Ewize3ReB+tQcU8Dou7WV9jYw0IyrDJlPHU9QTfFRDU3BwbpHbIcmyRIEJR8kOo5LaWCxIFK5bfRc3DXT+OnKRa4VNH2WHJkoZwkqqr2NTnHT+kKKFVqgI+Ql5jUZqtoVov4Jwds2Qlqwd+UIZE2C4tYwR97KHCA5iit0RUT7AxCB3/GG/olhKeQL/9+xNP5Zigb3qY/VSrO6hwFmbNnL8Fh9iKbvSKQZwpMfNNeayxlBmTQdjm5ySaanJRKHQxy9iArM8NJtf0Um63u29anT83pjd3/3+MZTu4RnXZxQ3HvaYzHs1xh7qyDau4tG4jer6j6gHOVNNUtS0wd+8gyuUMJ0eWf5p5LIf5QsQr2JROmORUb2vQBKvl6ccaoPj6pmRIaVCGkcBTiFg3fijFHeoROJgDrS91CWnMMJ/JnW//xA1POdWTNZYuvrLG4JhkeB4/+EzGkeHq++RkwU6m1OmNU3Gw41CkVqc8La1kMvni8IKw/4orUuqt/ti+dkoGhAPcGXn2z7tT1j70PXl4fgwToH4qVe06+E40ZXYE6EyWk6Y9Y3+79xcPwx8xSfbD5PhwchKmKmK4fpjZ1dLZg431fR3rt/k8Eclii9bHbo5f4MGi4DAmBomZZW/wiL+mVQ1VMWu1mFxR5xWbe5928cm8HyMbHGppUkcIzDnRZhFcZz/19bdYEDUPipf73FuA6ptUUKlRRenZrTQeQ==
+  template:
+    metadata:
+      name: gitlab-agent-reviewer-token
+      namespace: gitlab-system

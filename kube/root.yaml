@@ -1,0 +1,49 @@
+# App-of-apps root.
+#
+# This is the same Application that github.com/kbve/kbve syncs today, moved to
+# this repo rather than replaced: same name, same namespace, same children. The
+# migration is a change of source on the existing object.
+#
+# It is NOT applied by creating a second root. kube-root carries prune: true and
+# owns 82 children, so deleting it to recreate it here would prune every child
+# and the workloads under them. Migrate by patching the live object's source in
+# place:
+#
+#   kubectl -n argocd patch app kube-root --type merge -p \
+#     '{"spec":{"source":{"repoURL":"https://gitlab.com/kbve/workspace.git","path":"kube"}}}'
+#
+# Once the root reads from here, each child's own repoURL updates through the
+# normal sync, because the application.yaml files under kube/ carry the GitLab
+# URL.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kube-root
+    namespace: argocd
+spec:
+    # root allows only Applications and AppProjects in argocd; default is
+    # closed (#20). On a fresh cluster apply kube/argocd/projects/root.yaml
+    # first, or this app has no project to sync in.
+    project: root
+    source:
+        # One canonical spelling. The GitHub tree drifted into three --
+        # kbve/kbve, KBVE/kbve and KBVE/kbve.git -- and ArgoCD matches
+        # repository credentials by exact URL string, so each spelling needs its
+        # own credential entry to authenticate.
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+    syncPolicy:
+        automated:
+            selfHeal: true
+            # The live kube-root does not prune (kube/kube-root/application.yaml);
+            # a bootstrap from this copy must not either, or dropping one line
+            # from kube/kustomization.yaml deletes that whole Application.
+            prune: false
+        syncOptions:
+            - CreateNamespace=true
+            - ApplyOutOfSyncOnly=true
+            - PruneLast=true
