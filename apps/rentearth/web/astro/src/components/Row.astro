@@ -1,0 +1,12 @@
+---
+import { row, type Db } from '../lib/rows';
+
+interface Props {
+	db: Db;
+	id: string;
+}
+
+const href = row(Astro.props.db, Astro.props.id);
+---
+
+{href ? <a class="row" href={href}><slot /></a> : <span class="row"><slot /></span>}

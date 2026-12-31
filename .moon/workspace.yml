@@ -161,6 +161,7 @@ projects:
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
         rareicon-web: 'apps/rareicon/web'
+        rentearth-web: 'apps/rentearth/web'
         supportdate: 'apps/supportdate'
 
         # Browser suites for those sites
@@ -266,7 +267,6 @@ projects:
         npm-chat: 'packages/npm/chat'
         fx: 'packages/fx'
         npm-fx: 'packages/npm/fx'
-        rn: 'packages/npm/rn'
 
         # Suites
         arc-runner-e2e: 'packages/docker/arc-runner-e2e'
@@ -292,8 +292,6 @@ projects:
         observ: 'packages/observ'
         npm-observ: 'packages/npm/observ'
         ui: 'packages/ui'
-        rn-astro: 'packages/npm/rn-astro'
-        rn-tauri: 'packages/npm/rn-tauri'
 
         # Umbrellas: a site, its service and its suite behind one id
         cityvote: 'apps/cityvote'

@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+
+const features = (await getCollection('features')).map((f) => f.data).sort((a, b) => a.order - b.order);
+---
+
+<table>
+	<thead>
+		<tr><th scope="col">Part</th><th scope="col">What it is</th><th scope="col">Status</th></tr>
+	</thead>
+	<tbody>
+		{
+			features.map((f) => (
+				<tr>
+					<th scope="row">{f.title}</th>
+					<td>{f.line}</td>
+					<td>{f.status === 'built' ? 'In the build' : 'Planned'}</td>
+				</tr>
+			))
+		}
+	</tbody>
+</table>
