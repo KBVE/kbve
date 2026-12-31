@@ -126,7 +126,7 @@ tasks:
 
     # The check above, and that cloudflare-ranges.txt is what Cloudflare publishes today:
     # a range it adds is refused by every site that admits only Cloudflare. Needs network.
-    # GitLab ran this daily from a schedule; nothing schedules it here, so it is run by hand.
+    # GitHub runs this daily from cloudflare-ranges.yml and it can also be run by hand.
     cloudflare-ranges-live:
         command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py --live'
         type: 'run'
