@@ -46,7 +46,9 @@ export function findImages(files, read, exists) {
 }
 
 export function changedImages(images, changed) {
-    const own = images.filter((i) => changed.some((f) => f.startsWith(`${i.folder}/`)));
+    // A script writes the Cargo stubs whenever any crate joins the workspace.
+    const real = changed.filter((f) => !f.endsWith('/Cargo.workspace.toml'));
+    const own = images.filter((i) => real.some((f) => f.startsWith(`${i.folder}/`)));
     if (own.length || !changed.some((f) => MACHINERY.includes(f))) return own;
     return images.slice(0, 1);
 }

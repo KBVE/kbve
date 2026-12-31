@@ -37,7 +37,7 @@ import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { currentFolders } from '../ci/current.mjs';
-import { changedProjects, reach, sameOutsidePackages, scope } from '../ci/scope.mjs';
+import { changedProjects, deciding, reach, scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
 
 // The static-analysis lane. Everything else -- e2e, container, containerx,
@@ -122,8 +122,9 @@ function resolveBase() {
     return null;
 }
 
-// `null` on failure so the caller can decide whether that is fatal.
-function queryTasks(range) {
+// `null` on failure so the caller can decide whether that is fatal. Given files on
+// stdin, moon takes them as the changed ones instead of asking git.
+function queryTasks(range, files) {
     // Dependents included: an edit to a crate has to lint and test the crates
     // that consume it, not only itself.
     const args = ['query', 'tasks'];
@@ -131,6 +132,7 @@ function queryTasks(range) {
     try {
         const raw = execFileSync('moon', args, {
             encoding: 'utf8',
+            input: files?.join('\n'),
             env: range ? { ...process.env, MOON_BASE: range.base, MOON_HEAD: range.head } : process.env,
             maxBuffer: 256 * 1024 * 1024,
         });
@@ -153,7 +155,20 @@ const range = base && head ? { base, head } : null;
 if (!range && !scheduled) console.log('no resolvable base or head ref; falling back to the whole graph');
 if (scheduled) console.log('scheduled run: the whole graph, to refresh the shared caches');
 
-let byProject = range ? queryTasks(range) : null;
+const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+
+let changedFiles = null;
+if (range) {
+    try {
+        changedFiles = deciding(
+            run('git', ['diff', '--name-only', '--no-renames', '-z', base, head]).split('\0').filter(Boolean),
+        );
+    } catch (error) {
+        console.log(`::warning::could not list the changed files: ${error.message}`);
+    }
+}
+
+let byProject = range ? queryTasks(range, changedFiles) : null;
 let scoped = byProject !== null;
 if (!scoped) {
     byProject = queryTasks(null);
@@ -165,14 +180,8 @@ if (!scoped) {
 
 // Old copies are left out unless this change is about them; see tools/ci/current.mjs.
 // Never on a guess: if git or moon cannot answer, everything affected is checked.
-if (scoped) {
+if (scoped && changedFiles) {
     try {
-        const run = (cmd, args) =>
-            execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-        const changedFiles = run('git', ['diff', '--name-only', '--no-renames', '-z', base, head])
-            .split('\0')
-            .filter(Boolean);
-        const lockAt = (ref) => run('git', ['show', `${ref}:Cargo.lock`]);
         const projects = JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
             id: p.id,
             source: p.source,
@@ -190,8 +199,6 @@ if (scoped) {
             affected: Object.keys(byProject),
             projects,
             changedFiles,
-            lockIsLocal:
-                changedFiles.includes('Cargo.lock') && sameOutsidePackages(lockAt(base), lockAt(head)),
             current: currentFolders(fileURLToPath(new URL('../..', import.meta.url))),
         });
         byProject = Object.fromEntries(keep.map((id) => [id, byProject[id]]));

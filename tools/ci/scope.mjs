@@ -13,16 +13,21 @@ function owner(projects, file) {
     return best;
 }
 
-// The entries of a Cargo.lock that come from outside the repo.
-const outside = (lock) =>
-    lock
-        .split('[[package]]')
-        .filter((entry) => /^source = /m.test(entry))
-        .map((entry) => entry.trim())
-        .sort()
-        .join('\n');
+// Files that list every project or package. moon counts all Rust projects as affected
+// by the Cargo ones, and moving any project in edits them.
+const LISTS = new Set(['Cargo.lock', 'Cargo.toml', 'pnpm-lock.yaml', 'pnpm-workspace.yaml']);
+const name = (file) => file.slice(file.lastIndexOf('/') + 1);
+// Written by tools/guards/sync-cargo-workspace-stubs.py.
+const isStub = (file) => name(file) === 'Cargo.workspace.toml';
+const MANIFESTS = new Set(['Cargo.toml', 'package.json', 'version.toml']);
 
-export const sameOutsidePackages = (before, after) => outside(before) === outside(after);
+// The changed files that decide what to check: without the lists, unless dependencies
+// are all that changed.
+export function deciding(files) {
+    const isList = (f) => LISTS.has(f) || isStub(f);
+    if (files.every((f) => isList(f) || MANIFESTS.has(name(f)))) return files;
+    return files.filter((f) => !isList(f));
+}
 
 // The projects whose folders hold a changed file.
 export const changedProjects = (projects, files) =>
@@ -40,19 +45,13 @@ export function reach(projects, changed) {
 }
 
 // Takes the ids moon calls affected and returns those to check and those left out.
-// `lockIsLocal` says that Cargo.lock changed for this repo's own crates only. moon
-// counts every crate as affected then, so a change to crates alone is followed here.
-export function scope({ affected, projects, changedFiles, current, lockIsLocal = false }) {
+export function scope({ affected, projects, changedFiles, current }) {
     const byId = new Map(projects.map((p) => [p.id, p]));
     const changed = changedProjects(projects, changedFiles);
     // Only a folder written with a slash at its end takes in the projects below it:
     // apps/arcade has moved, and the old games inside it have not.
     const isCurrent = (p) => current.some((c) => (c.endsWith('/') ? under(p.source, c) : p.source === c));
     const moved = new Set([...changed].filter((id) => isCurrent(byId.get(id))));
-    const cratesOnly = changedFiles.every(
-        (f) => f === 'Cargo.lock' || owner(projects, f)?.source.startsWith('crates/'),
-    );
-    const reached = lockIsLocal && cratesOnly && changed.size > 0 ? reach(projects, changed) : null;
     const keep = [];
     const skipped = [];
     for (const id of affected) {
@@ -63,7 +62,8 @@ export function scope({ affected, projects, changedFiles, current, lockIsLocal =
             !p ||
             p.source === '.' ||
             changed.has(id) ||
-            ((!reached || reached.has(id)) && (isCurrent(p) || usesMoved()));
+            isCurrent(p) ||
+            usesMoved();
         (checked ? keep : skipped).push(id);
     }
     return { keep, skipped };
