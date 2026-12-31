@@ -30,7 +30,7 @@ jobs:
               run: |
                   umask 077
                   mkdir -p "$HOME/.local/state/kbve-backup"
-                  if ! cargo build --locked --release -p backup > "$HOME/.local/state/kbve-backup/build.log" 2>&1; then
+                  if ! cargo build --locked --release --target-dir target -p backup > "$HOME/.local/state/kbve-backup/build.log" 2>&1; then
                       echo "::error::Backup build failed; see the private host log."
                       exit 1
                   fi
