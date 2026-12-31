@@ -6,11 +6,10 @@ language: 'unknown'
 
 owners:
     defaultOwner: '@h0lybyte'
-tags: ['godot']
 
 tasks:
-    # Needs Godot 4.8; CI runs it as godot-ecs-test.
-    test:
+    # Not `test`: CI runs every task of that name, and its machines have no Godot 4.8.
+    test-engine:
         command: 'sh test.sh'
         inputs: ['addons/**/*', 'tests/**/*', 'project.godot', 'test.sh']
         options:
