@@ -1,0 +1,25 @@
+# Strikes in combos, Paragon's heroes' as retargeted to the mannequin: Crunch's
+# fists, Kallari's knives, Kwang's and Greystone's swords, Feng Mao's blade, Yin's staff.
+fists_1=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/CrunchManny/Ability/Ability_Combo_01.FBX
+fists_2=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/CrunchManny/Ability/Ability_Combo_02.FBX
+fists_3=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/CrunchManny/Ability/Ability_Combo_03.FBX
+fists_4=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/CrunchManny/Ability/Ability_Combo_04.FBX
+gut_punch=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/CrunchManny/Ability/Ability_GutPunch.FBX
+knife_a=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KallariManny/Attack/Attack_Melee_A.FBX
+knife_b=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KallariManny/Attack/Attack_Melee_B.FBX
+knife_c=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KallariManny/Attack/Attack_Melee_C.FBX
+sword_a=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KwangManny/Attack/PrimaryAttack_A_Slow.FBX
+sword_b=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KwangManny/Attack/PrimaryAttack_B_Slow.FBX
+sword_c=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KwangManny/Attack/PrimaryAttack_C_Slow.FBX
+sword_d=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/KwangManny/Attack/PrimaryAttack_D_Slow.FBX
+greatsword_a=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/GreystoneManny/Attack/Attack_A_Med.FBX
+greatsword_b=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/GreystoneManny/Attack/Attack_B_Med.FBX
+greatsword_c=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/GreystoneManny/Attack/Attack_C_Med.FBX
+greatsword_d=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/GreystoneManny/Attack/Attack_D_Med.FBX
+blade_a=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/FengMaoManny/Attack/Melee_A.FBX
+blade_b=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/FengMaoManny/Attack/Melee_B.FBX
+blade_c=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/FengMaoManny/Attack/Melee_C.FBX
+staff_a=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/YinManny/Attack/Primary_Attack_A_Slow.FBX
+staff_b=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/YinManny/Attack/Primary_Attack_B_Slow.FBX
+staff_c=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/YinManny/Attack/Primary_Attack_C_Medium.FBX
+staff_d=drive:paragon-manny/content/ParagonAnimationsRetargetedToManny/YinManny/Attack/Primary_Attack_D_Medium.FBX

@@ -1,0 +1,18 @@
+# Getting up off the ground every way, from the Game Animation Sample: to a stand,
+# a crouch, a walk and a run, lying each of four ways, and rolling up.
+getup_stand_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_stand_L.FBX
+getup_stand_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_stand_R.FBX
+getup_crouch_f=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_crouch_F.FBX
+getup_crouch_b=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_crouch_B.FBX
+getup_crouch_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_crouch_L.FBX
+getup_crouch_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_crouch_R.FBX
+getup_walk_f=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_walk_F.FBX
+getup_walk_b=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_walk_B.FBX
+getup_walk_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_walk_L.FBX
+getup_walk_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_walk_R.FBX
+getup_run_f=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_run_F.FBX
+getup_run_b=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_run_B.FBX
+getup_run_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_run_L.FBX
+getup_run_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_run_R.FBX
+getup_roll_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_roll_L.FBX
+getup_roll_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Ragdoll/M_ragdoll_getup_roll_R.FBX

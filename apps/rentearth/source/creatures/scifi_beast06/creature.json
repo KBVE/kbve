@@ -1,0 +1,142 @@
+{
+ "about": "SciFi Beast06 Bull by Shumniy, Fab, Standard License: see CREDITS.md. The pack as sold is kept out of git; bake/creature.sh bakes it.",
+ "package": "scifi_beast06.unitypackage",
+ "sha256": "171612f3edf55fdad41929a6e44a5bf4d207734ca6aee9fdd8a0b2b0fe21230b",
+ "mesh": "Mesh/SciFi Beast06 Bull Skin1.fbx",
+ "animations": "Animations",
+ "clip": "@(.+)\\.fbx$",
+ "root": "root",
+ "names": {
+  "Idle1": "idle",
+  "Idle2": "idle_2",
+  "WalkF": "walk",
+  "WalkF2": "walk_2",
+  "WalkB": "walk_b",
+  "WalkL": "walk_l",
+  "WalkR": "walk_r",
+  "Run": "run",
+  "Turn180": "turn_180",
+  "JumpStart": "jump",
+  "JumpLoop": "fall",
+  "JumpEnd": "land",
+  "Rage": "rage",
+  "Attack1": "attack_1",
+  "Attack2": "attack_2",
+  "Attack3": "attack_3",
+  "Attack4": "attack_4",
+  "Attack5": "attack_5",
+  "Attack6": "attack_6",
+  "Death1": "death_1",
+  "Death2": "death_2",
+  "GetHitB": "hit_b",
+  "GetHitF": "hit_f",
+  "GetHitL": "hit_l",
+  "GetHitR": "hit_r",
+  "GetHitB2": "hit_b_2",
+  "GetHitF2": "hit_f_2",
+  "GetHitL2": "hit_l_2",
+  "GetHitR2": "hit_r_2"
+ },
+ "skins": {
+  "1": {
+   "Body": {
+    "base": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_BaseColor_Skin1.tga",
+    "normal": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_Normal_Skin1.tga",
+    "metal_gloss": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_MetalGloss_Skin1.tga",
+    "emissive": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_Emissive_Skin1.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_AO_Skin1.tga"
+   },
+   "Armor": {
+    "base": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_BaseColor_Skin1.tga",
+    "normal": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_Normal_Skin1.tga",
+    "metal_gloss": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_MetalGloss_Skin1.tga",
+    "emissive": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_Emissive_Skin1.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_AO_Skin1.tga"
+   }
+  },
+  "2": {
+   "Body": {
+    "base": "Textures/Skin2/T_Mat_SciFi_Beast06_Body_BaseColor_Skin2.tga",
+    "normal": "Textures/Skin2/T_Mat_SciFi_Beast06_Body_Normal_Skin2.tga",
+    "metal_gloss": "Textures/Skin2/T_Mat_SciFi_Beast06_Body_MetalGloss_Skin2.tga",
+    "emissive": "Textures/Skin2/T_Mat_SciFi_Beast06_Body_Emissive_Skin2.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_AO_Skin1.tga"
+   },
+   "Armor": {
+    "base": "Textures/Skin2/T_Mat_SciFi_Beast06_Armor_BaseColor_Skin2.tga",
+    "normal": "Textures/Skin2/T_Mat_SciFi_Beast06_Armor_Normal_Skin2.tga",
+    "metal_gloss": "Textures/Skin2/T_Mat_SciFi_Beast06_Armor_MetalGloss_Skin2.tga",
+    "emissive": "Textures/Skin2/T_Mat_SciFi_Beast06_Armor_Emissive_Skin2.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_AO_Skin1.tga"
+   }
+  },
+  "3": {
+   "Body": {
+    "base": "Textures/Skin3/T_Mat_SciFi_Beast06_Body_BaseColor_Skin3.tga",
+    "normal": "Textures/Skin3/T_Mat_SciFi_Beast06_Body_Normal_Skin3.tga",
+    "metal_gloss": "Textures/Skin3/T_Mat_SciFi_Beast06_Body_MetalGloss_Skin3.tga",
+    "emissive": "Textures/Skin3/T_Mat_SciFi_Beast06_Body_Emissive_Skin3.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Body_AO_Skin1.tga"
+   },
+   "Armor": {
+    "base": "Textures/Skin3/T_Mat_SciFi_Beast06_Armor_BaseColor_Skin3.tga",
+    "normal": "Textures/Skin3/T_Mat_SciFi_Beast06_Armor_Normal_Skin3.tga",
+    "metal_gloss": "Textures/Skin3/T_Mat_SciFi_Beast06_Armor_MetalGloss_Skin3.tga",
+    "emissive": "Textures/Skin3/T_Mat_SciFi_Beast06_Armor_Emissive_Skin3.tga",
+    "ao": "Textures/Skin1/T_Mat_SciFi_Beast06_Armor_AO_Skin1.tga"
+   }
+  }
+ },
+ "plain": {
+  "Glass": {
+   "colour": [
+    0.02,
+    0.05,
+    0.07,
+    1.0
+   ],
+   "roughness": 0.08,
+   "metallic": 0.0,
+   "emission": [
+    0.05,
+    0.35,
+    0.6,
+    1.0
+   ]
+  }
+ },
+ "vat": {
+  "lods": [
+   1,
+   2
+  ],
+  "fps": 20,
+  "loops": [
+   "idle",
+   "idle_2",
+   "walk",
+   "walk_2",
+   "walk_b",
+   "walk_l",
+   "walk_r",
+   "run",
+   "fall"
+  ],
+  "rates": {
+   "idle": 10,
+   "idle_2": 10,
+   "turn_180": 10,
+   "attack_1": 30,
+   "attack_2": 30,
+   "attack_3": 30,
+   "attack_4": 30,
+   "attack_5": 30,
+   "attack_6": 30,
+   "jump": 30,
+   "land": 30,
+   "run": 30,
+   "death_1": 30,
+   "death_2": 30
+  }
+ }
+}

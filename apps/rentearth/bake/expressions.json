@@ -1,0 +1,45 @@
+{
+ "neutral": {},
+
+ "smile": {"mouthCornerPullL": 0.8, "mouthCornerPullR": 0.8, "eyeCheekRaiseL": 0.3, "eyeCheekRaiseR": 0.3, "mouthDimpleL": 0.25, "mouthDimpleR": 0.25},
+ "grin": {"mouthCornerPullL": 1.0, "mouthCornerPullR": 1.0, "eyeCheekRaiseL": 0.45, "eyeCheekRaiseR": 0.45, "jawOpen": 0.2, "mouthUpperLipRaiseL": 0.35, "mouthUpperLipRaiseR": 0.35, "mouthLowerLipDepressL": 0.3, "mouthLowerLipDepressR": 0.3, "browRaiseOuterL": 0.2, "browRaiseOuterR": 0.2},
+ "laugh": {"mouthCornerPullL": 1.0, "mouthCornerPullR": 1.0, "eyeCheekRaiseL": 1.0, "eyeCheekRaiseR": 1.0, "eyeSquintInnerL": 0.5, "eyeSquintInnerR": 0.5, "jawOpen": 0.45, "mouthUpperLipRaiseL": 0.4, "mouthUpperLipRaiseR": 0.4, "browRaiseInL": 0.3, "browRaiseInR": 0.3},
+ "smirk": {"mouthCornerPullR": 0.75, "eyeCheekRaiseR": 0.3, "mouthDimpleR": 0.3, "browRaiseOuterL": 0.3, "mouthPressDL": 0.2},
+ "smug": {"mouthCornerPullR": 0.75, "mouthCornerPullL": 0.2, "mouthDimpleR": 0.3, "eyeBlinkL": 0.12, "eyeBlinkR": 0.12, "browRaiseOuterR": 0.6, "browDownL": 0.2, "jawChinRaiseUL": 0.2, "jawChinRaiseUR": 0.2},
+ "embarrassed": {"mouthCornerPullL": 0.45, "mouthStretchR": 0.35, "eyeLookRightL": 0.6, "eyeLookRightR": 0.6, "eyeLookDownL": 0.15, "eyeLookDownR": 0.15, "browRaiseInL": 0.8, "browRaiseInR": 0.8, "mouthPressUL": 0.2, "mouthPressUR": 0.2},
+
+ "sad": {"browRaiseInL": 0.9, "browRaiseInR": 0.9, "browDownL": 0.15, "browDownR": 0.15, "mouthCornerDepressL": 0.8, "mouthCornerDepressR": 0.8, "eyeLookDownL": 0.2, "eyeLookDownR": 0.2, "jawChinRaiseDL": 0.3, "jawChinRaiseDR": 0.3},
+ "upset": {"browRaiseInL": 1.0, "browRaiseInR": 1.0, "browLateralL": 0.4, "browLateralR": 0.4, "mouthCornerDepressL": 1.0, "mouthCornerDepressR": 1.0, "mouthStretchL": 0.4, "mouthStretchR": 0.4, "eyeWidenL": 0.25, "eyeWidenR": 0.25, "jawChinRaiseDL": 0.6, "jawChinRaiseDR": 0.6},
+ "worried": {"browRaiseInL": 0.85, "browRaiseInR": 0.85, "mouthStretchL": 0.3, "mouthStretchR": 0.3, "mouthPressUL": 0.2, "mouthPressUR": 0.2, "eyeWidenL": 0.2, "eyeWidenR": 0.2},
+ "tired": {"eyeBlinkL": 0.26, "eyeBlinkR": 0.26, "browRaiseInL": 0.3, "browRaiseInR": 0.3, "mouthCornerDepressL": 0.3, "mouthCornerDepressR": 0.3, "jawOpen": 0.05, "eyeLookDownL": 0.15, "eyeLookDownR": 0.15},
+
+ "angry": {"browDownL": 1.0, "browDownR": 1.0, "browLateralL": 0.7, "browLateralR": 0.7, "eyeWidenL": 0.85, "eyeWidenR": 0.85, "noseWrinkleL": 0.3, "noseWrinkleR": 0.3, "mouthPressUL": 0.4, "mouthPressUR": 0.4, "mouthPressDL": 0.4, "mouthPressDR": 0.4, "mouthCornerDepressL": 0.5, "mouthCornerDepressR": 0.5, "jawClenchL": 0.5, "jawClenchR": 0.5},
+ "furious": {"browDownL": 1.0, "browDownR": 1.0, "browLateralL": 0.9, "browLateralR": 0.9, "eyeWidenL": 1.0, "eyeWidenR": 1.0, "noseWrinkleL": 0.45, "noseWrinkleR": 0.45, "jawOpen": 0.3, "mouthUpperLipRaiseL": 0.55, "mouthUpperLipRaiseR": 0.55, "mouthLowerLipDepressL": 0.6, "mouthLowerLipDepressR": 0.6, "mouthStretchL": 0.45, "mouthStretchR": 0.45},
+ "annoyed": {"browDownL": 0.7, "browDownR": 0.4, "eyeWidenL": 0.35, "eyeWidenR": 0.35, "eyeLookRightL": 0.5, "eyeLookRightR": 0.5, "mouthPressUL": 0.3, "mouthPressUR": 0.3, "mouthCornerDepressL": 0.5, "mouthCornerDepressR": 0.2, "mouthLeft": 0.25},
+ "disgusted": {"noseWrinkleL": 0.8, "noseWrinkleR": 0.8, "mouthUpperLipRaiseL": 0.8, "mouthUpperLipRaiseR": 0.3, "browDownL": 0.4, "browDownR": 0.4, "eyeWidenL": 0.25, "eyeWidenR": 0.25, "mouthCornerDepressL": 0.4, "mouthCornerDepressR": 0.4, "jawChinRaiseDL": 0.3, "jawChinRaiseDR": 0.3},
+ "determined": {"browDownL": 0.75, "browDownR": 0.75, "browLateralL": 0.3, "browLateralR": 0.3, "eyeWidenL": 0.6, "eyeWidenR": 0.6, "mouthPressUL": 0.45, "mouthPressUR": 0.45, "mouthPressDL": 0.45, "mouthPressDR": 0.45, "jawClenchL": 0.4, "jawClenchR": 0.4},
+
+ "surprised": {"browRaiseInL": 1.0, "browRaiseInR": 1.0, "browRaiseOuterL": 1.0, "browRaiseOuterR": 1.0, "eyeWidenL": 0.7, "eyeWidenR": 0.7, "jawOpen": 0.35},
+ "shocked": {"browRaiseInL": 1.0, "browRaiseInR": 1.0, "browRaiseOuterL": 1.0, "browRaiseOuterR": 1.0, "eyeWidenL": 1.0, "eyeWidenR": 1.0, "jawOpen": 0.6, "mouthStretchL": 0.3, "mouthStretchR": 0.3},
+ "scared": {"browRaiseInL": 1.0, "browRaiseInR": 1.0, "browRaiseOuterL": 0.3, "browRaiseOuterR": 0.3, "eyeWidenL": 0.8, "eyeWidenR": 0.8, "mouthStretchL": 0.6, "mouthStretchR": 0.6, "jawOpen": 0.15},
+ "confused": {"browRaiseInL": 0.8, "browRaiseOuterL": 0.8, "browDownR": 0.5, "browLateralR": 0.3, "eyeWidenL": 0.45, "eyeWidenR": 0.15, "jawOpen": 0.1, "mouthRight": 0.3, "mouthCornerDepressL": 0.3, "mouthCornerDepressR": 0.3, "mouthFunnelUL": 0.15, "mouthFunnelUR": 0.15},
+ "skeptical": {"browRaiseInL": 0.3, "browRaiseOuterL": 1.0, "browDownR": 0.7, "eyeWidenL": 0.2, "mouthLeft": 0.3, "mouthCornerDepressR": 0.5, "mouthPressUL": 0.25, "mouthPressUR": 0.25, "mouthPressDL": 0.25, "mouthPressDR": 0.25},
+ "thinking": {"eyeLookUpL": 0.55, "eyeLookUpR": 0.55, "eyeLookLeftL": 0.5, "eyeLookLeftR": 0.5, "eyeWidenL": 0.1, "eyeWidenR": 0.1, "browRaiseInL": 0.35, "browRaiseOuterL": 0.45, "browDownR": 0.3, "mouthPressUL": 0.3, "mouthPressUR": 0.3, "mouthPressDL": 0.3, "mouthPressDR": 0.3, "mouthLeft": 0.35},
+
+ "wink_l": {"eyeBlinkL": 1.0, "eyeCheekRaiseL": 0.5, "mouthCornerPullL": 0.5, "mouthCornerPullR": 0.2},
+ "wink_r": {"eyeBlinkR": 1.0, "eyeCheekRaiseR": 0.5, "mouthCornerPullR": 0.5, "mouthCornerPullL": 0.2},
+ "eyes_closed": {"eyeBlinkL": 1.0, "eyeBlinkR": 1.0},
+ "blink": {"eyeBlinkL": 1.0, "eyeBlinkR": 1.0},
+ "look_left": {"eyeLookLeftL": 0.8, "eyeLookLeftR": 0.8},
+ "look_right": {"eyeLookRightL": 0.8, "eyeLookRightR": 0.8},
+ "look_up": {"eyeLookUpL": 0.7, "eyeLookUpR": 0.7, "browRaiseInL": 0.2, "browRaiseInR": 0.2},
+ "look_down": {"eyeLookDownL": 0.7, "eyeLookDownR": 0.7, "eyeBlinkL": 0.2, "eyeBlinkR": 0.2},
+
+ "talk_a": {"jawOpen": 0.4, "mouthUpperLipRaiseL": 0.15, "mouthUpperLipRaiseR": 0.15},
+ "talk_e": {"jawOpen": 0.2, "mouthCornerWideL": 0.5, "mouthCornerWideR": 0.5, "mouthStretchL": 0.2, "mouthStretchR": 0.2},
+ "talk_i": {"jawOpen": 0.1, "mouthCornerWideL": 0.6, "mouthCornerWideR": 0.6, "mouthUpperLipRaiseL": 0.2, "mouthUpperLipRaiseR": 0.2},
+ "talk_o": {"jawOpen": 0.35, "mouthFunnelUL": 0.6, "mouthFunnelUR": 0.6, "mouthFunnelDL": 0.6, "mouthFunnelDR": 0.6},
+ "talk_u": {"jawOpen": 0.1, "mouthLipsPurseUL": 0.7, "mouthLipsPurseUR": 0.7, "mouthLipsPurseDL": 0.7, "mouthLipsPurseDR": 0.7, "mouthFunnelUL": 0.3, "mouthFunnelUR": 0.3, "mouthFunnelDL": 0.3, "mouthFunnelDR": 0.3},
+ "talk_m": {"mouthPressUL": 0.6, "mouthPressUR": 0.6, "mouthPressDL": 0.6, "mouthPressDR": 0.6, "mouthLipsTogetherUL": 0.5, "mouthLipsTogetherUR": 0.5, "mouthLipsTogetherDL": 0.5, "mouthLipsTogetherDR": 0.5},
+ "talk_f": {"mouthLowerLipBiteL": 0.6, "mouthLowerLipBiteR": 0.6, "mouthUpperLipRaiseL": 0.2, "mouthUpperLipRaiseR": 0.2, "jawOpen": 0.05}
+}

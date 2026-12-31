@@ -1,0 +1,13 @@
+# Climbing over and onto, from the Game Animation Sample: vault, hurdle, mantle
+# and the 2.5 m climb, from a stand, a walk and a run.
+vault_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Vault/M_Neutral_Traversal_Vault_1_0_stand_F_Lfoot.FBX
+vault_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Vault/M_Neutral_Traversal_Vault_1_0_walk_F_Rfoot.FBX
+vault_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Vault/M_Neutral_Traversal_Vault_1_0_run_F_Lfoot.FBX
+hurdle_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Hurdle/M_Neutral_Traversal_Hurdle_1_0_stand_F_V2_Lfoot.FBX
+hurdle_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Hurdle/M_Neutral_Traversal_Hurdle_1_0_walk_F_Lfoot.FBX
+hurdle_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Hurdle/M_Neutral_Traversal_Hurdle_1_0_run_F_Lfoot.FBX
+mantle_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Mantle/M_Neutral_Traversal_Mantle_1_0_walk_F_Lfoot.FBX
+mantle_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Mantle/M_Neutral_Traversal_Mantle_1_0_run_F_Lfoot.FBX
+climb_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_stand_F_Lfoot.FBX
+climb_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_walk_F_Lfoot.FBX
+climb_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Traversal/Climb/M_Neutral_Traversal_Climb_Start_2_5_run_F_Lfoot.FBX

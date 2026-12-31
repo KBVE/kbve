@@ -1,0 +1,45 @@
+{
+ "character": "rentearth-technician",
+ "style": "comic",
+ "outfit": "soldier_v1",
+ "expression": "furious",
+ "beard": true,
+ "motion": {
+  "clips": "land:28-4,jump,land",
+  "hold": 4,
+  "arc": 0.45,
+  "takeoff": 6
+ },
+ "camera": {
+  "size": 900,
+  "aspect": 0.6,
+  "yaw": 25,
+  "pad_top": 0.18
+ },
+ "balloons": [
+  {
+   "text": {
+    "en": "Kill h0lybyte now!",
+    "es": "¡Mata a h0lybyte ya!",
+    "pt": "Mata o h0lybyte já!",
+    "ja": "今すぐh0lybyteを倒せ！"
+   },
+   "kind": "shout",
+   "timing": {
+    "start": 14,
+    "in": 8,
+    "cps": 1.2,
+    "out": 10
+   }
+  }
+ ],
+ "out": {
+  "formats": [
+   "webp"
+  ],
+  "matte": "#f3d9a4",
+  "locales": [
+   "en"
+  ]
+ }
+}

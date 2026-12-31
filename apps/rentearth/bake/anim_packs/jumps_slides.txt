@@ -1,0 +1,29 @@
+# Jumps and slides, from the Game Animation Sample: take-offs from a stand, walk,
+# run, sprint, across a gap and off a cliff; landings light and heavy at each
+# pace; both slides, into, held, and out to a stand, crouch, walk or run.
+jump_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Stand_Lfoot.FBX
+jump_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Walk_Lfoot.FBX
+jump_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Run_Lfoot.FBX
+jump_sprint=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Sprint_Lfoot.FBX
+jump_across=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Across_Lfoot.FBX
+jump_cliff=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Start_Cliff_Lfoot.FBX
+land_stand_light=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stand_Light_Lfoot.FBX
+land_stand_heavy=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Stand_Heavy_Lfoot.FBX
+land_walk_light=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Walk_Light_Lfoot.FBX
+land_walk_heavy=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Walk_Heavy_Lfoot.FBX
+land_run_light=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Run_Light_Lfoot.FBX
+land_run_heavy=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Run_Heavy_Lfoot.FBX
+land_sprint_light=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Sprint_Light_Lfoot.FBX
+land_sprint_heavy=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Jump/M_Neutral_Jump_F_Land_Sprint_Heavy_Lfoot.FBX
+slide_footout_into=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Into_Lfoot.FBX
+slide_footout_loop=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Loop.FBX
+slide_footout_out_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Out_Idle_Stand.FBX
+slide_footout_out_crouch=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Out_Idle_Crouch.FBX
+slide_footout_out_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Out_Moving_Walk.FBX
+slide_footout_out_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_FootOut_Out_Moving_Run.FBX
+slide_kneesout_into=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Into_Lfoot.FBX
+slide_kneesout_loop=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Loop.FBX
+slide_kneesout_out_stand=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Out_Idle_Stand.FBX
+slide_kneesout_out_crouch=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Out_Idle_Crouch.FBX
+slide_kneesout_out_walk=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Out_Moving_Walk.FBX
+slide_kneesout_out_run=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Slide/M_Neutral_Slide_KneesOut_Out_Moving_Run.FBX

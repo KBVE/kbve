@@ -1,0 +1,7 @@
+{
+ "cast": ["rentearth-lucky"],
+ "from": "shocked",
+ "beats": [
+  {"face": "furious", "say": "h0lybyte? HERE?!", "hold": 0.5}
+ ]
+}

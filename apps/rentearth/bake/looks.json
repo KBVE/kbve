@@ -1,0 +1,14 @@
+{
+ "rentearth-technician": {
+  "hair": [0.035, 0.022, 0.015],
+  "rest": {"eyeWidenL": 0.3, "eyeWidenR": 0.3},
+  "brow": 0.6,
+  "talk": 0.5,
+  "faces": {"furious": {"browDownL": 0.6, "browDownR": 0.6, "noseWrinkleL": 0.2, "noseWrinkleR": 0.2}},
+  "outfit": "soldier_v1"
+ },
+ "rentearth-lucky": {
+  "hair": [0.045, 0.014, 0.009],
+  "outfit": "soldier_v1"
+ }
+}
