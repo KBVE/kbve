@@ -29,6 +29,7 @@ members = [
 	'apps/chuckrpg/web/server',
 	'apps/cityvote/server',
 	'apps/rareicon/web/server',
+	'apps/rentearth/web/server',
 	'services/rows',
 	'apps/jobboard/server',
 	'services/dashboard-proxy',

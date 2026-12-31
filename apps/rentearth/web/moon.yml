@@ -1,0 +1,98 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# rentearth.com.
+#
+#   astro/   Astro site, builds static to astro/dist
+#   server/  axum that serves astro/dist and nothing else
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/proto-zod/package.json', '/packages/proto-zod/src/**/*']
+    # The pictures and rows its pages are built from.
+    content: ['/apps/rentearth/captures/*.json', '/docs/{mapdb,npcdb,itemdb,vehicledb,dialoguedb}/**/*']
+
+tasks:
+    build:
+        command: 'astro build --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/public/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                'version.toml',
+                '@group(content)',
+                '@group(packages)',
+            ]
+        outputs: ['astro/dist']
+
+    sync:
+        command: 'astro sync --root astro'
+        toolchains: ['node']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                '@group(content)',
+                '@group(packages)',
+            ]
+        outputs: ['astro/.astro']
+
+    check:
+        command: 'astro check --root astro'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs:
+            [
+                'astro/src/**/*',
+                'astro/astro.config.mjs',
+                'astro/tsconfig.json',
+                'astro/.astro/**/*',
+                'version.toml',
+                '@group(content)',
+                '@group(packages)',
+            ]
+
+    lint:
+        command: 'cargo clippy -p rentearth-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    test:
+        command: 'cargo test -p rentearth-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-dev:
+        command: 'cargo run -p rentearth-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/rentearth/web/astro/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

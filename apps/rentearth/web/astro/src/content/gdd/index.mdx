@@ -1,0 +1,202 @@
+---
+title: 'RentEarth'
+description: 'What RentEarth is, what runs in the build today, and what is still to be decided. Items, people, places and ships are rows on kbve.com, linked from here rather than copied.'
+kind: reference
+published: 2026-11-26
+authors:
+  - name: 'h0lybyte'
+---
+
+import Row from '../../components/Row.astro';
+import Status from '../../components/Status.astro';
+
+This is a living document. It says what the game is meant to be and what the
+build does today, and marks what is still undecided. The facts it rests on live
+in KBVE's databases: a ship's parts are [itemdb](https://kbve.com/itemdb/) rows,
+its people [npcdb](https://kbve.com/npcdb/), its places
+[mapdb](https://kbve.com/mapdb/). This page links to them and does not repeat
+them.
+
+## The game
+
+RentEarth is a sci-fi PvPvE game on the Bevy engine. The danger is the world
+first, and later other players. Today it is a sky city over the sea, the coast
+below it, and a fighter that flies from the city's decks to orbit.
+
+## Pillars
+
+<p class="doc__open">Open. These are drawn from what the build already holds to, for h0lybyte to keep, cut or replace.</p>
+
+- **One world, one scale.** The city, the coast and orbit are one place at its
+  real size: the planet has Earth's radius, and the fighter flies from the
+  city's decks out of the air to orbit.
+- **Real light.** Ground, water and clouds are lit by the one sun and sky. Nothing
+  bakes light in, so the day, the weather and other worlds' light come free.
+- **Data, not code.** What a ship does is the sum of its parts' rows, and a part
+  refitted makes a different ship to fly. Tuning lives in the databases.
+- **The world is the danger.** Beasts, rogue drones and weather come before other
+  players do.
+- **Every trip pays.** Whatever you go out for, you come back with something to
+  spend, so the next trip goes further.
+
+## Core loop
+
+1. **Go out** from Cirrus: salvage wrecks, hunt [bounties](/gdd/bounties/), explore.
+2. **Bring back** luxuries and relics to sell, and bounties captured or killed.
+3. **Spend** what they pay on the ship, its drones and your equipment, and go
+   out further.
+
+Under it runs a looter shooter: what you fight drops what you carry home, and
+better gear lets you take on more.
+
+What the build has of it today: leaving the city on foot or by fighter, fighting
+cyber brutes and rogue drones for what they drop, a gridded bag, fitting parts to
+a ship or a drone, and the first bounty. Wrecks to salvage, the bounty board,
+selling and buying are still to come; the work
+toward them is the
+RentEarth bounties and loot
+milestone.
+
+## The world
+
+**Cirrus** (<Row db="mapdb" id="cirrus">row</Row>) is a sky city 3.5 km up, over
+the sea and east of the meadow coast. The player starts on its main deck.
+
+| Landmark | |
+| --- | --- |
+| <Row db="mapdb" id="cirrus-grand-deck">Grand Deck</Row> | The main landing deck, nearly half a kilometre across |
+| <Row db="mapdb" id="cirrus-concourse">Concourse</Row> | The streets: more than a hundred bridges, and a tunnel under them |
+| <Row db="mapdb" id="cirrus-module-row">Module Row</Row> | Stacked modules along a corridor, over 200 m tall |
+| <Row db="mapdb" id="cirrus-high-pads">High Pads</Row> | Smaller pads, some on pylons of about 90 m |
+| <Row db="mapdb" id="cirrus-spire">Spire</Row> | The tallest tower, over 600 m |
+
+**The coast** below is 512 m square of terrain in five biomes, low to high:
+beach, meadow, forest, rock and snow. The sea is waves you can swim in, with
+foam and spray, and things float on it.
+
+**The sky** runs a 20-minute day and a seven-day moon. The sun rises in the east.
+Clouds are volumetric, in five weathers from fair to storm, and one wind moves
+the clouds, the grass and the flags.
+
+**Orbit.** Above 20 km the world becomes the planet seen whole, with Earth's
+radius. Below 18 km it becomes the ground again. M opens a map of the planet.
+
+## Playing
+
+| On foot | |
+| --- | --- |
+| WASD, Shift | Walk, run |
+| Space, C | Jump, slide |
+| Right mouse, left mouse | Aim, fire the rifle |
+| G | Throw smoke |
+| H | Talk to your ally |
+| I | The menu: bag, equipment, quests |
+| M, Z | The map; photo mode |
+
+| In the fighter | |
+| --- | --- |
+| F | Board and leave |
+| W, S | Thrust, brake |
+| A, D and Q, E | Turn and slide sideways |
+| Space, Ctrl, Shift | Climb, descend, boost |
+| Tab, 1 | Target the nearest hostile ahead; fire every gun that bears |
+
+Past chest depth you swim.
+
+The **bag** is a grid, as in Diablo: R turns what you hold and T tidies. Gear goes
+in six slots: head, torso, hands, legs, feet and weapon. Items wear, can be
+repaired, and carry an upgrade tier.
+
+## Combat and PvE
+
+- **The rifle**, fired from the hip or aimed, and smoke to break a line of sight.
+- **<Row db="npcdb" id="cyber-brute">Cyber brutes</Row>**, beasts that hunt in packs and charge when you come close. Others in the
+  city stand guard or patrol and leave you alone.
+- **<Row db="npcdb" id="rogue-drone">Rogue drones</Row>** that ring the sky and
+  go for ships that fly near.
+- **Your drone**, the <Row db="vehicledb" id="aeris-drone">Aeris</Row>: it fights
+  beside you with laser bursts, shields itself, and backs off when it is hurt. It
+  is recalled, repaired and fitted from its case,
+  the <Row db="itemdb" id="aeris-drone-kit">drone kit</Row>.
+- **Shields** absorb damage before health and recharge. Drones have them; ships
+  will.
+
+## Ships
+
+The <Row db="vehicledb" id="fighter">fighter</Row> is a one-seat starfighter with
+a gun under each wing. How fast and how well it flies is the sum of the parts
+fitted to it, each an itemdb row with a stronger mark:
+
+| Part | Mark I | Mark II |
+| --- | --- | --- |
+| Gun | <Row db="itemdb" id="pulse-cannon">Pulse cannon</Row> | <Row db="itemdb" id="pulse-cannon-mk2">Mk II</Row> |
+| Engine | <Row db="itemdb" id="ion-thruster">Ion thruster</Row> | <Row db="itemdb" id="ion-thruster-mk2">Mk II</Row> |
+| Reactor | <Row db="itemdb" id="fusion-cell">Fusion cell</Row> | <Row db="itemdb" id="fusion-cell-mk2">Mk II</Row> |
+| Shield | <Row db="itemdb" id="shield-emitter">Shield emitter</Row>, <Row db="itemdb" id="shield-capacitor">capacitor</Row> | <Row db="itemdb" id="shield-emitter-mk2">Mk II</Row> |
+| Hold | <Row db="itemdb" id="cargo-pod">Cargo pod</Row> | <Row db="itemdb" id="cargo-pod-mk2">Mk II</Row> |
+| Seats | <Row db="itemdb" id="passenger-cabin">Passenger cabin</Row> | <Row db="itemdb" id="passenger-cabin-mk2">Mk II</Row> |
+
+A <Row db="vehicledb" id="transport">transport</Row>, a heavy hauler with one
+turret, is defined and not yet flown.
+
+## People and story
+
+You are the <Row db="npcdb" id="rentearth-technician">Technician</Row>.
+<Row db="npcdb" id="rentearth-lucky">Lucky</Row> is the ally at your side: she
+keeps her distance and fights what comes. Every figure is a MetaHuman, and the
+city's crowd walks its decks, drawn in less detail the farther it is.
+
+The story is told as a comic, in speech balloons beside portraits that blink and
+talk. The first scene, <Row db="dialoguedb" id="zero-hour">Zero Hour</Row>, opens
+on the perimeter at ten to midnight, lets you choose how to meet what comes, and
+ends at "To be continued." It is a proof of concept, in English, Spanish and
+Portuguese.
+
+## From LuckyNumbers
+
+RentEarth grows out of LuckyNumbers, KBVE's earlier game, made in Unity for the
+web. It had the loop above in a smaller form:
+
+- **Jobs from a board:** salvage a wreck, bring back a named relic, clear a
+  site, hold a relay, defend a beacon, race a circuit.
+- **Relics:** one of a kind, each with its lore, sold to a museum.
+- **Bounties** on rogue ships, paid on top of a job.
+- **Money spent on the ship:** an outfitter's levelled parts, and a black
+  market's one-off exotics.
+- **Losing costs:** a rebuild bill when you die, and the relics you carried.
+
+RentEarth keeps the loop and changes how it looks and plays: a real-time world in
+place of dice rolls, a city in place of a station, bounties that can be brought
+in alive, and drones of your own.
+
+## Not yet decided
+
+<p class="doc__open">None of this is in the build.</p>
+
+- **Solo or group:** alone at the start, with others, or both. It follows from how
+  the loop plays.
+- **PvP:** where other players can be fought, and what is at stake.
+- **Losing:** what a death or a lost fight costs you.
+- **Who buys and sells:** the game's money is khash, kept in KBVE's wallet
+  beside credits; who trades for it in Cirrus is not decided.
+- **Quests:** the menu has a tab for them; nothing fills it yet.
+
+## How it is built
+
+- **Engine:** Bevy 0.20 with the avian physics engine, on a deferred renderer.
+- **Art:** figures and gear are baked in Unreal, which is a bake tool and never the
+  runtime. Ground textures are Poly Haven's (CC0), fetched rather than committed.
+  The city is "Open World Science fiction City" by Laya Design.
+- **Frames:** the game names the systems behind any slow frame, and a tour of
+  scenes measures them.
+- **Pictures:** every picture on this site is a frame of the build, kept in photo
+  mode and shot again as the game changes.
+
+For background on the techniques, KBVE's general design pages cover
+[ECS](https://kbve.com/gdd/ecs/), [netcode](https://kbve.com/gdd/netcode/),
+[shaders](https://kbve.com/gdd/shaders/) and
+[spatial structures](https://kbve.com/gdd/spatial/).
+
+## Status
+
+<Status />

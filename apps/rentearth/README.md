@@ -1,4 +1,6 @@
 # RentEarth
 
-The game and its site have not moved here from GitLab yet. The content tables
-already name the game, and the registry checks that its folder exists.
+    web/        rentearth.com: an Astro site and the axum that serves it
+    captures/   the pictures of the game the site shows
+
+The game has not moved here from GitLab yet.

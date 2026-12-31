@@ -1,0 +1,190 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import CoastCut from '../components/CoastCut.astro';
+import Foot from '../components/Foot.astro';
+import Nav from '../components/Nav.astro';
+import { picture } from '../lib/pictures';
+
+const discord = 'https://kbve.com/discord/';
+
+const features = (await getCollection('features')).map((f) => f.data).sort((a, b) => a.order - b.order);
+
+const shots = [];
+for (const f of features) {
+	if (f.slot) shots.push({ id: f.slot, label: f.label ?? f.title, ...(await picture(f.slot)) });
+}
+
+const hero = await picture('hero');
+const what = await picture('what');
+const close = await picture('close');
+---
+
+<Layout
+	title="RentEarth"
+	description="RentEarth is a sci-fi PvPvE game in early development on the Bevy engine: a city above the sea, a fighter to fly and a planet to leave."
+>
+	<Nav />
+
+	<main>
+		<section class="hero" aria-labelledby="hero-head">
+			<div class="hero__frame" data-slot="hero" data-kind="product" data-alt="The city of Cirrus from the current build, calm on its lower left for the headline">
+				<img
+					src={hero.src}
+					alt={hero.alt}
+					width={hero.width}
+					height={hero.height}
+					fetchpriority="high"
+				/>
+			</div>
+			<div class="hero__text container">
+				<h1 id="hero-head">Outlast the world and everyone in it.</h1>
+				<p class="lead">A sci-fi PvPvE game in early development.</p>
+				<div class="actions">
+					<a class="btn" href={discord}>Join the Discord</a>
+					<a class="btn btn--line" href="#build">See the build</a>
+				</div>
+			</div>
+		</section>
+
+		<section class="what" aria-labelledby="what-head">
+			<div class="container what__grid">
+				<div class="what__text rise">
+					<h2 id="what-head">What is RentEarth?</h2>
+					<p class="lead">
+						A game where the danger is the world, and later other players too. Today it is a city above
+						the sea, the coast below it and a fighter that reaches space, all on the Bevy engine.
+					</p>
+				</div>
+				<figure class="what__figure rise">
+					<div class="what__slot ticks" data-slot="what" data-kind="product" data-alt="The streets of Cirrus by day">
+						<img src={what.src} alt={what.alt} width={what.width} height={what.height} loading="lazy" />
+					</div>
+					<figcaption>{what.line}</figcaption>
+				</figure>
+			</div>
+		</section>
+
+		<section class="build" id="build" aria-labelledby="build-head">
+			<div class="container">
+				<h2 id="build-head" class="rise">What runs today?</h2>
+				<div class="switch" data-switch>
+					<div class="switch__tabs" role="tablist" aria-label="Parts of the build">
+						{
+							shots.map((s, i) => (
+								<button
+									type="button"
+									role="tab"
+									id={`tab-${s.id}`}
+									aria-controls={`panel-${s.id}`}
+									aria-selected={i === 0 ? 'true' : 'false'}
+									tabindex={i === 0 ? 0 : -1}
+								>
+									{s.label}
+								</button>
+							))
+						}
+					</div>
+					{
+						shots.map((s, i) => (
+							<figure class="switch__panel" role="tabpanel" id={`panel-${s.id}`} aria-labelledby={`tab-${s.id}`} hidden={i !== 0}>
+								<div class="switch__slot ticks" data-slot={`build-${s.id}`} data-kind="product" data-alt={s.alt}>
+									<img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" />
+								</div>
+								<figcaption>{s.line}</figcaption>
+								{s.id === 'coast' && <CoastCut />}
+							</figure>
+						))
+					}
+				</div>
+			</div>
+		</section>
+
+		<section class="coming" id="coming" aria-labelledby="coming-head">
+			<div class="container">
+				<h2 id="coming-head" class="rise">What is built, and what is planned?</h2>
+				<table class="log rise">
+					<caption class="visually-hidden">What the build has now and what is planned</caption>
+					<thead>
+						<tr>
+							<th scope="col">Part</th>
+							<th scope="col">What it is</th>
+							<th scope="col" class="num">Measured</th>
+							<th scope="col">Status</th>
+						</tr>
+					</thead>
+					<tbody>
+						{
+							features.map((f) => (
+								<tr>
+									<th scope="row">{f.title}</th>
+									<td>{f.line}</td>
+									<td class={f.measure ? 'num log__figure' : 'num log__figure log__figure--none'}>
+										{f.measure ? (
+											<>
+												{f.measure.value}<span class="u">&thinsp;{f.measure.unit}</span>
+											</>
+										) : (
+											<span class="u" aria-label="not yet">&ndash;</span>
+										)}
+									</td>
+									<td class={f.status === 'built' ? 'log__live' : 'log__planned'}>{f.status === 'built' ? 'In the build' : 'Planned'}</td>
+								</tr>
+							))
+						}
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="play" aria-labelledby="play-head">
+			<div class="container play__grid">
+				<div class="play__slot ticks rise" data-slot="close" data-kind="product" data-alt="The fighter over the curve of the planet">
+					<img src={close.src} alt={close.alt} width={close.width} height={close.height} loading="lazy" />
+				</div>
+				<div class="play__text rise">
+					<h2 id="play-head">Can I play it?</h2>
+					<p class="lead">
+						Not yet. When the first builds for Windows, macOS and Linux are ready, the Discord hears
+						first.
+					</p>
+					<div class="actions">
+						<a class="btn" href={discord}>Join the Discord</a>
+					</div>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<Foot />
+
+	<script>
+		const root = document.querySelector<HTMLElement>('[data-switch]');
+		if (root) {
+			const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+			const show = (tab: HTMLButtonElement, focus: boolean) => {
+				for (const t of tabs) {
+					const on = t === tab;
+					t.setAttribute('aria-selected', String(on));
+					t.tabIndex = on ? 0 : -1;
+					const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
+					if (panel) panel.hidden = !on;
+				}
+				if (focus) tab.focus({ preventScroll: true });
+			};
+			tabs.forEach((t, i) => {
+				t.addEventListener('click', () => show(t, false));
+				t.addEventListener('keydown', (e) => {
+					const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+					if (!step) return;
+					e.preventDefault();
+					show(tabs[(i + step + tabs.length) % tabs.length], true);
+				});
+			});
+		}
+	</script>
+	<script is:inline>
+		window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+		document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });
+	</script>
+</Layout>

@@ -161,6 +161,7 @@ projects:
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
         rareicon-web: 'apps/rareicon/web'
+        rentearth-web: 'apps/rentearth/web'
         supportdate: 'apps/supportdate'
 
         # Browser suites for those sites

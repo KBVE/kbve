@@ -1,0 +1,123 @@
+---
+title: 'Bounties'
+description: 'Who is wanted, how a bounty is taken, dead or alive, and how a bounty is kept as data. Decided in outline, and partly in the build.'
+kind: reference
+published: 2026-11-26
+authors:
+  - name: 'h0lybyte'
+---
+
+import Row from '../../components/Row.astro';
+
+<p class="doc__open">Decided in outline. The data is in place; in the build so far are the first bounty, taken from a broker, and the drops of what you kill. The board and taking a target alive are still to come.</p>
+
+A bounty is a person or a machine someone in Cirrus will pay to see stopped. It
+is one of the three reasons to leave the city, with salvage and exploring, and
+it pays in money rather than in loot.
+
+## Taking a bounty
+
+1. **Find it.** Bounties are posted on a board in Cirrus. Each names its target,
+   where it was last seen, and what it pays.
+2. **Track it.** The target is somewhere in the world: on the coast, in the
+   sky, or in orbit. It does not wait to be found, and it may have others with it.
+3. **Bring it in,** in one of two ways:
+   - **Dead:** kill the target and take its
+     **<Row db="itemdb" id="datamind-matrix">datamind matrix</Row>**: its DNA and
+     memories, held in a neon-green cube of scrolling letters and numbers. The
+     matrix is an item in your bag until you hand it in, and it can be lost as
+     any item can.
+   - **Alive:** subdue the target and carry it back. Harder, slower, and it can
+     still get away or be taken from you on the way; it pays more. How a target
+     is subdued and carried is not one mechanic: it follows from what the
+     target is in its npcdb row and the animations it has, so a drone, a beast
+     and a person are each taken their own way.
+4. **Hand it in** at the board, for the pay and whatever else the bounty offers.
+
+What a bounty accepts is one of three terms: **dead**, **alive**, or **either**.
+A witness is wanted alive; a machine with nothing worth keeping but its memory,
+dead. The term is set on the bounty, and the board pays by what is handed in.
+
+## Paid in khash
+
+A bounty pays in **khash**, the game's money: the currency KBVE's wallet already
+keeps beside **credits**. Credits come from KBVE itself and are the luxury
+currency; the two are never exchanged for each other.
+
+## Mercenary
+
+Bounties are part of a trade a player gets better at:
+**<Row db="professiondb" id="shadowcraft">Mercenary</Row>**, the
+work of finding people and moving what they know. It is a
+[professiondb](https://kbve.com/professiondb/) row as mining and smithing are,
+in the support category:
+
+- **Bounties** are its first contracts: tracking a target, bringing it in
+  alive, bringing it in dead.
+- **Information** is the rest of it: gathering it, carrying it, selling it, and
+  reading a datamind matrix for what its owner knew.
+- **Its levels unlock** more: harder contracts, ways of taking a target alive,
+  and more than one bounty tracked at once.
+- **The board is where it is done:** the bounty board in Cirrus is the
+  facility its actions name, as a forge is a smith's, once the board is in the
+  game.
+
+The row has its first three actions: tracking a bounty and bringing one in
+dead from the start, and bringing one in alive from level 10. Bringing one in
+dead hands over its datamind matrix.
+
+The game reads the level. A broker offers a bounty posted alive only from level
+10, and one whose recommended level is past the player's not at all; harder
+bounties start at level 20. One bounty is tracked at a time, two from level 30
+and three from level 60. A bounty brought in pays Mercenary experience for
+tracking it and for how it came in.
+
+## Kept as data
+
+A bounty is a row in KBVE's quest database, as every quest is, so the game, the
+site and kbve.com read the same one:
+
+| Part | Where it lives |
+| --- | --- |
+| The bounty | A [questdb](https://kbve.com/questdb/) row of category `bounty` |
+| Its target | An [npcdb](https://kbve.com/npcdb/) row, named by the bounty |
+| Dead or alive | Two outcomes of the bounty, each with its own reward |
+| The datamind matrix | One [itemdb](https://kbve.com/itemdb/) row; each copy names whose it is, and the target's loot table drops it |
+| Dead, alive or either | The bounty's term, one of three |
+| The trade | A professiondb row: Mercenary, its levels, actions and unlocks |
+| The pay | The outcome's reward, in khash |
+
+The quest schema has the category, kill and collect objectives, outcomes with
+their own rewards, a `capture` objective for bringing a target in alive, and the
+bounty's term. A capture objective says only that the target arrives alive, not
+how it was taken.
+
+## Work
+
+Each piece is an issue in the
+RentEarth bounties and loot
+milestone:
+
+| Issue | What | Where it stands |
+| --- | --- | --- |
+| #174 | The bounty board and the Quests tab, from the game's screen kit | Mock-ups first |
+| #175 | Bounties as questdb rows the game takes, dead or alive | Under way: the first bounty is taken from a broker, and handed in dead with its mark's own matrix |
+| #176 | The schemas: a `capture` objective, and an item that knows whose it is | The `capture` objective and the term are in |
+| #177 | An npc drops what its loot table says | Rogue drones and cyber brutes drop their loot, and a bounty target always drops its matrix |
+| #178 | The datamind matrix | Its row, its glyph cube where it lies, and whose each copy is are in; its look in the bag waits on item icons |
+| #266 | Mercenary, the profession bounties belong to | The row, its unlocks and the game's read of its level are in; the board and the information actions are next |
+
+The datamind matrix is an item like any other: the physical form of a unit's
+memory, which can be carried, traded or sold as items are. Only the board it was
+posted on pays a bounty for it.
+
+## Not yet decided
+
+- **Who posts bounties,** and whether a target can turn the hunt around.
+- **Bounties on players,** if PvP comes.
+
+## From LuckyNumbers
+
+LuckyNumbers paid a bounty for every rogue ship destroyed, on top of a job's pay:
+60 credits for a scout, 120 for a raider, 260 for a gunship. There were no
+named targets and no captures; RentEarth's bounties are hunts of their own.
