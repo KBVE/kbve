@@ -122,7 +122,7 @@ def oci_versions(repo, chart):
 
 def scan_applications(root):
     found = {}
-    for f in glob.glob(f"{root}/kube/**/*.y*ml", recursive=True):
+    for f in glob.glob(f"{glob.escape(str(root))}/kube/**/*.y*ml", recursive=True):
         try:
             docs = list(yaml.safe_load_all(Path(f).read_text()))
         except yaml.YAMLError:
@@ -178,9 +178,37 @@ def dormant(root, pin):
     return not Path(root, tree(pin)).exists()
 
 
+def load_pins():
+    return tomllib.loads(Path(HERE, "watch.toml").read_text())["pin"]
+
+
+def source_root(path):
+    """Validate --source-root from the filesystem alone, before any query."""
+    # An empty path would otherwise mean the current directory.
+    if not path or not os.path.exists(path):
+        raise argparse.ArgumentTypeError(f"source root does not exist: {path!r}")
+    if not os.path.isdir(path):
+        raise argparse.ArgumentTypeError(f"source root is not a directory: {path!r}")
+    root = os.path.abspath(path)
+    # A partial tree would give a report that silently leaves components out.
+    missing = [] if os.path.isdir(os.path.join(root, "kube")) else ["kube/"]
+    missing += sorted(
+        {
+            p["file"]
+            for p in load_pins()
+            if dormant(root, p) or not Path(root, p["file"]).is_file()
+        }
+    )
+    if missing:
+        raise argparse.ArgumentTypeError(
+            f"source root is not compatible, missing: {', '.join(missing)}"
+        )
+    return root
+
+
 def scan_pins(root):
     found = {}
-    for p in tomllib.loads(Path(HERE, "watch.toml").read_text())["pin"]:
+    for p in load_pins():
         if dormant(root, p):
             SKIPPED.append(p["name"])
             continue
@@ -199,13 +227,14 @@ def fmt(v):
     return ".".join(map(str, v)) if v else "-"
 
 
-def compare():
-    root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        capture_output=True,
-        text=True,
-        check=True,
-    ).stdout.strip()
+def compare(root=None):
+    if root is None:
+        root = subprocess.run(
+            ["git", "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
     targets = {**scan_applications(root), **scan_pins(root)}
     # Once, before the threads below all ask for it at the same moment.
     github_token()
@@ -250,8 +279,21 @@ def compare():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    ap.add_argument(
+        "--source-root",
+        type=source_root,
+        metavar="DIR",
+        help=(
+            "read the Application manifests and every pin file from this local "
+            "directory, laid out as watch.toml expects, instead of this "
+            "checkout. It chooses what is sent in upstream queries (chart "
+            "repository URLs, GitHub repository names) and what is reported, "
+            "and the local cluster may still be asked, so pass only data you "
+            "trust and that is appropriate to query and publish"
+        ),
+    )
     args = ap.parse_args()
-    rows = compare()
+    rows = compare(args.source_root)
     if SKIPPED:
         # stderr: --json has to stay parseable.
         print(

@@ -1,7 +1,11 @@
 """Offline checks that watch.toml's pins still match the files they read."""
 
+import contextlib
+import io
+import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import tomllib
@@ -91,6 +95,159 @@ class Token(unittest.TestCase):
         ):
             self.assertEqual(watch.github_token(), "from-env")
             run.assert_not_called()
+
+
+# Invented pins: one in kube/, one outside it, one that asks the cluster.
+SYNTHETIC_PINS = """
+[[pin]]
+name = "manifest-pin"
+file = "kube/thing/values.txt"
+match = 'thing:([0-9.]+)'
+github = "example/thing"
+
+[[pin]]
+name = "outside-pin"
+file = "docker/Dockerfile"
+match = 'ARG V=([0-9.]+)'
+github = "example/outside"
+
+[[pin]]
+name = "live-pin"
+live = "kubelet"
+requires = "kube"
+file = ".tools"
+match = 'kubectl=([0-9.]+)'
+github = "example/live"
+"""
+
+
+def synthetic_tree(root, chart, number):
+    files = {
+        # JSON is YAML, and can be parsed without PyYAML.
+        "kube/app/application.yaml": json.dumps(
+            {
+                "kind": "Application",
+                "spec": {
+                    "source": {
+                        "chart": chart,
+                        "repoURL": "https://charts.example.invalid",
+                        "targetRevision": number,
+                    }
+                },
+            }
+        ),
+        "kube/thing/values.txt": f"thing:{number}",
+        "docker/Dockerfile": f"ARG V={number}",
+        ".tools": f"kubectl={number}",
+    }
+    for name, text in files.items():
+        path = Path(root, name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+class SourceRoot(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.temp = Path(temp.name)
+        self.checkout = self.temp / "checkout"
+        # Brackets: a root is a path, not a glob pattern.
+        self.other = self.temp / "other[1]"
+        synthetic_tree(self.checkout, "default-chart", "1.0.0")
+        synthetic_tree(self.other, "other-chart", "2.0.0")
+        (self.temp / "watch.toml").write_text(SYNTHETIC_PINS)
+
+        self.commands = []
+        for patcher in (
+            mock.patch.object(watch, "HERE", str(self.temp)),
+            mock.patch.object(watch, "SKIPPED", []),
+            mock.patch.object(watch, "ASSUMED", set()),
+            mock.patch.object(
+                watch.yaml,
+                "safe_load_all",
+                create=True,
+                side_effect=lambda s: [json.loads(s)],
+            ),
+            mock.patch.object(watch, "helm_versions", return_value=[(3, 0, 0)]),
+            mock.patch.object(watch, "github_versions", return_value=[(3, 0, 0)]),
+            mock.patch("urllib.request.urlopen", side_effect=AssertionError),
+            mock.patch("subprocess.run", side_effect=self.command),
+            mock.patch.dict(os.environ, {}, clear=True),
+        ):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        for cached in (watch.github_token, watch.node_info):
+            cached.cache_clear()
+            self.addCleanup(cached.cache_clear)
+
+    def command(self, args, **kwargs):
+        self.commands.append(args[0])
+        if args[0] == "git":
+            return subprocess.CompletedProcess(args, 0, f"{self.checkout}\n")
+        # No gh and no cluster.
+        raise FileNotFoundError(args[0])
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["watch.py", *args]),
+            contextlib.redirect_stdout(out),
+            contextlib.redirect_stderr(err),
+        ):
+            watch.main()
+        return out.getvalue(), err.getvalue()
+
+    def currents(self, out):
+        return {r["name"]: r["current"] for r in json.loads(out)}
+
+    def expected(self, chart, number):
+        names = (chart, "manifest-pin", "outside-pin", "live-pin")
+        return dict.fromkeys(names, number)
+
+    def test_the_default_still_reads_the_checkout(self):
+        out, _ = self.run_main("--json")
+        self.assertEqual(self.currents(out), self.expected("default-chart", "1.0.0"))
+        self.assertIn("git", self.commands)
+
+    def test_a_source_root_supplies_manifests_and_pins(self):
+        out, err = self.run_main("--json", "--source-root", str(self.other))
+        self.assertEqual(self.currents(out), self.expected("other-chart", "2.0.0"))
+        self.assertNotIn("git", self.commands)
+        self.assertEqual(err, "")
+        rows = json.loads(out)
+        for row in rows:
+            self.assertEqual(
+                list(row),
+                ["name", "current", "latest", "behind", "patch", "assumed"],
+            )
+        self.assertEqual([r["name"] for r in rows if r["assumed"]], ["live-pin"])
+
+    def assert_refused(self, root, message):
+        err = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", ["watch.py", "--source-root", root]),
+            contextlib.redirect_stderr(err),
+            self.assertRaises(SystemExit) as exit_,
+        ):
+            watch.main()
+        self.assertEqual(exit_.exception.code, 2)
+        self.assertIn(message, err.getvalue())
+        self.assertEqual(self.commands, [])
+        watch.helm_versions.assert_not_called()
+        watch.github_versions.assert_not_called()
+
+    def test_a_bad_source_root_is_refused_before_anything_is_asked(self):
+        self.assert_refused("", "does not exist")
+        self.assert_refused(str(self.temp / "absent"), "does not exist")
+        self.assert_refused(str(self.temp / "watch.toml"), "is not a directory")
+
+    def test_an_incomplete_source_root_is_refused(self):
+        (self.other / "docker/Dockerfile").unlink()
+        self.assert_refused(str(self.other), "missing: docker/Dockerfile")
+        empty = self.temp / "empty"
+        empty.mkdir()
+        self.assert_refused(str(empty), "missing: kube/, .tools")
 
 
 if __name__ == "__main__":

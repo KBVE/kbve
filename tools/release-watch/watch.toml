@@ -11,6 +11,9 @@
 # `requires` for a pin whose file is elsewhere but only means something beside
 # that tree. Once the path exists the pin is live, and a file that is missing
 # or no longer matches fails the tests instead of being skipped.
+#
+# `--source-root DIR` reads all of these from DIR instead, and refuses a DIR that
+# lacks any of them; `file` and `requires` are relative to it.
 
 [[pin]]
 name = "argo-cd"
