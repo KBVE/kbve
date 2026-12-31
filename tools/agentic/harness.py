@@ -619,8 +619,44 @@ def agent_env(tree):
     return env
 
 
+def ensure_husky_pre_push(tree):
+    guard = tree / "tools/hooks/pre-push"
+    script = tree / ".husky/pre-push"
+    if not guard.is_file() or not script.is_file():
+        return
+    if "tools/hooks/pre-push" not in script.read_text(errors="replace"):
+        return
+    found = git("rev-parse", "--git-path", "hooks/pre-push", cwd=tree, check=False)
+    if not found:
+        return
+    hook = Path(found)
+    if not hook.is_absolute():
+        hook = tree / hook
+    target = hook.resolve()
+    if (
+        target != (tree / ".husky/_/pre-push").resolve()
+        or not target.is_relative_to(tree.resolve())
+        or hook.exists()
+    ):
+        return
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with hook.open("x", encoding="utf-8", newline="\n") as out:
+            out.write(
+                '#!/bin/sh\n'
+                '[ -f "$HOME/.config/husky/init.sh" ] && . "$HOME/.config/husky/init.sh"\n'
+                '[ "${HUSKY:-}" = 0 ] && exit 0\n'
+                'export PATH="node_modules/.bin:$PATH"\n'
+                'exec sh -e "$(dirname "$0")/../pre-push" "$@"\n'
+            )
+        hook.chmod(0o755)
+    except FileExistsError:
+        pass
+
+
 def turn(engine, state, prompt, args, conversation=None):
     tree = Path(state["worktree"])
+    ensure_husky_pre_push(tree)
     env = engine.env(args, agent_env(tree))
     state.update(state="running", pid=os.getpid(), started=int(time.time()))
     save_state(state)
