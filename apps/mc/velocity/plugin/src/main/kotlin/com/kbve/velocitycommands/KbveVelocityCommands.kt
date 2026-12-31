@@ -33,8 +33,7 @@ import java.util.concurrent.ConcurrentHashMap
  *  2. Cross-server chat bridge with /chat local|global per-player mode.
  *  3. Last-server persistence (reconnect lands on previous backend).
  *
- * Discord relay lives in a separate plugin (kbve-discord-relay) so the
- * two can be enabled, versioned, and rolled back independently.
+ * The chat relay and staff control live in kbve-mc-relay.
  *
  * All storage is in-memory. On Velocity pod restart the chat modes and
  * last-server map reset to defaults — persistence is v2 scope.

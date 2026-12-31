@@ -1,0 +1,39 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The Fabric server: two Rust libraries its mods load over JNI, the mods, and
+# the pinned third-party mods of mods.txt.
+layer: 'application'
+language: 'rust'
+
+dependsOn:
+    - 'bevy_behavior'
+    - 'bevy_chat'
+    - 'bevy_npc'
+    - 'bevy_pathfinder'
+    - 'bevy_supa'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+tasks:
+    test:
+        command: 'cargo test -p behavior_statetree -p mc_auth'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+    lint:
+        command: 'cargo clippy -p behavior_statetree -p mc_auth --all-targets -- -D warnings'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+    image:
+        command: 'docker build --platform linux/amd64 -f apps/mc/server/Dockerfile -t mc:dev .'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+env:
+    # The kube manifests whose image tag a release of this project pins.
+    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/mc/manifests/fleet.yaml", "apps/kube/agones/mc/jobs/map-rotation-job.yaml"]'
