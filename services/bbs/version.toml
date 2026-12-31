@@ -1,0 +1,4 @@
+version = "0.1.23"
+image = "kbve-bbs"
+context = "."
+publish = true
