@@ -64,6 +64,10 @@ Nothing live changes.
       `sourceRepos` in `kube/argocd/projects/{root,platform,workloads}.yaml` and
       let it sync. Without this Argo refuses the new source. It only allows an
       address; nothing moves yet.
+- [ ] In the same change, add a repository entry for that address with a fetch
+      depth of 1. This repository is about 2.7 GB with its history, against
+      199 MB on GitLab, so a full fetch could time out. At depth 1 it is about
+      130 MB. No login is needed. Not tried in the cluster yet.
 - [ ] Here, make the same addition, keep GitLab's address beside it, and change
       all 96 `repoURL` lines to that exact spelling. Merge to `main`.
 - [ ] Freeze `kube/` and all releases on GitLab, then compare `kube/` again.
@@ -138,6 +142,6 @@ After two weeks without needing it:
 
 ## Not checked
 
-- The live cluster. This was written from the manifests on `dev`, so compare
-  them with what runs before step 3.
+- The live cluster, beyond a read-only look on 2026-12-31 that found 90
+  Applications Synced and Healthy. Compare again before step 3.
 - Whether each ghcr.io image starts with the settings its manifest gives it.
