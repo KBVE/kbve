@@ -43,12 +43,15 @@ tasks:
             - '/apps/**/{moon.yml,package.json,vitest.config.ts}'
             - '/packages/**/{moon.yml,package.json,vitest.config.ts}'
             - '/services/**/{moon.yml,package.json,vitest.config.ts}'
+            - '/services/metrics/src/**/*'
             - '/schemas/*/package.json'
             # triage.toml names paths in the tree, so a rename under them has to
             # run the tests, or it passes its own pull request and reddens the
-            # next. apps/rareicon/{game,server} and apps/chuckrpg/game, which
-            # triage.toml and needs.py also name, are not in this repository:
-            # their inputs join the list with them, and the tests ask for them.
+            # next. Include the game trees before they move so their first
+            # changes run these tests too.
+            - '/apps/rareicon/game/**/*'
+            - '/apps/rareicon/server/**/*'
+            - '/apps/chuckrpg/game/**/*'
             - '/apps/kbve/web/*'
             - '/apps/kbve/web/src/*'
             - '/apps/kbve/web/src/{components,data,lib,workers}/**/*'
