@@ -10,10 +10,10 @@ permissions:
 
 jobs:
     watch:
-        if: vars.STEAM_WATCH_ENABLED == 'true' && vars.STEAM_SECRET_ENV != ''
+        if: vars.STEAM_WATCH_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.ref_protected
         runs-on: ubuntu-latest
         timeout-minutes: 15
-        environment: ${{ vars.STEAM_SECRET_ENV }}
+        environment: steam-login
         concurrency:
             group: steam-builder-login
             cancel-in-progress: false
@@ -26,5 +26,5 @@ jobs:
             - name: Check the saved login
               run: bash tools/steam/ci-login-check.sh
               env:
-                  STEAM_BUILDER_USER: ${{ secrets.STEAM_USERNAME }}
-                  STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
+                  STEAM_BUILDER_USER: ${{ secrets.STEAM_LOGIN_ENV_USERNAME }}
+                  STEAM_CONFIG_VDF: ${{ secrets.STEAM_LOGIN_ENV_CONFIG_VDF }}
