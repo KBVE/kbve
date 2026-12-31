@@ -1,0 +1,58 @@
+{
+  "hero": {
+    "take": "cirrus-skyline-1/dusk-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "7008070f970b93a38ddacae978952ae5331a28cad359cab8ad5b04d5f625a916"
+  },
+  "social": {
+    "take": "cirrus-skyline-1/dusk-fair-wide",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "9116331366ea29b548676f83537597b619b4e400f77dea6a0d0fd4aafcb9cf4e"
+  },
+  "what": {
+    "take": "cirrus-concourse-1/day-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "4855e2917b97d5fcdbeeee395f92796f6945fdd9703c70cc7d001f7edaaf53c1"
+  },
+  "city": {
+    "take": "cirrus-grand-deck-1/day-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "52967af1578895893697ec9af3ee286d77310b6dd4634ae2c817769be555e0f1"
+  },
+  "flight": {
+    "take": "cirrus-flight-1/dusk-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "481707742362a5e931d2b77890a327a7718bd8e786bd66f7eb3da0cd816c9a34"
+  },
+  "story": {
+    "take": "zero-hour-1/dusk-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "dbeabdcb5b3e17ae65010bebb82e8a2e6ea7a00820793f331f73314b3cca1164"
+  },
+  "coast": {
+    "take": "coast-1/dawn-fair",
+    "commit": "c60064ed4483417ac993d16d23fa759ae12eaa82",
+    "dirty": false,
+    "published": "2026-11-26",
+    "sha256": "bcdccb4df02cd51736fedc45dd6c434ff30424f329e42946bcea6dfd98301e31"
+  },
+  "close": {
+    "take": "orbit-1/dawn-fair",
+    "commit": "0541e6dd0e4284fbbbcba24c71935661c2fe4bee",
+    "dirty": false,
+    "published": "2026-11-24",
+    "sha256": "2282e7b59876c0c1d1899e20c45064ffa62cdecf41b5b77b5d4d4530c8f10897"
+  }
+}

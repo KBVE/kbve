@@ -1,0 +1,12 @@
+{
+  "slots": [
+    { "name": "hero", "file": "hero.jpg", "width": 1600, "height": 900, "calm_min": { "x": 0.0, "y": 0.5 }, "calm_max": { "x": 0.55, "y": 1.0 } },
+    { "name": "social", "file": "social.jpg", "width": 1920, "height": 1080 },
+    { "name": "what", "file": "what.jpg", "width": 1440, "height": 1080 },
+    { "name": "city", "file": "city.jpg", "width": 1920, "height": 1080 },
+    { "name": "flight", "file": "flight.jpg", "width": 1920, "height": 1080 },
+    { "name": "story", "file": "story.jpg", "width": 1920, "height": 1080 },
+    { "name": "coast", "file": "coast.jpg", "width": 1920, "height": 1080 },
+    { "name": "close", "file": "close.jpg", "width": 1440, "height": 1080 }
+  ]
+}

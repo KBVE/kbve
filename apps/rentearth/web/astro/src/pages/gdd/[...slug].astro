@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Foot from '../../components/Foot.astro';
+
+export async function getStaticPaths() {
+	const pages = await getCollection('gdd');
+	return pages.map((page) => ({ params: { slug: page.id === 'index' ? undefined : page.id }, props: { page } }));
+}
+
+const { page } = Astro.props;
+const { Content, headings } = await render(page);
+const { title, description, published, updated } = page.data;
+const day = (d: Date) => d.toISOString().slice(0, 10);
+const contents = headings.filter((h) => h.depth === 2);
+---
+
+<Layout title={`${title} · RentEarth`} description={description}>
+	<Nav />
+	<main class="doc container">
+		<header class="doc__head">
+			<p class="doc__eyebrow">Game design document</p>
+			<h1>{title}</h1>
+			<p class="lead">{description}</p>
+			<p class="doc__dates">
+				Started <time datetime={day(published)}>{day(published)}</time>
+				{updated && <>, updated <time datetime={day(updated)}>{day(updated)}</time></>}
+			</p>
+		</header>
+		<div class="doc__grid">
+			{
+				contents.length > 2 && (
+					<nav class="doc__toc" aria-label="Contents">
+						<ol>
+							{contents.map((h) => (
+								<li>
+									<a href={`#${h.slug}`}>{h.text}</a>
+								</li>
+							))}
+						</ol>
+					</nav>
+				)
+			}
+			<article class="doc__body">
+				<Content />
+			</article>
+		</div>
+	</main>
+	<Foot />
+</Layout>

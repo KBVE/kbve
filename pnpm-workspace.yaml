@@ -13,6 +13,7 @@ packages:
     - 'apps/kbve/web'
     - 'apps/memesh'
     - 'apps/rareicon/web'
+    - 'apps/rentearth/web'
     - 'apps/supportdate'
     - 'packages/astro'
     - 'packages/chat'

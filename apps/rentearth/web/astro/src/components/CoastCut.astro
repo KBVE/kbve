@@ -1,0 +1,137 @@
+---
+const W = 1200;
+const H = 300;
+const SEA = 200;
+const STEP = 8;
+
+let seed = 7;
+const rnd = () => {
+	seed = (seed * 16807) % 2147483647;
+	return seed / 2147483647;
+};
+const smooth = (a: number, b: number, x: number) => {
+	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+	return t * t * (3 - 2 * t);
+};
+const ground = (x: number) => {
+	const hills = 118 + 22 * Math.sin(x / 74) + 9 * Math.sin(x / 23 + 1.3);
+	const down = smooth(470, 700, x);
+	const shelf = 204 + 0.11 * Math.max(0, x - 700);
+	return hills * (1 - down) + shelf * down;
+};
+const band = (y: number) => (y < 132 ? 'hi' : y < 196 ? 'mid' : 'lo');
+
+type Pt = { x: number; y: number; b: string; shore: boolean; surf: boolean };
+const pts: Pt[] = [];
+for (let x = 4; x < W; x += STEP) {
+	const top = ground(x);
+	for (let y = top; y < H; y += STEP) {
+		const depth = (y - top) / (H - top);
+		if (y > top && rnd() < 0.25 + depth * 0.7) continue;
+		const jx = y > top ? (rnd() - 0.5) * 6 : 0;
+		const jy = y > top ? (rnd() - 0.5) * 6 : 0;
+		pts.push({ x: Math.round((x + jx) * 10) / 10, y: Math.round((y + jy) * 10) / 10, b: band(y), shore: x > 620 && x < 780 && y - top < 12, surf: y - top < 16 });
+	}
+}
+const water = [];
+for (let x = 700; x < W; x += STEP) water.push(x);
+
+const people = Array.from({ length: 40 }, (_, i) => {
+	const x = 40 + i * 10.5 + (rnd() - 0.5) * 6;
+	return { x: Math.round(x), y: Math.round(ground(x) - 13), d: (5 + rnd() * 7).toFixed(1), o: (-rnd() * 10).toFixed(1), you: i === 17 };
+});
+
+const stars = Array.from({ length: 16 }, () => ({ x: Math.round(30 + rnd() * 640), y: Math.round(48 + rnd() * 30) }));
+const clouds = [
+	{ x: 560, y: 70 },
+	{ x: 1010, y: 58 },
+].map((c) => Array.from({ length: 9 }, (_, i) => ({ x: c.x + i * 7, y: c.y + Math.round(Math.abs(i - 4) * 1.5 + (rnd() - 0.5) * 3) })));
+const crests = [0, 1, 2, 3, 4].map((c) => 780 + c * 160);
+const groups = ['lo', 'mid', 'hi'];
+---
+
+<figure class="cut" data-cut data-active="shore">
+	<div class="cut__view">
+		<svg viewBox={`0 40 ${W} ${H - 40}`} role="img" aria-label="A slice through the coast: hills where people walk, a sandy shelf where the swell breaks, open water, and the sun crossing the sky">
+			<defs>
+				<linearGradient id="cut-sweep" x1="0" x2="1">
+					<stop offset="0" stop-opacity="0" />
+					<stop offset="0.5" stop-opacity="1" />
+					<stop offset="1" stop-opacity="0" />
+				</linearGradient>
+				<mask id="cut-mask" maskUnits="userSpaceOnUse" x="0" y="40" width={W} height={H}>
+					<rect class="cut__sweep" x="-140" y="0" width="140" height={H} fill="url(#cut-sweep)" />
+				</mask>
+				<clipPath id="cut-sky"><rect x="0" y="0" width={W} height={SEA} /></clipPath>
+				<clipPath id="cut-sea"><rect x="700" y="0" width={W - 700} height={H} /></clipPath>
+			</defs>
+
+			<g class="cut__sky" clip-path="url(#cut-sky)">
+				<circle class="cut__arc" cx="900" cy={SEA} r="150" />
+				<g class="cut__stars">{stars.map((p) => <circle cx={p.x} cy={p.y} r="1.2" />)}</g>
+				{clouds.map((c, i) => (
+					<g class="cut__cloud" style={`animation-delay:${i * -17}s`}>{c.map((p) => <circle cx={p.x} cy={p.y} r="2" />)}</g>
+				))}
+				<g class="cut__sun"><circle cx="750" cy={SEA} r="7" /></g>
+			</g>
+
+			<g class="cut__ground">
+				{groups.map((g) => (
+					<g class={`p-${g}`}>
+						{pts.filter((p) => p.b === g).map((p) => <circle class={p.shore ? 'r-shore' : undefined} cx={p.x} cy={p.y} r={g === 'hi' ? 1.9 : g === 'mid' ? 1.6 : 1.3} />)}
+					</g>
+				))}
+			</g>
+
+			<g class="cut__water">
+				{water.map((x) => <circle cx={x} cy={SEA} r="1.5" />)}
+			</g>
+			<g clip-path="url(#cut-sea)">
+				<g class="cut__swell">
+					{crests.map((cx) => [0, 8, 16, 24].map((dx) => <circle cx={cx - 80 + dx} cy={SEA - 4 + Math.abs(dx - 12) / 4} r="1.8" />))}
+				</g>
+			</g>
+			<g class="cut__foam r-shore">
+				{[704, 712, 720, 728, 736].map((x, i) => <circle cx={x} cy={SEA - 2} r="1.8" style={`animation-delay:${i * -0.4}s`} />)}
+			</g>
+
+			<g class="cut__people">
+				{people.map((p) => (
+					<g class="cut__walker" style={`animation-duration:${p.d}s;animation-delay:${p.o}s`}>
+						<rect x={p.x - 1} y={p.y - 3} width="2.4" height="7" rx="1.2" />
+						{p.you && <circle class="cut__you" cx={p.x + 0.2} cy={p.y + 0.5} r="8" />}
+					</g>
+				))}
+			</g>
+
+			<g class="cut__lit" mask="url(#cut-mask)" aria-hidden="true">
+				{pts.filter((p) => p.surf).map((p) => <circle cx={p.x} cy={p.y} r="1.9" />)}
+			</g>
+		</svg>
+
+		<p class="cut__call cut__call--shore" style="--at: 60%; --y: 45%">The sandy shelf, where swell breaks</p>
+		<p class="cut__call cut__call--sky cut__call--end" style="--at: 100%; --y: 18%">Sun, clouds and stars</p>
+		<p class="cut__call cut__call--people" style="--at: 22%; --y: 10%">40 people, and one of them is you</p>
+	</div>
+
+	<figcaption class="cut__foot">
+		<span class="cut__span" aria-hidden="true"></span>
+		<span class="num">512<span class="u">&thinsp;m</span></span>
+		<button class="cut__pause" type="button" aria-pressed="false" data-cut-pause hidden>Pause</button>
+	</figcaption>
+</figure>
+
+<script>
+	const cut = document.querySelector<HTMLElement>('[data-cut]');
+	const pause = cut?.querySelector<HTMLButtonElement>('[data-cut-pause]');
+	if (cut && pause) {
+		pause.hidden = false;
+		pause.addEventListener('click', () => {
+			const on = pause.getAttribute('aria-pressed') !== 'true';
+			pause.setAttribute('aria-pressed', String(on));
+			pause.textContent = on ? 'Play' : 'Pause';
+			cut.toggleAttribute('data-paused', on);
+		});
+		new IntersectionObserver(([e]) => cut.toggleAttribute('data-off', !e.isIntersecting)).observe(cut);
+	}
+</script>
