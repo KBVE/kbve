@@ -1,0 +1,16 @@
+---
+import { GAMES } from '../lib/games';
+import GameTile from './GameTile.astro';
+
+const { level = 'h3' } = Astro.props as { level?: 'h2' | 'h3' };
+---
+
+<ul class="games">
+	{
+		GAMES.map((game, i) => (
+			<li>
+				<GameTile game={game} seed={11 + i * 7} level={level} />
+			</li>
+		))
+	}
+</ul>

@@ -1,0 +1,117 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# supportdate — supportdate.com, an arcade first and a dating site next.
+#
+#   web/      Astro site, builds static to web/dist; the games are @kbve/arcade's
+#   server/   axum that serves web/dist and nothing else
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages:
+        [
+            '/packages/{astro,chat,droid,laser,proto-zod}/package.json',
+            '/packages/{astro,chat,droid,laser,proto-zod}/{sitemap,src}/**/*',
+            '/apps/arcade/package.json',
+            '/apps/arcade/src/**/*',
+        ]
+
+tasks:
+    build:
+        command: 'astro --root web build'
+        toolchains: ['node']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/public/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'version.toml',
+                '@group(packages)',
+            ]
+        outputs: ['web/dist']
+
+    sync:
+        command: 'astro --root web sync'
+        toolchains: ['node']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                '@group(packages)',
+            ]
+        outputs: ['web/.astro']
+
+    check:
+        command: 'astro --root web check'
+        toolchains: ['node']
+        deps: ['~:sync']
+        inputs:
+            [
+                'web/src/**/*',
+                'web/astro.config.mjs',
+                'web/tsconfig.json',
+                'web/.astro/**/*',
+                'version.toml',
+                '@group(packages)',
+            ]
+
+    test:
+        command: 'node --test web/src/lib/tear.test.ts web/src/lib/games.test.ts web/src/lib/adult.test.ts web/src/lib/account.test.ts web/src/lib/session.test.ts'
+        toolchains: ['node']
+        inputs: ['web/src/**/*', '@group(packages)']
+
+    server-check:
+        command: 'cargo check -p supportdate-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-clippy:
+        command: 'cargo clippy -p supportdate-web --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-test:
+        command: 'cargo test -p supportdate-web'
+        toolchains: ['rust']
+        inputs:
+            [
+                'server/src/**/*',
+                'server/Cargo.toml',
+                '/Cargo.toml',
+                '/Cargo.lock',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+
+    server-dev:
+        command: 'cargo run -p supportdate-web'
+        toolchains: ['rust']
+        deps: ['~:build']
+        preset: 'server'
+        env:
+            STATIC_DIR: 'apps/supportdate/web/dist'
+            STATIC_PRECOMPRESSED: 'false'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

@@ -1,0 +1,42 @@
+name: Auto-merge
+
+# Merges a pull request to dev when a maintainer wrote it and every check
+# passed. Who counts is a list of account ids in tools/ci/auto-merge.mjs. A
+# draft waits, and so does a path that CODEOWNERS keeps for its owner.
+#
+# It never checks out a pull request's code: only the script on the default
+# branch runs with these permissions.
+on:
+    workflow_run:
+        workflows: ['CI', 'CI - Actionlint', 'Backup Windows', 'Base images', 'Windows machine tests']
+        types: [completed]
+    # Catches a draft marked ready after its checks had passed.
+    schedule:
+        - cron: '*/30 * * * *'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: auto-merge
+    cancel-in-progress: false
+
+jobs:
+    merge:
+        name: Merge what is ready
+        if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            actions: write
+            contents: write
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: ${{ github.event.repository.default_branch }}
+                  persist-credentials: false
+                  sparse-checkout: tools/ci
+            - run: node tools/ci/auto-merge.mjs
+              env:
+                  GH_TOKEN: ${{ github.token }}

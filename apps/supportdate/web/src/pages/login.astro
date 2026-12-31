@@ -1,0 +1,321 @@
+---
+import { ALL_PROVIDERS, PROVIDERS } from '@kbve/astro/auth/providers';
+import {
+	UNCONFIRMED,
+	forgotHref,
+	newLinkHref,
+} from '@kbve/astro/auth/confirmLink';
+import { PROVIDER_ICONS } from '@kbve/astro/icons';
+import Layout from '../layouts/Layout.astro';
+
+const providers = ALL_PROVIDERS.map((id) => ({
+	id,
+	label: PROVIDERS[id].label,
+	Icon: PROVIDER_ICONS[id],
+}));
+---
+
+<Layout
+	title="Sign in | SupportDate"
+	description="Sign in to SupportDate with your KBVE account."
+	noindex>
+	<div class="container account" data-login>
+		<div class="page-head">
+			<h1>Sign in</h1>
+			<p class="lead">
+				SupportDate uses your KBVE account. The games need no account.
+			</p>
+		</div>
+		<noscript><p>Turn on JavaScript to sign in.</p></noscript>
+		<div class="login needs-js" data-ask>
+			<div class="login__providers">
+				{
+					providers.map(({ id, label, Icon }) => (
+						<button
+							class="btn"
+							type="button"
+							data-provider={id}
+							disabled>
+							<>
+								<Icon
+									width={20}
+									height={20}
+									aria-hidden="true"
+								/>
+								<span>Continue with {label}</span>
+							</>
+						</button>
+					))
+				}
+			</div>
+			{
+				/* The buttons start disabled; the script below enables them once it is ready. */
+			}
+			<form class="login__form" method="post" novalidate>
+				<fieldset class="seg">
+					<legend>Or use your email</legend>
+					<input
+						type="radio"
+						name="mode"
+						id="mode-signin"
+						value="signin"
+						checked
+					/><label for="mode-signin">Sign in</label>
+					<input
+						type="radio"
+						name="mode"
+						id="mode-register"
+						value="register"
+					/><label for="mode-register">Create account</label>
+				</fieldset>
+				<label class="field">
+					<span>Email</span><input
+						name="email"
+						type="email"
+						autocomplete="email"
+						spellcheck="false"
+						required
+					/>
+				</label>
+				<label class="field" data-register hidden>
+					<span>Username, public on KBVE</span><input
+						name="username"
+						autocomplete="username"
+						maxlength="24"
+						spellcheck="false"
+						autocapitalize="off"
+					/>
+				</label>
+				<label class="field">
+					<span>Password</span><input
+						name="password"
+						type="password"
+						autocomplete="current-password"
+						required
+					/>
+				</label>
+				<label class="field" data-register hidden>
+					<span>Password again</span><input
+						name="again"
+						type="password"
+						autocomplete="new-password"
+					/>
+				</label>
+				<div class="login__captcha" data-captcha></div>
+				<p class="login__error" role="alert" data-error hidden></p>
+				<p data-unconfirmed hidden>
+					<a href={forgotHref('supportdate')}>{UNCONFIRMED.reset}</a>. {
+						UNCONFIRMED.keepLead
+					}
+					<a href={newLinkHref('supportdate')}>{UNCONFIRMED.keep}</a>.
+				</p>
+				<p role="status" data-slow hidden></p>
+				<div class="login__send">
+					<button
+						class="btn btn--primary"
+						type="submit"
+						data-submit
+						disabled>
+						Sign in
+					</button>
+					<a href={forgotHref('supportdate')}>
+						Forgot your password?
+					</a>
+				</div>
+			</form>
+		</div>
+		<div class="login__sent" role="status" data-sent hidden>
+			<h2>Check your email</h2>
+			<p class="lead">
+				We sent a link to <strong data-sent-to></strong>. Open it on
+				this device to finish.
+			</p>
+		</div>
+	</div>
+</Layout>
+
+<script>
+	import { isUnconfirmed } from '@kbve/astro/auth/confirmLink';
+	import { onReturn } from '@kbve/astro/auth/onReturn';
+	import type { OAuthProvider } from '@kbve/astro/auth/providers';
+	import { auth, newAuth } from '../lib/auth';
+	import { describe, problem, type Mode } from '../lib/account';
+	import {
+		NOT_KEPT,
+		SLOW,
+		followStored,
+		keepOrForget,
+		patient,
+	} from '../lib/session';
+
+	interface Captcha {
+		render(el: HTMLElement, options: Record<string, unknown>): string;
+		reset(id?: string): void;
+	}
+	const page = window as Window & {
+		hcaptcha?: Captcha;
+		sdCaptchaReady?: () => void;
+	};
+	const HCAPTCHA_SITE_KEY = 'e19cf4a6-2168-49a2-88fe-716e97569e88';
+	const root = document.querySelector<HTMLElement>('[data-login]')!;
+	const find = <T extends HTMLElement>(selector: string) =>
+		root.querySelector<T>(selector)!;
+	const form = find<HTMLFormElement>('form');
+	const submit = find<HTMLButtonElement>('[data-submit]');
+	const error = find('[data-error]');
+	const unconfirmed = find('[data-unconfirmed]');
+	const mode = () => new FormData(form).get('mode') as Mode;
+	const slow = find('[data-slow]');
+	let sending = false;
+	let solved: string | null = null;
+	let widget: string | undefined;
+
+	const label = () => (mode() === 'register' ? 'Create account' : 'Sign in');
+	const say = (text: string) => {
+		error.textContent = text;
+		error.hidden = !text;
+		unconfirmed.hidden = true;
+	};
+	const busy = (on: boolean) => {
+		root.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+			'button, input[name="mode"]',
+		).forEach((el) => (el.disabled = on));
+		slow.hidden = true;
+		submit.textContent = on ? 'One moment' : label();
+	};
+	const saySlow = () => {
+		slow.textContent = SLOW;
+		slow.hidden = false;
+	};
+	const showMode = () => {
+		const register = mode() === 'register';
+		root.querySelectorAll<HTMLElement>('[data-register]').forEach(
+			(el) => (el.hidden = !register),
+		);
+		find('input[name="password"]').setAttribute(
+			'autocomplete',
+			register ? 'new-password' : 'current-password',
+		);
+		submit.textContent = label();
+		say('');
+	};
+
+	let captchaAsked = false;
+	const loadCaptcha = () => {
+		if (captchaAsked) return;
+		captchaAsked = true;
+		page.sdCaptchaReady = () => {
+			widget = page.hcaptcha!.render(find('[data-captcha]'), {
+				sitekey: HCAPTCHA_SITE_KEY,
+				size: innerWidth < 380 ? 'compact' : 'normal',
+				callback: (token: string) => (solved = token),
+				'expired-callback': () => (solved = null),
+				'error-callback': () => (solved = null),
+			});
+		};
+		const script = document.createElement('script');
+		script.src =
+			'https://js.hcaptcha.com/1/api.js?render=explicit&onload=sdCaptchaReady';
+		script.async = true;
+		script.onerror = () => {
+			captchaAsked = false;
+			script.remove();
+			say(
+				'The captcha could not load. Check your connection, or continue with a button above.',
+			);
+		};
+		document.head.append(script);
+	};
+	// hCaptcha sees only visitors who start to use the form.
+	form.addEventListener('focusin', loadCaptcha);
+	if (form.contains(document.activeElement)) loadCaptcha();
+
+	form.querySelectorAll('input[name="mode"]').forEach((el) =>
+		el.addEventListener('change', showMode),
+	);
+	if (mode() === 'register') showMode();
+	// Back unlocks what a redirect locked, never a request that still runs.
+	onReturn(() => sending || busy(false));
+
+	root.querySelectorAll<HTMLButtonElement>('[data-provider]').forEach(
+		(button) =>
+			button.addEventListener('click', async () => {
+				say('');
+				busy(true);
+				try {
+					await auth.signInWithOAuth(
+						button.dataset.provider as OAuthProvider,
+					);
+				} catch (e) {
+					busy(false);
+					say(describe(e));
+				}
+			}),
+	);
+
+	form.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		const data = new FormData(form);
+		const text = (name: string) => String(data.get(name) ?? '');
+		const entry = {
+			email: text('email').trim(),
+			password: text('password'),
+			again: text('again'),
+			username: text('username').trim(),
+		};
+		const wrong = problem(mode(), entry);
+		if (wrong) return say(wrong);
+		if (!solved) return say('Solve the captcha first.');
+		const register = mode() === 'register';
+		say('');
+		busy(true);
+		sending = true;
+		try {
+			const { email, password, username } = entry;
+			if (!register) {
+				// Each try opens the browser's store again: the visitor may have allowed it since.
+				const bridge = newAuth();
+				const signIn = bridge.signInWithPassword({
+					email,
+					password,
+					captchaToken: solved,
+				});
+				if (
+					await patient(
+						signIn.then(() => keepOrForget(bridge, newAuth())),
+						saySlow,
+					)
+				)
+					return location.replace('/account/');
+				throw new Error(NOT_KEPT);
+			}
+			await patient(
+				auth.signUpWithPassword({
+					email,
+					password,
+					username,
+					captchaToken: solved,
+				}),
+				saySlow,
+			);
+			find('[data-sent-to]').textContent = email;
+			find('[data-ask]').hidden = true;
+			find('[data-sent]').hidden = false;
+		} catch (e) {
+			sending = false;
+			// hCaptcha's answer is good for one try.
+			solved = null;
+			if (widget !== undefined) page.hcaptcha?.reset(widget);
+			busy(false);
+			say(isUnconfirmed(e) ? 'Confirm your email first.' : describe(e));
+			unconfirmed.hidden = !isUnconfirmed(e);
+		}
+	});
+
+	busy(false);
+	void followStored(
+		auth,
+		() => submit.disabled,
+		() => location.replace('/account/'),
+	);
+</script>

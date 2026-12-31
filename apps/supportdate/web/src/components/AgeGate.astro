@@ -1,0 +1,85 @@
+---
+import { tear } from '../lib/tear';
+---
+
+<section
+	class="gate"
+	role="dialog"
+	aria-modal="true"
+	aria-labelledby="gate-title"
+	data-gate>
+	<div class="gate__sheet">
+		<div class="gate__mat" aria-hidden="true">
+			<i style={`clip-path: ${tear(9, { top: true, bottom: true }, 12)}`}>
+			</i>
+		</div>
+		<div class="gate__card" data-gate-ask>
+			<p class="wordmark">supportdate</p>
+			<h2 id="gate-title" tabindex="-1" data-gate-title>
+				Are you 18 or older?
+			</h2>
+			<p class="lead" data-gate-text>SupportDate is for adults only.</p>
+			<div class="gate__actions needs-js">
+				<button class="btn btn--primary" type="button" data-gate-yes>
+					I’m 18 or older
+				</button>
+				<button class="btn" type="button" data-gate-no>
+					I’m under 18
+				</button>
+			</div>
+			<noscript>
+				<p>Turn on JavaScript to answer and open the site.</p>
+			</noscript>
+			<p class="gate__note" data-gate-note>
+				If you say yes, this browser remembers it. <a
+					href="https://kbve.com/legal/privacy/"
+					rel="privacy-policy">
+					Privacy
+				</a>
+			</p>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { confirmAdult } from '../lib/adult';
+
+	const gate = document.querySelector<HTMLElement>('[data-gate]')!;
+	const title = gate.querySelector<HTMLElement>('[data-gate-title]')!;
+	const hashTarget = () => {
+		try {
+			const found = document.getElementById(
+				decodeURIComponent(location.hash.slice(1)),
+			);
+			if (found && !found.matches(':any-link, button, input, [tabindex]'))
+				found.tabIndex = -1;
+			return found;
+		} catch {
+			return null;
+		}
+	};
+	if (!document.documentElement.classList.contains('adult')) title.focus();
+	gate.querySelector('[data-gate-yes]')!.addEventListener('click', () => {
+		const kept = confirmAdult();
+		document.documentElement.classList.add('adult');
+		// The browser looked for the hash while its section was hidden.
+		const target = hashTarget();
+		target?.scrollIntoView();
+		(target ?? document.querySelector<HTMLElement>('#main'))?.focus({
+			preventScroll: true,
+		});
+		// A game measures its frame when it starts, and it had none behind the question.
+		// Without a kept answer a reload would only ask again.
+		if (!document.querySelector('.play__stage')) return;
+		if (kept) location.reload();
+		else dispatchEvent(new Event('resize'));
+	});
+	gate.querySelector('[data-gate-no]')!.addEventListener('click', () => {
+		title.textContent = 'Come back when you’re 18';
+		gate.querySelector('[data-gate-text]')!.textContent =
+			'This site is only for adults. You can close this page.';
+		gate.querySelector<HTMLElement>('.gate__actions')!.hidden = true;
+		gate.querySelector<HTMLElement>('[data-gate-note]')!.hidden = true;
+		title.focus();
+	});
+</script>

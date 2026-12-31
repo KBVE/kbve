@@ -26,15 +26,15 @@ jobs:
                   persist-credentials: false
             - name: Parse and test Windows scripts
               shell: pwsh
-              env:
-                  PR_DRAFT: ${{ github.event.pull_request.draft }}
               run: |
-                  if (-not (Test-Path tools/windows/check.ps1)) {
-                      if ($env:PR_DRAFT -eq 'true') {
-                          Write-Output '::warning::Windows tools are not in the base yet; tests were not run.'
-                          exit 0
+                  foreach ($script in @(
+                      'tools/windows/check.ps1',
+                      'tools/windows/machine/test.ps1',
+                      'tools/windows/worker/test.ps1'
+                  )) {
+                      if (-not (Test-Path -LiteralPath $script -PathType Leaf)) {
+                          throw "Required Windows script is missing: $script"
                       }
-                      throw 'Windows tools are missing.'
                   }
                   pwsh -NoProfile -File tools/windows/check.ps1
                   if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

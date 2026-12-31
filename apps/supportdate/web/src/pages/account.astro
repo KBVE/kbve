@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Your account | SupportDate"
+	description="Your SupportDate account."
+	noindex>
+	<div class="container account" data-account>
+		<div class="page-head">
+			<h1>Your account</h1>
+			<p class="lead" role="status" data-status>Loading your account.</p>
+			<noscript><p>Turn on JavaScript to see your account.</p></noscript>
+		</div>
+		<div data-in hidden>
+			<dl class="rows">
+				<div><dt>Username</dt><dd data-username></dd></div>
+				<div><dt>Email</dt><dd data-email></dd></div>
+				<div>
+					<dt>Dating profile</dt><dd>
+						Not open yet. It will be separate from your public KBVE
+						profile, and you give your date of birth before you can
+						make one.
+					</dd>
+				</div>
+			</dl>
+			<div class="account__actions">
+				<a class="btn btn--primary" href="/arcade/">Play a game</a>
+				<a class="btn" href="https://kbve.com/profile/">
+					Open your KBVE profile
+				</a>
+				<button class="btn" type="button" data-sign-out>
+					Sign out
+				</button>
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script>
+	import { onReturn } from '@kbve/astro/auth/onReturn';
+	import { signOutSite } from '@kbve/astro/auth/signOutSite';
+	import { auth } from '../lib/auth';
+	import { usernameOf } from '../lib/account';
+	import { readSession } from '../lib/session';
+
+	const root = document.querySelector<HTMLElement>('[data-account]')!;
+	const find = <T extends HTMLElement>(selector: string) =>
+		root.querySelector<T>(selector)!;
+	const status = find('[data-status]');
+
+	let leaving = false;
+	const fill = (username: string, email: string) => {
+		find('[data-username]').textContent = username;
+		find('[data-email]').textContent = email;
+	};
+
+	async function show() {
+		const reading = await readSession(auth);
+		if (leaving) return;
+		if (reading.state === 'out') {
+			fill('', '');
+			find('[data-in]').hidden = true;
+			return location.replace('/login/');
+		}
+		if (reading.state === 'unknown') {
+			if (find('[data-in]').hidden)
+				status.textContent =
+					'Could not load your account. Reload the page to try again.';
+			return;
+		}
+		const { access_token, user } = reading.session;
+		fill(
+			usernameOf(access_token) ??
+				'None yet. You can choose one on your KBVE profile.',
+			user.email ?? 'None',
+		);
+		status.textContent = 'You are signed in with KBVE.';
+		find('[data-in]').hidden = false;
+	}
+	find<HTMLButtonElement>('[data-sign-out]').addEventListener(
+		'click',
+		async (event) => {
+			(event.currentTarget as HTMLButtonElement).disabled = true;
+			leaving = true;
+			fill('', '');
+			await signOutSite(auth);
+			location.replace('/');
+		},
+	);
+	// Back must not show the account of someone who has signed out.
+	onReturn(() => location.reload());
+	// Another tab or window may have signed out meanwhile.
+	document.addEventListener(
+		'visibilitychange',
+		() => !document.hidden && void show(),
+	);
+	addEventListener('focus', () => void show());
+	void show();
+</script>

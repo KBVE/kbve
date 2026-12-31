@@ -55,8 +55,7 @@ tasks:
         options: { cache: false, runFromWorkspaceRoot: true }
 
     # The process and lock calls differ on Windows, where a wrong one ends the process it asks after.
-    # Not run in CI: it needs a Windows machine, so it is run from one, with uv
-    # fetching the Python (the CI image has none that is the same on every host).
+    # Also run on GitHub-hosted Windows by .github/workflows/agentic-windows.yml.
     test-windows:
         command: 'uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py'
         toolchain: 'system'
