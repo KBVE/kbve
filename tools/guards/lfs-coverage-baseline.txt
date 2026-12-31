@@ -114,3 +114,9 @@ apps/rareicon/web/astro/public/assets/steam/rareicon_library_header_920_x_430px.
 apps/rareicon/web/astro/public/icon-192.png
 apps/rareicon/web/astro/public/icon-512.png
 apps/rareicon/web/astro/public/og.png
+# RentEarth's openly licensed fonts remain plain Git build inputs.
+apps/rentearth/game/assets/fonts/ComicNeue-Bold.ttf
+apps/rentearth/game/assets/fonts/FiraMono-Medium.ttf
+apps/rentearth/game/assets/fonts/NotoSansDevanagari-Bold.ttf
+apps/rentearth/game/assets/fonts/NotoSansJP-Bold.ttf
+apps/rentearth/game/assets/fonts/Rajdhani-SemiBold.ttf

@@ -1,0 +1,299 @@
+{
+ "schema": 1,
+ "surfaces": {
+  "MI_emissive_blue": {
+   "uv_scroll": {
+    "speed": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "MI_fabric": {
+   "sway": {
+    "kind": "flutter",
+    "wind": [
+     0.0237,
+     0.1,
+     0.0
+    ],
+    "exp": 1.0
+   }
+  },
+  "MI_flag_2": {
+   "sway": {
+    "kind": "banner",
+    "strength": 0.05
+   }
+  },
+  "MI_grass_atlas": {
+   "sway": {
+    "kind": "grass",
+    "strength": 0.20000000298023224
+   }
+  },
+  "MI_wire": {
+   "sway": {
+    "kind": "flutter",
+    "wind": [
+     0.03,
+     0.0,
+     0.0093
+    ],
+    "exp": 1.0
+   }
+  },
+  "MI_hologram": {
+   "glow": {
+    "colour": [
+     0.2743,
+     0.364,
+     1.0
+    ],
+    "strength": 1.5
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 1.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 15.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.3076759874820709
+   }
+  },
+  "MI_hologram1": {
+   "glow": {
+    "colour": [
+     0.0,
+     0.3984,
+     1.0
+    ],
+    "strength": 4.254024982452393
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  },
+  "MI_hologram_03": {
+   "glow": {
+    "colour": [
+     0.0,
+     0.1108,
+     1.0
+    ],
+    "strength": 14.767597198486328
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  },
+  "MI_hologram_04": {
+   "glow": {
+    "colour": [
+     1.0,
+     0.876,
+     0.504
+    ],
+    "strength": 14.767597198486328
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  },
+  "MI_hologram_05": {
+   "glow": {
+    "colour": [
+     0.2662,
+     1.0,
+     0.7315
+    ],
+    "strength": 14.767597198486328
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 1.5279359817504883,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  },
+  "MI_hologram_06": {
+   "glow": {
+    "colour": [
+     1.0,
+     0.0838,
+     0.0
+    ],
+    "strength": 20.0
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  },
+  "MI_hologram_07": {
+   "glow": {
+    "colour": [
+     0.9178,
+     0.0139,
+     1.0
+    ],
+    "strength": 14.767597198486328
+   },
+   "scanlines": {
+    "base": {
+     "texture": "surfaces/T_font_png.ktx2",
+     "uv": 0
+    },
+    "band": {
+     "texture": "surfaces/T_hologram.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.10000000149011612,
+      -0.10000000149011612
+     ]
+    },
+    "mix": 0.5,
+    "noise": {
+     "texture": "surfaces/T_hologram_noise.ktx2",
+     "uv": 1,
+     "tile": 5.0,
+     "speed": [
+      0.0,
+      0.10000000149011612
+     ]
+    },
+    "exp": 0.4780789911746979
+   }
+  }
+ }
+}
