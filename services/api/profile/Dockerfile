@@ -14,6 +14,8 @@ FROM --platform=linux/amd64 ghcr.io/kbve/kbve/kbve-web:${KBVE_WEB} AS site
 FROM --platform=linux/amd64 ghcr.io/kbve/kbve/base-builder:0.2.8 AS builder
 
 WORKDIR /app
+# .cargo/config.toml names another folder; the cache mount and the copy use this one.
+ENV CARGO_TARGET_DIR=/app/target
 
 COPY . .
 COPY --from=site /app/dist/askama/profile/index.html services/api/profile/templates/askama/profile/index.html
