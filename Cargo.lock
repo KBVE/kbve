@@ -5047,6 +5047,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "chuckrpg-hd"
+version = "0.1.0"
+dependencies = [
+ "godot",
+ "kbve-proto",
+ "psx-client",
+ "psx-sim",
+]
+
+[[package]]
 name = "chuckrpg-web"
 version = "0.1.10"
 dependencies = [
@@ -15586,6 +15596,50 @@ dependencies = [
  "prost-build 0.14.4",
  "prost-types 0.14.4",
  "regex",
+]
+
+[[package]]
+name = "psx-client"
+version = "0.1.0"
+dependencies = [
+ "kbve-proto",
+ "prost 0.14.4",
+ "psx-sim",
+ "wasm-bindgen",
+]
+
+[[package]]
+name = "psx-sim"
+version = "0.1.0"
+dependencies = [
+ "bevy_ecs",
+ "serde",
+ "serde_json",
+ "simbody3d",
+]
+
+[[package]]
+name = "psx-zone"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "axum 0.8.9",
+ "bytes",
+ "futures-util",
+ "jedi",
+ "kbve-proto",
+ "prost 0.14.4",
+ "psx-client",
+ "psx-sim",
+ "reqwest 0.13.4",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-tungstenite 0.29.0",
+ "tower-http 0.7.0",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

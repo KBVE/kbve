@@ -11,7 +11,7 @@ tags:
 key: psx
 pipeline: docker
 app_name: psx
-version: "0.1.66"
+version: "0.1.69"
 source_path: apps/chuckrpg/game
 version_toml: apps/chuckrpg/game/zone/version.toml
 version_target: apps/chuckrpg/game/zone/Cargo.toml
@@ -66,10 +66,10 @@ One image holds the page (`/play/`) and the zone (`/play/ws`), as each refuses t
 other when their valleys differ. Raise the version with
 `moon run version-sync:sync -- bump psx <version>`.
 
-The models are in Git LFS, which CI cannot read. The image is built with the copy
-in the package registry that `apps/chuckrpg/game/models.toml` names, and the build stops if
-any of them is not the one in git. After a model changes, raise that version and
-run `sh apps/chuckrpg/game/models.sh publish`.
+The model pointers are public; their blobs are held by `git.kbve.com` LFS.
+Run `./kbve.sh -lfs chuckrpg pull` before building the image, then
+`sh apps/chuckrpg/game/models.sh check` to verify the models were fetched.
+The GitHub image is not published while production releases still run from GitLab.
 
 </BentoProse>
 

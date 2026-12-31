@@ -5,10 +5,10 @@ zone is, on `crates/simbody3d` (rapier), with rules and a wire of psx's own.
 
 | Part | What it is |
 | --- | --- |
-| `apps/psx/sim` | The valley and how one walks in it, at 30 ticks a second |
-| `apps/psx/zone` | The server: 64 seats, one valley, snapshots 15 times a second |
-| `apps/psx/client` | Prediction and the wire, as wasm for the page |
-| `apps/psx/src/online` | The page's side: the line, the player's feet, others' bodies |
+| `apps/chuckrpg/game/sim` | The valley and how one walks in it, at 30 ticks a second |
+| `apps/chuckrpg/game/zone` | The server: 64 seats, one valley, snapshots 15 times a second |
+| `apps/chuckrpg/game/client` | Prediction and the wire, as wasm for the page |
+| `apps/chuckrpg/game/src/online` | The page's side: the line, the player's feet, others' bodies |
 | `schemas/proto/kbve/chuckrpg/v1/zone.proto` | The wire |
 
 ## Decisions

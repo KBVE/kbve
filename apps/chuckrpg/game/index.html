@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover" />
+		<title>ChuckRPG</title>
+		<style>
+			html,
+			body {
+				margin: 0;
+				height: 100%;
+				background: #000;
+				overflow: hidden;
+				touch-action: none;
+			}
+			canvas {
+				display: block;
+				width: 100vw;
+				height: 100vh;
+				image-rendering: pixelated;
+			}
+			body[data-titled] .told {
+				visibility: hidden;
+			}
+			#hud {
+				position: fixed;
+				left: 10px;
+				top: 8px;
+				font: 12px/1.5 ui-monospace, monospace;
+				color: #cfc6ae;
+				text-shadow: 1px 1px #000;
+				white-space: pre;
+				pointer-events: none;
+			}
+		</style>
+	</head>
+	<body>
+		<canvas id="game"></canvas>
+		<div id="hud"></div>
+		<script type="module" src="/src/main.ts"></script>
+	</body>
+</html>

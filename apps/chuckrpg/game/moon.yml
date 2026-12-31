@@ -1,0 +1,322 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# ChuckRPG: a first-person RPG drawn as a PlayStation would, in WebGL2 without
+# SharedArrayBuffer so it can run as a Discord Activity.
+layer: 'application'
+language: 'typescript'
+stack: 'frontend'
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{astro,chat,droid,proto-zod}/package.json', '/packages/{astro,chat,droid,proto-zod}/{sitemap,src}/**/*']
+
+tasks:
+    # Makes the LFS-tracked character again, from what bake/metahuman.mjs makes of rentearth's, which is not in git.
+    bake-character:
+        command: 'node bake/character.mjs'
+        toolchains: ['node']
+        inputs: ['bake/**/*', 'bake/source/rentearth-lucky/character.glb']
+        outputs: ['public/models/character.glb']
+        options:
+            runInCI: false
+
+    # Makes who keeps the soul realm, from rentearth's technician and his gear.
+    bake-keeper:
+        command: 'node bake/keeper.mjs'
+        toolchains: ['node']
+        inputs: ['bake/keeper.mjs', '/apps/rentearth/game/assets/models/rentearth-technician/**/*']
+        outputs: ['public/models/keeper.glb']
+        options:
+            runInCI: false
+
+    # Needs Blender, and CreativeMachine's Skeleton Rig (public/CREDITS.txt) unpacked in Downloads, which is not in git.
+    bake-skeleton:
+        command: 'node bake/skeleton.mjs "$HOME/Downloads/skeleton-rig/source/Skeleton Rig.blend"'
+        toolchains: ['node']
+        inputs: ['bake/skeleton.*', 'public/models/character.glb']
+        outputs: ['public/models/skeleton.glb']
+        options:
+            shell: true
+            runInCI: false
+
+    # Needs Blender, and Zacxophone's triceratops (public/CREDITS.txt) unpacked in Downloads, which is not in git.
+    bake-triceratops:
+        command: 'node bake/triceratops.mjs "$HOME/Downloads/animated-triceratops-skeleton"'
+        toolchains: ['node']
+        inputs: ['bake/triceratops.*']
+        outputs: ['public/models/triceratops.glb']
+        options:
+            shell: true
+            runInCI: false
+
+    # Needs Blender.
+    bake-kites:
+        command: 'node bake/kites.mjs'
+        toolchains: ['node']
+        inputs: ['bake/kites.*']
+        outputs: ['src/kites.json']
+        options:
+            runInCI: false
+
+    # Owed after `bake-houses`.
+    bake-shutters:
+        command: 'node bake/shutters.mjs'
+        toolchains: ['node']
+        inputs: ['bake/shutters.mjs', 'bake/shuts.json', 'public/models/houses/*.glb']
+        outputs: ['src/shutters.json']
+        options:
+            runInCI: false
+
+    # Owed after `bake-houses`.
+    bake-roofs:
+        command: 'node bake/roofs.mjs'
+        toolchains: ['node']
+        inputs: ['bake/roofs.mjs', 'public/models/houses/*.glb']
+        outputs: ['src/roofs.json']
+        options:
+            runInCI: false
+
+    # Needs Unreal 5.8, and the two projects the flowers are from.
+    bake-flowers:
+        command: 'node bake/flowers.mjs "$HOME/Downloads/StylescapeNwiro" "$HOME/Documents/GitHub/unrealchuck/chuck/Chuck"'
+        toolchains: ['node']
+        inputs: ['bake/flowers*']
+        outputs: ['src/flora.json', 'public/textures/flowers.png', 'src/reeds.json', 'public/textures/reeds.png']
+        options:
+            shell: true
+            runInCI: false
+
+    bake-horse:
+        command: 'node bake/horse.mjs "$HOME/Documents/Unreal Projects/MooreSRPGTemplate"'
+        toolchains: ['node']
+        inputs: ['bake/horse*']
+        outputs: ['public/models/horse.glb']
+        options:
+            shell: true
+            runInCI: false
+    bake-wolf:
+        command: 'node bake/wolf.mjs "$HOME/Documents/Unreal Projects/MooreSRPGTemplate"'
+        toolchains: ['node']
+        inputs: ['bake/wolf*']
+        outputs: ['public/models/wolf.glb', 'public/models/wolf-*.png']
+        options:
+            shell: true
+            runInCI: false
+    bake-armour:
+        command: 'node bake/armour.mjs "$HOME/Documents/Unreal Projects/MooreSRPGTemplate"'
+        toolchains: ['node']
+        inputs: ['bake/armour*', 'bake/matrix.mjs', 'public/models/character.glb']
+        outputs: ['public/models/armour.glb']
+        options:
+            shell: true
+            runInCI: false
+    # Needs Unreal 5.9 with MetaHuman Creator's grooms, and armour.glb, for hats.
+    bake-hair:
+        command: 'node bake/hair.mjs'
+        toolchains: ['node']
+        inputs: ['bake/hair*', 'bake/matrix.mjs', 'bake/source/rentearth-lucky/character.glb', 'public/models/character.glb', 'public/models/armour.glb']
+        outputs: ['public/models/hair.glb']
+        options:
+            shell: true
+            runInCI: false
+    # The clips come from rentearth's character.glb, which is in LFS.
+    bake-rolls:
+        command: 'node bake/rolls.mjs'
+        toolchains: ['node']
+        inputs: ['bake/rolls.mjs', 'public/models/character.glb', '/apps/rentearth/game/assets/models/rentearth-lucky/character.glb']
+        outputs: ['public/models/rolls.glb']
+        options:
+            shell: true
+            runInCI: false
+    # Every picture that rows.ts names, on one sheet. Run it after proto-zod:rows when an item gains or changes its own.
+    bake-items:
+        command: 'node bake/items.mjs'
+        toolchains: ['node']
+        inputs: ['bake/items.mjs', 'src/rows.ts', '/apps/kbve/web/public/assets/items/**/*.png']
+        outputs: ['public/textures/items.png']
+        options:
+            runInCI: false
+    # Needs Aseprite. The frames are in the order of `POINTERS` in src/pointers.ts.
+    bake-pointers:
+        command: 'aseprite -b bake/pointers.aseprite --sheet-type horizontal --sheet public/textures/pointers.png'
+        toolchains: ['system']
+        inputs: ['bake/pointers.aseprite']
+        outputs: ['public/textures/pointers.png']
+        options:
+            runInCI: false
+    # Needs the lobster's model.zip unpacked in Downloads, which is not in git.
+    bake-lobster:
+        command: 'node bake/lobster.mjs "$HOME/Downloads/lobster/source"'
+        toolchains: ['node']
+        inputs: ['bake/lobster.mjs']
+        outputs: ['src/lobster.json', 'public/textures/lobster.png']
+        options:
+            shell: true
+            runInCI: false
+    # Needs Trace of Humanity's apples (public/CREDITS.txt) unpacked in Downloads, which are not in git.
+    bake-apples:
+        command: 'node bake/apples.mjs "$HOME/Downloads/apples-green-red-and-golden/source/apples_1k.glb"'
+        toolchains: ['node']
+        inputs: ['bake/apples.mjs']
+        outputs: ['src/apples.json', 'public/textures/apples.png']
+        options:
+            shell: true
+            runInCI: false
+    bake-bee:
+        command: 'node bake/bee.mjs "$HOME/Downloads/animated-bee"'
+        toolchains: ['node']
+        inputs: ['bake/bee.mjs', 'bake/fold.mjs']
+        outputs: ['public/models/bee.glb']
+        options:
+            shell: true
+            runInCI: false
+
+    # Needs Blender, and Nestaeric's robin (public/CREDITS.txt) unpacked in Downloads, which is not in git.
+    bake-robin:
+        command: 'node bake/robin.mjs "$HOME/Downloads/eurasian-robin-free-download"'
+        toolchains: ['node']
+        inputs: ['bake/robin.*']
+        outputs: ['public/models/robin.glb']
+        options:
+            shell: true
+            runInCI: false
+
+    # Needs ambientCG's Rock064, PavingStones138 and Rock030 at 1K unpacked in Downloads, which are CC0 and not in git.
+    bake-stones:
+        command: 'node bake/stones.mjs "$HOME/Downloads"'
+        toolchains: ['node']
+        inputs: ['bake/stones.mjs']
+        outputs: ['public/textures/stones.png']
+        options:
+            shell: true
+            runInCI: false
+
+    # Needs the Poly Haven pictures it names, with their normals and heights, in Downloads, which are CC0 and not in git.
+    bake-crags:
+        command: 'node bake/crags.mjs "$HOME/Downloads"'
+        toolchains: ['node']
+        inputs: ['bake/crags.mjs']
+        outputs: ['public/textures/crags.png', 'public/textures/crags-relief.png']
+        options:
+            shell: true
+            runInCI: false
+
+    # The mountains as rivers leave them. `bake-valley` is owed after it.
+    bake-mountains:
+        command: 'node bake/mountains.mjs'
+        toolchains: ['node']
+        inputs: ['bake/mountains.mjs', 'src/relief.ts', 'src/valley.ts', 'src/ranges.ts']
+        outputs: ['src/ranges.json']
+        options:
+            runInCI: false
+
+    # The valley as sim/ walks on it. Run it after any change to the valley's ground, houses, what is in them, trees or walls; a test tells when it is owed.
+    bake-valley:
+        command: 'node bake/valley.mjs'
+        toolchains: ['node']
+        inputs: ['bake/valley.mjs', 'src/**/*']
+        outputs: ['sim/src/valley.bin', 'sim/src/steads.txt', 'sim/tests/begun.txt', 'sim/tests/walks.json', 'zone/src/houses.json', 'zone/src/gates.json']
+        options:
+            runInCI: false
+
+    # How raiders fight on a page, which sim/src/brawl.rs is held to. Run it after any change to how they fight; a test tells when it is owed.
+    bake-brawls:
+        command: 'node bake/brawls.mjs'
+        toolchains: ['node']
+        inputs: ['bake/brawls.mjs', 'src/**/*']
+        outputs: ['sim/tests/brawls.json']
+        options:
+            runInCI: false
+
+    # What the zone holds characters to. Run it after any change to the items, shops, professions or what a new game starts with; a test tells when it is owed.
+    bake-rules:
+        command: 'node bake/rules.mjs'
+        toolchains: ['node']
+        inputs: ['bake/rules.mjs', 'src/**/*']
+        outputs: ['zone/src/rules.json']
+        options:
+            runInCI: false
+
+    # The sim and the wire as wasm, written into src/online/wasm (gitignored). Run it before a build that is to have online play.
+    wasm:
+        command: 'sh apps/chuckrpg/game/client/wasm.sh'
+        toolchains: ['rust']
+        inputs: ['client/**/*', 'sim/**/*', '/crates/simbody3d/**/*', '/crates/kbve-proto/**/*', '/Cargo.toml', '/Cargo.lock']
+        outputs: ['src/online/wasm']
+        options:
+            runFromWorkspaceRoot: true
+
+    zone-test:
+        command: 'cargo test -p simbody3d -p psx-sim -p psx-client -p psx-zone'
+        toolchains: ['rust']
+        inputs: ['zone/**/*', 'client/**/*', 'sim/**/*', '/crates/simbody3d/**/*', '/crates/kbve-proto/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    zone-clippy:
+        command: 'cargo clippy -p simbody3d -p psx-sim -p psx-client -p psx-zone --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['zone/**/*', 'client/**/*', 'sim/**/*', '/crates/simbody3d/**/*', '/crates/kbve-proto/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            runFromWorkspaceRoot: true
+
+    zone-dev:
+        command: 'cargo run -p psx-zone'
+        toolchains: ['rust']
+        preset: 'server'
+        options:
+            runFromWorkspaceRoot: true
+            runInCI: false
+
+    typecheck:
+        command: 'tsc --noEmit'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'vite.config.ts', 'cuts.vite.ts', 'files.vite.ts', 'tsconfig.json', '/schemas/i18n/locales/**/*', '@group(packages)']
+
+    test:
+        command: >-
+            vitest run
+            --exclude src/ally-wolf.test.ts
+            --exclude src/armour.test.ts
+            --exclude src/arms.test.ts
+            --exclude src/bee.test.ts
+            --exclude src/cuts.test.ts
+            --exclude src/first-look.test.ts
+            --exclude src/glass.test.ts
+            --exclude src/hair.test.ts
+            --exclude src/hound.test.ts
+            --exclude src/roll.test.ts
+            --exclude src/spells/blades.test.ts
+            --exclude src/strung.test.ts
+            --exclude src/systems/carpentry.test.ts
+            --exclude src/systems/horses.test.ts
+            --exclude src/systems/jeweller.test.ts
+            --exclude src/systems/mendery.test.ts
+            --exclude src/systems/mounting.test.ts
+            --exclude src/systems/raids.test.ts
+            --exclude src/systems/smithy.test.ts
+            --exclude src/systems/wolves.test.ts
+            --exclude src/systems/worktop.test.ts
+            --exclude src/tally.test.ts
+        toolchains: ['node']
+        inputs: ['src/**/*', 'public/**/*', 'client/**/*', 'sim/**/*', 'zone/**/*', 'vitest.config.ts', 'cuts.vite.ts', 'files.vite.ts', '/schemas/i18n/locales/**/*', '@group(packages)']
+
+    test-models:
+        command: 'vitest run'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'public/**/*', 'client/**/*', 'sim/**/*', 'zone/**/*', 'vitest.config.ts', 'cuts.vite.ts', 'files.vite.ts', '/schemas/i18n/locales/**/*', '@group(packages)']
+        options:
+            runInCI: false
+
+    build:
+        command: 'vite build'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'public/**/*', 'index.html', 'vite.config.ts', 'cuts.vite.ts', 'files.vite.ts', '/schemas/i18n/locales/**/*', '@group(packages)']
+        outputs: ['dist']
+
+    dev:
+        command: 'vite'
+        toolchains: ['node']
+        preset: 'server'
+        options:
+            runInCI: false

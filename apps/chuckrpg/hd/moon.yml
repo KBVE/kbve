@@ -1,0 +1,55 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# ChuckRPG HD: a Godot client of the zone that apps/chuckrpg/game runs.
+layer: 'application'
+language: 'rust'
+
+fileGroups:
+    rust:
+        - 'bridge/**/*'
+        - '/apps/chuckrpg/game/{client,sim}/**/*'
+        - '/crates/{kbve-proto,simbody3d}/**/*'
+        - '/Cargo.toml'
+        - '/Cargo.lock'
+
+tasks:
+    build:
+        command: 'cargo build -p chuckrpg-hd'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            runFromWorkspaceRoot: true
+            mergeArgs: 'replace'
+
+    test:
+        command: 'cargo test -p chuckrpg-hd'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            runFromWorkspaceRoot: true
+            mergeArgs: 'replace'
+
+    lint:
+        command: 'cargo clippy -p chuckrpg-hd --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(rust)']
+        options:
+            runFromWorkspaceRoot: true
+            mergeArgs: 'replace'
+
+    format:
+        command: 'cargo fmt -p chuckrpg-hd --check'
+        toolchains: ['rust']
+        inputs: ['bridge/**/*']
+        options:
+            runFromWorkspaceRoot: true
+            mergeArgs: 'replace'
+
+    # Two players in a zone, in Godot with no window. Needs Godot 4.8; CI runs it as chuckrpg-hd-smoke.
+    smoke:
+        command: 'sh apps/chuckrpg/hd/smoke.sh'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+            runInCI: false
+            cache: false
