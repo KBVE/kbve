@@ -1,8 +1,8 @@
 # App-of-apps root.
 #
-# This is the same Application that github.com/kbve/kbve syncs today, moved to
-# this repo rather than replaced: same name, same namespace, same children. The
-# migration is a change of source on the existing object.
+# This is the Application that syncs from GitLab until the owner moves it to
+# this repo, rather than one that replaces it: same name, same namespace, same
+# children. The migration is a change of source on the existing object.
 #
 # It is NOT applied by creating a second root. kube-root carries prune: true and
 # owns 82 children, so deleting it to recreate it here would prune every child
@@ -10,11 +10,11 @@
 # place:
 #
 #   kubectl -n argocd patch app kube-root --type merge -p \
-#     '{"spec":{"source":{"repoURL":"https://gitlab.com/kbve/workspace.git","path":"kube"}}}'
+#     '{"spec":{"source":{"repoURL":"https://github.com/KBVE/kbve.git","path":"kube"}}}'
 #
 # Once the root reads from here, each child's own repoURL updates through the
-# normal sync, because the application.yaml files under kube/ carry the GitLab
-# URL.
+# normal sync, because the application.yaml files under kube/ carry this
+# repository's URL.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -30,7 +30,7 @@ spec:
         # kbve/kbve, KBVE/kbve and KBVE/kbve.git -- and ArgoCD matches
         # repository credentials by exact URL string, so each spelling needs its
         # own credential entry to authenticate.
-        repoURL: https://gitlab.com/kbve/workspace.git
+        repoURL: https://github.com/KBVE/kbve.git
         targetRevision: main
         path: kube
     destination:

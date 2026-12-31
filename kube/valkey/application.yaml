@@ -23,10 +23,10 @@ spec:
               releaseName: valkey
               valueFiles:
                   - $values/kube/valkey/manifests/values.yaml
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           ref: values
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/valkey/manifests
     destination:

@@ -29,10 +29,10 @@ spec:
               releaseName: gitlab-runner-deploy
               valueFiles:
                   - $values/kube/gitlab/runners-deploy/manifests/values.yaml
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           ref: values
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/gitlab/runners-deploy/manifests
     destination:

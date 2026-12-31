@@ -19,7 +19,7 @@ spec:
     # the longhorn-sdb StorageClass, the ows build volume and its reporter
     # (buildkitd moved to kube/buildkit, #19). The GitHub runner scale sets are gone.
     sources:
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/github/runners/manifests
     destination:

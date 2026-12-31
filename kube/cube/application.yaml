@@ -33,11 +33,11 @@ spec:
               valueFiles:
                   - $values/kube/cube/manifests/cube-values.yaml
         # Raw manifests: schema ConfigMap (from model/), external-secrets, sealed api secret
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/cube
         # Values reference for the helm sources above
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           ref: values
     destination:
