@@ -102,6 +102,13 @@ class KubeTree(unittest.TestCase):
         self.assertIn("other/rabbitmq/manifests/rabbitmq-monitoring.yaml does not exist", r.stderr)
         self.assertNotIn("SKIP", r.stdout)
 
+    @unittest.skipUnless(SH, "sh")
+    def test_check_all_fails_when_no_app_renders(self):
+        (self.root / "other").mkdir(exist_ok=True)
+        r = self.run_in(sh("check", "--all"), KUBE_POLICY_DIR="other")
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("no app rendered", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
