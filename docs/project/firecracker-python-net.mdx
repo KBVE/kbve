@@ -13,10 +13,11 @@ tags:
 key: firecracker_python_net
 pipeline: docker
 app_name: firecracker-python-net
-version: "0.1.3"
-source_path: packages/docker/firecracker/python/net
+version: "0.1.4"
+version_toml: services/firecracker/rootfs/python-net/version.toml
+source_path: services/firecracker/rootfs/python-net
 runner: ubuntu-latest
-image: kbve/firecracker-python-net
+image: ghcr.io/kbve/kbve/firecracker-python-net
 deployment_yamls:
     - kube/firecracker/manifests/firecracker-net-rootfs-stage.yaml
 has_test: false
@@ -137,22 +138,9 @@ This image is **not** for the public sandbox quick-mode VMs. Those keep the no-n
 
 <BentoProse id="build" eyebrow="Build & publish" heading="Build & publish">
 
-## Build
+`moon run firecracker-python-net:containerx` builds the image on your machine.
 
-```bash
-moon run firecracker-python-net:container
-moon run firecracker-python-net:extract
-```
-
-Output: `packages/docker/firecracker/python/net/dist/python-net.ext4`.
-
-## Publish
-
-```bash
-moon run firecracker-python-net:container-production
-```
-
-This pushed to GitHub's registry. The one tag kept is the copy at `ghcr.io/kbve/kbve/firecracker-python-net:0.1.3`.
+To publish, raise the version in `services/firecracker/rootfs/python-net/version.toml` and merge to `main`. The image goes to `ghcr.io/kbve/kbve/firecracker-python-net`.
 
 </BentoProse>
 

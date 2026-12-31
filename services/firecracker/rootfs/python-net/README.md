@@ -18,20 +18,9 @@ For sandbox quick-mode VMs (no network, public exec), keep using the no-network 
 
 ## Output
 
-- Container image: `ghcr.io/kbve/firecracker-python-net:<version>` (scratch image carrying `/rootfs.ext4`)
-- Extracted ext4 (via `moon run firecracker-python-net:extract`): `dist/python-net.ext4`
+- Container image: `ghcr.io/kbve/kbve/firecracker-python-net:<version>` (scratch image carrying `/rootfs.ext4`)
 
-## Build
+## Build and publish
 
-```bash
-moon run firecracker-python-net:container
-moon run firecracker-python-net:extract
-```
-
-## Publish (CI)
-
-```bash
-moon run firecracker-python-net:container-production
-```
-
-Pushes `ghcr.io/kbve/firecracker-python-net:latest` and `:<version>`.
+`moon run firecracker-python-net:containerx` builds it here. To publish, raise the version in
+`version.toml` and merge to `main`.

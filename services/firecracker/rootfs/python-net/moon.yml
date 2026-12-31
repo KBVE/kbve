@@ -1,0 +1,20 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# firecracker-python-net: the root filesystem of a Firecracker VM, Python with an HTTP client stack.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+tags: ['docker']
+
+tasks:
+    containerx:
+        script: >-
+            docker buildx build --load --platform linux/amd64
+            -t kbve/firecracker-python-net:latest
+            $projectSource
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
