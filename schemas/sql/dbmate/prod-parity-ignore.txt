@@ -1,0 +1,8 @@
+# Facts prod-parity.sh drops before diffing (extended regex, one per line).
+# Each is known and owned elsewhere; remove a line once its cause is fixed.
+
+# CNPG writes its own pooler auth function.
+^fn public\.user_search\(
+# Written by the services themselves at runtime, not by migrations.
+^dacl [a-z_]+ (windmill|realtime|supabase_functions) 
+^dacl postgres public [Sr] windmill_user=
