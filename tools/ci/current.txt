@@ -24,8 +24,17 @@ services/media/reel
 services/postgres-meta
 services/windmill
 services/workflows
+tools/backup
 tools/ci
 tools/commit
+tools/dashboard-feeds
+tools/devstack
 tools/docs-claims
+tools/errors
+tools/git-mirror
+tools/item-art
 tools/labels
+tools/protoc-gen-prost
+tools/release-watch
+tools/steam
 tools/windows
