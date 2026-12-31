@@ -3319,8 +3319,9 @@ mod tests {
             state.members.as_ref().unwrap(),
         );
         let feeds = state.feeds.as_ref().unwrap();
-        let left = tokio::time::timeout(Duration::ZERO, feeds.sync(forum, members)).await;
-        assert!(left.is_err());
+        // Polled once and dropped. A timeout of zero can wait for a timer tick, in which the run may end.
+        let left = futures_util::FutureExt::now_or_never(feeds.sync(forum, members));
+        assert!(left.is_none());
         assert_eq!(
             feeds.sync(forum, members).await,
             [("cityvote", Err(crate::publish::SyncError::Failed))]
