@@ -46,7 +46,7 @@ spec:
                               kubernetes:
                                   deploy:
                                       type: GatewayNamespace
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/envoy-gateway/manifests
     destination:

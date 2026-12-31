@@ -14,6 +14,7 @@ spec:
     sourceRepos:
         - https://charts.gitlab.io
         - https://gadsme.github.io/charts
+        - https://github.com/KBVE/kbve.git
         - https://gitlab.com/kbve/workspace.git
         - https://windmill-labs.github.io/windmill-helm-charts
         - oci://code.forgejo.org/forgejo-helm/forgejo

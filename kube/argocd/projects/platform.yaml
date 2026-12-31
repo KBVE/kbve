@@ -21,6 +21,7 @@ spec:
         - https://docs.altinity.com/clickhouse-operator/
         - https://github.com/kubernetes-sigs/gateway-api
         - https://github.com/kubernetes-sigs/security-profiles-operator
+        - https://github.com/KBVE/kbve.git
         - https://gitlab.com/kbve/workspace.git
         - https://helm.cilium.io
         - https://kedacore.github.io/charts

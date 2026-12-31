@@ -16,7 +16,7 @@ metadata:
 spec:
     project: platform
     sources:
-        - repoURL: https://gitlab.com/kbve/workspace.git
+        - repoURL: https://github.com/KBVE/kbve.git
           targetRevision: main
           path: kube/buildkit/manifests
     destination:
