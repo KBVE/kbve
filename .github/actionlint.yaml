@@ -3,6 +3,7 @@ self-hosted-runner:
         - arc-runner-set
         - arc-runner-set-kbve
         - arc-runner-ue
+        - backup-host
         - backup-windows
         - UE5-Mac
         - UE5-Win

@@ -42,8 +42,9 @@ case "${1:-}" in
         ;;
     publish)
         git add -- apps/kbve/web/public/data/dashboard apps/kbve/web/public/data/platform
-        if ! git diff --cached --quiet; then
-            git commit -m 'chore(dashboard-feeds): regenerate weekly feeds'
+        if ! git diff --cached --quiet -- apps/kbve/web/public/data/dashboard apps/kbve/web/public/data/platform; then
+            git commit -m 'chore(dashboard-feeds): regenerate weekly feeds' -- \
+                apps/kbve/web/public/data/dashboard apps/kbve/web/public/data/platform
         fi
         if [ -n "$FEED_PR" ]; then
             current=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$FEED_PR" \
