@@ -10,6 +10,19 @@ import tempfile
 from pathlib import Path
 
 
+def github_run_url(env):
+    if env.get("GITHUB_ACTIONS") != "true":
+        return None
+    server = env.get("GITHUB_SERVER_URL", "").rstrip("/")
+    repo = env.get("GITHUB_REPOSITORY", "")
+    run_id = env.get("GITHUB_RUN_ID", "")
+    attempt = env.get("GITHUB_RUN_ATTEMPT", "")
+    if not server or not repo or not run_id.isdecimal():
+        return None
+    url = f"{server}/{repo}/actions/runs/{run_id}"
+    return f"{url}/attempts/{attempt}" if attempt.isdecimal() else url
+
+
 def main():
     os.umask(0o077)
     home = Path.home()
@@ -71,6 +84,8 @@ def run(home, state, log):
             "KUBECTL": str(kubectl),
             "KUBECONFIG": str(kubeconfig),
         }
+        if not env.get("CI_JOB_URL") and (run_url := github_run_url(env)):
+            env["CI_JOB_URL"] = run_url
         command = [str(binary), "run", "--host", host, "--report", str(report)]
         if target:
             command += ["--target", target]
