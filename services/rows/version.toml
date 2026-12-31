@@ -1,0 +1,4 @@
+version = "0.1.54"
+image = "rows"
+context = "."
+publish = true

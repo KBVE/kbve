@@ -1,0 +1,4 @@
+version = "0.1.4"
+image = "kbve-mc"
+context = "."
+publish = true

@@ -200,7 +200,7 @@ evcount=$(ch "SELECT events FROM telemetry.event_counts WHERE project='e2e' AND 
 [ "$evcount" = "1" ] || fail "event_counts wrong (got '$evcount')"
 
 echo "==> Case 6: every table and view the schema source defines exists"
-# The DDL is generated from schemas/clickhouse/schema/telemetry.sql into the
+# The DDL is generated from packages/data/ch/schemas/telemetry.sql into the
 # production setup job, and that job is what ran above. Asserting the object
 # list here is what makes the generated script a real check on the source
 # rather than a file that happens to parse.

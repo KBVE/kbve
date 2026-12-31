@@ -30,7 +30,6 @@ export const ignores = [
 	// Deno edge functions — Deno imports, not Node
 	'services/functions/deno/functions/',
 	// Generated isometric WASM client bundle (exact build output)
-	'apps/kbve/astro-kbve/public/isometric/',
 ];
 
 export default [

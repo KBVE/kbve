@@ -11,7 +11,7 @@
 // Optional `outputPath` overrides the default `generated/<name>-schema.ts`.
 //
 // `canonicalPackages` marks a domain whose Zod schema has moved to
-// `packages/proto`. The legacy `protoFile` stays: `gen-*-uecpp.mjs` still reads
+// `packages/proto`. The legacy `protoFile` stays: the `gen-*-data.mjs` scripts read
 // `descriptors/<name>.binpb`, so the descriptor is still compiled and still
 // checked for staleness. Only the Zod half moves, and it reads the
 // `packages/proto` descriptor over the packages listed here instead. Without
@@ -103,12 +103,6 @@ export const protoRegistry = [
 		name: 'osrs',
 		protoFile: 'kbve/osrs.proto',
 		package: 'kbve.osrs',
-		vendorTo: [
-			{
-				path: '../../../apps/kbve/astro-kbve/src/data/schema/osrs/generated.ts',
-				astroZod: true,
-			},
-		],
 	},
 	{
 		name: 'agents',

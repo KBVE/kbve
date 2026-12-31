@@ -1,0 +1,11 @@
+<a class="profile-forum__row" href="/forum/t/{{ thread_path }}">
+  <span class="profile-forum__row-title">
+    {%- if pinned %}<span class="profile-forum__pin">Pinned</span>{% endif -%}
+    {{ title }}
+  </span>
+  <span class="profile-forum__row-meta">
+    <span>{{ space_slug }}</span>
+    <time datetime="{{ created_at }}">{{ created_at_human }}</time>
+    <span>{{ comment_count }} {% if comment_count == 1 %}reply{% else %}replies{% endif %}</span>
+  </span>
+</a>

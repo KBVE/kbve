@@ -1,2 +1,4 @@
-version = "0.1.9"
+version = "0.1.16"
+image = "kbve-gate"
+context = "."
 publish = true

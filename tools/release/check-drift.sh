@@ -198,14 +198,12 @@ echo ""
 
 printf "${BOLD}${CYAN}=== Docker Apps (GHCR) ===${RESET}\n"
 #          name            pipeline  source_file                                    type   version_toml                        registry_name  ghcr_image
-check_item "axum-kbve"     docker   "apps/kbve/axum-kbve/Cargo.toml"               cargo  "apps/kbve/axum-kbve/version.toml"  "ghcr"         "kbve/kbve"
 check_item "herbmail"      docker   "apps/herbmail/api/Cargo.toml"        cargo  "apps/herbmail/version.toml"        "ghcr"         "kbve/herbmail"
 check_item "memes"         docker   "apps/memesh/server/Cargo.toml"                cargo  "apps/memesh/version.toml"          "ghcr"         "kbve/memes"
 check_item "irc-gateway"   docker   "services/chat/Cargo.toml"             cargo  "services/chat/version.toml"             "ghcr"         "kbve/irc-gateway"
 check_item "discordsh"     docker   "apps/discordsh/web/server/Cargo.toml" cargo  "apps/discordsh/version.toml"       "ghcr"         "kbve/discordsh-web"
 check_item "mc"            docker   "apps/mc/plugins/kbve-mc-plugin/Cargo.toml"    cargo  "apps/mc/version.toml"              "ghcr"         "kbve/mc"
 check_item "edge"          docker   "services/functions/deno/version.toml"                  toml   "services/functions/deno/version.toml"       "ghcr"         "kbve/edge"
-check_item "cryptothrone"  docker   "apps/cryptothrone/api/Cargo.toml" cargo "apps/cryptothrone/version.toml"    "ghcr"         "kbve/cryptothrone"
 check_item "kilobase"      docker   ""                                             cargo  ""                                  ""             ""
 
 echo ""
@@ -231,12 +229,11 @@ check_item "kbve-py"       python   "packages/python/kbve/pyproject.toml"       
 
 echo ""
 printf "${BOLD}${CYAN}=== Unreal Plugins (local only) ===${RESET}\n"
-check_item "KBVEXXHash"   unreal   "packages/unreal/KBVEXXHash/KBVEXXHash.uplugin"  uplugin "packages/unreal/KBVEXXHash/version.toml" "" ""
-check_item "KBVEYYJson"   unreal   "packages/unreal/KBVEYYJson/KBVEYYJson.uplugin"  uplugin "packages/unreal/KBVEYYJson/version.toml" "" ""
-check_item "KBVEZstd"     unreal   "packages/unreal/KBVEZstd/KBVEZstd.uplugin"      uplugin "packages/unreal/KBVEZstd/version.toml"   "" ""
-check_item "KBVESQLite"   unreal   "packages/unreal/KBVESQLite/KBVESQLite.uplugin"  uplugin "packages/unreal/KBVESQLite/version.toml" "" ""
-check_item "KBVEWASM"     unreal   "packages/unreal/KBVEWASM/KBVEWASM.uplugin"      uplugin "packages/unreal/KBVEWASM/version.toml"   "" ""
-check_item "UEDevOps"     unreal   "packages/unreal/UEDevOps/UEDevOps.uplugin"      uplugin "packages/unreal/UEDevOps/version.toml"   "" ""
+check_item "KBVEXXHash"   unreal   "unreal/KBVEXXHash/KBVEXXHash.uplugin"  uplugin "unreal/KBVEXXHash/version.toml" "" ""
+check_item "KBVEYYJson"   unreal   "unreal/KBVEYYJson/KBVEYYJson.uplugin"  uplugin "unreal/KBVEYYJson/version.toml" "" ""
+check_item "KBVEZstd"     unreal   "unreal/KBVEZstd/KBVEZstd.uplugin"      uplugin "unreal/KBVEZstd/version.toml"   "" ""
+check_item "KBVESQLite"   unreal   "unreal/KBVESQLite/KBVESQLite.uplugin"  uplugin "unreal/KBVESQLite/version.toml" "" ""
+check_item "UEDevOps"     unreal   "unreal/UEDevOps/UEDevOps.uplugin"      uplugin "unreal/UEDevOps/version.toml"   "" ""
 
 # ---------------------------------------------------------------------------
 # Summary

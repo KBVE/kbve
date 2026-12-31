@@ -4,7 +4,7 @@
 Source: "Pickaxe" by TediumInteractive, CC-BY-4.0
 (https://kbve.com/legal/cc-by-4/). Attribution is required and lives with the
 item itself, in the itemdb `credits` field on
-apps/kbve/astro-kbve/src/content/docs/itemdb/pickaxe.mdx.
+docs/itemdb/pickaxe.mdx.
 https://sketchfab.com/3d-models/pickaxe-726bd1041790439cba610fd8be337a42
 
 The source ships a 2K PBR set (baseColor + metallicRoughness + normal) and a
@@ -32,7 +32,7 @@ OUT = ROOT / "public/models/pickaxe.glb"
 # astro site's itemdb art, which is also what gen-itemdb-atlas packs.
 ICONS = [
     ROOT / "public/icons/items/pickaxe.png",
-    REPO / "apps/kbve/astro-kbve/public/assets/items/equipment/pickaxe.png",
+    REPO / "apps/kbve/web/public/assets/items/equipment/pickaxe.png",
 ]
 ICON = ICONS[0]
 TEX_SIZE = 256

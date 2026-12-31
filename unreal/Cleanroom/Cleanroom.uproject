@@ -1,0 +1,99 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "KBVE",
+	"Description": "Bare host project that enables every plugin in unreal/.",
+	"Modules": [
+		{
+			"Name": "Cleanroom",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "Agones",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEEvents",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEGameplay",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEMover",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVENet",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEPerf",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEPostShader",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEROWS",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVERegistry",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVESQLite",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVESupabase",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVETinyBVH",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEUI",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEULID",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEUnr",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEWebSurface",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEWorld",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEXXHash",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEYYJson",
+			"Enabled": true
+		},
+		{
+			"Name": "KBVEZstd",
+			"Enabled": true
+		},
+		{
+			"Name": "UEDevOps",
+			"Enabled": true
+		}
+	]
+}

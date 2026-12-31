@@ -73,9 +73,6 @@ subjects:
       name: rows-external-secrets
       namespace: rows-rentearth-release
     - kind: ServiceAccount
-      name: cryptothrone-external-secrets
-      namespace: cryptothrone
-    - kind: ServiceAccount
       name: arpg-external-secrets
       namespace: arpg
     - kind: ServiceAccount

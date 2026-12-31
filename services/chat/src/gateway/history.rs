@@ -23,11 +23,11 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use bevy_chat::ChatMessage;
-use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
+use tokio::io::{AsyncBufReadExt, BufReader};
 use tokio::time::sleep;
 use tracing::{debug, info, warn};
 
-use crate::gateway::ergo;
+use crate::gateway::ergo::{self, write_line};
 use crate::gateway::kv;
 
 /// Messages retained per channel.
@@ -126,6 +126,7 @@ async fn listen_once(channel: &str) -> std::io::Result<()> {
     let nick = format!("hist-{}", sanitize_channel(channel));
     write_line(&mut w, &format!("NICK {nick}")).await?;
     write_line(&mut w, &format!("USER {nick} 0 * :history listener")).await?;
+    ergo::welcomed(&mut reader, &mut w).await?;
     write_line(&mut w, &format!("JOIN {channel}")).await?;
     info!(channel = %channel, nick = %nick, "history listener joined");
 
@@ -145,7 +146,7 @@ async fn listen_once(channel: &str) -> std::io::Result<()> {
             if ch != channel {
                 continue;
             }
-            let mut msg = ChatMessage::from_irc_or_plain(&ch, &sender, &payload);
+            let mut msg = ChatMessage::from_irc_or_plain(ch, sender, payload);
             if msg.platform.is_empty() {
                 msg.platform = "irc".into();
             }
@@ -155,13 +156,7 @@ async fn listen_once(channel: &str) -> std::io::Result<()> {
     }
 }
 
-async fn write_line(w: &mut tokio::net::tcp::OwnedWriteHalf, line: &str) -> std::io::Result<()> {
-    w.write_all(line.as_bytes()).await?;
-    w.write_all(b"\r\n").await?;
-    w.flush().await
-}
-
-/// `#cryptothrone` -> `cryptothrone`; keep alphanumerics, lowercase.
+/// `#world-events` -> `worldevents`; keep alphanumerics, lowercase.
 fn sanitize_channel(channel: &str) -> String {
     channel
         .chars()
@@ -193,7 +188,7 @@ mod tests {
 
     #[test]
     fn sanitize_channel_strips_hash() {
-        assert_eq!(sanitize_channel("#cryptothrone"), "cryptothrone");
+        assert_eq!(sanitize_channel("#general"), "general");
         assert_eq!(sanitize_channel("#world-events"), "worldevents");
     }
 

@@ -31,9 +31,9 @@ class BuildContext:
 def public_dir_for(content_root: Path) -> Path:
     """Default public data dir for a content root.
 
-    ``content_root`` is ``apps/kbve/astro-kbve/src/content/docs``; the Astro
-    public data dir is ``apps/kbve/astro-kbve/public/data/dashboard`` — three
-    parents up from ``docs`` (``docs`` → ``content`` → ``src`` → ``astro-kbve``).
+    ``content_root`` is ``apps/kbve/web/src/content/docs``; the Astro
+    public data dir is ``apps/kbve/web/public/data/dashboard`` — three
+    parents up from ``docs`` (``docs`` → ``content`` → ``src`` → ``web``).
     """
     return Path(content_root).parent.parent.parent / "public" / "data" / "dashboard"
 

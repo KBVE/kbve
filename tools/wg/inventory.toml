@@ -1,0 +1,57 @@
+# Every member of the WireGuard network: its name under `zone`, its address, and
+# the public half of its key. Everything else -- the hub's peer list, each
+# machine's config, DNS records -- is written from this file, never edited by
+# hand.
+#
+# This copy is an example with invented names, addresses and keys (an
+# example.test zone, 203.0.113.0/24 for the public endpoint), so the checks and
+# tests have something to run on. The real inventory lives outside the repo:
+# point every task at it with WG_INVENTORY=/path/to/inventory.toml.
+#
+# Join with `moon run wg:join -- <name>` on the machine itself; it makes the key
+# pair, keeps the private half there, and prints the entry to add below.
+#
+# Addresses are for life. A retired machine moves to [[retired]] rather than
+# being deleted, so its address is never handed to another one.
+
+# The range is a /16 and every block below is a /24 inside it; the checks read
+# the range from here rather than assuming one.
+[network]
+range = "10.200.0.0/16"
+zone = "wg.example.test"
+port = 51820
+
+# One /24 per site. The first is our own machines; each cluster has its own.
+[[block]]
+name = "members"
+range = "10.200.0.0/24"
+
+[[block]]
+name = "cluster-a"
+range = "10.200.1.0/24"
+
+# Cluster A's Talos node, on its own wg0 (see hub.sh).
+[[hub]]
+name = "hub"
+block = "members"
+address = "10.200.0.1"
+endpoint = "203.0.113.10:51820"
+public_key = "ezzA3v4v47a6xyb/e4PAszYDyW5bnvWhkCgLV29fjaw="
+
+# A laptop.
+[[member]]
+name = "laptop-a"
+address = "10.200.0.2"
+public_key = "zfqUC2EsOymJyjWnHBL7d7b4RDMByXbUIzT9i8LTSDE="
+
+# The CI host.
+[[member]]
+name = "server-b"
+address = "10.200.0.3"
+public_key = "Qe+2Q544z1Mx6Wew3wRhoH61U5GIr2CVcLSNPOr7oCk="
+
+# A Windows desktop: a game-stream host and a CI runner.
+[[member]]
+name = "desktop-c"
+address = "10.200.0.4"
+public_key = "6vU3vUKPhYrpyY0Y8JQNfoMDXYm/NS5bKY+8Cn5+VPI="

@@ -3,6 +3,9 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 layer: 'application'
 language: 'typescript'
 
+owners:
+    defaultOwner: '@h0lybyte'
+
 tasks:
     e2e:
         script: 'bash run.sh'

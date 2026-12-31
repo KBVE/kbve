@@ -1,0 +1,5 @@
+{
+	"root": "kbve.map.v1.MapRegistry",
+	"module": "KBVEMapDB",
+	"only": ["meta", "object_defs"]
+}

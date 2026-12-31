@@ -37,6 +37,8 @@ pub struct RenderCtx<'a> {
     /// Extract `@username` / `#hashtag` tokens during parse.
     pub extract_mentions: bool,
     pub extract_hashtags: bool,
+    /// Turn hashtags in the text into links. `None` leaves them as text.
+    pub hashtag_links: Option<HashtagLinks<'a>>,
 }
 
 #[derive(Clone, Copy)]
@@ -59,6 +61,7 @@ impl<'a> Default for RenderCtx<'a> {
             allowed_image_hosts: &[],
             extract_mentions: true,
             extract_hashtags: true,
+            hashtag_links: None,
         }
     }
 }
@@ -77,15 +80,6 @@ pub struct Rendered {
 /// ammonia allowlist blocks every tag/attribute/URL scheme that can execute
 /// script.
 pub fn render(raw: &str, ctx: &RenderCtx<'_>) -> Rendered {
-    render_with_hashtag_links(raw, ctx, None)
-}
-
-/// Render with optional hashtag links, keeping existing render contexts compatible.
-pub fn render_with_hashtag_links(
-    raw: &str,
-    ctx: &RenderCtx<'_>,
-    hashtag_links: Option<HashtagLinks<'_>>,
-) -> Rendered {
     let mut opts = Options::empty();
     opts.insert(Options::ENABLE_TABLES);
     opts.insert(Options::ENABLE_STRIKETHROUGH);
@@ -119,7 +113,7 @@ pub fn render_with_hashtag_links(
                 if ctx.extract_hashtags {
                     scan_hashtags(text, &mut hashtags);
                 }
-                if let Some(links) = hashtag_links
+                if let Some(links) = ctx.hashtag_links
                     && in_link == 0
                 {
                     push_hashtag_links(text, links, &mut filtered);
@@ -449,15 +443,14 @@ mod tests {
     }
 
     fn linked(raw: &str, known: Option<&HashSet<String>>) -> String {
-        render_with_hashtag_links(
-            raw,
-            &RenderCtx::default(),
-            Some(HashtagLinks {
+        let ctx = RenderCtx {
+            hashtag_links: Some(HashtagLinks {
                 base: "/forum/tag/",
                 known,
             }),
-        )
-        .html
+            ..RenderCtx::default()
+        };
+        render(raw, &ctx).html
     }
 
     #[test]
@@ -481,37 +474,6 @@ mod tests {
         let html = linked("#rust and #nope", Some(&known));
         assert_eq!(html.matches("<a ").count(), 1, "{html}");
         assert!(html.contains("and #nope</p>"), "{html}");
-    }
-
-    #[test]
-    fn forum_context_extracts_the_same_tokens_with_or_without_tag_links() {
-        // Keep the three-field literal used by Axum's forum_render_ctx.
-        let ctx = RenderCtx {
-            allowed_image_hosts: &[],
-            extract_mentions: true,
-            extract_hashtags: true,
-        };
-        let raw = "@Alice #Unknown then #Rust and #rust";
-        let plain = render(raw, &ctx);
-        assert_eq!(plain.mentions, ["alice"]);
-        assert_eq!(plain.hashtags, ["unknown", "rust"]);
-        assert!(!plain.html.contains("<a "));
-
-        let known = HashSet::from(["rust".to_string()]);
-        let linked = render_with_hashtag_links(
-            raw,
-            &ctx,
-            Some(HashtagLinks {
-                base: "/forum/tag/",
-                known: Some(&known),
-            }),
-        );
-        assert_eq!(linked.mentions, plain.mentions);
-        assert_eq!(linked.hashtags, plain.hashtags);
-        assert!(linked.html.contains("@Alice #Unknown then "));
-        assert_eq!(linked.html.matches(r#"href="/forum/tag/rust""#).count(), 2);
-        assert!(linked.html.contains(">#Rust</a> and "));
-        assert!(linked.html.contains(">#rust</a>"));
     }
 
     #[test]

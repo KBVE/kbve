@@ -1,0 +1,11 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+# The .uplugin's own Plugins array, less the engine's plugins.
+dependsOn:
+    - 'KBVEXXHash'
+    - 'KBVEYYJson'
+    - 'KBVEZstd'

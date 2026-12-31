@@ -43,19 +43,6 @@ tasks:
         toolchains: ['node']
         preset: 'server'
 
-    quick:
-        script: 'bash scripts/deploy_isometric_quick.sh'
-        options:
-            cache: false
-
-    # Copies the built bundle into astro-kbve's public/ and stages it. Writes
-    # into another project, so it is not part of any build.
-    deploy:
-        deps: ['~:build']
-        script: 'rm -rf ../../kbve/astro-kbve/public/isometric && mkdir -p ../../kbve/astro-kbve/public && cp -r dist ../../kbve/astro-kbve/public/isometric'
-        options:
-            cache: false
-
     run:
         command: 'cargo run -p isometric-game'
         options:

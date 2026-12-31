@@ -49,3 +49,9 @@ test("a rebuild of someone else's release keeps its number", () => {
     assert.equal(at('17.12.0.001-2'), '17.12.0.001-2');
     for (const bad of ['17.12', '1.2.3-', '1.2.3.4.5', '1.2.3-rc1']) assert.throws(() => at(bad), /1\.2\.3/);
 });
+
+test('a generated Cargo stub builds no image', () => {
+    const images = [{ name: 'a', folder: 'apps/a' }];
+    assert.deepEqual(changedImages(images, ['apps/a/Cargo.workspace.toml', 'Cargo.lock']), []);
+    assert.deepEqual(changedImages(images, ['apps/a/Dockerfile']), images);
+});

@@ -3,7 +3,8 @@
 //! Creates `/dev/net/tun` devices in the pod netns, assigns the host-side
 //! IP, and tears them down when the VM goes away. Also handles one-time
 //! pod-level setup: IP forwarding, NAT MASQUERADE to the VPN tunnel, and
-//! FORWARD-chain ACCEPT rules for VM ↔ tunnel traffic.
+//! FORWARD-chain ACCEPT rules for VM ↔ tunnel traffic, behind a reject of
+//! every private destination.
 //!
 // Integrated into the VM lifecycle in Phase 2c; until then, the
 // public surface is unused by the binary itself.
@@ -276,9 +277,96 @@ pub fn build_forward_return_check(vm_subnet: &str, tunnel_iface: &str) -> Vec<St
     v
 }
 
-pub fn build_input_accept(vm_subnet: &str) -> Vec<String> {
+/// Destinations a VM may never reach, whatever the egress interface. On the
+/// direct pod eth0 is the cluster network itself, so without this fence a
+/// guest could reach every Service and pod the NetworkPolicy lets through.
+/// The VM pool sits inside 172.16.0.0/12, which also keeps guests apart.
+pub const PRIVATE_DESTINATIONS: [&str; 6] = [
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "169.254.0.0/16",
+    "100.64.0.0/10",
+    "127.0.0.0/8",
+];
+
+pub fn build_forward_reject_private(vm_subnet: &str, destination: &str) -> Vec<String> {
     vec![
         "-I".into(),
+        "FORWARD".into(),
+        "-s".into(),
+        vm_subnet.into(),
+        "-d".into(),
+        destination.into(),
+        "-j".into(),
+        "REJECT".into(),
+        "--reject-with".into(),
+        "icmp-net-unreachable".into(),
+    ]
+}
+
+pub fn build_forward_reject_private_check(vm_subnet: &str, destination: &str) -> Vec<String> {
+    let mut v = build_forward_reject_private(vm_subnet, destination);
+    v[0] = "-C".into();
+    v
+}
+
+/// Guests reach the host only in reply: the prober and proxy open every flow
+/// from this side, and the API listens on 0.0.0.0, so a guest that could open
+/// one would be able to drive firecracker-ctl itself.
+pub fn build_input_replies(vm_subnet: &str) -> Vec<String> {
+    vec![
+        "-I".into(),
+        "INPUT".into(),
+        "-s".into(),
+        vm_subnet.into(),
+        "-m".into(),
+        "state".into(),
+        "--state".into(),
+        "ESTABLISHED,RELATED".into(),
+        "-j".into(),
+        "ACCEPT".into(),
+    ]
+}
+
+pub fn build_input_replies_check(vm_subnet: &str) -> Vec<String> {
+    let mut v = build_input_replies(vm_subnet);
+    v[0] = "-C".into();
+    v
+}
+
+/// The negated match keeps this disjoint from the replies ACCEPT, so the two
+/// hold in either order. An explicit REJECT because the direct pod's INPUT
+/// policy is ACCEPT.
+pub fn build_input_reject_new(vm_subnet: &str) -> Vec<String> {
+    vec![
+        "-I".into(),
+        "INPUT".into(),
+        "-s".into(),
+        vm_subnet.into(),
+        "-m".into(),
+        "state".into(),
+        "!".into(),
+        "--state".into(),
+        "ESTABLISHED,RELATED".into(),
+        "-j".into(),
+        "REJECT".into(),
+        "--reject-with".into(),
+        "icmp-port-unreachable".into(),
+    ]
+}
+
+pub fn build_input_reject_new_check(vm_subnet: &str) -> Vec<String> {
+    let mut v = build_input_reject_new(vm_subnet);
+    v[0] = "-C".into();
+    v
+}
+
+/// The broad INPUT accept earlier releases installed; removed so a container
+/// restarted into an old netns converges.
+pub fn build_input_accept_legacy_delete(vm_subnet: &str) -> Vec<String> {
+    vec![
+        "-D".into(),
         "INPUT".into(),
         "-s".into(),
         vm_subnet.into(),
@@ -287,15 +375,10 @@ pub fn build_input_accept(vm_subnet: &str) -> Vec<String> {
     ]
 }
 
-pub fn build_input_accept_check(vm_subnet: &str) -> Vec<String> {
-    vec![
-        "-C".into(),
-        "INPUT".into(),
-        "-s".into(),
-        vm_subnet.into(),
-        "-j".into(),
-        "ACCEPT".into(),
-    ]
+pub fn build_input_accept_legacy_check(vm_subnet: &str) -> Vec<String> {
+    let mut v = build_input_accept_legacy_delete(vm_subnet);
+    v[0] = "-C".into();
+    v
 }
 
 /// Allow OUTPUT to the VM subnet. Without this the pod's OUTPUT chain (DROP
@@ -358,10 +441,78 @@ pub fn build_return_rule_show(vm_subnet: &str, pref: u32) -> Vec<String> {
 // Execution wrappers (shell-out via tokio::process::Command)
 // ---------------------------------------------------------------------------
 
+/// The service is non-root and holds CAP_NET_ADMIN only as a permitted file
+/// capability. Raising it as ambient in the forked child is what lets `ip` and
+/// `iptables` use it while firecracker, spawned without this hook, gets none.
+fn net_admin_command(program: &str) -> tokio::process::Command {
+    let mut cmd = tokio::process::Command::new(program);
+    // SAFETY: the hook makes only capget, capset and prctl syscalls, which are
+    // async-signal-safe, and touches no memory shared with the parent.
+    unsafe {
+        cmd.pre_exec(|| {
+            raise_ambient_net_admin();
+            Ok(())
+        });
+    }
+    cmd
+}
+
+#[cfg(target_os = "linux")]
+fn raise_ambient_net_admin() {
+    const CAP_NET_ADMIN: u32 = 12;
+    const LINUX_CAPABILITY_VERSION_3: u32 = 0x2008_0522;
+
+    #[repr(C)]
+    struct Header {
+        version: u32,
+        pid: libc::c_int,
+    }
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct Data {
+        effective: u32,
+        permitted: u32,
+        inheritable: u32,
+    }
+
+    let mut header = Header {
+        version: LINUX_CAPABILITY_VERSION_3,
+        pid: 0,
+    };
+    let mut data = [Data {
+        effective: 0,
+        permitted: 0,
+        inheritable: 0,
+    }; 2];
+    let bit = 1u32 << CAP_NET_ADMIN;
+    // SAFETY: header and data match the kernel's v3 layout, two data words.
+    unsafe {
+        if libc::syscall(libc::SYS_capget, &mut header, data.as_mut_ptr()) != 0
+            || data[0].permitted & bit == 0
+        {
+            return;
+        }
+        data[0].inheritable |= bit;
+        if libc::syscall(libc::SYS_capset, &header, data.as_ptr()) != 0 {
+            return;
+        }
+        libc::prctl(
+            libc::PR_CAP_AMBIENT,
+            libc::PR_CAP_AMBIENT_RAISE as libc::c_ulong,
+            CAP_NET_ADMIN as libc::c_ulong,
+            0 as libc::c_ulong,
+            0 as libc::c_ulong,
+        );
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn raise_ambient_net_admin() {}
+
 /// Run an external command to completion and surface structured errors.
 /// Internal helper shared by `run_ip` and `run_iptables`.
 async fn run(program: &str, args: &[String]) -> Result<String, TapError> {
-    let output = tokio::process::Command::new(program)
+    let output = net_admin_command(program)
         .args(args)
         .output()
         .await
@@ -395,7 +546,7 @@ pub async fn run_iptables(args: &[String]) -> Result<String, TapError> {
 /// Ok(false) if it exits non-zero (rule not present), or an error if
 /// iptables itself failed to execute.
 async fn iptables_rule_exists(check_args: &[String]) -> Result<bool, TapError> {
-    let output = tokio::process::Command::new("iptables")
+    let output = net_admin_command("iptables")
         .args(check_args)
         .output()
         .await
@@ -473,8 +624,23 @@ impl TapManager {
             .await?;
         }
 
-        if !iptables_rule_exists(&build_input_accept_check(&self.config.vm_subnet)).await? {
-            run_iptables(&build_input_accept(&self.config.vm_subnet)).await?;
+        let subnet = &self.config.vm_subnet;
+        for destination in PRIVATE_DESTINATIONS {
+            if !iptables_rule_exists(&build_forward_reject_private_check(subnet, destination))
+                .await?
+            {
+                run_iptables(&build_forward_reject_private(subnet, destination)).await?;
+            }
+        }
+
+        if iptables_rule_exists(&build_input_accept_legacy_check(subnet)).await? {
+            run_iptables(&build_input_accept_legacy_delete(subnet)).await?;
+        }
+        if !iptables_rule_exists(&build_input_reject_new_check(subnet)).await? {
+            run_iptables(&build_input_reject_new(subnet)).await?;
+        }
+        if !iptables_rule_exists(&build_input_replies_check(subnet)).await? {
+            run_iptables(&build_input_replies(subnet)).await?;
         }
 
         if !iptables_rule_exists(&build_output_accept_check(&self.config.vm_subnet)).await? {
@@ -678,15 +844,65 @@ mod tests {
     }
 
     #[test]
-    fn build_input_and_output_accept_are_insert_and_check_pairs() {
+    fn input_admits_only_replies_from_guests() {
+        let replies = build_input_replies("172.18.0.0/16");
         assert_eq!(
-            build_input_accept("172.18.0.0/16"),
-            vec!["-I", "INPUT", "-s", "172.18.0.0/16", "-j", "ACCEPT"]
+            replies,
+            vec![
+                "-I",
+                "INPUT",
+                "-s",
+                "172.18.0.0/16",
+                "-m",
+                "state",
+                "--state",
+                "ESTABLISHED,RELATED",
+                "-j",
+                "ACCEPT",
+            ]
+        );
+        let reject = build_input_reject_new("172.18.0.0/16");
+        assert_eq!(
+            reject,
+            vec![
+                "-I",
+                "INPUT",
+                "-s",
+                "172.18.0.0/16",
+                "-m",
+                "state",
+                "!",
+                "--state",
+                "ESTABLISHED,RELATED",
+                "-j",
+                "REJECT",
+                "--reject-with",
+                "icmp-port-unreachable",
+            ]
+        );
+        for (check, insert) in [
+            (build_input_replies_check("172.18.0.0/16"), replies),
+            (build_input_reject_new_check("172.18.0.0/16"), reject),
+        ] {
+            assert_eq!(check[0], "-C");
+            assert_eq!(check[1..], insert[1..]);
+        }
+    }
+
+    #[test]
+    fn legacy_input_accept_is_the_broad_rule_earlier_releases_installed() {
+        assert_eq!(
+            build_input_accept_legacy_delete("172.18.0.0/16"),
+            vec!["-D", "INPUT", "-s", "172.18.0.0/16", "-j", "ACCEPT"]
         );
         assert_eq!(
-            build_input_accept_check("172.18.0.0/16"),
+            build_input_accept_legacy_check("172.18.0.0/16"),
             vec!["-C", "INPUT", "-s", "172.18.0.0/16", "-j", "ACCEPT"]
         );
+    }
+
+    #[test]
+    fn output_accept_is_an_insert_and_check_pair() {
         // OUTPUT matches on destination, INPUT on source -- getting these the
         // same way round is what leaves endpoints stuck in Starting.
         assert_eq!(
@@ -697,6 +913,46 @@ mod tests {
             build_output_accept_check("172.18.0.0/16"),
             vec!["-C", "OUTPUT", "-d", "172.18.0.0/16", "-j", "ACCEPT"]
         );
+    }
+
+    #[test]
+    fn private_fence_rejects_each_range_and_checks_the_same_rule() {
+        for destination in PRIVATE_DESTINATIONS {
+            let insert = build_forward_reject_private("172.18.0.0/16", destination);
+            assert_eq!(
+                insert,
+                vec![
+                    "-I",
+                    "FORWARD",
+                    "-s",
+                    "172.18.0.0/16",
+                    "-d",
+                    destination,
+                    "-j",
+                    "REJECT",
+                    "--reject-with",
+                    "icmp-net-unreachable",
+                ]
+            );
+            let check = build_forward_reject_private_check("172.18.0.0/16", destination);
+            assert_eq!(check[0], "-C");
+            assert_eq!(check[1..], insert[1..]);
+        }
+    }
+
+    #[test]
+    fn private_fence_covers_the_vm_pool_so_guests_are_kept_apart() {
+        assert!(PRIVATE_DESTINATIONS.contains(&"172.16.0.0/12"));
+    }
+
+    #[test]
+    fn private_fence_is_inserted_ahead_of_the_appended_accepts() {
+        assert_eq!(
+            build_forward_reject_private("172.18.0.0/16", "10.0.0.0/8")[0],
+            "-I"
+        );
+        assert_eq!(build_forward_out("172.18.0.0/16", "eth0")[0], "-A");
+        assert_eq!(build_forward_return("172.18.0.0/16", "eth0")[0], "-A");
     }
 
     #[test]

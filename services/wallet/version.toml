@@ -1,0 +1,4 @@
+version = "0.1.16"
+image = "kbve-wallet"
+context = "."
+publish = true

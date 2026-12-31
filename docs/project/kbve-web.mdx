@@ -46,9 +46,7 @@ handed out by the axum in `apps/kbve/web/server` on port 8080. No credential in
 the image, and nothing in it that answers an API: beyond the files it only
 answers `/health` and the permanent redirects for URLs the site has retired.
 
-The image also carries [kbve.com/git](https://kbve.com/git/): the folders
-`tools/git-mirror/public.toml` lists, built as bare repos a plain GET can clone,
-each continuing from the previous release's copy. And it carries the hashed
+The image also carries the hashed
 `/_kbve` bundles of the releases before it, so a page a browser or the CDN
 cached still finds its scripts; the gateway sends `/_kbve` to kbve-cdn, which
 pulls those bundles from this image and keeps them.

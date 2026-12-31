@@ -11,10 +11,6 @@
  * Outputs:
  *   packages/data/codegen/generated/npcdb-data.json   (proto-canonical camelCase JSON)
  *   packages/data/codegen/generated/npcdb-data.binpb  (wire-format proto binary)
- *   apps/rareicon/unity/Assets/StreamingAssets/npcdb.json   (mirror)
- *   apps/rareicon/unity/Assets/StreamingAssets/npcdb.binpb  (mirror)
- *
- * Also regenerates apps/rareicon/.../Generated/Proto/Npcdb.cs (+ Common.cs).
  *
  * Usage:
  *   node packages/data/codegen/gen-npcdb-data.mjs
@@ -191,13 +187,6 @@ function main() {
 	const localeArtifacts = encodeLocaleTables(locales, DB);
 
 	const syncTargets = [
-		{
-			name: 'rareicon',
-			dir: resolve(
-				repoRoot,
-				'apps/rareicon/unity/Assets/StreamingAssets',
-			),
-		},
 		{
 			name: 'friendslop',
 			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/npcdb'),
