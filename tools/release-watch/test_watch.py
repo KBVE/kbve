@@ -261,6 +261,29 @@ class SourceRoot(unittest.TestCase):
         empty.mkdir()
         self.assert_refused(str(empty), "missing: kube/, .tools")
 
+    def test_require_complete_refuses_a_skipped_pin_before_any_query(self):
+        for name in ("kube/app/application.yaml", "kube/thing/values.txt"):
+            (self.checkout / name).unlink()
+        for name in ("kube/app", "kube/thing", "kube"):
+            (self.checkout / name).rmdir()
+        with self.assertRaises(SystemExit) as exit_:
+            self.run_main("--json", "--require-complete")
+        self.assertEqual(
+            exit_.exception.code,
+            "watch.py: --require-complete: 2 configured pins cannot be read; "
+            "nothing was queried",
+        )
+        self.assertEqual(self.commands, ["git"])
+        self.assert_nothing_queried()
+        # Without the flag the same tree still answers, with what it has.
+        out, _ = self.run_main("--json")
+        self.assertEqual(self.currents(out), {"outside-pin": "1.0.0"})
+
+    def test_require_complete_does_not_change_a_complete_answer(self):
+        self.assertEqual(
+            self.run_main("--json", "--require-complete"), self.run_main("--json")
+        )
+
     def test_a_missing_checkout_file_is_not_taken_from_the_source_root(self):
         synthetic_tree(self.other, "other-chart", "2.0.0")
         (self.checkout / "docker/Dockerfile").unlink()

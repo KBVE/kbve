@@ -29,7 +29,8 @@ tasks:
 
     # Read-only: it reads the pins, asks the node its versions and queries
     # upstreams, so it is local only. On GitLab the weekly dashboard-feeds job
-    # ran it too, through `feeds.py platform`, which reads its --json output.
+    # ran it too, through `feeds.py platform`, which reads its --json output
+    # and passes --require-complete, so a skipped pin fails that feed.
     # Its GitHub token is optional: GH_TOKEN, GITHUB_TOKEN or `gh auth token`.
     # Without one the API is anonymous, 60 requests an hour, which a full run
     # can use up. No GitHub workflow runs it.

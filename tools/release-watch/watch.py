@@ -210,10 +210,14 @@ def source_root(path):
     return root
 
 
+def pin_root(root, source, pin):
+    return source if source and tree(pin) == "kube" else root
+
+
 def scan_pins(root, source=None):
     found = {}
     for p in load_pins():
-        base = source if source and tree(p) == "kube" else root
+        base = pin_root(root, source, p)
         if dormant(base, p):
             SKIPPED.append(p["name"])
             continue
@@ -232,7 +236,7 @@ def fmt(v):
     return ".".join(map(str, v)) if v else "-"
 
 
-def compare(source=None):
+def compare(source=None, require_complete=False):
     root = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         capture_output=True,
@@ -244,6 +248,17 @@ def compare(source=None):
         pins = [p for p in load_pins() if tree(p) != "kube"]
         if missing := missing_files(root, pins):
             sys.exit(f"watch.py: checkout is missing: {', '.join(missing)}")
+    if require_complete:
+        unreadable = 0
+        for p in load_pins():
+            base = pin_root(root, source, p)
+            unreadable += dormant(base, p) or not Path(base, p["file"]).is_file()
+        if unreadable:
+            # A count only: this reaches logs, and a path could be private.
+            sys.exit(
+                f"watch.py: --require-complete: {unreadable} configured pins "
+                "cannot be read; nothing was queried"
+            )
     targets = {**scan_applications(source or root), **scan_pins(root, source)}
     # Once, before the threads below all ask for it at the same moment.
     github_token()
@@ -302,8 +317,16 @@ def main():
             "to query and publish"
         ),
     )
+    ap.add_argument(
+        "--require-complete",
+        action="store_true",
+        help=(
+            "fail before anything is queried, instead of skipping, if any "
+            "configured pin cannot be read"
+        ),
+    )
     args = ap.parse_args()
-    rows = compare(args.source_root)
+    rows = compare(args.source_root, args.require_complete)
     if SKIPPED:
         # stderr: --json has to stay parseable.
         print(

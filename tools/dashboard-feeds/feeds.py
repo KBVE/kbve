@@ -725,7 +725,8 @@ def transform_platform(rows):
 def build_platform():
     # uv brings PyYAML itself; without it the interpreter has to have it.
     runner = ["uv", "run", "--quiet", "--script"] if shutil.which("uv") else [sys.executable]
-    out = run([*runner, "tools/release-watch/watch.py", "--json"])
+    # A skipped pin exits 0 otherwise, and a partial answer would replace a whole feed.
+    out = run([*runner, "tools/release-watch/watch.py", "--json", "--require-complete"])
     feed = transform_platform(json.loads(out))
     # Mostly unread is a rate limit or an outage; last week's answer is better.
     if not feed["total"] or len(feed["unread"]) * 4 > feed["total"] + len(feed["unread"]):
