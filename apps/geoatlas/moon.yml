@@ -1,0 +1,70 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# GeoAtlas: a companion for delivery drivers in Houston, on Godot 4.8.
+#
+#   core/     what it knows, with no engine: map, offers, shifts, map bake
+#   gdext/    core as Godot classes, and as JNI calls for the service
+#   droid/    the Android service: location, screen text, notices (Kotlin)
+#   app/      the Godot project
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+stack: 'frontend'
+tags: ['godot']
+
+dependsOn:
+    - 'godot-supabase'
+    - 'embeddb'
+
+tasks:
+    test:
+        command: 'cargo test -p geoatlas-core --features geoatlas-core/bake'
+        toolchains: ['rust']
+        inputs: ['core/**/*', '/crates/embeddb/src/**/*', 'app/map/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    lint:
+        command: 'cargo clippy -p geoatlas-core -p geoatlas-gdext --features geoatlas-core/bake --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['core/**/*', '/crates/embeddb/src/**/*', 'gdext/**/*', '/godot/supabase/src/**/*', '/crates/bevy_supa/src/**/*', '/Cargo.toml', '/Cargo.lock']
+        options:
+            mergeArgs: 'replace'
+            runFromWorkspaceRoot: true
+
+    # The library for this machine, where the editor and `drive` look for it.
+    lib:
+        command: 'sh build-lib.sh'
+        toolchains: ['rust']
+        options:
+            cache: false
+            runInCI: false
+
+    editor:
+        type: 'run'
+        script: 'sh import.sh && "$(sh ../../godot/find.sh)" --editor --path app'
+        toolchains: ['system']
+        deps: ['~:lib']
+        options:
+            cache: false
+            runInCI: false
+
+    # A shift through the real screen, with no window.
+    drive:
+        script: 'sh import.sh && "$(sh ../../godot/find.sh)" --headless --path app -s res://test/drive.gd'
+        toolchains: ['system']
+        deps: ['~:lib']
+        options:
+            cache: false
+            runInCI: false
+
+    # Needs Godot 4.8 with its templates, the Android SDK and JDK 17 or newer.
+    android:
+        command: 'sh build-android.sh debug'
+        toolchains: ['rust']
+        options:
+            cache: false
+            runInCI: false

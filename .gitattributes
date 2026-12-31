@@ -208,3 +208,6 @@ apps/arcade/*/public/**/*.ktx2  filter=lfs diff=lfs merge=lfs -text
 apps/arcade/*/public/**/*.ogg   filter=lfs diff=lfs merge=lfs -text
 apps/arcade/*/public/**/*.wav   filter=lfs diff=lfs merge=lfs -text
 apps/arcade/*/public/**/*.mp3   filter=lfs diff=lfs merge=lfs -text
+
+# GeoAtlas — the baked land map of apps/geoatlas/app/map
+apps/geoatlas/app/map/*.land filter=lfs diff=lfs merge=lfs -text
