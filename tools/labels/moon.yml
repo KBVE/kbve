@@ -19,7 +19,7 @@ tasks:
 
     # The three below talk to GitHub, so they need a token and CI does not run
     # them: `GITHUB_TOKEN=$(gh auth token) moon run labels:plan`. labels.yml
-    # already makes GitHub match labels.toml when it changes on main.
+    # syncs changes on main and runs the read-only plan and issue checks daily.
 
     # What `apply` would change, writing nothing. `-- --exit-code` fails when
     # GitHub differs from labels.toml; `-- --prune` counts undeclared labels as
