@@ -1,0 +1,2519 @@
+{
+ "root": "/Game/Spaceship_Kit",
+ "materials": {
+  "/Game/Spaceship_Kit/Materials/M_Landscape_master_U3": {
+   "scalars": [
+    "Tiling",
+    "Mask_size",
+    "Roughness",
+    "Max Expensive Steps Debug Color",
+    "Height Ratio (S)",
+    "Min Steps (S)",
+    "Max Steps (S)",
+    "Tiling_02",
+    "Tiling_03",
+    "Height cobblestone",
+    "Tiling_04",
+    "Mask_variation",
+    "Contrast_variation",
+    "AO"
+   ],
+   "vectors": [
+    "Normal",
+    "Tint_01",
+    "Tint_02",
+    "Tint_03",
+    "Variation_color"
+   ],
+   "textures": [
+    "Color_01",
+    "Normal_01",
+    "AORM_01",
+    "Height_01",
+    "Color_02",
+    "Normal_02",
+    "AORM_02",
+    "Color_03",
+    "Normal_03",
+    "AORM_03",
+    "Height_03",
+    "Color_04",
+    "Normal_04",
+    "AORM_04",
+    "Mask_variation"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_demo": {
+   "scalars": [
+    "Specular",
+    "Roughness",
+    "Tile"
+   ],
+   "vectors": [
+    "Color 1",
+    "Color 2"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_VFX": {
+   "scalars": [
+    "Time",
+    "Rows",
+    "Columns",
+    "FadeDistance",
+    "Opacity",
+    "Exp",
+    "B"
+   ],
+   "vectors": [
+    "Base Color",
+    "Color"
+   ],
+   "textures": [
+    "Flipbook"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_reactor": {
+   "scalars": [
+    "Power",
+    "Gas Distance",
+    "Color Contrast",
+    "Gas Shape",
+    "FadeDistance",
+    "Speed",
+    "Shape Tiling"
+   ],
+   "vectors": [
+    "Gas Color 01",
+    "Gas Color 02"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_Master_kit": {
+   "scalars": [
+    "Specular",
+    "Roughness",
+    "Metallic",
+    "Tiling",
+    "Global_roughness",
+    "Emission",
+    "Normal tiling",
+    "Detail_normal_intensity",
+    "Metallic contrast",
+    "AO",
+    "HUE",
+    "Max Expensive Steps Debug Color",
+    "Height Ratio (S)",
+    "Min Steps (S)",
+    "Max Steps (S)"
+   ],
+   "vectors": [
+    "Base Color",
+    "Normal",
+    "Emission_tint"
+   ],
+   "textures": [
+    "AORM",
+    "Color",
+    "Normal",
+    "Emission",
+    "Height_01"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_landscape_far": {
+   "scalars": [
+    "Tiling_02",
+    "Tiling_01",
+    "OpacityMask",
+    "Blend Sharpness (S)",
+    "Blend Bias (S)",
+    "Roughness",
+    "Blend Sharpness Snow",
+    "Blend Bias Snow",
+    "Height Snow",
+    "Top Snow",
+    "Max"
+   ],
+   "vectors": [
+    "Color_02",
+    "Color_01",
+    "Normal",
+    "Snow"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_detail_sand_POM1": {
+   "scalars": [
+    "Specular",
+    "Roughness",
+    "Metallic",
+    "Texture size",
+    "Tiling",
+    "Roughness_mask",
+    "Global_roughness",
+    "Emission",
+    "Mask_power",
+    "Normal tiling",
+    "Detail_normal_intensity",
+    "Metallic contrast",
+    "AO",
+    "HUE",
+    "Blend Mask",
+    "Tile Blend Mask",
+    "Max Expensive Steps Debug Color",
+    "Height Ratio (S)",
+    "Min Steps (S)",
+    "Max Steps (S)"
+   ],
+   "vectors": [
+    "Base Color",
+    "Normal",
+    "Emission_tint",
+    "Collision Mask"
+   ],
+   "textures": [
+    "AORM",
+    "Color",
+    "Normal",
+    "Mask",
+    "Emission",
+    "Height_01"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_emission": {
+   "scalars": [
+    "Emissive Intensity",
+    "Roughness"
+   ],
+   "vectors": [
+    "Emissive Color"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_RGB": {
+   "scalars": [
+    "Specular",
+    "Roughness",
+    "Metallic",
+    "Tiling",
+    "Global_roughness",
+    "Emission",
+    "Normal tiling",
+    "Detail_normal_intensity",
+    "Metallic contrast",
+    "AO",
+    "HUE",
+    "Max Expensive Steps Debug Color",
+    "Height Ratio (S)",
+    "Min Steps (S)",
+    "Max Steps (S)"
+   ],
+   "vectors": [
+    "Base Color",
+    "Normal",
+    "Emission_tint",
+    "Mask RGB"
+   ],
+   "textures": [
+    "AORM",
+    "Color",
+    "Normal",
+    "Emission",
+    "Height_01"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_mesh_decal": {
+   "scalars": [
+    "Opacity"
+   ],
+   "vectors": [
+    "Base Color"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_window": {
+   "scalars": [
+    "Roughness",
+    "Opacity 1",
+    "Opacity 2",
+    "Metallic"
+   ],
+   "vectors": [
+    "Base Color"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers": {
+   "scalars": [
+    "Specular",
+    "Roughness",
+    "Metallic",
+    "Texture size",
+    "Tiling",
+    "Roughness_mask",
+    "Global_roughness",
+    "Emission",
+    "Mask_power",
+    "Normal tiling",
+    "Detail_normal_intensity",
+    "Metallic contrast",
+    "AO",
+    "HUE",
+    "Max Expensive Steps Debug Color",
+    "Height Ratio (S)",
+    "Min Steps (S)",
+    "Max Steps (S)",
+    "Emissive_blink",
+    "HUE emissive"
+   ],
+   "vectors": [
+    "Base Color",
+    "Normal",
+    "Emission_tint"
+   ],
+   "textures": [
+    "AORM",
+    "Color",
+    "Normal",
+    "Mask",
+    "Emission",
+    "Height_01"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet": {
+   "scalars": [
+    "Clouds",
+    "Atmosphere Distance",
+    "Fresnel_strengh",
+    "Atmosphere_intensity",
+    "Cloud_tile",
+    "Planet Tile",
+    "Cloud_contrast",
+    "Planet 2 Contrast",
+    "Planet 2 Tile",
+    "Cloud_Color_2_Contrast",
+    "Min Darkness"
+   ],
+   "vectors": [
+    "Atmosphere",
+    "Light_direction",
+    "Color",
+    "Cloud_color",
+    "Atmosphere 2",
+    "Color 2",
+    "Color 3",
+    "Cloud_color_02",
+    "Cloud_color_03"
+   ],
+   "textures": [
+    "Planet",
+    "Planet 2",
+    "T_cloud"
+   ],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere": {
+   "scalars": [
+    "Clouds",
+    "ExponentIn",
+    "Fresnel_strengh",
+    "Atmosphere_intensity",
+    "Cloud_tile",
+    "Planet",
+    "Cloud_contrast",
+    "Opacity"
+   ],
+   "vectors": [
+    "Atmosphere",
+    "Light_direction",
+    "Color",
+    "Cloud_color",
+    "Atmosphere 2"
+   ],
+   "textures": [],
+   "switches": []
+  },
+  "/Game/Spaceship_Kit/Sky_system/Material/M_sky_sphere": {
+   "scalars": [
+    "tile",
+    "Speed",
+    "tile_02",
+    "Speed_02",
+    "Blend Bias (S)",
+    "Blend Sharpness (S)"
+   ],
+   "vectors": [
+    "Sky_color",
+    "Cloud_color",
+    "Cloud_color_02",
+    "Cloud_color_03",
+    "Sky_color_02"
+   ],
+   "textures": [
+    "Cloud_01",
+    "Cloud_02"
+   ],
+   "switches": []
+  }
+ },
+ "instances": {
+  "/Game/Spaceship_Kit/Materials/MI_reactor_off": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_reactor",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_reactor",
+   "scalars": {
+    "Power": 0.0,
+    "Gas Distance": 4.577452182769775,
+    "Color Contrast": 1.0128810405731201,
+    "Gas Shape": 5.0,
+    "FadeDistance": 123.4250259399414,
+    "Speed": -4.0,
+    "Shape Tiling": 1.0
+   },
+   "vectors": {
+    "Gas Color 01": [
+     0.40625,
+     0.6200000047683716,
+     2.0,
+     0.0
+    ],
+    "Gas Color 02": [
+     0.234375,
+     0.9257810115814209,
+     3.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_Demo": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_demo",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_demo",
+   "scalars": {
+    "Specular": 0.30000001192092896,
+    "Roughness": 1.0,
+    "Tile": 0.550000011920929
+   },
+   "vectors": {
+    "Color 1": [
+     0.3819440007209778,
+     0.3819440007209778,
+     0.3819440007209778,
+     1.0
+    ],
+    "Color 2": [
+     0.0,
+     0.06639400124549866,
+     0.17708300054073334,
+     1.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_wires": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.0,
+    "Metallic": 0.0,
+    "Tiling": 3.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 5.0,
+    "AO": 2.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.10000000149011612,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_wires/T_pipe_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_wires/T_pipe_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_wires/T_pipe_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_mesh_decal": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_mesh_decal",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_mesh_decal",
+   "scalars": {
+    "Opacity": 2.145603895187378
+   },
+   "vectors": {
+    "Base Color": [
+     0.11228299885988235,
+     0.22111999988555908,
+     0.36979201436042786,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_smoke_04": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "scalars": {
+    "Time": 1.0,
+    "Rows": 7.0,
+    "Columns": 7.0,
+    "FadeDistance": 622.6484375,
+    "Opacity": 0.03999999910593033,
+    "Exp": 0.5,
+    "B": 1.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.9479169845581055,
+     0.9479169845581055,
+     0.9479169845581055,
+     0.0
+    ],
+    "Color": [
+     0.0754610002040863,
+     0.12153299897909164,
+     0.171875,
+     1.0
+    ]
+   },
+   "textures": {
+    "Flipbook": "/Game/Spaceship_Kit/Textures/T_smoke/T_smoke_flipbook_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_stairs": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.0,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.10000000149011612,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     2.0,
+     2.0,
+     2.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_stairs_02/T_stair_02_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_stairs_02/T_stair_02_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_stairs_02/T_stair_02_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_stairs_02/T_stair_02_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_rock": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.0,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.5,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.5,
+     1.5,
+     1.5,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_rock_01/T_rock_01_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_rock_01/T_rock_01_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_rock_01/T_rock_01_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_cargo_Bay": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.1183300018310547,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.20000000298023224,
+    "Emission": 0.5,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.5,
+     1.5,
+     1.5,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_cargo_bay/T_cargo_bay_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_cargo_bay/T_cargo_bay_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_cargo_bay/T_cargo_bay_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_cargo_bay/T_cargo_bay_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_detail": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_detail_sand_POM1",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_detail_sand_POM1",
+   "scalars": {
+    "Specular": 1.0,
+    "Roughness": 0.6972039937973022,
+    "Metallic": 0.0,
+    "Texture size": 12000.0,
+    "Tiling": 1.0,
+    "Roughness_mask": 0.9682919979095459,
+    "Global_roughness": 0.5,
+    "Emission": 0.0,
+    "Mask_power": 0.5,
+    "Normal tiling": 135.0,
+    "Detail_normal_intensity": 8.0,
+    "Metallic contrast": 1.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Blend Mask": 3.0,
+    "Tile Blend Mask": 1.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     3.0,
+     1.7802449464797974,
+     1.1711410284042358,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.5,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Collision Mask": [
+     0.38541701436042786,
+     0.26213398575782776,
+     0.11241299659013748,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_details/T_small_details_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_details/T_small_details_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_details/T_small_details_N",
+    "Mask": "/Game/Spaceship_Kit/Textures/T_Mask/T_grunge_mask",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_emission": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "scalars": {
+    "Emissive Intensity": 10.0,
+    "Roughness": 1.0
+   },
+   "vectors": {
+    "Emissive Color": [
+     0.0,
+     0.3008059859275818,
+     1.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_Gateway": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.299999952316284,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.0,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 1.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.7139999866485596,
+     0.7139999866485596,
+     0.7139999866485596,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_gateway/T_Gateway_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_gateway/T_Gateway_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_gateway/T_Gateway_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_floor_": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.521272897720337,
+    "Metallic": 1.542132019996643,
+    "Tiling": 1.0,
+    "Global_roughness": 0.13600000739097595,
+    "Emission": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 0.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.009999999776482582,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.6299999952316284,
+     0.6299999952316284,
+     0.6299999952316284,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.07999999821186066,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_floor_spaceship/T_space_ship_floor_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_floor_spaceship/T_space_ship_floor_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_floor_spaceship/T_space_ship_floor_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_floor_spaceship/T_space_ship_floor_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_metal_pannel_interior": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.0,
+    "Metallic": 0.0,
+    "Tiling": 0.6000000238418579,
+    "Global_roughness": 0.5,
+    "Emission": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 0.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.004999999888241291,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.5,
+     0.4375759959220886,
+     0.3671880066394806,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.10000000149011612,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_metal_pannel_02": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 12.309281349182129,
+    "Metallic": 0.0,
+    "Tiling": 0.30000001192092896,
+    "Global_roughness": 0.20000000298023224,
+    "Emission": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 0.0,
+    "AO": 0.20000000298023224,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.004999999888241291,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.16699199378490448,
+     0.28866899013519287,
+     0.421875,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.10000000149011612,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_interior_props": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.5,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 3.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.4000000059604645,
+     0.4000000059604645,
+     0.4000000059604645,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_interior_props/T_ship_props_01_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_interior_props/T_ship_props_01_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_interior_props/T_ship_props_01_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_interior_props/T_ship_props_01_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_smoke_02": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "scalars": {
+    "Time": 1.0,
+    "Rows": 7.0,
+    "Columns": 7.0,
+    "FadeDistance": 99.30303192138672,
+    "Opacity": 0.30000001192092896,
+    "Exp": 0.5354940295219421,
+    "B": 1.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.625,
+     0.625,
+     0.625,
+     0.0
+    ],
+    "Color": [
+     0.5625,
+     0.29506900906562805,
+     0.09056200087070465,
+     1.0
+    ]
+   },
+   "textures": {
+    "Flipbook": "/Game/Spaceship_Kit/Textures/T_smoke/T_smoke_flipbook_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_emission_off": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "scalars": {
+    "Emissive Intensity": 0.0,
+    "Roughness": 1.0
+   },
+   "vectors": {
+    "Emissive Color": [
+     0.0,
+     0.3008059859275818,
+     1.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_sun": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_emission",
+   "scalars": {
+    "Emissive Intensity": 20.0,
+    "Roughness": 1.0
+   },
+   "vectors": {
+    "Emissive Color": [
+     0.0,
+     0.3008059859275818,
+     1.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_trim1": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.2000000476837158,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.20000000298023224,
+    "Emission": 0.5,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 0.0,
+    "AO": 2.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.20000000298023224,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_door": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.0,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.5,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.5,
+     1.5,
+     1.5,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_Door_ship/T_door_ship_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_Door_ship/T_door_ship_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_Door_ship/T_door_ship_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_trim": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.2000000476837158,
+    "Metallic": 0.20000000298023224,
+    "Tiling": 1.0,
+    "Global_roughness": 0.20000000298023224,
+    "Emission": 3.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 2.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.6197919845581055,
+     0.6197919845581055,
+     0.6197919845581055,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.20000000298023224,
+     0.0
+    ],
+    "Emission_tint": [
+     0.5205979943275452,
+     0.9459260106086731,
+     1.5,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_space_ship_Trim/T_spaceship_trim_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_computer": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.4260900020599365,
+    "Metallic": 0.0,
+    "Texture size": 564.857421875,
+    "Tiling": 1.0,
+    "Roughness_mask": 1.0,
+    "Global_roughness": 0.0,
+    "Emission": 1.0,
+    "Mask_power": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0,
+    "Emissive_blink": 3.0,
+    "HUE emissive": 0.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.7999999523162842,
+     1.7999999523162842,
+     1.7999999523162842,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.20000000298023224,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_computer/T_computer_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_computer/T_computer_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_computer/T_computer_N",
+    "Mask": "/Game/Spaceship_Kit/Textures/T_Mask/T_grunge_mask",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_computer/T_computer_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_Landing_gear": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 3.315645933151245,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.5,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.5,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.5,
+     1.5,
+     1.5,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_landing_gear/T_Landing_gear__AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_landing_gear/T_Landing_gear__D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_landing_gear/T_Landing_gear__N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_reactor": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_reactor",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_reactor",
+   "scalars": {
+    "Power": 56.18605041503906,
+    "Gas Distance": 4.577452182769775,
+    "Color Contrast": 1.0128810405731201,
+    "Gas Shape": 5.0,
+    "FadeDistance": 123.4250259399414,
+    "Speed": -4.0,
+    "Shape Tiling": 1.0
+   },
+   "vectors": {
+    "Gas Color 01": [
+     0.40625,
+     0.6200000047683716,
+     2.0,
+     0.0
+    ],
+    "Gas Color 02": [
+     0.234375,
+     0.9257810115814209,
+     3.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_landscape_far": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_landscape_far",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_landscape_far",
+   "scalars": {
+    "Tiling_02": 15.0,
+    "Tiling_01": 4.0,
+    "OpacityMask": 1.0,
+    "Blend Sharpness (S)": 15.452099800109863,
+    "Blend Bias (S)": -1.5026639699935913,
+    "Roughness": 12.575654029846191,
+    "Blend Sharpness Snow": -5.7004241943359375,
+    "Blend Bias Snow": 3.232593059539795,
+    "Height Snow": 522160.84375,
+    "Top Snow": 95216.1640625,
+    "Max": 0.800000011920929
+   },
+   "vectors": {
+    "Color_02": [
+     1.2000000476837158,
+     0.830282986164093,
+     0.5844460129737854,
+     1.0
+    ],
+    "Color_01": [
+     0.8802080154418945,
+     0.5207200050354004,
+     0.2934029996395111,
+     1.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.20000000298023224,
+     1.0
+    ],
+    "Snow": [
+     0.671875,
+     0.27828601002693176,
+     0.0,
+     1.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_pannels": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.812175989151001,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.0,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 1.0,
+    "AO": 0.5,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_pannel/T_pannel_01_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_pannel/T_pannel_01_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_pannel/T_pannel_01_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_Landscape_master_U3": {
+   "base": "/Game/Spaceship_Kit/Materials/M_Landscape_master_U3",
+   "parent": "/Game/Spaceship_Kit/Materials/M_Landscape_master_U3",
+   "scalars": {
+    "Tiling": 0.20000000298023224,
+    "Mask_size": 11320.4814453125,
+    "Roughness": 10.744791984558105,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.009999999776482582,
+    "Min Steps (S)": 8.0,
+    "Max Steps (S)": 32.0,
+    "Tiling_02": 0.5,
+    "Tiling_03": 0.30000001192092896,
+    "Height cobblestone": 0.019999999552965164,
+    "Tiling_04": 0.5,
+    "Mask_variation": 0.0,
+    "Contrast_variation": 9.0,
+    "AO": 0.5
+   },
+   "vectors": {
+    "Normal": [
+     1.0,
+     1.0,
+     0.5,
+     1.0
+    ],
+    "Tint_01": [
+     1.7999999523162842,
+     1.7999999523162842,
+     1.7999999523162842,
+     1.0
+    ],
+    "Tint_02": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Tint_03": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Variation_color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "Color_01": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_D",
+    "Normal_01": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_N",
+    "AORM_01": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_AORM",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_H",
+    "Color_02": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_D",
+    "Normal_02": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_N",
+    "AORM_02": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_AORM",
+    "Color_03": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_D",
+    "Normal_03": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_N",
+    "AORM_03": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_AORM",
+    "Height_03": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_H",
+    "Color_04": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_D",
+    "Normal_04": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_N",
+    "AORM_04": "/Game/Spaceship_Kit/Textures/T_sand_02/T_sand_AORM",
+    "Mask_variation": "/Game/Spaceship_Kit/Textures/T_Mask/T_clouds_mask"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_metal_pannel_Flying": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_RGB",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_RGB",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 12.309281349182129,
+    "Metallic": 0.20000000298023224,
+    "Tiling": 0.30000001192092896,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 0.10000000149011612,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.004999999888241291,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Mask RGB": [
+     0.03999999910593033,
+     0.03999999910593033,
+     0.03999999910593033,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_pipes": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 4.656513214111328,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": -0.13199999928474426,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_pipes/T_pipes_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_pipes/T_pipes_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_pipes/T_pipes_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_metal_pannel_01": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_detail_sand_POM1",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_detail_sand_POM1",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 12.309281349182129,
+    "Metallic": 0.20000000298023224,
+    "Texture size": 12000.0,
+    "Tiling": 0.30000001192092896,
+    "Roughness_mask": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 0.0,
+    "Mask_power": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 0.10000000149011612,
+    "HUE": 0.0,
+    "Blend Mask": 3.0,
+    "Tile Blend Mask": 1.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.004999999888241291,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.800000011920929,
+     0.800000011920929,
+     0.800000011920929,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Collision Mask": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_N",
+    "Mask": "/Game/Spaceship_Kit/Textures/T_Mask/T_grunge_mask",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_space_ship/T_metal_pannel/T_Metal_pannel_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_smoke_01": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "scalars": {
+    "Time": 1.0,
+    "Rows": 7.0,
+    "Columns": 7.0,
+    "FadeDistance": 117.0489273071289,
+    "Opacity": 0.21214599907398224,
+    "Exp": 1.2142369747161865,
+    "B": 1.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Color": [
+     0.04166699945926666,
+     0.04166699945926666,
+     0.04166699945926666,
+     1.0
+    ]
+   },
+   "textures": {
+    "Flipbook": "/Game/Spaceship_Kit/Textures/T_smoke/T_smoke_flipbook_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_kitchen": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.0,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": 0.10000000149011612,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 1.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.7139999866485596,
+     0.7139999866485596,
+     0.7139999866485596,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_kitchen/T_kitchen_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_kitchen/T_kitchen_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_kitchen/T_kitchen_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_kitchen/T_kitchen_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_frame": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 1.6563899517059326,
+    "Metallic": 0.0,
+    "Tiling": 1.0,
+    "Global_roughness": -0.05000000074505806,
+    "Emission": 1.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.2000000476837158,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0
+   },
+   "vectors": {
+    "Base Color": [
+     3.0,
+     3.0,
+     3.0,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_frame/T_window_frame_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_frame/T_window_frame_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_frame/T_window_frame_N",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_default_texture/T_Black",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_smoke_03": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_VFX",
+   "scalars": {
+    "Time": 1.0,
+    "Rows": 7.0,
+    "Columns": 7.0,
+    "FadeDistance": 299.1319580078125,
+    "Opacity": 0.05999999865889549,
+    "Exp": 1.0,
+    "B": 1.0
+   },
+   "vectors": {
+    "Base Color": [
+     0.9479169845581055,
+     0.9479169845581055,
+     0.9479169845581055,
+     0.0
+    ],
+    "Color": [
+     0.06631399691104889,
+     0.10680200159549713,
+     0.15104199945926666,
+     1.0
+    ]
+   },
+   "textures": {
+    "Flipbook": "/Game/Spaceship_Kit/Textures/T_smoke/T_smoke_flipbook_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_window": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_window",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_window",
+   "scalars": {
+    "Roughness": 9.037829399108887,
+    "Opacity 1": 0.30000001192092896,
+    "Opacity 2": 0.10000000149011612,
+    "Metallic": 1.5464030504226685
+   },
+   "vectors": {
+    "Base Color": [
+     0.27604201436042786,
+     0.27604201436042786,
+     0.27604201436042786,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_props_interior_02": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 3.0,
+    "Metallic": 0.0,
+    "Texture size": 564.857421875,
+    "Tiling": 1.0,
+    "Roughness_mask": 1.5,
+    "Global_roughness": 0.0,
+    "Emission": 1.0,
+    "Mask_power": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0,
+    "Emissive_blink": 3.0,
+    "HUE emissive": 0.6399999856948853
+   },
+   "vectors": {
+    "Base Color": [
+     1.2999999523162842,
+     1.2999999523162842,
+     1.2999999523162842,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     1.0,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_props_02/T_props_02_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_props_02/T_props_02_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_props_02/T_props_02_N",
+    "Mask": "/Game/Spaceship_Kit/Textures/T_Mask/T_grunge_mask",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_props_02/T_props_02_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/MI_cockpit": {
+   "base": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "parent": "/Game/Spaceship_Kit/Materials/Master/M_Master_kit_computers",
+   "scalars": {
+    "Specular": 0.5,
+    "Roughness": 2.4260900020599365,
+    "Metallic": 0.0,
+    "Texture size": 564.857421875,
+    "Tiling": 1.0,
+    "Roughness_mask": 1.0,
+    "Global_roughness": 0.0,
+    "Emission": 0.20000000298023224,
+    "Mask_power": 0.0,
+    "Normal tiling": 372.15460205078125,
+    "Detail_normal_intensity": 0.0,
+    "Metallic contrast": 2.0,
+    "AO": 1.0,
+    "HUE": 0.0,
+    "Max Expensive Steps Debug Color": 32.0,
+    "Height Ratio (S)": 0.0,
+    "Min Steps (S)": 50.0,
+    "Max Steps (S)": 100.0,
+    "Emissive_blink": 0.10000000149011612,
+    "HUE emissive": 0.0
+   },
+   "vectors": {
+    "Base Color": [
+     1.7999999523162842,
+     1.7999999523162842,
+     1.7999999523162842,
+     0.0
+    ],
+    "Normal": [
+     1.0,
+     1.0,
+     0.20000000298023224,
+     0.0
+    ],
+    "Emission_tint": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "AORM": "/Game/Spaceship_Kit/Textures/T_cockpit/T_cockpit_AORM",
+    "Color": "/Game/Spaceship_Kit/Textures/T_cockpit/T_cockpit_D",
+    "Normal": "/Game/Spaceship_Kit/Textures/T_cockpit/T_cockpit_N",
+    "Mask": "/Game/Spaceship_Kit/Textures/T_Mask/T_grunge_mask",
+    "Emission": "/Game/Spaceship_Kit/Textures/T_cockpit/T_cockpit_E",
+    "Height_01": "/Game/Spaceship_Kit/Textures/T_sand/T_sand_H"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_planet_02": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "scalars": {
+    "Clouds": 1.104665994644165,
+    "Atmosphere Distance": 0.6283739805221558,
+    "Fresnel_strengh": 7.55584192276001,
+    "Atmosphere_intensity": 0.0,
+    "Cloud_tile": 0.10000000149011612,
+    "Planet Tile": 0.05000000074505806,
+    "Cloud_contrast": -1.4822310209274292,
+    "Planet 2 Contrast": -0.44027701020240784,
+    "Planet 2 Tile": 0.05000000074505806,
+    "Cloud_Color_2_Contrast": 0.14396700263023376,
+    "Min Darkness": 0.0
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.21083299815654755,
+     0.34216201305389404,
+     0.8799999952316284,
+     0.0
+    ],
+    "Light_direction": [
+     0.05629200115799904,
+     0.5,
+     0.0,
+     1.0
+    ],
+    "Color": [
+     1.0,
+     0.8556770086288452,
+     0.7916669845581055,
+     1.0
+    ],
+    "Cloud_color": [
+     7.337375164031982,
+     8.513230323791504,
+     15.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "Color 2": [
+     0.16145800054073334,
+     0.16145800054073334,
+     0.16145800054073334,
+     1.0
+    ],
+    "Color 3": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Cloud_color_02": [
+     0.6875,
+     0.6875,
+     0.6875,
+     1.0
+    ],
+    "Cloud_color_03": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "Planet": "/Game/Spaceship_Kit/Textures/T_default/T_planet_02",
+    "Planet 2": "/Game/Spaceship_Kit/Textures/T_default/T_world_cloud",
+    "T_cloud": "/Game/Spaceship_Kit/Textures/T_default/T_cloud_01"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_atmosphere_03": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "scalars": {
+    "Clouds": 0.9265480041503906,
+    "ExponentIn": 5.7664899826049805,
+    "Fresnel_strengh": 1.8014500141143799,
+    "Atmosphere_intensity": 80.88651275634766,
+    "Cloud_tile": 0.09000000357627869,
+    "Planet": 0.0,
+    "Cloud_contrast": -0.5209710001945496,
+    "Opacity": 0.014999999664723873
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.18229199945926666,
+     0.13874399662017822,
+     0.10063999891281128,
+     0.0
+    ],
+    "Light_direction": [
+     0.0,
+     1.0,
+     0.22520199418067932,
+     1.0
+    ],
+    "Color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Cloud_color": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_atmosphere": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "scalars": {
+    "Clouds": 0.9265480041503906,
+    "ExponentIn": 5.7664899826049805,
+    "Fresnel_strengh": 1.8014500141143799,
+    "Atmosphere_intensity": 80.88651275634766,
+    "Cloud_tile": 0.09000000357627869,
+    "Planet": 0.0,
+    "Cloud_contrast": -0.5209710001945496,
+    "Opacity": 0.014999999664723873
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.2671610116958618,
+     0.4097990095615387,
+     0.6000000238418579,
+     0.0
+    ],
+    "Light_direction": [
+     0.0,
+     1.0,
+     0.22520199418067932,
+     1.0
+    ],
+    "Color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Cloud_color": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_sun": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "scalars": {
+    "Clouds": 1.0,
+    "Atmosphere Distance": 7.296514987945557,
+    "Fresnel_strengh": 0.9745720028877258,
+    "Atmosphere_intensity": 1.0,
+    "Cloud_tile": 0.05000000074505806,
+    "Planet Tile": 0.05000000074505806,
+    "Cloud_contrast": 6.203415870666504,
+    "Planet 2 Contrast": -0.3495050072669983,
+    "Planet 2 Tile": 0.05000000074505806,
+    "Cloud_Color_2_Contrast": 1.5,
+    "Min Darkness": 1.0
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.2551020085811615,
+     0.3913019895553589,
+     0.5729169845581055,
+     0.0
+    ],
+    "Light_direction": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Color": [
+     2.0,
+     2.0,
+     2.0,
+     1.0
+    ],
+    "Cloud_color": [
+     7.0,
+     6.237863063812256,
+     6.0271711349487305,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0023189999628812075,
+     0.0035570000763982534,
+     0.00520800007507205,
+     0.0
+    ],
+    "Color 2": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Color 3": [
+     2.0,
+     0.8245980143547058,
+     0.0,
+     1.0
+    ],
+    "Cloud_color_02": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Cloud_color_03": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "Planet": "/Game/Spaceship_Kit/Textures/T_default/T_world_cloud",
+    "Planet 2": "/Game/Spaceship_Kit/Textures/T_default/T_world_cloud",
+    "T_cloud": "/Game/Spaceship_Kit/Textures/T_default/T_cloud_01"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_planet_01": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "scalars": {
+    "Clouds": 0.5,
+    "Atmosphere Distance": 2.256531000137329,
+    "Fresnel_strengh": 4.0,
+    "Atmosphere_intensity": 8.0,
+    "Cloud_tile": 0.07999999821186066,
+    "Planet Tile": 0.05999999865889549,
+    "Cloud_contrast": -1.5,
+    "Planet 2 Contrast": 1.7999999523162842,
+    "Planet 2 Tile": 0.05999999865889549,
+    "Cloud_Color_2_Contrast": 1.7999999523162842,
+    "Min Darkness": 0.0
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.0,
+     0.2095009982585907,
+     0.796875,
+     0.0
+    ],
+    "Light_direction": [
+     0.05629200115799904,
+     0.5,
+     0.0,
+     1.0
+    ],
+    "Color": [
+     3.0,
+     2.011507034301758,
+     0.96875,
+     1.0
+    ],
+    "Cloud_color": [
+     15.0,
+     15.0,
+     15.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0008909999742172658,
+     0.001366000040434301,
+     0.0020000000949949026,
+     0.0
+    ],
+    "Color 2": [
+     1.100000023841858,
+     0.5281080007553101,
+     0.24062499403953552,
+     1.0
+    ],
+    "Color 3": [
+     0.140625,
+     0.09736199676990509,
+     0.06298799812793732,
+     1.0
+    ],
+    "Cloud_color_02": [
+     0.00520800007507205,
+     0.00520800007507205,
+     0.00520800007507205,
+     1.0
+    ],
+    "Cloud_color_03": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "textures": {
+    "Planet": "/Game/Spaceship_Kit/Textures/T_default/T_planet_02",
+    "Planet 2": "/Game/Spaceship_Kit/Textures/T_default/T_world_cloud",
+    "T_cloud": "/Game/Spaceship_Kit/Textures/T_default/T_cloud_planet_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_planet_03": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_planet",
+   "scalars": {
+    "Clouds": 0.25200000405311584,
+    "Atmosphere Distance": 2.256531000137329,
+    "Fresnel_strengh": 3.9031519889831543,
+    "Atmosphere_intensity": 3.0778579711914062,
+    "Cloud_tile": 0.1599999964237213,
+    "Planet Tile": 0.10000000149011612,
+    "Cloud_contrast": -1.4260339736938477,
+    "Planet 2 Contrast": 2.777606964111328,
+    "Planet 2 Tile": 0.05000000074505806,
+    "Cloud_Color_2_Contrast": 1.899999976158142,
+    "Min Darkness": 0.05000000074505806
+   },
+   "vectors": {
+    "Atmosphere": [
+     1.0,
+     0.9953799843788147,
+     0.924884021282196,
+     0.0
+    ],
+    "Light_direction": [
+     0.05629200115799904,
+     0.5,
+     0.0,
+     1.0
+    ],
+    "Color": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Cloud_color": [
+     15.0,
+     15.0,
+     15.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0010000000474974513,
+     3.300000025774352e-05,
+     0.0,
+     0.0
+    ],
+    "Color 2": [
+     5.0,
+     0.035898998379707336,
+     0.0,
+     1.0
+    ],
+    "Color 3": [
+     0.015625,
+     0.0,
+     0.000750000006519258,
+     1.0
+    ],
+    "Cloud_color_02": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Cloud_color_03": [
+     0.5885419845581055,
+     0.5885419845581055,
+     0.5885419845581055,
+     1.0
+    ]
+   },
+   "textures": {
+    "Planet": "/Game/Spaceship_Kit/Textures/T_default/T_planet_02",
+    "Planet 2": "/Game/Spaceship_Kit/Textures/T_default/T_world_cloud",
+    "T_cloud": "/Game/Spaceship_Kit/Textures/T_default/T_cloud_planet_02"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Materials/Planet/MI_atmosphere_02": {
+   "base": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "parent": "/Game/Spaceship_Kit/Materials/Master_Planet/M_Atmosphere",
+   "scalars": {
+    "Clouds": 0.9265480041503906,
+    "ExponentIn": 5.7664899826049805,
+    "Fresnel_strengh": 1.8014500141143799,
+    "Atmosphere_intensity": 80.88651275634766,
+    "Cloud_tile": 0.09000000357627869,
+    "Planet": 0.0,
+    "Cloud_contrast": -0.5209710001945496,
+    "Opacity": 0.014999999664723873
+   },
+   "vectors": {
+    "Atmosphere": [
+     0.2073570042848587,
+     0.27674400806427,
+     0.47395798563957214,
+     0.0
+    ],
+    "Light_direction": [
+     0.0,
+     1.0,
+     0.22520199418067932,
+     1.0
+    ],
+    "Color": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "Cloud_color": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Atmosphere 2": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "textures": {},
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Sky_system/Material/MI_stars": {
+   "base": "/Game/Spaceship_Kit/Sky_system/Material/M_sky_sphere",
+   "parent": "/Game/Spaceship_Kit/Sky_system/Material/M_sky_sphere",
+   "scalars": {
+    "tile": 1.7999999523162842,
+    "Speed": 0.0,
+    "tile_02": 0.699999988079071,
+    "Speed_02": 0.0,
+    "Blend Bias (S)": -1.0846539735794067,
+    "Blend Sharpness (S)": 3.9469480514526367
+   },
+   "vectors": {
+    "Sky_color": [
+     0.0,
+     0.0016550000291317701,
+     0.004999999888241291,
+     1.0
+    ],
+    "Cloud_color": [
+     0.484375,
+     0.484375,
+     0.484375,
+     1.0
+    ],
+    "Cloud_color_02": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "Cloud_color_03": [
+     0.15104199945926666,
+     0.15104199945926666,
+     0.15104199945926666,
+     1.0
+    ],
+    "Sky_color_02": [
+     0.0004569999873638153,
+     0.0009699999936856329,
+     0.0010000000474974513,
+     1.0
+    ]
+   },
+   "textures": {
+    "Cloud_01": "/Game/Spaceship_Kit/Textures/T_default_texture/T_star",
+    "Cloud_02": "/Game/Spaceship_Kit/Textures/T_default_texture/T_star"
+   },
+   "switches": {}
+  },
+  "/Game/Spaceship_Kit/Sky_system/Material/MI_sky_day": {
+   "base": "/Game/Spaceship_Kit/Sky_system/Material/M_sky_sphere",
+   "parent": "/Game/Spaceship_Kit/Sky_system/Material/M_sky_sphere",
+   "scalars": {
+    "tile": 2.0,
+    "Speed": 9.999999747378752e-05,
+    "tile_02": 1.0,
+    "Speed_02": 0.0020000000949949026,
+    "Blend Bias (S)": 0.8662999868392944,
+    "Blend Sharpness (S)": -2.919266939163208
+   },
+   "vectors": {
+    "Sky_color": [
+     0.6145830154418945,
+     0.37212398648262024,
+     0.24647299945354462,
+     1.0
+    ],
+    "Cloud_color": [
+     2.0,
+     1.0057719945907593,
+     0.4317219853401184,
+     1.0
+    ],
+    "Cloud_color_02": [
+     2.0,
+     0.2171880006790161,
+     0.07779400050640106,
+     1.0
+    ],
+    "Cloud_color_03": [
+     3.0,
+     1.5000629425048828,
+     0.6439890265464783,
+     1.0
+    ],
+    "Sky_color_02": [
+     0.4898119866847992,
+     0.512706995010376,
+     0.921999990940094,
+     1.0
+    ]
+   },
+   "textures": {
+    "Cloud_01": "/Game/Spaceship_Kit/Sky_system/Textures/T_cloud_desert",
+    "Cloud_02": "/Game/Spaceship_Kit/Sky_system/Textures/T_cloud"
+   },
+   "switches": {}
+  }
+ }
+}

@@ -1,0 +1,13 @@
+{
+ "about": "The game's own items, written as docs/itemdb rows are, for the gear baked here: each is worn as its outfit's piece for its slot. A row of the same ref in itemdb is read in place of one here.",
+ "items": [
+  {"ref": "soldier-helmet", "name": "Soldier Helmet", "description": "Ballistic helmet with night-vision mount and headset.", "grid": [2, 2], "slot": "head", "outfit": "soldier_v1", "life": 400, "rarity": "uncommon"},
+  {"ref": "soldier-plate-carrier", "name": "Soldier Plate Carrier", "description": "Jacket, plate carrier and pouches, with the sleeves.", "grid": [2, 3], "slot": "torso", "outfit": "soldier_v1", "life": 600, "rarity": "uncommon"},
+  {"ref": "soldier-backpack", "name": "Soldier Backpack", "description": "Field pack with water bottles, worn over the plate carrier.", "grid": [2, 3], "slot": "back", "outfit": "soldier_v1", "life": 450, "rarity": "common"},
+  {"ref": "soldier-gloves", "name": "Soldier Gloves", "description": "Armoured tactical gloves.", "grid": [2, 1], "slot": "hands", "outfit": "soldier_v1", "life": 250, "rarity": "common"},
+  {"ref": "soldier-trousers", "name": "Soldier Trousers", "description": "Combat trousers with knee guards, belt and holsters.", "grid": [2, 2], "slot": "legs", "outfit": "soldier_v1", "life": 500, "rarity": "common"},
+  {"ref": "soldier-boots", "name": "Soldier Boots", "description": "Armoured combat boots.", "grid": [2, 2], "slot": "feet", "outfit": "soldier_v1", "life": 350, "rarity": "common"},
+  {"ref": "soldier-sniper", "name": "Sniper Rifle", "description": "Bolt-action marksman rifle, slung on the back until drawn.", "grid": [5, 2], "slot": "weapon", "outfit": "soldier_v1", "life": 800, "rarity": "rare"},
+  {"ref": "soldier-sidearm", "name": "Sidearm", "description": "Service pistol, drawn into one hand and steadied with the other. Drawn as the rifle until one is modelled.", "grid": [2, 2], "slot": "weapon", "outfit": "sidearm_v1", "firearm": "pistol", "life": 500, "rarity": "uncommon"}
+ ]
+}
