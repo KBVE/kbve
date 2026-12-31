@@ -1,0 +1,187 @@
+{
+ "width": 3262,
+ "rows": 1,
+ "vertices": 3262,
+ "frames": 730,
+ "clips": {
+  "attack_1": {
+   "first": 0,
+   "frames": 21,
+   "fps": 30.0,
+   "loop": false
+  },
+  "attack_2": {
+   "first": 21,
+   "frames": 31,
+   "fps": 30.0,
+   "loop": false
+  },
+  "attack_3": {
+   "first": 52,
+   "frames": 31,
+   "fps": 30.0,
+   "loop": false
+  },
+  "attack_4": {
+   "first": 83,
+   "frames": 21,
+   "fps": 30.0,
+   "loop": false
+  },
+  "attack_5": {
+   "first": 104,
+   "frames": 66,
+   "fps": 30.0,
+   "loop": false
+  },
+  "attack_6": {
+   "first": 170,
+   "frames": 21,
+   "fps": 30.0,
+   "loop": false
+  },
+  "death_1": {
+   "first": 191,
+   "frames": 41,
+   "fps": 30.0,
+   "loop": false
+  },
+  "death_2": {
+   "first": 232,
+   "frames": 31,
+   "fps": 30.0,
+   "loop": false
+  },
+  "fall": {
+   "first": 263,
+   "frames": 13,
+   "fps": 19.5,
+   "loop": true
+  },
+  "hit_b": {
+   "first": 276,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_b_2": {
+   "first": 293,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_f": {
+   "first": 310,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_f_2": {
+   "first": 327,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_l": {
+   "first": 344,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_l_2": {
+   "first": 361,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_r": {
+   "first": 378,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "hit_r_2": {
+   "first": 395,
+   "frames": 17,
+   "fps": 20.0,
+   "loop": false
+  },
+  "idle": {
+   "first": 412,
+   "frames": 67,
+   "fps": 10.05,
+   "loop": true
+  },
+  "idle_2": {
+   "first": 479,
+   "frames": 27,
+   "fps": 10.125,
+   "loop": true
+  },
+  "jump": {
+   "first": 506,
+   "frames": 21,
+   "fps": 30.0,
+   "loop": false
+  },
+  "land": {
+   "first": 527,
+   "frames": 21,
+   "fps": 30.0,
+   "loop": false
+  },
+  "rage": {
+   "first": 548,
+   "frames": 28,
+   "fps": 20.25,
+   "loop": false
+  },
+  "run": {
+   "first": 576,
+   "frames": 20,
+   "fps": 30.0,
+   "loop": true
+  },
+  "turn_180": {
+   "first": 596,
+   "frames": 34,
+   "fps": 9.9,
+   "loop": false
+  },
+  "walk": {
+   "first": 630,
+   "frames": 19,
+   "fps": 20.35714,
+   "loop": true
+  },
+  "walk_2": {
+   "first": 649,
+   "frames": 19,
+   "fps": 20.35714,
+   "loop": true
+  },
+  "walk_b": {
+   "first": 668,
+   "frames": 24,
+   "fps": 20.0,
+   "loop": true
+  },
+  "walk_l": {
+   "first": 692,
+   "frames": 19,
+   "fps": 20.35714,
+   "loop": true
+  },
+  "walk_r": {
+   "first": 711,
+   "frames": 19,
+   "fps": 20.35714,
+   "loop": true
+  }
+ },
+ "meshes": [
+  "Armor.lod2",
+  "Body.lod2",
+  "Glass.lod2"
+ ]
+}

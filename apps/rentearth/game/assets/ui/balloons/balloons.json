@@ -1,0 +1,57 @@
+{
+ "size": 264,
+ "period": 24,
+ "kinds": {
+  "speech": {
+   "frame": "speech.png",
+   "border": 96,
+   "sides": "stretch",
+   "center": "stretch",
+   "content_inset": 55,
+   "tail": "speech_tail.png",
+   "tail_base": 36
+  },
+  "thought": {
+   "frame": "thought.png",
+   "border": 96,
+   "sides": "tile",
+   "center": "stretch",
+   "content_inset": 55,
+   "tail": "thought_tail.png",
+   "tail_base": 36
+  },
+  "shout": {
+   "frame": "shout.png",
+   "border": 96,
+   "sides": "tile",
+   "center": "stretch",
+   "content_inset": 55,
+   "tail": "shout_tail.png",
+   "tail_base": 36
+  },
+  "whisper": {
+   "frame": "whisper.png",
+   "border": 96,
+   "sides": "tile",
+   "center": "stretch",
+   "content_inset": 55,
+   "tail": "whisper_tail.png",
+   "tail_base": 36
+  },
+  "narration": {
+   "frame": "narration.png",
+   "border": 96,
+   "sides": "stretch",
+   "center": "stretch",
+   "content_inset": 55
+  },
+  "system": {
+   "frame": "system.png",
+   "border": 96,
+   "sides": "stretch",
+   "center": "stretch",
+   "content_inset": 55
+  }
+ },
+ "note": "kinds are kbve.dialogue.v1 DialogueBubble by short name"
+}

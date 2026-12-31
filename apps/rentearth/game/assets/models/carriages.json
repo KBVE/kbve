@@ -1,0 +1,58 @@
+{
+ "carriages": {
+  "feminine": {
+   "idle": "lyra_f_unarmed_idle_ready",
+   "walk": "lyra_f_unarmed_walk_f",
+   "jog": "lyra_f_unarmed_jog_f",
+   "breaks": [
+    "lyra_f_unarmed_idle_break"
+   ],
+   "walk_start": "lyra_f_unarmed_walk_f_start",
+   "walk_stop": "lyra_f_unarmed_walk_f_stop",
+   "jog_start": "lyra_f_unarmed_jog_f_start",
+   "jog_stop": "lyra_f_unarmed_jog_f_stop"
+  },
+  "aurora": {
+   "idle": "idle_aurora",
+   "jog": "jog_aurora",
+   "jog_start": "jog_start_aurora",
+   "jog_stop": "jog_stop_aurora"
+  },
+  "countess": {
+   "idle": "idle_relaxed_countess",
+   "jog": "jog_countess",
+   "sprint": "sprint_countess",
+   "jog_start": "jog_start_countess",
+   "jog_stop": "jog_stop_countess"
+  },
+  "gideon": {
+   "idle": "idle_relaxed_gideon",
+   "jog": "jog_gideon",
+   "jog_start": "jog_start_gideon",
+   "jog_stop": "jog_stop_gideon"
+  },
+  "kallari": {
+   "idle": "idle_kallari",
+   "jog": "jog_kallari",
+   "sprint": "sprint_kallari",
+   "jog_start": "jog_start_kallari",
+   "jog_stop": "jog_stop_kallari"
+  },
+  "twinblast": {
+   "idle": "idle_relaxed_twinblast",
+   "walk": "walk_twinblast",
+   "jog": "jog_twinblast",
+   "sprint": "sprint_twinblast",
+   "jog_start": "jog_start_twinblast",
+   "jog_stop": "jog_stop_twinblast"
+  }
+ },
+ "crowd": [
+  null,
+  "aurora",
+  "countess",
+  "gideon",
+  "kallari",
+  "twinblast"
+ ]
+}
