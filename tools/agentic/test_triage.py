@@ -374,6 +374,17 @@ class Table(unittest.TestCase):
                         read += [root + name for name in names.split()]
                 covered(read)
 
+    def test_game_changes_run_the_task_even_before_the_trees_move(self):
+        patterns = agentic_test_inputs()
+        for path in (
+            "apps/rareicon/game/assets.pak",
+            "apps/rareicon/game/src/net/session.rs",
+            "apps/rareicon/server/src/steam/inventory.rs",
+            "apps/chuckrpg/game/src/model.test.ts",
+        ):
+            with self.subTest(path=path):
+                self.assertTrue(any(pattern.fullmatch(path) for pattern in patterns))
+
     def test_an_input_is_read_as_moon_reads_it(self):
         text = (
             "tasks:\n    test:\n        command: 'x'\n        inputs:\n"
