@@ -1,16 +1,19 @@
-# Wire protocol shared by the kbve-mmorpg client and its dedicated server.
-#
-# Linked by a headless server and by a wasm client, so it carries no renderer
-# and no default features beyond what both halves need.
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The lightyear protocol the mmorpg client and server share: replicated
+# components, inputs, channels.
 layer: 'library'
+language: 'rust'
 stack: 'frontend'
-toolchains:
-    default: 'rust'
 
-owners:
-    defaultOwner: '@h0lybyte'
-
-# `crates` is the release lane: a `mmorpg_net@<semver>` tag publishes this to
-# crates.io. The `mmorpg` umbrella depends on the published version, so this
-# crate has to land on the registry before that one can.
-tags: ['crates']
+# No dimension is on by default, so a plain run tests neither. Together, because
+# one test holds the two protocol ids apart.
+tasks:
+    test:
+        command: 'cargo test --features 2d,3d'
+        options:
+            mergeArgs: 'replace'
+    lint:
+        command: 'cargo clippy --all-targets --features 2d,3d -- -D warnings'
+        options:
+            mergeArgs: 'replace'
