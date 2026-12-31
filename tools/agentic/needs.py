@@ -60,8 +60,7 @@ def read_by_tests(top, game):
 
 # test_needs.py holds this to the manifests and tests it is read from.
 NEEDS = {
-    "rareicon:game-check-wasm": [PAK],
-    "rareicon:game-check-wasm-net": [PAK],
+    "rareicon:check-wasm": [PAK],
     "chuckrpg-game:test": read_by_tests(Path(__file__).resolve().parents[2], GAME),
 }
 MADE_BY = {PAK: "moon run rareicon:game-assets, in a checkout that has the art"}
