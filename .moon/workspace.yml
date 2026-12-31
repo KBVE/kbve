@@ -160,6 +160,8 @@ projects:
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
+        chuckrpg-game: 'apps/chuckrpg/game'
+        chuckrpg-hd: 'apps/chuckrpg/hd'
         rareicon-web: 'apps/rareicon/web'
         rentearth-web: 'apps/rentearth/web'
         supportdate: 'apps/supportdate'
@@ -244,15 +246,9 @@ projects:
         steamcmd-ubuntu: 'packages/docker/steamcmd-ubuntu'
 
         # Game servers and their stacks
-        mc: 'apps/mc'
+        mc: 'apps/mc/server'
         mc-lobby: 'apps/mc/lobby'
         mc-velocity: 'apps/mc/velocity'
-        # The two rust crates apps/mc/Dockerfile builds. Named rather than
-        # covered by `mc`: that project is java and typescript, so nothing it
-        # runs compiles them, and their bevy_* path-deps are outside the
-        # apps/mc/** path filter that is the only thing that reaches them.
-        mc-behavior-statetree: 'apps/mc/behavior_statetree'
-        mc-auth: 'apps/mc/mc_auth'
 
         # Other apps
         aria2-proxy: 'services/aria2'

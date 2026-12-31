@@ -1,0 +1,65 @@
+[package]
+name = "mc_auth"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition = "2024"
+rust-version.workspace = true
+license = "MIT"
+publish = false
+description = "Minecraft ↔ Supabase authentication bridge — JNI-hosted Tokio runtime that links Fabric players to Supabase accounts via REST calls and link codes."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+# JNI bridge — Rust ↔ JVM interop
+jni = { workspace = true }
+
+# Async runtime — hosts the HTTP client + request pipeline
+tokio = { workspace = true, features = ["default", "rt-multi-thread", "sync", "time", "macros"] }
+
+# Bounded channels for message passing (JNI ↔ async worker)
+crossbeam-channel = { workspace = true }
+
+# Serialization for auth DTOs + event payloads
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+# The wallet service's JSON, as kbve.wallet.v1 describes it.
+kbve-proto = { path = "../../../../crates/kbve-proto" }
+
+# Logging
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
+
+# Wallet integration — deterministic daily-credit idempotency keys are
+# UUIDv5(namespace, user_id || UTC date), so we need a UTC clock + a
+# UUID crate that can compute v5. thiserror is the error type for the
+# wallet HTTP shim.
+jiff = { workspace = true, features = ["std"] }
+uuid = { workspace = true, features = ["v5"] }
+thiserror = { workspace = true }
+
+# Shared Supabase (PostgREST) client — lives in bevy_supa so future Bevy
+# games (isometric, etc.) can import the same plugin + SupaClient shape
+# without re-rolling the reqwest wrapper. mc_auth is JNI, not Bevy, so we
+# opt out of the `bevy` feature and take only the native HTTP transport.
+bevy_supa = { path = "../../../../crates/bevy_supa", default-features = false, features = [
+    "native",
+] }
+
+# reqwest is pulled in transitively via bevy_supa's `native` feature —
+# we re-use the same Response + HeaderMap types in supabase.rs for
+# convenience without declaring a second dependency edge here.
+reqwest = { workspace = true, features = ["json", "rustls"] }
+# Agones SDK — sends Ready/Health pings to the sidecar so the gameserver
+# stays alive in the Agones Fleet. Without these pings the pod is recycled
+# every ~5 minutes by Agones' health controller.
+agones = { workspace = true }
+
+# HS256 JWT minter for short-lived player tokens against the irc-gateway
+# `/minechat` endpoint. Rustls / default-features kept off because mc_auth
+# already uses rustls-tls via reqwest; no need to pull ring in twice.
+jsonwebtoken = { workspace = true }
+
+[dev-dependencies]
+serial_test = { workspace = true }

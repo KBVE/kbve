@@ -1,0 +1,204 @@
+{
+ "sequences": {
+  "attack_1": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "attack_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 1.0
+  },
+  "attack_3": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 1.0
+  },
+  "attack_4": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "attack_5": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 2.1667
+  },
+  "attack_6": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "death_1": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 1.3333
+  },
+  "death_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 1.0
+  },
+  "hit_b": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_b_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_f": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_f_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_l": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_l_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_r": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "hit_r_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.8
+  },
+  "idle": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 6.6667
+  },
+  "idle_2": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 2.6667
+  },
+  "land": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "fall": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "jump": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "rage": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 1.3333
+  },
+  "run": {
+   "speed": 4.018,
+   "start": 0.0333,
+   "length": 0.6667
+  },
+  "turn_180": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 3.3333
+  },
+  "walk_b": {
+   "speed": 1.649,
+   "start": 0.0333,
+   "length": 1.2
+  },
+  "walk": {
+   "speed": 2.327,
+   "start": 0.0333,
+   "length": 0.9333
+  },
+  "walk_2": {
+   "speed": 2.326,
+   "start": 0.0333,
+   "length": 0.9333
+  },
+  "walk_l": {
+   "speed": 0.246,
+   "start": 0.0333,
+   "length": 0.9333
+  },
+  "walk_r": {
+   "speed": 0.0,
+   "start": 0.0333,
+   "length": 0.9333
+  }
+ },
+ "skins": {
+  "1": {
+   "Body": {
+    "base": "skin1/Body_base.jpg",
+    "normal": "skin1/Body_normal.png",
+    "emissive": "skin1/Body_emissive.jpg",
+    "orm": "skin1/Body_orm.png"
+   },
+   "Armor": {
+    "base": "skin1/Armor_base.jpg",
+    "normal": "skin1/Armor_normal.png",
+    "emissive": "skin1/Armor_emissive.jpg",
+    "orm": "skin1/Armor_orm.png"
+   }
+  },
+  "2": {
+   "Body": {
+    "base": "skin2/Body_base.jpg",
+    "normal": "skin2/Body_normal.png",
+    "emissive": "skin2/Body_emissive.jpg",
+    "orm": "skin2/Body_orm.png"
+   },
+   "Armor": {
+    "base": "skin2/Armor_base.jpg",
+    "normal": "skin2/Armor_normal.png",
+    "emissive": "skin2/Armor_emissive.jpg",
+    "orm": "skin2/Armor_orm.png"
+   }
+  },
+  "3": {
+   "Body": {
+    "base": "skin3/Body_base.jpg",
+    "normal": "skin3/Body_normal.png",
+    "emissive": "skin3/Body_emissive.jpg",
+    "orm": "skin3/Body_orm.png"
+   },
+   "Armor": {
+    "base": "skin3/Armor_base.jpg",
+    "normal": "skin3/Armor_normal.png",
+    "emissive": "skin3/Armor_emissive.jpg",
+    "orm": "skin3/Armor_orm.png"
+   }
+  }
+ },
+ "triangles": {
+  "Armor.lod0": 14114,
+  "Armor.lod1": 4705,
+  "Armor.lod2": 1411,
+  "Body.lod0": 28858,
+  "Body.lod1": 9619,
+  "Body.lod2": 2885,
+  "Glass.lod0": 824,
+  "Glass.lod1": 275,
+  "Glass.lod2": 81
+ }
+}

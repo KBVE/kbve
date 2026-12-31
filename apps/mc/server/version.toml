@@ -1,0 +1,4 @@
+version = "1.0.68"
+image = "mc"
+context = "."
+publish = true
