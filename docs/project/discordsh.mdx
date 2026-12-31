@@ -266,14 +266,9 @@ them from this doc before it compiles anything:
 
 ### Deploying
 
-A bump to the `version:` in this doc's frontmatter, on the default branch, is
-the release. The build reads it, stamps it into the files it compiles from, and
-publishes it as the tag; the deploy job then opens a merge request writing that
-tag into the manifest this doc names, and the manifest moves when it is merged.
-
-`version.toml` is watched too, so `sh tools/version-sync/sync.sh bump
-discordsh-web <version>` works and writes both. See `apps/discordsh/ci.yml`
-and `tools/version-sync`.
+`sh tools/version-sync/sync.sh bump discordsh-web <version>` writes the version here, in
+`version.toml` and in the manifest this doc names. Merging that to `dev`
+publishes the image, and it goes live when `dev` is released to `main`.
 
 The HTTPRoute is not part of that loop: it carries no image line, version-sync
 never touches it, and it changes once — at the cutover, and again when the API

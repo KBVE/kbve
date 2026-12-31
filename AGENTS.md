@@ -143,9 +143,11 @@ privately right away; do not open an issue about it.
 - An image is a folder with a `Dockerfile` and a `version.toml` that names it:
   `image = "chat-relay"`. Add `context = "."` if it needs the whole repo, and a
   `smoke.sh IMAGE` that runs it. No workflow to write.
-- A pull request builds the images it changes. `main` publishes each version once,
-  as `ghcr.io/kbve/kbve/<name>:<version>`, so raise the version to release.
-  Refer to an image by version, never `latest`.
+- To release an app: `moon run version-sync:sync -- bump <app> <version>`, as a
+  pull request to `dev`. It raises the version in the app's page, `version.toml`
+  and manifests. `dev` then publishes `ghcr.io/kbve/kbve/<name>:<version>`, once
+  per version, and merging `dev` into `main` deploys it once Argo reads this
+  repository. Refer to an image by version, never `latest`.
 - Nothing publishes crates or npm packages right now, and pushing a git tag
   releases nothing.
 

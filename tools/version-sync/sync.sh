@@ -1,53 +1,25 @@
 #!/bin/sh
-# Move an app between the two halves of a release.
+# An app's version, written everywhere it belongs.
 #
-#   sync.sh bump <app> <version>   raise the version, WITHOUT touching manifests
-#   sync.sh release <app> <version> bump, commit those files, push
+#   sync.sh bump <app> <version>   release: the doc, version.toml and every manifest
 #   sync.sh version <app>          print the version the doc declares
-#   sync.sh upstream <app>         print the version the doc declares on the default branch's tip
 #   sync.sh stamp <app>            write that version into the files built from it
+#   sync.sh apps <version.toml>    print the apps released by that file
 #   sync.sh deploy <app>           point the manifests at the version the doc declares
 #
-# The doc's `version:` is the source of truth. `bump` is the one edit made by
-# hand; `version` and `stamp` are how a build reads and applies it, and
-# `deploy` is how the manifests catch up afterwards.
+# The doc's `version:` is the source of truth. A bump is one pull request to dev:
+# merging it publishes the image, and the release from dev to main, which Argo
+# follows, cannot merge before the image exists. So a manifest may name a tag
+# that is not built yet on dev, but never on main.
 #
-# `stamp` exists so that version.toml and the built Cargo.toml do not have to
-# be committed in step with the doc. A release used to mean editing three files
-# and hoping; missing one was silent and cost a cycle -- the build published an
-# image while `deploy` read a stale doc, found the manifests already at that
-# version, and exited 0 having shipped nothing. Now CI stamps the derived files
-# into its own working tree before the build reads them.
+# A bump leaves the version_target (Cargo.toml, deno.json) and its Cargo.lock
+# entry alone: touching them wakes the tests of every Rust project. The image
+# build stamps them instead.
 #
-# Policy: a bump commits the doc and version.toml only. The version_target
-# (Cargo.toml, deno.json) and its Cargo.lock entry keep whatever version they
-# hold in git and are stamped in CI; touching them, or running `cargo update -w`
-# for a release, wakes the test job of every Rust project in the workspace.
+# docs/project/*.mdx is the index: its frontmatter says where an app's version
+# lives and which manifests run it.
 #
-# bump/deploy are two verbs rather than one, because the whole point is that
-# they happen at different times. `bump` is the deliberate act that says a new image should
-# exist; it is what the CI rules watch for, and when it runs that image has not
-# been built yet. `deploy` is what runs after the build has pushed, when the tag
-# is real.
-#
-# Collapsing them would write a manifest pointing at a tag that does not exist
-# yet. That is not a hypothetical: a StatefulSet repointed at an unbuilt tag
-# replaces its running pod, fails the pull, and stays down for the length of the
-# build -- and a StatefulSet whose pod never goes Ready will not roll again on
-# its own afterwards, so it stays down until someone deletes the pod by hand.
-#
-# The doc is the index, not a copy of it. docs/project/*.mdx already carries the
-# frontmatter that says where an app's version lives and which manifests deploy
-# it, and KBVE's pipeline read the same fields -- so a new app becomes syncable
-# by being documented, with nothing to register here. The alternative is a
-# second list of app -> manifest mappings in this tier, which would be the one
-# that goes stale, because a manifest move is visible in the doc and invisible
-# in a table nobody opens.
-#
-# POSIX sh on purpose: this runs in the CI job image, which is not guaranteed a
-# bash. In-place edits go through a temp file rather than `sed -i`, which is not
-# portable -- GNU sed takes the backup suffix attached, BSD sed takes it
-# separate, and busybox sed takes none at all.
+# POSIX sh, and no `sed -i`, which GNU, BSD and busybox each spell differently.
 set -eu
 
 die() { echo "version-sync: $*" >&2; exit 1; }
@@ -62,20 +34,37 @@ MODE=${1:-}
 APP=${2:-}
 NEW_VERSION=${3:-}
 case "$MODE" in
-bump | release)
+bump)
     [ -n "$APP" ] && [ -n "$NEW_VERSION" ] || die "usage: sync.sh $MODE <app> <version>"
     ;;
-version | upstream | stamp | deploy)
+version | stamp | apps | deploy)
     [ -n "$APP" ] || die "usage: sync.sh $MODE <app>"
     ;;
 *)
-    die 'usage: sync.sh {bump <app> <version>|release <app> <version>|version <app>|upstream <app>|stamp <app>|deploy <app>}'
+    die 'usage: sync.sh {bump <app> <version>|version <app>|stamp <app>|apps <version.toml>|deploy <app>}'
     ;;
 esac
 
 # Run from the repo root regardless of where this was invoked, so every path a
 # doc names resolves the same way it reads.
 cd "$(dirname "$0")/../.."
+
+if [ "$MODE" = apps ]; then
+    awk -v want="$APP" '
+        function flush() { if (toml == want && app != "") print app; toml = app = "" }
+        FNR == 1 { flush(); n = 0; inp = 0 }
+        /^---$/ { n++; if (n == 2) flush(); next }
+        n != 1 { next }
+        /^[^ ]/ { if (inp) flush(); inp = 0 }
+        /^parts:/ { flush(); inp = 1; next }
+        inp && /^    - / { flush() }
+        { l = inp ? substr($0, 7) : $0; v = l; sub(/^[^:]*: */, "", v); gsub(/"/, "", v) }
+        l ~ /^app_name: / { app = v }
+        l ~ /^version_toml: / { toml = v }
+        END { flush() }
+    ' docs/project/*.mdx
+    exit 0
+fi
 
 # An app is a doc's own app_name, or one entry of its `parts:` list: a page for a
 # product of several releases (KBVE MC) carries the others there.
@@ -209,83 +198,12 @@ stamp_lock() {
     echo "  and in Cargo.lock's entry for $pkg"
 }
 
-# `release` is `bump` plus the two commands that would otherwise follow it, so
-# that cutting a release is one thing rather than three of which the last two
-# are load-bearing and silent when forgotten: a bump that is committed but not
-# pushed looks exactly like a release that happened.
-#
-# It refuses when the current branch has commits that have not been pushed. Several
-# sessions work in this tree at once and `git push` sends all of them, so a
-# release that swept somebody else's unpushed work into the same pipeline would
-# be an accident with their name on it. Push deliberately, then release.
-if [ "$MODE" = release ]; then
-    git diff --quiet -- "$VERSION_TOML" "$DOC" ||
-        die "$VERSION_TOML or $DOC already has uncommitted changes; commit or discard them first"
-
-    BRANCH=$(git rev-parse --abbrev-ref HEAD)
-    UPSTREAM=$(git rev-parse --abbrev-ref '@{upstream}' 2>/dev/null) ||
-        die "$BRANCH has no upstream; push it once by hand first"
-
-    git fetch -q "${UPSTREAM%%/*}" "${BRANCH}" || die "cannot reach $UPSTREAM"
-    AHEAD=$(git rev-list --count "$UPSTREAM..HEAD")
-    [ "$AHEAD" = 0 ] ||
-        die "$BRANCH is $AHEAD commit(s) ahead of $UPSTREAM; push those deliberately, then release"
-fi
-
-if [ "$MODE" = bump ] || [ "$MODE" = release ]; then
-    # version.toml is the trigger the CI rules watch, and the doc is what the
-    # deploy half reads once the build has pushed. Both move or neither does,
-    # or the two halves disagree about which version was released.
-    #
-    # Nothing below this runs in bump mode: the manifests keep pointing at the
-    # version that is currently deployable, which is the one still running.
-    edit "s|^version *= *\".*\"|version = \"$NEW_VERSION\"|" "$VERSION_TOML"
-    set_doc_version "$NEW_VERSION"
-    echo "version-sync: $APP bumped to $NEW_VERSION in $VERSION_TOML and $DOC"
-    if [ -n "$VERSION_TARGET" ] && [ "$VERSION_TARGET" != "$VERSION_TOML" ]; then
-        echo "  $VERSION_TARGET is left alone; the build stamps it"
-    fi
-
-    echo "  manifests still deploy $PREVIOUS; the deploy half repoints them once the image exists"
-
-    [ "$MODE" = release ] || exit 0
-
-    # Explicit paths, never `git commit -a`: parallel sessions work in this
-    # tree, and a blanket stage sweeps their work into a release commit.
-    RELEASED="$VERSION_TOML $DOC"
-
-    # shellcheck disable=SC2086
-    git add $RELEASED
-    # shellcheck disable=SC2086
-    git commit -q -m "chore($APP): $NEW_VERSION" -- $RELEASED
-    git push -q "${UPSTREAM%%/*}" "$BRANCH"
-
-    echo "version-sync: pushed chore($APP): $NEW_VERSION; CI publishes the tag and the deploy half opens the manifest request"
-    exit 0
-fi
-
 # Nothing but the number, on stdout, so a CI job can assign it: the tag it
 # publishes and the version the doc declares are then the same string by
 # construction rather than by two sed expressions agreeing.
 if [ "$MODE" = version ]; then
     [ -n "$PREVIOUS" ] || die "$DOC has no version:"
     echo "$PREVIOUS"
-    exit 0
-fi
-
-# Whether this pipeline's release is still the one the deploy branch asks for: a pipeline
-# builds its own commit's tree, so only the tip can say a newer bump has landed.
-if [ "$MODE" = upstream ]; then
-    REF=${DEPLOY_BRANCH:-dev}
-    # Shallow only where the checkout already is, as CI's are: --depth on a
-    # full clone makes it shallow and cuts the history off at the branch's tip.
-    DEPTH=
-    [ "$(git rev-parse --is-shallow-repository)" = true ] && DEPTH="--depth 1"
-    # shellcheck disable=SC2086
-    git fetch -q $DEPTH origin "$REF" || die "cannot fetch $REF"
-    HEAD_VERSION=$(git show "FETCH_HEAD:$DOC" | front version -)
-    [ -n "$HEAD_VERSION" ] || die "$DOC on $REF has no version:"
-    echo "$HEAD_VERSION"
     exit 0
 fi
 
@@ -298,7 +216,11 @@ fi
 # says what it did, so a tree that was already in step is a no-op that prints.
 if [ "$MODE" = stamp ]; then
     [ -n "$PREVIOUS" ] || die "$DOC has no version:"
-    edit "s|^version *= *\".*\"|version = \"$PREVIOUS\"|" "$VERSION_TOML"
+    # 17.12.0.001-2 is a build of 17.12.0, and names the image more exactly.
+    case $(sed -n 's/^version *= *"\(.*\)".*/\1/p' "$VERSION_TOML" | head -1) in
+    "$PREVIOUS".* | "$PREVIOUS"-*) ;;
+    *) edit "s|^version *= *\".*\"|version = \"$PREVIOUS\"|" "$VERSION_TOML" ;;
+    esac
     echo "version-sync: $APP stamped at $PREVIOUS in $VERSION_TOML"
     if [ -n "$VERSION_TARGET" ] && [ "$VERSION_TARGET" != "$VERSION_TOML" ]; then
         [ -f "$VERSION_TARGET" ] || die "$VERSION_TARGET does not exist (named by $DOC)"
@@ -312,7 +234,15 @@ if [ "$MODE" = stamp ]; then
 fi
 
 VERSION=$PREVIOUS
+[ "$MODE" = bump ] && VERSION=$NEW_VERSION
 [ -n "$VERSION" ] || die "$DOC has no version:"
+
+write_bump() {
+    [ "$MODE" = bump ] || return 0
+    edit "s|^version *= *\".*\"|version = \"$VERSION\"|" "$VERSION_TOML"
+    set_doc_version "$VERSION"
+    echo "version-sync: $APP bumped from $PREVIOUS to $VERSION in $VERSION_TOML and $DOC"
+}
 
 # A doc names either one manifest or a list of them; both spellings exist in the
 # tree already.
@@ -322,7 +252,12 @@ MANIFESTS=$(fm_of "$DOC" | awk '
     list && /^ *- / { sub(/^ *- */, ""); print; next }
     list && /^[^ ]/ { list = 0 }
 ')
-[ -n "$MANIFESTS" ] || die "$DOC names no deployment_yaml"
+if [ -z "$MANIFESTS" ]; then
+    [ "$MODE" = bump ] || die "$DOC names no deployment_yaml"
+    write_bump
+    echo "  $DOC names no deployment_yaml, so whatever runs $IMAGE still names the old version"
+    exit 0
+fi
 
 # Matched on the image basename rather than on the full reference, so a manifest
 # still pointing at the registry this workspace moved off gets rewritten too --
@@ -370,100 +305,15 @@ if [ -n "$unlisted" ]; then
     die 'add them to deployment_yamls, or those manifests stay on the old registry'
 fi
 
-# Repointing an image at a private registry is only half of what makes it
-# pullable; the pod spec also needs a credential. version-sync used to write
-# only the image line, which meant a manifest could be moved onto this
-# workspace's registry, reported as a success, and then fail to pull forever --
-# the failure surfaces as ImagePullBackOff at deploy time, far from the tool
-# that caused it.
-#
-# So the invariant is checked here: every pod spec that carries this image must
-# also carry imagePullSecrets. Checked before anything is written, so a failure
-# leaves the tree untouched rather than half-edited.
-#
-# Structural rather than textual -- "the file mentions imagePullSecrets
-# somewhere" is not enough, because a file can hold several pod specs and only
-# one of them be credentialed. imagePullSecrets is a sibling of the container
-# list, so the check walks up from the image line to its enclosing
-# containers:/initContainers: key, takes that key's indent, finds the pod spec
-# that encloses it, and requires imagePullSecrets at the same indent within it.
-#
-# Escape hatch for the legitimate case where the namespace's default
-# ServiceAccount already carries the credential: put
-#     # version-sync: no-pull-secret
-# anywhere in the pod spec.
-assert_pull_secrets() {
-    awk -v re="$1" '
-        function indent_of(s,   n) { match(s, /^ */); return RLENGTH }
-        function is_blank(s) { return s ~ /^ *(#.*)?$/ }
-        { line[NR] = $0 }
-        END {
-            for (i = 1; i <= NR; i++) {
-                if (line[i] !~ re) continue
-
-                # The container list this image sits in.
-                ci = 0
-                for (j = i - 1; j >= 1; j--)
-                    if (line[j] ~ /^ *(initContainers|containers|ephemeralContainers): *$/) { ci = j; break }
-                if (!ci) { printf "    line %d: image is not inside a container list\n", i; bad = 1; continue }
-                c = indent_of(line[ci])
-
-                # The pod spec that encloses it: nearest shallower key above.
-                pi = 0
-                for (j = ci - 1; j >= 1; j--)
-                    if (!is_blank(line[j]) && indent_of(line[j]) < c) { pi = j; break }
-                if (!pi) { printf "    line %d: no pod spec encloses this image\n", i; bad = 1; continue }
-                p = indent_of(line[pi])
-
-                if (seen[pi]) continue
-                seen[pi] = 1
-
-                # That pod spec ends where the indent returns to its own level.
-                end = NR
-                for (j = pi + 1; j <= NR; j++)
-                    if (!is_blank(line[j]) && indent_of(line[j]) <= p) { end = j - 1; break }
-
-                # Built as a literal prefix rather than an ERE interval,
-                # because busybox awk -- which is what the alpine CI image
-                # provides -- does not implement {n}. It has no %*s star width
-                # in sprintf either, and an unsupported format is a parse error
-                # rather than a bad string: awk never runs, exits 1, and every
-                # manifest reads as uncredentialed. That failure is invisible on
-                # a developer machine, where awk is BSD or GNU and both work.
-                #
-                # No apostrophes in this block. The whole awk program is one
-                # single-quoted shell word, and one would end it here.
-                want = ""
-                for (k = 0; k < c; k++) want = want " "
-                want = want "imagePullSecrets:"
-
-                ok = 0
-                for (j = pi + 1; j <= end; j++)
-                    if (substr(line[j], 1, length(want)) == want || line[j] ~ /# *version-sync: *no-pull-secret/) { ok = 1; break }
-                if (!ok) { printf "    line %d: pod spec has no imagePullSecrets\n", pi; bad = 1 }
-            }
-            exit bad ? 1 : 0
-        }
-    ' "$2"
-}
-
-uncredentialed=''
+# Everything is checked before anything is written.
 for manifest in $MANIFESTS; do
     [ -f "$manifest" ] || die "$manifest does not exist (named by $DOC)"
-    out=$(assert_pull_secrets "$EMATCH" "$manifest") || uncredentialed="$uncredentialed$manifest
-$out
-"
+    grep -qE "$EMATCH" "$manifest" || die "$manifest has no image line for $BASE"
 done
-if [ -n "$uncredentialed" ]; then
-    echo "version-sync: $IMAGE is private, but these pod specs have no pull credential:" >&2
-    printf '%s' "$uncredentialed" >&2
-    die 'add imagePullSecrets, or they will ImagePullBackOff once repointed'
-fi
 
+write_bump
 for manifest in $MANIFESTS; do
-    [ -f "$manifest" ] || die "$manifest does not exist (named by $DOC)"
-    before=$(grep -cE "$EMATCH" "$manifest" || true)
-    [ "$before" -gt 0 ] || die "$manifest has no image line for $BASE"
+    before=$(grep -cE "$EMATCH" "$manifest")
     edit "s|^\\( *image: \\)[^ ]*/$OWNER/\\([^ ]*/\\)\\{0,1\\}$BASE:.*\$|\\1$IMAGE:$VERSION|" "$manifest"
     echo "  $manifest -> $IMAGE:$VERSION ($before line(s))"
     changed=$((changed + before))

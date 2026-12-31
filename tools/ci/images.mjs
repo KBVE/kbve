@@ -6,6 +6,8 @@
 //   node tools/ci/images.mjs                   every image, as JSON
 //   node tools/ci/images.mjs --changed <base>  those whose folder changed since <base>
 //   node tools/ci/images.mjs --unpublished     those whose version is not on ghcr.io
+//   node tools/ci/images.mjs --ready           fails unless every image built here, and every
+//                                              one kube/ names, can be pulled from ghcr.io
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -61,6 +63,12 @@ export function isPublished(ref, inspect) {
     throw new Error(`cannot tell whether ${ref} exists: ${output}`);
 }
 
+// The images of this registry that manifests run. A commented-out line runs nothing.
+export function namedImages(texts) {
+    const line = new RegExp(`^[^#\\n]*?\\b(?:image|imageName): *['"]?(${REGISTRY}/[^\\s'"]+)`, 'gm');
+    return [...new Set(texts.flatMap((text) => [...text.matchAll(line)].map((m) => m[1])))].sort();
+}
+
 function run() {
     const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
     const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
@@ -72,14 +80,20 @@ function run() {
     const [mode, base] = process.argv.slice(2);
     if (!mode) return images;
     if (mode === '--changed' && base) return changedImages(images, git('diff', '--name-only', `${base}...HEAD`));
-    if (mode === '--unpublished') {
-        const inspect = (ref) => {
-            const r = spawnSync('docker', ['manifest', 'inspect', ref], { encoding: 'utf8' });
-            return { status: r.status, output: `${r.stdout}${r.stderr}` };
-        };
-        return images.filter((i) => !isPublished(`${REGISTRY}/${i.name}:${i.version}`, inspect));
+    const inspect = (ref) => {
+        const r = spawnSync('docker', ['manifest', 'inspect', ref], { encoding: 'utf8' });
+        return { status: r.status, output: `${r.stdout}${r.stderr}` };
+    };
+    const refOf = (i) => `${REGISTRY}/${i.name}:${i.version}`;
+    if (mode === '--unpublished') return images.filter((i) => !isPublished(refOf(i), inspect));
+    if (mode === '--ready') {
+        const named = namedImages(git('ls-files', '--', 'kube/**.yaml', 'kube/**.yml').map((f) => readFileSync(join(root, f), 'utf8')));
+        const refs = [...new Set([...images.map(refOf), ...named])];
+        const missing = refs.filter((ref) => !isPublished(ref, inspect));
+        if (missing.length) throw new Error(`not on ghcr.io yet: ${missing.join(', ')}`);
+        return { ready: refs.length, namedByKube: named.length };
     }
-    throw new Error('usage: images.mjs [--changed <base> | --unpublished]');
+    throw new Error('usage: images.mjs [--changed <base> | --unpublished | --ready]');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) console.log(JSON.stringify(run()));

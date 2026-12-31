@@ -53,7 +53,7 @@ tasks:
     # scratch trees and never read the manifests this repository lacks.
     test:
         command: 'sh tools/version-sync/test-check-drift.sh'
-        deps: ['~:test-pinned', '~:test-manifests', '~:test-deploy-branch', '~:test-pin-global']
+        deps: ['~:test-pinned', '~:test-manifests', '~:test-bump', '~:test-pin-global']
         inputs:
             - '/.prototools'
             - '/.moon/toolchains.yml'
@@ -80,9 +80,9 @@ tasks:
         options:
             runFromWorkspaceRoot: true
 
-    test-deploy-branch:
-        command: 'sh tools/version-sync/test-deploy-branch.sh'
-        inputs: ['deploy-push.sh', 'sync.sh', 'test-deploy-branch.sh']
+    test-bump:
+        command: 'sh tools/version-sync/test-bump.sh'
+        inputs: ['sync.sh', 'test-bump.sh']
         options:
             runFromWorkspaceRoot: true
 
