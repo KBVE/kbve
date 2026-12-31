@@ -32,7 +32,9 @@ tools/devstack
 tools/docs-claims
 tools/errors
 tools/git-mirror
+tools/item-art
 tools/labels
 tools/protoc-gen-prost
 tools/release-watch
+tools/steam
 tools/version-sync

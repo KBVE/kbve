@@ -64,6 +64,9 @@ projects:
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
 
+        # The Steam builder login every game's CI upload shares, and its watch.
+        steam: 'tools/steam'
+
         # Regenerates the public dashboard feeds (deps, releases, security,
         # kanban, platform) into the site's data directory.
         dashboard-feeds: 'tools/dashboard-feeds'
@@ -109,6 +112,9 @@ projects:
 
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
+
+        # The pictures of items, exported from their Aseprite sources.
+        item-art: 'tools/item-art'
 
         # Checks the repo paths, moon targets and old-repo links that docs
         # pages name against the tracked tree.
