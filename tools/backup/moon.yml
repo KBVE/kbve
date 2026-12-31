@@ -105,8 +105,8 @@ tasks:
             runInCI: false
 
     # `backup-windows` on GitLab: a private Windows runner built and tested the crate, then
-    # asked it who it is and which drives it sees. Nothing runs it on GitHub; on a Windows
-    # member, moon run backup:test-windows.
+    # asked it who it is and which drives it sees. GitHub runs hosted tests separately;
+    # the opt-in private member probe is in backup-windows.yml.
     test-windows:
         command: 'cargo test --locked -p backup'
         toolchains: ['rust']
