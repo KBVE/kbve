@@ -1,0 +1,30 @@
+name: Steam login watch
+
+on:
+    schedule:
+        - cron: '37 6 * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    watch:
+        if: vars.STEAM_WATCH_ENABLED == 'true' && vars.STEAM_SECRET_ENV != ''
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        environment: ${{ vars.STEAM_SECRET_ENV }}
+        concurrency:
+            group: steam-builder-login
+            cancel-in-progress: false
+        container:
+            image: steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Check the saved login
+              run: bash tools/steam/ci-login-check.sh
+              env:
+                  STEAM_BUILDER_USER: ${{ secrets.STEAM_USERNAME }}
+                  STEAM_CONFIG_VDF: ${{ secrets.STEAM_CONFIG_VDF }}
