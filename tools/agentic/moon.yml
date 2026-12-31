@@ -57,9 +57,11 @@ tasks:
     # The process and lock calls differ on Windows, where a wrong one ends the process it asks after.
     # Also run on GitHub-hosted Windows by .github/workflows/agentic-windows.yml.
     test-windows:
-        command: 'uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py'
+        script: >-
+            uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py &&
+            uv run --no-project --managed-python --python 3.14 python tools/agentic/test_runner.py LostLease.test_stop_ends_the_engines_children
         toolchain: 'system'
-        inputs: ['claims.py', 'windows.py', 'test_process.py', '/tools/hooks/claim_guard.py']
+        inputs: ['**/*', '/tools/hooks/claim_guard.py']
         options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
 
     # What this Mac lacks to run a worker (-- doctor), why it should take no task now (-- busy),
