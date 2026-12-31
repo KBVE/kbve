@@ -13,8 +13,6 @@ tasks:
         inputs:
             - '**/*'
             - '/unreal/**/*'
-            - '/tools/git-mirror/public.toml'
-            - '/tools/git-mirror/licenses/SUL.txt'
         options:
             runFromWorkspaceRoot: true
             cache: false

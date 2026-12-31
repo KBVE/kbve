@@ -1,6 +1,6 @@
 {
 	"FileVersion": 3,
-	"Version": 1,
+	"Version": 1000,
 	"VersionName": "0.1.0",
 	"FriendlyName": "KBVE ULID",
 	"Description": "Universally Lexicographically sortable Identifier (ULID) generator for Unreal — 128-bit (48-bit ms timestamp + 80 random bits from the platform CSPRNG, counted up within one millisecond) encoded as 26-char Crockford Base32. Safe for database IDs, replicated event IDs, save records, marketplace lots.",
@@ -8,7 +8,7 @@
 	"CreatedBy": "KBVE",
 	"CreatedByURL": "https://kbve.com",
 	"DocsURL": "https://github.com/ulid/spec",
-	"SupportURL": "https://kbve.com/git/kbve/unreal-ulid/",
+	"SupportURL": "https://kbve.com/project/kbveulid/",
 	"CanContainContent": false,
 	"IsBetaVersion": false,
 	"IsExperimentalVersion": false,

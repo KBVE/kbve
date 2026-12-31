@@ -33,8 +33,8 @@ class Plugins(unittest.TestCase):
             (d / rel).write_text(text)
         return d
 
-    def problems(self, mirrors={}):
-        return list(check.check(self.unreal, mirrors, SUL.encode()))
+    def problems(self):
+        return list(check.check(self.unreal, SUL.encode()))
 
     def test_a_plugin_that_holds_the_baseline_passes(self):
         self.plugin()
@@ -104,25 +104,12 @@ class Plugins(unittest.TestCase):
         path.write_text(path.read_text().replace('"Version": 1,', '"Version": 1002003,'))
         self.assertEqual(self.problems(), ["Held: Version follows version.toml, so drop it from VERSION_HELD"])
 
-    def test_support_points_at_the_project_page_until_the_plugin_is_published(self):
-        page, repo = "https://kbve.com/project/good/", "https://kbve.com/git/kbve/unreal-good/"
-        mirrors = {"Good": "unreal-good"}
+    def test_support_points_at_the_project_page(self):
+        page, other = "https://kbve.com/project/good/", "https://github.com/KBVE/kbve/issues"
         path = self.plugin() / "Good.uplugin"
         self.assertEqual(self.problems(), [])
-        self.assertEqual(self.problems(mirrors), [f"Good: SupportURL {page!r} should be {repo}"])
-        path.write_text(path.read_text().replace(page, repo))
-        self.assertEqual(self.problems(mirrors), [])
-        self.assertEqual(self.problems(), [f"Good: SupportURL {repo!r} should be {page}"])
-
-    def test_the_mirror_list_names_only_plugins(self):
-        path = self.unreal / "public.toml"
-        path.write_text(
-            '[[mirror]]\nrepo = "proto"\npath = "schemas/proto"\n'
-            '[[mirror]]\nrepo = "unreal-good"\npath = "unreal/Good"\n'
-            '[[mirror]]\nrepo = "unreal-other"\npath = "packages/unreal/Other"\n'
-        )
-        self.assertEqual(check.published(path, Path("unreal")), {"Good": "unreal-good"})
-        self.assertEqual(check.published(path, Path("packages/unreal")), {"Other": "unreal-other"})
+        path.write_text(path.read_text().replace(page, other))
+        self.assertEqual(self.problems(), [f"Good: SupportURL {other!r} should be {page}"])
 
     def test_a_missing_manifest_fails(self):
         (self.plugin() / "version.toml").unlink()
@@ -179,10 +166,10 @@ class Main(unittest.TestCase):
                 code = stop.code
         return code, out.getvalue(), err.getvalue()
 
-    def test_the_default_root_is_skipped_while_it_is_not_in_the_checkout(self):
-        code, out, _ = self.run_main()
-        self.assertEqual(code, 0)
-        self.assertIn("unreal/: skipped, it is not in this checkout", out)
+    def test_a_checkout_without_the_plugins_is_an_error(self):
+        code, _, err = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("unreal/ is not a folder", err)
 
     def test_a_root_that_was_asked_for_has_to_be_a_folder_of_the_repository(self):
         code, _, err = self.run_main("--root", "packages/unreal")
@@ -192,10 +179,9 @@ class Main(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("is outside the repository", err)
 
-    def test_a_root_is_held_to_the_license_and_mirror_list_of_the_repository(self):
+    def test_a_root_is_held_to_the_license_of_the_repository(self):
         self.write(check.SUL, SUL)
-        self.write(check.MIRRORS, '[[mirror]]\nrepo = "unreal-good"\npath = "packages/unreal/Good"\n')
-        descriptor = {"Version": 1002003, "VersionName": "1.2.3", "SupportURL": "https://kbve.com/git/kbve/unreal-good/"}
+        descriptor = {"Version": 1002003, "VersionName": "1.2.3", "SupportURL": "https://kbve.com/project/good/"}
         self.write("packages/unreal/Good/Good.uplugin", json.dumps(descriptor))
         self.write("packages/unreal/Good/version.toml", 'version = "1.2.3"\n')
         self.write("packages/unreal/Good/LICENSE", SUL)

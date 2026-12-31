@@ -57,8 +57,6 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
-        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
-        git-mirror: 'tools/git-mirror'
 
         # Writes the KBVERegistry plugin's USTRUCTs and decoders from kbve-proto's descriptor set.
         protoc-gen-kbve-ue: 'tools/protoc-gen-kbve-ue'
