@@ -1,0 +1,33 @@
+# Everyday doings for the crowd from the CMU Graphics Lab Motion Capture Database
+# (mocap.cs.cmu.edu), Bruce Hahne's 2010 BVH release: free for any use, commercial
+# included; credit "The data used in this project was obtained from mocap.cs.cmu.edu.
+# The database was created with funding from NSF EIA-0196217." Each is put on the
+# mannequin by cmu.sh first; the name after `cmu-mocap/bakes/rentearth/mannequin/` is the trial.
+cmu_sweep=drive:cmu-mocap/bakes/rentearth/mannequin/79_55.fbx
+cmu_vacuum=drive:cmu-mocap/bakes/rentearth/mannequin/79_77.fbx
+cmu_wash_window=drive:cmu-mocap/bakes/rentearth/mannequin/79_44.fbx
+cmu_rake=drive:cmu-mocap/bakes/rentearth/mannequin/79_87.fbx
+cmu_phone_answer=drive:cmu-mocap/bakes/rentearth/mannequin/79_36.fbx
+cmu_phone_dial=drive:cmu-mocap/bakes/rentearth/mannequin/79_37.fbx
+cmu_handheld=drive:cmu-mocap/bakes/rentearth/mannequin/79_80.fbx
+cmu_film=drive:cmu-mocap/bakes/rentearth/mannequin/79_78.fbx
+cmu_coffee=drive:cmu-mocap/bakes/rentearth/mannequin/79_41.fbx
+cmu_drink_water=drive:cmu-mocap/bakes/rentearth/mannequin/79_38.fbx
+cmu_sandwich=drive:cmu-mocap/bakes/rentearth/mannequin/79_15.fbx
+cmu_buy=drive:cmu-mocap/bakes/rentearth/mannequin/79_16.fbx
+cmu_box_heavy=drive:cmu-mocap/bakes/rentearth/mannequin/79_25.fbx
+cmu_box_lift=drive:cmu-mocap/bakes/rentearth/mannequin/115_06.fbx
+cmu_carry_walk=drive:cmu-mocap/bakes/rentearth/mannequin/111_36.fbx
+cmu_sit_chair=drive:cmu-mocap/bakes/rentearth/mannequin/143_18.fbx
+cmu_sit_stool=drive:cmu-mocap/bakes/rentearth/mannequin/141_17.fbx
+cmu_lean_stool=drive:cmu-mocap/bakes/rentearth/mannequin/22_18.fbx
+cmu_stretch_yawn=drive:cmu-mocap/bakes/rentearth/mannequin/141_13.fbx
+cmu_stretch=drive:cmu-mocap/bakes/rentearth/mannequin/77_21.fbx
+cmu_look_around=drive:cmu-mocap/bakes/rentearth/mannequin/77_01.fbx
+cmu_wave=drive:cmu-mocap/bakes/rentearth/mannequin/141_16.fbx
+cmu_wait=drive:cmu-mocap/bakes/rentearth/mannequin/141_20.fbx
+cmu_shrug=drive:cmu-mocap/bakes/rentearth/mannequin/141_21.fbx
+cmu_handshake=drive:cmu-mocap/bakes/rentearth/mannequin/79_06.fbx
+cmu_laugh=drive:cmu-mocap/bakes/rentearth/mannequin/79_70.fbx
+cmu_cold=drive:cmu-mocap/bakes/rentearth/mannequin/79_68.fbx
+cmu_swat_fly=drive:cmu-mocap/bakes/rentearth/mannequin/79_88.fbx

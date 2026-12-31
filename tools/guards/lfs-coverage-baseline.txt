@@ -113,3 +113,12 @@ apps/rentearth/game/assets/fonts/FiraMono-Medium.ttf
 apps/rentearth/game/assets/fonts/NotoSansDevanagari-Bold.ttf
 apps/rentearth/game/assets/fonts/NotoSansJP-Bold.ttf
 apps/rentearth/game/assets/fonts/Rajdhani-SemiBold.ttf
+# RentEarth web screenshots remain plain Git build inputs.
+apps/rentearth/web/astro/public/shots/city.jpg
+apps/rentearth/web/astro/public/shots/close.jpg
+apps/rentearth/web/astro/public/shots/coast.jpg
+apps/rentearth/web/astro/public/shots/flight.jpg
+apps/rentearth/web/astro/public/shots/hero.jpg
+apps/rentearth/web/astro/public/shots/social.jpg
+apps/rentearth/web/astro/public/shots/story.jpg
+apps/rentearth/web/astro/public/shots/what.jpg

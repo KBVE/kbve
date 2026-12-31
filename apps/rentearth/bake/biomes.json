@@ -1,0 +1,85 @@
+{
+ "resolution": "1k",
+ "layers": [
+  {
+   "biome": "beach",
+   "polyhaven": "coast_sand_01",
+   "metres": 4.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "biome": "meadow",
+   "polyhaven": "leafy_grass",
+   "metres": 3.0,
+   "tint": [
+    0.82,
+    1.12,
+    0.62
+   ]
+  },
+  {
+   "biome": "forest",
+   "polyhaven": "forest_leaves_02",
+   "metres": 3.0,
+   "tint": [
+    0.9,
+    1.0,
+    0.85
+   ]
+  },
+  {
+   "biome": "rock",
+   "polyhaven": "rock_face_03",
+   "metres": 8.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "biome": "snow",
+   "polyhaven": "snow_02",
+   "metres": 4.0,
+   "tint": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  {
+   "biome": "desert",
+   "polyhaven": "aerial_sand",
+   "metres": 8.0,
+   "tint": [
+    1.05,
+    0.95,
+    0.82
+   ]
+  },
+  {
+   "biome": "tundra",
+   "polyhaven": "aerial_grass_rock",
+   "metres": 6.0,
+   "tint": [
+    0.85,
+    0.8,
+    0.62
+   ]
+  },
+  {
+   "biome": "marsh",
+   "polyhaven": "brown_mud_02",
+   "metres": 4.0,
+   "tint": [
+    0.8,
+    0.85,
+    0.7
+   ]
+  }
+ ]
+}
