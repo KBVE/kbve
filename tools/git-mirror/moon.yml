@@ -1,0 +1,64 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Screens the folders public.toml lists for anything that must never be published
+# (credentials, internal hosts, bytes nobody read), and can still write them as static
+# git repos. `check` and `test` are what the GitLab git-mirror-check and
+# git-mirror-test jobs became. See README.md.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+fileGroups:
+    # The folders public.toml lists, which the screen reads. `plan` fails when a
+    # listed folder is missing here.
+    published:
+        - '/schemas/proto/**/*'
+        - '/unreal/KBVEULID/**/*'
+
+tasks:
+    # Lists exactly which files each listed folder holds and screens them, from
+    # the git history at --rev.
+    plan:
+        command: 'uv run --script tools/git-mirror/mirror.py plan'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # `plan` over the checkout, which needs no git. The commit and date only name a
+    # snapshot for `build`, so `plan` is given placeholders.
+    check:
+        command: 'uv run --script tools/git-mirror/mirror.py plan --tree 0000000000000000000000000000000000000000 1970-01-01T00:00:00Z'
+        toolchain: 'system'
+        inputs: ['**/*', '@group(published)']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # The leak tests: each planted credential, host and address must be held back.
+    # Needs git and a POSIX host, for the symlink and file mode cases.
+    test:
+        command: 'uv run --no-project python -m unittest discover -s tools/git-mirror'
+        toolchain: 'system'
+        inputs: ['**/*', '@group(published)']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    build:
+        command: 'uv run --script tools/git-mirror/mirror.py build'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Accepts every file the folder holds now as read by a person. Refuses
+    # while anything is held back for a reason other than being new.
+    review:
+        command: 'uv run --script tools/git-mirror/mirror.py review'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

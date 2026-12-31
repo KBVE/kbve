@@ -172,6 +172,7 @@
 		"gameops",
 		"geoatlas",
 		"git",
+		"git-mirror",
 		"gitops",
 		"godot",
 		"godot-ecs",
