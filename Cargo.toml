@@ -5,6 +5,7 @@ members = [
 	'crates/*',
 	'tools/backup',
 	'tools/protoc-gen-prost',
+	'tools/protoc-gen-kbve-ue',
 	'apps/herbmail/server',
 	'apps/memesh/server',
 	'services/ballot',

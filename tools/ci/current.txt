@@ -52,6 +52,7 @@ tools/kit
 tools/kube-policy
 tools/labels
 tools/openrouter
+tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
 tools/release-watch
 tools/steam

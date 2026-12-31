@@ -15552,6 +15552,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "protoc-gen-kbve-ue"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "kbve-proto",
+ "prost-reflect",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "protoc-gen-prost"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
