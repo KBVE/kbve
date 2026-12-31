@@ -37,7 +37,7 @@ import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { currentFolders } from '../ci/current.mjs';
-import { changedProjects, deciding, reach, scope } from '../ci/scope.mjs';
+import { cargoImpact, changedProjects, deciding, reach, scope } from '../ci/scope.mjs';
 import { godotMatrix } from '../release/godot-matrix.mjs';
 
 // The static-analysis lane. Everything else -- e2e, container, containerx,
@@ -156,15 +156,39 @@ if (!range && !scheduled) console.log('no resolvable base or head ref; falling b
 if (scheduled) console.log('scheduled run: the whole graph, to refresh the shared caches');
 
 const run = (cmd, args) => execFileSync(cmd, args, { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+const queryProjects = () =>
+    JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
+        id: p.id,
+        source: p.source,
+        dependencies: (p.dependencies ?? []).map((d) => d.id),
+    }));
 
 let changedFiles = null;
+// Projects a root Cargo dependency change reaches without touching their folders.
+let consumers = [];
 if (range) {
+    let files = null;
     try {
-        changedFiles = deciding(
-            run('git', ['diff', '--name-only', '--no-renames', '-z', base, head]).split('\0').filter(Boolean),
-        );
+        files = run('git', ['diff', '--name-only', '--no-renames', '-z', base, head]).split('\0').filter(Boolean);
+        changedFiles = deciding(files);
     } catch (error) {
         console.log(`::warning::could not list the changed files: ${error.message}`);
+    }
+    try {
+        if (files?.some((file) => file === 'Cargo.toml' || file === 'Cargo.lock')) {
+            const impact = cargoImpact({
+                files,
+                projects: queryProjects(),
+                manifests: run('git', ['ls-files', '-z', '--', 'Cargo.toml', '*/Cargo.toml']).split('\0').filter(Boolean),
+                before: (file) => run('git', ['show', `${base}:${file}`]),
+                after: (file) => run('git', ['show', `${head}:${file}`]),
+            });
+            ({ files: changedFiles, ids: consumers } = impact);
+            if (impact.full) console.log('the root Cargo files change what any crate may build with');
+        }
+    } catch (error) {
+        console.log(`::warning::could not compare the Cargo dependencies, checking every crate: ${error.message}`);
+        changedFiles = files;
     }
 }
 
@@ -182,16 +206,12 @@ if (!scoped) {
 // Never on a guess: if git or moon cannot answer, everything affected is checked.
 if (scoped && changedFiles) {
     try {
-        const projects = JSON.parse(run('moon', ['query', 'projects'])).projects.map((p) => ({
-            id: p.id,
-            source: p.source,
-            dependencies: (p.dependencies ?? []).map((d) => d.id),
-        }));
+        const projects = queryProjects();
         // moon follows task dependencies, and a cargo task has none, so what is
         // built on a changed crate is added here.
         const every = queryTasks(null);
         if (!every) throw new Error('moon query tasks failed');
-        for (const id of reach(projects, changedProjects(projects, changedFiles))) {
+        for (const id of reach(projects, [...changedProjects(projects, changedFiles), ...consumers])) {
             const rust = Object.entries(every[id] ?? {}).filter(([, t]) => (t.toolchains ?? []).includes('rust'));
             if (rust.length) byProject[id] = { ...Object.fromEntries(rust), ...byProject[id] };
         }
