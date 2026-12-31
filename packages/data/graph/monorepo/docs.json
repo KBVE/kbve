@@ -43,7 +43,6 @@
 		"packages/docker/firecracker/node/web": "project/firecracker-node-web",
 		"packages/docker/firecracker/python/net": "project/firecracker-python-net",
 		"packages/docker/firecracker/python/web": "project/firecracker-python-web",
-		"packages/docker/kasm-void": "project/kasm-void",
 		"packages/docker/steamcmd-ubuntu": "project/steamcmd-ubuntu",
 		"packages/npm/devops": "project/devops",
 		"packages/npm/droid": "project/droid",
