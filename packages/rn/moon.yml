@@ -1,0 +1,22 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Shared web UI layer on react-native-web: auth, UI primitives, stores and
+# screens. Consumers alias react-native to react-native-web, as vitest does here.
+layer: 'library'
+language: 'typescript'
+tags: ['vitest']
+
+# Every workspace package this builds from, theirs included.
+fileGroups:
+    packages: ['/packages/{core,proto-zod}/package.json', '/packages/{core,proto-zod}/src/**/*']
+
+tasks:
+    typecheck:
+        command: 'tsc --noEmit -p tsconfig.lib.json'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'tsconfig.json', 'tsconfig.lib.json', '/tsconfig.workspace.json', '/pnpm-lock.yaml', '@group(packages)']
+
+    test:
+        command: 'vitest run --config vitest.config.ts'
+        toolchains: ['node']
+        inputs: ['src/**/*', 'vitest/**/*', 'vitest.config.ts', '/pnpm-lock.yaml', '@group(packages)']

@@ -266,7 +266,8 @@ projects:
         npm-chat: 'packages/npm/chat'
         fx: 'packages/fx'
         npm-fx: 'packages/npm/fx'
-        rn: 'packages/npm/rn'
+        rn: 'packages/rn'
+        npm-rn: 'packages/npm/rn'
 
         # Suites
         arc-runner-e2e: 'packages/docker/arc-runner-e2e'

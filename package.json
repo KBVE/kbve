@@ -212,7 +212,7 @@
 		"postprocessing": "^6.39.6",
 		"react-hook-form": "^7.94.0",
 		"react-is": "19.3.1",
-		"react-native": "0.86.2",
+		"react-native": "0.87.1",
 		"react-native-gesture-handler": "~2.32.0",
 		"react-native-reanimated": "4.5.1",
 		"react-native-safe-area-context": "~5.11.1",

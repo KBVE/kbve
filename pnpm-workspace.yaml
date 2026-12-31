@@ -24,6 +24,7 @@ packages:
     - 'packages/laser'
     - 'packages/observ'
     - 'packages/proto-zod'
+    - 'packages/rn'
     - 'packages/tauri'
     - 'packages/ui'
 
@@ -107,6 +108,8 @@ overrides:
     'minimatch@>=10.0.0 <10.2.3': 10.2.3
     'postcss@<8.5.26': '>=8.5.26'
     '@codemirror/state': ^6.7.3
+    # Only react-native-svg/css loads it, which nothing here imports. Drop with react-native-svg.
+    'react-native-svg>css-select': '-'
     vite: 8.4.6
 allowBuilds:
     '@parcel/watcher': true
