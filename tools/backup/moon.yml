@@ -77,8 +77,9 @@ tasks:
 
     # `backup-host-<member>` on GitLab: an hourly schedule (BACKUP_HOST=due) ran this on
     # the member's own runner, with the scoped kubeconfig that install-host made, and
-    # copied each due row whose HOST destination is that member. Nothing schedules it on
-    # GitHub, and the runners stay on GitLab. By hand, on the member, with KUBECONFIG
+    # copied each due row whose HOST destination is that member. GitHub's opt-in
+    # backup-host workflow needs dedicated private runners and coordinated cutover
+    # (README.md). By hand, on the member, with KUBECONFIG
     # and BACKUP_HOST_NAME set (KUBECTL names a pinned kubectl; BACKUP_HOST_TARGET
     # forces one row, due or not): the report lands in backup-host-report.json.
     # macOS and Linux hosts; a Windows host needs a pwsh twin.
@@ -191,6 +192,17 @@ tasks:
         options:
             runFromWorkspaceRoot: true
             # Its own terminal, so that what it says when stopped is seen.
+            interactive: true
+            cache: false
+            runInCI: false
+
+    # Owner, with admin kubectl and gh: provision the GitHub backup-host
+    # environment secret. It never revokes earlier credentials.
+    install-host-github:
+        command: 'python3 tools/backup/github_credential.py'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
             interactive: true
             cache: false
             runInCI: false
