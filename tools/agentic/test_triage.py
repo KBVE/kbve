@@ -361,7 +361,12 @@ class Table(unittest.TestCase):
                         f"no input of the test task in tools/agentic/moon.yml covers {path}",
                     )
 
-        covered([".moon/workspace.yml", "pnpm-workspace.yaml", "tools/agentic/guard.py"])
+        covered([
+            ".moon/workspace.yml",
+            "pnpm-workspace.yaml",
+            "tools/agentic/guard.py",
+            "services/metrics/src/redact.rs",
+        ])
         for slug, entry in self.table.items():
             with self.subTest(slug=slug):
                 self.moved(slug)

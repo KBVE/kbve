@@ -43,6 +43,7 @@ tasks:
             - '/apps/**/{moon.yml,package.json,vitest.config.ts}'
             - '/packages/**/{moon.yml,package.json,vitest.config.ts}'
             - '/services/**/{moon.yml,package.json,vitest.config.ts}'
+            - '/services/metrics/src/redact.rs'
             - '/schemas/*/package.json'
             # triage.toml names paths in the tree, so a rename under them has to
             # run the tests, or it passes its own pull request and reddens the
