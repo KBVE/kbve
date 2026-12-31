@@ -2,27 +2,52 @@
 name = "kbve_wgpu"
 authors = ["kbve", "h0lybyte"]
 version = "0.1.0"
-edition = "2021"
+edition.workspace = true
 rust-version.workspace = true
-license = "MIT"
-description = "Reusable native wgpu render-surface bridge for KBVE mobile (Metal/Vulkan via raw-window-handle). Mounts as a React Native Fabric view; hosts the Bevy isometric game behind a feature flag."
+license.workspace = true
+description = "Reusable native wgpu render-surface bridge (Metal/Vulkan via raw-window-handle). Mounts as a React Native Fabric view or inside a Tauri window, and hosts a Bevy app on the surface it is given."
 homepage = "https://kbve.com/application/rust/"
-repository = "https://github.com/KBVE/kbve/tree/main/packages/rust/kbve_wgpu"
+repository.workspace = true
 readme = "README.md"
 
 [lib]
 crate-type = ["cdylib", "staticlib", "rlib"]
 
+# No feature names a game. `bevy` brings the engine, `tauri` brings the desktop
+# shell, and the application registers what it wants rendered through
+# `register_renderer_factory`.
 [features]
 default = []
-bevy = ["dep:isometric-game"]
+bevy = ["dep:bevy"]
+tauri = ["dep:tauri", "bevy"]
 
 [dependencies]
 wgpu = { workspace = true }
 raw-window-handle = { workspace = true }
 pollster = { workspace = true }
 log = { workspace = true }
-isometric-game = { path = "../../apps/arcade/isometric/src-tauri", optional = true, default-features = false, features = ["mobile"] }
+# The plugins the host stands up, and no more: a game adds its own through the
+# build closure. bevy_winit is absent on purpose -- the platform owns the event
+# loop and the surface arrives as a raw handle.
+bevy = { workspace = true, optional = true, features = [
+	"bevy_asset",
+	"bevy_render",
+	"bevy_core_pipeline",
+	"bevy_sprite",
+	"bevy_sprite_render",
+	"bevy_pbr",
+	"bevy_text",
+	"bevy_ui",
+	"bevy_ui_render",
+	"bevy_state",
+	"bevy_picking",
+	"bevy_gizmos",
+	"bevy_log",
+	"std",
+	"default_font",
+	"png",
+] }
+tauri = { version = "2", optional = true }
 
 [target.'cfg(target_os = "android")'.dependencies]
 ndk = "0.9"

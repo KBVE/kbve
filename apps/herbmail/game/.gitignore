@@ -1,7 +1,0 @@
-# scratch probe/debug scripts (throwaway)
-_*.mjs
-
-# blender autosave backups
-*.blend1
-test-results/
-playwright-report/

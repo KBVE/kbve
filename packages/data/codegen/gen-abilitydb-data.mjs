@@ -29,7 +29,6 @@
  *
  * Outputs:
  *   packages/data/codegen/generated/abilitydb.<locale>.json|.binpb
- *   apps/friendslop/godot-friendslop/assets/abilitydb/abilitydb.<locale>.json|.binpb
  *
  * Usage:
  *   node packages/data/codegen/gen-abilitydb-data.mjs
@@ -167,10 +166,6 @@ function main() {
 
 	const targets = [
 		{ name: 'generated', dir: generatedDir },
-		{
-			name: 'friendslop',
-			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/abilitydb'),
-		},
 	];
 	for (const t of targets) {
 		if (!existsSync(t.dir)) mkdirSync(t.dir, { recursive: true });

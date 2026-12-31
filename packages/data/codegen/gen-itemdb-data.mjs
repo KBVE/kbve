@@ -10,10 +10,6 @@
  *   packages/data/codegen/generated/itemdb-data.json      (camelCase + enum prefixes)
  *   packages/data/codegen/generated/itemdb-data.binpb     (wire-format proto binary)
  *
- * Outputs (per-game sync): SYNC_TARGETS, each getting itemdb.json as
- *   { version, count, entries: [...snake_case frontmatter...] } and a copy of the
- *   central binpb.
- *
  * Usage:
  *   node packages/data/codegen/gen-itemdb-data.mjs
  *   moon run data-codegen:sync-itemdb
@@ -29,7 +25,7 @@ import {
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
-import { takeI18n, collectLocales, encodeLocaleTables } from './lib/i18n-slice.mjs';
+import { takeI18n, collectLocales, } from './lib/i18n-slice.mjs';
 import { encodeRegistry } from './proto-encode.mjs';
 import { kbveProtoDescriptor } from './lib/proto-descriptor.mjs';
 
@@ -48,16 +44,6 @@ const CENTRAL_BINPB = resolve(GENERATED_DIR, 'itemdb-data.binpb');
 // import the canonical `Item` type instead of hand-rolling a second shape. The
 // camelCase CENTRAL_JSON stays the proto-canonical artifact for Unreal/binpb.
 const WEB_JSON = resolve(GENERATED_DIR, 'itemdb.json');
-
-const SYNC_TARGETS = [
-	{
-		name: 'friendslop',
-		streamingAssetsDir: resolve(
-			repoRoot,
-			'apps/friendslop/godot-friendslop/assets/itemdb',
-		),
-	},
-];
 
 // Astro-only fields that have no place in the game-side JSON.
 const ASTRO_ONLY = new Set([
@@ -215,14 +201,8 @@ function main() {
 	console.log(`Loaded ${records.length} items from MDX`);
 	assertUniqueKeys(records);
 
-	// 1. Per-game bundle (raw snake_case, wrapped).
+	// 1. Raw snake_case rows.
 	const entries = records.map(stripAstroFields);
-	const bundle = {
-		version: 1,
-		count: entries.length,
-		entries,
-	};
-	const bundleJson = JSON.stringify(bundle, null, 2) + '\n';
 
 	// 2. Proto-canonical bundle (camelCase + enum prefixes) for cross-lang.
 	const protoItems = entries.map((entry) =>
@@ -249,25 +229,6 @@ function main() {
 		JSON.stringify({ items: entries }, null, 2) + '\n',
 	);
 	console.log(`Wrote ${WEB_JSON}`);
-
-	// 5. Sync per-game.
-	const localeArtifacts = encodeLocaleTables(locales, 'itemdb');
-	for (const t of SYNC_TARGETS) {
-		ensureDir(t.streamingAssetsDir);
-		writeFileSync(resolve(t.streamingAssetsDir, 'itemdb.json'), bundleJson);
-		writeFileSync(resolve(t.streamingAssetsDir, 'itemdb.binpb'), wire);
-		for (const { table, encoded } of localeArtifacts) {
-			writeFileSync(
-				resolve(t.streamingAssetsDir, `itemdb.${table.locale}.json`),
-				JSON.stringify(table),
-			);
-			writeFileSync(
-				resolve(t.streamingAssetsDir, `itemdb.${table.locale}.binpb`),
-				encoded,
-			);
-		}
-		console.log(`Synced ${t.name} → ${t.streamingAssetsDir}`);
-	}
 }
 
 main();

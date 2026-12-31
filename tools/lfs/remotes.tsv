@@ -14,11 +14,7 @@
 # endpoint is readable through another repo once its OID is registered there.
 # That is why a pull against the rareicon endpoint can succeed for a different
 # game's assets, and why the right fix for a 404 is `register`, not a reroute.
-chuck	https://git.kbve.com/KBVE/chuck.git/info/lfs	apps/chuckrpg/unreal
 rareicon	https://git.kbve.com/KBVE/rareicon.git/info/lfs	apps/rareicon
 arpg	https://git.kbve.com/KBVE/workspace.git/info/lfs	apps/arpg/web/public/assets/arcade/arpg
-cleanroom	https://git.kbve.com/KBVE/cleanroom.git/info/lfs	apps/chuckrpg/cleanroom/UnrealCleanroom
-herbmail	https://git.kbve.com/KBVE/herbmail.git/info/lfs	apps/herbmail/game
-friendslop	https://git.kbve.com/KBVE/friendslop.git/info/lfs	apps/friendslop/godot-friendslop
 arcade	https://git.kbve.com/KBVE/arcade.git/info/lfs	apps/arcade
 geoatlas	https://git.kbve.com/KBVE/workspace.git/info/lfs	apps/geoatlas/app/map

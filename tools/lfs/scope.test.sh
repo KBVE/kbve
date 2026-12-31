@@ -27,15 +27,11 @@ run() {
 }
 
 # Each game resolves to its own Forgejo repo, not the root endpoint.
-out=$(run apps/herbmail)
-check "herbmail scope finds herbmail" "KBVE/herbmail.git/info/lfs" "$out"
-out=$(run apps/arcade)
-check "arcade scope finds arcade" "KBVE/arcade.git/info/lfs" "$out"
+out=$(run apps/geoatlas)
+check "geoatlas scope finds geoatlas" "geoatlas under apps/geoatlas/app/map" "$out"
 
-# cleanroom and herbmail were absent from the five-game loop this replaced, so
-# a build over their trees pulled nothing and shipped pointer stubs.
-out=$(run apps/chuckrpg)
-check "chuckrpg scope finds cleanroom" "KBVE/cleanroom.git/info/lfs" "$out"
+out=$(run apps/arpg)
+check "arpg scope finds arpg" "KBVE/workspace.git/info/lfs" "$out"
 
 # A scope with no game's assets under it does nothing, rather than pulling the
 # whole monorepo's LFS.

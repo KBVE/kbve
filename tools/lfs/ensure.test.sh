@@ -93,12 +93,12 @@ done
 # kbve.sh that CI reached by shelling out to it.
 # The prefix it resolves is the game's own tree, which this throwaway repo does
 # not have -- so the skip names it, which is what proves the lookup.
-out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=friendslop FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
-check "LFS_REMOTE resolves the prefix" "under apps/friendslop/godot-friendslop" "$out"
+out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=arcade FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
+check "LFS_REMOTE resolves the prefix" "under apps/arcade" "$out"
 
 # An explicit prefix narrows a game without restating its endpoint.
-out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=friendslop LFS_INCLUDE=apps/game FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
-check "LFS_REMOTE resolves the endpoint" "KBVE/friendslop.git/info/lfs" "$out"
+out=$(cd "$d" && LFS_DRY_RUN=1 LFS_REMOTE=arcade LFS_INCLUDE=apps/game FORGEJO_USER=u FORGEJO_TOKEN=t bash "$script" 2>&1)
+check "LFS_REMOTE resolves the endpoint" "KBVE/arcade.git/info/lfs" "$out"
 check "LFS_INCLUDE narrows an LFS_REMOTE" "would pull apps/game from" "$out"
 
 # An unknown game is a typo, and has to say so rather than silently pulling

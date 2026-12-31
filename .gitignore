@@ -177,8 +177,6 @@ vitest.config.*.timestamp*
 
 mono_crash.*.json
 
-apps/agones/factorio/mods-local/dist/
-
 # Unreal Engine plugin + project build artifacts (per-machine, never commit).
 # Covers unreal/<Plugin>/ and apps/**/unreal-*/.
 # Exception: shipped native libs under a plugin's Binaries/<Platform>/ ARE

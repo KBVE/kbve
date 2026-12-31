@@ -23,14 +23,11 @@ expect() {
 	fi
 }
 
-expect lfs apps/friendslop/godot-friendslop/assets/props/crate.glb
-expect lfs apps/friendslop/godot-rewrite/assets/props/crate.glb
-expect lfs apps/herbmail/game/public/models/gem.glb
-expect lfs apps/herbmail/game-herbmail/public/models/gem.glb
+expect lfs apps/arpg/web/public/assets/arcade/arpg/sprites/hero.png
 expect lfs apps/arpg/web-arpg/public/assets/arcade/arpg/sprites/hero.png
 
 expect unspecified unreal/KBVEROWS/Source/ThirdParty/lib/libkbve.a
-expect unspecified apps/herbmail/game-herbmail/package.json
+expect unspecified apps/arpg/web-arpg/package.json
 
 python3 tools/guards/check-lfs-coverage.py >/dev/null || {
 	echo "FAIL  guard is not green on the current tree"

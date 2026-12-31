@@ -83,7 +83,6 @@ moon query projects            # what is in the graph
 | **chuckrpg**     | [chuckrpg.com](https://chuckrpg.com)         | Unreal MMO + Tauri launcher          |
 | **irc**          | [chat.kbve.com](https://chat.kbve.com)       | Astro + Rust gateway over NATS       |
 | **memes**        | [meme.sh](https://meme.sh)                   | Astro + Axum                         |
-| **friendslop**   | —                                            | Godot + Rust (`q` engine via gdext)  |
 | **rentearth**    | —                                            | Unreal + Axum                        |
 | **jobboard**     | —                                            | Rust service + web                   |
 | **mc**           | —                                            | Minecraft server ops, mods, Velocity |

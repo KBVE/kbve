@@ -11,8 +11,6 @@
  * Outputs:
  *   packages/data/codegen/generated/questdb-data.json   (proto-canonical camelCase JSON)
  *   packages/data/codegen/generated/questdb-data.binpb  (wire-format proto binary)
- *   apps/friendslop/godot-friendslop/assets/questdb/questdb.json       (mirror)
- *   apps/friendslop/godot-friendslop/assets/questdb/questdb.binpb      (mirror)
  *
  * Usage:
  *   node packages/data/codegen/gen-questdb-data.mjs
@@ -22,8 +20,6 @@ import {
 	readFileSync,
 	writeFileSync,
 	readdirSync,
-	mkdirSync,
-	existsSync,
 } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +27,6 @@ import matter from 'gray-matter';
 import {
 	takeI18n,
 	collectLocales,
-	encodeLocaleTables,
 } from './lib/i18n-slice.mjs';
 import { encodeRegistry } from './proto-encode.mjs';
 import { kbveProtoDescriptor } from './lib/proto-descriptor.mjs';
@@ -123,29 +118,6 @@ function main() {
 	);
 	writeFileSync(outputBinPath, wire);
 	console.log(`Wrote ${outputBinPath} (${wire.length} bytes)`);
-
-	const localeArtifacts = encodeLocaleTables(locales, 'questdb');
-
-	const syncTargets = [
-		{
-			name: 'friendslop',
-			dir: resolve(repoRoot, 'apps/friendslop/godot-friendslop/assets/questdb'),
-		},
-	];
-	for (const t of syncTargets) {
-		if (!existsSync(t.dir)) mkdirSync(t.dir, { recursive: true });
-		writeFileSync(resolve(t.dir, 'questdb.json'), JSON.stringify(registryJson));
-		writeFileSync(resolve(t.dir, 'questdb.binpb'), wire);
-		for (const { table, encoded } of localeArtifacts) {
-			writeFileSync(
-				resolve(t.dir, `questdb.${table.locale}.json`),
-				JSON.stringify(table),
-			);
-			writeFileSync(resolve(t.dir, `questdb.${table.locale}.binpb`), encoded);
-		}
-		console.log(`Synced ${t.name} → ${t.dir}`);
-	}
-
 }
 
 main();

@@ -991,14 +991,13 @@ run_moon() {
 #   ./kbve.sh -lfs <game> <lfs-subcommand> [args...]
 #
 # Games:
-#   chuck      → KBVE/chuck     (apps/chuckrpg/unreal/**)
 #   rareicon   → KBVE/rareicon  (apps/rareicon/**) — matches root .lfsconfig
 #
 # Examples:
-#   ./kbve.sh -lfs chuck hydrate
-#   ./kbve.sh -lfs chuck push origin dev
-#   ./kbve.sh -lfs chuck pull
-#   ./kbve.sh -lfs chuck ls-files
+#   ./kbve.sh -lfs rareicon hydrate
+#   ./kbve.sh -lfs rareicon push origin dev
+#   ./kbve.sh -lfs rareicon pull
+#   ./kbve.sh -lfs rareicon ls-files
 kbve_lfs() {
     local game="$1"
     shift 2>/dev/null || true
@@ -1049,13 +1048,13 @@ Custom subcommands:
                 Default remote: forgejo-archive, default branch: dev
 
 Examples:
-  ./kbve.sh -lfs chuck push origin dev
-  ./kbve.sh -lfs chuck pull
-  ./kbve.sh -lfs chuck fetch --all
-  ./kbve.sh -lfs chuck ls-files
-  ./kbve.sh -lfs chuck register
-  ./kbve.sh -lfs cleanroom ssh-push forgejo-archive dev
-  ./kbve.sh -lfs cleanroom direct-push forgejo-archive dev
+  ./kbve.sh -lfs rareicon push origin dev
+  ./kbve.sh -lfs rareicon pull
+  ./kbve.sh -lfs rareicon fetch --all
+  ./kbve.sh -lfs rareicon ls-files
+  ./kbve.sh -lfs rareicon register
+  ./kbve.sh -lfs arcade ssh-push forgejo-archive dev
+  ./kbve.sh -lfs arcade direct-push forgejo-archive dev
 EOF
         echo "Games:"
         while IFS=$'\t' read -r g u _; do
@@ -1485,8 +1484,8 @@ case "$1" in
         echo "Git LFS:"
         echo "  -lfs <game> <cmd>  Route git-lfs to per-game Forgejo endpoint"
         echo "                     Games: tools/lfs/remotes.tsv (-lfs with no game lists them)"
-        echo "                     Examples: -lfs chuck hydrate"
-        echo "                               -lfs chuck push origin dev"
+        echo "                     Examples: -lfs rareicon hydrate"
+        echo "                               -lfs rareicon push origin dev"
         echo ""
         echo "Utilities:"
         echo "  -check [cmds...]   Check if commands are installed"
