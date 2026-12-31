@@ -157,7 +157,7 @@ class KubeTree(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("no Envoy Gateway GatewayClass found", r.stderr)
         r = self.run_in(py("pg_extensions"), KUBE_POLICY_WORKSPACE=str(root))
-        self.assertIn(f"{root}/kube: no cluster", r.stderr)
+        self.assertIn(f"{root / 'kube'}: no cluster", r.stderr)
         (root / "kube/forgejo").mkdir()
         (root / "kube/forgejo/application.yaml").write_text(
             "spec:\n  sources:\n  - chart: forgejo\n    helm:\n      valuesObject:\n"
