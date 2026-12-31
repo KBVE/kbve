@@ -59,6 +59,21 @@ backup-host-host-a:
 list each runner tag of the row. `test_scripts.py` also looks in the file for the
 `environment: backup-host` block the credential is scoped to.
 
+## Windows CI and private member probe
+
+`backup-windows.yml` runs the crate tests and sample-inventory check on GitHub-hosted Windows for
+relevant pull requests and pushes. The private member's `whoami` and `drives` probes are a separate
+manual job, disabled unless `BACKUP_WINDOWS_ENABLED=true`; it never runs pull-request code.
+
+Before enabling that job, promote the workflow to protected `main`, create a `backup-windows`
+environment restricted to protected `main`, and register a dedicated Windows runner labeled
+`backup-windows`. The runner name and labels appear in GitHub Actions and must not disclose private
+hostnames. Install the pinned Rust toolchain on the runner. Create a private, ACL-restricted
+`%USERPROFILE%\.config\kbve\backup-windows.json` with absolute `data_dir`, `wg_dir` and `log_dir`
+paths outside the checkout and a `member` name from the private inventory. The log directory must
+already exist and be ACL-restricted; probe output remains there, not in GitHub artifacts.
+Coordinate runner use with GitLab before enabling the job.
+
 ## The generated manifests
 
 The RBAC and the alert rule are applied from a cluster repository that is not this one. Here the
