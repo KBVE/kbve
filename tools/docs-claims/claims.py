@@ -5,6 +5,7 @@ Frontmatter belongs to version-sync: only `source_path` is read from it, and `ch
 
 import argparse
 import fnmatch
+import os
 import re
 import subprocess
 import sys
@@ -342,9 +343,30 @@ def main(argv=None):
     c = sub.add_parser("check")
     c.add_argument("--page", action="append", required=True)
     c.add_argument("--base")
+    task = sub.add_parser("task-check")
+    task.add_argument("--page", action="append")
+    task.add_argument("--base")
     d = sub.add_parser("changed")
     d.add_argument("--base", required=True)
     args = ap.parse_args(argv)
+    if args.mode == "task-check":
+        if args.page:
+            return check(args.page, load_tree(), args.base)
+        if args.base is not None:
+            task.error("--base requires --page")
+        ref = os.environ.get("GITHUB_BASE_REF")
+        if not ref:
+            print("docs-claims: no pull request base to compare with")
+            return 0
+        try:
+            base = git("merge-base", f"origin/{ref}", "HEAD").strip()
+        except subprocess.CalledProcessError:
+            print(
+                f"docs-claims: no common ancestor with origin/{ref}; fetch its history",
+                file=sys.stderr,
+            )
+            return 1
+        return changed(base, load_tree())
     tree = load_tree()
     if args.mode == "report":
         return report(tree)

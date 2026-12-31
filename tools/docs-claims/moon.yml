@@ -42,8 +42,7 @@ tasks:
             runInCI: false
 
     # `-- --page <file> [--base <rev>]`: red on an unresolved claim, or on
-    # frontmatter that differs from the base. Not called `check`, which is the
-    # task CI runs (below): this one needs a page to run on.
+    # frontmatter that differs from the base.
     page:
         command: 'uv run --no-project python tools/docs-claims/claims.py check'
         type: 'run'
@@ -68,12 +67,10 @@ tasks:
     # branch left the one the pull request targets (a merge base, as GitLab's diff
     # base was, so a branch that moved on since is not read as undoing its pages),
     # which the shards have fetched whole. Without a pull request (a push, a run by
-    # hand) there is no base to compare with, and it says so.
+    # hand) there is no base to compare with, and it says so. Explicit
+    # `-- --page <file> [--base <rev>]` retains the original check command.
     check:
-        script: |-
-            [ -n "${GITHUB_BASE_REF:-}" ] || { echo 'docs-claims: no pull request base to compare with'; exit 0; }
-            base=$(git merge-base "origin/$GITHUB_BASE_REF" HEAD) || { echo "docs-claims: no common ancestor with origin/$GITHUB_BASE_REF; fetch its history" >&2; exit 1; }
-            python3 tools/docs-claims/claims.py changed --base "$base"
+        command: 'python3 tools/docs-claims/claims.py task-check'
         toolchain: 'system'
         inputs:
             - '/docs/{project,application,guides,gdd,theory,skills,dashboard}/**/*'

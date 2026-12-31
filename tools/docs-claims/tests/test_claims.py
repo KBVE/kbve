@@ -277,6 +277,74 @@ class Check(Scratch):
         self.assertEqual(self.run_check(page), (1, [f"{self.PAGE}:5 {self.STALE}"]))
 
 
+class TaskCheck(unittest.TestCase):
+    def test_explicit_pages_and_base_use_the_original_check_even_in_a_pr(self):
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}),
+            mock.patch.object(claims, "load_tree", return_value="tree"),
+            mock.patch.object(claims, "check", return_value=1) as check,
+            mock.patch.object(claims, "changed") as changed,
+        ):
+            result = claims.main(["task-check", "--page", "one.mdx", "--page", "two.mdx", "--base", "HEAD"])
+        self.assertEqual(result, 1)
+        check.assert_called_once_with(["one.mdx", "two.mdx"], "tree", "HEAD")
+        changed.assert_not_called()
+
+    def test_no_arguments_check_changed_pages_at_the_pr_merge_base(self):
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}),
+            mock.patch.object(claims, "git", return_value="merge-sha\n") as git,
+            mock.patch.object(claims, "load_tree", return_value="tree"),
+            mock.patch.object(claims, "changed", return_value=1) as changed,
+        ):
+            result = claims.main(["task-check"])
+        self.assertEqual(result, 1)
+        git.assert_called_once_with("merge-base", "origin/dev", "HEAD")
+        changed.assert_called_once_with("merge-sha", "tree")
+
+    def test_no_pr_skips_and_unavailable_pr_base_fails(self):
+        with mock.patch.dict(os.environ, {"GITHUB_BASE_REF": ""}), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(claims.main(["task-check"]), 0)
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_BASE_REF": "missing"}),
+            mock.patch.object(claims, "git", side_effect=subprocess.CalledProcessError(1, "git")),
+            contextlib.redirect_stderr(io.StringIO()),
+        ):
+            self.assertEqual(claims.main(["task-check"]), 1)
+
+    def test_base_without_page_is_rejected(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as raised:
+            claims.main(["task-check", "--base", "HEAD"])
+        self.assertEqual(raised.exception.code, 2)
+
+
+class TaskCheckIntegration(Scratch):
+    def run_task(self, *args):
+        load_tree, check, changed, git = claims.load_tree, claims.check, claims.changed, claims.git
+        with (
+            mock.patch.dict(os.environ, {"GITHUB_BASE_REF": "dev"}),
+            mock.patch.object(claims, "load_tree", side_effect=lambda: load_tree(self.root)),
+            mock.patch.object(claims, "check", side_effect=lambda p, t, b: check(p, t, b, self.root)),
+            mock.patch.object(claims, "changed", side_effect=lambda b, t: changed(b, t, self.root)),
+            mock.patch.object(claims, "git", side_effect=lambda *a, **_: git(*a, root=self.root)),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
+            code = claims.main(["task-check", *args])
+        return code, out.getvalue().splitlines()
+
+    def test_explicit_page_checks_existing_stale_claim_and_frontmatter(self):
+        self.write(self.PAGE, self.OLD.replace("0.1.0", "0.2.0"))
+        self.assertEqual(
+            self.run_task("--page", str(self.root / self.PAGE), "--base", "HEAD"),
+            (1, [f"{self.PAGE}:4 path apps/gone/x.rs unresolved", f"{self.PAGE}: frontmatter differs from HEAD"]),
+        )
+
+    def test_pr_checks_only_new_stale_claims_against_merge_base(self):
+        self.git("update-ref", "refs/remotes/origin/dev", "HEAD")
+        self.write(self.PAGE, self.OLD + "Also `apps/nope`.\n")
+        self.assertEqual(self.run_task(), (1, [f"{self.PAGE}:5 path apps/nope unresolved"]))
+
+
 class Census(Scratch):
     def test_a_stale_page_names_its_last_body_commit_not_a_release_bump(self):
         first = subprocess.run(
