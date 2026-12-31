@@ -1,0 +1,220 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: vm-autologon-script
+    namespace: angelscript
+    labels:
+        app: angelscript
+        component: vm-autologon
+data:
+    autologon.sh: |
+        #!/bin/sh
+        set -e
+        VM_NAME="${VM_NAME:?VM_NAME required}"
+        NAMESPACE="${NAMESPACE:-angelscript}"
+        ADMIN_PASSWORD="${ADMIN_PASSWORD:?ADMIN_PASSWORD required}"
+
+        echo "=== Configuring Windows autologon + VNC-ready: ${VM_NAME} ==="
+
+        INITIAL_PHASE=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" \
+            -o jsonpath='{.status.phase}' 2>/dev/null || echo "")
+        if [ -z "${INITIAL_PHASE}" ] || \
+           [ "${INITIAL_PHASE}" = "Stopped" ] || \
+           [ "${INITIAL_PHASE}" = "Succeeded" ] || \
+           [ "${INITIAL_PHASE}" = "Failed" ]; then
+            echo "VM not running (phase=${INITIAL_PHASE:-absent}), skipping"
+            exit 0
+        fi
+
+        echo "Waiting for VM to be running..."
+        for i in $(seq 1 60); do
+            PHASE=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" \
+                -o jsonpath='{.status.phase}' 2>/dev/null || echo "")
+            if [ "${PHASE}" = "Running" ]; then
+                echo "VM is running"
+                break
+            fi
+            if [ "$i" -eq 60 ]; then
+                echo "VM did not reach Running phase within 10 minutes; skipping"
+                exit 0
+            fi
+            echo "  Phase: ${PHASE:-not found} (${i}/60)"
+            sleep 10
+        done
+
+        echo "Waiting for guest agent..."
+        for i in $(seq 1 30); do
+            # deletion/phase/agent
+            W=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" --ignore-not-found \
+                -o jsonpath='{.metadata.deletionTimestamp}/{.status.phase}/{.status.conditions[?(@.type=="AgentConnected")].status}' \
+                2>/dev/null) || W="/Unknown/"
+            case "${W}" in
+                /Running/True) echo "Guest agent connected"; break ;;
+                /Running/*|/Unknown/*) ;;
+                *) echo "VM is stopping (${W}), skipping"; exit 0 ;;
+            esac
+            AGENT="${W##*/}"
+            if [ "$i" -eq 30 ]; then
+                echo "Guest agent not connected after 5 minutes; skipping."
+                exit 0
+            fi
+            echo "  Agent: ${AGENT:-not connected} (${i}/30)"
+            sleep 10
+        done
+
+        VMI_UID=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.metadata.uid}')
+
+        POD=$(kubectl get pods -n "${NAMESPACE}" \
+            -l "vm.kubevirt.io/name=${VM_NAME}" \
+            -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+        if [ -z "${POD}" ]; then
+            echo "ERROR: virt-launcher pod not found for ${VM_NAME}"
+            exit 1
+        fi
+        echo "Virt-launcher pod: ${POD}"
+
+        DOMAIN=$(kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+            sh -c "virsh list --name 2>/dev/null | grep -v '^\s*$' | head -1")
+        if [ -z "${DOMAIN}" ]; then
+            echo "ERROR: no libvirt domain found in virt-launcher"
+            exit 1
+        fi
+        echo "Libvirt domain: ${DOMAIN}"
+
+        run_ps() {
+            STEP_NAME="$1"
+            PS_SCRIPT="$2"
+            echo ""
+            echo "--- ${STEP_NAME} ---"
+
+            PAYLOAD=$(jq -nc --arg ps "$PS_SCRIPT" '{
+                execute: "guest-exec",
+                arguments: {
+                    path: "powershell.exe",
+                    arg: ["-NoProfile", "-Command", $ps],
+                    "capture-output": true
+                }
+            }')
+
+            RESULT=$(kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+                virsh qemu-agent-command "${DOMAIN}" "${PAYLOAD}" 2>&1)
+
+            PID=$(printf '%s' "${RESULT}" | jq -r '.return.pid // empty' 2>/dev/null)
+            if [ -z "${PID}" ]; then
+                echo "  FAILED: could not parse PID from guest-agent response"
+                echo "  Response: ${RESULT}"
+                return 1
+            fi
+
+            STATUS_PAYLOAD=$(jq -nc --argjson pid "$PID" \
+                '{execute:"guest-exec-status",arguments:{pid:$pid}}')
+
+            for s in $(seq 1 10); do
+                sleep 1
+                STATUS_RESULT=$(kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+                    virsh qemu-agent-command "${DOMAIN}" "${STATUS_PAYLOAD}" 2>&1)
+                EXITED=$(printf '%s' "${STATUS_RESULT}" | jq -r '.return.exited // false' 2>/dev/null)
+                [ "${EXITED}" = "true" ] && break
+            done
+
+            EXITCODE=$(printf '%s' "${STATUS_RESULT}" | jq -r '.return.exitcode // empty' 2>/dev/null)
+            if [ "${EXITCODE}" = "0" ]; then
+                echo "  OK: ${STEP_NAME}"
+                return 0
+            fi
+
+            ERRDATA=$(printf '%s' "${STATUS_RESULT}" | jq -r '.return["err-data"] // empty' 2>/dev/null)
+            OUTDATA=$(printf '%s' "${STATUS_RESULT}" | jq -r '.return["out-data"] // empty' 2>/dev/null)
+            echo "  FAILED (exit ${EXITCODE:-unknown}): ${STEP_NAME}"
+            [ -n "${OUTDATA}" ] && echo "  stdout(b64): ${OUTDATA}"
+            [ -n "${ERRDATA}" ] && echo "  stderr(b64): ${ERRDATA}"
+            echo "  Raw: ${STATUS_RESULT}"
+            return 1
+        }
+
+        FAILED=0
+
+        # guest-exec with an env list replaces the guest's whole environment,
+        # PATH included, so powershell.exe is not found. The password goes in
+        # as a file the step reads and deletes instead.
+        ga() {
+            kubectl exec "${POD}" -n "${NAMESPACE}" -c compute -- \
+                virsh qemu-agent-command "${DOMAIN}" "$1"
+        }
+        H=$(ga '{"execute":"guest-file-open","arguments":{"path":"C:\\Windows\\Temp\\autologon.tmp","mode":"w"}}' | jq -r '.return')
+        ga "$(jq -nc --argjson h "$H" --arg b "$(printf '%s' "${ADMIN_PASSWORD}" | base64 | tr -d '\n')" '{execute:"guest-file-write",arguments:{handle:$h,"buf-b64":$b}}')" >/dev/null
+        ga "{\"execute\":\"guest-file-close\",\"arguments\":{\"handle\":${H}}}" >/dev/null
+
+        run_ps "Autologon registry keys" \
+            '$f = "C:\Windows\Temp\autologon.tmp"; $pw = [IO.File]::ReadAllText($f); Remove-Item $f; $p = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"; Set-ItemProperty -Path $p -Name AutoAdminLogon -Value "1" -Force; Set-ItemProperty -Path $p -Name DefaultUserName -Value "Administrator" -Force; Set-ItemProperty -Path $p -Name DefaultPassword -Value $pw -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable Ctrl+Alt+Del" \
+            '$p = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"; Set-ItemProperty -Path $p -Name DisableCAD -Value 1 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable lock screen" \
+            '$p = "HKLM:\SOFTWARE\Policies\Microsoft\Windows\Personalization"; if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }; Set-ItemProperty -Path $p -Name NoLockScreen -Value 1 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable screensaver" \
+            'Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name ScreenSaveActive -Value "0" -Force; Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name ScreenSaverIsSecure -Value "0" -Force; Set-ItemProperty -Path "HKCU:\Control Panel\Desktop" -Name ScreenSaveTimeOut -Value "0" -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable power idle timeouts" \
+            'powercfg /change standby-timeout-ac 0; powercfg /change monitor-timeout-ac 0; powercfg /x -hibernate-timeout-ac 0; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable Server Manager auto-start" \
+            '$p = "HKLM:\SOFTWARE\Microsoft\ServerManager"; Set-ItemProperty -Path $p -Name DoNotOpenServerManagerAtLogon -Value 1 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Disable inactivity lock" \
+            '$p = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System"; Set-ItemProperty -Path $p -Name InactivityTimeoutSecs -Value 0 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Sync system clock (NTP)" \
+            'net start w32time | Out-Null; w32tm /config /manualpeerlist:"pool.ntp.org time.windows.com,0x9" /syncfromflags:manual /reliable:yes /update | Out-Null; w32tm /resync /force | Out-Null; Write-Output done' \
+            || FAILED=1
+
+        # The egress proxy these once pointed at no longer exists; a stale
+        # machine-wide proxy breaks every HTTP client on the VM, the runner first.
+        run_ps "Clear machine proxy" \
+            'foreach ($n in "HTTP_PROXY","HTTPS_PROXY","NO_PROXY") { [System.Environment]::SetEnvironmentVariable($n, $null, "Machine") }; netsh winhttp reset proxy | Out-Null; if (Get-Command choco -ErrorAction SilentlyContinue) { & choco config unset proxy --limit-output | Out-Null; & choco config unset proxyBypassList --limit-output | Out-Null }; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Enable .NET strong crypto (TLS 1.2/1.3)" \
+            '$paths = @("HKLM:\SOFTWARE\Microsoft\.NETFramework\v4.0.30319", "HKLM:\SOFTWARE\Wow6432Node\Microsoft\.NETFramework\v4.0.30319"); foreach ($p in $paths) { if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }; Set-ItemProperty -Path $p -Name SchUseStrongCrypto -Value 1 -Type DWord -Force; Set-ItemProperty -Path $p -Name SystemDefaultTlsVersions -Value 1 -Type DWord -Force }; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Enable TLS 1.2 SCHANNEL client" \
+            '$p = "HKLM:\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Protocols\TLS 1.2\Client"; if (-not (Test-Path $p)) { New-Item -Path $p -Force | Out-Null }; Set-ItemProperty -Path $p -Name Enabled -Value 1 -Type DWord -Force; Set-ItemProperty -Path $p -Name DisabledByDefault -Value 0 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        run_ps "Allow multiple sessions per user" \
+            '$p = "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server"; Set-ItemProperty -Path $p -Name fSingleSessionPerUser -Value 0 -Type DWord -Force; Write-Output done' \
+            || FAILED=1
+
+        echo ""
+        if [ "${FAILED}" = "0" ]; then
+            echo "=== SUCCESS: bootstrap applied to ${VM_NAME} ==="
+        else
+            echo "=== FAILED: some steps failed for ${VM_NAME} ==="
+            exit 1
+        fi
+
+        # KEDA starts another job as soon as this one ends, for as long as the
+        # VM's pod exists, so staying is what makes it once per boot. KubeVirt
+        # drops AgentConnected when the guest reboots inside the same VMI, and
+        # also while a stop shuts it down, which is held through.
+        echo "Holding until this boot of the VM ends"
+        while :; do
+            sleep 30
+            NOW=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" --ignore-not-found \
+                -o jsonpath='{.metadata.uid}/{.metadata.deletionTimestamp}/{.status.phase}/{.status.conditions[?(@.type=="AgentConnected")].status}' \
+                2>/dev/null) || continue
+            case "${NOW}" in
+                "${VMI_UID}//Running/True"|"${VMI_UID}/"[!/]*) ;;
+                *) break ;;
+            esac
+        done

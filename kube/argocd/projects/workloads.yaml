@@ -1,0 +1,88 @@
+# Apps that need nothing cluster-scoped but their own Namespace. The namespace
+# list is what they deploy into today (#20); kube-system, argocd and the
+# operators' namespaces are deliberately absent, and Applications are refused
+# so a workload cannot mint a project-escaping app.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+    name: workloads
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    description: Apps that only need namespaced kinds in their own namespaces, plus creating them (#20).
+    sourceRepos:
+        - https://charts.gitlab.io
+        - https://gadsme.github.io/charts
+        - https://gitlab.com/kbve/workspace.git
+        - https://windmill-labs.github.io/windmill-helm-charts
+        - oci://code.forgejo.org/forgejo-helm/forgejo
+    destinations:
+        - server: https://kubernetes.default.svc
+          namespace: angelscript
+        - server: https://kubernetes.default.svc
+          namespace: arc-runners
+        - server: https://kubernetes.default.svc
+          namespace: arpg
+        - server: https://kubernetes.default.svc
+          namespace: chuckrpg
+        - server: https://kubernetes.default.svc
+          namespace: cityvote
+        - server: https://kubernetes.default.svc
+          namespace: supportdate
+        - server: https://kubernetes.default.svc
+          namespace: cube
+        - server: https://kubernetes.default.svc
+          namespace: discordsh
+        - server: https://kubernetes.default.svc
+          namespace: factorio
+        - server: https://kubernetes.default.svc
+          namespace: forgejo
+        - server: https://kubernetes.default.svc
+          namespace: gitlab-ci
+        - server: https://kubernetes.default.svc
+          namespace: headscale
+        - server: https://kubernetes.default.svc
+          namespace: herbmail
+        - server: https://kubernetes.default.svc
+          namespace: irc
+        - server: https://kubernetes.default.svc
+          namespace: jam
+        - server: https://kubernetes.default.svc
+          namespace: kasm
+        - server: https://kubernetes.default.svc
+          namespace: kbve
+        - server: https://kubernetes.default.svc
+          namespace: kilobase
+        - server: https://kubernetes.default.svc
+          namespace: kubevirt
+        - server: https://kubernetes.default.svc
+          namespace: mail
+        - server: https://kubernetes.default.svc
+          namespace: mcp
+        - server: https://kubernetes.default.svc
+          namespace: mc
+        - server: https://kubernetes.default.svc
+          namespace: memes
+        - server: https://kubernetes.default.svc
+          namespace: palworld
+        - server: https://kubernetes.default.svc
+          namespace: rareicon
+        - server: https://kubernetes.default.svc
+          namespace: reel
+        - server: https://kubernetes.default.svc
+          namespace: rentearth
+        - server: https://kubernetes.default.svc
+          namespace: rows-chuckrpg-beta
+        - server: https://kubernetes.default.svc
+          namespace: stalwart
+        - server: https://kubernetes.default.svc
+          namespace: wg
+        - server: https://kubernetes.default.svc
+          namespace: windmill
+    clusterResourceWhitelist:
+        - group: ''
+          kind: Namespace
+    namespaceResourceBlacklist:
+        - group: argoproj.io
+          kind: '*'

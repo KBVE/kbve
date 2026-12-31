@@ -1,0 +1,133 @@
+# enableDefaultDeny is off throughout, so these only name the known traffic.
+# network-policy-default-deny.yaml is what enforces them.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: clickhouse
+    namespace: clickhouse
+    labels:
+        kbve.com/managed-by: argocd
+specs:
+    - endpointSelector:
+          matchLabels:
+              clickhouse.altinity.com/chi: clickhouse-cluster
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      ingress:
+          - fromEndpoints:
+                - matchExpressions:
+                      - key: k8s:io.kubernetes.pod.namespace
+                        operator: In
+                        values: [vector, kbve, cube, discordsh, palworld, factorio]
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: kilobase
+                      app: functions
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: kilobase
+                      app.kubernetes.io/name: supabase-advisor
+                - matchLabels:
+                      app.kubernetes.io/name: altinity-clickhouse-operator
+                - matchExpressions:
+                      - key: app
+                        operator: In
+                        values: [ch-ingest-grants, advisor-ch-setup, ch-dashboard-reader]
+            toPorts:
+                - ports:
+                      - port: '8123'
+                        protocol: TCP
+                      - port: '9000'
+                        protocol: TCP
+          - fromEntities: [host]
+      egress:
+          - toEndpoints:
+                - matchLabels:
+                      clickhouse-keeper.altinity.com/chk: clickhouse-keeper
+            toPorts:
+                - ports:
+                      - port: '2181'
+                        protocol: TCP
+    - endpointSelector:
+          matchLabels:
+              clickhouse-keeper.altinity.com/chk: clickhouse-keeper
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      ingress:
+          - fromEndpoints:
+                - matchLabels:
+                      clickhouse.altinity.com/chi: clickhouse-cluster
+                - matchLabels:
+                      app.kubernetes.io/name: altinity-clickhouse-operator
+            toPorts:
+                - ports:
+                      - port: '2181'
+                        protocol: TCP
+                      - port: '9444'
+                        protocol: TCP
+          - fromEntities: [host]
+    - endpointSelector:
+          matchLabels:
+              app.kubernetes.io/name: altinity-clickhouse-operator
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      ingress:
+          - fromEntities: [host]
+      egress:
+          - toEntities: [kube-apiserver]
+            toPorts:
+                - ports:
+                      - port: '443'
+                        protocol: TCP
+                      - port: '6443'
+                        protocol: TCP
+          - toEndpoints:
+                - matchLabels:
+                      clickhouse.altinity.com/chi: clickhouse-cluster
+            toPorts:
+                - ports:
+                      - port: '8123'
+                        protocol: TCP
+                      - port: '9000'
+                        protocol: TCP
+          - toEndpoints:
+                - matchLabels:
+                      clickhouse-keeper.altinity.com/chk: clickhouse-keeper
+            toPorts:
+                - ports:
+                      - port: '2181'
+                        protocol: TCP
+                      - port: '9444'
+                        protocol: TCP
+    - endpointSelector:
+          matchExpressions:
+              - key: app
+                operator: In
+                values: [ch-ingest-grants, advisor-ch-setup, ch-dashboard-reader]
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      egress:
+          - toEndpoints:
+                - matchLabels:
+                      clickhouse.altinity.com/chi: clickhouse-cluster
+            toPorts:
+                - ports:
+                      - port: '8123'
+                        protocol: TCP
+    - endpointSelector: {}
+      enableDefaultDeny:
+          ingress: false
+          egress: false
+      egress:
+          - toEndpoints:
+                - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: kube-system
+                      k8s-app: kube-dns
+            toPorts:
+                - ports:
+                      - port: '53'
+                        protocol: UDP
+                      - port: '53'
+                        protocol: TCP

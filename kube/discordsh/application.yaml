@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: discordsh
+    namespace: argocd
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/discordsh/manifests
+        kbve.com/source-path: kube/discordsh
+        kbve.com/manifest-path: kube/discordsh/manifests
+        kbve.com/application-file: kube/discordsh/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: core
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/discordsh/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: discordsh
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+            allowEmpty: false
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m
+    revisionHistoryLimit: 3

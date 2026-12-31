@@ -1,0 +1,70 @@
+# GitLab Runner for gitlab.com/kbve/workspace.
+#
+# Builds and pushes the images in registry.gitlab.com/kbve/workspace.
+#
+# The chart reads its authentication token from a `gitlab-runner-token` Secret,
+# which manifests/gitlab-runner-externalsecret.yaml delivers out of
+# gitlab-system. That is why this syncs at wave 1 and gitlab/system at wave 0:
+# out of order, the ExternalSecret reports a permissions error rather than a
+# missing one, which is the harder of the two to read.
+#
+# The manager runs in `arc-runners`, its job pods in `gitlab-ci` -- see
+# manifests/values.yaml for why.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: gitlab-runner
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/gitlab/runners/manifests
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+        argocd.argoproj.io/sync-wave: '1'
+        kbve.com/source-path: kube/gitlab/runners
+        kbve.com/manifest-path: kube/gitlab/runners/manifests
+        kbve.com/application-file: kube/gitlab/runners/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+spec:
+    project: workloads
+    sources:
+        # Chart 0.94.0 ships runner 19.5.0.
+        - repoURL: https://charts.gitlab.io
+          targetRevision: 0.94.6
+          chart: gitlab-runner
+          helm:
+              releaseName: gitlab-runner
+              valueFiles:
+                  - $values/kube/gitlab/runners/manifests/values.yaml
+        # `ref` with no `path` makes this repo available to the chart source
+        # above as $values without also rendering it as manifests. Same pattern
+        # kube/github/runners/application.yaml uses.
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+        # The ExternalSecret that delivers the runner token into arc-runners.
+        # Separate source from the $values ref above because that one carries no
+        # `path` on purpose -- adding one would render this repo's manifests
+        # twice, once per source.
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/gitlab/runners/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: arc-runners
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            # arc-runners already exists and is owned by the ARC applications.
+            # CreateNamespace is deliberately absent so two Applications do not
+            # both claim it.
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

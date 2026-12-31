@@ -1,0 +1,213 @@
+# MC Fabric Server Fleet — managed by Agones
+# Spawns Fabric Minecraft server instances from the itzg/minecraft-server image.
+# One server, no FleetAutoscaler: every pod mounts the same world.
+#
+# Performance mods: c2me, vmp, lithium, ferritecore, servercore
+# Gameplay mods: old-combat-mod (1.8-style combat)
+# Chunk pre-gen: Chunky (run via RCON after first boot)
+# Port: TCP 25565 (Agones Dynamic policy, mapped to host port range 7000-8000)
+apiVersion: agones.dev/v1
+kind: Fleet
+metadata:
+    name: mc-fabric
+    namespace: arc-runners
+    labels:
+        app: mc-gameserver
+        app.kubernetes.io/part-of: mc
+spec:
+    replicas: 1
+    scheduling: Packed
+    strategy:
+        # Recreate does not wait for the old pod to exit either; a template
+        # change goes out with the fleet scaled to 0.
+        type: Recreate
+    template:
+        metadata:
+            labels:
+                app: mc-gameserver
+                app.kubernetes.io/part-of: mc
+        spec:
+            ports:
+                - name: mc
+                  portPolicy: Dynamic
+                  containerPort: 25565
+                  protocol: TCP
+            health:
+                # Fabric + 8 mods + library unpacking takes ~3-4 minutes on cold start
+                initialDelaySeconds: 240
+                periodSeconds: 30
+                failureThreshold: 10
+            template:
+                metadata:
+                    labels:
+                        # Pod-level label so the Velocity backend Service
+                        # can select MC gameserver pods (Agones doesn't
+                        # propagate Fleet template labels to pods).
+                        app: mc-gameserver
+                spec:
+                    imagePullSecrets:
+                        - name: gitlab-registry
+                    # itzg gives the server 60s to save and stop.
+                    terminationGracePeriodSeconds: 120
+                    nodeSelector:
+                        node.kbve.com/type: dedicated-server
+                    # Force-sync FabricProxy-Lite.toml from the Docker image
+                    # onto the PVC on every pod start. itzg's /config/ → /data/config/
+                    # copy is first-boot-only, so any change to the template
+                    # (like flipping hackEarlySend to true for the LuckPerms
+                    # pre-login UUID fix) would otherwise be ignored by existing
+                    # PVCs. This initContainer pulls the template from the same
+                    # image the main container uses and overwrites the PVC copy
+                    # so the Docker template is the single source of truth.
+                    initContainers:
+                        - name: sync-fabricproxy-config
+                          image: registry.gitlab.com/kbve/workspace/mc:1.0.68
+                          command:
+                              - sh
+                              - -c
+                              - |
+                                  set -eu
+                                  mkdir -p /data/config
+                                  cp /config/FabricProxy-Lite.toml /data/config/FabricProxy-Lite.toml
+                                  echo "synced FabricProxy-Lite.toml from image template"
+                          volumeMounts:
+                              - name: mc-data
+                                mountPath: /data
+                    containers:
+                        - name: mc-server
+                          image: registry.gitlab.com/kbve/workspace/mc:1.0.68
+                          env:
+                              - name: TYPE
+                                value: FABRIC
+                              - name: VERSION
+                                value: '1.21.11'
+                              - name: EULA
+                                value: 'TRUE'
+                              - name: MEMORY
+                                value: '3G'
+                              - name: ENABLE_RCON
+                                value: 'true'
+                              - name: RCON_PASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: mc-gameserver-secrets
+                                        key: rcon-password
+                              # Self-hosted Supabase (kilobase) in-cluster
+                              # endpoint. Not a secret — a plain DNS name
+                              # resolving to the Kong API gateway in the
+                              # kilobase namespace, which routes REST
+                              # calls through PostgREST. Keeping this
+                              # next to the service-role key makes the
+                              # mc_auth bridge config locally legible.
+                              - name: SUPABASE_URL
+                                value: 'http://kong.kilobase.svc.cluster.local:8000'
+                              # Service-role JWT projected from
+                              # kilobase/supabase-jwt.service-key via the
+                              # ExternalSecret in supabase-external-secret.yaml.
+                              # Single source of truth lives in the
+                              # kilobase stack; this env ref never copies
+                              # the value into git. optional: true so the
+                              # pod can still boot if the ExternalSecret
+                              # hasn't synced yet — the bevy_supa client
+                              # drops into graceful "treat everyone as
+                              # unlinked" mode on missing credentials.
+                              - name: SUPABASE_SERVICE_ROLE_KEY
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: mc-supabase-credentials
+                                        key: service-role-key
+                                        optional: true
+                              - name: AXUM_KBVE_URL
+                                value: 'http://kbve-wallet-service.kbve.svc.cluster.local:8080'
+                              - name: WALLET_SERVICE_JWT
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: mc-supabase-credentials
+                                        key: service-role-key
+                                        optional: true
+                              - name: MOTD
+                                value: 'KBVE Minecraft Server'
+                              - name: MAX_PLAYERS
+                                value: '50'
+                              - name: DIFFICULTY
+                                value: 'normal'
+                              - name: VIEW_DISTANCE
+                                value: '12'
+                              - name: SIMULATION_DISTANCE
+                                value: '8'
+                              # Velocity proxy handles Mojang auth — backend
+                              # must be offline-mode to accept forwarded sessions.
+                              - name: ONLINE_MODE
+                                value: 'false'
+                              # Allow connections only from the Velocity proxy
+                              # via the cluster network (private addresses).
+                              - name: PREVENT_PROXY_CONNECTIONS
+                                value: 'false'
+                              - name: SERVER_PORT
+                                value: '25565'
+                              # Disable vanilla 1.21.x idle pause — it stops
+                              # the tick loop after 60s with no players,
+                              # which kills Velocity proxy handshakes.
+                              - name: PAUSE_WHEN_EMPTY_SECONDS
+                                value: '0'
+                              # Pinned world seed — canonical KBVE survival seed.
+                              # Source of truth for every environment (prod, dev,
+                              # CI, contributor laptops). Only applies on first
+                              # world generation; existing PVCs must be wiped via
+                              # the map-rotation Job (with level.dat reset) to
+                              # pick up a seed change.
+                              - name: SEED
+                                value: '-4470905440626961808'
+                              # IRC / chat bridge (bevy_chat via JNI). The
+                              # behavior_statetree mod reads these at server
+                              # start and emits world events (player death,
+                              # boss kill, etc.) to #world-events. Unset
+                              # IRC_HOST disables the bridge entirely — the
+                              # mod degrades to a no-op and MC continues to
+                              # work normally. IRC_PASSWORD is intentionally
+                              # omitted for now; ergo's force-nick-equals-account
+                              # lets us reserve the "mc-server" nick on first
+                              # connect, and a sealed secret can be layered in
+                              # later once service-account provisioning is
+                              # formalised.
+                              - name: IRC_HOST
+                                value: 'ergo-irc-service.irc.svc.cluster.local'
+                              - name: IRC_PORT
+                                value: '6667'
+                              - name: IRC_TLS
+                                value: 'false'
+                              - name: IRC_NICK
+                                value: 'mc-server'
+                              - name: IRC_CHANNELS
+                                value: '#world-events'
+                              # HS256 signing key for short-lived player JWTs
+                              # used against the irc-gateway /minechat endpoint.
+                              # Synced into this namespace by the
+                              # mc-chat-jwt-signing-key ExternalSecret from the
+                              # canonical kilobase/mc-chat-jwt source. Marked
+                              # optional so pods still boot cleanly before the
+                              # key has propagated; the Rust minter then
+                              # returns an error that bubbles up as "token
+                              # minting unavailable" in /chat-token output.
+                              - name: MC_CHAT_JWT_SIGNING_KEY
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: mc-chat-jwt-signing-key
+                                        key: MC_CHAT_JWT_SIGNING_KEY
+                                        optional: true
+                          resources:
+                              requests:
+                                  memory: 2Gi
+                                  cpu: '1'
+                              limits:
+                                  memory: 4Gi
+                                  cpu: '2'
+                          volumeMounts:
+                              # Mount entire /data so Fabric libraries, mods,
+                              # and world all persist across restarts
+                              - name: mc-data
+                                mountPath: /data
+                    volumes:
+                        - name: mc-data
+                          persistentVolumeClaim:
+                              claimName: mc-world-data

@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kbve
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/kbve/manifests
+        kbve.com/source-path: 'kube/kbve'
+        kbve.com/manifest-path: 'kube/kbve/manifests'
+        kbve.com/application-file: 'kube/kbve/application.yaml'
+        kbve.com/managed-by: 'argocd'
+        kbve.com/schema-version: 'v1'
+        kbve.com/category: 'application'
+        kbve.com/stack: 'core'
+        argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/kbve/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kbve
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: baseline
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+            - RespectIgnoreDifferences=true
+            - Replace=false

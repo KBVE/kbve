@@ -1,0 +1,5 @@
+# Unset, the branch->sha TTL is timeout.reconciliation, so lengthening the poll
+# also made every normal refresh and webhook resolve main to a stale sha.
+- op: add
+  path: /spec/template/spec/containers/0/args/-
+  value: --revision-cache-expiration=1m

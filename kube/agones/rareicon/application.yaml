@@ -1,0 +1,53 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: agones-rareicon
+    namespace: argocd
+    labels:
+        app.kubernetes.io/part-of: rareicon
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/agones/rareicon/manifests
+        kbve.com/source-path: 'kube/agones/rareicon'
+        kbve.com/manifest-path: 'kube/agones/rareicon/manifests'
+        kbve.com/application-file: 'kube/agones/rareicon/application.yaml'
+        kbve.com/managed-by: 'argocd'
+        kbve.com/schema-version: 'v1'
+        kbve.com/category: 'game-server'
+        kbve.com/stack: 'agones'
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/agones/rareicon/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: rareicon
+    ignoreDifferences:
+        # The FleetAutoscaler owns replicas; syncing them back would fight it.
+        - group: agones.dev
+          kind: Fleet
+          jsonPointers:
+              - /spec/replicas
+    syncPolicy:
+        # On, now that `rareicon-netcode` is sealed into the tree. It was held
+        # until then because the secretKeyRef is required: syncing without it
+        # creates a Fleet whose pods cannot start and an autoscaler that keeps
+        # trying to replace them.
+        #
+        # wss.rareicon.com does not gate this. Until its A record exists the
+        # Certificate sits Pending and that listener serves nothing, but the
+        # Fleet and the datagram lane do not depend on either -- a browser has
+        # nowhere to connect yet, a native client does.
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            # Kept as a safety net, not as ownership: the `rareicon` Namespace
+            # object belongs to the `rareicon` Application, which runs the
+            # website in the same namespace. This only matters if that app has
+            # not synced yet, and ServerSideApply lets the real, labelled
+            # manifest take over when it does.
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - RespectIgnoreDifferences=true

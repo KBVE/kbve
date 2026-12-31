@@ -1,0 +1,26 @@
+# The dashboard lists Kasm workspaces through dashboard-proxy. Scaling stays on
+# /dashboard/kasm/scale (axum-kbve), so this is read only.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: dashboard-proxy-workspaces
+    namespace: kasm
+rules:
+    - apiGroups: ['apps']
+      resources:
+          - deployments
+      verbs: ['get', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: dashboard-proxy-workspaces
+    namespace: kasm
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: dashboard-proxy-workspaces
+subjects:
+    - kind: ServiceAccount
+      name: dashboard-proxy
+      namespace: kbve

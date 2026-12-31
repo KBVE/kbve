@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-agent-worker-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_TOKEN: AgCTGYNWmpYhanNyqK4LTQk6Pgw0FcoN9lBTjJHVBSins+nP4n18Dvlven9+m5RjiIoLJSXBiO+dh5J80xw5pfvY15SvRrN0R5Xa0m7I5vhbGnHkvDJaId5BTjqNJuw+or8XBxc0mhQMaJtezBOGIDeXavVgD8MG3TGczFa29LFGNRuI33I1G43ghg+88DrWyqj41B3VmVm1wLx08RsghKwBlVmyR4iGgdsCW+HD3S/fZPjR8i6faQ6JOPmcUfTVrolLDqWqHLEAoJGvmKlutwMLotChfsAwL2qnnFga60nsxevoqgiGQpg53yhyZp2lIzyH9x/7tsmiDvIa7CZNh5JCGeRUB3WK5jutYEAhPhUSd/uO5qc4PE1Uk7c8jZHFqSsfUKt5CY7gp5aNtVGQASpMk1e9TJK6BCBaWcZNxOzZamU8d6R1DoeiQcQmYIAM4RZudMYb7QNz0qWctHQD1ArCZKRrym+ENyzRzKpxQ5heixJnSq3FF6hiGz7mI1mREJRHVF391kViJUh1TcgAkR+fVuneV2bDg79EemhchC5dpyFSogXFT4ez/tWyL7IMJGJm+wPCzx5hsTpQPzqxh3JZP8OrfoqXGCMtEjLMcbZGt+ZBKLQWrSoPIANc+7Xz5OhjOb0v4YzbPRfyN+uVcg9mR+N2v0AyPRdZDP2+FNBuZRkQdpb7M1FypetxbXPypu9QspvvlHWKNgtZAeA/gREZ5nyJTFdZ5f3xE0bSl8lFUFt5dgef2ElTqBODTbBfr0jP7wZv38mzHA7p5qesPQ==
+  template:
+    metadata:
+      name: gitlab-agent-worker-token
+      namespace: gitlab-system

@@ -1,0 +1,39 @@
+apiVersion: v1
+# The forwarders are the point of this app: not /etc/resolv.conf, which is
+# Talos host DNS, the resolver that wedged on 2026-10-04 and took every
+# image pull with it.
+data:
+    Corefile: |
+        .:53 {
+            errors
+            health {
+                lameduck 5s
+            }
+            ready
+            log . {
+                class error
+            }
+            prometheus :9153
+
+            kubernetes cluster.local in-addr.arpa ip6.arpa {
+                pods insecure
+                fallthrough in-addr.arpa ip6.arpa
+                ttl 30
+            }
+            forward . 1.1.1.1 8.8.8.8 {
+               max_concurrent 1000
+            }
+            cache 30 {
+               disable success cluster.local
+               disable denial cluster.local
+            }
+            loop
+            reload
+            loadbalance
+        }
+kind: ConfigMap
+metadata:
+    name: coredns
+    namespace: kube-system
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false

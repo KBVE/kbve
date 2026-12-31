@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-registry
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    .dockerconfigjson: AgCuwcCze4ga/bJFkkiRWH1l0deRLi46g+/qfljPVqTVwfT+dXM/lZb3i5TuJytKkB68lKJIDnF349XF8f0AhgmUGb8oSU5Fkpj2hYcdJaiBDqb3JJpASF5CVbcF1nl3wBIbclsR3R5RPG7wcw3510motELgcs+fso+a8okXtoyrkVkaIh0EOKq35Fdn8Qmv9ecCt0hFgxcV5lBC17vLno6TZJmS0/mackf5EWz/L00JuQBA+WtQnxXAif/kVFvkTVqC5wjkMH/vh1XaZFAwFuUChVEsZ+XN4EitLVEsTNeD/gsIbmwBiDKVE2ipoTSjmrKxiESO0oOcr5cA4SXzA1K24X5Jem4Iq4iPxZ9tiOcSEd2EpJaFsSzQDSRuiUrEW1eHh+Bsuv+sa3+gx2VVilcM0UQnByGgkIcRd3OGo787NoARviLPHQ9V2UDM8iDtYGEIWqan94f208NJOnqfr0ilIj6QCgYnI4p4KlErpvx5VoTGjaKk3AY44L8RBi2dDzaa9qiWuwuiZ30+U8dvxlSnjzeFWN6PAPu8Uy1N+kzHProN7lyTh4xbLNdFnlO6l0g+C33fAZIFDanFVZKt14Q56jVeqwaGRTx2n8jkwe/WzqMxiGuHEqZOqYP/g6ox+LkWxtdgtbCBsCo1t3+oG4uzbQFuGLl017joow1sVRfPLUfMEI4uVEvbryM4QFc/vBSYxLHjoipIVuFKFfCFyAJ1hfBNsuBlw/XdDemf2mHJTzmA4rj8zyQgKH9MTuuOdJBcrZafetqgaVaqohEcThsUWRMBeLTvAi8oH96x2KWopiL8METKay8jgSUGc55o6nkI7IpChvVtYUSYuBFH9yNXLwniLNVM7v4ojfnZFrx7JN44EQzi5wGs/h89kVZEw5UhCdpbqFFeDdu7eMeRoYUIMmaYEsIglRoQPV1gTCUThOD4OedBSqc96nd1E45cuAE4oXErOXM=
+  template:
+    metadata:
+      name: gitlab-registry
+      namespace: gitlab-system
+    type: kubernetes.io/dockerconfigjson

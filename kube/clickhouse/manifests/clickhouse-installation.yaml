@@ -1,0 +1,75 @@
+apiVersion: clickhouse.altinity.com/v1
+kind: ClickHouseInstallation
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: clickhouse-cluster
+    namespace: clickhouse
+spec:
+    configuration:
+        users:
+            admin/password_sha256_hex: 'c0cf946ad8414c46a5977371703b1ed1bcaaddeb477355ba66f9572b4d28226d'
+            # Pods only: the admin hash sits in git, so the network is the lock.
+            admin/networks/ip:
+                - '10.244.0.0/16'
+                - '127.0.0.1'
+                - '::1'
+            admin/profile: 'default'
+            admin/access_management: 1
+        # Top-level ZooKeeper configuration - references the keeper service
+        zookeeper:
+            nodes:
+                - host: keeper-clickhouse-keeper.clickhouse.svc.cluster.local
+                  port: 2181
+        clusters:
+            - name: cluster
+              layout:
+                  shardsCount: 1
+                  replicasCount: 1
+    defaults:
+        templates:
+            dataVolumeClaimTemplate: data-storage
+            logVolumeClaimTemplate: log-storage
+            podTemplate: clickhouse-with-postgres
+    templates:
+        podTemplates:
+            - name: clickhouse-with-postgres
+              spec:
+                  containers:
+                      - name: clickhouse
+                        image: clickhouse/clickhouse-server:26.8.72.6
+                        # Unset, the pod is BestEffort and CI jobs starve it of CPU: a week peaks at
+                        # 1.4 cores and 3.5Gi. No limit, since the server sizes its caches from one.
+                        resources:
+                            requests:
+                                cpu: '1'
+                                memory: 4Gi
+                      # Named so the operator keeps it rather than injecting its own
+                      # sidecar, which floats on ubi8/ubi-minimal:latest.
+                      - name: clickhouse-log
+                        image: registry.access.redhat.com/ubi8/ubi-minimal:8.10-1791896186@sha256:8de6d48ae7b421bca02fc402543eb69b2acb3dcadf18c0287d509eeea08f6fb2
+                        command:
+                            - /bin/sh
+                            - -c
+                            - --
+                        args:
+                            - while true; do sleep 30; done;
+        volumeClaimTemplates:
+            - name: data-storage
+              reclaimPolicy: Retain
+              spec:
+                  accessModes:
+                      - ReadWriteOnce
+                  resources:
+                      requests:
+                          storage: 50Gi
+                  storageClassName: longhorn-sdb
+            - name: log-storage
+              reclaimPolicy: Retain
+              spec:
+                  accessModes:
+                      - ReadWriteOnce
+                  resources:
+                      requests:
+                          storage: 10Gi
+                  storageClassName: longhorn-sdb

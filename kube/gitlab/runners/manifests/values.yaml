@@ -1,0 +1,278 @@
+# GitLab Runner — kubernetes executor, one manager for gitlab.com/kbve/workspace.
+#
+# The manager runs in `arc-runners`; the job pods it starts run in `gitlab-ci`
+# (runners.jobNamespace), which enforces baseline Pod Security. arc-runners is
+# privileged for buildkitd, and a manager that could create pods
+# there could hand a job the node. With jobNamespace set the chart writes the
+# manager's Role into gitlab-ci and leaves it nothing in arc-runners.
+
+gitlabUrl: https://gitlab.com/
+
+# The runner authentication token (glrt-) comes from a SealedSecret rather than
+# from `runnerToken` here, because this file is in git in plaintext. The chart
+# projects `runner-registration-token` and `runner-token` out of whatever secret
+# this names, and a projected volume fails the pod when a listed key is absent,
+# so the sealed secret must carry BOTH keys -- the registration one empty.
+runners:
+    secret: gitlab-runner-token
+    jobNamespace: gitlab-ci
+
+    # Evaluated through `tpl`, so Helm values interpolate. This is the config
+    # the chart merges into config.toml; `concurrent` and `checkInterval` stay
+    # as chart values above it (that only changes if configOverride is used).
+    config: |
+        [[runners]]
+          name = "kbve-workspace-k8s"
+          executor = "kubernetes"
+
+          # Jobs talk to the buildkitd that ARC already runs, instead of this
+          # runner bringing its own dind. That means no privileged pod in the
+          # GitLab lane at all, and image layers land in a cache the GitHub
+          # side has already warmed.
+          environment = [
+            "BUILDKIT_HOST=tcp://buildkitd.buildkit.svc.cluster.local:1234",
+            "FF_USE_ADVANCED_POD_SPEC_CONFIGURATION=true",
+          ]
+
+          # How many job requests this runner polls for at once. The default of
+          # 1 means a single long-poll in flight, so with `concurrent = 14` the
+          # runner can hold six builds but only ever asks for one at a time --
+          # each additional job waits out GitLab's long-polling timeout before
+          # it is even offered. The runner logs this as a request bottleneck on
+          # every config reload. Matched to `concurrent` so the poll depth is
+          # not the thing that limits throughput.
+          request_concurrency = 14
+
+          [runners.kubernetes]
+            namespace = "{{ .Values.runners.jobNamespace }}"
+            image = "alpine:3.22"
+            privileged = false
+            allow_privilege_escalation = false
+
+            # Not the manager's account. That one can read every secret in
+            # gitlab-ci and start any pod there, so a job holding its token
+            # held every other job. No job on this runner talks to the API
+            # (schemas/sql/ci.yml is the one that does, and it runs on
+            # runners-deploy), so the job account has no bindings and no
+            # token, and a job cannot name another.
+            service_account = "gitlab-ci-job"
+            service_account_overwrite_allowed = ""
+            automount_service_account_token = false
+
+            # Lets a job pod pull private images from this project's registry.
+            #
+            # The executor pulls a job's `image:` and every entry in its
+            # `services:` through the pod spec, before any script runs, so
+            # CI_JOB_TOKEN cannot authenticate it -- that variable only exists
+            # once the job has started. Without this, a job whose service is an
+            # image this pipeline published fails at pull with a 401, which
+            # reads as the image not existing.
+            #
+            # Delivered into gitlab-ci by manifests/job-externalsecrets.yaml,
+            # out of the gitlab-system hub.
+            image_pull_secrets = ["gitlab-registry"]
+
+            # Requests stay small so a queued job reserves nothing the game
+            # servers and databases on the node need; limits are only a burst
+            # ceiling, and under contention
+            # CPU is shared by request. A job that compiles in its own pod raises
+            # its ceiling with KUBERNETES_CPU_LIMIT / KUBERNETES_MEMORY_LIMIT, up
+            # to the overwrite caps -- cargo sizes -j from the cgroup quota, so a
+            # 4-CPU pod is a 4-job build whatever the node has.
+            cpu_request = "500m"
+            cpu_limit = "4"
+            cpu_limit_overwrite_max_allowed = "16"
+            memory_request = "1Gi"
+            memory_limit = "16Gi"
+            memory_limit_overwrite_max_allowed = "96Gi"
+            helper_cpu_request = "100m"
+            helper_memory_request = "128Mi"
+
+            # A cold node pulling the rust toolchain image takes a while; the
+            # 180s default fails the job before the pull finishes.
+            poll_timeout = 600
+
+            # Cargo's registry and sccache for the .rust-check jobs, which
+            # otherwise compile the workspace from nothing in every pod. RWO is
+            # enough on a single node. Every job pod mounts it, since the
+            # executor has no per-job volumes.
+            [[runners.kubernetes.volumes.pvc]]
+              name = "gitlab-rust-cache"
+              mount_path = "/rust-cache"
+
+            # The checkout and cargo's target/ in RAM rather than on sda, the
+            # disk etcd shares: CI wrote ~1.1TB a day there and its bursts stalled
+            # etcd up to a second. Named `repo` to replace the
+            # executor's own build volume. tmpfs is charged to the job's memory
+            # limit, which is why the limits above leave room for target/.
+            [[runners.kubernetes.volumes.empty_dir]]
+              name = "repo"
+              mount_path = "/builds"
+              medium = "Memory"
+              size_limit = "64Gi"
+
+            # What jobs write outside the checkout, in RAM for the same reason:
+            # apt's package lists, pnpm's metadata, Playwright's browsers and
+            # `cargo install` builds. Not /root/.cache whole: base-builder bakes
+            # corepack's pnpm into it.
+            [[runners.kubernetes.volumes.empty_dir]]
+              name = "tmp"
+              mount_path = "/tmp"
+              medium = "Memory"
+              size_limit = "32Gi"
+            [[runners.kubernetes.volumes.empty_dir]]
+              name = "apt-lists"
+              mount_path = "/var/lib/apt/lists"
+              medium = "Memory"
+              size_limit = "1Gi"
+            [[runners.kubernetes.volumes.empty_dir]]
+              name = "pnpm-cache"
+              mount_path = "/root/.cache/pnpm"
+              medium = "Memory"
+              size_limit = "4Gi"
+            [[runners.kubernetes.volumes.empty_dir]]
+              name = "playwright-cache"
+              mount_path = "/root/.cache/ms-playwright"
+              medium = "Memory"
+              size_limit = "4Gi"
+
+          # What a job pod's resolver does with a name like `gitlab.com`.
+          #
+          # Kubernetes writes ndots:5, so every name with fewer than five dots
+          # is tried against the search list first: gitlab.com.gitlab-ci.svc.
+          # cluster.local, then .svc.cluster.local, then .cluster.local, and
+          # only then gitlab.com. Four NXDOMAINs per external name, on every
+          # clone, pull and curl in every job. ndots:1 asks for the name that
+          # was written.
+          #
+          # timeout and attempts are the other half. The default is a 5s wait
+          # retried twice, and the job images here are alpine, whose musl
+          # resolver fires A and AAAA together and waits on both -- so a
+          # dropped UDP reply parks the whole lookup. On 2026-09-26 that came
+          # back as `Resolving timed out after 300079 milliseconds`: git sat on
+          # a dead resolver for five minutes, the clone failed, and the release
+          # it was carrying never built. Failing in ~6s instead is what makes
+          # GET_SOURCES_ATTEMPTS worth setting.
+          [[runners.kubernetes.pod_spec]]
+            name = "dns-resolver-options"
+            patch_type = "strategic"
+            patch = '''
+        dnsConfig:
+          options:
+            - name: ndots
+              value: "1"
+            - name: timeout
+              value: "2"
+            - name: attempts
+              value: "3"
+        '''
+
+          # Repository write access for the job that commits a manifest back
+          # after an image publishes. Delivered into gitlab-ci by
+          # manifests/job-externalsecrets.yaml, so the value is held
+          # once in gitlab-system rather than in GitLab's CI variable store.
+          #
+          # Understand the scope this buys. A protected CI variable is scoped by
+          # branch; this is scoped by runner. config.toml is runner-wide and the
+          # kubernetes executor has no per-job secret injection, so EVERY job
+          # pod started here carries GITLAB_PUSH_TOKEN, on every branch, not
+          # just the job that needs it. Narrowing it further means a second
+          # runner with its own config, which is the move if this ever holds a
+          # credential worth more than a commit to this repo.
+          #
+          # The patch body sits at the block scalar's base indent so that it is
+          # flush left inside the TOML string -- the executor parses it as a
+          # standalone YAML document, and a stray indent there is a parse error
+          # that surfaces as every job pod failing to create.
+          #
+          # `optional` so that a job pod still starts when the ExternalSecret has
+          # not synced yet -- without it an ESO hiccup wedges every pipeline,
+          # including the ones that never touch this token.
+          [[runners.kubernetes.pod_spec]]
+            name = "gitlab-push-token"
+            patch_type = "strategic"
+            patch = '''
+        containers:
+          - name: build
+            envFrom:
+              - secretRef:
+                  name: gitlab-push-token
+                  optional: true
+              - secretRef:
+                  name: gitlab-api-read-token
+                  optional: true
+        '''
+
+          [runners.kubernetes.pod_labels]
+            "kbve.com/category" = "ci-cd"
+            "kbve.com/stack" = "gitlab-ci"
+            "kbve.com/managed-by" = "argocd"
+
+    # No distributed cache. GitLab's kubernetes executor wants S3 for one, and
+    # there is no object store here to point it at -- the Rust jobs use the
+    # gitlab-rust-cache PVC above instead, and buildkitd's own cache covers
+    # container builds.
+    cache: {}
+
+# Maximum job pods in flight across this manager. A job requests 0.6 CPU and
+# ~1.1Gi against a 64-core node; with ten running, its p95 was 47 busy cores
+# (2026-12-26). The limit is etcd, which shares their disk: go back to ten if
+# apiserver-to-etcd update p99 passes a second while the slots are full. The
+# buildkit jobs serialise on their resource_group whatever this is.
+concurrent: 14
+checkInterval: 3
+
+# Off on purpose. With a glrt- authentication token the runner object is created
+# once at gitlab.com -- here, by kube/gitlab/system/seal.sh -- and the token
+# identifies it. Unregistering on pod shutdown deletes that runner upstream, and
+# every restart would then need a freshly minted token and a resealed secret.
+unregisterRunners: false
+
+# A job that is mid-build when the manager is drained gets an hour to finish
+# rather than being killed. Matches the chart default; stated here because the
+# value is the difference between a rolling chart upgrade being invisible and it
+# failing every in-flight pipeline.
+terminationGracePeriodSeconds: 3600
+
+# The kubernetes executor drives job pods through the API server, so the manager
+# needs its own Role. These are the verbs the executor actually uses; the chart
+# ships `rules: []`, which grants nothing and leaves every job stuck at pod
+# creation.
+rbac:
+    create: true
+    clusterWideAccess: false
+    rules:
+        - resources: ['pods', 'pods/attach', 'secrets', 'configmaps']
+          verbs: ['get', 'list', 'watch', 'create', 'patch', 'update', 'delete']
+        - resources: ['pods/exec']
+          verbs: ['create', 'patch', 'delete']
+        - resources: ['pods/log']
+          verbs: ['get', 'list']
+        - resources: ['events']
+          verbs: ['list', 'watch']
+        - resources: ['serviceaccounts']
+          verbs: ['get', 'list', 'watch']
+
+serviceAccount:
+    create: true
+    name: gitlab-runner
+
+# The manager pod itself only polls and shuffles API calls; the work happens in
+# the job pods it creates.
+resources:
+    requests:
+        cpu: 100m
+        memory: 128Mi
+    limits:
+        cpu: '1'
+        memory: 512Mi
+
+podLabels:
+    kbve.com/category: ci-cd
+    kbve.com/stack: gitlab-ci
+    kbve.com/managed-by: argocd
+
+# Off until there is a ServiceMonitor to scrape it. Turning this on without one
+# just opens a port nothing reads.
+metrics:
+    enabled: false

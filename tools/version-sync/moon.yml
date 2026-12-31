@@ -101,10 +101,8 @@ tasks:
     # each project doc declares. Reads files and runs nothing, like
     # check-drift; fails naming the project and what drifted.
     #
-    # Not part of `check`. The docs name manifests under kube/ and version files
-    # under services/ and apps/ that are not all in this repository, so on this
-    # tree it would fail once for each of them. Without kube/ it says so and
-    # stops; the GitLab job version-sync-check-manifests ran it where they are.
+    # Not part of `check` until the games its docs name have all moved here;
+    # test-check-manifests.sh lists the ones it waits for.
     check-manifests:
         script: >-
             [ -d kube ] || { echo 'check-manifests: no kube/ in this tree, so the manifests the project docs point at are not here to compare'; exit 0; };

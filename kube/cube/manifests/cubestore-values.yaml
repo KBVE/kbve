@@ -1,0 +1,50 @@
+# Cube Store — pre-aggregation engine (gadsme/cubestore).
+# Pinned past the chart's appVersion (1.5.3): the 1.5 line never got a node
+# with the CVE-2026-111497 fix. Cube and Cube Store move together.
+
+config:
+    logLevel: "error"
+
+# statsd-prometheus-exporter sidecar crashloops without a configured metrics
+# UDP port; we don't collect Cube Store statsd metrics yet, so disable it.
+exporter:
+    enabled: false
+
+# Shared metadata + datasets volume (router + workers mount it, RWX).
+remoteDir:
+    persistence:
+        resourcePolicy: keep
+        size: 10Gi
+        accessModes:
+            - ReadWriteMany
+        storageClass: longhorn-sdb
+
+router:
+    httpPort: 3030
+    metaPort: 9999
+    # Expose the MySQL-protocol port so the Cube API can connect to the router.
+    mysqlPort: 3306
+    resources:
+        requests:
+            cpu: 200m
+            memory: 512Mi
+        limits:
+            cpu: "1"
+            memory: 1Gi
+
+workers:
+    workersCount: 1
+    # The chart defaults this init container to busybox:latest.
+    initRouter:
+        image:
+            tag: "1.38.0"
+    resources:
+        requests:
+            cpu: 200m
+            memory: 512Mi
+        limits:
+            cpu: "1"
+            memory: 2Gi
+
+image:
+    tag: v1.6.76

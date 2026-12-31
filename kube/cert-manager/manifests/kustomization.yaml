@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+    - sealed-cloudflare-secrets.yaml
+    - https://github.com/cert-manager/cert-manager/releases/download/v1.21.4/cert-manager.yaml
+    - cluster-issuer.yaml
+    - letsencrypt-dns-issuer.yaml
+    - kbve-cloudflare-rbac.yaml
+    - servicemonitor.yaml
+
+patches:
+    - target:
+          kind: Deployment
+          name: cert-manager
+          namespace: cert-manager
+      patch: |
+          - op: add
+            path: /spec/template/spec/containers/0/args/-
+            value: '--feature-gates=ExperimentalGatewayAPISupport=true'
+          - op: add
+            path: /spec/template/spec/containers/0/args/-
+            value: '--enable-gateway-api'
+          - op: add
+            path: /spec/template/spec/containers/0/args/-
+            value: '--enable-certificate-owner-ref'
+    - patch: |
+          apiVersion: v1
+          kind: Namespace
+          metadata:
+              name: cert-manager
+              labels:
+                  pod-security.kubernetes.io/enforce: restricted
+                  pod-security.kubernetes.io/audit: restricted
+                  pod-security.kubernetes.io/warn: restricted

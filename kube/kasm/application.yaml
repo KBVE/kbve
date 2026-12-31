@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kasm
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/kasm/manifests
+        kbve.com/source-path: kube/kasm
+        kbve.com/manifest-path: kube/kasm/manifests
+        kbve.com/application-file: kube/kasm/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/kasm/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kasm
+    ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+              - /spec/replicas
+        - group: ''
+          kind: Secret
+          name: kasm-vnc-pw
+          jsonPointers:
+              - /data/password
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            - CreateNamespace=true
+            - RespectIgnoreDifferences=true

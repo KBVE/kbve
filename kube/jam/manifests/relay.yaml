@@ -1,0 +1,88 @@
+# The multiplayer relay of kbve/thatgamecompany (crates/jam_relay). Rooms live in
+# its memory: never more than one replica, and Recreate so two never overlap.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: jam-relay
+    namespace: jam
+    labels:
+        app: jam-relay
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: jam-relay
+    template:
+        metadata:
+            labels:
+                app: jam-relay
+        spec:
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 5
+            imagePullSecrets:
+                - name: jam-registry
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65532
+                runAsGroup: 65532
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: relay
+                  image: registry.gitlab.com/kbve/thatgamecompany/relay:0.1.1
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - name: http
+                        containerPort: 8787
+                        protocol: TCP
+                  livenessProbe:
+                      tcpSocket:
+                          port: http
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  readinessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: http
+                      periodSeconds: 5
+                      timeoutSeconds: 3
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: jam-relay
+    namespace: jam
+    labels:
+        app: jam-relay
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: jam-relay
+    ports:
+        - name: http
+          port: 8787
+          targetPort: http
+          protocol: TCP

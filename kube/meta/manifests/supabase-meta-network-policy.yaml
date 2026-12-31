@@ -1,0 +1,48 @@
+# meta has no auth of its own and /query runs any SQL as supabase_admin, so
+# reaching port 8080 is the same as holding the superuser password. Only Studio
+# may connect; host stays for kubelet probes. Outbound, it needs the database
+# and DNS and nothing else.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: supabase-meta
+    namespace: kilobase
+    labels:
+        app: supabase-meta
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: supabase-meta
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    app: supabase-studio
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+        - fromEntities:
+              - host
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+    egress:
+        - toEndpoints:
+              - matchLabels:
+                    cnpg.io/cluster: supabase-cluster
+          toPorts:
+              - ports:
+                    - port: '5432'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+          toPorts:
+              - ports:
+                    - port: '53'
+                      protocol: UDP
+                    - port: '53'
+                      protocol: TCP

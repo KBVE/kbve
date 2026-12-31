@@ -1,0 +1,92 @@
+# `met triage`: keeps one GitLab issue per client error fingerprint, reading the
+# last day's error groups straight from ClickHouse, and per pod-log error
+# signature when TRIAGE_LOGS is on (dry prints only). It also keeps one issue per
+# GitLab pipeline schedule that is refused, fails in a job, stops producing or is paused, and one
+# per backup target with a firing BackupTargetOverdue alert. Same image, ClickHouse
+# wiring and pod hardening as metrics-deployment.yaml; it only reads.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: metrics-triage
+    namespace: kbve
+    labels:
+        app: metrics-triage
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    suspend: false
+    schedule: '17 * * * *'
+    concurrencyPolicy: Forbid
+    startingDeadlineSeconds: 600
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 3
+    jobTemplate:
+        spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 600
+            ttlSecondsAfterFinished: 86400
+            template:
+                metadata:
+                    labels:
+                        app: metrics-triage
+                spec:
+                    restartPolicy: Never
+                    imagePullSecrets:
+                        - name: gitlab-registry
+                    automountServiceAccountToken: false
+                    securityContext:
+                        runAsNonRoot: true
+                        runAsUser: 10001
+                        runAsGroup: 10001
+                        fsGroup: 10001
+                        seccompProfile:
+                            type: RuntimeDefault
+                    containers:
+                        - name: triage
+                          image: registry.gitlab.com/kbve/workspace/metrics:0.2.15
+                          imagePullPolicy: Always
+                          args: ['triage']
+                          env:
+                              - name: RUST_LOG
+                                value: met=info
+                              - name: CLICKHOUSE_DATABASE
+                                value: telemetry
+                              - name: METRICS_ERRORS_TABLE
+                                value: errors_distributed
+                              - name: CLICKHOUSE_ENDPOINT
+                                value: http://clickhouse-clickhouse-cluster.clickhouse.svc.cluster.local:8123
+                              - name: CLICKHOUSE_USERNAME
+                                value: kbve_ingest
+                              - name: CLICKHOUSE_PASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: clickhouse-credentials
+                                        key: password
+                              - name: TRIAGE_LOGS
+                                value: "on"
+                              - name: GITLAB_TOKEN
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: metrics-triage-gitlab
+                                        key: token
+                          resources:
+                              requests:
+                                  memory: 32Mi
+                                  cpu: 10m
+                              limits:
+                                  memory: 128Mi
+                                  cpu: 200m
+                          securityContext:
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop:
+                                      - ALL
+                          volumeMounts:
+                              - name: tmp
+                                mountPath: /tmp
+                    volumes:
+                        - name: tmp
+                          emptyDir:
+                              sizeLimit: 32Mi

@@ -1,0 +1,15 @@
+# longhorn-primary with Retain, for claims a prune must not cost.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    name: longhorn-retain
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+parameters:
+    numberOfReplicas: '1'
+    dataLocality: disabled
+    staleReplicaTimeout: '30'
+    fsType: ext4
+    diskSelector: primary

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-schedules-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_SCHEDULES_TOKEN: AgBc/mJS2R4CledDcmw7k+HGiN3uyXB2Ny5DaUGARXqnvirrcpi8RnVDO5qVx4APO6Dey7XOtESFZbfk17mBEGQXrVp/jwg9axVfVUM7gqDrA4IO90pnhaOzWQsscm0nquAmRAmsagQmxbi/Wkc970NVpb3i47QS7FAIVCtODiRZRo2RiMxfhTJK/GmVXxMj28JSF0tyLgjnTghs63PQu/j2lWq/Kscqb60svLaUrqouVZcV4vw6eewly2y8QxkrFx0ekcSZqx7geQIfqh6kgnDDXXO0pUMplpZNj0UiNnrp/ZzzwXp5KJwDT7Uc5y9ApDxO1qXI9QVZCaA9d4arRyo0rqQgkQqwgkb59geZNjlL8NSOyEwUA0VfYc6+vPPj9atAkOCTvR44qNZn9A3ZkpaPI1ht0zuV/pdL5oIaUIl1wHOQeAACNucWDKHf4osFrf5zgaDinVzHJHa4BZKphPAY1nP+PBPVh6nTXbiQv9grxRuRYQeess6cmcpHvMwcUSk30FhGAqoR3QePFV0udxDEvcmBlaHjoDOH6TRKk0K2e7e+mkLMHkooVAdZdgSR3Znhser4HBpmXVZQHtj+GHkPoA6PnIo+AvAUEmNYlimBsTj0qgFRnMVdzcor8AsIzCB2EfeC5mDTcp/Jq2mtWrjgh89TCjWW7ncIcYXN3JsVXb3wKTnF8G9aTiAF7SFe4lKIF5AaVAmqVRh099YkCVQwK7lQ4bnbfQ3GWDHl1gH/oZXWgUtF0itCsqwrPM+flbwMCmP/vN3lLjrl1/HMAg==
+  template:
+    metadata:
+      name: gitlab-schedules-token
+      namespace: gitlab-system

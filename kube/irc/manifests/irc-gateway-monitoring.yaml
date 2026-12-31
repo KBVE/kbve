@@ -1,0 +1,53 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: irc-gateway
+    namespace: irc
+    labels:
+        app: irc-gateway
+        release: monitoring
+spec:
+    selector:
+        matchLabels:
+            app: irc-gateway
+    endpoints:
+        - port: http
+          interval: 30s
+          path: /metrics
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: irc-gateway
+    namespace: irc
+    labels:
+        app: irc-gateway
+        release: monitoring
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: irc-gateway.filter
+          rules:
+              - alert: ChatWordFilterNotLoaded
+                annotations:
+                    summary: 'A chat gateway is running without its word blocklist'
+                    description: |
+                        {{ $labels.pod }} has not loaded chat:filter:words from Valkey,
+                        so it relays every word. Check the valkey pod and the discordsh
+                        bot's blocklist mirror.
+                expr: irc_gateway_blocklist_loaded{namespace="irc"} == 0
+                for: 5m
+                labels:
+                    severity: warning
+              - alert: ChatWordFilterEmpty
+                annotations:
+                    summary: 'The chat word blocklist loaded with no words'
+                    description: |
+                        {{ $labels.pod }} loaded an empty blocklist. The banlist
+                        mirror may be writing an empty array.
+                expr: irc_gateway_blocklist_loaded{namespace="irc"} == 1 and irc_gateway_blocklist_words{namespace="irc"} == 0
+                for: 15m
+                labels:
+                    severity: warning

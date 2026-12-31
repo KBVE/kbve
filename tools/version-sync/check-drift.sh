@@ -61,7 +61,7 @@ deno_ci=$(sed -n 's#.*denoland/deno:alpine-\([0-9.]*\).*#\1#p' services/function
 kubectl_img=$(sed -n 's/^ARG KUBECTL_VERSION=\([0-9.]*\).*/\1/p' services/kubectl/Dockerfile 2>/dev/null | head -1)
 
 # This repository holds a subset of the tree these pins were first written for:
-# no kube/, no .gitlab/, and .prototools does not pin the cluster's own tools. A
+# no .gitlab/. A
 # claim whose other half is not here is named and left out rather than failed. A
 # claim whose files are here but cannot be read still fails, above.
 absent() { printf 'n/a   %-5s %s\n' "$1" "$2"; }

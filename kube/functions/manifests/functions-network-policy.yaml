@@ -1,0 +1,24 @@
+# Only the gateway fronts the edge runtime, so the apikey check cannot be
+# stepped around.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: functions
+    namespace: kilobase
+    labels:
+        app: functions
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: functions
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+          toPorts:
+              - ports:
+                    - port: '9000'
+                      protocol: TCP
+        - fromEntities:
+              - host

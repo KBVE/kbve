@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: rareicon-steam
+  namespace: kilobase
+spec:
+  encryptedData:
+    web-api-key: AgArltngBXm6v886/N/sP2BsrTapB8SPtrCAO2vd2VNPS/xoi/s3Vqa72AGBn0txwzjrElUheA0j1SKUF4u24GjXnF6UFcljhr8tISLCOgC2OiuC71C9Jjjt/F7ZMdJZ0PPRiFQKZ1DmdvlM9dYdu3dhZCDHekjGI6JsuVZj5ScYFAJ9em28wzbDTg5I+uQxIObCHl2NN8rYM0WM7s2u9qmtrijGpyy7oUvGxEVeLOmaPTdaZzZnnBgaxE/K9nQ/11Ou+2PEZOtmsjTAXdJmLfgx5fqtzl4QNAW4mHjimL3WqRa8G4DjqPAEMiF7x7W0QVwQ6W/KLFSz4RqB0mKplqOv2Ff4Hghf7+R2ZcIWt7+IIhFlx+V9kFTo3wo9PPGKuFzJS+QOLFwy6hL0PLp3pUMfx7W4WpDa12FzdgZdKKs/AO2VB+H0E7KWrAa1DXK18pdM9G8IHVHSt+587mznhwJWE/oPw0xlZtgzy22dHbXjB8Aq4ieI35F/SFyFYfEdfx9/44KW2WM3vwyTUWHf24OiPiRCojPZtR6TxYaZDSle/lJh2tQ+TxB7lo/OZBS/1czyDmqLL2NRDwXc/j9qecIYWH37rFxtsqkoPPxlqJuIzQSvMgp9+HvZGLtM0jrjeQE69AbqfbPB1PmYUp7VoJ0zu1VqiymFCph0cAcI2FRKJCBSuw6lcKxhMAGFR3JuOorDKHS4H//S8213BaFZGqXzzv4WnrsutT8L/1meT6gqGw==
+  template:
+    metadata:
+      name: rareicon-steam
+      namespace: kilobase

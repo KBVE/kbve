@@ -1,0 +1,138 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: firecracker-ctl
+    namespace: firecracker
+    labels:
+        app: firecracker-ctl
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: firecracker-ctl
+    template:
+        metadata:
+            labels:
+                app: firecracker-ctl
+        spec:
+            nodeSelector:
+                kvm: 'true'
+            automountServiceAccountToken: false
+            initContainers:
+                - name: wait-rootfs
+                  image: busybox:1.38
+                  command:
+                      - /bin/sh
+                      - -c
+                      - "for i in $(seq 1 60); do\n  if [ -f /var/lib/firecracker/rootfs/vmlinux\
+                        \ ] && \\\n     [ -f /var/lib/firecracker/rootfs/alpine-minimal.ext4 ];\
+                        \ then\n    echo \"rootfs ready after ${i}s\"\n    exit 0\n  fi\n  echo\
+                        \ \"waiting for rootfs init job... ${i}/60\"\n  sleep 2\ndone\necho \"rootfs\
+                        \ not ready after 120s, proceeding anyway\"\nexit 0\n"
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 10001
+                      runAsGroup: 10001
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                      seccompProfile:
+                          type: RuntimeDefault
+                  volumeMounts:
+                      - name: rootfs-cache
+                        mountPath: /var/lib/firecracker/rootfs
+                        readOnly: true
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          cpu: 100m
+                          memory: 32Mi
+            # Named before the image moves, and harmless until it does: a pull
+            # secret that does not match the registry in use is ignored, and
+            # ghcr.io is pulled anonymously. Landing it first means the
+            # credential is in place when the image line changes.
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: firecracker-ctl
+                  image: registry.gitlab.com/kbve/workspace/firecracker-ctl:0.1.52
+                  ports:
+                      - containerPort: 9001
+                        name: api
+                        protocol: TCP
+                  resources:
+                      requests:
+                          cpu: 250m
+                          memory: 512Mi
+                          devices.kubevirt.io/kvm: '1'
+                      limits:
+                          cpu: '2'
+                          memory: 2Gi
+                          devices.kubevirt.io/kvm: '1'
+                  env:
+                      - name: FC_USE_JAILER
+                        value: 'true'
+                      - name: FC_JAILER_UID
+                        value: '10001'
+                      - name: FC_JAILER_GID
+                        value: '10001'
+                      - name: RUST_LOG
+                        value: 'info,tower_http=warn'
+                  securityContext:
+                      # The jailer cannot change uid, so this is FC_JAILER_UID too.
+                      runAsNonRoot: true
+                      runAsUser: 10001
+                      runAsGroup: 10001
+                      # The process starts with no capabilities and can gain only
+                      # the image's file capabilities, which exec grants solely when
+                      # escalation is allowed. The image has no setuid binaries.
+                      allowPrivilegeEscalation: true
+                      seccompProfile:
+                          type: Localhost
+                          localhostProfile: operator/firecracker-jailer.json
+                      readOnlyRootFilesystem: true
+                      # Bounds the file capabilities: the jailer's MKNOD, SYS_ADMIN and
+                      # SYS_CHROOT.
+                      capabilities:
+                          drop:
+                              - ALL
+                          add:
+                              - MKNOD
+                              - SYS_ADMIN
+                              - SYS_CHROOT
+                  volumeMounts:
+                      - name: rootfs-cache
+                        mountPath: /var/lib/firecracker/rootfs
+                        readOnly: true
+                      - name: vm-scratch
+                        mountPath: /var/lib/firecracker/scratch
+                      - name: tmp
+                        mountPath: /tmp
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: api
+                      initialDelaySeconds: 5
+                      periodSeconds: 10
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: api
+                      initialDelaySeconds: 3
+                      periodSeconds: 5
+            volumes:
+                - name: rootfs-cache
+                  persistentVolumeClaim:
+                      claimName: firecracker-rootfs
+                - name: vm-scratch
+                  emptyDir:
+                      sizeLimit: 8Gi
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 64Mi

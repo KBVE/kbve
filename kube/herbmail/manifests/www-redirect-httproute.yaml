@@ -1,0 +1,24 @@
+# www.herbmail.com answers with a redirect to herbmail.com, scheme and all, so
+# the site has one address for links, bookmarks and search.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: herbmail-www-redirect
+    namespace: herbmail
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - www.herbmail.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    hostname: herbmail.com
+                    statusCode: 301

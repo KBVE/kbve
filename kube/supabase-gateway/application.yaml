@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: supabase-gateway
+    namespace: argocd
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/supabase-gateway/manifests
+        argocd.argoproj.io/sync-wave: '2'
+        kbve.com/source-path: kube/supabase-gateway
+        kbve.com/manifest-path: kube/supabase-gateway/manifests
+        kbve.com/application-file: kube/supabase-gateway/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: networking
+        kbve.com/stack: supabase
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/supabase-gateway/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kilobase
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true
+            - SkipDryRunOnMissingResource=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

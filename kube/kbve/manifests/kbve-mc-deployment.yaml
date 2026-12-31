@@ -1,0 +1,144 @@
+# /api/v1/mc for kbve.com: the lot market, the RCON player list and the skin
+# texture proxy. The player poll also writes mc.player_snapshots.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: kbve-mc
+    namespace: kbve
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-mc-deployment
+    namespace: kbve
+    labels:
+        app: kbve-mc
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: kbve-mc
+    template:
+        metadata:
+            labels:
+                app: kbve-mc
+        spec:
+            serviceAccountName: kbve-mc
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-mc
+                  image: registry.gitlab.com/kbve/workspace/kbve-mc:0.1.4
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: WALLET_DATABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url
+                      - name: WALLET_DATABASE_URL_RO
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: db-url-ro
+                      - name: MC_RCON_LOBBY_HOST
+                        value: mc-lobby-backend.arc-runners.svc.cluster.local
+                      - name: MC_RCON_LOBBY_PORT
+                        value: '25575'
+                      - name: MC_RCON_LOBBY_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: mc-rcon-credentials
+                                key: rcon-password
+                      - name: MC_RCON_SURVIVAL_HOST
+                        value: mc-fabric-backend.arc-runners.svc.cluster.local
+                      - name: MC_RCON_SURVIVAL_PORT
+                        value: '25575'
+                      - name: MC_RCON_SURVIVAL_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: mc-rcon-credentials
+                                key: rcon-password
+                      - name: CLICKHOUSE_ENDPOINT
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-credentials
+                                key: endpoint
+                      - name: CLICKHOUSE_USER
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-credentials
+                                key: username
+                      - name: CLICKHOUSE_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: clickhouse-credentials
+                                key: password
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-mc-service
+    namespace: kbve
+    labels:
+        app: kbve-mc
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-mc
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

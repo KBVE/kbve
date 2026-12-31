@@ -1,0 +1,12 @@
+# The controller reads timeout.reconciliation from its env once, at start, so
+# a change to it in argocd-cm does nothing until the pod rolls. Bump this with
+# it.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+    name: argocd-application-controller
+spec:
+    template:
+        metadata:
+            annotations:
+                kbve.com/timeout-reconciliation: 3m

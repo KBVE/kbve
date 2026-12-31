@@ -1,0 +1,23 @@
+# Only the gateway fronts storage, so the apikey check cannot be stepped around.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: storage-api
+    namespace: kilobase
+    labels:
+        app: storage-api
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: storage-api
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+          toPorts:
+              - ports:
+                    - port: '5000'
+                      protocol: TCP
+        - fromEntities:
+              - host
