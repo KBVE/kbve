@@ -1942,33 +1942,76 @@ def previous_step(engine, slug):
 
 
 def step_base(engine, slug, top):
-    """The step N-1 branch while it is on origin with an open pull request, else None."""
+    """Find an unambiguous open step N-1 pull request on origin."""
     prev = previous_step(engine, slug)
     if prev is None:
         return None
-    # A first step may be named -step or -step1.
+    open_branches = []
     for b in [prev, f"{prev}1"] if prev.endswith("-step") else [prev]:
-        branch = latest_branch(engine, b, top)
-        if branch is None:
-            continue
-        s = pr_view_state(branch)
-        if s is None:
-            print(f"warning: no pull request state for {branch}; basing on {TARGET}", file=sys.stderr)
-        return branch if s == "open" else None
-    return None
+        for branch in step_branches(engine, b, top):
+            info = stack_pr(branch, top)
+            if info["state"] == "open":
+                # The branch spelling alone loses distinctions such as _ and -.
+                tasks = re.findall(
+                    r"^Task `([^`\r\n]+)`, \d+ turn\(s\)\.$", info["body"], re.M
+                )
+                if tasks != [b]:
+                    sys.exit(
+                        f"{branch} has an ambiguous task identity; choose --base explicitly"
+                    )
+                open_branches.append(branch)
+    if len(open_branches) > 1:
+        sys.exit(
+            f"multiple open previous steps: {', '.join(open_branches)}; choose --base explicitly"
+        )
+    return open_branches[0] if open_branches else None
 
 
-def latest_branch(engine, slug, top):
-    """The newest branch on origin that run() made for this slug, or None."""
+def stack_pr(branch, top):
+    r = subprocess.run(
+        [
+            "gh",
+            "pr",
+            "view",
+            branch,
+            "--repo",
+            project(),
+            "--json",
+            "state,body,headRefName,headRepository,headRepositoryOwner",
+        ],
+        cwd=top,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    try:
+        info = json.loads(r.stdout)
+        owner = info["headRepositoryOwner"]["login"]
+        repo_name = info["headRepository"]["name"]
+        if (
+            r.returncode != 0
+            or info["headRefName"] != branch
+            or f"{owner}/{repo_name}".lower() != project().lower()
+            or info["state"].lower() not in ("open", "closed", "merged")
+            or not isinstance(info["body"], str)
+        ):
+            raise ValueError
+        return {"state": info["state"].lower(), "body": info["body"]}
+    except (ValueError, KeyError, TypeError, AttributeError):
+        sys.exit(f"cannot verify pull request for {branch}; choose --base explicitly")
+
+
+def step_branches(engine, slug, top):
+    """Branches on origin with this task's historical branch spelling."""
     prefix = task_branch(engine, slug, "")
-    heads = git("ls-remote", "--heads", "origin", f"refs/heads/{prefix}*", cwd=top, check=False)
+    heads = git("ls-remote", "--heads", "origin", f"refs/heads/{prefix}*", cwd=top)
     found = []
     for line in heads.splitlines():
         ref = line.partition("\t")[2].removeprefix("refs/heads/")
         m = re.fullmatch(re.escape(prefix) + r"(\d+)", ref)
         if m:
             found.append((int(m[1]), ref))
-    return max(found)[1] if found else None
+    return [ref for _, ref in sorted(found, reverse=True)]
 
 
 def merged(state, top):
@@ -2449,7 +2492,10 @@ def main(engine):
     r.add_argument("prompt", nargs="?")
     r.add_argument(
         "--base",
-        help=f"default origin/{TARGET}, or a -stepN slug's open step N-1 branch",
+        help=(
+            f"default origin/{TARGET}, or an unambiguous open step N-1 branch; "
+            "choose --base explicitly if the previous step cannot be verified"
+        ),
     )
     r.add_argument("--subject")
     r.add_argument("--check", help="command proving the work, run outside the agent")
