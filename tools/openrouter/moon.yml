@@ -1,0 +1,85 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The Claude engine pointed at OpenRouter, so free (:free) models take narrow
+# tasks and reviews at no cost. Same worktree and draft pull request flow as
+# claude, through tools/agentic; its own ledger and branch prefix keep it apart.
+# The scripts have a shebang for uv; the tasks call uv themselves, so they run
+# where there is none.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    #   moon run openrouter:run -- <slug> "<prompt>" [--model x/y:free] [--paid]
+    run:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    #   moon run openrouter:review -- origin/dev..HEAD
+    review:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py review'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    list:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py list'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    drop:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py drop'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    continue:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py continue'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    show:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py show'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    pr:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py pr'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    prune:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py prune'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    spend:
+        command: 'uv run --quiet --script tools/openrouter/openrouter.py spend'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

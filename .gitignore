@@ -82,6 +82,9 @@ Thumbs.db
 apps/api/.env
 .env
 .env.local
+# The agent-worker bot's token, read by tools/agentic
+.env.worker
+.env.machine
 
 # Expo
 node_modules/
