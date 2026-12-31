@@ -2,3 +2,4 @@
 # Written by the test scripts.
 .cluster/
 .mirror-check/
+.prod-parity/
