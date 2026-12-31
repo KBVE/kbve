@@ -2,6 +2,5 @@
 	"compilerOptions": {
 		"ignoreDeprecations": "6.0"
 	},
-	"extends": "expo/tsconfig.base",
 	"exclude": ["node_modules", "dist", "build"]
 }
