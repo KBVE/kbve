@@ -245,8 +245,6 @@ projects:
         firecracker-node-web: 'services/firecracker/rootfs/node-web'
         firecracker-python-net: 'services/firecracker/rootfs/python-net'
         firecracker-python-web: 'services/firecracker/rootfs/python-web'
-        kasm-cloakbrowser: 'packages/docker/kasm-cloakbrowser'
-        kasm-void: 'packages/docker/kasm-void'
         steamcmd-ubuntu: 'packages/docker/steamcmd-ubuntu'
 
         # Game servers and their stacks

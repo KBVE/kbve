@@ -29,10 +29,25 @@ tasks:
 
     # Read-only: it reads the pins, asks the node its versions and queries
     # upstreams, so it is local only. On GitLab the weekly dashboard-feeds job
-    # ran it too, through `feeds.py platform`, which reads its --json output.
+    # ran it too, through `feeds.py platform`, which reads its --json output
+    # and passes --require-complete, so a skipped pin fails that feed.
     # Its GitHub token is optional: GH_TOKEN, GITHUB_TOKEN or `gh auth token`.
     # Without one the API is anonymous, 60 requests an hour, which a full run
     # can use up. No GitHub workflow runs it.
+    #
+    # It reads this checkout. To take the kube side from another local tree,
+    # opt in with
+    #   moon run release-watch:check -- --source-root <absolute-dir>
+    # From that tree: the kube/**/*.y*ml Application manifests, and every pin in
+    # watch.toml that depends on kube, by its `file` or its `requires` (so the
+    # .prototools pins too). From this checkout: every other pin, such as
+    # docker/runner/Dockerfile. A file missing from the tree that should supply
+    # it stops the run; there is no skip and no fallback to the other.
+    # The tree decides which chart repositories and GitHub projects are queried
+    # and which names and versions are printed, including by --json, and your
+    # local cluster may be asked its versions. Pass only a tree you trust, with
+    # data that is fine to send upstream and, if the output is published, to
+    # publish.
     check:
         command: 'uv run --script tools/release-watch/watch.py'
         type: 'run'

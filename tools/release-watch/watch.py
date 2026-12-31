@@ -122,7 +122,7 @@ def oci_versions(repo, chart):
 
 def scan_applications(root):
     found = {}
-    for f in glob.glob(f"{root}/kube/**/*.y*ml", recursive=True):
+    for f in glob.glob(f"{glob.escape(str(root))}/kube/**/*.y*ml", recursive=True):
         try:
             docs = list(yaml.safe_load_all(Path(f).read_text()))
         except yaml.YAMLError:
@@ -178,10 +178,47 @@ def dormant(root, pin):
     return not Path(root, tree(pin)).exists()
 
 
-def scan_pins(root):
+def load_pins():
+    return tomllib.loads(Path(HERE, "watch.toml").read_text())["pin"]
+
+
+def missing_files(root, pins):
+    return sorted(
+        {
+            p["file"]
+            for p in pins
+            if dormant(root, p) or not Path(root, p["file"]).is_file()
+        }
+    )
+
+
+def source_root(path):
+    """Validate --source-root from the filesystem alone, before any query."""
+    # An empty path would otherwise mean the current directory.
+    if not path or not os.path.exists(path):
+        raise argparse.ArgumentTypeError(f"source root does not exist: {path!r}")
+    if not os.path.isdir(path):
+        raise argparse.ArgumentTypeError(f"source root is not a directory: {path!r}")
+    root = os.path.abspath(path)
+    # A partial tree would give a report that silently leaves components out.
+    missing = [] if os.path.isdir(os.path.join(root, "kube")) else ["kube/"]
+    missing += missing_files(root, [p for p in load_pins() if tree(p) == "kube"])
+    if missing:
+        raise argparse.ArgumentTypeError(
+            f"source root is not compatible, missing: {', '.join(missing)}"
+        )
+    return root
+
+
+def pin_root(root, source, pin):
+    return source if source and tree(pin) == "kube" else root
+
+
+def scan_pins(root, source=None):
     found = {}
-    for p in tomllib.loads(Path(HERE, "watch.toml").read_text())["pin"]:
-        if dormant(root, p):
+    for p in load_pins():
+        base = pin_root(root, source, p)
+        if dormant(base, p):
             SKIPPED.append(p["name"])
             continue
         cur = live_version(p["live"]) if "live" in p else None
@@ -189,7 +226,7 @@ def scan_pins(root):
         if cur is None:
             if "live" in p:
                 ASSUMED.add(p["name"])
-            m = re.search(p["match"], Path(root, p["file"]).read_text())
+            m = re.search(p["match"], Path(base, p["file"]).read_text())
             cur, where = (m.group(1) if m else None), p["file"]
         found[p["name"]] = (cur, where, partial(github_versions, p["github"]))
     return found
@@ -199,14 +236,30 @@ def fmt(v):
     return ".".join(map(str, v)) if v else "-"
 
 
-def compare():
+def compare(source=None, require_complete=False):
     root = subprocess.run(
         ["git", "rev-parse", "--show-toplevel"],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
-    targets = {**scan_applications(root), **scan_pins(root)}
+    if source:
+        # Opting in asks for a whole report, so nothing is skipped here either.
+        pins = [p for p in load_pins() if tree(p) != "kube"]
+        if missing := missing_files(root, pins):
+            sys.exit(f"watch.py: checkout is missing: {', '.join(missing)}")
+    if require_complete:
+        unreadable = 0
+        for p in load_pins():
+            base = pin_root(root, source, p)
+            unreadable += dormant(base, p) or not Path(base, p["file"]).is_file()
+        if unreadable:
+            # A count only: this reaches logs, and a path could be private.
+            sys.exit(
+                f"watch.py: --require-complete: {unreadable} configured pins "
+                "cannot be read; nothing was queried"
+            )
+    targets = {**scan_applications(source or root), **scan_pins(root, source)}
     # Once, before the threads below all ask for it at the same moment.
     github_token()
 
@@ -250,8 +303,30 @@ def compare():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
+    ap.add_argument(
+        "--source-root",
+        type=source_root,
+        metavar="DIR",
+        help=(
+            "read the kube/ Application manifests, and every pin that depends "
+            "on kube (by file or requires), from this local directory; all "
+            "other pins still come from this checkout. It chooses what is sent "
+            "in upstream queries (chart repository URLs, GitHub repository "
+            "names) and what is reported, and your local cluster may be asked "
+            "its versions, so pass only data you trust and that is appropriate "
+            "to query and publish"
+        ),
+    )
+    ap.add_argument(
+        "--require-complete",
+        action="store_true",
+        help=(
+            "fail before anything is queried, instead of skipping, if any "
+            "configured pin cannot be read"
+        ),
+    )
     args = ap.parse_args()
-    rows = compare()
+    rows = compare(args.source_root, args.require_complete)
     if SKIPPED:
         # stderr: --json has to stay parseable.
         print(
