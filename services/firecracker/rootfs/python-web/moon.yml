@@ -1,0 +1,20 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# firecracker-python-web: the root filesystem of a Firecracker VM, Python with a FastAPI stack.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+tags: ['docker']
+
+tasks:
+    containerx:
+        script: >-
+            docker buildx build --load --platform linux/amd64
+            -t kbve/firecracker-python-web:latest
+            $projectSource
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

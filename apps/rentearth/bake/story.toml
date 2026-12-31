@@ -1,0 +1,26 @@
+# What kbve.story is told about RentEarth (see kbve/story/project.py).
+sprites = "../../../target/rentearth-sprites"
+exports = "../../../target/rentearth-fbx"
+game = "../game/assets"
+looks = "looks.json"
+presets = "expressions.json"
+acting = "acting.json"
+clips = "clips"
+source = "../source/metahuman/{name}"
+prefix = "rentearth-"
+rig = "../../../target/openriglogic/build"
+rig_script = "openriglogic.sh"
+performed = "../../../target/rentearth-performed"
+faces = "../../../target/rentearth-faces"
+
+[shots.bust]
+mode = "portrait"
+size = 1024
+seen = ["head", "torso"]
+staged = "bust"
+
+[shots.body]
+mode = "body"
+size = 1600
+seen = ["head", "torso", "hands", "legs", "feet"]
+staged = "full"
