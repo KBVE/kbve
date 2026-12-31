@@ -55,6 +55,7 @@ tools/labels
 tools/openrouter
 tools/protoc-gen-kbve-ue
 tools/protoc-gen-prost
+tools/reclaim
 tools/release-watch
 tools/steam
 tools/unreal-check
