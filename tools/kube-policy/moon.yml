@@ -4,8 +4,7 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 # change that a Kyverno Deny policy would refuse at admission, before Argo fails to sync
 # (GitLab #28). Also keeps every copy of Cloudflare's address ranges equal (GitLab #26).
 #
-# The kube tree is kube/, or KUBE_POLICY_DIR. apps/kube is an older copy of a different
-# layout, so nothing here points at it. See README.md.
+# The kube tree is kube/, or KUBE_POLICY_DIR. See README.md.
 layer: 'tool'
 language: 'python'
 stack: 'infrastructure'

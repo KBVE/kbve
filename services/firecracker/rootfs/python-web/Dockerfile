@@ -19,7 +19,7 @@
 # pip-cache-driven flow.
 #
 # Final image is a tiny alpine layer with /rootfs.ext4 + a `cp` entrypoint so
-# the in-cluster stage Job (apps/kube/firecracker/manifests/firecracker-
+# the in-cluster stage Job (kube/firecracker/manifests/firecracker-
 # web-rootfs-stage.yaml) can run the image directly:
 #   image: ghcr.io/kbve/firecracker-python-web:<version>
 #   args:  ["/rootfs.ext4", "/dest/firecracker-python-web.ext4"]

@@ -65,7 +65,7 @@ moon query projects            # what is in the graph
 | `packages/unity/`  | Unity packages — `kilonet`, `mmextensions`, `ssdb`                          |
 | `packages/python/` | Python packages — `kbve`, `fudster`, `graphify-wrapper`                     |
 | `schemas/proto/`   | Protobuf schemas shared across languages                                    |
-| `apps/kube/`       | ArgoCD app-of-apps — the whole cluster, declaratively                       |
+| `kube/`       | ArgoCD app-of-apps — the whole cluster, declaratively                       |
 | `services/`        | Edge functions and Windmill scripts                                         |
 | `tools/`           | Repo tooling: CI guards, release resolution, commit validation, LFS, deploy |
 | `.moon/`           | Workspace config and shared toolchain task presets                          |

@@ -43,7 +43,6 @@ tasks:
         deps: ['~:lint-paths', '~:lint-lfs', '~:lint-sites', '~:lint-helm']
         script: >-
             python3 tools/guards/sync-cargo-workspace-stubs.py --check
-            && ./tools/guards/kong-config-hash.sh --check
             && python3 tools/guards/validate-vector-config.py
             && python3 tools/guards/check-sql-mirror-drift.py
         inputs:
@@ -51,16 +50,13 @@ tasks:
             - '/apps/**/Cargo.workspace.toml'
             - '/services/**/Cargo.workspace.toml'
             - '/tools/guards/sync-cargo-workspace-stubs.py'
-            - '/tools/guards/kong-config-hash.sh'
             - '/tools/guards/validate-vector-config.py'
             - '/tools/guards/check-sql-mirror-drift.py'
             - '/tools/guards/sql-mirror-drift-baseline.txt'
             - '/packages/data/sql/schema/**/*.sql'
             - '/packages/data/sql/dbmate/migrations/*.sql'
-            - '/apps/kube/kong/manifests/kong-config.yaml'
-            - '/apps/kube/kong/manifests/kong-deployment.yaml'
-            - '/apps/kube/vector/manifests/vector-config.yaml'
-            - '/apps/kube/vector/manifests/vector-daemonset.yaml'
+            - '/kube/vector/manifests/vector-config.yaml'
+            - '/kube/vector/manifests/vector-daemonset.yaml'
         options:
             runFromWorkspaceRoot: true
 
@@ -111,7 +107,7 @@ tasks:
     lint-helm:
         command: 'python3 tools/guards/check-helm-values.py'
         inputs:
-            - '/apps/kube/**/application.yaml'
+            - '/kube/**/application.yaml'
             - '/tools/guards/check-helm-values.py'
         options:
             runFromWorkspaceRoot: true

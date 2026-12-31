@@ -32,7 +32,7 @@ import tempfile
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-MANIFESTS = REPO / "apps" / "kube" / "vector" / "manifests"
+MANIFESTS = REPO / "kube" / "vector" / "manifests"
 
 # Vector resolves ${VAR} at load time and fails on anything unset, so every
 # reference gets a placeholder. Values only need the right shape: health checks
@@ -41,6 +41,7 @@ PLACEHOLDERS = {
     "CLICKHOUSE_ENDPOINT": "http://localhost:8123",
 }
 DEFAULT_PLACEHOLDER = "placeholder"
+INTERPOLATE = "--dangerously-allow-env-var-interpolation"
 
 KUBECONFIG_STUB = """apiVersion: v1
 kind: Config
@@ -61,15 +62,15 @@ def docs(path: pathlib.Path):
     return [d for d in yaml.safe_load_all(path.read_text()) if d]
 
 
-def vector_image() -> str:
-    """Read the tag from the DaemonSet so the validator tracks the deployment."""
+def vector_container() -> dict:
+    """Read from the DaemonSet so the validator tracks the deployment."""
     for doc in docs(MANIFESTS / "vector-daemonset.yaml"):
         if doc.get("kind") != "DaemonSet":
             continue
         for container in doc["spec"]["template"]["spec"]["containers"]:
             image = container.get("image", "")
             if "vector" in image:
-                return image
+                return container
     raise SystemExit("no vector image found in vector-daemonset.yaml")
 
 
@@ -88,7 +89,9 @@ def main() -> int:
     if not shutil.which(args.engine):
         raise SystemExit(f"{args.engine} not found in PATH")
 
-    image = vector_image()
+    container = vector_container()
+    image = container["image"]
+    flags = [a for a in container.get("args", []) if a == INTERPOLATE]
     config = vector_config()
 
     # Read rather than assume: a data_dir Vector cannot see aborts validation
@@ -120,6 +123,7 @@ def main() -> int:
         cmd += [
             image,
             "validate",
+            *flags,
             "--skip-healthchecks",
             "--config-yaml",
             "/etc/vector/vector.yml",

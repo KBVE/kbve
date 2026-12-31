@@ -9,7 +9,7 @@ server does and fail a change that a Kyverno `Deny` policy would refuse at admis
 The checks read the kube tree: `kube/` at the repository root, or the repository-relative
 directory that `KUBE_POLICY_DIR` names (an absolute path or one with `..` is refused).
 
-`apps/kube` is an older copy of a different layout, and nothing here points at it. A check whose default tree is missing prints
+A check whose default tree is missing prints
 
 ```text
 SKIP <check>: kube does not exist in this checkout; set KUBE_POLICY_DIR to check another tree

@@ -19,7 +19,7 @@ version_toml: services/factorio-ctl/version.toml
 version_target: services/factorio-ctl/Cargo.toml
 runner: ubuntu-latest
 image: kbve/factorio-ctl
-deployment_yaml: apps/kube/agones/factorio/manifests/factorio-ctl.yaml
+deployment_yaml: kube/agones/factorio/manifests/factorio-ctl.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
@@ -146,7 +146,7 @@ This entry registers the crate so the image builds and publishes. The Kubernetes
 
 ### Kubernetes Resources
 
-In `apps/kube/agones/factorio/manifests/factorio-ctl.yaml`:
+In `kube/agones/factorio/manifests/factorio-ctl.yaml`:
 
 - **Deployment** — `replicas: 0` until the image publishes, then scale to 1
 - **Service** — ClusterIP on port 9002
