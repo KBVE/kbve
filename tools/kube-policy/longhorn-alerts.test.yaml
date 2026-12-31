@@ -1,0 +1,76 @@
+# `moon run kube-policy:longhorn-alerts-test`. Time starts at 0, so a snapshot created at 0 is
+# seven days old at 7d and its alert fires 6h later.
+rule_files:
+    - rules.yaml
+
+evaluation_interval: 10m
+
+tests:
+    - name: a removed snapshot that never purged is reported after 7 days and 6 hours, a kept one never
+      interval: 10m
+      input_series:
+          - series: 'kube_longhorn_snapshot_created{snapshot="stale",volume="pvc-a"}'
+            values: '0x1200'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="stale",volume="pvc-a"}'
+            values: '1x1200'
+          - series: 'kube_longhorn_snapshot_created{snapshot="kept",volume="pvc-a"}'
+            values: '0x1200'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="kept",volume="pvc-a"}'
+            values: '0x1200'
+      promql_expr_test:
+          - expr: count by (alertname, snapshot) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 7d5h
+          - expr: count by (alertname, snapshot) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 7d7h
+            exp_samples:
+                - labels: '{alertname="LonghornSnapshotRemovedStale", snapshot="stale"}'
+                  value: 1
+
+    - name: a purge clears the alert
+      interval: 10m
+      input_series:
+          - series: 'kube_longhorn_snapshot_created{snapshot="stale",volume="pvc-a"}'
+            values: '0x1070 stale'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="stale",volume="pvc-a"}'
+            values: '1x1070 stale'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="kept",volume="pvc-a"}'
+            values: '0x1200'
+      promql_expr_test:
+          - expr: count by (alertname, snapshot) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 7d10h
+            exp_samples:
+                - labels: '{alertname="LonghornSnapshotRemovedStale", snapshot="stale"}'
+                  value: 1
+          - expr: count by (alertname, snapshot) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 7d12h
+
+    - name: a new snapshot without a status has no removed series and reports nothing
+      interval: 10m
+      input_series:
+          - series: 'kube_longhorn_snapshot_created{snapshot="new",volume="pvc-a"}'
+            values: '_x1100 660000x60'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="new",volume="pvc-a"}'
+            values: '_x1101 0x59'
+          - series: 'kube_longhorn_snapshot_removed{snapshot="kept",volume="pvc-a"}'
+            values: '0x1200'
+      promql_expr_test:
+          - expr: count by (alertname, snapshot) (ALERTS{alertname=~"LonghornSnapshot.*"})
+            eval_time: 11010m
+          - expr: count by (alertname, snapshot) (ALERTS{alertname=~"LonghornSnapshot.*"})
+            eval_time: 7d23h
+
+    - name: the export gone altogether is reported after 30 minutes
+      interval: 10m
+      input_series:
+          - series: 'kube_longhorn_snapshot_removed{snapshot="kept",volume="pvc-a"}'
+            values: '0x5 stale'
+      promql_expr_test:
+          - expr: count by (alertname) (ALERTS{alertname=~"LonghornSnapshot.*"})
+            eval_time: 50m
+          - expr: count by (alertname) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 80m
+          - expr: count by (alertname) (ALERTS{alertstate="firing", alertname=~"LonghornSnapshot.*"})
+            eval_time: 100m
+            exp_samples:
+                - labels: '{alertname="LonghornSnapshotStateMissing"}'
+                  value: 1

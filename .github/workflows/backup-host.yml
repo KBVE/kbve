@@ -1,0 +1,41 @@
+name: Backup host
+
+on:
+    schedule:
+        - cron: '0 * * * *'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    backup:
+        if: vars.BACKUP_HOST_ENABLED == 'true' && vars.BACKUP_RUNNER_LABELS != '' && github.ref == 'refs/heads/main' && github.ref_protected
+        strategy:
+            fail-fast: false
+            matrix:
+                label: ${{ fromJSON(vars.BACKUP_RUNNER_LABELS) }}
+        runs-on: [self-hosted, backup-host, '${{ matrix.label }}']
+        environment: backup-host
+        timeout-minutes: 120
+        concurrency:
+            group: backup-host-${{ matrix.label }}
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Build backup
+              shell: bash
+              run: |
+                  umask 077
+                  mkdir -p "$HOME/.local/state/kbve-backup"
+                  if ! cargo build --locked --release --target-dir target -p backup > "$HOME/.local/state/kbve-backup/build.log" 2>&1; then
+                      echo "::error::Backup build failed; see the private host log."
+                      exit 1
+                  fi
+            - name: Run due backups
+              shell: bash
+              run: python3 tools/backup/github_host.py
+              env:
+                  BACKUP_HOST_GITHUB_KUBECONFIG: ${{ secrets.BACKUP_HOST_GITHUB_KUBECONFIG }}

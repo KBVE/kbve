@@ -1,0 +1,77 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The vendor-neutral half of tools/agy, tools/claude, tools/codex and
+# tools/openrouter: worktrees, checks, draft pull requests and cleanup live here
+# once, so the agents cannot drift apart while each keeps its own CLI, key and
+# spend. It is not tools/agent/issues (agent-issues), the Node plugin that files
+# issues: nothing here reads or writes that.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # The checks of every project this checkout changed, a changed migration's
+    # replica test included. Run it before opening or updating a pull request:
+    # -- --list only names them.
+    check-changed:
+        command: 'uv run --no-project python tools/agentic/check_changed.py'
+        toolchain: 'system'
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # The owner's yes to a held pull request, from their own terminal: -- <number>. Without one it lists what waits.
+    sign-off:
+        command: 'uv run --no-project python tools/agentic/sign_off.py'
+        toolchain: 'system'
+        options: { cache: false, runInCI: false, interactive: true, runFromWorkspaceRoot: true }
+
+    # Runs before a change merges, so an agent editing the tool that bounds it is
+    # held to what the tests pin: the denial rule, the --bare billing path and the
+    # scrubbed environment. The tests also read what lies outside this folder, and
+    # a change to any of it runs them.
+    test:
+        command: 'uv run --no-project python -m unittest discover -s tools/agentic -p test_*.py'
+        toolchain: 'system'
+        inputs:
+            - '**/*'
+            - '/tools/{agy,claude,codex,openrouter}/**/*'
+            # triage.toml names moon tasks, and a test holds it to them.
+            - '/.moon/workspace.yml'
+            # A project's inputs are held to its workspace dependencies, and its
+            # vitest suite to a cache folder of its own. The members are the ones
+            # pnpm-workspace.yaml lists.
+            - '/pnpm-workspace.yaml'
+            - '/apps/**/{moon.yml,package.json,vitest.config.ts}'
+            - '/packages/**/{moon.yml,package.json,vitest.config.ts}'
+            - '/services/**/{moon.yml,package.json,vitest.config.ts}'
+            - '/schemas/*/package.json'
+            # triage.toml names paths in the tree, so a rename under them has to
+            # run the tests, or it passes its own pull request and reddens the
+            # next. apps/rareicon/{game,server} and apps/chuckrpg/game, which
+            # triage.toml and needs.py also name, are not in this repository:
+            # their inputs join the list with them, and the tests ask for them.
+            - '/apps/kbve/web/*'
+            - '/apps/kbve/web/src/*'
+            - '/apps/kbve/web/src/{components,data,lib,workers}/**/*'
+        options: { cache: false, runFromWorkspaceRoot: true }
+
+    # The process and lock calls differ on Windows, where a wrong one ends the process it asks after.
+    # Not run in CI: it needs a Windows machine, so it is run from one, with uv
+    # fetching the Python (the CI image has none that is the same on every host).
+    test-windows:
+        command: 'uv run --no-project --managed-python --python 3.14 python tools/agentic/test_process.py'
+        toolchain: 'system'
+        inputs: ['claims.py', 'windows.py', 'test_process.py', '/tools/hooks/claim_guard.py']
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # What this Mac lacks to run a worker (-- doctor), why it should take no task now (-- busy),
+    # or a worker stepping back while a CI job runs (-- yield -- <cmd>).
+    mac:
+        command: 'uv run --no-project python tools/agentic/mac.py'
+        toolchain: 'system'
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }
+
+    # One task at a time from the queue: -- add <slug> "<prompt>" [--check ..] [--no-pr], -- once, -- loop, -- list.
+    runner:
+        command: 'uv run --no-project python tools/agentic/runner.py'
+        toolchain: 'system'
+        options: { cache: false, runInCI: false, runFromWorkspaceRoot: true }

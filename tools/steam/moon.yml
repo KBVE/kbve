@@ -1,7 +1,7 @@
 $schema: 'https://moonrepo.dev/schemas/project.json'
 
 # The Steam builder login every game's CI upload shares, kept in the
-# STEAM_CONFIG_VDF GitHub secret. Each game keeps its own depots and upload.
+# STEAM_LOGIN_ENV_CONFIG_VDF environment secret. Each game keeps its own depots and upload.
 layer: 'tool'
 language: 'bash'
 stack: 'infrastructure'
@@ -9,8 +9,8 @@ stack: 'infrastructure'
 tasks:
     # Logs steamcmd in on this machine and gives CI that login. The account is
     # `-- <account>` or STEAM_BUILDER_USER; there is no default. The secret goes
-    # to the environment named by STEAM_SECRET_ENV, which must have a protected
-    # deployment branch rule. STEAM_SECRET_REPO overrides the origin repository.
+    # to the steam-login environment, which must have a protected deployment
+    # branch rule. STEAM_SECRET_REPO overrides the origin repository.
     login:
         command: 'bash tools/steam/login.sh'
         type: 'run'
@@ -46,12 +46,20 @@ tasks:
     # On GitLab a daily pipeline schedule ran it on a private runner, in
     # steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31,
     # inside the upload's resource group so the two never logged in at once; a
-    # push that touched this folder ran it too, allowed to fail. Nothing
-    # schedules it on GitHub yet and no workflow is added.
+    # push that touched this folder ran it too, allowed to fail. GitHub's
+    # steam-login-watch.yml runs daily after promotion to the default branch.
+    # Before enabling it, create the steam-login environment, restrict its
+    # deployment branches to protected main, and set its
+    # STEAM_LOGIN_ENV_USERNAME and STEAM_LOGIN_ENV_CONFIG_VDF secrets. Never set
+    # those names as repository or organization secrets: GitHub falls back to
+    # broader scopes when an environment secret is missing. Protect main, set
+    # STEAM_WATCH_ENABLED=true, and coordinate with GitLab uploads: GitHub
+    # concurrency cannot lock GitLab.
+    # GitHub upload workflows must share the steam-builder-login concurrency group.
     # It needs steamcmd on PATH, CI set (it refuses a workstation, where it
     # would overwrite someone's config.vdf), STEAM_CONFIG_VDF, and
-    # STEAM_BUILDER_USER, which a workflow would take from the STEAM_USERNAME
-    # secret (tools/ci/known-secrets.txt lists both).
+    # STEAM_BUILDER_USER, which the workflow takes from STEAM_LOGIN_ENV_USERNAME
+    # environment secret.
     login-watch:
         command: 'bash tools/steam/ci-login-check.sh'
         type: 'run'

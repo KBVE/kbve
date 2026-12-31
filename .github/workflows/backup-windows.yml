@@ -1,0 +1,66 @@
+name: Backup Windows
+
+on:
+    pull_request:
+        branches: [dev]
+        paths:
+            - 'tools/backup/**'
+            - 'crates/kbve-cron/**'
+            - 'crates/kbve-proto/**'
+            - 'schemas/proto/kbve/platform/**'
+            - 'Cargo.lock'
+            - 'rust-toolchain.toml'
+            - '.github/workflows/backup-windows.yml'
+    push:
+        branches: [dev, main]
+        paths:
+            - 'tools/backup/**'
+            - 'crates/kbve-cron/**'
+            - 'crates/kbve-proto/**'
+            - 'schemas/proto/kbve/platform/**'
+            - 'Cargo.lock'
+            - 'rust-toolchain.toml'
+            - '.github/workflows/backup-windows.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    tests:
+        runs-on: windows-latest
+        timeout-minutes: 90
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Install pinned Rust
+              shell: pwsh
+              run: |
+                  rustup show active-toolchain
+                  if ($LASTEXITCODE -ne 0) { rustup toolchain install; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+            - name: Test backup and sample inventory
+              shell: pwsh
+              run: |
+                  python -m unittest tools.backup.test_github_windows_host
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  cargo test --locked -p backup
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  cargo run --locked -q -p backup -- check
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+    host-probe:
+        if: github.event_name == 'workflow_dispatch' && vars.BACKUP_WINDOWS_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.ref_protected
+        runs-on: [self-hosted, Windows, backup-windows]
+        environment: backup-windows
+        timeout-minutes: 60
+        concurrency:
+            group: backup-windows-host
+            cancel-in-progress: false
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Inspect the private member
+              shell: pwsh
+              run: pwsh -NoProfile -File tools/backup/github-windows-host.ps1

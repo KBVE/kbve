@@ -1,0 +1,199 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Renders the Argo CD apps of a kube tree the way Argo's repo server would, and fails a
+# change that a Kyverno Deny policy would refuse at admission, before Argo fails to sync
+# (GitLab #28). Also keeps every copy of Cloudflare's address ranges equal (GitLab #26).
+#
+# The kube tree is kube/, or KUBE_POLICY_DIR, and this repository has none: apps/kube is
+# an older copy of a different layout, so nothing here points at it. Without the tree each
+# check prints SKIP and passes, and `test` needs none. See README.md.
+layer: 'tool'
+language: 'python'
+stack: 'infrastructure'
+
+tasks:
+    # The unit tests. Those of the staff sync and the symbol-archive password script read
+    # those scripts from the kube tree, and skip without it.
+    test:
+        command: 'uv run --no-project --with pyyaml python -m unittest discover -s tools/kube-policy'
+        toolchain: 'system'
+        inputs:
+            - '*.py'
+            - '*.sh'
+            - 'cloudflare-ranges.txt'
+            - '/kube/chuckrpg/*.sh'
+            - '/kube/forgejo/manifests/staff-sync/*.py'
+            - '/kube/**/*.yaml'
+            - '/crates/jedi/src/auth/client_ip.rs'
+            - '/crates/shieldwall/src/client_ip.rs'
+            - '/services/functions/deno/functions/_shared/ratelimit.ts'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Renders the Argo apps a change reaches and holds them to the Kyverno policies, after
+    # the checks below, which are its deps because the CI plan runs a task by its name.
+    # `-- --all` renders every app, `-- --changed <sha>` those a change since <sha> reaches;
+    # with neither, a pull request is checked against its base and anything else in full.
+    # Needs helm, kustomize (or kubectl) and kyverno on PATH, which in GitHub Actions
+    # install-tools.sh downloads at pinned versions. Not cached: it fetches every chart.
+    check:
+        command: 'uv run --no-project --with pyyaml sh tools/kube-policy/check.sh'
+        toolchain: 'system'
+        deps:
+            - '~:shared-ip'
+            - '~:gateway-log'
+            - '~:lfs-gc'
+            - '~:pg-extensions-check'
+            - '~:cloudflare-ranges-check'
+        inputs:
+            - '*.py'
+            - '*.sh'
+            - 'api-versions.txt'
+            - '/kube/**/*'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Every LoadBalancer on one Cilium sharing-key states the same externalTrafficPolicy;
+    # offline.
+    shared-ip:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/shared_ip.py'
+        toolchain: 'system'
+        inputs:
+            - '/kube/**/*.yaml'
+            - 'kube_tree.py'
+            - 'shared_ip.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # No Envoy Gateway proxy logs a query string or a credential header.
+    gateway-log:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/gateway_log.py'
+        toolchain: 'system'
+        inputs:
+            - '/kube/**/*.yaml'
+            - 'kube_tree.py'
+            - 'gateway_log.py'
+            - 'shared_ip.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Forgejo's gc_lfs stays off: it deletes the monorepo's LFS objects (GitLab #480).
+    lfs-gc:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/lfs_gc.py'
+        toolchain: 'system'
+        inputs:
+            - '/kube/forgejo/*.yaml'
+            - 'kube_tree.py'
+            - 'lfs_gc.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # The database's extensions come from migrations alone (GitLab #574).
+    pg-extensions-check:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/pg_extensions.py'
+        toolchain: 'system'
+        inputs:
+            - '/kube/**/*.yaml'
+            - 'kube_tree.py'
+            - 'pg_extensions.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Every copy of Cloudflare's address ranges equals cloudflare-ranges.txt: the manifests
+    # of the kube tree, when there is one, and the copies in code. KUBE_POLICY_OPEN_HOSTS
+    # names a file of the hostnames exempt from the limit.
+    cloudflare-ranges-check:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py'
+        toolchain: 'system'
+        inputs:
+            - '/kube/**/*.yaml'
+            - '/crates/jedi/src/auth/client_ip.rs'
+            - '/crates/shieldwall/src/client_ip.rs'
+            - '/services/functions/deno/functions/_shared/ratelimit.ts'
+            - 'cloudflare-ranges.txt'
+            - 'kube_tree.py'
+            - 'cloudflare_ranges.py'
+            - 'shared_ip.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # The check above, and that cloudflare-ranges.txt is what Cloudflare publishes today:
+    # a range it adds is refused by every site that admits only Cloudflare. Needs network.
+    # GitHub runs this daily from cloudflare-ranges.yml and it can also be run by hand.
+    cloudflare-ranges-live:
+        command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py --live'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The alert tests run promtool over a PrometheusRule of the kube tree, so they need
+    # promtool on PATH, or docker, and are run by hand.
+    # The RabbitMQ client alerts.
+    rabbitmq-alerts-test:
+        command: 'sh tools/kube-policy/rabbitmq-alerts-test.sh'
+        type: 'run'
+        toolchain: 'system'
+        inputs:
+            - 'rabbitmq-alerts.test.yaml'
+            - 'rabbitmq-alerts-test.sh'
+            - 'alerts-test.sh'
+            - 'kube-tree.sh'
+            - '/kube/rabbitmq/manifests/rabbitmq-monitoring.yaml'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The Vibeshine host alerts.
+    vibeshine-alerts-test:
+        command: 'sh tools/kube-policy/vibeshine-alerts-test.sh'
+        type: 'run'
+        toolchain: 'system'
+        inputs:
+            - 'vibeshine-alerts.test.yaml'
+            - 'vibeshine-alerts-test.sh'
+            - 'alerts-test.sh'
+            - 'kube-tree.sh'
+            - '/kube/kbve/manifests/dashboard-proxy-monitoring.yaml'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # The Longhorn alerts.
+    longhorn-alerts-test:
+        command: 'sh tools/kube-policy/longhorn-alerts-test.sh'
+        type: 'run'
+        toolchain: 'system'
+        inputs:
+            - 'longhorn-alerts.test.yaml'
+            - 'longhorn-alerts-test.sh'
+            - 'alerts-test.sh'
+            - 'kube-tree.sh'
+            - '/kube/storage/manifests/longhorn-monitoring.yaml'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # helm template is handed the live cluster's API versions by Argo; this snapshots
+    # them into api-versions.txt. Run after a CRD lands or the cluster is upgraded; it
+    # needs kubectl pointed at that cluster.
+    api-versions:
+        command: 'sh tools/kube-policy/api-versions.sh'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

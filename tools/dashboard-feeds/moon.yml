@@ -11,6 +11,7 @@ fileGroups:
     sources:
         - 'feeds.py'
         - 'regenerate.sh'
+        - 'weekly-branch.sh'
     tests:
         - 'tests/**/*'
 
@@ -34,8 +35,14 @@ tasks:
     # The weekly run: deps, releases, security, kanban and platform, then the
     # site's platform-feed script. regenerate.sh says what it needs and which
     # feeds it leaves out, and why. On GitLab a pipeline schedule ran it on a
-    # private runner and landed the result through a merge request that merged
-    # itself. Nothing schedules it on GitHub yet and no workflow is added.
+    # private runner and landed the result through a merge request. On GitHub,
+    # the opt-in Dashboard feeds workflow proposes changes in a draft PR.
+    # Set DASHBOARD_FEEDS_ENABLED=true only after coordinating the cutover.
+    # GitHub schedules run from main after promotion; the workflow checks out
+    # dev and opens PRs against dev. Allow GitHub Actions to create pull
+    # requests in repository settings. PRs made with GITHUB_TOKEN do not start
+    # ordinary pull_request workflows, so a maintainer must arrange the
+    # required checks before merging.
     regenerate:
         command: 'bash tools/dashboard-feeds/regenerate.sh'
         type: 'run'
