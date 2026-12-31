@@ -37,7 +37,10 @@ class KubeTree(unittest.TestCase):
 
     def run_in(self, cmd, **env):
         """cmd in a checkout that holds these scripts and no kube tree, KUBE_POLICY_* unset unless env sets it."""
-        base = {k: v for k, v in os.environ.items() if not k.startswith("KUBE_POLICY_")}
+        base = {
+            k: v for k, v in os.environ.items()
+            if not k.startswith("KUBE_POLICY_") and k not in ("GITHUB_ACTIONS", "GITHUB_BASE_REF")
+        }
         return subprocess.run(cmd, cwd=self.root, env={**base, **env}, capture_output=True, text=True, timeout=120)
 
     def test_a_checkout_without_the_tree_skips_and_passes(self):
@@ -124,7 +127,7 @@ class KubeTree(unittest.TestCase):
         )
         (root / source).mkdir(exist_ok=True)
         (root / source / "config.yaml").write_text(
-            "kind: ConfigMap\nmetadata:\n  name: synthetic\n"
+            "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: synthetic\n"
         )
 
     def test_external_roots_are_explicit_and_unambiguous(self):
@@ -200,7 +203,7 @@ class KubeTree(unittest.TestCase):
         r = self.run_in(py("render", out, "--changed", base), GIT_DIR=str(root / ".git"), **env)
         self.assertEqual(r.returncode, 1)
         self.assertIn("rejects Git directory overrides", r.stderr)
-        (root / "manifests/config.yaml").write_text("kind: ConfigMap\nmetadata:\n  name: changed\n")
+        (root / "manifests/config.yaml").write_text("apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: changed\n")
         git("add", "manifests")
         git("commit", "-qm", "change")
         r = self.run_in(py("render", out, "--changed", base), **env)
