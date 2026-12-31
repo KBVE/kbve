@@ -27,8 +27,8 @@ run() {
 }
 
 # Each game resolves to its own Forgejo repo, not the root endpoint.
-out=$(run apps/arcade)
-check "arcade scope finds arcade" "KBVE/arcade.git/info/lfs" "$out"
+out=$(run apps/rareicon)
+check "rareicon scope finds rareicon" "KBVE/rareicon.git/info/lfs" "$out"
 
 out=$(run apps/arpg)
 check "arpg scope finds arpg" "KBVE/workspace.git/info/lfs" "$out"
