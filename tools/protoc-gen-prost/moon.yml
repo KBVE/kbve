@@ -1,0 +1,5 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
+layer: 'tool'
+language: 'rust'
