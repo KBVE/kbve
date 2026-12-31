@@ -1,0 +1,222 @@
+# promtool test rules, over the generated rule with its PrometheusRule wrapper cut off:
+# `moon run backup:alerts-test`. Time 0 is the epoch, so a copy at 1h has the value 3600.
+# The names are the sample rows' in targets.json and drives.json, and the generated rule
+# is fixtures/backup-target-alerts.yaml (or the file BACKUP_ALERTS_FILE names).
+rule_files:
+    - rules.yaml
+
+evaluation_interval: 5m
+
+tests:
+    - name: a healthy night reports nothing
+      interval: 5m
+      input_series:
+          - series: 'barman_cloud_cloudnative_pg_io_last_available_backup_timestamp{namespace="appdb",pod="appdb-cluster-2"}'
+            values: '3600x288 90000x288'
+          - series: 'backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}'
+            values: '3600x288 90000x288'
+          - series: 'backup_last_success_timestamp_seconds{target="game-beta-world",destination="host-a"}'
+            values: '3600x288 90000x288'
+          - series: 'backup_last_success_timestamp_seconds{target="gitsrv-lfs",destination="host-a"}'
+            values: '3600x288 90000x288'
+          - series: 'backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-b",drive="usb-drive-1"}'
+            values: '3600x576'
+          - series: 'backup_drive_copy_outcome{target="member-secrets",member="host-b",drive="usb-drive-1",outcome="succeeded"}'
+            values: '1x576'
+          - series: 'backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-c",drive="usb-drive-1"}'
+            values: '3600x576'
+          - series: 'backup_drive_copy_outcome{target="member-secrets",member="host-c",drive="usb-drive-1",outcome="succeeded"}'
+            values: '1x576'
+          - series: 'backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-d",drive="usb-drive-1"}'
+            values: '3600x576'
+          - series: 'backup_drive_copy_outcome{target="member-secrets",member="host-d",drive="usb-drive-1",outcome="succeeded"}'
+            values: '1x576'
+          - series: 'backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-a",drive="usb-drive-1"}'
+            values: '3600x576'
+          - series: 'backup_drive_copy_outcome{target="member-secrets",member="host-a",drive="usb-drive-1",outcome="succeeded"}'
+            values: '1x576'
+      promql_expr_test:
+          - expr: count(ALERTS)
+            eval_time: 47h
+
+    - name: a missed night names its target, and a restarted Pushgateway does not
+      interval: 5m
+      input_series:
+          - series: 'backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}'
+            values: '3600x600'
+          # Its report is gone from 2h to 40h, then back with a newer copy.
+          - series: 'backup_last_success_timestamp_seconds{target="game-beta-world",destination="host-a"}'
+            values: '3600x24 _x456 90000x120'
+      promql_expr_test:
+          - expr: count by (target) (ALERTS{target=~"game-.*"})
+            eval_time: 36h
+          - expr: count by (target, destination, alertstate) (ALERTS{target=~"game-.*"})
+            eval_time: 39h
+            exp_samples:
+                - labels: '{target="game-alpha-world", destination="host-a", alertstate="firing"}'
+                  value: 1
+                - labels: '{target="game-beta-world", destination="host-a", alertstate="firing"}'
+                  value: 1
+          - expr: count by (target, destination, alertstate) (ALERTS{target=~"game-.*"})
+            eval_time: 41h
+            exp_samples:
+                - labels: '{target="game-alpha-world", destination="host-a", alertstate="firing"}'
+                  value: 1
+          - expr: count(ALERTS{alertname="BackupTargetOverdue", target="member-secrets"})
+            eval_time: 41h
+            exp_samples:
+                - value: 4
+
+    - name: never copied, and copied only badly, both count as overdue
+      interval: 5m
+      input_series:
+          - series: 'backup_drive_copies_kept{target="member-secrets",member="host-c",drive="usb-drive-1"}'
+            values: '0x60'
+          - series: 'backup_drive_copy_timestamp_seconds{target="member-secrets",member="host-b",drive="usb-drive-1"}'
+            values: '3600x60'
+          - series: 'backup_drive_copy_outcome{target="member-secrets",member="host-b",drive="usb-drive-1",outcome="failed"}'
+            values: '1x60'
+      promql_expr_test:
+          - expr: count by (target, member, alertstate) (ALERTS{target="member-secrets",member=~"host-c|host-b"})
+            eval_time: 3h
+            exp_samples:
+                - labels: '{target="member-secrets", member="host-c", alertstate="firing"}'
+                  value: 1
+                - labels: '{target="member-secrets", member="host-b", alertstate="firing"}'
+                  value: 1
+
+    # `met triage` puts last_good_copy in the target's issue.
+    - name: the alert carries the last good copy
+      interval: 5m
+      input_series:
+          - series: 'backup_last_success_timestamp_seconds{target="game-alpha-world",destination="host-a"}'
+            values: '3600x600'
+      alert_rule_test:
+          - eval_time: 39h
+            alertname: BackupTargetOverdue
+            exp_alerts:
+                - exp_labels:
+                      severity: warning
+                      target: appdb-postgres
+                      destination: object-store
+                  exp_annotations:
+                      summary: 'Backup appdb-postgres has no good copy on the object store within 36h'
+                      description: |
+                          appdb-postgres is due on the cron 0 2 * * * (UTC). Its newest good copy on
+                          the object store is older than 36h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: game-alpha-world
+                      destination: host-a
+                  exp_annotations:
+                      summary: 'Backup game-alpha-world has no good copy on host-a within 36h'
+                      description: |
+                          game-alpha-world is due on the cron 30 9 * * * (UTC). Its newest good copy on
+                          host-a is older than 36h, or there has never been one.
+                      last_good_copy: '1970-01-01 01:00:00 +0000 UTC'
+                - exp_labels:
+                      severity: warning
+                      target: game-beta-world
+                      destination: host-a
+                  exp_annotations:
+                      summary: 'Backup game-beta-world has no good copy on host-a within 36h'
+                      description: |
+                          game-beta-world is due on the cron 45 9 * * * (UTC). Its newest good copy on
+                          host-a is older than 36h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: gitsrv-lfs
+                      destination: host-a
+                  exp_annotations:
+                      summary: 'Backup gitsrv-lfs has no good copy on host-a within 36h'
+                      description: |
+                          gitsrv-lfs is due on the cron 0 10 * * * (UTC). Its newest good copy on
+                          host-a is older than 36h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: member-secrets
+                      destination: usb-drive-1
+                      member: host-b
+                  exp_annotations:
+                      summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-b within 192h'
+                      description: |
+                          member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                          usb-drive-1 from host-b is older than 192h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: member-secrets
+                      destination: usb-drive-1
+                      member: host-c
+                  exp_annotations:
+                      summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-c within 192h'
+                      description: |
+                          member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                          usb-drive-1 from host-c is older than 192h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: member-secrets
+                      destination: usb-drive-1
+                      member: host-d
+                  exp_annotations:
+                      summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-d within 192h'
+                      description: |
+                          member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                          usb-drive-1 from host-d is older than 192h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+                - exp_labels:
+                      severity: warning
+                      target: member-secrets
+                      destination: usb-drive-1
+                      member: host-a
+                  exp_annotations:
+                      summary: 'Backup member-secrets has no good copy on usb-drive-1 from host-a within 192h'
+                      description: |
+                          member-secrets is due on the cron 0 12 * * 0 (UTC). Its newest good copy on
+                          usb-drive-1 from host-a is older than 192h, or there has never been one.
+                      last_good_copy: 'none reported in the last 9 days'
+
+    - name: a credential is reported 14 days before it ends, or when it never does
+      interval: 5m
+      input_series:
+          # Ends at day 15, so it is inside 14 days from day 1.
+          - series: 'backup_credential_expires_timestamp_seconds{destination="host-a"}'
+            values: '1296000x576'
+          - series: 'backup_credential_expires_timestamp_seconds{destination="other"}'
+            values: '0x576'
+          # Replaced after 2h.
+          - series: 'backup_credential_expires_timestamp_seconds{destination="renewed"}'
+            values: '0x24 9000000x552'
+      alert_rule_test:
+          - eval_time: 20h
+            alertname: BackupCredentialExpiring
+            exp_alerts:
+                - exp_labels: &credential
+                      severity: warning
+                      target: backup-credential
+                      destination: other
+                  exp_annotations: &never
+                      summary: 'The backup credential on other needs replacing'
+                      description: |
+                          The cluster credential the host backups use expires within 14 days, or
+                          never expires. The owner runs moon run backup:install-host.
+                      expires: 'never'
+          - eval_time: 26h
+            alertname: BackupCredentialExpiring
+            exp_alerts:
+                - exp_labels: *credential
+                  exp_annotations: *never
+                - exp_labels:
+                      severity: warning
+                      target: backup-credential
+                      destination: host-a
+                  exp_annotations:
+                      summary: 'The backup credential on host-a needs replacing'
+                      description: |
+                          The cluster credential the host backups use expires within 14 days, or
+                          never expires. The owner runs moon run backup:install-host.
+                      expires: '1970-01-16 00:00:00 +0000 UTC'

@@ -3,6 +3,7 @@
 resolver = '2'
 members = [
 	'crates/*',
+	'tools/backup',
 	'tools/protoc-gen-prost',
 	'apps/herbmail/server',
 	'apps/memesh/server',

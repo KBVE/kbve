@@ -1,0 +1,59 @@
+name: Dashboard feeds
+
+on:
+    schedule:
+        - cron: '23 7 * * 1'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: dashboard-feeds
+    cancel-in-progress: false
+
+jobs:
+    regenerate:
+        if: vars.DASHBOARD_FEEDS_ENABLED == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 90
+        permissions:
+            contents: write
+            issues: read
+            pull-requests: write
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  ref: dev
+                  fetch-depth: 0
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-js
+              with:
+                  install: 'false'
+            - uses: astral-sh/setup-uv@v7
+            - uses: ./.github/actions/setup-rust
+            - uses: ./.github/actions/setup-moon
+            - name: Install cargo-audit
+              run: cargo install --locked cargo-audit
+            - name: Prepare the feed branch
+              id: branch
+              run: bash tools/dashboard-feeds/weekly-branch.sh prepare
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Regenerate feeds
+              id: feeds
+              continue-on-error: true
+              run: bash tools/dashboard-feeds/regenerate.sh
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  NODE_OPTIONS: '--max-old-space-size=8192'
+            - name: Propose successful updates
+              run: bash tools/dashboard-feeds/weekly-branch.sh publish
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  FEED_BRANCH: ${{ steps.branch.outputs.branch }}
+                  FEED_PR: ${{ steps.branch.outputs.pr }}
+                  FEED_HEAD: ${{ steps.branch.outputs.head }}
+                  FEEDS_OUTCOME: ${{ steps.feeds.outcome }}
+            - name: Report failed regeneration
+              if: steps.feeds.outcome != 'success'
+              run: exit 1

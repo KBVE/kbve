@@ -17,6 +17,9 @@ on:
             - tools/labels/labels.toml
             - tools/labels/labels.py
             - .github/workflows/labels.yml
+    schedule:
+        - cron: '17 6 * * *'
+    workflow_dispatch:
 
 permissions: {}
 
@@ -25,6 +28,26 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+    drift:
+        name: Daily label drift
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            issues: read
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - run: python3 tools/labels/labels.py plan --exit-code
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+            - if: always()
+              run: python3 tools/labels/labels.py issues
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+
     check:
         name: Check
         if: github.event_name == 'pull_request'
