@@ -252,13 +252,8 @@ data:
         ch "SELECT 1" "connect to ${CH_ADMIN_URL}"
         reader kbve_dashboard_reader "${READER_PASSWORD}" observability gameops advisor
         reader kbve_logs_reader "${LOGS_READER_PASSWORD}" observability
-        # Added beside the password in use, so writers can move over one at a time.
-        if curl -sf --max-time 10 -H "X-ClickHouse-User: kbve_ingest" \
-          -H "X-ClickHouse-Key: ${INGEST_PASSWORD}" "${CH_ADMIN_URL}/?query=SELECT%201" >/dev/null; then
-          echo "ok: kbve_ingest already takes the new password"
-        else
-          ch "ALTER USER kbve_ingest ON CLUSTER 'cluster' ADD IDENTIFIED WITH sha256_password BY '${INGEST_PASSWORD}'" "kbve_ingest: second password"
-        fi
+        # Leaves this password and no other.
+        ch "ALTER USER kbve_ingest ON CLUSTER 'cluster' IDENTIFIED WITH sha256_password BY '${INGEST_PASSWORD}'" "kbve_ingest: password"
         # An old login that nothing uses.
         ch "DROP USER IF EXISTS logflare ON CLUSTER 'cluster'" "drop logflare"
 ---
