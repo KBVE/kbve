@@ -1,0 +1,7 @@
+# The packed art, which is a build output: `moon run rareicon:game-assets`
+# rebuilds it from assets/ in about a second. Ignored for the same reason the
+# packs it is built from are -- it carries the same licensed sheets, and a git
+# remote is redistribution whatever the repo's visibility is today.
+/assets.pak
+# What a stopped spritepack leaves.
+/.assets.pak.*.part

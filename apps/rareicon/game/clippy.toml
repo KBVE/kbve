@@ -1,0 +1,3 @@
+disallowed-types = [
+    { path = "bevy::sprite::Sprite", reason = "bevy draws its own Sprite as a mesh each animation frame; a picture is crate::iso::Sprite, which its card draws" },
+]

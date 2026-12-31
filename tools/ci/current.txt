@@ -5,6 +5,8 @@
 apps/arpg/server
 apps/discordsh/bot
 apps/geoatlas/
+apps/rareicon/game
+apps/rareicon/server
 docker/
 docker/browser
 docker/godot
