@@ -1054,8 +1054,8 @@ Examples:
   ./kbve.sh -lfs chuck fetch --all
   ./kbve.sh -lfs chuck ls-files
   ./kbve.sh -lfs chuck register
-  ./kbve.sh -lfs cleanroom ssh-push forgejo-archive dev
-  ./kbve.sh -lfs cleanroom direct-push forgejo-archive dev
+  ./kbve.sh -lfs arcade ssh-push forgejo-archive dev
+  ./kbve.sh -lfs arcade direct-push forgejo-archive dev
 EOF
         echo "Games:"
         while IFS=$'\t' read -r g u _; do
