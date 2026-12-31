@@ -2163,6 +2163,15 @@ class ReviewPr(unittest.TestCase):
         self.assertEqual(self.review(self_review=True), 0)
         self.assertEqual(len(self.prompts), 1)
 
+    def test_a_pull_request_from_a_fork_is_refused(self):
+        self.pr["base"]["repo"] = {"full_name": "o/r"}
+        for repo in ({"full_name": "someone/r"}, None):
+            self.pr["head"]["repo"] = repo
+            with self.assertRaises(SystemExit) as e:
+                self.review()
+            self.assertIn("read it by hand", str(e.exception.code))
+        self.assertEqual(self.prompts, [])
+
     def test_a_branch_of_a_person_is_reviewed_by_any_engine(self):
         self.pr["head"]["ref"] = "trunk/kbve-lot-reads-1798634365"
         self.assertEqual(self.review(), 0)
@@ -3655,6 +3664,8 @@ class QuickActions(unittest.TestCase):
                     "body": "",
                     "head_ref": "trunk/agy-x-1700000000",
                     "head_sha": self.SHA,
+                    "head_repo": "o/r",
+                    "base_repo": "o/r",
                     "base_ref": "dev",
                 }
                 a = args(number=7, prompt=None, post=True, self_review=False)
@@ -3677,7 +3688,13 @@ class QuickActions(unittest.TestCase):
             "base_sha": self.SHA,
             "answer": {"summary": f"done\n{self.ACTION}\n```\n/close\n```", "done": True},
         }
-        info = {"number": 7, "state": "open", "head_ref": "trunk/agy-x-1700000000"}
+        info = {
+            "number": 7,
+            "state": "open",
+            "head_ref": "trunk/agy-x-1700000000",
+            "head_repo": "o/r",
+            "base_repo": "o/r",
+        }
         with (
             mock.patch.object(harness, "root", return_value=Path(".")),
             mock.patch.object(harness, "pr_view", return_value=info),

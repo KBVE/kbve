@@ -1138,6 +1138,7 @@ def review_pr(engine, args):
     info = pr_view(args.number, top)
     if info["state"] != "open":
         sys.exit(f"#{args.number} is {info['state']}, not open")
+    refuse_fork(info)
     source = info["head_ref"]
     if author_engine(source) == engine.name and not args.self_review:
         other = "agy" if engine.name == "claude" else "claude"
@@ -1252,6 +1253,7 @@ def resolve_pr(engine, args):
     info = pr_view(args.number, top)
     if info["state"] != "open":
         sys.exit(f"#{args.number} is {info['state']}, not open")
+    refuse_fork(info)
     source = info["head_ref"]
     token = reviewer_token()
     reviews = review_findings(args.number, token)
@@ -1542,6 +1544,8 @@ def pr_info(raw):
         "body": raw.get("body") or "",
         "head_ref": raw["head"]["ref"],
         "head_sha": raw["head"]["sha"],
+        "head_repo": (raw["head"].get("repo") or {}).get("full_name"),
+        "base_repo": (raw["base"].get("repo") or {}).get("full_name"),
         "base_ref": raw["base"]["ref"],
         "author": (raw.get("user") or {}).get("id"),
         "labels": [label["name"] for label in raw.get("labels") or []],
@@ -1550,6 +1554,12 @@ def pr_info(raw):
         "node_id": raw.get("node_id"),
         "url": raw.get("html_url"),
     }
+
+
+def refuse_fork(info):
+    """A fork's branch name may be one of ours, and its tree may carry its own agent settings."""
+    if info["head_repo"] != info["base_repo"]:
+        sys.exit(f"#{info['number']} comes from {info['head_repo'] or 'a deleted fork'}; read it by hand")
 
 
 def agent_role():
