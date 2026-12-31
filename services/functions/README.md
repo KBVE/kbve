@@ -9,7 +9,7 @@ being rewritten -- the split is by runtime, not by feature.
 | Supabase `edge-runtime` (Deno) | `deno/`   | `edge`       | `registry.gitlab.com/kbve/workspace/edge` |
 
 The moon id and the image stay `edge`: the release tag (`edge@<semver>`) and
-`apps/kube/functions/manifests/functions-deployment.yaml` pin that name, and
+`kube/functions/manifests/functions-deployment.yaml` pin that name, and
 renaming them would retag a service the cluster is already running.
 
 ## Adding a runtime

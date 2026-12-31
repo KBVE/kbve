@@ -40,19 +40,20 @@ def open_hosts():
     """Names exempt from the limit, one per line of the file OPEN_HOSTS names.
 
     Every other name there must be limited; a site whose limit is reverted belongs in
-    the file until it is back. The file belongs to a deployment, so it is not in the
-    repository. Without it, two made-up names stand in.
+    the file until it is back. An explicit relative path stays inside the selected
+    workspace. By default, use this checkout's open-hosts.txt when it exists.
+    Without a file, two made-up names stand in.
     """
     path = os.environ.get(OPEN_HOSTS)
-    if not path:
+    selected = Path(path) if path else Path(__file__).with_name("open-hosts.txt")
+    if not path and not selected.is_file():
         return {"direct.example.test", "game.example.test"}
     try:
-        selected = Path(path)
-        if kube_tree.EXTERNAL:
+        if kube_tree.EXTERNAL and path:
             selected = kube_tree.bounded(kube_tree.ROOT / selected)
         lines = selected.read_text().splitlines()
     except OSError as e:
-        sys.exit(f"{OPEN_HOSTS}: cannot read {path}: {e}")
+        sys.exit(f"{OPEN_HOSTS}: cannot read {selected}: {e}")
     return {line.partition("#")[0].strip() for line in lines} - {""}
 
 

@@ -4,17 +4,19 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 # change that a Kyverno Deny policy would refuse at admission, before Argo fails to sync
 # (GitLab #28). Also keeps every copy of Cloudflare's address ranges equal (GitLab #26).
 #
-# The kube tree is kube/, or KUBE_POLICY_DIR, and this repository has none: apps/kube is
-# an older copy of a different layout, so nothing here points at it. Without the tree each
-# check prints SKIP and passes, and `test` needs none. See README.md.
-# KUBE_POLICY_WORKSPACE selects an operator-owned local tree; CI leaves it unset.
+# The kube tree defaults to kube/, or KUBE_POLICY_DIR. KUBE_POLICY_WORKSPACE can select
+# a separate local workspace; CI leaves it unset. See README.md.
 layer: 'tool'
 language: 'python'
 stack: 'infrastructure'
 
+# The Applications name GitLab until Argo reads this repository.
+env:
+    KUBE_POLICY_REPO: 'gitlab.com/kbve/workspace'
+
 tasks:
-    # The unit tests. Those of the staff sync and the symbol-archive password script read
-    # those scripts from the kube tree, and skip without it.
+    # The unit tests. Tree-dependent staff-sync and symbol-archive tests use the selected
+    # kube workspace and fail when an explicitly selected workspace lacks their inputs.
     test:
         command: 'uv run --no-project --with pyyaml python -m unittest discover -s tools/kube-policy'
         toolchain: 'system'
@@ -118,6 +120,7 @@ tasks:
             - '/crates/shieldwall/src/client_ip.rs'
             - '/services/functions/deno/functions/_shared/ratelimit.ts'
             - 'cloudflare-ranges.txt'
+            - 'open-hosts.txt'
             - 'kube_tree.py'
             - 'cloudflare_ranges.py'
             - 'shared_ip.py'

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: argocd-rbac-cm
+data:
+    # The kbve.com dashboard reads apps and syncs what git already holds. It
+    # may not create or edit an Application: in the default project that is
+    # cluster-admin, and its token sits in an internet-facing pod.
+    policy.csv: |
+        p, role:kbve-dashboard, applications, get, */*, allow
+        p, role:kbve-dashboard, applications, sync, */*, allow
+        p, role:kbve-dashboard, projects, get, *, allow
+        p, role:kbve-dashboard, clusters, get, *, allow
+        p, role:kbve-dashboard, logs, get, */*, allow
+        g, kbve-dashboard, role:kbve-dashboard

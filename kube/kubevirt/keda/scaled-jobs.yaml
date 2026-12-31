@@ -1,0 +1,58 @@
+# KEDA ScaledJobs for KubeVirt VM lifecycle.
+#
+# No scale-up: start the VM by hand (virtctl start). A cron trigger fires the
+# idle check, which stops the VM only once it has been up past the threshold
+# with no VNC/RDP session open and no GitLab job running.
+---
+# Windows VM shutdown
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+    name: vm-stop-windows-builder
+    namespace: angelscript
+spec:
+    jobTargetRef:
+        parallelism: 1
+        completions: 1
+        backoffLimit: 1
+        ttlSecondsAfterFinished: 300
+        template:
+            spec:
+                serviceAccountName: vm-scaler
+                restartPolicy: OnFailure
+                # registry.gitlab.com is private. Delivered into this namespace by the
+                # ClusterExternalSecret in kube/gitlab/system -- the kubelet reads a pull
+                # credential only from the pod's own namespace.
+                imagePullSecrets:
+                    - name: gitlab-registry
+                containers:
+                    - name: idle-checker
+                      image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                      command: ['/bin/sh', '/scripts/idle-shutdown.sh']
+                      env:
+                          - name: VM_NAME
+                            value: windows-builder
+                          - name: NAMESPACE
+                            value: angelscript
+                          - name: IDLE_THRESHOLD_MINUTES
+                            value: '30'
+                      volumeMounts:
+                          - name: script
+                            mountPath: /scripts
+                volumes:
+                    - name: script
+                      configMap:
+                          name: vm-idle-shutdown-script
+                          defaultMode: 0755
+    pollingInterval: 900
+    minReplicaCount: 0
+    maxReplicaCount: 1
+    successfulJobsHistoryLimit: 3
+    failedJobsHistoryLimit: 3
+    triggers:
+        - type: cron
+          metadata:
+              timezone: UTC
+              start: '0 */1 * * *'
+              end: '15 */1 * * *'
+              desiredReplicas: '1'

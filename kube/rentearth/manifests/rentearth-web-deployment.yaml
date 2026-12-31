@@ -1,0 +1,89 @@
+# rentearth.com built from apps/rentearth/web. Replaces axum-rentearth, whose
+# image is gone from ghcr.io (#84). The route moves here in its own change once
+# this pod runs, so the gateway never points at a tag that is not published.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: rentearth-web-deployment
+    namespace: rentearth
+    labels:
+        app: rentearth-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: rentearth-web
+    template:
+        metadata:
+            labels:
+                app: rentearth-web
+        spec:
+            serviceAccountName: rentearth-sa
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: rentearth-web
+                  image: registry.gitlab.com/kbve/workspace/rentearth-web:0.1.14
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - name: http
+                        containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      initialDelaySeconds: 3
+                      periodSeconds: 10
+                  livenessProbe:
+                      # TCP, not /health: /health sits under the request limit, and a busy
+                      # pod must not be restarted for it.
+                      tcpSocket:
+                          port: http
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: rentearth-web-service
+    namespace: rentearth
+    labels:
+        app: rentearth-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: rentearth-web
+    ports:
+        - name: http
+          port: 8080
+          targetPort: http
+          protocol: TCP

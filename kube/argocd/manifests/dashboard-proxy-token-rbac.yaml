@@ -1,0 +1,26 @@
+# Lets the kbve ExternalSecrets SA copy the kbve-dashboard token (get + sync
+# only) for dashboard-proxy (kube/kbve/manifests/dashboard-proxy-externalsecret.yaml).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: dashboard-proxy-token-reader
+    namespace: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['argocd-gate-dashboard-token']
+      verbs: ['get', 'watch', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: dashboard-proxy-token-reader-binding
+    namespace: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: dashboard-proxy-token-reader
+subjects:
+    - kind: ServiceAccount
+      name: kbve-external-secrets
+      namespace: kbve

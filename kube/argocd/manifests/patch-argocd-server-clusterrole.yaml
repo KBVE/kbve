@@ -1,0 +1,15 @@
+# Upstream gives the server delete and patch on every kind, and create on
+# Jobs and Workflows anywhere, for UI resource actions. The UI is read and
+# sync only (kbve-dashboard, #31); changes go through git or kubectl.
+- op: replace
+  path: /rules
+  value:
+      - apiGroups: ['*']
+        resources: ['*']
+        verbs: [get]
+      - apiGroups: ['']
+        resources: [events]
+        verbs: [list]
+      - apiGroups: [argoproj.io]
+        resources: [applications, applicationsets]
+        verbs: [get, list, watch]

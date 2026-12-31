@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kube-root
+    namespace: argocd
+    labels:
+        app.kubernetes.io/managed-by: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube
+        kbve.com/source-path: kube
+        kbve.com/application-file: kube/kube-root/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: infrastructure
+        kbve.com/stack: core
+spec:
+    project: root
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: argocd
+    syncPolicy:
+        automated:
+            selfHeal: true
+            # Off: this app's resources are Applications, so a prune drops a
+            # whole app and cascades through the children's own prune.
+            prune: false
+        syncOptions:
+            - CreateNamespace=true
+            - ApplyOutOfSyncOnly=true
+            - ServerSideApply=true
+            - PruneLast=true
+            - RespectIgnoreDifferences=true

@@ -1,0 +1,125 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The RareIcon client, on Bevy. Its art is licensed and never in this repository,
+# so a checkout plays with stand-ins and only a machine that has it can pack it.
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+fileGroups:
+    sources: ['src/**/*', 'build.rs', 'steam/itemdefs.json', '/schemas/i18n/locales/**/*', '/apps/rareicon/web/astro/src/data/facts.json']
+
+tasks:
+    # `login` only adds code, so this runs the default build's tests too.
+    test:
+        command: 'cargo test --features login'
+        options: { mergeArgs: 'replace' }
+
+    # What Steam ships. `pack` embeds the art, and a lint only needs the file to be there.
+    lint:
+        script: 'test -e assets.pak || : > assets.pak; cargo clippy --features login,pack,steam --all-targets -- -D warnings'
+
+    # Without the in-process server, as the browser builds it.
+    lint-net:
+        command: 'cargo clippy --no-default-features --features net --all-targets -- -D warnings'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
+
+    check-wasm:
+        command: 'cargo check --target wasm32-unknown-unknown --features web,net'
+        toolchains: ['rust']
+        inputs: ['@group(sources)', '@group(manifests)']
+        options: { runInCI: false }
+
+    game-dev:
+        command: 'cargo run -p rareicon --features dev,host'
+        toolchains: ['rust']
+        preset: 'server'
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # The same, writing its frame times to dist/hitch.log.
+    game-hitch:
+        command: 'cargo run -p rareicon --features dev,host'
+        toolchains: ['rust']
+        preset: 'server'
+        env: { RAREICON_HITCH_LOG: 'dist/hitch.log' }
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Writes the site's facts.json from the game; `test` fails while they differ.
+    game-facts:
+        command: 'cargo test -p rareicon facts::'
+        toolchains: ['rust']
+        env: { RAREICON_FACTS: 'write' }
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Writes steam/itemdefs.json, which is pasted into Steamworks by hand.
+    game-itemdefs:
+        command: 'cargo test -p rareicon itemdefs::'
+        toolchains: ['rust']
+        env: { RAREICON_ITEMDEFS: 'write' }
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # The module the site serves. Needs the wasm-bindgen CLI at the crate's exact version.
+    game-wasm:
+        command: 'sh apps/rareicon/game/wasm.sh'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-soak:
+        command: 'sh apps/rareicon/game/soak.sh'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-playthrough:
+        command: 'sh apps/rareicon/game/playthrough.sh'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-dist-linux:
+        command: 'bash apps/rareicon/game/steam/dist.sh linux'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-dist-windows:
+        command: 'bash apps/rareicon/game/steam/dist.sh windows'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-dist-macos:
+        command: 'bash apps/rareicon/game/steam/dist.sh macos'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-steam-fetch:
+        command: 'bash apps/rareicon/game/steam/fetch.sh'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-steam-upload:
+        command: 'bash apps/rareicon/game/steam/upload.sh'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Paints each relic's catalog glyph down to a 16px sprite under assets/relics.
+    relic-art:
+        command: 'cargo run -p relic-art --release'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # The art as one file, where the art is.
+    game-assets:
+        command: >-
+            cargo run --release -p spritepack --features pack --
+            apps/rareicon/game/assets
+            apps/rareicon/game/assets.pak
+            --exclude lpc --exclude manaseed --exclude relics --also glb --also kit --also wings --also idx --also icons
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    game-assets-check:
+        command: 'cargo run --release -p spritepack --features pack -- check apps/rareicon/game/assets.pak'
+        toolchains: ['rust']
+        deps: ['game-assets']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }

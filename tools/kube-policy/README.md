@@ -6,18 +6,19 @@ server does and fail a change that a Kyverno `Deny` policy would refuse at admis
 
 ## The kube tree
 
-The checks read the kube tree: `kube/` at the repository root, or the repository-relative
-directory that `KUBE_POLICY_DIR` names (an absolute path or one with `..` is refused).
+The checks read the kube tree: `kube/` at the selected workspace root, or the repository-relative
+directory that `KUBE_POLICY_DIR` names (an absolute path or one with `..` is refused). Without
+`KUBE_POLICY_WORKSPACE`, the selected root is this checkout.
 
-This repository has no such tree. `apps/kube` is an older copy of a different layout, and
-nothing here points at it. A check whose default tree is missing prints
+A check whose default tree is missing in this checkout prints
 
 ```text
 SKIP <check>: kube does not exist in this checkout; set KUBE_POLICY_DIR to check another tree
 ```
 
-and passes, so the unit tests, which need no tree, keep running. A tree named on purpose, by
-the variable or by a directory argument, that does not exist is an error, not a skip.
+and passes, so the unit tests, which need no tree, keep running. A missing tree in an explicitly
+selected workspace, or one named by the variable or by a directory argument, is an error, not a
+skip.
 
 ### Opt-in local workspace
 
@@ -39,8 +40,10 @@ Rendering, standalone checks, tree-dependent unit tests and alert scripts use th
 workspace. Cloudflare's manifest checks use it too, but code copies and the canonical
 range list are still checked in GitHub, not in the external source. Unknown copies
 inside the selected tree are checked even if the workspace has no Git repository.
-Relative `KUBE_POLICY_OPEN_HOSTS` files also resolve in the workspace, and must stay
-inside it.
+Relative `KUBE_POLICY_OPEN_HOSTS` files resolve in the workspace, and must stay inside it. If
+unset, the checker uses this checkout's `open-hosts.txt` when present, including while reading
+an external tree. Set the variable to a workspace-relative file when that tree needs its own
+host exceptions.
 
 With an external workspace `check.sh` defaults to **all** Applications even in a GitHub
 pull request. Explicit `--changed <sha>` uses only the selected workspace's Git history;
@@ -90,11 +93,11 @@ live check daily from the default branch. Without a kube tree, it checks only th
 
 ## Environment
 
-- `KUBE_POLICY_DIR`: the kube tree, relative to the repository root. Default `kube`.
+- `KUBE_POLICY_DIR`: the kube tree, relative to the selected workspace root. Default `kube`.
 - `KUBE_POLICY_WORKSPACE`: explicit absolute local workspace root; when set, tree paths
   are relative to it rather than the GitHub checkout.
-- `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. It is part of a deployment's own settings, so it is not in the repository. Without it two made-up names stand in.
-- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that.
+- `KUBE_POLICY_OPEN_HOSTS`: optional file of hostnames exempt from the Cloudflare limit, one per line; `#` starts a comment. With no value, use the checkout's `open-hosts.txt` when present. Relative explicit paths resolve inside `KUBE_POLICY_WORKSPACE` when selected.
+- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that, as `moon.yml` does until Argo reads this repository.
 - `KUBE_POLICY_TOOLS`: the directory `install-tools.sh` puts helm, kustomize and kyverno in. Default a new temporary one.
 
 ## Cloudflare's ranges

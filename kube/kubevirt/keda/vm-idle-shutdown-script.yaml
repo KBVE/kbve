@@ -1,0 +1,111 @@
+# ConfigMap with the smart idle shutdown script used by KEDA ScaledJobs.
+#
+# Stops the VM only if all of these hold, twice, IDLE_CONFIRM_SECONDS apart:
+#   1. The VM has been up longer than IDLE_THRESHOLD_MINUTES
+#   2. Nobody is on VNC, asked of QEMU: KubeVirt serves VNC on a unix socket
+#   3. Nobody is on RDP, asked of the guest: masquerade hides it from the pod
+#   4. No GitLab job is running (gitlab-runner has no child process)
+#
+# A probe that cannot answer keeps the VM running.
+#
+# A guest that powers itself off leaves its finished VMI behind: runStrategy Manual never
+# removes it, and virt-handler logs an error on every resync until it goes.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: vm-idle-shutdown-script
+    namespace: angelscript
+data:
+    idle-shutdown.sh: |
+        #!/bin/sh
+        set -e
+        VM_NAME="${VM_NAME:?VM_NAME required}"
+        NAMESPACE="${NAMESPACE:-angelscript}"
+        IDLE_THRESHOLD_MINUTES="${IDLE_THRESHOLD_MINUTES:-30}"
+        IDLE_CONFIRM_SECONDS="${IDLE_CONFIRM_SECONDS:-300}"
+
+        keep() {
+            echo "KEEP: $*"
+            exit 0
+        }
+
+        launcher() {
+            kubectl exec "${POD_NAME}" -n "${NAMESPACE}" -c compute -- "$@" 2>/dev/null
+        }
+
+        # GetActiveTcpConnections, because Get-NetTCPConnection errors when nothing matches.
+        # shellcheck disable=SC2016
+        PS_PROBE='$ErrorActionPreference = "Stop"; $jobs = 0; foreach ($r in @(Get-Process gitlab-runner -ErrorAction SilentlyContinue)) { $jobs += @(Get-CimInstance Win32_Process -Filter "ParentProcessId=$($r.Id)").Count }; $rdp = @([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpConnections() | Where-Object { $_.LocalEndPoint.Port -eq 3389 -and $_.State -eq "Established" }).Count; "jobs=$jobs rdp=$rdp"'
+
+        # Returns only when the VM is idle; anything else ends the script.
+        require_idle() {
+            STATUS=$(kubectl get vm "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.status.printableStatus}' 2>/dev/null || echo "Unknown")
+            [ "${STATUS}" = "Running" ] || keep "VM not running (${STATUS})"
+
+            CREATED=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.metadata.creationTimestamp}' 2>/dev/null || echo "")
+            [ -n "${CREATED}" ] || keep "no VMI found"
+            CREATED_EPOCH=$(date -d "${CREATED}" +%s 2>/dev/null) || keep "cannot read the VM's start time"
+            AGE_MINUTES=$(( ($(date +%s) - CREATED_EPOCH) / 60 ))
+            echo "Age: ${AGE_MINUTES} minutes (threshold: ${IDLE_THRESHOLD_MINUTES})"
+            [ "${AGE_MINUTES}" -gt "${IDLE_THRESHOLD_MINUTES}" ] || keep "under idle threshold"
+
+            POD_NAME=$(kubectl get pods -n "${NAMESPACE}" -l "vm.kubevirt.io/name=${VM_NAME}" \
+                --field-selector status.phase=Running -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || echo "")
+            [ -n "${POD_NAME}" ] || keep "no running virt-launcher pod"
+            DOMAIN=$(launcher sh -c "virsh list --name 2>/dev/null | grep -v '^\s*$' | head -1" || echo "")
+            [ -n "${DOMAIN}" ] || keep "libvirt domain not found"
+
+            # Not piped: a half-read reply must not count as an answer. QMP lets an enabled
+            # server leave `clients` out.
+            VNC_INFO=$(launcher virsh qemu-monitor-command "${DOMAIN}" '{"execute":"query-vnc"}') || keep "VNC probe failed"
+            VNC=$(printf '%s' "${VNC_INFO}" | jq -r '.return | if .enabled != true then empty
+                elif .clients == null then 0
+                elif (.clients | type) == "array" then (.clients | length)
+                else empty end' 2>/dev/null) || keep "VNC probe failed"
+            [ -n "${VNC}" ] || keep "VNC probe failed"
+            echo "VNC clients: ${VNC}"
+            [ "${VNC}" -eq 0 ] || keep "active VNC session"
+
+            PAYLOAD=$(jq -nc --arg ps "${PS_PROBE}" '{execute:"guest-exec",arguments:{path:"powershell.exe",arg:["-NoProfile","-Command",$ps],"capture-output":true}}')
+            PROBE_PID=$(launcher virsh qemu-agent-command "${DOMAIN}" "${PAYLOAD}" | jq -r '.return.pid // empty' 2>/dev/null || echo "")
+            [ -n "${PROBE_PID}" ] || keep "guest probe did not start"
+            GUEST=""
+            for _ in $(seq 1 15); do
+                sleep 2
+                ST=$(launcher virsh qemu-agent-command "${DOMAIN}" \
+                    "{\"execute\":\"guest-exec-status\",\"arguments\":{\"pid\":${PROBE_PID}}}" || echo "")
+                if [ "$(printf '%s' "${ST}" | jq -r '.return.exited // false' 2>/dev/null)" = "true" ]; then
+                    GUEST=$(printf '%s' "${ST}" | jq -r '.return["out-data"] // empty' | base64 -d | tr -d '\r\n' || echo "")
+                    break
+                fi
+            done
+            echo "Guest: ${GUEST:-no answer}"
+            [ "${GUEST}" = "jobs=0 rdp=0" ] || keep "GitLab job or RDP session, or the guest probe failed"
+        }
+
+        clear_finished() {
+            STATUS=$(kubectl get vm "${VM_NAME}" -n "${NAMESPACE}" -o jsonpath='{.status.printableStatus}' 2>/dev/null || echo "Unknown")
+            [ "${STATUS}" = "Stopped" ] || return 0
+            VMI=$(kubectl get vmi "${VM_NAME}" -n "${NAMESPACE}" \
+                -o jsonpath='{.metadata.uid}/{.metadata.deletionTimestamp}/{.status.phase}' 2>/dev/null || echo "")
+            case "${VMI}" in
+                ?*//Succeeded | ?*//Failed) ;;
+                *) return 0 ;;
+            esac
+            # The uid spares a VMI started since the look.
+            echo "{\"preconditions\":{\"uid\":\"${VMI%%/*}\"}}" | kubectl delete --raw \
+                "/apis/kubevirt.io/v1/namespaces/${NAMESPACE}/virtualmachineinstances/${VM_NAME}" -f -
+            keep "removed the finished VMI"
+        }
+
+        echo "=== Idle shutdown check: ${VM_NAME} ==="
+        clear_finished
+        require_idle
+        echo "Idle; checking again in ${IDLE_CONFIRM_SECONDS}s"
+        sleep "${IDLE_CONFIRM_SECONDS}"
+        require_idle
+
+        echo "STOP: idle, up ${AGE_MINUTES}m"
+        echo '{}' | kubectl replace --raw \
+            "/apis/subresources.kubevirt.io/v1/namespaces/${NAMESPACE}/virtualmachines/${VM_NAME}/stop" -f -
+        echo "${VM_NAME}: stop requested."

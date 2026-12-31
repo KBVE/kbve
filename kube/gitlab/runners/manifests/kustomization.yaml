@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+    name: gitlab-runner-manifests
+    annotations:
+        description: 'GitLab Runner token ExternalSecret, the gitlab-ci job namespace with its service account, secrets and Rust job cache PVC'
+
+# No namespace: field. arc-runners is set by the Application's destination, and
+# every object here states it explicitly; kustomize is not the owner of that
+# choice. arc-runners belongs to kube/github/runners; gitlab-ci, where the job
+# pods run, is created here.
+resources:
+    - job-namespace.yaml
+    - gitlab-runner-externalsecret.yaml
+    - job-externalsecrets.yaml
+    - job-serviceaccount.yaml
+    - rust-cache-pvc.yaml
+    - rust-cache-holder.yaml
+
+# values.yaml is deliberately unlisted. It is not a manifest -- the Application
+# reads it through $values as a Helm value file, and listing it here would make
+# kustomize try to parse it as a Kubernetes object.

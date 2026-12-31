@@ -1,0 +1,77 @@
+# The player's own moves, each by its key or a blow taken: a jump, a
+# strike, a roll, a smoke grenade, the rifle fired and reloaded, hits from
+# each side and going down and getting up.
+
+# No city, so nothing to wait for but the title.
+ready = "state.screen"
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_DRAWN = "1"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+for = 5
+
+[[step]]
+say = "jump, and again"
+press = "Space"
+every = 1.5
+for = 4
+shot = "jump"
+
+[[step]]
+say = "strike"
+press = "KeyV"
+for = 2
+
+[[step]]
+say = "walk aside"
+hold = ["KeyW", "KeyD"]
+for = 2
+
+[[step]]
+say = "roll ahead"
+release = "all"
+hold = "ControlLeft"
+press = "KeyW"
+for = 2
+shot = "roll"
+
+[[step]]
+say = "toss a smoke grenade"
+release = "all"
+press = "KeyG"
+for = 3
+
+[[step]]
+say = "fire and reload"
+press = "MouseLeft"
+every = 0.3
+for = 4
+
+[[step]]
+press = "KeyR"
+for = 3
+
+[[step]]
+say = "take hits from each side, every third hard"
+ask = ["/hurt", "/hurt", "/hurt?hard=1"]
+for = 2
+
+[[step]]
+ask = "/hurt"
+every = 0.8
+for = 3
+shot = "hit"
+
+[[step]]
+say = "go down and get up"
+ask = "/down?for=4"
+for = 3
+shot = "down"
+
+[[step]]
+for = 5

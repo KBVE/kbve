@@ -1,0 +1,10 @@
+{
+ "character": "rentearth-lucky",
+ "outfit": "soldier_v1",
+ "beats": [
+  {"face": "determined", "hold": 1.4},
+  {"face": "shocked", "hold": 0.9},
+  {"face": "furious", "say": "h0lybyte? HERE?!", "hold": 0.7},
+  {"face": "determined", "say": "Your call. What do we do?", "hold": 1.4}
+ ]
+}

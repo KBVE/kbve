@@ -9,7 +9,9 @@
 # The opt-in GitHub workflow publishes updates to a draft PR for review.
 #
 # Needs a full clone with its tags, pnpm, cargo-audit, uv, node, moon, and
-# tools/release-watch, which platform asks for the pins. kanban reads this
+# tools/release-watch, which platform asks for the pins. platform fails, and
+# keeps its last copy, while any configured pin cannot be read, as those under
+# kube/ cannot until that tree is here. kanban reads this
 # repository's issues through the GitHub API: GH_TOKEN or GITHUB_TOKEN when
 # set, else anonymous, else gh.
 #

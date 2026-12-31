@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: headscale-operator
+    namespace: argocd
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    annotations:
+        argocd.argoproj.io/sync-wave: '2'
+        kbve.com/source-path: kube/headscale-operator
+        kbve.com/application-file: kube/headscale-operator/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: operator
+        kbve.com/stack: headscale
+spec:
+    project: platform
+    source:
+        chart: headscale-operator
+        repoURL: oci://ghcr.io/infradohq/headscale-operator/charts/headscale-operator
+        # Chart 0.5.1 is operator v0.6.1. The chart's version moves only when
+        # its own files do, so it trails the operator's tags.
+        targetRevision: 0.5.1
+        helm:
+            releaseName: headscale-operator
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: headscale-operator
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: restricted
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

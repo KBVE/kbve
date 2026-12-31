@@ -1,0 +1,71 @@
+# tools/backup execs tar here, not in Forgejo's pod, whose environment holds its
+# secrets. RBAC names backup-reader-0, so keep the StatefulSet's name.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+    name: backup-reader
+    namespace: forgejo
+    labels:
+        app: backup-reader
+        app.kubernetes.io/part-of: backup
+spec:
+    replicas: 1
+    serviceName: backup-reader
+    selector:
+        matchLabels:
+            app: backup-reader
+    template:
+        metadata:
+            labels:
+                app: backup-reader
+                app.kubernetes.io/part-of: backup
+        spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            terminationGracePeriodSeconds: 5
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                runAsGroup: 1000
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: reader
+                  image: busybox:1.38
+                  command: ['sleep', 'infinity']
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          memory: 128Mi
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data/lfs
+                        subPath: lfs
+                        readOnly: true
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      claimName: gitea-shared-storage
+---
+# exec comes through the kubelet, so tar needs no network, and none leads to Forgejo.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: backup-reader
+    namespace: forgejo
+    labels:
+        app.kubernetes.io/part-of: backup
+spec:
+    podSelector:
+        matchLabels:
+            app: backup-reader
+    policyTypes:
+        - Ingress
+        - Egress

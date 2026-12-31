@@ -1,0 +1,255 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: supabase-auth
+    namespace: kilobase
+    labels:
+        app: supabase-auth
+        component: auth
+        kbve.com/category: application
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: supabase-auth
+    template:
+        metadata:
+            labels:
+                app: supabase-auth
+                component: auth
+        spec:
+            automountServiceAccountToken: false
+            containers:
+                - name: gotrue
+                  image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
+                  ports:
+                      - containerPort: 9999
+                        name: http
+                      - containerPort: 9100
+                        name: metrics
+                  env:
+                      - name: GOTRUE_API_HOST
+                        value: 0.0.0.0
+                      - name: GOTRUE_API_PORT
+                        value: '9999'
+                      - name: API_EXTERNAL_URL
+                        value: https://supabase.kbve.com
+                      - name: GOTRUE_DB_DRIVER
+                        value: postgres
+                      - name: GOTRUE_DB_DATABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: gotrue-database
+                                key: database-url
+                      - name: GOTRUE_SITE_URL
+                        value: https://kbve.com
+                      - name: GOTRUE_OAUTH_SERVER_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_OAUTH_SERVER_AUTHORIZATION_PATH
+                        value: /auth/consent
+                      - name: GOTRUE_JWT_ISSUER
+                        value: https://supabase.kbve.com/auth/v1
+                      - name: GOTRUE_URI_ALLOW_LIST
+                        value: https://kbve.com/**,https://*.kbve.com/**,https://chat.kbve.com/**,https://supabase.kbve.com/**,https://forgejo.kbve.com/**,https://api.kbve.com/**,https://discord.sh/**,https://*.discord.sh/**,https://rentearth.com/**,https://*.rentearth.com/**,https://herbmail.com/**,https://*.herbmail.com/**,https://meme.sh/**,https://*.meme.sh/**,https://chuckrpg.com/**,https://*.chuckrpg.com/**,https://rareicon.com/**,https://*.rareicon.com/**,https://supportdate.com/**,http://localhost:4321/**,http://localhost:**,http://localhost:3000/*,http://127.0.0.1:3000/*,http://127.0.0.1:3000/**,http://127.0.0.1:**,kbve://**,kbve://auth/callback,chuckrpg://auth/callback,chuckrpg://**,chuckrpg-launcher://auth/callback,chuckrpg-launcher://**,kbve-desktop://auth/callback,kbve-desktop://**
+                      - name: GOTRUE_DISABLE_SIGNUP
+                        value: 'false'
+                      - name: GOTRUE_JWT_ADMIN_ROLES
+                        value: supabase_admin,service_role
+                      - name: GOTRUE_JWT_AUD
+                        value: authenticated
+                      - name: GOTRUE_JWT_DEFAULT_GROUP_NAME
+                        value: authenticated
+                      - name: GOTRUE_EXTERNAL_EMAIL_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED
+                        value: 'false'
+                      - name: GOTRUE_MAILER_AUTOCONFIRM
+                        value: 'false'
+                      - name: GOTRUE_SMTP_HOST
+                        value: stalwart.stalwart.svc.cluster.local
+                      - name: GOTRUE_SMTP_PORT
+                        value: '2525'
+                      - name: GOTRUE_SMTP_ADMIN_EMAIL
+                        value: noreply@herbmail.com
+                      - name: GOTRUE_SMTP_SENDER_NAME
+                        value: KBVE
+                      - name: GOTRUE_MAILER_URLPATHS_CONFIRMATION
+                        value: /auth/v1/verify
+                      - name: GOTRUE_MAILER_URLPATHS_INVITE
+                        value: /auth/v1/verify
+                      - name: GOTRUE_MAILER_URLPATHS_RECOVERY
+                        value: /auth/v1/verify
+                      - name: GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE
+                        value: /auth/v1/verify
+                      # Its link carries the token in the fragment and is spent on
+                      # submit, so a mail scanner that opens it uses nothing up.
+                      # Unreachable, GoTrue mails its own text, which also works.
+                      - name: GOTRUE_MAILER_TEMPLATES_RECOVERY
+                        value: https://kbve.com/auth/mail/recovery.html
+                      # Warns that the link keeps the account's password, whoever chose it.
+                      - name: GOTRUE_MAILER_TEMPLATES_CONFIRMATION
+                        value: https://kbve.com/auth/mail/confirmation.html
+                      - name: GOTRUE_MAILER_SUBJECTS_CONFIRMATION
+                        value: Confirm your KBVE email
+                      - name: GOTRUE_MAILER_SUBJECTS_RECOVERY
+                        value: Set a new KBVE password
+                      - name: GOTRUE_SMS_AUTOCONFIRM
+                        value: 'false'
+                      # Only supabase-gateway may name this: it replaces any value sent.
+                      - name: GOTRUE_RATE_LIMIT_HEADER
+                        value: x-kbve-visitor
+                      # Per 5 minutes and address. A refused refresh can sign a
+                      # person out, so this allows for many behind one address.
+                      - name: GOTRUE_RATE_LIMIT_TOKEN_REFRESH
+                        value: '600'
+                      - name: GOTRUE_METRICS_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_METRICS_EXPORTER
+                        value: prometheus
+                      - name: GOTRUE_SECURITY_CAPTCHA_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_SECURITY_CAPTCHA_PROVIDER
+                        value: hcaptcha
+                      - name: GOTRUE_SECURITY_CAPTCHA_TIMEOUT
+                        value: 10s
+                      - name: GOTRUE_SECURITY_CAPTCHA_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: hcaptcha-config
+                                key: secret-key
+                      - name: GOTRUE_EXTERNAL_DISCORD_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_EXTERNAL_DISCORD_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: discord-oauth-config
+                                key: client-id
+                      - name: GOTRUE_EXTERNAL_DISCORD_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: discord-oauth-config
+                                key: client-secret
+                      - name: GOTRUE_EXTERNAL_DISCORD_REDIRECT_URI
+                        value: https://supabase.kbve.com/auth/v1/callback
+                      - name: GOTRUE_EXTERNAL_GITHUB_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_EXTERNAL_GITHUB_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: github-oauth-config
+                                key: client-id
+                      - name: GOTRUE_EXTERNAL_GITHUB_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: github-oauth-config
+                                key: client-secret
+                      - name: GOTRUE_EXTERNAL_GITHUB_REDIRECT_URI
+                        value: https://supabase.kbve.com/auth/v1/callback
+                      - name: GOTRUE_EXTERNAL_TWITCH_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_EXTERNAL_TWITCH_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: twitch-oauth-config
+                                key: client-id
+                      - name: GOTRUE_EXTERNAL_TWITCH_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: twitch-oauth-config
+                                key: client-secret
+                      - name: GOTRUE_EXTERNAL_TWITCH_REDIRECT_URI
+                        value: https://supabase.kbve.com/auth/v1/callback
+                      - name: GOTRUE_EXTERNAL_GOOGLE_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: google-oauth-config
+                                key: client-id
+                      - name: GOTRUE_EXTERNAL_GOOGLE_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: google-oauth-config
+                                key: client-secret
+                      - name: GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI
+                        value: https://supabase.kbve.com/auth/v1/callback
+                      - name: GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_ENABLED
+                        value: 'true'
+                      - name: GOTRUE_HOOK_CUSTOM_ACCESS_TOKEN_URI
+                        value: pg-functions://postgres/public/custom_access_token_hook
+                      - name: GOTRUE_JWT_EXP
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-jwt
+                                key: expiry
+                      - name: GOTRUE_JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-jwt
+                                key: secret
+                      # ES256 signer (HS256->ES256 migration Phase 2). Required
+                      # for the OAuth2 server to sign OIDC id_tokens — GoTrue
+                      # rejects HS256 for id_token signing, so without this the
+                      # Forgejo "Sign in with KBVE" /oauth/token call 500s with
+                      # "Error generating ID token". JWKS = ES256 signer + HS256
+                      # verify-only; downstream (postgrest/realtime/storage/gate)
+                      # already accept both via supabase-jwt-vendor.
+                      - name: GOTRUE_JWT_KEYS
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-jwt-keys
+                                key: jwt-keys
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: 9999
+                      initialDelaySeconds: 30
+                      periodSeconds: 30
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 9999
+                      initialDelaySeconds: 10
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          memory: 128Mi
+                          cpu: 100m
+                      limits:
+                          memory: 512Mi
+                          cpu: 500m
+                  securityContext:
+                      runAsNonRoot: true
+                      runAsUser: 1000
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: auth
+    namespace: kilobase
+    labels:
+        app: supabase-auth
+        component: auth
+        kbve.com/category: application
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    ports:
+        - port: 9999
+          targetPort: 9999
+          protocol: TCP
+          name: http
+    selector:
+        app: supabase-auth

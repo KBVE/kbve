@@ -1,0 +1,63 @@
+---
+# arc-runner-dbmate — RBAC binding gitlab-ci-dbmate, the account the dbmate
+# jobs on the protected GitLab deploy runner run as, to a tight Role in
+# kilobase. Not the manager's account, nor the one every deploy job runs as:
+# windmill-ship has no business here. Lets the
+# dbmate jobs in schemas/sql/ci.yml run kubectl from inside the
+# job pod against the dbmate Job + ConfigMap surface, and nothing
+# else. Named for the GitHub ARC runner it served first.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: arc-runner-dbmate
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: dbmate-runner
+        app.kubernetes.io/component: arc-rbac
+rules:
+    # Manage the migrations ConfigMap.
+    # delete is required because the workflow uses delete-then-create
+    # (kubectl apply blows past the 262144 byte annotation limit when
+    # the migrations dump is inlined as last-applied-configuration).
+    # resourceNames pins write/read verbs to the single CM the
+    # workflow owns; bootstrap `create` is unscoped because RBAC
+    # ignores resourceNames on create.
+    - apiGroups: ['']
+      resources: ['configmaps']
+      verbs: ['get', 'list', 'patch', 'update', 'delete']
+      resourceNames:
+          - dbmate-migrations
+    - apiGroups: ['']
+      resources: ['configmaps']
+      verbs: ['create']
+    # Create + read dbmate Jobs. No delete — the Job's
+    # ttlSecondsAfterFinished handles cleanup.
+    - apiGroups: ['batch']
+      resources: ['jobs']
+      verbs: ['get', 'list', 'create', 'watch', 'patch']
+    - apiGroups: ['']
+      resources: ['pods']
+      verbs: ['get', 'list', 'watch']
+    - apiGroups: ['']
+      resources: ['pods/log']
+      verbs: ['get', 'list']
+    - apiGroups: ['']
+      resources: ['events']
+      verbs: ['get', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: arc-runner-dbmate
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: dbmate-runner
+        app.kubernetes.io/component: arc-rbac
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: arc-runner-dbmate
+subjects:
+    - kind: ServiceAccount
+      name: gitlab-ci-dbmate
+      namespace: gitlab-ci

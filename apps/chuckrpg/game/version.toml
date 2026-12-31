@@ -1,2 +1,5 @@
-version = "0.1.0"
-publish = false
+version = "0.1.69"
+image = "psx"
+context = "."
+lfs = "chuckrpg"
+publish = true

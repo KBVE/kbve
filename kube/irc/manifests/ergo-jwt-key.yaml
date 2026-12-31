@@ -1,0 +1,40 @@
+# The key irc-gateway signs account logins with and ergo's jwt-auth checks
+# them against. Made in the cluster, once: it is never in git, and a rotation
+# only fails logins over to a bare nick until both pods restart.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+    name: ergo-jwt-key
+    namespace: irc
+    labels:
+        app: ergo-irc
+        kbve.com/managed-by: argocd
+spec:
+    length: 48
+    symbols: 0
+    noUpper: false
+    allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: ergo-jwt-key
+    namespace: irc
+    labels:
+        app: ergo-irc
+        kbve.com/managed-by: argocd
+spec:
+    refreshPolicy: CreatedOnce
+    target:
+        name: ergo-jwt-key
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                key: '{{ .password }}'
+    dataFrom:
+        - sourceRef:
+              generatorRef:
+                  apiVersion: generators.external-secrets.io/v1alpha1
+                  kind: Password
+                  name: ergo-jwt-key

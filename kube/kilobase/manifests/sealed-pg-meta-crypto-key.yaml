@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: supabase-pg-meta-crypto
+  namespace: kilobase
+spec:
+  encryptedData:
+    crypto-key: AgAExaWg7faFsuNEb3cPZOWkpWSntD4kgWNp3FJNvlc58cdd8adqon3/PjDvByv+HGtVEjYlsu3ikEqjEbj5l4tkdtdh7l88H5/UzBM4VLNWWY+4ZAH+I38zvjIaXqnphBgjgp0PLuOup5ueUd8gDrtkrXhd4T8d8hnux84ZfUVXexHs5MP0b8punEKjJcrxb/Lq0nbOAzJkkKgDNkLjSnZv8yzYwsLuZ9O2pCx2uLbLgdtgGn0+QNKrHlSS1Et2qepZ6ZC6Qt7PwdooRZ54EuaYkwTv8dfeJr4cfvxlObM9Zdty0Mhu7kCuL027AnCdtfu1nxBtZjfPlV9aHM6FpN6Yf6WCkWeHo34MNdQJFdwVLEAP9yCtJCrlFEfkg1ht0zESS7zGiy1LypGoVaDKmIz4iBo+mJNtxOL52WmrDm6bQTQhhYkH42LH3mkTzHMkUf7su8t8Euw/vOlJYGOam939RNG8K6DL5sMuKMSXeB92PUfchpW+z4nY9+eGakFoiuHDDx1CyoiImNSzqaLW+CPZzOv3wYAfF4u/zyh2Klv6LxMOCq7Ypq4yfdCpZlKjNas4Y0n7k+JOEpC4b+ZwVyAU6wQ9s/epWM6yUx2hqj8YmHqcyo7HlFuGx9jhrVov2jO6clhnc3b7J8m5KOF1kGZVFoIHb1x8qI9R9SsLclp9W0iNTk72D5ZhlUMkynpm/4oOW63l+KhD1EZAkuUViW0bQ7mTyHV5+9xA7VG3ZaK45kfXwapgHpUhqaVU7aU69+4=
+  template:
+    metadata:
+      name: supabase-pg-meta-crypto
+      namespace: kilobase

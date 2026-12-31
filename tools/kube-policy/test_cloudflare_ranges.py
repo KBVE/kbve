@@ -82,6 +82,17 @@ class CloudflareRanges(unittest.TestCase):
                 found = cr.repo_problems(checkout, WANT)
                 self.assertTrue(found and all(p.startswith(cr.RUST[0]) for p in found), found)
 
+    def test_external_workspace_defaults_to_checkout_open_hosts(self):
+        expected = {
+            line.partition("#")[0].strip()
+            for line in Path(cr.__file__).with_name("open-hosts.txt").read_text().splitlines()
+        } - {""}
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(cr.kube_tree, "EXTERNAL", True), \
+                    mock.patch.object(cr.kube_tree, "ROOT", Path(d)), \
+                    mock.patch.dict(os.environ, {cr.OPEN_HOSTS: ""}):
+                self.assertEqual(cr.open_hosts(), expected)
+
     def test_a_range_missing_from_a_policy_is_named(self):
         found = self.manifest([c for c in ALL if c != "172.64.0.0/13"])
         self.assertEqual(len(found), 1)

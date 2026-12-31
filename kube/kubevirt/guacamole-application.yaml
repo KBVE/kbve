@@ -1,0 +1,43 @@
+# Guacamole — browser-based RDP gateway for KubeVirt Windows VMs.
+# No selfHeal — KEDA manages replicas.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: kubevirt-guacamole
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/kubevirt/guacamole
+        kbve.com/category: virtualization
+        argocd.argoproj.io/sync-wave: '3'
+        argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/kubevirt/guacamole
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: angelscript
+    ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+              - /spec/replicas
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: false
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m
+    revisionHistoryLimit: 3

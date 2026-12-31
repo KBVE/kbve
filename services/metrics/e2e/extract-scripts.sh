@@ -30,5 +30,5 @@ extract() {
 }
 
 echo "==> Extracting production scripts from their manifests"
-extract apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml setup.sh
-extract apps/kube/clickhouse/manifests/ch-ingest-grants-job.yaml grants.sh
+extract kube/metrics/manifests/telemetry-ch-setup-job.yaml setup.sh
+extract kube/clickhouse/manifests/ch-ingest-grants-job.yaml grants.sh

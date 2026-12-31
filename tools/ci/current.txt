@@ -10,6 +10,9 @@ apps/geoatlas/
 apps/mc/lobby
 apps/mc/server
 apps/mc/velocity
+apps/rareicon/game
+apps/rareicon/server
+apps/rentearth/game
 docker/
 docker/browser
 docker/godot
@@ -30,6 +33,7 @@ services/factorio-ctl
 services/firecracker/
 services/firewall
 services/forum
+services/bbs
 services/functions/deno
 services/graph/
 services/iot

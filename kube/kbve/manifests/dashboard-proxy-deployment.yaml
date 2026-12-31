@@ -1,0 +1,251 @@
+# kbve.com's /dashboard/<svc>/proxy routes (docs/plans/dashboard-proxy). Not
+# routed yet: the gateway moves the /proxy prefixes off kbve-service in a later
+# change, once this image is pullable.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: dashboard-proxy
+    namespace: kbve
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: dashboard-proxy-deployment
+    namespace: kbve
+    labels:
+        app: dashboard-proxy
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: dashboard-proxy
+    template:
+        metadata:
+            labels:
+                app: dashboard-proxy
+        spec:
+            serviceAccountName: dashboard-proxy
+            # The vm route is the only reader of the token; it gets a 10-minute
+            # one (kube-api below) instead of the year-long default mount.
+            automountServiceAccountToken: false
+            imagePullSecrets:
+                - name: gitlab-registry
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: dashboard-proxy
+                  image: registry.gitlab.com/kbve/workspace/dashboard-proxy:0.1.23
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-supabase
+                                key: anon-key
+                      - name: MACHINE_READER_DB_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: machine-reader-db
+                                key: url
+                                optional: true
+                      - name: AGENT_UPSTREAM_URL
+                        value: http://kbve-agent-service.kbve.svc.cluster.local:8080
+                      - name: WINDMILL_GATE_URL
+                        value: http://windmill-gate.windmill.svc.cluster.local:5678
+                      - name: FIRECRACKER_CTL_URL
+                        value: http://firecracker-ctl.firecracker.svc.cluster.local:9001
+                      - name: FIRECRACKER_CTL_NET_URL
+                        value: http://firecracker-ctl-net.firecracker.svc.cluster.local:9001
+                      - name: GRAFANA_UPSTREAM_URL
+                        value: http://monitoring-grafana.monitoring.svc.cluster.local:80
+                      - name: ARGOCD_UPSTREAM_URL
+                        value: https://argocd-server.argocd.svc.cluster.local:443
+                      - name: ARGOCD_AUTH_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-argocd
+                                key: token
+                      - name: ARGOCD_CA_CERT_PATH
+                        value: /etc/ssl/argocd/ca.crt
+                      - name: FORGEJO_UPSTREAM_URL
+                        value: http://forgejo-http.forgejo.svc.cluster.local:3000
+                      - name: FORGEJO_AUTH_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-forgejo
+                                key: api-token
+                      - name: CUBE_UPSTREAM_URL
+                        value: http://cube.cube.svc.cluster.local:4000
+                      - name: CUBE_API_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: cube-credentials
+                                key: api-token
+                      - name: CLICKHOUSE_ENDPOINT
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-clickhouse
+                                key: endpoint
+                      - name: CLICKHOUSE_USER
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-clickhouse
+                                key: username
+                      - name: CLICKHOUSE_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-clickhouse
+                                key: password
+                      - name: CLICKHOUSE_DATABASE
+                        value: observability
+                      - name: CHUCKRPG_TENANTS
+                        value: '[{"id":"chuckrpg-beta","upstream":"http://rows.rows-chuckrpg-beta.svc.cluster.local:4322","docs":"http://rows.rows-chuckrpg-beta.svc.cluster.local:4323","guid_env":"CHUCKRPG_GUID_BETA"}]'
+                      - name: CHUCKRPG_GUID_BETA
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-chuckrpg
+                                key: customer-guid
+                      - name: VIBESHINE_UPSTREAM_URL
+                        value: https://10.10.0.5:47990
+                      # Says the host's codecs without a token.
+                      - name: VIBESHINE_SERVERINFO_URL
+                        value: http://10.10.0.5:47989/serverinfo
+                      - name: VIBESHINE_API_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: vibeshine-config
+                                key: api-token
+                                optional: true
+                      - name: VIBESHINE_WEBRTC_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: vibeshine-config
+                                key: webrtc-token
+                                optional: true
+                      # IPv4 or DNS name players outside the host's network reach it at.
+                      - name: VIBESHINE_PUBLIC_HOST
+                        valueFrom:
+                            secretKeyRef:
+                                name: vibeshine-config
+                                key: public-host
+                                optional: true
+                      # /api/v1/reel/*. Also the media-token key, as in axum-kbve.
+                      - name: REEL_UPSTREAM_URL
+                        value: http://reel.reel.svc.cluster.local:8080
+                      - name: REEL_API_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: reel-config
+                                key: api-token
+                                optional: true
+                      # /dashboard/ci/schedules/*; off until seal.sh schedules has run.
+                      - name: GITLAB_SCHEDULES_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: dashboard-proxy-gitlab-schedules
+                                key: token
+                                optional: true
+                  ports:
+                      - name: http
+                        containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: http
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  volumeMounts:
+                      - name: argocd-ca
+                        mountPath: /etc/ssl/argocd
+                        readOnly: true
+                      - name: kube-api
+                        mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+                        readOnly: true
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: argocd-ca
+                  secret:
+                      secretName: kbve-internal-ca-tls
+                      items:
+                          - key: ca.crt
+                            path: ca.crt
+                # No audience: the apiserver refuses any but its own, which is
+                # the default. Re-read per request (Cred::TokenFile), so the
+                # kubelet's rotation at 80% of the expiry is picked up.
+                - name: kube-api
+                  projected:
+                      sources:
+                          - serviceAccountToken:
+                                path: token
+                                expirationSeconds: 600
+                          - configMap:
+                                name: kube-root-ca.crt
+                                items:
+                                    - key: ca.crt
+                                      path: ca.crt
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: dashboard-proxy-service
+    namespace: kbve
+    labels:
+        app: dashboard-proxy
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: dashboard-proxy
+    ports:
+        - name: http
+          port: 8080
+          targetPort: 8080
+          protocol: TCP
+---
+# Reads every VM, as the dashboard lists them without naming a namespace.
+# What it may change is granted per namespace beside the thing it changes
+# (kube/angelscript, kube/kasm).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+    name: dashboard-proxy-kubevirt-reader
+subjects:
+    - kind: ServiceAccount
+      name: dashboard-proxy
+      namespace: kbve
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: ClusterRole
+    name: kbve-kubevirt-manager

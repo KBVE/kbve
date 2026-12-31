@@ -1,0 +1,28 @@
+# Holding namespace for GitLab credentials. Nothing is scheduled here.
+#
+# It exists so that secrets which have no in-cluster upstream enter git exactly
+# once, in one place, as SealedSecrets -- and reach the namespaces that consume
+# them through ExternalSecrets. That is the same split arc-systems and
+# arc-runners already use for the GitHub PAT.
+#
+# The distinction matters because ESO in this cluster is a distributor, not a
+# store: the only ClusterSecretStore is `kubernetes-secret-store`, the kubernetes
+# provider, and every ExternalSecret reads a Secret that already exists in
+# another namespace. A GitLab runner authentication token and a registry deploy
+# token are both minted at gitlab.com and held nowhere else, so something has to
+# put them in the cluster durably first. SealedSecret is that something; this
+# namespace is where it lands.
+#
+# Restricted Pod Security because no pod should ever run here. If one does, that
+# is a mistake worth failing on.
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: gitlab-system
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted

@@ -1,2 +1,6 @@
 [build]
 target-dir = 'dist/target'
+
+# getrandom needs this cfg beside the crate feature, or a browser build fails at link time.
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'getrandom_backend="wasm_js"']

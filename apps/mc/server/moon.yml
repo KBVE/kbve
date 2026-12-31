@@ -44,4 +44,4 @@ tasks:
 
 env:
     # The kube manifests whose image tag a release of this project pins.
-    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/mc/manifests/fleet.yaml", "apps/kube/agones/mc/jobs/map-rotation-job.yaml"]'
+    KUBE_DEPLOYMENT_YAMLS: '["kube/agones/mc/manifests/fleet.yaml", "kube/agones/mc/jobs/map-rotation-job.yaml"]'

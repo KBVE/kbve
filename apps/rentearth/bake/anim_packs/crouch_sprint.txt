@@ -1,0 +1,17 @@
+# Low and fast footwork, from the Game Animation Sample: crouched starts, stops,
+# pivot and turns; sprint starts, stops and the shifts up into it.
+crouch_start=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Start_F_Lfoot.FBX
+crouch_stop=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Stop_F_Lfoot.FBX
+crouch_pivot=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Pivot_F_B_Lfoot.FBX
+crouch_turn_045_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_045_L.FBX
+crouch_turn_045_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_045_R.FBX
+crouch_turn_090_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_090_L.FBX
+crouch_turn_090_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_090_R.FBX
+crouch_turn_135_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_135_L.FBX
+crouch_turn_135_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_135_R.FBX
+crouch_turn_180_l=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_180_L.FBX
+crouch_turn_180_r=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Crouch/M_Neutral_Crouch_Idle_Turn_180_R.FBX
+sprint_start=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Start_F_Lfoot.FBX
+sprint_stop=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Sprint_Stop_F_Lfoot.FBX
+run_to_sprint=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Transition_Run_to_Sprint_Lfoot.FBX
+walk_to_sprint=drive:game-animation-sample/fbx/Game/Characters/UEFN_Mannequin/Animations/Sprint/M_Neutral_Transition_Walk_to_Sprint_Lfoot.FBX

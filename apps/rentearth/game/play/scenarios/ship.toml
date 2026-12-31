@@ -1,0 +1,50 @@
+# Into the ship's chair, launched, flown off and landed again.
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "sit in the cockpit's chair, as a story's row sits the player"
+ask = "/sit"
+until = "state.seated"
+within = 60
+
+[[step]]
+say = "the crew aboard"
+for = 15
+shot = "seated"
+
+[[step]]
+say = "launch"
+click = "Prepare to launch"
+until = "state.aboard"
+within = 90
+shot = "launched"
+
+[[step]]
+say = "fly ahead and climb"
+hold = ["KeyW", "Space"]
+for = 8
+
+[[step]]
+say = "turn"
+release = "all"
+hold = "KeyA"
+for = 4
+shot = "flown"
+
+[[step]]
+say = "come down and land"
+release = "all"
+hold = "ControlLeft"
+until = "state.clear_m < 30"
+within = 60
+
+[[step]]
+release = "all"
+press = "KeyL"
+for = 15
+expect = "state.aboard == false"
+shot = "landed"

@@ -1,12 +1,10 @@
 """Where the kube tree is, and what a check does when this checkout lacks it.
 
-The kube manifests are not in this repository (apps/kube is an older copy of a
-different layout). The checks read them from KUBE_POLICY_DIR, a path inside the
-selected workspace that defaults to kube. KUBE_POLICY_WORKSPACE explicitly selects
-a separate local root; without it the workspace is this checkout. A check whose
-default checkout tree is missing says SKIP
-and passes, so the tests that need no tree keep running; a tree named on purpose,
-by the variable or by an argument, that is missing is an error.
+The checks read manifests from KUBE_POLICY_DIR, which defaults to kube. Paths are
+relative to this checkout unless KUBE_POLICY_WORKSPACE selects a separate local
+workspace. A missing default tree in this checkout says SKIP so tests that need no
+tree keep running. A missing tree in an explicitly selected workspace, or one named
+by the variable or by an argument, is an error.
 """
 import os
 import sys

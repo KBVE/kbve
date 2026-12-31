@@ -1,0 +1,21 @@
+# kube-root alone. It renders the Applications and these AppProjects; giving it
+# anything else would let a bad kustomization deploy around the other projects.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+    name: root
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '-1'
+spec:
+    description: 'kube-root alone: it writes the Applications and AppProjects, nothing else (#20).'
+    sourceRepos:
+        - https://gitlab.com/kbve/workspace.git
+    destinations:
+        - server: https://kubernetes.default.svc
+          namespace: argocd
+    namespaceResourceWhitelist:
+        - group: argoproj.io
+          kind: Application
+        - group: argoproj.io
+          kind: AppProject

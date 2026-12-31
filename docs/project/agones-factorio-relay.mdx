@@ -17,14 +17,13 @@ pipeline: docker
 app_name: agones-factorio-relay
 version: "0.0.8"
 source_path: apps/agones/factorio/relay
-version_toml: apps/agones/factorio/relay/version.toml
 runner: ubuntu-latest
 image: kbve/agones-factorio-relay
-deployment_yaml: apps/kube/agones/factorio/manifests/gameserver.yaml
+deployment_yaml: kube/agones/factorio/parked/gameserver.yaml
 has_test: true
 author: h0lybyte
 license: KBVE
-status: active
+status: archived
 kube:
     stack: agones
     environment: prod
@@ -106,7 +105,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoProse id="overview" eyebrow="Sidecar" heading="Architecture & roles">
 
-Rust binary that runs as a sidecar container in the Factorio Agones GameServer pod (`apps/kube/agones/factorio/`, landing in Phase 1 / 3b). It exists so the factorio container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process where it can be iterated without rebuilding the 1+ GB Factorio image.
+Rust binary that runs as a sidecar container in the Factorio Agones GameServer pod (`kube/agones/factorio/`, landing in Phase 1 / 3b). It exists so the factorio container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process where it can be iterated without rebuilding the 1+ GB Factorio image.
 
 Three roles, one process:
 

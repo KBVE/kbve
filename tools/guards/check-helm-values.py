@@ -40,7 +40,7 @@ import tempfile
 import yaml
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-KUBE = REPO / "apps" / "kube"
+KUBE = REPO / "kube"
 
 # Go's fmt reaching a template with a map, a nil, or a type the format verb
 # does not take. Each means a value we wrote was silently dropped or mangled.

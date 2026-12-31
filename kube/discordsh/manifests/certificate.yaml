@@ -1,0 +1,15 @@
+# kbve-gateway's https-discordsh listener serves this secret; its Certificate
+# left with the old ingress and the cert expired 2026-08-03 unrenewed.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+    name: discordsh-tls
+    namespace: discordsh
+spec:
+    secretName: discordsh-tls
+    dnsNames:
+        - discord.sh
+    issuerRef:
+        name: letsencrypt-http
+        kind: ClusterIssuer
+        group: cert-manager.io

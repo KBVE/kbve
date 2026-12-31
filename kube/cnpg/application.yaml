@@ -1,0 +1,64 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: cnpg-operator
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/cnpg/manifests/values.yaml
+        kbve.com/source-path: kube/cnpg
+        kbve.com/manifest-path: kube/cnpg
+        kbve.com/application-file: kube/cnpg/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: database
+        kbve.com/stack: core
+spec:
+    project: platform
+    sources:
+        - repoURL: https://cloudnative-pg.github.io/charts
+          targetRevision: 0.29.2
+          chart: cloudnative-pg
+          helm:
+              releaseName: cnpg-operator
+              valueFiles:
+                  - $values/kube/cnpg/manifests/values.yaml
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: cnpg-system
+    # The operator injects its CA into these at startup; the chart leaves
+    # caBundle out, and Replace=true then sends the object without it. A sync
+    # racing the operator's start (0.29.2, 2026-11-19) left every Backup and
+    # Cluster write failing "x509: certificate signed by unknown authority".
+    ignoreDifferences:
+        - group: admissionregistration.k8s.io
+          kind: MutatingWebhookConfiguration
+          jqPathExpressions:
+              - .webhooks[]?.clientConfig.caBundle
+        - group: admissionregistration.k8s.io
+          kind: ValidatingWebhookConfiguration
+          jqPathExpressions:
+              - .webhooks[]?.clientConfig.caBundle
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: restricted
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - Replace=true
+            - Force=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

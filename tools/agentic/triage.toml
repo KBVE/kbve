@@ -6,7 +6,7 @@
 # the two is listed file by file. guard.py's deny list reads every path after it.
 
 [rareicon]
-checks = ["rareicon:game-test", "rareicon:server-test"]
+checks = ["rareicon:test", "rareicon-server:test"]
 allow = []
 
 [[rareicon.suites]]

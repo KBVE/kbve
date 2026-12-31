@@ -1,0 +1,161 @@
+# Metrics from jobs that run outside the cluster: tools/backup on each backup host
+# pushes its targets' state here hourly, through the apiserver's service proxy,
+# which its Role allows for this Service only. Nothing persists: every push
+# carries the whole state, rebuilt from the copies on disk.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: pushgateway
+    namespace: monitoring
+    labels:
+        app.kubernetes.io/name: pushgateway
+        kbve.com/category: observability
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: pushgateway
+    template:
+        metadata:
+            labels:
+                app.kubernetes.io/name: pushgateway
+        spec:
+            automountServiceAccountToken: false
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65534
+                runAsGroup: 65534
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: pushgateway
+                  image: quay.io/prometheus/pushgateway:v1.11.4
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - name: http
+                        containerPort: 9091
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /-/ready
+                          port: http
+                  livenessProbe:
+                      httpGet:
+                          path: /-/healthy
+                          port: http
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 24Mi
+                      limits:
+                          memory: 64Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: pushgateway
+    namespace: monitoring
+    labels:
+        app.kubernetes.io/name: pushgateway
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app.kubernetes.io/name: pushgateway
+    ports:
+        - name: http
+          port: 9091
+          targetPort: http
+          protocol: TCP
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: pushgateway
+    namespace: monitoring
+    labels:
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: pushgateway
+    endpoints:
+        - port: http
+          interval: 60s
+          # Keep the pusher's job and instance rather than the gateway's.
+          honorLabels: true
+---
+# Prometheus scrapes it; pushes arrive through the apiserver, which Cilium
+# sees as the host or kube-apiserver entity.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: pushgateway
+    namespace: monitoring
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app.kubernetes.io/name: pushgateway
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    app.kubernetes.io/name: prometheus
+          toPorts:
+              - ports:
+                    - port: '9091'
+                      protocol: TCP
+        - fromEntities:
+              - host
+              - kube-apiserver
+          toPorts:
+              - ports:
+                    - port: '9091'
+                      protocol: TCP
+---
+# The backup accounts (arc-runners) may push to this Service and nothing else here.
+# PUT through the service proxy is the `update` verb; the name is as the URL
+# spells it, port included.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: backup-host-push
+    namespace: monitoring
+    labels:
+        app.kubernetes.io/part-of: backup
+        kbve.com/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['services/proxy']
+      resourceNames: ['pushgateway:9091']
+      verbs: ['get', 'create', 'update']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: backup-host-push
+    namespace: monitoring
+    labels:
+        app.kubernetes.io/part-of: backup
+        kbve.com/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: backup-host-push
+subjects:
+    - kind: ServiceAccount
+      name: backup-copy
+      namespace: arc-runners
+    # Retiring; see kube/agones/mc/manifests/backup-host-rbac.yaml.
+    - kind: ServiceAccount
+      name: backup-host
+      namespace: arc-runners

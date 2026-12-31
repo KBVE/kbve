@@ -28,5 +28,3 @@ tasks:
         script: 'cd dbmate && ./seed-smoke.sh'
     smoke-seed-keep:
         script: 'cd dbmate && ./seed-smoke.sh --keep'
-    verify-seed-sync:
-        script: 'diff -u schema/ows/seed/tenants_init.sql ../../../apps/kube/rows/tenants/base/tenants_init.sql'

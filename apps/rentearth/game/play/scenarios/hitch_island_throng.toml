@@ -1,0 +1,24 @@
+# The island with three hundred in its crowd, walked through: its slow frames
+# said by the systems that led them.
+
+profile = true
+
+# No city, so nothing to wait for but the title.
+ready = "state.screen"
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_BEASTS = "0"
+RENTEARTH_CROWD = "300"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 30
+for = 5
+
+[[step]]
+say = "walk on through the crowd"
+hold = "KeyW"
+for = 45
+shot = "throng"

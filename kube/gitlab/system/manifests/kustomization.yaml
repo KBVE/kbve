@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+    name: gitlab-system-manifests
+    annotations:
+        description: 'Holding namespace for GitLab credentials: SealedSecrets in, ExternalSecrets out'
+
+resources:
+    - namespace.yaml
+    - external-secrets-rbac.yaml
+    # Produced by ../seal.sh. Decrypts only as `gitlab-runner-token` in
+    # gitlab-system -- the controller binds the name and namespace into the
+    # ciphertext, so this file is inert anywhere else.
+    - sealed-gitlab-runner-token.yaml
+    # The protected deploy runner's token, from ../seal.sh deploy-runner-token.
+    - sealed-gitlab-runner-deploy-token.yaml
+    # The windows-builder VM's runner, from ../seal.sh windows-runner-token.
+    - sealed-gitlab-runner-windows-token.yaml
+    # Also produced by ../seal.sh. A dockerconfigjson, distributed by
+    # ExternalSecret into each namespace whose pods pull from
+    # registry.gitlab.com -- the kubelet only reads a pull credential from the
+    # pod's own namespace, so it cannot be consumed from here directly.
+    - sealed-gitlab-registry.yaml
+    # Also produced by ../seal.sh. Repository write access for the CI job that
+    # commits a manifest back after an image publishes, delivered into
+    # gitlab-ci and mounted into job pods by the runner rather than held as a
+    # CI variable on the GitLab side.
+    - sealed-gitlab-push-token.yaml
+    # From ../seal.sh repo-read. A read_repository deploy token, username and
+    # token together, for in-cluster jobs that clone the source.
+    - sealed-gitlab-repo-read-token.yaml
+    # From ../seal.sh api-read. A read_api project token for CI jobs that list
+    # issues, delivered into gitlab-ci beside the push token.
+    - sealed-gitlab-api-read-token.yaml
+    # From ../seal.sh agent-worker / agent-reviewer: the AGENTS.md role tokens,
+    # each readable only through its own pinned Role.
+    - sealed-gitlab-agent-worker-token.yaml
+    - sealed-gitlab-agent-reviewer-token.yaml
+    # From ../seal.sh discordsh. Reporter token discord.sh comments on issues with.
+    - sealed-gitlab-discordsh-token.yaml
+    # From ../seal.sh schedules. Maintainer token dashboard-proxy plays pipeline schedules with.
+    - sealed-gitlab-schedules-token.yaml
+    # Delivers that credential to every namespace carrying the
+    # kbve.com/gitlab-registry label, as one ClusterExternalSecret rather than
+    # four objects per namespace.
+    - registry-distribution.yaml

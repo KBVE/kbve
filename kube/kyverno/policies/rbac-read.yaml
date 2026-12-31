@@ -1,0 +1,14 @@
+# The background scan for nodes-proxy-grant reads every ClusterRole; without
+# this the policy stays not-ready for reporting.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+    name: kyverno:policies:read-clusterroles
+    labels:
+        rbac.kyverno.io/aggregate-to-admission-controller: 'true'
+        rbac.kyverno.io/aggregate-to-reports-controller: 'true'
+        rbac.kyverno.io/aggregate-to-background-controller: 'true'
+rules:
+    - apiGroups: ['rbac.authorization.k8s.io']
+      resources: ['clusterroles']
+      verbs: ['get', 'list', 'watch']

@@ -1,0 +1,130 @@
+# The protected deploy runner. Mirrors kube/gitlab/runners/manifests/values.yaml
+# except where a difference is the point: its own job service accounts, one of
+# which production RBAC names, and no buildkit or push token, which it does not
+# need.
+
+gitlabUrl: https://gitlab.com/
+
+runners:
+    secret: gitlab-runner-deploy-token
+    jobNamespace: gitlab-ci
+
+    config: |
+        [[runners]]
+          name = "kbve-workspace-k8s-deploy"
+          executor = "kubernetes"
+
+          environment = [
+            "FF_USE_ADVANCED_POD_SPEC_CONFIGURATION=true",
+          ]
+
+          # Matched to `concurrent`, as in kube/gitlab/runners.
+          request_concurrency = 2
+
+          [runners.kubernetes]
+            namespace = "{{ .Values.runners.jobNamespace }}"
+            image = "alpine:3.22"
+            privileged = false
+            allow_privilege_escalation = false
+
+            # A job here runs as gitlab-ci-deploy-job, which has no bindings and
+            # no token, unless it names gitlab-ci-dbmate -- the account kilobase
+            # binds -- or gitlab-ci-vm-start through
+            # KUBERNETES_SERVICE_ACCOUNT_OVERWRITE. Per account
+            # rather than per runner because windmill-ship runs a CLI fetched
+            # from npm at job time, and that has no business holding kilobase.
+            # automount is left unset so each account's own setting decides.
+            service_account = "gitlab-ci-deploy-job"
+            service_account_overwrite_allowed = "^(gitlab-ci-dbmate|gitlab-ci-vm-start)$"
+
+            image_pull_secrets = ["gitlab-registry"]
+
+            cpu_request = "100m"
+            cpu_limit = "1"
+            memory_request = "128Mi"
+            memory_limit = "1Gi"
+            helper_cpu_request = "50m"
+            helper_memory_request = "64Mi"
+
+            poll_timeout = 600
+
+          # See kube/gitlab/runners/manifests/values.yaml.
+          [[runners.kubernetes.pod_spec]]
+            name = "dns-resolver-options"
+            patch_type = "strategic"
+            patch = '''
+        dnsConfig:
+          options:
+            - name: ndots
+              value: "1"
+            - name: timeout
+              value: "2"
+            - name: attempts
+              value: "3"
+        '''
+
+          # WMILL_TOKEN for windmill-ship (services/windmill/ci.yml). Every job
+          # pod here gets it, which is the point of this being the protected
+          # runner. optional, so pods start before the ExternalSecret syncs.
+          [[runners.kubernetes.pod_spec]]
+            name = "windmill-token"
+            patch_type = "strategic"
+            patch = '''
+        containers:
+          - name: build
+            envFrom:
+              - secretRef:
+                  name: gitlab-deploy-windmill
+                  optional: true
+        '''
+
+          [runners.kubernetes.pod_labels]
+            "kbve.com/category" = "ci-cd"
+            "kbve.com/stack" = "gitlab-ci"
+            "kbve.com/managed-by" = "argocd"
+
+    cache: {}
+
+concurrent: 2
+checkInterval: 3
+
+# See kube/gitlab/runners/manifests/values.yaml: unregistering on shutdown
+# deletes the runner upstream and strands the sealed token.
+unregisterRunners: false
+
+terminationGracePeriodSeconds: 3600
+
+rbac:
+    create: true
+    clusterWideAccess: false
+    rules:
+        - resources: ['pods', 'pods/attach', 'secrets', 'configmaps']
+          verbs: ['get', 'list', 'watch', 'create', 'patch', 'update', 'delete']
+        - resources: ['pods/exec']
+          verbs: ['create', 'patch', 'delete']
+        - resources: ['pods/log']
+          verbs: ['get', 'list']
+        - resources: ['events']
+          verbs: ['list', 'watch']
+        - resources: ['serviceaccounts']
+          verbs: ['get', 'list', 'watch']
+
+serviceAccount:
+    create: true
+    name: gitlab-runner-deploy
+
+resources:
+    requests:
+        cpu: 50m
+        memory: 128Mi
+    limits:
+        cpu: 500m
+        memory: 256Mi
+
+podLabels:
+    kbve.com/category: ci-cd
+    kbve.com/stack: gitlab-ci
+    kbve.com/managed-by: argocd
+
+metrics:
+    enabled: false

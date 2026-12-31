@@ -1,0 +1,12 @@
+# Left out of kustomization.yaml until the audit in
+# docs/plans/durability-and-walls (C2, rabbitmq-system) shows no unnamed client.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: default-deny-all
+    namespace: rabbitmq-system
+    labels:
+        kbve.com/managed-by: argocd
+spec:
+    podSelector: {}
+    policyTypes: [Ingress, Egress]

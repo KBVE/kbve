@@ -55,8 +55,9 @@ exists to make impossible.
 
 ## Running it
 
-The game itself is not in this repository yet, so `/play` renders its page and has
-no module to load, and no image is published from here.
+A site built here has no game module, so `/play` renders its page and nothing more.
+The image has both: its Dockerfile builds the game from `apps/rareicon/game` with the
+published art.
 
 ```sh
 moon run rareicon-web:dev           # astro dev

@@ -8,11 +8,19 @@ name: Auto-merge
 # branch runs with these permissions.
 on:
     workflow_run:
-        workflows: ['CI', 'CI - Actionlint', 'Backup Windows', 'Base images', 'Windows machine tests']
+        workflows:
+            [
+                'CI',
+                'CI - Actionlint',
+                'Backup Windows',
+                'Base images',
+                'Windows machine tests',
+            ]
         types: [completed]
-    # Catches a draft marked ready after its checks had passed.
+    # Catches a draft marked ready after its checks had passed, without waking
+    # a runner twice an hour when nothing has changed.
     schedule:
-        - cron: '*/30 * * * *'
+        - cron: '7 * * * *'
     workflow_dispatch:
 
 permissions: {}
@@ -24,7 +32,10 @@ concurrency:
 jobs:
     merge:
         name: Merge what is ready
-        if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'pull_request'
+        if: >-
+            github.event_name != 'workflow_run' ||
+            (github.event.workflow_run.event == 'pull_request' &&
+             github.event.workflow_run.head_repository.full_name == github.repository)
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
@@ -40,3 +51,4 @@ jobs:
             - run: node tools/ci/auto-merge.mjs
               env:
                   GH_TOKEN: ${{ github.token }}
+                  HEAD_SHA: ${{ github.event.workflow_run.head_sha || '' }}

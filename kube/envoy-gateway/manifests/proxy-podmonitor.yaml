@@ -1,0 +1,23 @@
+# Every Envoy Gateway proxy, kbve-gateway's included. Its upstream counters
+# feed the envoy_cluster_upstream_* rules in kube/cilium/manifests/
+# envoy-upstream-alerts.yaml, which cilium-envoy fed while it served the edge.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+    name: envoy-gateway-proxies
+    namespace: envoy-gateway-system
+    labels:
+        release: monitoring
+        kbve.com/category: observability
+        kbve.com/stack: core
+spec:
+    namespaceSelector:
+        any: true
+    selector:
+        matchLabels:
+            app.kubernetes.io/managed-by: envoy-gateway
+            app.kubernetes.io/component: proxy
+    podMetricsEndpoints:
+        - port: metrics
+          path: /stats/prometheus
+          interval: 30s

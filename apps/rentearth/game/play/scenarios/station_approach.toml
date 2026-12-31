@@ -1,0 +1,43 @@
+# Flown in to the station at the helm, on a course from over home: what
+# comes in as it nears (the station, its lamps, its pads) is timed for
+# hitches, and the eye is followed for a jerk.
+
+save = "over-home"
+
+[[step]]
+press = "Enter"
+until = "state.screen == \"Playing\""
+within = 20
+
+[[step]]
+say = "out of the air at the controls"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "the city looked round"
+until = "state.ready"
+within = 120
+
+[[step]]
+say = "turn until the station is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"station\""
+within = 40
+
+[[step]]
+say = "set a course and stay at the helm"
+release = "all"
+press = "KeyC"
+expect = ["state.course == \"station\"", "state.drive"]
+
+[[step]]
+say = "it comes in to the station"
+until = "state.docked"
+within = 400
+shot = "near"
+
+[[step]]
+say = "and lands on a pad"
+until = "state.parked"
+within = 180

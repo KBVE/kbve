@@ -1,0 +1,154 @@
+# bbs.kbve.com's telnet and ssh board and /api/v1/bbs. One replica: sign-in codes and
+# presence live in the process, so the claim API and the listeners must share it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-bbs-deployment
+    namespace: kbve
+    labels:
+        app: kbve-bbs
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    # A second pod mid-rollout would split sign-in codes between processes.
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: kbve-bbs
+    template:
+        metadata:
+            labels:
+                app: kbve-bbs
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-bbs
+                  image: registry.gitlab.com/kbve/workspace/kbve-bbs:0.1.23
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      - name: VALKEY_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: valkey-auth
+                                key: valkey-password
+                      - name: KBVE_KV_URL
+                        value: redis://default:$(VALKEY_PASSWORD)@valkey.valkey.svc.cluster.local:6379/3
+                      # Where the chat gateway reads fw:snapshot.
+                      - name: BBS_FIREWALL_KV_URL
+                        value: redis://default:$(VALKEY_PASSWORD)@valkey.valkey.svc.cluster.local:6379/0
+                      - name: BBS_ENABLED
+                        value: 'true'
+                      - name: BBS_PETSCII_ADDR
+                        value: '0.0.0.0:6400'
+                      - name: BBS_ANSI_ADDR
+                        value: '0.0.0.0:6401'
+                      - name: BBS_SSH_ADDR
+                        value: '0.0.0.0:2222'
+                      - name: BBS_SSH_HOST_KEY_FILE
+                        value: /etc/bbs/ssh/ssh_host_ed25519_key
+                      - name: SSH_HOST_KEY_FINGERPRINT
+                        value: SHA256:kTn9PVNarl0UWjpJ5J5gIIGS+a0N7F8YEXaFzorJBu8
+                      - name: BBS_PUBLIC_HOST
+                        value: bbs.kbve.com
+                      - name: BBS_CLAIM_URL
+                        value: https://kbve.com/bbs/
+                      - name: BBS_CHAT_ENABLED
+                        value: 'true'
+                      - name: BBS_IRC_HOST
+                        value: ergo-irc-service.irc.svc.cluster.local
+                      - name: BBS_IRC_PORT
+                        value: '6667'
+                      - name: BBS_IRC_CHANNEL
+                        value: '#general'
+                      - name: BBS_IRC_NICK
+                        value: bbs-bot
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                      - name: bbs-petscii
+                        containerPort: 6400
+                        protocol: TCP
+                      - name: bbs-ansi
+                        containerPort: 6401
+                        protocol: TCP
+                      - name: bbs-ssh
+                        containerPort: 2222
+                        protocol: TCP
+                  volumeMounts:
+                      - name: ssh-host-key
+                        mountPath: /etc/bbs/ssh
+                        readOnly: true
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+            volumes:
+                - name: ssh-host-key
+                  secret:
+                      secretName: kbve-bbs-ssh-host-key
+                      defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-bbs-service
+    namespace: kbve
+    labels:
+        app: kbve-bbs
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-bbs
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

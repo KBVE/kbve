@@ -1,0 +1,21 @@
+name = "kubectl"
+type = "cli"
+
+[platform.linux]
+download-file = "linux/{arch}/kubectl"
+checksum-file = "linux/{arch}/kubectl.sha256"
+
+[platform.macos]
+download-file = "darwin/{arch}/kubectl"
+checksum-file = "darwin/{arch}/kubectl.sha256"
+
+[install]
+download-url = "https://dl.k8s.io/release/v{version}/bin/{download_file}"
+checksum-url = "https://dl.k8s.io/release/v{version}/bin/{checksum_file}"
+
+[install.arch]
+aarch64 = "arm64"
+x86_64 = "amd64"
+
+[resolve]
+git-url = "https://github.com/kubernetes/kubernetes"

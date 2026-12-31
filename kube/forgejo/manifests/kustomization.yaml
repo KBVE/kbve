@@ -1,0 +1,32 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+    - httproute.yaml
+    - httproute-direct.yaml
+    - httproute-web-redirect.yaml
+    - cloudflare-only.yaml
+    - sealed-admin.yaml
+    - sealed-lfs-jwt.yaml
+    - rbac.yaml
+    - backup-reader.yaml
+    - forgejo-externalsecret.yaml
+    - forgejo-gate-externalsecret.yaml
+    - forgejo-gate-deployment.yaml
+    - forgejo-gate-service.yaml
+    - forgejo-gate-monitoring.yaml
+    - forgejo-oauth-externalsecret.yaml
+    - forgejo-oauth-register-job.yaml
+    - forgejo-oauth-config-job.yaml
+    - sealed-deploy-keys.yaml
+    - sealed-kbve-ci.yaml
+    - dashboard-read-token.yaml
+    - staff-sync-cronjob.yaml
+    # Future: actions-runner.yaml
+
+configMapGenerator:
+    - name: forgejo-staff-sync
+      namespace: forgejo
+      files:
+          - staff-sync/sync.py
+          - staff-sync/config.json

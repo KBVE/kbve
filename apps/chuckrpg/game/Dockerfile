@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,id=psx-cargo-registry \
     --mount=type=cache,target=/usr/local/sccache,id=psx-sccache \
     rustup target add wasm32-unknown-unknown && \
     RUSTC_WRAPPER= cargo install wasm-bindgen-cli \
-        --version "$(sed -n "s/^wasm-bindgen = .*version = '=\([0-9.]*\)'.*/\1/p" Cargo.toml)" \
+        --version "$(sed -n "s/^wasm-bindgen = .*version = .=\([0-9.]*\).*/\1/p" Cargo.toml)" \
         --locked && \
     cargo build --release -p psx-zone && \
     strip target/release/psx-zone && \
@@ -45,7 +45,7 @@ ENV VITE_PSX_ZONE=wss://chuckrpg.com/play/ws
 
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,id=pnpm-store \
     pnpm install --frozen-lockfile --filter @kbve/chuckrpg-game... && \
-    cd apps/chuckrpg/game && ./node_modules/.bin/vite build && \
+    cd apps/chuckrpg/game && ../../../node_modules/.bin/vite build && \
     find dist -type f \( -name "*.js" -o -name "*.css" -o -name "*.html" -o -name "*.json" -o -name "*.wasm" -o -name "*.glb" -o -name "*.bin" -o -name "*.txt" \) -print0 | \
     xargs -0 -P "$(nproc)" -n 1 sh -c 'gzip -9 -f -k "$1" && brotli -q 9 -f --keep "$1"' _
 

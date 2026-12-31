@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+    name: rows-chuckrpg-prod
+    labels:
+        name: rows-chuckrpg-prod
+        app.kubernetes.io/part-of: ows
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted

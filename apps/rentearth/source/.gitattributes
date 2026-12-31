@@ -1,0 +1,9 @@
+# Everything under here is source art kept for the bakes, never read by a
+# build: whole exports from the tools that made it, in formats the root's
+# extension rules do not all name (.dna, .png). The rule sits in this
+# directory so it moves with it.
+metahuman/** filter=lfs diff=lfs merge=lfs -text
+outfits/** filter=lfs diff=lfs merge=lfs -text
+animations/** filter=lfs diff=lfs merge=lfs -text
+props/** filter=lfs diff=lfs merge=lfs -text
+props/**/*.md -filter -diff -merge text

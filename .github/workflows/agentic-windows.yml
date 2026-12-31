@@ -7,15 +7,13 @@ on:
             - 'tools/agentic/**'
             - 'tools/hooks/claim_guard.py'
             - '.github/workflows/agentic-windows.yml'
-    push:
-        branches: [dev, main]
-        paths:
-            - 'tools/agentic/**'
-            - 'tools/hooks/claim_guard.py'
-            - '.github/workflows/agentic-windows.yml'
     workflow_dispatch:
 
 permissions: {}
+
+concurrency:
+    group: agentic-windows-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     process-and-lock:

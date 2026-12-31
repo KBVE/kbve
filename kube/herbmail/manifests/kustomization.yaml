@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: herbmail
+
+resources:
+    - herbmail-serviceaccount.yaml
+    - herbmail-externalsecret.yaml
+    # The axum that served the site and answered /mail. Nothing routes to it
+    # any more -- httproute.yaml sends / to herbmail-web and /mail to
+    # mail-service -- and it comes out in its own change, once the split has
+    # been watched in production for a while. Until then it is the rollback:
+    # one backendRef away from being the whole site again.
+    - herbmail-deployment.yaml
+    - gitlab-registry-externalsecret.yaml
+    - herbmail-web-deployment.yaml
+    - httproute.yaml
+    - www-redirect-httproute.yaml
+    - cloudflare-only.yaml
+    - certificate.yaml
+    - reference-grant.yaml
+    - sealed-stalwart-hook-secret.yaml

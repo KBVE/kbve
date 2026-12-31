@@ -6,11 +6,15 @@
 # `match` is a regex whose first group is the version as it appears in `file`.
 # `github` is where newer releases are looked for.
 #
-# kube/ has not moved into this repository yet. A pin is skipped while the
+# A pin is skipped while the
 # top-level path its `file` lives under is absent, or the one named by
 # `requires` for a pin whose file is elsewhere but only means something beside
 # that tree. Once the path exists the pin is live, and a file that is missing
 # or no longer matches fails the tests instead of being skipped.
+#
+# `--source-root DIR` reads the pins that depend on kube (by `file` or
+# `requires`) from DIR, and the rest still from this checkout. A file missing
+# from the side that supplies it is an error there, not a skip.
 
 [[pin]]
 name = "argo-cd"
@@ -171,8 +175,6 @@ github = "siderolabs/talos"
 
 # Talos and Kubernetes are set with talosctl, not from this repo, so the node is
 # asked; the client pinned beside it stands in where the node cannot be reached.
-# .prototools carries no talosctl or kubectl until kube/ and the cluster it
-# describes are here, hence `requires`.
 [[pin]]
 name = "talos"
 live = "talos"

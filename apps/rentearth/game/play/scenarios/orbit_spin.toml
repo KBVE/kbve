@@ -1,0 +1,40 @@
+# Held still 3,000 km over home: the planet turns under the ship and its
+# clouds go round with it, while the Sun and the stars stand.
+
+save = "high-over-home"
+
+[[step]]
+press = "Enter"
+until = "state.screen == \"Playing\""
+within = 20
+
+[[step]]
+say = "out over home"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "the city looked round"
+until = "state.ready"
+within = 120
+
+[[step]]
+say = "nose down onto the planet"
+hold = "ArrowDown"
+until = "state.pitch < -25"
+within = 20
+
+[[step]]
+say = "settled"
+for = 6
+shot = "turned_0s"
+
+[[step]]
+say = "a still ship, thirty seconds on"
+for = 30
+shot = "turned_30s"
+
+[[step]]
+say = "and a minute"
+for = 30
+shot = "turned_60s"

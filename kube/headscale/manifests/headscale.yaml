@@ -1,0 +1,83 @@
+# The coordinator for our machines' WireGuard network: it hands out keys and
+# addresses and finds each pair of members a direct path, relaying through its
+# own DERP when it cannot. TLS ends at the gateway in gateway.yaml.
+#
+# Addresses are Headscale's (100.64.0.0/10; nothing else is supported) and
+# stay with a node once given. Machines are reached by name: MagicDNS answers
+# <name>.wg.kbve.com inside the network, and `moon run wg:dns` writes the same
+# names into Cloudflare for the certificate.
+apiVersion: headscale.infrado.cloud/v1beta1
+kind: Headscale
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: headscale
+    namespace: headscale
+spec:
+    version: v0.29.7
+    replicas: 1
+    persistent_volume_claim:
+        size: 1Gi
+    api_key:
+        auto_manage: true
+        # Left unset the operator runs :latest; kept equal to the operator tag.
+        manager_image: ghcr.io/infradohq/headscale-operator/apikey-manager:v0.6.1
+        expiration: 2160h
+        rotation_buffer: 240h
+    config:
+        server_url: https://hs.kbve.com:8443
+        listen_addr: 0.0.0.0:8080
+        metrics_listen_addr: 0.0.0.0:9090
+        grpc_listen_addr: 0.0.0.0:50443
+        # Only the operator speaks gRPC, from inside the cluster.
+        grpc_allow_insecure: true
+        noise:
+            private_key_path: /var/lib/headscale/noise_private.key
+        prefixes:
+            v4: 100.64.0.0/10
+            v6: fd7a:115c:a1e0::/48
+            allocation: sequential
+        derp:
+            server:
+                enabled: true
+                region_id: 999
+                region_code: kbve
+                region_name: kbve cluster 1
+                stun_listen_addr: 0.0.0.0:3478
+                private_key_path: /var/lib/headscale/derp_server_private.key
+                automatically_add_embedded_derp_region: true
+                ipv4: 142.132.206.71
+            # Our own relay only; no traffic falls back to Tailscale's.
+            urls: []
+            auto_update_enabled: false
+        database:
+            type: sqlite
+            sqlite:
+                path: /var/lib/headscale/db.sqlite
+                write_ahead_log: true
+        policy:
+            mode: database
+        dns:
+            magic_dns: true
+            base_domain: wg.kbve.com
+            # Members keep their own resolvers; only wg.kbve.com is answered.
+            override_local_dns: false
+        disable_check_updates: true
+    acl_policy:
+        inline: |
+            {
+              "acls": [
+                { "action": "accept", "src": ["*"], "dst": ["*:*"] }
+              ]
+            }
+---
+# One user owns every machine; machines are told apart by name, not owner.
+apiVersion: headscale.infrado.cloud/v1beta1
+kind: HeadscaleUser
+metadata:
+    name: kbve
+    namespace: headscale
+spec:
+    headscaleRef: headscale
+    username: kbve
+    displayName: kbve

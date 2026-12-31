@@ -1,0 +1,166 @@
+# Distributes the registry pull credential to every namespace that opts in.
+#
+# The per-namespace alternative is what discordsh has: a ServiceAccount, a
+# SecretStore, an ExternalSecret and a RoleBinding back here, four objects each.
+# Seventeen namespaces pull images built in this workspace, so that shape is
+# sixty-odd objects that all say the same thing, and sixty places for one of
+# them to be wrong.
+#
+# A ClusterExternalSecret is the same delivery expressed once. ESO creates the
+# ExternalSecret in each matching namespace itself, so adding a namespace is
+# labelling it rather than writing four more objects.
+---
+# A store of its own rather than reusing kubernetes-secret-store, because
+# remoteNamespace is a property of the store, not of the ExternalSecret that
+# reads it. The existing one has none and so resolves to `default`; this one is
+# pinned at gitlab-system and can read nothing else.
+apiVersion: external-secrets.io/v1
+kind: ClusterSecretStore
+metadata:
+    name: gitlab-system-store
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+spec:
+    provider:
+        kubernetes:
+            remoteNamespace: gitlab-system
+            auth:
+                serviceAccount:
+                    name: external-secrets
+                    namespace: external-secrets-system
+            server:
+                url: https://kubernetes.default.svc
+                caProvider:
+                    type: ConfigMap
+                    name: kube-root-ca.crt
+                    key: ca.crt
+                    namespace: kube-system
+---
+# Pinned to the one secret, like every other Role in this namespace. The subject
+# is ESO's own controller ServiceAccount, which is what a ClusterSecretStore
+# authenticates as -- so this grant is what bounds a cluster-scoped store to a
+# single credential.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: gitlab-registry-cluster-reader
+    namespace: gitlab-system
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['gitlab-registry']
+      verbs: ['get', 'list', 'watch']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: external-secrets-read-gitlab-registry
+    namespace: gitlab-system
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+subjects:
+    - kind: ServiceAccount
+      name: external-secrets
+      namespace: external-secrets-system
+roleRef:
+    kind: Role
+    name: gitlab-registry-cluster-reader
+    apiGroup: rbac.authorization.k8s.io
+---
+# Opt-in by name, listed here.
+#
+# An empty selector, or a pattern like `kube-.*`, would put a registry
+# credential into every namespace in the cluster -- including ones that never
+# pull from GitLab, and silently into any namespace created later. This lists
+# the namespaces that actually run an image built in this workspace.
+#
+# Selected on kubernetes.io/metadata.name, which the API server sets on every
+# namespace, rather than on a label of our own. A label would have to be applied
+# somewhere, and the namespaces here are not manifests -- kbve is created by
+# CreateNamespace=true on two different Applications and owned as an object by
+# neither, so labelling it means either an imperative kubectl that drifts out of
+# git or one Application claiming another's namespace metadata. The name is
+# already true and already declarative.
+apiVersion: external-secrets.io/v1
+kind: ClusterExternalSecret
+metadata:
+    name: gitlab-registry
+    labels:
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+        kbve.com/managed-by: argocd
+spec:
+    externalSecretName: gitlab-registry
+    namespaceSelector:
+        matchExpressions:
+            - key: kubernetes.io/metadata.name
+              operator: In
+              values:
+                  # Added per image rolled over, so a namespace never holds a
+                  # credential before something in it needs one.
+                  #
+                  # metrics (pilot)
+                  - kbve
+                  # kubectl -- 24 references across these, mostly Jobs and
+                  # CronJobs.
+                  - angelscript
+                  - crossplane-system
+                  - factorio
+                  - forgejo
+                  - kube-system
+                  - kubevirt
+                  - palworld
+                  # mail
+                  - mail
+                  - mcp
+                  # irc-gateway
+                  - irc
+                  # kbve-gate, the auth sidecar in front of each staff dashboard.
+                  # forgejo is already listed. kilobase is not: functions delivers
+                  # its own gitlab-registry there, and a second one by the same name
+                  # keeps this resource from ever reporting healthy.
+                  - argocd
+                  - longhorn-system
+                  - monitoring
+                  - windmill
+                  - rows
+                  - rows-chuckrpg-beta
+                  - rows-chuckrpg-prod
+                  - rows-rentearth-release
+                  - rentearth
+                  - chuckrpg
+                  - cityvote
+                  - supportdate
+                  - reel
+                  # Agones game servers (rows-chuckrpg-beta fleet init container).
+                  - arc-runners
+    refreshTime: 1h
+    externalSecretSpec:
+        refreshInterval: 1h
+        secretStoreRef:
+            name: gitlab-system-store
+            kind: ClusterSecretStore
+        target:
+            name: gitlab-registry
+            creationPolicy: Owner
+            template:
+                engineVersion: v2
+                # The kubelet ignores an Opaque secret named by
+                # imagePullSecrets, and does so without saying why -- the pod
+                # just reports an unauthenticated pull.
+                type: kubernetes.io/dockerconfigjson
+                data:
+                    .dockerconfigjson: '{{ .dockerconfigjson }}'
+        data:
+            - secretKey: dockerconfigjson
+              remoteRef:
+                  key: gitlab-registry
+                  property: .dockerconfigjson
