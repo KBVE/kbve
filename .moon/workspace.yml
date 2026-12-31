@@ -103,6 +103,9 @@ projects:
         # Kyverno Deny policy would refuse; keeps the copies of Cloudflare's
         # ranges equal.
         kube-policy: 'tools/kube-policy'
+        # Moves a published image version into the manifests that deploy it, and
+        # holds the toolchain pins that two files each claim equal.
+        version-sync: 'tools/version-sync'
 
         # Validates the workflow call graph -- the permission ceiling actionlint
         # cannot model.
