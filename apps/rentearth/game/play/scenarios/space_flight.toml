@@ -1,0 +1,43 @@
+# Out of the air the nose goes where the ship is steered, near straight up:
+# a course for home from over Ochre swings it up and it flies that way. J lets
+# the drive go and lights it again.
+
+save = "over-ochre"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "taken up out over Ochre"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "turn until home, high overhead, is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"home\""
+within = 40
+
+[[step]]
+say = "a course for it swings the nose up"
+press = "KeyC"
+until = ["state.pitch > 50", "state.climb > 0"]
+within = 15
+expect = ["state.out", "state.course == \"home\""]
+shot = "up"
+
+[[step]]
+say = "let the course go: the drive it lit stays lit"
+press = "KeyC"
+expect = ["state.course == null", "state.drive"]
+
+[[step]]
+say = "J lets the drive go and lights it again"
+press = "KeyJ"
+expect = "state.drive == false"
+
+[[step]]
+press = "KeyJ"
+expect = "state.drive"

@@ -1,0 +1,26 @@
+# The eye lifted a kilometre and a half over the continent and swung round:
+# the ground streamed out to the horizon, its far tiles at their most.
+
+profile = true
+
+ready = "state.screen"
+
+[budget]
+triangles = 2_500_000
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_START = "-4000,3000"
+RENTEARTH_LIFT = "1500"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 30
+for = 10
+
+[[step]]
+say = "swing the eye round from high up"
+hold = "KeyQ"
+for = 45
+shot = "high"

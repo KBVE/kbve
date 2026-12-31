@@ -1,0 +1,60 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The RentEarth client, on Bevy. Its art is licensed and never in this repository.
+layer: 'application'
+language: 'rust'
+
+owners:
+    defaultOwner: '@h0lybyte'
+
+fileGroups:
+    sources: ['src/**/*', 'build.rs', 'assets/fonts/**/*', '/apps/rentearth/bake/**/*', '/schemas/i18n/locales/**/*']
+
+tasks:
+    game-dev:
+        command: 'cargo run -p rentearth --bin rentearth'
+        toolchains: ['rust']
+        preset: 'server'
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Plays play/scenarios through the game's drive port; `-- loop` plays one.
+    game-play:
+        command: 'python3 -I apps/rentearth/game/play/run.py'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Plays the hitch_* scenarios in a profile build and names the systems behind each slow frame.
+    game-hitches:
+        command: 'python3 -I apps/rentearth/game/play/run.py hitch_*'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # The museum's animation flows, offscreen; `-- gate` holds a bake to them.
+    game-flows:
+        command: 'sh apps/rentearth/game/flows.sh'
+        toolchains: ['rust']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Fetches the ground's Poly Haven textures (CC0) that bake/biomes.json pins.
+    textures:
+        command: 'python3 -I apps/rentearth/bake/polyhaven.py'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # A character's sprites from its export: `-- cast rentearth-lucky`. Needs Blender.
+    story:
+        command: 'uv run --project packages/kbve-py --extra story python apps/rentearth/bake/story.py'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Drawn PNGs in another format, or what each would cost: `-- weigh <folder>`.
+    pictures:
+        command: 'uv run --project packages/kbve-py --extra story kbve-pictures'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }
+
+    # Names the clips in the baked animation packs that look broken.
+    pack-audit:
+        command: 'uv run --project packages/kbve-py --extra blender python apps/rentearth/bake/pack_audit.py'
+        toolchains: ['system']
+        options: { runFromWorkspaceRoot: true, cache: false, runInCI: false }

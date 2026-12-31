@@ -1,0 +1,9 @@
+# The MacBook Air runner: the short scenarios, given twice as long, at a
+# smaller window.
+
+budget_ms = 40.0
+time_scale = 2.0
+scenarios = ["berth", "coast", "moves", "ship", "station"]
+
+[env]
+RENTEARTH_WINDOW = "1024x576"

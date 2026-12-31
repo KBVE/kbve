@@ -37,6 +37,7 @@ members = [
 	'apps/rareicon/game/tools/relic-art',
 	'apps/rareicon/server',
 	'apps/rareicon/web/server',
+	'apps/rentearth/game',
 	'apps/rentearth/web/server',
 	'services/rows',
 	'apps/jobboard/server',

@@ -1,0 +1,67 @@
+# Hands off over Ochre, out in space and then in its air: the starship comes
+# to rest where it was let go, whole from its launch; unassisted, it drifts.
+
+save = "over-ochre"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "taken up out over Ochre"
+until = "state.out"
+within = 120
+expect = "state.hull_lost < 1"
+
+[[step]]
+say = "throttle up"
+hold = ["KeyW", "ShiftLeft"]
+for = 6
+
+[[step]]
+say = "let go out here"
+release = "all"
+until = "state.speed < 1"
+within = 40
+expect = "state.clear_km < 30"
+
+[[step]]
+say = "assist off, a push, let go: it keeps its way"
+press = "KeyV"
+expect = "state.assist == false"
+
+[[step]]
+hold = "KeyW"
+for = 2
+
+[[step]]
+release = "all"
+for = 5
+expect = "state.speed > 50"
+shot = "drifting"
+
+[[step]]
+say = "assist on again: it is stilled"
+press = "KeyV"
+until = "state.speed < 1"
+within = 40
+expect = "state.assist"
+
+[[step]]
+say = "sink into the air"
+hold = "ControlLeft"
+until = "state.out == false"
+within = 90
+
+[[step]]
+say = "let go in the air"
+release = "all"
+until = "state.speed < 1"
+within = 40
+shot = "coast"
+
+[[step]]
+say = "at rest stays at rest"
+for = 10
+expect = ["state.speed < 1", "state.clear_m > 15000", "state.out == false", "state.hull_lost < 1"]

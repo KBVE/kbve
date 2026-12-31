@@ -12,6 +12,7 @@ apps/mc/server
 apps/mc/velocity
 apps/rareicon/game
 apps/rareicon/server
+apps/rentearth/game
 docker/
 docker/browser
 docker/godot

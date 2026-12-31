@@ -165,6 +165,7 @@ projects:
         chuckrpg-game: 'apps/chuckrpg/game'
         chuckrpg-hd: 'apps/chuckrpg/hd'
         rareicon-web: 'apps/rareicon/web'
+        rentearth: 'apps/rentearth/game'
         rentearth-web: 'apps/rentearth/web'
         supportdate: 'apps/supportdate'
 

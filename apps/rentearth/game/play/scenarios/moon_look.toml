@@ -1,0 +1,45 @@
+# From 3,000 km over home at the first quarter the ship turns onto the Moon:
+# a grey cratered ball where its orbit puts it, lit as its phase says.
+
+save = "moon-quarter"
+
+[[step]]
+press = "Enter"
+until = "state.screen == \"Playing\""
+within = 20
+
+[[step]]
+say = "out over home"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "the city looked round"
+until = "state.ready"
+within = 120
+
+[[step]]
+say = "turn until the Moon is before the nose"
+hold = "KeyA"
+until = "state.marks.moon.0 > -4"
+within = 60
+
+[[step]]
+say = "nose down onto it, let go early as the nose runs on"
+release = "all"
+hold = "ArrowDown"
+until = "state.marks.moon.1 > -8"
+within = 30
+
+[[step]]
+say = "and on round, so the hull does not hide it"
+release = "all"
+hold = "KeyA"
+until = "state.marks.moon.0 > 12"
+within = 20
+
+[[step]]
+say = "settled on it"
+release = "all"
+for = 6
+shot = "moon"

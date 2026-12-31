@@ -1,0 +1,1262 @@
+diff -ruN a/src/meshlet/asset.rs c/src/meshlet/asset.rs
+--- a/src/meshlet/asset.rs	2026-12-11 13:18:35
++++ c/src/meshlet/asset.rs	2026-12-11 21:17:04
+@@ -17,7 +17,7 @@
+ const MESHLET_MESH_ASSET_MAGIC: u64 = 1717551717668;
+ 
+ /// The current version of the [`MeshletMesh`] asset format.
+-pub const MESHLET_MESH_ASSET_VERSION: u64 = 3;
++pub const MESHLET_MESH_ASSET_VERSION: u64 = 4;
+ 
+ /// A mesh that has been pre-processed into multiple small clusters of triangles called meshlets.
+ ///
+@@ -45,6 +45,8 @@
+     pub(crate) vertex_normals: Arc<[u32]>,
+     /// Uncompressed vertex texture coordinates for meshlet vertices.
+     pub(crate) vertex_uvs: Arc<[Vec2]>,
++    /// 4x8snorm packed tangents for meshlet vertices, zero where the mesh had none.
++    pub(crate) vertex_tangents: Arc<[u32]>,
+     /// Triangle indices for meshlets.
+     pub(crate) indices: Arc<[u8]>,
+     /// The BVH8 used for culling and LOD selection of the meshlets. The root is at index 0.
+@@ -181,6 +183,7 @@
+         write_slice(&asset.vertex_positions, &mut writer)?;
+         write_slice(&asset.vertex_normals, &mut writer)?;
+         write_slice(&asset.vertex_uvs, &mut writer)?;
++        write_slice(&asset.vertex_tangents, &mut writer)?;
+         write_slice(&asset.indices, &mut writer)?;
+         write_slice(&asset.bvh, &mut writer)?;
+         write_slice(&asset.meshlets, &mut writer)?;
+@@ -214,7 +217,7 @@
+ 
+         // Load and check asset version
+         let version = async_read_u64(reader).await?;
+-        if version != MESHLET_MESH_ASSET_VERSION {
++        if version != MESHLET_MESH_ASSET_VERSION && version != 3 {
+             return Err(MeshletMeshSaveOrLoadError::WrongVersion { found: version });
+         }
+ 
+@@ -230,6 +233,11 @@
+         let vertex_positions = read_slice(reader)?;
+         let vertex_normals = read_slice(reader)?;
+         let vertex_uvs = read_slice(reader)?;
++        // Version 3 has no tangents: zero, they are taken from the screen.
++        let vertex_tangents = match version {
++            3 => vec![0u32; vertex_normals.len()].into(),
++            _ => read_slice(reader)?,
++        };
+         let indices = read_slice(reader)?;
+         let bvh = read_slice(reader)?;
+         let meshlets = read_slice(reader)?;
+@@ -239,6 +247,7 @@
+             vertex_positions,
+             vertex_normals,
+             vertex_uvs,
++            vertex_tangents,
+             indices,
+             bvh,
+             meshlets,
+diff -ruN a/src/meshlet/bindings.wesl c/src/meshlet/bindings.wesl
+--- a/src/meshlet/bindings.wesl	2026-12-11 13:18:35
++++ c/src/meshlet/bindings.wesl	2026-12-11 21:17:04
+@@ -257,6 +257,7 @@
+ @group(2) @binding(5) var<storage, read> meshlet_vertex_normals: array<u32>; // Many per meshlet
+ @group(2) @binding(6) var<storage, read> meshlet_vertex_uvs: array<vec2<f32>>; // Many per meshlet
+ @group(2) @binding(7) var<storage, read> meshlet_instance_uniforms: array<Mesh>; // Per entity instance
++@group(2) @binding(8) var<storage, read> meshlet_vertex_tangents: array<u32>; // Many per meshlet
+ }
+ 
+ // TODO: Load only twice, instead of 3x in cases where you load 3 indices per thread?
+@@ -306,6 +307,11 @@
+ fn get_meshlet_vertex_normal(meshlet: ptr<function, Meshlet>, vertex_id: u32) -> vec3<f32> {
+     let packed_normal = meshlet_vertex_normals[(*meshlet).start_vertex_attribute_id + vertex_id];
+     return octahedral_decode_signed(unpack2x16snorm(packed_normal));
++}
++
++@if(MESHLET_MESH_MATERIAL_PASS)
++fn get_meshlet_vertex_tangent(meshlet: ptr<function, Meshlet>, vertex_id: u32) -> vec4<f32> {
++    return unpack4x8snorm(meshlet_vertex_tangents[(*meshlet).start_vertex_attribute_id + vertex_id]);
+ }
+ 
+ @if(MESHLET_MESH_MATERIAL_PASS)
+diff -ruN a/src/meshlet/clear_bvh_cull.wesl c/src/meshlet/clear_bvh_cull.wesl
+--- a/src/meshlet/clear_bvh_cull.wesl	1969-12-31 19:00:00
++++ c/src/meshlet/clear_bvh_cull.wesl	2026-12-11 21:17:04
+@@ -0,0 +1,12 @@
++//! Empties one side of the BVH cull queue once its nodes are culled, so the next level down can fill it.
++
++@group(0) @binding(0) var<storage, read_write> meshlet_bvh_cull_count: u32;
++/// Only the x of the dispatch; y and z stay 1.
++@group(0) @binding(1) var<storage, read_write> meshlet_bvh_cull_dispatch_x: u32;
++
++@compute
++@workgroup_size(1, 1, 1)
++fn clear_bvh_cull() {
++    meshlet_bvh_cull_count = 0u;
++    meshlet_bvh_cull_dispatch_x = 0u;
++}
+diff -ruN a/src/meshlet/cull_clusters.wesl c/src/meshlet/cull_clusters.wesl
+--- a/src/meshlet/cull_clusters.wesl	2026-12-11 13:18:35
++++ c/src/meshlet/cull_clusters.wesl	2026-12-11 21:17:04
+@@ -77,6 +77,9 @@
+         sw_raster = all(aabb_size <= vec2<f32>(64.0));
+     }
+ 
++    // Sun cascades are drawn straight into their depth attachment.
++    sw_raster = sw_raster && view.clip_from_view[3][3] != 1.0;
++
+     var buffer_slot: u32;
+     if sw_raster {
+         // Append this cluster to the list for software rasterization
+diff -ruN a/src/meshlet/cull_shared.wesl c/src/meshlet/cull_shared.wesl
+--- a/src/meshlet/cull_shared.wesl	2026-12-11 13:18:35
++++ c/src/meshlet/cull_shared.wesl	2026-12-11 21:17:04
+@@ -30,7 +30,7 @@
+         let world_sphere_radius = lod_sphere.w * world_scale;
+         let d_pos = world_sphere_center - camera_pos;
+         let d = sqrt(dot(d_pos, d_pos)) - world_sphere_radius;
+-        let norm_error = simplification_error / max(d, near) * projection[1][1] * 0.5;
++        let norm_error = simplification_error * world_scale / max(d, near) * projection[1][1] * 0.5;
+         return norm_error * view.viewport.w < 1.0;
+     }
+ }
+@@ -186,6 +186,8 @@
+ }
+ 
+ fn should_occlusion_cull_aabb(aabb: MeshletAabb, instance_id: u32) -> bool {
++    // Sun cascades keep no depth pyramid.
++    if view.clip_from_view[3][3] == 1.0 { return false; }
+     let projection = occlusion_cull_projection();
+     var near: f32;
+     if projection[3][3] == 1.0 {
+diff -ruN a/src/meshlet/from_mesh.rs c/src/meshlet/from_mesh.rs
+--- a/src/meshlet/from_mesh.rs	2026-12-11 13:18:35
++++ c/src/meshlet/from_mesh.rs	2026-12-11 21:17:04
+@@ -2,7 +2,7 @@
+ 
+ use super::asset::{BvhNode, Meshlet, MeshletBoundingSphere, MeshletMesh};
+ use alloc::borrow::Cow;
+-use bevy_math::{ops::log2, IVec3, Isometry3d, Vec2, Vec3, Vec3A, Vec3Swizzles};
++use bevy_math::{ops::log2, IVec3, Isometry3d, Vec2, Vec3, Vec3A, Vec3Swizzles, Vec4};
+ use bevy_mesh::{Indices, Mesh, MeshVertexAttribute};
+ use bevy_platform::collections::HashMap;
+ use bevy_render::render_resource::PrimitiveTopology;
+@@ -207,6 +207,7 @@
+         let mut vertex_positions = BitVec::<u32, Lsb0>::new();
+         let mut vertex_normals = Vec::new();
+         let mut vertex_uvs = Vec::new();
++        let mut vertex_tangents = Vec::new();
+         let mut bevy_meshlets = Vec::with_capacity(meshlets.len());
+         for (i, meshlet) in meshlets.meshlets.iter().enumerate() {
+             build_and_compress_per_meshlet_vertex_data(
+@@ -217,6 +218,7 @@
+                 &mut vertex_positions,
+                 &mut vertex_normals,
+                 &mut vertex_uvs,
++                &mut vertex_tangents,
+                 &mut bevy_meshlets,
+                 vertex_position_quantization_factor,
+             );
+@@ -227,6 +229,7 @@
+             vertex_positions: vertex_positions.into_vec().into(),
+             vertex_normals: vertex_normals.into(),
+             vertex_uvs: vertex_uvs.into(),
++            vertex_tangents: vertex_tangents.into(),
+             indices: meshlets.triangles.into(),
+             bvh: bvh.into(),
+             meshlets: bevy_meshlets.into(),
+@@ -253,13 +256,20 @@
+         Mesh::ATTRIBUTE_NORMAL,
+         Mesh::ATTRIBUTE_UV_0,
+     ];
+-    if mesh
+-        .attributes()
+-        .map(|(attribute, _)| (attribute.id, attribute.format))
+-        .ne(required_attributes
+-            .iter()
+-            .map(|attribute| (attribute.id, attribute.format)))
+-    {
++    let given = |attributes: &[_]| {
++        mesh.attributes()
++            .map(|(attribute, _)| (attribute.id, attribute.format))
++            .eq(attributes
++                .iter()
++                .map(|attribute: &MeshVertexAttribute| (attribute.id, attribute.format)))
++    };
++    let with_tangents = [
++        Mesh::ATTRIBUTE_POSITION,
++        Mesh::ATTRIBUTE_NORMAL,
++        Mesh::ATTRIBUTE_UV_0,
++        Mesh::ATTRIBUTE_TANGENT,
++    ];
++    if !given(&required_attributes) && !given(&with_tangents) {
+         return Err(
+             MeshToMeshletMeshConversionError::WrongMeshVertexAttributes {
+                 required: required_attributes,
+@@ -591,6 +601,7 @@
+     vertex_positions: &mut BitVec<u32, Lsb0>,
+     vertex_normals: &mut Vec<u32>,
+     vertex_uvs: &mut Vec<Vec2>,
++    vertex_tangents: &mut Vec<u32>,
+     meshlets: &mut Vec<Meshlet>,
+     vertex_position_quantization_factor: u8,
+ ) {
+@@ -619,6 +630,11 @@
+         // Compress normal
+         vertex_normals.push(pack2x16snorm(octahedral_encode(normal)));
+ 
++        vertex_tangents.push(match vertex_stride >= 48 {
++            true => pack4x8snorm(Vec4::from_slice(bytemuck::cast_slice(&vertex_data[32..48]))),
++            false => 0,
++        });
++
+         // Quantize position to a fixed-point IVec3
+         let quantized_position = (position * quantization_factor + 0.5).as_ivec3();
+         quantized_positions[i] = quantized_position;
+@@ -1075,6 +1091,13 @@
+     } else {
+         octahedral_wrap
+     }
++}
++
++// https://www.w3.org/TR/WGSL/#pack4x8snorm-builtin
++fn pack4x8snorm(v: Vec4) -> u32 {
++    let v = v.clamp(Vec4::NEG_ONE, Vec4::ONE);
++    let v = (v * 127.0).round().as_ivec4();
++    (v.x as u8 as u32) | ((v.y as u8 as u32) << 8) | ((v.z as u8 as u32) << 16) | ((v.w as u8 as u32) << 24)
+ }
+ 
+ // https://www.w3.org/TR/WGSL/#pack2x16snorm-builtin
+diff -ruN a/src/meshlet/instance_manager.rs c/src/meshlet/instance_manager.rs
+--- a/src/meshlet/instance_manager.rs	2026-12-11 13:18:35
++++ c/src/meshlet/instance_manager.rs	2026-12-11 21:17:04
+@@ -4,7 +4,7 @@
+     RenderMaterialInstances,
+ };
+ use bevy_asset::{AssetEvent, AssetServer, Assets, UntypedAssetId};
+-use bevy_camera::visibility::RenderLayers;
++use bevy_camera::visibility::{RenderLayers, ViewVisibility};
+ use bevy_ecs::{
+     entity::{Entities, Entity, EntityHashMap},
+     message::MessageReader,
+@@ -16,7 +16,7 @@
+ use bevy_platform::collections::{HashMap, HashSet};
+ use bevy_render::{
+     material_bind_groups::{MaterialBindingId, RenderMaterialBindings},
+-    render_resource::StorageBuffer,
++    render_resource::{BindGroupId, CachedRenderPipelineId, StorageBuffer},
+     sync_world::MainEntity,
+     MainWorld,
+ };
+@@ -49,6 +49,8 @@
+     next_material_id: u32,
+     /// Map of material asset to material ID.
+     material_id_lookup: HashMap<UntypedAssetId, u32>,
++    /// Map of deferred pipeline and bind group to the material ID they share.
++    shared_material_ids: HashMap<(CachedRenderPipelineId, BindGroupId), u32>,
+     /// Set of material IDs used in the scene.
+     material_ids_present_in_scene: HashSet<u32>,
+ }
+@@ -84,6 +86,7 @@
+ 
+             next_material_id: 0,
+             material_id_lookup: HashMap::default(),
++            shared_material_ids: HashMap::default(),
+             material_ids_present_in_scene: HashSet::default(),
+         }
+     }
+@@ -167,6 +170,29 @@
+             })
+     }
+ 
++    /// Like [`Self::get_material_id`], but one ID for every material of a bindless slab drawn by
++    /// the same pipeline, so that one fullscreen triangle shades them all.
++    pub fn share_material_id(
++        &mut self,
++        material_asset_id: UntypedAssetId,
++        pipeline: CachedRenderPipelineId,
++        bind_group: BindGroupId,
++    ) -> u32 {
++        // Another view gave it one, which this view's triangle must match.
++        if let Some(id) = self.material_id_lookup.get(&material_asset_id) {
++            return *id;
++        }
++        let id = *self
++            .shared_material_ids
++            .entry((pipeline, bind_group))
++            .or_insert_with(|| {
++                self.next_material_id += 1;
++                self.next_material_id
++            });
++        self.material_id_lookup.insert(material_asset_id, id);
++        id
++    }
++
+     pub fn material_present_in_scene(&self, material_id: &u32) -> bool {
+         self.material_ids_present_in_scene.contains(material_id)
+     }
+@@ -188,6 +214,7 @@
+ 
+         self.next_material_id = 0;
+         self.material_id_lookup.clear();
++        self.shared_material_ids.clear();
+         self.material_ids_present_in_scene.clear();
+     }
+ }
+@@ -206,6 +233,7 @@
+                     Entity,
+                     &MeshletMesh3d,
+                     &GlobalTransform,
++                    &ViewVisibility,
+                     Option<&PreviousGlobalTransform>,
+                     Option<&RenderLayers>,
+                     Has<NotShadowReceiver>,
+@@ -243,12 +271,18 @@
+         instance,
+         meshlet_mesh,
+         transform,
++        visibility,
+         previous_transform,
+         render_layers,
+         not_shadow_receiver,
+         not_shadow_caster,
+     ) in &instances_query
+     {
++        // A hidden entity has no material extracted, and would be drawn unshaded.
++        if !visibility.get() {
++            continue;
++        }
++
+         // Skip instances with an unloaded MeshletMesh asset
+         // TODO: This is a semi-expensive check
+         if asset_server.is_managed(meshlet_mesh.id())
+diff -ruN a/src/meshlet/material_pipeline_prepare.rs c/src/meshlet/material_pipeline_prepare.rs
+--- a/src/meshlet/material_pipeline_prepare.rs	2026-12-11 13:18:35
++++ c/src/meshlet/material_pipeline_prepare.rs	2026-12-11 21:17:04
+@@ -26,7 +26,6 @@
+     view::ExtractedView,
+ };
+ use bevy_utils::default;
+-use core::any::TypeId;
+ 
+ /// A list of `(Material ID, Pipeline, BindGroup)` for a view for use in [`meshlet_main_opaque_pass`](`super::meshlet_main_opaque_pass`).
+ #[derive(Component, Deref, DerefMut, Default)]
+@@ -37,7 +36,7 @@
+ pub fn prepare_material_meshlet_meshes_main_opaque_pass(
+     resource_manager: ResMut<ResourceManager>,
+     mut instance_manager: ResMut<InstanceManager>,
+-    mut cache: Local<HashMap<(MeshPipelineKey, TypeId), CachedRenderPipelineId>>,
++    mut cache: Local<HashMap<ErasedMaterialPipelineKey, CachedRenderPipelineId>>,
+     pipeline_cache: Res<PipelineCache>,
+     material_pipeline: Res<MaterialPipeline>,
+     mesh_pipeline: Res<MeshPipeline>,
+@@ -180,20 +179,21 @@
+                 continue;
+             };
+ 
+-            let pipeline_id = if let Some(&id) = cache.get(&(view_key, type_id)) {
++            let erased_key = ErasedMaterialPipelineKey {
++                mesh_key: ErasedMeshPipelineKey::new(view_key),
++                material_key: material.properties.material_key.clone(),
++                type_id,
++            };
++            let pipeline_id = if let Some(&id) = cache.get(&erased_key) {
+                 id
+             } else {
+-                let erased_key = ErasedMaterialPipelineKey {
+-                    mesh_key: ErasedMeshPipelineKey::new(view_key),
+-                    material_key: material.properties.material_key.clone(),
+-                    type_id,
+-                };
+                 let material_pipeline_specializer = MaterialPipelineSpecializer {
+                     pipeline: material_pipeline.clone(),
+                     properties: material.properties.clone(),
+                 };
+                 let Ok(material_pipeline_descriptor) =
+-                    material_pipeline_specializer.specialize(erased_key, fake_vertex_buffer_layout)
++                    material_pipeline_specializer
++                        .specialize(erased_key.clone(), fake_vertex_buffer_layout)
+                 else {
+                     continue;
+                 };
+@@ -249,7 +249,7 @@
+                 };
+ 
+                 let pipeline_id = pipeline_cache.queue_render_pipeline(pipeline_descriptor);
+-                cache.insert((view_key, type_id), pipeline_id);
++                cache.insert(erased_key, pipeline_id);
+                 pipeline_id
+             };
+ 
+@@ -283,7 +283,7 @@
+ pub fn prepare_material_meshlet_meshes_prepass(
+     resource_manager: ResMut<ResourceManager>,
+     mut instance_manager: ResMut<InstanceManager>,
+-    mut cache: Local<HashMap<(MeshPipelineKey, TypeId), CachedRenderPipelineId>>,
++    mut cache: Local<HashMap<ErasedMaterialPipelineKey, CachedRenderPipelineId>>,
+     pipeline_cache: Res<PipelineCache>,
+     prepass_pipeline: Res<PrepassPipeline>,
+     material_bind_group_allocators: Res<MaterialBindGroupAllocators>,
+@@ -325,6 +325,8 @@
+             None,
+         );
+ 
++        let mut shaded = HashSet::<u32>::default();
++
+         for material_id in render_material_instances
+             .instances
+             .values()
+@@ -350,26 +352,28 @@
+                 material.properties.render_method,
+                 OpaqueRendererMethod::Deferred
+             );
++            view_key.remove(MeshPipelineKey::DEFERRED_PREPASS);
+             if deferred_prepass.is_some() && material_wants_deferred {
+                 view_key |= MeshPipelineKey::DEFERRED_PREPASS;
+             } else if normal_prepass.is_none() && motion_vector_prepass.is_none() {
+                 continue;
+             }
+ 
+-            let pipeline_id = if let Some(&id) = cache.get(&(view_key, type_id)) {
++            let erased_key = ErasedMaterialPipelineKey {
++                mesh_key: ErasedMeshPipelineKey::new(view_key),
++                material_key: material.properties.material_key.clone(),
++                type_id,
++            };
++            let pipeline_id = if let Some(&id) = cache.get(&erased_key) {
+                 id
+             } else {
+-                let erased_key = ErasedMaterialPipelineKey {
+-                    mesh_key: ErasedMeshPipelineKey::new(view_key),
+-                    material_key: material.properties.material_key.clone(),
+-                    type_id,
+-                };
+                 let material_pipeline_specializer = PrepassPipelineSpecializer {
+                     pipeline: prepass_pipeline.clone(),
+                     properties: material.properties.clone(),
+                 };
+                 let Ok(material_pipeline_descriptor) =
+-                    material_pipeline_specializer.specialize(erased_key, fake_vertex_buffer_layout)
++                    material_pipeline_specializer
++                        .specialize(erased_key.clone(), fake_vertex_buffer_layout)
+                 else {
+                     continue;
+                 };
+@@ -441,11 +445,10 @@
+                 };
+ 
+                 let pipeline_id = pipeline_cache.queue_render_pipeline(pipeline_descriptor);
+-                cache.insert((view_key, type_id), pipeline_id);
++                cache.insert(erased_key, pipeline_id);
+                 pipeline_id
+             };
+ 
+-            let material_id = instance_manager.get_material_id(material_id);
+             let Some(material_bind_group) =
+                 material_bind_group_allocator.get(material.binding.group)
+             else {
+@@ -455,11 +458,19 @@
+                 continue;
+             };
+ 
+-            let item = (material_id, pipeline_id, (*bind_group).clone());
+             if view_key.contains(MeshPipelineKey::DEFERRED_PREPASS) {
+-                deferred_materials.push(item);
++                // Left without an ID until it can be shaded, and so not drawn.
++                if pipeline_cache.get_render_pipeline(pipeline_id).is_none() {
++                    continue;
++                }
++                let material_id =
++                    instance_manager.share_material_id(material_id, pipeline_id, bind_group.id());
++                if shaded.insert(material_id) {
++                    deferred_materials.push((material_id, pipeline_id, (*bind_group).clone()));
++                }
+             } else {
+-                materials.push(item);
++                let material_id = instance_manager.get_material_id(material_id);
++                materials.push((material_id, pipeline_id, (*bind_group).clone()));
+             }
+         }
+     }
+diff -ruN a/src/meshlet/material_shade_nodes.rs c/src/meshlet/material_shade_nodes.rs
+--- a/src/meshlet/material_shade_nodes.rs	2026-12-11 13:18:35
++++ c/src/meshlet/material_shade_nodes.rs	2026-12-11 21:17:04
+@@ -220,7 +220,7 @@
+         {
+             let x = *material_id * 3;
+             render_pass.set_render_pipeline(material_pipeline);
+-            render_pass.set_bind_group(2, material_bind_group, &[]);
++            render_pass.set_bind_group(3, material_bind_group, &[]);
+             render_pass.draw(x..(x + 3), 0..1);
+         }
+     }
+@@ -342,7 +342,7 @@
+         {
+             let x = *material_id * 3;
+             render_pass.set_render_pipeline(material_pipeline);
+-            render_pass.set_bind_group(2, material_bind_group, &[]);
++            render_pass.set_bind_group(3, material_bind_group, &[]);
+             render_pass.draw(x..(x + 3), 0..1);
+         }
+     }
+diff -ruN a/src/meshlet/meshlet_mesh_manager.rs c/src/meshlet/meshlet_mesh_manager.rs
+--- a/src/meshlet/meshlet_mesh_manager.rs	2026-12-11 13:18:35
++++ c/src/meshlet/meshlet_mesh_manager.rs	2026-12-11 21:17:04
+@@ -21,12 +21,13 @@
+     pub vertex_positions: PersistentGpuBuffer<Arc<[u32]>>,
+     pub vertex_normals: PersistentGpuBuffer<Arc<[u32]>>,
+     pub vertex_uvs: PersistentGpuBuffer<Arc<[Vec2]>>,
++    pub vertex_tangents: PersistentGpuBuffer<Arc<[u32]>>,
+     pub indices: PersistentGpuBuffer<Arc<[u8]>>,
+     pub bvh_nodes: PersistentGpuBuffer<Arc<[BvhNode]>>,
+     pub meshlets: PersistentGpuBuffer<Arc<[Meshlet]>>,
+     pub meshlet_cull_data: PersistentGpuBuffer<Arc<[MeshletCullData]>>,
+     meshlet_mesh_slices:
+-        HashMap<AssetId<MeshletMesh>, ([Range<BufferAddress>; 7], MeshletAabb, u32)>,
++        HashMap<AssetId<MeshletMesh>, ([Range<BufferAddress>; 8], MeshletAabb, u32)>,
+ }
+ 
+ pub fn init_meshlet_mesh_manager(mut commands: Commands, render_device: Res<RenderDevice>) {
+@@ -34,6 +35,7 @@
+         vertex_positions: PersistentGpuBuffer::new("meshlet_vertex_positions", &render_device),
+         vertex_normals: PersistentGpuBuffer::new("meshlet_vertex_normals", &render_device),
+         vertex_uvs: PersistentGpuBuffer::new("meshlet_vertex_uvs", &render_device),
++        vertex_tangents: PersistentGpuBuffer::new("meshlet_vertex_tangents", &render_device),
+         indices: PersistentGpuBuffer::new("meshlet_indices", &render_device),
+         bvh_nodes: PersistentGpuBuffer::new("meshlet_bvh_nodes", &render_device),
+         meshlets: PersistentGpuBuffer::new("meshlets", &render_device),
+@@ -63,6 +65,9 @@
+             let vertex_uvs_slice = self
+                 .vertex_uvs
+                 .queue_write(Arc::clone(&meshlet_mesh.vertex_uvs), ());
++            let vertex_tangents_slice = self
++                .vertex_tangents
++                .queue_write(Arc::clone(&meshlet_mesh.vertex_tangents), ());
+             let indices_slice = self
+                 .indices
+                 .queue_write(Arc::clone(&meshlet_mesh.indices), ());
+@@ -91,6 +96,7 @@
+                     bvh_node_slice,
+                     meshlets_slice,
+                     meshlet_cull_data_slice,
++                    vertex_tangents_slice,
+                 ],
+                 meshlet_mesh.aabb,
+                 meshlet_mesh.bvh_depth,
+@@ -98,7 +104,7 @@
+         };
+ 
+         // If the MeshletMesh asset has not been uploaded to the GPU yet, queue it for uploading
+-        let ([_, _, _, _, bvh_node_slice, _, _], aabb, bvh_depth) = self
++        let ([_, _, _, _, bvh_node_slice, _, _, _], aabb, bvh_depth) = self
+             .meshlet_mesh_slices
+             .entry(asset_id)
+             .or_insert_with_key(queue_meshlet_mesh)
+@@ -113,7 +119,7 @@
+ 
+     pub fn remove(&mut self, asset_id: &AssetId<MeshletMesh>) {
+         if let Some((
+-            [vertex_positions_slice, vertex_normals_slice, vertex_uvs_slice, indices_slice, bvh_node_slice, meshlets_slice, meshlet_cull_data_slice],
++            [vertex_positions_slice, vertex_normals_slice, vertex_uvs_slice, indices_slice, bvh_node_slice, meshlets_slice, meshlet_cull_data_slice, vertex_tangents_slice],
+             _,
+             _,
+         )) = self.meshlet_mesh_slices.remove(asset_id)
+@@ -122,6 +128,7 @@
+                 .mark_slice_unused(vertex_positions_slice);
+             self.vertex_normals.mark_slice_unused(vertex_normals_slice);
+             self.vertex_uvs.mark_slice_unused(vertex_uvs_slice);
++            self.vertex_tangents.mark_slice_unused(vertex_tangents_slice);
+             self.indices.mark_slice_unused(indices_slice);
+             self.bvh_nodes.mark_slice_unused(bvh_node_slice);
+             self.meshlets.mark_slice_unused(meshlets_slice);
+@@ -145,6 +152,9 @@
+         .perform_writes(&render_queue, &render_device);
+     meshlet_mesh_manager
+         .vertex_uvs
++        .perform_writes(&render_queue, &render_device);
++    meshlet_mesh_manager
++        .vertex_tangents
+         .perform_writes(&render_queue, &render_device);
+     meshlet_mesh_manager
+         .indices
+diff -ruN a/src/meshlet/mod.rs c/src/meshlet/mod.rs
+--- a/src/meshlet/mod.rs	2026-12-11 13:18:35
++++ c/src/meshlet/mod.rs	2026-12-11 21:17:04
+@@ -143,6 +143,7 @@
+         embedded_asset!(app, "clear_visibility_buffer.wesl");
+         embedded_asset!(app, "cull_instances.wesl");
+         embedded_asset!(app, "cull_bvh.wesl");
++        embedded_asset!(app, "clear_bvh_cull.wesl");
+         embedded_asset!(app, "cull_clusters.wesl");
+         embedded_asset!(app, "visibility_buffer_software_raster.wesl");
+         embedded_asset!(app, "visibility_buffer_hardware_raster.wesl");
+@@ -201,10 +202,12 @@
+                     meshlet_visibility_buffer_raster
+                         .before(per_view_shadow_pass::<EARLY_SHADOW_PASS>),
+                     meshlet_prepass
++                        .before(bevy_core_pipeline::prepass::node::early_prepass)
+                         .after(per_view_shadow_pass::<EARLY_SHADOW_PASS>)
+                         .in_set(Core3dSystems::Prepass),
+                     meshlet_deferred_gbuffer_prepass
+                         .after(meshlet_prepass)
++                        .before(bevy_core_pipeline::prepass::node::early_prepass)
+                         .in_set(Core3dSystems::Prepass),
+                     meshlet_main_opaque_pass
+                         .before(main_opaque_pass_3d)
+@@ -257,9 +260,8 @@
+     mut commands: Commands,
+ ) {
+     for (entity, msaa, normal_prepass, motion_vector_prepass, deferred_prepass) in &mut views_3d {
+-        if *msaa != Msaa::Off {
+-            error!("MeshletPlugin can't be used with MSAA. Add Msaa::Off to your camera to use this plugin.");
+-            std::process::exit(1);
++        if *msaa != Msaa::Off || !deferred_prepass {
++            continue;
+         }
+ 
+         if !(normal_prepass || motion_vector_prepass || deferred_prepass) {
+diff -ruN a/src/meshlet/pipelines.rs c/src/meshlet/pipelines.rs
+--- a/src/meshlet/pipelines.rs	2026-12-11 13:18:35
++++ c/src/meshlet/pipelines.rs	2026-12-11 21:17:04
+@@ -37,6 +37,7 @@
+     resolve_material_depth: CachedRenderPipelineId,
+     remap_1d_to_2d_dispatch: Option<CachedComputePipelineId>,
+     fill_counts: CachedComputePipelineId,
++    clear_bvh_cull: CachedComputePipelineId,
+     pub(crate) meshlet_mesh_material: Handle<Shader>,
+ }
+ 
+@@ -93,6 +94,7 @@
+ 
+     let downsample_depth_shader = downsample_shaders.depth.clone();
+     let vertex_state = fullscreen_shader.to_vertex_state();
++    let clear_bvh_cull_layout = resource_manager.clear_bvh_cull_bind_group_layout.clone();
+     let fill_counts_layout = resource_manager.fill_counts_bind_group_layout.clone();
+ 
+     let clear_visibility_buffer =
+@@ -112,6 +114,7 @@
+         load_embedded_asset!(asset_server.as_ref(), "resolve_render_targets.wesl");
+     let remap_1d_to_2d_dispatch =
+         load_embedded_asset!(asset_server.as_ref(), "remap_1d_to_2d_dispatch.wesl");
++    let clear_bvh_cull = load_embedded_asset!(asset_server.as_ref(), "clear_bvh_cull.wesl");
+     let fill_counts = load_embedded_asset!(asset_server.as_ref(), "fill_counts.wesl");
+     let meshlet_mesh_material =
+         load_embedded_asset!(asset_server.as_ref(), "meshlet_mesh_material.wesl");
+@@ -326,6 +329,10 @@
+                     })],
+                     ..default()
+                 }),
++                primitive: PrimitiveState {
++                    cull_mode: Some(Face::Back),
++                    ..default()
++                },
+                 ..default()
+             },
+         ),
+@@ -352,6 +359,10 @@
+                     })],
+                     ..default()
+                 }),
++                primitive: PrimitiveState {
++                    cull_mode: Some(Face::Back),
++                    ..default()
++                },
+                 ..default()
+             },
+         ),
+@@ -369,16 +380,19 @@
+                     shader_defs: vec!["MESHLET_VISIBILITY_BUFFER_RASTER_PASS".into()],
+                     ..default()
+                 },
+-                fragment: Some(FragmentState {
+-                    shader: visibility_buffer_hardware_raster,
+-                    shader_defs: vec!["MESHLET_VISIBILITY_BUFFER_RASTER_PASS".into()],
+-                    targets: vec![Some(ColorTargetState {
+-                        format: TextureFormat::R8Uint,
+-                        blend: None,
+-                        write_mask: ColorWrites::empty(),
+-                    })],
++                primitive: PrimitiveState {
++                    unclipped_depth: true,
++                    cull_mode: Some(Face::Back),
+                     ..default()
++                },
++                depth_stencil: Some(DepthStencilState {
++                    format: CORE_3D_SHADOW_MAP_FORMAT,
++                    depth_write_enabled: Some(true),
++                    depth_compare: Some(CompareFunction::GreaterEqual),
++                    stencil: StencilState::default(),
++                    bias: DepthBiasState::default(),
+                 }),
++                fragment: None,
+                 ..default()
+             }),
+ 
+@@ -443,6 +457,13 @@
+             ..default()
+         }),
+ 
++        clear_bvh_cull: pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
++            label: Some("meshlet_clear_bvh_cull_pipeline".into()),
++            layout: vec![clear_bvh_cull_layout],
++            shader: clear_bvh_cull,
++            ..default()
++        }),
++
+         fill_counts: pipeline_cache.queue_compute_pipeline(ComputePipelineDescriptor {
+             label: Some("meshlet_fill_counts_pipeline".into()),
+             layout: vec![fill_counts_layout],
+@@ -496,6 +517,7 @@
+         &RenderPipeline,
+         Option<&ComputePipeline>,
+         &ComputePipeline,
++        &ComputePipeline,
+     )> {
+         let pipeline_cache = world.get_resource::<PipelineCache>()?;
+         let pipeline = world.get_resource::<Self>()?;
+@@ -529,6 +551,7 @@
+                 None => None,
+             },
+             pipeline_cache.get_compute_pipeline(pipeline.fill_counts)?,
++            pipeline_cache.get_compute_pipeline(pipeline.clear_bvh_cull)?,
+         ))
+     }
+ }
+diff -ruN a/src/meshlet/resource_manager.rs c/src/meshlet/resource_manager.rs
+--- a/src/meshlet/resource_manager.rs	2026-12-11 13:18:35
++++ c/src/meshlet/resource_manager.rs	2026-12-11 21:17:04
+@@ -67,6 +67,7 @@
+     pub resolve_material_depth_bind_group_layout: BindGroupLayoutDescriptor,
+     pub material_shade_bind_group_layout: BindGroupLayoutDescriptor,
+     pub fill_counts_bind_group_layout: BindGroupLayoutDescriptor,
++    pub clear_bvh_cull_bind_group_layout: BindGroupLayoutDescriptor,
+     pub remap_1d_to_2d_dispatch_bind_group_layout: Option<BindGroupLayoutDescriptor>,
+ }
+ 
+@@ -402,9 +403,20 @@
+                         storage_buffer_read_only_sized(false, None),
+                         storage_buffer_read_only_sized(false, None),
+                         storage_buffer_read_only_sized(false, None),
++                        storage_buffer_read_only_sized(false, None),
+                     ),
+                 ),
+             ),
++            clear_bvh_cull_bind_group_layout: BindGroupLayoutDescriptor::new(
++                "meshlet_clear_bvh_cull_bind_group_layout",
++                &BindGroupLayoutEntries::sequential(
++                    ShaderStages::COMPUTE,
++                    (
++                        storage_buffer_sized(false, None),
++                        storage_buffer_sized(false, None),
++                    ),
++                ),
++            ),
+             fill_counts_bind_group_layout: if needs_dispatch_remap {
+                 BindGroupLayoutDescriptor::new(
+                     "meshlet_fill_counts_bind_group_layout",
+@@ -502,6 +514,10 @@
+     pub material_shade: Option<BindGroup>,
+     pub remap_1d_to_2d_dispatch: Option<BindGroup>,
+     pub fill_counts: BindGroup,
++    pub clear_first_bvh_cull_front: BindGroup,
++    pub clear_first_bvh_cull_back: BindGroup,
++    pub clear_second_bvh_cull_front: BindGroup,
++    pub clear_second_bvh_cull_back: BindGroup,
+ }
+ 
+ // TODO: Cache things per-view and skip running this system / optimize this system
+@@ -565,15 +581,23 @@
+                 buffer.set_label(Some("meshlet_view_instance_visibility"));
+                 buffer
+             });
++        // The whole of it is written: past what is, the buffer holds an older frame's bits.
++        instance_visibility
++            .get_mut()
++            .resize(instance_manager.instances.len().div_ceil(32).max(1), 0);
++        let material_ids = instance_manager.instance_material_ids.get();
+         for (instance_index, (_, layers, not_shadow_caster)) in
+             instance_manager.instances.iter().enumerate()
+         {
++            // Nothing shades an instance whose material is not ready: depth without color.
++            let unshaded = not_shadow_view && material_ids[instance_index] == 0;
+             // If either the layers don't match the view's layers or this is a shadow view
+             // and the instance is not a shadow caster, hide the instance for this view
+             if !render_layers
+                 .unwrap_or(&RenderLayers::default())
+                 .intersects(layers)
+                 || (shadow_view.is_some() && *not_shadow_caster)
++                || unshaded
+             {
+                 let vec = instance_visibility.get_mut();
+                 let index = instance_index / 32;
+@@ -852,7 +876,7 @@
+             &pipeline_cache
+                 .get_bind_group_layout(&resource_manager.second_instance_cull_bind_group_layout),
+             &BindGroupEntries::sequential((
+-                &view_resources.previous_depth_pyramid,
++                &view_resources.depth_pyramid.all_mips,
+                 view_uniforms.clone(),
+                 previous_view_uniforms.clone(),
+                 instance_manager.instance_uniforms.binding().unwrap(),
+@@ -950,7 +974,7 @@
+             &pipeline_cache
+                 .get_bind_group_layout(&resource_manager.second_bvh_cull_bind_group_layout),
+             &BindGroupEntries::sequential((
+-                &view_resources.previous_depth_pyramid,
++                &view_resources.depth_pyramid.all_mips,
+                 view_uniforms.clone(),
+                 previous_view_uniforms.clone(),
+                 meshlet_mesh_manager.bvh_nodes.binding(),
+@@ -982,7 +1006,7 @@
+             &pipeline_cache
+                 .get_bind_group_layout(&resource_manager.second_bvh_cull_bind_group_layout),
+             &BindGroupEntries::sequential((
+-                &view_resources.previous_depth_pyramid,
++                &view_resources.depth_pyramid.all_mips,
+                 view_uniforms.clone(),
+                 previous_view_uniforms.clone(),
+                 meshlet_mesh_manager.bvh_nodes.binding(),
+@@ -1045,7 +1069,7 @@
+             &pipeline_cache
+                 .get_bind_group_layout(&resource_manager.second_meshlet_cull_bind_group_layout),
+             &BindGroupEntries::sequential((
+-                &view_resources.previous_depth_pyramid,
++                &view_resources.depth_pyramid.all_mips,
+                 view_uniforms.clone(),
+                 previous_view_uniforms.clone(),
+                 meshlet_mesh_manager.meshlet_cull_data.binding(),
+@@ -1147,6 +1171,7 @@
+                     meshlet_mesh_manager.vertex_normals.binding(),
+                     meshlet_mesh_manager.vertex_uvs.binding(),
+                     instance_manager.instance_uniforms.binding().unwrap(),
++                    meshlet_mesh_manager.vertex_tangents.binding(),
+                 )),
+             )
+         });
+@@ -1211,7 +1236,35 @@
+             )
+         };
+ 
++        let clear_bvh_cull = |count: &Buffer, dispatch: &Buffer| {
++            render_device.create_bind_group(
++                "meshlet_clear_bvh_cull_bind_group",
++                &pipeline_cache
++                    .get_bind_group_layout(&resource_manager.clear_bvh_cull_bind_group_layout),
++                &BindGroupEntries::sequential((
++                    count.as_entire_binding(),
++                    dispatch.as_entire_binding(),
++                )),
++            )
++        };
++
+         commands.entity(view_entity).insert(MeshletViewBindGroups {
++            clear_first_bvh_cull_front: clear_bvh_cull(
++                &view_resources.first_bvh_cull_count_front,
++                &view_resources.first_bvh_cull_dispatch_front,
++            ),
++            clear_first_bvh_cull_back: clear_bvh_cull(
++                &view_resources.first_bvh_cull_count_back,
++                &view_resources.first_bvh_cull_dispatch_back,
++            ),
++            clear_second_bvh_cull_front: clear_bvh_cull(
++                &view_resources.second_bvh_cull_count_front,
++                &view_resources.second_bvh_cull_dispatch_front,
++            ),
++            clear_second_bvh_cull_back: clear_bvh_cull(
++                &view_resources.second_bvh_cull_count_back,
++                &view_resources.second_bvh_cull_dispatch_back,
++            ),
+             clear_visibility_buffer,
+             first_instance_cull,
+             second_instance_cull,
+diff -ruN a/src/meshlet/visibility_buffer_raster_node.rs c/src/meshlet/visibility_buffer_raster_node.rs
+--- a/src/meshlet/visibility_buffer_raster_node.rs	2026-12-11 13:18:35
++++ c/src/meshlet/visibility_buffer_raster_node.rs	2026-12-11 21:17:04
+@@ -71,6 +71,7 @@
+         resolve_material_depth_pipeline,
+         remap_1d_to_2d_dispatch_pipeline,
+         fill_counts_pipeline,
++        clear_bvh_cull_pipeline,
+     )) = MeshletPipelines::get(world)
+     else {
+         return;
+@@ -107,6 +108,7 @@
+         first_instance_cull_pipeline,
+         first_bvh_cull_pipeline,
+         first_meshlet_cull_pipeline,
++        clear_bvh_cull_pipeline,
+         remap_1d_to_2d_dispatch_pipeline,
+     );
+     raster_pass(
+@@ -147,6 +149,7 @@
+         second_instance_cull_pipeline,
+         second_bvh_cull_pipeline,
+         second_meshlet_cull_pipeline,
++        clear_bvh_cull_pipeline,
+         remap_1d_to_2d_dispatch_pipeline,
+     );
+     raster_pass(
+@@ -215,6 +218,47 @@
+         let time_span_shadow =
+             diagnostics.time_span(ctx.command_encoder(), shadow_view.pass_name.clone());
+ 
++        if matches!(light_type, LightEntity::Directional { .. }) {
++            first_cull(
++                &mut ctx,
++                meshlet_view_bind_groups,
++                meshlet_view_resources,
++                view_offset,
++                previous_view_offset,
++                first_instance_cull_pipeline,
++                first_bvh_cull_pipeline,
++                first_meshlet_cull_pipeline,
++                clear_bvh_cull_pipeline,
++                remap_1d_to_2d_dispatch_pipeline,
++            );
++            let mut pass = ctx.begin_tracked_render_pass(RenderPassDescriptor {
++                label: Some("meshlet_shadow_raster"),
++                color_attachments: &[],
++                depth_stencil_attachment: Some(
++                    shadow_view.depth_attachment.get_attachment(StoreOp::Store),
++                ),
++                timestamp_writes: None,
++                occlusion_query_set: None,
++                multiview_mask: None,
++            });
++            pass.set_render_pipeline(shadow_visibility_buffer_hardware_raster_pipeline);
++            pass.set_immediates(0, &meshlet_view_resources.rightmost_slot.to_le_bytes());
++            pass.set_bind_group(
++                0,
++                &meshlet_view_bind_groups.visibility_buffer_raster,
++                &[view_offset.offset],
++            );
++            pass.draw_indirect(
++                &meshlet_view_resources.visibility_buffer_hardware_raster_indirect_args,
++                0,
++            );
++            drop(pass);
++            fill_counts(&mut ctx, fill_counts_pipeline, meshlet_view_bind_groups);
++            time_span_shadow.end(ctx.command_encoder());
++            ctx.command_encoder().pop_debug_group();
++            continue;
++        }
++
+         clear_visibility_buffer_pass(
+             &mut ctx,
+             &meshlet_view_bind_groups.clear_visibility_buffer,
+@@ -232,6 +276,7 @@
+             first_instance_cull_pipeline,
+             first_bvh_cull_pipeline,
+             first_meshlet_cull_pipeline,
++            clear_bvh_cull_pipeline,
+             remap_1d_to_2d_dispatch_pipeline,
+         );
+         raster_pass(
+@@ -272,6 +317,7 @@
+             second_instance_cull_pipeline,
+             second_bvh_cull_pipeline,
+             second_meshlet_cull_pipeline,
++            clear_bvh_cull_pipeline,
+             remap_1d_to_2d_dispatch_pipeline,
+         );
+         raster_pass(
+@@ -344,74 +390,65 @@
+     first_instance_cull_pipeline: &ComputePipeline,
+     first_bvh_cull_pipeline: &ComputePipeline,
+     first_meshlet_cull_pipeline: &ComputePipeline,
++    clear_bvh_cull_pipeline: &ComputePipeline,
+     remap_1d_to_2d_pipeline: Option<&ComputePipeline>,
+ ) {
+-    let workgroups = meshlet_view_resources.scene_instance_count.div_ceil(128);
+-    cull_pass(
+-        "meshlet_first_instance_cull",
+-        ctx,
+-        &meshlet_view_bind_groups.first_instance_cull,
+-        view_offset,
+-        previous_view_offset,
++    // One pass for every dispatch: wgpu gives each pass a command buffer of its own.
++    let mut pass = ctx
++        .command_encoder()
++        .begin_compute_pass(&ComputePassDescriptor {
++            label: Some("meshlet_first_cull"),
++            timestamp_writes: None,
++        });
++    let offsets = [view_offset.offset, previous_view_offset.offset];
++
++    set_cull(
++        &mut pass,
+         first_instance_cull_pipeline,
++        &meshlet_view_bind_groups.first_instance_cull,
++        &offsets,
+         &[meshlet_view_resources.scene_instance_count],
+-    )
+-    .dispatch_workgroups(workgroups, 1, 1);
++    );
++    pass.dispatch_workgroups(
++        meshlet_view_resources.scene_instance_count.div_ceil(128),
++        1,
++        1,
++    );
+ 
+-    ctx.command_encoder()
+-        .push_debug_group("meshlet_first_bvh_cull");
+     let mut ping = true;
+     for _ in 0..meshlet_view_resources.max_bvh_depth {
+-        cull_pass(
+-            "meshlet_first_bvh_cull_dispatch",
+-            ctx,
+-            if ping {
+-                &meshlet_view_bind_groups.first_bvh_cull_ping
+-            } else {
+-                &meshlet_view_bind_groups.first_bvh_cull_pong
+-            },
+-            view_offset,
+-            previous_view_offset,
++        let (cull, dispatch, clear) = if ping {
++            (
++                &meshlet_view_bind_groups.first_bvh_cull_ping,
++                &meshlet_view_resources.first_bvh_cull_dispatch_front,
++                &meshlet_view_bind_groups.clear_first_bvh_cull_front,
++            )
++        } else {
++            (
++                &meshlet_view_bind_groups.first_bvh_cull_pong,
++                &meshlet_view_resources.first_bvh_cull_dispatch_back,
++                &meshlet_view_bind_groups.clear_first_bvh_cull_back,
++            )
++        };
++        set_cull(
++            &mut pass,
+             first_bvh_cull_pipeline,
++            cull,
++            &offsets,
+             &[ping as u32, meshlet_view_resources.rightmost_slot],
+-        )
+-        .dispatch_workgroups_indirect(
+-            if ping {
+-                &meshlet_view_resources.first_bvh_cull_dispatch_front
+-            } else {
+-                &meshlet_view_resources.first_bvh_cull_dispatch_back
+-            },
+-            0,
+         );
+-        ctx.command_encoder().clear_buffer(
+-            if ping {
+-                &meshlet_view_resources.first_bvh_cull_count_front
+-            } else {
+-                &meshlet_view_resources.first_bvh_cull_count_back
+-            },
+-            0,
+-            Some(4),
+-        );
+-        ctx.command_encoder().clear_buffer(
+-            if ping {
+-                &meshlet_view_resources.first_bvh_cull_dispatch_front
+-            } else {
+-                &meshlet_view_resources.first_bvh_cull_dispatch_back
+-            },
+-            0,
+-            Some(4),
+-        );
++        pass.dispatch_workgroups_indirect(dispatch, 0);
++        pass.set_pipeline(clear_bvh_cull_pipeline);
++        pass.set_bind_group(0, clear, &[]);
++        pass.dispatch_workgroups(1, 1, 1);
+         ping = !ping;
+     }
+-    ctx.command_encoder().pop_debug_group();
+ 
+-    let mut pass = cull_pass(
+-        "meshlet_first_meshlet_cull",
+-        ctx,
+-        &meshlet_view_bind_groups.first_meshlet_cull,
+-        view_offset,
+-        previous_view_offset,
++    set_cull(
++        &mut pass,
+         first_meshlet_cull_pipeline,
++        &meshlet_view_bind_groups.first_meshlet_cull,
++        &offsets,
+         &[meshlet_view_resources.rightmost_slot],
+     );
+     pass.dispatch_workgroups_indirect(&meshlet_view_resources.front_meshlet_cull_dispatch, 0);
+@@ -431,55 +468,60 @@
+     second_instance_cull_pipeline: &ComputePipeline,
+     second_bvh_cull_pipeline: &ComputePipeline,
+     second_meshlet_cull_pipeline: &ComputePipeline,
++    clear_bvh_cull_pipeline: &ComputePipeline,
+     remap_1d_to_2d_pipeline: Option<&ComputePipeline>,
+ ) {
+-    cull_pass(
+-        "meshlet_second_instance_cull",
+-        ctx,
+-        &meshlet_view_bind_groups.second_instance_cull,
+-        view_offset,
+-        previous_view_offset,
++    let mut pass = ctx
++        .command_encoder()
++        .begin_compute_pass(&ComputePassDescriptor {
++            label: Some("meshlet_second_cull"),
++            timestamp_writes: None,
++        });
++    let offsets = [view_offset.offset, previous_view_offset.offset];
++
++    set_cull(
++        &mut pass,
+         second_instance_cull_pipeline,
++        &meshlet_view_bind_groups.second_instance_cull,
++        &offsets,
+         &[meshlet_view_resources.scene_instance_count],
+-    )
+-    .dispatch_workgroups_indirect(&meshlet_view_resources.second_pass_dispatch, 0);
++    );
++    pass.dispatch_workgroups_indirect(&meshlet_view_resources.second_pass_dispatch, 0);
+ 
+-    ctx.command_encoder()
+-        .push_debug_group("meshlet_second_bvh_cull");
+     let mut ping = true;
+     for _ in 0..meshlet_view_resources.max_bvh_depth {
+-        cull_pass(
+-            "meshlet_second_bvh_cull_dispatch",
+-            ctx,
+-            if ping {
+-                &meshlet_view_bind_groups.second_bvh_cull_ping
+-            } else {
+-                &meshlet_view_bind_groups.second_bvh_cull_pong
+-            },
+-            view_offset,
+-            previous_view_offset,
++        let (cull, dispatch, clear) = if ping {
++            (
++                &meshlet_view_bind_groups.second_bvh_cull_ping,
++                &meshlet_view_resources.second_bvh_cull_dispatch_front,
++                &meshlet_view_bind_groups.clear_second_bvh_cull_front,
++            )
++        } else {
++            (
++                &meshlet_view_bind_groups.second_bvh_cull_pong,
++                &meshlet_view_resources.second_bvh_cull_dispatch_back,
++                &meshlet_view_bind_groups.clear_second_bvh_cull_back,
++            )
++        };
++        set_cull(
++            &mut pass,
+             second_bvh_cull_pipeline,
++            cull,
++            &offsets,
+             &[ping as u32, meshlet_view_resources.rightmost_slot],
+-        )
+-        .dispatch_workgroups_indirect(
+-            if ping {
+-                &meshlet_view_resources.second_bvh_cull_dispatch_front
+-            } else {
+-                &meshlet_view_resources.second_bvh_cull_dispatch_back
+-            },
+-            0,
+         );
++        pass.dispatch_workgroups_indirect(dispatch, 0);
++        pass.set_pipeline(clear_bvh_cull_pipeline);
++        pass.set_bind_group(0, clear, &[]);
++        pass.dispatch_workgroups(1, 1, 1);
+         ping = !ping;
+     }
+-    ctx.command_encoder().pop_debug_group();
+ 
+-    let mut pass = cull_pass(
+-        "meshlet_second_meshlet_cull",
+-        ctx,
+-        &meshlet_view_bind_groups.second_meshlet_cull,
+-        view_offset,
+-        previous_view_offset,
++    set_cull(
++        &mut pass,
+         second_meshlet_cull_pipeline,
++        &meshlet_view_bind_groups.second_meshlet_cull,
++        &offsets,
+         &[meshlet_view_resources.rightmost_slot],
+     );
+     pass.dispatch_workgroups_indirect(&meshlet_view_resources.back_meshlet_cull_dispatch, 0);
+@@ -490,28 +532,16 @@
+     );
+ }
+ 
+-fn cull_pass<'a>(
+-    label: &'static str,
+-    ctx: &'a mut RenderContext,
+-    bind_group: &'a BindGroup,
+-    view_offset: &'a ViewUniformOffset,
+-    previous_view_offset: &'a PreviousViewUniformOffset,
+-    pipeline: &'a ComputePipeline,
++fn set_cull(
++    pass: &mut ComputePass,
++    pipeline: &ComputePipeline,
++    bind_group: &BindGroup,
++    offsets: &[u32],
+     immediates: &[u32],
+-) -> ComputePass<'a> {
+-    let command_encoder = ctx.command_encoder();
+-    let mut pass = command_encoder.begin_compute_pass(&ComputePassDescriptor {
+-        label: Some(label),
+-        timestamp_writes: None,
+-    });
++) {
+     pass.set_pipeline(pipeline);
+-    pass.set_bind_group(
+-        0,
+-        bind_group,
+-        &[view_offset.offset, previous_view_offset.offset],
+-    );
++    pass.set_bind_group(0, bind_group, offsets);
+     pass.set_immediates(0, bytemuck::cast_slice(immediates));
+-    pass
+ }
+ 
+ fn remap_1d_to_2d(
+@@ -592,6 +622,14 @@
+     hardware_pass.draw_indirect(visibility_buffer_hardware_raster_indirect_args, 0);
+     drop(hardware_pass);
+ 
++    fill_counts(ctx, fill_counts_pipeline, meshlet_view_bind_groups);
++}
++
++fn fill_counts(
++    ctx: &mut RenderContext,
++    fill_counts_pipeline: &ComputePipeline,
++    meshlet_view_bind_groups: &MeshletViewBindGroups,
++) {
+     let mut fill_counts_pass = ctx
+         .command_encoder()
+         .begin_compute_pass(&ComputePassDescriptor {
+diff -ruN a/src/meshlet/visibility_buffer_resolve.wesl c/src/meshlet/visibility_buffer_resolve.wesl
+--- a/src/meshlet/visibility_buffer_resolve.wesl	2026-12-11 13:18:35
++++ c/src/meshlet/visibility_buffer_resolve.wesl	2026-12-11 21:17:04
+@@ -11,6 +11,7 @@
+         get_meshlet_vertex_position,
+         get_meshlet_vertex_normal,
+         get_meshlet_vertex_uv,
++        get_meshlet_vertex_tangent,
+     },
+     render::{
+         mesh_view_bindings::view,
+@@ -147,7 +148,20 @@
+     let ddx_uv = mat3x2(vertex_0.uv, vertex_1.uv, vertex_2.uv) * partial_derivatives.ddx;
+     let ddy_uv = mat3x2(vertex_0.uv, vertex_1.uv, vertex_2.uv) * partial_derivatives.ddy;
+ 
+-    let world_tangent = calculate_world_tangent(world_normal, ddx_world_position, ddy_world_position, ddx_uv, ddy_uv);
++    var world_tangent = calculate_world_tangent(world_normal, ddx_world_position, ddy_world_position, ddx_uv, ddy_uv);
++    // The mesh's own tangents where it had them, as a standard mesh is drawn with.
++    let tangent_0 = get_meshlet_vertex_tangent(&meshlet, vertex_ids[0]);
++    let tangent_1 = get_meshlet_vertex_tangent(&meshlet, vertex_ids[1]);
++    let tangent_2 = get_meshlet_vertex_tangent(&meshlet, vertex_ids[2]);
++    if tangent_0.w != 0.0 && tangent_1.w != 0.0 && tangent_2.w != 0.0 {
++        let to_world = mat3x3(world_from_local[0].xyz, world_from_local[1].xyz, world_from_local[2].xyz);
++        let tangent = mat3x3(
++            normalize(to_world * tangent_0.xyz),
++            normalize(to_world * tangent_1.xyz),
++            normalize(to_world * tangent_2.xyz),
++        ) * partial_derivatives.barycentrics;
++        world_tangent = vec4(tangent, sign(tangent_0.w));
++    }
+ 
+     var motion_vector: vec2<f32>;
+ @if(PREPASS_FRAGMENT && MOTION_VECTOR_PREPASS) {

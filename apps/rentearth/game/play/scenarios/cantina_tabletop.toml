@@ -1,0 +1,70 @@
+# Off the starship berthed on Meridian and into the cantina: a glass taken
+# up off a round table and set down on it again, the rifle laid on it and
+# taken back, and a drink poured at the bar and taken up.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "at a round table"
+release = "all"
+ask = "/put?near=table__sm_round_table&x=0.95&y=0.3&z=0.95"
+for = 2
+
+[[step]]
+say = "a glass taken up"
+ask = "/use?near=bottle__sm_glass"
+for = 1.5
+expect = "state.carrying"
+
+[[step]]
+say = "and set down on the table"
+ask = "/use?near=table__sm_round_table&x=-0.3&y=0.87&z=0.2"
+for = 1.5
+expect = "state.carrying == false"
+
+[[step]]
+say = "the rifle laid on the table"
+ask = "/use?near=table__sm_round_table&x=0.2&y=0.87&z=-0.3"
+for = 1.5
+expect = "state.rifle_laid"
+shot = "laid"
+
+[[step]]
+say = "and not drawn while it lies there"
+press = "KeyX"
+for = 1
+expect = "state.rifle_laid"
+
+[[step]]
+say = "taken back up"
+ask = "/use?near=laid_rifle"
+for = 1.5
+expect = "state.rifle_laid == false"
+
+[[step]]
+say = "at the bar"
+ask = "/put?near=bar__sm_bar_02&x=-0.9&y=0.3&z=3.2"
+for = 2
+
+[[step]]
+say = "a drink poured"
+ask = "/use?near=bar__sm_bar_02&x=0.4&y=1.005&z=3.2"
+for = 1.5
+expect = "state.poured == 1"
+
+[[step]]
+say = "and taken up"
+ask = "/use?near=bottle__sm_glass"
+for = 1.5
+expect = "state.carrying"
+shot = "drink"

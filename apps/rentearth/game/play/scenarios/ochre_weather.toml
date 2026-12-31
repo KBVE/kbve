@@ -1,0 +1,66 @@
+# From over Ochre down into its air and through its weathers: a dust storm
+# thick to the ground, a haze, a calm day. Its shots are how each looks from the ground,
+# toward the sun and away.
+
+save = "over-ochre"
+
+[[step]]
+say = "play from the title"
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "aboard the starship, launched and taken up to where the save has it"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "down out of space"
+release = "all"
+hold = "ControlLeft"
+until = "state.out == false"
+within = 120
+
+[[step]]
+say = "a dust storm, over it"
+release = "all"
+weather = "rain"
+for = 3
+expect = "state.dust > 5"
+shot = "storm_over"
+
+[[step]]
+say = "down to the ground through it"
+hold = "ControlLeft"
+for = 26
+
+[[step]]
+say = "in the storm, toward the sun"
+release = "all"
+for = 4
+shot = "storm"
+
+[[step]]
+say = "the haze"
+weather = "overcast"
+for = 4
+shot = "haze"
+
+[[step]]
+say = "a calm day"
+weather = "fair"
+for = 4
+expect = "state.dust == 1.0"
+shot = "calm"
+
+[[step]]
+say = "the storm again, away from the sun"
+weather = "rain"
+hold = "KeyD"
+for = 4
+
+[[step]]
+release = "all"
+for = 3
+shot = "storm_away"

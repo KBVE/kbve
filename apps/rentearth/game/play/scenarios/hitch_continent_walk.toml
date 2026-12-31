@@ -1,0 +1,28 @@
+# A run west through the continent's forest, the ground streamed and
+# scattered about the eye as it goes: its slow frames said by the systems that
+# led them, and the ground's triangles held to the budget.
+
+profile = true
+
+# No city, so nothing to wait for but the title.
+ready = "state.screen"
+
+[budget]
+triangles = 2_500_000
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_START = "-4000,3000"
+RENTEARTH_YAW = "1.57"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 30
+for = 5
+
+[[step]]
+say = "run west through the forest"
+hold = ["KeyW", "ShiftLeft"]
+for = 45
+shot = "walk"
