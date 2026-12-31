@@ -1,0 +1,16 @@
+# Standing still on the city's deck.
+
+profile = true
+
+[env]
+RENTEARTH_CITY_SPOT = "0,0"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "stand"
+for = 45
+shot = "deck"

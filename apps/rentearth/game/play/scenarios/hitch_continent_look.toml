@@ -1,0 +1,25 @@
+# Standing on the continent with the eye swung round: every tile and
+# scatter cell in view in turn.
+
+profile = true
+
+ready = "state.screen"
+
+[budget]
+triangles = 2_500_000
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_START = "-4000,3000"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 30
+for = 5
+
+[[step]]
+say = "swing the eye round"
+hold = "KeyQ"
+for = 45
+shot = "look"

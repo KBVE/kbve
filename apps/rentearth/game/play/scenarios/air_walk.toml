@@ -1,0 +1,79 @@
+# In the air the helm can be left: hovering, the ship holds still while the
+# player walks it and sits again; on a course, it flies itself out of the
+# air and in to Meridian's pad with the player on foot aboard the whole way.
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "sit in the cockpit's chair"
+ask = "/sit"
+until = "state.seated"
+within = 60
+
+[[step]]
+say = "the crew aboard"
+for = 15
+
+[[step]]
+say = "launch and climb a little"
+click = "Prepare to launch"
+until = "state.aboard"
+within = 90
+
+[[step]]
+hold = "Space"
+for = 4
+
+[[step]]
+say = "hovering, leave the helm and walk"
+release = "all"
+press = "KeyF"
+until = "state.mode == \"OnFoot\""
+within = 10
+
+[[step]]
+hold = "KeyW"
+for = 2
+expect = ["state.out == false", "state.borne < 45"]
+shot = "hovering"
+
+[[step]]
+say = "sit at the helm again"
+release = "all"
+ask = "/sit"
+until = "state.aboard"
+within = 30
+
+[[step]]
+say = "turn until the station is the mark ahead, set a course"
+hold = "KeyD"
+until = "state.ahead == \"station\""
+within = 40
+
+[[step]]
+press = "KeyC"
+expect = "state.course == \"station\""
+
+[[step]]
+say = "leave the helm on the course, in the air"
+press = "KeyF"
+until = "state.mode == \"OnFoot\""
+within = 10
+expect = "state.out == false"
+
+[[step]]
+say = "it climbs out of the air with the player aboard"
+until = "state.out"
+within = 180
+expect = "state.borne < 45"
+shot = "climbed"
+
+[[step]]
+say = "in to the pad, still aboard"
+until = "state.parked"
+within = 480
+expect = "state.borne < 45"
+shot = "landed"

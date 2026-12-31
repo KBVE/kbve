@@ -8,7 +8,7 @@ FROM --platform=linux/amd64 alpine:3.24 AS rootfs-builder
 # Pinned so a security release changes this layer's key instead of hiding
 # behind a cached one. Alpine's nodejs links the system brotli, so a Brotli
 # fix (CVE-2026-111497 was one) lands in brotli-libs, not in nodejs.
-ARG NODEJS_VERSION=24.22.3-r0
+ARG NODEJS_VERSION=24.24.0-r0
 ARG BROTLI_VERSION=1.2.1-r0
 
 RUN apk add --no-cache e2fsprogs nodejs npm

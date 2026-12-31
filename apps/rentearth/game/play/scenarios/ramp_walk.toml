@@ -1,0 +1,28 @@
+# Off the starship berthed on Meridian, onto a ramp between its pads and
+# along it, up or down as the walker faces: the station is solid where it
+# is drawn.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "set on the foot of a ramp"
+ask = "/put?near=ramp__sm_ramp&x=2.3&y=0.5&z=20"
+for = 2
+expect = ["state.under.m < 0.3", "state.under.piece == \"ramp__sm_ramp\""]
+
+[[step]]
+say = "along it"
+hold = "KeyS"
+for = 8
+expect = "state.under.m < 0.3"
+shot = "along"

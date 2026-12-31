@@ -1,0 +1,52 @@
+# A course for Meridian flies itself: the pilot leaves the helm and walks
+# the ship while it goes, and it comes in to a pad by the cantina and lands.
+
+save = "over-home"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "out of the air at the controls"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "turn until the station is the mark ahead"
+hold = "KeyD"
+until = "state.ahead == \"station\""
+within = 40
+
+[[step]]
+say = "set a course: the drive lights"
+press = "KeyC"
+expect = ["state.course == \"station\"", "state.drive"]
+
+[[step]]
+say = "leave the helm"
+press = "KeyF"
+until = "state.mode == \"OnFoot\""
+within = 10
+expect = ["state.out", "state.aboard == false"]
+
+[[step]]
+say = "walk the ship while it flies"
+hold = "KeyW"
+for = 2
+expect = ["state.out", "state.course == \"station\""]
+shot = "walking"
+
+[[step]]
+say = "it comes to the station"
+release = "all"
+until = "state.docked"
+within = 300
+
+[[step]]
+say = "and in to a pad, landed"
+until = "state.parked"
+within = 180
+expect = ["state.docked", "state.course == null"]
+shot = "landed"

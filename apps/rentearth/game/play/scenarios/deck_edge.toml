@@ -1,0 +1,62 @@
+# Off the starship berthed on Meridian, onto a ramp, and walked hard at each
+# of its edges in turn: out in space the decks are the ground, and a step
+# off one slides along its edge rather than falling into the void.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "on the middle of a ramp"
+release = "all"
+ask = "/put?near=ramp__sm_ramp&x=2.3&y=0.5&z=8"
+for = 2
+expect = "state.under.m < 0.3"
+
+[[step]]
+say = "at one edge"
+hold = "KeyA"
+for = 5
+expect = "state.under.m < 8"
+
+[[step]]
+say = "at the other"
+release = "all"
+hold = "KeyD"
+for = 8
+expect = "state.under.m < 8"
+
+[[step]]
+say = "ahead"
+release = "all"
+hold = "KeyW"
+for = 10
+expect = "state.under.m < 8"
+
+[[step]]
+say = "and back"
+release = "all"
+hold = "KeyS"
+for = 10
+expect = "state.under.m < 8"
+shot = "held"
+
+[[step]]
+say = "put out in the void off a ramp's side"
+release = "all"
+ask = "/put?near=ramp__sm_ramp&x=-12&y=1&z=8"
+for = 0.3
+expect = "state.under == null"
+
+[[step]]
+say = "and drawn back onto the deck"
+until = "state.under.m < 0.3"
+within = 20

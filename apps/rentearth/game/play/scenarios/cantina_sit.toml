@@ -1,0 +1,45 @@
+# Off the starship berthed on Meridian, into the cantina and down on a booth
+# bench at a table.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "beside a booth bench"
+release = "all"
+ask = "/put?near=table__sm_chair&x=1.6&y=0.3&z=0.0"
+for = 2
+
+[[step]]
+say = "sit on it"
+ask = "/use?near=table__sm_chair"
+until = "state.seated"
+within = 20
+
+[[step]]
+say = "settled, the pack on the bench beside, the rifle stood at its end"
+for = 5
+expect = ["state.pack.piece == \"table__sm_chair\"", "state.pack.m < 0.1", "state.pack.m > -0.1", "state.pack.from_walker < 1.2", "state.rifle.m < 0.1", "state.rifle.m > -0.1", "state.rifle.from_walker < 1.5"]
+shot = "sat"
+
+[[step]]
+say = "the ally sits by them"
+until = "state.ally_sat"
+within = 30
+shot = "together"
+
+[[step]]
+say = "up again, and the ally with them"
+press = "KeyW"
+for = 1
+until = "state.ally_sat == false"
+within = 15

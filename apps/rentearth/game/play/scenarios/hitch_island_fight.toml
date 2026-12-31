@@ -1,0 +1,56 @@
+# A fight on the island: the rifle fired as fast as it goes, a smoke grenade
+# tossed now and then, a roll ahead, and the magazine changed.
+
+profile = true
+
+# No city, so nothing to wait for but the title.
+ready = "state.screen"
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_DRAWN = "1"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+for = 5
+
+[[step]]
+say = "fire as fast as it goes"
+press = "MouseLeft"
+every = 0.25
+for = 9
+
+[[step]]
+say = "toss a smoke grenade, change the magazine"
+press = ["KeyG", "KeyR"]
+for = 3
+
+[[step]]
+say = "roll ahead"
+hold = "ControlLeft"
+press = "KeyW"
+for = 2
+
+[[step]]
+release = "all"
+press = "MouseLeft"
+every = 0.25
+for = 9
+
+[[step]]
+press = ["KeyG", "KeyR"]
+for = 3
+
+[[step]]
+hold = "ControlLeft"
+press = "KeyW"
+for = 2
+
+[[step]]
+release = "all"
+press = "MouseLeft"
+every = 0.25
+for = 15
+shot = "fight"

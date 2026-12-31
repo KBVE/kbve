@@ -21,6 +21,20 @@ tasks:
             - 'config/*.json'
         outputs: ['src/**/*']
 
+    # The rows a game carries in its own source, out of kbve-registry's tables.
+    # `test` fails when the committed ones are behind.
+    rows:
+        command: 'node codegen/rows.ts'
+        toolchains: ['node']
+        inputs:
+            - 'src/**/*'
+            - 'codegen/**/*.ts'
+            - 'config/*.json'
+            - '/crates/kbve-proto/src/descriptor.binpb'
+            - '/crates/kbve-registry/data/*.binpb'
+            - '/apps/chuckrpg/game/bake/rows.json'
+        outputs: ['/apps/chuckrpg/game/src/rows.ts', '/apps/chuckrpg/game/sim/src/rows.rs']
+
     # Fails when src/ is behind schemas/proto.
     check:
         command: 'sh check.sh'
@@ -37,4 +51,13 @@ tasks:
 
     test:
         deps: ['~:generate']
-        inputs: ['codegen/**/*', 'config/*.json', '/crates/kbve-proto/tests/fixtures/*.json', '/pnpm-lock.yaml']
+        inputs:
+            - 'codegen/**/*'
+            - 'config/*.json'
+            - '/crates/kbve-proto/tests/fixtures/*.json'
+            - '/crates/kbve-proto/src/descriptor.binpb'
+            - '/crates/kbve-registry/data/*.binpb'
+            - '/apps/chuckrpg/game/bake/rows.json'
+            - '/apps/chuckrpg/game/src/rows.ts'
+            - '/apps/chuckrpg/game/sim/src/rows.rs'
+            - '/pnpm-lock.yaml'

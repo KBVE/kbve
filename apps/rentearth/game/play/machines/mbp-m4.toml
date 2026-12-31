@@ -1,0 +1,23 @@
+# The MacBook Pro, M4 Max, on its own screen: every scenario but the hitch
+# tour's, which is played in a profile build of its own.
+
+budget_ms = 25.0
+time_scale = 1.0
+scenarios = [
+    "air_*",
+    "autopilot",
+    "berth",
+    "coast",
+    "descent",
+    "descent_driven",
+    "landfall",
+    "loop",
+    "moves",
+    "ochre_weather",
+    "ship",
+    "space_*",
+    "station",
+]
+
+[env]
+RENTEARTH_WINDOW = "1280x720"

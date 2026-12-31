@@ -1,0 +1,37 @@
+# On the drive from 3,000 km straight down onto home: in seconds, slowed by
+# the air, and set down whole.
+
+save = "high-over-home"
+
+[[step]]
+press = "Enter"
+until = "state.screen == \"Playing\""
+within = 20
+
+[[step]]
+say = "out over home"
+until = "state.out"
+within = 120
+
+[[step]]
+say = "light the drive"
+press = "KeyJ"
+expect = "state.drive"
+
+[[step]]
+say = "dive: down to the air in seconds"
+hold = ["ControlLeft", "ShiftLeft"]
+until = "state.out == false"
+within = 40
+let_go = false
+expect = "state.speed < 9000"
+
+[[step]]
+say = "set down at a touch"
+until = "state.clear_m < 1"
+within = 30
+expect = ["state.speed < 20", "state.hull_lost < 1"]
+
+[[step]]
+release = "all"
+for = 5

@@ -110,9 +110,9 @@ class Table(unittest.TestCase):
     def test_every_check_that_packs_the_art_is_in_it(self):
         if where := not_moved("rareicon"):
             self.skipTest(f"{where} is not in this tree")
-        config = (ROOT / "apps/rareicon/moon.yml").read_text()
+        config = (ROOT / "apps/rareicon/game/moon.yml").read_text()
         packed = re.findall(
-            r"(?m)^    ([\w-]*check[\w-]*):\n        command: '.* -p rareicon .*--features (?:\S*,)?(?:web|pack)\b",
+            r"(?m)^    ([\w-]*check[\w-]*):\n        command: 'cargo check .*--features (?:\S*,)?(?:web|pack)\b",
             config,
         )
         self.assertTrue(packed)
@@ -204,7 +204,7 @@ class Fetch(unittest.TestCase):
         self.store.chmod(0o444)
 
     def test_a_pointer_and_an_ignored_file_are_missing(self):
-        targets = [GAME, "rareicon:game-check-wasm", "a:test"]
+        targets = [GAME, "rareicon:check-wasm", "a:test"]
         self.assertEqual(
             needs.missing(self.wt, targets), {self.MODEL: OID, needs.PAK: ""}
         )
@@ -320,7 +320,7 @@ class Fetch(unittest.TestCase):
                 self.assertEqual(self.parts(), [])
 
     def test_the_main_checkout_itself_has_no_other_to_copy_from(self):
-        self.assertEqual(needs.missing(self.main, ["rareicon:game-check-wasm"]), {needs.PAK: ""})
+        self.assertEqual(needs.missing(self.main, ["rareicon:check-wasm"]), {needs.PAK: ""})
         self.assertIsNone(needs.fetch(self.main, needs.PAK, ""))
 
 

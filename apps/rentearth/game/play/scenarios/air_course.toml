@@ -1,0 +1,60 @@
+# Launched from the city, the marks show in the air, and a course for
+# Meridian set there flies itself out of the air on the drive, in to a pad
+# by the cantina and down.
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "sit in the cockpit's chair"
+ask = "/sit"
+until = "state.seated"
+within = 60
+
+[[step]]
+say = "the crew aboard"
+for = 15
+
+[[step]]
+say = "launch"
+click = "Prepare to launch"
+until = "state.aboard"
+within = 90
+
+[[step]]
+say = "climb a little: the marks are up"
+hold = "Space"
+for = 4
+expect = ["state.out == false", "state.marks.station", "state.marks.home == null"]
+shot = "marks"
+
+[[step]]
+say = "turn until the station is the mark ahead"
+release = "all"
+hold = "KeyD"
+until = "state.ahead == \"station\""
+within = 40
+
+[[step]]
+say = "set a course for it in the air"
+press = "KeyC"
+expect = ["state.course == \"station\"", "state.drive == false"]
+
+[[step]]
+say = "it climbs out of the air and lights the drive"
+until = ["state.out", "state.drive"]
+within = 180
+
+[[step]]
+say = "to the station"
+until = "state.docked"
+within = 300
+
+[[step]]
+say = "in to a pad and down"
+until = "state.parked"
+within = 180
+expect = "state.course == null"
+shot = "landed"

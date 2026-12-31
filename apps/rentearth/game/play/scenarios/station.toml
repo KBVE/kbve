@@ -1,0 +1,21 @@
+# A save kept by Meridian: taken up in the starship beside it, docked, the
+# station the mark ahead.
+
+save = "by-station"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "taken up beside the station"
+until = "state.docked"
+within = 120
+expect = ["state.out", "state.body == 0"]
+
+[[step]]
+say = "the station ahead"
+for = 5
+expect = ["state.ahead == \"station\"", "state.hull_lost < 1"]
+shot = "by"

@@ -14,10 +14,11 @@ tags:
 key: firecracker_python_web
 pipeline: docker
 app_name: firecracker-python-web
-version: "0.1.0"
-source_path: packages/docker/firecracker/python/web
+version: "0.1.1"
+version_toml: services/firecracker/rootfs/python-web/version.toml
+source_path: services/firecracker/rootfs/python-web
 runner: ubuntu-latest
-image: kbve/firecracker-python-web
+image: ghcr.io/kbve/kbve/firecracker-python-web
 deployment_yamls:
     - kube/firecracker/manifests/firecracker-web-rootfs-stage.yaml
 has_test: false
@@ -140,22 +141,9 @@ This is the **long-lived deploy** rootfs for endpoints submitted through the das
 
 <BentoProse id="build" eyebrow="Build & publish" heading="Build & publish">
 
-## Build
+`moon run firecracker-python-web:containerx` builds the image on your machine.
 
-```bash
-moon run firecracker-python-web:container
-moon run firecracker-python-web:extract
-```
-
-Output: `packages/docker/firecracker/python/web/dist/python-web.ext4`.
-
-## Publish
-
-```bash
-moon run firecracker-python-web:container-production
-```
-
-This pushed to GitHub's registry. The one tag kept is the copy at `ghcr.io/kbve/kbve/firecracker-python-web:0.1.0`.
+To publish, raise the version in `services/firecracker/rootfs/python-web/version.toml` and merge to `main`. The image goes to `ghcr.io/kbve/kbve/firecracker-python-web`.
 
 </BentoProse>
 

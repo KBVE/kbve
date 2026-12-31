@@ -1,0 +1,83 @@
+# Blows that knock the player back from each side, a stun, and blows that
+# floor it: shown where the model has the hits pack, as a preview bake does.
+
+# No city, so nothing to wait for but the title.
+ready = "state.screen"
+
+[env]
+RENTEARTH_CITY = "0"
+RENTEARTH_DRAWN = "1"
+RENTEARTH_PREVIEW = "1"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+for = 5
+
+[[step]]
+say = "knocked back by a blow from the front"
+ask = "/hurt?force=knock&from=0"
+for = 0.25
+shot = "knock_front"
+
+[[step]]
+for = 2
+shot = "knock_front_after"
+
+[[step]]
+say = "and forward, and aside"
+ask = "/hurt?force=knock&from=180"
+for = 0.25
+shot = "knock_back"
+
+[[step]]
+for = 2
+
+[[step]]
+ask = "/hurt?force=knock&from=90"
+for = 0.25
+shot = "knock_left"
+
+[[step]]
+for = 2
+
+[[step]]
+say = "stunned"
+ask = "/stun?for=4"
+for = 2.5
+shot = "stun"
+
+[[step]]
+for = 3
+
+[[step]]
+say = "floored from the front, and up again"
+ask = "/hurt?force=floor&from=0"
+for = 2.5
+shot = "floor_front"
+
+[[step]]
+for = 2
+shot = "floor_front_up"
+
+[[step]]
+for = 4
+
+[[step]]
+say = "from behind, and from a side"
+ask = "/hurt?force=floor&from=180"
+for = 2.5
+shot = "floor_back"
+
+[[step]]
+for = 6
+
+[[step]]
+ask = "/hurt?force=floor&from=-90"
+for = 3
+shot = "floor_side"
+
+[[step]]
+for = 7
+shot = "stood"

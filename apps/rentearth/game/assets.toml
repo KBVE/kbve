@@ -1,0 +1,6 @@
+# The private asset pack a release ships beside the binary.
+#
+# Raise version before publishing; the registry refuses overwrites. The script
+# writes sha256; commit both lines together.
+version = "1"
+sha256 = ""

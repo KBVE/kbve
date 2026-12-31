@@ -43,4 +43,4 @@ which 4.8 runs; the one after brings 4.8's.
   they are, so that has to be settled with it first. Then playing a kept character, and
   what lies on the ground or in houses.
 - Models: everything built is a block, and everyone is a capsule.
-- An export; the extension is loaded from `target/`.
+- An export; the extension is loaded from `dist/target/`.

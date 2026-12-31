@@ -1,0 +1,184 @@
+[package]
+name = "rareicon-server"
+authors = ["kbve", "h0lybyte"]
+version = "0.1.32"
+edition.workspace = true
+rust-version.workspace = true
+# Not the workspace MIT: RareIcon is proprietary, terms at https://kbve.com/legal/.
+license-file = "../LICENSE.md"
+repository.workspace = true
+description = "RareIcon: the authoritative game server."
+publish = false
+
+# A library too, so the client can run these rules in-process as its offline
+# game rather than keeping a second copy of them.
+[lib]
+name = "rareicon_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rareicon-server"
+path = "src/main.rs"
+required-features = ["deploy"]
+
+# The tick, system by system, under a fixed load: see `src/bin/bench.rs`.
+[[bin]]
+name = "rareicon-bench"
+path = "src/bin/bench.rs"
+required-features = ["bench"]
+
+# A transport is a deployment decision, not a code one. A native client reaches
+# the server over UDP; a browser cannot open a UDP socket at all and reaches it
+# over WebSocket. Both are on by default because one process serves both kinds
+# of client from the same world -- a build with neither is a server nobody can
+# reach, which is why `default` is not empty.
+#
+# They are still features rather than always-on so that a deployment which only
+# ever serves one kind does not bind, or link, the other.
+[features]
+default = ["deploy", "udp", "websocket"]
+udp = ["lightyear/udp"]
+websocket = ["lightyear/websocket"]
+
+# What only a process with sockets of its own needs: the listeners, the HTTP
+# door and its tokio runtime, and the accounts behind it. Off for the client's
+# in-process host, which nobody dials and nobody is admitted to.
+deploy = [
+    "dep:axum",
+    "dep:tokio",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:base64",
+    "dep:tower-http",
+    "dep:hex",
+    "dep:reqwest",
+    "dep:steam_webapi",
+    "sqlite",
+]
+
+# What a restart keeps, on disk. Off for the client's in-process host, whose
+# browser build has no file to keep it in.
+sqlite = [
+    "dep:rusqlite",
+    "dep:rustix",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:hex",
+    "bevy_kbve_dialogue/serde",
+]
+
+# Run as an Agones `GameServer`: tell the SDK when the world is listening, keep
+# its health ping fed, and shut down when the cluster asks. Off by default,
+# because the SDK talks to a sidecar that only exists in a pod -- a laptop build
+# that linked it would spend startup failing to reach a gRPC port on localhost.
+# The image build turns it on; see `apps/rareicon/ci.yml`.
+agones = ["deploy", "dep:agones"]
+
+# Verify Supabase sign-ins at the door. Off by default because the verifier
+# links jedi -- and through it reqwest, jsonwebtoken and a JWKS fetch -- which a
+# server nobody signs in to has no use for. Without it the door admits guests
+# only, which is what it did before there was anybody to sign in. The image
+# build turns it on; see `apps/rareicon/ci.yml`.
+supabase = ["deploy", "dep:jedi"]
+
+# Times every system off bevy's own spans for `rareicon-bench`. Never in a
+# shipped build: bevy's `trace` puts a span round every system.
+#
+# lightyear's `client` and `crossbeam` and the channel crates are its real clients,
+# whose every byte the bench counts on its way past.
+bench = [
+    "bevy/trace",
+    "dep:bevy_span_clock",
+    "dep:bytes",
+    "dep:crossbeam-channel",
+    "lightyear/client",
+    "lightyear/crossbeam",
+]
+
+[dependencies]
+# Headless. No window, no renderer, no audio: this process simulates a world
+# and sends packets about it. `MinimalPlugins` plus state and logging is the
+# whole of what it asks bevy for.
+bevy = { workspace = true, default-features = false, features = [
+    "std",
+    "bevy_state",
+    "bevy_log",
+    "multi_threaded",
+] }
+lightyear = { workspace = true, features = [
+    "server",
+    "replication",
+    "prediction",
+    "interpolation",
+    "input_native",
+    "netcode",
+] }
+# The wire, in its 2D shape. The client links the same crate with the same
+# feature; the two disagreeing is what that crate exists to prevent.
+mmorpg_net = { path = "../../../crates/mmorpg_net", version = "0.1.0", features = ["2d"] }
+# The world, as the function both ends compute it from. The client draws the
+# same ponds and the same trees out of this crate; linking it is what lets this
+# process rule on a claim about one instead of believing it.
+# `bevy` for the settlement and building components the rules query.
+rareicon_world = { path = "../../../crates/rareicon_world", version = "0.1.0", features = [
+    "bevy",
+] }
+hex = { workspace = true, optional = true }
+rusqlite = { version = "0.43", features = ["bundled"], optional = true }
+# What gathering pays, from the tables rather than from a copy of them: the
+# same baked registry the client reads, and the lookup over it. Without bevy,
+# which this process takes from its own line above.
+kbve-registry = { path = "../../../crates/kbve-registry", version = "0.1.0" }
+# Off-tick work, by the one runtime the client already spreads its own on:
+# hosted in a browser tab, bevy's pools go through `web-task`, whose finished
+# tasks leave a promise armed against a freed closure.
+bevy_tasker = { path = "../../../crates/bevy_tasker", version = "0.1.0" }
+bevy_kbve_dialogue = { path = "../../../crates/bevy_kbve_dialogue", version = "0.1.0", default-features = false }
+bevy_span_clock = { path = "../../../crates/bevy_span_clock", version = "0.1.0", optional = true }
+bytes = { workspace = true, optional = true }
+crossbeam-channel = { workspace = true, optional = true }
+bevy_items = { path = "../../../crates/bevy_items", version = "0.1.1", default-features = false }
+bevy_skills = { path = "../../../crates/bevy_skills", version = "0.1.0", default-features = false, features = ["professions"] }
+rand = { workspace = true }
+# A house's few stores borrowed at once without a list made for them.
+smallvec = "1.15"
+
+# The HTTP door: `/healthz` for the probes, `/token` for admission. It runs on
+# its own port and its own thread -- see `door.rs` for why the game loop cannot
+# host it.
+axum = { workspace = true, features = ["http1", "json", "tokio"], optional = true }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros", "net", "time", "signal"], optional = true }
+serde = { workspace = true, features = ["derive"], optional = true }
+serde_json = { workspace = true, optional = true }
+base64 = { workspace = true, optional = true }
+agones = { workspace = true, optional = true }
+# The one thing asked of it: `jwks::JwtVerifier`, which accepts both halves of
+# this project's HS256 -> ES256 migration. The gate, chat and metrics verify
+# against the same type, so a token this door rejects is one they reject too.
+jedi = { path = "../../../crates/jedi", version = "0.2.3", optional = true }
+# The one layer in front of the door: CORS. The browser game is served from
+# rareicon.com and the door answers on wss.rareicon.com, so the token request
+# is cross-origin and the answer is unreadable to the page without a header
+# saying so -- see `door::cors`. A native client neither sends an `Origin` nor
+# looks for the header, which is why this only became necessary once the game
+# could be played in a tab.
+tower-http = { workspace = true, features = ["cors"], optional = true }
+# Stall reports to the metrics service, over the TLS jedi already links.
+reqwest = { workspace = true, features = ["rustls"], optional = true }
+steam_webapi = { path = "../../../crates/steam_webapi", version = "0.1.0", optional = true }
+
+# The room left on the save's volume, asked before an export writes there.
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1", default-features = false, features = ["std", "fs"], optional = true }
+
+# The door's tests drive its router through `oneshot` rather than over a
+# socket, which needs tower's ServiceExt and a way to read a response body.
+[dev-dependencies]
+# Tests stream nothing, so what they ask of the roads and the generated
+# places is worked out where they ask it.
+rareicon_world = { path = "../../../crates/rareicon_world", version = "0.1.0", features = [
+    "bevy",
+    "lay-on-ask",
+] }
+http-body-util = { workspace = true }
+tower = { workspace = true, features = ["util"] }

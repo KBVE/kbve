@@ -1,0 +1,47 @@
+# Through the starship's rooms at night, parked: each circuit comes on at its
+# standby share while the player is in it or one it opens to, and the rest
+# fade off.
+
+[env]
+RENTEARTH_HOUR = "22"
+
+[[step]]
+press = "Enter"
+until = ["state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+say = "sit in a passenger seat: the passenger deck and the hold stand by"
+ask = "/sit"
+until = "state.seated"
+within = 60
+
+[[step]]
+say = "settle"
+for = 4
+shot = "seated"
+
+[[step]]
+say = "up out of the chair"
+hold = "KeyS"
+for = 2
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "into the hold by its crates"
+release = "all"
+ask = "/put?near=crate__sm_crate_02&x=0&y=0.3&z=1.5"
+for = 4
+shot = "hold"
+
+[[step]]
+say = "the passenger deck by a berth"
+ask = "/put?near=bed__sm_bed_01&x=0&y=0.3&z=1.5"
+for = 4
+shot = "lower"
+
+[[step]]
+say = "the upper deck by its berth"
+ask = "/put?near=bed__sm_bed_02&x=0&y=0.3&z=1.5"
+for = 4
+shot = "upper"

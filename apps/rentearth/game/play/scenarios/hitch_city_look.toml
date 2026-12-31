@@ -1,0 +1,17 @@
+# Looking round the city, the eye swung with Q.
+
+profile = true
+
+[env]
+RENTEARTH_CITY_SPOT = "70,93"
+
+[[step]]
+click = "Play"
+until = "state.screen == \"Playing\""
+within = 10
+
+[[step]]
+say = "swing the eye round"
+hold = "KeyQ"
+for = 45
+shot = "look"

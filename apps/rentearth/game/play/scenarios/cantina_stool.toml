@@ -1,0 +1,32 @@
+# Off the starship berthed on Meridian, into the cantina and up on a stool,
+# turned from the way one came, the pack and the rifle on the floor beside.
+
+save = "on-station"
+
+[[step]]
+click = "Play"
+until = ["state.docked", "state.ready", "state.screen == \"Playing\""]
+within = 120
+
+[[step]]
+hold = "KeyS"
+for = 3
+expect = "state.mode == \"OnFoot\""
+
+[[step]]
+say = "by a round table, its stools about"
+release = "all"
+ask = "/put?near=table__sm_round_table&x=0.95&y=0.3&z=0.95"
+for = 2
+
+[[step]]
+say = "sit on it"
+ask = "/use?near=sm_stool"
+until = "state.seated"
+within = 20
+
+[[step]]
+say = "settled, the pack and the rifle on the floor beside"
+for = 5
+expect = ["state.pack.m < 0.1", "state.pack.m > -0.1", "state.pack.from_walker < 1.2", "state.rifle.m < 0.1", "state.rifle.m > -0.1", "state.rifle.from_walker < 1.2"]
+shot = "sat"

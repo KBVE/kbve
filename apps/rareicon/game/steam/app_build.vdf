@@ -1,0 +1,12 @@
+"AppBuild"
+{
+	"AppID" "@STEAM_APP_ID@"
+	"Desc" "@DESC@"
+	"BuildOutput" "../output/"
+	"Preview" "@PREVIEW@"
+	@SETLIVE@
+	"Depots"
+	{
+		@DEPOTS@
+	}
+}
