@@ -1,3 +1,4 @@
+# check=skip=FromPlatformFlagConstDisallowed
 # ============================================================================
 # kbve/aria2-proxy — Alpine download proxy for KubeVirt VM provisioning.
 #
@@ -17,7 +18,7 @@
 #   docker build -t ghcr.io/kbve/aria2-proxy:latest services/aria2/
 # ============================================================================
 
-FROM --platform=linux/amd64 alpine:3.21 AS runtime
+FROM --platform=linux/amd64 alpine:3.24 AS runtime
 
 # aria2: the downloader itself. Includes resume + multi-connection + RPC.
 # python3: for the http.server side-container. No extra packages needed.
