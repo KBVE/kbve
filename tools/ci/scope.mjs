@@ -1,6 +1,8 @@
 // Which of the affected projects a pull request checks while the repo is moving
 // over from GitLab. current.mjs finds what has moved.
 
+import { packageName, reachedPackages } from './cargo.mjs';
+
 const under = (path, folder) => `${path}/`.startsWith(`${folder.replace(/\/$/, '')}/`);
 
 // The project with the deepest folder holding the file, or null for the root's.
@@ -27,6 +29,30 @@ export function deciding(files) {
     const isList = (f) => LISTS.has(f) || isStub(f);
     if (files.every((f) => isList(f) || MANIFESTS.has(name(f)))) return files;
     return files.filter((f) => !isList(f));
+}
+
+// deciding() leaves the root Cargo files out of a change that also has source in
+// it, so what a dependency change there reaches is found from their contents.
+// `full` means it could be anything, and moon is to be given those files after all.
+// `before` and `after` read a file at either end; `manifests` are every Cargo.toml.
+export function cargoImpact({ files, projects, manifests, before, after }) {
+    const roots = files.filter((f) => f === 'Cargo.toml' || f === 'Cargo.lock');
+    const narrow = (ids) => ({ files: deciding(files), ids, full: false });
+    if (!roots.length || deciding(files).length === files.length) return narrow([]);
+    const names = reachedPackages({
+        baseManifest: before('Cargo.toml'),
+        headManifest: after('Cargo.toml'),
+        baseLock: before('Cargo.lock'),
+        headLock: after('Cargo.lock'),
+    });
+    const everything = { files: [...deciding(files), ...roots], ids: [], full: true };
+    if (!names) return everything;
+    if (!names.size) return narrow([]);
+    const found = manifests
+        .map((file) => ({ name: packageName(after(file)), id: owner(projects, file)?.id }))
+        .filter((m) => names.has(m.name));
+    if ([...names].some((n) => !found.some((m) => m.name === n && m.id))) return everything;
+    return narrow([...new Set(found.map((m) => m.id).filter(Boolean))]);
 }
 
 // The projects whose folders hold a changed file.
