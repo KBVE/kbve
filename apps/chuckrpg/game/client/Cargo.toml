@@ -1,0 +1,17 @@
+[package]
+name = "psx-client"
+description = "psx's client side of a zone, built to wasm: predicts the local player with psx-sim and reconciles to the zone's snapshots."
+authors = ["kbve", "h0lybyte"]
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+psx-sim = { path = "../sim" }
+kbve-proto = { path = "../../../../crates/kbve-proto" }
+prost = { workspace = true }
+wasm-bindgen = { workspace = true, features = ["std"] }

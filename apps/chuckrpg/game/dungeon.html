@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>ChuckRPG dungeon</title>
+		<style>
+			body {
+				margin: 0;
+				background: #000;
+				overflow: hidden;
+			}
+			#game {
+				display: block;
+				width: 100vw;
+				height: 100vh;
+				image-rendering: pixelated;
+			}
+			#map {
+				position: fixed;
+				right: 10px;
+				top: 10px;
+				width: 192px;
+				image-rendering: pixelated;
+				opacity: 0.8;
+			}
+			#hud {
+				position: fixed;
+				left: 10px;
+				top: 8px;
+				font: 12px/1.5 ui-monospace, monospace;
+				color: #cfc6ae;
+				white-space: pre;
+			}
+		</style>
+	</head>
+	<body>
+		<canvas id="game"></canvas>
+		<canvas id="map"></canvas>
+		<div id="hud"></div>
+		<script type="module" src="/src/dungeon-view.ts"></script>
+	</body>
+</html>
