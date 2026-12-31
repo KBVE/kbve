@@ -21,13 +21,16 @@ expect() {
     fi
 }
 
-# The project docs name manifests under kube/, so the live tree is only
-# comparable where kube/ is: here the docs outrun the tree, and the check would
-# report every file that is not yet in it.
-if [ -d "$root/kube" ]; then
+# These have project docs and are still to move here (#17559). The live tree is
+# comparable once they have; delete this list then.
+waiting=
+for dir in apps/chuckrpg/game apps/rareicon/server services/bbs; do
+    [ -d "$root/$dir" ] || waiting="$waiting $dir"
+done
+if [ -z "$waiting" ]; then
     expect 'the tree as it stands agrees' 0 '' "$here/check-manifests.sh"
 else
-    echo 'skip  the tree as it stands (no kube/ here, so the docs name manifests that are not)'
+    echo "skip  the tree as it stands (still to move here:$waiting)"
 fi
 
 script="$tmp/tools/version-sync/check-manifests.sh"
