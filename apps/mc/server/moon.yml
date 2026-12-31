@@ -20,11 +20,13 @@ tasks:
         command: 'cargo test -p behavior_statetree -p mc_auth'
         toolchains: ['rust']
         options:
+            mergeArgs: 'replace'
             runFromWorkspaceRoot: true
     lint:
         command: 'cargo clippy -p behavior_statetree -p mc_auth --all-targets -- -D warnings'
         toolchains: ['rust']
         options:
+            mergeArgs: 'replace'
             runFromWorkspaceRoot: true
     format:
         command: 'cargo fmt -p behavior_statetree -p mc_auth --check'
