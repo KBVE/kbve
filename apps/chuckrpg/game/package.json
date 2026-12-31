@@ -1,0 +1,26 @@
+{
+	"name": "@kbve/chuckrpg-game",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"dependencies": {
+		"@kbve/astro": "workspace:*",
+		"@supabase/supabase-js": "catalog:",
+		"bitecs": "catalog:",
+		"n8ao": "catalog:",
+		"three": "catalog:"
+	},
+	"devDependencies": {
+		"@gltf-transform/core": "catalog:",
+		"@gltf-transform/extensions": "catalog:",
+		"@gltf-transform/functions": "catalog:",
+		"@playwright/test": "catalog:",
+		"@types/node": "catalog:",
+		"@types/three": "catalog:",
+		"meshoptimizer": "catalog:",
+		"sharp": "catalog:",
+		"typescript": "catalog:",
+		"vite": "catalog:",
+		"vitest": "catalog:"
+	}
+}

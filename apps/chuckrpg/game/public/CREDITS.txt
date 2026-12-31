@@ -1,0 +1,156 @@
+CREDITS
+
+Skeleton
+  "Skeleton Rig" by CreativeMachine, https://sketchfab.com/CreativeMachine
+  https://sketchfab.com/3d-models/skeleton-rig-ee87f94159cf4767b1977659db3fb7aa
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: refitted to this game's own rig, its spine thinned, its eyes and nose
+  closed, and its textures replaced.
+
+Triceratops
+  "Animated triceratops skeleton" by Zacxophone, https://sketchfab.com/Zacxophone
+  https://sketchfab.com/3d-models/animated-triceratops-skeleton-06cb55f941d94dc8b95ac46f92d89e7c
+  From the scan "Triceratops horridus Marsh" by the Smithsonian Institution
+  https://sketchfab.com/3d-models/triceratops-horridus-marsh-e9c507f179ed4455aac3b208c9e6c973
+  CC0
+  Changed: fewer triangles and one smaller picture. Its rig and clips are its own.
+
+Horse and wolf
+  From "Moore's RPG Template" on Fab, https://www.fab.com, under the Fab Standard License
+  Changed, the horse: an eighth of its triangles, one small picture, its mane one colour and fewer keys.
+  Changed, the wolf: its fur shell left off, fewer triangles, one small picture and fewer keys.
+  Their rigs and clips are their own. The wolf's dark and arctic coats are the template's Animal Variety Pack's, made small.
+
+Houses of the village, their fences, trough and tie ring
+  From "Moore's RPG Template" on Fab, https://www.fab.com, under the Fab Standard License
+  Changed: what was inside taken out, fewer triangles, and one small page of pictures to each.
+  The fences, trough and tie ring: one small picture to each.
+
+Flowers and undergrowth of the valley
+  Lupins, poppies, daisies, ferns, broadleaf plants, nettles, shrubs, bulrushes and water lilies: from "Stylescape" on Fab, https://www.fab.com, under the Fab Standard License
+  Hyacinths, yarrow, anemones, oats, blueberries, strawberries and mushrooms: from "Wildlands" on Fab, https://www.fab.com, under the Fab Standard License
+  Changed: fewer triangles, one small page of pictures with deeper colours, and a picture of each from the side.
+
+Clothes and armour
+  From "Moore's RPG Template" on Fab, https://www.fab.com, under the Fab Standard License
+  Changed: moved from its MetaHuman's rest onto our own skeleton, fewer triangles, small pictures with their tints
+  baked in, and the cloaks' tails hung down the back.
+
+Hair and beards
+  From the groom library of Epic Games' MetaHuman Creator, https://www.metahuman.com, under the MetaHuman licence
+  Changed: moved onto our own head, its coarser cards only, small grey pictures coloured in the game.
+
+Bee
+  "Animated Bee" by sikoro, https://sketchfab.com/sikorodz05
+  https://sketchfab.com/3d-models/animated-bee-1cb5298495d240229d8668e5909a344c
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: a fiftieth of its triangles, one small picture, fewer keys, and just over half of its
+  bones, the smallest held by those next to them. What is left of its rig and clips is its own.
+
+Robin
+  "Eurasian Robin ( Free download )" by Nestaeric, https://sketchfab.com/Nestaeric
+  https://sketchfab.com/3d-models/eurasian-robin-free-download-1fe1c2ba2c854eaca7703cce3c296b57
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: a twentieth of its triangles, its coat of small feathers left off, 64 of its 609 bones, one small picture
+  and fewer keys.
+
+Lobster
+  "Lobster" by Ant Gregory, https://sketchfab.com/MrRat
+  https://sketchfab.com/3d-models/lobster-3ab14e5ce84141cda62c3405d8086157
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: a sixth of its triangles and one small picture.
+
+Apples
+  "Apples - Green, Red and Golden" by Trace of Humanity, https://sketchfab.com/trace-of-humanity
+  https://sketchfab.com/3d-models/apples-green-red-and-golden-f4f9274382904f4fbf69c61c5cbdf989
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: a twentieth of their triangles, one small picture for all, and a blue one added.
+
+Books
+  "Antique Book Set" by FrodoUndead, https://sketchfab.com/FrodoUndead
+  https://sketchfab.com/3d-models/antique-book-set-a7e1164cca004a65ab53ce0e8553586c
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: the backs and some covers cut out, shrunk and darkened, on simpler books of the same
+  shape and sizes.
+
+Bottles
+  "Glass Bottles" by FrodoUndead, https://sketchfab.com/FrodoUndead
+  https://sketchfab.com/3d-models/glass-bottles-334377879cb4475d9a4720a2f7c4cf55
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: their outlines turned with fewer sides, without labels, in glass of this game's own.
+
+Sword blows, punches, bow shots and picking things up
+  Universal Animation Library by Quaternius, CC0
+
+Rolling, and leaping back and aside
+  From the Game Animation Sample and the Lyra Starter Game by Epic Games
+  Licensed under the Fab Standard License
+  Changed: put on this game's character, and cut to a second each.
+
+Fire
+  After "Godot-Spatial-Fire-Raymarched", https://github.com/Dari0us/Godot-Spatial-Fire-Raymarched
+  Changed: rewritten for WebGL, as small as a torch's, with fewer reads of its noise, its colours
+  set for a screen without bloom, and a glow of its own.
+  Its sparks are after "Retro Flame FX" by Binbun, https://binbun3d.itch.io/retro-flame-fx, CC0
+
+  How ferns burn away is after the Godot shader "Burning" by gennai, https://gennai.itch.io
+  Changed: rewritten for WebGL and for leaves, which curl, fall to ash and leave their stubs.
+
+  Both are under the MIT License
+  Copyright (c) 2026 Dari0us
+  Copyright (c) 2026 gennai
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Stone, timber and iron
+  ambientCG, https://ambientcg.com, CC0
+
+Bark and cliffs
+  Poly Haven, https://polyhaven.com, CC0: "Bark Brown 02" by Rob Tuytel and "Bark Willow 02" by Charlotte Baglioni
+  Cliffs, scree and high turf: "Marble Cliff 06", "Marble Cliff 05", "Rock Ground 02" and "Aerial Rocks 02"
+  Changed: shrunk, evened out, the stone greyed, and with fewer colours.
+
+Letters
+  Of the titles: "Alagard" by Pix3M (Hewett Tsoi). The font is as it came; the game draws its accents itself.
+  Small ones: "Fusion Pixel" by TakWolf and those whose work is in it, https://github.com/TakWolf/fusion-pixel-font
+  Licensed under the SIL Open Font License 1.1, https://openfontlicense.org
+  Changed: cut to the letters the game may need, under another name.
+  Hindi: "Seven Fifteen Font" by Douglas Vautour (Burpy Fresh), https://burpyfresh.itch.io/seven-fifteen-font
+  Licensed under CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  Changed: cut to the letters the game may need.
+  Small Hindi: "Noto Sans Devanagari" by The Noto Project Authors, https://github.com/notofonts/devanagari
+  Licensed under the SIL Open Font License 1.1, https://openfontlicense.org
+  Changed: cut to the letters the game may need.
+
+Pointer
+  "gauntlet cursor" by itmars, after yd's "Pointers: part 5"
+  https://opengameart.org/content/gauntlet-cursor
+  CC0
+  Changed: its outlines put on the lighter one. The badges beside it are our own.
+
+Old photographs
+  Photographers on Unsplash, https://unsplash.com, Unsplash License; shown in black and white from images.unsplash.com
+
+Paintings
+  Shown darkened and cracked from images.unsplash.com, where these museums put them:
+  Anthony van Dyck, Study Head of an Old Man with a White Beard; El Greco, Portrait of an Old Man; Peter Paul Rubens,
+  Portrait of a Man, Possibly an Architect or Geographer: The Metropolitan Museum of Art
+  Paulus Moreelse, Portrait of a Young Lady: Art Institute of Chicago
+  Jacob Adriaensz Backer, Portrait of a Woman: National Gallery of Denmark, through Europeana
+  Gerard Dou, Woman Standing at a Half-Open Door: Hallwyl Museum, National Historical Museums of Sweden

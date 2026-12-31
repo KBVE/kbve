@@ -3,6 +3,8 @@
 # an old copy only when its own folder or a moved one it directly uses changes.
 # A folder ending in a slash also stands for the projects below it.
 apps/arpg/server
+apps/chuckrpg/game
+apps/chuckrpg/hd
 apps/discordsh/bot
 apps/geoatlas/
 apps/mc/lobby
