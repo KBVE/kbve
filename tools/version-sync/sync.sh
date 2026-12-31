@@ -214,7 +214,7 @@ stamp_lock() {
 # are load-bearing and silent when forgotten: a bump that is committed but not
 # pushed looks exactly like a release that happened.
 #
-# It refuses when main is carrying commits that have not been pushed. Several
+# It refuses when the current branch has commits that have not been pushed. Several
 # sessions work in this tree at once and `git push` sends all of them, so a
 # release that swept somebody else's unpushed work into the same pipeline would
 # be an accident with their name on it. Push deliberately, then release.
@@ -273,12 +273,12 @@ if [ "$MODE" = version ]; then
     exit 0
 fi
 
-# Whether this pipeline's release is still the one main asks for: a pipeline
+# Whether this pipeline's release is still the one the deploy branch asks for: a pipeline
 # builds its own commit's tree, so only the tip can say a newer bump has landed.
 if [ "$MODE" = upstream ]; then
-    REF=${DEPLOY_BRANCH:-main}
+    REF=${DEPLOY_BRANCH:-dev}
     # Shallow only where the checkout already is, as CI's are: --depth on a
-    # full clone makes it shallow and cuts the history off at main's tip.
+    # full clone makes it shallow and cuts the history off at the branch's tip.
     DEPTH=
     [ "$(git rev-parse --is-shallow-repository)" = true ] && DEPTH="--depth 1"
     # shellcheck disable=SC2086

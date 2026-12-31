@@ -5,7 +5,7 @@
 #   deploy-push.sh <app>
 #
 # A deploy job used to sync, commit and push once, from the commit its pipeline
-# started on. Any push to main in between -- another release, a parallel
+# started on. Any push to the deployment branch in between -- another release, a parallel
 # session, a merge -- made that push a non-fast-forward rejection, and the job
 # failed with the image built and the manifest never moved: irc-gateway lost
 # that race twice in one day and was repinned by hand both times.
@@ -16,7 +16,7 @@
 # steps aside, as kbve-web's pull-request deploy already does.
 #
 # Runs from a GitHub Actions job. GH_TOKEN must be able to push to the deploy
-# branch (DEPLOY_BRANCH, main when unset); the runner supplies GITHUB_SERVER_URL
+# branch (DEPLOY_BRANCH, dev when unset; set it explicitly to promote main); the runner supplies GITHUB_SERVER_URL
 # and GITHUB_REPOSITORY.
 
 set -eu
@@ -35,7 +35,7 @@ app=${1:?usage: deploy-push.sh <app>}
 
 server=${GITHUB_SERVER_URL:-https://github.com}
 remote="https://x-access-token:${GH_TOKEN}@${server#https://}/${GITHUB_REPOSITORY}.git"
-branch=${DEPLOY_BRANCH:-main}
+branch=${DEPLOY_BRANCH:-dev}
 attempts=5
 
 built=$(sh tools/version-sync/sync.sh version "$app")
