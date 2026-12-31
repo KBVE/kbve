@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: envoy-gateway-crds
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/sync-wave: '0'
+        kbve.com/source-path: kube/envoy-gateway-crds
+        kbve.com/manifest-path: kube/envoy-gateway-crds
+        kbve.com/application-file: kube/envoy-gateway-crds/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: networking
+        kbve.com/stack: envoy-gateway
+spec:
+    project: platform
+    sources:
+        - chart: gateway-crds-helm
+          repoURL: oci://docker.io/envoyproxy/gateway-crds-helm
+          targetRevision: v1.9.5
+          helm:
+              releaseName: envoy-gateway-crds
+              valuesObject:
+                  crds:
+                      # gateway-api-crds owns the Gateway API CRDs; Cilium serves 28
+                      # live routes from them, so they move only on that app's own pin.
+                      gatewayAPI:
+                          enabled: false
+                      envoyGateway:
+                          enabled: true
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: envoy-gateway-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: false
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

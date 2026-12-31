@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: firecracker-ctl
+    namespace: argocd
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/firecracker/manifests
+        kbve.com/source-path: kube/firecracker
+        kbve.com/manifest-path: kube/firecracker/manifests
+        kbve.com/application-file: kube/firecracker/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/firecracker/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: firecracker
+    # Only the KEDA-scaled deployment; the others take replicas from git.
+    ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          name: firecracker-ctl
+          jsonPointers:
+              - /spec/replicas
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: false
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - RespectIgnoreDifferences=true

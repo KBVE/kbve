@@ -1,0 +1,91 @@
+# Serves the build `current` points at with graph-web, which ships in the graph
+# image. Every response is a file on the volume, so the server holds no state
+# and the builder never has to talk to it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: graph
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+        app.kubernetes.io/component: server
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app.kubernetes.io/name: graph
+            app.kubernetes.io/component: server
+    template:
+        metadata:
+            labels:
+                app.kubernetes.io/name: graph
+                app.kubernetes.io/component: server
+        spec:
+            automountServiceAccountToken: false
+            imagePullSecrets:
+                - name: gitlab-registry
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: graph-web
+                  image: registry.gitlab.com/kbve/workspace/graph:0.1.14
+                  command: ['/app/graph-web']
+                  env:
+                      - name: GRAPH_DATA
+                        value: /data
+                      - name: PORT
+                        value: '8080'
+                  ports:
+                      - containerPort: 8080
+                        name: http
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          memory: 64Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                  readinessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: http
+                      periodSeconds: 10
+                  livenessProbe:
+                      httpGet:
+                          path: /healthz
+                          port: http
+                      periodSeconds: 30
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data
+                        readOnly: true
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      claimName: graph-data
+                      readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: graph-service
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+spec:
+    selector:
+        app.kubernetes.io/name: graph
+        app.kubernetes.io/component: server
+    ports:
+        - name: http
+          port: 8080
+          targetPort: http

@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: stalwart
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/stalwart/manifests
+        kbve.com/source-path: kube/stalwart
+        kbve.com/manifest-path: kube/stalwart/manifests
+        kbve.com/application-file: kube/stalwart/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: mail
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/stalwart/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: stalwart
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: restricted
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true
+            - RespectIgnoreDifferences=true
+            - Replace=false

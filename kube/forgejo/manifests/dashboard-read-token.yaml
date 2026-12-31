@@ -1,0 +1,131 @@
+# A read:repository token for dashboard-proxy's /dashboard/forgejo/proxy, the
+# repo search on kbve.com's dashboard home. Minted once, as the admin user so
+# private repos still show; the forgejo-deploy-keys api-token it replaces there
+# was sealed by hand with no record of its scopes. To rotate: delete the
+# secret, sync, then revoke the old token by its name in the admin's settings.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: forgejo-dashboard-read-token
+    namespace: forgejo
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: forgejo-dashboard-read-token
+    namespace: forgejo
+rules:
+    # create cannot be held to resourceNames; it is safe only while the token
+    # lives in this hook's pod, so never widen get beyond the one name.
+    - apiGroups: ['']
+      resources: ['secrets']
+      verbs: ['create']
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['forgejo-dashboard-read-token']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: forgejo-dashboard-read-token
+    namespace: forgejo
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: forgejo-dashboard-read-token
+subjects:
+    - kind: ServiceAccount
+      name: forgejo-dashboard-read-token
+      namespace: forgejo
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: forgejo-dashboard-read-token
+    namespace: forgejo
+    labels:
+        app: forgejo-dashboard-read-token
+        kbve.com/category: development
+        kbve.com/stack: core
+    annotations:
+        argocd.argoproj.io/hook: PostSync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+    # A hook stuck pulling an image never fails and pins the app; see
+    # forgejo-oauth-config.
+    activeDeadlineSeconds: 600
+    # Never restarted in place: a retry after the mint but before the secret
+    # would mint a second token.
+    backoffLimit: 0
+    template:
+        metadata:
+            labels:
+                app: forgejo-dashboard-read-token
+        spec:
+            serviceAccountName: forgejo-dashboard-read-token
+            restartPolicy: Never
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 65534
+                seccompProfile:
+                    type: RuntimeDefault
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: mint
+                  image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                  imagePullPolicy: IfNotPresent
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      capabilities:
+                          drop:
+                              - ALL
+                      readOnlyRootFilesystem: true
+                  env:
+                      - name: FORGEJO
+                        value: http://forgejo-http.forgejo.svc.cluster.local:3000
+                      - name: ADMIN_USER
+                        valueFrom:
+                            secretKeyRef:
+                                name: forgejo-admin
+                                key: username
+                      - name: ADMIN_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: forgejo-admin
+                                key: password
+                  command:
+                      - /bin/sh
+                      - -c
+                      - |
+                          set -eu
+                          S=forgejo-dashboard-read-token
+                          if kubectl get secret "$S" -n forgejo >/dev/null 2>&1; then
+                              echo "$S exists"
+                              exit 0
+                          fi
+                          until curl -sf "$FORGEJO/api/healthz" >/dev/null; do sleep 5; done
+
+                          NAME="dashboard-proxy-read-$(date -u +%Y%m%d%H%M%S)"
+                          # Credentials on stdin, out of argv; a quoted curl config
+                          # value takes \ and " only escaped.
+                          esc() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
+                          RESP=$(printf 'user = "%s:%s"\n' "$(esc "$ADMIN_USER")" "$(esc "$ADMIN_PASSWORD")" \
+                            | curl -sSf -K - -X POST \
+                                -H 'Content-Type: application/json' \
+                                -d "{\"name\":\"$NAME\",\"scopes\":[\"read:repository\"]}" \
+                                "$FORGEJO/api/v1/users/$ADMIN_USER/tokens")
+                          TOKEN=$(printf '%s' "$RESP" | grep -o '"sha1":"[^"]*"' | cut -d'"' -f4)
+                          [ -n "$TOKEN" ] || { echo "no token in the response"; exit 1; }
+
+                          printf '%s' "$TOKEN" | kubectl create secret generic "$S" -n forgejo \
+                            --from-file=token=/dev/stdin --from-literal=name="$NAME"
+                          echo "minted $NAME"
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 50m
+                      limits:
+                          memory: 128Mi
+                          cpu: 200m

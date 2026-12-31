@@ -1,0 +1,23 @@
+# Lets meme.sh's HTTPRoute send /mail to mail-service, which lives here.
+#
+# A second grant rather than a second `from:` entry on allow-herbmail-route,
+# per the note there: one file per consuming namespace means withdrawing a
+# site's access is deleting its own entry, not editing a shared list and hoping
+# the diff is read carefully.
+#
+# Without it the rule is accepted and resolves to a 500, which reads as the mail
+# API being down rather than as consent never having been given.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+    name: allow-memes-route
+    namespace: mail
+spec:
+    from:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          namespace: memes
+    to:
+        - group: ''
+          kind: Service
+          name: mail-service

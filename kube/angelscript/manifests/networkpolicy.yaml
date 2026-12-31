@@ -1,0 +1,48 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: angelscript-network
+    namespace: angelscript
+    labels:
+        app: angelscript
+spec:
+    podSelector:
+        matchLabels:
+            app: angelscript
+    policyTypes:
+        - Ingress
+        - Egress
+    ingress:
+        - ports:
+              - port: 7777
+                protocol: UDP
+              - port: 7777
+                protocol: TCP
+              - port: 27015
+                protocol: UDP
+              - port: 15000
+                protocol: UDP
+        # Guacamole's RDP into windows-builder.
+        - from:
+              - podSelector:
+                    matchLabels:
+                        app: guacd
+          ports:
+              - port: 3389
+                protocol: TCP
+    egress:
+        - ports:
+              - port: 53
+                protocol: UDP
+              - port: 53
+                protocol: TCP
+        - ports:
+              - port: 443
+                protocol: TCP
+        - ports:
+              - port: 80
+                protocol: TCP
+        # windows-builder's clock sync.
+        - ports:
+              - port: 123
+                protocol: UDP

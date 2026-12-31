@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-runner-windows-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    runner-token: AgAO5cpPMt77qnPNTlKaWBD0iROp8murubnQKidcartILz/VvRxYw37I8PWAwpf9AGal4zXLeTNlNgdLCkdv0V/z3JzgQnvsSs8pOLuO+drER0U6Xsiuj9OmAUwHuFlOgo8i8MdQwTPokgq+1ZI/ogCx6d31N0uErW47PMuyNmnwkU/0DS2veAPDHVxn9i8r6JNuy3zssikaXulpBqR9Q8v9BJPQvrDgezzEmRX1HWeZ/RVORc+lvf8emUzmJNK7tnPeZDK2e/8I0UebyqUD1Q07PyBQ+kg0B6yDmVNWqV6EziL+d0vD3zr76hTcGr3Pa8XOhPcZ6t9pfEBhlJJDm0vty0G3xUvjaBGKAiRktD8eRt932thAOZwQioursgULajxziLc4EGz/D/uAB0IJskBfKPNLGjflR2BI3JMp8P9zro35le1KMJCQBFzHF+3hJ0MjLyXVyUZPllvBzAuPoad/mHUpn5D08JEDChZQQ5vmg31il1gWdPayYeRz1po6qV9AP5ejm9OXf5y3Ni+ao53BUS3hWWsg0M3MTaPgbVchXrn7HM6A+Xna5v77H9XCzFuGvPoO1zPl/4jmHNmed7YmujePIafySalvxmItdOoUJ3/axrJ6GVXDSqOyxxt0gslIeZTr6zAF6HM1ECL7lain2uRC+v55XKL1JSvQtiNOaWiphxMSt3t0cqLZCDtHna1bjzCEdm+etpvXkCUEpu1QFoqcK/jkiYtBOuHCy/QTmzr/7jMVJzJDQMGt7S267LxlDclFtJUuC4tu9oVnlNlbKdMV8XppjYdCqjOFhY4=
+  template:
+    metadata:
+      name: gitlab-runner-windows-token
+      namespace: gitlab-system

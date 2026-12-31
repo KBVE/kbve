@@ -1,0 +1,93 @@
+# kbve.com's site, served on its own.
+#
+# The Astro build from apps/kbve/web, served by the axum in apps/kbve/web/server.
+# The dynamic routes belong to services of their own; kbve-gateway.yaml
+# decides which one answers a path.
+#
+# No Supabase env and no upstream token: it is a file server.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-web-deployment
+    namespace: kbve
+    labels:
+        app: kbve-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 2
+    selector:
+        matchLabels:
+            app: kbve-web
+    template:
+        metadata:
+            labels:
+                app: kbve-web
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-web
+                  image: registry.gitlab.com/kbve/workspace/kbve-web:1.0.475
+                  imagePullPolicy: Always
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 3
+                      periodSeconds: 10
+                  livenessProbe:
+                      # TCP, not /health: /health sits under the request limit, and a busy
+                      # pod must not be restarted for it.
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-web-service
+    namespace: kbve
+    labels:
+        app: kbve-web
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-web
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

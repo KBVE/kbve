@@ -1,0 +1,152 @@
+# A full sdb faults every volume on it and nothing here has a backup, so the
+# disk must page well before it fills (docs/plans/longhorn-sdb).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: longhorn
+    namespace: longhorn-system
+    labels:
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: longhorn-manager
+    namespaceSelector:
+        matchNames:
+            - longhorn-system
+    endpoints:
+        - port: manager
+          path: /metrics
+          interval: 60s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: longhorn-storage
+    namespace: longhorn-system
+    labels:
+        prometheus: kube-prometheus
+        role: alert-rules
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: longhorn.disks
+          rules:
+              - alert: LonghornScrapeMissing
+                annotations:
+                    summary: Longhorn metrics are not being scraped
+                    description: |
+                        Every other alert in this group is blind without them. Check the
+                        longhorn ServiceMonitor and the Prometheus rule in
+                        longhorn-control-plane.
+                expr: absent(longhorn_disk_capacity_bytes)
+                for: 30m
+                labels:
+                    severity: warning
+
+              - alert: LonghornDiskUsageHigh
+                annotations:
+                    summary: 'Longhorn disk {{ $labels.disk }} is {{ $value | humanizePercentage }} full'
+                    description: |
+                        Actual bytes on {{ $labels.disk }} ({{ $labels.node }}). A full disk
+                        faults every volume on it. Free space before it reaches 80%.
+                expr: longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.70
+                for: 30m
+                labels:
+                    severity: warning
+
+              - alert: LonghornDiskUsageCritical
+                annotations:
+                    summary: 'Longhorn disk {{ $labels.disk }} is {{ $value | humanizePercentage }} full'
+                    description: |
+                        Past 80% on {{ $labels.disk }} ({{ $labels.node }}). At 75% used the
+                        25% free floor already stops new replicas; at 100% volumes fault.
+                expr: longhorn_disk_usage_bytes / longhorn_disk_capacity_bytes > 0.80
+                for: 10m
+                labels:
+                    severity: critical
+
+              - alert: LonghornOverCommitted
+                annotations:
+                    summary: 'Longhorn on {{ $labels.node }} has promised more than it holds'
+                    description: |
+                        Volume sizes add up past capacity minus reserve. Only snapshots
+                        should be able to fill a disk; this means volumes can too.
+                expr: |
+                    longhorn_node_storage_scheduled_bytes
+                      / (longhorn_node_storage_capacity_bytes - longhorn_node_storage_reservation_bytes)
+                      > 1
+                for: 30m
+                labels:
+                    severity: warning
+
+        - name: longhorn.volumes
+          rules:
+              - alert: LonghornVolumeNotHealthy
+                annotations:
+                    summary: 'Longhorn volume {{ $labels.pvc_namespace }}/{{ $labels.pvc }} is degraded or faulted'
+                    description: |
+                        Volume {{ $labels.volume }} robustness is {{ $value }} (2 degraded, 3 faulted).
+                expr: longhorn_volume_robustness > 1
+                for: 10m
+                labels:
+                    severity: critical
+
+              # Holding more than twice what its filesystem uses, and 20GiB more, for
+              # longer than the weekly trim cycle: trim is not reclaiming, or a removed
+              # snapshot is pinned under the head.
+              - alert: LonghornVolumeBloated
+                annotations:
+                    summary: 'Longhorn volume {{ $labels.namespace }}/{{ $labels.persistentvolumeclaim }} holds far more disk than its files'
+                    description: |
+                        Actual size is {{ $value | humanize1024 }}B over what the filesystem uses.
+                        Look for removed snapshots that never purged (kube/talos/README.md).
+                expr: |
+                    (
+                      label_replace(label_replace(longhorn_volume_actual_size_bytes,
+                        "namespace", "$1", "pvc_namespace", "(.+)"),
+                        "persistentvolumeclaim", "$1", "pvc", "(.+)")
+                      - on (namespace, persistentvolumeclaim) group_left
+                      max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes)
+                    ) > 20 * 1024 * 1024 * 1024
+                    and on (namespace, persistentvolumeclaim)
+                    (
+                      label_replace(label_replace(longhorn_volume_actual_size_bytes,
+                        "namespace", "$1", "pvc_namespace", "(.+)"),
+                        "persistentvolumeclaim", "$1", "pvc", "(.+)")
+                      > on (namespace, persistentvolumeclaim) group_left
+                      2 * max by (namespace, persistentvolumeclaim) (kubelet_volume_stats_used_bytes)
+                    )
+                for: 8d
+                labels:
+                    severity: warning
+
+              - alert: LonghornSnapshotRemovedStale
+                annotations:
+                    summary: 'Removed Longhorn snapshot {{ $labels.snapshot }} was never purged'
+                    description: |
+                        Recorded {{ $value | humanizeDuration }} ago on volume {{ $labels.volume }} and
+                        marked removed, but still on disk. A purge needs the volume attached, and a
+                        snapshot right under the volume head stays until a newer one is taken
+                        (kube/talos/README.md).
+                expr: |
+                    (time() - kube_longhorn_snapshot_created) > 7 * 86400
+                      and on (snapshot, volume)
+                    kube_longhorn_snapshot_removed == 1
+                for: 6h
+                labels:
+                    severity: warning
+
+              - alert: LonghornSnapshotStateMissing
+                annotations:
+                    summary: Longhorn snapshot state is not being exported
+                    description: |
+                        LonghornSnapshotRemovedStale is blind without it. Check the
+                        customResourceState config and RBAC of kube-state-metrics
+                        (kube/monitoring/manifests/values.yaml).
+                expr: absent(kube_longhorn_snapshot_removed)
+                for: 30m
+                labels:
+                    severity: warning

@@ -18,3 +18,5 @@ jobs:
                   persist-credentials: false
             - uses: astral-sh/setup-uv@v7
             - run: uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py --live
+              env:
+                  KUBE_POLICY_OPEN_HOSTS: tools/kube-policy/open-hosts.txt

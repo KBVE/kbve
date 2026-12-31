@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+metadata:
+    name: gitlab-runner-deploy-manifests
+    annotations:
+        description: 'Deploy runner token ExternalSecret and the deploy job service accounts'
+
+resources:
+    - gitlab-runner-deploy-externalsecret.yaml
+    - job-serviceaccounts.yaml
+    - job-windmill-token-externalsecret.yaml
+
+# values.yaml is a Helm value file read through $values, not a manifest.

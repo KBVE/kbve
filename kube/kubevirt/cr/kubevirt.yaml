@@ -1,0 +1,60 @@
+# KubeVirt CR — configures the operator deployment.
+# Based on Talos docs: https://docs.siderolabs.com/talos/v1.12/advanced-guides/install-kubevirt
+apiVersion: kubevirt.io/v1
+kind: KubeVirt
+metadata:
+    name: kubevirt
+    namespace: kubevirt
+spec:
+    configuration:
+        # No gates: LiveMigration, NetworkBindingPlugins and ExpandDisks are GA
+        # in 1.9, and HotplugVolumes is deprecated for the Beta (default on)
+        # DeclarativeHotplugVolumes, which it would otherwise override.
+        smbios:
+            sku: TalosCloud
+            version: v0.1.0
+            manufacturer: Talos Virtualization
+            product: talosvm
+            family: ccio
+        network:
+            permitBridgeInterfaceOnPodNetwork: true
+        # 1.9 turns every Beta gate on, Template among them, and Template
+        # deploys virt-template with its own aggregated APIService. Two
+        # aggregated APIs here have already served stale certs and broken
+        # discovery cluster-wide; nothing uses VM templates, so no third.
+        virtTemplateDeployment:
+            enabled: false
+    # Each rotation can race a component's two-file cert reload (#456) or
+    # stall virt-api's (#16357); the 24h/7d defaults rotate every ~19h.
+    certificateRotateStrategy:
+        selfSigned:
+            ca:
+                duration: 2160h
+                renewBefore: 720h
+            server:
+                duration: 720h
+                renewBefore: 168h
+    imagePullPolicy: IfNotPresent
+    # Needs at least one field actually set. Both an omitted key and a bare
+    # {} serialize to null through server-side apply, and the CRD schema
+    # rejects null: "spec.customizeComponents in body must be of type
+    # object". An empty patches list means the same thing and validates.
+    #
+    # The virt-handler --client-cert-file patch that lived here is gone: 1.10
+    # renamed the flag (virt-handler exits on the old one) and defaults it to
+    # the mounted migration server cert, which is what the patch was for.
+    #
+    # virt-api's cert reload can stall while rotation itself keeps working:
+    # the operator rotates the secret and the APIService caBundle, but the
+    # running pod keeps presenting the old leaf until it is replaced (issue
+    # #16357 — four days of dead VM power control, both health signals green).
+    # Do NOT add a Reloader annotation or a restart annotation here to fix it:
+    # virt-operator reverts pod-template mutations within ~5s, and Reloader's
+    # restart strategy applies to Argo Rollouts, not Deployments. Deleting the
+    # pod is the only remediation that sticks, which is what
+    # kube/virt-api-cert-watchdog does on a 15-minute schedule.
+    customizeComponents:
+        patches: []
+    workloadUpdateStrategy:
+        workloadUpdateMethods:
+            - LiveMigrate

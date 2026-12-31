@@ -1,0 +1,17 @@
+# Lets kbve.com's HTTPRoute send /mail to mail-service, so the same mailbox
+# herbmail.com reads is reachable on kbve.com's own origin. One grant per
+# consuming namespace, as reference-grant-memes.yaml explains.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+    name: allow-kbve-route
+    namespace: mail
+spec:
+    from:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          namespace: kbve
+    to:
+        - group: ''
+          kind: Service
+          name: mail-service

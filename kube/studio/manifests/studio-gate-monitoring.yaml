@@ -1,0 +1,21 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: studio-gate
+    namespace: kilobase
+    labels:
+        app: studio-gate
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: studio-gate
+    endpoints:
+        - port: metrics
+          path: /metrics
+          interval: 30s
+          metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: gate_.*
+                action: keep

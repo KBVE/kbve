@@ -1,0 +1,15 @@
+# Lets the mail ExternalSecrets ServiceAccount read valkey-auth, so mail's
+# valkey-remote-secret-store can compose KBVE_KV_URL for the API key limits.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: mail-read-valkey-auth
+    namespace: valkey
+subjects:
+    - kind: ServiceAccount
+      name: mail-external-secrets
+      namespace: mail
+roleRef:
+    kind: Role
+    name: valkey-auth-reader
+    apiGroup: rbac.authorization.k8s.io

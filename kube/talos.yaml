@@ -1,0 +1,19 @@
+## Talos image factory customization -- not a Kubernetes resource.
+##
+## This is the schematic uploaded to factory.talos.dev to build an installer
+## image carrying the system extensions below. iscsi-tools and util-linux-tools
+## are what Longhorn requires on a node; wireguard-tools backs the wg0 patch in
+## talos/patches.
+##
+## ArgoCD never applies this file. It sits outside kustomization.yaml, which is
+## what keeps kustomize from rendering it.
+##
+## Upload: https://factory.talos.dev -- paste this schematic, then use the
+## returned image ID in the node's install.image.
+
+customization:
+    systemExtensions:
+        officialExtensions:
+            - siderolabs/iscsi-tools
+            - siderolabs/util-linux-tools
+            - siderolabs/wireguard-tools

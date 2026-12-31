@@ -1,0 +1,29 @@
+installCRDs: true
+
+crds:
+    # Deleting these CRDs deletes every ExternalSecret and store, and with
+    # them the Secrets they own across the cluster.
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+
+leaderElect: true
+concurrent: 1
+
+resources:
+    requests:
+        cpu: 100m
+        memory: 128Mi
+    limits:
+        cpu: 200m
+        memory: 256Mi
+
+# 0.17 through 2.11 default to oci.external-secrets.io, which refuses an
+# anonymous pull; ghcr.io serves the same images.
+image:
+    repository: ghcr.io/external-secrets/external-secrets
+webhook:
+    image:
+        repository: ghcr.io/external-secrets/external-secrets
+certController:
+    image:
+        repository: ghcr.io/external-secrets/external-secrets

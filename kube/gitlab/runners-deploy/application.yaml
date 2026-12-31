@@ -1,0 +1,52 @@
+# The protected GitLab runner: takes only jobs from protected branches, tagged
+# kbve-k8s-deploy. Credentials that can change production bind to its service
+# account, not to the general runner's, so no branch pipeline can reach them.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: gitlab-runner-deploy
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/gitlab/runners-deploy/manifests
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+        # After gitlab-runner, which owns the SecretStore this reads through.
+        argocd.argoproj.io/sync-wave: '2'
+        kbve.com/source-path: kube/gitlab/runners-deploy
+        kbve.com/manifest-path: kube/gitlab/runners-deploy/manifests
+        kbve.com/application-file: kube/gitlab/runners-deploy/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+spec:
+    project: workloads
+    sources:
+        # Same chart version as kube/gitlab/runners; bump them together.
+        - repoURL: https://charts.gitlab.io
+          targetRevision: 0.94.6
+          chart: gitlab-runner
+          helm:
+              releaseName: gitlab-runner-deploy
+              valueFiles:
+                  - $values/kube/gitlab/runners-deploy/manifests/values.yaml
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/gitlab/runners-deploy/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: arc-runners
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

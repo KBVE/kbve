@@ -4,12 +4,15 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 # change that a Kyverno Deny policy would refuse at admission, before Argo fails to sync
 # (GitLab #28). Also keeps every copy of Cloudflare's address ranges equal (GitLab #26).
 #
-# The kube tree is kube/, or KUBE_POLICY_DIR, and this repository has none: apps/kube is
-# an older copy of a different layout, so nothing here points at it. Without the tree each
-# check prints SKIP and passes, and `test` needs none. See README.md.
+# The kube tree is kube/, or KUBE_POLICY_DIR. apps/kube is an older copy of a different
+# layout, so nothing here points at it. See README.md.
 layer: 'tool'
 language: 'python'
 stack: 'infrastructure'
+
+# The Applications name GitLab until Argo reads this repository.
+env:
+    KUBE_POLICY_REPO: 'gitlab.com/kbve/workspace'
 
 tasks:
     # The unit tests. Those of the staff sync and the symbol-archive password script read
@@ -17,6 +20,8 @@ tasks:
     test:
         command: 'uv run --no-project --with pyyaml python -m unittest discover -s tools/kube-policy'
         toolchain: 'system'
+        env:
+            KUBE_POLICY_OPEN_HOSTS: 'tools/kube-policy/open-hosts.txt'
         inputs:
             - '*.py'
             - '*.sh'
@@ -111,12 +116,15 @@ tasks:
     cloudflare-ranges-check:
         command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py'
         toolchain: 'system'
+        env:
+            KUBE_POLICY_OPEN_HOSTS: 'tools/kube-policy/open-hosts.txt'
         inputs:
             - '/kube/**/*.yaml'
             - '/crates/jedi/src/auth/client_ip.rs'
             - '/crates/shieldwall/src/client_ip.rs'
             - '/services/functions/deno/functions/_shared/ratelimit.ts'
             - 'cloudflare-ranges.txt'
+            - 'open-hosts.txt'
             - 'kube_tree.py'
             - 'cloudflare_ranges.py'
             - 'shared_ip.py'
@@ -131,6 +139,8 @@ tasks:
         command: 'uv run --no-project --with pyyaml python tools/kube-policy/cloudflare_ranges.py --live'
         type: 'run'
         toolchain: 'system'
+        env:
+            KUBE_POLICY_OPEN_HOSTS: 'tools/kube-policy/open-hosts.txt'
         options:
             runFromWorkspaceRoot: true
             cache: false

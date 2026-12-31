@@ -1,0 +1,16 @@
+# metrics.rareicon.com. In `kbve`, beside the gateway that reads it, so it needs
+# no ReferenceGrant. HTTP-01: the name must resolve to the gateway before this
+# issues, and until then the listener serves nothing.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+    name: metrics-rareicon-tls
+    namespace: kbve
+spec:
+    secretName: metrics-rareicon-tls
+    dnsNames:
+        - metrics.rareicon.com
+    issuerRef:
+        name: letsencrypt-http
+        kind: ClusterIssuer
+        group: cert-manager.io

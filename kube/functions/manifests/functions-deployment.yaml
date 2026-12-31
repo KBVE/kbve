@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: functions
+    namespace: kilobase
+    labels:
+        kbve.com/category: application
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: functions
+    template:
+        metadata:
+            labels:
+                app: functions
+            annotations:
+                rollout-restart: '2026-09-09T15:14:38Z'
+        spec:
+            automountServiceAccountToken: false
+            # Named before the image moves, and harmless until it does: a pull
+            # secret that does not match the registry in use is ignored, and
+            # ghcr.io is pulled anonymously. Ordering it this way means the
+            # credential is already in place when the image line changes, rather
+            # than the two landing together and the pod racing its own secret.
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: edge-functions
+                  image: registry.gitlab.com/kbve/workspace/edge:0.1.64
+                  imagePullPolicy: Always
+                  command:
+                      - edge-runtime
+                      - start
+                      - --main-service
+                      - /home/deno/functions/main
+                  env:
+                      - name: JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                      - name: SUPABASE_URL
+                        value: http://kong:8000
+                      - name: WEBHOOK_PUBLIC_BASE
+                        value: https://supabase.kbve.com
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      - name: HCAPTCHA_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: hcaptcha-config
+                                key: secret-key
+                      - name: VERIFY_JWT
+                        value: 'true'
+                      - name: GL_WEBHOOK_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: gl-webhook-secret
+                                key: token
+                                optional: true
+                      - name: GL_WEBHOOK_ALLOWED_PROJECTS
+                        value: kbve/workspace
+                      - name: FIRECRACKER_URL
+                        value: http://firecracker-ctl.firecracker.svc.cluster.local:9001
+                      - name: CLICKHOUSE_ENDPOINT
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: clickhouse-endpoint
+                      - name: CLICKHOUSE_USER
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: clickhouse-username
+                      - name: CLICKHOUSE_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: clickhouse-password
+                      - name: MC_RCON_LOBBY_HOST
+                        value: mc-lobby-backend.arc-runners.svc.cluster.local
+                      - name: MC_RCON_LOBBY_PORT
+                        value: '25575'
+                      - name: MC_RCON_LOBBY_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: mc-rcon-credentials
+                                key: rcon-password
+                      - name: MC_RCON_SURVIVAL_HOST
+                        value: mc-fabric-backend.arc-runners.svc.cluster.local
+                      - name: MC_RCON_SURVIVAL_PORT
+                        value: '25575'
+                      - name: MC_RCON_SURVIVAL_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: mc-rcon-credentials
+                                key: rcon-password
+                  resources:
+                      # Every user worker warm settles near 900Mi.
+                      requests:
+                          memory: 1Gi
+                          cpu: 100m
+                      # Each cold function boots its own isolate; at 500m a
+                      # burst of boots throttled the pod into multi-second
+                      # replies and wall-clock kills.
+                      limits:
+                          memory: 2Gi
+                          cpu: '2'

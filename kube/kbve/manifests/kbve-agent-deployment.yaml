@@ -1,0 +1,131 @@
+# kbve-agent: the work queue and spend ledger, one embeddb file on its own
+# volume. One replica and Recreate, because only one process may hold the file.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: kbve-agent
+    namespace: kbve
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: kbve-agent-data
+    namespace: kbve
+    labels:
+        app: kbve-agent
+        kbve.com/durability: costly
+        kbve.com/managed-by: argocd
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn
+    resources:
+        requests:
+            storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-agent-deployment
+    namespace: kbve
+    labels:
+        app: kbve-agent
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: kbve-agent
+    template:
+        metadata:
+            labels:
+                app: kbve-agent
+        spec:
+            serviceAccountName: kbve-agent
+            automountServiceAccountToken: false
+            imagePullSecrets:
+                - name: gitlab-registry
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-agent
+                  image: registry.gitlab.com/kbve/workspace/kbve-agent:0.1.1
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: AGENT_LEDGER
+                        value: /data/agent.db
+                      - name: AGENT_CAP_USD
+                        value: '0'
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                  ports:
+                      - name: http
+                        containerPort: 8080
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      periodSeconds: 10
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          cpu: 20m
+                          memory: 32Mi
+                      limits:
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data
+                      - name: tmp
+                        mountPath: /tmp
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      claimName: kbve-agent-data
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-agent-service
+    namespace: kbve
+    labels:
+        app: kbve-agent
+spec:
+    selector:
+        app: kbve-agent
+    ports:
+        - name: http
+          port: 8080
+          targetPort: http

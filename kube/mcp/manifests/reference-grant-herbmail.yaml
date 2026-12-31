@@ -1,0 +1,15 @@
+# Lets herbmail's HTTPRoute send /mcp to mcp-service.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+    name: allow-herbmail-route
+    namespace: mcp
+spec:
+    from:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          namespace: herbmail
+    to:
+        - group: ''
+          kind: Service
+          name: mcp-service

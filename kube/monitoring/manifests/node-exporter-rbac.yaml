@@ -1,0 +1,30 @@
+# kube-rbac-proxy authorizes a scrape as `get services/<fullname>` on that
+# subresource, which Prometheus's chart ClusterRole does not grant.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: node-exporter-scrape
+    namespace: monitoring
+    labels:
+        kbve.com/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['services/monitoring-prometheus-node-exporter']
+      resourceNames: ['monitoring-prometheus-node-exporter']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: node-exporter-scrape
+    namespace: monitoring
+    labels:
+        kbve.com/managed-by: argocd
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: node-exporter-scrape
+subjects:
+    - kind: ServiceAccount
+      name: monitoring-kube-prometheus-prometheus
+      namespace: monitoring

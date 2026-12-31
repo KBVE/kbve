@@ -1,0 +1,39 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: rabbitmq
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/rabbitmq/manifests
+        argocd.argoproj.io/sync-wave: '3'
+        kbve.com/source-path: kube/rabbitmq
+        kbve.com/manifest-path: kube/rabbitmq
+        kbve.com/application-file: kube/rabbitmq/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: database
+        kbve.com/stack: core
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/rabbitmq/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: rabbitmq-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

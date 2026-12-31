@@ -1,0 +1,24 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mail
+
+# No httproute.yaml / certificate.yaml on purpose, still: this service has no
+# hostname of its own. herbmail.com's route sends /mail here across namespaces,
+# which is what reference-grant.yaml consents to, and every other site that
+# wants the same mailbox does the same from its own route.
+resources:
+    - mail-serviceaccount.yaml
+    - mail-externalsecret.yaml
+    - mail-deployment.yaml
+    - mail-networkpolicy.yaml
+    - reference-grant.yaml
+    - reference-grant-memes.yaml
+    - reference-grant-rareicon.yaml
+    - reference-grant-kbve.yaml
+    # The same token herbmail holds, resealed for this namespace because a
+    # SealedSecret only decrypts in the namespace it was sealed for. Without
+    # it /hooks/stalwart answers 503 and inbound mail has nowhere to land
+    # once the route moves.
+    - sealed-stalwart-hook-secret.yaml
+    - sealed-mail-discord-secret.yaml
+    - windmill-mail-discord-rbac.yaml

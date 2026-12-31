@@ -1,0 +1,60 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+    name: dashboard-proxy
+    namespace: kbve
+    labels:
+        app: dashboard-proxy
+        release: monitoring
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: dashboard-proxy
+    endpoints:
+        - port: http
+          path: /metrics
+          interval: 30s
+---
+# Tested by `moon run kube-policy:vibeshine-alerts-test`.
+# Five minutes of samples, so a restart or a new proxy pod does not start the
+# wait over; with `for`, 15 minutes, longer than tools/windows/machine takes to
+# heal the host.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: vibeshine-host
+    namespace: kbve
+    labels:
+        app: dashboard-proxy
+        release: monitoring
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: vibeshine.host
+          rules:
+              - alert: VibeshineHostDown
+                annotations:
+                    summary: 'The Vibeshine stream host cannot be played on'
+                    description: |
+                        No stream could be opened on the gmktec (10.10.0.5) for 15
+                        minutes. The PC may be off on purpose. If it is on, look at
+                        SunshineService; dashboard-proxy logs whether the host did not
+                        answer, answered an error or refused its token.
+                expr: max(max_over_time(vibeshine_up[5m])) == 0
+                for: 10m
+                labels:
+                    severity: warning
+              - alert: VibeshineHevcLost
+                annotations:
+                    summary: 'The Vibeshine stream host is up without HEVC'
+                    description: |
+                        The gmktec (10.10.0.5) has offered no HEVC for 15 minutes.
+                        Vibeshine looks for its encoders only when it starts: restart
+                        SunshineService once nobody is streaming.
+                expr: max(max_over_time(vibeshine_hevc[5m])) == 0
+                for: 10m
+                labels:
+                    severity: warning

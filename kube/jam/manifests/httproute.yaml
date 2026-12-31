@@ -1,0 +1,32 @@
+# TLS is the gateway's *.kbve.com listener.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: jam-relay
+    namespace: jam
+spec:
+    parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - jam.kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: Exact
+                    value: /v1
+              - path:
+                    type: Exact
+                    value: /healthz
+          # A room's socket stays open as long as the players do.
+          timeouts:
+              request: 0s
+              backendRequest: 0s
+          backendRefs:
+              - group: ''
+                kind: Service
+                name: jam-relay
+                port: 8787
+                weight: 1

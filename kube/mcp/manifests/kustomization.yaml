@@ -1,0 +1,11 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mcp
+
+# No hostname of its own: herbmail.com's and kbve.com's routes send /mcp here
+# across namespaces, which the reference grants consent to.
+resources:
+    - mcp-deployment.yaml
+    - mcp-networkpolicy.yaml
+    - reference-grant-herbmail.yaml
+    - reference-grant-kbve.yaml

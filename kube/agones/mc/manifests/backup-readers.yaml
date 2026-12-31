@@ -1,0 +1,500 @@
+# tools/backup copies the worlds from these pods, not from the game servers, whose
+# environment holds service keys. RBAC names backup-reader-*-0, so keep the
+# StatefulSets' names.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: backup-save-scripts
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+data:
+    # Runs in backup-save-gate. It holds the RCON password, so the readers need not, and
+    # it turns saving back on itself when no release comes.
+    gate.py: |
+        import http.server
+        import os
+        import socket
+        import struct
+        import threading
+        import time
+
+        SERVERS = {"mc-fabric": "mc-fabric-rcon", "mc-lobby": "mc-lobby-backend"}
+        ACTIONS = ("hold", "release")
+        PORT = 25575
+        AUTH, COMMAND = 3, 2
+        # tools/backup cuts a copy off at 40 minutes (HOLD_LIMIT in src/host/run.rs).
+        HOLD_SECONDS = 2700
+        TICK_SECONDS = 10
+        FLUSH_TIMEOUT = 110
+        # Two of these fit in the 30 s the release hook has.
+        TIMEOUT = 12
+
+        # Minecraft's own words (commands.save.* in its en_us.json). Any other reply is a failure.
+        WAS_OFF, NOW_OFF = "Saving is already turned off", "Automatic saving is now disabled"
+        WAS_ON, NOW_ON = "Saving is already turned on", "Automatic saving is now enabled"
+        REPLIES = {"save-off": (WAS_OFF, NOW_OFF), "save-on": (WAS_ON, NOW_ON), "save-all flush": ("Saved the game",)}
+
+
+        class Server:
+            """One RCON connection. It ends when the server does, so a restart cannot go unseen."""
+
+            def __init__(self, host):
+                self.sock = socket.create_connection((host, PORT), timeout=TIMEOUT)
+                try:
+                    if self.packet(AUTH, os.environ["RCON_PASSWORD"])[0] == -1:
+                        raise PermissionError("the server refused the RCON password")
+                except BaseException:
+                    self.close()
+                    raise
+
+            def close(self):
+                self.sock.close()
+
+            def read(self, size):
+                out = b""
+                while len(out) < size:
+                    more = self.sock.recv(size - len(out))
+                    if not more:
+                        raise ConnectionError("the server closed the RCON connection")
+                    out += more
+                return out
+
+            def packet(self, kind, body):
+                data = struct.pack("<ii", 1, kind) + body.encode() + b"\0\0"
+                self.sock.sendall(struct.pack("<i", len(data)) + data)
+                reply = self.read(struct.unpack("<i", self.read(4))[0])
+                return struct.unpack("<i", reply[:4])[0], reply[8:-2].decode(errors="replace")
+
+            def ask(self, command, timeout=None, again=False):
+                """Which of the command's known replies came. Minecraft has one reply buffer for all RCON
+                clients, so another's command can empty or mix a reply: `again` asks once more for an
+                unknown one. Only a new hold may: the first command ran, so a second hides what it found."""
+                until = time.monotonic() + (timeout or TIMEOUT)
+                for last in (False, True) if again else (True,):
+                    self.sock.settimeout(max(until - time.monotonic(), 0.01))
+                    text = self.packet(COMMAND, command)[1].strip()
+                    for known in REPLIES[command]:
+                        if known in text:
+                            return known
+                    unknown = f"{command}: unknown reply {text[:200]!r}"
+                    if last:
+                        raise RuntimeError(unknown)
+                    print(f"{unknown}; asking again")
+
+
+        class HoldLost(Exception):
+            pass
+
+
+        class Saving:
+            """One server's saving. A new gate cannot know what it held, so it starts by releasing."""
+
+            def __init__(self, host):
+                self.host, self.lock = host, threading.Lock()
+                # `server` is the connection a standing hold was made on; `lost` is why none stands.
+                self.server, self.lost = None, "this gate has made no hold"
+                self.release_at, self.error = 0, ""
+
+            def drop(self, why):
+                if self.server:
+                    self.server.close()
+                self.server, self.lost = None, why
+
+            def turn_on(self):
+                """Turns saving on, first over the hold's own connection. Drops the hold if saving was
+                on already. Saving is due to be turned on until the server says that it is."""
+                self.release_at = 0
+                reply = None
+                if self.server:
+                    try:
+                        reply = self.server.ask("save-on")
+                        if reply != NOW_ON:
+                            self.drop("saving had been turned on during it")
+                    except Exception as e:
+                        self.drop(f"{type(e).__name__}: {e}")
+                if reply is None:
+                    server = Server(self.host)
+                    try:
+                        reply = server.ask("save-on")
+                    finally:
+                        server.close()
+                self.release_at = None
+                return f"save-on: {reply}"
+
+            def hold(self):
+                with self.lock:
+                    self.drop("the hold failed")
+                    self.release_at = time.monotonic() + HOLD_SECONDS
+                    server = Server(self.host)
+                    try:
+                        said = [server.ask("save-off", again=True), server.ask("save-all flush", FLUSH_TIMEOUT, again=True)]
+                    except BaseException:
+                        server.close()
+                        raise
+                    self.server = server
+                    return "; ".join(said)
+
+            def release(self):
+                with self.lock:
+                    if self.server and time.monotonic() >= self.release_at:
+                        self.drop("it ran out")
+                    said = self.turn_on()
+                    stood, why = self.server is not None, self.lost
+                    self.drop("it was released")
+                if not stood:
+                    raise HoldLost(f"{said}; no hold stood until now ({why}), so a copy that needed one is not good")
+                return said
+
+            def tick(self):
+                """Checks a standing hold. Releases one that is lost or past its limit, again at each
+                tick until the server takes it."""
+                with self.lock:
+                    if self.release_at is None:
+                        return
+                    if time.monotonic() < self.release_at:
+                        if not self.server:
+                            return
+                        try:
+                            if self.server.ask("save-off") == WAS_OFF:
+                                return
+                            self.drop("saving had been turned on during it")
+                        except Exception as e:
+                            self.drop(f"{type(e).__name__}: {e}")
+                        print(f"{self.host}: hold lost: {self.lost}")
+                    elif self.server:
+                        self.drop("it ran out")
+                    try:
+                        said = self.turn_on()
+                    except Exception as e:
+                        said = f"not released: {type(e).__name__}: {e}"
+                    if said != self.error:
+                        print(f"{self.host}: {said}")
+                    self.error = said if self.release_at is not None else ""
+
+
+        SAVING = {name: Saving(host) for name, host in SERVERS.items()}
+
+
+        def keep(stop):
+            while not stop.is_set():
+                for saving in SAVING.values():
+                    saving.tick()
+                stop.wait(TICK_SECONDS)
+
+
+        class Gate(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                server, _, action = self.path.strip("/").partition("/")
+                if server not in SAVING or action not in ACTIONS:
+                    return self.answer(404, "not a server and an action")
+                try:
+                    said = getattr(SAVING[server], action)()
+                except HoldLost as e:
+                    return self.answer(409, str(e))
+                except Exception as e:
+                    return self.answer(502, f"{type(e).__name__}: {e}")
+                self.answer(200, said)
+
+            def answer(self, code, text):
+                body = (text + "\n").encode()
+                self.send_response(code)
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+
+        if __name__ == "__main__":
+            threading.Thread(target=keep, args=(threading.Event(),), daemon=True).start()
+            http.server.ThreadingHTTPServer(("", 8080), Gate).serve_forever()
+    # Runs in the readers: save.py mc-fabric hold|release
+    save.py: |
+        import os
+        import sys
+        import urllib.error
+        import urllib.request
+
+        GATE = os.environ.get("SAVE_GATE", "http://backup-save-gate:8080")
+
+        try:
+            url = f"{GATE}/{sys.argv[1]}/{sys.argv[2]}"
+            with urllib.request.urlopen(url, data=b"", timeout=115) as r:
+                print(r.read().decode().strip())
+        except urllib.error.HTTPError as e:
+            sys.exit(e.read().decode().strip())
+        except OSError as e:
+            sys.exit(f"{GATE}: {e}")
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: backup-save-gate
+    namespace: arc-runners
+    labels:
+        app: backup-save-gate
+        app.kubernetes.io/part-of: backup
+    annotations:
+        configmap.reloader.stakater.com/reload: backup-save-scripts
+        secret.reloader.stakater.com/reload: mc-gameserver-secrets
+spec:
+    replicas: 1
+    # Two gates at once would each know only half of a hold.
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: backup-save-gate
+    template:
+        metadata:
+            labels:
+                app: backup-save-gate
+                app.kubernetes.io/part-of: backup
+        spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            terminationGracePeriodSeconds: 5
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 1000
+                runAsGroup: 1000
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: gate
+                  image: python:3.14.7-slim
+                  command: ['python3', '-u', '/scripts/gate.py']
+                  env:
+                      - name: RCON_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: mc-gameserver-secrets
+                                key: rcon-password
+                  ports:
+                      - name: http
+                        containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      tcpSocket:
+                          port: http
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 32Mi
+                      limits:
+                          memory: 128Mi
+                  volumeMounts:
+                      - name: scripts
+                        mountPath: /scripts
+                        readOnly: true
+            volumes:
+                - name: scripts
+                  configMap:
+                      name: backup-save-scripts
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: backup-save-gate
+    namespace: arc-runners
+    labels:
+        app: backup-save-gate
+        app.kubernetes.io/part-of: backup
+spec:
+    type: ClusterIP
+    selector:
+        app: backup-save-gate
+    ports:
+        - name: http
+          port: 8080
+          targetPort: http
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: backup-save-gate
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+spec:
+    podSelector:
+        matchLabels:
+            app: backup-save-gate
+    policyTypes:
+        - Ingress
+    ingress:
+        - from:
+              - podSelector:
+                    matchLabels:
+                        app.kubernetes.io/component: backup-reader
+          ports:
+              - port: 8080
+                protocol: TCP
+---
+# server.properties in a world's files holds the RCON password, so a reader may
+# reach the gate and DNS and nothing else.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+    name: backup-reader
+    namespace: arc-runners
+    labels:
+        app.kubernetes.io/part-of: backup
+spec:
+    podSelector:
+        matchLabels:
+            app.kubernetes.io/component: backup-reader
+    policyTypes:
+        - Ingress
+        - Egress
+    egress:
+        - to:
+              - podSelector:
+                    matchLabels:
+                        app: backup-save-gate
+          ports:
+              - port: 8080
+                protocol: TCP
+        - to:
+              - namespaceSelector:
+                    matchLabels:
+                        kubernetes.io/metadata.name: kube-system
+                podSelector:
+                    matchLabels:
+                        k8s-app: kube-dns
+          ports:
+              - port: 53
+                protocol: UDP
+              - port: 53
+                protocol: TCP
+---
+# Root with DAC_OVERRIDE reads what the servers, which run as root, wrote for
+# themselves. The claims are ReadWriteOnce: a reader runs on its server's node.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+    name: backup-reader-mc-fabric
+    namespace: arc-runners
+    labels:
+        app: backup-reader-mc-fabric
+        app.kubernetes.io/part-of: backup
+        app.kubernetes.io/component: backup-reader
+spec:
+    replicas: 1
+    serviceName: backup-reader-mc-fabric
+    selector:
+        matchLabels:
+            app: backup-reader-mc-fabric
+    template:
+        metadata:
+            labels:
+                app: backup-reader-mc-fabric
+                app.kubernetes.io/part-of: backup
+                app.kubernetes.io/component: backup-reader
+        spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            terminationGracePeriodSeconds: 5
+            nodeSelector:
+                node.kbve.com/type: dedicated-server
+            securityContext:
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: reader
+                  image: python:3.14.7-slim
+                  command: ['sleep', 'infinity']
+                  securityContext:
+                      runAsUser: 0
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                          add: ['DAC_OVERRIDE']
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          memory: 256Mi
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data
+                        readOnly: true
+                      - name: scripts
+                        mountPath: /scripts
+                        readOnly: true
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      claimName: mc-world-data
+                - name: scripts
+                  configMap:
+                      name: backup-save-scripts
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+    name: backup-reader-mc-lobby
+    namespace: arc-runners
+    labels:
+        app: backup-reader-mc-lobby
+        app.kubernetes.io/part-of: backup
+        app.kubernetes.io/component: backup-reader
+spec:
+    replicas: 1
+    serviceName: backup-reader-mc-lobby
+    selector:
+        matchLabels:
+            app: backup-reader-mc-lobby
+    template:
+        metadata:
+            labels:
+                app: backup-reader-mc-lobby
+                app.kubernetes.io/part-of: backup
+                app.kubernetes.io/component: backup-reader
+        spec:
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            terminationGracePeriodSeconds: 5
+            nodeSelector:
+                node.kbve.com/type: dedicated-server
+            securityContext:
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: reader
+                  image: python:3.14.7-slim
+                  command: ['sleep', 'infinity']
+                  securityContext:
+                      runAsUser: 0
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+                          add: ['DAC_OVERRIDE']
+                  resources:
+                      requests:
+                          cpu: 10m
+                          memory: 16Mi
+                      limits:
+                          memory: 256Mi
+                  volumeMounts:
+                      - name: data
+                        mountPath: /data
+                        readOnly: true
+                      - name: scripts
+                        mountPath: /scripts
+                        readOnly: true
+            volumes:
+                - name: data
+                  persistentVolumeClaim:
+                      claimName: mc-lobby-world
+                - name: scripts
+                  configMap:
+                      name: backup-save-scripts

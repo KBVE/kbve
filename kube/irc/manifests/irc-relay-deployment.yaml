@@ -1,0 +1,71 @@
+# Relays #general to #kbve on LewdChat. One replica, replaced and never rolled:
+# two would both hold the nick and post every line twice.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: irc-relay-deployment
+    namespace: irc
+    labels:
+        app: irc-relay
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    strategy:
+        type: Recreate
+    selector:
+        matchLabels:
+            app: irc-relay
+    template:
+        metadata:
+            labels:
+                app: irc-relay
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 10
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: irc-relay
+                  image: registry.gitlab.com/kbve/workspace/irc-relay:0.1.2
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: ERGO_IRC_HOST
+                        value: ergo-irc-service.irc.svc.cluster.local
+                      - name: ERGO_IRC_CHANNEL
+                        value: '#general'
+                      - name: REMOTE_IRC_HOST
+                        value: irc.lewdchat.com
+                      - name: REMOTE_IRC_CHANNEL
+                        value: '#kbve'
+                      - name: KBVEBOT_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: irc-relay
+                                key: KBVEBOT_PASSWORD
+                      # Where the firewall rules are read from; without them nothing is relayed.
+                      - name: KBVE_KV_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: irc-gateway-valkey
+                                key: KBVE_KV_URL
+                  resources:
+                      requests:
+                          memory: 32Mi
+                          cpu: 10m
+                      limits:
+                          memory: 128Mi
+                          cpu: 200m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL

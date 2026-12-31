@@ -1,0 +1,14 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: jam-registry
+  namespace: jam
+spec:
+  encryptedData:
+    .dockerconfigjson: AgCGEi9vH6ewcRAW/RdVr2gaM/QFx9wzv7wSxJjCRuLyWtq6DYeexA/bCjMlZAr8/MEnfIGbeQ8pmtUxJZzgfYMs6clTw+2Paaa8LoUMi/6vZ1jKL9Mplj3Z2trFQOW0u8d5jRTzlsQrUgyocWB4drDXWHavMX0v2tD58x8U3gjcrioxqDc/hPnZppM9aehIF/UYvGM6ZZQeVQW8r0AQ5M8+I73e2TXagWs+/NWg2YunLoVb57/r7okoioAJhbFBytwyJT6MyJqYEsInQrXhwkfZzh8VT7Q36q3FsHorcV/S2dTbfKFPRYEpeVCdKClI6j02q+vV208l4w8r6kUEPwYp4hs5R+axm/5nXXZkqqXuF5LwknTQyBKmgeuLzrVNp4kAmb2Hc1g622u9ZZUhsCX6Il2bB6WA+/b82fxYHwrsX07UmnzgobFzr83aRNp50ueNld6oMCAFriJkeqZmzn27/B5HNVX2CB1Q4wUPh0o/L4U8TGtUMgvlCu25KAHXZQaRY8gWTai/18y2oBjDqstAlRPGPHO5w9IbJHFdUnwQtpIXSN/fIpmH17MyvuRyk6BsqnaDCZqu5fkBofllXO3bd/PEahVHT/cHMElZ5h31JAE3esFgnl5eAqg7ZulXu3K5iRc1ZN820BvOl21l4fJ9sOo73PRsL26Hj85ua2fjy2CuQBdPPTTyClzJ8B7UW4b1fv9wPT3iO3xnAB5a/xCFYRYOxu6hj6AmS1Sk66LDDJLLcLJkKkt/ski0DC0E/cgA8UtVNOgI8s7cmx+iBZ2btZGth0N18mQvsTzgJK950hnRdi9Ioib4p+2PcEjXeFxcKvzJgHsWPXmgab9k5sST1X9ws6OKk38=
+  template:
+    metadata:
+      name: jam-registry
+      namespace: jam
+    type: kubernetes.io/dockerconfigjson

@@ -1,0 +1,197 @@
+# apps/chuckrpg/game: the game's page at /play and the zone behind /play/ws, in one image.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: psx-saves
+    namespace: chuckrpg
+    labels:
+        app: psx
+        kbve.com/durability: irreplaceable
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn-sdb-retain
+    resources:
+        requests:
+            storage: 5Gi
+---
+# A copy of the saves for each of the last 14 days, on the other disk: psx-saves is on
+# sdb, and longhorn-retain on the primary. To go back to one, stop psx and put it at SAVES_DB,
+# with no -wal or -shm beside it.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: psx-saves-copies
+    namespace: chuckrpg
+    labels:
+        app: psx
+        kbve.com/durability: irreplaceable
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn-retain
+    resources:
+        requests:
+            storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: psx
+    namespace: chuckrpg
+    labels:
+        app: psx
+        kbve.com/category: game-server
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    # One zone is one valley: a second pod would be a second valley.
+    replicas: 1
+    strategy:
+        type: RollingUpdate
+        rollingUpdate:
+            maxSurge: 1
+            maxUnavailable: 0
+    selector:
+        matchLabels:
+            app: psx
+    template:
+        metadata:
+            labels:
+                app: psx
+        spec:
+            serviceAccountName: chuckrpg
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            # The zone has up to 20 s of it to write the characters.
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                fsGroupChangePolicy: OnRootMismatch
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: psx
+                  image: registry.gitlab.com/kbve/workspace/psx:0.1.69
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      # Joins need a sign-in, verified against kong's JWKS inside the cluster.
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: RUST_LOG
+                        value: info
+                      - name: SAVES_DB
+                        value: /var/lib/psx/saves.sqlite
+                      - name: SAVES_COPIES
+                        value: /var/lib/psx-copies
+                  volumeMounts:
+                      - name: saves
+                        mountPath: /var/lib/psx
+                      - name: copies
+                        mountPath: /var/lib/psx-copies
+                  ports:
+                      - name: http
+                        containerPort: 7211
+                        protocol: TCP
+                  livenessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      periodSeconds: 10
+                      timeoutSeconds: 5
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: http
+                      periodSeconds: 5
+                      timeoutSeconds: 3
+                  resources:
+                      requests:
+                          cpu: 100m
+                          memory: 64Mi
+                      limits:
+                          cpu: '1'
+                          memory: 256Mi
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop: ['ALL']
+            volumes:
+                - name: saves
+                  persistentVolumeClaim:
+                      claimName: psx-saves
+                - name: copies
+                  persistentVolumeClaim:
+                      claimName: psx-saves-copies
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: psx
+    namespace: chuckrpg
+    labels:
+        app: psx
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: psx
+    ports:
+        - name: http
+          port: 7211
+          targetPort: 7211
+          protocol: TCP
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+    name: psx
+    namespace: chuckrpg
+    labels:
+        release: monitoring
+spec:
+    selector:
+        matchLabels:
+            app: psx
+    podMetricsEndpoints:
+        - port: http
+          path: /metrics
+          interval: 15s
+          scrapeTimeout: 5s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: psx
+    namespace: chuckrpg
+    labels:
+        release: monitoring
+spec:
+    groups:
+        - name: psx
+          rules:
+              - alert: PsxSavesNotCopied
+                expr: time() - max(psx_zone_saves_copied_timestamp_seconds) > 129600
+                for: 1h
+                labels:
+                    severity: warning
+                annotations:
+                    summary: ChuckRPG's characters have had no copy for a day and a half
+                    description: The zone copies its saves to psx-saves-copies once a day. Its log says why it could not.
+              - alert: PsxCharactersNotWritten
+                expr: max(psx_zone_sheet_unwritten_seconds) > 60
+                for: 1m
+                labels:
+                    severity: critical
+                annotations:
+                    summary: ChuckRPG's characters are not being written to the disk
+                    description: The zone writes what changed every 3 seconds, and something has waited for over a minute. If the zone ends now it is lost. Its log says why it could not.

@@ -1,0 +1,83 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: envoy-gateway
+    namespace: argocd
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/envoy-gateway/manifests
+        argocd.argoproj.io/sync-wave: '1'
+        kbve.com/source-path: kube/envoy-gateway
+        kbve.com/manifest-path: kube/envoy-gateway/manifests
+        kbve.com/application-file: kube/envoy-gateway/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: networking
+        kbve.com/stack: envoy-gateway
+spec:
+    project: platform
+    sources:
+        - chart: gateway-helm
+          repoURL: oci://docker.io/envoyproxy/gateway-helm
+          targetRevision: v1.9.5
+          helm:
+              releaseName: envoy-gateway
+              valuesObject:
+                  crds:
+                      enabled: false
+                  # The controller reads its config once at start, and the chart
+                  # does not roll it when that ConfigMap changes.
+                  deployment:
+                      annotations:
+                          configmap.reloader.stakater.com/reload: envoy-gateway-config
+                  # The chart ships this webhook as a hook without its CA, which
+                  # certgen adds. ArgoCD's default policy recreates it bare on
+                  # every sync, and calls fail x509 until certgen has run.
+                  topologyInjector:
+                      annotations:
+                          argocd.argoproj.io/hook-delete-policy: HookFailed
+                  config:
+                      envoyGateway:
+                          # Proxies run beside their Gateway, so a stack's own
+                          # Service (kilobase's kong alias) can select them.
+                          provider:
+                              type: Kubernetes
+                              kubernetes:
+                                  deploy:
+                                      type: GatewayNamespace
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/envoy-gateway/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: envoy-gateway-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: restricted
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - SkipDryRunOnMissingResource=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m
+    # Reloader (reloadStrategy=env-vars) restarts the controller by adding a
+    # STAKATER_* env var; it owns that var, ArgoCD the rest.
+    ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          name: envoy-gateway
+          namespace: envoy-gateway-system
+          jqPathExpressions:
+              - '.spec.template.spec.containers[]?.env[]? | select(.name | startswith("STAKATER_"))'

@@ -1,0 +1,29 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: virt-api-cert-watchdog
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/virt-api-cert-watchdog/manifests
+        kbve.com/source-path: kube/virt-api-cert-watchdog
+        kbve.com/manifest-path: kube/virt-api-cert-watchdog/manifests
+        kbve.com/application-file: kube/virt-api-cert-watchdog/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: application
+        kbve.com/stack: core
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/virt-api-cert-watchdog/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kubevirt
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=false
