@@ -1,1 +1,0 @@
-export { notifyWalletRefresh } from '../shared';

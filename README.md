@@ -115,7 +115,7 @@ moon query projects            # what is in the graph
 <img src="https://raw.githubusercontent.com/KBVE/kbve/main/services/cdn/assets/readme/pkg-npm.webp" width="110" align="right" alt="">
 
 **npm** — `@kbve/laser`, `@kbve/devops`, `@kbve/astro`, `@kbve/core`, `@kbve/chat`, `@kbve/droid`, `@kbve/fx`,
-`@kbve/rn`, `@kbve/tauri`, `@kbve/observ`, `@kbve/khashvault`.
+`@kbve/tauri`, `@kbve/observ`, `@kbve/khashvault`.
 
 [![NPM Laser](https://img.shields.io/npm/v/%40kbve%2Flaser?label=@kbve/laser&logo=nodedotjs)](https://www.npmjs.com/package/@kbve/laser)
 [![NPM Devops](https://img.shields.io/npm/v/%40kbve%2Fdevops?label=@kbve/devops&logo=nodedotjs)](https://www.npmjs.com/package/@kbve/devops)
