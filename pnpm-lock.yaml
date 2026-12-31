@@ -297,8 +297,8 @@ catalogs:
       specifier: 0.187.0
       version: 0.187.0
     typegpu:
-      specifier: 0.12.8
-      version: 0.12.8
+      specifier: 0.12.12
+      version: 0.12.12
     typescript:
       specifier: 6.0.3
       version: 6.0.3
@@ -1541,7 +1541,7 @@ importers:
         version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       typegpu:
         specifier: 'catalog:'
-        version: 0.12.8
+        version: 0.12.12
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -2387,7 +2387,7 @@ importers:
     dependencies:
       typegpu:
         specifier: 'catalog:'
-        version: 0.12.8
+        version: 0.12.12
     devDependencies:
       '@webgpu/types':
         specifier: ^0.1.60
@@ -14237,11 +14237,6 @@ packages:
 
   typegpu@0.12.12:
     resolution: {integrity: sha512-9z8WEwChP06BvlUJFytRMfrsXkGIQO6SO9ffClbkbrUya3oe8w/Fag/DVGtV0gUbnKKI9jTlAm09UHJvJfwFdA==}
-    engines: {node: '>=12.20.0'}
-    hasBin: true
-
-  typegpu@0.12.8:
-    resolution: {integrity: sha512-OC9fDTH9YVA7IYqh8B4QF+2ADdNfy7q5YfBsI42EVk04+VLezTfrs+PVoqj8Pv+ewgOC/vjbbFmSugVrPwCsMw==}
     engines: {node: '>=12.20.0'}
     hasBin: true
 
@@ -29278,12 +29273,6 @@ snapshots:
   typed-binary@4.3.5: {}
 
   typegpu@0.12.12:
-    dependencies:
-      tinyest: 0.3.4
-      tsover-runtime: 0.0.7
-      typed-binary: 4.3.5
-
-  typegpu@0.12.8:
     dependencies:
       tinyest: 0.3.4
       tsover-runtime: 0.0.7
