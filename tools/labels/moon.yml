@@ -16,3 +16,38 @@ tasks:
         options:
             runFromWorkspaceRoot: true
             cache: false
+
+    # The three below talk to GitHub, so they need a token and CI does not run
+    # them: `GITHUB_TOKEN=$(gh auth token) moon run labels:plan`. labels.yml
+    # already makes GitHub match labels.toml when it changes on main.
+
+    # What `apply` would change, writing nothing. `-- --exit-code` fails when
+    # GitHub differs from labels.toml; `-- --prune` counts undeclared labels as
+    # deletions.
+    plan:
+        command: 'python3 tools/labels/labels.py plan'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Makes GitHub's labels match labels.toml. `-- --prune` deletes the ones it
+    # does not declare.
+    apply:
+        command: 'python3 tools/labels/labels.py apply'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Open issues with no area:: label, or whose title names a label's `titles`
+    # word without carrying that label. Fix the issue's labels, not this task.
+    issues:
+        command: 'python3 tools/labels/labels.py issues'
+        toolchains: ['system']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

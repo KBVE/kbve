@@ -58,14 +58,27 @@ projects:
         # Release tooling: resolves a <project>@<version> tag against the graph.
         release-tools: 'tools/release'
 
+        # Screens the folders tools/git-mirror/public.toml lists for what must never be published.
+        git-mirror: 'tools/git-mirror'
+
         # Commit message validation, and the scope lock the hook reads.
         commit: 'tools/commit'
+
+        # Regenerates the public dashboard feeds (deps, releases, security,
+        # kanban, platform) into the site's data directory.
+        dashboard-feeds: 'tools/dashboard-feeds'
+
+        # Compares the versions pinned here against their upstream releases.
+        release-watch: 'tools/release-watch'
 
         # Agent-facing issue planning, deterministic validation and rendering.
         agent-issues: 'tools/agent/issues'
 
         # Builds the deploy matrix in deploy.yml off the 'service' tag.
         deploy-tools: 'tools/deploy'
+
+        # Backup targets, host and drive copies, and the alert and RBAC generators.
+        backup: 'tools/backup'
 
         # The label vocabulary and its sync to GitHub.
         labels: 'tools/labels'
@@ -84,8 +97,15 @@ projects:
         # LFS materialization, shared by every engine lane.
         lfs-tools: 'tools/lfs'
 
+        # The biggest errors in the cluster's pod logs and client reports.
+        errors: 'tools/errors'
+
         # Azure DevOps checkout, for the projects hosted outside GitHub.
         azure-tools: 'tools/azure'
+
+        # The shared development Postgres (kilobase) and Redis that every
+        # project's local stack builds on.
+        devstack: 'tools/devstack'
 
         # The CI face of kbve.blender; the package holds the implementation.
         blender-tools: 'tools/blender'
@@ -93,6 +113,9 @@ projects:
         # Checks the repo paths, moon targets and old-repo links that docs
         # pages name against the tracked tree.
         docs-claims: 'tools/docs-claims'
+
+        # The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
+        protoc-gen-prost: 'tools/protoc-gen-prost'
 
         # ToCloud9 images. Registered late: both had a Dockerfile and a manifest
         # entry but no moon.yml, so neither was in the graph at all.
