@@ -1,3 +1,5 @@
+import type { ItemRarityValue } from '@kbve/itemdb-schema';
+
 export interface PlayerStats {
 	hp: number;
 	maxHp: number;
@@ -28,13 +30,7 @@ export interface PlayerInventory {
 	equipment: Record<EquipmentSlot, string | null>;
 }
 
-export type ItemRarity =
-	| 'common'
-	| 'uncommon'
-	| 'rare'
-	| 'epic'
-	| 'legendary'
-	| 'mythic';
+export type ItemRarity = ItemRarityValue;
 
 export interface ItemData {
 	id: string;
