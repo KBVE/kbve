@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -151,13 +152,23 @@ def provision():
     checkout_checks(root, repo)
 
     command(["kubectl", "-n", namespace, "get", "serviceaccount", account, "-o", "name"])
+    attempt_id = uuid.uuid4().hex
     anchor_doc = {
         "apiVersion": "v1", "kind": "Secret", "type": "Opaque",
         "metadata": {
             "generateName": "backup-github-", "namespace": namespace,
-            "labels": {"kbve.com/backup-credential": "host-github", "app.kubernetes.io/part-of": "backup"},
+            "labels": {
+                "kbve.com/backup-credential": "host-github", "app.kubernetes.io/part-of": "backup",
+                "kbve.com/backup-github-attempt": attempt_id,
+            },
         },
     }
+    print(
+        f"Local attempt receipt (candidate anchor only): {attempt_id}\n"
+        "This does not prove which credential GitHub holds and cannot authorize revocation.\n"
+        "Concurrent or uncertain operations require owner coordination.",
+        flush=True,
+    )
     anchor = obj_with_input(["kubectl", "create", "-f", "-", "-o", "json"], json.dumps(anchor_doc))
     name = anchor["metadata"]["name"]
     uid = anchor["metadata"]["uid"]
