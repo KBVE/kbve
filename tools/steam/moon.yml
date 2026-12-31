@@ -1,0 +1,70 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The Steam builder login every game's CI upload shares, kept in the
+# STEAM_LOGIN_ENV_CONFIG_VDF environment secret. Each game keeps its own depots and upload.
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    # Logs steamcmd in on this machine and gives CI that login. The account is
+    # `-- <account>` or STEAM_BUILDER_USER; there is no default. The secret goes
+    # to the steam-login environment, which must have a protected deployment
+    # branch rule. STEAM_SECRET_REPO overrides the origin repository.
+    login:
+        command: 'bash tools/steam/login.sh'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            interactive: true
+            cache: false
+            runInCI: false
+
+    # Whether the login saved here still works; the secret is left alone.
+    login-check:
+        command: 'bash tools/steam/login.sh --check'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Both scripts, against a fake steamcmd and a fake gh: no account, secret
+    # or network. The scripts are bash, so this runs on Linux and macOS.
+    test:
+        command: "uv run --no-project python -m unittest discover -s tools/steam -p 'test_*.py'"
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # The live watch: logs in with the login the secret holds and goes red once
+    # Steam refuses it or warns that it expires, which starts about nine days
+    # before it runs out. Uploads nothing.
+    # On GitLab a daily pipeline schedule ran it on a private runner, in
+    # steamcmd/steamcmd:ubuntu-24@sha256:05a57dfec48860b3f62c08e217f2b32661629a3ad988675bf93ffb10800f4f31,
+    # inside the upload's resource group so the two never logged in at once; a
+    # push that touched this folder ran it too, allowed to fail. GitHub's
+    # steam-login-watch.yml runs daily after promotion to the default branch.
+    # Before enabling it, create the steam-login environment, restrict its
+    # deployment branches to protected main, and set its
+    # STEAM_LOGIN_ENV_USERNAME and STEAM_LOGIN_ENV_CONFIG_VDF secrets. Never set
+    # those names as repository or organization secrets: GitHub falls back to
+    # broader scopes when an environment secret is missing. Protect main, set
+    # STEAM_WATCH_ENABLED=true, and coordinate with GitLab uploads: GitHub
+    # concurrency cannot lock GitLab.
+    # GitHub upload workflows must share the steam-builder-login concurrency group.
+    # It needs steamcmd on PATH, CI set (it refuses a workstation, where it
+    # would overwrite someone's config.vdf), STEAM_CONFIG_VDF, and
+    # STEAM_BUILDER_USER, which the workflow takes from STEAM_LOGIN_ENV_USERNAME
+    # environment secret.
+    login-watch:
+        command: 'bash tools/steam/ci-login-check.sh'
+        type: 'run'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

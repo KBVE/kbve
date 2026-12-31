@@ -21,7 +21,7 @@ moon run python-kbve:build
 ## OSRS item corpus (`kbve.osrs`, `--extra osrs`)
 
 Survey/audit/family tooling for the OSRS item pages under
-`apps/kbve/astro-kbve/src/content/docs/osrs/`. Scripts: `kbve-osrs-survey`,
+`docs/osrs/`. Scripts: `kbve-osrs-survey`,
 `kbve-osrs-audit`, `kbve-osrs-families`.
 
 `kbve-osrs-families` collapses near-identical items (poison, potion doses,
