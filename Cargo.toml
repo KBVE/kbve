@@ -43,14 +43,9 @@ members = [
 	'services/kubectl',
 	'apps/mc/behavior_statetree',
 	'apps/mc/mc_auth',
-	'apps/agones/factorio/relay',
-	'apps/agones/palworld/relay',
 	'apps/arpg/server',
 	'apps/arpg/web/server',
-	'apps/arcade/kbve-mmorpg/server',
 	'services/media/reel',
-	'apps/arcade/colony',
-	'apps/arcade/kbve-mmorpg',
 ]
 
 exclude = [

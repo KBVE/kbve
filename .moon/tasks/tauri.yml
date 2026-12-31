@@ -1,7 +1,6 @@
 $schema: 'https://moonrepo.dev/schemas/tasks.json'
 
-# Inherited by every project tagged 'tauri'. Two desktop apps, desktop and
-# chuck-launcher, had the same six Nx targets between them.
+# Inherited by every project tagged 'tauri'. The desktop app is the one left.
 #
 # The Nx commands all opened with `export PATH="$HOME/.cargo/bin:$PATH"`, which
 # is dropped: moon puts the toolchain on PATH itself, and hard-coding a home

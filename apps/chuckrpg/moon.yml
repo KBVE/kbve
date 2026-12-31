@@ -4,8 +4,7 @@ layer: 'application'
 language: 'typescript'
 
 # Aggregate only. Each child keeps its own moon.yml, manifest and Dockerfile;
-# nothing here is built. `inputs: []` keeps the project hash off the tree --
-# this root contains the cleanroom's multi-GB LFS working copy.
+# nothing here is built. `inputs: []` keeps the project hash off the tree.
 tasks:
     e2e:
         deps: ['chuckrpg-web:test']

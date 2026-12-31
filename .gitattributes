@@ -20,15 +20,7 @@ apps/godot/**/addons/**/bin/**/*.wasm  filter=lfs diff=lfs merge=lfs -text
 apps/arpg/web*/public/assets/arcade/arpg/**/*.png filter=lfs diff=lfs merge=lfs -text
 apps/arpg/web*/public/assets/arcade/arpg/**/*.webp filter=lfs diff=lfs merge=lfs -text
 
-# git-crypt — encrypted game internals.
-#
-# The key is symmetric (no GPG collaborator list): `git-crypt export-key`
-# writes it, and a clone without it sees these paths as binary. Everything
-# encrypted sits behind an off-by-default cargo feature, so a clone with no
-# key still builds and runs the game — it just gets the public half.
-apps/arcade/colony/src/private/** filter=git-crypt diff=git-crypt
-
-# Arcade — apps/arcade game and app assets (colony, mmorpg)
+# Arcade — apps/arcade game and app assets
 # Pointer files live in this repo; blobs live on git.kbve.com/KBVE/arcade.git
 # (see apps/arcade/.lfsconfig). Push/pull the blobs to the arcade endpoint with
 # `./kbve.sh -lfs arcade <push|pull|register|...>`.

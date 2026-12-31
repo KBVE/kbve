@@ -84,7 +84,6 @@ resources:
     # - agones/rows-tenants/chuckrpg-prod/application.yaml  # DISABLED: prod fleet scaffolded; enable per chuckrpg-prod/application.yaml steps
     - agones/mc/application.yaml
     - agones/arpg/application.yaml
-    - agones/kbve-mmorpg/application.yaml
     - agones/factorio/application.yaml
     - agones/palworld/application.yaml
     - chuckrpg/application.yaml

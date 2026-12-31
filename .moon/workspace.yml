@@ -158,16 +158,6 @@ projects:
         # The prost plugin crates/kbve-proto's buf.gen.yaml runs locally.
         protoc-gen-prost: 'tools/protoc-gen-prost'
 
-        # The Factorio mod that is authored as mod source rather than built by a
-        # python project. Its two siblings under mods-src were already in the
-        # graph; this one was only ever named by the dispatch manifest.
-        factorio-mod-kbve: 'apps/agones/factorio/mods-local/kbve'
-
-        # The Unreal monorepo shells. Each is a version.toml and a build.toml
-        # pointing at a fork; both had a dispatch manifest entry and no moon.yml,
-        # so no release tag could name them.
-        unreal-chuck: 'apps/chuckrpg/unreal'
-
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
         rareicon-web: 'apps/rareicon/web'
@@ -184,12 +174,7 @@ projects:
         proto-zod: 'packages/proto-zod'
 
         # Desktop shells (tauri)
-        chuck-launcher: 'apps/chuckrpg/launcher'
         kbve-desktop: 'apps/kbve/desktop'
-
-        # The arcade games are not listed here: apps/arcade/* is globbed
-        # above, which registers colony and kbve-mmorpg under the same ids these
-        # lines gave them.
 
         # Published npm packages
         astro: 'packages/astro'
@@ -234,14 +219,11 @@ projects:
         # Rust services still under apps/; the libraries moved to crates/.
         mail: 'services/mail'
         met: 'services/metrics'
-        agones-factorio-relay: 'apps/agones/factorio/relay'
-        agones-palworld-relay: 'apps/agones/palworld/relay'
         arpg-server: 'apps/arpg/server'
         kbve-web: 'apps/kbve/web'
         discordsh-bot: 'apps/discordsh/bot'
         factorio-ctl: 'services/factorio-ctl'
         firecracker-ctl: 'services/firecracker'
-        kbve-mmorpg-server: 'apps/arcade/kbve-mmorpg/server'
         irc-gateway: 'services/chat'
         jobboard: 'apps/jobboard'
         kbve-kubectl: 'services/kubectl'
@@ -260,11 +242,6 @@ projects:
         steamcmd-ubuntu: 'packages/docker/steamcmd-ubuntu'
 
         # Game servers and their stacks
-        agones-factorio: 'apps/agones/factorio'
-        agones-palworld: 'apps/agones/palworld'
-        agones-palworld-savetool: 'apps/agones/palworld/savetool'
-        kbve-orc: 'apps/agones/factorio/mods-src/kbve-orc'
-        kbve-spider: 'apps/agones/factorio/mods-src/kbve-spider'
         mc: 'apps/mc'
         mc-lobby: 'apps/mc/lobby'
         mc-velocity: 'apps/mc/velocity'
@@ -276,7 +253,6 @@ projects:
         mc-auth: 'apps/mc/mc_auth'
 
         # Other apps
-        chuckrpg-server: 'apps/chuckrpg/gameserver'
         aria2-proxy: 'services/aria2'
         arpg-web: 'apps/arpg/web'
 
@@ -327,7 +303,6 @@ projects:
         memesh: 'apps/memesh'
 
         # Game clients and engines
-        agones-palworld-chef-food: 'apps/agones/palworld/mods/chef_paldon_yumsay'
 
         # Remaining
         graph: 'services/graph'
