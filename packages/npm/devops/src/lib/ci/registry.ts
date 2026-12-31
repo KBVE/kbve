@@ -400,21 +400,6 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		status: 'active',
 		tags: ['ue5', 'server', 'gaming'],
 	},
-	{
-		key: 'unreal_rareicon',
-		name: 'RareIcon Dedicated Server',
-		pipeline: 'ue5_server',
-		app_name: 'unreal-rareicon',
-		shell_path: 'apps/rareicon/unreal',
-		description:
-			'RareIcon UE5 Linux dedicated server (stock UE 5.7 Docker)',
-		source_path: 'apps/rareicon/unreal',
-		runner: 'arc-runner-ue',
-		author: 'h0lybyte',
-		license: 'KBVE',
-		status: 'active',
-		tags: ['ue5', 'server', 'gaming'],
-	},
 
 	// ── Unreal Plugins ─────────────────────────────────────────
 	{

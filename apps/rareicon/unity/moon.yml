@@ -14,6 +14,5 @@ env:
     # workflows already take it in exactly this shape -- it was the
     # dispatch manifest's `engine` block, moved beside the project.
     ENGINE_CONFIG: '{"version":"6000.3.10f1","project_path":"apps/rareicon/unity","build_targets":["StandaloneLinux64","StandaloneWindows64","StandaloneOSX","Android","iOS"],"license_method":"personal"}'
-    # Itch, Steam and the release lane moved to unreal-rareicon with the game
-    # itself. This project keeps its engine config so it can still be built by
-    # hand, and publishes nowhere.
+    # The game is on Bevy now. This project keeps its engine config so it can
+    # still be built by hand, and publishes nowhere.

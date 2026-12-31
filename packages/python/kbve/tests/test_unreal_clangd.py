@@ -47,12 +47,12 @@ def test_check_main_missing_entry_exit_code_2(db_env, capsys):
 
 
 def test_write_clangd_pointer_creates_committed_config(tmp_path):
-    db_dir = tmp_path / "apps/rareicon/unreal"
+    db_dir = tmp_path / "unreal/Cleanroom"
     db_dir.mkdir(parents=True)
     out = write_clangd_pointer(tmp_path, db_dir)
     assert out == tmp_path / ".clangd"
     text = out.read_text()
-    assert "CompilationDatabase: apps/rareicon/unreal" in text
+    assert "CompilationDatabase: unreal/Cleanroom" in text
 
 
 def test_locate_generated_db_prefers_project_dir(tmp_path):

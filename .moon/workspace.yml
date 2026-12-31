@@ -171,7 +171,6 @@ projects:
         # pointing at a fork; both had a dispatch manifest entry and no moon.yml,
         # so no release tag could name them.
         unreal-chuck: 'apps/chuckrpg/unreal'
-        unreal-rareicon: 'apps/rareicon/unreal'
 
         # Sites
         chuckrpg-web: 'apps/chuckrpg/web'
