@@ -29,8 +29,7 @@ projects:
         - 'schemas/*'
 
         # The Unreal plugins. Same reasoning: unreal/ is flat and the names are
-        # unique across the graph. packages/unreal holds the older copies, which
-        # only the old RareIcon and RentEarth Unreal projects load.
+        # unique across the graph.
         - 'unreal/*'
 
         # The arcade. Same three properties as the two above -- flat, every
@@ -361,7 +360,6 @@ projects:
         kbve-react-native: 'apps/kbve/kbve-react-native'
         unity-rareicon: 'apps/rareicon/unity'
         unreal-cleanroom: 'apps/chuckrpg/cleanroom'
-        unreal-rentearth: 'apps/rentearth/unreal-rentearth'
 
         # Remaining
         graph: 'services/graph'

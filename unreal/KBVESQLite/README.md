@@ -45,7 +45,7 @@ if (TSharedPtr<FKBVESQLiteStatement> Q = Conn.Prepare("SELECT v FROM kv WHERE k=
 }
 ```
 
-Add `"KBVESQLite"` to your module's `PrivateDependencyModuleNames`, and (for the CI plugin build) add `dependency_plugins: packages/unreal/KBVESQLite` to your ci-registry MDX so it's staged.
+Add `"KBVESQLite"` to your module's `PrivateDependencyModuleNames`, and (for the CI plugin build) add `dependency_plugins: unreal/KBVESQLite` to your ci-registry MDX so it's staged.
 
 ## Rules
 

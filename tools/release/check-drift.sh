@@ -230,12 +230,11 @@ check_item "kbve-py"       python   "packages/python/kbve/pyproject.toml"       
 
 echo ""
 printf "${BOLD}${CYAN}=== Unreal Plugins (local only) ===${RESET}\n"
-check_item "KBVEXXHash"   unreal   "packages/unreal/KBVEXXHash/KBVEXXHash.uplugin"  uplugin "packages/unreal/KBVEXXHash/version.toml" "" ""
-check_item "KBVEYYJson"   unreal   "packages/unreal/KBVEYYJson/KBVEYYJson.uplugin"  uplugin "packages/unreal/KBVEYYJson/version.toml" "" ""
-check_item "KBVEZstd"     unreal   "packages/unreal/KBVEZstd/KBVEZstd.uplugin"      uplugin "packages/unreal/KBVEZstd/version.toml"   "" ""
-check_item "KBVESQLite"   unreal   "packages/unreal/KBVESQLite/KBVESQLite.uplugin"  uplugin "packages/unreal/KBVESQLite/version.toml" "" ""
-check_item "KBVEWASM"     unreal   "packages/unreal/KBVEWASM/KBVEWASM.uplugin"      uplugin "packages/unreal/KBVEWASM/version.toml"   "" ""
-check_item "UEDevOps"     unreal   "packages/unreal/UEDevOps/UEDevOps.uplugin"      uplugin "packages/unreal/UEDevOps/version.toml"   "" ""
+check_item "KBVEXXHash"   unreal   "unreal/KBVEXXHash/KBVEXXHash.uplugin"  uplugin "unreal/KBVEXXHash/version.toml" "" ""
+check_item "KBVEYYJson"   unreal   "unreal/KBVEYYJson/KBVEYYJson.uplugin"  uplugin "unreal/KBVEYYJson/version.toml" "" ""
+check_item "KBVEZstd"     unreal   "unreal/KBVEZstd/KBVEZstd.uplugin"      uplugin "unreal/KBVEZstd/version.toml"   "" ""
+check_item "KBVESQLite"   unreal   "unreal/KBVESQLite/KBVESQLite.uplugin"  uplugin "unreal/KBVESQLite/version.toml" "" ""
+check_item "UEDevOps"     unreal   "unreal/UEDevOps/UEDevOps.uplugin"      uplugin "unreal/UEDevOps/version.toml"   "" ""
 
 # ---------------------------------------------------------------------------
 # Summary

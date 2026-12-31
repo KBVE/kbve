@@ -7,7 +7,7 @@ Drop `KBVEWebSurface` into your project's `Plugins/` folder, or reference it via
 ```json
 {
 	"Plugins": [{ "Name": "KBVEWebSurface", "Enabled": true }],
-	"AdditionalPluginDirectories": ["../path/to/packages/unreal"]
+	"AdditionalPluginDirectories": ["../path/to/unreal"]
 }
 ```
 

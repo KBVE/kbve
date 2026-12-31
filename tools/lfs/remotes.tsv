@@ -16,7 +16,6 @@
 # game's assets, and why the right fix for a 404 is `register`, not a reroute.
 chuck	https://git.kbve.com/KBVE/chuck.git/info/lfs	apps/chuckrpg/unreal
 rareicon	https://git.kbve.com/KBVE/rareicon.git/info/lfs	apps/rareicon
-rentearth	https://git.kbve.com/KBVE/rentearth.git/info/lfs	apps/rentearth/unreal-rentearth
 arpg	https://git.kbve.com/KBVE/workspace.git/info/lfs	apps/arpg/web/public/assets/arcade/arpg
 cryptothrone	https://git.kbve.com/KBVE/cryptothrone.git/info/lfs	apps/cryptothrone/web/public/assets
 cleanroom	https://git.kbve.com/KBVE/cleanroom.git/info/lfs	apps/chuckrpg/cleanroom/UnrealCleanroom
