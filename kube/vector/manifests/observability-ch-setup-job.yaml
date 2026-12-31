@@ -217,14 +217,14 @@ spec:
                       - name: CLICKHOUSE_ENDPOINT
                         valueFrom:
                             secretKeyRef:
-                                name: clickhouse-vector-credentials
+                                name: clickhouse-ingest-credentials
                                 key: endpoint
                       - name: CLICKHOUSE_USER
                         value: kbve_ingest
                       - name: CLICKHOUSE_PASSWORD
                         valueFrom:
                             secretKeyRef:
-                                name: clickhouse-vector-credentials
+                                name: clickhouse-ingest-credentials
                                 key: password
                   volumeMounts:
                       - name: setup-script

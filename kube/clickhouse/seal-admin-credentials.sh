@@ -3,7 +3,7 @@
 #
 # Creates a SealedSecret (clickhouse namespace) with the ClickHouse admin
 # connection details that the ch-ingest-grants Job uses to grant the shared
-# `logflare` ingest user (CLUSTER + per-database privileges).
+# `kbve_ingest` user (CLUSTER + per-database privileges).
 #
 # Prerequisites:
 #   - kubectl configured with cluster access
@@ -81,4 +81,4 @@ echo "Next steps:"
 echo "  1. git add ${OUTPUT_FILE}"
 echo "  2. Uncomment '- sealed-clickhouse-admin.yaml' in manifests/kustomization.yaml"
 echo "  3. Commit and push — ArgoCD will sync the SealedSecret"
-echo "  4. The ch-ingest-grants Job will use admin creds to grant the logflare ingest user"
+echo "  4. The ch-ingest-grants Job will use admin creds to grant the kbve_ingest user"

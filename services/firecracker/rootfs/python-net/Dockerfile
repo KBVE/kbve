@@ -14,7 +14,7 @@
 # Sandbox quick-mode VMs use the no-network alpine-python image.
 #
 # Final image is a tiny alpine layer with /rootfs.ext4 + a `cp` entrypoint so
-# the in-cluster stage Job (apps/kube/firecracker/manifests/firecracker-net-
+# the in-cluster stage Job (kube/firecracker/manifests/firecracker-net-
 # rootfs-stage.yaml) can run the image directly:
 #   image: ghcr.io/kbve/firecracker-python-net:<version>
 #   args:  ["/rootfs.ext4", "/dest/firecracker-python-net.ext4"]

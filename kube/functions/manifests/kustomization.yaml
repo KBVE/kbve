@@ -8,7 +8,6 @@ resources:
     - functions-service.yaml
     - functions-externalsecret.yaml
     - gitlab-registry-externalsecret.yaml
-    - sealed-clickhouse-logs.yaml
     - mc-rcon-externalsecret.yaml
     - gl-webhook-secret.yaml
     - functions-network-policy.yaml

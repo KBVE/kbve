@@ -18,4 +18,4 @@ tasks:
 
 env:
     # The kube manifests whose image tag a release of this project pins.
-    KUBE_DEPLOYMENT_YAMLS: '["apps/kube/agones/mc/manifests/lobby-deployment.yaml"]'
+    KUBE_DEPLOYMENT_YAMLS: '["kube/agones/mc/manifests/lobby-deployment.yaml"]'

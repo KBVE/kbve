@@ -86,10 +86,10 @@ done
 echo "==> Creating the ingest user with production's privilege model"
 ch "CREATE USER IF NOT EXISTS kbve_ingest ON CLUSTER 'cluster' IDENTIFIED BY '$INGEST_PASSWORD'" >/dev/null
 
-echo "==> Applying grants (apps/kube/clickhouse/manifests/ch-ingest-grants-job.yaml)"
+echo "==> Applying grants (kube/clickhouse/manifests/ch-ingest-grants-job.yaml)"
 run_grants || fail "the production grants script failed"
 
-echo "==> Applying the schema (apps/kube/metrics/manifest/telemetry-ch-setup-job.yaml)"
+echo "==> Applying the schema (kube/metrics/manifests/telemetry-ch-setup-job.yaml)"
 run_setup || fail "the production setup script failed"
 
 echo "==> Building + starting metrics"

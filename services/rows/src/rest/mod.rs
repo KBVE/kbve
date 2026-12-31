@@ -279,7 +279,7 @@ mod drain_tests {
 mod allowlist_tests {
     const ROUTING: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../apps/kube/rows/tenants/base/routing.yaml"
+        "/../../kube/rows/tenants/base/routing.yaml"
     ));
     const ROUTE_SOURCES: &[&str] = &[
         include_str!("mod.rs"),

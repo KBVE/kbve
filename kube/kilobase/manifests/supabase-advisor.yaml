@@ -36,7 +36,7 @@ spec:
                     name: kube-root-ca.crt
                     key: ca.crt
 ---
-# Source of truth stays vector/clickhouse-vector-credentials; the Role that
+# Source of truth stays vector/clickhouse-ingest-credentials; the Role that
 # lets this read it is kube/vector/manifests/kilobase-ch-credentials-rbac.yaml.
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
@@ -54,11 +54,11 @@ spec:
     data:
         - secretKey: username
           remoteRef:
-              key: clickhouse-vector-credentials
+              key: clickhouse-ingest-credentials
               property: username
         - secretKey: password
           remoteRef:
-              key: clickhouse-vector-credentials
+              key: clickhouse-ingest-credentials
               property: password
 ---
 apiVersion: batch/v1

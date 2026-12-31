@@ -23,7 +23,6 @@ apps/discordsh/bot/data/*.json
 
 # Vendored upstream KubeVirt release manifest — kept byte-identical to the
 # GitHub release asset so version bumps stay a clean file swap
-apps/kube/kubevirt/manifests/kubevirt-operator.yaml
 kube/
 
 # Generated dashboard and graph data. The daily content workflow writes these

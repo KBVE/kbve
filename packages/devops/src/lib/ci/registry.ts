@@ -152,7 +152,7 @@ export const CI_PROJECTS: CiProject[] = ProjectArraySchema.parse([
 		version_toml: 'apps/chuckrpg/api/version.toml',
 		runner: 'ubuntu-latest',
 		image: 'kbve/chuckrpg',
-		deployment_yaml: 'apps/kube/chuckrpg/manifest/deployment.yaml',
+		deployment_yaml: 'kube/chuckrpg/manifests/deployment.yaml',
 		author: 'h0lybyte',
 		license: 'KBVE',
 		status: 'active',

@@ -105,7 +105,7 @@ import BentoProse from '@/components/hero/BentoProse.astro';
 
 <BentoProse id="overview" eyebrow="Sidecar" heading="Architecture & roles">
 
-Rust binary that runs as a sidecar container in the Factorio Agones GameServer pod (`apps/kube/agones/factorio/`, landing in Phase 1 / 3b). It exists so the factorio container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process where it can be iterated without rebuilding the 1+ GB Factorio image.
+Rust binary that runs as a sidecar container in the Factorio Agones GameServer pod (`kube/agones/factorio/`, landing in Phase 1 / 3b). It exists so the factorio container itself can stay vanilla — no Agones SDK plumbing, no chat-bridge logic, no telemetry — and lifecycle work happens out-of-process where it can be iterated without rebuilding the 1+ GB Factorio image.
 
 Three roles, one process:
 

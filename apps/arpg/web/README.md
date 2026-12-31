@@ -43,7 +43,7 @@ irc-gateway).
 ## Production (arpg.kbve.com)
 
 Deployed. Image `kbve/arpg-web` (nx `arpg:container-web`), manifests in
-`apps/kube/agones/arpg/manifests/` — `web-deployment.yaml` (static serve),
+`kube/agones/arpg/manifests/` — `web-deployment.yaml` (static serve),
 `game-service.yaml` + `game-httproute.yaml` (`/ws` → game server :7979, `/` →
 this app), `game-certificate.yaml`, and the Agones `fleet.yaml` /
 `fleet-autoscaler.yaml` for the game servers.
