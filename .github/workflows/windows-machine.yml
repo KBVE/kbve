@@ -6,15 +6,14 @@ on:
         paths:
             - 'tools/windows/**'
             - '.github/workflows/windows-machine.yml'
-    push:
-        branches: [dev, main]
-        paths:
-            - 'tools/windows/**'
-            - '.github/workflows/windows-machine.yml'
     workflow_dispatch:
 
 permissions:
     contents: read
+
+concurrency:
+    group: windows-machine-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     windows-machine:

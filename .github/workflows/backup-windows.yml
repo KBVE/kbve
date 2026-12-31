@@ -11,20 +11,14 @@ on:
             - 'Cargo.lock'
             - 'rust-toolchain.toml'
             - '.github/workflows/backup-windows.yml'
-    push:
-        branches: [dev, main]
-        paths:
-            - 'tools/backup/**'
-            - 'crates/kbve-cron/**'
-            - 'crates/kbve-proto/**'
-            - 'schemas/proto/kbve/platform/**'
-            - 'Cargo.lock'
-            - 'rust-toolchain.toml'
-            - '.github/workflows/backup-windows.yml'
     workflow_dispatch:
 
 permissions:
     contents: read
+
+concurrency:
+    group: backup-windows-${{ github.event.pull_request.number || github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     tests:

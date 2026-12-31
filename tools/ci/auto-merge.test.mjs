@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { blocker } from './auto-merge.mjs';
+import { blocker, candidates } from './auto-merge.mjs';
 
 const REPO = 'KBVE/kbve';
 const pr = (over = {}) => ({
@@ -24,6 +24,13 @@ const run = (over = {}) => ({
     ...over,
 });
 const other = (over = {}) => run({ name: 'Windows', path: '.github/workflows/windows.yml', ...over });
+
+test('a completed workflow only revisits PRs at its head; a scheduled run revisits all', () => {
+    const prs = [pr(), pr({ number: 2, head: { sha: 'b', repo: { full_name: REPO } } })];
+    assert.deepEqual(candidates(prs, 'a'), [prs[0]]);
+    assert.deepEqual(candidates(prs, 'gone'), []);
+    assert.deepEqual(candidates(prs, ''), prs);
+});
 
 test('a green pull request by a maintainer merges', () => {
     assert.equal(blocker(pr(), [run(), other({ conclusion: 'skipped' })], REPO), null);

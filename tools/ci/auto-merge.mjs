@@ -17,6 +17,11 @@ export const MAINTAINERS = new Map([
 
 const PASSED = new Set(['success', 'skipped', 'neutral']);
 
+// A completed check can only change the verdict of PRs at that commit. The
+// scheduled and manual runs have no head SHA, so they revisit every open PR.
+export const candidates = (prs, headSha) =>
+    headSha ? prs.filter((pr) => pr.head.sha === headSha) : prs;
+
 // Why a pull request is not merged yet, or null when it can be. `runs` are the
 // workflow runs of its head commit.
 export function blocker(pr, runs, repo) {
@@ -52,7 +57,8 @@ function run() {
             .map((line) => JSON.parse(line));
 
     let merged = 0;
-    for (const pr of pages(`repos/${repo}/pulls?state=open&base=dev&per_page=100`, '.[]')) {
+    const prs = pages(`repos/${repo}/pulls?state=open&base=dev&per_page=100`, '.[]');
+    for (const pr of candidates(prs, process.env.HEAD_SHA)) {
         const runs = pages(`repos/${repo}/actions/runs?head_sha=${pr.head.sha}&per_page=100`, '.workflow_runs[]');
         const why = blocker(pr, runs, repo);
         if (why || dry) {
