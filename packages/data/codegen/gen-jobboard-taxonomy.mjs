@@ -13,7 +13,7 @@
  *
  * slug/name = stable locale-independent keys; label = display (en). i18n later
  * layers a labels map without reshaping. Re-run after editing the MDX:
- *   nx run astro-kbve:sync:jobboard-taxonomy
+ *   moon run data-codegen:sync-jobboard-taxonomy
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -87,7 +87,7 @@ function seedSql({ verticals, taxonomy }) {
 	const L = [
 		'-- AUTO-GENERATED — do not edit. Source of truth:',
 		'--   docs/project/jobboard.mdx (verticals block)',
-		'-- Regenerate: nx run astro-kbve:sync:jobboard-taxonomy',
+		'-- Regenerate: moon run data-codegen:sync-jobboard-taxonomy',
 		'',
 		'insert into jobboard.verticals (slug, label, description, status, sort_order) values',
 	];

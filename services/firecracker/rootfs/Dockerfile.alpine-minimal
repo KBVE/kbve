@@ -1,3 +1,4 @@
+# check=skip=FromPlatformFlagConstDisallowed
 # ============================================================================
 # Firecracker rootfs builder — alpine-minimal
 #
@@ -9,20 +10,21 @@
 #   docker run --rm fc-rootfs-alpine-minimal cat /rootfs.ext4 > alpine-minimal.ext4
 # ============================================================================
 
-FROM --platform=linux/amd64 alpine:3.21 AS rootfs-builder
+FROM --platform=linux/amd64 alpine:3.24 AS rootfs-builder
 
-RUN apk add --no-cache e2fsprogs
+RUN apk add --no-cache e2fsprogs e2fsprogs-extra
 
 # Build a minimal root filesystem
 RUN mkdir -p /rootfs && \
     # Install minimal Alpine into /rootfs
     apk add --root /rootfs --initdb --no-cache \
+        --repositories-file /etc/apk/repositories --keys-dir /etc/apk/keys \
         alpine-baselayout \
         busybox \
         musl \
         ca-certificates-bundle && \
     # Create required directories
-    mkdir -p /rootfs/{dev,proc,sys,tmp,run,var/log} && \
+    mkdir -p /rootfs/dev /rootfs/proc /rootfs/sys /rootfs/tmp /rootfs/run /rootfs/var/log && \
     # Create init script that runs the entrypoint from MMDS or /entrypoint
     printf '#!/bin/sh\nmount -t proc proc /proc\nmount -t sysfs sys /sys\nmount -t devtmpfs dev /dev\nif [ -x /entrypoint ]; then\n  exec /entrypoint\nelse\n  exec /bin/sh\nfi\n' > /rootfs/init && \
     chmod +x /rootfs/init && \

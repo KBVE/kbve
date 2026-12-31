@@ -36,7 +36,7 @@ function iconStudioWriter(): Plugin {
 	const gameDir = path.resolve(__dirname, 'public/icons/items');
 	const astroDir = path.resolve(
 		__dirname,
-		'../../../apps/kbve/astro-kbve/public/assets/items/equipment',
+		'../../../apps/kbve/web/public/assets/items/equipment',
 	);
 	const validRefs = () => {
 		const bundle = JSON.parse(

@@ -1,0 +1,9 @@
+app/.godot/
+app/android/
+app/bin/
+app/export/
+app/addons/geoatlas_droid/bin/
+droid/.gradle/
+droid/.kotlin/
+droid/build/
+droid/local.properties

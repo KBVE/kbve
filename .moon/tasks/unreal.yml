@@ -29,7 +29,7 @@ fileGroups:
 
 tasks:
     # UBT decides for itself what needs recompiling, and it reads state moon
-    # cannot see -- the engine install and every plugin under packages/unreal.
+    # cannot see -- the engine install and every plugin under unreal/.
     # A moon cache hit would report success without relinking the module the
     # editor then loads, so none of these cache.
     build-editor:

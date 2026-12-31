@@ -5,15 +5,7 @@ import re
 
 import yaml
 
-CONTENT_REL = os.path.join(
-    "apps",
-    "kbve",
-    "astro-kbve",
-    "src",
-    "content",
-    "docs",
-    "osrs",
-)
+CONTENT_REL = os.path.join("docs", "osrs")
 
 RICH_SECTIONS = [
     "equipment",

@@ -25,5 +25,6 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/v1/events", get(groups::events))
         .route("/api/v1/perf", get(groups::perf))
         .route("/api/v1/product", get(groups::product))
+        .route("/api/v1/product/recent", get(groups::product_recent))
         .with_state(state)
 }

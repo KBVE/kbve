@@ -4,7 +4,7 @@ use std::{net::SocketAddr, time::Duration};
 use axum::{
     Json, Router,
     extract::Request,
-    http::{HeaderName, HeaderValue, Method, header, request::Parts as RequestParts},
+    http::{HeaderName, HeaderValue, Method, StatusCode, header, request::Parts as RequestParts},
     response::IntoResponse,
     routing::get,
 };
@@ -41,8 +41,16 @@ fn router() -> Router {
 
     let middleware = tower::ServiceBuilder::new()
         .layer(
+            // The path only: a client may carry its token in the query string.
             tower_http::trace::TraceLayer::new_for_http().make_span_with(
-                tower_http::trace::DefaultMakeSpan::new().level(tracing::Level::INFO),
+                |req: &axum::http::Request<axum::body::Body>| {
+                    tracing::info_span!(
+                        "request",
+                        method = %req.method(),
+                        path = %req.uri().path(),
+                        version = ?req.version(),
+                    )
+                },
             ),
         )
         .layer(build_cors_layer())
@@ -76,15 +84,18 @@ fn router() -> Router {
                 }
             },
         ))
-        .timeout(Duration::from_secs(30))
-        .concurrency_limit(max_inflight)
+        // Shed at the shared limit; the timeout counts only admitted work.
         .load_shed()
+        .layer(tower::limit::GlobalConcurrencyLimitLayer::new(max_inflight))
+        .timeout(Duration::from_secs(30))
         .layer(tower_http::limit::RequestBodyLimitLayer::new(1024 * 1024));
 
     let web_router = crate::web::build_web_router();
 
     let api_router = Router::new()
         .route("/health", get(health))
+        .route("/ready", get(ready))
+        .route("/metrics", get(metrics))
         .route("/ws", get(crate::gateway::websocket::ws_handler))
         .route("/webirc", get(crate::gateway::websocket::ws_handler))
         // JSON-framed WebSocket for game clients (Minecraft, Unity, etc.).
@@ -174,13 +185,37 @@ fn build_cors_layer() -> CorsLayer {
 }
 
 async fn health() -> impl IntoResponse {
-    let uptime = START_TIME.get().map(|t| t.elapsed().as_secs()).unwrap_or(0);
+    let kv = crate::gateway::kv::get().map(|kv| kv.as_ref());
+    Json(health_body(kv))
+}
 
-    Json(serde_json::json!({
+fn health_body(kv: Option<&jedi::state::kv::KvCache>) -> serde_json::Value {
+    serde_json::json!({
         "status": "ok",
         "version": env!("CARGO_PKG_VERSION"),
-        "uptime_seconds": uptime,
-    }))
+        "uptime_seconds": uptime().as_secs(),
+        "blocklist": crate::gateway::firewall::health(),
+        "kv_l2": jedi::state::kv::health_detail(kv),
+    })
+}
+
+fn uptime() -> Duration {
+    START_TIME.get().map(|t| t.elapsed()).unwrap_or_default()
+}
+
+async fn ready() -> StatusCode {
+    if crate::gateway::firewall::ready(uptime()) {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    }
+}
+
+async fn metrics() -> impl IntoResponse {
+    (
+        [(header::CONTENT_TYPE, "text/plain; version=0.0.4")],
+        crate::gateway::firewall::metrics() + &crate::auth::jwt::metrics(),
+    )
 }
 
 fn tuned_listener(addr: SocketAddr) -> Result<TcpListener> {
@@ -262,6 +297,21 @@ mod tests {
         assert_eq!(json["status"], "ok");
         assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
         assert!(json["uptime_seconds"].is_number());
+        assert!(json.get("kv_l2").is_some());
+    }
+
+    #[tokio::test]
+    async fn a_valkey_outage_shows_in_health() {
+        use jedi::state::kv::{KvCache, KvCacheConfig, connect_valkey_pool};
+
+        let pool = connect_valkey_pool("redis://127.0.0.1:1", 1).await.unwrap();
+        let config = KvCacheConfig {
+            l2_enabled: true,
+            ..KvCacheConfig::from_env()
+        };
+        let body = health_body(Some(&KvCache::new(config, Some(pool))));
+        assert_eq!(body["status"], "ok");
+        assert_eq!(body["kv_l2"], false);
     }
 
     #[tokio::test]
@@ -349,6 +399,119 @@ mod tests {
         unsafe {
             std::env::remove_var("CORS_EXTRA_ORIGINS");
         }
+    }
+
+    const CHAT_ROUTES: [&str; 4] = ["/ws", "/webirc", "/minechat", "/gamechat"];
+
+    /// Runs `check` against the real router with a token it accepts.
+    async fn with_gateway<F: std::future::Future<Output = ()>>(
+        check: impl FnOnce(SocketAddr, String) -> F,
+    ) {
+        const SECRET: &str = "kbve-jwt-secret-for-tests";
+        std::env::set_var("JWT_SECRET", SECRET);
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        let token = jsonwebtoken::encode(
+            &jsonwebtoken::Header::default(),
+            &serde_json::json!({
+                "sub": "user-1",
+                "aud": crate::auth::jwt::SUPABASE_AUDIENCE,
+                "kbve_username": "fudster",
+                "iat": now,
+                "exp": now + 3600,
+            }),
+            &jsonwebtoken::EncodingKey::from_secret(SECRET.as_bytes()).unwrap(),
+        )
+        .unwrap();
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = tokio::spawn(async move { axum::serve(listener, router()).await });
+        check(addr, token).await;
+        server.abort();
+        std::env::remove_var("JWT_SECRET");
+    }
+
+    /// The status of an upgrade, and the subprotocol the server chose.
+    async fn upgrade(
+        addr: SocketAddr,
+        route: &str,
+        query: &str,
+        header: Option<(HeaderName, String)>,
+    ) -> (StatusCode, Option<String>) {
+        use tokio_tungstenite::tungstenite::{Error, client::IntoClientRequest};
+
+        let mut req = format!("ws://{addr}{route}?game=psx{query}")
+            .into_client_request()
+            .unwrap();
+        if let Some((name, value)) = header {
+            req.headers_mut().insert(name, value.parse().unwrap());
+        }
+        match tokio_tungstenite::connect_async(req).await {
+            Ok((_, res)) => {
+                let chosen = res.headers().get(header::SEC_WEBSOCKET_PROTOCOL);
+                let chosen = chosen.map(|v| v.to_str().unwrap().to_string());
+                (res.status(), chosen)
+            }
+            Err(Error::Http(res)) => (res.status(), None),
+            Err(e) => panic!("{route}: {e}"),
+        }
+    }
+
+    #[tokio::test]
+    #[serial_test::serial(jwt_env)]
+    async fn every_chat_route_takes_the_token_as_a_subprotocol() {
+        with_gateway(|addr, token| async move {
+            for route in CHAT_ROUTES {
+                let offer =
+                    |t: &str| Some((header::SEC_WEBSOCKET_PROTOCOL, format!("kbve.chat, {t}")));
+                let (status, chosen) = upgrade(addr, route, "", offer(&token)).await;
+                assert_eq!(status, StatusCode::SWITCHING_PROTOCOLS, "{route}");
+                assert_eq!(chosen.as_deref(), Some("kbve.chat"), "{route}");
+
+                let (status, _) = upgrade(addr, route, "", offer("not.a.jwt")).await;
+                assert_eq!(status, StatusCode::UNAUTHORIZED, "{route}");
+                let (status, _) = upgrade(addr, route, "", None).await;
+                assert_eq!(status, StatusCode::UNAUTHORIZED, "{route}");
+            }
+        })
+        .await;
+    }
+
+    #[tokio::test]
+    #[serial_test::serial(jwt_env)]
+    async fn every_chat_route_takes_the_token_as_a_header() {
+        with_gateway(|addr, token| async move {
+            for route in CHAT_ROUTES {
+                let bearer = Some((header::AUTHORIZATION, format!("Bearer {token}")));
+                let (status, chosen) = upgrade(addr, route, "", bearer).await;
+                assert_eq!(status, StatusCode::SWITCHING_PROTOCOLS, "{route}");
+                assert_eq!(chosen, None, "{route}");
+            }
+        })
+        .await;
+    }
+
+    /// Installed clients still sign in this way; the cut-over turns this into a refusal.
+    #[tokio::test]
+    #[serial_test::serial(jwt_env)]
+    async fn every_chat_route_still_takes_the_token_in_the_url_and_counts_it() {
+        fn counted(route: &str) -> u64 {
+            let name = format!("irc_gateway_url_token_requests_total{{route=\"{route}\"}} ");
+            let all = crate::auth::jwt::metrics();
+            let line = all.lines().find_map(|l| l.strip_prefix(&name));
+            line.expect(route).parse().unwrap()
+        }
+        with_gateway(|addr, token| async move {
+            for route in CHAT_ROUTES {
+                let before = counted(route);
+                let (status, _) = upgrade(addr, route, &format!("&token={token}"), None).await;
+                assert_eq!(status, StatusCode::SWITCHING_PROTOCOLS, "{route}");
+                assert!(counted(route) > before, "{route}");
+            }
+        })
+        .await;
     }
 
     fn headers_with_origin(raw: &str) -> header::HeaderMap {

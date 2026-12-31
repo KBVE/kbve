@@ -1,0 +1,7 @@
+Zstandard 1.5.7, https://github.com/facebook/zstd
+
+Upstream offers zstd under either the BSD license or the GPLv2, at the
+recipient's choice. It is included here under the BSD license, in LICENSE
+beside this file. The source headers name both; the GPLv2 text (upstream's
+COPYING) is not included. The plugin's own code is MIT, in LICENSE at the
+plugin root.

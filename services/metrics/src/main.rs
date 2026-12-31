@@ -1,14 +1,23 @@
+mod advisor;
 mod auth;
+mod backups;
 mod config;
 mod error;
+mod joblog;
+mod mask;
+mod queue;
+mod redact;
 mod rest;
+mod schedules;
+mod standing;
 mod state;
 mod telemetry;
+mod triage;
 
 use std::sync::Arc;
 
 use axum::http::{HeaderValue, Method, header};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::oneshot;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::trace::TraceLayer;
@@ -16,6 +25,7 @@ use tracing_subscriber::EnvFilter;
 
 use crate::auth::StaffAuth;
 use crate::config::Config;
+use crate::queue::queue;
 use crate::state::{AppState, Sinks, spawn_flusher};
 
 fn origin_allowed(allowed: &[String], origin: &str) -> bool {
@@ -57,7 +67,11 @@ fn cors_layer(cfg: &Config) -> CorsLayer {
 async fn main() -> anyhow::Result<()> {
     let _ = dotenvy::dotenv();
     tracing_subscriber::fmt()
-        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "met=info".into()))
+        .with_env_filter(
+            EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| EnvFilter::new("met=info"))
+                .add_directive(jedi::jwks::HS256_LOG.parse().expect("a log directive")),
+        )
         .json()
         .init();
 
@@ -65,13 +79,22 @@ async fn main() -> anyhow::Result<()> {
     let ch = jedi::state::sidecar::ClickHouseConfig::from_env();
     tracing::info!(database = %ch.database, url = %ch.url, "clickhouse configured");
 
+    match std::env::args().nth(1).as_deref() {
+        None => {}
+        Some("triage") => return triage::run(&cfg, &ch).await,
+        Some("advisor") => return advisor::run(&ch).await,
+        Some(other) => {
+            anyhow::bail!("unknown subcommand {other:?}; expected none, `triage` or `advisor`")
+        }
+    }
+
     let auth = StaffAuth::from_env();
     tracing::info!(read_api = auth.is_some(), "staff read api");
 
     // One queue and one flusher per lens; see Sinks.
-    let (errors_tx, errors_rx) = mpsc::channel(cfg.channel_capacity);
-    let (perf_tx, perf_rx) = mpsc::channel(cfg.channel_capacity);
-    let (events_tx, events_rx) = mpsc::channel(cfg.channel_capacity);
+    let (errors_tx, errors_rx) = queue(cfg.channel_capacity, cfg.queue_max_bytes);
+    let (perf_tx, perf_rx) = queue(cfg.channel_capacity, cfg.queue_max_bytes);
+    let (events_tx, events_rx) = queue(cfg.channel_capacity, cfg.queue_max_bytes);
     let max_body = cfg.max_body_bytes;
     let metrics_port = cfg.metrics_port;
     let cors = cors_layer(&cfg);

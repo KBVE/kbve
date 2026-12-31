@@ -1701,6 +1701,12 @@ class TurnContract(unittest.TestCase):
         code, s = self.turn(self.answer({"summary": "x", "done": True}))
         self.assertEqual((code, s["state"]), (0, "done"))
 
+    def test_a_turn_prepares_its_worktree_hook_before_launch(self):
+        with mock.patch.object(harness, "ensure_husky_pre_push") as ensure:
+            code, _ = self.turn(self.answer({"summary": "x", "done": True}))
+        self.assertEqual(code, 0)
+        ensure.assert_called_once_with(self.tmp)
+
     def test_an_answer_without_done_fails(self):
         code, s = self.turn(self.answer({"summary": "x"}))
         self.assertEqual((code, s["state"]), (1, "failed"))
@@ -2674,6 +2680,83 @@ class TurnLedger(unittest.TestCase):
         with mock.patch.object(harness, "stream", return_value={"exit": 1}):
             row = self.turn("c1", turns=1, reported_usd=0.4)
         self.assertEqual((row["lost"], row["session"]), (True, "c1"))
+
+
+@unittest.skipUnless(os.name != "nt" and shutil.which("git") and shutil.which("sh"), "needs Unix git and sh")
+class AgentWorktreeHook(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.tree = self.root / "tree"
+        self.remote = self.root / "remote.git"
+        self.tree.mkdir()
+        self.env = {
+            **os.environ,
+            "GIT_CONFIG_GLOBAL": os.devnull,
+            "GIT_CONFIG_SYSTEM": os.devnull,
+            "KBVE_AGENT_ROLE": "worker",
+        }
+        self.env.pop("HUSKY", None)
+        self.git("init", "-q")
+        self.git("config", "user.name", "Test")
+        self.git("config", "user.email", "test@example.invalid")
+        self.git("config", "core.hooksPath", ".husky/_")
+        self.git("commit", "-q", "--allow-empty", "-m", "initial")
+        subprocess.run(["git", "init", "--bare", "-q", str(self.remote)], check=True, env=self.env)
+        self.git("remote", "add", "origin", str(self.remote))
+        (self.tree / ".husky").mkdir()
+        (self.tree / "tools/hooks").mkdir(parents=True)
+        (self.tree / ".husky/pre-push").write_text(
+            '#!/bin/sh\nexec sh tools/hooks/pre-push "$@"\n'
+        )
+        (self.tree / "tools/hooks/pre-push").write_text(
+            '#!/bin/sh\nwhile read -r local sha remote old; do\n'
+            '  [ "$remote" = refs/heads/dev ] && exit 1\n'
+            'done\nexit 0\n'
+        )
+
+    def git(self, *args, check=True):
+        return subprocess.run(
+            ["git", *args], cwd=self.tree, env=self.env,
+            capture_output=True, text=True, check=check,
+        )
+
+    def ensure(self):
+        with mock.patch.dict(os.environ, self.env, clear=True):
+            harness.ensure_husky_pre_push(self.tree)
+
+    def test_missing_stub_runs_guard_on_real_pushes(self):
+        self.ensure()
+        hook = self.tree / ".husky/_/pre-push"
+        self.assertTrue(hook.is_file())
+        self.assertTrue(os.access(hook, os.X_OK))
+        self.assertNotEqual(self.git("push", "origin", "HEAD:refs/heads/dev", check=False).returncode, 0)
+        self.assertEqual(self.git("push", "origin", "HEAD:refs/heads/worker-test", check=False).returncode, 0)
+
+    def test_existing_or_custom_hook_is_not_overwritten(self):
+        hook = self.tree / ".husky/_/pre-push"
+        hook.parent.mkdir()
+        hook.write_text("existing hook\n")
+        self.ensure()
+        self.assertEqual(hook.read_text(), "existing hook\n")
+        hook.unlink()
+        self.git("config", "core.hooksPath", "custom-hooks")
+        self.ensure()
+        self.assertFalse(hook.exists())
+        self.assertFalse((self.tree / "custom-hooks/pre-push").exists())
+
+    def test_does_nothing_before_guard_is_available(self):
+        (self.tree / "tools/hooks/pre-push").unlink()
+        self.ensure()
+        self.assertFalse((self.tree / ".husky/_/pre-push").exists())
+
+    def test_does_not_create_a_hook_outside_the_worktree(self):
+        outside = self.root / "outside"
+        outside.mkdir()
+        (self.tree / ".husky/_").symlink_to(outside, target_is_directory=True)
+        self.ensure()
+        self.assertFalse((outside / "pre-push").exists())
 
 
 class AgentEnv(unittest.TestCase):

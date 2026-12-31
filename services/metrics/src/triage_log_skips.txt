@@ -1,0 +1,57 @@
+# Pod-log error lines met triage counts into a tracking issue instead of opening a new one:
+# upstream bugs already traced. One per line, tab separated:
+#   namespace    * is any
+#   message      a substring of the masked message (digits read as N, long ids as <id>); * is any
+#   error        the whole masked error (paths read as <path>); - is none. Only talos and cnpg-system
+#                lines (metadata.error) and Longhorn CSI lines (the gRPC error that ends them) carry one
+#   #issue       one open issue per cause, where the count lands as a note when it doubles
+# The error is matched whole, so the same line with another cause is still filed. Use * as the
+# message only for an error that is harmless whichever call meets it.
+# Take a line out in the change that ships the upstream fix.
+
+# The container or sandbox was already deleted: kubelet's pod_container_deletor deletes one twice under
+# CI churn, its garbage collection removes a sandbox between list and status, and containerd retries
+# a delete that went through. Quieter upstream: https://github.com/containerd/containerd/pull/14422
+talos	*	rpc error: code = NotFound desc = an error occurred when try to find container "<id>": not found	#396
+talos	*	rpc error: code = NotFound desc = an error occurred when try to find sandbox: not found	#396
+talos	failed to delete task	rpc error: code = NotFound desc = container not created: not found	#396
+# kubelet's garbage collection and its pod_container_deletor remove one dead container at the same moment;
+# containerd refuses the second while the first finishes: https://github.com/kubernetes/kubernetes/issues/131275
+# A few a week under CI churn; the same container every minute is a removal that hangs, not this.
+talos	RemoveContainer for "<id>" failed	rpc error: code = Unknown desc = failed to set removing state for container "<id>": container is already in removing state	#556
+# containerd 2.3 polls every shim each second for CPU stats; one exiting under the poll answers
+# "ttrpc: closed", or its cgroup is gone. Fix open upstream: https://github.com/containerd/containerd/pull/14422
+talos	collecting metrics for <id>	ttrpc: closed	#391
+talos	collecting metrics for <id>	read <path>: no such device	#391
+# containerd stops waiting on a shim busy tearing a container down, and ttrpc logs the late reply.
+# Fixed in containerd 2.4.3, not in 2.3.9: https://github.com/containerd/containerd/issues/14379
+talos	ttrpc: received message on inactive stream	-	#392
+# containerd closes a container's shim connection once its task is deleted; a reply still in flight
+# hits the closed socket: https://github.com/containerd/ttrpc/blob/main/server.go, no upstream issue yet.
+talos	failed sending message on channel" error="write unix /run/containerd/s/<id>>@: write: broken pipe	-	#400
+# The same close seen from containerd's side: its connection to the shim ends as a reply arrives.
+talos	ttrpc: failed to handle message	context canceled	#408
+# containerd walks a running container's writable layer and a file disappears under it. Fixed in
+# https://github.com/containerd/continuity/pull/335, not in containerd 2.3.9 or 2.4.4.
+talos	Failed to get usage for snapshot "<id>"	lstat <path>: no such file or directory	#407
+talos	Failed to get usage for snapshot "<id>"	readdirent <path>: no such file or directory	#407
+# A slow delete, seen from containerd's exit handler and its retry: the shim answers later than
+# containerd waits. Likely disk load, not proven; the trace is on the issue.
+talos	failed to handle container TaskExit event container_id:	failed to stop container: failed to delete task: context deadline exceeded	#406
+talos	Failed to handle backOff event container_id:	failed to handle container TaskExit event: failed to load task for container: context deadline exceeded	#406
+# Longhorn engine graceful shutdown when a RWO volume detaches after a CI job.
+longhorn-system	Error reading from wire	-	#397
+longhorn-system	Connection close complete	-	#397
+# Barman retention deletes a Backup whose base backup expired, and the operator reports the delete
+# event's missing object as an error: https://github.com/cloudnative-pg/cloudnative-pg/issues/10851
+cnpg-system	Reconciler error	terminal error: Backup.postgresql.cnpg.io "supabase-cluster-backup-N" not found	#413
+# The operator registers a plugin again at each resync of its Service, about every 9.5h, which closes the
+# connection pool under a Cluster reconcile still dialling it: https://github.com/cloudnative-pg/cloudnative-pg/issues/11816
+cnpg-system	Error while connecting to plugin (logical)	while querying plugin identity: rpc error: code = Canceled desc = context canceled	#450
+# An Envoy GET the client reset within a second, before any reply: a tab closed or a load cancelled.
+# triage.rs gives every such line one signature; a slow reset, a write or an upstream flag is filed.
+*	envoy: a GET the client reset before any reply	-	#459
+# kubelet's volume stats poll is not ordered against pod teardown: it asks for a path unmounted
+# milliseconds before. No upstream issue found: pkg/kubelet/server/stats/volume_stat_calculator.go. A volume
+# missing under a running pod repeats every minute, so a count in the hundreds is not this.
+longhorn-system	NodeGetVolumeStats: req:	rpc error: code = NotFound desc = volume pv<id> is not mounted on path <path>	#412

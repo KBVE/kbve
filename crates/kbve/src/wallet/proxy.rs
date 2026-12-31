@@ -1,8 +1,9 @@
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{NullableTs, Ts};
 use diesel::QueryableByName;
 use diesel::sql_query;
 use diesel::sql_types::{BigInt, Bool, Jsonb, Nullable, Text, Timestamptz};
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::client::{WalletClient, set_user_claims};
@@ -17,8 +18,8 @@ struct BalanceRowDb {
     credits: i64,
     #[diesel(sql_type = BigInt)]
     khash: i64,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -35,12 +36,12 @@ struct CouponSummaryDb {
     reward_payload: serde_json::Value,
     #[diesel(sql_type = Text)]
     status: String,
-    #[diesel(sql_type = Timestamptz)]
-    granted_at: DateTime<Utc>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    expires_at: Option<DateTime<Utc>>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    redeemed_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    granted_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    expires_at: Option<Timestamp>,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    redeemed_at: Option<Timestamp>,
 }
 
 #[derive(QueryableByName)]

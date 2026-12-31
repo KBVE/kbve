@@ -22,9 +22,11 @@ async fn main() -> anyhow::Result<()> {
 
     tracing_subscriber::registry()
         .with(
-            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
-                format!("{}=info,tower_http=debug", env!("CARGO_CRATE_NAME")).into()
-            }),
+            tracing_subscriber::EnvFilter::try_from_default_env()
+                .unwrap_or_else(|_| {
+                    format!("{}=info,tower_http=debug", env!("CARGO_CRATE_NAME")).into()
+                })
+                .add_directive(jedi::jwks::HS256_LOG.parse().expect("a log directive")),
         )
         .with(tracing_subscriber::fmt::layer())
         .init();
@@ -36,18 +38,7 @@ async fn main() -> anyhow::Result<()> {
     }
 
     gateway::history::spawn_listeners();
-    gateway::filter::spawn_blocklist_refresher();
-    gateway::wowchat::spawn();
-
-    // Drop idle anti-spam buckets every minute so memory stays bounded.
-    tokio::spawn(async {
-        let mut tick = tokio::time::interval(std::time::Duration::from_secs(60));
-        loop {
-            tick.tick().await;
-            gateway::ratelimit::prune(std::time::Duration::from_secs(300));
-            gateway::filter::prune(std::time::Duration::from_secs(300));
-        }
-    });
+    gateway::firewall::spawn_refresher();
 
     let http = tokio::spawn(transport::https::serve());
     let irc = tokio::spawn(gateway::irc::serve());

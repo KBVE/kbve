@@ -5,7 +5,7 @@ use tokio::net::{TcpListener, TcpStream};
 use tracing::{info, warn};
 
 use crate::auth::jwt;
-use crate::gateway::ergo;
+use crate::gateway::{ergo, sasl, websocket};
 
 /// Serve IRC passthrough on a TCP port
 pub async fn serve() -> Result<()> {
@@ -68,7 +68,9 @@ async fn handle_irc_client(client: TcpStream, peer: SocketAddr) -> Result<()> {
         Some(n) => n,
         None => {
             writer
-                .write_all(b":irc-gateway NOTICE * :No provider username configured. Set one on your OAuth provider before joining IRC.\r\n")
+                .write_all(
+                    format!(":irc-gateway NOTICE * :{}\r\n", websocket::NO_USERNAME_MSG).as_bytes(),
+                )
                 .await?;
             return Ok(());
         }
@@ -77,18 +79,38 @@ async fn handle_irc_client(client: TcpStream, peer: SocketAddr) -> Result<()> {
     info!(peer = %peer, user = %username, "IRC client authenticated");
 
     // Connect to Ergo
-    let mut ergo = ergo::connect_irc().await?;
+    let (ergo_read, mut ergo_write) = ergo::connect_irc().await?.into_split();
+    let mut ergo_read = BufReader::new(ergo_read);
 
-    // Send NICK and USER to Ergo on behalf of the authenticated client
-    let nick_cmd = format!("NICK {username}\r\n");
-    let user_cmd = format!("USER {username} 0 * :{username}\r\n");
-    ergo.write_all(nick_cmd.as_bytes()).await?;
-    ergo.write_all(user_cmd.as_bytes()).await?;
+    let token = sasl::key().and_then(|k| sasl::token(&k, &username));
+    sasl::register(
+        &mut ergo_read,
+        &mut ergo_write,
+        &username,
+        &username,
+        token.as_deref(),
+    )
+    .await?;
 
-    // Bidirectional proxy using owned halves
+    loop {
+        line.clear();
+        if ergo_read.read_line(&mut line).await? == 0 {
+            return Ok(());
+        }
+        if ergo::nick_in_use(&line) {
+            warn!(peer = %peer, user = %username, "account nick is held; closing");
+            let notice = format!(":irc-gateway NOTICE * :{}\r\n", ergo::NAME_HELD_MSG);
+            writer.write_all(notice.as_bytes()).await?;
+            tokio::time::sleep(ergo::NAME_HELD_PAUSE).await;
+            return Ok(());
+        }
+        writer.write_all(line.as_bytes()).await?;
+        if ergo::command(&line) == "001" {
+            break;
+        }
+    }
+
     let mut client_read = buf_reader;
-    let (mut ergo_read, mut ergo_write) = ergo.into_split();
-
     let c2e = tokio::io::copy(&mut client_read, &mut ergo_write);
     let e2c = tokio::io::copy(&mut ergo_read, &mut writer);
 

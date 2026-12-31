@@ -1,0 +1,36 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+# The .uplugin's own Plugins array, less the engine's plugins.
+dependsOn:
+    - 'KBVESQLite'
+    - 'kbve-proto'
+
+tasks:
+    # Rewrites every module's Generated/ from schemas/proto.
+    generate:
+        command: 'cargo run -q -p protoc-gen-kbve-ue -- tools/protoc-gen-kbve-ue/config unreal/KBVERegistry/Source'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/tools/protoc-gen-kbve-ue/src/**/*'
+            - '/tools/protoc-gen-kbve-ue/config/*.json'
+            - '/crates/kbve-proto/src/descriptor.binpb'
+        outputs:
+            - 'Source/*/*/Generated/*'
+
+    # The same run, writing nothing, failing where the committed files differ.
+    generate-check:
+        command: 'cargo run -q -p protoc-gen-kbve-ue -- tools/protoc-gen-kbve-ue/config unreal/KBVERegistry/Source --check'
+        toolchains: ['rust']
+        options:
+            runFromWorkspaceRoot: true
+        inputs:
+            - '/tools/protoc-gen-kbve-ue/src/**/*'
+            - '/tools/protoc-gen-kbve-ue/config/*.json'
+            - '/crates/kbve-proto/src/descriptor.binpb'
+            - 'Source/*/*/Generated/*'

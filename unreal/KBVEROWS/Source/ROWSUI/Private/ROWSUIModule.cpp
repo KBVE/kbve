@@ -1,0 +1,3 @@
+#include "ROWSUIModule.h"
+
+IMPLEMENT_MODULE(FROWSUIModule, ROWSUI)

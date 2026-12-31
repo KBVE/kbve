@@ -1,0 +1,39 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+layer: 'library'
+language: 'unknown'
+tags: ['unreal']
+
+dependsOn:
+    - 'unr'
+
+env:
+    UE_SUPPORTED_PLATFORMS: 'Mac,Win64,Linux'
+
+tasks:
+    build:
+        deps: ['~:sync-unr']
+
+    # Only the binary is produced; the header is committed in crates/unr and
+    # held to the source there by unr:bindgen-check.
+    sync-unr:
+        script: >-
+            cargo build -p unr --release &&
+            mkdir -p unreal/KBVEUnr/ThirdParty/unr/lib/Mac &&
+            cp crates/unr/include/unr.h
+            unreal/KBVEUnr/ThirdParty/unr/include/unr.h &&
+            cp dist/target/release/libunr.a
+            unreal/KBVEUnr/ThirdParty/unr/lib/Mac/libunr.a
+        toolchains: ['rust']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+
+    # Needs `rustup target add x86_64-pc-windows-msvc x86_64-unknown-linux-gnu`.
+    sync-unr-cross:
+        script: 'sh unreal/KBVEUnr/sync-cross.sh'
+        toolchains: ['rust']
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true

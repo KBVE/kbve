@@ -1,0 +1,35 @@
+#pragma once
+
+#include "/Engine/Public/Platform.ush"
+
+#ifndef KBVE_PI
+#define KBVE_PI 3.14159265359f
+#endif
+
+// FKBVEPostViewParameters: the output pixel's place in the input texture, and the view it must stay inside.
+float2 SvPositionToUVScale;
+float2 SvPositionToUVBias;
+float2 UVMin;
+float2 UVMax;
+float2 TexelSize;
+
+float2 KBVEInputUV(float4 SvPosition)
+{
+	return SvPosition.xy * SvPositionToUVScale + SvPositionToUVBias;
+}
+
+float3 KBVESampleInView(Texture2D Tex, SamplerState Samp, float2 UV)
+{
+	return Tex.SampleLevel(Samp, clamp(UV, UVMin, UVMax), 0).rgb;
+}
+
+float KBVELuma(float3 Color)
+{
+	return dot(Color, float3(0.299f, 0.587f, 0.114f));
+}
+
+float3 KBVEAdjustSaturation(float3 Color, float Saturation)
+{
+	float L = KBVELuma(Color);
+	return max(lerp(L.xxx, Color, Saturation), 0.0f);
+}

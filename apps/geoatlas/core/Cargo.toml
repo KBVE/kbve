@@ -1,0 +1,28 @@
+[package]
+name = "geoatlas-core"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "GeoAtlas without an engine: the Houston road map, offers read off the screen, what they are worth, and the shift."
+publish = false
+
+[features]
+# Makes the map files; the app never needs it.
+bake = ["dep:osmpbf"]
+
+[[bin]]
+name = "bake"
+required-features = ["bake"]
+
+[dependencies]
+earcut = "0.4.5"
+embeddb = { path = "../../../crates/embeddb", default-features = false }
+osmpbf = { version = "0.3.8", optional = true }
+regex.workspace = true
+serde = { workspace = true, features = ["derive"] }
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

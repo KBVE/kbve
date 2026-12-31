@@ -18,6 +18,7 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["default", "env-filter"] }
 uuid = { workspace = true, features = ["v4", "v5"] }
 kbve = { path = "../../crates/kbve", default-features = false, features = ["wallet"] }
+kbve-proto = { path = "../../crates/kbve-proto" }
 tokio-stream = { workspace = true }
 dashmap = { workspace = true }
 # Used by /fc/* persistent endpoint proxy (Phase 2d) to reverse-proxy

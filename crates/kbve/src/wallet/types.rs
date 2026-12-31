@@ -4,11 +4,11 @@
 //! passed as TEXT bind params and cast server-side
 //! (`$N::wallet.currency_kind`). Keep these in sync with the SQL schema.
 
-use chrono::{DateTime, Utc};
 use diesel::deserialize::{self, FromSql};
 use diesel::pg::{Pg, PgValue};
 use diesel::serialize::{self, IsNull, Output, ToSql};
 use diesel::sql_types::Text;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::io::Write;
 use uuid::Uuid;
@@ -182,7 +182,7 @@ pub struct BalanceRow {
     pub account_id: Uuid,
     pub credits: i64,
     pub khash: i64,
-    pub updated_at: DateTime<Utc>,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -193,9 +193,9 @@ pub struct CouponSummary {
     pub reward_kind: RewardKind,
     pub reward_payload: serde_json::Value,
     pub status: CouponStatus,
-    pub granted_at: DateTime<Utc>,
-    pub expires_at: Option<DateTime<Utc>>,
-    pub redeemed_at: Option<DateTime<Utc>>,
+    pub granted_at: Timestamp,
+    pub expires_at: Option<Timestamp>,
+    pub redeemed_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -232,8 +232,8 @@ pub struct MarketListingRow {
     pub buy_now_price: Option<i64>,
     pub min_bid: Option<i64>,
     pub current_bid: Option<i64>,
-    pub expires_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
+    pub created_at: Timestamp,
 }
 
 /// Detail view including up to 50 most recent bids as a JSONB array.
@@ -249,10 +249,10 @@ pub struct MarketListingDetail {
     pub current_bid: Option<i64>,
     pub current_bid_id: Option<i64>,
     pub listing_status: ListingStatus,
-    pub expires_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
-    pub settled_at: Option<DateTime<Utc>>,
+    pub expires_at: Timestamp,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    pub settled_at: Option<Timestamp>,
     pub bids: serde_json::Value,
 }
 
@@ -269,9 +269,9 @@ pub struct MarketMyListingRow {
     pub current_bid_account: Option<Uuid>,
     pub buyer_account: Option<Uuid>,
     pub listing_status: ListingStatus,
-    pub expires_at: DateTime<Utc>,
-    pub created_at: DateTime<Utc>,
-    pub settled_at: Option<DateTime<Utc>>,
+    pub expires_at: Timestamp,
+    pub created_at: Timestamp,
+    pub settled_at: Option<Timestamp>,
 }
 
 /// Bidder-scoped bid row. Authenticated only.
@@ -281,8 +281,8 @@ pub struct MarketMyBidRow {
     pub listing_id: i64,
     pub amount: i64,
     pub bid_status: BidStatus,
-    pub placed_at: DateTime<Utc>,
-    pub settled_at: Option<DateTime<Utc>>,
+    pub placed_at: Timestamp,
+    pub settled_at: Option<Timestamp>,
     pub escrow_ledger_id: i64,
     pub refund_ledger_id: Option<i64>,
 }
@@ -295,7 +295,7 @@ pub struct MarketCreateListingRequest {
     pub qty: Option<i64>,
     pub buy_now_price: Option<i64>,
     pub min_bid: Option<i64>,
-    pub expires_at: DateTime<Utc>,
+    pub expires_at: Timestamp,
     pub idempotency_key: Uuid,
 }
 
@@ -334,7 +334,7 @@ pub struct StoreProductRow {
     pub fulfillment: String,
     pub asset_ref: serde_json::Value,
     pub variant_count: i64,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// A concrete purchasable SKU. Matches a `variants[]` element from
@@ -394,8 +394,8 @@ pub struct StoreOrderRow {
     pub credits_amount: i64,
     pub status: String,
     pub tracking: serde_json::Value,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 /// Staff order row — adds account + shipping address.
@@ -410,8 +410,15 @@ pub struct StoreOrderStaffRow {
     pub status: String,
     pub shipping_address: serde_json::Value,
     pub tracking: serde_json::Value,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+}
+
+/// What a buy costs: the total charged, and in what.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StoreTotal {
+    pub total: i64,
+    pub currency: CurrencyKind,
 }
 
 /// Physical/both purchase payload.
@@ -421,6 +428,8 @@ pub struct StoreBuyPhysical {
     pub qty: i64,
     pub shipping_address: serde_json::Value,
     pub idempotency_key: Uuid,
+    /// As shown to the buyer; a new order without it is refused.
+    pub expected: Option<StoreTotal>,
 }
 
 /// Staff order-advance payload.
@@ -439,7 +448,7 @@ pub struct StoreEntitlementRow {
     pub slug: String,
     pub product_id: Uuid,
     pub title: Option<String>,
-    pub granted_at: DateTime<Utc>,
+    pub granted_at: Timestamp,
 }
 
 /// Caller-scoped digital receipt. Matches `proxy_store_my_purchases_readonly`.
@@ -454,7 +463,7 @@ pub struct StorePurchaseRow {
     pub currency: CurrencyKind,
     pub result_kind: String,
     pub ledger_id: Option<i64>,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// Caller-owned inventory row. Matches `public.proxy_inventory_list_held`.
@@ -466,7 +475,7 @@ pub struct InventoryItemRow {
     pub qty: i64,
     pub nbt: serde_json::Value,
     pub state: String,
-    pub created_at: DateTime<Utc>,
+    pub created_at: Timestamp,
 }
 
 /// Write-side payload for `public.proxy_store_buy`.
@@ -474,6 +483,8 @@ pub struct InventoryItemRow {
 pub struct StoreBuyRequest {
     pub slug: String,
     pub idempotency_key: Uuid,
+    /// As shown to the buyer; a new purchase without it is refused.
+    pub expected: Option<StoreTotal>,
 }
 
 // ---------------------------------------------------------------------------
@@ -486,8 +497,8 @@ pub struct FirecrackerHoldRow {
     pub account_id: Uuid,
     pub amount: i64,
     pub watermark: i64,
-    pub created_at: DateTime<Utc>,
-    pub updated_at: DateTime<Utc>,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -557,8 +568,8 @@ pub struct FirecrackerDeploymentRow {
     pub mem_size_mib: i32,
     pub idle_ttl_secs: i32,
     pub spec: serde_json::Value,
-    pub created_at: DateTime<Utc>,
-    pub destroyed_at: Option<DateTime<Utc>>,
+    pub created_at: Timestamp,
+    pub destroyed_at: Option<Timestamp>,
     pub destroy_reason: Option<FirecrackerDestroyReason>,
     pub settled_ledger_id: Option<i64>,
     pub credits_spent: Option<i64>,
@@ -591,6 +602,6 @@ pub struct FirecrackerDeploymentStats {
     pub total_deployments: i64,
     pub live_deployments: i64,
     pub total_credits_spent: i64,
-    pub earliest_deployment_at: Option<DateTime<Utc>>,
-    pub latest_deployment_at: Option<DateTime<Utc>>,
+    pub earliest_deployment_at: Option<Timestamp>,
+    pub latest_deployment_at: Option<Timestamp>,
 }

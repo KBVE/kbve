@@ -1,0 +1,60 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# Disk a laptop loses to parallel sessions: backup branches from resyncs,
+# worktrees whose work has landed, the cargo target dir each one built in, and
+# the crate builds cargo superseded but never deletes. Only what holds nothing
+# origin/dev lacks, or what a build can make again, is touched. A pull request
+# is squash-merged, so what landed is read by subject, a trailing " (#N)" aside.
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    report:
+        command: 'bash tools/reclaim/reclaim.sh'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    status:
+        command: 'python3 tools/reclaim/status.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    sweep:
+        command: 'bash tools/reclaim/reclaim.sh --apply'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # `-- --apply` deletes; `-- install` runs that daily on this Mac.
+    targets:
+        command: 'python3 tools/reclaim/targets.py'
+        toolchain: 'system'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # reclaim.sh is parsed here, and run only on a repository test_landed.py makes: run on
+    # this checkout, even as a report, it reads worktrees and branches CI does not have.
+    # targets.py is tested on worktrees it makes, and imports claims.py of tools/agentic.
+    test:
+        script: >-
+            bash -n tools/reclaim/reclaim.sh &&
+            python3 -m py_compile tools/reclaim/superseded.py tools/reclaim/status.py &&
+            python3 -m unittest discover -s tools/reclaim -p 'test_*.py'
+        toolchains: ['system']
+        inputs:
+            - '**/*'
+            - '/tools/agentic/claims.py'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false

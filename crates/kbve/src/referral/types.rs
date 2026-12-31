@@ -1,8 +1,9 @@
 //! Result shapes returned by the referral client.
 
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{NullableTs, Ts};
 use diesel::QueryableByName;
 use diesel::sql_types::{BigInt, Bool, Text, Timestamptz};
+use jiff::Timestamp;
 use serde::Serialize;
 use uuid::Uuid;
 
@@ -90,20 +91,20 @@ pub struct UserTargetRow {
     pub is_default: bool,
     #[diesel(sql_type = Bool)]
     pub active: bool,
-    #[diesel(sql_type = Timestamptz)]
-    pub enabled_at: DateTime<Utc>,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub disabled_at: Option<DateTime<Utc>>,
-    #[diesel(sql_type = Timestamptz)]
-    pub updated_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub enabled_at: Timestamp,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub disabled_at: Option<Timestamp>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub updated_at: Timestamp,
     #[diesel(sql_type = BigInt)]
     pub clicks_total: i64,
     #[diesel(sql_type = BigInt)]
     pub clicks_credited: i64,
     #[diesel(sql_type = BigInt)]
     pub credits_total: i64,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub last_click_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub last_click_at: Option<Timestamp>,
 }
 
 /// Serializable mirror of UserTargetRow for the HTTP response.
@@ -114,13 +115,13 @@ pub struct UserTargetView {
     pub url: String,
     pub is_default: bool,
     pub active: bool,
-    pub enabled_at: DateTime<Utc>,
-    pub disabled_at: Option<DateTime<Utc>>,
-    pub updated_at: DateTime<Utc>,
+    pub enabled_at: Timestamp,
+    pub disabled_at: Option<Timestamp>,
+    pub updated_at: Timestamp,
     pub clicks_total: i64,
     pub clicks_credited: i64,
     pub credits_total: i64,
-    pub last_click_at: Option<DateTime<Utc>>,
+    pub last_click_at: Option<Timestamp>,
 }
 
 impl From<UserTargetRow> for UserTargetView {
@@ -157,14 +158,14 @@ pub struct UserTargetMutationRow {
     pub is_default: bool,
     #[diesel(sql_type = Bool)]
     pub active: bool,
-    #[diesel(sql_type = Timestamptz)]
-    pub enabled_at: DateTime<Utc>,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub disabled_at: Option<DateTime<Utc>>,
-    #[diesel(sql_type = Timestamptz)]
-    pub updated_at: DateTime<Utc>,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub demoted_updated_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub enabled_at: Timestamp,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub disabled_at: Option<Timestamp>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub updated_at: Timestamp,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub demoted_updated_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -173,10 +174,10 @@ pub struct UserTargetMutation {
     pub demoted_target_slug: Option<String>,
     pub is_default: bool,
     pub active: bool,
-    pub enabled_at: DateTime<Utc>,
-    pub disabled_at: Option<DateTime<Utc>>,
-    pub updated_at: DateTime<Utc>,
-    pub demoted_updated_at: Option<DateTime<Utc>>,
+    pub enabled_at: Timestamp,
+    pub disabled_at: Option<Timestamp>,
+    pub updated_at: Timestamp,
+    pub demoted_updated_at: Option<Timestamp>,
 }
 
 impl From<UserTargetMutationRow> for UserTargetMutation {
@@ -208,14 +209,14 @@ pub struct DisableTargetRow {
     pub is_default: bool,
     #[diesel(sql_type = Bool)]
     pub active: bool,
-    #[diesel(sql_type = Timestamptz)]
-    pub enabled_at: DateTime<Utc>,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub disabled_at: Option<DateTime<Utc>>,
-    #[diesel(sql_type = Timestamptz)]
-    pub updated_at: DateTime<Utc>,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub promoted_updated_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub enabled_at: Timestamp,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub disabled_at: Option<Timestamp>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    pub updated_at: Timestamp,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub promoted_updated_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -224,10 +225,10 @@ pub struct DisableTargetOutcome {
     pub promoted_target_slug: Option<String>,
     pub is_default: bool,
     pub active: bool,
-    pub enabled_at: DateTime<Utc>,
-    pub disabled_at: Option<DateTime<Utc>>,
-    pub updated_at: DateTime<Utc>,
-    pub promoted_updated_at: Option<DateTime<Utc>>,
+    pub enabled_at: Timestamp,
+    pub disabled_at: Option<Timestamp>,
+    pub updated_at: Timestamp,
+    pub promoted_updated_at: Option<Timestamp>,
 }
 
 impl From<DisableTargetRow> for DisableTargetOutcome {
@@ -253,8 +254,8 @@ pub struct UserStatsRow {
     pub clicks_credited: i64,
     #[diesel(sql_type = BigInt)]
     pub credits_total: i64,
-    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>)]
-    pub last_click_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = diesel::sql_types::Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    pub last_click_at: Option<Timestamp>,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -262,7 +263,7 @@ pub struct UserStats {
     pub clicks_total: i64,
     pub clicks_credited: i64,
     pub credits_total: i64,
-    pub last_click_at: Option<DateTime<Utc>>,
+    pub last_click_at: Option<Timestamp>,
 }
 
 impl From<UserStatsRow> for UserStats {

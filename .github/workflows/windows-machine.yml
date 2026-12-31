@@ -1,0 +1,44 @@
+name: Windows machine tests
+
+on:
+    pull_request:
+        branches: [dev]
+        paths:
+            - 'tools/windows/**'
+            - '.github/workflows/windows-machine.yml'
+    push:
+        branches: [dev, main]
+        paths:
+            - 'tools/windows/**'
+            - '.github/workflows/windows-machine.yml'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    windows-machine:
+        runs-on: windows-latest
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Parse and test Windows scripts
+              shell: pwsh
+              env:
+                  PR_DRAFT: ${{ github.event.pull_request.draft }}
+              run: |
+                  if (-not (Test-Path tools/windows/check.ps1)) {
+                      if ($env:PR_DRAFT -eq 'true') {
+                          Write-Output '::warning::Windows tools are not in the base yet; tests were not run.'
+                          exit 0
+                      }
+                      throw 'Windows tools are missing.'
+                  }
+                  pwsh -NoProfile -File tools/windows/check.ps1
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  pwsh -NoProfile -File tools/windows/machine/test.ps1
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+                  pwsh -NoProfile -File tools/windows/worker/test.ps1
+                  if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

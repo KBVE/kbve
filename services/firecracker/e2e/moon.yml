@@ -2,7 +2,9 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 
 layer: 'application'
 language: 'typescript'
-tags: ['vitest']
+
+owners:
+    defaultOwner: '@h0lybyte'
 
 # The specs here are this project's only vitest suite, and they need the
 # service the `e2e` task starts. The vitest preset's inherited `test` runs the

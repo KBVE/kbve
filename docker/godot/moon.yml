@@ -1,0 +1,21 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# base-builder with the Godot editor in it, published as base-godot.
+layer: 'library'
+language: 'unknown'
+
+owners:
+    defaultOwner: '@h0lybyte'
+tags: ['docker', 'godot']
+
+tasks:
+    containerx:
+        script: >-
+            docker buildx build --load
+            -f $projectSource/Dockerfile
+            -t kbve/base-godot:latest
+            $projectSource
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

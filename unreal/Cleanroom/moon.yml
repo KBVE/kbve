@@ -1,0 +1,35 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The host project the plugins in unreal/ compile in. One plugin: its own
+# `build`, from .moon/tasks/unreal.yml.
+layer: 'tool'
+language: 'unknown'
+
+tasks:
+    # `run`, not `build`, so `moon check` never starts an engine build.
+    build:
+        type: 'run'
+        script: 'python3 unreal/Cleanroom/build.py --jobs 4'
+        deps: ['KBVEUnr:sync-unr']
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    build-preview:
+        type: 'run'
+        script: 'python3 unreal/Cleanroom/build.py --engine 5.9 --jobs 4'
+        deps: ['KBVEUnr:sync-unr']
+        toolchains: ['system']
+        options:
+            cache: false
+            runInCI: false
+            runFromWorkspaceRoot: true
+
+    test:
+        command: 'python3 -m unittest discover -s unreal/Cleanroom/tests -p test_*.py'
+        toolchains: ['system']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true

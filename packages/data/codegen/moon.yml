@@ -1,0 +1,229 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The generators that turn the docs tables into what the games read. Each task
+# writes into other projects, so they are run by hand and committed.
+layer: 'tool'
+language: 'javascript'
+stack: 'infrastructure'
+
+tasks:
+    test:
+        command: 'node --test palworld/*.test.mjs'
+        inputs: ['palworld/*.mjs']
+
+    gen-palworld-shops:
+        script: 'node palworld/validate-palworld-shops.mjs && node palworld/generate-palworld-shops.mjs'
+        inputs:
+            [
+                '/docs/palworld/palshop/*.mdx',
+                'palworld/generate-palworld-shops.mjs',
+                'palworld/validate-palworld-shops.mjs',
+            ]
+        outputs:
+            [
+                '/apps/agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
+            ]
+    gen-palworld-shops-check:
+        script: 'node palworld/validate-palworld-shops.mjs && node palworld/generate-palworld-shops.mjs --check'
+        inputs:
+            [
+                '/docs/palworld/palshop/*.mdx',
+                'palworld/generate-palworld-shops.mjs',
+                'palworld/validate-palworld-shops.mjs',
+                '/apps/agones/palworld/mods/PalSchema/mods/KBVEShops/raw/kbve-shops.json',
+            ]
+    gen-dungeon:
+        script: 'python3 packages/data/codegen/gen_dungeon.py'
+        inputs: ['/packages/data/codegen/gen_dungeon.py']
+        outputs:
+            [
+                '/packages/data/codegen/generated/tilemaps/crypt_depths.tilemap.json',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-tiledb:
+        script: 'node packages/data/codegen/gen-tiledb-data.mjs'
+        inputs:
+            ['/packages/data/codegen/gen-tiledb-data.mjs', '/docs/tiledb/*.mdx']
+        outputs: ['/packages/data/codegen/generated/tiledb-data.json']
+        options:
+            runFromWorkspaceRoot: true
+    sync-mapdb:
+        script: 'node packages/data/codegen/gen-mapdb-data.mjs'
+        inputs:
+            [
+                '/docs/mapdb/*.mdx',
+                '/packages/data/codegen/gen-mapdb-data.mjs',
+                '/packages/proto/kbve/**/*.proto',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/mapdb-data.json',
+                '/packages/data/codegen/generated/mapdb-data.binpb',
+                '/apps/discordsh/bot/data/mapdb.json',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-mapdb-zod:
+        script: 'protoc --include_imports --descriptor_set_out=packages/data/codegen/descriptors/mapdb.binpb --proto_path=packages/data/proto map/mapdb.proto && npx tsx packages/data/codegen/gen-mapdb-zod.mjs'
+        deps: ['npm-devops:build']
+        inputs:
+            [
+                '/packages/data/proto/map/mapdb.proto',
+                '/packages/data/proto/kbve/common.proto',
+                '/packages/data/codegen/mapdb-zod-config.json',
+                '/packages/data/codegen/gen-mapdb-zod.mjs',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/descriptors/mapdb.binpb',
+                '/packages/data/codegen/generated/mapdb-schema.ts',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-jobboard-taxonomy:
+        script: 'node packages/data/codegen/gen-jobboard-taxonomy.mjs'
+        inputs:
+            [
+                '/docs/project/jobboard.mdx',
+                '/packages/data/codegen/gen-jobboard-taxonomy.mjs',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/jobboard-taxonomy.json',
+                '/packages/data/codegen/generated/jobboard-taxonomy-seed.sql',
+                '/apps/jobboard/web/src/api/taxonomy.generated.json',
+                '/apps/jobboard/docker/seed.sql',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-itemdb:
+        script: 'node packages/data/codegen/gen-itemdb-data.mjs'
+        inputs:
+            [
+                '/docs/itemdb/*.mdx',
+                '/packages/data/codegen/gen-itemdb-data.mjs',
+                '/packages/proto/kbve/**/*.proto',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/itemdb-data.json',
+                '/packages/data/codegen/generated/itemdb-data.binpb',
+                '/packages/data/codegen/generated/itemdb.json',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-professiondb:
+        script: 'node packages/data/codegen/gen-professiondb-data.mjs'
+        deps: ['~:sync-mapdb', '~:sync-itemdb']
+        inputs:
+            [
+                '/docs/professiondb/**/*.mdx',
+                '/packages/data/codegen/gen-professiondb-data.mjs',
+                '/packages/data/codegen/gen-professiondb-xref.mjs',
+                '/packages/proto/kbve/**/*.proto',
+                '/packages/data/codegen/generated/mapdb-data.json',
+                '/packages/data/codegen/generated/itemdb-data.json',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/professiondb-data.json',
+                '/packages/data/codegen/generated/professiondb-data.binpb',
+                '/packages/data/codegen/generated/professiondb-runtime.json',
+                '/packages/data/codegen/generated/xref-index.json',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-questdb:
+        script: 'node packages/data/codegen/gen-questdb-data.mjs'
+        inputs:
+            [
+                '/docs/questdb/*.mdx',
+                '/packages/data/codegen/gen-questdb-data.mjs',
+                '/packages/proto/kbve/**/*.proto',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/questdb-data.json',
+                '/packages/data/codegen/generated/questdb-data.binpb',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-npcdb:
+        script: 'node packages/data/codegen/gen-npcdb-data.mjs'
+        deps: ['~:sync-abilitydb']
+        inputs:
+            [
+                '/docs/npcdb/*.mdx',
+                '/packages/data/codegen/gen-npcdb-data.mjs',
+                '/packages/proto/kbve/**/*.proto',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/npcdb-data.json',
+                '/packages/data/codegen/generated/npcdb-data.binpb',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-abilitydb:
+        script: 'node packages/data/codegen/gen-abilitydb-data.mjs'
+        inputs:
+            [
+                '/docs/abilitydb/*.mdx',
+                '/docs/npcdb/*.mdx',
+                '/packages/data/codegen/gen-abilitydb-data.mjs',
+                '/packages/data/codegen/descriptors/common.binpb',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/abilitydb.es.json',
+                '/packages/data/codegen/generated/abilitydb.es.binpb',
+                '/packages/data/codegen/generated/abilitydb.ja.json',
+                '/packages/data/codegen/generated/abilitydb.ja.binpb',
+                '/apps/friendslop/godot-friendslop/assets/abilitydb',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-spelldb:
+        script: 'node packages/data/codegen/gen-spelldb-data.mjs'
+        inputs:
+            [
+                '/docs/spelldb/*.mdx',
+                '/packages/data/codegen/gen-spelldb-data.mjs',
+                '/packages/proto/kbve/**/*.proto',
+            ]
+        outputs:
+            [
+                '/packages/data/codegen/generated/spelldb-data.json',
+                '/packages/data/codegen/generated/spelldb-data.binpb',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    sync-itemdb-atlas:
+        script: 'node packages/data/codegen/gen-itemdb-atlas.mjs'
+        inputs:
+            [
+                '/docs/itemdb/*.mdx',
+                '/apps/kbve/web/public/assets/items/**/*.png',
+                '/packages/data/codegen/gen-itemdb-atlas.mjs',
+            ]
+        outputs:
+            [
+                '/apps/arpg/web/public/assets/items/itemdb-atlas.png',
+                '/apps/arpg/web/src/game/entities/itemAtlas.generated.ts',
+            ]
+        options:
+            runFromWorkspaceRoot: true
+    # Copies the plugin versions the built site lists into the .uplugin files.
+    sync-unreal:
+        script: 'node packages/data/codegen/sync-unreal-uplugin.mjs'
+        deps: ['kbve-web:build']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true
+    sync-unreal-check:
+        script: 'node packages/data/codegen/sync-unreal-uplugin.mjs --check'
+        deps: ['kbve-web:build']
+        options:
+            cache: false
+            runFromWorkspaceRoot: true

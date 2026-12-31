@@ -14,11 +14,12 @@
 //! to the rw pool so the trigger from PR #10920 still lazy-provisions.
 //! The anon-callable browse + detail pair never carries auth claims.
 
-use chrono::{DateTime, Utc};
+use crate::timestamptz::{NullableTs, Ts, to_pg};
 use diesel::QueryableByName;
 use diesel::sql_query;
 use diesel::sql_types::{BigInt, Jsonb, Nullable, Text, Timestamptz};
 use diesel_async::{AsyncConnection, AsyncPgConnection, RunQueryDsl};
+use jiff::Timestamp;
 use uuid::Uuid;
 
 use super::client::{WalletClient, set_user_claims};
@@ -41,10 +42,10 @@ struct ListingRowDb {
     min_bid: Option<i64>,
     #[diesel(sql_type = Nullable<BigInt>)]
     current_bid: Option<i64>,
-    #[diesel(sql_type = Timestamptz)]
-    expires_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    expires_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
 }
 
 #[derive(QueryableByName)]
@@ -67,14 +68,14 @@ struct ListingDetailDb {
     current_bid_id: Option<i64>,
     #[diesel(sql_type = Text)]
     listing_status: String,
-    #[diesel(sql_type = Timestamptz)]
-    expires_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    updated_at: DateTime<Utc>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    settled_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    expires_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    updated_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    settled_at: Option<Timestamp>,
     #[diesel(sql_type = Jsonb)]
     bids: serde_json::Value,
 }
@@ -99,12 +100,12 @@ struct MyListingRowDb {
     buyer_account: Option<Uuid>,
     #[diesel(sql_type = Text)]
     listing_status: String,
-    #[diesel(sql_type = Timestamptz)]
-    expires_at: DateTime<Utc>,
-    #[diesel(sql_type = Timestamptz)]
-    created_at: DateTime<Utc>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    settled_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    expires_at: Timestamp,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    created_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    settled_at: Option<Timestamp>,
 }
 
 #[derive(QueryableByName)]
@@ -117,10 +118,10 @@ struct MyBidRowDb {
     amount: i64,
     #[diesel(sql_type = Text)]
     bid_status: String,
-    #[diesel(sql_type = Timestamptz)]
-    placed_at: DateTime<Utc>,
-    #[diesel(sql_type = Nullable<Timestamptz>)]
-    settled_at: Option<DateTime<Utc>>,
+    #[diesel(sql_type = Timestamptz, deserialize_as = Ts)]
+    placed_at: Timestamp,
+    #[diesel(sql_type = Nullable<Timestamptz>, deserialize_as = NullableTs)]
+    settled_at: Option<Timestamp>,
     #[diesel(sql_type = BigInt)]
     escrow_ledger_id: i64,
     #[diesel(sql_type = Nullable<BigInt>)]
@@ -219,7 +220,7 @@ impl WalletClient {
     pub async fn market_list_active(
         &self,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketListingRow>> {
         let mut conn = self.read().await?;
@@ -229,7 +230,7 @@ impl WalletClient {
              FROM public.proxy_market_list_active_readonly($1, $2, $3)",
         )
         .bind::<diesel::sql_types::Integer, _>(limit)
-        .bind::<Nullable<Timestamptz>, _>(before_created_at)
+        .bind::<Nullable<Timestamptz>, _>(before_created_at.map(to_pg))
         .bind::<Nullable<BigInt>, _>(before_id)
         .get_results(&mut *conn)
         .await
@@ -261,7 +262,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyListingRow>> {
         match self
@@ -281,7 +282,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyListingRow>> {
         let mut conn = self.read().await?;
@@ -298,7 +299,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_created_at: Option<DateTime<Utc>>,
+        before_created_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyListingRow>> {
         let mut conn = self.write().await?;
@@ -315,7 +316,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_placed_at: Option<DateTime<Utc>>,
+        before_placed_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyBidRow>> {
         match self
@@ -335,7 +336,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_placed_at: Option<DateTime<Utc>>,
+        before_placed_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyBidRow>> {
         let mut conn = self.read().await?;
@@ -352,7 +353,7 @@ impl WalletClient {
         &self,
         user_id: Uuid,
         limit: i32,
-        before_placed_at: Option<DateTime<Utc>>,
+        before_placed_at: Option<Timestamp>,
         before_id: Option<i64>,
     ) -> Result<Vec<MarketMyBidRow>> {
         let mut conn = self.write().await?;
@@ -386,7 +387,7 @@ impl WalletClient {
                 .bind::<Nullable<BigInt>, _>(req.qty)
                 .bind::<Nullable<BigInt>, _>(req.buy_now_price)
                 .bind::<Nullable<BigInt>, _>(req.min_bid)
-                .bind::<Timestamptz, _>(req.expires_at)
+                .bind::<Timestamptz, _>(to_pg(req.expires_at))
                 .bind::<diesel::sql_types::Uuid, _>(req.idempotency_key)
                 .get_result(conn)
                 .await
@@ -458,7 +459,7 @@ impl WalletClient {
 async fn my_listings_async(
     conn: &mut AsyncPgConnection,
     limit: i32,
-    before_created_at: Option<DateTime<Utc>>,
+    before_created_at: Option<Timestamp>,
     before_id: Option<i64>,
 ) -> Result<Vec<MarketMyListingRow>> {
     let rows: Vec<MyListingRowDb> = sql_query(
@@ -469,7 +470,7 @@ async fn my_listings_async(
          FROM public.proxy_market_my_listings_readonly($1, $2, $3)",
     )
     .bind::<diesel::sql_types::Integer, _>(limit)
-    .bind::<Nullable<Timestamptz>, _>(before_created_at)
+    .bind::<Nullable<Timestamptz>, _>(before_created_at.map(to_pg))
     .bind::<Nullable<BigInt>, _>(before_id)
     .get_results(conn)
     .await
@@ -480,7 +481,7 @@ async fn my_listings_async(
 async fn my_bids_async(
     conn: &mut AsyncPgConnection,
     limit: i32,
-    before_placed_at: Option<DateTime<Utc>>,
+    before_placed_at: Option<Timestamp>,
     before_id: Option<i64>,
 ) -> Result<Vec<MarketMyBidRow>> {
     let rows: Vec<MyBidRowDb> = sql_query(
@@ -489,7 +490,7 @@ async fn my_bids_async(
          FROM public.proxy_market_my_bids_readonly($1, $2, $3)",
     )
     .bind::<diesel::sql_types::Integer, _>(limit)
-    .bind::<Nullable<Timestamptz>, _>(before_placed_at)
+    .bind::<Nullable<Timestamptz>, _>(before_placed_at.map(to_pg))
     .bind::<Nullable<BigInt>, _>(before_id)
     .get_results(conn)
     .await

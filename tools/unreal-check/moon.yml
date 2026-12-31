@@ -7,17 +7,12 @@ language: 'python'
 stack: 'infrastructure'
 
 tasks:
-    # Skips, and says so, while unreal/ is not in the checkout, which is the case here:
-    # the plugins are in packages/unreal. To hold them to the baseline now:
-    #   moon run unreal-check:check -- --root packages/unreal
-    # The plugin folders are not inputs for as long as the default is unreal/.
     check:
         command: 'uv run --no-project python tools/unreal-check/check.py'
         toolchain: 'system'
         inputs:
             - '**/*'
-            - '/tools/git-mirror/public.toml'
-            - '/tools/git-mirror/licenses/SUL.txt'
+            - '/unreal/**/*'
         options:
             runFromWorkspaceRoot: true
             cache: false

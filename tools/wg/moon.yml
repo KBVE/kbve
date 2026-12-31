@@ -1,0 +1,87 @@
+$schema: 'https://moonrepo.dev/schemas/project.json'
+
+# The WireGuard network every machine and cluster of ours joins, written from
+# one file: the inventory. Peer configs, the hub's peer list and DNS records
+# are generated from it so that a new member is one entry, not an edit in four
+# places that can disagree.
+#
+# The inventory committed here is an invented example. The real one stays
+# outside the repo; WG_INVENTORY points every task at it (see README.md).
+layer: 'tool'
+language: 'bash'
+stack: 'infrastructure'
+
+tasks:
+    # Reads the inventory and runs nothing, so it is safe in CI. GitLab ran this
+    # as the alpine `wg-check` job whenever anything under this folder changed;
+    # the inputs are the whole folder for the same reason. Not cached:
+    # WG_INVENTORY and WG_PEERS_PATCH can name files no input hash covers.
+    check:
+        command: 'sh tools/wg/check.sh'
+        inputs: ['**/*']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # The checks and the scripts around them, run on inventories the test builds
+    # in TMPDIR: no network, no wg binary, no cluster.
+    test:
+        command: 'sh tools/wg/test.sh'
+        inputs: ['**/*']
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+
+    # Makes a key pair on this machine, so never in CI.
+    #   moon run wg:join -- laptop-a
+    join:
+        command: 'sh tools/wg/join.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Writes this machine's tunnel config into ~/.config/kbve/wg/kbve.conf.
+    #   moon run wg:config -- laptop-a
+    config:
+        command: 'sh tools/wg/config.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Brings the tunnel up (sudo) unless the hub already answers through it.
+    #   moon run wg:up
+    up:
+        command: 'sh tools/wg/up.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+            interactive: true
+
+    # Rewrites the hub's peer list, a Talos patch, after the members change.
+    hub:
+        command: 'sh tools/wg/hub.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Makes Cloudflare's records under the inventory's zone match the inventory.
+    # Dry run unless given `-- --apply`; needs CLOUDFLARE_API_TOKEN.
+    dns:
+        command: 'sh tools/wg/dns.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false
+
+    # Copies the zone's wildcard certificate onto this machine; needs cluster
+    # credentials.
+    cert:
+        command: 'sh tools/wg/cert.sh'
+        options:
+            runFromWorkspaceRoot: true
+            cache: false
+            runInCI: false

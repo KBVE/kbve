@@ -79,7 +79,7 @@ test.describe('API: /me identity probe', () => {
 		expect(body.username).toBe('h0lybyte');
 	});
 
-	test('falls back to user_metadata.preferred_username', async ({
+	test('ignores user_metadata, which its own user can write', async ({
 		request,
 	}) => {
 		const token = await signJwt({
@@ -90,8 +90,8 @@ test.describe('API: /me identity probe', () => {
 		});
 		expect(response.status()).toBe(200);
 		const body = await response.json();
-		expect(body.has_username).toBe(true);
-		expect(body.username).toBe('h0lybyte');
+		expect(body.has_username).toBe(false);
+		expect(body.username).toBeNull();
 	});
 
 	test('kbve_username wins over user_metadata when both present', async ({
@@ -109,18 +109,19 @@ test.describe('API: /me identity probe', () => {
 		expect(body.username).toBe('kbve_h0ly');
 	});
 
-	test('strips disallowed characters and truncates', async ({ request }) => {
+	test('refuses a username that would be rewritten to fit irc', async ({
+		request,
+	}) => {
 		const token = await signJwt({
-			kbve_username: 'h0ly!byte@123-extra-long-name',
+			kbve_username: 'h0ly!byte@123-extra-long-name-past-the-nick-limit',
 		});
 		const response = await request.get('/api/v1/me', {
 			headers: { Authorization: `Bearer ${token}` },
 		});
 		expect(response.status()).toBe(200);
 		const body = await response.json();
-		expect(body.has_username).toBe(true);
-		expect(body.username).toMatch(/^[A-Za-z0-9_-]+$/);
-		expect(body.username.length).toBeLessThanOrEqual(16);
+		expect(body.has_username).toBe(false);
+		expect(body.username).toBeNull();
 	});
 });
 
