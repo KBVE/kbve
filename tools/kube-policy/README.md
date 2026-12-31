@@ -19,6 +19,44 @@ SKIP <check>: kube does not exist in this checkout; set KUBE_POLICY_DIR to check
 and passes, so the unit tests, which need no tree, keep running. A tree named on purpose, by
 the variable or by a directory argument, that does not exist is an error, not a skip.
 
+### Opt-in local workspace
+
+Set `KUBE_POLICY_WORKSPACE` to an existing absolute local directory **separate from**
+the GitHub checkout to read a user-owned tree in place, without copying it:
+
+```sh
+KUBE_POLICY_WORKSPACE=/home/operator/policy-workspace KUBE_POLICY_DIR=deploy/kube \
+    moon run kube-policy:check
+```
+
+`KUBE_POLICY_DIR` remains relative, defaults to `kube`, and still rejects absolute paths
+and `..`. Empty, relative, missing, filesystem-root, symlink, or overlapping workspace
+roots are rejected. Trees, local Application sources and value references cannot escape
+the workspace through paths or symlinks. A missing explicitly selected workspace tree
+always fails; it never falls back to the GitHub checkout.
+
+Rendering, standalone checks, tree-dependent unit tests and alert scripts use that
+workspace. Cloudflare's manifest checks use it too, but code copies and the canonical
+range list are still checked in GitHub, not in the external source. Unknown copies
+inside the selected tree are checked even if the workspace has no Git repository.
+Relative `KUBE_POLICY_OPEN_HOSTS` files also resolve in the workspace, and must stay
+inside it.
+
+With an external workspace `check.sh` defaults to **all** Applications even in a GitHub
+pull request. Explicit `--changed <sha>` uses only the selected workspace's Git history;
+the workspace must itself be the Git root and the base must resolve there. Changes
+outside the kube tree are included, so local sources elsewhere in the workspace are
+not missed. Git directory overrides (`GIT_DIR`, `GIT_WORK_TREE`, `GIT_COMMON_DIR`) are
+rejected for this mode. With the option unset, checkout and absent-tree behavior is unchanged.
+
+Running rendering later can contact chart registries or clone **untrusted Application
+URLs**, and helm/kustomize can access the network. Run only trusted inputs with suitable
+network isolation. Output and failure messages can contain source data: keep them and
+rendered artifacts local, never attach them to public CI, commits or PRs. The option
+does not enable cluster access; `api-versions` remains a separate, manually run cluster
+operation. Tool installation and live Cloudflare checks retain their existing network
+behavior.
+
 ## Tasks
 
 - `test`: the unit tests (`test_*.py`). The ones that read scripts of the tree skip without it.
@@ -53,6 +91,8 @@ live check daily from the default branch. Without a kube tree, it checks only th
 ## Environment
 
 - `KUBE_POLICY_DIR`: the kube tree, relative to the repository root. Default `kube`.
+- `KUBE_POLICY_WORKSPACE`: explicit absolute local workspace root; when set, tree paths
+  are relative to it rather than the GitHub checkout.
 - `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. It is part of a deployment's own settings, so it is not in the repository. Without it two made-up names stand in.
 - `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that.
 - `KUBE_POLICY_TOOLS`: the directory `install-tools.sh` puts helm, kustomize and kyverno in. Default a new temporary one.

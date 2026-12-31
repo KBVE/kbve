@@ -19,7 +19,7 @@ import yaml
 
 import kube_tree
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = kube_tree.ROOT
 KUBE = kube_tree.NAME
 # What an Application's repoURL holds when its source is this repository. A tree whose
 # Applications still name the repository's old home sets KUBE_POLICY_REPO to that.
@@ -66,8 +66,12 @@ def run(cmd, cwd=None):
 def value_file(path, chart_dir, refs):
     if path.startswith("$"):
         ref, _, rest = path[1:].partition("/")
-        return str(refs[ref] / rest)
-    return str(Path(chart_dir) / path)
+        return str(kube_tree.bounded(refs[ref] / rest))
+    base = Path(chart_dir)
+    if kube_tree.EXTERNAL and not base.is_absolute():
+        base = ROOT / base
+    value = base / path
+    return str(kube_tree.bounded(value) if base.is_relative_to(ROOT) else value)
 
 
 def helm(app, src, chart, chart_dir, refs, extra):
@@ -133,6 +137,10 @@ def render(app, clones):
                 clones[key] = Path(d)
             base = clones[key]
         path = base / src.get("path", ".")
+        if in_workspace(src):
+            path = kube_tree.bounded(path)
+            if kube_tree.EXTERNAL and not path.is_dir():
+                raise RuntimeError("local Application source does not exist in KUBE_POLICY_WORKSPACE")
         if "helm" in src or (path / "Chart.yaml").exists():
             out.append(helm(app, src, str(path), path, refs, []))
         elif any((path / k).exists() for k in ("kustomization.yaml", "kustomization.yml", "Kustomization")):
@@ -153,7 +161,19 @@ def owned_paths(file, app):
 
 
 def changed_apps(apps, base):
-    changed = run(["git", "diff", "--name-only", base, "HEAD", "--", f"{KUBE}/", "tools/kube-policy/"], cwd=ROOT).split()
+    if kube_tree.EXTERNAL:
+        if any(os.environ.get(k) for k in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR")):
+            sys.exit("--changed with KUBE_POLICY_WORKSPACE rejects Git directory overrides")
+        try:
+            top = run(["git", "rev-parse", "--show-toplevel"], cwd=ROOT).strip()
+            if Path(top).resolve() != ROOT:
+                raise RuntimeError("workspace is not the git root")
+            run(["git", "rev-parse", "--verify", f"{base}^{{commit}}"], cwd=ROOT)
+        except RuntimeError:
+            sys.exit("--changed requires KUBE_POLICY_WORKSPACE to be a git root and BASE to name its commit")
+    scope = ["."] if kube_tree.EXTERNAL else [f"{KUBE}/", "tools/kube-policy/"]
+    output = run(["git", "diff", "--name-only", base, "HEAD", "--", *scope], cwd=ROOT)
+    changed = output.splitlines() if kube_tree.EXTERNAL else output.split()
     if any(c.startswith((POLICIES, "tools/kube-policy/")) for c in changed):
         return apps
     picked, claimed = [], set()
@@ -169,12 +189,14 @@ def changed_apps(apps, base):
 
 
 def main():
-    if not (ROOT / KUBE).is_dir():
+    if not kube_tree.bounded(ROOT / KUBE).is_dir():
         sys.exit(kube_tree.skip("render", KUBE))
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
     apps = list(applications())
     if "--changed" in sys.argv:
+        if kube_tree.EXTERNAL and sys.argv.index("--changed") + 1 == len(sys.argv):
+            sys.exit("--changed requires a BASE commit in KUBE_POLICY_WORKSPACE")
         apps = changed_apps(apps, sys.argv[sys.argv.index("--changed") + 1])
     clones, failed = {}, []
     for file, app in apps:

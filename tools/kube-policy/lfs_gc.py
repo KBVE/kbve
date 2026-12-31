@@ -43,10 +43,10 @@ def problems(doc):
 
 
 def main():
-    tree = Path(kube_tree.NAME)
+    tree = kube_tree.path()
     if len(sys.argv) == 1 and not tree.is_dir():
         return kube_tree.skip("lfs_gc", tree)
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else tree / "forgejo/application.yaml")
+    path = kube_tree.path(sys.argv[1]) if len(sys.argv) > 1 else tree / "forgejo/application.yaml"
     found = problems(yaml.safe_load(path.read_text()))
     for p in found:
         print(f"{path}: {p}; it would delete every LFS object (GitLab #480)", file=sys.stderr)

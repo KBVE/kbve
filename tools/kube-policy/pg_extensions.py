@@ -36,7 +36,7 @@ def problems(docs):
 
 def main():
     asked = len(sys.argv) > 1
-    root = Path(sys.argv[1] if asked else kube_tree.NAME)
+    root = kube_tree.path(sys.argv[1] if asked else kube_tree.NAME)
     if not root.is_dir():
         return kube_tree.skip("pg_extensions", root, asked)
     seen, found = 0, []

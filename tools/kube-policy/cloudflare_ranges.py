@@ -47,7 +47,10 @@ def open_hosts():
     if not path:
         return {"direct.example.test", "game.example.test"}
     try:
-        lines = Path(path).read_text().splitlines()
+        selected = Path(path)
+        if kube_tree.EXTERNAL:
+            selected = kube_tree.bounded(kube_tree.ROOT / selected)
+        lines = selected.read_text().splitlines()
     except OSError as e:
         sys.exit(f"{OPEN_HOSTS}: cannot read {path}: {e}")
     return {line.partition("#")[0].strip() for line in lines} - {""}
@@ -227,6 +230,20 @@ def mentions(root, tell):
     return {path: int(n) for path, _, n in (line.rpartition(":") for line in found.stdout.splitlines())}
 
 
+def workspace_mentions(root, tree, tell):
+    found = {}
+    for path in sorted(tree.rglob("*")):
+        if not path.is_file() or path.suffix in (".md", ".mdx"):
+            continue
+        text = path.read_bytes()
+        if b"\0" in text:
+            continue
+        count = sum(bool(re.search(tell, line, re.I)) for line in text.decode(errors="replace").splitlines())
+        if count:
+            found[path.relative_to(root).as_posix()] = count
+    return found
+
+
 def unknown_copies(found, copies):
     return [
         f"{path}: names Cloudflare's ranges where this check cannot read them; use a plain list, or teach it the file"
@@ -239,13 +256,21 @@ def repo_problems(root, want):
     errors = []
     copies = Counter({LIST.relative_to(LIST.parents[2]).as_posix(): 1})
     out = []
-    if (root / KUBE).is_dir():
-        docs = [(path.relative_to(root), doc) for path, doc in read(root / KUBE, errors)]
+    manifest_root = kube_tree.ROOT if kube_tree.EXTERNAL else root
+    tree = kube_tree.bounded(manifest_root / KUBE)
+    manifest_copies = Counter() if kube_tree.EXTERNAL else copies
+    if tree.is_dir():
+        docs = [(path.relative_to(manifest_root), doc) for path, doc in read(tree, errors)]
         admits = set()
-        out = manifest_problems(docs, want, copies, admits)
-        limits = {p.relative_to(root).as_posix() for p in (root / KUBE).rglob(LIMIT)}
+        out = manifest_problems(docs, want, manifest_copies, admits)
+        limits = {p.relative_to(manifest_root).as_posix() for p in tree.rglob(LIMIT)}
         out += [f"{path}: admits no Cloudflare range; it must hold them all" for path in sorted((limits | {VISITOR}) - admits)]
         out += route_problems(docs)
+        if kube_tree.EXTERNAL:
+            try:
+                out += unknown_copies(workspace_mentions(manifest_root, tree, telling(want)), manifest_copies)
+            except OSError as e:
+                errors.append(str(e))
     for path, parse in [(p, rust_ranges) for p in RUST] + [(TYPESCRIPT, typescript_ranges)]:
         copies[path] += 1
         try:
@@ -285,7 +310,7 @@ def main(argv):
     if argv not in ([], ["--live"]):
         sys.exit(__doc__)
     want = networks(LIST.read_text())
-    tree = Path(KUBE)
+    tree = kube_tree.path()
     if not tree.is_dir() and kube_tree.skip("cloudflare_ranges (manifests in the kube tree)", tree):
         return 1
     found = repo_problems(Path("."), want)

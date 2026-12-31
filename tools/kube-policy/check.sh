@@ -11,7 +11,7 @@ check=check.sh
 . tools/kube-policy/kube-tree.sh
 if [ $# -eq 0 ]; then
     set -- --all
-    if [ -n "${GITHUB_BASE_REF:-}" ] && base=$(git merge-base "origin/$GITHUB_BASE_REF" HEAD); then
+    if [ "${KUBE_POLICY_WORKSPACE+x}" != x ] && [ -n "${GITHUB_BASE_REF:-}" ] && base=$(git merge-base "origin/$GITHUB_BASE_REF" HEAD); then
         set -- --changed "$base"
     fi
 fi
@@ -32,6 +32,10 @@ if [ -z "$(ls "$out")" ]; then
     echo "no app reached by this change"
     exit 0
 fi
-for p in $POLICIES; do
-    kyverno apply "$p" --resource "$out"
-done
+if [ "${KUBE_POLICY_WORKSPACE+x}" = x ]; then
+    kyverno apply "$POLICIES" --resource "$out"
+else
+    for p in $POLICIES; do
+        kyverno apply "$p" --resource "$out"
+    done
+fi

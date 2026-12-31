@@ -4,7 +4,7 @@ from pathlib import Path
 
 import kube_tree
 
-PATH = Path(__file__).resolve().parents[2] / kube_tree.NAME / "forgejo/manifests/staff-sync/sync.py"
+PATH = kube_tree.bounded(kube_tree.ROOT / kube_tree.NAME / "forgejo/manifests/staff-sync/sync.py")
 sync = None
 if PATH.is_file():
     spec = importlib.util.spec_from_file_location("forgejo_staff_sync", PATH)

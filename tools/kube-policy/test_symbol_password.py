@@ -10,7 +10,7 @@ from pathlib import Path
 
 import kube_tree
 
-SCRIPT = Path(__file__).resolve().parents[2] / kube_tree.NAME / "chuckrpg/rotate-symbol-archive-password.sh"
+SCRIPT = kube_tree.bounded(kube_tree.ROOT / kube_tree.NAME / "chuckrpg/rotate-symbol-archive-password.sh")
 NOTICE = '{"type":"message","message":"Detected an AI agent environment, printing as NDJSON."}\n'
 OLD = "made-up-outgoing-password"
 NEW = "made-up-incoming-password"

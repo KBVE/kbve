@@ -53,6 +53,35 @@ class CloudflareRanges(unittest.TestCase):
     def test_a_whole_copy_passes_in_any_order(self):
         self.assertEqual(self.manifest(sorted(ALL)), [])
 
+    def test_external_manifests_and_github_code_are_checked_separately(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as w:
+            checkout, workspace = Path(d), Path(w)
+            subprocess.run(["git", "init", "-q", d], check=True)
+            for path in (*cr.RUST, cr.TYPESCRIPT):
+                (checkout / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / path, checkout / path)
+                (workspace / path).parent.mkdir(parents=True, exist_ok=True)
+                (workspace / path).write_text("not a code copy\n")
+            visitor = workspace / cr.VISITOR
+            visitor.parent.mkdir(parents=True)
+            visitor.write_text(yaml.safe_dump(policy(ALL)[1]))
+            with mock.patch.object(cr.kube_tree, "EXTERNAL", True), mock.patch.object(cr.kube_tree, "ROOT", workspace):
+                (workspace / "open-hosts.txt").write_text("direct.example.test\n")
+                with mock.patch.dict(os.environ, {cr.OPEN_HOSTS: "open-hosts.txt"}):
+                    self.assertEqual(cr.open_hosts(), {"direct.example.test"})
+                with mock.patch.dict(os.environ, {cr.OPEN_HOSTS: "../outside.txt"}), self.assertRaises(SystemExit):
+                    cr.open_hosts()
+                self.assertEqual(cr.repo_problems(checkout, WANT), [])
+                unread = workspace / cr.KUBE / "unread.txt"
+                unread.write_text(TOLD)
+                found = cr.repo_problems(checkout, WANT)
+                self.assertTrue(any("kube/unread.txt: names Cloudflare" in p for p in found), found)
+                unread.unlink()
+                rust = checkout / cr.RUST[0]
+                rust.write_text(re.sub(r"\(0x6810_0000, 13\)", "(0x6810_0000, 14)", rust.read_text()))
+                found = cr.repo_problems(checkout, WANT)
+                self.assertTrue(found and all(p.startswith(cr.RUST[0]) for p in found), found)
+
     def test_a_range_missing_from_a_policy_is_named(self):
         found = self.manifest([c for c in ALL if c != "172.64.0.0/13"])
         self.assertEqual(len(found), 1)
