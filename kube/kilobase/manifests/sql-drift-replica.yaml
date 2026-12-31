@@ -1,0 +1,256 @@
+# The replica the restore drill builds after a good restore: kilobase-docker-compose.yml
+# as one pod, from main's schemas/sql, with only the migrations the restored
+# cluster has applied. Its secrets are the read_repository deploy token and met
+# triage's GitLab token, and it has no Kubernetes token; the drill diffs the two
+# fingerprints (backup-restore-test.yaml) and deletes it.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: sql-drift-replica-template
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: sql-drift
+        app.kubernetes.io/component: replica
+        kbve.com/managed-by: argocd
+data:
+    pod.yaml: |
+        apiVersion: v1
+        kind: Pod
+        metadata:
+            name: sql-drift-replica
+            namespace: kilobase
+            labels:
+                app.kubernetes.io/name: sql-drift
+                app.kubernetes.io/component: replica
+        spec:
+            restartPolicy: Never
+            activeDeadlineSeconds: 3600
+            automountServiceAccountToken: false
+            enableServiceLinks: false
+            imagePullSecrets:
+                - name: gitlab-registry
+            initContainers:
+                - name: source
+                  image: alpine:3.24
+                  command:
+                      - /bin/sh
+                      - -c
+                      - |
+                          set -eu
+                          apk add --no-cache -q git python3 py3-yaml
+                          git -c credential.helper='!f() { echo "username=$GIT_USER"; echo "password=$GIT_TOKEN"; }; f' \
+                              clone -q --depth 1 --filter=blob:none --sparse https://gitlab.com/kbve/workspace.git /src/repo
+                          git -C /src/repo config credential.helper '!f() { echo "username=$GIT_USER"; echo "password=$GIT_TOKEN"; }; f'
+                          cd /src/repo
+                          git sparse-checkout set schemas/sql/dbmate kube/kilobase/manifests kube/auth/manifests
+                          echo "schemas/sql at $(git rev-parse --short HEAD)"
+                          python3 schemas/sql/dbmate/cluster-config.py
+                  env:
+                      - name: GIT_LFS_SKIP_SMUDGE
+                        value: '1'
+                      - name: GIT_USER
+                        valueFrom:
+                            secretKeyRef:
+                                name: sql-drift-repo-token
+                                key: username
+                      - name: GIT_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: sql-drift-repo-token
+                                key: token
+                  volumeMounts:
+                      - name: src
+                        mountPath: /src
+                  resources:
+                      requests: { cpu: 50m, memory: 64Mi }
+                      limits: { cpu: 500m, memory: 512Mi }
+                - name: postgres
+                  image: registry.gitlab.com/kbve/workspace/kilobase:17.12.0.001-2
+                  restartPolicy: Always
+                  args: ['postgres', '-c', 'config_file=/etc/postgresql-cluster/postgresql.conf']
+                  env:
+                      - name: POSTGRES_USER
+                        value: supabase_admin
+                      - name: POSTGRES_PASSWORD
+                        value: postgres
+                      - name: POSTGRES_DB
+                        value: supabase
+                      - name: PGDATA
+                        value: /var/lib/postgresql/data/pgdata
+                  # kilobase is the bootstrap's last extension, so it means the
+                  # init chain finished and the init server handed over.
+                  startupProbe:
+                      exec:
+                          command:
+                              - /bin/sh
+                              - -c
+                              - psql -h 127.0.0.1 -U supabase_admin -d supabase -XAtc "SELECT 1 FROM pg_extension WHERE extname = 'kilobase'" | grep -q 1
+                      periodSeconds: 5
+                      failureThreshold: 180
+                  volumeMounts:
+                      - name: src
+                        mountPath: /docker-entrypoint-initdb.d/zz_00-roles.sql
+                        subPath: repo/schemas/sql/dbmate/init/00-roles.sql
+                        readOnly: true
+                      - name: src
+                        mountPath: /docker-entrypoint-initdb.d/zz_04-profile-stub.sql
+                        subPath: repo/schemas/sql/dbmate/init/04-profile-stub.sql
+                        readOnly: true
+                      - name: src
+                        mountPath: /docker-entrypoint-initdb.d/zz_05-cluster-bootstrap.sql
+                        subPath: repo/schemas/sql/dbmate/init/05-cluster-bootstrap.sql
+                        readOnly: true
+                      - name: src
+                        mountPath: /etc/postgresql-cluster
+                        subPath: repo/schemas/sql/dbmate/.cluster
+                        readOnly: true
+                      - name: src
+                        mountPath: /projected
+                        subPath: repo/schemas/sql/dbmate/.cluster/projected
+                        readOnly: true
+                      - name: pgdata
+                        mountPath: /var/lib/postgresql/data
+                  resources:
+                      requests: { cpu: 200m, memory: 512Mi }
+                      limits: { cpu: '2', memory: 2Gi }
+                # The tag must match kilobase-docker-compose.yml, which
+                # cluster-config.py holds to the cluster's.
+                - name: gotrue
+                  image: supabase/gotrue:v2.199.0@sha256:85c8323c05854ba911a8b2968c513e7e1b4cf7ebf75a30124ae923e7127cf01f
+                  command: ['gotrue', 'migrate']
+                  env:
+                      - name: GOTRUE_DB_DRIVER
+                        value: postgres
+                      - name: GOTRUE_DB_DATABASE_URL
+                        value: postgres://supabase_auth_admin:postgres@127.0.0.1:5432/supabase?search_path=auth&sslmode=disable
+                      - name: API_EXTERNAL_URL
+                        value: http://localhost
+                      - name: GOTRUE_SITE_URL
+                        value: http://localhost
+                      - name: GOTRUE_JWT_SECRET
+                        value: replica-only-not-a-secret-00000000
+                  resources:
+                      requests: { cpu: 50m, memory: 64Mi }
+                      limits: { cpu: 500m, memory: 256Mi }
+            containers:
+                # Waits for the drill to hand over the restored cluster's
+                # versions, applies those and nothing newer, as postgres like
+                # the cluster's dbmate runner.
+                - name: migrate
+                  image: ghcr.io/amacneil/dbmate:2.37.0
+                  command:
+                      - /bin/sh
+                      - -c
+                      - |
+                          set -u
+                          D=/src/repo/schemas/sql/dbmate
+                          touch /work/waiting
+                          while [ ! -f /work/versions.txt ]; do sleep 2; done
+                          grep -v '^#' "$D/supabase-image-versions.txt" | sort -u > /work/image
+                          sort -u /work/versions.txt | comm -23 - /work/image > /work/applied
+                          mkdir -p /work/m
+                          : > /work/unknown
+                          while read -r v; do
+                              f=$(ls "$D"/migrations/"$v"_*.sql 2>/dev/null)
+                              if [ -n "$f" ]; then cp $f /work/m/; else echo "$v" >> /work/unknown; fi
+                          done < /work/applied
+                          if [ -s /work/unknown ]; then
+                              echo "applied with no file in migrations/:" > /work/migrate.log
+                              cat /work/unknown >> /work/migrate.log
+                              touch /work/failed
+                          elif DATABASE_URL='postgres://postgres:postgres@127.0.0.1:5432/supabase?sslmode=disable&search_path=dbmate,public' \
+                              dbmate --no-dump-schema --migrations-dir /work/m up > /work/migrate.log 2>&1; then
+                              echo "$(ls /work/m | wc -l) migrations applied" >> /work/migrate.log
+                              touch /work/migrated
+                          else
+                              touch /work/failed
+                          fi
+                          exec sleep 3600
+                  volumeMounts:
+                      - name: src
+                        mountPath: /src
+                        readOnly: true
+                      - name: work
+                        mountPath: /work
+                  resources:
+                      requests: { cpu: 50m, memory: 32Mi }
+                      limits: { cpu: 500m, memory: 256Mi }
+                # Files the drill's result in GitLab (sql-drift-issue.yaml).
+                # The drill hands it over by exec, so the drill pod itself
+                # never needs to reach past the API server.
+                - name: report
+                  image: registry.gitlab.com/kbve/workspace/kubectl:0.1.15
+                  command:
+                      - /bin/bash
+                      - -c
+                      - |
+                          touch /work/report-waiting
+                          while [ ! -f /work/report-status ]; do sleep 2; done
+                          bash /drift/issue.sh "$(cat /work/report-status)" /work/report-body > /work/report-log 2>&1
+                          echo $? > /work/report-exit
+                          exec sleep 3600
+                  env:
+                      - name: SQL_DRIFT_ISSUE_DRY_RUN
+                        value: '1'
+                      - name: GITLAB_TOKEN
+                        valueFrom:
+                            secretKeyRef:
+                                name: sql-drift-gitlab
+                                key: token
+                  volumeMounts:
+                      - name: work
+                        mountPath: /work
+                      - name: drift
+                        mountPath: /drift
+                        readOnly: true
+                  resources:
+                      requests: { cpu: 10m, memory: 16Mi }
+                      limits: { cpu: 200m, memory: 128Mi }
+            volumes:
+                - name: drift
+                  configMap:
+                      name: sql-drift-issue
+                - name: src
+                  emptyDir:
+                      sizeLimit: 512Mi
+                - name: work
+                  emptyDir:
+                      sizeLimit: 64Mi
+                - name: pgdata
+                  emptyDir:
+                      sizeLimit: 8Gi
+---
+# Fetches the source and alpine packages and files the issue; nothing reaches it.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: sql-drift-replica
+    namespace: kilobase
+    labels:
+        app.kubernetes.io/name: sql-drift
+        app.kubernetes.io/component: network-policy
+        app.kubernetes.io/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app.kubernetes.io/name: sql-drift
+            app.kubernetes.io/component: replica
+    ingress:
+        - {}
+    egress:
+        - toEntities:
+              - world
+          toPorts:
+              - ports:
+                    - port: '443'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+          toPorts:
+              - ports:
+                    - port: '53'
+                      protocol: UDP
+                    - port: '53'
+                      protocol: TCP

@@ -1,0 +1,32 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: clickhouse
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/clickhouse/manifests
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+        argocd.argoproj.io/sync-wave: '3'
+        kbve.com/source-path: kube/clickhouse
+        kbve.com/manifest-path: kube/clickhouse
+        kbve.com/application-file: kube/clickhouse/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: database
+        kbve.com/stack: clickhouse
+spec:
+    project: platform
+    sources:
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/clickhouse/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: clickhouse
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true

@@ -1,0 +1,27 @@
+replicas: 1
+
+resourcesCrossplane:
+    requests:
+        cpu: 100m
+        memory: 256Mi
+    limits:
+        cpu: 500m
+        memory: 1Gi
+
+securityContextCrossplane:
+    runAsUser: 65532
+    runAsGroup: 65532
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+
+podSecurityContextCrossplane:
+    runAsNonRoot: true
+
+metrics:
+    enabled: true
+
+rbacManager:
+    deploy: false
+
+webhooks:
+    enabled: true

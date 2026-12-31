@@ -1,0 +1,135 @@
+# /@{user} and /api/v1/{profile,me} for kbve.com, read from the same secrets
+# axum-kbve reads them from; kbve-gateway.yaml sends it those prefixes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: kbve-profile-deployment
+    namespace: kbve
+    labels:
+        app: kbve-profile
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: kbve-profile
+    template:
+        metadata:
+            labels:
+                app: kbve-profile
+        spec:
+            imagePullSecrets:
+                - name: gitlab-registry
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 15
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            containers:
+                - name: kbve-profile
+                  image: registry.gitlab.com/kbve/workspace/kbve-profile:0.1.32
+                  imagePullPolicy: IfNotPresent
+                  env:
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      - name: SUPABASE_JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                      - name: DISCORD_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: arpg-discord
+                                key: DISCORD_CLIENT_ID
+                                optional: true
+                      - name: DISCORD_CLIENT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: arpg-discord
+                                key: DISCORD_CLIENT_SECRET
+                                optional: true
+                      - name: DISCORD_REDIRECT_URI
+                        value: https://arpg.kbve.com
+                      # API key limits, counted with mail, forum and wallet.
+                      - name: VALKEY_PASSWORD
+                        valueFrom:
+                            secretKeyRef:
+                                name: valkey-auth
+                                key: valkey-password
+                      - name: KBVE_KV_URL
+                        value: redis://default:$(VALKEY_PASSWORD)@valkey.valkey.svc.cluster.local:6379/3
+                      - name: TWITCH_CLIENT_ID
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: twitch-client-id
+                      # axum-kbve is handed this as TWITCH_APP_TOKEN, a name it never
+                      # reads, so its Twitch enrichment has been off.
+                      - name: TWITCH_CLIENT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: twitch-client-secret
+                  ports:
+                      - containerPort: 8080
+                        protocol: TCP
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 8080
+                      initialDelaySeconds: 2
+                      periodSeconds: 5
+                  livenessProbe:
+                      tcpSocket:
+                          port: 8080
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                  resources:
+                      requests:
+                          memory: 64Mi
+                          cpu: 25m
+                      limits:
+                          memory: 256Mi
+                          cpu: 500m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: kbve-profile-service
+    namespace: kbve
+    labels:
+        app: kbve-profile
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: kbve-profile
+    ports:
+        - port: 8080
+          targetPort: 8080
+          protocol: TCP
+          name: http

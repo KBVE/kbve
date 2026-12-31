@@ -1,0 +1,38 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: wg
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/wg/manifests
+        kbve.com/source-path: kube/wg
+        kbve.com/manifest-path: kube/wg/manifests
+        kbve.com/application-file: kube/wg/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: infrastructure
+        kbve.com/stack: core
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+spec:
+    project: workloads
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/wg/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: wg
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

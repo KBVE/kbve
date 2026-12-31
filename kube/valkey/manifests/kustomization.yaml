@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+    - valkey-auth-sealedsecret.yaml
+    - valkey-networkpolicy.yaml
+    - valkey-auth-reader-role.yaml
+    - valkey-auth-distribution.yaml
+    - irc-gateway-valkey-rbac.yaml
+    - discordsh-valkey-rbac.yaml
+    - arpg-valkey-rbac.yaml
+    - mail-valkey-rbac.yaml

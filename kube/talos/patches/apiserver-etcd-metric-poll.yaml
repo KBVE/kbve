@@ -1,0 +1,16 @@
+## Talos machine config patch — stop the apiserver's etcd size poll
+## Apply: talosctl patch machineconfig --nodes <node> --patch @apiserver-etcd-metric-poll.yaml
+##
+## Applied 2026-10-29 to silence a "dial tcp 127.0.0.1:2379: operation was
+## canceled" warning every 30s. It did not: the warning comes from each
+## /metrics scrape building apiserver_storage_size_bytes, not from this poll,
+## and Vector drops it instead. The flag stays because it is harmless and
+## removing it costs another apiserver restart.
+##
+## Talos recreates the kube-apiserver static pod; the API is gone for under a
+## minute, longer if the kubelet wedges on the pod's volumes (restart it).
+
+cluster:
+    apiServer:
+        extraArgs:
+            etcd-db-metric-poll-interval: '0'

@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: rareicon-netcode
+  namespace: rareicon
+spec:
+  encryptedData:
+    private-key: AgCo5pFI/hze96sKDNZoTKaSrIDafrfQYDZFs3ZxvVHZf0DgimG1XXTTSgybHWzEb357bs2CPPKSKahR3dG1CJa71FfMvT4kZLcz3zXk2TQFUwWcFqy7hJnHt68ic6W/pYYN1mJrWoZ5NomoGwMDk/PkgPz8Ur3QpGkJkyQxDLESLZxI2lMgELqPlTZ8y4PUHwrbDtWBW2O7c7ORk8TDauOk+QzpPsqond4ll8hEYjpxz3xPDHf6FWZPfgNgWYRQLIV/UKjAO0DhjmGS5iUhQ0efYiEZIQb47drJh3ge0stB+MmIl1yyLRNOpvk/rk6dKXla19szbUMbsAd7ylyJeSHz63QPeu8NdRVsFH4byZyptT/M/LVUueL0jPRpyWSM+prBP1OV2/FVT07h/B54q9qhyWn2wSYyaF/nPhe7/r3A0vUPMuzs1ZwsAxiPDMdQtSFJGbijYIleBBvrvrkHZZosQWqfo3FQiKg45KGMBU48IfFm4IlbMk9c84bxAVk25nso9pdnIhW9c1VMiPwThTRyw7gW6BPef++I/wO2xAfJw55kGYq5Nape4KX7EhkTWC66sl2rXPg/WytyRkiJjwgf+s237Fa8fZt19ggN6UfZ0+h4ESaNwNLDBIrqe0I08OxBEyfDQPacHCKnmpC9dFGQKRX6cpMvs1IPYOL5j/e0SDaczlZK51+VftetXHLgZUBzfnZMi7cdF52mk1geXYDsyeqXVjMnZ+p+7FR50DVQLN2u5PgcXmYz1YR+9xCj77tz5zyPOBp//Rjma3okIoOA
+  template:
+    metadata:
+      name: rareicon-netcode
+      namespace: rareicon

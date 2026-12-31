@@ -1,0 +1,70 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: rareicon-routes
+    namespace: rareicon
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - rareicon.com
+    rules:
+        # The browser game, ahead of the catch-all because it needs a timeout
+        # the rest of the site does not.
+        #
+        # /play/build/rareicon_bg.wasm is tens of megabytes and arrives as one
+        # response. Envoy applies its route timeout to the whole stream rather
+        # than to time-to-first-byte, and with none set here that default is
+        # 15 seconds -- which is not a slow load, it is a download cut off
+        # part-way through on any connection that cannot pull the module in
+        # fifteen seconds. Most of them cannot.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /play
+          timeouts:
+              backendRequest: 300s
+          backendRefs:
+              - name: rareicon-service
+                port: 4323
+        # The shared mailbox, same-origin so the game's bearer never crosses
+        # one. Consented to by allow-rareicon-route in
+        # kube/mail/manifests/reference-grant-rareicon.yaml; without it this
+        # rule resolves to a 500.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mail
+          backendRefs:
+              - name: mail-service
+                namespace: mail
+                port: 5600
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: rareicon-service
+                port: 4323
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: rareicon-api-routes
+    namespace: rareicon
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - api.rareicon.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: rareicon-service
+                port: 4323

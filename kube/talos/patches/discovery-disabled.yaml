@@ -1,0 +1,10 @@
+## Talos machine config patch — no discovery service on a single node (#411)
+## Apply: talosctl patch machineconfig --nodes <node> --mode no-reboot --patch @discovery-disabled.yaml
+##
+## Discovery finds other members and KubeSpan peers; this cluster has neither.
+## `talosctl get members` is empty with it off, and `talosctl health` reads the
+## nodes from Kubernetes. Before a second node joins, turn it back on.
+
+cluster:
+    discovery:
+        enabled: false

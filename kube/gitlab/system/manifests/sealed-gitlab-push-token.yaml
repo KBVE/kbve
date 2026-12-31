@@ -1,0 +1,13 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: gitlab-push-token
+  namespace: gitlab-system
+spec:
+  encryptedData:
+    GITLAB_PUSH_TOKEN: AgCw/LIFbrS4g9uAIxuXUK7iaylc8zQ8QMcNryj19+srTDaPfXKMf3s9O1pv5fqU7deh5XS/l3D+TYAgH2FZfjB5dIk0xBfUHSGcOVopogC1pvC5p6U8Rl08av3l8tw5a3Ttnyr6RBKavzAad13lFdkiaIpewVRRgUuF0zxcAS30sibvdHhIdDA5XEtN27aDAW1sGPiD4YyI0Y4EDv6A1+j2N1AGI25Fdfbq+spGSR9P/CSkcgN3V1tL608BppgxG0nqPeQRGTHw9eJYHEEetzGJJZf8gWnl2FWTsPTe8zx1OVyQAzz6W5isKY/kWK7lUb93a0WibvGcZ39M63A7ZziDyeRWjD4CGGXaJuH21uxrsTfHGMwJQgVU4yTjesCKB6CRC+nnMK2JHruh3j/8bPuwCDFIzWbvzPZLZVX0Fjm8usfm0OnPckKduynXvwYXeBayTocveEQ0VDBn0T8gSOLHUttc0+PEFz7SIRCwP68x6Xaievg8gLEYIBm0MiH85VS8b9bcNnM6TaqwWiRJE8+bHQtUTDrGLjZqTFRMlD51PDe/LGzQSZaRgtR4NmLRPMJudSd18dy/GF3NBt1bGGPmMHHQUrXUtc1tGKUOp660FYw4UtCdBOLj6ioP7aXOTKoo2N23WqKkaf4FVLB4pTQWc0d1moRXV3gW3ZarKf7LTDbBlzSfSoCYEf9zW6Ojk4OMslb5aBa7VgnG1C09ItNTB1ICQq7eEaFNYYFIACESNHjCSrgIMqg6Ol3ceytrFErElC2ltTbhfZq7XMlmCQ==
+  template:
+    metadata:
+      name: gitlab-push-token
+      namespace: gitlab-system

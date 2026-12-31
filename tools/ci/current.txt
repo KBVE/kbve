@@ -33,6 +33,7 @@ services/factorio-ctl
 services/firecracker/
 services/firewall
 services/forum
+services/bbs
 services/functions/deno
 services/graph/
 services/iot

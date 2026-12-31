@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: arc-runners
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/github/runners/manifests
+        argocd.argoproj.io/sync-wave: '1'
+        kbve.com/source-path: kube/github/runners
+        kbve.com/manifest-path: kube/github/runners
+        kbve.com/application-file: kube/github/runners/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: github-actions
+spec:
+    project: platform
+    # Only the arc-runners namespace and the pieces other workloads share now:
+    # the longhorn-sdb StorageClass, the ows build volume and its reporter
+    # (buildkitd moved to kube/buildkit, #19). The GitHub runner scale sets are gone.
+    sources:
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/github/runners/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: arc-runners
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

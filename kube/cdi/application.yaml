@@ -1,0 +1,51 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: cdi
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/cdi/manifests
+        kbve.com/source-path: kube/cdi
+        kbve.com/manifest-path: kube/cdi/manifests
+        kbve.com/application-file: kube/cdi/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: infrastructure
+        kbve.com/stack: kubevirt
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/cdi/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: cdi
+    # No finalizer and no prune: removing the CDI CR uninstalls CDI and every
+    # DataVolume import with it. The operator was applied by hand; this app
+    # adopts it so upgrades are commits, like kube/kubevirt's.
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: false
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true
+            - SkipDryRunOnMissingResource=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m
+    # Upstream's manifest ships the CDI CRD with a served v1alpha1 version;
+    # cdi-operator rewrites its own CRD without it on every reconcile. Left
+    # in, the two undo each other forever.
+    ignoreDifferences:
+        - group: apiextensions.k8s.io
+          kind: CustomResourceDefinition
+          name: cdis.cdi.kubevirt.io
+          jqPathExpressions:
+              - '.spec.versions[] | select(.name == "v1alpha1")'

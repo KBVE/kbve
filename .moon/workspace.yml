@@ -220,6 +220,7 @@ projects:
         base-browser: 'docker/browser'
         base-godot: 'docker/godot'
         forum: 'services/forum'
+        bbs: 'services/bbs'
         wallet: 'services/wallet'
         irc-relay: 'services/chat/irc-relay'
 

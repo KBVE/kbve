@@ -1,0 +1,40 @@
+# Port 8000 and a fixed Service name, so the cutover from Kong is a selector
+# on the kong alias and one backendRef on the public route.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+    name: supabase-gateway
+spec:
+    # Takes the class's access log format.
+    mergeType: StrategicMerge
+    provider:
+        type: Kubernetes
+        kubernetes:
+            envoyService:
+                name: supabase-gateway
+                type: ClusterIP
+            envoyDeployment:
+                replicas: 2
+                # Past GHSA-47vj-9r25-wv5j: supabase-apikey-hidden is the
+                # hide_credentials + query source shape it crashes on.
+                container:
+                    image: docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+    name: supabase-gateway
+spec:
+    gatewayClassName: envoy-internal
+    infrastructure:
+        parametersRef:
+            group: gateway.envoyproxy.io
+            kind: EnvoyProxy
+            name: supabase-gateway
+    listeners:
+        - name: http
+          protocol: HTTP
+          port: 8000
+          allowedRoutes:
+              namespaces:
+                  from: Same

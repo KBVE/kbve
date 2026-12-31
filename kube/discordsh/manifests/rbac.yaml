@@ -1,0 +1,36 @@
+# ServiceAccount used by the discordsh and discordsh-bot StatefulSets.
+# Neither pod calls the kube API, so the projected token is unused
+# weight — disable token mount here at the SA level. The pod specs
+# also re-state the field so any future template binding this SA
+# inherits the safe default.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+    name: discordsh-sa
+    namespace: discordsh
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: discordsh-supabase-access
+    namespace: kilobase
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['supabase-jwt', 'hcaptcha-config']
+      verbs: ['get']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: discordsh-supabase-access-binding
+    namespace: kilobase
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: discordsh-supabase-access
+subjects:
+    - kind: ServiceAccount
+      name: discordsh-external-secrets
+      namespace: discordsh

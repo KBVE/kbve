@@ -1,0 +1,10 @@
+## Talos machine config patch — the installer the node reinstalls from.
+## Apply: talosctl -n <node> patch machineconfig --patch @install-image.yaml
+##
+## The config still named ghcr.io/siderolabs/installer:v1.10.5, which carries
+## no extensions: a reinstall from it boots without iscsi-tools and Longhorn
+## cannot attach a volume. Keep the tag at the running version.
+
+machine:
+    install:
+        image: factory.talos.dev/installer/613e1592b2da41ae5e265e8789429f22e121aab91cb4deb6bc3c0b6262961245:v1.14.5

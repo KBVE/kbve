@@ -1,0 +1,150 @@
+# How clients reach Headscale: hs.kbve.com:8443 on the shared public /32.
+#
+# Not through kbve-gateway. Tailscale's control channel upgrades with
+# `Upgrade: tailscale-control-protocol` on a POST, and DERP with
+# `Upgrade: DERP`; the Cilium gateway passes websocket upgrades only. Envoy
+# Gateway can be told the extra types, so this Gateway gets its own Envoy and
+# its own address, and the gateway every site depends on is left alone.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+    name: headscale-tls
+    namespace: headscale
+    labels:
+        app.kubernetes.io/part-of: headscale
+spec:
+    secretName: headscale-tls
+    dnsNames:
+        - hs.kbve.com
+    issuerRef:
+        name: letsencrypt-dns
+        kind: ClusterIssuer
+        group: cert-manager.io
+---
+# The /32 is shared by sharing-key; every participant names the others in
+# `sharing-cross-namespace`, so `headscale` was added to theirs in the same
+# commit. Port 8443/TCP and 3478/UDP are free on it.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+    name: headscale-edge
+    namespace: headscale
+spec:
+    # Takes the class's access log format.
+    mergeType: StrategicMerge
+    provider:
+        type: Kubernetes
+        kubernetes:
+            envoyService:
+                type: LoadBalancer
+                # Envoy Gateway defaults to Local; the /32 is shared only
+                # between services whose policies agree, and the rest are Cluster.
+                externalTrafficPolicy: Cluster
+                annotations:
+                    lbipam.cilium.io/ips: '142.132.206.71'
+                    lbipam.cilium.io/sharing-key: public-71
+                    lbipam.cilium.io/sharing-cross-namespace: kbve,arpg,stalwart,rareicon,arc-runners
+                labels:
+                    kbve.com/lb-pool: public
+            envoyDeployment:
+                container:
+                    image: docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+    # Not `headscale`: proxies run in the Gateway's namespace under its name,
+    # and the operator already owns a ServiceAccount called that.
+    name: headscale-edge
+    namespace: headscale
+spec:
+    gatewayClassName: envoy-internal
+    infrastructure:
+        parametersRef:
+            group: gateway.envoyproxy.io
+            kind: EnvoyProxy
+            name: headscale-edge
+    listeners:
+        - name: https
+          protocol: HTTPS
+          port: 8443
+          hostname: hs.kbve.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - group: ''
+                    kind: Secret
+                    name: headscale-tls
+          allowedRoutes:
+              namespaces:
+                  from: Same
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: headscale
+    namespace: headscale
+spec:
+    parentRefs:
+        - group: gateway.networking.k8s.io
+          kind: Gateway
+          name: headscale-edge
+    hostnames:
+        - hs.kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - group: ''
+                kind: Service
+                name: headscale
+                port: 8080
+                weight: 1
+          # A member holds its map stream open for as long as it is up.
+          timeouts:
+              request: 0s
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+    name: headscale-upgrades
+    namespace: headscale
+spec:
+    targetRefs:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          name: headscale
+    httpUpgrade:
+        - type: websocket
+        - type: tailscale-control-protocol
+        - type: DERP
+---
+# STUN for the embedded DERP: how members learn their public address and punch
+# through NAT to each other. UDP, so beside the Gateway rather than through it.
+apiVersion: v1
+kind: Service
+metadata:
+    name: headscale-stun
+    namespace: headscale
+    annotations:
+        lbipam.cilium.io/ips: '142.132.206.71'
+        lbipam.cilium.io/sharing-key: public-71
+        lbipam.cilium.io/sharing-cross-namespace: kbve,arpg,stalwart,rareicon,arc-runners
+    labels:
+        kbve.com/lb-pool: public
+        app.kubernetes.io/part-of: headscale
+spec:
+    # Cluster, as every other service on the /32: Cilium refuses to share an
+    # address between services whose policies differ.
+    type: LoadBalancer
+    externalTrafficPolicy: Cluster
+    selector:
+        app.kubernetes.io/name: headscale
+        app.kubernetes.io/instance: headscale
+    ports:
+        - name: stun
+          port: 3478
+          targetPort: 3478
+          protocol: UDP

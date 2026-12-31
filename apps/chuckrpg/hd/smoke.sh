@@ -11,11 +11,11 @@ esac
 PORT=${PORT:-7291}
 LOG=$(mktemp)
 cargo build -p chuckrpg-hd -p psx-zone
-env -u SUPABASE_URL -u SAVES_DB ZONE_ADDR="127.0.0.1:$PORT" target/debug/psx-zone &
+env -u SUPABASE_URL -u SAVES_DB ZONE_ADDR="127.0.0.1:$PORT" dist/target/debug/psx-zone &
 ZONE=$!
 # One with accounts, which nobody here signs in to.
 CLOSED=$((PORT + 1))
-env -u SAVES_DB SUPABASE_URL=http://127.0.0.1:9 ZONE_ADDR="127.0.0.1:$CLOSED" target/debug/psx-zone &
+env -u SAVES_DB SUPABASE_URL=http://127.0.0.1:9 ZONE_ADDR="127.0.0.1:$CLOSED" dist/target/debug/psx-zone &
 GUARDED=$!
 trap 'kill $ZONE $GUARDED 2>/dev/null; rm -f "$LOG"' EXIT
 for at in "$ZONE $PORT" "$GUARDED $CLOSED"; do

@@ -1,0 +1,40 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: multus
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/multus/manifests
+        argocd.argoproj.io/sync-wave: '0'
+        kbve.com/source-path: kube/multus
+        kbve.com/manifest-path: kube/multus/manifests
+        kbve.com/application-file: kube/multus/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: networking
+        kbve.com/stack: core
+    finalizers:
+        - resources-finalizer.argocd.argoproj.io
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/multus/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kube-system
+    syncPolicy:
+        automated:
+            prune: false
+            selfHeal: true
+        syncOptions:
+            - ServerSideApply=true
+            - CreateNamespace=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 10s
+                factor: 2
+                maxDuration: 5m
+    revisionHistoryLimit: 3

@@ -1,0 +1,66 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+    name: supabase-auth
+    namespace: kilobase
+    labels:
+        app: supabase-auth
+        release: monitoring
+        kbve.com/category: observability
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+spec:
+    selector:
+        matchLabels:
+            app: supabase-auth
+    podMetricsEndpoints:
+        - port: metrics
+          interval: 30s
+          metricRelabelings:
+              - sourceLabels: [__name__]
+                regex: gotrue_.*
+                action: keep
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: supabase-auth
+    namespace: kilobase
+    labels:
+        app: supabase-auth
+        release: monitoring
+        kbve.com/category: observability
+        kbve.com/stack: supabase
+        kbve.com/managed-by: argocd
+spec:
+    groups:
+        - name: supabase-auth.mail
+          rules:
+              - alert: SignInMailLimitReached
+                annotations:
+                    summary: 'GoTrue refused sign-in mails: its hourly limit is reached'
+                    description: |
+                        {{ printf "%.0f" $value }} confirmation, reset or sign-in mails
+                        were refused in the last 15 minutes. Each replica sends 30 an
+                        hour (GOTRUE_RATE_LIMIT_EMAIL_SENT) for everyone together, so
+                        nobody it refuses gets a mail until the hour is over.
+
+                        One address is held to less than that by the supabase-auth-mail
+                        policy in kube/supabase-gateway, so look for many addresses
+                        asking at once in the gateway's access log.
+                # The counter does not exist until the first refusal, and increase()
+                # does not see a series begin.
+                expr: |
+                    (
+                      sum(increase(gotrue_email_rate_limit_counter_total{namespace="kilobase"}[15m]))
+                      or vector(0)
+                    )
+                    + (
+                      sum(
+                        gotrue_email_rate_limit_counter_total{namespace="kilobase"}
+                        unless gotrue_email_rate_limit_counter_total{namespace="kilobase"} offset 15m
+                      )
+                      or vector(0)
+                    ) > 0
+                labels:
+                    severity: warning

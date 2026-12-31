@@ -1,0 +1,32 @@
+apiVersion: rabbitmq.com/v1beta1
+kind: RabbitmqCluster
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: rabbitmq
+    namespace: rabbitmq-system
+spec:
+    # Pinned: the operator's built-in default image moves with every
+    # operator release, which would upgrade the broker as a side effect.
+    image: docker.io/rabbitmq:4.4.2-management
+    replicas: 1
+    # The startup probe runs rabbitmqctl, an Erlang VM of its own: throttled
+    # at 500m it took 13s against the probe's 5s timeout, so the broker never
+    # became Ready. Memory request equals limit, as the operator expects.
+    resources:
+        requests:
+            memory: '512Mi'
+            cpu: '100m'
+        limits:
+            memory: '512Mi'
+            cpu: '1000m'
+    persistence:
+        storageClassName: longhorn
+        storage: 10Gi
+    rabbitmq:
+        additionalConfig: |
+            default_user_tags.administrator = true
+            disk_free_limit.absolute = 1GB
+            log.console.level = warning
+    service:
+        type: ClusterIP

@@ -1,0 +1,38 @@
+# The world's save. `Retain` on its own class because every other class here
+# deletes the data with the claim, and a pruned claim must not cost the world.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    name: longhorn-sdb-retain
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Retain
+volumeBindingMode: Immediate
+parameters:
+    numberOfReplicas: '1'
+    dataLocality: disabled
+    staleReplicaTimeout: '30'
+    fsType: ext4
+    diskSelector: ssd
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+    name: rareicon-world
+    namespace: rareicon
+    labels:
+        kbve.com/durability: irreplaceable
+        app.kubernetes.io/part-of: rareicon
+        # The volume's Longhorn recurring-job groups. Not `default`: its weekly
+        # trim marks these snapshots removed.
+        recurring-job.longhorn.io/source: enabled
+        recurring-job-group.longhorn.io/rareicon-world: enabled
+    annotations:
+        argocd.argoproj.io/sync-options: Prune=false,Delete=false
+spec:
+    accessModes:
+        - ReadWriteOnce
+    storageClassName: longhorn-sdb-retain
+    resources:
+        requests:
+            storage: 5Gi

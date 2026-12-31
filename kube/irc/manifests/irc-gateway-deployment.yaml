@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: irc-gateway-deployment
+    namespace: irc
+    labels:
+        app: irc-gateway
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: irc-gateway
+    template:
+        metadata:
+            annotations:
+                rollout-restart: '2026-06-14T15:27:33Z'
+            labels:
+                app: irc-gateway
+                version: '0.1.32'
+        spec:
+            automountServiceAccountToken: false
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: irc-gateway
+                  image: registry.gitlab.com/kbve/workspace/irc-gateway:0.1.47
+                  imagePullPolicy: IfNotPresent
+                  ports:
+                      - containerPort: 4321
+                        protocol: TCP
+                        name: http
+                      - containerPort: 6667
+                        protocol: TCP
+                        name: irc
+                  env:
+                      - name: HTTP_PORT
+                        value: '4321'
+                      - name: IRC_PROXY_PORT
+                        value: '6667'
+                      # discord.sh/chat and KBVE Desktop mount the same room as kbve.com/chat.
+                      - name: CORS_EXTRA_ORIGINS
+                        value: https://discord.sh,tauri://localhost,http://tauri.localhost
+                      - name: ERGO_WS_URL
+                        value: ws://ergo-irc-service.irc.svc.cluster.local:8080
+                      - name: ERGO_IRC_HOST
+                        value: ergo-irc-service.irc.svc.cluster.local
+                      - name: ERGO_IRC_PORT
+                        value: '6667'
+                      - name: JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                      - name: SUPABASE_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: SUPABASE_URL
+                      - name: KBVE_KV_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: irc-gateway-valkey
+                                key: KBVE_KV_URL
+                                optional: true
+                      - name: ERGO_JWT_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: ergo-jwt-key
+                                key: key
+                                optional: true
+                  readinessProbe:
+                      httpGet:
+                          path: /ready
+                          port: http
+                      periodSeconds: 5
+                      failureThreshold: 2
+                  resources:
+                      requests:
+                          memory: 256Mi
+                          cpu: 500m
+                      limits:
+                          memory: 512Mi
+                          cpu: 1000m
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: irc-gateway-service
+    namespace: irc
+    labels:
+        app: irc-gateway
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: irc-gateway
+    ports:
+        - port: 4321
+          targetPort: 4321
+          protocol: TCP
+          name: http
+        - port: 6667
+          targetPort: 6667
+          protocol: TCP
+          name: irc

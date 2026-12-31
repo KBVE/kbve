@@ -1,0 +1,24 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: kilobase-backup-store
+    namespace: kilobase
+spec:
+    retentionPolicy: '7d'
+    instanceSidecarConfiguration:
+        retentionPolicyIntervalSeconds: 86400
+    configuration:
+        destinationPath: s3://kilobase/barman/backup
+        s3Credentials:
+            accessKeyId:
+                name: kilobase-s3-secret
+                key: keyId
+            secretAccessKey:
+                name: kilobase-s3-secret
+                key: accessKey
+        wal:
+            compression: zstd
+        data:
+            compression: zstd

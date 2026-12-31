@@ -1,0 +1,41 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: coredns
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/coredns/manifests
+        argocd.argoproj.io/sync-wave: '-1'
+        kbve.com/source-path: kube/coredns
+        kbve.com/manifest-path: kube/coredns/manifests
+        kbve.com/application-file: kube/coredns/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: networking
+        kbve.com/stack: core
+        argocd.argoproj.io/compare-options: ServerSideDiff=true
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/coredns/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: kube-system
+    # No finalizer and no prune: cluster DNS is never removed as a side effect
+    # of an app change. Talos created these; this app adopts them so that
+    # upgrade-k8s stops resetting the forwarders.
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: false
+        syncOptions:
+            - CreateNamespace=false
+            - ServerSideApply=true
+        retry:
+            limit: 5
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

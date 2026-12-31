@@ -1,0 +1,18 @@
+## Talos machine config patch — etcd client and peer ports reachable from the node and wg0 only.
+## Apply: talosctl -n <node> patch machineconfig --patch @etcd-firewall.yaml
+##
+## Single member, so no peer ever dials :2380, and the apiserver reaches :2379
+## on loopback. Metrics are :2381, not listed here.
+
+apiVersion: v1alpha1
+kind: NetworkRuleConfig
+name: etcd-ingress
+portSelector:
+    ports:
+        - 2379-2380
+    protocol: tcp
+ingress:
+    - subnet: 127.0.0.0/8
+    - subnet: ::1/128
+    - subnet: 142.132.206.74/32
+    - subnet: 10.10.0.0/16

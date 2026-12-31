@@ -1,0 +1,56 @@
+# A lot build is paid when it is ordered, so one nobody finishes holds a
+# player's money and their lot. The CNPG exporter reads the queue's age on the
+# primary; the predicate keeps it quiet until dbmate 20261224034437 is applied.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+    name: mc-lot-build-queue-metrics
+    namespace: kilobase
+    labels:
+        cnpg.io/reload: 'true'
+data:
+    queries: |
+        mc_lot_build_queue:
+          primary: true
+          target_databases:
+            - supabase
+          predicate_query: |
+            SELECT pg_catalog.to_regprocedure('mc.lot_build_queue_stats()') IS NOT NULL
+          query: |
+            SELECT unfinished, oldest_seconds FROM mc.lot_build_queue_stats()
+          metrics:
+            - unfinished:
+                usage: "GAUGE"
+                description: "Lot build and demolish jobs queued or claimed"
+            - oldest_seconds:
+                usage: "GAUGE"
+                description: "Age of the oldest of them, 0 without any"
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+    name: mc-lot-build-queue
+    namespace: kilobase
+    labels:
+        prometheus: kube-prometheus
+        role: alert-rules
+        release: monitoring
+spec:
+    groups:
+        - name: mc-lot-build-queue
+          rules:
+              - alert: McLotBuildStuck
+                annotations:
+                    summary: 'A Minecraft lot build has waited {{ $value | humanizeDuration }}'
+                    description: |
+                        The oldest unfinished job in mc.lot_build_log was ordered
+                        {{ $value | humanizeDuration }} ago. The player has paid and the lot
+                        is locked. Still queued (apply_state 0): no worker is claiming.
+                        Claimed (3): workers go silent, or its refund fails; the pg_cron job
+                        mc-requeue-stale-lot-builds logs a warning for that.
+                expr: |
+                    max(cnpg_mc_lot_build_queue_oldest_seconds{namespace="kilobase"}) > 900
+                for: 5m
+                labels:
+                    severity: warning

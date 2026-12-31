@@ -1,0 +1,272 @@
+apiVersion: agones.dev/v1
+kind: Fleet
+metadata:
+    name: rareicon-server
+    namespace: rareicon
+    labels:
+        app: rareicon-server
+        app.kubernetes.io/part-of: rareicon
+spec:
+    replicas: 0
+    scheduling: Packed
+    # Recreate, not RollingUpdate: a surge pod matches the same Services as the
+    # old one, and for as long as both run, players are split across two
+    # worlds. The server allocates itself, so Recreate never deletes it: the new
+    # GameServerSet stays at zero until the old world leaves on its own.
+    strategy:
+        type: Recreate
+    # Agones labels an Allocated server its GameServerSet no longer wants, which
+    # after an update is the old world. `server/src/cluster.rs` watches for this
+    # label, tells its players, and shuts down a minute later.
+    allocationOverflow:
+        labels:
+            rareicon.com/superseded: 'true'
+    template:
+        metadata:
+            labels:
+                app: rareicon-server
+                app.kubernetes.io/part-of: rareicon
+        spec:
+            ports:
+                # No hostPort on any lane, so the pod stays compatible with
+                # baseline PodSecurity, as arpg's does.
+                #
+                # The two TCP lanes reach the pod through the Cilium gateway
+                # (HTTPRoute -> rareicon-game Service). UDP cannot traverse an
+                # L7 route at all, so it gets its own L4 LoadBalancer instead
+                # (rareicon-game-udp).
+                - name: ws
+                  portPolicy: None
+                  containerPort: 7986
+                  protocol: TCP
+                - name: http
+                  portPolicy: None
+                  containerPort: 7987
+                  protocol: TCP
+                - name: udp
+                  portPolicy: None
+                  containerPort: 7985
+                  protocol: UDP
+            # Agones' own check, fed by the SDK from `server/src/cluster.rs`.
+            # The process pings every 2s, comfortably inside this window: the
+            # check is "something came in since last time", and a ping that
+            # races the deadline fails on the first slow moment.
+            health:
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                failureThreshold: 5
+            sdkServer:
+                logLevel: Info
+            template:
+                metadata:
+                    labels:
+                        app: rareicon-server
+                        app.kubernetes.io/part-of: rareicon
+                spec:
+                    # registry.gitlab.com is private, and the kubelet reads a
+                    # pull credential only from the pod's own namespace -- see
+                    # kube/rareicon/manifests/gitlab-registry-externalsecret.yaml,
+                    # which is what puts one here. It lives with the app that
+                    # owns this namespace rather than in this one, so that a
+                    # pod's ability to pull does not depend on which of the two
+                    # Applications sharing the namespace happens to be healthy.
+                    # Without this the Fleet rolls straight into
+                    # ImagePullBackOff.
+                    imagePullSecrets:
+                        - name: gitlab-registry
+                    securityContext:
+                        runAsNonRoot: true
+                        runAsUser: 10001
+                        runAsGroup: 10001
+                        fsGroup: 10001
+                        seccompProfile:
+                            type: RuntimeDefault
+                    containers:
+                        - name: rareicon-server
+                          image: registry.gitlab.com/kbve/workspace/rareicon-server:0.1.110
+                          imagePullPolicy: IfNotPresent
+                          env:
+                              - name: RAREICON_UDP_PORT
+                                value: '7985'
+                              - name: RAREICON_WS_PORT
+                                value: '7986'
+                              - name: RAREICON_HTTP_PORT
+                                value: '7987'
+                              # What a minted ConnectToken tells a client to
+                              # dial. The pod binds 0.0.0.0 behind a service and
+                              # a LoadBalancer, and a token naming that address
+                              # names nowhere a player can reach.
+                              - name: RAREICON_PUBLIC_ADDRS
+                                value: '142.132.206.71:7985'
+                              # Signs every ConnectToken the door mints and the
+                              # game port checks. The player's name travels
+                              # inside the token, in signed user_data, which is
+                              # what stops a client renaming itself -- and that
+                              # holds only while the signature cannot be forged.
+                              #
+                              # Not optional, deliberately. The fallback it
+                              # replaces is thirty-two zero bytes printed in
+                              # server/src/listen.rs: a server running on it
+                              # accepts a token anybody can mint. The process
+                              # already refuses that key whenever an Agones
+                              # sidecar is present, and a required secretKeyRef
+                              # makes the pod fail here instead -- on a missing
+                              # secret, which says what to do about it.
+                              - name: RAREICON_PRIVATE_KEY
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: rareicon-netcode
+                                        key: private-key
+                              # Stalls and slow ticks go to the metrics service's
+                              # events lens, posted as a service with this token
+                              # (server/src/report.rs). Unset, the server reports
+                              # nothing, which it did from the day it learned how.
+                              - name: RAREICON_METRICS_URL
+                                value: 'http://metrics-service.kbve.svc.cluster.local:5500/api/v1/ingest/events'
+                              - name: RAREICON_METRICS_TOKEN
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: metrics-service-token
+                                        key: token
+                                        optional: true
+                              # Which pages may read an answer from the door.
+                              #
+                              # The browser game is served from rareicon.com
+                              # and this door answers on wss.rareicon.com, so
+                              # the token request crosses an origin and the
+                              # answer is unreadable to the page without a
+                              # header naming it -- see `door::cors`.
+                              #
+                              # Exact origins, scheme and all, no trailing
+                              # slash. Unset would be permissive, which costs
+                              # nothing while every caller is admitted as a
+                              # guest; it is set now so that the behaviour does
+                              # not change on the day the door starts reading
+                              # an Authorization header.
+                              #
+                              # The two loopback origins are `astro dev`, so
+                              # that Online can be exercised against this door
+                              # rather than only against a server on the same
+                              # machine. Both spellings, because they are two
+                              # origins to a browser and the dev server answers
+                              # on either.
+                              #
+                              # They are the first thing to take out on the day
+                              # the door reads an Authorization header. Today
+                              # they grant nothing a caller does not already
+                              # have -- every admission is a guest, and
+                              # `door::cors` sets no `allow_credentials`, so no
+                              # page can spend a session that is not its own.
+                              # From that day on this list is what decides who
+                              # may read an answer minted for somebody.
+                              - name: RAREICON_SAVE_PATH
+                                value: /var/lib/rareicon/world.sqlite
+                              - name: RAREICON_ALLOWED_ORIGINS
+                                value: 'https://rareicon.com,http://127.0.0.1:4321,http://localhost:4321'
+                              # Who the door believes a signed-in player to be.
+                              # The page sends the access token it holds and
+                              # the verifier checks it against this project.
+                              #
+                              # In-cluster Kong, and a plain value rather than a
+                              # secret: the key set GoTrue publishes is fetched
+                              # without a credential, so this alone is a door
+                              # that verifies the ES256 tokens the project
+                              # issues today. Naming the service and not
+                              # supabase.kbve.com keeps the fetch inside the
+                              # cluster, off the ingress that serves players.
+                              - name: SUPABASE_URL
+                                value: 'http://kong.kilobase.svc.cluster.local:8000'
+                              # The other half of the HS256 -> ES256 migration:
+                              # tokens signed before the project moved to
+                              # asymmetric keys, and the way back if it ever
+                              # moves again.
+                              #
+                              # Optional, and that is the point. It renders from
+                              # an ExternalSecret in kube/rareicon, which needs
+                              # an RBAC binding in the kilobase namespace; a
+                              # required ref would hold the whole fleet in
+                              # CreateContainerConfigError over the older half
+                              # of a verifier whose newer half already works.
+                              - name: SUPABASE_JWT_SECRET
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: supabase-shared
+                                        key: SUPABASE_JWT_SECRET
+                                        optional: true
+                              # Verifies a steam ticket at the door. Optional
+                              # for the same reason as the HS256 secret: the
+                              # key is made by hand in Steamworks, and until it
+                              # renders from kube/rareicon's ExternalSecret a
+                              # steam ticket falls through to the guest secret.
+                              - name: STEAM_WEB_API_KEY
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: rareicon-steam
+                                        key: STEAM_WEB_API_KEY
+                                        optional: true
+                              - name: STEAM_APP_IDS
+                                value: '3791950,2238370'
+                              - name: RUST_LOG
+                                value: 'info,rareicon_server=debug'
+                              # See lobby-deny.yaml.
+                              - name: RAREICON_LOBBY_DENY
+                                value: /etc/rareicon/lobby-deny/steamids
+                          ports:
+                              - name: ws
+                                containerPort: 7986
+                                protocol: TCP
+                              - name: http
+                                containerPort: 7987
+                                protocol: TCP
+                              - name: udp
+                                containerPort: 7985
+                                protocol: UDP
+                          # Kubernetes' check, which is a different question
+                          # from Agones': this one decides whether to route to
+                          # the pod at all. `/healthz` claims only that the
+                          # process is up -- a probe that reported on the
+                          # simulation would restart a busy server.
+                          readinessProbe:
+                              httpGet:
+                                  path: /healthz
+                                  port: 7987
+                              initialDelaySeconds: 3
+                              periodSeconds: 5
+                              failureThreshold: 3
+                          livenessProbe:
+                              httpGet:
+                                  path: /healthz
+                                  port: 7987
+                              initialDelaySeconds: 10
+                              periodSeconds: 15
+                              failureThreshold: 5
+                          resources:
+                              requests:
+                                  # The sim runs a fixed 30 Hz tick and is the
+                                  # floor here, not the socket traffic.
+                                  cpu: '2000m'
+                                  memory: '2Gi'
+                              limits:
+                                  cpu: '6000m'
+                                  memory: '6Gi'
+                          securityContext:
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop:
+                                      - ALL
+                          volumeMounts:
+                              - name: world
+                                mountPath: /var/lib/rareicon
+                              - name: lobby-deny
+                                mountPath: /etc/rareicon/lobby-deny
+                                readOnly: true
+                    volumes:
+                        - name: world
+                          persistentVolumeClaim:
+                              claimName: rareicon-world
+                        # Optional: a missing list denies nobody.
+                        - name: lobby-deny
+                          configMap:
+                              name: rareicon-lobby-deny
+                              optional: true

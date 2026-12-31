@@ -1,0 +1,43 @@
+# GitLab credential holding namespace.
+#
+# Syncs before kube/gitlab/runners (sync-wave 0 against its 1), because the
+# runner's ExternalSecret resolves against the SealedSecret and the RBAC this
+# application lays down. Out of order, the runner comes up with no token and
+# the ExternalSecret reports a permissions error rather than a missing one.
+#
+# Holds sealed-gitlab-runner-token.yaml, minted through the API by ./seal.sh
+# against project kbve/workspace. Add further GitLab credentials the same way --
+# seal into here, grant a resourceNames-pinned Role, read it out with an
+# ExternalSecret in the consuming namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: gitlab-system
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/gitlab/system/manifests
+        argocd.argoproj.io/sync-wave: '0'
+        kbve.com/source-path: kube/gitlab/system
+        kbve.com/manifest-path: kube/gitlab/system/manifests
+        kbve.com/application-file: kube/gitlab/system/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: ci-cd
+        kbve.com/stack: gitlab-ci
+spec:
+    project: platform
+    source:
+        repoURL: https://gitlab.com/kbve/workspace.git
+        targetRevision: main
+        path: kube/gitlab/system/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: gitlab-system
+    syncPolicy:
+        automated:
+            prune: true
+            selfHeal: true
+        syncOptions:
+            - CreateNamespace=true
+            - PrunePropagationPolicy=foreground
+            - PruneLast=true

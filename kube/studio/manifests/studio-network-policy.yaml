@@ -1,0 +1,55 @@
+# Studio carries the service key and drives meta. studio-gate in front of it
+# checks the Supabase session for is_superadmin, and is the only way in.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: supabase-studio
+    namespace: kilobase
+    labels:
+        app: supabase-studio
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: supabase-studio
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    app: studio-gate
+          toPorts:
+              - ports:
+                    - port: '3000'
+                      protocol: TCP
+        - fromEntities:
+              - host
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: studio-gate
+    namespace: kilobase
+    labels:
+        app: studio-gate
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: studio-gate
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+          toPorts:
+              - ports:
+                    - port: '5678'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: monitoring
+                    app.kubernetes.io/name: prometheus
+          toPorts:
+              - ports:
+                    - port: '9090'
+                      protocol: TCP
+        - fromEntities:
+              - host

@@ -1,0 +1,27 @@
+# Role: Allow the kbve ExternalSecrets SA to read the windmill superadmin
+# token, so kbve-workflows can run the Windmill steps of the workflows in
+# docs/workflowdb (kube/kbve/manifests/kbve-workflows-externalsecret.yaml).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: kbve-workflows-token-reader
+    namespace: windmill
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['windmill-superadmin-token']
+      verbs: ['get', 'watch', 'list']
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: kbve-workflows-token-reader-binding
+    namespace: windmill
+roleRef:
+    apiGroup: rbac.authorization.k8s.io
+    kind: Role
+    name: kbve-workflows-token-reader
+subjects:
+    - kind: ServiceAccount
+      name: kbve-external-secrets
+      namespace: kbve

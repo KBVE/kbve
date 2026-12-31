@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: jam
+    labels:
+        app.kubernetes.io/part-of: jam
+        pod-security.kubernetes.io/enforce: restricted
+        pod-security.kubernetes.io/audit: restricted
+        pod-security.kubernetes.io/warn: restricted

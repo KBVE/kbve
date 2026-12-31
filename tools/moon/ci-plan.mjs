@@ -43,7 +43,7 @@ import { ciTask } from './ci-targets.mjs';
 
 // The most shards to split the plan across. Fewer are used when there is less
 // to run than this.
-const MAX_SHARDS = 3;
+const MAX_SHARDS = 8;
 
 // GitHub only accepts a multi-line output through a heredoc, and the delimiter
 // has to be one the value cannot contain.

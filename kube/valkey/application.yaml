@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: valkey
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/valkey/manifests
+        kbve.com/source-path: kube/valkey
+        kbve.com/manifest-path: kube/valkey
+        kbve.com/application-file: kube/valkey/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: database
+        kbve.com/stack: core
+        argocd.argoproj.io/compare-options: ServerSideDiff=true,IncludeMutationWebhook=true
+spec:
+    project: platform
+    sources:
+        - repoURL: https://valkey-io.github.io/valkey-helm/
+          targetRevision: 0.12.1
+          chart: valkey
+          helm:
+              releaseName: valkey
+              valueFiles:
+                  - $values/kube/valkey/manifests/values.yaml
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          path: kube/valkey/manifests
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: valkey
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: baseline
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true

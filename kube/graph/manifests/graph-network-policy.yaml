@@ -1,0 +1,67 @@
+# The builder reaches out over HTTPS only -- gitlab.com for the clone, ghcr.io
+# for the toolchain plugins moon loads to read the project graph -- and nothing
+# inside the cluster. The server answers the gateway and nothing else.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: graph-build-egress
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app.kubernetes.io/name: graph
+            app.kubernetes.io/component: build
+    # An empty rule turns on default-deny and allows nothing.
+    ingress:
+        - {}
+    egress:
+        - toEntities:
+              - world
+          toPorts:
+              - ports:
+                    - port: '443'
+                      protocol: TCP
+        - toEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s-app: kube-dns
+          toPorts:
+              - ports:
+                    - port: '53'
+                      protocol: UDP
+                    - port: '53'
+                      protocol: TCP
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: graph-server
+    namespace: kbve
+    labels:
+        app.kubernetes.io/name: graph
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app.kubernetes.io/name: graph
+            app.kubernetes.io/component: server
+    ingress:
+        - fromEntities:
+              - host
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+        - fromEndpoints:
+              - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kbve
+                    gateway.envoyproxy.io/owning-gateway-name: kbve-gateway
+          toPorts:
+              - ports:
+                    - port: '8080'
+                      protocol: TCP
+    egress:
+        - {}

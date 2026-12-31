@@ -421,7 +421,7 @@ mod tests {
 
     #[test]
     fn every_door_path_is_routed_by_the_gateway() {
-        let route = include_str!("../../../kube/agones/rareicon/manifests/game-httproute.yaml");
+        let route = include_str!("../../../../kube/agones/rareicon/manifests/game-httproute.yaml");
         for path in ["/token", "/healthz", "/version", "/lobbies", "/reports"] {
             assert!(
                 route.contains(&format!("value: {path}\n")),

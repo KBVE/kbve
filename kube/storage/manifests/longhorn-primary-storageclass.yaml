@@ -1,0 +1,16 @@
+# The default class has no diskSelector and Longhorn places by most usable
+# space, so it lands on sdb; this one pins to the system disk via its tag.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+    name: longhorn-primary
+provisioner: driver.longhorn.io
+allowVolumeExpansion: true
+reclaimPolicy: Delete
+volumeBindingMode: Immediate
+parameters:
+    numberOfReplicas: '1'
+    dataLocality: disabled
+    staleReplicaTimeout: '30'
+    fsType: ext4
+    diskSelector: primary

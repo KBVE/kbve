@@ -1,0 +1,703 @@
+# The public edge's proxy. Every service on the shared IP must use the same
+# externalTrafficPolicy, and they all use Cluster; on one node the client's
+# address still reaches Envoy.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+    name: kbve-gateway
+    namespace: kbve
+spec:
+    # Takes the class's access log format.
+    mergeType: StrategicMerge
+    provider:
+        type: Kubernetes
+        kubernetes:
+            envoyService:
+                type: LoadBalancer
+                externalTrafficPolicy: Cluster
+                labels:
+                    kbve.com/lb-pool: public
+                annotations:
+                    lbipam.cilium.io/ips: '142.132.206.71'
+                    lbipam.cilium.io/sharing-key: public-71
+                    lbipam.cilium.io/sharing-cross-namespace: arpg,stalwart,rareicon,headscale,arc-runners
+            envoyDeployment:
+                container:
+                    image: docker.io/envoyproxy/envoy:distroless-v1.39.6@sha256:1cac8b3a2f72d5a0918f54d7b49e68aae0b0ba325c2d50c8a9a3fff7a4d1f994
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+    name: kbve-gateway
+    namespace: kbve
+spec:
+    gatewayClassName: envoy-internal
+    infrastructure:
+        parametersRef:
+            group: gateway.envoyproxy.io
+            kind: EnvoyProxy
+            name: kbve-gateway
+    listeners:
+        - name: http
+          protocol: HTTP
+          port: 80
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-kbve
+          protocol: HTTPS
+          port: 443
+          hostname: '*.kbve.com'
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - name: kbve-wt-tls
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-kbve-root
+          protocol: HTTPS
+          port: 443
+          hostname: kbve.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - name: kbve-wt-tls
+          allowedRoutes:
+              namespaces:
+                  from: All
+        # direct.git.kbve.com — DNS-only (grey-cloud) host for Forgejo git/LFS,
+        # bypassing Cloudflare's request-body cap so large LFS pushes reach the
+        # gateway. Two labels under kbve.com, so the *.kbve.com wildcard cert
+        # doesn't cover it — own listener + cert-manager-issued cert.
+        - name: https-direct-git
+          protocol: HTTPS
+          port: 443
+          hostname: direct.git.kbve.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - name: direct-git-tls
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-memes
+          protocol: HTTPS
+          port: 443
+          hostname: meme.sh
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: memes-tls
+                    namespace: memes
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-memes-www
+          protocol: HTTPS
+          port: 443
+          hostname: www.meme.sh
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: memes-tls
+                    namespace: memes
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-rareicon
+          protocol: HTTPS
+          port: 443
+          hostname: rareicon.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rareicon-tls
+                    namespace: rareicon
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-rareicon-api
+          protocol: HTTPS
+          port: 443
+          hostname: api.rareicon.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rareicon-api-tls
+                    namespace: rareicon
+          allowedRoutes:
+              namespaces:
+                  from: All
+        # The game server: /ws for browsers, /token for admission, /healthz for
+        # anyone checking the fleet. A host of its own rather than a path under
+        # api.rareicon.com, so the site's API and the game's door can be routed,
+        # rate-limited and taken down independently.
+        #
+        # The datagram lane is not here and cannot be: UDP carries no SNI and no
+        # Host header, so there is nothing for an L7 listener to match on. It
+        # reaches players through rareicon-game-udp, an L4 LoadBalancer.
+        - name: https-rareicon-wss
+          protocol: HTTPS
+          port: 443
+          hostname: wss.rareicon.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rareicon-wss-tls
+                    namespace: rareicon
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-rareicon-metrics
+          protocol: HTTPS
+          port: 443
+          hostname: metrics.rareicon.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - name: metrics-rareicon-tls
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-chuckrpg
+          protocol: HTTPS
+          port: 443
+          hostname: chuckrpg.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: chuckrpg-tls
+                    namespace: chuckrpg
+          allowedRoutes:
+              namespaces:
+                  from: All
+        # Per-tenant ROWS API hosts. Each environment terminates origin TLS with
+        # its own tenant cert (cert-manager / letsencrypt-http) in its namespace:
+        #   api-beta.chuckrpg.com  -> rows-chuckrpg-beta  (live)
+        #   api-prod.chuckrpg.com  -> rows-chuckrpg-prod  (scaffolded, DISABLED — see below)
+        # The bare api.chuckrpg.com host was removed to avoid env ambiguity.
+        # api-dev.chuckrpg.com was retired with the chuckrpg-dev tenant; its DNS
+        # record is external to this repo and has to be removed by hand.
+        - name: https-rows-chuckrpg-beta
+          protocol: HTTPS
+          port: 443
+          hostname: api-beta.chuckrpg.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rows-chuckrpg-beta-api-tls
+                    namespace: rows-chuckrpg-beta
+          allowedRoutes:
+              namespaces:
+                  from: All
+        # DISABLED — prod tenant is scaffolded but not deployed yet. Uncomment this
+        # listener when enabling the chuckrpg-prod tenant (after sealing its secrets,
+        # applying its ArgoCD Application, and adding the api-prod.chuckrpg.com DNS
+        # record). Until then the rows-chuckrpg-prod cert/namespace do not exist, so a
+        # live listener here would sit unprogrammed.
+        # - name: https-rows-chuckrpg-prod
+        #   protocol: HTTPS
+        #   port: 443
+        #   hostname: api-prod.chuckrpg.com
+        #   tls:
+        #       mode: Terminate
+        #       certificateRefs:
+        #           - kind: Secret
+        #             group: ''
+        #             name: rows-chuckrpg-prod-api-tls
+        #             namespace: rows-chuckrpg-prod
+        #   allowedRoutes:
+        #       namespaces:
+        #           from: All
+        - name: https-cityvote
+          protocol: HTTPS
+          port: 443
+          hostname: cityvote.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: cityvote-tls
+                    namespace: cityvote
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-cityvote-www
+          protocol: HTTPS
+          port: 443
+          hostname: www.cityvote.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: cityvote-www-tls
+                    namespace: cityvote
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-supportdate
+          protocol: HTTPS
+          port: 443
+          hostname: supportdate.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: supportdate-tls
+                    namespace: supportdate
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-supportdate-www
+          protocol: HTTPS
+          port: 443
+          hostname: www.supportdate.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: supportdate-www-tls
+                    namespace: supportdate
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-discordsh
+          protocol: HTTPS
+          port: 443
+          hostname: discord.sh
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: discordsh-tls
+                    namespace: discordsh
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-rentearth
+          protocol: HTTPS
+          port: 443
+          hostname: rentearth.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rentearth-tls
+                    namespace: rentearth
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-rentearth-www
+          protocol: HTTPS
+          port: 443
+          hostname: www.rentearth.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: rentearth-tls
+                    namespace: rentearth
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-herbmail
+          protocol: HTTPS
+          port: 443
+          hostname: herbmail.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: herbmail-tls
+                    namespace: herbmail
+          allowedRoutes:
+              namespaces:
+                  from: All
+        - name: https-herbmail-www
+          protocol: HTTPS
+          port: 443
+          hostname: www.herbmail.com
+          tls:
+              mode: Terminate
+              certificateRefs:
+                  - kind: Secret
+                    group: ''
+                    name: herbmail-tls
+                    namespace: herbmail
+          allowedRoutes:
+              namespaces:
+                  from: All
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: kbve-routes
+    namespace: kbve
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /fc
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/fc
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/vibeshine
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vibeshine/proxy
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/reel
+          timeouts:
+              backendRequest: 3600s
+          backendRefs:
+              - name: dashboard-proxy-service
+                port: 8080
+        # PathPrefix matches whole segments, so /dashboard/vm/vnc does not
+        # cover vnc-info, vnc-control or vnc-sessions; each is named.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vm/vnc
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vm/vnc-info
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vm/vnc-control
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vm/vnc-sessions
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/guac
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/kasm
+              - path:
+                    type: Exact
+                    value: /dashboard/tickets
+          timeouts:
+              backendRequest: 3600s
+          backendRefs:
+              - name: desktop-proxy-service
+                port: 8080
+        # The one mail API, on kbve.com's own origin so the session bearer never
+        # crosses one. Granted by reference-grant-kbve.yaml in kube/mail.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mail
+          backendRefs:
+              - name: mail-service
+                namespace: mail
+                port: 5600
+        # The KBVE MCP server, granted by reference-grant-kbve.yaml in kube/mcp.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /mcp
+          backendRefs:
+              - name: mcp-service
+                namespace: mcp
+                port: 5700
+        # Moved out of axum-kbve into services/api/osrs. Longer than /api/v1, so
+        # it wins over the rule below.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/osrs
+          backendRefs:
+              - name: kbve-osrs-service
+                port: 8080
+        # Moved out of axum-kbve into services/api/profile.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/profile
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/me
+              - path:
+                    type: RegularExpression
+                    value: '^/@[^/]+.*'
+              - path:
+                    type: RegularExpression
+                    value: '^/%40[^/]+.*'
+              - path:
+                    type: Exact
+                    value: /sitemap-profiles.xml
+              - path:
+                    type: Exact
+                    value: /api/v1/discord/session
+          backendRefs:
+              - name: kbve-profile-service
+                port: 8080
+        # Moved out of axum-kbve into services/forum.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /forum
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/forum
+          backendRefs:
+              - name: kbve-forum-service
+                port: 8080
+        # services/workflows: our workflows over Windmill, edge and firecracker.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/workflows
+          backendRefs:
+              - name: kbve-workflows-service
+                port: 8080
+        # services/bbs. Must reach the same pod as the telnet listeners: the
+        # sign-in codes it redeems live in that process.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/bbs
+          backendRefs:
+              - name: kbve-bbs-service
+                port: 8080
+        # services/wallet: balances, store, market, inventory and referrals,
+        # whose writes settle in the same Postgres functions.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/wallet
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/store
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/market
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/contracts
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/inventory
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/referral
+              - path:
+                    type: PathPrefix
+                    value: /referral
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/firecracker/deployments
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/firecracker/stats
+          backendRefs:
+              - name: kbve-wallet-service
+                port: 8080
+        # services/graph: the monorepo graph its daily CronJob builds.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /graphify
+          backendRefs:
+              - name: graph-service
+                port: 8080
+        # The worker machines' side of kbve-agent's queue, on their own keys
+        # (tools/agentic/runner.py, KBVE_AGENT_URL=https://kbve.com/agent). Staff
+        # reach the rest through dashboard-proxy.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /agent/v1/machine
+          filters:
+              - type: URLRewrite
+                urlRewrite:
+                    path:
+                        type: ReplacePrefixMatch
+                        replacePrefixMatch: /v1/machine
+          backendRefs:
+              - name: kbve-agent-service
+                port: 8080
+        # The /proxy routes ported to services/dashboard-proxy, and its typed
+        # ClickHouse reads, longer than the /dashboard/<svc> prefixes below so
+        # they win. firecracker-net stays:
+        # the deploy panel opens it as a plain link, which carries no bearer.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/workflows/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/edge/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/firecracker/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/argo/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/grafana/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/clickhouse/v1
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/cluster/v1
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/forgejo/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/cube/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/vm/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/chuckrpg/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/agent/proxy
+              - path:
+                    type: PathPrefix
+                    value: /dashboard/firecracker-net/proxy
+          backendRefs:
+              - name: dashboard-proxy-service
+                port: 8080
+        # The hashed bundles come from kbve-cdn, which keeps every release's for
+        # good. Same origin as the pages on purpose: the chat's SharedWorkers
+        # load from here, and a browser starts one only from the page's origin.
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /_kbve
+          backendRefs:
+              - name: kbve-cdn-service
+                port: 8080
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /
+          backendRefs:
+              - name: kbve-web-service
+                port: 8080
+---
+# Redirects for kbve.com, kept apart because an HTTPRoute holds 16 rules. Exact
+# matches outrank the prefixes in kbve-routes.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: kbve-redirects
+    namespace: kbve
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - kbve.com
+    rules:
+        # /mail opens the inbox on the dashboard rather than the mail API's 404.
+        - matches:
+              - path:
+                    type: Exact
+                    value: /mail
+              - path:
+                    type: Exact
+                    value: /mail/
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /dashboard/mail/
+                    statusCode: 302
+        - matches:
+              - path:
+                    type: Exact
+                    value: /c
+              - path:
+                    type: Exact
+                    value: /c/
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /forum/
+                    statusCode: 301
+        - matches:
+              - path:
+                    type: Exact
+                    value: /gaming/bitcraft
+              - path:
+                    type: Exact
+                    value: /gaming/bitcraft/
+              - path:
+                    type: Exact
+                    value: /gaming/titanfall
+              - path:
+                    type: Exact
+                    value: /gaming/titanfall/
+          filters:
+              - type: RequestRedirect
+                requestRedirect:
+                    scheme: https
+                    path:
+                        type: ReplaceFullPath
+                        replaceFullPath: /gaming/
+                    statusCode: 301
+---
+# services/api/mc, kept apart because kbve-routes holds 16 rules.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+    name: kbve-mc-routes
+    namespace: kbve
+spec:
+    parentRefs:
+        - name: kbve-gateway
+          namespace: kbve
+    hostnames:
+        - kbve.com
+    rules:
+        - matches:
+              - path:
+                    type: PathPrefix
+                    value: /api/v1/mc
+          backendRefs:
+              - name: kbve-mc-service
+                port: 8080

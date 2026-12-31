@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+    name: firecracker-node-web-rootfs-stage
+    namespace: firecracker
+    labels:
+        app: firecracker-rootfs-init
+        kbve.com/category: virtualization
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        argocd.argoproj.io/hook: PostSync
+        argocd.argoproj.io/hook-delete-policy: BeforeHookCreation,HookFailed
+spec:
+    # ArgoCD blocks the whole sync until this hook completes, and backoffLimit
+    # only counts pods that ran and failed -- a pod stuck pulling a bad image
+    # never fails, so it retries forever and pins the app to a stale revision.
+    # 3600s because stages a rootfs image.
+    activeDeadlineSeconds: 3600
+    backoffLimit: 3
+    ttlSecondsAfterFinished: 3600
+    template:
+        metadata:
+            labels:
+                app: firecracker-rootfs-init
+        spec:
+            restartPolicy: OnFailure
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: stage
+                  image: registry.gitlab.com/kbve/workspace/firecracker-node-web:0.1.2
+                  imagePullPolicy: IfNotPresent
+                  args:
+                      - /rootfs.ext4
+                      - /dest/firecracker-node-web.ext4
+                  resources:
+                      requests:
+                          cpu: 100m
+                          memory: 128Mi
+                      limits:
+                          cpu: 500m
+                          memory: 512Mi
+                  volumeMounts:
+                      - name: rootfs
+                        mountPath: /dest
+                  securityContext:
+                      runAsUser: 0
+            volumes:
+                - name: rootfs
+                  persistentVolumeClaim:
+                      claimName: firecracker-rootfs

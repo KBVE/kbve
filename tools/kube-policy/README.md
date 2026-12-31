@@ -9,8 +9,7 @@ server does and fail a change that a Kyverno `Deny` policy would refuse at admis
 The checks read the kube tree: `kube/` at the repository root, or the repository-relative
 directory that `KUBE_POLICY_DIR` names (an absolute path or one with `..` is refused).
 
-This repository has no such tree. `apps/kube` is an older copy of a different layout, and
-nothing here points at it. A check whose default tree is missing prints
+`apps/kube` is an older copy of a different layout, and nothing here points at it. A check whose default tree is missing prints
 
 ```text
 SKIP <check>: kube does not exist in this checkout; set KUBE_POLICY_DIR to check another tree
@@ -53,8 +52,8 @@ live check daily from the default branch. Without a kube tree, it checks only th
 ## Environment
 
 - `KUBE_POLICY_DIR`: the kube tree, relative to the repository root. Default `kube`.
-- `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. It is part of a deployment's own settings, so it is not in the repository. Without it two made-up names stand in.
-- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that.
+- `KUBE_POLICY_OPEN_HOSTS`: a file of hostnames exempt from the Cloudflare limit, one per line, `#` starts a comment. Every other name on the gateway must be limited. The tasks and the daily workflow name `open-hosts.txt`. Without it two made-up names stand in.
+- `KUBE_POLICY_REPO`: what an Application's `repoURL` must end with, ignoring case, a trailing `/` and `.git`, for its source to be this repository. Default `github.com/kbve/kbve`; a tree whose Applications still name another home sets it to that, as `moon.yml` does until Argo reads this repository.
 - `KUBE_POLICY_TOOLS`: the directory `install-tools.sh` puts helm, kustomize and kyverno in. Default a new temporary one.
 
 ## Cloudflare's ranges

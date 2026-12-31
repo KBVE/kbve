@@ -1,0 +1,28 @@
+# The gateway is where the apikey is checked; a pod that reached PostgREST
+# directly could hand it any JWT the anon role accepts, skipping that check.
+# storage-api resolves object permissions through it in-namespace. host
+# carries the kubelet probes on the admin port.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+    name: postgrest
+    namespace: kilobase
+    labels:
+        app: postgrest
+        kbve.com/managed-by: argocd
+spec:
+    endpointSelector:
+        matchLabels:
+            app: postgrest
+    ingress:
+        - fromEndpoints:
+              - matchLabels:
+                    gateway.envoyproxy.io/owning-gateway-name: supabase-gateway
+              - matchLabels:
+                    app: storage-api
+          toPorts:
+              - ports:
+                    - port: '3000'
+                      protocol: TCP
+        - fromEntities:
+              - host

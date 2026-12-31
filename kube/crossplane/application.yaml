@@ -1,0 +1,49 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+    name: crossplane
+    namespace: argocd
+    annotations:
+        argocd.argoproj.io/manifest-generate-paths: /kube/crossplane/manifests/values.yaml
+        kbve.com/source-path: kube/crossplane
+        kbve.com/manifest-path: kube/crossplane
+        kbve.com/application-file: kube/crossplane/application.yaml
+        kbve.com/managed-by: argocd
+        kbve.com/schema-version: v1
+        kbve.com/category: operator
+        kbve.com/stack: core
+spec:
+    project: platform
+    sources:
+        - repoURL: https://charts.crossplane.io/stable
+          targetRevision: 2.4.4
+          chart: crossplane
+          helm:
+              releaseName: crossplane
+              valueFiles:
+                  - $values/kube/crossplane/manifests/values.yaml
+        - repoURL: https://gitlab.com/kbve/workspace.git
+          targetRevision: main
+          ref: values
+    destination:
+        server: https://kubernetes.default.svc
+        namespace: crossplane-system
+    syncPolicy:
+        automated:
+            selfHeal: true
+            prune: true
+        managedNamespaceMetadata:
+            labels:
+                pod-security.kubernetes.io/enforce: baseline
+                pod-security.kubernetes.io/audit: restricted
+                pod-security.kubernetes.io/warn: restricted
+        syncOptions:
+            - CreateNamespace=true
+            - ServerSideApply=true
+            - RespectIgnoreDifferences=true
+        retry:
+            limit: 3
+            backoff:
+                duration: 5s
+                factor: 2
+                maxDuration: 3m

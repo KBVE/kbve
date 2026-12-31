@@ -1,0 +1,117 @@
+# Staff are granted on kbve.com; this makes their Forgejo accounts and the Staff
+# team follow. Who and what it may touch: staff-sync/config.json.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+    name: forgejo-staff-sync
+    namespace: forgejo
+    labels:
+        app: forgejo-staff-sync
+        kbve.com/category: development
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    schedule: '*/10 * * * *'
+    concurrencyPolicy: Forbid
+    startingDeadlineSeconds: 300
+    successfulJobsHistoryLimit: 1
+    failedJobsHistoryLimit: 1
+    jobTemplate:
+        spec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 300
+            ttlSecondsAfterFinished: 3600
+            template:
+                metadata:
+                    labels:
+                        app: forgejo-staff-sync
+                spec:
+                    restartPolicy: Never
+                    automountServiceAccountToken: false
+                    enableServiceLinks: false
+                    securityContext:
+                        runAsNonRoot: true
+                        runAsUser: 10001
+                        runAsGroup: 10001
+                        fsGroup: 10001
+                        seccompProfile:
+                            type: RuntimeDefault
+                    initContainers:
+                        - name: roster
+                          image: postgres:17.10-alpine
+                          command:
+                              - psql
+                              - -XAtq
+                              - -v
+                              - ON_ERROR_STOP=1
+                              - -o
+                              - /work/roster.json
+                              - -c
+                              - SELECT coalesce(json_agg(r), '[]') FROM public.forgejo_staff_roster() r
+                          env:
+                              - name: PGHOST
+                                value: kilobase-rw.kilobase.svc.cluster.local
+                              - name: PGDATABASE
+                                value: supabase
+                              - name: PGUSER
+                                value: forgejo
+                              - name: PGSSLMODE
+                                value: require
+                              - name: PGCONNECT_TIMEOUT
+                                value: '15'
+                              - name: PGPASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: forgejo-db
+                                        key: password
+                          securityContext: &locked
+                              allowPrivilegeEscalation: false
+                              readOnlyRootFilesystem: true
+                              capabilities:
+                                  drop: ['ALL']
+                          resources: &small
+                              requests:
+                                  cpu: 10m
+                                  memory: 32Mi
+                              limits:
+                                  memory: 128Mi
+                          volumeMounts:
+                              - name: work
+                                mountPath: /work
+                    containers:
+                        - name: sync
+                          image: python:3.14.7-slim
+                          command: ['python3', '-I', '/sync/sync.py']
+                          env:
+                              - name: ROSTER
+                                value: /work/roster.json
+                              - name: CONFIG
+                                value: /sync/config.json
+                              - name: FORGEJO_URL
+                                value: http://forgejo-http.forgejo.svc.cluster.local:3000
+                              - name: FORGEJO_USER
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: forgejo-admin
+                                        key: username
+                              - name: FORGEJO_PASSWORD
+                                valueFrom:
+                                    secretKeyRef:
+                                        name: forgejo-admin
+                                        key: password
+                          securityContext: *locked
+                          resources: *small
+                          volumeMounts:
+                              - name: work
+                                mountPath: /work
+                                readOnly: true
+                              - name: sync
+                                mountPath: /sync
+                                readOnly: true
+                    volumes:
+                        - name: work
+                          emptyDir:
+                              sizeLimit: 8Mi
+                        - name: sync
+                          configMap:
+                              name: forgejo-staff-sync

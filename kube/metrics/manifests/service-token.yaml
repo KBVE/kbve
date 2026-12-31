@@ -1,0 +1,87 @@
+# The token a trusted service posts with to a project that otherwise takes
+# reports only from a signed-in player (METRICS_AUTH_PROJECTS): rareicon's game
+# server, reporting where companions stall.
+#
+# Made in the cluster by ESO's password generator, so it is never in git, a
+# sealing script or anybody's clipboard. Made once: a rotation would leave a
+# running game server holding a token metrics no longer takes.
+#
+# This is the single upstream. kube/rareicon copies it into its own namespace,
+# and the Role and RoleBinding below are what let that copy read this one
+# secret and nothing else here.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+    name: metrics-service-token
+    namespace: kbve
+    labels:
+        app: metrics
+        kbve.com/category: observability
+        kbve.com/managed-by: argocd
+spec:
+    length: 32
+    symbols: 0
+    noUpper: false
+    allowRepeat: true
+    # Sent as a header, so nothing a header could mangle.
+    encoding: hex
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+    name: metrics-service-token
+    namespace: kbve
+    labels:
+        app: metrics
+        kbve.com/category: observability
+        kbve.com/managed-by: argocd
+spec:
+    refreshPolicy: CreatedOnce
+    target:
+        name: metrics-service-token
+        creationPolicy: Owner
+        template:
+            engineVersion: v2
+            data:
+                token: '{{ .password }}'
+    dataFrom:
+        - sourceRef:
+              generatorRef:
+                  apiVersion: generators.external-secrets.io/v1alpha1
+                  kind: Password
+                  name: metrics-service-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+    name: metrics-service-token-reader
+    namespace: kbve
+    labels:
+        app: metrics
+        kbve.com/category: observability
+        kbve.com/managed-by: argocd
+rules:
+    - apiGroups: ['']
+      resources: ['secrets']
+      resourceNames: ['metrics-service-token']
+      verbs: ['get', 'list', 'watch']
+---
+# One RoleBinding per consuming namespace, as kube/gitlab/system does, so that
+# taking a service's access away is deleting its own object.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+    name: rareicon-read-metrics-service-token
+    namespace: kbve
+    labels:
+        app: metrics
+        kbve.com/category: observability
+        kbve.com/managed-by: argocd
+subjects:
+    - kind: ServiceAccount
+      name: rareicon-external-secrets
+      namespace: rareicon
+roleRef:
+    kind: Role
+    name: metrics-service-token-reader
+    apiGroup: rbac.authorization.k8s.io

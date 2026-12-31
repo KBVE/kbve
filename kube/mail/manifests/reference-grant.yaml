@@ -1,0 +1,23 @@
+# Lets herbmail's HTTPRoute send /mail to mail-service, which lives here.
+#
+# A backendRef into another namespace is refused by default, and refused
+# quietly: the route is accepted, the rule resolves to a 500, and the site looks
+# like an API outage. The grant is the explicit consent from this side.
+#
+# Scoped to the herbmail namespace rather than to all of them. Every other site
+# that wants the same rule has a grant of its own, so removing one site's access
+# is deleting its own entry.
+apiVersion: gateway.networking.k8s.io/v1beta1
+kind: ReferenceGrant
+metadata:
+    name: allow-herbmail-route
+    namespace: mail
+spec:
+    from:
+        - group: gateway.networking.k8s.io
+          kind: HTTPRoute
+          namespace: herbmail
+    to:
+        - group: ''
+          kind: Service
+          name: mail-service

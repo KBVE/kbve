@@ -1,0 +1,192 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+    name: mail-deployment
+    namespace: mail
+    labels:
+        app: mail
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+    annotations:
+        reloader.stakater.com/auto: 'true'
+spec:
+    replicas: 1
+    selector:
+        matchLabels:
+            app: mail
+    template:
+        metadata:
+            annotations:
+                rollout-restart: '2026-09-15T08:40:30Z'
+            labels:
+                app: mail
+        spec:
+            serviceAccountName: mail-sa
+            automountServiceAccountToken: false
+            terminationGracePeriodSeconds: 30
+            securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                fsGroup: 10001
+                seccompProfile:
+                    type: RuntimeDefault
+            imagePullSecrets:
+                - name: gitlab-registry
+            containers:
+                - name: mail
+                  image: registry.gitlab.com/kbve/workspace/mail:0.1.21
+                  imagePullPolicy: Always
+                  ports:
+                      - containerPort: 5600
+                        protocol: TCP
+                  env:
+                      - name: HTTP_PORT
+                        value: '5600'
+                      # Unlike herbmail-api, which runs CorsLayer::permissive(),
+                      # this service refuses any origin outside the allowlist.
+                      # Unset would mean "allow any origin" — do not drop it.
+                      - name: MAIL_ALLOWED_ORIGINS
+                        value: 'https://herbmail.com,https://*.herbmail.com,https://kbve.com,https://*.kbve.com'
+                      # Per-sender burst limit on /mail/send, counted in the pod.
+                      # Not the sending policy — mail.outbound_daily_cap is that.
+                      # This only stops a loop making Postgres do the work of
+                      # refusing it. Defaults to 10 if unset; stated here so it
+                      # is tunable without a rebuild.
+                      - name: MAIL_SEND_RATE_PER_MINUTE
+                        value: '10'
+                      # Requests a minute per API key, and per owner across their
+                      # keys. Counted in Valkey; in the pod while it is unreachable.
+                      - name: KBVE_KEY_RATE_PER_MINUTE
+                        value: '120'
+                      - name: KBVE_KEY_USER_RATE_PER_MINUTE
+                        value: '300'
+                      # Unknown or revoked keys a minute from one client address,
+                      # before that address is refused without asking the database.
+                      - name: KBVE_KEY_REFUSED_PER_IP_MINUTE
+                        value: '20'
+                      - name: KBVE_KV_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: mail-valkey
+                                key: KBVE_KV_URL
+                                optional: true
+                      - name: SUPABASE_URL
+                        value: http://kong.kilobase.svc.cluster.local:8000
+                      - name: SUPABASE_ANON_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: anon-key
+                      - name: SUPABASE_SERVICE_ROLE_KEY
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: service-role-key
+                      # Not optional: without it every HS256 session fails
+                      # the local signature check, which is worse than the
+                      # pod not starting.
+                      - name: SUPABASE_JWT_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: supabase-shared
+                                key: jwt-secret
+                      # Sealed per-namespace, so herbmail's blob cannot be
+                      # reused here — run ./seal-stalwart-hook-secret.sh.
+                      # Optional: the pod runs without it and /hooks/stalwart
+                      # answers 503 until the secret exists.
+                      - name: STALWART_HOOK_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: stalwart-hook-secret
+                                key: secret
+                                optional: true
+                      # Optional, so the pod starts before either exists; the
+                      # Discord route answers 503 until both do.
+                      - name: MAIL_DISCORD_SECRET
+                        valueFrom:
+                            secretKeyRef:
+                                name: mail-discord-secret
+                                key: secret
+                                optional: true
+                      - name: KBVE_PG_RW_URL
+                        valueFrom:
+                            secretKeyRef:
+                                name: mail-discord-db
+                                key: url
+                                optional: true
+                      - name: KBVE_PG_APPLICATION_NAME
+                        value: mail-discord
+                      # Three pools share mail_discord's limit of 5.
+                      - name: KBVE_PG_RW_MAX_SIZE
+                        value: '2'
+                      - name: KBVE_PG_RO_MAX_SIZE
+                        value: '1'
+                      - name: KBVE_PG_ANY_MAX_SIZE
+                        value: '1'
+                  # /health is a static 200 -- it proves axum is listening and
+                  # nothing more. That is still the fact worth gating on: with
+                  # one replica and no readiness probe, a rollout adds the new
+                  # pod to mail-service's endpoints the moment the container
+                  # starts, and requests arriving before the listener binds are
+                  # refused rather than queued.
+                  #
+                  # It does NOT check Supabase. A pod that is up but cannot
+                  # reach kilobase still reads as Ready and answers 401s.
+                  readinessProbe:
+                      httpGet:
+                          path: /health
+                          port: 5600
+                      initialDelaySeconds: 2
+                      periodSeconds: 10
+                      timeoutSeconds: 2
+                      failureThreshold: 3
+                  livenessProbe:
+                      # TCP, not /health: /health sits under the request limit, and a busy
+                      # pod must not be restarted for it.
+                      tcpSocket:
+                          port: 5600
+                      initialDelaySeconds: 10
+                      periodSeconds: 30
+                      timeoutSeconds: 3
+                      failureThreshold: 3
+                  resources:
+                      requests:
+                          memory: 256Mi
+                          cpu: 100m
+                      limits:
+                          memory: 1024Mi
+                          cpu: 2000m
+                  securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                          drop:
+                              - ALL
+                  volumeMounts:
+                      - name: tmp
+                        mountPath: /tmp
+            volumes:
+                - name: tmp
+                  emptyDir:
+                      sizeLimit: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+    name: mail-service
+    namespace: mail
+    labels:
+        app: mail
+        kbve.com/category: application
+        kbve.com/stack: core
+        kbve.com/managed-by: argocd
+spec:
+    type: ClusterIP
+    selector:
+        app: mail
+    ports:
+        - port: 5600
+          targetPort: 5600
+          protocol: TCP

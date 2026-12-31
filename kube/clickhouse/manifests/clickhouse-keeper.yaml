@@ -1,0 +1,37 @@
+apiVersion: clickhouse-keeper.altinity.com/v1
+kind: ClickHouseKeeperInstallation
+metadata:
+    annotations:
+        argocd.argoproj.io/sync-options: 'Prune=false,Delete=false'
+    name: clickhouse-keeper
+    namespace: clickhouse
+spec:
+    configuration:
+        clusters:
+            - name: keeper
+              layout:
+                  replicasCount: 1
+    defaults:
+        templates:
+            dataVolumeClaimTemplate: keeper-storage
+            podTemplate: clickhouse-keeper-pod
+    templates:
+        podTemplates:
+            - name: clickhouse-keeper-pod
+              metadata:
+                  annotations:
+                      kbve.com/reconcile-nonce: "2026-07-01"
+              spec:
+                  containers:
+                      - name: clickhouse-keeper
+                        image: clickhouse/clickhouse-keeper:26.8.72.6
+        volumeClaimTemplates:
+            - name: keeper-storage
+              reclaimPolicy: Retain
+              spec:
+                  accessModes:
+                      - ReadWriteOnce
+                  resources:
+                      requests:
+                          storage: 5Gi
+                  storageClassName: longhorn
