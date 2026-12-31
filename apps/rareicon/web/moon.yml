@@ -2,7 +2,7 @@ $schema: 'https://moonrepo.dev/schemas/project.json'
 
 # rareicon.com: astro/ builds static, server/ serves it, e2e/ drives the pair and
 # codegen/ writes what astro/ reads. The page at /play loads the game's web build,
-# which has not moved here yet, so there is no image to publish.
+# which only the image makes; server/Dockerfile says how.
 layer: 'application'
 language: 'typescript'
 stack: 'frontend'
