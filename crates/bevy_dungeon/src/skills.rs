@@ -8,23 +8,20 @@ use std::sync::LazyLock;
 use bevy_items::profession::{GatherInfo, ProfessionDb};
 use bevy_skills::{SkillId, SkillProfile, XpCurve};
 
-/// Embedded snapshot of the profession database, baked from the professiondb
-/// MDX collection by `apps/arcade/isometric/scripts/sync-professiondb.mjs`.
-const PROFESSIONDB_JSON: &str = include_str!("../data/professiondb.json");
-
-static PROFESSIONS: LazyLock<Option<ProfessionDb>> =
-    LazyLock::new(|| match ProfessionDb::from_json(PROFESSIONDB_JSON) {
+static PROFESSIONS: LazyLock<Option<ProfessionDb>> = LazyLock::new(
+    || match ProfessionDb::from_bytes(kbve_registry::PROFESSIONDB) {
         Ok(db) => Some(db),
         Err(e) => {
             tracing::warn!(
-                "[professiondb] dungeon failed to parse baked professiondb.json: {e:?} — \
+                "[professiondb] dungeon failed to decode the profession registry: {e:?} — \
                  gathering disabled"
             );
             None
         }
-    });
+    },
+);
 
-/// The profession database, or `None` if the baked snapshot failed to parse.
+/// The profession database, or `None` if the registry failed to decode.
 ///
 /// Gathering degrades to unavailable rather than panicking: a bad snapshot
 /// should not take a running dungeon down.
@@ -196,7 +193,7 @@ mod tests {
 
     #[test]
     fn baked_professiondb_parses_and_carries_the_gathering_skills() {
-        let db = professions().expect("baked professiondb.json must parse");
+        let db = professions().expect("the profession registry must decode");
         for skill in ["mining", "woodcutting", "foraging"] {
             assert!(
                 db.profession(skill).is_some(),

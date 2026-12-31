@@ -449,7 +449,7 @@ fn pick_enemy_target(session: &SessionState, actor: PlayerId) -> PlayerId {
         return actor;
     }
 
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     if rng.random_bool(0.5)
         && session
             .players
@@ -1142,7 +1142,7 @@ fn resolve_combat_turn_party(
 /// Handle death of enemies: remove dead, grant loot/xp/gold, check phase transition.
 fn handle_enemy_deaths(session: &mut SessionState, actor: PlayerId) -> Vec<String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
 
     // Collect info about dead enemies before removing them
     let dead_enemies: Vec<(String, &'static str, &'static str, u8, Personality)> = session
@@ -1471,7 +1471,7 @@ fn single_enemy_turn(
     target: PlayerId,
 ) -> Vec<String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
 
     if enemy_vec_idx >= session.enemies.len() {
         return logs;
@@ -1875,15 +1875,27 @@ fn resolve_flee(session: &mut SessionState, actor: PlayerId) -> Vec<String> {
 
 // ── Item usage ──────────────────────────────────────────────────────
 
-fn apply_item(
-    session: &mut SessionState,
+/// Whether [`apply_action`] would accept this item from `actor` right now.
+/// Front ends read it so a menu never offers what the rules refuse.
+pub fn can_use_item(session: &SessionState, item_id: &str, actor: PlayerId) -> Result<(), String> {
+    validate_actor(session, actor)?;
+    validate_action(
+        session,
+        &GameAction::UseItem(item_id.to_owned(), None),
+        actor,
+    )?;
+    check_item(session, item_id, actor, None).map(|_| ())
+}
+
+fn check_item(
+    session: &SessionState,
     item_id: &str,
     actor: PlayerId,
     target_idx: Option<u8>,
-) -> Result<String, String> {
+) -> Result<(&'static ItemDef, &'static UseEffect), String> {
     {
         let is_owner = session.owner == actor;
-        let player = session.player_mut(actor);
+        let player = session.player(actor);
         if !inv_contains(&player.inventory, item_id) {
             if is_owner {
                 return Err("You don't have that item.".to_owned());
@@ -1899,14 +1911,51 @@ fn apply_item(
     }
 
     let def = content::find_item(item_id).ok_or_else(|| "Unknown item.".to_owned())?;
+    let effect = def
+        .use_effect
+        .as_ref()
+        .ok_or_else(|| "That item has no use effect.".to_owned())?;
+    let in_combat = matches!(
+        session.phase,
+        GamePhase::Combat | GamePhase::WaitingForActions
+    );
 
-    let msg = match &def.use_effect {
-        Some(UseEffect::Heal { amount }) => {
+    match effect {
+        UseEffect::DamageEnemy { .. } | UseEffect::DamageAndApply { .. }
+            if session.primary_enemy().is_none()
+                && target_idx.and_then(|idx| session.enemy_at(idx)).is_none() =>
+        {
+            Err("No enemy to target.".to_owned())
+        }
+        UseEffect::CampfireRest { .. } if in_combat => {
+            Err("You can't set up camp during combat!".to_owned())
+        }
+        UseEffect::TeleportCity if in_combat => Err("You can't teleport during combat!".to_owned()),
+        UseEffect::ReviveAlly { .. } if session.mode != SessionMode::Party => {
+            Err("Revival items can only be used in party mode.".to_owned())
+        }
+        UseEffect::ReviveAlly { .. } if session.roster().into_iter().all(|(_, p)| p.alive) => {
+            Err("No fallen party members to revive.".to_owned())
+        }
+        _ => Ok((def, effect)),
+    }
+}
+
+fn apply_item(
+    session: &mut SessionState,
+    item_id: &str,
+    actor: PlayerId,
+    target_idx: Option<u8>,
+) -> Result<String, String> {
+    let (def, effect) = check_item(session, item_id, actor, target_idx)?;
+
+    let msg = match effect {
+        UseEffect::Heal { amount } => {
             let player = session.player_mut(actor);
             player.hp = (player.hp + amount).min(player.max_hp);
             format!("Used {}! Restored {} HP.", def.name, amount)
         }
-        Some(UseEffect::DamageEnemy { amount }) => {
+        UseEffect::DamageEnemy { amount } => {
             // Determine which enemy to target: specific index, fallback to primary
             let has_target = if let Some(idx) = target_idx {
                 session.enemy_at(idx).is_some()
@@ -1928,11 +1977,11 @@ fn apply_item(
                 return Err("No enemy to target.".to_owned());
             }
         }
-        Some(UseEffect::ApplyEffect {
+        UseEffect::ApplyEffect {
             kind,
             stacks,
             turns,
-        }) => {
+        } => {
             session.player_mut(actor).effects.push(EffectInstance {
                 kind: *kind,
                 stacks: *stacks,
@@ -1940,26 +1989,26 @@ fn apply_item(
             });
             format!("Used {}! Gained {:?} for {} turns.", def.name, kind, turns)
         }
-        Some(UseEffect::RemoveEffect { kind }) => {
+        UseEffect::RemoveEffect { kind } => {
             session
                 .player_mut(actor)
                 .effects
                 .retain(|e| e.kind != *kind);
             format!("Used {}! Removed {:?}.", def.name, kind)
         }
-        Some(UseEffect::GuaranteedFlee) => {
+        UseEffect::GuaranteedFlee => {
             let hallway = content::generate_hallway_room(session.room.index);
             session.room = hallway;
             session.enemies.clear();
             session.phase = GamePhase::Exploring;
             format!("Used {}! Escaped instantly!", def.name)
         }
-        Some(UseEffect::FullHeal) => {
+        UseEffect::FullHeal => {
             let player = session.player_mut(actor);
             player.hp = player.max_hp;
             format!("Used {}! Fully restored!", def.name)
         }
-        Some(UseEffect::RemoveAllNegativeEffects) => {
+        UseEffect::RemoveAllNegativeEffects => {
             let player = session.player_mut(actor);
             player.effects.retain(|e| {
                 !matches!(
@@ -1973,13 +2022,7 @@ fn apply_item(
             });
             format!("Used {}! All negative effects removed.", def.name)
         }
-        Some(UseEffect::CampfireRest { heal_percent }) => {
-            if matches!(
-                session.phase,
-                GamePhase::Combat | GamePhase::WaitingForActions
-            ) {
-                return Err("You can't set up camp during combat!".to_owned());
-            }
+        UseEffect::CampfireRest { heal_percent } => {
             let mut healed_names = Vec::new();
             let alive_ids = session.alive_player_ids();
             for &uid in &alive_ids {
@@ -2010,13 +2053,7 @@ fn apply_item(
                 )
             }
         }
-        Some(UseEffect::TeleportCity) => {
-            if matches!(
-                session.phase,
-                GamePhase::Combat | GamePhase::WaitingForActions
-            ) {
-                return Err("You can't teleport during combat!".to_owned());
-            }
+        UseEffect::TeleportCity => {
             let origin = MapPos::new(0, 0);
             session.enemies.clear();
             let logs = arrive_at_tile(session, origin);
@@ -2026,12 +2063,12 @@ fn apply_item(
             }
             msg
         }
-        Some(UseEffect::DamageAndApply {
+        UseEffect::DamageAndApply {
             damage,
             kind,
             stacks,
             turns,
-        }) => {
+        } => {
             let has_target = if let Some(idx) = target_idx {
                 session.enemy_at(idx).is_some()
             } else {
@@ -2059,10 +2096,7 @@ fn apply_item(
                 return Err("No enemy to target.".to_owned());
             }
         }
-        Some(UseEffect::ReviveAlly { heal_percent }) => {
-            if session.mode != SessionMode::Party {
-                return Err("Revival items can only be used in party mode.".to_owned());
-            }
+        UseEffect::ReviveAlly { heal_percent } => {
             // Find the first dead party member
             let dead_uid = session
                 .roster()
@@ -2087,9 +2121,6 @@ fn apply_item(
                     return Err("No fallen party members to revive.".to_owned());
                 }
             }
-        }
-        None => {
-            return Err("That item has no use effect.".to_owned());
         }
     };
 
@@ -2144,7 +2175,7 @@ fn apply_move(
     );
 
     if !target_visited && !is_safe_tile {
-        let mut rng = rand::rng();
+        let mut rng = crate::dice::rng();
         if rng.random_range(0..4) == 0 {
             // Travel encounter!
             let depth = target_pos.depth();
@@ -2931,7 +2962,7 @@ fn apply_trap_choice(
     actor: PlayerId,
 ) -> Result<Vec<String>, String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let dmg = 5 + session.room.index as i32;
 
     match choice {
@@ -3005,7 +3036,7 @@ fn apply_treasure_choice(
     _actor: PlayerId,
 ) -> Result<Vec<String>, String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let room_index = session.room.index;
     let standard_gold = 10 + room_index as i32 * 3;
 
@@ -3108,7 +3139,7 @@ fn apply_hallway_choice(
     _actor: PlayerId,
 ) -> Result<Vec<String>, String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
     let room_index = session.room.index;
 
     match choice {
@@ -3160,7 +3191,7 @@ fn apply_rest_choice(
     _actor: PlayerId,
 ) -> Result<Vec<String>, String> {
     let mut logs = Vec::new();
-    let mut rng = rand::rng();
+    let mut rng = crate::dice::rng();
 
     match choice {
         0 => {
@@ -7626,7 +7657,7 @@ mod tests {
 
     #[test]
     fn test_add_item_to_inventory_full_rejects_new() {
-        // Use real proto item IDs that exist in the embedded itemdb.json.
+        // Use real proto item IDs that exist in the item registry.
         let real_ids: &[(&str, u32)] = &[
             ("potion", 1),
             ("bomb", 1),
@@ -7654,7 +7685,7 @@ mod tests {
 
     #[test]
     fn test_add_item_to_inventory_full_allows_stacking() {
-        // Use real proto item IDs that exist in the embedded itemdb.json.
+        // Use real proto item IDs that exist in the item registry.
         let real_ids: &[(&str, u32)] = &[
             ("potion", 1),
             ("bomb", 1),

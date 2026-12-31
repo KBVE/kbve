@@ -2719,6 +2719,8 @@ dependencies = [
  "bevy_pathfinder",
  "bevy_quests",
  "bevy_skills",
+ "kbve-registry",
+ "prost 0.14.4",
  "rand 0.10.2",
  "rand_chacha 0.10.0",
  "serde",
@@ -6117,12 +6119,9 @@ checksum = "e54d1f576cd3a3460f212a4615fd12ce1b6303c095b79a44449ffbe627753dc1"
 dependencies = [
  "bitflags 2.13.1",
  "byteorder",
- "chrono",
  "diesel_derives",
  "downcast-rs 2.0.2",
  "itoa",
- "pq-sys",
- "r2d2",
  "serde_json",
  "uuid",
 ]
@@ -9952,19 +9951,15 @@ name = "kbve"
 version = "0.1.26"
 dependencies = [
  "ammonia",
- "anyhow",
- "argon2",
  "askama",
  "async-trait",
  "axum 0.8.9",
  "axum-extra",
  "bb8",
  "bevy_supa",
- "chrono",
  "dashmap 6.2.1",
  "diesel",
  "diesel-async",
- "dotenvy",
  "futures-util",
  "holy",
  "jedi",
@@ -9974,7 +9969,6 @@ dependencies = [
  "metrics",
  "num-bigint",
  "pulldown-cmark 0.13.4",
- "r2d2",
  "rand_core 0.6.4",
  "regex",
  "reqwest 0.13.4",
@@ -9989,7 +9983,6 @@ dependencies = [
  "tower 0.5.3",
  "tower-http 0.7.0",
  "tracing",
- "tracing-subscriber",
  "ulid",
  "url",
  "uuid",
@@ -14547,17 +14540,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "pq-sys"
-version = "0.7.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "574ddd6a267294433f140b02a726b0640c43cf7c6f717084684aaa3b285aba61"
-dependencies = [
- "libc",
- "pkg-config",
- "vcpkg",
-]
-
-[[package]]
 name = "precomputed-hash"
 version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -15148,17 +15130,6 @@ name = "r-efi"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
-
-[[package]]
-name = "r2d2"
-version = "0.8.10"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "51de85fb3fb6524929c8a2eb85e6b6d363de4e8c48f9e2c2eac4944abc181c93"
-dependencies = [
- "log",
- "parking_lot",
- "scheduled-thread-pool",
-]
 
 [[package]]
 name = "radium"
@@ -16431,15 +16402,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "91c1b7e4904c873ef0710c1f407dde2e6287de2bebc1bbbf7d430bb7cbffd939"
 dependencies = [
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "scheduled-thread-pool"
-version = "0.2.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3cbc66816425a074528352f5789333ecff06ca41b36b0b0efdfbb29edc391a19"
-dependencies = [
- "parking_lot",
 ]
 
 [[package]]
